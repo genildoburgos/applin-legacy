@@ -11,6 +11,7 @@
 ```json
 {
   "candidate_id": "string",
+  "execution_id": "string",
   "file_url": "string (S3 URL)"
 }
 ```
@@ -33,6 +34,7 @@
 ```json
 {
   "candidate_id": "string",
+  "execution_id": "string",
   "job_description": "string",
   "resume_data": { ...schema }
 }
@@ -56,6 +58,7 @@
 ```json
 {
   "candidate_id": "string",
+  "execution_id": "string",
   "resume_data": { ...schema }
 }
 ```

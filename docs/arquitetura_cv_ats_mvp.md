@@ -91,6 +91,17 @@ CREATE TABLE resumes (
   pdf_url TEXT,
   created_at TIMESTAMP
 );
+
+CREATE TABLE workflow_executions (
+  id UUID PRIMARY KEY,
+  candidate_id UUID REFERENCES candidate_profiles(id),
+  workflow_id TEXT,
+  n8n_execution_id TEXT,
+  status TEXT, -- RUNNING | SUCCESS | ERROR | CANCELLED
+  error_message TEXT,
+  started_at TIMESTAMP,
+  finished_at TIMESTAMP
+)
 ```
 
 ---
@@ -99,25 +110,21 @@ CREATE TABLE resumes (
 
 ```json
 {
-  "name": "",
-  "title": "",
-  "email": "",
-  "phone": "",
-  "summary": "",
-  "skills": [""],
-  "experience": [
-    {
-      "role": "",
-      "company": "",
-      "description": ""
-    }
-  ],
-  "education": [
-    {
-      "course": "",
-      "institution": ""
-    }
-  ]
+  "name": "string",
+  "title": "string",
+  "email": "string",
+  "phone_e164": "string",
+  "phone_display": "string",
+  "location": "string",
+  "linkedin_url": "string",
+  "github_url": "string",
+  "website_url": "string",
+  "summary": "string",
+  "skills": [{ "group": "string", "items": ["string"] }],
+  "projects": [{ "title": "string", "stack": "string", "bullets": ["string"], "links": [{ "label": "string", "url": "string" }] }],
+  "experience": [{ "role": "string", "company": "string", "date": "string", "bullets": ["string"] }],
+  "education": [{ "title": "string", "subtitle": "string", "date": "string" }],
+  "languages": [{ "name": "string", "level": "string", "note": "string" }]
 }
 ```
 
@@ -147,9 +154,16 @@ CREATE TABLE resumes (
 
 1. Usuário solicita geração
 2. Backend chama n8n
+3. n8n otimiza resumo
 3. n8n gera HTML + PDF
 4. PDF salvo no S3
 5. Backend retorna URL segura
+
+
+### Fluxo 4 — Call back em workflow_executions
+
+1. n8n é acionado 
+2. n8n registra call back via https 
 
 ---
 
