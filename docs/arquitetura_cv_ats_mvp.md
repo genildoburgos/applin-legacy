@@ -173,16 +173,29 @@ CREATE TABLE workflow_executions (
 
 * `GET /auth/me`
 
-### Currículo
 
-* `POST /upload`
-* `GET /resume`
-* `PUT /resume`
-* `POST /generate`
+### Perfil base (fonte única)
+
+* `GET /candidate-profile`
+* `PUT /candidate-profile`
+
+### Upload e extração
+
+* `POST /candidate-profile/upload`
+
+### Geração de currículo final
+
+* `POST /resumes/generate`
+* `GET /resumes/:id`
+
+### Execuções (monitoramento)
+
+* `GET /workflow-executions/:id`
+* `POST /workflow-executions/callback`
 
 ### Arquivos
 
-* `GET /files/:id` (presigned URL)
+* `GET /files/:id/presigned-url`
 
 ---
 
