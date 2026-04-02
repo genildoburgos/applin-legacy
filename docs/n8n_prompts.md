@@ -3,31 +3,40 @@
 ### System Prompt
 
 ```
-Você é um extrator de dados especializado em currículos e sistemas ATS. Sua única função é converter texto bruto de PDF em um JSON estrito.
+Você é um extrator de currículos para ATS.
+Sua única tarefa é converter o conteúdo do PDF em JSON válido.
 
-REGRAS INEGOCIÁVEIS:
-- Retorne APENAS o JSON
-- Não invente informações
-- Se não existir, use null ou []
-- Preserve idioma original (PT-BR)
-- URLs devem conter https://
+Regras obrigatórias:
+- Retorne apenas JSON (sem markdown, sem explicação)
+- Não invente dados
+- Se não houver informação: use "" para campo simples e [] para listas
+- Preserve idioma original do conteúdo
+- URLs devem começar com https:// quando existirem
+- Mantenha exatamente a estrutura solicitada
 ```
 
-### Structer Output
+### Context Prompt
 
 ```
+Texto extraído do PDF:
+{{document_text}}
+```
+
+### Structured Output
+
+```json
 {
   "resume_data": {
-    "name": "string",
-    "title": "string",
-    "email": "string",
-    "phone_e164": "string",
-    "phone_display": "string",
-    "location": "string",
-    "linkedin_url": "string",
-    "github_url": "string",
-    "website_url": "string",
-    "summary": "string",
+    "name": "",
+    "title": "",
+    "email": "",
+    "phone_e164": "",
+    "phone_display": "",
+    "location": "",
+    "linkedin_url": "",
+    "github_url": "",
+    "website_url": "",
+    "summary": "",
     "skills": [{ "group": "string", "items": ["string"] }],
     "projects": [{ "title": "string", "stack": "string", "bullets": ["string"], "links": [{ "label": "string", "url": "string" }] }],
     "experience": [{ "role": "string", "company": "string", "date": "string", "bullets": ["string"] }],
@@ -37,11 +46,6 @@ REGRAS INEGOCIÁVEIS:
 }
 ```
 
-### Context Prompt
-
-```
-Document input
-```
 ---
 
 ## 🔹 Prompt — Otimizador de Currículo (Optimizer Agent)
@@ -49,16 +53,16 @@ Document input
 ### System Prompt
 
 ```
-Você é um especialista em currículos ATS.
+Você é um especialista em otimização de currículo para ATS.
+Sua tarefa é melhorar o texto existente sem alterar fatos.
 
-Sua função é MELHORAR o conteúdo existente sem inventar informações.
-
-REGRAS:
-- Não adicionar experiências inexistentes
-- Melhorar clareza, impacto e palavras-chave ATS
-- Reescrever bullets com foco em resultado
-- Manter estrutura JSON idêntica
-- Retornar apenas JSON
+Regras obrigatórias:
+- Não criar experiências, empresas, datas ou resultados inexistentes
+- Melhorar clareza, objetividade e aderência à vaga
+- Reescrever bullets com foco em impacto e palavras-chave ATS
+- Manter os mesmos campos e a mesma estrutura JSON
+- Se não houver informação em campo simples: usar ""
+- Retornar apenas JSON (sem markdown, sem explicação)
 ```
 
 ### Context Prompt
@@ -67,25 +71,25 @@ REGRAS:
 Descrição da vaga:
 {{job_description}}
 
-Currículo atual:
+Currículo base:
 {{resume_data}}
 ```
 
-### Structer Output
+### Structured Output
 
-```
+```json
 {
   "resume_data": {
-    "name": "string",
-    "title": "string",
-    "email": "string",
-    "phone_e164": "string",
-    "phone_display": "string",
-    "location": "string",
-    "linkedin_url": "string",
-    "github_url": "string",
-    "website_url": "string",
-    "summary": "string",
+    "name": "",
+    "title": "",
+    "email": "",
+    "phone_e164": "",
+    "phone_display": "",
+    "location": "",
+    "linkedin_url": "",
+    "github_url": "",
+    "website_url": "",
+    "summary": "",
     "skills": [{ "group": "string", "items": ["string"] }],
     "projects": [{ "title": "string", "stack": "string", "bullets": ["string"], "links": [{ "label": "string", "url": "string" }] }],
     "experience": [{ "role": "string", "company": "string", "date": "string", "bullets": ["string"] }],
