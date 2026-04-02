@@ -134,36 +134,38 @@ CREATE TABLE workflow_executions (
 
 ### Fluxo 1 — Upload e Extração
 
-1. Usuário envia PDF
-2. Backend valida e envia para S3
-3. Backend chama n8n
-4. n8n extrai dados com IA
-5. Backend salva em `master_data`
+1. Usuário envia PDF bruto (com vaga opcional)
+2. Backend valida formato/tamanho e faz upload no S3
+3. Backend chama n8n (Workflow 1) com a URL do arquivo
+4. n8n extrai os dados com IA e envia callback para a API
+5. Backend salva o JSON intocado em `master_data`
 
 ---
 
-### Fluxo 2 — Edição
+### Fluxo 2 — Otimização ATS
 
-1. Frontend exibe dados
-2. Usuário edita
-3. Backend salva diretamente
+1. Após salvar `master_data`, se houver vaga, Backend chama n8n (Workflow 2)
+2. n8n recebe `master_data` + vaga e reescreve o currículo para ATS
+3. n8n envia callback para a API
+4. Backend salva a versão gerada na tabela `resume_variants`
 
 ---
 
-### Fluxo 3 — Geração de PDF
+### Fluxo 3 — Edição Humana
 
-1. Usuário solicita geração
-2. Backend chama n8n
-3. n8n otimiza resumo
-3. n8n gera HTML + PDF
-4. PDF salvo no S3
-5. Backend retorna URL segura
+1. Frontend exibe a `resume_variant` gerada
+2. Usuário revisa, compara e ajusta o conteúdo
+3. Usuário confirma em "Salvar/Gerar Currículo"
+4. Backend atualiza o JSON da `resume_variant`
 
 
-### Fluxo 4 — Call back em workflow_executions
+### Fluxo 4 — Fábrica de PDF
 
-1. n8n é acionado 
-2. n8n registra call back via https 
+1. Backend chama n8n (Workflow 3) com JSON revisado + `has_watermark`
+2. n8n injeta dados no template HTML
+3. n8n converte HTML para PDF (Gotenberg)
+4. n8n envia PDF ao S3 e faz callback final para a API
+5. Backend persiste a `pdf_url` e finaliza a execução
 
 ---
 
