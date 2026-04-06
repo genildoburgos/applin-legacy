@@ -1,8 +1,8 @@
 # Arquitetura de Currículos ATS — MVP Enxuto (V1)
 
 > **Status:** MVP validável com base sólida para evolução
-> **Data:** 2026-04-01
-> **Objetivo:** Reduzir complexidade mantendo S3 privado e processamento assíncrono com n8n
+> **Data:** 2026-04-06
+> **Objetivo:** Reduzir complexidade mantendo S3 privado, Dynamo Db e processamento assíncrono com n8n
 
 ---
 
@@ -31,7 +31,7 @@ Backend (NestJS)
    ↓
 n8n (IA + PDF)
    ↓
-S3 + PostgreSQL
+S3 + DynamoDB
 ```
 
 ### Responsabilidades
@@ -54,55 +54,62 @@ S3 + PostgreSQL
 ### Backend
 
 * NestJS
-* Prisma
-* PostgreSQL
+* AWS SDK v3 (DynamoDB Client)
+* DynamoDB (NoSQL)
 
 ### Infra
 
-* Docker
-* n8n
-* S3
+* Docker (n8n local)
+* AWS DynamoDB (Banco de Dados On-Demand)
+* AWS S3 (Armazenamento Privado)
+* Terraform (IaC)
 
 ---
 
-## 5) Modelo de Dados (Simplificado)
+## 5) Modelo de Dados (DynamoDB Multi-Table Design)
 
-```sql
-CREATE TABLE users (
-  id UUID PRIMARY KEY,
-  email TEXT UNIQUE,
-  password_hash TEXT,
-  created_at TIMESTAMP
-);
+Como utilizamos um banco NoSQL, a modelagem utiliza Tabelas Separadas com Índices Secundários Globais (GSIs) para buscas rápidas.
 
-CREATE TABLE candidate_profiles (
-  id UUID PRIMARY KEY,
-  user_id UUID REFERENCES users(id),
-  name TEXT,
-  original_pdf_url TEXT,
-  master_data JSONB,
-  created_at TIMESTAMP
-);
+### Tabela: users
 
-CREATE TABLE resumes (
-  id UUID PRIMARY KEY,
-  candidate_id UUID REFERENCES candidate_profiles(id),
-  data JSONB,
-  pdf_url TEXT,
-  created_at TIMESTAMP
-);
+* PK (Partition Key): id (String - UUID)
+* GSI (EmailIndex): email (Permite buscar usuário pelo e-mail no login)
+* Atributos: password_hash, created_at
 
-CREATE TABLE workflow_executions (
-  id UUID PRIMARY KEY,
-  candidate_id UUID REFERENCES candidate_profiles(id),
-  workflow_id TEXT,
-  n8n_execution_id TEXT,
-  status TEXT, -- RUNNING | SUCCESS | ERROR | CANCELLED
-  error_message TEXT,
-  started_at TIMESTAMP,
-  finished_at TIMESTAMP
-)
-```
+### Tabela: candidate_profiles
+
+* PK (Partition Key): id (String - UUID)
+* GSI (UserIndex): user_id (Permite buscar o perfil atrelado a um usuário)
+* Atributos: name, original_pdf_url, master_data (Map/JSON), created_at
+
+### Tabela: resumes
+
+* PK (Partition Key): id (String - UUID)
+* GSI (CandidateIndex): candidate_id (Permite buscar todos os currículos de um candidato)
+* Atributos: data (Map/JSON), pdf_url, created_at
+
+### Tabela: workflow_executions
+
+* PK (Partition Key): id (String - UUID)
+* GSI (CandidateStartedAtIndex): candidate_id (Busca execuções por candidato)
+* GSI (N8nExecutionIndex): n8n_execution_id (Busca pelo ID do webhook do n8n)
+* Atributos: workflow_id, status, error_message, started_at, finished_at
+
+### 5.1) Estratégia de Relacionamento: Application-Side Joins (NestJS)
+
+Devido à ausência de JOINs nativos no DynamoDB e à adoção do Multi-Table Design, a agregação de dados será feita na camada de aplicação (Backend).
+
+Como funciona o fluxo de leitura:
+
+1. O Frontend solicita os dados completos do dashboard do usuário.
+2. O NestJS dispara consultas paralelas ao DynamoDB utilizando Promise.all().
+3. Exemplo de execução concorrente:
+   * Query 1: Busca o user na tabela users.
+   * Query 2: Busca o candidate_profile no GSI UserIndex.
+   * Query 3: Busca os resumes no GSI CandidateIndex.
+4. O NestJS faz o merge desses objetos em memória e devolve um payload unificado (JSON) para o Frontend.
+
+Vantagem: Mantém a flexibilidade do esquema de dados para o MVP e isola a complexidade das consultas dentro dos Services do NestJS.
 
 ---
 
@@ -147,21 +154,21 @@ CREATE TABLE workflow_executions (
 1. Após salvar `master_data`, se houver vaga, Backend chama n8n (Workflow 2)
 2. n8n recebe `master_data` + vaga e reescreve o currículo para ATS
 3. n8n envia callback para a API
-4. Backend salva a versão gerada na tabela `resume_variants`
+4. Backend salva a versão gerada na tabela `resumes`
 
 ---
 
 ### Fluxo 3 — Edição Humana
 
-1. Frontend exibe a `resume_variant` gerada
+1. Frontend exibe o `resume` gerado
 2. Usuário revisa, compara e ajusta o conteúdo
 3. Usuário confirma em "Salvar/Gerar Currículo"
-4. Backend atualiza o JSON da `resume_variant`
+4. Backend atualiza o JSON do `resume`
 
 
 ### Fluxo 4 — Fábrica de PDF
 
-1. Backend chama n8n (Workflow 3) com JSON revisado + `has_watermark`
+1. Backend chama n8n (Workflow 3) com JSON revisado
 2. n8n injeta dados no template HTML
 3. n8n converte HTML para PDF (Gotenberg)
 4. n8n envia PDF ao S3 e faz callback final para a API
