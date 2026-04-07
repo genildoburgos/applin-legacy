@@ -109,4 +109,19 @@ export class ResumesService {
 
     return item;
   }
+
+  async attachGeneratedPdfByCandidateId(
+    candidateId: string,
+    pdfKey: string,
+    pdfUrl: string,
+  ): Promise<ResumeEntity> {
+    const resumes = await this.findByCandidateId(candidateId);
+    if (resumes.length === 0) {
+      throw new NotFoundException(
+        `No resume found for candidate "${candidateId}"`,
+      );
+    }
+
+    return this.attachGeneratedPdf(resumes[0].id, pdfKey, pdfUrl);
+  }
 }

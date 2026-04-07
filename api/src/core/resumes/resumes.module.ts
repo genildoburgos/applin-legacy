@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { CandidateProfilesModule } from '../candidate-profiles/candidate-profiles.module';
 import { DynamoDBModule } from '../database/dynamodb.module';
 import { N8nOrchestrationModule } from '../orchestration/n8n-orchestration.module';
@@ -10,7 +10,7 @@ import { ResumesService } from './resumes.service';
   imports: [
     DynamoDBModule,
     CandidateProfilesModule,
-    WorkflowExecutionsModule,
+    forwardRef(() => WorkflowExecutionsModule),
     N8nOrchestrationModule,
   ],
   controllers: [ResumesController],

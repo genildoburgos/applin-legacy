@@ -7,12 +7,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
-
-interface AuthPayload {
-  sub: string; // O ID do usuário geralmente está em 'sub'
-  email: string;
-  // ...outras propriedades do seu payload
-}
+import { AuthPayload } from './auth-payload.interface';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -34,6 +29,8 @@ export class AuthGuard implements CanActivate {
 
       request.user = {
         id: payload.sub,
+        email: payload.username,
+        nome: payload.nome,
       };
     } catch {
       throw new UnauthorizedException();

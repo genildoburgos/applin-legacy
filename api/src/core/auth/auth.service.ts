@@ -5,6 +5,13 @@ import * as bcrypt from 'bcryptjs';
 import { LoginDto } from './dto/login.dto';
 import { AuthPayload } from './guard/auth-payload.interface';
 
+interface AuthUserRecord {
+  id: string;
+  email: string;
+  nome?: string;
+  senha: string;
+}
+
 @Injectable()
 export class AuthService {
 
@@ -14,7 +21,9 @@ export class AuthService {
   ) {}
 
   async login(loginDto: LoginDto): Promise<{ access_token: string }> {
-    const user = await this.usersService.findOneByEmail(loginDto.email);
+    const user = (await this.usersService.findOneByEmail(
+      loginDto.email,
+    )) as AuthUserRecord | undefined;
 
     if (!user) {
       throw new UnauthorizedException('Credenciais inválidas');
@@ -33,6 +42,22 @@ export class AuthService {
 
     return {
       access_token: this.jwtService.sign(payload),
+    };
+  }
+
+  async me(userId: string): Promise<{ id: string; email: string; nome?: string }> {
+    const user = (await this.usersService.findOneById(userId)) as
+      | AuthUserRecord
+      | undefined;
+
+    if (!user) {
+      throw new UnauthorizedException('Usuário não encontrado');
+    }
+
+    return {
+      id: user.id,
+      email: user.email,
+      nome: user.nome,
     };
   }
 }

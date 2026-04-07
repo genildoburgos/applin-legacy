@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, forwardRef } from '@nestjs/common';
 import {
   DynamoDBDocumentClient,
   GetCommand,
@@ -8,7 +8,11 @@ import {
 import { v4 as uuidv4 } from 'uuid';
 import { CreateWorkflowExecutionDto } from './dto/create-workflow-execution.dto';
 import { WorkflowCallbackDto } from './dto/workflow-callback.dto';
-import { WorkflowExecutionEntity } from './entities/workflow-execution.entity';
+import {
+  WorkflowExecutionEntity,
+  WorkflowExecutionStatus,
+} from './entities/workflow-execution.entity';
+import { ResumesService } from '../resumes/resumes.service';
 
 @Injectable()
 export class WorkflowExecutionsService {
@@ -19,6 +23,8 @@ export class WorkflowExecutionsService {
   constructor(
     @Inject('DYNAMO_CLIENT')
     private readonly dynamoClient: DynamoDBDocumentClient,
+    @Inject(forwardRef(() => ResumesService))
+    private readonly resumesService: ResumesService,
   ) {}
 
   async create(
@@ -63,19 +69,27 @@ export class WorkflowExecutionsService {
   async upsertFromCallback(
     dto: WorkflowCallbackDto,
   ): Promise<WorkflowExecutionEntity> {
-    const existing = await this.findByN8nExecutionId(dto.n8nExecutionId);
+    const normalized = this.normalizeCallback(dto);
+    const existing = await this.findByN8nExecutionId(normalized.n8nExecutionId);
     const now = Date.now();
+
+    if (existing && !this.canTransition(existing.status, normalized.status)) {
+      return existing;
+    }
 
     const item: WorkflowExecutionEntity = {
       id: existing?.id ?? uuidv4(),
-      workflowId: dto.workflowId,
-      candidateId: dto.candidateId,
-      n8nExecutionId: dto.n8nExecutionId,
-      status: dto.status,
-      errorMessage: dto.errorMessage ?? existing?.errorMessage,
+      workflowId: normalized.workflowId,
+      candidateId: normalized.candidateId,
+      n8nExecutionId: normalized.n8nExecutionId,
+      status: normalized.status,
+      errorMessage: normalized.errorMessage ?? existing?.errorMessage,
       startedAt: existing?.startedAt ?? now,
-      finishedAt: dto.status === 'finished' || dto.status === 'error' ? now : undefined,
-      result: dto.result ?? existing?.result,
+      finishedAt:
+        normalized.status === 'finished' || normalized.status === 'error'
+          ? existing?.finishedAt ?? now
+          : existing?.finishedAt,
+      result: normalized.result ?? existing?.result,
       expiresAt:
         existing?.expiresAt ??
         Math.floor((now + this.ttlDays * 24 * 60 * 60 * 1000) / 1000),
@@ -87,6 +101,25 @@ export class WorkflowExecutionsService {
         Item: item,
       }),
     );
+
+    if (normalized.status === 'finished' && normalized.pdfUrl) {
+      const pdfKey = this.extractS3Key(normalized.pdfUrl);
+      if (pdfKey) {
+        if (normalized.resumeId) {
+          await this.resumesService.attachGeneratedPdf(
+            normalized.resumeId,
+            pdfKey,
+            normalized.pdfUrl,
+          );
+        } else {
+          await this.resumesService.attachGeneratedPdfByCandidateId(
+            normalized.candidateId,
+            pdfKey,
+            normalized.pdfUrl,
+          );
+        }
+      }
+    }
 
     return item;
   }
@@ -127,5 +160,66 @@ export class WorkflowExecutionsService {
     );
 
     return (result.Items ?? []) as WorkflowExecutionEntity[];
+  }
+
+  private normalizeCallback(dto: WorkflowCallbackDto): {
+    workflowId: string;
+    candidateId: string;
+    n8nExecutionId: string;
+    status: WorkflowExecutionStatus;
+    errorMessage?: string;
+    result?: Record<string, unknown>;
+    pdfUrl?: string;
+    resumeId?: string;
+  } {
+    const workflowId = dto.workflowId ?? dto.workflow_id ?? 'unknown-workflow';
+    const candidateId = dto.candidateId ?? dto.candidate_id;
+    const n8nExecutionId = dto.n8nExecutionId ?? dto.n8n_execution_id;
+
+    if (!candidateId || !n8nExecutionId) {
+      throw new NotFoundException(
+        'candidateId and n8nExecutionId are required in callback payload',
+      );
+    }
+
+    return {
+      workflowId,
+      candidateId,
+      n8nExecutionId,
+      status: dto.status,
+      errorMessage: dto.errorMessage,
+      result: dto.result,
+      pdfUrl: dto.pdfUrl ?? dto.pdf_url,
+      resumeId: dto.resumeId ?? dto.resume_id,
+    };
+  }
+
+  private canTransition(
+    current: WorkflowExecutionStatus,
+    next: WorkflowExecutionStatus,
+  ): boolean {
+    const order: Record<WorkflowExecutionStatus, number> = {
+      started: 0,
+      processing: 1,
+      finished: 2,
+      error: 2,
+    };
+
+    if (current === next) {
+      return false;
+    }
+
+    return order[next] >= order[current];
+  }
+
+  private extractS3Key(url: string): string | null {
+    try {
+      const parsed = new URL(url);
+      return parsed.pathname.startsWith('/')
+        ? parsed.pathname.slice(1)
+        : parsed.pathname;
+    } catch {
+      return null;
+    }
   }
 }
