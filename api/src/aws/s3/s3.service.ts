@@ -1,7 +1,13 @@
 /* eslint-disable */
 import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { S3Client, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
+import {
+    DeleteObjectCommand,
+    GetObjectCommand,
+    PutObjectCommand,
+    S3Client,
+} from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { v4 as uuidv4 } from "uuid";
 
 @Injectable()
@@ -46,6 +52,38 @@ export class S3Service{
         } catch (error){
             console.error('Error uploading file to S3:', error);
             throw new InternalServerErrorException('Error uploading file');
+        }
+    }
+
+    async uploadFileWithKey(file: Express.Multer.File, key: string): Promise<{ url: string, key: string }> {
+        const command = new PutObjectCommand({
+            Bucket: this.bucketName,
+            Key: key,
+            Body: file.buffer,
+            ContentType: file.mimetype,
+        });
+
+        try {
+            await this.s3Client.send(command);
+            const fileUrl = `https://${this.bucketName}.s3.${this.region}.amazonaws.com/${key}`;
+            return { url: fileUrl, key };
+        } catch (error) {
+            console.error('Error uploading file to S3:', error);
+            throw new InternalServerErrorException('Error uploading file');
+        }
+    }
+
+    async getPresignedDownloadUrl(key: string, expiresInSeconds: number = 900): Promise<string> {
+        const command = new GetObjectCommand({
+            Bucket: this.bucketName,
+            Key: key,
+        });
+
+        try {
+            return await getSignedUrl(this.s3Client, command, { expiresIn: expiresInSeconds });
+        } catch (error) {
+            console.error('Error generating presigned url:', error);
+            throw new InternalServerErrorException('Error generating file access URL');
         }
     }
 

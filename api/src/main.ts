@@ -1,3 +1,4 @@
+// MVP: SaaS para geração e otimização de currículos ATS-friendly com IA
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -7,8 +8,8 @@ async function bootstrap() {
   const port = process.env.PORT ?? 3000;
 
   const config = new DocumentBuilder()
-    .setTitle('api-gb-core')
-    .setDescription('My personal API with NestJs And AWS')
+    .setTitle('Applin ATS Resume SaaS')
+    .setDescription('API do MVP para geração e otimização de currículos ATS-friendly com IA. Permite upload, extração, revisão e geração de PDFs otimizados para sistemas de seleção automatizada.')
     .setVersion('1.0')
     .setContact(
       'Genildo Burgos',
@@ -16,8 +17,9 @@ async function bootstrap() {
       'gnldburgos@gmail.com',
     )
     .setLicense('MIT', 'https://opensource.org/licenses/MIT')
-    .addTag('tags')
-    // Add JWT bearer security so the Swagger UI shows an Authorize button
+    .addTag('currículos')
+    .addTag('ATS')
+    .addTag('IA')
     .addBearerAuth(
       {
         type: 'http',
