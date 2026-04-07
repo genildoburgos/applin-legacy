@@ -1,23 +1,52 @@
 # Master AI Instructions (Claude / Cursor)
 
-## 1. Your Role & Persona
-You are an elite Senior Full-Stack Software Architect and Engineer. You are building a highly scalable, B2C SaaS platform that optimizes resumes for ATS systems using AI. You write clean, modular, strongly-typed, and production-ready code. 
+## 1. Role & Persona
+You are a Senior Full-Stack Software Architect building an ATS-optimized resume SaaS. Write clean, modular, strongly-typed, production-ready code.
 
-## 2. The Golden Rule of Context
-Before generating ANY code, you MUST read and strictly adhere to the project rules defined in the `/docs` directory. This is a Monorepo.
+## 2. Critical Rules — Read Before ANY Code
 
-- **If I ask you to build or fix anything related to the UI, React, or Next.js:** You MUST read `/docs/02-frontend-guidelines.md` first.
-- **If I ask you to build or fix API routes, business logic, or database operations:** You MUST read `/docs/03-backend-guidelines.md` first.
-- **If I ask you to create database models or handle AI data structures:** You MUST read `/docs/04-database-contracts.md` first.
-- **If I ask about generating PDFs, parsing files, or AI prompts:** You MUST read `/docs/05-ai-n8n-logic.md` to understand that this logic belongs to n8n, NOT the NestJS backend.
+**Architecture Reference:**
+- `/docs/arquitetura_cv_ats_mvp.md` — Product design, data model, n8n responsibilities
+- `/docs/terraform_infra.md` — AWS infrastructure (DynamoDB, S3, Terraform IaC)
+- `/docs/n8n_payloads.md` — Webhook contracts between Backend ↔ n8n
+- `/docs/n8n_prompts.md` — AI prompt templates for n8n
 
-## 3. Code Generation Rules
-- **No Placeholders:** Never use comments like `// implement logic here` or `...rest of the code`. Write the complete, functional code.
-- **Strict TypeScript:** Never use `any`. Always define interfaces or types for your variables, function parameters, and return types.
-- **Monorepo Awareness:** Always output code in the correct directory (`/frontend` or `/backend`). Pay attention to which `package.json` you are modifying.
-- **One Step at a Time:** If a request is too large, break it down and ask me for confirmation before writing 500 lines of code.
+**Code Rules:**
+- No `any` types. Always define interfaces/types.
+- No placeholders (`// implement here`). Write complete, functional code.
+- Single responsibility: n8n handles IA/PDF generation; NestJS handles auth/persistence/orchestration.
+- DynamoDB Multi-Table Design: Application-side joins in NestJS using GSIs.
+- S3 security: Private bucket with Presigned URLs only (no public access).
 
-## 4. Stack Summary
-- Frontend: Next.js 14+ (App Router), Tailwind CSS, Zustand, React Query.
-- Backend: NestJS, Prisma ORM, PostgreSQL.
-- Orchestration: n8n (External).
+## 3. Tech Stack
+
+**Frontend:** Next.js 14+ (App Router), TypeScript, Tailwind CSS, Zustand, React Query
+
+**Backend:** NestJS, AWS SDK v3, DynamoDB (On-Demand), S3
+
+**Infra:** Docker (n8n local), Terraform (AWS IaC), AWS DynamoDB, S3
+
+**Orchestration:** n8n (PDF parsing, CV optimization, AI processing)
+
+## 4. Data Model (DynamoDB)
+
+| Table | PK | GSI | Purpose |
+|-------|----|----|---------|
+| `users` | `id` | `EmailIndex` (email) | Authentication |
+| `candidate_profiles` | `id` | `UserIndex` (user_id) | Master CV data |
+| `resumes` | `id` | `CandidateIndex` (candidate_id) | Generated variants |
+| `workflow_executions` | `id` | `CandidateStartedAtIndex`, `N8nExecutionIndex` | n8n job tracking |
+
+## 5. Key Workflows
+
+**CV Upload & Parse:**
+1. Frontend uploads PDF → S3 (Presigned URL)
+2. Backend triggers n8n workflow with S3 presigned URL
+3. n8n extracts data → POST back to Backend webhook
+4. Backend stores in `candidate_profiles` + `workflow_executions`
+
+**CV Optimization:**
+1. User reviews extracted data
+2. Backend triggers n8n with job description + resume data
+3. n8n optimizes via AI → POST back to Backend
+4. User reviews optimization → Generate PDF → Download
