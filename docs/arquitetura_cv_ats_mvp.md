@@ -215,6 +215,11 @@ Vantagem: Mantém a flexibilidade do esquema de dados para o MVP e isola a compl
 * Upload apenas PDF
 * Limite de 5MB
 
+### Estratégia de módulos de storage
+
+* `storage/files` é o módulo oficial para documentos do MVP (CV e PDF final)
+* `storage/images` permanece como legado/suporte e não deve receber novas features de currículo
+
 ---
 
 ## 10) Fora do Escopo (Por Agora)

@@ -57,7 +57,7 @@ Caminho: `api/`
 
 ### Variaveis de ambiente (API)
 
-Exemplo de variaveis esperadas:
+Obrigatorias para rodar o MVP local:
 
 - `PORT`
 - `JWT_SECRET`
@@ -65,16 +65,21 @@ Exemplo de variaveis esperadas:
 - `PROVIDER_BUCKET`
 - `PROVIDER_ACCESS_KEY_ID`
 - `PROVIDER_SECRET_ACCESS_KEY`
-- `AWS_SESSION_TOKEN` (quando aplicavel)
+- `TABLE_USERS`
 - `TABLE_CANDIDATE_PROFILES`
 - `TABLE_RESUMES`
 - `TABLE_WORKFLOW_EXECUTIONS`
-- `WORKFLOW_EXECUTION_TTL_DAYS`
 - `N8N_WORKFLOW_EXTRACT_URL`
 - `N8N_WORKFLOW_OPTIMIZE_URL`
 - `N8N_WORKFLOW_GENERATE_PDF_URL`
-- `N8N_TRIGGER_TOKEN`
 - `N8N_CALLBACK_TOKEN`
+
+Opcionais:
+
+- `PORT`
+- `AWS_SESSION_TOKEN` (quando aplicavel)
+- `WORKFLOW_EXECUTION_TTL_DAYS` (default: 180)
+- `N8N_TRIGGER_TOKEN`
 
 ## Infraestrutura (Terraform)
 
@@ -111,6 +116,7 @@ No diretorio `infra/terraform`:
 
 ## Endpoints-chave do MVP
 
+- `GET /auth/me`
 - `GET /candidate-profile`
 - `PUT /candidate-profile`
 - `POST /candidate-profile/upload`
@@ -120,6 +126,13 @@ No diretorio `infra/terraform`:
 - `POST /workflow-executions/callback`
 - `GET /files/:id/presigned-url`
 - `GET /dashboard`
+
+## Estrategia de armazenamento (`images` vs `files`)
+
+- `storage/files` e o modulo oficial para documentos do MVP (CV e PDF final).
+- `storage/images` permanece como legado e suporte para uploads de imagem.
+- Novas funcionalidades de curriculo devem usar apenas `storage/files`.
+- Remocao de `storage/images` fica para uma fase futura de deprecacao.
 
 ## Documentacao complementar
 
