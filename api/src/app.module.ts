@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AiModule } from './ai/ai.module';
 import { UsersModule } from './core/users/users.module';
 import { ConfigModule } from '@nestjs/config';
 import { DynamoDBModule } from './core/database/dynamodb.module';
@@ -16,6 +17,7 @@ import { DashboardModule } from './core/dashboard/dashboard.module';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    AiModule,
     UsersModule,
     DynamoDBModule,
     AuthModule,
