@@ -73,6 +73,28 @@ export class S3Service{
         }
     }
 
+    async uploadBufferWithKey(
+        buffer: Buffer,
+        key: string,
+        contentType: string,
+    ): Promise<{ url: string, key: string }> {
+        const command = new PutObjectCommand({
+            Bucket: this.bucketName,
+            Key: key,
+            Body: buffer,
+            ContentType: contentType,
+        });
+
+        try {
+            await this.s3Client.send(command);
+            const fileUrl = `https://${this.bucketName}.s3.${this.region}.amazonaws.com/${key}`;
+            return { url: fileUrl, key };
+        } catch (error) {
+            console.error('Error uploading file to S3:', error);
+            throw new InternalServerErrorException('Error uploading file');
+        }
+    }
+
     async getPresignedDownloadUrl(key: string, expiresInSeconds: number = 900): Promise<string> {
         const command = new GetObjectCommand({
             Bucket: this.bucketName,
