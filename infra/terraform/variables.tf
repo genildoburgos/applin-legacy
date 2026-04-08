@@ -45,12 +45,6 @@ variable "table_resumes" {
   default     = "applin-resumes-dev"
 }
 
-variable "table_workflow_executions" {
-  description = "Nome da tabela de execuções de workflow (n8n)"
-  type        = string
-  default     = "applin-workflow-executions-dev"
-}
-
 variable "enable_dynamodb_pitr" {
   description = "Habilita Point-in-Time Recovery nas tabelas DynamoDB (aumenta custo)"
   type        = bool
@@ -67,29 +61,5 @@ variable "s3_noncurrent_version_expiration_days" {
   description = "Dias para expirar versões antigas de objetos quando versionamento estiver habilitado"
   type        = number
   default     = 90
-}
-
-variable "workflow_execution_ttl_days" {
-  description = "Dias para expiração automática de registros operacionais em workflow_executions"
-  type        = number
-  default     = 180
-}
-
-variable "n8n_workflow_extract_url" {
-  description = "Webhook URL do n8n para extração de CV"
-  type        = string
-  default     = ""
-}
-
-variable "n8n_workflow_optimize_url" {
-  description = "Webhook URL do n8n para otimização ATS"
-  type        = string
-  default     = ""
-}
-
-variable "n8n_workflow_generate_pdf_url" {
-  description = "Webhook URL do n8n para geração de PDF"
-  type        = string
-  default     = ""
 }
 
