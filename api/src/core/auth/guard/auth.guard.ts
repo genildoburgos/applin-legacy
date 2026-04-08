@@ -27,6 +27,10 @@ export class AuthGuard implements CanActivate {
         secret: this.configService.get<string>('JWT_SECRET'),
       });
 
+      if (!payload.sub || !payload.username) {
+        throw new UnauthorizedException();
+      }
+
       request.user = {
         id: payload.sub,
         email: payload.username,

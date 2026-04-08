@@ -1,7 +1,13 @@
 import { Body, Controller, Get, Req, Post, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
-import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBody,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { AuthGuard } from './guard/auth.guard';
 import type { Request } from 'express';
 
@@ -24,6 +30,7 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(AuthGuard)
+  @ApiBearerAuth('JWT')
   @ApiOperation({ summary: 'Return authenticated user profile' })
   @ApiResponse({ status: 200, description: 'Authenticated user data' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
