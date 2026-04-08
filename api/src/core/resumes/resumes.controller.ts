@@ -91,13 +91,6 @@ export class ResumesController {
     }
 
     const resumeData = dto.resumeData ?? profile.masterData ?? {};
-    const workflowId = dto.jobDescription ? 'optimize-ats' : 'generate-pdf';
-
-    /*
-     * Fluxo legado: este endpoint antes criava workflow_executions e disparava webhooks n8n
-     * (optimize-ats / generate-pdf) para processamento assíncrono com callback.
-     * Substituído por Agent Gemini in-process para otimização ATS.
-     */
 
     if (!dto.jobDescription) {
       throw new BadRequestException(
@@ -118,8 +111,6 @@ export class ResumesController {
     });
 
     return {
-      message: 'Workflow started',
-      workflowId,
       candidateId: profile.id,
       resumeId: resume.id,
       warnings: optimized.warnings,
