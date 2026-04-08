@@ -21,7 +21,7 @@ export class FilesService {
     source: 'resume' | 'candidate-profile' = 'resume',
   ): Promise<{ url: string }> {
     if (source === 'candidate-profile') {
-      const profile = await this.candidateProfilesService.getById(fileId);
+      const profile = await this.candidateProfilesService.getByUserId(userId);
 
       if (!profile || !profile.originalPdfKey) {
         throw new NotFoundException(`File not found for id "${fileId}"`);
