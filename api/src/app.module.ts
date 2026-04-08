@@ -7,7 +7,6 @@ import { AuthModule } from './core/auth/auth.module';
 import { AwsModule } from './aws/s3/aws.module';
 import { CandidateProfilesModule } from './core/candidate-profiles/candidate-profiles.module';
 import { ResumesModule } from './core/resumes/resumes.module';
-import { WorkflowExecutionsModule } from './core/workflow-executions/workflow-executions.module';
 import { FilesModule } from './storage/files/files.module';
 import { DashboardModule } from './core/dashboard/dashboard.module';
 
@@ -23,7 +22,6 @@ import { DashboardModule } from './core/dashboard/dashboard.module';
     AwsModule,
     CandidateProfilesModule,
     ResumesModule,
-    WorkflowExecutionsModule,
     FilesModule,
     DashboardModule,
   ],
