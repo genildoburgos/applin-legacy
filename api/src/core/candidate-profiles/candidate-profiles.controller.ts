@@ -3,6 +3,7 @@ import {
   BadRequestException,
   Controller,
   Get,
+  Logger,
   MaxFileSizeValidator,
   ParseFilePipe,
   Post,
@@ -22,24 +23,29 @@ import {
 } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request } from 'express';
-import { v4 as uuidv4 } from 'uuid';
 import { S3Service } from '../../aws/s3/s3.service';
+import { ExtractionAgentService } from '../../ai/extraction-agent.service';
+import { PdfTextExtractorService } from '../../ai/pdf-text-extractor.service';
 import { AuthGuard } from '../auth/guard/auth.guard';
-import { N8nOrchestrationService } from '../orchestration/n8n-orchestration.service';
-import { WorkflowExecutionsService } from '../workflow-executions/workflow-executions.service';
 import { UpsertCandidateProfileDto } from './dto/upsert-candidate-profile.dto';
 import { CandidateProfilesService } from './candidate-profiles.service';
+
+function isAiGeminiExtractEnabled(): boolean {
+  return String(process.env.AI_USE_GEMINI_EXTRACT).toLowerCase() === 'true';
+}
 
 @ApiTags('candidate-profile')
 @ApiBearerAuth('JWT')
 @UseGuards(AuthGuard)
 @Controller('candidate-profile')
 export class CandidateProfilesController {
+  private readonly logger = new Logger(CandidateProfilesController.name);
+
   constructor(
     private readonly candidateProfilesService: CandidateProfilesService,
     private readonly s3Service: S3Service,
-    private readonly workflowExecutionsService: WorkflowExecutionsService,
-    private readonly n8nOrchestrationService: N8nOrchestrationService,
+    private readonly pdfTextExtractor: PdfTextExtractorService,
+    private readonly extractionAgent: ExtractionAgentService,
   ) {}
 
   @Get()
@@ -93,27 +99,71 @@ export class CandidateProfilesController {
       upload.url,
     );
 
-    const n8nExecutionId = uuidv4();
-    const execution = await this.workflowExecutionsService.create({
+    /*
+     * Fluxo legado: este ponto antes registrava workflow_executions e disparava webhook n8n
+     * para processamento assíncrono de extração. Substituído por Agent Gemini in-process
+     * quando AI_USE_GEMINI_EXTRACT=true.
+     *
+     * const n8nExecutionId = uuidv4();
+     * const execution = await this.workflowExecutionsService.create({ ... });
+     * const fileUrl = await this.s3Service.getPresignedDownloadUrl(upload.key, 3600);
+     * await this.n8nOrchestrationService.triggerExtract({
+     *   candidate_id: profile.id,
+     *   execution_id: execution.id,
+     *   file_url: fileUrl,
+     * });
+     */
+
+    const baseResponse = {
+      message: 'CV uploaded successfully',
       candidateId: profile.id,
-      workflowId: 'extract-cv',
-      n8nExecutionId,
-      status: 'started',
-    });
-
-    const fileUrl = await this.s3Service.getPresignedDownloadUrl(upload.key, 3600);
-
-    await this.n8nOrchestrationService.triggerExtract({
-      candidate_id: profile.id,
-      execution_id: execution.id,
-      file_url: fileUrl,
-    });
-
-    return {
-      message: 'CV uploaded and extraction workflow started',
-      candidateId: profile.id,
-      executionId: execution.id,
-      n8nExecutionId,
+      key: upload.key,
     };
+
+    if (!isAiGeminiExtractEnabled()) {
+      return {
+        ...baseResponse,
+        extraction: 'skipped' as const,
+      };
+    }
+
+    try {
+      const documentText = await this.pdfTextExtractor.extractTextFromBuffer(
+        file.buffer,
+      );
+      const extracted = await this.extractionAgent.extractFromDocumentText({
+        candidateId: profile.id,
+        sourcePdfKey: upload.key,
+        documentText,
+      });
+      await this.candidateProfilesService.updateMasterDataByUserId(
+        userId,
+        extracted.resumeData,
+      );
+      return {
+        ...baseResponse,
+        extraction: 'ok' as const,
+        warnings: extracted.warnings,
+      };
+    } catch (err) {
+      if (err instanceof BadRequestException) {
+        throw err;
+      }
+      const extractionMessage =
+        err instanceof Error ? err.message : String(err);
+      this.logger.error(
+        JSON.stringify({
+          candidateId: profile.id,
+          operation: 'extract',
+          status: 'error',
+          message: extractionMessage,
+        }),
+      );
+      return {
+        ...baseResponse,
+        extraction: 'error' as const,
+        extractionMessage,
+      };
+    }
   }
 }

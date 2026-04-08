@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   DynamoDBDocumentClient,
   GetCommand,
@@ -93,6 +93,31 @@ export class CandidateProfilesService {
       originalPdfUrl: fileUrl,
       masterData: existing?.masterData,
       createdAt: existing?.createdAt ?? now,
+      updatedAt: now,
+    };
+
+    await this.dynamoClient.send(
+      new PutCommand({
+        TableName: this.tableName,
+        Item: item,
+      }),
+    );
+
+    return item;
+  }
+
+  async updateMasterDataByUserId(
+    userId: string,
+    masterData: Record<string, unknown>,
+  ): Promise<CandidateProfileEntity> {
+    const existing = await this.getByUserId(userId);
+    if (!existing) {
+      throw new NotFoundException('Candidate profile not found');
+    }
+    const now = Date.now();
+    const item: CandidateProfileEntity = {
+      ...existing,
+      masterData,
       updatedAt: now,
     };
 
