@@ -32,6 +32,7 @@ export class FilesController {
     @Param('id') id: string,
     @Query('source') source?: 'resume' | 'candidate-profile',
   ) {
-    return this.filesService.getPresignedUrl(req.user!.id, id, source);
+    const authUser = req.user as { id: string };
+    return this.filesService.getPresignedUrl(authUser.id, id, source);
   }
 }

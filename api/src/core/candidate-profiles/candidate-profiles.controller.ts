@@ -29,9 +29,15 @@ import { PdfTextExtractorService } from '../../ai/pdf-text-extractor.service';
 import { AuthGuard } from '../auth/guard/auth.guard';
 import { UpsertCandidateProfileDto } from './dto/upsert-candidate-profile.dto';
 import { CandidateProfilesService } from './candidate-profiles.service';
+import { Throttle } from '@nestjs/throttler';
 
 function isAiGeminiExtractEnabled(): boolean {
   return String(process.env.AI_USE_GEMINI_EXTRACT).toLowerCase() === 'true';
+}
+
+function isPdfByMagicBytes(buffer: Buffer): boolean {
+  const magic = Buffer.from('%PDF-');
+  return buffer.subarray(0, magic.length).equals(magic);
 }
 
 @ApiTags('candidate-profile')
@@ -52,7 +58,13 @@ export class CandidateProfilesController {
   @ApiOperation({ summary: 'Get authenticated user base profile' })
   @ApiResponse({ status: 200, description: 'Candidate profile loaded' })
   async getOwnProfile(@Req() req: Request) {
-    return this.candidateProfilesService.getByUserId(req.user!.id);
+    const authUser = req.user as { id: string };
+    const profile = await this.candidateProfilesService.getByUserId(authUser.id);
+    if (!profile) {
+      return null;
+    }
+    const { originalPdfKey, originalPdfUrl, ...sanitizedProfile } = profile;
+    return sanitizedProfile;
   }
 
   @Put()
@@ -62,10 +74,12 @@ export class CandidateProfilesController {
     @Req() req: Request,
     @Body() dto: UpsertCandidateProfileDto,
   ) {
-    return this.candidateProfilesService.upsertByUserId(req.user!.id, dto);
+    const authUser = req.user as { id: string };
+    return this.candidateProfilesService.upsertByUserId(authUser.id, dto);
   }
 
   @Post('upload')
+  @Throttle({ default: { limit: 6, ttl: 60000 } })
   @UseInterceptors(FileInterceptor('file'))
   @ApiOperation({ summary: 'Upload original CV PDF and start extraction workflow' })
   @ApiConsumes('multipart/form-data')
@@ -90,13 +104,16 @@ export class CandidateProfilesController {
     if (file.mimetype !== 'application/pdf') {
       throw new BadRequestException('Only PDF files are allowed');
     }
+    if (!isPdfByMagicBytes(file.buffer)) {
+      throw new BadRequestException('Invalid PDF binary signature');
+    }
 
-    const userId = req.user!.id;
+    const authUser = req.user as { id: string };
+    const userId = authUser.id;
     const upload = await this.s3Service.uploadFile(file, `candidate-profiles/${userId}`);
     const profile = await this.candidateProfilesService.attachOriginalFile(
       userId,
       upload.key,
-      upload.url,
     );
 
     /*
@@ -117,7 +134,6 @@ export class CandidateProfilesController {
     const baseResponse = {
       message: 'CV uploaded successfully',
       candidateId: profile.id,
-      key: upload.key,
     };
 
     if (!isAiGeminiExtractEnabled()) {
@@ -162,7 +178,8 @@ export class CandidateProfilesController {
       return {
         ...baseResponse,
         extraction: 'error' as const,
-        extractionMessage,
+        extractionMessage:
+          'Extraction failed. Please retry later or contact support.',
       };
     }
   }

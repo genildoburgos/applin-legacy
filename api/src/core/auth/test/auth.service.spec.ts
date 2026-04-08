@@ -6,6 +6,7 @@ import { JwtService } from '@nestjs/jwt';
 import { UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import { LoginDto } from '../dto/login.dto';
+import { UserRole } from '../../users/entities/user-role.enum';
 
 // Mock das dependências
 jest.mock('bcryptjs');
@@ -59,6 +60,7 @@ describe('AuthService', () => {
       nome: 'Test User',
       email: 'test@example.com',
       senha: 'hashed_password', // Senha "hasheada" que viria do DB
+      role: UserRole.USER,
     };
 
     it('should return an access token when credentials are valid', async () => {
@@ -79,6 +81,7 @@ describe('AuthService', () => {
         username: mockUser.email,
         sub: mockUser.id,
         nome: mockUser.nome,
+        role: UserRole.USER,
       };
       expect(mockJwtService.sign).toHaveBeenCalledWith(expectedPayload);
       

@@ -20,6 +20,7 @@ export class DashboardController {
   @ApiOperation({ summary: 'Get aggregated dashboard data for authenticated user' })
   @ApiResponse({ status: 200, description: 'Dashboard payload loaded' })
   getUserDashboard(@Req() req: Request) {
-    return this.dashboardService.getUserDashboard(req.user!.id);
+    const authUser = req.user as { id: string };
+    return this.dashboardService.getUserDashboard(authUser.id);
   }
 }

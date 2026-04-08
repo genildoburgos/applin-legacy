@@ -80,7 +80,6 @@ export class CandidateProfilesService {
   async attachOriginalFile(
     userId: string,
     fileKey: string,
-    fileUrl: string,
   ): Promise<CandidateProfileEntity> {
     const existing = await this.getByUserId(userId);
     const now = Date.now();
@@ -90,7 +89,6 @@ export class CandidateProfilesService {
       userId,
       name: existing?.name,
       originalPdfKey: fileKey,
-      originalPdfUrl: fileUrl,
       masterData: existing?.masterData,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,

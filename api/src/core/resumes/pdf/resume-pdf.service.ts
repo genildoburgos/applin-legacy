@@ -60,7 +60,7 @@ export class ResumePdfService {
       'application/pdf',
     );
 
-    await this.resumesService.attachGeneratedPdf(resume.id, upload.key, upload.url);
+    await this.resumesService.attachGeneratedPdf(resume.id, upload.key);
     const downloadUrl = await this.s3Service.getPresignedDownloadUrl(
       upload.key,
       expiresInSeconds,
@@ -68,8 +68,6 @@ export class ResumePdfService {
 
     return {
       resumeId: resume.id,
-      pdfKey: upload.key,
-      pdfUrl: upload.url,
       downloadUrl,
     };
   }

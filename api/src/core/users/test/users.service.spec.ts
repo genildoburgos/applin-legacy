@@ -1,10 +1,11 @@
 /* eslint-disable */
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersService } from '../users.service';
-import { DynamoDBDocumentClient, PutCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
+import { PutCommand, QueryCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
 import { CreateUserDto } from '../dto/create-user.dto';
 import * as bcrypt from 'bcryptjs';
 import { v4 as uuidv4 } from 'uuid';
+import { UserRole } from '../entities/user-role.enum';
 
 // Mock das dependências externas
 jest.mock('bcryptjs');
@@ -72,6 +73,7 @@ describe('UsersService', () => {
         nome: createUserDto.nome,
         email: createUserDto.email,
         senha: mockHashedPassword,
+        role: UserRole.USER,
       });
 
       // 3. Verifica o objeto retornado
@@ -79,6 +81,7 @@ describe('UsersService', () => {
         id: mockUserId,
         nome: createUserDto.nome,
         email: createUserDto.email,
+        role: UserRole.USER,
       });
       expect(result).not.toHaveProperty('senha');
     });
@@ -91,20 +94,28 @@ describe('UsersService', () => {
     it('should return an array of users without their passwords', async () => {
       // Arrange
       const mockUsersFromDb = [
-        { id: '1', nome: 'User One', email: 'one@test.com', senha: 'hash1' },
-        { id: '2', nome: 'User Two', email: 'two@test.com', senha: 'hash2' },
+        { id: '1', nome: 'User One', email: 'one@test.com', senha: 'hash1', role: UserRole.USER },
+        { id: '2', nome: 'User Two', email: 'two@test.com', senha: 'hash2', role: UserRole.ADMIN },
       ];
-      mockDynamoClient.send.mockResolvedValue({ Items: mockUsersFromDb });
+      mockDynamoClient.send.mockResolvedValue({
+        Items: mockUsersFromDb,
+        LastEvaluatedKey: { id: '2' },
+      });
       
       // Act
       const result = await service.findAll();
 
       // Assert
       expect(mockDynamoClient.send).toHaveBeenCalled();
-      expect(result).toHaveLength(2);
-      expect(result[0]).toEqual({ id: '1', nome: 'User One', email: 'one@test.com' });
-      expect(result[0]).not.toHaveProperty('senha');
-      expect(result[1]).not.toHaveProperty('senha');
+      expect(result.items).toHaveLength(2);
+      expect(result.items[0]).toEqual({
+        id: '1',
+        nome: 'User One',
+        email: 'one@test.com',
+        role: UserRole.USER,
+      });
+      expect(result.items[0]).not.toHaveProperty('senha');
+      expect(result.nextCursor).toBe('2');
     });
 
     it('should return an empty array if no users are found', async () => {
@@ -115,7 +126,7 @@ describe('UsersService', () => {
       const result = await service.findAll();
 
       // Assert
-      expect(result).toEqual([]);
+      expect(result).toEqual({ items: [], nextCursor: null });
     });
   });
 
@@ -134,9 +145,9 @@ describe('UsersService', () => {
       const result = await service.findOneByEmail(email);
 
       // Assert
-      const scanCommand = (mockDynamoClient.send.mock.calls[0][0] as ScanCommand).input;
-      expect(scanCommand.FilterExpression).toBe('email = :email');
-      expect(scanCommand.ExpressionAttributeValues).toEqual({ ':email': email });
+      const queryCommand = (mockDynamoClient.send.mock.calls[0][0] as QueryCommand).input;
+      expect(queryCommand.KeyConditionExpression).toBe('email = :email');
+      expect(queryCommand.ExpressionAttributeValues).toEqual({ ':email': email });
       expect(result).toEqual(mockUserFromDb);
     });
 

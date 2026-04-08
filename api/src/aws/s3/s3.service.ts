@@ -1,5 +1,5 @@
 /* eslint-disable */
-import { Injectable, InternalServerErrorException } from "@nestjs/common";
+import { Injectable, InternalServerErrorException, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import {
     DeleteObjectCommand,
@@ -15,6 +15,7 @@ export class S3Service{
     private readonly s3Client: S3Client;
     private readonly bucketName: string | undefined;
     private readonly region: string;
+    private readonly logger = new Logger(S3Service.name);
 
     constructor(private readonly configService: ConfigService) {
         this.region = this.configService.getOrThrow<string>('AWS_REGION');
@@ -50,7 +51,7 @@ export class S3Service{
             const fileUrl = `https://${this.bucketName}.s3.${this.region}.amazonaws.com/${key}`;
             return { url: fileUrl, key };
         } catch (error){
-            console.error('Error uploading file to S3:', error);
+            this.logger.error('Error uploading file to S3');
             throw new InternalServerErrorException('Error uploading file');
         }
     }
@@ -68,7 +69,7 @@ export class S3Service{
             const fileUrl = `https://${this.bucketName}.s3.${this.region}.amazonaws.com/${key}`;
             return { url: fileUrl, key };
         } catch (error) {
-            console.error('Error uploading file to S3:', error);
+            this.logger.error('Error uploading file to S3');
             throw new InternalServerErrorException('Error uploading file');
         }
     }
@@ -90,21 +91,22 @@ export class S3Service{
             const fileUrl = `https://${this.bucketName}.s3.${this.region}.amazonaws.com/${key}`;
             return { url: fileUrl, key };
         } catch (error) {
-            console.error('Error uploading file to S3:', error);
+            this.logger.error('Error uploading file to S3');
             throw new InternalServerErrorException('Error uploading file');
         }
     }
 
     async getPresignedDownloadUrl(key: string, expiresInSeconds: number = 900): Promise<string> {
+        const safeExpires = Math.min(Math.max(expiresInSeconds, 60), 3600);
         const command = new GetObjectCommand({
             Bucket: this.bucketName,
             Key: key,
         });
 
         try {
-            return await getSignedUrl(this.s3Client, command, { expiresIn: expiresInSeconds });
+            return await getSignedUrl(this.s3Client, command, { expiresIn: safeExpires });
         } catch (error) {
-            console.error('Error generating presigned url:', error);
+            this.logger.error('Error generating presigned url');
             throw new InternalServerErrorException('Error generating file access URL');
         }
     }
@@ -118,7 +120,7 @@ export class S3Service{
         try {
             await this.s3Client.send(command);
         } catch (error) {
-            console.error('Error deleting file from S3:', error);
+            this.logger.error('Error deleting file from S3');
             throw new InternalServerErrorException('Error deleting file');
         }
     }

@@ -6,18 +6,24 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
+import { UsersService } from '../../users/users.service';
+import { UserRole } from '../../users/entities/user-role.enum';
+import { ROLES_KEY } from '../roles.decorator';
 
 interface UserPayload {
-  roles?: string[];
-  role?: string;
+  id?: string;
+  role?: UserRole;
 }
 
 @Injectable()
 export class RolesGuard implements CanActivate {
-  constructor(private readonly reflector: Reflector) {}
+  constructor(
+    private readonly reflector: Reflector,
+    private readonly usersService: UsersService,
+  ) {}
 
-  canActivate(context: ExecutionContext): boolean {
-    const requiredRoles = this.reflector.getAllAndOverride<string[]>('roles', [
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const requiredRoles = this.reflector.getAllAndOverride<string[]>(ROLES_KEY, [
       context.getHandler(),
       context.getClass(),
     ]);
@@ -29,20 +35,19 @@ export class RolesGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<Request>();
     const user = request.user as UserPayload | undefined;
 
-    if (!user) {
+    if (!user?.id) {
       throw new ForbiddenException('User not found in request');
     }
 
-    const userRoles: string[] = Array.isArray(user.roles)
-      ? user.roles
-      : user.role
-        ? [user.role]
-        : [];
+    const userRecord = await this.usersService.findOneById(user.id);
+    const persistedRole =
+      (userRecord?.role as UserRole | undefined) ?? user.role ?? UserRole.USER;
 
-    if (!userRoles.some((role) => requiredRoles.includes(role))) {
+    if (!requiredRoles.includes(persistedRole)) {
       throw new ForbiddenException('Access denied: insufficient role');
     }
 
+    request.user = { ...request.user, role: persistedRole };
     return true;
   }
 }

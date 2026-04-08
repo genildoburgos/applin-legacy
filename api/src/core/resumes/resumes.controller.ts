@@ -28,6 +28,7 @@ import { GenerateResumePdfDto } from './dto/generate-resume-pdf.dto';
 import { UpdateResumeDto } from './dto/update-resume.dto';
 import { ResumePdfService } from './pdf/resume-pdf.service';
 import { ResumesService } from './resumes.service';
+import { ResumeEntity } from './entities/resume.entity';
 
 @ApiTags('resumes')
 @ApiBearerAuth('JWT')
@@ -45,6 +46,7 @@ export class ResumesController {
   @ApiOperation({ summary: 'Create a resume variant for a candidate' })
   @ApiResponse({ status: 201, description: 'Resume created' })
   async create(@Req() req: Request, @Body() dto: CreateResumeDto) {
+    const authUser = req.user as { id: string };
     // Validate ownership: verify candidateId belongs to authenticated user
     const profile = await this.candidateProfilesService.getById(dto.candidateId);
     
@@ -52,7 +54,7 @@ export class ResumesController {
       throw new NotFoundException('Candidate profile not found');
     }
     
-    if (profile.userId !== req.user!.id) {
+    if (profile.userId !== authUser.id) {
       throw new ForbiddenException('Not allowed to create resume for this candidate');
     }
     
@@ -64,6 +66,7 @@ export class ResumesController {
   @ApiParam({ name: 'id' })
   @ApiResponse({ status: 200, description: 'Resume loaded' })
   async findOne(@Req() req: Request, @Param('id') id: string) {
+    const authUser = req.user as { id: string };
     const resume = await this.resumesService.findOne(id);
     const profile = await this.candidateProfilesService.getById(resume.candidateId);
 
@@ -71,11 +74,11 @@ export class ResumesController {
       throw new NotFoundException('Candidate profile not found');
     }
 
-    if (profile.userId !== req.user!.id) {
+    if (profile.userId !== authUser.id) {
       throw new ForbiddenException('Not allowed to access this resume');
     }
 
-    return resume;
+    return this.sanitizeResume(resume);
   }
 
   @Get('candidate/:candidateId')
@@ -86,19 +89,21 @@ export class ResumesController {
     @Req() req: Request,
     @Param('candidateId') candidateId: string,
   ) {
+    const authUser = req.user as { id: string };
     const profile = await this.candidateProfilesService.getById(candidateId);
 
     if (!profile) {
       throw new NotFoundException('Candidate profile not found');
     }
 
-    if (profile.userId !== req.user!.id) {
+    if (profile.userId !== authUser.id) {
       throw new ForbiddenException(
         'Not allowed to access resumes for this candidate',
       );
     }
 
-    return this.resumesService.findByCandidateId(candidateId);
+    const resumes = await this.resumesService.findByCandidateId(candidateId);
+    return resumes.map((resume) => this.sanitizeResume(resume));
   }
 
   @Patch(':id')
@@ -110,6 +115,7 @@ export class ResumesController {
     @Param('id') id: string,
     @Body() dto: UpdateResumeDto,
   ) {
+    const authUser = req.user as { id: string };
     const resume = await this.resumesService.findOne(id);
     const profile = await this.candidateProfilesService.getById(resume.candidateId);
 
@@ -117,11 +123,12 @@ export class ResumesController {
       throw new NotFoundException('Candidate profile not found');
     }
 
-    if (profile.userId !== req.user!.id) {
+    if (profile.userId !== authUser.id) {
       throw new ForbiddenException('Not allowed to update this resume');
     }
 
-    return this.resumesService.update(id, dto);
+    const updatedResume = await this.resumesService.update(id, dto);
+    return this.sanitizeResume(updatedResume);
   }
 
   @Post('generate')
@@ -130,16 +137,17 @@ export class ResumesController {
   })
   @ApiResponse({ status: 201, description: 'Workflow started' })
   async generate(@Req() req: Request, @Body() dto: GenerateResumeDto) {
+    const authUser = req.user as { id: string };
     const profile =
       dto.candidateId != null
         ? await this.candidateProfilesService.getById(dto.candidateId)
-        : await this.candidateProfilesService.getByUserId(req.user!.id);
+        : await this.candidateProfilesService.getByUserId(authUser.id);
 
     if (!profile) {
       throw new NotFoundException('Candidate profile not found');
     }
 
-    if (profile.userId !== req.user!.id) {
+    if (profile.userId !== authUser.id) {
       throw new ForbiddenException(
         'Not allowed to generate resume for this candidate',
       );
@@ -181,10 +189,18 @@ export class ResumesController {
     @Param('id') resumeId: string,
     @Body() dto: GenerateResumePdfDto,
   ) {
+    const authUser = req.user as { id: string };
     return this.resumePdfService.generateFromResume(
       resumeId,
-      req.user!.id,
+      authUser.id,
       dto.expiresInSeconds,
     );
+  }
+
+  private sanitizeResume(
+    resume: ResumeEntity,
+  ): Omit<ResumeEntity, 'pdfKey' | 'pdfUrl'> {
+    const { pdfKey, pdfUrl, ...safeResume } = resume;
+    return safeResume;
   }
 }

@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { AiModule } from './ai/ai.module';
 import { UsersModule } from './core/users/users.module';
 import { ConfigModule } from '@nestjs/config';
@@ -9,12 +10,19 @@ import { CandidateProfilesModule } from './core/candidate-profiles/candidate-pro
 import { ResumesModule } from './core/resumes/resumes.module';
 import { FilesModule } from './storage/files/files.module';
 import { DashboardModule } from './core/dashboard/dashboard.module';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 120,
+      },
+    ]),
     AiModule,
     UsersModule,
     DynamoDBModule,
@@ -24,6 +32,12 @@ import { DashboardModule } from './core/dashboard/dashboard.module';
     ResumesModule,
     FilesModule,
     DashboardModule,
+  ],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
   ],
 })
 export class AppModule {}

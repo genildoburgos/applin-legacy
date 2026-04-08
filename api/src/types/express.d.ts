@@ -1,9 +1,10 @@
+import { UserRole } from '../core/users/entities/user-role.enum';
+
 declare namespace Express {
-  export interface Request {
-    user?: {
-      id: string;
-      email?: string;
-      nome?: string;
-    };
+  export interface User {
+    id: string;
+    email?: string;
+    nome?: string;
+    role?: UserRole;
   }
 }

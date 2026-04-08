@@ -41,8 +41,26 @@ Caminho: `api/`
 
 ### Swagger
 
-- URL: `http://localhost:3000/api`
+- URL (dev): `http://localhost:3000/api`
 - Autenticacao: Bearer JWT (`Authorize` no Swagger)
+- Em producao, Swagger fica desabilitado (`NODE_ENV=production`).
+
+### Baseline de seguranca (API)
+
+- RBAC ativo com roles `user` e `admin`.
+- Rotas administrativas exigem `AuthGuard + RolesGuard + @Roles(...)`.
+- `GET /users` restrito para `admin`, com paginação (`limit` + `cursor`).
+- Rate limit global e regras especificas para:
+  - `POST /auth/login`
+  - `POST /users`
+  - `POST /candidate-profile/upload`
+- Upload de CV protegido por:
+  - limite de tamanho
+  - validacao de MIME
+  - validacao de assinatura binaria (`%PDF-`)
+- Presigned URL com limites de expiracao (min: 60s, max: 3600s).
+- Respostas publicas minimizadas (sem expor `pdfKey`/`pdfUrl`/`originalPdfKey`/`originalPdfUrl`).
+- Logs com foco em seguranca (sem `console.log` em fluxos criticos).
 
 ### Setup local da API
 
@@ -76,10 +94,13 @@ Obrigatorias para rodar o MVP local:
 
 Opcionais:
 
-- `PORT`
 - `AWS_SESSION_TOKEN` (quando aplicavel)
 - `WORKFLOW_EXECUTION_TTL_DAYS` (default: 180)
 - `N8N_TRIGGER_TOKEN`
+- `ALLOW_PUBLIC_REGISTRATION` (`true`/`false`)
+- `ADMIN_REGISTRATION_SECRET` (obrigatorio quando cadastro publico estiver desativado)
+- `CORS_ORIGINS` (origens separadas por virgula)
+- `NODE_ENV` (`development`/`production`)
 
 ## Infraestrutura (Terraform)
 
@@ -140,3 +161,5 @@ No diretorio `infra/terraform`:
 - `docs/terraform_infra.md`
 - `docs/n8n_payloads.md`
 - `docs/n8n_prompts.md`
+- `docs/plano_geral_auditoria_seguranca_api.md`
+- `docs/checklist_release_appsec_api.md`

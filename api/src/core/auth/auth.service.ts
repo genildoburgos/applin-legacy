@@ -4,12 +4,14 @@ import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
 import { LoginDto } from './dto/login.dto';
 import { AuthPayload } from './guard/auth-payload.interface';
+import { UserRole } from '../users/entities/user-role.enum';
 
 interface AuthUserRecord {
   id: string;
   email: string;
   nome?: string;
   senha: string;
+  role?: UserRole;
 }
 
 @Injectable()
@@ -38,14 +40,21 @@ export class AuthService {
       throw new UnauthorizedException('Credenciais inválidas');
     }
 
-    const payload: AuthPayload = { username: user.email, sub: user.id, nome: user.nome };
+    const payload: AuthPayload = {
+      username: user.email,
+      sub: user.id,
+      nome: user.nome,
+      role: user.role ?? UserRole.USER,
+    };
 
     return {
       access_token: this.jwtService.sign(payload),
     };
   }
 
-  async me(userId: string): Promise<{ id: string; email: string; nome?: string }> {
+  async me(
+    userId: string,
+  ): Promise<{ id: string; email: string; nome?: string; role: UserRole }> {
     const user = (await this.usersService.findOneById(userId)) as
       | AuthUserRecord
       | undefined;
@@ -58,6 +67,7 @@ export class AuthService {
       id: user.id,
       email: user.email,
       nome: user.nome,
+      role: user.role ?? UserRole.USER,
     };
   }
 }

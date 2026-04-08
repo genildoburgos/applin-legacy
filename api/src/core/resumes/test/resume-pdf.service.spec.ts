@@ -94,12 +94,9 @@ describe('ResumePdfService', () => {
     expect(resumesService.attachGeneratedPdf).toHaveBeenCalledWith(
       'resume-1',
       'resumes/generated/candidate-1/resume-1.pdf',
-      'https://bucket.s3.us-east-1.amazonaws.com/resumes/generated/candidate-1/resume-1.pdf',
     );
     expect(result).toEqual({
       resumeId: 'resume-1',
-      pdfKey: 'resumes/generated/candidate-1/resume-1.pdf',
-      pdfUrl: 'https://bucket.s3.us-east-1.amazonaws.com/resumes/generated/candidate-1/resume-1.pdf',
       downloadUrl: 'https://signed-url',
     });
   });

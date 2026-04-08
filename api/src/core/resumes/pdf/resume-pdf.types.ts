@@ -54,7 +54,5 @@ export interface ResumeData {
 
 export interface GeneratedResumePdfResult {
   resumeId: string;
-  pdfKey: string;
-  pdfUrl: string;
   downloadUrl: string;
 }

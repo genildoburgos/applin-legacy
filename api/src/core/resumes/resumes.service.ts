@@ -65,8 +65,6 @@ export class ResumesService {
       }),
     );
 
-    console.log(result.Items)
-
     return (result.Items ?? []) as ResumeEntity[];
   }
 
@@ -92,13 +90,11 @@ export class ResumesService {
   async attachGeneratedPdf(
     id: string,
     pdfKey: string,
-    pdfUrl: string,
   ): Promise<ResumeEntity> {
     const existing = await this.findOne(id);
     const item: ResumeEntity = {
       ...existing,
       pdfKey,
-      pdfUrl,
       updatedAt: Date.now(),
     };
 
@@ -115,7 +111,6 @@ export class ResumesService {
   async attachGeneratedPdfByCandidateId(
     candidateId: string,
     pdfKey: string,
-    pdfUrl: string,
   ): Promise<ResumeEntity> {
     const resumes = await this.findByCandidateId(candidateId);
     if (resumes.length === 0) {
@@ -124,6 +119,6 @@ export class ResumesService {
       );
     }
 
-    return this.attachGeneratedPdf(resumes[0].id, pdfKey, pdfUrl);
+    return this.attachGeneratedPdf(resumes[0].id, pdfKey);
   }
 }

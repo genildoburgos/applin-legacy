@@ -10,6 +10,7 @@ import {
 } from '@nestjs/swagger';
 import { AuthGuard } from './guard/auth.guard';
 import type { Request } from 'express';
+import { Throttle } from '@nestjs/throttler';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -17,6 +18,7 @@ export class AuthController {
   constructor(private authService: AuthService) {}
 
   @Post('login')
+  @Throttle({ default: { limit: 8, ttl: 60000 } })
   @ApiOperation({ summary: 'Login and receive a JWT access token' })
   @ApiBody({ type: LoginDto })
   @ApiResponse({
@@ -35,6 +37,7 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'Authenticated user data' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
   async me(@Req() req: Request) {
-    return this.authService.me(req.user!.id);
+    const authUser = req.user as { id: string };
+    return this.authService.me(authUser.id);
   }
 }
