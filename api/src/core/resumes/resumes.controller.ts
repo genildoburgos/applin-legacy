@@ -71,7 +71,7 @@ export class ResumesController {
 
   @Post('generate')
   @ApiOperation({
-    summary: 'Start asynchronous ATS optimization or PDF generation workflow',
+    summary: 'Generate an ATS-optimized resume using AI',
   })
   @ApiResponse({ status: 201, description: 'Workflow started' })
   async generate(@Req() req: Request, @Body() dto: GenerateResumeDto) {
