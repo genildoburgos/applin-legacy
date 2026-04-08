@@ -1,5 +1,6 @@
 import {
   Body,
+  BadRequestException,
   Controller,
   ForbiddenException,
   Get,
@@ -18,11 +19,9 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { v4 as uuidv4 } from 'uuid';
+import { OptimizationAgentService } from '../../ai/optimization-agent.service';
 import { AuthGuard } from '../auth/guard/auth.guard';
 import { CandidateProfilesService } from '../candidate-profiles/candidate-profiles.service';
-import { N8nOrchestrationService } from '../orchestration/n8n-orchestration.service';
-import { WorkflowExecutionsService } from '../workflow-executions/workflow-executions.service';
 import { CreateResumeDto } from './dto/create-resume.dto';
 import { GenerateResumeDto } from './dto/generate-resume.dto';
 import { UpdateResumeDto } from './dto/update-resume.dto';
@@ -36,8 +35,7 @@ export class ResumesController {
   constructor(
     private readonly resumesService: ResumesService,
     private readonly candidateProfilesService: CandidateProfilesService,
-    private readonly workflowExecutionsService: WorkflowExecutionsService,
-    private readonly n8nOrchestrationService: N8nOrchestrationService,
+    private readonly optimizationAgent: OptimizationAgentService,
   ) {}
 
   @Post()
@@ -93,37 +91,38 @@ export class ResumesController {
     }
 
     const resumeData = dto.resumeData ?? profile.masterData ?? {};
-    const n8nExecutionId = uuidv4();
     const workflowId = dto.jobDescription ? 'optimize-ats' : 'generate-pdf';
 
-    const execution = await this.workflowExecutionsService.create({
+    /*
+     * Fluxo legado: este endpoint antes criava workflow_executions e disparava webhooks n8n
+     * (optimize-ats / generate-pdf) para processamento assíncrono com callback.
+     * Substituído por Agent Gemini in-process para otimização ATS.
+     */
+
+    if (!dto.jobDescription) {
+      throw new BadRequestException(
+        'PDF generation is no longer supported in runtime (n8n removed).',
+      );
+    }
+
+    const optimized = await this.optimizationAgent.optimize({
       candidateId: profile.id,
-      workflowId,
-      n8nExecutionId,
-      status: 'started',
+      jobDescription: dto.jobDescription,
+      resumeData,
     });
 
-    if (dto.jobDescription) {
-      await this.n8nOrchestrationService.triggerOptimize({
-        candidate_id: profile.id,
-        execution_id: execution.id,
-        job_description: dto.jobDescription,
-        resume_data: resumeData,
-      });
-    } else {
-      await this.n8nOrchestrationService.triggerGeneratePdf({
-        candidate_id: profile.id,
-        execution_id: execution.id,
-        resume_data: resumeData,
-      });
-    }
+    const resume = await this.resumesService.create({
+      candidateId: profile.id,
+      data: optimized.resumeData,
+      jobDescription: dto.jobDescription,
+    });
 
     return {
       message: 'Workflow started',
       workflowId,
-      executionId: execution.id,
-      n8nExecutionId,
       candidateId: profile.id,
+      resumeId: resume.id,
+      warnings: optimized.warnings,
     };
   }
 }

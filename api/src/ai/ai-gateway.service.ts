@@ -2,11 +2,12 @@ import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common'
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const DEFAULT_EXTRACT_MODEL = 'gemini-2.5-flash';
+const DEFAULT_OPTIMIZE_MODEL = 'gemini-2.5-flash';
 const JSON_GENERATION_TIMEOUT_MS = 120_000;
 const MAX_ATTEMPTS = 3;
 
 export interface GenerateJsonOptions {
-  operation: 'extract';
+  operation: 'extract' | 'optimize';
   candidateId?: string;
 }
 
@@ -23,7 +24,7 @@ export class AiGatewayService {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       throw new ServiceUnavailableException(
-        'GEMINI_API_KEY is not configured. Set it when AI_USE_GEMINI_EXTRACT is enabled.',
+        'GEMINI_API_KEY is not configured. Set it when AI Gemini agents are enabled.',
       );
     }
     return new GoogleGenerativeAI(apiKey);
@@ -31,6 +32,16 @@ export class AiGatewayService {
 
   private getExtractModelName(): string {
     return process.env.GEMINI_MODEL_EXTRACT ?? DEFAULT_EXTRACT_MODEL;
+  }
+
+  private getOptimizeModelName(): string {
+    return process.env.GEMINI_MODEL_OPTIMIZE ?? DEFAULT_OPTIMIZE_MODEL;
+  }
+
+  private getModelNameForOperation(operation: GenerateJsonOptions['operation']): string {
+    return operation === 'optimize'
+      ? this.getOptimizeModelName()
+      : this.getExtractModelName();
   }
 
   /**
@@ -41,7 +52,7 @@ export class AiGatewayService {
     userPrompt: string,
     options: GenerateJsonOptions,
   ): Promise<GenerateJsonResult> {
-    const modelName = this.getExtractModelName();
+    const modelName = this.getModelNameForOperation(options.operation);
     const started = Date.now();
     let lastError: unknown;
 
