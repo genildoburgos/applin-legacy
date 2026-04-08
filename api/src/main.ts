@@ -6,6 +6,17 @@ import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+  
+  // Disable HTTP caching for Swagger UI and API responses
+  app.use((req, res, next) => {
+    res.set({
+      'Cache-Control': 'no-cache, no-store, must-revalidate, proxy-revalidate',
+      'Pragma': 'no-cache',
+      'Expires': '0',
+    });
+    next();
+  });
+  
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
