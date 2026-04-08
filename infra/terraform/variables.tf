@@ -24,7 +24,7 @@ variable "environment" {
 variable "cv_bucket_name" {
   description = "Nome globalmente único do bucket privado para CVs enviados/gerados"
   type        = string
-  default     = "applin-cvs-private-dev-939864184066"
+  default     = "applin-cvs-private-dev-genildoburgos"
 }
 
 variable "table_users" {
