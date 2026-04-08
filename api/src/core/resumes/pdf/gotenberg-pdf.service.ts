@@ -1,0 +1,87 @@
+import {
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+
+@Injectable()
+export class GotenbergPdfService {
+  private readonly logger = new Logger(GotenbergPdfService.name);
+  private readonly gotenbergUrl: string;
+  private readonly requestTimeoutMs: number;
+
+  constructor(private readonly configService: ConfigService) {
+    this.gotenbergUrl =
+      this.configService.get<string>('GOTENBERG_URL') ??
+      'http://gotenberg:3000';
+    this.requestTimeoutMs = Number(
+      this.configService.get<string>('GOTENBERG_TIMEOUT_MS') ?? '20000',
+    );
+  }
+
+  async generatePdfFromHtml(html: string, candidateId: string): Promise<Buffer> {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), this.requestTimeoutMs);
+    const htmlBuffer = Buffer.from(html, 'utf-8');
+
+    try {
+      const form = new FormData();
+      form.append('files', new Blob([htmlBuffer], { type: 'text/html' }), 'index.html');
+      form.append('scale', '1');
+      form.append('metadata', this.createMetadata(candidateId));
+
+      const response = await fetch(
+        `${this.gotenbergUrl}/forms/chromium/convert/html`,
+        {
+          method: 'POST',
+          headers: {
+            'Gotenberg-Output-Filename': `resume-${candidateId}`,
+          },
+          body: form,
+          signal: controller.signal,
+        },
+      );
+
+      if (!response.ok) {
+        const details = await response.text();
+        this.logger.error(
+          `Gotenberg failed with status ${response.status}: ${details}`,
+        );
+        throw new InternalServerErrorException(
+          'Failed to generate PDF with Gotenberg',
+        );
+      }
+
+      const arrayBuffer = await response.arrayBuffer();
+      return Buffer.from(arrayBuffer);
+    } catch (error) {
+      this.logger.error('Error generating PDF via Gotenberg', error);
+      throw new InternalServerErrorException(
+        'Failed to communicate with Gotenberg',
+      );
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  private createMetadata(candidateId: string): string {
+    const pdfDate = this.toPdfDate(new Date());
+    return JSON.stringify({
+      Author: candidateId || 'Candidate',
+      Creator: 'applin',
+      Producer: 'applin',
+      Title: `resume-${candidateId}`,
+      Subject: 'Professional Resume',
+      Keywords: 'resume, ats, applin',
+      CreateDate: pdfDate,
+      ModDate: pdfDate,
+      PDFVersion: 1.7,
+    });
+  }
+
+  private toPdfDate(date: Date): string {
+    const pad = (value: number): string => String(value).padStart(2, '0');
+    return `D:${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}`;
+  }
+}

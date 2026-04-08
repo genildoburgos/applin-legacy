@@ -65,6 +65,8 @@ export class ResumesService {
       }),
     );
 
+    console.log(result.Items)
+
     return (result.Items ?? []) as ResumeEntity[];
   }
 
@@ -72,7 +74,7 @@ export class ResumesService {
     const existing = await this.findOne(id);
     const item: ResumeEntity = {
       ...existing,
-      data: dto.data ?? existing.data,
+      data: (dto.data && Object.keys(dto.data).length > 0) ? dto.data : existing.data,
       jobDescription: dto.jobDescription ?? existing.jobDescription,
       updatedAt: Date.now(),
     };
