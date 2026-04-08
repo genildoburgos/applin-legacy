@@ -24,7 +24,6 @@ async function bootstrap() {
       'https://github.com/genildoburgos',
       'gnldburgos@gmail.com',
     )
-    .setLicense('MIT', 'https://opensource.org/licenses/MIT')
     .addTag('currículos')
     .addTag('ATS')
     .addTag('IA')
