@@ -26,12 +26,6 @@ As tabelas foram modeladas para suportar Application-Side Joins no NestJS atrav�
 - `aws_dynamodb_table.resumes`
   - **PK:** `id` | **GSI 1:** `CandidateIndex` (Partition Key: `candidateId`, Sort Key: `createdAt`)
 
-- `aws_dynamodb_table.workflow_executions`
-  - **PK:** `id`
-  - **GSI 1:** `CandidateStartedAtIndex` (Partition Key: `candidateId`, Sort Key: `startedAt`)
-  - **GSI 2:** `N8nExecutionIndex` (Partition Key: `n8nExecutionId`)
-  - **TTL (Time to Live):** Habilitado no atributo `expiresAt` para expurgar logs antigos automaticamente.
-
 ## 3) Variáveis de Ambiente (`variables.tf`)
 
 Para provisionar, é necessário preencher o arquivo de ambiente (ex: `terraform.dev.tfvars`):
@@ -45,13 +39,11 @@ cv_bucket_name    = "applin-cvs-private-dev-<ACCOUNT_ID>"
 table_users               = "applin-users-dev"
 table_candidate_profiles  = "applin-candidate-profiles-dev"
 table_resumes             = "applin-resumes-dev"
-table_workflow_executions = "applin-workflow-executions-dev"
 
 # Controles de Custo (Mantidos como false no MVP)
 enable_dynamodb_pitr                  = false
 enable_s3_versioning                  = false
 s3_noncurrent_version_expiration_days = 90
-workflow_execution_ttl_days           = 180
 ```
 
 ## 4) Guia de Provisionamento
