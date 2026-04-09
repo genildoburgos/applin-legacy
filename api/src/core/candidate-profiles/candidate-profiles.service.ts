@@ -59,10 +59,15 @@ export class CandidateProfilesService {
     const item: CandidateProfileEntity = {
       id: existing?.id ?? uuidv4(),
       userId,
-      name: dto.name ?? existing?.name,
+      name: dto.name !== undefined ? dto.name : existing?.name,
+      email: dto.email !== undefined ? dto.email : existing?.email,
+      phoneE164:
+        dto.phoneE164 !== undefined ? dto.phoneE164 : existing?.phoneE164,
+      location: dto.location !== undefined ? dto.location : existing?.location,
       originalPdfKey: existing?.originalPdfKey,
       originalPdfUrl: existing?.originalPdfUrl,
-      masterData: dto.masterData ?? existing?.masterData,
+      masterData:
+        dto.masterData !== undefined ? dto.masterData : existing?.masterData,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
     };
@@ -88,7 +93,11 @@ export class CandidateProfilesService {
       id: existing?.id ?? uuidv4(),
       userId,
       name: existing?.name,
+      email: existing?.email,
+      phoneE164: existing?.phoneE164,
+      location: existing?.location,
       originalPdfKey: fileKey,
+      originalPdfUrl: existing?.originalPdfUrl,
       masterData: existing?.masterData,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,

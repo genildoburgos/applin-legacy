@@ -1,4 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import { IsEmail, IsObject, IsOptional, IsString } from 'class-validator';
 
 export class UpsertCandidateProfileDto {
@@ -18,6 +19,9 @@ export class UpsertCandidateProfileDto {
   @ApiPropertyOptional({ example: 'john.doe@email.com' })
   @IsOptional()
   @IsEmail()
+  @Transform(({ value }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
   email?: string;
 
   @ApiPropertyOptional({ example: '+15550001111' })

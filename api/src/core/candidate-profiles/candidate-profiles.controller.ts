@@ -6,6 +6,7 @@ import {
   Logger,
   MaxFileSizeValidator,
   ParseFilePipe,
+  Patch,
   Post,
   Put,
   Req,
@@ -67,8 +68,28 @@ export class CandidateProfilesController {
     return sanitizedProfile;
   }
 
+  @Patch()
+  @ApiOperation({
+    summary: 'Atualizar perfil de candidato (dados manuais / revisão)',
+    description:
+      'Preferido para edição parcial após upload. Fluxo recomendado: POST /candidate-profile/upload (extração), depois PATCH aqui para revisar dados.',
+  })
+  @ApiResponse({ status: 200, description: 'Candidate profile saved' })
+  async patchOwnProfile(
+    @Req() req: Request,
+    @Body() dto: UpsertCandidateProfileDto,
+  ) {
+    const authUser = req.user as { id: string };
+    return this.candidateProfilesService.upsertByUserId(authUser.id, dto);
+  }
+
   @Put()
-  @ApiOperation({ summary: 'Create or update authenticated user base profile' })
+  @ApiOperation({
+    summary: 'Substituir perfil de candidato (legado)',
+    deprecated: true,
+    description:
+      'Use PATCH /candidate-profile. Este endpoint permanece por compatibilidade e aplica o mesmo upsert.',
+  })
   @ApiResponse({ status: 200, description: 'Candidate profile saved' })
   async upsertOwnProfile(
     @Req() req: Request,
@@ -81,7 +102,11 @@ export class CandidateProfilesController {
   @Post('upload')
   @Throttle({ default: { limit: 6, ttl: 60000 } })
   @UseInterceptors(FileInterceptor('file'))
-  @ApiOperation({ summary: 'Upload original CV PDF and start extraction workflow' })
+  @ApiOperation({
+    summary: 'Upload de PDF + pipeline de extração (IA quando habilitada)',
+    description:
+      'Envia o arquivo bruto; quando AI_USE_GEMINI_EXTRACT=true, extrai texto e preenche masterData. Depois use PATCH /candidate-profile para revisão manual.',
+  })
   @ApiConsumes('multipart/form-data')
   @ApiBody({
     schema: {
@@ -139,7 +164,7 @@ export class CandidateProfilesController {
     if (!isAiGeminiExtractEnabled()) {
       return {
         ...baseResponse,
-        extraction: 'skipped' as const,
+        status: 'uploaded' as const,
       };
     }
 
@@ -158,7 +183,7 @@ export class CandidateProfilesController {
       );
       return {
         ...baseResponse,
-        extraction: 'ok' as const,
+        status: 'extracted' as const,
         warnings: extracted.warnings,
       };
     } catch (err) {
@@ -171,13 +196,13 @@ export class CandidateProfilesController {
         JSON.stringify({
           candidateId: profile.id,
           operation: 'extract',
-          status: 'error',
+          status: 'failed',
           message: extractionMessage,
         }),
       );
       return {
         ...baseResponse,
-        extraction: 'error' as const,
+        status: 'failed' as const,
         extractionMessage:
           'Extraction failed. Please retry later or contact support.',
       };
