@@ -5,7 +5,7 @@ Este documento descreve a infraestrutura provisionada via IaC (Infrastructure as
 ## 1) Decisões Arquiteturais de Infraestrutura
 
 - **Banco de Dados (DynamoDB):** Optamos pelo modo `PAY_PER_REQUEST` (On-Demand) para todas as tabelas. Isso elimina custos de provisionamento ocioso, ideal para um MVP com tráfego inicial imprevisível.
-- **Armazenamento de Arquivos (S3):** O bucket de currículos é estritamente privado (`BucketOwnerEnforced`), bloqueando acesso público. A comunicação de arquivos entre o Frontend, o NestJS e o n8n ocorrerá exclusivamente através de URLs Pré-assinadas (Presigned URLs), garantindo a segurança de documentos sensíveis.
+- **Armazenamento de Arquivos (S3):** O bucket de currículos é estritamente privado (`BucketOwnerEnforced`), bloqueando acesso público. A comunicação de arquivos entre Frontend e backend NestJS ocorre exclusivamente por URLs Pré-assinadas (Presigned URLs), garantindo a segurança de documentos sensíveis.
 
 ## 2) Recursos Provisionados
 

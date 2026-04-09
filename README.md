@@ -1,165 +1,174 @@
 # Applin
 
-Monorepo do MVP de um SaaS para criacao e otimizacao de curriculos ATS-friendly com IA.
+Monorepo do MVP de um SaaS para otimização de currículos ATS, 100% code-driven.
 
-## Visao Geral
-
-O projeto segue arquitetura orientada a servicos:
-
-- Frontend (Next.js) consome a API.
-- API (NestJS) cuida de autenticacao, persistencia e orquestracao.
-- n8n executa processamento assincrono (extracao/otimizacao/geracao de PDF).
-- AWS S3 armazena arquivos de forma privada com presigned URLs.
-- AWS DynamoDB persiste usuarios, perfil base, resumes e execucoes de workflow.
-
-## Estrutura do Monorepo
+## Visão Geral da Arquitetura (Fluxo de Dados)
 
 ```text
-applin/
-  api/              # Backend NestJS
-  infra/terraform/  # IaC Terraform para AWS
-  docs/             # Arquitetura, payloads e documentacao de suporte
+Frontend (Next.js)
+   -> API NestJS (Auth, RBAC, validação, contratos)
+   -> S3 (upload/download privado via presigned URL)
+   -> Extração/Otimização ATS (Gemini in-process no NestJS)
+   -> Render HTML (template nativo)
+   -> Gotenberg (HTML -> PDF)
+   -> S3 (PDF final privado)
+   -> Dashboard (Application-Side Joins no DynamoDB)
 ```
 
-## API (NestJS)
+### Módulos ativos do backend
 
-Caminho: `api/`
-
-### Modulos principais
-
+- `ai`
 - `core/auth`
 - `core/users`
 - `core/database`
 - `core/candidate-profiles`
 - `core/resumes`
-- `core/workflow-executions`
 - `core/dashboard`
-- `core/orchestration`
 - `aws/s3`
 - `storage/files`
-- `storage/images` (legado/suporte)
 
-### Swagger
+## Pré-requisitos e Stack
 
-- URL (dev): `http://localhost:3000/api`
-- Autenticacao: Bearer JWT (`Authorize` no Swagger)
-- Em producao, Swagger fica desabilitado (`NODE_ENV=production`).
+### Stack imutável do MVP
 
-### Baseline de seguranca (API)
+- **Backend central:** NestJS + TypeScript (`SOLID` e `DDD`)
+- **Banco/Storage:** AWS DynamoDB + AWS S3
+- **IA:** Google Gemini via `@google/generative-ai` (in-process)
+- **PDF Factory:** Gotenberg em Docker (Chromium headless)
+- **Documentação de rotas:** Swagger (`/api` em ambiente não-prod)
 
-- RBAC ativo com roles `user` e `admin`.
-- Rotas administrativas exigem `AuthGuard + RolesGuard + @Roles(...)`.
-- `GET /users` restrito para `admin`, com paginação (`limit` + `cursor`).
-- Rate limit global e regras especificas para:
-  - `POST /auth/login`
-  - `POST /users`
-  - `POST /candidate-profile/upload`
-- Upload de CV protegido por:
-  - limite de tamanho
-  - validacao de MIME
-  - validacao de assinatura binaria (`%PDF-`)
-- Presigned URL com limites de expiracao (min: 60s, max: 3600s).
-- Respostas publicas minimizadas (sem expor `pdfKey`/`pdfUrl`/`originalPdfKey`/`originalPdfUrl`).
-- Logs com foco em seguranca (sem `console.log` em fluxos criticos).
+### Pré-requisitos locais
 
-### Setup local da API
+- Node.js 18+
+- npm 9+
+- Docker + Docker Compose
+- Credenciais AWS válidas (DynamoDB + S3)
 
-1. Entrar no diretorio:
-   - `cd api`
-2. Instalar dependencias:
-   - `npm install`
-3. Rodar em desenvolvimento:
-   - `npm run start:dev`
-4. Build:
-   - `npm run build`
+## Variáveis de Ambiente Necessárias
 
-### Variaveis de ambiente (API)
+`api/.env` (base mínima para subir o backend com IA e PDF):
 
-Obrigatorias para rodar o MVP local:
+| Variável | Obrigatória | Uso |
+|---|---:|---|
+| `PORT` | Sim | Porta HTTP da API |
+| `NODE_ENV` | Sim | `development` / `production` |
+| `CORS_ORIGINS` | Sim | Origens permitidas (CSV) |
+| `JWT_SECRET` | Sim | Assinatura JWT |
+| `ALLOW_PUBLIC_REGISTRATION` | Sim | Habilita/Desabilita cadastro público |
+| `ADMIN_REGISTRATION_SECRET` | Condicional | Obrigatória quando `ALLOW_PUBLIC_REGISTRATION=false` |
+| `AWS_REGION` | Sim | Região AWS |
+| `PROVIDER_BUCKET` | Sim | Bucket S3 privado |
+| `PROVIDER_ACCESS_KEY_ID` | Sim | Access key AWS |
+| `PROVIDER_SECRET_ACCESS_KEY` | Sim | Secret key AWS |
+| `AWS_SESSION_TOKEN` | Sim (estado atual) | Token de sessão AWS (o código atual usa `getOrThrow`) |
+| `TABLE_USERS` | Sim | Tabela de usuários |
+| `TABLE_CANDIDATE_PROFILES` | Sim | Tabela de perfis base |
+| `TABLE_RESUMES` | Sim | Tabela de currículos |
+| `GEMINI_API_KEY` | Sim | Chave do Gemini |
+| `GEMINI_MODEL_EXTRACT` | Opcional | Default: `gemini-2.5-flash` |
+| `GEMINI_MODEL_OPTIMIZE` | Opcional | Default: `gemini-2.5-flash` |
+| `AI_USE_GEMINI_EXTRACT` | Sim | Liga/desliga extração no upload |
+| `GOTENBERG_URL` | Sim | URL do serviço Gotenberg |
+| `GOTENBERG_TIMEOUT_MS` | Opcional | Timeout para geração PDF |
 
-- `PORT`
-- `JWT_SECRET`
-- `AWS_REGION`
-- `PROVIDER_BUCKET`
-- `PROVIDER_ACCESS_KEY_ID`
-- `PROVIDER_SECRET_ACCESS_KEY`
-- `TABLE_USERS`
-- `TABLE_CANDIDATE_PROFILES`
-- `TABLE_RESUMES`
-- `TABLE_WORKFLOW_EXECUTIONS`
-- `N8N_WORKFLOW_EXTRACT_URL`
-- `N8N_WORKFLOW_OPTIMIZE_URL`
-- `N8N_WORKFLOW_GENERATE_PDF_URL`
-- `N8N_CALLBACK_TOKEN`
+Exemplo rápido de `.env` está em `api/.env.example`.
 
-Opcionais:
+## Como rodar o projeto localmente
 
-- `AWS_SESSION_TOKEN` (quando aplicavel)
-- `WORKFLOW_EXECUTION_TTL_DAYS` (default: 180)
-- `N8N_TRIGGER_TOKEN`
-- `ALLOW_PUBLIC_REGISTRATION` (`true`/`false`)
-- `ADMIN_REGISTRATION_SECRET` (obrigatorio quando cadastro publico estiver desativado)
-- `CORS_ORIGINS` (origens separadas por virgula)
-- `NODE_ENV` (`development`/`production`)
+### 1) API + Gotenberg (fluxo recomendado)
 
-## Infraestrutura (Terraform)
+```powershell
+Set-Location "c:\Users\GenildoBurgosBarros\Documents\Documentação\applin\api"
+npm install
+docker compose up -d api gotenberg
+```
 
-Caminho: `infra/terraform/`
+Serviços esperados:
 
-### Recursos provisionados
+- API: `http://localhost:3000`
+- Swagger: `http://localhost:3000/api`
+- Gotenberg: `http://localhost:3333`
 
-- Bucket S3 privado para CVs e PDFs.
-- Tabela DynamoDB `users` com GSI `EmailIndex`.
-- Tabela DynamoDB `candidate_profiles` com GSI `UserIndex`.
-- Tabela DynamoDB `resumes` com GSI `CandidateIndex`.
-- Tabela DynamoDB `workflow_executions` com GSIs `CandidateStartedAtIndex` e `N8nExecutionIndex`.
-- Backend remoto Terraform em S3 com lock table em DynamoDB.
+### 2) Tunnel (opcional)
 
-### Comandos uteis
+Use apenas quando precisar expor a API externamente no ambiente local.
 
-No diretorio `infra/terraform`:
+```powershell
+Set-Location "c:\Users\GenildoBurgosBarros\Documents\Documentação\applin\api"
+docker compose up -d tunnel
+```
 
-- `terraform init`
-- `terraform fmt`
-- `terraform validate`
-- `terraform plan -var-file="terraform.dev.tfvars" -out="tfplan"`
-- `terraform apply "tfplan"`
+Pré-condição: `TUNNEL_TOKEN` configurado no `api/.env`.
 
-## Fluxo MVP (alto nivel)
+## Contratos de API (Controllers/DTOs)
 
-1. Usuario faz upload do CV (PDF).
-2. API salva no S3 privado.
-3. API dispara workflow no n8n.
-4. n8n processa e chama callback na API.
-5. API persiste dados nas tabelas DynamoDB.
-6. Dashboard agrega dados com joins em aplicacao.
-7. Download de arquivo ocorre via presigned URL.
+Todos os endpoints abaixo exigem JWT, exceto criação de usuário e login.
 
-## Endpoints-chave do MVP
+### Auth (`api/src/core/auth`)
 
-- `GET /auth/me`
-- `GET /candidate-profile`
-- `PUT /candidate-profile`
-- `POST /candidate-profile/upload`
-- `POST /resumes/generate`
-- `GET /resumes/:id`
-- `GET /workflow-executions/:id`
-- `POST /workflow-executions/callback`
-- `GET /files/:id/presigned-url`
-- `GET /dashboard`
+| Método | Rota | Contrato |
+|---|---|---|
+| `POST` | `/auth/login` | `LoginDto`: `email`, `password` |
+| `GET` | `/auth/me` | Retorna usuário autenticado |
 
-## Estrategia de armazenamento (`images` vs `files`)
+### Users (`api/src/core/users`)
 
-- `storage/files` e o modulo oficial para documentos do MVP (CV e PDF final).
-- `storage/images` permanece como legado e suporte para uploads de imagem.
-- Novas funcionalidades de curriculo devem usar apenas `storage/files`.
-- Remocao de `storage/images` fica para uma fase futura de deprecacao.
+| Método | Rota | Contrato |
+|---|---|---|
+| `POST` | `/users` | `CreateUserDto`: `name`, `email`, `password`, `adminToken?` |
+| `PATCH` | `/users/me` | `UpdateMeDto`: atualização parcial do usuário |
+| `GET` | `/users` | Admin only, query: `limit`, `cursor` |
 
-## Documentacao complementar
+### Candidate Profile (`api/src/core/candidate-profiles`)
 
+| Método | Rota | Contrato |
+|---|---|---|
+| `GET` | `/candidate-profile` | Retorna perfil base do usuário autenticado |
+| `PATCH` | `/candidate-profile` | `UpsertCandidateProfileDto` (edição parcial recomendada) |
+| `PUT` | `/candidate-profile` | Mesmo contrato, marcado como legado/deprecated |
+| `POST` | `/candidate-profile/upload` | `multipart/form-data` com `file` (PDF até 5MB) |
+
+`POST /candidate-profile/upload` aplica:
+
+- validação de MIME (`application/pdf`)
+- validação de assinatura binária (`%PDF-`)
+- extração Gemini condicionada por `AI_USE_GEMINI_EXTRACT=true`
+
+### Resumes (`api/src/core/resumes`)
+
+| Método | Rota | Contrato |
+|---|---|---|
+| `POST` | `/resumes` | `CreateResumeDto` (variante manual) |
+| `GET` | `/resumes/candidate/:candidateId` | Lista currículos por candidato |
+| `GET` | `/resumes/:id` | Obtém currículo por ID |
+| `PATCH` | `/resumes/:id` | `UpdateResumeDto` |
+| `POST` | `/resumes/generate` | `GenerateResumeDto` (`jobDescription` obrigatório) |
+| `POST` | `/resumes/:id/generate-pdf` | `GenerateResumePdfDto` (`expiresInSeconds?`) |
+
+### Files (`api/src/storage/files`)
+
+| Método | Rota | Contrato |
+|---|---|---|
+| `GET` | `/files/:id/presigned-url` | Query `source?`: `resume` \| `candidate-profile` |
+
+### Dashboard (`api/src/core/dashboard`)
+
+| Método | Rota | Contrato |
+|---|---|---|
+| `GET` | `/dashboard` | Payload agregado por usuário autenticado |
+
+## Navegação principal da documentação
+
+Documentação canônica:
+
+- `README.md`
+- `api/README.md`
 - `docs/arquitetura_cv_ats_mvp.md`
 - `docs/terraform_infra.md`
-- `docs/n8n_payloads.md`
-- `docs/n8n_prompts.md`
-- `docs/plano_geral_auditoria_seguranca_api.md`
-- `docs/checklist_release_appsec_api.md`
+- `docs/fluxo_pratico_checagem_api_producao.md`
+- `docs/resume/src/index.ts`
+
+Diretriz de navegação:
+
+- `docs/legacy` permanece **fora da navegação principal**, somente para histórico técnico.
+- `docs/features` permanece **fora da navegação principal**, somente para histórico de planejamento.
