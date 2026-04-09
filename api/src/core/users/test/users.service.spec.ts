@@ -1,8 +1,10 @@
 /* eslint-disable */
 import { Test, TestingModule } from '@nestjs/testing';
+import { ConflictException } from '@nestjs/common';
 import { UsersService } from '../users.service';
 import { PutCommand, QueryCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
 import { CreateUserDto } from '../dto/create-user.dto';
+import { UpdateMeDto } from '../dto/update-me.dto';
 import * as bcrypt from 'bcryptjs';
 import { v4 as uuidv4 } from 'uuid';
 import { UserRole } from '../entities/user-role.enum';
@@ -54,20 +56,27 @@ describe('UsersService', () => {
       const mockHashedPassword = 'hashed_password';
       (uuidv4 as jest.Mock).mockReturnValue(mockUserId);
       (bcrypt.hash as jest.Mock).mockResolvedValue(mockHashedPassword);
-      mockDynamoClient.send.mockResolvedValue({});
+      mockDynamoClient.send
+        .mockResolvedValueOnce({ Items: [] })
+        .mockResolvedValueOnce({});
 
       // Act
       const result = await service.create(createUserDto);
 
       // Assert
-      // 1. Verifica se as dependências foram chamadas corretamente
       expect(uuidv4).toHaveBeenCalledTimes(1);
       expect(bcrypt.hash).toHaveBeenCalledWith(createUserDto.senha, 10);
-      expect(mockDynamoClient.send).toHaveBeenCalled();
-      
-      // 2. Verifica se o item salvo no DB está correto
-      const putCommand = (mockDynamoClient.send.mock.calls[0][0] as PutCommand).input;
+      expect(mockDynamoClient.send).toHaveBeenCalledTimes(2);
+
+      const queryCommand = (mockDynamoClient.send.mock.calls[0][0] as QueryCommand)
+        .input;
+      expect(queryCommand.ExpressionAttributeValues).toEqual({
+        ':email': createUserDto.email,
+      });
+
+      const putCommand = (mockDynamoClient.send.mock.calls[1][0] as PutCommand).input;
       expect(putCommand.TableName).toBe('Users');
+      expect(putCommand.ConditionExpression).toBe('attribute_not_exists(id)');
       expect(putCommand.Item).toEqual({
         id: mockUserId,
         nome: createUserDto.nome,
@@ -76,7 +85,6 @@ describe('UsersService', () => {
         role: UserRole.USER,
       });
 
-      // 3. Verifica o objeto retornado
       expect(result).toEqual({
         id: mockUserId,
         nome: createUserDto.nome,
@@ -84,6 +92,91 @@ describe('UsersService', () => {
         role: UserRole.USER,
       });
       expect(result).not.toHaveProperty('senha');
+    });
+
+    it('should reject duplicate email with ConflictException', async () => {
+      mockDynamoClient.send.mockResolvedValue({
+        Items: [
+          {
+            id: 'existing-id',
+            email: createUserDto.email,
+            nome: 'Other',
+            senha: 'hash',
+          },
+        ],
+      });
+
+      await expect(service.create(createUserDto)).rejects.toBeInstanceOf(
+        ConflictException,
+      );
+      expect(mockDynamoClient.send).toHaveBeenCalledTimes(1);
+    });
+
+    it('should treat email case-insistently when checking duplicates', async () => {
+      const dto: CreateUserDto = {
+        ...createUserDto,
+        email: 'Test@Example.COM',
+      };
+      mockDynamoClient.send.mockResolvedValue({
+        Items: [
+          {
+            id: 'existing-id',
+            email: 'test@example.com',
+            nome: 'Other',
+            senha: 'hash',
+          },
+        ],
+      });
+
+      await expect(service.create(dto)).rejects.toBeInstanceOf(ConflictException);
+    });
+  });
+
+  describe('updateMe', () => {
+    const userId = 'user-1';
+    const existingUser = {
+      id: userId,
+      nome: 'Old',
+      email: 'old@example.com',
+      senha: 'stored_hash',
+      role: UserRole.USER,
+    };
+
+    beforeEach(() => {
+      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+      (bcrypt.hash as jest.Mock).mockResolvedValue('new_hash');
+    });
+
+    it('should update nome', async () => {
+      mockDynamoClient.send
+        .mockResolvedValueOnce({ Item: existingUser })
+        .mockResolvedValueOnce({});
+
+      const dto: UpdateMeDto = { nome: 'New Name' };
+      const result = await service.updateMe(userId, dto);
+
+      expect(result.nome).toBe('New Name');
+      expect(result.email).toBe(existingUser.email);
+      const put = (mockDynamoClient.send.mock.calls[1][0] as PutCommand).input;
+      expect(put.Item?.nome).toBe('New Name');
+    });
+
+    it('should change password when senhaAtual is valid', async () => {
+      mockDynamoClient.send
+        .mockResolvedValueOnce({ Item: { ...existingUser } })
+        .mockResolvedValueOnce({});
+
+      await service.updateMe(userId, {
+        senhaAtual: 'oldplain',
+        novaSenha: 'newpass12',
+      });
+
+      expect(bcrypt.compare).toHaveBeenCalledWith(
+        'oldplain',
+        'stored_hash',
+      );
+      const put = (mockDynamoClient.send.mock.calls[1][0] as PutCommand).input;
+      expect(put.Item?.senha).toBe('new_hash');
     });
   });
 

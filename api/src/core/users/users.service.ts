@@ -1,6 +1,14 @@
 /* eslint-disable */
-import { Injectable, Inject, Logger, InternalServerErrorException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Inject,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateMeDto } from './dto/update-me.dto';
 import {
   DynamoDBDocumentClient,
   GetCommand,
@@ -37,14 +45,18 @@ export class UsersService {
   private readonly tableName = process.env.TABLE_USERS ?? 'Users';
   private readonly emailIndexName = 'EmailIndex';
 
-  private readonly logger = new Logger(UsersService.name);
-
   constructor(
     @Inject('DYNAMO_CLIENT')
     private readonly dynamoClient: DynamoDBDocumentClient,
   ) {}
 
   async create(createUserDto: CreateUserDto): Promise<PublicUser> {
+    const emailNormalized = createUserDto.email.trim().toLowerCase();
+    const duplicate = await this.findOneByEmail(emailNormalized);
+    if (duplicate) {
+      throw new ConflictException('Este e-mail já está cadastrado.');
+    }
+
     const userId = uuidv4();
     const saltRounds = 10;
     const hashedPassword = await bcrypt.hash(createUserDto.senha, saltRounds);
@@ -54,10 +66,11 @@ export class UsersService {
       Item: {
         id: userId,
         nome: createUserDto.nome,
-        email: createUserDto.email,
+        email: emailNormalized,
         senha: hashedPassword,
         role: UserRole.USER,
       },
+      ConditionExpression: 'attribute_not_exists(id)',
     };
 
     await this.dynamoClient.send(new PutCommand(params));
@@ -65,8 +78,67 @@ export class UsersService {
     return {
       id: userId,
       nome: createUserDto.nome,
-      email: createUserDto.email,
+      email: emailNormalized,
       role: UserRole.USER,
+    };
+  }
+
+  async updateMe(userId: string, dto: UpdateMeDto): Promise<PublicUser> {
+    const user = await this.findOneById(userId);
+    if (!user) {
+      throw new NotFoundException('Usuário não encontrado.');
+    }
+
+    let nome = user.nome;
+    let email = user.email;
+    let senha = user.senha;
+
+    if (dto.nome !== undefined) {
+      nome = dto.nome;
+    }
+
+    if (dto.email !== undefined) {
+      const normalized = dto.email.trim().toLowerCase();
+      if (normalized !== user.email) {
+        const other = await this.findOneByEmail(normalized);
+        if (other && other.id !== userId) {
+          throw new ConflictException('Este e-mail já está cadastrado.');
+        }
+        email = normalized;
+      }
+    }
+
+    if (dto.novaSenha != null && dto.novaSenha.length > 0) {
+      if (!dto.senhaAtual) {
+        throw new BadRequestException(
+          'Informe senhaAtual para alterar a senha.',
+        );
+      }
+      const valid = await bcrypt.compare(dto.senhaAtual, user.senha);
+      if (!valid) {
+        throw new UnauthorizedException('Senha atual incorreta.');
+      }
+      senha = await bcrypt.hash(dto.novaSenha, 10);
+    }
+
+    await this.dynamoClient.send(
+      new PutCommand({
+        TableName: this.tableName,
+        Item: {
+          id: userId,
+          nome,
+          email,
+          senha,
+          role: user.role ?? UserRole.USER,
+        },
+      }),
+    );
+
+    return {
+      id: userId,
+      nome,
+      email,
+      role: user.role ?? UserRole.USER,
     };
   }
 
