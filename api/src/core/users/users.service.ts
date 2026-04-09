@@ -24,7 +24,9 @@ export interface UserRecord {
   id: string;
   nome: string;
   email: string;
-  senha: string;
+  senha?: string;
+  googleId?: string;
+  avatarUrl?: string;
   role?: UserRole;
 }
 
@@ -83,6 +85,53 @@ export class UsersService {
     };
   }
 
+  async findOrCreateByGoogleProfile(params: {
+    email: string;
+    googleId: string;
+    nome: string;
+    avatarUrl?: string;
+  }): Promise<UserRecord> {
+    const emailNormalized = params.email.trim().toLowerCase();
+    const existingUser = await this.findOneByEmail(emailNormalized);
+
+    if (existingUser) {
+      const mergedUser: UserRecord = {
+        ...existingUser,
+        googleId: existingUser.googleId ?? params.googleId,
+        avatarUrl: params.avatarUrl ?? existingUser.avatarUrl,
+      };
+
+      await this.dynamoClient.send(
+        new PutCommand({
+          TableName: this.tableName,
+          Item: mergedUser,
+        }),
+      );
+
+      return mergedUser;
+    }
+
+    const userId = uuidv4();
+    const newGoogleUser: UserRecord = {
+      id: userId,
+      nome: params.nome,
+      email: emailNormalized,
+      googleId: params.googleId,
+      avatarUrl: params.avatarUrl,
+      role: UserRole.USER,
+    };
+
+    await this.dynamoClient.send(
+      new PutCommand({
+        TableName: this.tableName,
+        Item: newGoogleUser,
+        ConditionExpression: 'attribute_not_exists(id)',
+      }),
+    );
+
+    return newGoogleUser;
+  }
+
   async updateMe(userId: string, dto: UpdateMeDto): Promise<PublicUser> {
     const user = await this.findOneById(userId);
     if (!user) {
@@ -109,16 +158,25 @@ export class UsersService {
     }
 
     if (dto.novaSenha != null && dto.novaSenha.length > 0) {
-      if (!dto.senhaAtual) {
+      const currentPassword =
+        typeof user.senha === 'string' && user.senha.length > 0
+          ? user.senha
+          : undefined;
+      const hasCurrentPassword = !!currentPassword;
+
+      if (!hasCurrentPassword) {
+        senha = await bcrypt.hash(dto.novaSenha, 10);
+      } else if (!dto.senhaAtual) {
         throw new BadRequestException(
           'Informe senhaAtual para alterar a senha.',
         );
+      } else {
+        const valid = await bcrypt.compare(dto.senhaAtual, currentPassword);
+        if (!valid) {
+          throw new UnauthorizedException('Senha atual incorreta.');
+        }
+        senha = await bcrypt.hash(dto.novaSenha, 10);
       }
-      const valid = await bcrypt.compare(dto.senhaAtual, user.senha);
-      if (!valid) {
-        throw new UnauthorizedException('Senha atual incorreta.');
-      }
-      senha = await bcrypt.hash(dto.novaSenha, 10);
     }
 
     await this.dynamoClient.send(

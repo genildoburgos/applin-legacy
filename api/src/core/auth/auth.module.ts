@@ -6,11 +6,15 @@ import { UsersModule } from '../users/users.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthGuard } from './guard/auth.guard';
 import { RolesGuard } from './guard/roles.guard';
+import { PassportModule } from '@nestjs/passport';
+import { GoogleStrategy } from './google.strategy';
+import { GoogleAuthGuard } from './guard/google-auth.guard';
 
 @Module({
   imports: [
     forwardRef(() => UsersModule),
     ConfigModule.forRoot({ isGlobal: true }),
+    PassportModule.register({ session: false }),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -21,7 +25,7 @@ import { RolesGuard } from './guard/roles.guard';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, AuthGuard, RolesGuard],
-  exports: [AuthService, AuthGuard, RolesGuard, JwtModule],
+  providers: [AuthService, AuthGuard, RolesGuard, GoogleStrategy, GoogleAuthGuard],
+  exports: [AuthService, AuthGuard, RolesGuard, JwtModule, GoogleAuthGuard],
 })
 export class AuthModule {}
