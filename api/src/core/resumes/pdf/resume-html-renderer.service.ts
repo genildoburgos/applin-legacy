@@ -249,8 +249,19 @@ a { color: inherit; text-decoration: none; }
 .bullets li { margin-bottom: 4px; }
 @media print {
   body { margin: 0; padding: 0; background: #fff; }
-  .container { padding: 0; margin: 0; }
-  @page { size: A4; margin: 0.5in; }
+  .container { max-width: none; padding: 0; margin: 0; }
+  .header { padding-bottom: 6px; margin-bottom: 10px; }
+  .header h1 { margin-bottom: 4px; }
+  .subtitle { margin-bottom: 3px; }
+  .contact { line-height: 1.2; }
+  .section { margin-bottom: 11px; }
+  .section-title { margin-bottom: 6px; padding-bottom: 3px; }
+  .item { margin-bottom: 6px; }
+  .item-header { gap: 8px; }
+  .tech-line { margin-top: 0; }
+  .bullets { margin-top: 3px; margin-left: 16px; }
+  .bullets li { margin-bottom: 2px; }
+  @page { size: A4; margin: 6mm -4mm 7mm -4mm; }
 }`;
   }
 }
