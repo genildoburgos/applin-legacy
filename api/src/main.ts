@@ -2,8 +2,11 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { ValidationPipe, Logger } from '@nestjs/common';
+import { BadRequestException, Logger, ValidationError, ValidationPipe } from '@nestjs/common';
 import helmet from 'helmet';
+import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
+import { HttpLoggingInterceptor } from './common/interceptors/http-logging.interceptor';
+import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -29,12 +32,23 @@ async function bootstrap() {
     });
     next();
   });
+
+  app.use(new RequestIdMiddleware().use);
+  app.useGlobalInterceptors(new HttpLoggingInterceptor());
+  app.useGlobalFilters(new GlobalExceptionFilter());
   
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
+      exceptionFactory: (validationErrors: ValidationError[]) => {
+        const firstMessage = extractValidationMessages(validationErrors)[0];
+        return new BadRequestException({
+          errorCode: 'VALIDATION_ERROR',
+          message: firstMessage ?? 'Validation failed',
+        });
+      },
     }),
   );
   const port = process.env.PORT ?? 3000;
@@ -71,6 +85,18 @@ async function bootstrap() {
 
   await app.listen(port);
   Logger.log(`Aplicação rodando na porta ${port} [${nodeEnv.toUpperCase()}]`, 'Bootstrap');
+}
+
+function extractValidationMessages(validationErrors: ValidationError[]): string[] {
+  return validationErrors.flatMap((validationError) => {
+    const constraints = validationError.constraints
+      ? Object.values(validationError.constraints)
+      : [];
+    const nestedMessages = validationError.children
+      ? extractValidationMessages(validationError.children)
+      : [];
+    return [...constraints, ...nestedMessages];
+  });
 }
 
 void bootstrap();

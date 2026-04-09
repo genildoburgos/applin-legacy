@@ -4,6 +4,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { RequestContext } from '../../../common/request-context/request-context';
 
 @Injectable()
 export class GotenbergPdfService {
@@ -41,6 +42,7 @@ export class GotenbergPdfService {
           method: 'POST',
           headers: {
             'Gotenberg-Output-Filename': `resume-${candidateId}`,
+            ...this.getCorrelationHeaders(),
           },
           body: form,
           signal: controller.signal,
@@ -87,5 +89,14 @@ export class GotenbergPdfService {
   private toPdfDate(date: Date): string {
     const pad = (value: number): string => String(value).padStart(2, '0');
     return `D:${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}`;
+  }
+
+  private getCorrelationHeaders(): Record<string, string> {
+    const requestId = RequestContext.getRequestId();
+    if (!requestId) {
+      return {};
+    }
+
+    return { 'x-request-id': requestId };
   }
 }
