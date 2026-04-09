@@ -2,12 +2,13 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { ValidationPipe } from '@nestjs/common';
+import { ValidationPipe, Logger } from '@nestjs/common';
 import helmet from 'helmet';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  const isProduction = process.env.NODE_ENV === 'production';
+  const nodeEnv = (process.env.NODE_ENV ?? 'development').toLowerCase();
+  const isProduction = nodeEnv === 'production';
   const corsOrigins = (process.env.CORS_ORIGINS ?? '')
     .split(',')
     .map((origin) => origin.trim())
@@ -63,9 +64,13 @@ async function bootstrap() {
   if (!isProduction) {
     const document = SwaggerModule.createDocument(app, config);
     SwaggerModule.setup('api', app, document);
+    Logger.log(`Swagger habilitado em http://localhost:${port}/api`, 'Bootstrap');
+  } else {
+    Logger.log('Swagger desabilitado em produção', 'Bootstrap');
   }
 
   await app.listen(port);
+  Logger.log(`Aplicação rodando na porta ${port} [${nodeEnv.toUpperCase()}]`, 'Bootstrap');
 }
 
 void bootstrap();
