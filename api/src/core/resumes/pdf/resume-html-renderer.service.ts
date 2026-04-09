@@ -11,6 +11,58 @@ import {
 @Injectable()
 export class ResumeHtmlRendererService {
   render(data: ResumeData): string {
+    const subtitleBlock = data.title.trim()
+      ? `<div class="subtitle">${this.escapeHtml(data.title)}</div>`
+      : '';
+
+    const summaryBlock =
+      data.summary.trim().length > 0
+        ? `<section class="section">
+        <h2 class="section-title">Summary</h2>
+        <p class="summary">${this.escapeHtml(data.summary)}</p>
+      </section>`
+        : '';
+
+    const skillsBlock =
+      data.skills.length > 0
+        ? `<section class="section">
+        <h2 class="section-title">Skills</h2>
+        ${this.renderSkillsHtml(data.skills)}
+      </section>`
+        : '';
+
+    const projectsBlock =
+      data.projects.length > 0
+        ? `<section class="section">
+        <h2 class="section-title">Projects</h2>
+        ${this.renderProjectsHtml(data.projects)}
+      </section>`
+        : '';
+
+    const experienceBlock =
+      data.experience.length > 0
+        ? `<section class="section">
+        <h2 class="section-title">Experience</h2>
+        ${this.renderExperienceHtml(data.experience)}
+      </section>`
+        : '';
+
+    const educationBlock =
+      data.education.length > 0
+        ? `<section class="section">
+        <h2 class="section-title">Education</h2>
+        ${this.renderEducationHtml(data.education)}
+      </section>`
+        : '';
+
+    const languagesBlock =
+      data.languages.length > 0
+        ? `<section class="section">
+        <h2 class="section-title">Languages</h2>
+        ${this.renderLanguagesHtml(data.languages)}
+      </section>`
+        : '';
+
     return `<!doctype html>
 <html lang="en">
   <head>
@@ -23,33 +75,15 @@ export class ResumeHtmlRendererService {
     <div class="container">
       <header class="header">
         <h1>${this.escapeHtml(data.name)}</h1>
-        <div class="subtitle">${this.escapeHtml(data.title)}</div>
+        ${subtitleBlock}
         <div class="contact">${this.renderContactHtml(data)}</div>
       </header>
-      <section class="section">
-        <h2 class="section-title">Summary</h2>
-        <p class="summary">${this.escapeHtml(data.summary)}</p>
-      </section>
-      <section class="section">
-        <h2 class="section-title">Skills</h2>
-        ${this.renderSkillsHtml(data.skills)}
-      </section>
-      <section class="section">
-        <h2 class="section-title">Projects</h2>
-        ${this.renderProjectsHtml(data.projects)}
-      </section>
-      <section class="section">
-        <h2 class="section-title">Experience</h2>
-        ${this.renderExperienceHtml(data.experience)}
-      </section>
-      <section class="section">
-        <h2 class="section-title">Education</h2>
-        ${this.renderEducationHtml(data.education)}
-      </section>
-      <section class="section">
-        <h2 class="section-title">Languages</h2>
-        ${this.renderLanguagesHtml(data.languages)}
-      </section>
+      ${summaryBlock}
+      ${skillsBlock}
+      ${projectsBlock}
+      ${experienceBlock}
+      ${educationBlock}
+      ${languagesBlock}
     </div>
   </body>
 </html>`;

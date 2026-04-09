@@ -4,18 +4,24 @@ import { IsObject, IsOptional, IsString } from 'class-validator';
 export class GenerateResumeDto {
   @ApiPropertyOptional({
     description:
-      'Candidate profile id. If omitted, backend uses authenticated user profile.',
+      'ID do perfil (candidate_profiles). Se omitido, usa o perfil do usuário autenticado.',
   })
   @IsOptional()
   @IsString()
   candidateId?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({
+    description: 'Texto da vaga — obrigatório para otimização ATS.',
+  })
   @IsOptional()
   @IsString()
   jobDescription?: string;
 
-  @ApiPropertyOptional({ type: Object })
+  @ApiPropertyOptional({
+    type: Object,
+    description:
+      'Legado: sobrescreve masterData do perfil. Omitir para usar apenas dados persistidos no backend.',
+  })
   @IsOptional()
   @IsObject()
   resumeData?: Record<string, unknown>;

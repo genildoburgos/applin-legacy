@@ -1,8 +1,10 @@
 import {
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { normalizeAtsResumeData } from '../../../ai/resume-data-normalize';
 import { S3Service } from '../../../aws/s3/s3.service';
 import { CandidateProfilesService } from '../../candidate-profiles/candidate-profiles.service';
 import { ResumeEntity } from '../entities/resume.entity';
@@ -22,6 +24,8 @@ import {
 
 @Injectable()
 export class ResumePdfService {
+  private readonly logger = new Logger(ResumePdfService.name);
+
   constructor(
     private readonly resumesService: ResumesService,
     private readonly candidateProfilesService: CandidateProfilesService,
@@ -73,7 +77,9 @@ export class ResumePdfService {
   }
 
   private mapResumeData(resume: ResumeEntity): ResumeData {
-    const data = resume.data;
+    const data = normalizeAtsResumeData(
+      resume.data as Record<string, unknown>,
+    );
     const linkedinUrl =
       this.readString(data, 'linkedin_url') || this.readString(data, 'linkedin');
     const githubUrl =
@@ -290,7 +296,13 @@ export class ResumePdfService {
 
   private readObjectValue(value: unknown, fieldName: string): Record<string, unknown> {
     if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-      throw new NotFoundException(`Invalid resume data field: ${fieldName}`);
+      this.logger.warn(
+        JSON.stringify({
+          field: fieldName,
+          reason: 'expected_object_for_resume_section',
+        }),
+      );
+      return {};
     }
 
     return value as Record<string, unknown>;

@@ -43,7 +43,11 @@ export class ResumesController {
   ) {}
 
   @Post()
-  @ApiOperation({ summary: 'Create a resume variant for a candidate' })
+  @ApiOperation({
+    summary: 'Criar variante de currículo manualmente (sem IA)',
+    description:
+      'Persiste um snapshot JSON já definido pelo cliente. Otimização via Gemini: POST /resumes/generate.',
+  })
   @ApiResponse({ status: 201, description: 'Resume created' })
   async create(@Req() req: Request, @Body() dto: CreateResumeDto) {
     const authUser = req.user as { id: string };
@@ -59,26 +63,6 @@ export class ResumesController {
     }
     
     return this.resumesService.create(dto);
-  }
-
-  @Get(':id')
-  @ApiOperation({ summary: 'Get resume by id' })
-  @ApiParam({ name: 'id' })
-  @ApiResponse({ status: 200, description: 'Resume loaded' })
-  async findOne(@Req() req: Request, @Param('id') id: string) {
-    const authUser = req.user as { id: string };
-    const resume = await this.resumesService.findOne(id);
-    const profile = await this.candidateProfilesService.getById(resume.candidateId);
-
-    if (!profile) {
-      throw new NotFoundException('Candidate profile not found');
-    }
-
-    if (profile.userId !== authUser.id) {
-      throw new ForbiddenException('Not allowed to access this resume');
-    }
-
-    return this.sanitizeResume(resume);
   }
 
   @Get('candidate/:candidateId')
@@ -104,6 +88,26 @@ export class ResumesController {
 
     const resumes = await this.resumesService.findByCandidateId(candidateId);
     return resumes.map((resume) => this.sanitizeResume(resume));
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get resume by id' })
+  @ApiParam({ name: 'id' })
+  @ApiResponse({ status: 200, description: 'Resume loaded' })
+  async findOne(@Req() req: Request, @Param('id') id: string) {
+    const authUser = req.user as { id: string };
+    const resume = await this.resumesService.findOne(id);
+    const profile = await this.candidateProfilesService.getById(resume.candidateId);
+
+    if (!profile) {
+      throw new NotFoundException('Candidate profile not found');
+    }
+
+    if (profile.userId !== authUser.id) {
+      throw new ForbiddenException('Not allowed to access this resume');
+    }
+
+    return this.sanitizeResume(resume);
   }
 
   @Patch(':id')
@@ -133,9 +137,11 @@ export class ResumesController {
 
   @Post('generate')
   @ApiOperation({
-    summary: 'Generate an ATS-optimized resume using AI',
+    summary: 'Gerar variante otimizada para ATS (Gemini)',
+    description:
+      'Usa masterData persistido em candidate_profiles como fonte de verdade. O campo resumeData no body é legado (override). Exige jobDescription.',
   })
-  @ApiResponse({ status: 201, description: 'Workflow started' })
+  @ApiResponse({ status: 201, description: 'Resume variant created' })
   async generate(@Req() req: Request, @Body() dto: GenerateResumeDto) {
     const authUser = req.user as { id: string };
     const profile =
@@ -153,30 +159,50 @@ export class ResumesController {
       );
     }
 
-    const resumeData = dto.resumeData ?? profile.masterData ?? {};
+    const resumeData =
+      dto.resumeData !== undefined ? dto.resumeData : profile.masterData;
 
-    if (!dto.jobDescription) {
+    const isEmptyMaster = (v: unknown): boolean => {
+      if (v == null) {
+        return true;
+      }
+      if (typeof v !== 'object' || Array.isArray(v)) {
+        return true;
+      }
+      return Object.keys(v as object).length === 0;
+    };
+
+    if (isEmptyMaster(resumeData)) {
       throw new BadRequestException(
-        'PDF generation is no longer supported in runtime (n8n removed).',
+        'Não há dados de currículo (masterData). Envie o PDF em POST /candidate-profile/upload (com extração) ou preencha o perfil antes de otimizar.',
+      );
+    }
+
+    if (!dto.jobDescription?.trim()) {
+      throw new BadRequestException(
+        'jobDescription é obrigatório para otimização ATS.',
       );
     }
 
     const optimized = await this.optimizationAgent.optimize({
       candidateId: profile.id,
-      jobDescription: dto.jobDescription,
-      resumeData,
+      jobDescription: dto.jobDescription.trim(),
+      resumeData: resumeData as Record<string, unknown>,
     });
 
     const resume = await this.resumesService.create({
       candidateId: profile.id,
       data: optimized.resumeData,
-      jobDescription: dto.jobDescription,
+      jobDescription: dto.jobDescription.trim(),
     });
+
+    const legacyResumeDataUsed = dto.resumeData !== undefined;
 
     return {
       candidateId: profile.id,
       resumeId: resume.id,
       warnings: optimized.warnings,
+      ...(legacyResumeDataUsed ? { legacyResumeDataUsed: true as const } : {}),
     };
   }
 
