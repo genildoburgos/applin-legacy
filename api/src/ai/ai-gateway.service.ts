@@ -73,6 +73,9 @@ export class AiGatewayService {
             model: modelName,
             status: 'ok',
             attempt,
+            userPromptChars: userPrompt.length,
+            systemPromptChars: systemPrompt.length,
+            responseChars: rawText.length,
           }),
         );
         return { parsed, rawText };
@@ -87,6 +90,7 @@ export class AiGatewayService {
             model: modelName,
             status: 'retry',
             attempt,
+            userPromptChars: userPrompt.length,
             message: err instanceof Error ? err.message : String(err),
           }),
         );
@@ -118,6 +122,9 @@ export class AiGatewayService {
     const model = client.getGenerativeModel({
       model: modelName,
       systemInstruction: systemPrompt,
+      generationConfig: {
+        responseMimeType: 'application/json',
+      },
     });
 
     let timeoutId: ReturnType<typeof setTimeout> | undefined;

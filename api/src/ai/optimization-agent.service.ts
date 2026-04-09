@@ -1,17 +1,43 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { AiGatewayService } from './ai-gateway.service';
+import {
+  collectMissingAtsFieldHints,
+  normalizeAtsResumeData,
+} from './resume-data-normalize';
 
 /** Mirrors docs/n8n_prompts.md — Optimizer Agent system prompt. */
 const OPTIMIZER_SYSTEM_PROMPT = `Você é um especialista em otimização de currículo para ATS.
 Sua tarefa é melhorar o texto existente sem alterar fatos.
 
+Formato de saída obrigatório:
+- Um ÚNICO objeto JSON no nível raiz, SEM wrapper "resume_data"
+- Mesmos campos do currículo de entrada: name, title, email, phone_e164, phone_display, location, linkedin_url, github_url, website_url, summary, skills, projects, experience, education, languages
+
 Regras obrigatórias:
 - Não criar experiências, empresas, datas ou resultados inexistentes
 - Melhorar clareza, objetividade e aderência à vaga
 - Reescrever bullets com foco em impacto e palavras-chave ATS
-- Manter os mesmos campos e a mesma estrutura JSON
 - Se não houver informação em campo simples: usar ""
-- Retornar apenas JSON (sem markdown, sem explicação)`;
+- Retornar apenas JSON (sem markdown, sem explicação)
+
+OBRIGATÓRIO: A sua resposta JSON deve seguir EXATAMENTE esta estrutura e tipagem. Não altere o nome das chaves, não use arrays planos para skills ou idiomas, use uma string única para 'date' e NÃO UTILIZE formatação markdown (como ** ou *).
+{
+  "name": "string",
+  "title": "string",
+  "email": "string",
+  "phone_e164": "string",
+  "phone_display": "string",
+  "location": "string",
+  "linkedin_url": "string",
+  "github_url": "string",
+  "website_url": "string",
+  "summary": "string",
+  "skills": [ { "group": "string", "items": ["string", "string"] } ],
+  "projects": [ { "title": "string", "stack": "string", "bullets": ["string"], "links": [ { "label": "string", "url": "string" } ] } ],
+  "experience": [ { "role": "string", "company": "string", "date": "string", "bullets": ["string"] } ],
+  "education": [ { "title": "string", "subtitle": "string", "date": "string" } ],
+  "languages": [ { "name": "string", "level": "string", "note": "string" } ]
+}`;
 
 export interface OptimizeResumeInput {
   candidateId: string;
@@ -27,6 +53,8 @@ export interface OptimizeResumeOutput {
 
 @Injectable()
 export class OptimizationAgentService {
+  private readonly logger = new Logger(OptimizationAgentService.name);
+
   constructor(private readonly aiGateway: AiGatewayService) {}
 
   async optimize(input: OptimizeResumeInput): Promise<OptimizeResumeOutput> {
@@ -35,8 +63,8 @@ export class OptimizationAgentService {
     const userPrompt = `Descrição da vaga:
 ${input.jobDescription}
 
-Currículo base:
-${JSON.stringify({ resume_data: input.resumeData }, null, 2)}`;
+Currículo base (JSON plano):
+${JSON.stringify(input.resumeData, null, 2)}`;
 
     const { parsed } = await this.aiGateway.generateJsonFromPrompt(
       OPTIMIZER_SYSTEM_PROMPT,
@@ -45,7 +73,18 @@ ${JSON.stringify({ resume_data: input.resumeData }, null, 2)}`;
     );
 
     const { resumeData, warnings } = this.unwrapResumeData(parsed);
-    return { resumeData, warnings, model };
+    const normalized = normalizeAtsResumeData(resumeData);
+    const missingHints = collectMissingAtsFieldHints(normalized);
+    if (missingHints.length > 0) {
+      this.logger.warn(
+        JSON.stringify({
+          candidateId: input.candidateId,
+          operation: 'optimize',
+          missingFields: missingHints,
+        }),
+      );
+    }
+    return { resumeData: normalized, warnings, model };
   }
 
   private unwrapResumeData(parsed: unknown): {
@@ -63,12 +102,12 @@ ${JSON.stringify({ resume_data: input.resumeData }, null, 2)}`;
     const root = parsed as Record<string, unknown>;
     const wrapped = root.resume_data;
     if (wrapped && typeof wrapped === 'object' && !Array.isArray(wrapped)) {
+      warnings.push(
+        'DEPRECATED: resposta usou wrapper resume_data; será removido. Preferir JSON plano no raiz.',
+      );
       return { resumeData: wrapped as Record<string, unknown>, warnings };
     }
 
-    warnings.push(
-      'Missing resume_data wrapper; using root object as resume data (compat).',
-    );
     return { resumeData: root, warnings };
   }
 }

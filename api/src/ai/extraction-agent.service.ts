@@ -1,21 +1,48 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { AiGatewayService } from './ai-gateway.service';
 import type { ExtractCvInput, ExtractCvOutput } from './extract-cv.types';
+import {
+  collectMissingAtsFieldHints,
+  normalizeAtsResumeData,
+} from './resume-data-normalize';
 
 /** Mirrors docs/n8n_prompts.md — Extractor Agent system prompt. */
 const EXTRACTOR_SYSTEM_PROMPT = `Você é um extrator de currículos para ATS.
-Sua única tarefa é converter o conteúdo do PDF em JSON válido.
+Sua única tarefa é converter o conteúdo do PDF em um ÚNICO objeto JSON válido no nível raiz.
 
-Regras obrigatórias:
+Formato obrigatório (plano, sem wrapper):
+- NÃO use a chave "resume_data" nem qualquer envelope extra
+- O JSON raiz deve conter diretamente os campos: name, title, email, phone_e164, phone_display, location, linkedin_url, github_url, website_url, summary, skills, projects, experience, education, languages
+- skills, projects, experience, education, languages são arrays (use [] se vazio)
 - Retorne apenas JSON (sem markdown, sem explicação)
 - Não invente dados
 - Se não houver informação: use "" para campo simples e [] para listas
 - Preserve idioma original do conteúdo
 - URLs devem começar com https:// quando existirem
-- Mantenha exatamente a estrutura solicitada`;
+
+OBRIGATÓRIO: A sua resposta JSON deve seguir EXATAMENTE esta estrutura e tipagem. Não altere o nome das chaves, não use arrays planos para skills ou idiomas, use uma string única para 'date' e NÃO UTILIZE formatação markdown (como ** ou *).
+{
+  "name": "string",
+  "title": "string",
+  "email": "string",
+  "phone_e164": "string",
+  "phone_display": "string",
+  "location": "string",
+  "linkedin_url": "string",
+  "github_url": "string",
+  "website_url": "string",
+  "summary": "string",
+  "skills": [ { "group": "string", "items": ["string", "string"] } ],
+  "projects": [ { "title": "string", "stack": "string", "bullets": ["string"], "links": [ { "label": "string", "url": "string" } ] } ],
+  "experience": [ { "role": "string", "company": "string", "date": "string", "bullets": ["string"] } ],
+  "education": [ { "title": "string", "subtitle": "string", "date": "string" } ],
+  "languages": [ { "name": "string", "level": "string", "note": "string" } ]
+}`;
 
 @Injectable()
 export class ExtractionAgentService {
+  private readonly logger = new Logger(ExtractionAgentService.name);
+
   constructor(private readonly aiGateway: AiGatewayService) {}
 
   async extractFromDocumentText(input: ExtractCvInput): Promise<ExtractCvOutput> {
@@ -37,9 +64,20 @@ ${input.documentText}`;
 
     const { resumeData, warnings: unwrapWarnings } = this.unwrapResumeData(parsed);
     const structureWarnings = this.validateResumeDataShape(resumeData);
+    const normalized = normalizeAtsResumeData(resumeData);
+    const missingHints = collectMissingAtsFieldHints(normalized);
+    if (missingHints.length > 0) {
+      this.logger.warn(
+        JSON.stringify({
+          candidateId: input.candidateId,
+          operation: 'extract',
+          missingFields: missingHints,
+        }),
+      );
+    }
 
     return {
-      resumeData,
+      resumeData: normalized,
       warnings: [...unwrapWarnings, ...structureWarnings],
       model,
     };
@@ -60,12 +98,12 @@ ${input.documentText}`;
     const root = parsed as Record<string, unknown>;
     const wrapped = root.resume_data;
     if (wrapped && typeof wrapped === 'object' && !Array.isArray(wrapped)) {
+      warnings.push(
+        'DEPRECATED: resposta usou wrapper resume_data; será removido. Preferir JSON plano no raiz.',
+      );
       return { resumeData: wrapped as Record<string, unknown>, warnings };
     }
 
-    warnings.push(
-      'Missing resume_data wrapper; using root object as resume data (compat).',
-    );
     return { resumeData: root, warnings };
   }
 
