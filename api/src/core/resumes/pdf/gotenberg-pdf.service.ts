@@ -29,6 +29,10 @@ export class GotenbergPdfService {
       const form = new FormData();
       form.append('files', new Blob([htmlBuffer], { type: 'text/html' }), 'index.html');
       form.append('scale', '1');
+      form.append('marginTop', '0');
+      form.append('marginBottom', '0');
+      form.append('marginLeft', '0');
+      form.append('marginRight', '0');
       form.append('metadata', this.createMetadata(candidateId));
 
       const response = await fetch(

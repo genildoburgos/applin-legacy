@@ -35,4 +35,59 @@ describe('ResumeHtmlRendererService', () => {
     const html = service.render({ ...base, summary: '   ' });
     expect(html).not.toContain('>Summary<');
   });
+
+  it('renders skills grouped as "group: item1, item2"', () => {
+    const service = new ResumeHtmlRendererService();
+    const html = service.render({
+      ...base,
+      skills: [{ group: 'Programming', items: ['JavaScript', 'Node.js', 'SQL'] }],
+    });
+
+    expect(html).toContain(
+      '<div class="item-title">Programming:</div> JavaScript, Node.js, SQL',
+    );
+  });
+
+  it('renders contact as a single line separated by pipes', () => {
+    const service = new ResumeHtmlRendererService();
+    const html = service.render({
+      ...base,
+      email: 'dev@example.com',
+      phone_display: '+55 11 99999-0000',
+      phone_e164: '+5511999990000',
+      location: 'Sao Paulo',
+      linkedin_url: 'https://linkedin.com/in/dev',
+    });
+
+    expect(html).toContain(' | ');
+    expect(html).not.toContain('<br />');
+  });
+
+  it('uses ul/li for experience and project bullets', () => {
+    const service = new ResumeHtmlRendererService();
+    const html = service.render({
+      ...base,
+      projects: [
+        {
+          title: 'Project One',
+          stack: 'TypeScript, NestJS',
+          bullets: ['Delivered feature A', 'Improved latency'],
+          links: [],
+        },
+      ],
+      experience: [
+        {
+          role: 'Frontend Engineer',
+          company: 'ACME',
+          date: '2023 - 2025',
+          bullets: ['Built UI', 'Improved DX'],
+        },
+      ],
+    });
+
+    expect(html).toContain('<ul class="bullets">');
+    expect(html).toContain('<li>Delivered feature A</li>');
+    expect(html).toContain('<li>Built UI</li>');
+    expect(html).toContain('<div class="tech-line">Stack: TypeScript, NestJS</div>');
+  });
 });

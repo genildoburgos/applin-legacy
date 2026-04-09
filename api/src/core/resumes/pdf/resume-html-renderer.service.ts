@@ -175,52 +175,44 @@ export class ResumeHtmlRendererService {
   }
 
   private renderContactHtml(data: ResumeData): string {
-    const row1: string[] = [];
+    const parts: string[] = [];
 
     if (data.email) {
-      row1.push(
+      parts.push(
         `<a href="mailto:${this.escapeAttr(data.email)}">${this.escapeHtml(data.email)}</a>`,
       );
     }
     if (data.phone_display && data.phone_e164) {
-      row1.push(
+      parts.push(
         `<a href="tel:${this.escapeAttr(data.phone_e164)}">${this.escapeHtml(data.phone_display)}</a>`,
       );
     } else if (data.phone_display) {
-      row1.push(this.escapeHtml(data.phone_display));
+      parts.push(this.escapeHtml(data.phone_display));
     }
     if (data.location) {
-      row1.push(this.escapeHtml(data.location));
+      parts.push(this.escapeHtml(data.location));
     }
 
-    const row2: string[] = [];
     if (data.linkedin_url) {
       const text = data.linkedin_url.replace(/^https?:\/\//, '');
-      row2.push(
+      parts.push(
         `<a href="${this.escapeAttr(data.linkedin_url)}" target="_blank" rel="noopener noreferrer">${this.escapeHtml(text)}</a>`,
       );
     }
     if (data.github_url) {
       const text = data.github_url.replace(/^https?:\/\//, '');
-      row2.push(
+      parts.push(
         `<a href="${this.escapeAttr(data.github_url)}" target="_blank" rel="noopener noreferrer">${this.escapeHtml(text)}</a>`,
       );
     }
     if (data.website_url) {
       const text = data.website_url.replace(/^https?:\/\//, '');
-      row2.push(
+      parts.push(
         `<a href="${this.escapeAttr(data.website_url)}" target="_blank" rel="noopener noreferrer">${this.escapeHtml(text)}</a>`,
       );
     }
 
-    const parts: string[] = [];
-    if (row1.length > 0) {
-      parts.push(row1.join(' | '));
-    }
-    if (row2.length > 0) {
-      parts.push(row2.join(' | '));
-    }
-    return parts.join('<br />');
+    return parts.join(' | ');
   }
 
   private escapeHtml(input: string): string {
@@ -242,20 +234,19 @@ body { font-family: Arial, sans-serif; font-size: 9pt; color: #111; line-height:
 .container { max-width: 8.5in; margin: auto; background: #fff; padding: 35px 45px; }
 a { color: inherit; text-decoration: none; }
 .header { text-align: center; border-bottom: 2px solid #000000; padding-bottom: 10px; margin-bottom: 14px; }
-.header h1 { font-size: 24pt; letter-spacing: 2px; margin-bottom: 5px; }
+.header h1 { font-size: 24pt; font-weight: 700; letter-spacing: 2px; margin-bottom: 5px; }
 .subtitle { font-size: 10pt; margin-bottom: 5px; }
 .contact { font-size: 8.5pt; }
 .section { margin-bottom: 17px; break-inside: auto; }
-.section-title { font-size: 10.5pt; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #a5a5a5; margin-bottom: 8px; padding-bottom: 3px; letter-spacing: 1px; }
+.section-title { font-size: 10.5pt; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #000; margin-bottom: 8px; padding-bottom: 4px; letter-spacing: 1px; width: 100%; }
 .item { margin-bottom: 8px; break-inside: avoid; page-break-inside: avoid; }
 .item-header { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
 .item-title { font-weight: bold; font-size: 10pt; }
 .item-subtitle { font-size: 9.5pt; }
 .item-date { font-size: 9pt; font-style: italic; white-space: nowrap; }
 .tech-line { font-size: 9pt; font-style: italic; margin-top: 1px; }
-.bullets { list-style: none; margin-top: 4px; }
-.bullets li { padding-left: 12pt; position: relative; margin-bottom: 6px; }
-.bullets li::before { content: "•"; position: absolute; left: 0; font-weight: bold; }
+.bullets { list-style: disc; margin-top: 4px; margin-left: 18px; }
+.bullets li { margin-bottom: 4px; }
 @media print {
   body { margin: 0; padding: 0; background: #fff; }
   .container { padding: 0; margin: 0; }
