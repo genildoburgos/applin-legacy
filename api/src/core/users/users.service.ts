@@ -239,6 +239,47 @@ export class UsersService {
     return credits;
   }
 
+  async addCredits(
+    userId: string,
+    amount: number,
+    context?: { requestId?: string; paymentId?: string; reason?: string },
+  ): Promise<number> {
+    if (!Number.isInteger(amount) || amount <= 0) {
+      throw new BadRequestException('amount must be a positive integer.');
+    }
+
+    const result = await this.dynamoClient.send(
+      new UpdateCommand({
+        TableName: this.tableName,
+        Key: { id: userId },
+        ConditionExpression: 'attribute_exists(id)',
+        UpdateExpression: 'SET credits = if_not_exists(credits, :zero) + :amount',
+        ExpressionAttributeValues: {
+          ':zero': 0,
+          ':amount': amount,
+        },
+        ReturnValues: 'UPDATED_NEW',
+      }),
+    );
+
+    const credits =
+      typeof result.Attributes?.credits === 'number'
+        ? result.Attributes.credits
+        : 0;
+    this.logger.log(
+      JSON.stringify({
+        event: 'CREDIT_ADDED',
+        userId,
+        amount,
+        credits,
+        requestId: context?.requestId,
+        paymentId: context?.paymentId,
+        reason: context?.reason,
+      }),
+    );
+    return credits;
+  }
+
   async updateMe(userId: string, dto: UpdateMeDto): Promise<PublicUser> {
     const user = await this.findOneById(userId);
     if (!user) {

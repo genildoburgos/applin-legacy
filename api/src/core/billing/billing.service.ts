@@ -1,0 +1,324 @@
+import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
+import {
+  DeleteCommand,
+  DynamoDBDocumentClient,
+  PutCommand,
+  UpdateCommand,
+} from '@aws-sdk/lib-dynamodb';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+} from '@nestjs/common';
+import { MercadoPagoConfig, Payment, Preference } from 'mercadopago';
+import { UsersService } from '../users/users.service';
+
+interface BillingPackageConfig {
+  title: string;
+  credits: number;
+  price: number;
+}
+
+interface BillingPackagesMap {
+  [packageId: string]: BillingPackageConfig;
+}
+
+interface PaymentMetadata {
+  credits?: unknown;
+  packageId?: unknown;
+  package_id?: unknown;
+}
+
+interface PaymentResult {
+  id?: string | number;
+  status?: string;
+  external_reference?: string;
+  metadata?: PaymentMetadata;
+}
+
+@Injectable()
+export class BillingService {
+  private readonly logger = new Logger(BillingService.name);
+  private readonly transactionsTable =
+    process.env.TABLE_TRANSACTIONS ?? 'Transactions';
+  private readonly mpClient: MercadoPagoConfig;
+
+  constructor(
+    @Inject('DYNAMO_CLIENT')
+    private readonly dynamoClient: DynamoDBDocumentClient,
+    private readonly usersService: UsersService,
+  ) {
+    const accessToken = process.env.MERCADO_PAGO_ACCESS_TOKEN;
+    if (!accessToken) {
+      throw new InternalServerErrorException(
+        'MERCADO_PAGO_ACCESS_TOKEN is not configured',
+      );
+    }
+    this.mpClient = new MercadoPagoConfig({ accessToken });
+  }
+
+  async createCheckoutPreference(userId: string, packageId: string): Promise<{
+    initPoint: string;
+    preferenceId: string;
+  }> {
+    const pkg = this.resolvePackage(packageId);
+    const preference = new Preference(this.mpClient);
+
+    const created = await preference.create({
+      body: {
+        external_reference: userId,
+        metadata: {
+          packageId,
+          credits: pkg.credits,
+        },
+        items: [
+          {
+            id: packageId,
+            title: pkg.title,
+            unit_price: pkg.price,
+            quantity: 1,
+          },
+        ],
+      },
+    });
+
+    const initPoint = created.init_point;
+    const preferenceId = created.id;
+    if (!initPoint || !preferenceId) {
+      throw new InternalServerErrorException(
+        'Failed to create Mercado Pago checkout preference',
+      );
+    }
+
+    return {
+      initPoint,
+      preferenceId,
+    };
+  }
+
+  async handleWebhookNotification(payload: {
+    type: string;
+    data: { id: string };
+    requestId?: string;
+  }): Promise<{ received: true; credited: boolean; duplicate?: boolean }> {
+    if (payload.type !== 'payment' || !payload.data?.id) {
+      return { received: true, credited: false };
+    }
+
+    const paymentClient = new Payment(this.mpClient);
+    const paymentDataRaw = (await paymentClient.get({
+      id: payload.data.id,
+    })) as PaymentResult;
+
+    if (paymentDataRaw.status !== 'approved') {
+      return { received: true, credited: false };
+    }
+
+    const paymentId = String(paymentDataRaw.id ?? payload.data.id);
+    const userId = paymentDataRaw.external_reference;
+    if (!userId) {
+      this.logger.warn(
+        JSON.stringify({
+          event: 'BILLING_WEBHOOK_MISSING_USER',
+          paymentId,
+          requestId: payload.requestId,
+        }),
+      );
+      return { received: true, credited: false };
+    }
+
+    const credits = this.resolveCreditsAmount(paymentDataRaw.metadata);
+    if (!credits || credits <= 0) {
+      this.logger.warn(
+        JSON.stringify({
+          event: 'BILLING_WEBHOOK_INVALID_CREDITS',
+          paymentId,
+          requestId: payload.requestId,
+        }),
+      );
+      return { received: true, credited: false };
+    }
+
+    const inserted = await this.tryCreateTransactionRecord({
+      paymentId,
+      userId,
+      credits,
+      requestId: payload.requestId,
+      status: 'PROCESSING',
+    });
+    if (!inserted) {
+      return { received: true, credited: false, duplicate: true };
+    }
+
+    try {
+      const newCredits = await this.usersService.addCredits(userId, credits, {
+        requestId: payload.requestId,
+        paymentId,
+        reason: 'mercado_pago_approved_payment',
+      });
+
+      await this.markTransactionStatus(paymentId, 'APPROVED_CREDITED', {
+        requestId: payload.requestId,
+        newCredits,
+      });
+    } catch (error: unknown) {
+      await this.markTransactionStatus(paymentId, 'CREDIT_FAILED', {
+        requestId: payload.requestId,
+        error:
+          error instanceof Error ? error.message : 'unknown_credit_apply_error',
+      });
+      await this.dynamoClient.send(
+        new DeleteCommand({
+          TableName: this.transactionsTable,
+          Key: { paymentId },
+        }),
+      );
+      throw error;
+    }
+
+    return { received: true, credited: true };
+  }
+
+  private resolvePackage(packageId: string): BillingPackageConfig {
+    const raw = process.env.BILLING_PACKAGES_JSON;
+    if (!raw) {
+      throw new InternalServerErrorException(
+        'BILLING_PACKAGES_JSON is not configured',
+      );
+    }
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      throw new InternalServerErrorException(
+        'BILLING_PACKAGES_JSON is not a valid JSON object',
+      );
+    }
+
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      throw new InternalServerErrorException(
+        'BILLING_PACKAGES_JSON must be a JSON object',
+      );
+    }
+
+    const pkg = (parsed as BillingPackagesMap)[packageId];
+    if (!pkg) {
+      throw new BadRequestException('packageId inválido');
+    }
+
+    if (
+      typeof pkg.title !== 'string' ||
+      !Number.isFinite(pkg.price) ||
+      !Number.isInteger(pkg.credits) ||
+      pkg.credits <= 0 ||
+      pkg.price <= 0
+    ) {
+      throw new InternalServerErrorException(
+        `Invalid package config for packageId ${packageId}`,
+      );
+    }
+
+    return pkg;
+  }
+
+  private resolveCreditsAmount(metadata?: PaymentMetadata): number | undefined {
+    if (!metadata) {
+      return undefined;
+    }
+    if (
+      typeof metadata.credits === 'number' &&
+      Number.isInteger(metadata.credits) &&
+      metadata.credits > 0
+    ) {
+      return metadata.credits;
+    }
+
+    const packageId =
+      typeof metadata.packageId === 'string'
+        ? metadata.packageId
+        : typeof metadata.package_id === 'string'
+          ? metadata.package_id
+          : undefined;
+    if (!packageId) {
+      return undefined;
+    }
+
+    return this.resolvePackage(packageId).credits;
+  }
+
+  private async tryCreateTransactionRecord(input: {
+    paymentId: string;
+    userId: string;
+    credits: number;
+    requestId?: string;
+    status: 'PROCESSING';
+  }): Promise<boolean> {
+    try {
+      await this.dynamoClient.send(
+        new PutCommand({
+          TableName: this.transactionsTable,
+          Item: {
+            paymentId: input.paymentId,
+            provider: 'mercado_pago',
+            userId: input.userId,
+            credits: input.credits,
+            status: input.status,
+            requestId: input.requestId,
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+          },
+          ConditionExpression: 'attribute_not_exists(paymentId)',
+        }),
+      );
+      return true;
+    } catch (error: unknown) {
+      if (
+        error instanceof ConditionalCheckFailedException ||
+        (typeof error === 'object' &&
+          error !== null &&
+          'name' in error &&
+          (error as { name: string }).name === 'ConditionalCheckFailedException')
+      ) {
+        this.logger.log(
+          JSON.stringify({
+            event: 'BILLING_DUPLICATE_WEBHOOK',
+            paymentId: input.paymentId,
+            requestId: input.requestId,
+          }),
+        );
+        return false;
+      }
+      throw error;
+    }
+  }
+
+  private async markTransactionStatus(
+    paymentId: string,
+    status: 'APPROVED_CREDITED' | 'CREDIT_FAILED',
+    metadata?: { requestId?: string; error?: string; newCredits?: number },
+  ): Promise<void> {
+    await this.dynamoClient.send(
+      new UpdateCommand({
+        TableName: this.transactionsTable,
+        Key: { paymentId },
+        UpdateExpression:
+          'SET #status = :status, updatedAt = :updatedAt, #error = :error, requestId = :requestId, newCredits = :newCredits',
+        ExpressionAttributeNames: {
+          '#status': 'status',
+          '#error': 'error',
+        },
+        ExpressionAttributeValues: {
+          ':status': status,
+          ':updatedAt': Date.now(),
+          ':error': metadata?.error ?? null,
+          ':requestId': metadata?.requestId ?? null,
+          ':newCredits':
+            typeof metadata?.newCredits === 'number' ? metadata.newCredits : null,
+        },
+      }),
+    );
+  }
+}

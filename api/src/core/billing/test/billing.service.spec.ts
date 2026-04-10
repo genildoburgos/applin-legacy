@@ -1,0 +1,145 @@
+import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
+import { PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { Test, TestingModule } from '@nestjs/testing';
+import { BillingService } from '../billing.service';
+import { UsersService } from '../../users/users.service';
+
+const preferenceCreateMock = jest.fn();
+const paymentGetMock = jest.fn();
+
+jest.mock('mercadopago', () => ({
+  MercadoPagoConfig: jest.fn().mockImplementation(() => ({})),
+  Preference: jest.fn().mockImplementation(() => ({
+    create: preferenceCreateMock,
+  })),
+  Payment: jest.fn().mockImplementation(() => ({
+    get: paymentGetMock,
+  })),
+}));
+
+describe('BillingService', () => {
+  let service: BillingService;
+
+  const dynamoClientMock = {
+    send: jest.fn(),
+  };
+
+  const usersServiceMock = {
+    addCredits: jest.fn(),
+  };
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    process.env.MERCADO_PAGO_ACCESS_TOKEN = 'test-token';
+    process.env.TABLE_TRANSACTIONS = 'Transactions';
+    process.env.BILLING_PACKAGES_JSON = JSON.stringify({
+      '3_credits': { title: 'Pacote 3 Créditos', credits: 3, price: 9.9 },
+      '10_credits': { title: 'Pacote 10 Créditos', credits: 10, price: 24.9 },
+    });
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        BillingService,
+        { provide: 'DYNAMO_CLIENT', useValue: dynamoClientMock },
+        { provide: UsersService, useValue: usersServiceMock },
+      ],
+    }).compile();
+
+    service = module.get<BillingService>(BillingService);
+  });
+
+  it('cria checkout preference com pacote válido', async () => {
+    preferenceCreateMock.mockResolvedValue({
+      id: 'pref-123',
+      init_point: 'https://mp.test/checkout',
+    });
+
+    const result = await service.createCheckoutPreference('user-1', '3_credits');
+
+    expect(preferenceCreateMock).toHaveBeenCalledWith({
+      body: expect.objectContaining({
+        external_reference: 'user-1',
+        metadata: { packageId: '3_credits', credits: 3 },
+      }),
+    });
+    expect(result).toEqual({
+      initPoint: 'https://mp.test/checkout',
+      preferenceId: 'pref-123',
+    });
+  });
+
+  it('rejeita packageId inválido no checkout', async () => {
+    await expect(
+      service.createCheckoutPreference('user-1', 'invalid_pkg'),
+    ).rejects.toThrow('packageId inválido');
+  });
+
+  it('webhook ignora evento que não é payment', async () => {
+    const result = await service.handleWebhookNotification({
+      type: 'merchant_order',
+      data: { id: '123' },
+    });
+
+    expect(result).toEqual({ received: true, credited: false });
+    expect(paymentGetMock).not.toHaveBeenCalled();
+  });
+
+  it('webhook approved credita usuário uma vez', async () => {
+    paymentGetMock.mockResolvedValue({
+      id: 'pay-1',
+      status: 'approved',
+      external_reference: 'user-1',
+      metadata: { credits: 3 },
+    });
+    dynamoClientMock.send
+      .mockResolvedValueOnce({})
+      .mockResolvedValueOnce({ Attributes: { status: 'APPROVED_CREDITED' } });
+    usersServiceMock.addCredits.mockResolvedValue(5);
+
+    const result = await service.handleWebhookNotification({
+      type: 'payment',
+      data: { id: 'pay-1' },
+      requestId: 'req-1',
+    });
+
+    expect(result).toEqual({ received: true, credited: true });
+    expect(usersServiceMock.addCredits).toHaveBeenCalledWith('user-1', 3, {
+      requestId: 'req-1',
+      paymentId: 'pay-1',
+      reason: 'mercado_pago_approved_payment',
+    });
+    expect(
+      dynamoClientMock.send.mock.calls[0][0] instanceof PutCommand,
+    ).toBeTruthy();
+    expect(
+      dynamoClientMock.send.mock.calls[1][0] instanceof UpdateCommand,
+    ).toBeTruthy();
+  });
+
+  it('webhook duplicado não credita novamente', async () => {
+    paymentGetMock.mockResolvedValue({
+      id: 'pay-dup',
+      status: 'approved',
+      external_reference: 'user-1',
+      metadata: { credits: 10 },
+    });
+    dynamoClientMock.send.mockRejectedValueOnce(
+      new ConditionalCheckFailedException({
+        $metadata: {},
+        message: 'duplicate',
+      }),
+    );
+
+    const result = await service.handleWebhookNotification({
+      type: 'payment',
+      data: { id: 'pay-dup' },
+    });
+
+    expect(result).toEqual({
+      received: true,
+      credited: false,
+      duplicate: true,
+    });
+    expect(usersServiceMock.addCredits).not.toHaveBeenCalled();
+  });
+});
