@@ -9,7 +9,10 @@ import { HttpException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { OptimizationAgentService } from '../../../ai/optimization-agent.service';
 import { CandidateProfilesService } from '../../candidate-profiles/candidate-profiles.service';
-import { ResumesService } from '../resumes.service';
+import {
+  GenerateAtsResumeResult,
+  ResumesService,
+} from '../resumes.service';
 import { UsersService, UserRecord } from '../../users/users.service';
 import { UserRole } from '../../users/entities/user-role.enum';
 
@@ -207,7 +210,7 @@ describe('Credits Integration', () => {
     ]);
 
     const fulfilled = [resultA, resultB].filter(
-      (entry): entry is PromiseFulfilledResult<unknown> =>
+      (entry): entry is PromiseFulfilledResult<GenerateAtsResumeResult> =>
         entry.status === 'fulfilled',
     );
     const rejected = [resultA, resultB].filter(
