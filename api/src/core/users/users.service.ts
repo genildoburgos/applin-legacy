@@ -2,19 +2,24 @@
 import {
   BadRequestException,
   ConflictException,
+  HttpException,
+  HttpStatus,
   Injectable,
   Inject,
+  Logger,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateMeDto } from './dto/update-me.dto';
+import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 import {
   DynamoDBDocumentClient,
   GetCommand,
   PutCommand,
   QueryCommand,
   ScanCommand,
+  UpdateCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
 import * as bcrypt from 'bcryptjs';
@@ -28,6 +33,7 @@ export interface UserRecord {
   googleId?: string;
   avatarUrl?: string;
   role?: UserRole;
+  credits?: number;
 }
 
 export interface PublicUser {
@@ -46,6 +52,7 @@ export interface PaginatedUsersResult {
 export class UsersService {
   private readonly tableName = process.env.TABLE_USERS ?? 'Users';
   private readonly emailIndexName = 'EmailIndex';
+  private readonly logger = new Logger(UsersService.name);
 
   constructor(
     @Inject('DYNAMO_CLIENT')
@@ -71,6 +78,7 @@ export class UsersService {
         email: emailNormalized,
         senha: hashedPassword,
         role: UserRole.USER,
+        credits: 1,
       },
       ConditionExpression: 'attribute_not_exists(id)',
     };
@@ -119,6 +127,7 @@ export class UsersService {
       googleId: params.googleId,
       avatarUrl: params.avatarUrl,
       role: UserRole.USER,
+      credits: 1,
     };
 
     await this.dynamoClient.send(
@@ -130,6 +139,104 @@ export class UsersService {
     );
 
     return newGoogleUser;
+  }
+
+  async consumeCreditAtomic(
+    userId: string,
+    context?: { requestId?: string; candidateId?: string },
+  ): Promise<number> {
+    try {
+      const result = await this.dynamoClient.send(
+        new UpdateCommand({
+          TableName: this.tableName,
+          Key: { id: userId },
+          ConditionExpression:
+            'attribute_exists(id) AND attribute_exists(credits) AND credits > :zero',
+          UpdateExpression: 'SET credits = credits - :one',
+          ExpressionAttributeValues: {
+            ':zero': 0,
+            ':one': 1,
+          },
+          ReturnValues: 'UPDATED_NEW',
+        }),
+      );
+
+      const credits =
+        typeof result.Attributes?.credits === 'number'
+          ? result.Attributes.credits
+          : 0;
+      this.logger.log(
+        JSON.stringify({
+          event: 'CREDIT_CONSUMED',
+          userId,
+          requestId: context?.requestId,
+          candidateId: context?.candidateId,
+          credits,
+        }),
+      );
+      return credits;
+    } catch (error: unknown) {
+      if (
+        error instanceof ConditionalCheckFailedException ||
+        (typeof error === 'object' &&
+          error !== null &&
+          'name' in error &&
+          (error as { name: string }).name === 'ConditionalCheckFailedException')
+      ) {
+        this.logger.warn(
+          JSON.stringify({
+            event: 'CREDIT_DENIED_NO_BALANCE',
+            userId,
+            requestId: context?.requestId,
+            candidateId: context?.candidateId,
+          }),
+        );
+        throw new HttpException(
+          {
+            code: 'INSUFFICIENT_CREDITS',
+            message: 'Créditos insuficientes para gerar currículo.',
+          },
+          HttpStatus.PAYMENT_REQUIRED,
+        );
+      }
+
+      throw error;
+    }
+  }
+
+  async refundCredit(
+    userId: string,
+    context?: { requestId?: string; candidateId?: string; resumeId?: string },
+  ): Promise<number> {
+    const result = await this.dynamoClient.send(
+      new UpdateCommand({
+        TableName: this.tableName,
+        Key: { id: userId },
+        ConditionExpression: 'attribute_exists(id)',
+        UpdateExpression: 'SET credits = if_not_exists(credits, :zero) + :one',
+        ExpressionAttributeValues: {
+          ':zero': 0,
+          ':one': 1,
+        },
+        ReturnValues: 'UPDATED_NEW',
+      }),
+    );
+
+    const credits =
+      typeof result.Attributes?.credits === 'number'
+        ? result.Attributes.credits
+        : 0;
+    this.logger.log(
+      JSON.stringify({
+        event: 'CREDIT_REFUNDED',
+        userId,
+        requestId: context?.requestId,
+        candidateId: context?.candidateId,
+        resumeId: context?.resumeId,
+        credits,
+      }),
+    );
+    return credits;
   }
 
   async updateMe(userId: string, dto: UpdateMeDto): Promise<PublicUser> {
@@ -188,6 +295,7 @@ export class UsersService {
           email,
           senha,
           role: user.role ?? UserRole.USER,
+          credits: typeof user.credits === 'number' ? user.credits : 1,
         },
       }),
     );

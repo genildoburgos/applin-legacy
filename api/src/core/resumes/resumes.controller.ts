@@ -1,9 +1,9 @@
 import {
   Body,
-  BadRequestException,
   Controller,
   ForbiddenException,
   Get,
+  HttpCode,
   NotFoundException,
   Param,
   Patch,
@@ -19,7 +19,6 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { OptimizationAgentService } from '../../ai/optimization-agent.service';
 import { AuthGuard } from '../auth/guard/auth.guard';
 import { CandidateProfilesService } from '../candidate-profiles/candidate-profiles.service';
 import { CreateResumeDto } from './dto/create-resume.dto';
@@ -38,7 +37,6 @@ export class ResumesController {
   constructor(
     private readonly resumesService: ResumesService,
     private readonly candidateProfilesService: CandidateProfilesService,
-    private readonly optimizationAgent: OptimizationAgentService,
     private readonly resumePdfService: ResumePdfService,
   ) {}
 
@@ -144,66 +142,14 @@ export class ResumesController {
   @ApiResponse({ status: 201, description: 'Resume variant created' })
   async generate(@Req() req: Request, @Body() dto: GenerateResumeDto) {
     const authUser = req.user as { id: string };
-    const profile =
-      dto.candidateId != null
-        ? await this.candidateProfilesService.getById(dto.candidateId)
-        : await this.candidateProfilesService.getByUserId(authUser.id);
-
-    if (!profile) {
-      throw new NotFoundException('Candidate profile not found');
-    }
-
-    if (profile.userId !== authUser.id) {
-      throw new ForbiddenException(
-        'Not allowed to generate resume for this candidate',
-      );
-    }
-
-    const resumeData =
-      dto.resumeData !== undefined ? dto.resumeData : profile.masterData;
-
-    const isEmptyMaster = (v: unknown): boolean => {
-      if (v == null) {
-        return true;
-      }
-      if (typeof v !== 'object' || Array.isArray(v)) {
-        return true;
-      }
-      return Object.keys(v as object).length === 0;
-    };
-
-    if (isEmptyMaster(resumeData)) {
-      throw new BadRequestException(
-        'Não há dados de currículo (masterData). Envie o PDF em POST /candidate-profile/upload (com extração) ou preencha o perfil antes de otimizar.',
-      );
-    }
-
-    if (!dto.jobDescription?.trim()) {
-      throw new BadRequestException(
-        'jobDescription é obrigatório para otimização ATS.',
-      );
-    }
-
-    const optimized = await this.optimizationAgent.optimize({
-      candidateId: profile.id,
-      jobDescription: dto.jobDescription.trim(),
-      resumeData: resumeData as Record<string, unknown>,
-    });
-
-    const resume = await this.resumesService.create({
-      candidateId: profile.id,
-      data: optimized.resumeData,
-      jobDescription: dto.jobDescription.trim(),
-    });
-
-    const legacyResumeDataUsed = dto.resumeData !== undefined;
-
-    return {
-      candidateId: profile.id,
-      resumeId: resume.id,
-      warnings: optimized.warnings,
-      ...(legacyResumeDataUsed ? { legacyResumeDataUsed: true as const } : {}),
-    };
+    const headerValue = req.headers['x-request-id'];
+    const requestId =
+      typeof headerValue === 'string'
+        ? headerValue
+        : Array.isArray(headerValue)
+          ? headerValue[0]
+          : undefined;
+    return this.resumesService.createAtsResume(authUser.id, dto, requestId);
   }
 
   @Post(':id/generate-pdf')
@@ -211,6 +157,26 @@ export class ResumesController {
   @ApiParam({ name: 'id', description: 'Resume id' })
   @ApiResponse({ status: 201, description: 'PDF generated successfully' })
   async generatePdf(
+    @Req() req: Request,
+    @Param('id') resumeId: string,
+    @Body() dto: GenerateResumePdfDto,
+  ) {
+    const authUser = req.user as { id: string };
+    return this.resumePdfService.generateFromResume(
+      resumeId,
+      authUser.id,
+      dto.expiresInSeconds,
+    );
+  }
+
+  @Post(':id/render-pdf')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Render resume PDF for an existing resume (legacy alias)',
+  })
+  @ApiParam({ name: 'id', description: 'Resume id' })
+  @ApiResponse({ status: 200, description: 'PDF rendered successfully' })
+  async renderPdf(
     @Req() req: Request,
     @Param('id') resumeId: string,
     @Body() dto: GenerateResumePdfDto,

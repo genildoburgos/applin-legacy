@@ -4,6 +4,7 @@ import { AwsModule } from '../../aws/s3/aws.module';
 import { AuthModule } from '../auth/auth.module';
 import { CandidateProfilesModule } from '../candidate-profiles/candidate-profiles.module';
 import { DynamoDBModule } from '../database/dynamodb.module';
+import { UsersModule } from '../users/users.module';
 import { GotenbergPdfService } from './pdf/gotenberg-pdf.service';
 import { ResumeHtmlRendererService } from './pdf/resume-html-renderer.service';
 import { ResumePdfService } from './pdf/resume-pdf.service';
@@ -16,6 +17,7 @@ import { ResumesService } from './resumes.service';
     AwsModule,
     AuthModule,
     DynamoDBModule,
+    UsersModule,
     forwardRef(() => CandidateProfilesModule),
   ],
   controllers: [ResumesController],

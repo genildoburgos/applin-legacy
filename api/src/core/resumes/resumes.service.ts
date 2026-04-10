@@ -1,4 +1,11 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import {
   DynamoDBDocumentClient,
   GetCommand,
@@ -6,17 +13,32 @@ import {
   QueryCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
+import { OptimizationAgentService } from '../../ai/optimization-agent.service';
+import { CandidateProfilesService } from '../candidate-profiles/candidate-profiles.service';
+import { UsersService } from '../users/users.service';
 import { CreateResumeDto } from './dto/create-resume.dto';
+import { GenerateResumeDto } from './dto/generate-resume.dto';
 import { UpdateResumeDto } from './dto/update-resume.dto';
 import { ResumeEntity } from './entities/resume.entity';
+
+export interface GenerateAtsResumeResult {
+  candidateId: string;
+  resumeId: string;
+  warnings: string[];
+  legacyResumeDataUsed?: true;
+}
 
 @Injectable()
 export class ResumesService {
   private readonly tableName = process.env.TABLE_RESUMES ?? 'applin-resumes';
+  private readonly logger = new Logger(ResumesService.name);
 
   constructor(
     @Inject('DYNAMO_CLIENT')
     private readonly dynamoClient: DynamoDBDocumentClient,
+    private readonly candidateProfilesService: CandidateProfilesService,
+    private readonly optimizationAgent: OptimizationAgentService,
+    private readonly usersService: UsersService,
   ) {}
 
   async create(dto: CreateResumeDto): Promise<ResumeEntity> {
@@ -35,6 +57,108 @@ export class ResumesService {
     );
 
     return item;
+  }
+
+  async createAtsResume(
+    authUserId: string,
+    dto: GenerateResumeDto,
+    requestId?: string,
+  ): Promise<GenerateAtsResumeResult> {
+    const profile =
+      dto.candidateId != null
+        ? await this.candidateProfilesService.getById(dto.candidateId)
+        : await this.candidateProfilesService.getByUserId(authUserId);
+
+    if (!profile) {
+      throw new NotFoundException('Candidate profile not found');
+    }
+
+    if (profile.userId !== authUserId) {
+      throw new ForbiddenException(
+        'Not allowed to generate resume for this candidate',
+      );
+    }
+
+    const resumeData =
+      dto.resumeData !== undefined ? dto.resumeData : profile.masterData;
+
+    const isEmptyMaster = (value: unknown): boolean => {
+      if (value == null) {
+        return true;
+      }
+      if (typeof value !== 'object' || Array.isArray(value)) {
+        return true;
+      }
+      return Object.keys(value as object).length === 0;
+    };
+
+    if (isEmptyMaster(resumeData)) {
+      throw new BadRequestException(
+        'Não há dados de currículo (masterData). Envie o PDF em POST /candidate-profile/upload (com extração) ou preencha o perfil antes de otimizar.',
+      );
+    }
+
+    const normalizedJobDescription = dto.jobDescription?.trim();
+    if (!normalizedJobDescription) {
+      throw new BadRequestException(
+        'jobDescription é obrigatório para otimização ATS.',
+      );
+    }
+
+    await this.usersService.consumeCreditAtomic(authUserId, {
+      requestId,
+      candidateId: profile.id,
+    });
+
+    let resumeId: string | undefined;
+
+    try {
+      const optimized = await this.optimizationAgent.optimize({
+        candidateId: profile.id,
+        jobDescription: normalizedJobDescription,
+        resumeData: resumeData as Record<string, unknown>,
+      });
+
+      const resume = await this.create({
+        candidateId: profile.id,
+        data: optimized.resumeData,
+        jobDescription: normalizedJobDescription,
+      });
+      resumeId = resume.id;
+
+      return {
+        candidateId: profile.id,
+        resumeId: resume.id,
+        warnings: optimized.warnings,
+        ...(dto.resumeData !== undefined
+          ? { legacyResumeDataUsed: true as const }
+          : {}),
+      };
+    } catch (error: unknown) {
+      try {
+        await this.usersService.refundCredit(authUserId, {
+          requestId,
+          candidateId: profile.id,
+          resumeId,
+        });
+      } catch (refundError: unknown) {
+        this.logger.error(
+          JSON.stringify({
+            event: 'CREDIT_REFUND_FAILED',
+            userId: authUserId,
+            requestId,
+            candidateId: profile.id,
+            resumeId,
+            reason:
+              refundError instanceof Error
+                ? refundError.message
+                : 'unknown_refund_error',
+          }),
+        );
+      }
+
+      throw error;
+    }
   }
 
   async findOne(id: string): Promise<ResumeEntity> {
