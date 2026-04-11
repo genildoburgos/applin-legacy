@@ -1,14 +1,14 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { S3Service } from '../../../infrastructure/aws/s3/s3.service';
-import { CandidateProfilesService } from '../../candidate-profiles/candidate-profiles.service';
-import { ResumesService } from '../resumes.service';
-import { GotenbergPdfService } from '../pdf/gotenberg-pdf.service';
-import { ResumeHtmlRendererService } from '../pdf/resume-html-renderer.service';
-import { ResumePdfService } from '../pdf/resume-pdf.service';
+import { S3Service } from '../aws/s3/s3.service';
+import { CandidateProfilesService } from '../../core/candidate-profiles/candidate-profiles.service';
+import { ResumesService } from '../../core/resumes/resumes.service';
+import { GotenbergPdfService } from './gotenberg-pdf.service';
+import { ResumeHtmlRendererService } from './resume-html-renderer.service';
+import { PdfRendererService } from './pdf-renderer.service';
 
-describe('ResumePdfService', () => {
-  let service: ResumePdfService;
+describe('PdfRendererService', () => {
+  let service: PdfRendererService;
 
   const resumesService = {
     findOne: jest.fn(),
@@ -32,7 +32,7 @@ describe('ResumePdfService', () => {
     jest.clearAllMocks();
     const module: TestingModule = await Test.createTestingModule({
       providers: [
-        ResumePdfService,
+        PdfRendererService,
         { provide: ResumesService, useValue: resumesService },
         { provide: CandidateProfilesService, useValue: candidateProfilesService },
         { provide: ResumeHtmlRendererService, useValue: rendererService },
@@ -41,7 +41,7 @@ describe('ResumePdfService', () => {
       ],
     }).compile();
 
-    service = module.get<ResumePdfService>(ResumePdfService);
+    service = module.get<PdfRendererService>(PdfRendererService);
   });
 
   it('generates, stores and returns PDF metadata', async () => {
@@ -79,7 +79,7 @@ describe('ResumePdfService', () => {
     s3Service.getPresignedDownloadUrl.mockResolvedValue('https://signed-url');
     resumesService.attachGeneratedPdf.mockResolvedValue(undefined);
 
-    const result = await service.generateFromResume('resume-1', 'user-1', 1200);
+    const result = await service.generateFromResume('resume-1', 'user-1', 'harvard', 1200);
 
     expect(rendererService.render).toHaveBeenCalledTimes(1);
     expect(gotenbergPdfService.generatePdfFromHtml).toHaveBeenCalledWith(
@@ -110,7 +110,7 @@ describe('ResumePdfService', () => {
     candidateProfilesService.getById.mockResolvedValue(null);
 
     await expect(service.generateFromResume('resume-1', 'user-1')).rejects.toThrow(
-      new NotFoundException('Candidate profile not found'),
+      new NotFoundException('Perfil de candidato não encontrado.'),
     );
   });
 
@@ -126,7 +126,7 @@ describe('ResumePdfService', () => {
     });
 
     await expect(service.generateFromResume('resume-1', 'user-1')).rejects.toThrow(
-      new ForbiddenException('Not allowed to generate PDF for this resume'),
+      new ForbiddenException('Você não tem permissão para gerar o PDF deste currículo.'),
     );
   });
 

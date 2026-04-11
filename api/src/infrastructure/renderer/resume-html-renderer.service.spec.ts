@@ -1,5 +1,5 @@
 import { ResumeHtmlRendererService } from './resume-html-renderer.service';
-import { pdfLabelsForLanguage, type ResumeData } from './resume-pdf.types';
+import { pdfLabelsForLanguage, type ResumeData } from './pdf-renderer.types';
 
 describe('ResumeHtmlRendererService', () => {
   const base: ResumeData = {

@@ -1,10 +1,11 @@
 import {
+  HttpException,
   Injectable,
   InternalServerErrorException,
   Logger,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { RequestContext } from '../../../common/request-context/request-context';
+import { RequestContext } from '../../common/request-context/request-context';
 
 @Injectable()
 export class GotenbergPdfService {
@@ -55,16 +56,20 @@ export class GotenbergPdfService {
           `Gotenberg failed with status ${response.status}: ${details}`,
         );
         throw new InternalServerErrorException(
-          'Failed to generate PDF with Gotenberg',
+          'Falha ao gerar o PDF com o Gotenberg.',
         );
       }
 
       const arrayBuffer = await response.arrayBuffer();
       return Buffer.from(arrayBuffer);
     } catch (error) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+
       this.logger.error('Error generating PDF via Gotenberg', error);
       throw new InternalServerErrorException(
-        'Failed to communicate with Gotenberg',
+        'Falha ao comunicar com o Gotenberg.',
       );
     } finally {
       clearTimeout(timeout);

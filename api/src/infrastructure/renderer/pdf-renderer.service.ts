@@ -6,11 +6,11 @@ import {
 } from '@nestjs/common';
 import {
   normalizeAtsResumeData,
-} from '../../../infrastructure/ai/resume-data-normalize';
-import { S3Service } from '../../../infrastructure/aws/s3/s3.service';
-import { CandidateProfilesService } from '../../candidate-profiles/candidate-profiles.service';
-import { ResumeEntity } from '../entities/resume.entity';
-import { ResumesService } from '../resumes.service';
+} from '../ai/resume-data-normalize';
+import { S3Service } from '../aws/s3/s3.service';
+import { CandidateProfilesService } from '../../core/candidate-profiles/candidate-profiles.service';
+import { ResumeEntity } from '../../core/resumes/entities/resume.entity';
+import { ResumesService } from '../../core/resumes/resumes.service';
 import { GotenbergPdfService } from './gotenberg-pdf.service';
 import { ResumeHtmlRendererService } from './resume-html-renderer.service';
 import {
@@ -24,12 +24,13 @@ import {
   ResumeProjectLink,
   ResumeSkillGroup,
   ResumeTargetLanguage,
+  type ResumeTemplateId,
   pdfLabelsForLanguage,
-} from './resume-pdf.types';
+} from './pdf-renderer.types';
 
 @Injectable()
-export class ResumePdfService {
-  private readonly logger = new Logger(ResumePdfService.name);
+export class PdfRendererService {
+  private readonly logger = new Logger(PdfRendererService.name);
 
   constructor(
     private readonly resumesService: ResumesService,
@@ -37,26 +38,27 @@ export class ResumePdfService {
     private readonly rendererService: ResumeHtmlRendererService,
     private readonly gotenbergPdfService: GotenbergPdfService,
     private readonly s3Service: S3Service,
-  ) {}
+  ) { }
 
   async generateFromResume(
     resumeId: string,
     userId: string,
+    templateId: ResumeTemplateId = 'harvard',
     expiresInSeconds?: number,
   ): Promise<GeneratedResumePdfResult> {
     const resume = await this.resumesService.findOne(resumeId);
     const profile = await this.candidateProfilesService.getById(resume.candidateId);
 
     if (!profile) {
-      throw new NotFoundException('Candidate profile not found');
+      throw new NotFoundException('Perfil de candidato não encontrado.');
     }
 
     if (profile.userId !== userId) {
-      throw new ForbiddenException('Not allowed to generate PDF for this resume');
+      throw new ForbiddenException('Você não tem permissão para gerar o PDF deste currículo.');
     }
 
     const resumeData = this.mapResumeData(resume);
-    const html = this.rendererService.render(resumeData);
+    const html = this.rendererService.render(resumeData, templateId);
     const pdfBuffer = await this.gotenbergPdfService.generatePdfFromHtml(
       html,
       resume.candidateId,

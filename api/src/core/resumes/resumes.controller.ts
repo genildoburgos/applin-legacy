@@ -23,9 +23,7 @@ import { AuthGuard } from '../auth/guard/auth.guard';
 import { CandidateProfilesService } from '../candidate-profiles/candidate-profiles.service';
 import { CreateResumeDto } from './dto/create-resume.dto';
 import { GenerateResumeDto } from './dto/generate-resume.dto';
-import { GenerateResumePdfDto } from './dto/generate-resume-pdf.dto';
 import { UpdateResumeDto } from './dto/update-resume.dto';
-import { ResumePdfService } from './pdf/resume-pdf.service';
 import { ResumesService } from './resumes.service';
 import { ResumeEntity } from './entities/resume.entity';
 
@@ -37,8 +35,7 @@ export class ResumesController {
   constructor(
     private readonly resumesService: ResumesService,
     private readonly candidateProfilesService: CandidateProfilesService,
-    private readonly resumePdfService: ResumePdfService,
-  ) {}
+  ) { }
 
   @Post()
   @ApiOperation({
@@ -51,15 +48,15 @@ export class ResumesController {
     const authUser = req.user as { id: string };
     // Validate ownership: verify candidateId belongs to authenticated user
     const profile = await this.candidateProfilesService.getById(dto.candidateId);
-    
+
     if (!profile) {
       throw new NotFoundException('Candidate profile not found');
     }
-    
+
     if (profile.userId !== authUser.id) {
       throw new ForbiddenException('Not allowed to create resume for this candidate');
     }
-    
+
     return this.resumesService.create(dto);
   }
 
@@ -150,23 +147,6 @@ export class ResumesController {
           ? headerValue[0]
           : undefined;
     return this.resumesService.createAtsResume(authUser.id, dto, requestId);
-  }
-
-  @Post(':id/generate-pdf')
-  @ApiOperation({ summary: 'Generate resume PDF for an existing resume' })
-  @ApiParam({ name: 'id', description: 'Resume id' })
-  @ApiResponse({ status: 201, description: 'PDF generated successfully' })
-  async generatePdf(
-    @Req() req: Request,
-    @Param('id') resumeId: string,
-    @Body() dto: GenerateResumePdfDto,
-  ) {
-    const authUser = req.user as { id: string };
-    return this.resumePdfService.generateFromResume(
-      resumeId,
-      authUser.id,
-      dto.expiresInSeconds,
-    );
   }
 
   private sanitizeResume(

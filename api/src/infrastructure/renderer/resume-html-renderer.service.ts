@@ -11,7 +11,9 @@ import {
   ResumeLanguage,
   ResumeProject,
   ResumeSkillGroup,
-} from './resume-pdf.types';
+  SUPPORTED_RESUME_TEMPLATE_IDS,
+  type ResumeTemplateId,
+} from './pdf-renderer.types';
 
 interface HarvardProjectView {
   title: string;
@@ -67,20 +69,28 @@ interface HarvardResumeView {
 
 @Injectable()
 export class ResumeHtmlRendererService {
-  private compiledTemplate?: Handlebars.TemplateDelegate;
+  private compiledTemplates: Record<string, Handlebars.TemplateDelegate> = {};
 
-  render(data: ResumeData): string {
-    const template = this.getCompiledTemplate();
+  render(data: ResumeData, templateId: ResumeTemplateId = 'harvard'): string {
+    const template = this.getCompiledTemplate(templateId);
     return template(this.buildView(data));
   }
 
-  private getCompiledTemplate(): Handlebars.TemplateDelegate {
-    if (!this.compiledTemplate) {
-      const templatePath = join(__dirname, 'templates', 'harvard.template.html');
+  private getCompiledTemplate(templateId: ResumeTemplateId): Handlebars.TemplateDelegate {
+    const resolvedTemplateId = this.resolveTemplateId(templateId);
+
+    if (!this.compiledTemplates[resolvedTemplateId]) {
+      const templatePath = join(__dirname, 'templates', `${resolvedTemplateId}.template.html`);
       const source = readFileSync(templatePath, 'utf-8');
-      this.compiledTemplate = Handlebars.compile(source);
+      this.compiledTemplates[resolvedTemplateId] = Handlebars.compile(source);
     }
-    return this.compiledTemplate;
+    return this.compiledTemplates[resolvedTemplateId];
+  }
+
+  private resolveTemplateId(templateId: ResumeTemplateId): ResumeTemplateId {
+    return SUPPORTED_RESUME_TEMPLATE_IDS.includes(templateId)
+      ? templateId
+      : 'harvard';
   }
 
   private buildView(data: ResumeData): HarvardResumeView {

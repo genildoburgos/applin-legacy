@@ -5,9 +5,7 @@ import { App } from 'supertest/types';
 import { RequestIdMiddleware } from '../src/common/middleware/request-id.middleware';
 import { AuthGuard } from '../src/core/auth/guard/auth.guard';
 import { CandidateProfilesService } from '../src/core/candidate-profiles/candidate-profiles.service';
-import { ResumePdfService } from '../src/core/resumes/pdf/resume-pdf.service';
 import { GenerateResumeDto } from '../src/core/resumes/dto/generate-resume.dto';
-import { GenerateResumePdfDto } from '../src/core/resumes/dto/generate-resume-pdf.dto';
 import { ResumesController } from '../src/core/resumes/resumes.controller';
 import { ResumesService } from '../src/core/resumes/resumes.service';
 
@@ -24,10 +22,6 @@ describe('Resumes Generate (e2e)', () => {
 
   const candidateProfilesServiceMock = {
     getById: jest.fn(),
-  };
-
-  const resumePdfServiceMock = {
-    generateFromResume: jest.fn(),
   };
 
   const authGuardMock = {
@@ -51,7 +45,6 @@ describe('Resumes Generate (e2e)', () => {
           provide: CandidateProfilesService,
           useValue: candidateProfilesServiceMock,
         },
-        { provide: ResumePdfService, useValue: resumePdfServiceMock },
       ],
     }).overrideGuard(AuthGuard).useValue(authGuardMock);
 
@@ -119,32 +112,5 @@ describe('Resumes Generate (e2e)', () => {
 
     expect(response.body.code).toBe('INSUFFICIENT_CREDITS');
     expect(response.headers['x-request-id']).toBeDefined();
-  });
-
-  it('Cenário 3: /resumes/:id/render-pdf não exige créditos e retorna 200', async () => {
-    resumePdfServiceMock.generateFromResume.mockResolvedValue({
-      resumeId: 'resume-200',
-      downloadUrl: 'https://signed-url',
-    });
-
-    const dto: GenerateResumePdfDto = {
-      expiresInSeconds: 600,
-    };
-
-    const response = await request(app.getHttpServer())
-      .post('/resumes/resume-200/render-pdf')
-      .send(dto)
-      .expect(200);
-
-    expect(response.body).toEqual({
-      resumeId: 'resume-200',
-      downloadUrl: 'https://signed-url',
-    });
-    expect(resumePdfServiceMock.generateFromResume).toHaveBeenCalledWith(
-      'resume-200',
-      'user-e2e-1',
-      600,
-    );
-    expect(resumesServiceMock.createAtsResume).not.toHaveBeenCalled();
   });
 });

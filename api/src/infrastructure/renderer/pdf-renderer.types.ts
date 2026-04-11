@@ -1,6 +1,11 @@
 /** Idioma alvo do currículo (conteúdo + labels do PDF). */
 export type ResumeTargetLanguage = 'pt' | 'en' | 'es';
 
+/** Templates de PDF atualmente suportados pelo renderer. */
+export type ResumeTemplateId = 'harvard';
+
+export const SUPPORTED_RESUME_TEMPLATE_IDS = ['harvard'] as const;
+
 export interface PdfSectionLabels {
   summary: string;
   experience: string;

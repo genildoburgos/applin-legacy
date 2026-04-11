@@ -6,6 +6,7 @@ import { ConfigModule } from '@nestjs/config';
 import { DynamoDBModule } from './infrastructure/database/dynamodb.module';
 import { AuthModule } from './core/auth/auth.module';
 import { AwsModule } from './infrastructure/aws/s3/aws.module';
+import { RendererModule } from './infrastructure/renderer/renderer.module';
 import { CandidateProfilesModule } from './core/candidate-profiles/candidate-profiles.module';
 import { ResumesModule } from './core/resumes/resumes.module';
 import { FilesModule } from './infrastructure/storage/files/files.module';
@@ -29,6 +30,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
     DynamoDBModule,
     AuthModule,
     AwsModule,
+    RendererModule,
     CandidateProfilesModule,
     ResumesModule,
     FilesModule,

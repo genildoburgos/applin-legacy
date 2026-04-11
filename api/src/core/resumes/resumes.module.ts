@@ -5,9 +5,6 @@ import { AuthModule } from '../auth/auth.module';
 import { CandidateProfilesModule } from '../candidate-profiles/candidate-profiles.module';
 import { DynamoDBModule } from '../../infrastructure/database/dynamodb.module';
 import { UsersModule } from '../users/users.module';
-import { GotenbergPdfService } from './pdf/gotenberg-pdf.service';
-import { ResumeHtmlRendererService } from './pdf/resume-html-renderer.service';
-import { ResumePdfService } from './pdf/resume-pdf.service';
 import { ResumesController } from './resumes.controller';
 import { ResumesService } from './resumes.service';
 
@@ -23,10 +20,7 @@ import { ResumesService } from './resumes.service';
   controllers: [ResumesController],
   providers: [
     ResumesService,
-    ResumeHtmlRendererService,
-    GotenbergPdfService,
-    ResumePdfService,
   ],
   exports: [ResumesService],
 })
-export class ResumesModule {}
+export class ResumesModule { }
