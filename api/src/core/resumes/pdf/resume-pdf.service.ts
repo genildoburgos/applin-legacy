@@ -4,8 +4,8 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { normalizeAtsResumeData } from '../../../ai/resume-data-normalize';
-import { S3Service } from '../../../aws/s3/s3.service';
+import { normalizeAtsResumeData } from '../../../infrastructure/ai/resume-data-normalize';
+import { S3Service } from '../../../infrastructure/aws/s3/s3.service';
 import { CandidateProfilesService } from '../../candidate-profiles/candidate-profiles.service';
 import { ResumeEntity } from '../entities/resume.entity';
 import { ResumesService } from '../resumes.service';

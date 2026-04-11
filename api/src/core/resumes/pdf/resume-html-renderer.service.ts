@@ -73,7 +73,7 @@ export class ResumeHtmlRendererService {
 
   private getCompiledTemplate(): Handlebars.TemplateDelegate {
     if (!this.compiledTemplate) {
-      const templatePath = join(__dirname, 'harvard.template.html');
+      const templatePath = join(__dirname, 'templates', 'harvard.template.html');
       const source = readFileSync(templatePath, 'utf-8');
       this.compiledTemplate = Handlebars.compile(source);
     }

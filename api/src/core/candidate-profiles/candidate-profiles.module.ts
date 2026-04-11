@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { AiModule } from '../../ai/ai.module';
-import { AwsModule } from '../../aws/s3/aws.module';
+import { AiModule } from '../../infrastructure/ai/ai.module';
+import { AwsModule } from '../../infrastructure/aws/s3/aws.module';
 import { AuthModule } from '../auth/auth.module';
-import { DynamoDBModule } from '../database/dynamodb.module';
+import { DynamoDBModule } from '../../infrastructure/database/dynamodb.module';
 import { CandidateProfilesController } from './candidate-profiles.controller';
 import { CandidateProfilesService } from './candidate-profiles.service';
 

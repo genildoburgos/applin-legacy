@@ -8,7 +8,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { AuthGuard } from '../../core/auth/guard/auth.guard';
+import { AuthGuard } from '../../../core/auth/guard/auth.guard';
 import { FilesService } from './files.service';
 
 @ApiTags('files')

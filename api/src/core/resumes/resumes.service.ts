@@ -13,7 +13,7 @@ import {
   QueryCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
-import { OptimizationAgentService } from '../../ai/optimization-agent.service';
+import { OptimizationAgentService } from '../../infrastructure/ai/optimization-agent.service';
 import { CandidateProfilesService } from '../candidate-profiles/candidate-profiles.service';
 import { UsersService } from '../users/users.service';
 import { CreateResumeDto } from './dto/create-resume.dto';

@@ -1,10 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { AiGatewayService } from './ai-gateway.service';
+import { AiGatewayService } from '../ai-gateway.service';
 import type { ExtractCvInput, ExtractCvOutput } from './extract-cv.types';
 import {
   collectMissingAtsFieldHints,
   normalizeAtsResumeData,
-} from './resume-data-normalize';
+} from '../resume-data-normalize';
 
 /** Mirrors docs/n8n_prompts.md — Extractor Agent system prompt. */
 const EXTRACTOR_SYSTEM_PROMPT = `Você é um extrator de currículos para ATS.

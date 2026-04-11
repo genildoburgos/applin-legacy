@@ -4,8 +4,8 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { S3Service } from '../../aws/s3/s3.service';
-import { CandidateProfilesService } from '../../core/candidate-profiles/candidate-profiles.service';
-import { ResumesService } from '../../core/resumes/resumes.service';
+import { CandidateProfilesService } from '../../../core/candidate-profiles/candidate-profiles.service';
+import { ResumesService } from '../../../core/resumes/resumes.service';
 
 @Injectable()
 export class FilesService {

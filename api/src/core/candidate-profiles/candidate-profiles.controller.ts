@@ -24,9 +24,9 @@ import {
 } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request } from 'express';
-import { S3Service } from '../../aws/s3/s3.service';
-import { ExtractionAgentService } from '../../ai/extraction-agent.service';
-import { PdfTextExtractorService } from '../../ai/pdf-text-extractor.service';
+import { S3Service } from '../../infrastructure/aws/s3/s3.service';
+import { ExtractionAgentService } from '../../infrastructure/ai/extraction-agent/extraction-agent.service';
+import { PdfTextExtractorService } from '../../infrastructure/ai/pdf-text-extractor.service';
 import { AuthGuard } from '../auth/guard/auth.guard';
 import { UpsertCandidateProfileDto } from './dto/upsert-candidate-profile.dto';
 import { CandidateProfilesService } from './candidate-profiles.service';

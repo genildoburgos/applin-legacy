@@ -1,6 +1,6 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { S3Service } from '../../../aws/s3/s3.service';
+import { S3Service } from '../../../infrastructure/aws/s3/s3.service';
 import { CandidateProfilesService } from '../../candidate-profiles/candidate-profiles.service';
 import { ResumesService } from '../resumes.service';
 import { GotenbergPdfService } from '../pdf/gotenberg-pdf.service';

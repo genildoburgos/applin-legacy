@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
-import { AiModule } from './ai/ai.module';
+import { AiModule } from './infrastructure/ai/ai.module';
 import { UsersModule } from './core/users/users.module';
 import { ConfigModule } from '@nestjs/config';
-import { DynamoDBModule } from './core/database/dynamodb.module';
+import { DynamoDBModule } from './infrastructure/database/dynamodb.module';
 import { AuthModule } from './core/auth/auth.module';
-import { AwsModule } from './aws/s3/aws.module';
+import { AwsModule } from './infrastructure/aws/s3/aws.module';
 import { CandidateProfilesModule } from './core/candidate-profiles/candidate-profiles.module';
 import { ResumesModule } from './core/resumes/resumes.module';
-import { FilesModule } from './storage/files/files.module';
+import { FilesModule } from './infrastructure/storage/files/files.module';
 import { DashboardModule } from './core/dashboard/dashboard.module';
 import { BillingModule } from './core/billing/billing.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
