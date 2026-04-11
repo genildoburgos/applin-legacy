@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
-import { SUPPORTED_RESUME_TEMPLATE_IDS, type ResumeTemplateId } from '../pdf-renderer.types';
+import { SUPPORTED_RESUME_TEMPLATE_IDS, type ResumeTemplateId } from '../types/pdf-renderer.types';
 
 export class RenderResumePdfDto {
   @ApiPropertyOptional({

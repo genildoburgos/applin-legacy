@@ -17,7 +17,7 @@ import { AuthGuard } from '../../core/auth/guard/auth.guard';
 import { ErrorResponseDto } from './dto/error-response.dto';
 import { RenderResumePdfDto } from './dto/render-resume-pdf.dto';
 import { RenderResumePdfResponseDto } from './dto/render-resume-pdf-response.dto';
-import { PdfRendererService } from './pdf-renderer.service';
+import { PdfRendererService } from './services/pdf-renderer.service';
 
 @ApiTags('renderer')
 @ApiBearerAuth('JWT')

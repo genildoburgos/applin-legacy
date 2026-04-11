@@ -6,13 +6,13 @@ import {
 } from '@nestjs/common';
 import {
   normalizeAtsResumeData,
-} from '../ai/resume-data-normalize';
-import { S3Service } from '../aws/s3/s3.service';
-import { CandidateProfilesService } from '../../core/candidate-profiles/candidate-profiles.service';
-import { ResumeEntity } from '../../core/resumes/entities/resume.entity';
-import { ResumesService } from '../../core/resumes/resumes.service';
+} from '../../ai/resume-data-normalize';
+import { S3Service } from '../../aws/s3/s3.service';
+import { CandidateProfilesService } from '../../../core/candidate-profiles/candidate-profiles.service';
+import { ResumeEntity } from '../../../core/resumes/entities/resume.entity';
+import { ResumesService } from '../../../core/resumes/resumes.service';
 import { GotenbergPdfService } from './gotenberg-pdf.service';
-import { ResumeHtmlRendererService } from './resume-html-renderer.service';
+import { TemplateRendererService } from './template-renderer.service';
 import {
   GeneratedResumePdfResult,
   ResumeCertification,
@@ -26,7 +26,7 @@ import {
   ResumeTargetLanguage,
   type ResumeTemplateId,
   pdfLabelsForLanguage,
-} from './pdf-renderer.types';
+} from '../types/pdf-renderer.types';
 
 @Injectable()
 export class PdfRendererService {
@@ -35,7 +35,7 @@ export class PdfRendererService {
   constructor(
     private readonly resumesService: ResumesService,
     private readonly candidateProfilesService: CandidateProfilesService,
-    private readonly rendererService: ResumeHtmlRendererService,
+    private readonly rendererService: TemplateRendererService,
     private readonly gotenbergPdfService: GotenbergPdfService,
     private readonly s3Service: S3Service,
   ) { }

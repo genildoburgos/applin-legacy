@@ -1,10 +1,10 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { S3Service } from '../aws/s3/s3.service';
-import { CandidateProfilesService } from '../../core/candidate-profiles/candidate-profiles.service';
-import { ResumesService } from '../../core/resumes/resumes.service';
+import { S3Service } from '../../aws/s3/s3.service';
+import { CandidateProfilesService } from '../../../core/candidate-profiles/candidate-profiles.service';
+import { ResumesService } from '../../../core/resumes/resumes.service';
 import { GotenbergPdfService } from './gotenberg-pdf.service';
-import { ResumeHtmlRendererService } from './resume-html-renderer.service';
+import { TemplateRendererService } from './template-renderer.service';
 import { PdfRendererService } from './pdf-renderer.service';
 
 describe('PdfRendererService', () => {
@@ -35,7 +35,7 @@ describe('PdfRendererService', () => {
         PdfRendererService,
         { provide: ResumesService, useValue: resumesService },
         { provide: CandidateProfilesService, useValue: candidateProfilesService },
-        { provide: ResumeHtmlRendererService, useValue: rendererService },
+        { provide: TemplateRendererService, useValue: rendererService },
         { provide: GotenbergPdfService, useValue: gotenbergPdfService },
         { provide: S3Service, useValue: s3Service },
       ],

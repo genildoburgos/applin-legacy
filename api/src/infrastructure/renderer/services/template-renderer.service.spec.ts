@@ -1,7 +1,9 @@
-import { ResumeHtmlRendererService } from './resume-html-renderer.service';
-import { pdfLabelsForLanguage, type ResumeData } from './pdf-renderer.types';
+import { TemplateRendererService } from './template-renderer.service';
+import { TemplateStrategyFactory } from '../strategies/template-strategy.factory';
+import { HarvardStrategy } from '../strategies/harvard.strategy';
+import { pdfLabelsForLanguage, type ResumeData } from '../types/pdf-renderer.types';
 
-describe('ResumeHtmlRendererService', () => {
+describe('TemplateRendererService', () => {
   const base: ResumeData = {
     name: 'Test User',
     title: 'Engineer',
@@ -25,8 +27,14 @@ describe('ResumeHtmlRendererService', () => {
     pdfLabels: pdfLabelsForLanguage('en'),
   };
 
+  function createService(): TemplateRendererService {
+    const harvardStrategy = new HarvardStrategy();
+    const factory = new TemplateStrategyFactory(harvardStrategy);
+    return new TemplateRendererService(factory);
+  }
+
   it('does not render section headings when list sections are empty', () => {
-    const service = new ResumeHtmlRendererService();
+    const service = createService();
     const html = service.render(base);
     expect(html).not.toContain('>Projects<');
     expect(html).not.toContain('>Experience<');
@@ -37,13 +45,13 @@ describe('ResumeHtmlRendererService', () => {
   });
 
   it('omits Summary block when summary is blank', () => {
-    const service = new ResumeHtmlRendererService();
+    const service = createService();
     const html = service.render({ ...base, summary: '   ' });
     expect(html).not.toContain('>Summary<');
   });
 
   it('renders skills as list lines with group prefix', () => {
-    const service = new ResumeHtmlRendererService();
+    const service = createService();
     const html = service.render({
       ...base,
       skills: [{ group: 'Programming', items: ['JavaScript', 'Node.js', 'SQL'] }],
@@ -53,7 +61,7 @@ describe('ResumeHtmlRendererService', () => {
   });
 
   it('renders contact as a single line with pipes', () => {
-    const service = new ResumeHtmlRendererService();
+    const service = createService();
     const html = service.render({
       ...base,
       email: 'dev@example.com',
@@ -70,7 +78,7 @@ describe('ResumeHtmlRendererService', () => {
   });
 
   it('uses ul/li for experience and project bullets', () => {
-    const service = new ResumeHtmlRendererService();
+    const service = createService();
     const html = service.render({
       ...base,
       projects: [
@@ -101,7 +109,7 @@ describe('ResumeHtmlRendererService', () => {
   });
 
   it('renders certifications section when present', () => {
-    const service = new ResumeHtmlRendererService();
+    const service = createService();
     const html = service.render({
       ...base,
       certifications: [
@@ -114,7 +122,7 @@ describe('ResumeHtmlRendererService', () => {
   });
 
   it('sets html lang from ResumeData', () => {
-    const service = new ResumeHtmlRendererService();
+    const service = createService();
     const html = service.render({ ...base, htmlLang: 'pt' });
     expect(html).toContain('<html lang="pt">');
   });
