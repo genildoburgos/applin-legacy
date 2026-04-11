@@ -169,26 +169,6 @@ export class ResumesController {
     );
   }
 
-  @Post(':id/render-pdf')
-  @HttpCode(200)
-  @ApiOperation({
-    summary: 'Render resume PDF for an existing resume (legacy alias)',
-  })
-  @ApiParam({ name: 'id', description: 'Resume id' })
-  @ApiResponse({ status: 200, description: 'PDF rendered successfully' })
-  async renderPdf(
-    @Req() req: Request,
-    @Param('id') resumeId: string,
-    @Body() dto: GenerateResumePdfDto,
-  ) {
-    const authUser = req.user as { id: string };
-    return this.resumePdfService.generateFromResume(
-      resumeId,
-      authUser.id,
-      dto.expiresInSeconds,
-    );
-  }
-
   private sanitizeResume(
     resume: ResumeEntity,
   ): Omit<ResumeEntity, 'pdfKey' | 'pdfUrl'> {

@@ -83,22 +83,6 @@ export class CandidateProfilesController {
     return this.candidateProfilesService.upsertByUserId(authUser.id, dto);
   }
 
-  @Put()
-  @ApiOperation({
-    summary: 'Substituir perfil de candidato (legado)',
-    deprecated: true,
-    description:
-      'Use PATCH /candidate-profile. Este endpoint permanece por compatibilidade e aplica o mesmo upsert.',
-  })
-  @ApiResponse({ status: 200, description: 'Candidate profile saved' })
-  async upsertOwnProfile(
-    @Req() req: Request,
-    @Body() dto: UpsertCandidateProfileDto,
-  ) {
-    const authUser = req.user as { id: string };
-    return this.candidateProfilesService.upsertByUserId(authUser.id, dto);
-  }
-
   @Post('upload')
   @Throttle({ default: { limit: 6, ttl: 60000 } })
   @UseInterceptors(FileInterceptor('file'))
@@ -140,21 +124,6 @@ export class CandidateProfilesController {
       userId,
       upload.key,
     );
-
-    /*
-     * Fluxo legado: este ponto antes registrava workflow_executions e disparava webhook n8n
-     * para processamento assíncrono de extração. Substituído por Agent Gemini in-process
-     * quando AI_USE_GEMINI_EXTRACT=true.
-     *
-     * const n8nExecutionId = uuidv4();
-     * const execution = await this.workflowExecutionsService.create({ ... });
-     * const fileUrl = await this.s3Service.getPresignedDownloadUrl(upload.key, 3600);
-     * await this.n8nOrchestrationService.triggerExtract({
-     *   candidate_id: profile.id,
-     *   execution_id: execution.id,
-     *   file_url: fileUrl,
-     * });
-     */
 
     const baseResponse = {
       message: 'CV uploaded successfully',
