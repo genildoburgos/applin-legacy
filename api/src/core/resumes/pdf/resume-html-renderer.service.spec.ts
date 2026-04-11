@@ -1,5 +1,5 @@
 import { ResumeHtmlRendererService } from './resume-html-renderer.service';
-import type { ResumeData } from './resume-pdf.types';
+import { pdfLabelsForLanguage, type ResumeData } from './resume-pdf.types';
 
 describe('ResumeHtmlRendererService', () => {
   const base: ResumeData = {
@@ -18,6 +18,7 @@ describe('ResumeHtmlRendererService', () => {
     experience: [],
     education: [],
     languages: [],
+    pdfLabels: pdfLabelsForLanguage('en'),
   };
 
   it('does not render section headings when list sections are empty', () => {

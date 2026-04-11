@@ -137,7 +137,7 @@ export class ResumesController {
   @ApiOperation({
     summary: 'Gerar variante otimizada para ATS (Gemini)',
     description:
-      'Usa masterData persistido em candidate_profiles como fonte de verdade. O campo resumeData no body é legado (override). Exige jobDescription.',
+      'Usa masterData persistido em candidate_profiles como fonte de verdade. O campo resumeData no body é legado (override). Exige jobDescription e targetLanguage (pt | en | es). Consome 1 crédito; vaga e currículo podem estar em idiomas diferentes do targetLanguage.',
   })
   @ApiResponse({ status: 201, description: 'Resume variant created' })
   async generate(@Req() req: Request, @Body() dto: GenerateResumeDto) {

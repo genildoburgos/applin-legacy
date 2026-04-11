@@ -79,6 +79,7 @@ describe('Resumes Generate (e2e)', () => {
     const body: GenerateResumeDto = {
       candidateId: 'candidate-1',
       jobDescription: 'Backend Engineer',
+      targetLanguage: 'pt',
     };
 
     const response = await request(app.getHttpServer())
@@ -112,6 +113,7 @@ describe('Resumes Generate (e2e)', () => {
       .send({
         candidateId: 'candidate-1',
         jobDescription: 'Backend Engineer',
+        targetLanguage: 'pt',
       } satisfies GenerateResumeDto)
       .expect(402);
 

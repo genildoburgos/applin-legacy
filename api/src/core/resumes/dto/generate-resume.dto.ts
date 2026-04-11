@@ -1,5 +1,5 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsObject, IsOptional, IsString } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsIn, IsObject, IsOptional, IsString } from 'class-validator';
 
 export class GenerateResumeDto {
   @ApiPropertyOptional({
@@ -9,6 +9,15 @@ export class GenerateResumeDto {
   @IsOptional()
   @IsString()
   candidateId?: string;
+
+  @ApiProperty({
+    description:
+      'Idioma alvo do JSON otimizado e das labels do PDF (pt | en | es).',
+    enum: ['pt', 'en', 'es'],
+  })
+  @IsString()
+  @IsIn(['pt', 'en', 'es'])
+  targetLanguage: 'pt' | 'en' | 'es';
 
   @ApiPropertyOptional({
     description: 'Texto da vaga — obrigatório para otimização ATS.',

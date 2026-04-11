@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsObject, IsOptional, IsString } from 'class-validator';
+import { IsIn, IsObject, IsOptional, IsString } from 'class-validator';
 
 export class CreateResumeDto {
   @ApiProperty({
@@ -22,4 +22,13 @@ export class CreateResumeDto {
   @IsOptional()
   @IsString()
   jobDescription?: string;
+
+  @ApiPropertyOptional({
+    description: 'Idioma alvo (PDF/variante). Padrão: pt.',
+    enum: ['pt', 'en', 'es'],
+  })
+  @IsOptional()
+  @IsString()
+  @IsIn(['pt', 'en', 'es'])
+  targetLanguage?: 'pt' | 'en' | 'es';
 }

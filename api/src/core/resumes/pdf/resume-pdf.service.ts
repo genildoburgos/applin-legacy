@@ -20,6 +20,7 @@ import {
   ResumeProject,
   ResumeProjectLink,
   ResumeSkillGroup,
+  pdfLabelsForLanguage,
 } from './resume-pdf.types';
 
 @Injectable()
@@ -104,6 +105,7 @@ export class ResumePdfService {
       experience: this.readExperience(data),
       education: this.readEducation(data),
       languages: this.readLanguages(data),
+      pdfLabels: pdfLabelsForLanguage(resume.targetLanguage),
     };
   }
 

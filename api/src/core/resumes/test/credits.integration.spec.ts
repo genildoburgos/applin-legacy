@@ -202,6 +202,7 @@ describe('Credits Integration', () => {
     const payload = {
       candidateId: 'candidate-race',
       jobDescription: 'Senior Backend',
+      targetLanguage: 'pt' as const,
     };
 
     const [resultA, resultB] = await Promise.allSettled([
@@ -254,6 +255,7 @@ describe('Credits Integration', () => {
       resumesService.createAtsResume('user-refund', {
         candidateId: 'candidate-refund',
         jobDescription: 'Node.js role',
+        targetLanguage: 'pt',
       }),
     ).rejects.toThrow('Gemini unavailable');
 
@@ -280,6 +282,7 @@ describe('Credits Integration', () => {
       resumesService.createAtsResume('user-zero', {
         candidateId: 'candidate-zero',
         jobDescription: 'Backend role',
+        targetLanguage: 'pt',
       }),
     ).rejects.toMatchObject({
       status: 402,

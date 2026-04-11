@@ -43,6 +43,16 @@ export interface OptimizeResumeInput {
   candidateId: string;
   jobDescription: string;
   resumeData: Record<string, unknown>;
+  targetLanguage: 'pt' | 'en' | 'es';
+}
+
+function buildLanguageDirective(lang: 'pt' | 'en' | 'es'): string {
+  return `Diretiva de idioma (obrigatória):
+O idioma de saída do JSON gerado deve ser EXATAMENTE '${lang}'.
+- Se 'en': Use terminologia técnica de recrutamento dos EUA/Reino Unido (ex: 'Bachelor of Science', 'Internship').
+- Se 'es': Use espanhol profissional neutro.
+- Se 'pt': Mantenha o padrão profissional brasileiro.
+- A estrutura do JSON deve permanecer idêntica; apenas o conteúdo das strings deve ser traduzido e localizado.`;
 }
 
 export interface OptimizeResumeOutput {
@@ -66,8 +76,12 @@ ${input.jobDescription}
 Currículo base (JSON plano):
 ${JSON.stringify(input.resumeData, null, 2)}`;
 
+    const systemPrompt = `${OPTIMIZER_SYSTEM_PROMPT}
+
+${buildLanguageDirective(input.targetLanguage)}`;
+
     const { parsed } = await this.aiGateway.generateJsonFromPrompt(
-      OPTIMIZER_SYSTEM_PROMPT,
+      systemPrompt,
       userPrompt,
       { operation: 'optimize', candidateId: input.candidateId },
     );

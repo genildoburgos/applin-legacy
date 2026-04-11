@@ -48,6 +48,7 @@ export class ResumesService {
       candidateId: dto.candidateId,
       data: dto.data,
       jobDescription: dto.jobDescription,
+      targetLanguage: dto.targetLanguage ?? 'pt',
       createdAt: now,
       updatedAt: now,
     };
@@ -117,12 +118,14 @@ export class ResumesService {
         candidateId: profile.id,
         jobDescription: normalizedJobDescription,
         resumeData: resumeData as Record<string, unknown>,
+        targetLanguage: dto.targetLanguage,
       });
 
       const resume = await this.create({
         candidateId: profile.id,
         data: optimized.resumeData,
         jobDescription: normalizedJobDescription,
+        targetLanguage: dto.targetLanguage,
       });
       resumeId = resume.id;
 
@@ -198,6 +201,7 @@ export class ResumesService {
       ...existing,
       data: (dto.data && Object.keys(dto.data).length > 0) ? dto.data : existing.data,
       jobDescription: dto.jobDescription ?? existing.jobDescription,
+      targetLanguage: dto.targetLanguage ?? existing.targetLanguage,
       updatedAt: Date.now(),
     };
 

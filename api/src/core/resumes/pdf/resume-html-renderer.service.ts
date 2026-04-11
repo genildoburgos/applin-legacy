@@ -45,6 +45,14 @@ interface HarvardContactSegment {
 interface HarvardResumeView {
   name: string;
   title: string;
+  labels: {
+    summary: string;
+    experience: string;
+    education: string;
+    skills: string;
+    projects: string;
+    languages: string;
+  };
   contactSegments: HarvardContactSegment[];
   summary: string;
   experience: HarvardExperienceView[];
@@ -76,6 +84,7 @@ export class ResumeHtmlRendererService {
     return {
       name: data.name.trim(),
       title: data.title.trim(),
+      labels: data.pdfLabels,
       contactSegments: this.buildContactSegments(data),
       summary: data.summary.trim(),
       experience: this.mapExperience(data.experience),
