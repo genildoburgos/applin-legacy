@@ -195,6 +195,13 @@ export class ResumePdfService {
         this.readString(objectEntry, 'role') ||
         this.readString(objectEntry, 'title');
       const company = this.readString(objectEntry, 'company');
+      const location = this.readString(objectEntry, 'location');
+      let startDate =
+        this.readString(objectEntry, 'start_date') ||
+        this.readString(objectEntry, 'startDate');
+      let endDate =
+        this.readString(objectEntry, 'end_date') ||
+        this.readString(objectEntry, 'endDate');
 
       let bullets = this.readStringArray(objectEntry, 'bullets');
       if (bullets.length === 0) {
@@ -210,17 +217,22 @@ export class ResumePdfService {
 
       let date = this.readString(objectEntry, 'date');
       if (!date) {
-        const startDate = this.readString(objectEntry, 'start_date');
-        const endDate = this.readString(objectEntry, 'end_date');
         if (startDate || endDate) {
           date = `${startDate}${startDate && endDate ? ' — ' : ''}${endDate}`;
         }
+      } else if (!startDate && !endDate) {
+        const split = this.splitDateRange(date);
+        startDate = split.start;
+        endDate = split.end;
       }
 
       return {
         role,
         company,
         date,
+        location,
+        startDate,
+        endDate,
         bullets,
       };
     });
@@ -233,25 +245,56 @@ export class ResumePdfService {
       const title =
         this.readString(objectEntry, 'title') ||
         this.readString(objectEntry, 'degree');
-      const subtitle =
-        this.readString(objectEntry, 'subtitle') ||
-        this.readString(objectEntry, 'institution');
+      const institution = this.readString(objectEntry, 'institution');
+      const subtitle = this.readString(objectEntry, 'subtitle');
+      const location = this.readString(objectEntry, 'location');
+      let startDate =
+        this.readString(objectEntry, 'start_date') ||
+        this.readString(objectEntry, 'startDate');
+      let endDate =
+        this.readString(objectEntry, 'end_date') ||
+        this.readString(objectEntry, 'endDate');
 
       let date = this.readString(objectEntry, 'date');
       if (!date) {
-        const startDate = this.readString(objectEntry, 'start_date');
-        const endDate = this.readString(objectEntry, 'end_date');
         if (startDate || endDate) {
           date = `${startDate}${startDate && endDate ? ' — ' : ''}${endDate}`;
         }
+      } else if (!startDate && !endDate) {
+        const split = this.splitDateRange(date);
+        startDate = split.start;
+        endDate = split.end;
       }
 
       return {
         title,
+        institution,
         subtitle,
+        description: this.readString(objectEntry, 'description'),
         date,
+        location,
+        startDate,
+        endDate,
       };
     });
+  }
+
+  private splitDateRange(date: string): { start: string; end: string } {
+    const trimmed = date.trim();
+    if (!trimmed) {
+      return { start: '', end: '' };
+    }
+    const separators = [' — ', ' - ', ' – ', '–', '—'];
+    for (const sep of separators) {
+      const idx = trimmed.indexOf(sep);
+      if (idx !== -1) {
+        return {
+          start: trimmed.slice(0, idx).trim(),
+          end: trimmed.slice(idx + sep.length).trim(),
+        };
+      }
+    }
+    return { start: trimmed, end: '' };
   }
 
   private readLanguages(data: Record<string, unknown>): ResumeLanguage[] {

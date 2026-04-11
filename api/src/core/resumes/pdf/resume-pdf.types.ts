@@ -19,13 +19,23 @@ export interface ResumeExperience {
   role: string;
   company: string;
   date: string;
+  location: string;
+  startDate: string;
+  endDate: string;
   bullets: string[];
 }
 
 export interface ResumeEducation {
   title: string;
+  /** Nome da instituição (campo `institution` no JSON). */
+  institution: string;
+  /** Linha secundária: escola em `subtitle` ou texto longo (ênfase) quando não há `institution`. */
   subtitle: string;
+  description: string;
   date: string;
+  location: string;
+  startDate: string;
+  endDate: string;
 }
 
 export interface ResumeLanguage {
