@@ -33,8 +33,21 @@ describe('BillingService', () => {
     process.env.MERCADO_PAGO_ACCESS_TOKEN = 'test-token';
     process.env.TABLE_TRANSACTIONS = 'Transactions';
     process.env.BILLING_PACKAGES_JSON = JSON.stringify({
-      '3_credits': { title: 'Pacote 3 Créditos', credits: 3, price: 9.9 },
-      '10_credits': { title: 'Pacote 10 Créditos', credits: 10, price: 24.9 },
+      pack_single: {
+        title: '1 Currículo Otimizado',
+        credits: 1,
+        price: 9.9,
+      },
+      pack_basic: {
+        title: '3 Currículos Otimizados',
+        credits: 3,
+        price: 14.9,
+      },
+      pack_pro: {
+        title: '10 Currículos Otimizados',
+        credits: 10,
+        price: 29.9,
+      },
     });
 
     const module: TestingModule = await Test.createTestingModule({
@@ -54,17 +67,41 @@ describe('BillingService', () => {
       init_point: 'https://mp.test/checkout',
     });
 
-    const result = await service.createCheckoutPreference('user-1', '3_credits');
+    const result = await service.createCheckoutPreference('user-1', 'pack_basic');
 
     expect(preferenceCreateMock).toHaveBeenCalledWith({
       body: expect.objectContaining({
         external_reference: 'user-1',
-        metadata: { packageId: '3_credits', credits: 3 },
+        metadata: { packageId: 'pack_basic', credits: 3 },
       }),
     });
     expect(result).toEqual({
       initPoint: 'https://mp.test/checkout',
       preferenceId: 'pref-123',
+    });
+  });
+
+  it('pack_single envia 1 crédito e preço 9,90 na preference', async () => {
+    preferenceCreateMock.mockResolvedValue({
+      id: 'pref-single',
+      init_point: 'https://mp.test/checkout-single',
+    });
+
+    await service.createCheckoutPreference('user-1', 'pack_single');
+
+    expect(preferenceCreateMock).toHaveBeenCalledWith({
+      body: expect.objectContaining({
+        external_reference: 'user-1',
+        metadata: { packageId: 'pack_single', credits: 1 },
+        items: [
+          {
+            id: 'pack_single',
+            title: '1 Currículo Otimizado',
+            unit_price: 9.9,
+            quantity: 1,
+          },
+        ],
+      }),
     });
   });
 

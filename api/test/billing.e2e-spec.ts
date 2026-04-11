@@ -65,7 +65,7 @@ describe('BillingController (e2e)', () => {
     const response = await request(app.getHttpServer())
       .post('/billing/checkout')
       .set('authorization', 'Bearer fake-token')
-      .send({ packageId: '3_credits' })
+      .send({ packageId: 'pack_single' })
       .expect(201);
 
     expect(response.body).toEqual({
@@ -74,7 +74,7 @@ describe('BillingController (e2e)', () => {
     });
     expect(billingServiceMock.createCheckoutPreference).toHaveBeenCalledWith(
       'user-e2e-billing',
-      '3_credits',
+      'pack_single',
     );
   });
 
