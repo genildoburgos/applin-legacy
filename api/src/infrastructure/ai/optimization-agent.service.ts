@@ -1,27 +1,33 @@
 import { Injectable, Logger } from '@nestjs/common';
+import type { AtsResumeData } from './extraction-agent/extract-cv.types';
 import { AiGatewayService } from './ai-gateway.service';
 import {
   collectMissingAtsFieldHints,
   normalizeAtsResumeData,
 } from './resume-data-normalize';
 
-/** Mirrors docs/n8n_prompts.md — Optimizer Agent system prompt. */
+/** Prompt do otimizador Gemini — mesmo schema ATS do extrator. */
 const OPTIMIZER_SYSTEM_PROMPT = `Você é um especialista em otimização de currículo para ATS.
 Sua tarefa é melhorar o texto existente sem alterar fatos.
 
 Formato de saída obrigatório:
 - Um ÚNICO objeto JSON no nível raiz, SEM wrapper "resume_data"
-- Mesmos campos do currículo de entrada: name, title, email, phone_e164, phone_display, location, linkedin_url, github_url, website_url, summary, skills, projects, experience, education, languages
+- Mesmos campos do currículo de entrada: template_key, lang, name, title, email, phone_e164, phone_display, location, linkedin_url, github_url, website_url, summary, skills, experience, education, certifications, projects, languages
 
 Regras obrigatórias:
 - Não criar experiências, empresas, datas ou resultados inexistentes
 - Melhorar clareza, objetividade e aderência à vaga
 - Reescrever bullets com foco em impacto e palavras-chave ATS
+- template_key deve permanecer "harvard"
+- lang na saída deve ser EXATAMENTE o mesmo código pt | en | es exigido pela diretiva de idioma abaixo
+- Em projects, "stack" deve permanecer um array de strings (não colapsar em uma única string)
 - Se não houver informação em campo simples: usar ""
 - Retornar apenas JSON (sem markdown, sem explicação)
 
-OBRIGATÓRIO: A sua resposta JSON deve seguir EXATAMENTE esta estrutura e tipagem. Não altere o nome das chaves, não use arrays planos para skills ou idiomas, use uma string única para 'date' e NÃO UTILIZE formatação markdown (como ** ou *).
+OBRIGATÓRIO: Não altere o nome das chaves, não use arrays planos para skills ou idiomas, não use formatação markdown (como ** ou *).
 {
+  "template_key": "harvard",
+  "lang": "pt",
   "name": "string",
   "title": "string",
   "email": "string",
@@ -33,9 +39,10 @@ OBRIGATÓRIO: A sua resposta JSON deve seguir EXATAMENTE esta estrutura e tipage
   "website_url": "string",
   "summary": "string",
   "skills": [ { "group": "string", "items": ["string", "string"] } ],
-  "projects": [ { "title": "string", "stack": "string", "bullets": ["string"], "links": [ { "label": "string", "url": "string" } ] } ],
-  "experience": [ { "role": "string", "company": "string", "date": "string", "bullets": ["string"] } ],
-  "education": [ { "title": "string", "subtitle": "string", "date": "string" } ],
+  "experience": [ { "role": "string", "company": "string", "location": "string", "start_date": "string", "end_date": "string", "bullets": ["string"] } ],
+  "education": [ { "degree": "string", "institution": "string", "location": "string", "start_date": "string", "end_date": "string", "description": "string" } ],
+  "certifications": [ { "name": "string", "issuer": "string", "date": "string" } ],
+  "projects": [ { "title": "string", "stack": ["string", "string"], "bullets": ["string"], "links": [ { "label": "string", "url": "string" } ] } ],
   "languages": [ { "name": "string", "level": "string", "note": "string" } ]
 }`;
 
@@ -48,7 +55,7 @@ export interface OptimizeResumeInput {
 
 function buildLanguageDirective(lang: 'pt' | 'en' | 'es'): string {
   return `Diretiva de idioma (obrigatória):
-O idioma de saída do JSON gerado deve ser EXATAMENTE '${lang}'.
+O idioma de saída do JSON gerado deve ser EXATAMENTE '${lang}' (campo raiz "lang" = '${lang}').
 - Se 'en': Use terminologia técnica de recrutamento dos EUA/Reino Unido (ex: 'Bachelor of Science', 'Internship').
 - Se 'es': Use espanhol profissional neutro.
 - Se 'pt': Mantenha o padrão profissional brasileiro.
@@ -56,7 +63,7 @@ O idioma de saída do JSON gerado deve ser EXATAMENTE '${lang}'.
 }
 
 export interface OptimizeResumeOutput {
-  resumeData: Record<string, unknown>;
+  resumeData: AtsResumeData;
   warnings: string[];
   model: string;
 }
@@ -87,7 +94,9 @@ ${buildLanguageDirective(input.targetLanguage)}`;
     );
 
     const { resumeData, warnings } = this.unwrapResumeData(parsed);
-    const normalized = normalizeAtsResumeData(resumeData);
+    const normalized = normalizeAtsResumeData(resumeData, {
+      preferredLang: input.targetLanguage,
+    });
     const missingHints = collectMissingAtsFieldHints(normalized);
     if (missingHints.length > 0) {
       this.logger.warn(
@@ -98,7 +107,11 @@ ${buildLanguageDirective(input.targetLanguage)}`;
         }),
       );
     }
-    return { resumeData: normalized, warnings, model };
+    return {
+      resumeData: normalized as unknown as AtsResumeData,
+      warnings,
+      model,
+    };
   }
 
   private unwrapResumeData(parsed: unknown): {
@@ -125,4 +138,3 @@ ${buildLanguageDirective(input.targetLanguage)}`;
     return { resumeData: root, warnings };
   }
 }
-

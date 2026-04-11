@@ -8,6 +8,7 @@ export interface PdfSectionLabels {
   skills: string;
   projects: string;
   languages: string;
+  certifications: string;
 }
 
 export const PDF_SECTION_LABELS: Record<ResumeTargetLanguage, PdfSectionLabels> =
@@ -19,6 +20,7 @@ export const PDF_SECTION_LABELS: Record<ResumeTargetLanguage, PdfSectionLabels> 
       skills: 'Skills',
       projects: 'Projects',
       languages: 'Languages',
+      certifications: 'Certifications',
     },
     pt: {
       summary: 'Resumo',
@@ -27,6 +29,7 @@ export const PDF_SECTION_LABELS: Record<ResumeTargetLanguage, PdfSectionLabels> 
       skills: 'Habilidades',
       projects: 'Projetos',
       languages: 'Idiomas',
+      certifications: 'Certificações',
     },
     es: {
       summary: 'Resumen',
@@ -35,6 +38,7 @@ export const PDF_SECTION_LABELS: Record<ResumeTargetLanguage, PdfSectionLabels> 
       skills: 'Habilidades',
       projects: 'Proyectos',
       languages: 'Idiomas',
+      certifications: 'Certificaciones',
     },
   };
 
@@ -58,7 +62,8 @@ export interface ResumeProjectLink {
 
 export interface ResumeProject {
   title: string;
-  stack: string;
+  /** Tecnologias (itens do JSON `stack` ou legado `technologies`). */
+  stack: string[];
   bullets: string[];
   links: ResumeProjectLink[];
 }
@@ -74,10 +79,11 @@ export interface ResumeExperience {
 }
 
 export interface ResumeEducation {
+  /** Grau / curso (`degree` ou legado `title`). */
   title: string;
-  /** Nome da instituição (campo `institution` no JSON). */
+  /** Nome da instituição. */
   institution: string;
-  /** Linha secundária: escola em `subtitle` ou texto longo (ênfase) quando não há `institution`. */
+  /** Linha secundária legada quando não há `institution` explícito. */
   subtitle: string;
   description: string;
   date: string;
@@ -90,6 +96,12 @@ export interface ResumeLanguage {
   name: string;
   level: string;
   note: string;
+}
+
+export interface ResumeCertification {
+  name: string;
+  issuer: string;
+  date: string;
 }
 
 export interface ResumeData {
@@ -108,7 +120,14 @@ export interface ResumeData {
   experience: ResumeExperience[];
   education: ResumeEducation[];
   languages: ResumeLanguage[];
-  /** Títulos de seção do template PDF (derivados de targetLanguage). */
+  certifications: ResumeCertification[];
+  /** Metadado ATS (`harvard` até haver outros templates). */
+  template_key: string;
+  /** Idioma do conteúdo (pt | en | es). */
+  lang: ResumeTargetLanguage;
+  /** Atributo `<html lang="">` para o PDF. */
+  htmlLang: string;
+  /** Títulos de seção do template PDF. */
   pdfLabels: PdfSectionLabels;
 }
 

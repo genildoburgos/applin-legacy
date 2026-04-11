@@ -3,6 +3,8 @@ import { readFileSync } from 'fs';
 import Handlebars from 'handlebars';
 import { join } from 'path';
 import {
+  PdfSectionLabels,
+  ResumeCertification,
   ResumeData,
   ResumeEducation,
   ResumeExperience,
@@ -36,6 +38,12 @@ interface HarvardEducationView {
   endDate: string;
 }
 
+interface HarvardCertificationView {
+  name: string;
+  issuer: string;
+  date: string;
+}
+
 interface HarvardContactSegment {
   display: string;
   href?: string;
@@ -43,20 +51,15 @@ interface HarvardContactSegment {
 }
 
 interface HarvardResumeView {
+  htmlLang: string;
   name: string;
   title: string;
-  labels: {
-    summary: string;
-    experience: string;
-    education: string;
-    skills: string;
-    projects: string;
-    languages: string;
-  };
+  labels: PdfSectionLabels;
   contactSegments: HarvardContactSegment[];
   summary: string;
   experience: HarvardExperienceView[];
   education: HarvardEducationView[];
+  certifications: HarvardCertificationView[];
   skills: string[];
   projects: HarvardProjectView[];
   languages: ResumeLanguage[];
@@ -82,6 +85,7 @@ export class ResumeHtmlRendererService {
 
   private buildView(data: ResumeData): HarvardResumeView {
     return {
+      htmlLang: data.htmlLang.trim() || 'pt',
       name: data.name.trim(),
       title: data.title.trim(),
       labels: data.pdfLabels,
@@ -89,6 +93,7 @@ export class ResumeHtmlRendererService {
       summary: data.summary.trim(),
       experience: this.mapExperience(data.experience),
       education: this.mapEducation(data.education),
+      certifications: this.mapCertifications(data.certifications),
       skills: this.flattenSkills(data.skills),
       projects: this.mapProjects(data.projects),
       languages: data.languages,
@@ -198,6 +203,16 @@ export class ResumeHtmlRendererService {
     });
   }
 
+  private mapCertifications(
+    items: ResumeCertification[],
+  ): HarvardCertificationView[] {
+    return items.map((item) => ({
+      name: item.name,
+      issuer: item.issuer,
+      date: item.date,
+    }));
+  }
+
   /**
    * Instituição em negrito; ênfase/notas em peso normal.
    * - `institution` no JSON: sempre negrito; `subtitle` pode ter resto após " · ".
@@ -251,7 +266,7 @@ export class ResumeHtmlRendererService {
   private mapProjects(projects: ResumeProject[]): HarvardProjectView[] {
     return projects.map((project) => ({
       title: project.title,
-      stack: project.stack,
+      stack: project.stack.map((s) => s.trim()).filter((s) => s.length > 0).join(', '),
       bullets: project.bullets,
       links: project.links.map((link) => ({
         label: link.label,

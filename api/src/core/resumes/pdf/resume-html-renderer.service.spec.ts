@@ -18,6 +18,10 @@ describe('ResumeHtmlRendererService', () => {
     experience: [],
     education: [],
     languages: [],
+    certifications: [],
+    template_key: 'harvard',
+    lang: 'en',
+    htmlLang: 'en',
     pdfLabels: pdfLabelsForLanguage('en'),
   };
 
@@ -28,6 +32,7 @@ describe('ResumeHtmlRendererService', () => {
     expect(html).not.toContain('>Experience<');
     expect(html).not.toContain('>Education<');
     expect(html).not.toContain('>Languages<');
+    expect(html).not.toContain('>Certifications<');
     expect(html).toContain('>Skills<');
   });
 
@@ -71,7 +76,7 @@ describe('ResumeHtmlRendererService', () => {
       projects: [
         {
           title: 'Project One',
-          stack: 'TypeScript, NestJS',
+          stack: ['TypeScript', 'NestJS'],
           bullets: ['Delivered feature A', 'Improved latency'],
           links: [],
         },
@@ -93,5 +98,24 @@ describe('ResumeHtmlRendererService', () => {
     expect(html).toContain('<li class="pl-0.5">Delivered feature A</li>');
     expect(html).toContain('<li class="pl-0.5">Built UI</li>');
     expect(html).toContain('Stack: TypeScript, NestJS');
+  });
+
+  it('renders certifications section when present', () => {
+    const service = new ResumeHtmlRendererService();
+    const html = service.render({
+      ...base,
+      certifications: [
+        { name: 'AWS SAA', issuer: 'Amazon', date: '2024' },
+      ],
+    });
+    expect(html).toContain('>Certifications<');
+    expect(html).toContain('AWS SAA');
+    expect(html).toContain('Amazon');
+  });
+
+  it('sets html lang from ResumeData', () => {
+    const service = new ResumeHtmlRendererService();
+    const html = service.render({ ...base, htmlLang: 'pt' });
+    expect(html).toContain('<html lang="pt">');
   });
 });

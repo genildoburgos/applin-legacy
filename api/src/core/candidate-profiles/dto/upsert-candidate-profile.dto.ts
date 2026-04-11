@@ -9,7 +9,8 @@ export class UpsertCandidateProfileDto {
   name?: string;
 
   @ApiPropertyOptional({
-    description: 'Parsed profile data generated from CV extraction.',
+    description:
+      'Dados ATS (extração ou manual): template_key, lang, experience (start_date/end_date), education (degree/institution), projects com stack[], certifications, etc. Normalizado ao salvar.',
     type: Object,
   })
   @IsOptional()

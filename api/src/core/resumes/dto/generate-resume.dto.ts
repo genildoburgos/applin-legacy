@@ -29,7 +29,7 @@ export class GenerateResumeDto {
   @ApiPropertyOptional({
     type: Object,
     description:
-      'Legado: sobrescreve masterData do perfil. Omitir para usar apenas dados persistidos no backend.',
+      'Sobrescreve temporariamente o masterData (mesmo schema ATS Harvard: template_key, lang, experience com start_date/end_date, stack como array em projects, certifications, etc.). Omitir para usar apenas o perfil persistido.',
   })
   @IsOptional()
   @IsObject()

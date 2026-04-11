@@ -189,7 +189,7 @@ describe('ResumePdfService', () => {
 
     const rendered = rendererService.render.mock.calls[0][0];
     expect(rendered.skills[0].group).toContain('Linguagens');
-    expect(rendered.projects[0].stack).toContain('NestJS');
+    expect(rendered.projects[0].stack).toEqual(['NestJS', 'Docker']);
     expect(rendered.experience[0].role).toBe('Analista');
     expect(rendered.experience[0].bullets.length).toBe(2);
     expect(rendered.education[0].title).toBe('BS CS');

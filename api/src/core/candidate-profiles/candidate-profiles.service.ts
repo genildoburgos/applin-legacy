@@ -6,6 +6,7 @@ import {
   QueryCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
+import { normalizeAtsResumeData } from '../../infrastructure/ai/resume-data-normalize';
 import { UpsertCandidateProfileDto } from './dto/upsert-candidate-profile.dto';
 import { CandidateProfileEntity } from './entities/candidate-profile.entity';
 
@@ -67,7 +68,9 @@ export class CandidateProfilesService {
       originalPdfKey: existing?.originalPdfKey,
       originalPdfUrl: existing?.originalPdfUrl,
       masterData:
-        dto.masterData !== undefined ? dto.masterData : existing?.masterData,
+        dto.masterData !== undefined
+          ? normalizeAtsResumeData(dto.masterData as Record<string, unknown>)
+          : existing?.masterData,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
     };
@@ -124,7 +127,7 @@ export class CandidateProfilesService {
     const now = Date.now();
     const item: CandidateProfileEntity = {
       ...existing,
-      masterData,
+      masterData: normalizeAtsResumeData(masterData),
       updatedAt: now,
     };
 

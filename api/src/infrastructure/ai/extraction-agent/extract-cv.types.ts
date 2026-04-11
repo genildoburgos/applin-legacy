@@ -1,7 +1,80 @@
 /**
- * Internal contracts for CV extraction (Gemini in-process).
- * Aligns with docs/plano_migracao_n8n_para_gemini_agents.md §6.
+ * Contrato canônico do currículo ATS (Gemini extract / optimize / Harvard PDF).
  */
+
+export type AtsResumeLang = 'pt' | 'en' | 'es';
+
+export type AtsTemplateKey = 'harvard';
+
+export interface AtsProjectLink {
+  label: string;
+  url: string;
+}
+
+export interface AtsProjectItem {
+  title: string;
+  stack: string[];
+  bullets: string[];
+  links: AtsProjectLink[];
+}
+
+export interface AtsExperienceItem {
+  role: string;
+  company: string;
+  location: string;
+  start_date: string;
+  end_date: string;
+  bullets: string[];
+}
+
+export interface AtsEducationItem {
+  degree: string;
+  institution: string;
+  location: string;
+  start_date: string;
+  end_date: string;
+  description: string;
+}
+
+export interface AtsCertificationItem {
+  name: string;
+  issuer: string;
+  date: string;
+}
+
+export interface AtsSkillGroup {
+  group: string;
+  items: string[];
+}
+
+export interface AtsLanguageItem {
+  name: string;
+  level: string;
+  note: string;
+}
+
+/** JSON plano no nível raiz (sem wrapper `resume_data`). */
+export interface AtsResumeData {
+  template_key: AtsTemplateKey;
+  lang: AtsResumeLang;
+  name: string;
+  title: string;
+  email: string;
+  phone_e164: string;
+  phone_display: string;
+  location: string;
+  linkedin_url: string;
+  github_url: string;
+  website_url: string;
+  summary: string;
+  skills: AtsSkillGroup[];
+  experience: AtsExperienceItem[];
+  education: AtsEducationItem[];
+  certifications: AtsCertificationItem[];
+  projects: AtsProjectItem[];
+  languages: AtsLanguageItem[];
+}
+
 export interface ExtractCvInput {
   candidateId: string;
   sourcePdfKey: string;
@@ -11,8 +84,8 @@ export interface ExtractCvInput {
 }
 
 export interface ExtractCvOutput {
-  /** Same shape as `resume_data` in n8n payloads (ATS schema, unwrapped). */
-  resumeData: Record<string, unknown>;
+  /** Objeto ATS normalizado (schema Harvard / Gemini). */
+  resumeData: AtsResumeData;
   warnings: string[];
   model: string;
 }

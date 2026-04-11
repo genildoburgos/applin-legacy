@@ -4,7 +4,9 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { normalizeAtsResumeData } from '../../../infrastructure/ai/resume-data-normalize';
+import {
+  normalizeAtsResumeData,
+} from '../../../infrastructure/ai/resume-data-normalize';
 import { S3Service } from '../../../infrastructure/aws/s3/s3.service';
 import { CandidateProfilesService } from '../../candidate-profiles/candidate-profiles.service';
 import { ResumeEntity } from '../entities/resume.entity';
@@ -13,6 +15,7 @@ import { GotenbergPdfService } from './gotenberg-pdf.service';
 import { ResumeHtmlRendererService } from './resume-html-renderer.service';
 import {
   GeneratedResumePdfResult,
+  ResumeCertification,
   ResumeData,
   ResumeEducation,
   ResumeExperience,
@@ -20,6 +23,7 @@ import {
   ResumeProject,
   ResumeProjectLink,
   ResumeSkillGroup,
+  ResumeTargetLanguage,
   pdfLabelsForLanguage,
 } from './resume-pdf.types';
 
@@ -89,6 +93,7 @@ export class ResumePdfService {
       this.readString(data, 'website_url') || this.readString(data, 'portfolio');
     const phoneDisplay =
       this.readString(data, 'phone_display') || this.readString(data, 'phone');
+    const labelLang = this.resolveLabelLanguage(data, resume.targetLanguage);
     return {
       name: this.readString(data, 'name'),
       title: this.readString(data, 'title'),
@@ -105,8 +110,26 @@ export class ResumePdfService {
       experience: this.readExperience(data),
       education: this.readEducation(data),
       languages: this.readLanguages(data),
-      pdfLabels: pdfLabelsForLanguage(resume.targetLanguage),
+      certifications: this.readCertifications(data),
+      template_key: this.readString(data, 'template_key') || 'harvard',
+      lang: labelLang,
+      htmlLang: labelLang,
+      pdfLabels: pdfLabelsForLanguage(labelLang),
     };
+  }
+
+  private resolveLabelLanguage(
+    data: Record<string, unknown>,
+    targetLanguage: ResumeEntity['targetLanguage'],
+  ): ResumeTargetLanguage {
+    const fromDoc = this.readString(data, 'lang');
+    if (fromDoc === 'pt' || fromDoc === 'en' || fromDoc === 'es') {
+      return fromDoc;
+    }
+    if (targetLanguage === 'pt' || targetLanguage === 'en' || targetLanguage === 'es') {
+      return targetLanguage;
+    }
+    return 'pt';
   }
 
   private readSkills(data: Record<string, unknown>): ResumeSkillGroup[] {
@@ -147,19 +170,32 @@ export class ResumePdfService {
     return { group, items };
   }
 
+  private readStackStrings(entry: Record<string, unknown>): string[] {
+    const raw = entry['stack'];
+    if (Array.isArray(raw)) {
+      return raw
+        .filter((item): item is string => typeof item === 'string')
+        .map((item) => item.trim())
+        .filter((item) => item.length > 0);
+    }
+    if (typeof raw === 'string' && raw.trim().length > 0) {
+      return raw
+        .split(/[,;|]/)
+        .map((item) => item.trim())
+        .filter((item) => item.length > 0);
+    }
+    const technologies = this.readArray(entry, 'technologies');
+    return technologies
+      .filter((item): item is string => typeof item === 'string')
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+  }
+
   private readProjects(data: Record<string, unknown>): ResumeProject[] {
     const entries = this.readArray(data, 'projects');
     return entries.map((entry) => {
       const objectEntry = this.readObjectValue(entry, 'projects[]');
-      const technologies = this.readArray(objectEntry, 'technologies');
-      const stackFromTech = technologies
-        .filter((item): item is string => typeof item === 'string')
-        .map((item) => item.trim())
-        .filter((item) => item.length > 0)
-        .join(', ');
-      const stack =
-        this.readString(objectEntry, 'stack') ||
-        (stackFromTech.length > 0 ? stackFromTech : '');
+      const stack = this.readStackStrings(objectEntry);
 
       let bullets = this.readStringArray(objectEntry, 'bullets');
       if (bullets.length === 0) {
@@ -245,8 +281,8 @@ export class ResumePdfService {
     return entries.map((entry) => {
       const objectEntry = this.readObjectValue(entry, 'education[]');
       const title =
-        this.readString(objectEntry, 'title') ||
-        this.readString(objectEntry, 'degree');
+        this.readString(objectEntry, 'degree') ||
+        this.readString(objectEntry, 'title');
       const institution = this.readString(objectEntry, 'institution');
       const subtitle = this.readString(objectEntry, 'subtitle');
       const location = this.readString(objectEntry, 'location');
@@ -277,6 +313,18 @@ export class ResumePdfService {
         location,
         startDate,
         endDate,
+      };
+    });
+  }
+
+  private readCertifications(data: Record<string, unknown>): ResumeCertification[] {
+    const entries = this.readArray(data, 'certifications');
+    return entries.map((entry) => {
+      const objectEntry = this.readObjectValue(entry, 'certifications[]');
+      return {
+        name: this.readString(objectEntry, 'name'),
+        issuer: this.readString(objectEntry, 'issuer'),
+        date: this.readString(objectEntry, 'date'),
       };
     });
   }

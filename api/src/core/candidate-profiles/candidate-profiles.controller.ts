@@ -179,7 +179,7 @@ export class CandidateProfilesController {
       });
       await this.candidateProfilesService.updateMasterDataByUserId(
         userId,
-        extracted.resumeData,
+        extracted.resumeData as unknown as Record<string, unknown>,
       );
       return {
         ...baseResponse,

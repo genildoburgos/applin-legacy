@@ -13,6 +13,10 @@ import {
   QueryCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
+import {
+  finalizeResumeDataForPersistence,
+  normalizeAtsResumeData,
+} from '../../infrastructure/ai/resume-data-normalize';
 import { OptimizationAgentService } from '../../infrastructure/ai/optimization-agent.service';
 import { CandidateProfilesService } from '../candidate-profiles/candidate-profiles.service';
 import { UsersService } from '../users/users.service';
@@ -43,12 +47,17 @@ export class ResumesService {
 
   async create(dto: CreateResumeDto): Promise<ResumeEntity> {
     const now = Date.now();
+    const targetLanguage = dto.targetLanguage ?? 'pt';
+    const data = finalizeResumeDataForPersistence(
+      normalizeAtsResumeData(dto.data as Record<string, unknown>),
+      targetLanguage,
+    );
     const item: ResumeEntity = {
       id: uuidv4(),
       candidateId: dto.candidateId,
-      data: dto.data,
+      data,
       jobDescription: dto.jobDescription,
-      targetLanguage: dto.targetLanguage ?? 'pt',
+      targetLanguage,
       createdAt: now,
       updatedAt: now,
     };
@@ -80,8 +89,12 @@ export class ResumesService {
       );
     }
 
-    const resumeData =
+    const resumeDataRaw =
       dto.resumeData !== undefined ? dto.resumeData : profile.masterData;
+    const resumeData = normalizeAtsResumeData(
+      resumeDataRaw as Record<string, unknown>,
+      { preferredLang: dto.targetLanguage },
+    );
 
     const isEmptyMaster = (value: unknown): boolean => {
       if (value == null) {
@@ -93,7 +106,7 @@ export class ResumesService {
       return Object.keys(value as object).length === 0;
     };
 
-    if (isEmptyMaster(resumeData)) {
+    if (isEmptyMaster(resumeDataRaw)) {
       throw new BadRequestException(
         'Não há dados de currículo (masterData). Envie o PDF em POST /candidate-profile/upload (com extração) ou preencha o perfil antes de otimizar.',
       );
@@ -123,7 +136,7 @@ export class ResumesService {
 
       const resume = await this.create({
         candidateId: profile.id,
-        data: optimized.resumeData,
+        data: optimized.resumeData as unknown as Record<string, unknown>,
         jobDescription: normalizedJobDescription,
         targetLanguage: dto.targetLanguage,
       });
@@ -197,11 +210,20 @@ export class ResumesService {
 
   async update(id: string, dto: UpdateResumeDto): Promise<ResumeEntity> {
     const existing = await this.findOne(id);
+    const targetLanguage =
+      dto.targetLanguage ?? existing.targetLanguage ?? 'pt';
+    const data =
+      dto.data && Object.keys(dto.data).length > 0
+        ? finalizeResumeDataForPersistence(
+            normalizeAtsResumeData(dto.data as Record<string, unknown>),
+            targetLanguage,
+          )
+        : existing.data;
     const item: ResumeEntity = {
       ...existing,
-      data: (dto.data && Object.keys(dto.data).length > 0) ? dto.data : existing.data,
+      data,
       jobDescription: dto.jobDescription ?? existing.jobDescription,
-      targetLanguage: dto.targetLanguage ?? existing.targetLanguage,
+      targetLanguage,
       updatedAt: Date.now(),
     };
 

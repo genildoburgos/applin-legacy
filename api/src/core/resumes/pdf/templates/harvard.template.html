@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{htmlLang}}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -20,7 +20,7 @@
     /* Margens laterais menores que top/bottom: maximiza largura útil sem alterar tamanhos de fonte no HTML. */
     @page {
       size: A4;
-      margin: 6mm -2mm;
+      margin: 6mm 0mm;
     }
     html {
       -webkit-print-color-adjust: exact;
@@ -114,6 +114,19 @@
         <div class="text-xs font-normal text-[#111] leading-tight mt-0.5">{{description}}</div>
         {{/if}}
       </article>
+      {{/each}}
+    </section>
+    {{/if}}
+
+    {{#if certifications}}
+    <section class="mb-2">
+      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-[#333] pb-0.5 mb-1">{{labels.certifications}}</h2>
+      {{#each certifications}}
+      <div class="avoid-break text-xs text-[#111] leading-tight mb-1 last:mb-0">
+        <span class="font-semibold text-black">{{name}}</span>
+        {{#if issuer}}<span class="text-[#333]"> — {{issuer}}</span>{{/if}}
+        {{#if date}}<span class="text-[#333]"> · {{date}}</span>{{/if}}
+      </div>
       {{/each}}
     </section>
     {{/if}}
