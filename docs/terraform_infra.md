@@ -26,6 +26,9 @@ As tabelas foram modeladas para suportar Application-Side Joins no NestJS atrav�
 - `aws_dynamodb_table.resumes`
   - **PK:** `id` | **GSI 1:** `CandidateIndex` (Partition Key: `candidateId`, Sort Key: `createdAt`)
 
+- `aws_dynamodb_table.transactions`
+  - **PK:** `paymentId` | **Uso:** idempotência e auditoria de webhooks de pagamento
+
 ## 3) Variáveis de Ambiente (`variables.tf`)
 
 Para provisionar, é necessário preencher o arquivo de ambiente (ex: `terraform.dev.tfvars`):
@@ -39,6 +42,7 @@ cv_bucket_name    = "applin-cvs-private-dev-<ACCOUNT_ID>"
 table_users               = "applin-users-dev"
 table_candidate_profiles  = "applin-candidate-profiles-dev"
 table_resumes             = "applin-resumes-dev"
+table_transactions        = "applin-transactions-dev"
 
 # Controles de Custo (Mantidos como false no MVP)
 enable_dynamodb_pitr                  = false

@@ -45,6 +45,12 @@ variable "table_resumes" {
   default     = "applin-resumes-dev"
 }
 
+variable "table_transactions" {
+  description = "Nome da tabela de transações de billing/webhook"
+  type        = string
+  default     = "applin-transactions-dev"
+}
+
 variable "enable_dynamodb_pitr" {
   description = "Habilita Point-in-Time Recovery nas tabelas DynamoDB (aumenta custo)"
   type        = bool
