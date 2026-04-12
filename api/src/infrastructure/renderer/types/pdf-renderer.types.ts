@@ -2,12 +2,14 @@
 export type ResumeTargetLanguage = 'pt' | 'en' | 'es';
 
 /** Templates de PDF atualmente suportados pelo renderer. */
-export type ResumeTemplateId = 'harvard' | 'linkedin' | 'professional';
+export type ResumeTemplateId = 'harvard' | 'linkedin' | 'professional' | 'minimalist' | 'modern';
 
 export const SUPPORTED_RESUME_TEMPLATE_IDS = [
   'harvard',
   'linkedin',
   'professional',
+  'minimalist',
+  'modern',
 ] as const;
 
 export interface PdfSectionLabels {
@@ -21,35 +23,35 @@ export interface PdfSectionLabels {
 }
 
 export const PDF_SECTION_LABELS: Record<ResumeTargetLanguage, PdfSectionLabels> =
-  {
-    en: {
-      summary: 'Summary',
-      experience: 'Experience',
-      education: 'Education',
-      skills: 'Skills',
-      projects: 'Projects',
-      languages: 'Languages',
-      certifications: 'Certifications',
-    },
-    pt: {
-      summary: 'Resumo',
-      experience: 'Experiência',
-      education: 'Formação Acadêmica',
-      skills: 'Habilidades',
-      projects: 'Projetos',
-      languages: 'Idiomas',
-      certifications: 'Certificações',
-    },
-    es: {
-      summary: 'Resumen',
-      experience: 'Experiencia',
-      education: 'Educación',
-      skills: 'Habilidades',
-      projects: 'Proyectos',
-      languages: 'Idiomas',
-      certifications: 'Certificaciones',
-    },
-  };
+{
+  en: {
+    summary: 'Summary',
+    experience: 'Experience',
+    education: 'Education',
+    skills: 'Skills',
+    projects: 'Projects',
+    languages: 'Languages',
+    certifications: 'Certifications',
+  },
+  pt: {
+    summary: 'Resumo',
+    experience: 'Experiência',
+    education: 'Formação Acadêmica',
+    skills: 'Habilidades',
+    projects: 'Projetos',
+    languages: 'Idiomas',
+    certifications: 'Certificações',
+  },
+  es: {
+    summary: 'Resumen',
+    experience: 'Experiencia',
+    education: 'Educación',
+    skills: 'Habilidades',
+    projects: 'Proyectos',
+    languages: 'Idiomas',
+    certifications: 'Certificaciones',
+  },
+};
 
 export function pdfLabelsForLanguage(
   code: string | undefined,

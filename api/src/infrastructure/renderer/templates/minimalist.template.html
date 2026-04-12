@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="{{htmlLang}}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{name}}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @page {
+      size: A4;
+      margin: 12mm 14mm;
+    }
+    html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body {
+      font-family: Inter, sans-serif;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: visible;
+    }
+    .resume-root {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .avoid-break {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    a.contact-a {
+      color: inherit;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body class="font-sans bg-white text-neutral-800 antialiased">
+  <div class="resume-root flex flex-col">
+    <header class="text-center mb-5">
+      <h1 class="text-[22px] font-bold leading-tight tracking-tight text-neutral-800">{{name}}</h1>
+      {{#if title}}
+      <p class="text-[13px] font-normal text-neutral-500 leading-snug mt-1">{{title}}</p>
+      {{/if}}
+      {{#if contactSegments}}
+      <p class="text-[11px] text-neutral-400 leading-snug mt-2">
+        {{#each contactSegments}}
+        {{#unless @first}} | {{/unless}}
+        {{#if href}}<a class="contact-a" href="{{href}}"{{#if openInNewTab}} target="_blank" rel="noopener noreferrer"{{/if}}>{{display}}</a>{{else}}{{display}}{{/if}}
+        {{/each}}
+      </p>
+      {{/if}}
+    </header>
+
+    {{#if summary}}
+    <section class="mb-5">
+      <h2 class="text-[11px] font-semibold uppercase tracking-widest text-neutral-400 mb-2">{{labels.summary}}</h2>
+      <p class="text-xs leading-snug text-neutral-800 text-justify">{{summary}}</p>
+    </section>
+    {{/if}}
+
+    {{#if experience}}
+    <section class="mb-5">
+      <h2 class="text-[11px] font-semibold uppercase tracking-widest text-neutral-400 mb-2">{{labels.experience}}</h2>
+      {{#each experience}}
+      <article class="avoid-break mb-3 last:mb-0">
+        <div class="flex flex-wrap justify-between gap-x-2 gap-y-0 text-xs leading-snug">
+          <span class="font-semibold text-neutral-800">{{role}}</span>
+          <span class="text-[11px] text-neutral-400 font-normal whitespace-nowrap">{{startDate}} – {{endDate}}</span>
+        </div>
+        <div class="text-xs text-neutral-800 leading-snug mb-0.5">
+          <span class="font-semibold">{{company}}</span>
+          {{#if location}}<span class="text-neutral-400"> · {{location}}</span>{{/if}}
+        </div>
+        <ul class="list-disc pl-4 mt-0.5 space-y-0.5 text-xs text-neutral-800 leading-snug">
+          {{#each achievements}}
+          <li class="pl-0.5">{{this}}</li>
+          {{/each}}
+        </ul>
+      </article>
+      {{/each}}
+    </section>
+    {{/if}}
+
+    {{#if education}}
+    <section class="mb-5">
+      <h2 class="text-[11px] font-semibold uppercase tracking-widest text-neutral-400 mb-2">{{labels.education}}</h2>
+      {{#each education}}
+      <article class="avoid-break mb-3 last:mb-0">
+        <div class="flex flex-wrap justify-between gap-x-2 gap-y-0 text-xs leading-snug">
+          <span class="font-semibold text-neutral-800">{{degree}}</span>
+          <span class="text-[11px] text-neutral-400 font-normal whitespace-nowrap">{{startDate}} – {{endDate}}</span>
+        </div>
+        {{#if institution}}
+        <div class="text-xs text-neutral-800 leading-snug">
+          <span class="font-semibold">{{institution}}</span>
+          {{#if location}}<span class="text-neutral-400"> · {{location}}</span>{{/if}}
+        </div>
+        {{/if}}
+        {{#if description}}
+        <div class="text-xs font-normal text-neutral-800 leading-snug mt-0.5">{{description}}</div>
+        {{/if}}
+      </article>
+      {{/each}}
+    </section>
+    {{/if}}
+
+    {{#if certifications}}
+    <section class="mb-5">
+      <h2 class="text-[11px] font-semibold uppercase tracking-widest text-neutral-400 mb-2">{{labels.certifications}}</h2>
+      {{#each certifications}}
+      <div class="avoid-break text-xs text-neutral-800 leading-snug mb-1 last:mb-0">
+        <span class="font-semibold">{{name}}</span>
+        {{#if issuer}}<span class="text-neutral-400"> — {{issuer}}</span>{{/if}}
+        {{#if date}}<span class="text-neutral-400"> · {{date}}</span>{{/if}}
+      </div>
+      {{/each}}
+    </section>
+    {{/if}}
+
+    {{#if skills}}
+    <section class="mb-5">
+      <h2 class="text-[11px] font-semibold uppercase tracking-widest text-neutral-400 mb-2">{{labels.skills}}</h2>
+      <ul class="list-disc pl-4 text-xs text-neutral-800 leading-snug">
+        {{#each skills}}
+        <li class="avoid-break pl-0.5">{{this}}</li>
+        {{/each}}
+      </ul>
+    </section>
+    {{/if}}
+
+    {{#if projects}}
+    <section class="mb-5">
+      <h2 class="text-[11px] font-semibold uppercase tracking-widest text-neutral-400 mb-2">{{labels.projects}}</h2>
+      {{#each projects}}
+      <article class="avoid-break mb-3 last:mb-0">
+        <div class="text-xs font-semibold text-neutral-800 leading-snug">{{title}}</div>
+        {{#if stack}}
+        <div class="text-xs text-neutral-400 italic leading-snug mb-0.5">Stack: {{stack}}</div>
+        {{/if}}
+        <ul class="list-disc pl-4 mt-0.5 space-y-0.5 text-xs text-neutral-800 leading-snug">
+          {{#each bullets}}
+          <li class="pl-0.5">{{this}}</li>
+          {{/each}}
+        </ul>
+        {{#if links}}
+        <ul class="list-none pl-0 mt-0.5 space-y-0.5 text-xs text-neutral-800 leading-snug">
+          {{#each links}}
+          <li>{{label}}: {{url}}</li>
+          {{/each}}
+        </ul>
+        {{/if}}
+      </article>
+      {{/each}}
+    </section>
+    {{/if}}
+
+    {{#if languages}}
+    <section class="mb-0">
+      <h2 class="text-[11px] font-semibold uppercase tracking-widest text-neutral-400 mb-2">{{labels.languages}}</h2>
+      {{#each languages}}
+      <div class="avoid-break text-xs text-neutral-800 leading-snug mb-1 last:mb-0">
+        <span class="font-semibold">{{name}}</span>{{#if level}}<span class="text-neutral-400"> — {{level}}</span>{{/if}}{{#if note}}<span class="text-neutral-400"> · {{note}}</span>{{/if}}
+      </div>
+      {{/each}}
+    </section>
+    {{/if}}
+  </div>
+</body>
+</html>

@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import type { ResumeTemplateId } from '../types/pdf-renderer.types';
 import { HarvardStrategy } from './harvard.strategy';
 import { LinkedinStrategy } from './linkedin.strategy';
+import { MinimalistStrategy } from './minimalist.strategy';
+import { ModernStrategy } from './modern.strategy';
 import { ProfessionalStrategy } from './professional.strategy';
 import { ITemplateStrategy } from './interface/template-strategy.interface';
 
@@ -11,6 +13,8 @@ export class TemplateStrategyFactory {
         private readonly harvardStrategy: HarvardStrategy,
         private readonly linkedinStrategy: LinkedinStrategy,
         private readonly professionalStrategy: ProfessionalStrategy,
+        private readonly minimalistStrategy: MinimalistStrategy,
+        private readonly modernStrategy: ModernStrategy,
     ) { }
 
     getStrategy(templateId: ResumeTemplateId): ITemplateStrategy {
@@ -21,6 +25,10 @@ export class TemplateStrategyFactory {
                 return this.linkedinStrategy;
             case 'professional':
                 return this.professionalStrategy;
+            case 'minimalist':
+                return this.minimalistStrategy;
+            case 'modern':
+                return this.modernStrategy;
             default:
                 return this.harvardStrategy;
         }

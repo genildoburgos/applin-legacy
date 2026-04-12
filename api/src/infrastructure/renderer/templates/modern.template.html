@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="{{htmlLang}}">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{name}}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        @page {
+            size: A4;
+            margin: 0mm;
+        }
+
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        body {
+            font-family: Outfit, sans-serif;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            overflow-x: visible;
+        }
+
+        .resume-root {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        .avoid-break {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        a.contact-a {
+            color: inherit;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body class="font-sans bg-white text-slate-700 antialiased">
+    <div class="resume-root flex flex-col">
+        <!-- Header full-bleed -->
+        <header class="bg-indigo-600 px-8 py-5">
+            <h1 class="text-[26px] font-bold leading-none tracking-tight text-white">{{name}}</h1>
+            {{#if title}}
+            <p class="text-sm font-medium text-indigo-200 leading-snug mt-1">{{title}}</p>
+            {{/if}}
+            {{#if contactItems}}
+            <div class="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs text-indigo-100">
+                {{#each contactItems}}
+                <span>
+                    <span>{{emoji}}</span>
+                    {{#if href}}<a class="contact-a" href="{{href}}" {{#if openInNewTab}} target="_blank"
+                        rel="noopener noreferrer" {{/if}}>{{text}}</a>{{else}}{{text}}{{/if}}
+                </span>
+                {{/each}}
+            </div>
+            {{/if}}
+        </header>
+
+        <!-- Body content -->
+        <div class="px-8 py-0">
+            {{#if summary}}
+            <section class="mb-5 mt-5">
+                <h2
+                    class="text-xs font-semibold uppercase tracking-wider text-indigo-700 border-l-4 border-indigo-500 pl-2 mb-2">
+                    {{labels.summary}}</h2>
+                <p class="text-xs leading-relaxed text-slate-700 text-justify">{{summary}}</p>
+            </section>
+            {{/if}}
+
+            {{#if experience}}
+            <section class="mb-5">
+                <h2
+                    class="text-xs font-semibold uppercase tracking-wider text-indigo-700 border-l-4 border-indigo-500 pl-2 mb-2">
+                    {{labels.experience}}</h2>
+                {{#each experience}}
+                <article class="avoid-break bg-slate-50 rounded-lg p-3 mb-3 last:mb-0">
+                    <div class="flex flex-wrap justify-between gap-x-2 gap-y-0 text-xs leading-snug">
+                        <span class="font-semibold text-slate-800">{{role}}</span>
+                        <span class="text-[11px] text-slate-400 font-normal whitespace-nowrap">{{startDate}} –
+                            {{endDate}}</span>
+                    </div>
+                    <div class="text-xs text-slate-700 leading-snug mb-0.5">
+                        <span class="font-semibold text-slate-800">{{company}}</span>
+                        {{#if location}}<span class="text-slate-400"> · {{location}}</span>{{/if}}
+                    </div>
+                    {{#if achievements}}
+                    <ul class="list-disc pl-4 mt-1 space-y-0.5 text-xs text-slate-700 leading-relaxed">
+                        {{#each achievements}}
+                        <li class="pl-0.5">{{this}}</li>
+                        {{/each}}
+                    </ul>
+                    {{/if}}
+                </article>
+                {{/each}}
+            </section>
+            {{/if}}
+
+            {{#if education}}
+            <section class="mb-5">
+                <h2
+                    class="text-xs font-semibold uppercase tracking-wider text-indigo-700 border-l-4 border-indigo-500 pl-2 mb-2">
+                    {{labels.education}}</h2>
+                {{#each education}}
+                <article class="avoid-break mb-3 last:mb-0">
+                    <div class="flex flex-wrap justify-between gap-x-2 gap-y-0 text-xs leading-snug">
+                        <span class="font-semibold text-slate-800">{{degree}}</span>
+                        <span class="text-[11px] text-slate-400 font-normal whitespace-nowrap">{{startDate}} –
+                            {{endDate}}</span>
+                    </div>
+                    {{#if institution}}
+                    <div class="text-xs text-slate-700 leading-snug">
+                        <span class="font-semibold text-slate-800">{{institution}}</span>
+                        {{#if location}}<span class="text-slate-400"> · {{location}}</span>{{/if}}
+                    </div>
+                    {{/if}}
+                    {{#if description}}
+                    <div class="text-xs font-normal text-slate-700 leading-relaxed mt-0.5">{{description}}</div>
+                    {{/if}}
+                </article>
+                {{/each}}
+            </section>
+            {{/if}}
+
+            {{#if certifications}}
+            <section class="mb-5">
+                <h2
+                    class="text-xs font-semibold uppercase tracking-wider text-indigo-700 border-l-4 border-indigo-500 pl-2 mb-2">
+                    {{labels.certifications}}</h2>
+                {{#each certifications}}
+                <div class="avoid-break text-xs text-slate-700 leading-relaxed mb-1 last:mb-0">
+                    <span class="font-semibold text-slate-800">{{name}}</span>
+                    {{#if issuer}}<span class="text-slate-400"> — {{issuer}}</span>{{/if}}
+                    {{#if date}}<span class="text-slate-400"> · {{date}}</span>{{/if}}
+                </div>
+                {{/each}}
+            </section>
+            {{/if}}
+
+            {{#if skillBadges}}
+            <section class="mb-5">
+                <h2
+                    class="text-xs font-semibold uppercase tracking-wider text-indigo-700 border-l-4 border-indigo-500 pl-2 mb-2">
+                    {{labels.skills}}</h2>
+                <div class="flex flex-wrap gap-2">
+                    {{#each skillBadges}}
+                    <span
+                        class="inline-flex items-center border border-indigo-200 bg-indigo-50 text-indigo-700 rounded-full px-2.5 py-0.5 text-xs">{{this}}</span>
+                    {{/each}}
+                </div>
+            </section>
+            {{/if}}
+
+            {{#if projects}}
+            <section class="mb-5">
+                <h2
+                    class="text-xs font-semibold uppercase tracking-wider text-indigo-700 border-l-4 border-indigo-500 pl-2 mb-2">
+                    {{labels.projects}}</h2>
+                {{#each projects}}
+                <article class="avoid-break bg-slate-50 rounded-lg p-3 mb-3 last:mb-0">
+                    <div class="text-xs font-semibold text-slate-800 leading-snug">{{title}}</div>
+                    {{#if stack}}
+                    <div class="text-xs text-slate-400 italic leading-snug mb-0.5">Stack: {{stack}}</div>
+                    {{/if}}
+                    {{#if bullets}}
+                    <ul class="list-disc pl-4 mt-1 space-y-0.5 text-xs text-slate-700 leading-relaxed">
+                        {{#each bullets}}
+                        <li class="pl-0.5">{{this}}</li>
+                        {{/each}}
+                    </ul>
+                    {{/if}}
+                    {{#if links}}
+                    <ul class="list-none pl-0 mt-1 space-y-0.5 text-xs text-slate-700 leading-relaxed">
+                        {{#each links}}
+                        <li>{{label}}: {{url}}</li>
+                        {{/each}}
+                    </ul>
+                    {{/if}}
+                </article>
+                {{/each}}
+            </section>
+            {{/if}}
+
+            {{#if languages}}
+            <section class="mb-0">
+                <h2
+                    class="text-xs font-semibold uppercase tracking-wider text-indigo-700 border-l-4 border-indigo-500 pl-2 mb-2">
+                    {{labels.languages}}</h2>
+                {{#each languages}}
+                <div class="avoid-break text-xs text-slate-700 leading-relaxed mb-1 last:mb-0">
+                    <span class="font-semibold text-slate-800">{{name}}</span>{{#if level}}<span class="text-slate-400">
+                        — {{level}}</span>{{/if}}{{#if note}}<span class="text-slate-400"> · {{note}}</span>{{/if}}
+                </div>
+                {{/each}}
+            </section>
+            {{/if}}
+        </div>
+    </div>
+</body>
+
+</html>
