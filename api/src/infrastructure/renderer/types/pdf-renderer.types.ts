@@ -2,13 +2,14 @@
 export type ResumeTargetLanguage = 'pt' | 'en' | 'es';
 
 /** Templates de PDF atualmente suportados pelo renderer. */
-export type ResumeTemplateId = 'harvard' | 'linkedin' | 'professional' | 'minimalist' | 'modern';
+export type ResumeTemplateId = 'harvard' | 'linkedin' | 'professional' | 'minimalist' | 'minimalist-free' | 'modern';
 
 export const SUPPORTED_RESUME_TEMPLATE_IDS = [
   'harvard',
   'linkedin',
   'professional',
   'minimalist',
+  'minimalist-free',
   'modern',
 ] as const;
 

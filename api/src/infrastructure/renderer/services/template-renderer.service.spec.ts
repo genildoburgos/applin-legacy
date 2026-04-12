@@ -3,6 +3,7 @@ import { TemplateStrategyFactory } from '../strategies/template-strategy.factory
 import { HarvardStrategy } from '../strategies/harvard.strategy';
 import { LinkedinStrategy } from '../strategies/linkedin.strategy';
 import { MinimalistStrategy } from '../strategies/minimalist.strategy';
+import { MinimalistFreeStrategy } from '../strategies/minimalist-free.strategy';
 import { ModernStrategy } from '../strategies/modern.strategy';
 import { ProfessionalStrategy } from '../strategies/professional.strategy';
 import { pdfLabelsForLanguage, type ResumeData } from '../types/pdf-renderer.types';
@@ -36,12 +37,14 @@ describe('TemplateRendererService', () => {
     const linkedinStrategy = new LinkedinStrategy();
     const professionalStrategy = new ProfessionalStrategy(harvardStrategy);
     const minimalistStrategy = new MinimalistStrategy();
+    const minimalistFreeStrategy = new MinimalistFreeStrategy();
     const modernStrategy = new ModernStrategy();
     const factory = new TemplateStrategyFactory(
       harvardStrategy,
       linkedinStrategy,
       professionalStrategy,
       minimalistStrategy,
+      minimalistFreeStrategy,
       modernStrategy,
     );
     return new TemplateRendererService(factory);

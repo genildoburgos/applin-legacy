@@ -1,96 +1,285 @@
+<!-- template: harvard | version: 2.0 | gotenberg-safe: true -->
 <!DOCTYPE html>
 <html lang="{{htmlLang}}">
+
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{{name}}</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            serif: ['"Times New Roman"', 'Times', 'serif'],
-          },
-        },
-      },
-    };
-  </script>
   <style>
-    /* Margens laterais menores que top/bottom: maximiza largura útil sem alterar tamanhos de fonte no HTML. */
+    /* ── Page & Reset ── */
     @page {
       size: A4;
-      margin: 6mm 0mm;
+      margin: 8mm 8mm;
     }
-    html {
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    html {
       width: 100%;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
+
     body {
       font-family: "Times New Roman", Times, serif;
       color: #111;
+      width: 100%;
       overflow-x: visible;
-      margin: 0;
-      padding: 0;
-      width: 100%;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background: #fff;
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+      font-size: 12px;
     }
-    /* Sem margens negativas: o Chromium no Gotenberg recorta o que sai da área útil do PDF. */
-    .resume-root {
-      width: 100%;
-      max-width: 100%;
-      box-sizing: border-box;
+
+    /* ── Print ── */
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
     }
+
     .avoid-break {
       break-inside: avoid;
       page-break-inside: avoid;
+      orphans: 3;
+      widows: 3;
     }
-    a.contact-a {
-      color: inherit;
+
+    a {
       text-decoration: none;
+      color: inherit;
+    }
+
+    /* ── Layout ── */
+    .resume-root {
+      width: 100%;
+      max-width: 100%;
+    }
+
+    /* ── Typography ── */
+    .text-2xl {
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .text-sm {
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
+    .text-xs {
+      font-size: 12px;
+      line-height: 1.25;
+    }
+
+    .font-bold {
+      font-weight: 700;
+    }
+
+    .font-semibold {
+      font-weight: 600;
+    }
+
+    .font-normal {
+      font-weight: 400;
+    }
+
+    .uppercase {
+      text-transform: uppercase;
+    }
+
+    .italic {
+      font-style: italic;
+    }
+
+    .leading-tight {
+      line-height: 1.25;
+    }
+
+    .tracking-tight {
+      letter-spacing: -0.025em;
+    }
+
+    .text-justify {
+      text-align: justify;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .whitespace-nowrap {
+      white-space: nowrap;
+    }
+
+    /* ── Colors ── */
+    .text-black {
+      color: #000;
+    }
+
+    .text-111 {
+      color: #111;
+    }
+
+    .text-333 {
+      color: #333;
+    }
+
+    .bg-white {
+      background-color: #fff;
+    }
+
+    /* ── Spacing ── */
+    .mb-0 {
+      margin-bottom: 0;
+    }
+
+    .mb-0\.5 {
+      margin-bottom: 2px;
+    }
+
+    .mb-1 {
+      margin-bottom: 4px;
+    }
+
+    .mb-1\.5 {
+      margin-bottom: 6px;
+    }
+
+    .mb-2 {
+      margin-bottom: 8px;
+    }
+
+    .mb-3 {
+      margin-bottom: 12px;
+    }
+
+    .mt-0\.5 {
+      margin-top: 2px;
+    }
+
+    .pb-0\.5 {
+      padding-bottom: 2px;
+    }
+
+    .pb-2 {
+      padding-bottom: 8px;
+    }
+
+    .pl-0\.5 {
+      padding-left: 2px;
+    }
+
+    .pl-4 {
+      padding-left: 16px;
+    }
+
+    /* ── Border ── */
+    .border-b {
+      border-bottom-width: 1px;
+      border-bottom-style: solid;
+    }
+
+    .border-333 {
+      border-color: #333;
+    }
+
+    .border-ccc {
+      border-color: #ccc;
+    }
+
+    /* ── Flexbox ── */
+    .flex {
+      display: flex;
+    }
+
+    .flex-wrap {
+      flex-wrap: wrap;
+    }
+
+    .justify-between {
+      justify-content: space-between;
+    }
+
+    .gap-x-2 {
+      column-gap: 8px;
+    }
+
+    .gap-y-0 {
+      row-gap: 0;
+    }
+
+    /* ── Lists ── */
+    .list-disc {
+      list-style-type: disc;
+    }
+
+    .list-none {
+      list-style-type: none;
+    }
+
+    .space-y-0\.5>*+* {
+      margin-top: 2px;
+    }
+
+    /* ── Last child ── */
+    .last-mb-0:last-child {
+      margin-bottom: 0;
     }
   </style>
 </head>
-<body class="font-serif leading-tight tracking-tight text-[#111] antialiased bg-white">
-  <div class="resume-root px-6 py-0 text-sm">
-    <header class="text-center mb-2">
+
+<body>
+  <div class="resume-root text-sm">
+    <header class="text-center mb-3 border-b border-ccc pb-2">
       <h1 class="text-2xl font-bold text-black tracking-tight leading-tight mb-1">{{name}}</h1>
       {{#if title}}
-      <p class="text-sm text-[#333] leading-tight mb-1">{{title}}</p>
+      <p class="text-sm text-333 leading-tight mb-1">{{title}}</p>
       {{/if}}
       {{#if contactSegments}}
-      <p class="text-[#333] text-xs leading-tight tracking-tight">
+      <p class="text-333 text-xs leading-tight tracking-tight">
         {{#each contactSegments}}
         {{#unless @first}} | {{/unless}}
-        {{#if href}}<a class="contact-a" href="{{href}}"{{#if openInNewTab}} target="_blank" rel="noopener noreferrer"{{/if}}>{{display}}</a>{{else}}{{display}}{{/if}}
+        {{#if href}}<a href="{{href}}" {{#if openInNewTab}} target="_blank" rel="noopener noreferrer"
+          {{/if}}>{{display}}</a>{{else}}{{display}}{{/if}}
         {{/each}}
       </p>
       {{/if}}
     </header>
 
     {{#if summary}}
-    <section class="mb-2">
-      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-[#333] pb-0.5 mb-1">{{labels.summary}}</h2>
-      <p class="text-[#111] text-xs leading-tight text-justify">{{summary}}</p>
+    <section class="mb-3">
+      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-333 pb-0.5 mb-1">
+        {{labels.summary}}</h2>
+      <p class="text-111 text-xs leading-tight text-justify">{{summary}}</p>
     </section>
     {{/if}}
 
     {{#if experience}}
-    <section class="mb-2">
-      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-[#333] pb-0.5 mb-1">{{labels.experience}}</h2>
+    <section class="mb-3">
+      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-333 pb-0.5 mb-1">
+        {{labels.experience}}</h2>
       {{#each experience}}
-      <article class="avoid-break mb-2 last:mb-0">
+      <article class="avoid-break mb-2 last-mb-0">
         <div class="flex flex-wrap justify-between gap-x-2 gap-y-0 text-xs font-semibold text-black leading-tight">
           <span>{{role}}</span>
-          <span class="text-[#333] font-normal whitespace-nowrap">{{startDate}} – {{endDate}}</span>
+          <span class="text-333 font-normal whitespace-nowrap">{{startDate}} – {{endDate}}</span>
         </div>
-        <div class="text-xs text-[#111] leading-tight mb-0.5">
+        <div class="text-xs text-111 leading-tight mb-0.5">
           <span class="font-semibold text-black">{{company}}</span>
-          {{#if location}}<span class="text-[#333]"> · {{location}}</span>{{/if}}
+          {{#if location}}<span class="text-333"> · {{location}}</span>{{/if}}
         </div>
-        <ul class="list-disc pl-4 mt-0.5 space-y-0.5 text-xs text-[#111] leading-tight">
+        <ul class="list-disc pl-4 mt-0.5 space-y-0.5 text-xs text-111 leading-tight">
           {{#each achievements}}
           <li class="pl-0.5">{{this}}</li>
           {{/each}}
@@ -101,22 +290,23 @@
     {{/if}}
 
     {{#if education}}
-    <section class="mb-2">
-      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-[#333] pb-0.5 mb-1">{{labels.education}}</h2>
+    <section class="mb-3">
+      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-333 pb-0.5 mb-1">
+        {{labels.education}}</h2>
       {{#each education}}
-      <article class="avoid-break mb-1.5 last:mb-0">
+      <article class="avoid-break mb-1.5 last-mb-0">
         <div class="flex flex-wrap justify-between gap-x-2 gap-y-0 text-xs font-semibold text-black leading-tight">
           <span>{{degree}}</span>
-          <span class="text-[#333] font-normal whitespace-nowrap">{{startDate}} – {{endDate}}</span>
+          <span class="text-333 font-normal whitespace-nowrap">{{startDate}} – {{endDate}}</span>
         </div>
         {{#if institution}}
-        <div class="text-xs text-[#111] leading-tight">
+        <div class="text-xs text-111 leading-tight">
           <span class="font-semibold text-black">{{institution}}</span>
-          {{#if location}}<span class="text-[#333]"> · {{location}}</span>{{/if}}
+          {{#if location}}<span class="text-333"> · {{location}}</span>{{/if}}
         </div>
         {{/if}}
         {{#if description}}
-        <div class="text-xs font-normal text-[#111] leading-tight mt-0.5">{{description}}</div>
+        <div class="text-xs font-normal text-111 leading-tight mt-0.5">{{description}}</div>
         {{/if}}
       </article>
       {{/each}}
@@ -124,22 +314,24 @@
     {{/if}}
 
     {{#if certifications}}
-    <section class="mb-2">
-      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-[#333] pb-0.5 mb-1">{{labels.certifications}}</h2>
+    <section class="mb-3">
+      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-333 pb-0.5 mb-1">
+        {{labels.certifications}}</h2>
       {{#each certifications}}
-      <div class="avoid-break text-xs text-[#111] leading-tight mb-1 last:mb-0">
+      <div class="avoid-break text-xs text-111 leading-tight mb-1 last-mb-0">
         <span class="font-semibold text-black">{{name}}</span>
-        {{#if issuer}}<span class="text-[#333]"> — {{issuer}}</span>{{/if}}
-        {{#if date}}<span class="text-[#333]"> · {{date}}</span>{{/if}}
+        {{#if issuer}}<span class="text-333"> — {{issuer}}</span>{{/if}}
+        {{#if date}}<span class="text-333"> · {{date}}</span>{{/if}}
       </div>
       {{/each}}
     </section>
     {{/if}}
 
     {{#if skills}}
-    <section class="mb-2">
-      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-[#333] pb-0.5 mb-1">{{labels.skills}}</h2>
-      <ul class="list-disc pl-4 text-xs text-[#111] leading-tight">
+    <section class="mb-3">
+      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-333 pb-0.5 mb-1">
+        {{labels.skills}}</h2>
+      <ul class="list-disc pl-4 text-xs text-111 leading-tight">
         {{#each skills}}
         <li class="avoid-break pl-0.5">{{this}}</li>
         {{/each}}
@@ -148,21 +340,22 @@
     {{/if}}
 
     {{#if projects}}
-    <section class="mb-2">
-      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-[#333] pb-0.5 mb-1">{{labels.projects}}</h2>
+    <section class="mb-3">
+      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-333 pb-0.5 mb-1">
+        {{labels.projects}}</h2>
       {{#each projects}}
-      <article class="avoid-break mb-2 last:mb-0">
+      <article class="avoid-break mb-2 last-mb-0">
         <div class="text-xs font-semibold text-black leading-tight">{{title}}</div>
         {{#if stack}}
-        <div class="text-xs text-[#333] italic leading-tight mb-0.5">Stack: {{stack}}</div>
+        <div class="text-xs text-333 italic leading-tight mb-0.5">Stack: {{stack}}</div>
         {{/if}}
-        <ul class="list-disc pl-4 mt-0.5 space-y-0.5 text-xs text-[#111] leading-tight">
+        <ul class="list-disc pl-4 mt-0.5 space-y-0.5 text-xs text-111 leading-tight">
           {{#each bullets}}
           <li class="pl-0.5">{{this}}</li>
           {{/each}}
         </ul>
         {{#if links}}
-        <ul class="list-none pl-0 mt-0.5 space-y-0.5 text-xs text-[#111] leading-tight">
+        <ul class="list-none pl-0 mt-0.5 space-y-0.5 text-xs text-111 leading-tight">
           {{#each links}}
           <li>{{label}}: {{url}}</li>
           {{/each}}
@@ -175,14 +368,17 @@
 
     {{#if languages}}
     <section class="mb-0">
-      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-[#333] pb-0.5 mb-1">{{labels.languages}}</h2>
+      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-333 pb-0.5 mb-1">
+        {{labels.languages}}</h2>
       {{#each languages}}
-      <div class="avoid-break text-xs text-[#111] leading-tight mb-1 last:mb-0">
-        <span class="font-semibold text-black">{{name}}</span>{{#if level}}<span class="text-[#333]"> — {{level}}</span>{{/if}}{{#if note}}<span class="text-[#333]"> · {{note}}</span>{{/if}}
+      <div class="avoid-break text-xs text-111 leading-tight mb-1 last-mb-0">
+        <span class="font-semibold text-black">{{name}}</span>{{#if level}}<span class="text-333"> —
+          {{level}}</span>{{/if}}{{#if note}}<span class="text-333"> · {{note}}</span>{{/if}}
       </div>
       {{/each}}
     </section>
     {{/if}}
   </div>
 </body>
+
 </html>
