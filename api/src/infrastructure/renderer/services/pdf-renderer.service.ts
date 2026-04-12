@@ -11,6 +11,7 @@ import { S3Service } from '../../aws/s3/s3.service';
 import { CandidateProfilesService } from '../../../core/candidate-profiles/candidate-profiles.service';
 import { ResumeEntity } from '../../../core/resumes/entities/resume.entity';
 import { ResumesService } from '../../../core/resumes/resumes.service';
+import { UsersService } from '../../../core/users/users.service';
 import { GotenbergPdfService } from './gotenberg-pdf.service';
 import { TemplateRendererService } from './template-renderer.service';
 import {
@@ -38,6 +39,7 @@ export class PdfRendererService {
     private readonly rendererService: TemplateRendererService,
     private readonly gotenbergPdfService: GotenbergPdfService,
     private readonly s3Service: S3Service,
+    private readonly usersService: UsersService,
   ) { }
 
   async generateFromResume(
@@ -46,6 +48,13 @@ export class PdfRendererService {
     templateId: ResumeTemplateId = 'harvard',
     expiresInSeconds?: number,
   ): Promise<GeneratedResumePdfResult> {
+    // ── REGRA DO CRÉDITO GRATUITO ─────────────────────────────
+    const isFreeCredit = await this.usersService.checkAndMarkFreeCredit(userId);
+    const resolvedTemplateId: ResumeTemplateId = isFreeCredit
+      ? 'minimalist-free'
+      : templateId;
+    // ─────────────────────────────────────────────────────────
+
     const resume = await this.resumesService.findOne(resumeId);
     const profile = await this.candidateProfilesService.getById(resume.candidateId);
 
@@ -58,7 +67,7 @@ export class PdfRendererService {
     }
 
     const resumeData = this.mapResumeData(resume);
-    const html = this.rendererService.render(resumeData, templateId);
+    const html = this.rendererService.render(resumeData, resolvedTemplateId);
     const pdfBuffer = await this.gotenbergPdfService.generatePdfFromHtml(
       html,
       resume.candidateId,

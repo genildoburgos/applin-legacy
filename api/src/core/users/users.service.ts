@@ -34,6 +34,7 @@ export interface UserRecord {
   avatarUrl?: string;
   role?: UserRole;
   credits?: number;
+  freeCreditsUsed?: boolean;
 }
 
 export interface PublicUser {
@@ -47,7 +48,7 @@ export interface PaginatedUsersResult {
   items: PublicUser[];
   nextCursor: string | null;
 }
- 
+
 @Injectable()
 export class UsersService {
   private readonly tableName = process.env.TABLE_USERS ?? 'Users';
@@ -57,7 +58,7 @@ export class UsersService {
   constructor(
     @Inject('DYNAMO_CLIENT')
     private readonly dynamoClient: DynamoDBDocumentClient,
-  ) {}
+  ) { }
 
   async create(createUserDto: CreateUserDto): Promise<PublicUser> {
     const emailNormalized = createUserDto.email.trim().toLowerCase();
@@ -139,6 +140,36 @@ export class UsersService {
     );
 
     return newGoogleUser;
+  }
+
+  async checkAndMarkFreeCredit(userId: string): Promise<boolean> {
+    try {
+      await this.dynamoClient.send(
+        new UpdateCommand({
+          TableName: this.tableName,
+          Key: { id: userId },
+          ConditionExpression:
+            'attribute_exists(id) AND (attribute_not_exists(freeCreditsUsed) OR freeCreditsUsed = :false)',
+          UpdateExpression: 'SET freeCreditsUsed = :true',
+          ExpressionAttributeValues: {
+            ':true': true,
+            ':false': false,
+          },
+        }),
+      );
+      return true; // Se a requisição passou na ConditionExpression, era o primeiro (livre)
+    } catch (error: unknown) {
+      if (
+        error instanceof ConditionalCheckFailedException ||
+        (typeof error === 'object' &&
+          error !== null &&
+          'name' in error &&
+          (error as { name: string }).name === 'ConditionalCheckFailedException')
+      ) {
+        return false; // freeCreditsUsed já era true
+      }
+      throw error;
+    }
   }
 
   async consumeCreditAtomic(
