@@ -23,16 +23,21 @@
       margin: 6mm 0mm;
     }
     html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
     body {
       font-family: "Times New Roman", Times, serif;
       color: #111;
-      overflow-x: hidden;
+      overflow-x: visible;
       margin: 0;
       padding: 0;
+      width: 100%;
     }
+    /* Sem margens negativas: o Chromium no Gotenberg recorta o que sai da área útil do PDF. */
     .resume-root {
       width: 100%;
       max-width: 100%;
@@ -49,7 +54,7 @@
   </style>
 </head>
 <body class="font-serif leading-tight tracking-tight text-[#111] antialiased bg-white">
-  <div class="resume-root mx-auto px-0 py-0 text-sm">
+  <div class="resume-root px-0 py-0 text-sm">
     <header class="text-center mb-2">
       <h1 class="text-2xl font-bold text-black tracking-tight leading-tight mb-1">{{name}}</h1>
       {{#if title}}

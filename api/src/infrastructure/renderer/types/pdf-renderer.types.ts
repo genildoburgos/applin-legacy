@@ -2,9 +2,13 @@
 export type ResumeTargetLanguage = 'pt' | 'en' | 'es';
 
 /** Templates de PDF atualmente suportados pelo renderer. */
-export type ResumeTemplateId = 'harvard';
+export type ResumeTemplateId = 'harvard' | 'linkedin' | 'professional';
 
-export const SUPPORTED_RESUME_TEMPLATE_IDS = ['harvard'] as const;
+export const SUPPORTED_RESUME_TEMPLATE_IDS = [
+  'harvard',
+  'linkedin',
+  'professional',
+] as const;
 
 export interface PdfSectionLabels {
   summary: string;
@@ -126,7 +130,7 @@ export interface ResumeData {
   education: ResumeEducation[];
   languages: ResumeLanguage[];
   certifications: ResumeCertification[];
-  /** Metadado ATS (`harvard` até haver outros templates). */
+  /** Metadado ATS (ex.: `harvard`, `linkedin`). */
   template_key: string;
   /** Idioma do conteúdo (pt | en | es). */
   lang: ResumeTargetLanguage;

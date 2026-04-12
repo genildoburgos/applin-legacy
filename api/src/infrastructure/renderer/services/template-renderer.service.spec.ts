@@ -1,6 +1,8 @@
 import { TemplateRendererService } from './template-renderer.service';
 import { TemplateStrategyFactory } from '../strategies/template-strategy.factory';
 import { HarvardStrategy } from '../strategies/harvard.strategy';
+import { LinkedinStrategy } from '../strategies/linkedin.strategy';
+import { ProfessionalStrategy } from '../strategies/professional.strategy';
 import { pdfLabelsForLanguage, type ResumeData } from '../types/pdf-renderer.types';
 
 describe('TemplateRendererService', () => {
@@ -29,7 +31,13 @@ describe('TemplateRendererService', () => {
 
   function createService(): TemplateRendererService {
     const harvardStrategy = new HarvardStrategy();
-    const factory = new TemplateStrategyFactory(harvardStrategy);
+    const linkedinStrategy = new LinkedinStrategy();
+    const professionalStrategy = new ProfessionalStrategy(harvardStrategy);
+    const factory = new TemplateStrategyFactory(
+      harvardStrategy,
+      linkedinStrategy,
+      professionalStrategy,
+    );
     return new TemplateRendererService(factory);
   }
 

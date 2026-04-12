@@ -35,6 +35,8 @@ export class GotenbergPdfService {
       form.append('marginBottom', '0');
       form.append('marginLeft', '0');
       form.append('marginRight', '0');
+      /* Usa @page { size: A4; margin: ... } do HTML; evita desalinhamento/clipping vs. papel padrão Letter. */
+      form.append('preferCssPageSize', 'true');
       form.append('metadata', this.createMetadata(candidateId));
 
       const response = await fetch(

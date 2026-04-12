@@ -8,6 +8,8 @@ import { PdfRendererService } from './services/pdf-renderer.service';
 import { TemplateRendererService } from './services/template-renderer.service';
 import { TemplateStrategyFactory } from './strategies/template-strategy.factory';
 import { HarvardStrategy } from './strategies/harvard.strategy';
+import { LinkedinStrategy } from './strategies/linkedin.strategy';
+import { ProfessionalStrategy } from './strategies/professional.strategy';
 import { RendererController } from './renderer.controller';
 
 @Module({
@@ -24,6 +26,8 @@ import { RendererController } from './renderer.controller';
         TemplateRendererService,
         TemplateStrategyFactory,
         HarvardStrategy,
+        LinkedinStrategy,
+        ProfessionalStrategy,
     ],
     exports: [PdfRendererService],
 })
