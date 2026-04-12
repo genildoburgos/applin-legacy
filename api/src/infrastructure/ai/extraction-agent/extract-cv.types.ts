@@ -1,10 +1,17 @@
 /**
- * Contrato canônico do currículo ATS (Gemini extract / optimize / Harvard PDF).
+ * Contrato canônico do currículo ATS (Gemini extract / optimize / PDF).
+ * Suporta todos os templates de PDF disponíveis no renderer.
  */
 
 export type AtsResumeLang = 'pt' | 'en' | 'es';
 
-export type AtsTemplateKey = 'harvard';
+export type AtsTemplateKey =
+  | 'harvard'
+  | 'linkedin'
+  | 'professional'
+  | 'minimalist'
+  | 'minimalist-free'
+  | 'modern';
 
 export interface AtsProjectLink {
   label: string;

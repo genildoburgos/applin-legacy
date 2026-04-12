@@ -18,7 +18,7 @@ Regras obrigatórias:
 - Não criar experiências, empresas, datas ou resultados inexistentes
 - Melhorar clareza, objetividade e aderência à vaga
 - Reescrever bullets com foco em impacto e palavras-chave ATS
-- template_key deve permanecer "harvard"
+- template_key deve ser preservado exatamente como recebido no currículo de entrada (não altere este campo)
 - lang na saída deve ser EXATAMENTE o mesmo código pt | en | es exigido pela diretiva de idioma abaixo
 - Em projects, "stack" deve permanecer um array de strings (não colapsar em uma única string)
 - Se não houver informação em campo simples: usar ""
@@ -26,7 +26,7 @@ Regras obrigatórias:
 
 OBRIGATÓRIO: Não altere o nome das chaves, não use arrays planos para skills ou idiomas, não use formatação markdown (como ** ou *).
 {
-  "template_key": "harvard",
+  "template_key": "<preservar do input>",
   "lang": "pt",
   "name": "string",
   "title": "string",
@@ -72,7 +72,7 @@ export interface OptimizeResumeOutput {
 export class OptimizationAgentService {
   private readonly logger = new Logger(OptimizationAgentService.name);
 
-  constructor(private readonly aiGateway: AiGatewayService) {}
+  constructor(private readonly aiGateway: AiGatewayService) { }
 
   async optimize(input: OptimizeResumeInput): Promise<OptimizeResumeOutput> {
     const model = process.env.GEMINI_MODEL_OPTIMIZE ?? 'gemini-2.5-flash';

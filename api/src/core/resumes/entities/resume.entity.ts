@@ -2,8 +2,9 @@ export interface ResumeEntity {
   id: string;
   candidateId: string;
   /**
-   * Snapshot ATS (schema Harvard): template_key, lang, experience com start_date/end_date,
-   * education com degree/institution, projects.stack como array, certifications, etc.
+   * Snapshot ATS canônico: template_key (harvard|linkedin|professional|minimalist|minimalist-free|modern),
+   * lang, experience com start_date/end_date, education com degree/institution,
+   * projects.stack como array, certifications, etc.
    */
   data: Record<string, unknown>;
   jobDescription?: string;

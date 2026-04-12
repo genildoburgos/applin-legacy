@@ -29,7 +29,7 @@ export class GenerateResumeDto {
   @ApiPropertyOptional({
     type: Object,
     description:
-      'Sobrescreve temporariamente o masterData (mesmo schema ATS Harvard: template_key, lang, experience com start_date/end_date, stack como array em projects, certifications, etc.). Omitir para usar apenas o perfil persistido.',
+      'Sobrescreve temporariamente o masterData (mesmo schema ATS canônico: template_key (harvard|linkedin|professional|minimalist|minimalist-free|modern), lang, experience com start_date/end_date, stack como array em projects, certifications, etc.). Omitir para usar apenas o perfil persistido.',
   })
   @IsOptional()
   @IsObject()

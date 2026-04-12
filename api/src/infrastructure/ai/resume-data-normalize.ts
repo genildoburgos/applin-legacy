@@ -4,6 +4,7 @@
  */
 
 import type { AtsResumeLang } from './extraction-agent/extract-cv.types';
+import { SUPPORTED_RESUME_TEMPLATE_IDS } from '../renderer/types/pdf-renderer.types';
 
 function readString(source: Record<string, unknown>, key: string): string {
   const v = source[key];
@@ -181,7 +182,11 @@ export function finalizeResumeDataForPersistence(
     langRaw === 'pt' || langRaw === 'en' || langRaw === 'es'
       ? langRaw
       : targetLanguage;
-  const template_key = readString(data, 'template_key') || 'harvard';
+  const rawTemplateKey = readString(data, 'template_key') || 'harvard';
+  // Sanitiza valores desconhecidos para o default seguro 'harvard'
+  const template_key = (SUPPORTED_RESUME_TEMPLATE_IDS as readonly string[]).includes(rawTemplateKey)
+    ? rawTemplateKey
+    : 'harvard';
   return {
     ...data,
     lang,
@@ -248,7 +253,11 @@ export function normalizeAtsResumeData(
     lang = hintLang ?? 'pt';
   }
 
-  const template_key = readString(data, 'template_key') || 'harvard';
+  const rawTemplateKey2 = readString(data, 'template_key') || 'harvard';
+  // Sanitiza valores desconhecidos para o default seguro 'harvard'
+  const template_key = (SUPPORTED_RESUME_TEMPLATE_IDS as readonly string[]).includes(rawTemplateKey2)
+    ? rawTemplateKey2
+    : 'harvard';
 
   return {
     ...data,
