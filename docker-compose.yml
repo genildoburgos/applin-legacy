@@ -1,7 +1,23 @@
 services:
+  front:
+    build:
+      context: ./front      # build context aponta para o subdiretório do frontend
+      dockerfile: Dockerfile
+    container_name: applin-front
+    restart: always
+    ports:
+      - "3001:3000"
+    env_file:
+      - .env
+    depends_on:
+      api:
+        condition: service_healthy  # aguarda a API passar no healthcheck
+    networks:
+      - internal-net
+
   api:
     build:
-      context: .
+      context: ./api      # build context aponta para o subdiretório da API
       dockerfile: Dockerfile
     container_name: applin-api
     init: true
