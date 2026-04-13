@@ -34,16 +34,26 @@ export interface CheckoutResponse {
 }
 
 // --- Candidate Profile ---
+export type ResumeData = Record<string, unknown>; // Aliased para evitar 'any' espalhados
+
 export interface CandidateProfile {
   id: string;
   userId: string;
-  masterData: Record<string, any>;
+  masterData: ResumeData;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface UpsertCandidateProfileDto {
-  masterData: Record<string, any>;
+  masterData: ResumeData;
+}
+
+export interface UploadPdfResponse {
+  message: string;
+  candidateId: string;
+  status: string;
+  warnings?: string[];
+  extractionMessage?: string;
 }
 
 // --- Resumes ---
@@ -52,7 +62,7 @@ export interface Resume {
   candidateId: string;
   targetLanguage: string;
   jobDescription?: string;
-  resumeData: Record<string, any>;
+  resumeData: ResumeData;
   createdAt: string;
   updatedAt: string;
 }
@@ -61,14 +71,14 @@ export interface CreateResumeDto {
   candidateId: string;
   targetLanguage: string;
   jobDescription?: string;
-  resumeData: Record<string, any>;
+  resumeData: ResumeData;
 }
 
 export interface GenerateResumeDto {
   candidateId: string;
   jobDescription: string;
   targetLanguage: 'pt' | 'en' | 'es';
-  resumeData?: Record<string, any>;
+  resumeData?: ResumeData;
 }
 
 // --- Dashboard ---

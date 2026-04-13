@@ -10,9 +10,12 @@ export const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = useAuthStore.getState().access_token;
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    // Validação de ambiente browser-only para usar a store segura contra falha no App Router SSR
+    if (typeof window !== 'undefined') {
+      const token = useAuthStore.getState().access_token;
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
     }
     return config;
   },
@@ -22,8 +25,8 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Tratamento global de sessão inspirando redirecionamento para o login, caso desejar
-    if (error.response?.status === 401) {
+    // Tratamento global de sessão inspirando redirecionamento para o login
+    if (typeof window !== 'undefined' && error.response?.status === 401) {
       useAuthStore.getState().logout();
     }
     return Promise.reject(error);

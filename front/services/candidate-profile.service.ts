@@ -1,5 +1,5 @@
 import { api } from '../lib/api';
-import { CandidateProfile, UpsertCandidateProfileDto } from '../types';
+import { CandidateProfile, UpsertCandidateProfileDto, UploadPdfResponse } from '../types';
 
 export const candidateProfileService = {
   getOwnProfile: async (): Promise<CandidateProfile | null> => {
@@ -12,10 +12,10 @@ export const candidateProfileService = {
     return data;
   },
 
-  uploadPdf: async (file: File): Promise<{ message: string, candidateId: string, status: string, warnings?: any[] }> => {
+  uploadPdf: async (file: File): Promise<UploadPdfResponse> => {
     const formData = new FormData();
     formData.append('file', file);
-    const { data } = await api.post('/candidate-profile/upload', formData, {
+    const { data } = await api.post<UploadPdfResponse>('/candidate-profile/upload', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
     return data;
