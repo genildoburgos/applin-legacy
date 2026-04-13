@@ -15,6 +15,7 @@ import type { Request } from 'express';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateMeDto } from './dto/update-me.dto';
+import { GetCreditsResponseDto } from './dto/get-credits-response.dto';
 import { AuthGuard } from '../auth/guard/auth.guard';
 import {
   ApiTags,
@@ -60,6 +61,17 @@ export class UsersController {
     delete createUserDto.adminToken;
 
     return this.usersService.create(createUserDto);
+  }
+
+  @UseGuards(AuthGuard)
+  @Get('me/credits')
+  @ApiBearerAuth('JWT')
+  @ApiOperation({ summary: 'Retorna os créditos disponíveis do usuário autenticado' })
+  @ApiResponse({ status: 200, description: 'Créditos do usuário', type: GetCreditsResponseDto })
+  @ApiResponse({ status: 404, description: 'Usuário não encontrado' })
+  async getMyCredits(@Req() req: Request) {
+    const authUser = req.user as { id: string };
+    return this.usersService.getCredits(authUser.id);
   }
 
   @UseGuards(AuthGuard)

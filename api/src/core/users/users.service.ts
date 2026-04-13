@@ -435,6 +435,24 @@ export class UsersService {
     return result.Item as UserRecord;
   }
 
+  async getCredits(userId: string): Promise<{ credits: number }> {
+    const result = await this.dynamoClient.send(
+      new GetCommand({
+        TableName: this.tableName,
+        Key: { id: userId },
+        ProjectionExpression: 'credits',
+      }),
+    );
+
+    if (!result.Item) {
+      throw new NotFoundException('Usuário não encontrado.');
+    }
+
+    return {
+      credits: typeof result.Item.credits === 'number' ? result.Item.credits : 0,
+    };
+  }
+
   private toPublicUser(user: UserRecord): PublicUser {
     return {
       id: user.id,
