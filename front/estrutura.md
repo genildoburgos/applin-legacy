@@ -1,0 +1,91 @@
+# Estrutura do Projeto
+
+`	ext
+front/
+|-- app/
+    |-- cadastro/
+        |-- page.tsx
+    |-- gerar/
+        |-- page.tsx
+    |-- login/
+        |-- page.tsx
+    |-- planos/
+        |-- sucesso/
+            |-- page.tsx
+        |-- page.tsx
+    |-- favicon.ico
+    |-- globals.css
+    |-- layout.tsx
+    |-- page.tsx
+|-- components/
+    |-- gerar/
+        |-- CreditoBadge.tsx
+        |-- DownloadStep.tsx
+        |-- DraftStep.tsx
+        |-- InputStep.tsx
+        |-- ModelCard.tsx
+    |-- landing/
+        |-- ComoFuncionaSection.tsx
+        |-- CtaFinalSection.tsx
+        |-- DorSection.tsx
+        |-- FaqSection.tsx
+        |-- HeroSection.tsx
+        |-- IdiomasSection.tsx
+        |-- ModelosSection.tsx
+        |-- PrecosSection.tsx
+        |-- ProvaSection.tsx
+    |-- layout/
+        |-- Footer.tsx
+        |-- Header.tsx
+    |-- shared/
+        |-- ErrorBanner.tsx
+        |-- LoadingSpinner.tsx
+        |-- SuccessBanner.tsx
+    |-- ui/
+        |-- accordion.tsx
+        |-- badge.tsx
+        |-- button.tsx
+        |-- card.tsx
+        |-- dialog.tsx
+        |-- input.tsx
+        |-- label.tsx
+        |-- separator.tsx
+        |-- sheet.tsx
+        |-- textarea.tsx
+        |-- tooltip.tsx
+|-- hooks/
+    |-- useAuth.ts
+    |-- useCreditos.ts
+|-- lib/
+    |-- api.ts
+    |-- utils.ts
+    |-- validators.ts
+|-- public/
+    |-- file.svg
+    |-- globe.svg
+    |-- next.svg
+    |-- vercel.svg
+    |-- window.svg
+|-- services/
+    |-- auth.service.ts
+    |-- curriculo.service.ts
+    |-- pagamento.service.ts
+|-- store/
+    |-- authStore.ts
+    |-- geracaoStore.ts
+|-- types/
+    |-- index.ts
+|-- .gitignore
+|-- AGENTS.md
+|-- CLAUDE.md
+|-- README.md
+|-- components.json
+|-- eslint.config.mjs
+|-- next-env.d.ts
+|-- next.config.ts
+|-- package-lock.json
+|-- package.json
+|-- postcss.config.mjs
+|-- tmp_tree.js
+|-- tsconfig.json
+`
