@@ -3,6 +3,8 @@ services:
     build:
       context: ./front      # build context aponta para o subdiretório do frontend
       dockerfile: Dockerfile
+      args:
+        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
     container_name: applin-front
     restart: always
     ports:
