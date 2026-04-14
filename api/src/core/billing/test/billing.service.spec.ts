@@ -32,21 +32,22 @@ describe('BillingService', () => {
     jest.clearAllMocks();
     process.env.MERCADO_PAGO_ACCESS_TOKEN = 'test-token';
     process.env.TABLE_TRANSACTIONS = 'Transactions';
+    process.env.FRONTEND_URL = 'http://localhost:3001';
     process.env.BILLING_PACKAGES_JSON = JSON.stringify({
-      pack_single: {
+      pack_essential: {
         title: '1 Currículo Otimizado',
         credits: 1,
-        price: 9.9,
-      },
-      pack_basic: {
-        title: '3 Currículos Otimizados',
-        credits: 3,
         price: 14.9,
       },
       pack_pro: {
+        title: '3 Currículos Otimizados',
+        credits: 3,
+        price: 29.9,
+      },
+      pack_expert: {
         title: '10 Currículos Otimizados',
         credits: 10,
-        price: 29.9,
+        price: 69.9,
       },
     });
 
@@ -67,12 +68,18 @@ describe('BillingService', () => {
       init_point: 'https://mp.test/checkout',
     });
 
-    const result = await service.createCheckoutPreference('user-1', 'pack_basic');
+    const result = await service.createCheckoutPreference('user-1', 'pack_pro');
 
     expect(preferenceCreateMock).toHaveBeenCalledWith({
       body: expect.objectContaining({
         external_reference: 'user-1',
-        metadata: { packageId: 'pack_basic', credits: 3 },
+        auto_return: 'approved',
+        back_urls: {
+          success: 'http://localhost:3001/planos/sucesso',
+          failure: 'http://localhost:3001/planos/falha',
+          pending: 'http://localhost:3001/planos/pendente',
+        },
+        metadata: { packageId: 'pack_pro', credits: 3 },
       }),
     });
     expect(result).toEqual({
@@ -81,23 +88,29 @@ describe('BillingService', () => {
     });
   });
 
-  it('pack_single envia 1 crédito e preço 9,90 na preference', async () => {
+  it('pack_essential envia 1 crédito e preço 14,90 na preference', async () => {
     preferenceCreateMock.mockResolvedValue({
       id: 'pref-single',
       init_point: 'https://mp.test/checkout-single',
     });
 
-    await service.createCheckoutPreference('user-1', 'pack_single');
+    await service.createCheckoutPreference('user-1', 'pack_essential');
 
     expect(preferenceCreateMock).toHaveBeenCalledWith({
       body: expect.objectContaining({
         external_reference: 'user-1',
-        metadata: { packageId: 'pack_single', credits: 1 },
+        auto_return: 'approved',
+        back_urls: {
+          success: 'http://localhost:3001/planos/sucesso',
+          failure: 'http://localhost:3001/planos/falha',
+          pending: 'http://localhost:3001/planos/pendente',
+        },
+        metadata: { packageId: 'pack_essential', credits: 1 },
         items: [
           {
-            id: 'pack_single',
+            id: 'pack_essential',
             title: '1 Currículo Otimizado',
-            unit_price: 9.9,
+            unit_price: 14.9,
             quantity: 1,
           },
         ],

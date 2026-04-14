@@ -38,6 +38,12 @@ interface PaymentResult {
   metadata?: PaymentMetadata;
 }
 
+interface CheckoutReturnUrls {
+  success: string;
+  failure: string;
+  pending: string;
+}
+
 @Injectable()
 export class BillingService {
   private readonly logger = new Logger(BillingService.name);
@@ -65,10 +71,13 @@ export class BillingService {
   }> {
     const pkg = this.resolvePackage(packageId);
     const preference = new Preference(this.mpClient);
+    const returnUrls = this.resolveCheckoutReturnUrls();
 
     const created = await preference.create({
       body: {
         external_reference: userId,
+        auto_return: 'approved',
+        back_urls: returnUrls,
         metadata: {
           packageId,
           credits: pkg.credits,
@@ -95,6 +104,19 @@ export class BillingService {
     return {
       initPoint,
       preferenceId,
+    };
+  }
+
+  private resolveCheckoutReturnUrls(): CheckoutReturnUrls {
+    const frontendBaseUrl =
+      process.env.FRONTEND_URL ??
+      process.env.GOOGLE_AUTH_SUCCESS_REDIRECT_URL ??
+      'http://localhost:3001';
+
+    return {
+      success: new URL('/planos/sucesso', frontendBaseUrl).toString(),
+      failure: new URL('/planos/falha', frontendBaseUrl).toString(),
+      pending: new URL('/planos/pendente', frontendBaseUrl).toString(),
     };
   }
 
