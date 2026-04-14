@@ -50,6 +50,10 @@ Regra central:
 
 ## 3) Mapa de Endpoints (API)
 
+## App (`/app`)
+
+- `GET /app/config` (publico)
+
 ## Auth (`/auth`)
 
 - `POST /auth/login`
@@ -105,6 +109,20 @@ Regra central:
 ---
 
 ## 4) Jornada Completa do Usuario (End-to-End)
+
+## Etapa 0 - Bootstrap de Configuracao Remota
+
+Endpoint: `GET /app/config` (publico)
+
+Uso:
+
+1. frontend consulta no carregamento da aplicacao.
+2. backend retorna `supportUrl` (WhatsApp) e `billingPackages` (precificacao).
+3. front renderiza canais de suporte e planos sem exigir novo deploy para ajustes de ambiente.
+
+Resultado de negocio:
+
+- suporte e pacotes podem ser ajustados por configuracao remota do backend.
 
 ## Etapa A - Cadastro e Login
 

@@ -11,6 +11,7 @@
 
 | Modulo | Endpoints |
 |---|---|
+| [App](#-app) | 1 |
 | [Auth](#-auth) | 5 |
 | [Users](#-users) | 4 |
 | [Billing](#-billing) | 2 |
@@ -19,7 +20,7 @@
 | [Renderer](#-renderer) | 4 |
 | [Files](#-files) | 1 |
 | [Dashboard](#-dashboard) | 1 |
-| **Total** | **28** |
+| **Total** | **29** |
 
 ---
 
@@ -86,6 +87,33 @@ Comportamento:
 - Se o fluxo for Bearer JWT (LocalStorage), retorna apenas `204`; a remocao do token e feita no frontend.
 
 **Respostas:** `204`, `401`
+
+---
+
+## ⚙️ App
+
+### `GET /app/config`
+Retorna configuracoes publicas remotas para suporte e precificacao no frontend.
+
+| | |
+|---|---|
+| **Auth** | Publica |
+
+**Resposta 200 (exemplo):**
+```json
+{
+  "supportUrl": "https://wa.me/5511999999999",
+  "billingPackages": {
+    "pack_10": { "credits": 10, "priceCents": 1990, "label": "10 Creditos" }
+  }
+}
+```
+
+Campos de origem:
+- `supportUrl` -> `SUPPORT_WHATSAPP_URL`
+- `billingPackages` -> parse de `BILLING_PACKAGES_JSON`
+
+**Respostas:** `200`, `500`
 
 ---
 
@@ -471,6 +499,7 @@ Retorna payload agregado: `candidateProfile` + lista de `resumes`.
 | `ALLOW_PUBLIC_REGISTRATION` | Habilita cadastro publico sem token admin |
 | `ADMIN_REGISTRATION_SECRET` | Token para cadastro restrito |
 | `BILLING_PACKAGES_JSON` | JSON de pacotes de creditos |
+| `SUPPORT_WHATSAPP_URL` | Link publico do WhatsApp de suporte |
 | `MERCADO_PAGO_ACCESS_TOKEN` | Token Mercado Pago |
 | `AI_USE_GEMINI_EXTRACT` | Ativa extracao IA em uploads/parse |
 | `GOOGLE_AUTH_SUCCESS_REDIRECT_URL` | Redirect do callback Google |
