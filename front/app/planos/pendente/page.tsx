@@ -1,12 +1,12 @@
 'use client';
 
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Button } from '../../../components/ui/button';
 import { useAuthStore } from '../../../store/authStore';
 
-export default function PendentePage() {
+function PendenteContent() {
   const searchParams = useSearchParams();
 
   useEffect(() => {
@@ -22,8 +22,15 @@ export default function PendentePage() {
     return () => window.clearInterval(intervalId);
   }, [searchParams]);
 
+  return null;
+}
+
+export default function PendentePage() {
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-xl flex-col items-center justify-center gap-4 px-6 text-center">
+      <Suspense>
+        <PendenteContent />
+      </Suspense>
       <h1 className="text-3xl font-semibold">Pagamento pendente</h1>
       <p className="text-sm text-muted-foreground">
         O pagamento ainda está sendo confirmado. Se você pagou via Pix, isso pode levar alguns minutos.

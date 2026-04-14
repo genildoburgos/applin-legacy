@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuthStore } from '../../../store/authStore';
 
-export default function SucessoPage() {
+function SucessoContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -27,8 +27,15 @@ export default function SucessoPage() {
     return () => window.clearTimeout(timeoutId);
   }, [router, searchParams]);
 
+  return null;
+}
+
+export default function SucessoPage() {
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-xl flex-col items-center justify-center gap-4 px-6 text-center">
+      <Suspense>
+        <SucessoContent />
+      </Suspense>
       <h1 className="text-3xl font-semibold">Pagamento aprovado</h1>
       <p className="text-sm text-muted-foreground">
         Estamos atualizando seus créditos. Você será redirecionado em instantes.
