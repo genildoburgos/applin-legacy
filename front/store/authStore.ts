@@ -11,6 +11,7 @@ interface AuthState {
   isLoading: boolean;
   error: string | null;
   
+  setAccessToken: (token: string | null) => void;
   login: (dto: LoginDto) => Promise<void>;
   logout: () => void;
   fetchMe: () => Promise<void>;
@@ -26,6 +27,10 @@ export const useAuthStore = create<AuthState>()(
       credits: 0,
       isLoading: false,
       error: null,
+
+      setAccessToken: (token: string | null) => {
+        set({ access_token: token });
+      },
 
       login: async (dto: LoginDto) => {
         set({ isLoading: true, error: null });
