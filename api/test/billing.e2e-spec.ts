@@ -100,4 +100,27 @@ describe('BillingController (e2e)', () => {
       }),
     );
   });
+
+  it('POST /billing/webhook aceita type/id via query params', async () => {
+    billingServiceMock.handleWebhookNotification.mockResolvedValue({
+      received: true,
+      credited: false,
+    });
+
+    const response = await request(app.getHttpServer())
+      .post('/billing/webhook?topic=payment&id=98765')
+      .send({})
+      .expect(200);
+
+    expect(response.body).toEqual({
+      received: true,
+      credited: false,
+    });
+    expect(billingServiceMock.handleWebhookNotification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'payment',
+        data: { id: '98765' },
+      }),
+    );
+  });
 });

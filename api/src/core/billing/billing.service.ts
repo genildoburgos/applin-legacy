@@ -31,11 +31,20 @@ interface PaymentMetadata {
   package_id?: unknown;
 }
 
+interface PaymentItem {
+  id?: unknown;
+}
+
+interface PaymentAdditionalInfo {
+  items?: PaymentItem[];
+}
+
 interface PaymentResult {
   id?: string | number;
   status?: string;
   external_reference?: string;
   metadata?: PaymentMetadata;
+  additional_info?: PaymentAdditionalInfo;
 }
 
 interface CheckoutReturnUrls {
@@ -80,6 +89,7 @@ export class BillingService {
           external_reference: userId,
           auto_return: returnUrls.success.includes('localhost') ? undefined : 'approved',
           back_urls: returnUrls,
+          notification_url: this.resolveNotificationUrl(),
           metadata: {
             packageId,
             credits: pkg.credits,
@@ -140,6 +150,21 @@ export class BillingService {
     };
   }
 
+  private resolveNotificationUrl(): string | undefined {
+    const explicitWebhookUrl = process.env.BILLING_WEBHOOK_URL;
+    if (explicitWebhookUrl) {
+      return explicitWebhookUrl;
+    }
+
+    const backendBaseUrl =
+      process.env.API_URL ?? process.env.BACKEND_URL ?? process.env.APP_URL;
+    if (!backendBaseUrl) {
+      return undefined;
+    }
+
+    return new URL('/billing/webhook', backendBaseUrl).toString();
+  }
+
   async handleWebhookNotification(payload: {
     type: string;
     data: { id: string };
@@ -171,7 +196,10 @@ export class BillingService {
       return { received: true, credited: false };
     }
 
-    const credits = this.resolveCreditsAmount(paymentDataRaw.metadata);
+    const credits = this.resolveCreditsAmount(
+      paymentDataRaw.metadata,
+      paymentDataRaw.additional_info,
+    );
     if (!credits || credits <= 0) {
       this.logger.warn(
         JSON.stringify({
@@ -266,9 +294,12 @@ export class BillingService {
     return pkg;
   }
 
-  private resolveCreditsAmount(metadata?: PaymentMetadata): number | undefined {
+  private resolveCreditsAmount(
+    metadata?: PaymentMetadata,
+    additionalInfo?: PaymentAdditionalInfo,
+  ): number | undefined {
     if (!metadata) {
-      return undefined;
+      return this.resolveCreditsFromAdditionalInfo(additionalInfo);
     }
     if (
       typeof metadata.credits === 'number' &&
@@ -276,6 +307,12 @@ export class BillingService {
       metadata.credits > 0
     ) {
       return metadata.credits;
+    }
+    if (typeof metadata.credits === 'string') {
+      const parsedCredits = Number.parseInt(metadata.credits, 10);
+      if (Number.isInteger(parsedCredits) && parsedCredits > 0) {
+        return parsedCredits;
+      }
     }
 
     const packageId =
@@ -285,10 +322,20 @@ export class BillingService {
           ? metadata.package_id
           : undefined;
     if (!packageId) {
-      return undefined;
+      return this.resolveCreditsFromAdditionalInfo(additionalInfo);
     }
 
     return this.resolvePackage(packageId).credits;
+  }
+
+  private resolveCreditsFromAdditionalInfo(
+    additionalInfo?: PaymentAdditionalInfo,
+  ): number | undefined {
+    const firstItemId = additionalInfo?.items?.[0]?.id;
+    if (typeof firstItemId !== 'string' || firstItemId.length === 0) {
+      return undefined;
+    }
+    return this.resolvePackage(firstItemId).credits;
   }
 
   private async tryCreateTransactionRecord(input: {

@@ -11,7 +11,7 @@ function SucessoContent() {
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
       router.replace('/gerar');
-    }, 2500);
+    }, 4000);
 
     const syncSession = async () => {
       const token = searchParams.get('access_token');
@@ -21,6 +21,14 @@ function SucessoContent() {
 
       await useAuthStore.getState().fetchMe();
       await useAuthStore.getState().fetchCredits();
+
+      // Webhook do pagamento pode chegar alguns segundos após o redirect.
+      for (let attempt = 0; attempt < 4; attempt += 1) {
+        await new Promise((resolve) => {
+          window.setTimeout(resolve, 700);
+        });
+        await useAuthStore.getState().fetchCredits();
+      }
     };
 
     void syncSession();

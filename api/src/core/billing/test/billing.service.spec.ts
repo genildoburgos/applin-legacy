@@ -73,12 +73,13 @@ describe('BillingService', () => {
     expect(preferenceCreateMock).toHaveBeenCalledWith({
       body: expect.objectContaining({
         external_reference: 'user-1',
-        auto_return: 'approved',
+        auto_return: undefined,
         back_urls: {
           success: 'http://localhost:3001/planos/sucesso',
           failure: 'http://localhost:3001/planos/falha',
           pending: 'http://localhost:3001/planos/pendente',
         },
+        notification_url: undefined,
         metadata: { packageId: 'pack_pro', credits: 3 },
       }),
     });
@@ -99,12 +100,13 @@ describe('BillingService', () => {
     expect(preferenceCreateMock).toHaveBeenCalledWith({
       body: expect.objectContaining({
         external_reference: 'user-1',
-        auto_return: 'approved',
+        auto_return: undefined,
         back_urls: {
           success: 'http://localhost:3001/planos/sucesso',
           failure: 'http://localhost:3001/planos/falha',
           pending: 'http://localhost:3001/planos/pendente',
         },
+        notification_url: undefined,
         metadata: { packageId: 'pack_essential', credits: 1 },
         items: [
           {
@@ -191,5 +193,33 @@ describe('BillingService', () => {
       duplicate: true,
     });
     expect(usersServiceMock.addCredits).not.toHaveBeenCalled();
+  });
+
+  it('webhook aprovado credita com fallback de additional_info.items[0].id', async () => {
+    paymentGetMock.mockResolvedValue({
+      id: 'pay-item-fallback',
+      status: 'approved',
+      external_reference: 'user-1',
+      additional_info: {
+        items: [{ id: 'pack_expert' }],
+      },
+    });
+    dynamoClientMock.send
+      .mockResolvedValueOnce({})
+      .mockResolvedValueOnce({ Attributes: { status: 'APPROVED_CREDITED' } });
+    usersServiceMock.addCredits.mockResolvedValue(20);
+
+    const result = await service.handleWebhookNotification({
+      type: 'payment',
+      data: { id: 'pay-item-fallback' },
+      requestId: 'req-fallback-1',
+    });
+
+    expect(result).toEqual({ received: true, credited: true });
+    expect(usersServiceMock.addCredits).toHaveBeenCalledWith('user-1', 10, {
+      requestId: 'req-fallback-1',
+      paymentId: 'pay-item-fallback',
+      reason: 'mercado_pago_approved_payment',
+    });
   });
 });

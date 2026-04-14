@@ -3,6 +3,7 @@ import {
   Controller,
   HttpCode,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -17,7 +18,6 @@ import { Public } from '../auth/public.decorator';
 import { AuthGuard } from '../auth/guard/auth.guard';
 import { BillingService } from './billing.service';
 import { CreateCheckoutDto } from './dto/create-checkout.dto';
-import { MercadoPagoWebhookDto } from './dto/mercado-pago-webhook.dto';
 
 @ApiTags('billing')
 @ApiBearerAuth('JWT')
@@ -39,7 +39,11 @@ export class BillingController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Webhook público do Mercado Pago (payment)' })
   @ApiResponse({ status: 200, description: 'Webhook processado' })
-  async webhook(@Req() req: Request, @Body() dto: MercadoPagoWebhookDto) {
+  async webhook(
+    @Req() req: Request,
+    @Body() body: Record<string, unknown>,
+    @Query() query: Record<string, string | string[] | undefined>,
+  ) {
     const headerValue = req.headers['x-request-id'];
     const requestId =
       typeof headerValue === 'string'
@@ -48,10 +52,51 @@ export class BillingController {
           ? headerValue[0]
           : undefined;
 
+    const typeFromBody = this.pickString(body.type);
+    const idFromBodyData = this.pickNestedString(body.data, 'id');
+    const idFromBody = this.pickString(body.id);
+    const typeFromQuery = this.pickString(query.type) ?? this.pickString(query.topic);
+    const idFromQuery = this.pickString(query.id);
+
+    const type = typeFromBody ?? typeFromQuery ?? '';
+    const paymentId = idFromBodyData ?? idFromBody ?? idFromQuery ?? '';
+
     return this.billingService.handleWebhookNotification({
-      type: dto.type,
-      data: dto.data,
+      type,
+      data: { id: paymentId },
       requestId,
     });
+  }
+
+  private pickString(
+    value: string | string[] | Record<string, unknown> | unknown,
+  ): string | undefined {
+    if (typeof value === 'string') {
+      return value;
+    }
+    if (typeof value === 'number') {
+      return String(value);
+    }
+    if (Array.isArray(value) && value.length > 0) {
+      const firstValue = value[0];
+      if (typeof firstValue === 'string') {
+        return firstValue;
+      }
+      if (typeof firstValue === 'number') {
+        return String(firstValue);
+      }
+    }
+    return undefined;
+  }
+
+  private pickNestedString(
+    value: unknown,
+    key: string,
+  ): string | undefined {
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+      return undefined;
+    }
+    const nestedValue = (value as Record<string, unknown>)[key];
+    return this.pickString(nestedValue);
   }
 }
