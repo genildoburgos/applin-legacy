@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Req, Post, Res, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Post,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import {
@@ -13,6 +22,7 @@ import type { Request, Response } from 'express';
 import { Throttle } from '@nestjs/throttler';
 import { GoogleAuthGuard } from './guard/google-auth.guard';
 import { GoogleAuthProfile } from './google.strategy';
+import { JwtAuthGuard } from './guard/jwt-auth.guard';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -60,5 +70,31 @@ export class AuthController {
   async me(@Req() req: Request) {
     const authUser = req.user as { id: string };
     return this.authService.me(authUser.id);
+  }
+
+  @Post('logout')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(204)
+  @ApiBearerAuth('JWT')
+  @ApiOperation({
+    summary:
+      'Logout da sessão atual; limpa cookie JWT quando aplicável ou retorna 204 para fluxo Bearer',
+  })
+  @ApiResponse({ status: 204, description: 'Logout processed successfully' })
+  @ApiResponse({ status: 401, description: 'Unauthorized' })
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response): Promise<void> {
+    const hasCookiesHeader = typeof req.headers.cookie === 'string';
+    const cookieName = process.env.AUTH_COOKIE_NAME ?? 'access_token';
+    const shouldClearCookie =
+      hasCookiesHeader && req.headers.cookie?.includes(`${cookieName}=`);
+
+    if (shouldClearCookie) {
+      res.clearCookie(cookieName, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure: process.env.NODE_ENV === 'production',
+        path: '/',
+      });
+    }
   }
 }

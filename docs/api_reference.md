@@ -11,7 +11,7 @@
 
 | Modulo | Endpoints |
 |---|---|
-| [Auth](#-auth) | 4 |
+| [Auth](#-auth) | 5 |
 | [Users](#-users) | 4 |
 | [Billing](#-billing) | 2 |
 | [Candidate Profile](#-candidate-profile) | 4 |
@@ -19,7 +19,7 @@
 | [Renderer](#-renderer) | 4 |
 | [Files](#-files) | 1 |
 | [Dashboard](#-dashboard) | 1 |
-| **Total** | **27** |
+| **Total** | **28** |
 
 ---
 
@@ -71,6 +71,21 @@ Retorna usuario autenticado atual.
 | **Auth** | JWT obrigatorio |
 
 **Respostas:** `200`, `401`
+
+---
+
+### `POST /auth/logout`
+Invalida a sessao atual.
+
+| | |
+|---|---|
+| **Auth** | JWT obrigatorio (`JwtAuthGuard`) |
+
+Comportamento:
+- Se houver sessao via cookie HttpOnly, o backend limpa o cookie via `Set-Cookie` (expiracao/clear).
+- Se o fluxo for Bearer JWT (LocalStorage), retorna apenas `204`; a remocao do token e feita no frontend.
+
+**Respostas:** `204`, `401`
 
 ---
 

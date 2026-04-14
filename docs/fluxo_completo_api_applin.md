@@ -56,6 +56,7 @@ Regra central:
 - `GET /auth/google`
 - `GET /auth/google/callback`
 - `GET /auth/me`
+- `POST /auth/logout`
 
 ## Users (`/users`)
 
@@ -113,6 +114,9 @@ Regra central:
    - OAuth Google (`/auth/google` + callback).
 3. Com JWT, consulta `GET /auth/me`.
 4. Consulta saldo em `GET /users/me/credits`.
+5. Ao encerrar sessao, chama `POST /auth/logout`:
+   - se autenticacao via cookie HttpOnly, backend limpa cookie com `Set-Cookie`;
+   - se autenticacao via Bearer token, backend retorna `204` e o frontend remove token local.
 
 Resultado de negocio:
 

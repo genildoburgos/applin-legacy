@@ -9,6 +9,7 @@ import { RolesGuard } from './guard/roles.guard';
 import { PassportModule } from '@nestjs/passport';
 import { GoogleStrategy } from './google.strategy';
 import { GoogleAuthGuard } from './guard/google-auth.guard';
+import { JwtAuthGuard } from './guard/jwt-auth.guard';
 
 @Module({
   imports: [
@@ -25,7 +26,21 @@ import { GoogleAuthGuard } from './guard/google-auth.guard';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, AuthGuard, RolesGuard, GoogleStrategy, GoogleAuthGuard],
-  exports: [AuthService, AuthGuard, RolesGuard, JwtModule, GoogleAuthGuard],
+  providers: [
+    AuthService,
+    AuthGuard,
+    JwtAuthGuard,
+    RolesGuard,
+    GoogleStrategy,
+    GoogleAuthGuard,
+  ],
+  exports: [
+    AuthService,
+    AuthGuard,
+    JwtAuthGuard,
+    RolesGuard,
+    JwtModule,
+    GoogleAuthGuard,
+  ],
 })
 export class AuthModule {}
