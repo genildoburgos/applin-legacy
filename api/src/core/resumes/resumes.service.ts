@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import {
   DynamoDBDocumentClient,
+  DeleteCommand,
   GetCommand,
   PutCommand,
   QueryCommand,
@@ -248,6 +249,30 @@ export class ResumesService {
     );
 
     return item;
+  }
+
+  async remove(id: string): Promise<void> {
+    try {
+      await this.dynamoClient.send(
+        new DeleteCommand({
+          TableName: this.tableName,
+          Key: { id },
+          ConditionExpression: 'attribute_exists(id)',
+        }),
+      );
+    } catch (error: unknown) {
+      const isConditionalFailure =
+        typeof error === 'object' &&
+        error !== null &&
+        'name' in error &&
+        (error as { name: string }).name === 'ConditionalCheckFailedException';
+
+      if (isConditionalFailure) {
+        throw new NotFoundException(`Resume with id "${id}" not found`);
+      }
+
+      throw error;
+    }
   }
 
   async attachGeneratedPdf(

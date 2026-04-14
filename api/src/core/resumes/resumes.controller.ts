@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   ForbiddenException,
   Get,
   HttpCode,
@@ -128,6 +129,33 @@ export class ResumesController {
 
     const updatedResume = await this.resumesService.update(id, dto);
     return this.sanitizeResume(updatedResume);
+  }
+
+  @Delete(':id')
+  @HttpCode(204)
+  @ApiOperation({
+    summary: 'Delete resume by id',
+    description:
+      'Remove um currículo do dashboard após validar ownership do perfil do usuário autenticado.',
+  })
+  @ApiParam({ name: 'id' })
+  @ApiResponse({ status: 204, description: 'Resume deleted' })
+  @ApiResponse({ status: 403, description: 'Forbidden' })
+  @ApiResponse({ status: 404, description: 'Resume or candidate profile not found' })
+  async remove(@Req() req: Request, @Param('id') id: string): Promise<void> {
+    const authUser = req.user as { id: string };
+    const resume = await this.resumesService.findOne(id);
+    const profile = await this.candidateProfilesService.getById(resume.candidateId);
+
+    if (!profile) {
+      throw new NotFoundException('Candidate profile not found');
+    }
+
+    if (profile.userId !== authUser.id) {
+      throw new ForbiddenException('Not allowed to delete this resume');
+    }
+
+    await this.resumesService.remove(id);
   }
 
   @Post('generate')

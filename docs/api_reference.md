@@ -15,11 +15,11 @@
 | [Users](#-users) | 4 |
 | [Billing](#-billing) | 2 |
 | [Candidate Profile](#-candidate-profile) | 4 |
-| [Resumes](#-resumes) | 6 |
+| [Resumes](#-resumes) | 7 |
 | [Renderer](#-renderer) | 4 |
 | [Files](#-files) | 1 |
 | [Dashboard](#-dashboard) | 1 |
-| **Total** | **26** |
+| **Total** | **27** |
 
 ---
 
@@ -311,6 +311,17 @@ Atualiza resume existente.
 **Body:** `UpdateResumeDto`
 
 **Respostas:** `200`, `403`, `404`
+
+---
+
+### `DELETE /resumes/:id`
+Remove um resume do dashboard com validacao de ownership do usuario autenticado.
+
+| | |
+|---|---|
+| **Auth** | JWT obrigatorio |
+
+**Respostas:** `204`, `403`, `404`
 
 ---
 

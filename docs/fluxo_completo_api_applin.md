@@ -77,6 +77,7 @@ Regra central:
 - `GET /resumes/candidate/:candidateId`
 - `GET /resumes/:id`
 - `PATCH /resumes/:id`
+- `DELETE /resumes/:id`
 - `POST /resumes/generate`
 - `PATCH /resumes/:resumeId/unlock`
 
@@ -190,6 +191,21 @@ Fluxo:
 Resultado de negocio:
 
 - usuario "compra" desbloqueio do resume especifico usando saldo interno.
+
+## Etapa E.1 - Limpeza de Dashboard (Exclusao de Resume)
+
+Endpoint: `DELETE /resumes/:id`
+
+Fluxo:
+
+1. resolve o resume por ID.
+2. valida ownership: `resume.candidateId` deve pertencer ao `candidate_profile` do usuario autenticado.
+3. remove o item da tabela `resumes` no DynamoDB com operacao segura (condicional).
+4. retorna `204 No Content` quando a exclusao for concluida.
+
+Resultado de negocio:
+
+- usuario limpa variantes antigas do dashboard sem impactar outros perfis/usuarios.
 
 ## Etapa F - Compra de Creditos
 
