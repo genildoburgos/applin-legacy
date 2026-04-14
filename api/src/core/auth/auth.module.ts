@@ -20,7 +20,7 @@ import { GoogleAuthGuard } from './guard/google-auth.guard';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         secret: configService.get<string>('JWT_SECRET'),
-        signOptions: { expiresIn: '1d' },
+        signOptions: { expiresIn: configService.get<string>('JWT_EXPIRES_IN') || '1d' },
       }),
     }),
   ],
