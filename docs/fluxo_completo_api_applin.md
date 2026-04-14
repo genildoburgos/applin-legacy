@@ -54,6 +54,10 @@ Regra central:
 
 - `GET /app/config` (publico)
 
+## Health (`/`)
+
+- `GET /health` (publico)
+
 ## Auth (`/auth`)
 
 - `POST /auth/login`
@@ -123,6 +127,20 @@ Uso:
 Resultado de negocio:
 
 - suporte e pacotes podem ser ajustados por configuracao remota do backend.
+
+## Etapa 0.1 - Monitoramento de Saude do Servidor
+
+Endpoint: `GET /health` (publico)
+
+Uso:
+
+1. servicos de uptime (ex.: UptimeRobot) consultam o endpoint periodicamente.
+2. backend responde status geral da aplicacao e estado do DynamoDB.
+3. resposta pode vir com cache curto para evitar sobrecarga por alta frequencia de probes.
+
+Resultado de negocio:
+
+- visibilidade basica de disponibilidade para operacao em servidor caseiro.
 
 ## Etapa A - Cadastro e Login
 

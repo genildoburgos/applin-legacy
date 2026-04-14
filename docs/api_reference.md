@@ -12,6 +12,7 @@
 | Modulo | Endpoints |
 |---|---|
 | [App](#-app) | 1 |
+| [Health](#-health) | 1 |
 | [Auth](#-auth) | 5 |
 | [Users](#-users) | 4 |
 | [Billing](#-billing) | 2 |
@@ -20,7 +21,7 @@
 | [Renderer](#-renderer) | 4 |
 | [Files](#-files) | 1 |
 | [Dashboard](#-dashboard) | 1 |
-| **Total** | **29** |
+| **Total** | **30** |
 
 ---
 
@@ -114,6 +115,37 @@ Campos de origem:
 - `billingPackages` -> parse de `BILLING_PACKAGES_JSON`
 
 **Respostas:** `200`, `500`
+
+---
+
+## ❤️ Health
+
+### `GET /health`
+Health check publico para monitoramento do servidor e conectividade com DynamoDB.
+
+| | |
+|---|---|
+| **Auth** | Publica |
+
+**Resposta 200 (exemplo):**
+```json
+{
+  "status": "ok",
+  "timestamp": "2026-04-14T15:20:00.000Z",
+  "version": "0.1.0",
+  "dynamodb": {
+    "status": "up",
+    "latencyMs": 11
+  },
+  "cached": false
+}
+```
+
+Observacoes:
+- Usa cache em memoria por curto periodo para reduzir carga no servidor caseiro.
+- Verifica conectividade com DynamoDB via operacao leve.
+
+**Respostas:** `200`
 
 ---
 

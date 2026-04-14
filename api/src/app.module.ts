@@ -13,6 +13,7 @@ import { FilesModule } from './infrastructure/storage/files/files.module';
 import { DashboardModule } from './core/dashboard/dashboard.module';
 import { BillingModule } from './core/billing/billing.module';
 import { AppConfigModule } from './core/app-config/app-config.module';
+import { HealthModule } from './core/health/health.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
@@ -38,6 +39,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
     DashboardModule,
     BillingModule,
     AppConfigModule,
+    HealthModule,
   ],
   providers: [
     {
