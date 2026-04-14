@@ -83,6 +83,7 @@ describe('UsersService', () => {
         email: createUserDto.email,
         senha: mockHashedPassword,
         role: UserRole.USER,
+        credits: 1,
       });
 
       expect(result).toEqual({
@@ -194,7 +195,7 @@ describe('UsersService', () => {
         Items: mockUsersFromDb,
         LastEvaluatedKey: { id: '2' },
       });
-      
+
       // Act
       const result = await service.findAll();
 
@@ -229,7 +230,7 @@ describe('UsersService', () => {
   describe('findOneByEmail', () => {
     const email = 'found@example.com';
     const mockUserFromDb = { id: 'user-found-id', nome: 'Found User', email, senha: 'hashed_password' };
-    
+
     it('should return a user when found by email', async () => {
       // Arrange
       mockDynamoClient.send.mockResolvedValue({ Items: [mockUserFromDb] });
@@ -250,20 +251,20 @@ describe('UsersService', () => {
 
       // Act
       const result = await service.findOneByEmail(email);
-      
+
       // Assert
       expect(result).toBeUndefined();
     });
 
     it('should return undefined if the database call fails', async () => {
-        // Arrange
-        mockDynamoClient.send.mockRejectedValue(new Error('DB Error'));
+      // Arrange
+      mockDynamoClient.send.mockRejectedValue(new Error('DB Error'));
 
-        // Act
-        const result = await service.findOneByEmail(email);
+      // Act
+      const result = await service.findOneByEmail(email);
 
-        // Assert
-        expect(result).toBeUndefined();
+      // Assert
+      expect(result).toBeUndefined();
     });
   });
 });

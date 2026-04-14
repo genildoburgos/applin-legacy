@@ -15,6 +15,7 @@ import { MinimalistFreeStrategy } from './strategies/minimalist-free.strategy';
 import { ModernStrategy } from './strategies/modern.strategy';
 import { ProfessionalStrategy } from './strategies/professional.strategy';
 import { RendererController } from './renderer.controller';
+import { ResumeParserService } from './services/resume-parser.service';
 
 @Module({
     imports: [
@@ -36,7 +37,8 @@ import { RendererController } from './renderer.controller';
         MinimalistFreeStrategy,
         ModernStrategy,
         ProfessionalStrategy,
+        ResumeParserService,
     ],
-    exports: [PdfRendererService],
+    exports: [PdfRendererService, ResumeParserService, GotenbergPdfService],
 })
 export class RendererModule { }

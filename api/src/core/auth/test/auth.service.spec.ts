@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AuthService } from '../auth.service';
 import { UsersService } from '../../users/users.service';
 import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 import { UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 import { LoginDto } from '../dto/login.dto';
@@ -35,6 +36,10 @@ describe('AuthService', () => {
         {
           provide: JwtService,
           useValue: mockJwtService,
+        },
+        {
+          provide: ConfigService,
+          useValue: { get: jest.fn() },
         },
       ],
     }).compile();
@@ -76,7 +81,7 @@ describe('AuthService', () => {
       // Assert: Verificar se tudo foi chamado corretamente
       expect(mockUsersService.findOneByEmail).toHaveBeenCalledWith(loginDto.email);
       expect(bcrypt.compare).toHaveBeenCalledWith(loginDto.senha, mockUser.senha);
-      
+
       const expectedPayload = {
         username: mockUser.email,
         sub: mockUser.id,
@@ -84,7 +89,7 @@ describe('AuthService', () => {
         role: UserRole.USER,
       };
       expect(mockJwtService.sign).toHaveBeenCalledWith(expectedPayload);
-      
+
       expect(result).toEqual({ access_token: expectedToken });
     });
 

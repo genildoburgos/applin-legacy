@@ -92,6 +92,53 @@ export class PdfRendererService {
     };
   }
 
+  async generatePngFromResume(
+    resumeId: string,
+    userId: string,
+    templateId: ResumeTemplateId = 'harvard',
+    expiresInSeconds?: number,
+  ): Promise<GeneratedResumePdfResult> {
+    const isFreeCredit = await this.usersService.checkAndMarkFreeCredit(userId);
+    const resolvedTemplateId: ResumeTemplateId = isFreeCredit
+      ? 'minimalist-free'
+      : templateId;
+
+    const resume = await this.resumesService.findOne(resumeId);
+    const profile = await this.candidateProfilesService.getById(resume.candidateId);
+
+    if (!profile) {
+      throw new NotFoundException('Perfil de candidato não encontrado.');
+    }
+
+    if (profile.userId !== userId) {
+      throw new ForbiddenException('Você não tem permissão para gerar o PNG deste currículo.');
+    }
+
+    const resumeData = this.mapResumeData(resume);
+    const html = this.rendererService.render(resumeData, resolvedTemplateId);
+    const pngBuffer = await this.gotenbergPdfService.generatePngFromHtml(
+      html,
+      resume.candidateId,
+    );
+
+    const key = `resumes/generated/${resume.candidateId}/${resume.id}.png`;
+    const upload = await this.s3Service.uploadBufferWithKey(
+      pngBuffer,
+      key,
+      'image/png',
+    );
+
+    const downloadUrl = await this.s3Service.getPresignedDownloadUrl(
+      upload.key,
+      expiresInSeconds,
+    );
+
+    return {
+      resumeId: resume.id,
+      downloadUrl,
+    };
+  }
+
   private mapResumeData(resume: ResumeEntity): ResumeData {
     const data = normalizeAtsResumeData(
       resume.data as Record<string, unknown>,

@@ -53,18 +53,18 @@ describe('TemplateRendererService', () => {
   it('does not render section headings when list sections are empty', () => {
     const service = createService();
     const html = service.render(base);
-    expect(html).not.toContain('>Projects<');
-    expect(html).not.toContain('>Experience<');
-    expect(html).not.toContain('>Education<');
-    expect(html).not.toContain('>Languages<');
-    expect(html).not.toContain('>Certifications<');
-    expect(html).toContain('>Skills<');
+    expect(html).not.toContain('Projects</h2>');
+    expect(html).not.toContain('Experience</h2>');
+    expect(html).not.toContain('Education</h2>');
+    expect(html).not.toContain('Languages</h2>');
+    expect(html).not.toContain('Certifications</h2>');
+    expect(html).toContain('Skills</h2>');
   });
 
   it('omits Summary block when summary is blank', () => {
     const service = createService();
     const html = service.render({ ...base, summary: '   ' });
-    expect(html).not.toContain('>Summary<');
+    expect(html).not.toContain('Summary</h2>');
   });
 
   it('renders skills as list lines with group prefix', () => {
@@ -133,7 +133,7 @@ describe('TemplateRendererService', () => {
         { name: 'AWS SAA', issuer: 'Amazon', date: '2024' },
       ],
     });
-    expect(html).toContain('>Certifications<');
+    expect(html).toContain('Certifications</h2>');
     expect(html).toContain('AWS SAA');
     expect(html).toContain('Amazon');
   });

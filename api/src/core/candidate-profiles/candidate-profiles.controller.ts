@@ -26,10 +26,11 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request } from 'express';
 import { S3Service } from '../../infrastructure/aws/s3/s3.service';
 import { ExtractionAgentService } from '../../infrastructure/ai/extraction-agent/extraction-agent.service';
-import { PdfTextExtractorService } from '../../infrastructure/ai/pdf-text-extractor.service';
-import { AuthGuard } from '../auth/guard/auth.guard';
 import { UpsertCandidateProfileDto } from './dto/upsert-candidate-profile.dto';
+import { AuthGuard } from '../auth/guard/auth.guard';
+import { ParseTextDto } from '../../infrastructure/renderer/dto/parse-text.dto';
 import { CandidateProfilesService } from './candidate-profiles.service';
+import { ResumeParserService } from '../../infrastructure/renderer/services/resume-parser.service';
 import { Throttle } from '@nestjs/throttler';
 
 function isAiGeminiExtractEnabled(): boolean {
@@ -38,6 +39,11 @@ function isAiGeminiExtractEnabled(): boolean {
 
 function isPdfByMagicBytes(buffer: Buffer): boolean {
   const magic = Buffer.from('%PDF-');
+  return buffer.subarray(0, magic.length).equals(magic);
+}
+
+function isDocxByMagicBytes(buffer: Buffer): boolean {
+  const magic = Buffer.from([0x50, 0x4b, 0x03, 0x04]); // PK..
   return buffer.subarray(0, magic.length).equals(magic);
 }
 
@@ -51,9 +57,9 @@ export class CandidateProfilesController {
   constructor(
     private readonly candidateProfilesService: CandidateProfilesService,
     private readonly s3Service: S3Service,
-    private readonly pdfTextExtractor: PdfTextExtractorService,
+    private readonly resumeParserService: ResumeParserService,
     private readonly extractionAgent: ExtractionAgentService,
-  ) {}
+  ) { }
 
   @Get()
   @ApiOperation({ summary: 'Get authenticated user base profile' })
@@ -110,11 +116,18 @@ export class CandidateProfilesController {
     )
     file: Express.Multer.File,
   ) {
-    if (file.mimetype !== 'application/pdf') {
-      throw new BadRequestException('Only PDF files are allowed');
+    const isPdf = file.mimetype === 'application/pdf';
+    const isDocx = file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || file.mimetype === 'application/msword';
+
+    if (!isPdf && !isDocx) {
+      throw new BadRequestException('Apenas arquivos PDF ou DOCX são permitidos');
     }
-    if (!isPdfByMagicBytes(file.buffer)) {
-      throw new BadRequestException('Invalid PDF binary signature');
+
+    if (isPdf && !isPdfByMagicBytes(file.buffer)) {
+      throw new BadRequestException('Assinatura binária de PDF inválida');
+    }
+    if (isDocx && !isDocxByMagicBytes(file.buffer)) {
+      throw new BadRequestException('Assinatura binária de DOCX inválida');
     }
 
     const authUser = req.user as { id: string };
@@ -138,8 +151,9 @@ export class CandidateProfilesController {
     }
 
     try {
-      const documentText = await this.pdfTextExtractor.extractTextFromBuffer(
+      const documentText = await this.resumeParserService.parseFromBuffer(
         file.buffer,
+        file.mimetype
       );
       const extracted = await this.extractionAgent.extractFromDocumentText({
         candidateId: profile.id,
@@ -174,6 +188,77 @@ export class CandidateProfilesController {
         status: 'failed' as const,
         extractionMessage:
           'Extraction failed. Please retry later or contact support.',
+      };
+    }
+  }
+
+  @Post('parse-text')
+  @ApiOperation({
+    summary: 'Processamento de currículo via texto copiado (Sem upload de arquivo)',
+    description: 'Recebe uma string longa de texto colado e envia para a Inteligência Artificial estruturar o masterData do candidato.',
+  })
+  @ApiResponse({ status: 201, description: 'Text parsed and extraction triggered' })
+  async parseRawText(
+    @Req() req: Request,
+    @Body() dto: ParseTextDto
+  ) {
+    const authUser = req.user as { id: string };
+    const userId = authUser.id;
+
+    // Retorna o perfil; note que attachment pode não existir
+    let profile = await this.candidateProfilesService.getByUserId(userId);
+    if (!profile) {
+      // Create partial if doesn't exist? Actually candidateProfilesService.upsertByUserId handles this, but here let's ensure it exists.
+      profile = await this.candidateProfilesService.upsertByUserId(userId, {});
+    }
+
+    const baseResponse = {
+      message: 'Text processed successfully',
+      candidateId: profile.id,
+    };
+
+    if (!isAiGeminiExtractEnabled()) {
+      return {
+        ...baseResponse,
+        status: 'uploaded' as const, // Meaning received
+      };
+    }
+
+    try {
+      const documentText = this.resumeParserService.parseFromText(dto.rawText);
+      const extracted = await this.extractionAgent.extractFromDocumentText({
+        candidateId: profile.id,
+        sourcePdfKey: '', // Empty since it's just raw text
+        documentText,
+      });
+
+      await this.candidateProfilesService.updateMasterDataByUserId(
+        userId,
+        extracted.resumeData as unknown as Record<string, unknown>,
+      );
+
+      return {
+        ...baseResponse,
+        status: 'extracted' as const,
+        warnings: extracted.warnings,
+      };
+    } catch (err) {
+      if (err instanceof BadRequestException) {
+        throw err;
+      }
+      const extractionMessage = err instanceof Error ? err.message : String(err);
+      this.logger.error(
+        JSON.stringify({
+          candidateId: profile.id,
+          operation: 'extract',
+          status: 'failed',
+          message: extractionMessage,
+        }),
+      );
+      return {
+        ...baseResponse,
+        status: 'failed' as const,
+        extractionMessage: 'Extraction failed. Please retry later or contact support.',
       };
     }
   }

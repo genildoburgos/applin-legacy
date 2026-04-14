@@ -6,6 +6,7 @@ import { ResumesService } from '../../../core/resumes/resumes.service';
 import { GotenbergPdfService } from './gotenberg-pdf.service';
 import { TemplateRendererService } from './template-renderer.service';
 import { PdfRendererService } from './pdf-renderer.service';
+import { UsersService } from '../../../core/users/users.service';
 
 describe('PdfRendererService', () => {
   let service: PdfRendererService;
@@ -27,6 +28,9 @@ describe('PdfRendererService', () => {
     uploadBufferWithKey: jest.fn(),
     getPresignedDownloadUrl: jest.fn(),
   };
+  const usersService = {
+    checkAndMarkFreeCredit: jest.fn(),
+  };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -38,6 +42,7 @@ describe('PdfRendererService', () => {
         { provide: TemplateRendererService, useValue: rendererService },
         { provide: GotenbergPdfService, useValue: gotenbergPdfService },
         { provide: S3Service, useValue: s3Service },
+        { provide: UsersService, useValue: usersService },
       ],
     }).compile();
 
@@ -78,6 +83,7 @@ describe('PdfRendererService', () => {
     });
     s3Service.getPresignedDownloadUrl.mockResolvedValue('https://signed-url');
     resumesService.attachGeneratedPdf.mockResolvedValue(undefined);
+    usersService.checkAndMarkFreeCredit.mockResolvedValue(false);
 
     const result = await service.generateFromResume('resume-1', 'user-1', 'harvard', 1200);
 
@@ -184,6 +190,7 @@ describe('PdfRendererService', () => {
     });
     s3Service.getPresignedDownloadUrl.mockResolvedValue('https://signed');
     resumesService.attachGeneratedPdf.mockResolvedValue(undefined);
+    usersService.checkAndMarkFreeCredit.mockResolvedValue(false);
 
     await service.generateFromResume('resume-1', 'user-1');
 
@@ -226,6 +233,7 @@ describe('PdfRendererService', () => {
     gotenbergPdfService.generatePdfFromHtml.mockRejectedValue(
       new Error('gotenberg down'),
     );
+    usersService.checkAndMarkFreeCredit.mockResolvedValue(false);
 
     await expect(service.generateFromResume('resume-1', 'user-1')).rejects.toThrow(
       'gotenberg down',
