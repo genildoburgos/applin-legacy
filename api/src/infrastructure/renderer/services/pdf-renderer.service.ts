@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   Logger,
@@ -11,7 +12,6 @@ import { S3Service } from '../../aws/s3/s3.service';
 import { CandidateProfilesService } from '../../../core/candidate-profiles/candidate-profiles.service';
 import { ResumeEntity } from '../../../core/resumes/entities/resume.entity';
 import { ResumesService } from '../../../core/resumes/resumes.service';
-import { UsersService } from '../../../core/users/users.service';
 import { GotenbergPdfService } from './gotenberg-pdf.service';
 import { TemplateRendererService } from './template-renderer.service';
 import {
@@ -39,7 +39,6 @@ export class PdfRendererService {
     private readonly rendererService: TemplateRendererService,
     private readonly gotenbergPdfService: GotenbergPdfService,
     private readonly s3Service: S3Service,
-    private readonly usersService: UsersService,
   ) { }
 
   async generateFromResume(
@@ -48,13 +47,6 @@ export class PdfRendererService {
     templateId: ResumeTemplateId = 'harvard',
     expiresInSeconds?: number,
   ): Promise<GeneratedResumePdfResult> {
-    // ── REGRA DO CRÉDITO GRATUITO ─────────────────────────────
-    const isFreeCredit = await this.usersService.checkAndMarkFreeCredit(userId);
-    const resolvedTemplateId: ResumeTemplateId = isFreeCredit
-      ? 'minimalist-free'
-      : templateId;
-    // ─────────────────────────────────────────────────────────
-
     const resume = await this.resumesService.findOne(resumeId);
     const profile = await this.candidateProfilesService.getById(resume.candidateId);
 
@@ -66,8 +58,12 @@ export class PdfRendererService {
       throw new ForbiddenException('Você não tem permissão para gerar o PDF deste currículo.');
     }
 
+    this.ensureTemplateAllowedForPlan(templateId, resume.plan);
     const resumeData = this.mapResumeData(resume);
-    const html = this.rendererService.render(resumeData, resolvedTemplateId);
+    const rawHtml = this.rendererService.render(resumeData, templateId);
+    const html = resume.hasApplinSeal
+      ? this.injectApplinDemoSeal(rawHtml)
+      : rawHtml;
     const pdfBuffer = await this.gotenbergPdfService.generatePdfFromHtml(
       html,
       resume.candidateId,
@@ -98,11 +94,6 @@ export class PdfRendererService {
     templateId: ResumeTemplateId = 'harvard',
     expiresInSeconds?: number,
   ): Promise<GeneratedResumePdfResult> {
-    const isFreeCredit = await this.usersService.checkAndMarkFreeCredit(userId);
-    const resolvedTemplateId: ResumeTemplateId = isFreeCredit
-      ? 'minimalist-free'
-      : templateId;
-
     const resume = await this.resumesService.findOne(resumeId);
     const profile = await this.candidateProfilesService.getById(resume.candidateId);
 
@@ -114,8 +105,12 @@ export class PdfRendererService {
       throw new ForbiddenException('Você não tem permissão para gerar o PNG deste currículo.');
     }
 
+    this.ensureTemplateAllowedForPlan(templateId, resume.plan);
     const resumeData = this.mapResumeData(resume);
-    const html = this.rendererService.render(resumeData, resolvedTemplateId);
+    const rawHtml = this.rendererService.render(resumeData, templateId);
+    const html = resume.hasApplinSeal
+      ? this.injectApplinDemoSeal(rawHtml)
+      : rawHtml;
     const pngBuffer = await this.gotenbergPdfService.generatePngFromHtml(
       html,
       resume.candidateId,
@@ -174,6 +169,57 @@ export class PdfRendererService {
       htmlLang: labelLang,
       pdfLabels: pdfLabelsForLanguage(labelLang),
     };
+  }
+
+  private ensureTemplateAllowedForPlan(
+    templateId: ResumeTemplateId,
+    plan: ResumeEntity['plan'],
+  ): void {
+    if (plan === 'FREE' && templateId !== 'minimalist') {
+      throw new BadRequestException(
+        "Currículos FREE só podem ser renderizados com o template 'minimalist'.",
+      );
+    }
+
+    if (
+      plan === 'PREMIUM' &&
+      !['harvard', 'linkedin', 'modern', 'professional'].includes(templateId)
+    ) {
+      throw new BadRequestException(
+        "Currículos PREMIUM aceitam apenas templates 'harvard', 'linkedin', 'modern' e 'professional'.",
+      );
+    }
+  }
+
+  private injectApplinDemoSeal(html: string): string {
+    const sealStyles = `
+<style id="applin-demo-seal-style">
+  .applin-demo-seal {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 9999;
+    border: 1px solid #b91c1c;
+    color: #b91c1c;
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+</style>`;
+    const sealHtml =
+      '<div class="applin-demo-seal">Applin Selo de Demonstracao</div>';
+
+    const withStyles = html.includes('</head>')
+      ? html.replace('</head>', `${sealStyles}\n</head>`)
+      : `${sealStyles}\n${html}`;
+
+    return withStyles.includes('</body>')
+      ? withStyles.replace('</body>', `${sealHtml}\n</body>`)
+      : `${withStyles}\n${sealHtml}`;
   }
 
   private resolveLabelLanguage(

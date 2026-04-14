@@ -11,6 +11,7 @@ import {
   GetCommand,
   PutCommand,
   QueryCommand,
+  TransactWriteCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
 import {
@@ -23,7 +24,12 @@ import { UsersService } from '../users/users.service';
 import { CreateResumeDto } from './dto/create-resume.dto';
 import { GenerateResumeDto } from './dto/generate-resume.dto';
 import { UpdateResumeDto } from './dto/update-resume.dto';
-import { ResumeEntity } from './entities/resume.entity';
+import { ResumeEntity, ResumePlan } from './entities/resume.entity';
+
+interface CreateResumeInput extends CreateResumeDto {
+  plan?: ResumePlan;
+  hasApplinSeal?: boolean;
+}
 
 export interface GenerateAtsResumeResult {
   candidateId: string;
@@ -45,7 +51,7 @@ export class ResumesService {
     private readonly usersService: UsersService,
   ) {}
 
-  async create(dto: CreateResumeDto): Promise<ResumeEntity> {
+  async create(dto: CreateResumeInput): Promise<ResumeEntity> {
     const now = Date.now();
     const targetLanguage = dto.targetLanguage ?? 'pt';
     const data = finalizeResumeDataForPersistence(
@@ -55,6 +61,8 @@ export class ResumesService {
     const item: ResumeEntity = {
       id: uuidv4(),
       candidateId: dto.candidateId,
+      plan: dto.plan ?? 'PREMIUM',
+      hasApplinSeal: dto.hasApplinSeal ?? false,
       data,
       jobDescription: dto.jobDescription,
       targetLanguage,
@@ -134,11 +142,16 @@ export class ResumesService {
         targetLanguage: dto.targetLanguage,
       });
 
+      const isWelcomeResume = await this.usersService.checkAndMarkFreeCredit(
+        authUserId,
+      );
       const resume = await this.create({
         candidateId: profile.id,
         data: optimized.resumeData as unknown as Record<string, unknown>,
         jobDescription: normalizedJobDescription,
         targetLanguage: dto.targetLanguage,
+        plan: isWelcomeResume ? 'FREE' : 'PREMIUM',
+        hasApplinSeal: isWelcomeResume,
       });
       resumeId = resume.id;
 
@@ -270,5 +283,82 @@ export class ResumesService {
     }
 
     return this.attachGeneratedPdf(resumes[0].id, pdfKey);
+  }
+
+  async unlockResume(resumeId: string, authUserId: string): Promise<ResumeEntity> {
+    const resume = await this.findOne(resumeId);
+    const profile = await this.candidateProfilesService.getById(resume.candidateId);
+
+    if (!profile) {
+      throw new NotFoundException('Candidate profile not found');
+    }
+
+    if (profile.userId !== authUserId) {
+      throw new ForbiddenException('Not allowed to unlock this resume');
+    }
+
+    if (resume.plan === 'PREMIUM' && !resume.hasApplinSeal) {
+      return resume;
+    }
+
+    const now = Date.now();
+    const updatedResume: ResumeEntity = {
+      ...resume,
+      plan: 'PREMIUM',
+      hasApplinSeal: false,
+      updatedAt: now,
+    };
+
+    try {
+      await this.dynamoClient.send(
+        new TransactWriteCommand({
+          TransactItems: [
+            {
+              Update: {
+                TableName: process.env.TABLE_USERS ?? 'Users',
+                Key: { id: authUserId },
+                ConditionExpression:
+                  'attribute_exists(id) AND attribute_exists(credits) AND credits >= :one',
+                UpdateExpression: 'SET credits = credits - :one',
+                ExpressionAttributeValues: {
+                  ':one': 1,
+                },
+              },
+            },
+            {
+              Update: {
+                TableName: this.tableName,
+                Key: { id: resumeId },
+                ConditionExpression: 'attribute_exists(id)',
+                UpdateExpression:
+                  'SET #plan = :premium, hasApplinSeal = :sealOff, updatedAt = :updatedAt',
+                ExpressionAttributeNames: {
+                  '#plan': 'plan',
+                },
+                ExpressionAttributeValues: {
+                  ':premium': 'PREMIUM',
+                  ':sealOff': false,
+                  ':updatedAt': now,
+                },
+              },
+            },
+          ],
+        }),
+      );
+    } catch (error: unknown) {
+      const isConditionError =
+        typeof error === 'object' &&
+        error !== null &&
+        'name' in error &&
+        (error as { name: string }).name === 'TransactionCanceledException';
+      if (isConditionError) {
+        throw new BadRequestException(
+          'Saldo insuficiente de Applin Coins para desbloquear o currículo.',
+        );
+      }
+      throw error;
+    }
+
+    return updatedResume;
   }
 }

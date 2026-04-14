@@ -435,7 +435,9 @@ export class UsersService {
     return result.Item as UserRecord;
   }
 
-  async getCredits(userId: string): Promise<{ credits: number }> {
+  async getCredits(
+    userId: string,
+  ): Promise<{ credits: number }> {
     const result = await this.dynamoClient.send(
       new GetCommand({
         TableName: this.tableName,
@@ -461,4 +463,5 @@ export class UsersService {
       role: user.role ?? UserRole.USER,
     };
   }
+
 }

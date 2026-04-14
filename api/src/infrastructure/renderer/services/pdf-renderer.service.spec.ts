@@ -1,4 +1,8 @@
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { S3Service } from '../../aws/s3/s3.service';
 import { CandidateProfilesService } from '../../../core/candidate-profiles/candidate-profiles.service';
@@ -6,7 +10,6 @@ import { ResumesService } from '../../../core/resumes/resumes.service';
 import { GotenbergPdfService } from './gotenberg-pdf.service';
 import { TemplateRendererService } from './template-renderer.service';
 import { PdfRendererService } from './pdf-renderer.service';
-import { UsersService } from '../../../core/users/users.service';
 
 describe('PdfRendererService', () => {
   let service: PdfRendererService;
@@ -28,9 +31,6 @@ describe('PdfRendererService', () => {
     uploadBufferWithKey: jest.fn(),
     getPresignedDownloadUrl: jest.fn(),
   };
-  const usersService = {
-    checkAndMarkFreeCredit: jest.fn(),
-  };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -42,7 +42,6 @@ describe('PdfRendererService', () => {
         { provide: TemplateRendererService, useValue: rendererService },
         { provide: GotenbergPdfService, useValue: gotenbergPdfService },
         { provide: S3Service, useValue: s3Service },
-        { provide: UsersService, useValue: usersService },
       ],
     }).compile();
 
@@ -53,6 +52,8 @@ describe('PdfRendererService', () => {
     resumesService.findOne.mockResolvedValue({
       id: 'resume-1',
       candidateId: 'candidate-1',
+      plan: 'PREMIUM',
+      hasApplinSeal: false,
       data: {
         name: 'John',
         title: 'Engineer',
@@ -83,8 +84,6 @@ describe('PdfRendererService', () => {
     });
     s3Service.getPresignedDownloadUrl.mockResolvedValue('https://signed-url');
     resumesService.attachGeneratedPdf.mockResolvedValue(undefined);
-    usersService.checkAndMarkFreeCredit.mockResolvedValue(false);
-
     const result = await service.generateFromResume('resume-1', 'user-1', 'harvard', 1200);
 
     expect(rendererService.render).toHaveBeenCalledTimes(1);
@@ -111,6 +110,8 @@ describe('PdfRendererService', () => {
     resumesService.findOne.mockResolvedValue({
       id: 'resume-1',
       candidateId: 'candidate-1',
+      plan: 'PREMIUM',
+      hasApplinSeal: false,
       data: {},
     });
     candidateProfilesService.getById.mockResolvedValue(null);
@@ -124,6 +125,8 @@ describe('PdfRendererService', () => {
     resumesService.findOne.mockResolvedValue({
       id: 'resume-1',
       candidateId: 'candidate-1',
+      plan: 'PREMIUM',
+      hasApplinSeal: false,
       data: {},
     });
     candidateProfilesService.getById.mockResolvedValue({
@@ -140,6 +143,8 @@ describe('PdfRendererService', () => {
     resumesService.findOne.mockResolvedValue({
       id: 'resume-1',
       candidateId: 'candidate-1',
+      plan: 'PREMIUM',
+      hasApplinSeal: false,
       data: {
         name: 'Genildo B.',
         summary: 'Summary text',
@@ -190,8 +195,6 @@ describe('PdfRendererService', () => {
     });
     s3Service.getPresignedDownloadUrl.mockResolvedValue('https://signed');
     resumesService.attachGeneratedPdf.mockResolvedValue(undefined);
-    usersService.checkAndMarkFreeCredit.mockResolvedValue(false);
-
     await service.generateFromResume('resume-1', 'user-1');
 
     const rendered = rendererService.render.mock.calls[0][0];
@@ -207,6 +210,8 @@ describe('PdfRendererService', () => {
     resumesService.findOne.mockResolvedValue({
       id: 'resume-1',
       candidateId: 'candidate-1',
+      plan: 'PREMIUM',
+      hasApplinSeal: false,
       data: {
         name: 'John',
         title: 'Engineer',
@@ -233,10 +238,30 @@ describe('PdfRendererService', () => {
     gotenbergPdfService.generatePdfFromHtml.mockRejectedValue(
       new Error('gotenberg down'),
     );
-    usersService.checkAndMarkFreeCredit.mockResolvedValue(false);
-
     await expect(service.generateFromResume('resume-1', 'user-1')).rejects.toThrow(
       'gotenberg down',
+    );
+  });
+
+  it('blocks premium templates when resume plan is FREE', async () => {
+    resumesService.findOne.mockResolvedValue({
+      id: 'resume-1',
+      candidateId: 'candidate-1',
+      plan: 'FREE',
+      hasApplinSeal: true,
+      data: {},
+    });
+    candidateProfilesService.getById.mockResolvedValue({
+      id: 'candidate-1',
+      userId: 'user-1',
+    });
+
+    await expect(
+      service.generateFromResume('resume-1', 'user-1', 'harvard'),
+    ).rejects.toThrow(
+      new BadRequestException(
+        "Currículos FREE só podem ser renderizados com o template 'minimalist'.",
+      ),
     );
   });
 });
