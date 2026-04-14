@@ -73,25 +73,45 @@ export class BillingService {
     const preference = new Preference(this.mpClient);
     const returnUrls = this.resolveCheckoutReturnUrls();
 
-    const created = await preference.create({
-      body: {
-        external_reference: userId,
-        auto_return: 'approved',
-        back_urls: returnUrls,
-        metadata: {
-          packageId,
-          credits: pkg.credits,
-        },
-        items: [
-          {
-            id: packageId,
-            title: pkg.title,
-            unit_price: pkg.price,
-            quantity: 1,
+    let created: Awaited<ReturnType<typeof preference.create>>;
+    try {
+      created = await preference.create({
+        body: {
+          external_reference: userId,
+          auto_return: returnUrls.success.includes('localhost') ? undefined : 'approved',
+          back_urls: returnUrls,
+          metadata: {
+            packageId,
+            credits: pkg.credits,
           },
-        ],
-      },
-    });
+          items: [
+            {
+              id: packageId,
+              title: pkg.title,
+              unit_price: pkg.price,
+              quantity: 1,
+            },
+          ],
+        },
+      });
+    } catch (err: any) {
+      console.error('==== MERCADO PAGO RAW ERROR START ====');
+      console.error(err);
+      if (err?.cause) console.error('CAUSE:', err.cause);
+      if (err?.response) console.error('RESPONSE:', err.response);
+      console.error('==== MERCADO PAGO RAW ERROR END ====');
+
+      const message = err?.message || String(err);
+      this.logger.error(
+        JSON.stringify({
+          event: 'MERCADO_PAGO_PREFERENCE_ERROR',
+          message,
+        }),
+      );
+      throw new InternalServerErrorException(
+        `Mercado Pago error: ${message}`,
+      );
+    }
 
     const initPoint = created.init_point;
     const preferenceId = created.id;
