@@ -123,4 +123,48 @@ describe('BillingController (e2e)', () => {
       }),
     );
   });
+
+  it('POST /billing/webhook com query-only sem body não quebra', async () => {
+    billingServiceMock.handleWebhookNotification.mockResolvedValue({
+      received: true,
+      credited: false,
+    });
+
+    const response = await request(app.getHttpServer())
+      .post('/billing/webhook?type=payment&id=123')
+      .expect(200);
+
+    expect(response.body).toEqual({
+      received: true,
+      credited: false,
+    });
+    expect(billingServiceMock.handleWebhookNotification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'payment',
+        data: { id: '123' },
+      }),
+    );
+  });
+
+  it('POST /billing/webhook aceita data.id via query params', async () => {
+    billingServiceMock.handleWebhookNotification.mockResolvedValue({
+      received: true,
+      credited: false,
+    });
+
+    const response = await request(app.getHttpServer())
+      .post('/billing/webhook?type=payment&data.id=456')
+      .expect(200);
+
+    expect(response.body).toEqual({
+      received: true,
+      credited: false,
+    });
+    expect(billingServiceMock.handleWebhookNotification).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'payment',
+        data: { id: '456' },
+      }),
+    );
+  });
 });

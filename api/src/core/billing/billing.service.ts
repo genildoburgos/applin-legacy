@@ -81,6 +81,7 @@ export class BillingService {
     const pkg = this.resolvePackage(packageId);
     const preference = new Preference(this.mpClient);
     const returnUrls = this.resolveCheckoutReturnUrls();
+    const notificationUrl = this.resolveNotificationUrl();
 
     let created: Awaited<ReturnType<typeof preference.create>>;
     try {
@@ -89,7 +90,7 @@ export class BillingService {
           external_reference: userId,
           auto_return: returnUrls.success.includes('localhost') ? undefined : 'approved',
           back_urls: returnUrls,
-          notification_url: this.resolveNotificationUrl(),
+          notification_url: notificationUrl,
           metadata: {
             packageId,
             credits: pkg.credits,
@@ -105,17 +106,12 @@ export class BillingService {
         },
       });
     } catch (err: any) {
-      console.error('==== MERCADO PAGO RAW ERROR START ====');
-      console.error(err);
-      if (err?.cause) console.error('CAUSE:', err.cause);
-      if (err?.response) console.error('RESPONSE:', err.response);
-      console.error('==== MERCADO PAGO RAW ERROR END ====');
-
       const message = err?.message || String(err);
       this.logger.error(
         JSON.stringify({
           event: 'MERCADO_PAGO_PREFERENCE_ERROR',
           message,
+          details: this.serializeUnknownError(err),
         }),
       );
       throw new InternalServerErrorException(
@@ -125,6 +121,7 @@ export class BillingService {
 
     const initPoint = created.init_point;
     const preferenceId = created.id;
+
     if (!initPoint || !preferenceId) {
       throw new InternalServerErrorException(
         'Failed to create Mercado Pago checkout preference',
@@ -175,9 +172,24 @@ export class BillingService {
     }
 
     const paymentClient = new Payment(this.mpClient);
-    const paymentDataRaw = (await paymentClient.get({
-      id: payload.data.id,
-    })) as PaymentResult;
+    let paymentDataRaw: PaymentResult;
+    try {
+      paymentDataRaw = (await paymentClient.get({
+        id: payload.data.id,
+      })) as PaymentResult;
+    } catch (error: unknown) {
+      const serializedError = this.serializeUnknownError(error);
+      this.logger.warn(
+        JSON.stringify({
+          event: 'BILLING_WEBHOOK_PAYMENT_FETCH_FAILED',
+          requestId: payload.requestId,
+          paymentId: payload.data.id,
+          error: serializedError,
+        }),
+      );
+
+      return { received: true, credited: false };
+    }
 
     if (paymentDataRaw.status !== 'approved') {
       return { received: true, credited: false };
@@ -200,6 +212,7 @@ export class BillingService {
       paymentDataRaw.metadata,
       paymentDataRaw.additional_info,
     );
+
     if (!credits || credits <= 0) {
       this.logger.warn(
         JSON.stringify({
@@ -218,6 +231,7 @@ export class BillingService {
       requestId: payload.requestId,
       status: 'PROCESSING',
     });
+
     if (!inserted) {
       return { received: true, credited: false, duplicate: true };
     }
@@ -409,5 +423,22 @@ export class BillingService {
         },
       }),
     );
+  }
+
+  private serializeUnknownError(error: unknown): string {
+    if (error instanceof Error) {
+      return error.message;
+    }
+    if (typeof error === 'string') {
+      return error;
+    }
+    if (typeof error === 'object' && error !== null) {
+      try {
+        return JSON.stringify(error);
+      } catch {
+        return '[unserializable_object_error]';
+      }
+    }
+    return String(error);
   }
 }

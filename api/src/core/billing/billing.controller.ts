@@ -31,7 +31,10 @@ export class BillingController {
   @ApiResponse({ status: 201, description: 'Checkout preference criada' })
   async checkout(@Req() req: Request, @Body() dto: CreateCheckoutDto) {
     const authUser = req.user as { id: string };
-    return this.billingService.createCheckoutPreference(authUser.id, dto.packageId);
+    return this.billingService.createCheckoutPreference(
+      authUser.id,
+      dto.packageId,
+    );
   }
 
   @Public()
@@ -44,6 +47,9 @@ export class BillingController {
     @Body() body: Record<string, unknown>,
     @Query() query: Record<string, string | string[] | undefined>,
   ) {
+    const normalizedBody = body ?? {};
+    const normalizedQuery = query ?? {};
+
     const headerValue = req.headers['x-request-id'];
     const requestId =
       typeof headerValue === 'string'
@@ -52,11 +58,15 @@ export class BillingController {
           ? headerValue[0]
           : undefined;
 
-    const typeFromBody = this.pickString(body.type);
-    const idFromBodyData = this.pickNestedString(body.data, 'id');
-    const idFromBody = this.pickString(body.id);
-    const typeFromQuery = this.pickString(query.type) ?? this.pickString(query.topic);
-    const idFromQuery = this.pickString(query.id);
+    const typeFromBody = this.pickString(normalizedBody.type);
+    const idFromBodyData = this.pickNestedString(normalizedBody.data, 'id');
+    const idFromBody = this.pickString(normalizedBody.id);
+    const typeFromQuery =
+      this.pickString(normalizedQuery.type) ??
+      this.pickString(normalizedQuery.topic);
+    const idFromQuery =
+      this.pickString(normalizedQuery.id) ??
+      this.pickString(normalizedQuery['data.id']);
 
     const type = typeFromBody ?? typeFromQuery ?? '';
     const paymentId = idFromBodyData ?? idFromBody ?? idFromQuery ?? '';
