@@ -8,18 +8,17 @@ import {
     ResumeLanguage,
     ResumeProject,
     ResumeSkillGroup,
-    type ResumeTemplateId,
-} from '../types/pdf-renderer.types';
-import { ITemplateStrategy } from './interface/template-strategy.interface';
+} from '../../types/pdf-renderer.types';
+import { ITemplateStrategy } from '../template-strategy.interface';
 
-interface MinimalistProjectView {
+interface HarvardProjectView {
     title: string;
     stack: string;
     bullets: string[];
     links: Array<{ label: string; url: string }>;
 }
 
-interface MinimalistExperienceView {
+interface HarvardExperienceView {
     role: string;
     company: string;
     location: string;
@@ -28,7 +27,7 @@ interface MinimalistExperienceView {
     achievements: string[];
 }
 
-interface MinimalistEducationView {
+interface HarvardEducationView {
     degree: string;
     institution: string;
     description: string;
@@ -37,38 +36,36 @@ interface MinimalistEducationView {
     endDate: string;
 }
 
-interface MinimalistCertificationView {
+interface HarvardCertificationView {
     name: string;
     issuer: string;
     date: string;
 }
 
-interface MinimalistContactSegment {
+interface HarvardContactSegment {
     display: string;
     href?: string;
     openInNewTab?: boolean;
 }
 
-export interface MinimalistResumeView {
+interface HarvardResumeView {
     htmlLang: string;
     name: string;
     title: string;
     labels: PdfSectionLabels;
-    contactSegments: MinimalistContactSegment[];
+    contactSegments: HarvardContactSegment[];
     summary: string;
-    experience: MinimalistExperienceView[];
-    education: MinimalistEducationView[];
-    certifications: MinimalistCertificationView[];
+    experience: HarvardExperienceView[];
+    education: HarvardEducationView[];
+    certifications: HarvardCertificationView[];
     skills: string[];
-    projects: MinimalistProjectView[];
+    projects: HarvardProjectView[];
     languages: ResumeLanguage[];
 }
 
 @Injectable()
-export class MinimalistStrategy implements ITemplateStrategy {
-    readonly templateId: ResumeTemplateId = 'minimalist';
-
-    buildView(data: ResumeData): MinimalistResumeView {
+export class HarvardStrategy implements ITemplateStrategy {
+    buildView(data: ResumeData): HarvardResumeView {
         return {
             htmlLang: data.htmlLang.trim() || 'pt',
             name: data.name.trim(),
@@ -85,8 +82,8 @@ export class MinimalistStrategy implements ITemplateStrategy {
         };
     }
 
-    private buildContactSegments(data: ResumeData): MinimalistContactSegment[] {
-        const segments: MinimalistContactSegment[] = [];
+    private buildContactSegments(data: ResumeData): HarvardContactSegment[] {
+        const segments: HarvardContactSegment[] = [];
         const email = data.email.trim();
         if (email) {
             segments.push({ display: email, href: `mailto:${email}` });
@@ -147,7 +144,7 @@ export class MinimalistStrategy implements ITemplateStrategy {
         return `https://${t}`;
     }
 
-    private mapExperience(items: ResumeExperience[]): MinimalistExperienceView[] {
+    private mapExperience(items: ResumeExperience[]): HarvardExperienceView[] {
         return items.map((item) => {
             let startDate = item.startDate.trim();
             let endDate = item.endDate.trim();
@@ -167,7 +164,7 @@ export class MinimalistStrategy implements ITemplateStrategy {
         });
     }
 
-    private mapEducation(items: ResumeEducation[]): MinimalistEducationView[] {
+    private mapEducation(items: ResumeEducation[]): HarvardEducationView[] {
         return items.map((item) => {
             let startDate = item.startDate.trim();
             let endDate = item.endDate.trim();
@@ -190,7 +187,7 @@ export class MinimalistStrategy implements ITemplateStrategy {
 
     private mapCertifications(
         items: ResumeCertification[],
-    ): MinimalistCertificationView[] {
+    ): HarvardCertificationView[] {
         return items.map((item) => ({
             name: item.name,
             issuer: item.issuer,
@@ -198,6 +195,11 @@ export class MinimalistStrategy implements ITemplateStrategy {
         }));
     }
 
+    /**
+     * Instituição em negrito; ênfase/notas em peso normal.
+     * - `institution` no JSON: sempre negrito; `subtitle` pode ter resto após " · ".
+     * - Só `subtitle`: se for curto = nome da escola; se for longo (sem instituição) = descrição (ex.: "Ênfase em...").
+     */
     private resolveEducationLines(item: ResumeEducation): {
         institution: string;
         description: string;
@@ -243,7 +245,7 @@ export class MinimalistStrategy implements ITemplateStrategy {
         return { institution: sub, description: '' };
     }
 
-    private mapProjects(projects: ResumeProject[]): MinimalistProjectView[] {
+    private mapProjects(projects: ResumeProject[]): HarvardProjectView[] {
         return projects.map((project) => ({
             title: project.title,
             stack: project.stack.map((s) => s.trim()).filter((s) => s.length > 0).join(', '),

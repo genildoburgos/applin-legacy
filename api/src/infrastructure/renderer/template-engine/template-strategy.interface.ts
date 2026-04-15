@@ -1,4 +1,4 @@
-import { ResumeData } from '../../types/pdf-renderer.types';
+import { ResumeData } from '../types/pdf-renderer.types';
 
 export interface ITemplateStrategy {
     /**

@@ -1,6 +1,6 @@
 import { HarvardStrategy } from './harvard.strategy';
 import { ProfessionalStrategy } from './professional.strategy';
-import { pdfLabelsForLanguage, type ResumeData } from '../types/pdf-renderer.types';
+import { pdfLabelsForLanguage, type ResumeData } from '../../types/pdf-renderer.types';
 
 function minimalResume(overrides: Partial<ResumeData> = {}): ResumeData {
   return {

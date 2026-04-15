@@ -1,5 +1,5 @@
 import { LinkedinStrategy } from './linkedin.strategy';
-import { pdfLabelsForLanguage, type ResumeData } from '../types/pdf-renderer.types';
+import { pdfLabelsForLanguage, type ResumeData } from '../../types/pdf-renderer.types';
 
 describe('LinkedinStrategy', () => {
   const base: ResumeData = {

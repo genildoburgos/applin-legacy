@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { ResumeData, type ResumeTemplateId } from '../types/pdf-renderer.types';
+import { ResumeData, type ResumeTemplateId } from '../../types/pdf-renderer.types';
 import { HarvardStrategy } from './harvard.strategy';
-import { ITemplateStrategy } from './interface/template-strategy.interface';
+import { ITemplateStrategy } from '../template-strategy.interface';
 
 @Injectable()
 export class ProfessionalStrategy implements ITemplateStrategy {

@@ -1,5 +1,5 @@
 import { ModernStrategy } from './modern.strategy';
-import { pdfLabelsForLanguage, type ResumeData } from '../types/pdf-renderer.types';
+import { pdfLabelsForLanguage, type ResumeData } from '../../types/pdf-renderer.types';
 
 function minimalResume(overrides: Partial<ResumeData> = {}): ResumeData {
     return {

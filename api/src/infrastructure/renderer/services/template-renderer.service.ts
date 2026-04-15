@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import Handlebars from 'handlebars';
 import { join } from 'path';
 import {
@@ -7,7 +7,7 @@ import {
     SUPPORTED_RESUME_TEMPLATE_IDS,
     type ResumeTemplateId,
 } from '../types/pdf-renderer.types';
-import { TemplateStrategyFactory } from '../strategies/template-strategy.factory';
+import { TemplateStrategyFactory } from '../template-engine/template-strategy.factory';
 
 @Injectable()
 export class TemplateRendererService {
@@ -27,11 +27,34 @@ export class TemplateRendererService {
 
     private getCompiledTemplate(templateId: ResumeTemplateId): Handlebars.TemplateDelegate {
         if (!this.compiledTemplates[templateId]) {
-            const templatePath = join(__dirname, '..', 'templates', `${templateId}.template.html`);
+            const templatePath = this.resolveTemplatePath(templateId);
             const source = readFileSync(templatePath, 'utf-8');
             this.compiledTemplates[templateId] = Handlebars.compile(source);
         }
         return this.compiledTemplates[templateId];
+    }
+
+    private resolveTemplatePath(templateId: ResumeTemplateId): string {
+        const templateFileName = `${templateId}.template.html`;
+        const preferredPath = join(
+            __dirname,
+            '..',
+            'template-engine',
+            'templates',
+            templateFileName,
+        );
+        if (existsSync(preferredPath)) {
+            return preferredPath;
+        }
+
+        const legacyPath = join(__dirname, '..', 'templates', templateFileName);
+        if (existsSync(legacyPath)) {
+            return legacyPath;
+        }
+
+        throw new Error(
+            `Template file not found for "${templateId}". Checked: ${preferredPath} and ${legacyPath}`,
+        );
     }
 
     private resolveTemplateId(templateId: ResumeTemplateId): ResumeTemplateId {

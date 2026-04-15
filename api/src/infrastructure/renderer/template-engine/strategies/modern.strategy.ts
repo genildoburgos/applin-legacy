@@ -9,8 +9,8 @@ import {
     ResumeProject,
     ResumeSkillGroup,
     type ResumeTemplateId,
-} from '../types/pdf-renderer.types';
-import { ITemplateStrategy } from './interface/template-strategy.interface';
+} from '../../types/pdf-renderer.types';
+import { ITemplateStrategy } from '../template-strategy.interface';
 
 interface ModernProjectView {
     title: string;

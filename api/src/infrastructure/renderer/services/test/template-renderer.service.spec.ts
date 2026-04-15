@@ -1,12 +1,12 @@
-import { TemplateRendererService } from './template-renderer.service';
-import { TemplateStrategyFactory } from '../strategies/template-strategy.factory';
-import { HarvardStrategy } from '../strategies/harvard.strategy';
-import { LinkedinStrategy } from '../strategies/linkedin.strategy';
-import { MinimalistStrategy } from '../strategies/minimalist.strategy';
-import { MinimalistFreeStrategy } from '../strategies/minimalist-free.strategy';
-import { ModernStrategy } from '../strategies/modern.strategy';
-import { ProfessionalStrategy } from '../strategies/professional.strategy';
-import { pdfLabelsForLanguage, type ResumeData } from '../types/pdf-renderer.types';
+import { TemplateRendererService } from '../template-renderer.service';
+import { TemplateStrategyFactory } from '../../template-engine/template-strategy.factory';
+import { HarvardStrategy } from '../../template-engine/strategies/harvard.strategy';
+import { LinkedinStrategy } from '../../template-engine/strategies/linkedin.strategy';
+import { MinimalistStrategy } from '../../template-engine/strategies/minimalist.strategy';
+import { MinimalistFreeStrategy } from '../../template-engine/strategies/minimalist-free.strategy';
+import { ModernStrategy } from '../../template-engine/strategies/modern.strategy';
+import { ProfessionalStrategy } from '../../template-engine/strategies/professional.strategy';
+import { pdfLabelsForLanguage, type ResumeData } from '../../types/pdf-renderer.types';
 
 describe('TemplateRendererService', () => {
   const base: ResumeData = {

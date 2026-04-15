@@ -9,17 +9,17 @@ import {
     ResumeProject,
     ResumeSkillGroup,
     type ResumeTemplateId,
-} from '../types/pdf-renderer.types';
-import { ITemplateStrategy } from './interface/template-strategy.interface';
+} from '../../types/pdf-renderer.types';
+import { ITemplateStrategy } from '../template-strategy.interface';
 
-interface MinimalistFreeProjectView {
+interface MinimalistProjectView {
     title: string;
     stack: string;
     bullets: string[];
     links: Array<{ label: string; url: string }>;
 }
 
-interface MinimalistFreeExperienceView {
+interface MinimalistExperienceView {
     role: string;
     company: string;
     location: string;
@@ -28,7 +28,7 @@ interface MinimalistFreeExperienceView {
     achievements: string[];
 }
 
-interface MinimalistFreeEducationView {
+interface MinimalistEducationView {
     degree: string;
     institution: string;
     description: string;
@@ -37,38 +37,38 @@ interface MinimalistFreeEducationView {
     endDate: string;
 }
 
-interface MinimalistFreeCertificationView {
+interface MinimalistCertificationView {
     name: string;
     issuer: string;
     date: string;
 }
 
-interface MinimalistFreeContactSegment {
+interface MinimalistContactSegment {
     display: string;
     href?: string;
     openInNewTab?: boolean;
 }
 
-export interface MinimalistFreeResumeView {
+export interface MinimalistResumeView {
     htmlLang: string;
     name: string;
     title: string;
     labels: PdfSectionLabels;
-    contactSegments: MinimalistFreeContactSegment[];
+    contactSegments: MinimalistContactSegment[];
     summary: string;
-    experience: MinimalistFreeExperienceView[];
-    education: MinimalistFreeEducationView[];
-    certifications: MinimalistFreeCertificationView[];
+    experience: MinimalistExperienceView[];
+    education: MinimalistEducationView[];
+    certifications: MinimalistCertificationView[];
     skills: string[];
-    projects: MinimalistFreeProjectView[];
+    projects: MinimalistProjectView[];
     languages: ResumeLanguage[];
 }
 
 @Injectable()
-export class MinimalistFreeStrategy implements ITemplateStrategy {
-    readonly templateId: ResumeTemplateId = 'minimalist-free';
+export class MinimalistStrategy implements ITemplateStrategy {
+    readonly templateId: ResumeTemplateId = 'minimalist';
 
-    buildView(data: ResumeData): MinimalistFreeResumeView {
+    buildView(data: ResumeData): MinimalistResumeView {
         return {
             htmlLang: data.htmlLang.trim() || 'pt',
             name: data.name.trim(),
@@ -85,14 +85,12 @@ export class MinimalistFreeStrategy implements ITemplateStrategy {
         };
     }
 
-    private buildContactSegments(data: ResumeData): MinimalistFreeContactSegment[] {
-        const segments: MinimalistFreeContactSegment[] = [];
-
+    private buildContactSegments(data: ResumeData): MinimalistContactSegment[] {
+        const segments: MinimalistContactSegment[] = [];
         const email = data.email.trim();
         if (email) {
             segments.push({ display: email, href: `mailto:${email}` });
         }
-
         const phoneDisplay = data.phone_display.trim();
         const phoneE164 = data.phone_e164.trim();
         if (phoneDisplay) {
@@ -104,12 +102,10 @@ export class MinimalistFreeStrategy implements ITemplateStrategy {
         } else if (phoneE164) {
             segments.push({ display: phoneE164, href: `tel:${phoneE164}` });
         }
-
         const location = data.location.trim();
         if (location) {
             segments.push({ display: location });
         }
-
         const linkedin = data.linkedin_url.trim();
         if (linkedin) {
             const href = this.ensureHttpUrl(linkedin);
@@ -119,7 +115,6 @@ export class MinimalistFreeStrategy implements ITemplateStrategy {
                 openInNewTab: true,
             });
         }
-
         const github = data.github_url.trim();
         if (github) {
             const href = this.ensureHttpUrl(github);
@@ -129,7 +124,6 @@ export class MinimalistFreeStrategy implements ITemplateStrategy {
                 openInNewTab: true,
             });
         }
-
         const website = data.website_url.trim();
         if (website) {
             const href = this.ensureHttpUrl(website);
@@ -139,18 +133,21 @@ export class MinimalistFreeStrategy implements ITemplateStrategy {
                 openInNewTab: true,
             });
         }
-
         return segments;
     }
 
     private ensureHttpUrl(url: string): string {
         const t = url.trim();
-        if (!t) return t;
-        if (/^https?:\/\//i.test(t)) return t;
+        if (!t) {
+            return t;
+        }
+        if (/^https?:\/\//i.test(t)) {
+            return t;
+        }
         return `https://${t}`;
     }
 
-    private mapExperience(items: ResumeExperience[]): MinimalistFreeExperienceView[] {
+    private mapExperience(items: ResumeExperience[]): MinimalistExperienceView[] {
         return items.map((item) => {
             let startDate = item.startDate.trim();
             let endDate = item.endDate.trim();
@@ -170,7 +167,7 @@ export class MinimalistFreeStrategy implements ITemplateStrategy {
         });
     }
 
-    private mapEducation(items: ResumeEducation[]): MinimalistFreeEducationView[] {
+    private mapEducation(items: ResumeEducation[]): MinimalistEducationView[] {
         return items.map((item) => {
             let startDate = item.startDate.trim();
             let endDate = item.endDate.trim();
@@ -191,7 +188,9 @@ export class MinimalistFreeStrategy implements ITemplateStrategy {
         });
     }
 
-    private mapCertifications(items: ResumeCertification[]): MinimalistFreeCertificationView[] {
+    private mapCertifications(
+        items: ResumeCertification[],
+    ): MinimalistCertificationView[] {
         return items.map((item) => ({
             name: item.name,
             issuer: item.issuer,
@@ -216,9 +215,17 @@ export class MinimalistFreeStrategy implements ITemplateStrategy {
             return { institution: instField, description: desc };
         }
 
-        if (explicitDesc && sub) return { institution: sub, description: explicitDesc };
-        if (explicitDesc && !sub) return { institution: '', description: explicitDesc };
-        if (!sub) return { institution: '', description: '' };
+        if (explicitDesc && sub) {
+            return { institution: sub, description: explicitDesc };
+        }
+
+        if (explicitDesc && !sub) {
+            return { institution: '', description: explicitDesc };
+        }
+
+        if (!sub) {
+            return { institution: '', description: '' };
+        }
 
         if (sub.includes(sep)) {
             const idx = sub.indexOf(sep);
@@ -236,7 +243,7 @@ export class MinimalistFreeStrategy implements ITemplateStrategy {
         return { institution: sub, description: '' };
     }
 
-    private mapProjects(projects: ResumeProject[]): MinimalistFreeProjectView[] {
+    private mapProjects(projects: ResumeProject[]): MinimalistProjectView[] {
         return projects.map((project) => ({
             title: project.title,
             stack: project.stack.map((s) => s.trim()).filter((s) => s.length > 0).join(', '),
@@ -255,7 +262,9 @@ export class MinimalistFreeStrategy implements ITemplateStrategy {
             const items = group.items
                 .map((item) => item.trim())
                 .filter((item) => item.length > 0);
-            if (items.length === 0) continue;
+            if (items.length === 0) {
+                continue;
+            }
             if (!label) {
                 lines.push(...items);
             } else {
@@ -267,7 +276,9 @@ export class MinimalistFreeStrategy implements ITemplateStrategy {
 
     private splitDateRange(date: string): { start: string; end: string } {
         const trimmed = date.trim();
-        if (!trimmed) return { start: '', end: '' };
+        if (!trimmed) {
+            return { start: '', end: '' };
+        }
         const separators = [' — ', ' - ', ' – ', '–', '—'];
         for (const sep of separators) {
             const idx = trimmed.indexOf(sep);

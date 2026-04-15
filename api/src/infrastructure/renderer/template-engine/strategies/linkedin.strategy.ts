@@ -8,17 +8,18 @@ import {
     ResumeLanguage,
     ResumeProject,
     ResumeSkillGroup,
-} from '../types/pdf-renderer.types';
-import { ITemplateStrategy } from './interface/template-strategy.interface';
+    type ResumeTemplateId,
+} from '../../types/pdf-renderer.types';
+import { ITemplateStrategy } from '../template-strategy.interface';
 
-interface HarvardProjectView {
+interface LinkedinProjectView {
     title: string;
     stack: string;
     bullets: string[];
     links: Array<{ label: string; url: string }>;
 }
 
-interface HarvardExperienceView {
+interface LinkedinExperienceView {
     role: string;
     company: string;
     location: string;
@@ -27,7 +28,7 @@ interface HarvardExperienceView {
     achievements: string[];
 }
 
-interface HarvardEducationView {
+interface LinkedinEducationView {
     degree: string;
     institution: string;
     description: string;
@@ -36,77 +37,93 @@ interface HarvardEducationView {
     endDate: string;
 }
 
-interface HarvardCertificationView {
+interface LinkedinCertificationView {
     name: string;
     issuer: string;
     date: string;
 }
 
-interface HarvardContactSegment {
+interface LinkedinPrimaryContactPart {
+    emoji: string;
+    text: string;
+    href?: string;
+    openInNewTab?: boolean;
+}
+
+interface LinkedinSocialLink {
     display: string;
     href?: string;
     openInNewTab?: boolean;
 }
 
-interface HarvardResumeView {
+export interface LinkedinResumeView {
     htmlLang: string;
     name: string;
     title: string;
     labels: PdfSectionLabels;
-    contactSegments: HarvardContactSegment[];
+    primaryContactParts: LinkedinPrimaryContactPart[];
+    socialLinks: LinkedinSocialLink[];
     summary: string;
-    experience: HarvardExperienceView[];
-    education: HarvardEducationView[];
-    certifications: HarvardCertificationView[];
-    skills: string[];
-    projects: HarvardProjectView[];
+    experience: LinkedinExperienceView[];
+    education: LinkedinEducationView[];
+    certifications: LinkedinCertificationView[];
+    skillsInline: string;
+    projects: LinkedinProjectView[];
     languages: ResumeLanguage[];
 }
 
 @Injectable()
-export class HarvardStrategy implements ITemplateStrategy {
-    buildView(data: ResumeData): HarvardResumeView {
+export class LinkedinStrategy implements ITemplateStrategy {
+    readonly templateId: ResumeTemplateId = 'linkedin';
+
+    buildView(data: ResumeData): LinkedinResumeView {
         return {
             htmlLang: data.htmlLang.trim() || 'pt',
             name: data.name.trim(),
             title: data.title.trim(),
             labels: data.pdfLabels,
-            contactSegments: this.buildContactSegments(data),
+            primaryContactParts: this.buildPrimaryContactParts(data),
+            socialLinks: this.buildSocialLinks(data),
             summary: data.summary.trim(),
             experience: this.mapExperience(data.experience),
             education: this.mapEducation(data.education),
             certifications: this.mapCertifications(data.certifications),
-            skills: this.flattenSkills(data.skills),
+            skillsInline: this.flattenSkillsInline(data.skills),
             projects: this.mapProjects(data.projects),
             languages: data.languages,
         };
     }
 
-    private buildContactSegments(data: ResumeData): HarvardContactSegment[] {
-        const segments: HarvardContactSegment[] = [];
+    private buildPrimaryContactParts(data: ResumeData): LinkedinPrimaryContactPart[] {
+        const parts: LinkedinPrimaryContactPart[] = [];
+        const location = data.location.trim();
+        if (location) {
+            parts.push({ emoji: '📍', text: location });
+        }
         const email = data.email.trim();
         if (email) {
-            segments.push({ display: email, href: `mailto:${email}` });
+            parts.push({ emoji: '✉', text: email, href: `mailto:${email}` });
         }
         const phoneDisplay = data.phone_display.trim();
         const phoneE164 = data.phone_e164.trim();
         if (phoneDisplay) {
-            segments.push(
+            parts.push(
                 phoneE164
-                    ? { display: phoneDisplay, href: `tel:${phoneE164}` }
-                    : { display: phoneDisplay },
+                    ? { emoji: '📞', text: phoneDisplay, href: `tel:${phoneE164}` }
+                    : { emoji: '📞', text: phoneDisplay },
             );
         } else if (phoneE164) {
-            segments.push({ display: phoneE164, href: `tel:${phoneE164}` });
+            parts.push({ emoji: '📞', text: phoneE164, href: `tel:${phoneE164}` });
         }
-        const location = data.location.trim();
-        if (location) {
-            segments.push({ display: location });
-        }
+        return parts;
+    }
+
+    private buildSocialLinks(data: ResumeData): LinkedinSocialLink[] {
+        const links: LinkedinSocialLink[] = [];
         const linkedin = data.linkedin_url.trim();
         if (linkedin) {
             const href = this.ensureHttpUrl(linkedin);
-            segments.push({
+            links.push({
                 display: linkedin.replace(/^https?:\/\//i, ''),
                 href,
                 openInNewTab: true,
@@ -115,7 +132,7 @@ export class HarvardStrategy implements ITemplateStrategy {
         const github = data.github_url.trim();
         if (github) {
             const href = this.ensureHttpUrl(github);
-            segments.push({
+            links.push({
                 display: github.replace(/^https?:\/\//i, ''),
                 href,
                 openInNewTab: true,
@@ -124,13 +141,13 @@ export class HarvardStrategy implements ITemplateStrategy {
         const website = data.website_url.trim();
         if (website) {
             const href = this.ensureHttpUrl(website);
-            segments.push({
+            links.push({
                 display: website.replace(/^https?:\/\//i, ''),
                 href,
                 openInNewTab: true,
             });
         }
-        return segments;
+        return links;
     }
 
     private ensureHttpUrl(url: string): string {
@@ -144,7 +161,7 @@ export class HarvardStrategy implements ITemplateStrategy {
         return `https://${t}`;
     }
 
-    private mapExperience(items: ResumeExperience[]): HarvardExperienceView[] {
+    private mapExperience(items: ResumeExperience[]): LinkedinExperienceView[] {
         return items.map((item) => {
             let startDate = item.startDate.trim();
             let endDate = item.endDate.trim();
@@ -164,7 +181,7 @@ export class HarvardStrategy implements ITemplateStrategy {
         });
     }
 
-    private mapEducation(items: ResumeEducation[]): HarvardEducationView[] {
+    private mapEducation(items: ResumeEducation[]): LinkedinEducationView[] {
         return items.map((item) => {
             let startDate = item.startDate.trim();
             let endDate = item.endDate.trim();
@@ -187,7 +204,7 @@ export class HarvardStrategy implements ITemplateStrategy {
 
     private mapCertifications(
         items: ResumeCertification[],
-    ): HarvardCertificationView[] {
+    ): LinkedinCertificationView[] {
         return items.map((item) => ({
             name: item.name,
             issuer: item.issuer,
@@ -195,11 +212,6 @@ export class HarvardStrategy implements ITemplateStrategy {
         }));
     }
 
-    /**
-     * Instituição em negrito; ênfase/notas em peso normal.
-     * - `institution` no JSON: sempre negrito; `subtitle` pode ter resto após " · ".
-     * - Só `subtitle`: se for curto = nome da escola; se for longo (sem instituição) = descrição (ex.: "Ênfase em...").
-     */
     private resolveEducationLines(item: ResumeEducation): {
         institution: string;
         description: string;
@@ -245,7 +257,7 @@ export class HarvardStrategy implements ITemplateStrategy {
         return { institution: sub, description: '' };
     }
 
-    private mapProjects(projects: ResumeProject[]): HarvardProjectView[] {
+    private mapProjects(projects: ResumeProject[]): LinkedinProjectView[] {
         return projects.map((project) => ({
             title: project.title,
             stack: project.stack.map((s) => s.trim()).filter((s) => s.length > 0).join(', '),
@@ -257,7 +269,7 @@ export class HarvardStrategy implements ITemplateStrategy {
         }));
     }
 
-    private flattenSkills(skills: ResumeSkillGroup[]): string[] {
+    private flattenSkillsInline(skills: ResumeSkillGroup[]): string {
         const lines: string[] = [];
         for (const group of skills) {
             const label = group.group.trim();
@@ -273,7 +285,7 @@ export class HarvardStrategy implements ITemplateStrategy {
                 lines.push(`${label}: ${items.join(', ')}`);
             }
         }
-        return lines;
+        return lines.join(' · ');
     }
 
     private splitDateRange(date: string): { start: string; end: string } {

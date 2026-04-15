@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import type { ResumeTemplateId } from '../types/pdf-renderer.types';
-import { HarvardStrategy } from './harvard.strategy';
-import { LinkedinStrategy } from './linkedin.strategy';
-import { MinimalistStrategy } from './minimalist.strategy';
-import { MinimalistFreeStrategy } from './minimalist-free.strategy';
-import { ModernStrategy } from './modern.strategy';
-import { ProfessionalStrategy } from './professional.strategy';
-import { ITemplateStrategy } from './interface/template-strategy.interface';
+import { HarvardStrategy } from './strategies/harvard.strategy';
+import { LinkedinStrategy } from './strategies/linkedin.strategy';
+import { MinimalistStrategy } from './strategies/minimalist.strategy';
+import { MinimalistFreeStrategy } from './strategies/minimalist-free.strategy';
+import { ModernStrategy } from './strategies/modern.strategy';
+import { ProfessionalStrategy } from './strategies/professional.strategy';
+import { ITemplateStrategy } from './template-strategy.interface';
 
 @Injectable()
 export class TemplateStrategyFactory {

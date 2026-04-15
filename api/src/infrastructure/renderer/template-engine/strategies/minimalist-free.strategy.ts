@@ -9,17 +9,17 @@ import {
     ResumeProject,
     ResumeSkillGroup,
     type ResumeTemplateId,
-} from '../types/pdf-renderer.types';
-import { ITemplateStrategy } from './interface/template-strategy.interface';
+} from '../../types/pdf-renderer.types';
+import { ITemplateStrategy } from '../template-strategy.interface';
 
-interface LinkedinProjectView {
+interface MinimalistFreeProjectView {
     title: string;
     stack: string;
     bullets: string[];
     links: Array<{ label: string; url: string }>;
 }
 
-interface LinkedinExperienceView {
+interface MinimalistFreeExperienceView {
     role: string;
     company: string;
     location: string;
@@ -28,7 +28,7 @@ interface LinkedinExperienceView {
     achievements: string[];
 }
 
-interface LinkedinEducationView {
+interface MinimalistFreeEducationView {
     degree: string;
     institution: string;
     description: string;
@@ -37,131 +37,120 @@ interface LinkedinEducationView {
     endDate: string;
 }
 
-interface LinkedinCertificationView {
+interface MinimalistFreeCertificationView {
     name: string;
     issuer: string;
     date: string;
 }
 
-interface LinkedinPrimaryContactPart {
-    emoji: string;
-    text: string;
-    href?: string;
-    openInNewTab?: boolean;
-}
-
-interface LinkedinSocialLink {
+interface MinimalistFreeContactSegment {
     display: string;
     href?: string;
     openInNewTab?: boolean;
 }
 
-export interface LinkedinResumeView {
+export interface MinimalistFreeResumeView {
     htmlLang: string;
     name: string;
     title: string;
     labels: PdfSectionLabels;
-    primaryContactParts: LinkedinPrimaryContactPart[];
-    socialLinks: LinkedinSocialLink[];
+    contactSegments: MinimalistFreeContactSegment[];
     summary: string;
-    experience: LinkedinExperienceView[];
-    education: LinkedinEducationView[];
-    certifications: LinkedinCertificationView[];
-    skillsInline: string;
-    projects: LinkedinProjectView[];
+    experience: MinimalistFreeExperienceView[];
+    education: MinimalistFreeEducationView[];
+    certifications: MinimalistFreeCertificationView[];
+    skills: string[];
+    projects: MinimalistFreeProjectView[];
     languages: ResumeLanguage[];
 }
 
 @Injectable()
-export class LinkedinStrategy implements ITemplateStrategy {
-    readonly templateId: ResumeTemplateId = 'linkedin';
+export class MinimalistFreeStrategy implements ITemplateStrategy {
+    readonly templateId: ResumeTemplateId = 'minimalist-free';
 
-    buildView(data: ResumeData): LinkedinResumeView {
+    buildView(data: ResumeData): MinimalistFreeResumeView {
         return {
             htmlLang: data.htmlLang.trim() || 'pt',
             name: data.name.trim(),
             title: data.title.trim(),
             labels: data.pdfLabels,
-            primaryContactParts: this.buildPrimaryContactParts(data),
-            socialLinks: this.buildSocialLinks(data),
+            contactSegments: this.buildContactSegments(data),
             summary: data.summary.trim(),
             experience: this.mapExperience(data.experience),
             education: this.mapEducation(data.education),
             certifications: this.mapCertifications(data.certifications),
-            skillsInline: this.flattenSkillsInline(data.skills),
+            skills: this.flattenSkills(data.skills),
             projects: this.mapProjects(data.projects),
             languages: data.languages,
         };
     }
 
-    private buildPrimaryContactParts(data: ResumeData): LinkedinPrimaryContactPart[] {
-        const parts: LinkedinPrimaryContactPart[] = [];
-        const location = data.location.trim();
-        if (location) {
-            parts.push({ emoji: '📍', text: location });
-        }
+    private buildContactSegments(data: ResumeData): MinimalistFreeContactSegment[] {
+        const segments: MinimalistFreeContactSegment[] = [];
+
         const email = data.email.trim();
         if (email) {
-            parts.push({ emoji: '✉', text: email, href: `mailto:${email}` });
+            segments.push({ display: email, href: `mailto:${email}` });
         }
+
         const phoneDisplay = data.phone_display.trim();
         const phoneE164 = data.phone_e164.trim();
         if (phoneDisplay) {
-            parts.push(
+            segments.push(
                 phoneE164
-                    ? { emoji: '📞', text: phoneDisplay, href: `tel:${phoneE164}` }
-                    : { emoji: '📞', text: phoneDisplay },
+                    ? { display: phoneDisplay, href: `tel:${phoneE164}` }
+                    : { display: phoneDisplay },
             );
         } else if (phoneE164) {
-            parts.push({ emoji: '📞', text: phoneE164, href: `tel:${phoneE164}` });
+            segments.push({ display: phoneE164, href: `tel:${phoneE164}` });
         }
-        return parts;
-    }
 
-    private buildSocialLinks(data: ResumeData): LinkedinSocialLink[] {
-        const links: LinkedinSocialLink[] = [];
+        const location = data.location.trim();
+        if (location) {
+            segments.push({ display: location });
+        }
+
         const linkedin = data.linkedin_url.trim();
         if (linkedin) {
             const href = this.ensureHttpUrl(linkedin);
-            links.push({
+            segments.push({
                 display: linkedin.replace(/^https?:\/\//i, ''),
                 href,
                 openInNewTab: true,
             });
         }
+
         const github = data.github_url.trim();
         if (github) {
             const href = this.ensureHttpUrl(github);
-            links.push({
+            segments.push({
                 display: github.replace(/^https?:\/\//i, ''),
                 href,
                 openInNewTab: true,
             });
         }
+
         const website = data.website_url.trim();
         if (website) {
             const href = this.ensureHttpUrl(website);
-            links.push({
+            segments.push({
                 display: website.replace(/^https?:\/\//i, ''),
                 href,
                 openInNewTab: true,
             });
         }
-        return links;
+
+        return segments;
     }
 
     private ensureHttpUrl(url: string): string {
         const t = url.trim();
-        if (!t) {
-            return t;
-        }
-        if (/^https?:\/\//i.test(t)) {
-            return t;
-        }
+        if (!t) return t;
+        if (/^https?:\/\//i.test(t)) return t;
         return `https://${t}`;
     }
 
-    private mapExperience(items: ResumeExperience[]): LinkedinExperienceView[] {
+    private mapExperience(items: ResumeExperience[]): MinimalistFreeExperienceView[] {
         return items.map((item) => {
             let startDate = item.startDate.trim();
             let endDate = item.endDate.trim();
@@ -181,7 +170,7 @@ export class LinkedinStrategy implements ITemplateStrategy {
         });
     }
 
-    private mapEducation(items: ResumeEducation[]): LinkedinEducationView[] {
+    private mapEducation(items: ResumeEducation[]): MinimalistFreeEducationView[] {
         return items.map((item) => {
             let startDate = item.startDate.trim();
             let endDate = item.endDate.trim();
@@ -202,9 +191,7 @@ export class LinkedinStrategy implements ITemplateStrategy {
         });
     }
 
-    private mapCertifications(
-        items: ResumeCertification[],
-    ): LinkedinCertificationView[] {
+    private mapCertifications(items: ResumeCertification[]): MinimalistFreeCertificationView[] {
         return items.map((item) => ({
             name: item.name,
             issuer: item.issuer,
@@ -229,17 +216,9 @@ export class LinkedinStrategy implements ITemplateStrategy {
             return { institution: instField, description: desc };
         }
 
-        if (explicitDesc && sub) {
-            return { institution: sub, description: explicitDesc };
-        }
-
-        if (explicitDesc && !sub) {
-            return { institution: '', description: explicitDesc };
-        }
-
-        if (!sub) {
-            return { institution: '', description: '' };
-        }
+        if (explicitDesc && sub) return { institution: sub, description: explicitDesc };
+        if (explicitDesc && !sub) return { institution: '', description: explicitDesc };
+        if (!sub) return { institution: '', description: '' };
 
         if (sub.includes(sep)) {
             const idx = sub.indexOf(sep);
@@ -257,7 +236,7 @@ export class LinkedinStrategy implements ITemplateStrategy {
         return { institution: sub, description: '' };
     }
 
-    private mapProjects(projects: ResumeProject[]): LinkedinProjectView[] {
+    private mapProjects(projects: ResumeProject[]): MinimalistFreeProjectView[] {
         return projects.map((project) => ({
             title: project.title,
             stack: project.stack.map((s) => s.trim()).filter((s) => s.length > 0).join(', '),
@@ -269,30 +248,26 @@ export class LinkedinStrategy implements ITemplateStrategy {
         }));
     }
 
-    private flattenSkillsInline(skills: ResumeSkillGroup[]): string {
+    private flattenSkills(skills: ResumeSkillGroup[]): string[] {
         const lines: string[] = [];
         for (const group of skills) {
             const label = group.group.trim();
             const items = group.items
                 .map((item) => item.trim())
                 .filter((item) => item.length > 0);
-            if (items.length === 0) {
-                continue;
-            }
+            if (items.length === 0) continue;
             if (!label) {
                 lines.push(...items);
             } else {
                 lines.push(`${label}: ${items.join(', ')}`);
             }
         }
-        return lines.join(' · ');
+        return lines;
     }
 
     private splitDateRange(date: string): { start: string; end: string } {
         const trimmed = date.trim();
-        if (!trimmed) {
-            return { start: '', end: '' };
-        }
+        if (!trimmed) return { start: '', end: '' };
         const separators = [' — ', ' - ', ' – ', '–', '—'];
         for (const sep of separators) {
             const idx = trimmed.indexOf(sep);
