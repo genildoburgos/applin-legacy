@@ -6,7 +6,7 @@ import {
   QueryCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
-import { normalizeAtsResumeData } from '../../infrastructure/ai/resume-data-normalize';
+import { normalizeAtsResumeData } from '../../common/shared/resume-data-normalize';
 import { UpsertCandidateProfileDto } from './dto/upsert-candidate-profile.dto';
 import { CandidateProfileEntity } from './entities/candidate-profile.entity';
 

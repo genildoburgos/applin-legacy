@@ -7,7 +7,7 @@ import {
 } from '@aws-sdk/lib-dynamodb';
 import { HttpException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { OptimizationAgentService } from '../../../infrastructure/ai/optimization-agent.service';
+import { OptimizationAgentService } from '../../../infrastructure/ai/optimization-agent/optimization-agent.service';
 import { CandidateProfilesService } from '../../candidate-profiles/candidate-profiles.service';
 import {
   GenerateAtsResumeResult,

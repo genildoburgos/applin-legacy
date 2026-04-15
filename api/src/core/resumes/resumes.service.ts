@@ -18,8 +18,8 @@ import { v4 as uuidv4 } from 'uuid';
 import {
   finalizeResumeDataForPersistence,
   normalizeAtsResumeData,
-} from '../../infrastructure/ai/resume-data-normalize';
-import { OptimizationAgentService } from '../../infrastructure/ai/optimization-agent.service';
+} from '../../common/shared/resume-data-normalize';
+import { OptimizationAgentService } from '../../infrastructure/ai/optimization-agent/optimization-agent.service';
 import { CandidateProfilesService } from '../candidate-profiles/candidate-profiles.service';
 import { UsersService } from '../users/users.service';
 import { CreateResumeDto } from './dto/create-resume.dto';

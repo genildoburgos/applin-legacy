@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import {
   normalizeAtsResumeData,
-} from '../../ai/resume-data-normalize';
+} from '../../../common/shared/resume-data-normalize';
 import { S3Service } from '../../aws/s3/s3.service';
 import { CandidateProfilesService } from '../../../core/candidate-profiles/candidate-profiles.service';
 import { ResumeEntity } from '../../../core/resumes/entities/resume.entity';

@@ -3,8 +3,8 @@
  * Faz upgrade do schema legado (date única, title/subtitle, stack string) para o contrato atual.
  */
 
-import type { AtsResumeLang } from './extraction-agent/extract-cv.types';
-import { SUPPORTED_RESUME_TEMPLATE_IDS } from '../renderer/types/pdf-renderer.types';
+import type { AtsResumeLang } from '../../infrastructure/ai/extraction-agent/extract-cv.types';
+import { SUPPORTED_RESUME_TEMPLATE_IDS } from '../../infrastructure/renderer/types/pdf-renderer.types';
 
 function readString(source: Record<string, unknown>, key: string): string {
   const v = source[key];

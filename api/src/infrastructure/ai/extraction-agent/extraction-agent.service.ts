@@ -4,7 +4,7 @@ import type { AtsResumeData, ExtractCvInput, ExtractCvOutput } from './extract-c
 import {
   collectMissingAtsFieldHints,
   normalizeAtsResumeData,
-} from '../resume-data-normalize';
+} from '../../../common/shared/resume-data-normalize';
 
 /** Prompt do extrator Gemini — schema ATS Harvard (JSON plano no raiz). */
 const EXTRACTOR_SYSTEM_PROMPT = `Você é um extrator de currículos para ATS.

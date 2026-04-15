@@ -1,10 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { AtsResumeData } from './extraction-agent/extract-cv.types';
-import { AiGatewayService } from './ai-gateway.service';
+import type { AtsResumeData } from '../extraction-agent/extract-cv.types';
+import { AiGatewayService } from '../ai-gateway.service';
 import {
   collectMissingAtsFieldHints,
   normalizeAtsResumeData,
-} from './resume-data-normalize';
+} from '../../../common/shared/resume-data-normalize';
 
 /** Prompt do otimizador Gemini — mesmo schema ATS do extrator. */
 const OPTIMIZER_SYSTEM_PROMPT = `Você é um especialista em otimização de currículo para ATS.
