@@ -1,5 +1,11 @@
 import { api } from '../lib/api';
-import { Resume, CreateResumeDto, GenerateResumeDto } from '../types';
+import {
+  Resume,
+  CreateResumeDto,
+  GenerateResumeDto,
+  GenerateResumeFromFileDto,
+  GenerateResumeFromFileResponse,
+} from '../types';
 
 export const resumesService = {
   createResume: async (dto: CreateResumeDto): Promise<Resume> => {
@@ -9,6 +15,29 @@ export const resumesService = {
 
   generateResume: async (dto: GenerateResumeDto): Promise<Resume> => {
     const { data } = await api.post<Resume>('/resumes/generate', dto);
+    return data;
+  },
+
+  generateResumeFromFile: async (
+    dto: GenerateResumeFromFileDto,
+  ): Promise<GenerateResumeFromFileResponse> => {
+    const formData = new FormData();
+    if (dto.file) {
+      formData.append('file', dto.file);
+    }
+    if (dto.rawText?.trim()) {
+      formData.append('rawText', dto.rawText);
+    }
+    formData.append('jobDescription', dto.jobDescription);
+    formData.append('targetLanguage', dto.targetLanguage);
+
+    const { data } = await api.post<GenerateResumeFromFileResponse>(
+      '/resumes/generate-from-file',
+      formData,
+      {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      },
+    );
     return data;
   },
 

@@ -48,12 +48,17 @@ export interface UpsertCandidateProfileDto {
   masterData: ResumeData;
 }
 
-export interface UploadPdfResponse {
-  message: string;
+export interface GenerateResumeFromFileDto {
+  file?: File;
+  rawText?: string;
+  jobDescription: string;
+  targetLanguage: 'pt' | 'en' | 'es';
+}
+
+export interface GenerateResumeFromFileResponse {
   candidateId: string;
-  status: string;
+  resumeId: string;
   warnings?: string[];
-  extractionMessage?: string;
 }
 
 // --- Resumes ---

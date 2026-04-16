@@ -30,9 +30,8 @@ export class DashboardService {
 
   private sanitizeCandidateProfile(
     profile: CandidateProfileEntity,
-  ): Omit<CandidateProfileEntity, 'originalPdfKey' | 'originalPdfUrl'> {
-    const { originalPdfKey, originalPdfUrl, ...safeProfile } = profile;
-    return safeProfile;
+  ): CandidateProfileEntity {
+    return profile;
   }
 
   private sanitizeResume(

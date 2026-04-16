@@ -24,8 +24,8 @@ Além disso, `ThrottlerGuard` é aplicado globalmente.
 |---|---|
 | Auth | `POST /auth/login`, `GET /auth/me` |
 | Users | `POST /users`, `PATCH /users/me`, `GET /users` (admin) |
-| Candidate Profile | `GET /candidate-profile`, `PATCH /candidate-profile`, `POST /candidate-profile/upload` |
-| Resumes | `POST /resumes`, `POST /resumes/generate`, `POST /resumes/:id/generate-pdf`, `GET /resumes/:id` |
+| Candidate Profile | `GET /candidate-profile`, `PATCH /candidate-profile` |
+| Resumes | `POST /resumes`, `POST /resumes/generate`, `POST /resumes/generate-from-file`, `POST /resumes/:id/generate-pdf`, `GET /resumes/:id` |
 | Files | `GET /files/:id/presigned-url` |
 | Dashboard | `GET /dashboard` |
 
@@ -40,7 +40,7 @@ Além disso, `ThrottlerGuard` é aplicado globalmente.
 - Autenticação JWT + `AuthGuard`
 - RBAC com `RolesGuard` para rotas administrativas
 - Rate limit global e limites específicos em endpoints sensíveis
-- Upload de PDF com validação de MIME, tamanho e assinatura binária
+- Upload de arquivo no fluxo de geração (`POST /resumes/generate-from-file`) com validação de MIME e tamanho
 - CORS por allowlist (`CORS_ORIGINS`)
 - Logs e filtro global de exceções
 

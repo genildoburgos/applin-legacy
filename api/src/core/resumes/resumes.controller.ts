@@ -11,6 +11,11 @@ import {
   Post,
   Req,
   UseGuards,
+  UseInterceptors,
+  UploadedFile,
+  BadRequestException,
+  MaxFileSizeValidator,
+  ParseFilePipe,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -18,12 +23,16 @@ import {
   ApiParam,
   ApiResponse,
   ApiTags,
+  ApiConsumes,
+  ApiBody,
 } from '@nestjs/swagger';
+import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request } from 'express';
 import { AuthGuard } from '../auth/guard/auth.guard';
 import { CandidateProfilesService } from '../candidate-profiles/candidate-profiles.service';
 import { CreateResumeDto } from './dto/create-resume.dto';
 import { GenerateResumeDto } from './dto/generate-resume.dto';
+import { GenerateResumeFromFileDto } from './dto/generate-resume-from-file.dto';
 import { UpdateResumeDto } from './dto/update-resume.dto';
 import { ResumesService } from './resumes.service';
 import { ResumeEntity } from './entities/resume.entity';
@@ -175,6 +184,62 @@ export class ResumesController {
           ? headerValue[0]
           : undefined;
     return this.resumesService.createAtsResume(authUser.id, dto, requestId);
+  }
+
+  @Post('generate-from-file')
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiOperation({
+    summary: 'Gerar resumo completo (arquivo/texto → extração → geração)',
+    description:
+      'Fluxo único: upload PDF/DOCX ou texto copiado, descrição de vaga, idioma. Extrai via IA automaticamente, atualiza perfil e gera resumo pronto em um só clique. Consome 1 crédito.',
+  })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: { type: 'string', format: 'binary', description: 'PDF ou DOCX (até 5MB) - opcional se rawText for fornecido' },
+        rawText: { type: 'string', description: 'Texto copiado do currículo - opcional se file for fornecido' },
+        jobDescription: { type: 'string', description: 'Descrição da vaga' },
+        targetLanguage: { type: 'string', enum: ['pt', 'en', 'es'], description: 'Idioma alvo' },
+      },
+      required: ['jobDescription', 'targetLanguage'],
+    },
+  })
+  @ApiResponse({ status: 201, description: 'Resume generated from file' })
+  async generateFromFile(
+    @Req() req: Request,
+    @UploadedFile(
+      new ParseFilePipe({
+        validators: [new MaxFileSizeValidator({ maxSize: 1024 * 1024 * 5 })],
+        fileIsRequired: false,
+      }),
+    )
+    file: Express.Multer.File | undefined,
+    @Body() body: any,
+  ) {
+    const authUser = req.user as { id: string };
+    const headerValue = req.headers['x-request-id'];
+    const requestId =
+      typeof headerValue === 'string'
+        ? headerValue
+        : Array.isArray(headerValue)
+          ? headerValue[0]
+          : undefined;
+
+    const jobDescription = body.jobDescription as string;
+    const targetLanguage = body.targetLanguage as 'pt' | 'en' | 'es';
+    const rawText = body.rawText as string | undefined;
+
+    return this.resumesService.generateResumeFromFileOrText(
+      authUser.id,
+      file?.buffer,
+      file?.mimetype,
+      rawText,
+      jobDescription,
+      targetLanguage,
+      requestId,
+    );
   }
 
   @Patch(':resumeId/unlock')

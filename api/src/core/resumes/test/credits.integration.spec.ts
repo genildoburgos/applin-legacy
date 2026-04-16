@@ -8,6 +8,9 @@ import {
 import { HttpException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { OptimizationAgentService } from '../../../infrastructure/ai/optimization-agent/optimization-agent.service';
+import { ResumeParserService } from '../../../infrastructure/renderer/services/resume-parser.service';
+import { ExtractionAgentService } from '../../../infrastructure/ai/extraction-agent/extraction-agent.service';
+import { S3Service } from '../../../infrastructure/aws/s3/s3.service';
 import { CandidateProfilesService } from '../../candidate-profiles/candidate-profiles.service';
 import {
   GenerateAtsResumeResult,
@@ -46,6 +49,19 @@ describe('Credits Integration', () => {
 
   const optimizationAgentMock = {
     optimize: jest.fn(),
+  };
+
+  const resumeParserServiceMock = {
+    parseFromBuffer: jest.fn(),
+    parseFromText: jest.fn(),
+  };
+
+  const extractionAgentServiceMock = {
+    extractFromDocumentText: jest.fn(),
+  };
+
+  const s3ServiceMock = {
+    uploadFile: jest.fn(),
   };
 
   const dynamoClientMock = {
@@ -177,6 +193,18 @@ describe('Credits Integration', () => {
         {
           provide: OptimizationAgentService,
           useValue: optimizationAgentMock,
+        },
+        {
+          provide: ResumeParserService,
+          useValue: resumeParserServiceMock,
+        },
+        {
+          provide: ExtractionAgentService,
+          useValue: extractionAgentServiceMock,
+        },
+        {
+          provide: S3Service,
+          useValue: s3ServiceMock,
         },
       ],
     }).compile();

@@ -304,41 +304,6 @@ Atualiza parcialmente o perfil do candidato (revisao manual).
 
 ---
 
-### `POST /candidate-profile/upload`
-Upload de arquivo de curriculo (PDF/DOCX), com extracao IA opcional.
-
-| | |
-|---|---|
-| **Auth** | JWT obrigatorio |
-| **Content-Type** | `multipart/form-data` |
-| **Rate limit** | 6 req / 60s |
-| **Limite** | 5 MB |
-
-**Form-data:**
-- `file` (PDF ou DOCX)
-
-**Respostas:** `201`, `400`, `401`
-
----
-
-### `POST /candidate-profile/parse-text`
-Processa texto colado do curriculo e pode extrair estrutura com IA.
-
-| | |
-|---|---|
-| **Auth** | JWT obrigatorio |
-
-**Body (exemplo):**
-```json
-{
-  "rawText": "texto do curriculo..."
-}
-```
-
-**Respostas:** `201`, `400`, `401`
-
----
-
 ## 📝 Resumes
 
 ### `POST /resumes`
@@ -500,12 +465,12 @@ Extrai/normaliza texto puro colado.
 ## 📁 Files
 
 ### `GET /files/:id/presigned-url`
-Gera URL assinada para download de arquivo privado (resume ou candidate-profile).
+Gera URL assinada para download do PDF gerado de um resume.
 
 | | |
 |---|---|
 | **Auth** | JWT obrigatorio |
-| **Query** | `source=resume|candidate-profile` (opcional, padrao `resume`) |
+| **Path Param** | `id` = `resumeId` |
 
 **Respostas:** `200`, `403`, `404`
 
@@ -533,7 +498,7 @@ Retorna payload agregado: `candidateProfile` + lista de `resumes`.
 | `BILLING_PACKAGES_JSON` | JSON de pacotes de creditos |
 | `SUPPORT_WHATSAPP_URL` | Link publico do WhatsApp de suporte |
 | `MERCADO_PAGO_ACCESS_TOKEN` | Token Mercado Pago |
-| `AI_USE_GEMINI_EXTRACT` | Ativa extracao IA em uploads/parse |
+| `AI_USE_GEMINI_EXTRACT` | Ativa extracao IA no fluxo de geracao por arquivo/texto |
 | `GOOGLE_AUTH_SUCCESS_REDIRECT_URL` | Redirect do callback Google |
 | `FRONTEND_URL` | Base de retorno do checkout/oauth |
 | `CORS_ORIGINS` | Origens permitidas |

@@ -65,43 +65,10 @@ export class CandidateProfilesService {
       phoneE164:
         dto.phoneE164 !== undefined ? dto.phoneE164 : existing?.phoneE164,
       location: dto.location !== undefined ? dto.location : existing?.location,
-      originalPdfKey: existing?.originalPdfKey,
-      originalPdfUrl: existing?.originalPdfUrl,
       masterData:
         dto.masterData !== undefined
           ? normalizeAtsResumeData(dto.masterData as Record<string, unknown>)
           : existing?.masterData,
-      createdAt: existing?.createdAt ?? now,
-      updatedAt: now,
-    };
-
-    await this.dynamoClient.send(
-      new PutCommand({
-        TableName: this.tableName,
-        Item: item,
-      }),
-    );
-
-    return item;
-  }
-
-  async attachOriginalFile(
-    userId: string,
-    fileKey: string,
-  ): Promise<CandidateProfileEntity> {
-    const existing = await this.getByUserId(userId);
-    const now = Date.now();
-
-    const item: CandidateProfileEntity = {
-      id: existing?.id ?? uuidv4(),
-      userId,
-      name: existing?.name,
-      email: existing?.email,
-      phoneE164: existing?.phoneE164,
-      location: existing?.location,
-      originalPdfKey: fileKey,
-      originalPdfUrl: existing?.originalPdfUrl,
-      masterData: existing?.masterData,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
     };

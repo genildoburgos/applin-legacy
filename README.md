@@ -125,14 +125,6 @@ Todos os endpoints abaixo exigem JWT, exceto criação de usuário e login.
 |---|---|---|
 | `GET` | `/candidate-profile` | Retorna perfil base do usuário autenticado |
 | `PATCH` | `/candidate-profile` | `UpsertCandidateProfileDto` (edição parcial recomendada) |
-| `PUT` | `/candidate-profile` | Mesmo contrato, marcado como legado/deprecated |
-| `POST` | `/candidate-profile/upload` | `multipart/form-data` com `file` (PDF até 5MB) |
-
-`POST /candidate-profile/upload` aplica:
-
-- validação de MIME (`application/pdf`)
-- validação de assinatura binária (`%PDF-`)
-- extração Gemini condicionada por `AI_USE_GEMINI_EXTRACT=true`
 
 ### Resumes (`api/src/core/resumes`)
 
@@ -143,13 +135,14 @@ Todos os endpoints abaixo exigem JWT, exceto criação de usuário e login.
 | `GET` | `/resumes/:id` | Obtém currículo por ID |
 | `PATCH` | `/resumes/:id` | `UpdateResumeDto` |
 | `POST` | `/resumes/generate` | `GenerateResumeDto` (`jobDescription` obrigatório) |
+| `POST` | `/resumes/generate-from-file` | `multipart/form-data`: `file` (PDF/DOCX) ou `rawText` + `jobDescription` + `targetLanguage` |
 | `POST` | `/resumes/:id/generate-pdf` | `GenerateResumePdfDto` (`expiresInSeconds?`) |
 
 ### Files (`api/src/storage/files`)
 
 | Método | Rota | Contrato |
 |---|---|---|
-| `GET` | `/files/:id/presigned-url` | Query `source?`: `resume` \| `candidate-profile` |
+| `GET` | `/files/:id/presigned-url` | `id` = `resumeId` para baixar PDF gerado |
 
 ### Dashboard (`api/src/core/dashboard`)
 

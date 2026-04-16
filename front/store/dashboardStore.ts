@@ -1,8 +1,7 @@
 import { create } from 'zustand';
 import { dashboardService } from '../services/dashboard.service';
-import { candidateProfileService } from '../services/candidate-profile.service';
 import { resumesService } from '../services/resumes.service';
-import { CandidateProfile, Resume, GenerateResumeDto, UploadPdfResponse } from '../types';
+import { CandidateProfile, Resume, GenerateResumeDto } from '../types';
 
 interface DashboardState {
   candidateProfile: CandidateProfile | null;
@@ -10,12 +9,10 @@ interface DashboardState {
   
   // Granular loading states
   isFetchingDashboard: boolean;
-  isUploading: boolean;
   isGenerating: boolean;
   error: string | null;
   
   fetchDashboard: () => Promise<void>;
-  uploadPdf: (file: File) => Promise<UploadPdfResponse>;
   generateResume: (dto: GenerateResumeDto) => Promise<Resume>;
   clearError: () => void;
 }
@@ -24,7 +21,6 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
   candidateProfile: null,
   resumes: [],
   isFetchingDashboard: false,
-  isUploading: false,
   isGenerating: false,
   error: null,
 
@@ -42,22 +38,6 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
       console.error("Failed to fetch dashboard", error);
     } finally {
       set({ isFetchingDashboard: false });
-    }
-  },
-
-  uploadPdf: async (file: File) => {
-    set({ isUploading: true, error: null });
-    try {
-      const result = await candidateProfileService.uploadPdf(file);
-      // Recarrega o dashboard para refletir o novo candidateProfile (masterData) extraído
-      await get().fetchDashboard();
-      return result; // Útil para a UI exibir status, avisos ou navegar
-    } catch (error: any) {
-      const msg = error.response?.data?.message || 'Falha ao realizar upload';
-      set({ error: msg });
-      throw error;
-    } finally {
-      set({ isUploading: false });
     }
   },
 

@@ -33,7 +33,7 @@ Regra central:
 ## Perfil (`candidate_profiles`)
 
 - Um perfil por usuario.
-- Pode conter arquivo original enviado (PDF/DOCX) e `masterData` estruturado pela IA.
+- Armazena `masterData` estruturado para base de geração.
 - E a base para `POST /resumes/generate`.
 
 ## Curriculo (`resumes`)
@@ -77,8 +77,6 @@ Regra central:
 
 - `GET /candidate-profile`
 - `PATCH /candidate-profile`
-- `POST /candidate-profile/upload`
-- `POST /candidate-profile/parse-text`
 
 ## Resumes (`/resumes`)
 
@@ -104,7 +102,7 @@ Regra central:
 
 ## Files (`/files`)
 
-- `GET /files/:id/presigned-url?source=resume|candidate-profile`
+- `GET /files/:id/presigned-url`
 
 ## Dashboard (`/dashboard`)
 
@@ -162,12 +160,10 @@ Resultado de negocio:
 
 Opcoes:
 
-- **Upload de arquivo**: `POST /candidate-profile/upload`
-  - valida mimetype e assinatura binaria (magic bytes PDF/DOCX)
-  - sobe arquivo no S3
-  - se IA estiver habilitada (`AI_USE_GEMINI_EXTRACT=true`), extrai texto e estrutura `masterData`
-- **Texto colado**: `POST /candidate-profile/parse-text`
-  - normaliza texto e extrai via IA para preencher `masterData`
+- **Upload de arquivo ou texto**: `POST /resumes/generate-from-file`
+  - aceita `file` (PDF/DOCX) ou `rawText`
+  - extrai estrutura via IA para preencher `masterData`
+  - nao persiste o arquivo original do candidato no S3
 - **Edicao manual**: `PATCH /candidate-profile`
   - revisa e corrige dados estruturados
 

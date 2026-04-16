@@ -20,6 +20,8 @@ import {
   normalizeAtsResumeData,
 } from '../../common/shared/resume-data-normalize';
 import { OptimizationAgentService } from '../../infrastructure/ai/optimization-agent/optimization-agent.service';
+import { ResumeParserService } from '../../infrastructure/renderer/services/resume-parser.service';
+import { ExtractionAgentService } from '../../infrastructure/ai/extraction-agent/extraction-agent.service';
 import { CandidateProfilesService } from '../candidate-profiles/candidate-profiles.service';
 import { UsersService } from '../users/users.service';
 import { CreateResumeDto } from './dto/create-resume.dto';
@@ -50,6 +52,8 @@ export class ResumesService {
     private readonly candidateProfilesService: CandidateProfilesService,
     private readonly optimizationAgent: OptimizationAgentService,
     private readonly usersService: UsersService,
+    private readonly resumeParserService: ResumeParserService,
+    private readonly extractionAgent: ExtractionAgentService,
   ) {}
 
   async create(dto: CreateResumeInput): Promise<ResumeEntity> {
@@ -117,7 +121,7 @@ export class ResumesService {
 
     if (isEmptyMaster(resumeDataRaw)) {
       throw new BadRequestException(
-        'Não há dados de currículo (masterData). Envie o PDF em POST /candidate-profile/upload (com extração) ou preencha o perfil antes de otimizar.',
+        'Não há dados de currículo (masterData). Envie o currículo em POST /resumes/generate-from-file ou preencha o perfil antes de otimizar.',
       );
     }
 
@@ -386,4 +390,171 @@ export class ResumesService {
 
     return updatedResume;
   }
+
+  async generateResumeFromFileOrText(
+    authUserId: string,
+    fileBuffer: Buffer | undefined,
+    mimeType: string | undefined,
+    rawText: string | undefined,
+    jobDescription: string,
+    targetLanguage: 'pt' | 'en' | 'es',
+    requestId?: string,
+  ): Promise<GenerateAtsResumeResult> {
+    // 1. Validate inputs
+    if (!fileBuffer && !rawText) {
+      throw new BadRequestException(
+        'Forneça arquivo (PDF/DOCX) ou texto (rawText).',
+      );
+    }
+
+    if (!jobDescription?.trim()) {
+      throw new BadRequestException(
+        'jobDescription é obrigatório para otimização ATS.',
+      );
+    }
+
+    // 2. Get or create candidate profile
+    let profile = await this.candidateProfilesService.getByUserId(authUserId);
+    if (!profile) {
+      profile = await this.candidateProfilesService.upsertByUserId(authUserId, {});
+    }
+
+    if (!profile) {
+      throw new NotFoundException('Não foi possível criar perfil do candidato.');
+    }
+
+    // 3. Parse document: extract text
+    let documentText: string;
+    try {
+      if (fileBuffer && mimeType) {
+        documentText = await this.resumeParserService.parseFromBuffer(
+          fileBuffer,
+          mimeType,
+        );
+      } else if (rawText) {
+        documentText = this.resumeParserService.parseFromText(rawText);
+      } else {
+        throw new BadRequestException(
+          'Nenhum arquivo ou texto fornecido.',
+        );
+      }
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Erro ao processar documento';
+      throw new BadRequestException(`Falha ao extrair texto: ${msg}`);
+    }
+
+    // 4. Extract via AI
+    let extractedResumeData: Record<string, unknown>;
+    try {
+      const extracted = await this.extractionAgent.extractFromDocumentText({
+        candidateId: profile.id,
+        sourcePdfKey: '',
+        documentText,
+      });
+      extractedResumeData = extracted.resumeData as unknown as Record<string, unknown>;
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Erro na extração IA';
+      throw new BadRequestException(`Falha na extração: ${msg}`);
+    }
+
+    // 5. Update candidate profile with extracted data
+    try {
+      await this.candidateProfilesService.updateMasterDataByUserId(
+        authUserId,
+        extractedResumeData,
+      );
+    } catch (error) {
+      this.logger.error(
+        JSON.stringify({
+          event: 'PROFILE_UPDATE_FAILED',
+          userId: authUserId,
+          candidateId: profile.id,
+          reason: error instanceof Error ? error.message : 'unknown_error',
+        }),
+      );
+      throw new BadRequestException(
+        'Falha ao atualizar perfil com dados extraídos.',
+      );
+    }
+
+    // 6. Refresh profile to get latest masterData
+    const updatedProfile = await this.candidateProfilesService.getByUserId(
+      authUserId,
+    );
+    if (!updatedProfile) {
+      throw new NotFoundException('Perfil não encontrado após atualização.');
+    }
+
+    // 7. Consume credit
+    try {
+      await this.usersService.consumeCreditAtomic(authUserId, {
+        requestId,
+        candidateId: profile.id,
+      });
+    } catch (error) {
+      throw error;
+    }
+
+    let resumeId: string | undefined;
+
+    // 8. Generate resume using updated masterData
+    try {
+      const resumeData = normalizeAtsResumeData(
+        updatedProfile.masterData as Record<string, unknown>,
+        { preferredLang: targetLanguage },
+      );
+
+      const optimized = await this.optimizationAgent.optimize({
+        candidateId: profile.id,
+        jobDescription: jobDescription.trim(),
+        resumeData: resumeData as Record<string, unknown>,
+        targetLanguage,
+      });
+
+      const isWelcomeResume = await this.usersService.checkAndMarkFreeCredit(
+        authUserId,
+      );
+      const resume = await this.create({
+        candidateId: profile.id,
+        data: optimized.resumeData as unknown as Record<string, unknown>,
+        jobDescription: jobDescription.trim(),
+        targetLanguage,
+        plan: isWelcomeResume ? 'FREE' : 'PREMIUM',
+        hasApplinSeal: isWelcomeResume,
+      });
+      resumeId = resume.id;
+
+      return {
+        candidateId: profile.id,
+        resumeId: resume.id,
+        warnings: optimized.warnings,
+      };
+    } catch (error: unknown) {
+      // Refund credit on failure
+      try {
+        await this.usersService.refundCredit(authUserId, {
+          requestId,
+          candidateId: profile.id,
+          resumeId,
+        });
+      } catch (refundError: unknown) {
+        this.logger.error(
+          JSON.stringify({
+            event: 'CREDIT_REFUND_FAILED_IN_FILE_GENERATION',
+            userId: authUserId,
+            requestId,
+            candidateId: profile.id,
+            resumeId,
+            reason:
+              refundError instanceof Error
+                ? refundError.message
+                : 'unknown_refund_error',
+          }),
+        );
+      }
+
+      throw error;
+    }
+  }
+
 }

@@ -18,23 +18,7 @@ export class FilesService {
   async getPresignedUrl(
     userId: string,
     fileId: string,
-    source: 'resume' | 'candidate-profile' = 'resume',
   ): Promise<{ url: string }> {
-    if (source === 'candidate-profile') {
-      const profile = await this.candidateProfilesService.getByUserId(userId);
-
-      if (!profile || !profile.originalPdfKey) {
-        throw new NotFoundException(`File not found for id "${fileId}"`);
-      }
-
-      if (profile.userId !== userId) {
-        throw new ForbiddenException('Not allowed to access this file');
-      }
-
-      const url = await this.s3Service.getPresignedDownloadUrl(profile.originalPdfKey);
-      return { url };
-    }
-
     const resume = await this.resumesService.findOne(fileId);
     if (!resume.pdfKey) {
       throw new NotFoundException(`Generated file not found for resume "${fileId}"`);

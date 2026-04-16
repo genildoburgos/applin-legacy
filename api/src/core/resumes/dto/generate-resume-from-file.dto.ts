@@ -1,0 +1,33 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsIn, IsOptional, IsString } from 'class-validator';
+
+export class GenerateResumeFromFileDto {
+  @ApiPropertyOptional({
+    type: 'string',
+    format: 'binary',
+    description: 'PDF ou DOCX (até 5MB). Omitir se usar rawText.',
+  })
+  @IsOptional()
+  file?: Express.Multer.File;
+
+  @ApiPropertyOptional({
+    description: 'Texto colado do currículo. Omitir se usar file.',
+  })
+  @IsOptional()
+  @IsString()
+  rawText?: string;
+
+  @ApiProperty({
+    description: 'Descrição da vaga para otimização ATS.',
+  })
+  @IsString()
+  jobDescription: string;
+
+  @ApiProperty({
+    description: 'Idioma alvo do resumo (pt | en | es).',
+    enum: ['pt', 'en', 'es'],
+  })
+  @IsString()
+  @IsIn(['pt', 'en', 'es'])
+  targetLanguage: 'pt' | 'en' | 'es';
+}
