@@ -372,6 +372,7 @@ Gera variante ATS com IA. Consome 1 credito.
 |---|---|
 | **Auth** | JWT obrigatorio |
 | **Headers** | `x-request-id` opcional |
+| **Rate limit** | `3 req / 60s` por usuário/IP |
 
 **Body (exemplo):**
 ```json

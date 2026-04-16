@@ -40,6 +40,7 @@ Além disso, `ThrottlerGuard` é aplicado globalmente.
 - Autenticação JWT + `AuthGuard`
 - RBAC com `RolesGuard` para rotas administrativas
 - Rate limit global e limites específicos em endpoints sensíveis
+- `POST /resumes/generate`: limite rigoroso de 3 req / 60s por usuário/IP
 - Upload de arquivo no fluxo de geração (`POST /resumes/generate-from-file`) com validação de MIME e tamanho
 - CORS por allowlist (`CORS_ORIGINS`)
 - Logs e filtro global de exceções

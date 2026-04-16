@@ -5,6 +5,7 @@ import {
   ForbiddenException,
   Get,
   HttpCode,
+  ExecutionContext,
   NotFoundException,
   Param,
   Patch,
@@ -22,11 +23,13 @@ import {
   ApiOperation,
   ApiParam,
   ApiResponse,
+  ApiTooManyRequestsResponse,
   ApiTags,
   ApiConsumes,
   ApiBody,
 } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { AuthGuard } from '../auth/guard/auth.guard';
 import { CandidateProfilesService } from '../candidate-profiles/candidate-profiles.service';
@@ -141,12 +144,27 @@ export class ResumesController {
   }
 
   @Post('generate')
+  @Throttle({
+    default: {
+      limit: 3,
+      ttl: 60000,
+      getTracker: (req: Request) => {
+        const authUser = req.user as { id?: string } | undefined;
+        return authUser?.id ?? req.ip ?? 'unknown';
+      },
+      generateKey: (_context: ExecutionContext, tracker: string, throttlerName: string) =>
+        `${throttlerName}:${tracker}`,
+    },
+  })
   @ApiOperation({
     summary: 'Gerar variante otimizada para ATS (Gemini)',
     description:
       'Usa masterData persistido em candidate_profiles como fonte de verdade. O campo resumeData no body é legado (override). Exige jobDescription e targetLanguage (pt | en | es). Consome 1 crédito; vaga e currículo podem estar em idiomas diferentes do targetLanguage.',
   })
   @ApiResponse({ status: 201, description: 'Resume variant created' })
+  @ApiTooManyRequestsResponse({
+    description: 'Limite rigoroso de 3 requisições por minuto por usuário/IP.',
+  })
   async generate(@Req() req: Request, @Body() dto: GenerateResumeDto) {
     const authUser = req.user as { id: string };
     const headerValue = req.headers['x-request-id'];
