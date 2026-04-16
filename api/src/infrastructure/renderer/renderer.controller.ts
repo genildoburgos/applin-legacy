@@ -18,6 +18,7 @@ import { ErrorResponseDto } from './dto/error-response.dto';
 import { RenderResumePdfDto } from './dto/render-resume-pdf.dto';
 import { RenderResumePdfResponseDto } from './dto/render-resume-pdf-response.dto';
 import { PdfRendererService } from './services/pdf-renderer.service';
+import type { ResumeTemplateId } from './types/pdf-renderer.types';
 
 @ApiTags('renderer')
 @ApiBearerAuth('JWT')
@@ -83,7 +84,7 @@ export class RendererController {
     async renderPng(
         @Req() req: Request,
         @Param('id') resumeId: string,
-        @Query('templateId') templateId?: string,
+        @Query('templateId') templateId?: ResumeTemplateId,
     ): Promise<{ url: string }> {
         const authUser = req.user as { id: string };
         const result = await this.pdfRendererService.generatePngFromResume(
