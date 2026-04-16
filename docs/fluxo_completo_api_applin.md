@@ -81,7 +81,7 @@ Regra central:
 ## Resumes (`/resumes`)
 
 - `POST /resumes`
-- `GET /resumes`
+- `GET /resumes?limit=1..50`
 - `GET /resumes/:id`
 - `PATCH /resumes/:id`
 - `DELETE /resumes/:id`

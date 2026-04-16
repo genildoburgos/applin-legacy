@@ -10,6 +10,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Req,
   UseGuards,
   UseInterceptors,
@@ -36,6 +37,7 @@ import { CandidateProfilesService } from '../candidate-profiles/candidate-profil
 import { CreateResumeDto } from './dto/create-resume.dto';
 import { GenerateResumeDto } from './dto/generate-resume.dto';
 import { GenerateResumeFromFileDto } from './dto/generate-resume-from-file.dto';
+import { ListResumesQueryDto } from './dto/list-resumes-query.dto';
 import { UpdateResumeDto } from './dto/update-resume.dto';
 import { ResumesService } from './resumes.service';
 import { ResumeEntity } from './entities/resume.entity';
@@ -64,10 +66,11 @@ export class ResumesController {
 
   @Get()
   @ApiOperation({ summary: 'List resumes by authenticated user' })
+  @ApiResponse({ status: 400, description: 'Invalid limit query parameter' })
   @ApiResponse({ status: 200, description: 'Resumes list loaded' })
-  async findMine(@Req() req: Request) {
+  async findMine(@Req() req: Request, @Query() query: ListResumesQueryDto) {
     const authUser = req.user as { id: string };
-    const resumes = await this.resumesService.findByUserId(authUser.id);
+    const resumes = await this.resumesService.findByUserId(authUser.id, query.limit);
     return resumes.map((resume) => this.sanitizeResume(resume));
   }
 

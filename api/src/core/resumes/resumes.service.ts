@@ -248,13 +248,28 @@ export class ResumesService {
     return (result.Items ?? []) as ResumeEntity[];
   }
 
-  async findByUserId(authUserId: string): Promise<ResumeEntity[]> {
+  async findByUserId(authUserId: string, limit?: number): Promise<ResumeEntity[]> {
     const profile = await this.candidateProfilesService.getByUserId(authUserId);
     if (!profile) {
       return [];
     }
 
-    return this.findByCandidateId(profile.id);
+    const safeLimit = Math.min(Math.max(limit ?? 20, 1), 50);
+
+    const result = await this.dynamoClient.send(
+      new QueryCommand({
+        TableName: this.tableName,
+        IndexName: 'CandidateIndex',
+        KeyConditionExpression: 'candidateId = :candidateId',
+        ExpressionAttributeValues: {
+          ':candidateId': profile.id,
+        },
+        ScanIndexForward: false,
+        Limit: safeLimit,
+      }),
+    );
+
+    return (result.Items ?? []) as ResumeEntity[];
   }
 
   async update(id: string, dto: UpdateResumeDto): Promise<ResumeEntity> {

@@ -325,6 +325,7 @@ Lista resumes do usuário autenticado.
 | | |
 |---|---|
 | **Auth** | JWT obrigatorio |
+| **Query** | `limit` opcional, padrão `20`, máximo `50` |
 
 **Respostas:** `200`, `401`
 

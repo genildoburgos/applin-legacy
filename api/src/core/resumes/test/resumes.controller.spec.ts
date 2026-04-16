@@ -77,9 +77,12 @@ describe('ResumesController', () => {
       },
     ]);
 
-    const result = await controller.findMine({ user: { id: 'user-1' } } as never);
+    const result = await controller.findMine(
+      { user: { id: 'user-1' } } as never,
+      { limit: 10 },
+    );
 
-    expect(resumesServiceMock.findByUserId).toHaveBeenCalledWith('user-1');
+    expect(resumesServiceMock.findByUserId).toHaveBeenCalledWith('user-1', 10);
     expect(result).toHaveLength(1);
     expect(result[0]).not.toHaveProperty('pdfKey');
     expect(result[0]).not.toHaveProperty('pdfUrl');

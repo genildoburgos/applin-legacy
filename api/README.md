@@ -25,7 +25,7 @@ Além disso, `ThrottlerGuard` é aplicado globalmente.
 | Auth | `POST /auth/login`, `GET /auth/me` |
 | Users | `POST /users`, `PATCH /users/me`, `GET /users` (admin) |
 | Candidate Profile | `GET /candidate-profile`, `PATCH /candidate-profile` |
-| Resumes | `POST /resumes`, `GET /resumes`, `POST /resumes/generate`, `POST /resumes/generate-from-file`, `POST /resumes/:id/generate-pdf`, `GET /resumes/:id` |
+| Resumes | `POST /resumes`, `GET /resumes?limit=1..50`, `POST /resumes/generate`, `POST /resumes/generate-from-file`, `POST /resumes/:id/generate-pdf`, `GET /resumes/:id` |
 | Files | `GET /files/:id/presigned-url` |
 | Dashboard | `GET /dashboard` |
 
