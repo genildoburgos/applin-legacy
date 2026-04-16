@@ -10,7 +10,7 @@ interface AuthState {
   credits: number;
   isLoading: boolean;
   error: string | null;
-  
+
   setAccessToken: (token: string | null) => void;
   login: (dto: LoginDto) => Promise<void>;
   logout: () => void;

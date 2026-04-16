@@ -1,5 +1,5 @@
 // exemplo de login com google
-import { Button } from '../../components/ui/button';
+import { Button } from '@/components/ui/button';
 
 export default function LoginPage() {
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';

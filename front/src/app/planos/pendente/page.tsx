@@ -3,8 +3,8 @@
 import { Suspense, useEffect } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Button } from '../../../components/ui/button';
-import { useAuthStore } from '../../../store/authStore';
+import { Button } from '@/components/ui/button';
+import { useAuthStore } from '@/store/authStore';
 
 function PendenteContent() {
   const searchParams = useSearchParams();

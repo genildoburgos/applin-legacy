@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Button } from '../../components/ui/button';
-import { billingService } from '../../services/billing.service';
+import { Button } from '@/components/ui/button';
+import { billingService } from '@/services/billing.service';
 
 type BillingPlan = {
     id: 'pack_essential' | 'pack_pro' | 'pack_expert';
@@ -77,9 +77,8 @@ export default function PlanosPage() {
                     return (
                         <div
                             key={plan.id}
-                            className={`flex flex-col rounded-xl border p-6 shadow-sm ${
-                                plan.highlight ? 'border-primary ring-1 ring-primary/20' : 'border-border'
-                            }`}
+                            className={`flex flex-col rounded-xl border p-6 shadow-sm ${plan.highlight ? 'border-primary ring-1 ring-primary/20' : 'border-border'
+                                }`}
                         >
                             {plan.highlight ? (
                                 <span className="mb-3 inline-flex w-fit rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">

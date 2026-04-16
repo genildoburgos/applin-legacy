@@ -6,12 +6,12 @@ import { CandidateProfile, Resume, GenerateResumeDto } from '../types';
 interface DashboardState {
   candidateProfile: CandidateProfile | null;
   resumes: Resume[];
-  
+
   // Granular loading states
   isFetchingDashboard: boolean;
   isGenerating: boolean;
   error: string | null;
-  
+
   fetchDashboard: () => Promise<void>;
   generateResume: (dto: GenerateResumeDto) => Promise<Resume>;
   clearError: () => void;
@@ -28,9 +28,9 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
     set({ isFetchingDashboard: true, error: null });
     try {
       const data = await dashboardService.getDashboard();
-      set({ 
-        candidateProfile: data.candidateProfile, 
-        resumes: data.resumes 
+      set({
+        candidateProfile: data.candidateProfile,
+        resumes: data.resumes
       });
     } catch (error: any) {
       const msg = error.response?.data?.message || 'Erro ao carregar o dashboard';
