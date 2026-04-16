@@ -16,12 +16,12 @@
 | [Auth](#-auth) | 5 |
 | [Users](#-users) | 4 |
 | [Billing](#-billing) | 2 |
-| [Candidate Profile](#-candidate-profile) | 4 |
+| [Candidate Profile](#-candidate-profile) | 2 |
 | [Resumes](#-resumes) | 7 |
-| [Renderer](#-renderer) | 4 |
+| [Renderer](#-renderer) | 2 |
 | [Files](#-files) | 1 |
 | [Dashboard](#-dashboard) | 1 |
-| **Total** | **30** |
+| **Total** | **26** |
 
 ---
 
@@ -105,7 +105,9 @@ Retorna configuracoes publicas remotas para suporte e precificacao no frontend.
 {
   "supportUrl": "https://wa.me/5511999999999",
   "billingPackages": {
-    "pack_10": { "credits": 10, "priceCents": 1990, "label": "10 Creditos" }
+    "pack_essential": { "title": "1 Currículo Otimizado", "credits": 1, "price": 14.9 },
+    "pack_pro": { "title": "3 Currículos Otimizados", "credits": 3, "price": 29.9 },
+    "pack_expert": { "title": "10 Currículos Otimizados", "credits": 10, "price": 69.9 }
   }
 }
 ```
@@ -388,14 +390,17 @@ Gera variante ATS com IA. Consome 1 credito.
 
 ---
 
-### `PATCH /resumes/:resumeId/unlock`
-Desbloqueia resume FREE para PREMIUM e consome 1 credito.
+### `POST /resumes/generate-from-file`
+Fluxo unificado: recebe arquivo/texto, extrai dados via IA, atualiza `candidate_profile`, otimiza para ATS e cria resume. Consome 1 credito.
 
 | | |
 |---|---|
 | **Auth** | JWT obrigatorio |
+| **Headers** | `x-request-id` opcional |
+| **Content-Type** | `multipart/form-data` |
+| **Body** | `file` (PDF/DOCX, opcional), `rawText` (opcional), `jobDescription` (obrigatorio), `targetLanguage` (`pt\|en\|es`, obrigatorio) |
 
-**Respostas:** `200`, `400`, `403`, `404`
+**Respostas:** `201`, `400`, `401`, `403`, `404`
 
 ---
 
@@ -415,6 +420,9 @@ Renderiza resume para PDF e retorna URL assinada.
   "expiresInSeconds": 1200
 }
 ```
+
+Observacao:
+- qualquer template suportado pode ser usado quando houver credito para gerar o resume; nao ha restricao por plano FREE/PREMIUM nem aplicacao de marca d'agua.
 
 **Respostas:** `201`, `400`, `401`, `403`, `404`, `429`, `500`
 

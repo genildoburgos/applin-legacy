@@ -15,7 +15,6 @@ describe('ResumesController', () => {
     remove: jest.fn(),
     createAtsResume: jest.fn(),
     generateResumeFromFileOrText: jest.fn(),
-    unlockResume: jest.fn(),
   };
 
   const candidateProfilesServiceMock = {
@@ -183,32 +182,6 @@ describe('ResumesController', () => {
       'req-xyz',
     );
     expect(result.resumeId).toBe('resume-1');
-  });
-
-  it('returns sanitized payload on unlock', async () => {
-    resumesServiceMock.unlockResume.mockResolvedValue({
-      id: 'resume-2',
-      candidateId: 'candidate-1',
-      data: { summary: 'x' },
-      plan: 'PREMIUM',
-      hasApplinSeal: false,
-      pdfKey: 'private.pdf',
-      pdfUrl: 'https://signed',
-      createdAt: 1,
-      updatedAt: 2,
-    });
-
-    const result = await controller.unlock(
-      { user: { id: 'user-1' } } as never,
-      'resume-2',
-    );
-
-    expect(resumesServiceMock.unlockResume).toHaveBeenCalledWith(
-      'resume-2',
-      'user-1',
-    );
-    expect(result).not.toHaveProperty('pdfKey');
-    expect(result).not.toHaveProperty('pdfUrl');
   });
 
   it('keeps generateFromFile validation constraints configured', () => {

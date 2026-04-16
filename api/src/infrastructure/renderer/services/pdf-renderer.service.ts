@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ForbiddenException,
   Injectable,
   Logger,
@@ -58,12 +57,8 @@ export class PdfRendererService {
       throw new ForbiddenException('Você não tem permissão para gerar o PDF deste currículo.');
     }
 
-    this.ensureTemplateAllowedForPlan(templateId, resume.plan);
     const resumeData = this.mapResumeData(resume);
-    const rawHtml = this.rendererService.render(resumeData, templateId);
-    const html = resume.hasApplinSeal
-      ? this.injectApplinDemoSeal(rawHtml)
-      : rawHtml;
+    const html = this.rendererService.render(resumeData, templateId);
     const pdfBuffer = await this.gotenbergPdfService.generatePdfFromHtml(
       html,
       resume.candidateId,
@@ -105,12 +100,8 @@ export class PdfRendererService {
       throw new ForbiddenException('Você não tem permissão para gerar o PNG deste currículo.');
     }
 
-    this.ensureTemplateAllowedForPlan(templateId, resume.plan);
     const resumeData = this.mapResumeData(resume);
-    const rawHtml = this.rendererService.render(resumeData, templateId);
-    const html = resume.hasApplinSeal
-      ? this.injectApplinDemoSeal(rawHtml)
-      : rawHtml;
+    const html = this.rendererService.render(resumeData, templateId);
     const pngBuffer = await this.gotenbergPdfService.generatePngFromHtml(
       html,
       resume.candidateId,
@@ -169,57 +160,6 @@ export class PdfRendererService {
       htmlLang: labelLang,
       pdfLabels: pdfLabelsForLanguage(labelLang),
     };
-  }
-
-  private ensureTemplateAllowedForPlan(
-    templateId: ResumeTemplateId,
-    plan: ResumeEntity['plan'],
-  ): void {
-    if (plan === 'FREE' && templateId !== 'minimalist') {
-      throw new BadRequestException(
-        "Currículos FREE só podem ser renderizados com o template 'minimalist'.",
-      );
-    }
-
-    if (
-      plan === 'PREMIUM' &&
-      !['harvard', 'linkedin', 'modern', 'professional'].includes(templateId)
-    ) {
-      throw new BadRequestException(
-        "Currículos PREMIUM aceitam apenas templates 'harvard', 'linkedin', 'modern' e 'professional'.",
-      );
-    }
-  }
-
-  private injectApplinDemoSeal(html: string): string {
-    const sealStyles = `
-<style id="applin-demo-seal-style">
-  .applin-demo-seal {
-    position: fixed;
-    bottom: 16px;
-    right: 16px;
-    z-index: 9999;
-    border: 1px solid #b91c1c;
-    color: #b91c1c;
-    background: rgba(255, 255, 255, 0.92);
-    border-radius: 999px;
-    padding: 6px 12px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-  }
-</style>`;
-    const sealHtml =
-      '<div class="applin-demo-seal">Applin Selo de Demonstracao</div>';
-
-    const withStyles = html.includes('</head>')
-      ? html.replace('</head>', `${sealStyles}\n</head>`)
-      : `${sealStyles}\n${html}`;
-
-    return withStyles.includes('</body>')
-      ? withStyles.replace('</body>', `${sealHtml}\n</body>`)
-      : `${withStyles}\n${sealHtml}`;
   }
 
   private resolveLabelLanguage(

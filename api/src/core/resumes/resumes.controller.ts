@@ -236,23 +236,6 @@ export class ResumesController {
     );
   }
 
-  @Patch(':resumeId/unlock')
-  @HttpCode(200)
-  @ApiOperation({
-    summary:
-      'Desbloqueia currículo FREE para PREMIUM consumindo 1 Applin Coin',
-  })
-  @ApiParam({ name: 'resumeId' })
-  @ApiResponse({ status: 200, description: 'Resume unlocked' })
-  async unlock(@Req() req: Request, @Param('resumeId') resumeId: string) {
-    const authUser = req.user as { id: string };
-    const updatedResume = await this.resumesService.unlockResume(
-      resumeId,
-      authUser.id,
-    );
-    return this.sanitizeResume(updatedResume);
-  }
-
   private sanitizeResume(
     resume: ResumeEntity,
   ): Omit<ResumeEntity, 'pdfKey' | 'pdfUrl'> {

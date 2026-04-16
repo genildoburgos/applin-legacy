@@ -12,7 +12,6 @@ import {
   GetCommand,
   PutCommand,
   QueryCommand,
-  TransactWriteCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
 import {
@@ -169,16 +168,13 @@ export class ResumesService {
         targetLanguage: dto.targetLanguage,
       });
 
-      const isWelcomeResume = await this.usersService.checkAndMarkFreeCredit(
-        authUserId,
-      );
       const resume = await this.create({
         candidateId: profile.id,
         data: optimized.resumeData as unknown as Record<string, unknown>,
         jobDescription: normalizedJobDescription,
         targetLanguage: dto.targetLanguage,
-        plan: isWelcomeResume ? 'FREE' : 'PREMIUM',
-        hasApplinSeal: isWelcomeResume,
+        plan: 'PREMIUM',
+        hasApplinSeal: false,
       });
       resumeId = resume.id;
 
@@ -360,83 +356,6 @@ export class ResumesService {
     return this.attachGeneratedPdf(resumes[0].id, pdfKey);
   }
 
-  async unlockResume(resumeId: string, authUserId: string): Promise<ResumeEntity> {
-    const resume = await this.findOne(resumeId);
-    const profile = await this.candidateProfilesService.getById(resume.candidateId);
-
-    if (!profile) {
-      throw new NotFoundException('Candidate profile not found');
-    }
-
-    if (profile.userId !== authUserId) {
-      throw new ForbiddenException('Not allowed to unlock this resume');
-    }
-
-    if (resume.plan === 'PREMIUM' && !resume.hasApplinSeal) {
-      return resume;
-    }
-
-    const now = Date.now();
-    const updatedResume: ResumeEntity = {
-      ...resume,
-      plan: 'PREMIUM',
-      hasApplinSeal: false,
-      updatedAt: now,
-    };
-
-    try {
-      await this.dynamoClient.send(
-        new TransactWriteCommand({
-          TransactItems: [
-            {
-              Update: {
-                TableName: process.env.TABLE_USERS ?? 'Users',
-                Key: { id: authUserId },
-                ConditionExpression:
-                  'attribute_exists(id) AND attribute_exists(credits) AND credits >= :one',
-                UpdateExpression: 'SET credits = credits - :one',
-                ExpressionAttributeValues: {
-                  ':one': 1,
-                },
-              },
-            },
-            {
-              Update: {
-                TableName: this.tableName,
-                Key: { id: resumeId },
-                ConditionExpression: 'attribute_exists(id)',
-                UpdateExpression:
-                  'SET #plan = :premium, hasApplinSeal = :sealOff, updatedAt = :updatedAt',
-                ExpressionAttributeNames: {
-                  '#plan': 'plan',
-                },
-                ExpressionAttributeValues: {
-                  ':premium': 'PREMIUM',
-                  ':sealOff': false,
-                  ':updatedAt': now,
-                },
-              },
-            },
-          ],
-        }),
-      );
-    } catch (error: unknown) {
-      const isConditionError =
-        typeof error === 'object' &&
-        error !== null &&
-        'name' in error &&
-        (error as { name: string }).name === 'TransactionCanceledException';
-      if (isConditionError) {
-        throw new BadRequestException(
-          'Saldo insuficiente de Applin Coins para desbloquear o currículo.',
-        );
-      }
-      throw error;
-    }
-
-    return updatedResume;
-  }
-
   async generateResumeFromFileOrText(
     authUserId: string,
     fileBuffer: Buffer | undefined,
@@ -557,16 +476,13 @@ export class ResumesService {
         targetLanguage,
       });
 
-      const isWelcomeResume = await this.usersService.checkAndMarkFreeCredit(
-        authUserId,
-      );
       const resume = await this.create({
         candidateId: profile.id,
         data: optimized.resumeData as unknown as Record<string, unknown>,
         jobDescription: jobDescription.trim(),
         targetLanguage,
-        plan: isWelcomeResume ? 'FREE' : 'PREMIUM',
-        hasApplinSeal: isWelcomeResume,
+        plan: 'PREMIUM',
+        hasApplinSeal: false,
       });
       resumeId = resume.id;
 
