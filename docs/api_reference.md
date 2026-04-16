@@ -430,38 +430,6 @@ Renderiza preview PNG (long strip) e retorna URL.
 
 ---
 
-### `POST /renderer/parse-file`
-Extrai/normaliza texto de arquivo PDF ou DOCX.
-
-| | |
-|---|---|
-| **Auth** | JWT obrigatorio |
-| **Content-Type** | `multipart/form-data` |
-
-**Form-data:** `file`
-
-**Respostas:** `201`, `400`, `401`
-
----
-
-### `POST /renderer/parse-text`
-Extrai/normaliza texto puro colado.
-
-| | |
-|---|---|
-| **Auth** | JWT obrigatorio |
-
-**Body (exemplo):**
-```json
-{
-  "rawText": "texto do curriculo..."
-}
-```
-
-**Respostas:** `201`, `400`, `401`
-
----
-
 ## 📁 Files
 
 ### `GET /files/:id/presigned-url`

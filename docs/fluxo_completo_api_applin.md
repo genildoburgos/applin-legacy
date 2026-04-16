@@ -92,8 +92,6 @@ Regra central:
 
 - `POST /renderer/resume/:id/pdf`
 - `GET /renderer/render-png/:id`
-- `POST /renderer/parse-file`
-- `POST /renderer/parse-text`
 
 ## Billing (`/billing`)
 
@@ -281,7 +279,7 @@ Resultado de negocio:
 ## "Quero meu primeiro curriculo"
 
 1. cadastro/login
-2. upload CV ou parse-text
+2. `POST /resumes/generate-from-file` com arquivo (PDF/DOCX) ou `rawText`
 3. revisar profile
 4. `POST /resumes/generate` (consome 1 credito)
 5. primeiro resume tende a sair `FREE` com selo
@@ -309,7 +307,7 @@ Resultado de negocio:
 - Throttling aplicado em rotas sensiveis (ex.: login, upload).
 - `x-request-id` pode ser propagado para rastreabilidade (geracao e billing).
 - `dashboard` agrega profile + resumes (sanitizados) para facilitar orquestracao no frontend.
-- Endpoints `renderer/parse-file` e `renderer/parse-text` servem como utilitarios de parsing, enquanto o fluxo oficial de profile e centralizado em `/candidate-profile/*`.
+- O modulo `renderer` e focado apenas em geracao de saida visual (`pdf/png`) a partir de resumes existentes.
 
 ---
 
