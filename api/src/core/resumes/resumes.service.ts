@@ -30,6 +30,7 @@ import { UpdateResumeDto } from './dto/update-resume.dto';
 import { ResumeEntity, ResumePlan } from './entities/resume.entity';
 
 interface CreateResumeInput extends CreateResumeDto {
+  candidateId: string;
   plan?: ResumePlan;
   hasApplinSeal?: boolean;
 }
@@ -80,6 +81,27 @@ export class ResumesService {
     );
 
     return item;
+  }
+
+  async createForAuthenticatedUser(
+    authUserId: string,
+    dto: CreateResumeDto,
+  ): Promise<ResumeEntity> {
+    let profile = await this.candidateProfilesService.getByUserId(authUserId);
+    if (!profile) {
+      profile = await this.candidateProfilesService.upsertByUserId(authUserId, {});
+    }
+
+    if (!profile) {
+      throw new NotFoundException('Não foi possível criar perfil do candidato.');
+    }
+
+    return this.create({
+      candidateId: profile.id,
+      data: dto.data,
+      jobDescription: dto.jobDescription,
+      targetLanguage: dto.targetLanguage,
+    });
   }
 
   async createAtsResume(
@@ -224,6 +246,15 @@ export class ResumesService {
     );
 
     return (result.Items ?? []) as ResumeEntity[];
+  }
+
+  async findByUserId(authUserId: string): Promise<ResumeEntity[]> {
+    const profile = await this.candidateProfilesService.getByUserId(authUserId);
+    if (!profile) {
+      return [];
+    }
+
+    return this.findByCandidateId(profile.id);
   }
 
   async update(id: string, dto: UpdateResumeDto): Promise<ResumeEntity> {

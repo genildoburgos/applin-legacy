@@ -1,7 +1,5 @@
 import {
-  ForbiddenException,
   MaxFileSizeValidator,
-  NotFoundException,
   ParseFilePipe,
 } from '@nestjs/common';
 import { CandidateProfilesService } from '../../candidate-profiles/candidate-profiles.service';
@@ -10,8 +8,8 @@ import { ResumesService } from '../resumes.service';
 
 describe('ResumesController', () => {
   const resumesServiceMock = {
-    create: jest.fn(),
-    findByCandidateId: jest.fn(),
+    createForAuthenticatedUser: jest.fn(),
+    findByUserId: jest.fn(),
     findOne: jest.fn(),
     update: jest.fn(),
     remove: jest.fn(),
@@ -33,35 +31,58 @@ describe('ResumesController', () => {
     jest.clearAllMocks();
   });
 
-  it('blocks create when candidate profile is missing', async () => {
-    candidateProfilesServiceMock.getById.mockResolvedValue(null);
-
-    await expect(
-      controller.create(
-        { user: { id: 'user-1' } } as never,
-        {
-          candidateId: 'candidate-1',
-          data: { summary: 'x' },
-        },
-      ),
-    ).rejects.toThrow(NotFoundException);
-  });
-
-  it('blocks create when candidate does not belong to user', async () => {
-    candidateProfilesServiceMock.getById.mockResolvedValue({
-      id: 'candidate-1',
-      userId: 'user-2',
+  it('creates resume bound to authenticated user profile', async () => {
+    resumesServiceMock.createForAuthenticatedUser.mockResolvedValue({
+      id: 'resume-1',
+      candidateId: 'candidate-1',
+      data: { summary: 'x' },
+      createdAt: 1,
+      updatedAt: 2,
+      plan: 'PREMIUM',
+      hasApplinSeal: false,
     });
 
-    await expect(
-      controller.create(
-        { user: { id: 'user-1' } } as never,
-        {
-          candidateId: 'candidate-1',
-          data: { summary: 'x' },
-        },
-      ),
-    ).rejects.toThrow(ForbiddenException);
+    const dto = {
+      data: { summary: 'x' },
+    };
+
+    const result = await controller.create(
+      { user: { id: 'user-1' } } as never,
+      dto,
+    );
+
+    expect(resumesServiceMock.createForAuthenticatedUser).toHaveBeenCalledWith(
+      'user-1',
+      dto,
+    );
+    expect(result).toEqual(
+      expect.objectContaining({
+        id: 'resume-1',
+      }),
+    );
+  });
+
+  it('lists resumes for authenticated user only', async () => {
+    resumesServiceMock.findByUserId.mockResolvedValue([
+      {
+        id: 'resume-1',
+        candidateId: 'candidate-1',
+        data: { summary: 'x' },
+        pdfKey: 'private/key.pdf',
+        pdfUrl: 'https://signed',
+        createdAt: 1,
+        updatedAt: 2,
+        plan: 'PREMIUM',
+        hasApplinSeal: false,
+      },
+    ]);
+
+    const result = await controller.findMine({ user: { id: 'user-1' } } as never);
+
+    expect(resumesServiceMock.findByUserId).toHaveBeenCalledWith('user-1');
+    expect(result).toHaveLength(1);
+    expect(result[0]).not.toHaveProperty('pdfKey');
+    expect(result[0]).not.toHaveProperty('pdfUrl');
   });
 
   it('sanitizes pdf fields on findOne', async () => {

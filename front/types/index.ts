@@ -73,7 +73,6 @@ export interface Resume {
 }
 
 export interface CreateResumeDto {
-  candidateId: string;
   targetLanguage: string;
   jobDescription?: string;
   resumeData: ResumeData;

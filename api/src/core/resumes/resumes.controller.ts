@@ -56,42 +56,15 @@ export class ResumesController {
   @ApiResponse({ status: 201, description: 'Resume created' })
   async create(@Req() req: Request, @Body() dto: CreateResumeDto) {
     const authUser = req.user as { id: string };
-    // Validate ownership: verify candidateId belongs to authenticated user
-    const profile = await this.candidateProfilesService.getById(dto.candidateId);
-
-    if (!profile) {
-      throw new NotFoundException('Candidate profile not found');
-    }
-
-    if (profile.userId !== authUser.id) {
-      throw new ForbiddenException('Not allowed to create resume for this candidate');
-    }
-
-    return this.resumesService.create(dto);
+    return this.resumesService.createForAuthenticatedUser(authUser.id, dto);
   }
 
-  @Get('candidate/:candidateId')
-  @ApiOperation({ summary: 'List resumes by candidate id' })
-  @ApiParam({ name: 'candidateId' })
+  @Get()
+  @ApiOperation({ summary: 'List resumes by authenticated user' })
   @ApiResponse({ status: 200, description: 'Resumes list loaded' })
-  async findByCandidateId(
-    @Req() req: Request,
-    @Param('candidateId') candidateId: string,
-  ) {
+  async findMine(@Req() req: Request) {
     const authUser = req.user as { id: string };
-    const profile = await this.candidateProfilesService.getById(candidateId);
-
-    if (!profile) {
-      throw new NotFoundException('Candidate profile not found');
-    }
-
-    if (profile.userId !== authUser.id) {
-      throw new ForbiddenException(
-        'Not allowed to access resumes for this candidate',
-      );
-    }
-
-    const resumes = await this.resumesService.findByCandidateId(candidateId);
+    const resumes = await this.resumesService.findByUserId(authUser.id);
     return resumes.map((resume) => this.sanitizeResume(resume));
   }
 

@@ -307,7 +307,7 @@ Atualiza parcialmente o perfil do candidato (revisao manual).
 ## 📝 Resumes
 
 ### `POST /resumes`
-Cria variante manual (sem IA), validando ownership do `candidateId`.
+Cria variante manual (sem IA) para o usuário autenticado. O perfil é inferido pelo JWT.
 
 | | |
 |---|---|
@@ -315,18 +315,18 @@ Cria variante manual (sem IA), validando ownership do `candidateId`.
 
 **Body:** `CreateResumeDto`
 
-**Respostas:** `201`, `403`, `404`
+**Respostas:** `201`, `401`
 
 ---
 
-### `GET /resumes/candidate/:candidateId`
-Lista resumes do candidato informado.
+### `GET /resumes`
+Lista resumes do usuário autenticado.
 
 | | |
 |---|---|
 | **Auth** | JWT obrigatorio |
 
-**Respostas:** `200`, `403`, `404`
+**Respostas:** `200`, `401`
 
 ---
 

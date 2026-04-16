@@ -41,8 +41,8 @@ export const resumesService = {
     return data;
   },
 
-  getByCandidateId: async (candidateId: string): Promise<Resume[]> => {
-    const { data } = await api.get<Resume[]>(`/resumes/candidate/${candidateId}`);
+  getMyResumes: async (): Promise<Resume[]> => {
+    const { data } = await api.get<Resume[]>('/resumes');
     return data;
   },
 

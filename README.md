@@ -130,8 +130,8 @@ Todos os endpoints abaixo exigem JWT, exceto criação de usuário e login.
 
 | Método | Rota | Contrato |
 |---|---|---|
-| `POST` | `/resumes` | `CreateResumeDto` (variante manual) |
-| `GET` | `/resumes/candidate/:candidateId` | Lista currículos por candidato |
+| `POST` | `/resumes` | `CreateResumeDto` (variante manual, perfil inferido pelo JWT) |
+| `GET` | `/resumes` | Lista currículos do usuário autenticado |
 | `GET` | `/resumes/:id` | Obtém currículo por ID |
 | `PATCH` | `/resumes/:id` | `UpdateResumeDto` |
 | `POST` | `/resumes/generate` | `GenerateResumeDto` (`jobDescription` obrigatório) |
