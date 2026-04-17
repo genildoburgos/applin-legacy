@@ -51,6 +51,7 @@ export interface OptimizeResumeInput {
   jobDescription: string;
   resumeData: Record<string, unknown>;
   targetLanguage: 'pt' | 'en' | 'es';
+  enableAdvancedTips?: boolean;
 }
 
 function buildLanguageDirective(lang: 'pt' | 'en' | 'es'): string {
@@ -83,9 +84,13 @@ ${input.jobDescription}
 Currículo base (JSON plano):
 ${JSON.stringify(input.resumeData, null, 2)}`;
 
+    const advancedTipsDirective = input.enableAdvancedTips
+      ? '\nOBRIGATÓRIO: Além do schema ATS padrão, adicione as chaves "atsScore" (inteiro de 0 a 100 avaliando o currículo contra a vaga) e "improvementTips" (Array de strings contendo 3 a 5 dicas acionáveis de melhora) na raiz do JSON.'
+      : '\nIMPORTANTE: Não inclua chaves extras como "atsScore" ou "improvementTips" na raiz do JSON.';
+
     const systemPrompt = `${OPTIMIZER_SYSTEM_PROMPT}
 
-${buildLanguageDirective(input.targetLanguage)}`;
+${buildLanguageDirective(input.targetLanguage)}${advancedTipsDirective}`;
 
     const { parsed } = await this.aiGateway.generateJsonFromPrompt(
       systemPrompt,
@@ -93,7 +98,8 @@ ${buildLanguageDirective(input.targetLanguage)}`;
       { operation: 'optimize', candidateId: input.candidateId },
     );
 
-    const { resumeData, warnings } = this.unwrapResumeData(parsed);
+    const { resumeData: rawResumeData, warnings } = this.unwrapResumeData(parsed);
+    const resumeData = this.applyAdvancedTipsPolicy(rawResumeData, !!input.enableAdvancedTips);
     const normalized = normalizeAtsResumeData(resumeData, {
       preferredLang: input.targetLanguage,
     });
@@ -112,6 +118,24 @@ ${buildLanguageDirective(input.targetLanguage)}`;
       warnings,
       model,
     };
+  }
+
+  private applyAdvancedTipsPolicy(
+    resumeData: Record<string, unknown>,
+    enableAdvancedTips: boolean,
+  ): Record<string, unknown> {
+    if (enableAdvancedTips) {
+      return resumeData;
+    }
+
+    // Defensive: ensure public tiers never receive advanced keys even if model includes them.
+    if ('atsScore' in resumeData) {
+      delete (resumeData as Record<string, unknown>).atsScore;
+    }
+    if ('improvementTips' in resumeData) {
+      delete (resumeData as Record<string, unknown>).improvementTips;
+    }
+    return resumeData;
   }
 
   private unwrapResumeData(parsed: unknown): {

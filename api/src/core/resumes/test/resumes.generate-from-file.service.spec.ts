@@ -37,6 +37,7 @@ describe('ResumesService - generateResumeFromFileOrText', () => {
     consumeCreditAtomic: jest.fn(),
     refundCredit: jest.fn(),
     checkAndMarkFreeCredit: jest.fn(),
+    findOneById: jest.fn(),
   };
 
   const resumeParserServiceMock = {
@@ -94,6 +95,12 @@ describe('ResumesService - generateResumeFromFileOrText', () => {
     usersServiceMock.consumeCreditAtomic.mockResolvedValue(undefined);
     usersServiceMock.refundCredit.mockResolvedValue(undefined);
     usersServiceMock.checkAndMarkFreeCredit.mockResolvedValue(false);
+    usersServiceMock.findOneById.mockResolvedValue({
+      id: 'user-1',
+      nome: 'User',
+      email: 'user@example.com',
+      accountPlan: 'FREE',
+    });
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [

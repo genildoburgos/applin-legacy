@@ -31,7 +31,6 @@ import { ResumeEntity, ResumePlan } from './entities/resume.entity';
 interface CreateResumeInput extends CreateResumeDto {
   candidateId: string;
   plan?: ResumePlan;
-  hasApplinSeal?: boolean;
 }
 
 export interface GenerateAtsResumeResult {
@@ -54,7 +53,7 @@ export class ResumesService {
     private readonly usersService: UsersService,
     private readonly resumeParserService: ResumeParserService,
     private readonly extractionAgent: ExtractionAgentService,
-  ) {}
+  ) { }
 
   async create(dto: CreateResumeInput): Promise<ResumeEntity> {
     const now = Date.now();
@@ -67,7 +66,6 @@ export class ResumesService {
       id: uuidv4(),
       candidateId: dto.candidateId,
       plan: dto.plan ?? 'PREMIUM',
-      hasApplinSeal: dto.hasApplinSeal ?? false,
       data,
       jobDescription: dto.jobDescription,
       targetLanguage,
@@ -125,10 +123,6 @@ export class ResumesService {
 
     const resumeDataRaw =
       dto.resumeData !== undefined ? dto.resumeData : profile.masterData;
-    const resumeData = normalizeAtsResumeData(
-      resumeDataRaw as Record<string, unknown>,
-      { preferredLang: dto.targetLanguage },
-    );
 
     const isEmptyMaster = (value: unknown): boolean => {
       if (value == null) {
@@ -153,6 +147,42 @@ export class ResumesService {
       );
     }
 
+    const user = await this.usersService.findOneById(authUserId);
+    const accountPlan = user?.accountPlan ?? 'FREE';
+
+    let enforcedLanguage: 'pt' | 'en' | 'es' = dto.targetLanguage;
+    let enableAdvancedTips = false;
+    let enforcedResumePlan: ResumePlan = 'PREMIUM';
+
+    if (accountPlan === 'FREE') {
+      enforcedLanguage = 'pt';
+      enforcedResumePlan = 'FREE';
+    } else if (accountPlan === 'ELITE') {
+      enableAdvancedTips = true;
+    }
+
+    const resumeData = normalizeAtsResumeData(
+      resumeDataRaw as Record<string, unknown>,
+      { preferredLang: enforcedLanguage },
+    );
+
+    if (accountPlan === 'FREE') {
+      (resumeData as Record<string, unknown>).template_key = 'minimalist';
+    } else if (accountPlan === 'CLASSIC') {
+      const allowed: ReadonlySet<string> = new Set([
+        'harvard',
+        'linkedin',
+        'modern',
+      ]);
+      const currentTemplate =
+        typeof (resumeData as Record<string, unknown>)['template_key'] === 'string'
+          ? String((resumeData as Record<string, unknown>)['template_key'])
+          : '';
+      if (!allowed.has(currentTemplate)) {
+        (resumeData as Record<string, unknown>).template_key = 'harvard';
+      }
+    }
+
     await this.usersService.consumeCreditAtomic(authUserId, {
       requestId,
       candidateId: profile.id,
@@ -165,16 +195,16 @@ export class ResumesService {
         candidateId: profile.id,
         jobDescription: normalizedJobDescription,
         resumeData: resumeData as Record<string, unknown>,
-        targetLanguage: dto.targetLanguage,
+        targetLanguage: enforcedLanguage,
+        enableAdvancedTips,
       });
 
       const resume = await this.create({
         candidateId: profile.id,
         data: optimized.resumeData as unknown as Record<string, unknown>,
         jobDescription: normalizedJobDescription,
-        targetLanguage: dto.targetLanguage,
-        plan: 'PREMIUM',
-        hasApplinSeal: false,
+        targetLanguage: enforcedLanguage,
+        plan: enforcedResumePlan,
       });
       resumeId = resume.id;
 
@@ -275,9 +305,9 @@ export class ResumesService {
     const data =
       dto.data && Object.keys(dto.data).length > 0
         ? finalizeResumeDataForPersistence(
-            normalizeAtsResumeData(dto.data as Record<string, unknown>),
-            targetLanguage,
-          )
+          normalizeAtsResumeData(dto.data as Record<string, unknown>),
+          targetLanguage,
+        )
         : existing.data;
     const item: ResumeEntity = {
       ...existing,
@@ -462,27 +492,52 @@ export class ResumesService {
 
     let resumeId: string | undefined;
 
+    const user = await this.usersService.findOneById(authUserId);
+    const accountPlan = user?.accountPlan ?? 'FREE';
+
+    let enforcedLanguage: 'pt' | 'en' | 'es' = targetLanguage;
+    let enableAdvancedTips = false;
+    let enforcedResumePlan: ResumePlan = 'PREMIUM';
+
+    if (accountPlan === 'FREE') {
+      enforcedLanguage = 'pt';
+      enforcedResumePlan = 'FREE';
+    } else if (accountPlan === 'ELITE') {
+      enableAdvancedTips = true;
+    }
+
     // 8. Generate resume using updated masterData
     try {
       const resumeData = normalizeAtsResumeData(
         updatedProfile.masterData as Record<string, unknown>,
-        { preferredLang: targetLanguage },
+        { preferredLang: enforcedLanguage },
       );
+
+      if (accountPlan === 'FREE') {
+        (resumeData as any).template_key = 'minimalist';
+      } else if (accountPlan === 'CLASSIC') {
+        const allowed = ['harvard', 'linkedin', 'modern'];
+        const currentTemplate = (resumeData as any).template_key as string;
+        if (!allowed.includes(currentTemplate)) {
+          (resumeData as any).template_key = 'harvard';
+        }
+      }
+
 
       const optimized = await this.optimizationAgent.optimize({
         candidateId: profile.id,
         jobDescription: jobDescription.trim(),
         resumeData: resumeData as Record<string, unknown>,
-        targetLanguage,
+        targetLanguage: enforcedLanguage,
+        enableAdvancedTips,
       });
 
       const resume = await this.create({
         candidateId: profile.id,
         data: optimized.resumeData as unknown as Record<string, unknown>,
         jobDescription: jobDescription.trim(),
-        targetLanguage,
-        plan: 'PREMIUM',
-        hasApplinSeal: false,
+        targetLanguage: enforcedLanguage,
+        plan: enforcedResumePlan,
       });
       resumeId = resume.id;
 

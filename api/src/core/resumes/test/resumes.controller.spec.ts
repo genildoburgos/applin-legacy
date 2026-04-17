@@ -38,7 +38,6 @@ describe('ResumesController', () => {
       createdAt: 1,
       updatedAt: 2,
       plan: 'PREMIUM',
-      hasApplinSeal: false,
     });
 
     const dto = {
@@ -72,7 +71,6 @@ describe('ResumesController', () => {
         createdAt: 1,
         updatedAt: 2,
         plan: 'PREMIUM',
-        hasApplinSeal: false,
       },
     ]);
 
@@ -97,7 +95,6 @@ describe('ResumesController', () => {
       createdAt: 1,
       updatedAt: 2,
       plan: 'PREMIUM',
-      hasApplinSeal: false,
     });
     candidateProfilesServiceMock.getById.mockResolvedValue({
       id: 'candidate-1',

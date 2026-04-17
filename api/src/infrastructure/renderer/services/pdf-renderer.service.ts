@@ -3,6 +3,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  BadRequestException,
 } from '@nestjs/common';
 import {
   normalizeAtsResumeData,
@@ -57,6 +58,10 @@ export class PdfRendererService {
       throw new ForbiddenException('Você não tem permissão para gerar o PDF deste currículo.');
     }
 
+    if (resume.plan === 'FREE' && templateId !== 'minimalist') {
+      throw new BadRequestException("Currículos FREE só podem ser renderizados com o template 'minimalist'.");
+    }
+
     const resumeData = this.mapResumeData(resume);
     const html = this.rendererService.render(resumeData, templateId);
     const pdfBuffer = await this.gotenbergPdfService.generatePdfFromHtml(
@@ -98,6 +103,10 @@ export class PdfRendererService {
 
     if (profile.userId !== userId) {
       throw new ForbiddenException('Você não tem permissão para gerar o PNG deste currículo.');
+    }
+
+    if (resume.plan === 'FREE' && templateId !== 'minimalist') {
+      throw new BadRequestException("Currículos FREE só podem ser renderizados com o template 'minimalist'.");
     }
 
     const resumeData = this.mapResumeData(resume);

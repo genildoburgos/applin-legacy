@@ -53,7 +53,6 @@ describe('PdfRendererService', () => {
       id: 'resume-1',
       candidateId: 'candidate-1',
       plan: 'PREMIUM',
-      hasApplinSeal: false,
       data: {
         name: 'John',
         title: 'Engineer',
@@ -111,7 +110,6 @@ describe('PdfRendererService', () => {
       id: 'resume-1',
       candidateId: 'candidate-1',
       plan: 'PREMIUM',
-      hasApplinSeal: false,
       data: {},
     });
     candidateProfilesService.getById.mockResolvedValue(null);
@@ -126,7 +124,6 @@ describe('PdfRendererService', () => {
       id: 'resume-1',
       candidateId: 'candidate-1',
       plan: 'PREMIUM',
-      hasApplinSeal: false,
       data: {},
     });
     candidateProfilesService.getById.mockResolvedValue({
@@ -144,7 +141,6 @@ describe('PdfRendererService', () => {
       id: 'resume-1',
       candidateId: 'candidate-1',
       plan: 'PREMIUM',
-      hasApplinSeal: false,
       data: {
         name: 'Genildo B.',
         summary: 'Summary text',
@@ -211,7 +207,6 @@ describe('PdfRendererService', () => {
       id: 'resume-1',
       candidateId: 'candidate-1',
       plan: 'PREMIUM',
-      hasApplinSeal: false,
       data: {
         name: 'John',
         title: 'Engineer',
@@ -248,7 +243,6 @@ describe('PdfRendererService', () => {
       id: 'resume-1',
       candidateId: 'candidate-1',
       plan: 'FREE',
-      hasApplinSeal: true,
       data: {},
     });
     candidateProfilesService.getById.mockResolvedValue({

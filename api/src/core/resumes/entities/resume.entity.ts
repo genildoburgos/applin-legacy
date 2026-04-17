@@ -2,7 +2,6 @@ export interface ResumeEntity {
   id: string;
   candidateId: string;
   plan: ResumePlan;
-  hasApplinSeal: boolean;
   /**
    * Snapshot ATS canônico: template_key (harvard|linkedin|professional|minimalist|minimalist-free|modern),
    * lang, experience com start_date/end_date, education com degree/institution,
