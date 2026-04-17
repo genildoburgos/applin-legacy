@@ -44,6 +44,11 @@ export class BillingController {
     @Query() query: GetBillingHistoryQueryDto,
   ): Promise<BillingHistoryResponseDto> {
     const authUser = req.user as { id: string };
+    this.trace('BILLING_HISTORY_REQUEST', {
+      userId: authUser.id,
+      limit: query.limit ?? null,
+      cursor: query.cursor ?? null,
+    });
     return this.billingService.getHistory(authUser.id, query);
   }
 
@@ -52,6 +57,10 @@ export class BillingController {
   @ApiResponse({ status: 201, description: 'Checkout preference criada' })
   async checkout(@Req() req: Request, @Body() dto: CreateCheckoutDto) {
     const authUser = req.user as { id: string };
+    this.trace('BILLING_CHECKOUT_REQUEST', {
+      userId: authUser.id,
+      packageId: dto.packageId,
+    });
     return this.billingService.createCheckoutPreference(
       authUser.id,
       dto.packageId,
@@ -91,6 +100,12 @@ export class BillingController {
 
     const type = typeFromBody ?? typeFromQuery ?? '';
     const paymentId = idFromBodyData ?? idFromBody ?? idFromQuery ?? '';
+    this.trace('BILLING_WEBHOOK_REQUEST', {
+      requestId,
+      type,
+      paymentId,
+      route: req.originalUrl ?? req.url,
+    });
     this.verifyWebhookSignature(req, paymentId);
 
     return this.billingService.handleWebhookNotification({
@@ -101,6 +116,20 @@ export class BillingController {
   }
 
   private verifyWebhookSignature(req: Request, notificationId: string): void {
+    const skipSignatureValidation =
+      (process.env.BILLING_SKIP_WEBHOOK_SIGNATURE ?? '').toLowerCase() ===
+      'true';
+    const isProduction =
+      (process.env.NODE_ENV ?? 'development').toLowerCase() === 'production';
+
+    if (skipSignatureValidation && !isProduction) {
+      this.trace('BILLING_WEBHOOK_SIGNATURE_VALIDATION_SKIPPED', {
+        requestId: this.pickString(req.headers['x-request-id']) ?? null,
+        notificationId,
+      });
+      return;
+    }
+
     const signatureSecret =
       process.env.MERCADO_PAGO_WEBHOOK_SIGNATURE_KEY?.trim() ||
       process.env.MERCADO_PAGO_WEBHOOK_SECRET?.trim();
@@ -112,6 +141,11 @@ export class BillingController {
 
     const requestId = this.pickString(req.headers['x-request-id']);
     const signatureHeader = this.pickString(req.headers['x-signature']);
+    this.trace('BILLING_WEBHOOK_SIGNATURE_VALIDATION_START', {
+      requestId: requestId ?? null,
+      notificationId,
+      hasSignatureHeader: Boolean(signatureHeader),
+    });
     if (!requestId || !signatureHeader || !notificationId) {
       throw new UnauthorizedException('Invalid Mercado Pago webhook signature');
     }
@@ -129,6 +163,12 @@ export class BillingController {
     if (!this.safeHexEquals(expectedDigest, parts.v1)) {
       throw new UnauthorizedException('Invalid Mercado Pago webhook signature');
     }
+
+    this.trace('BILLING_WEBHOOK_SIGNATURE_VALIDATION_SUCCESS', {
+      requestId,
+      notificationId,
+      ts: parts.ts,
+    });
   }
 
   private parseSignatureHeader(value: string): { ts?: string; v1?: string } {
@@ -202,5 +242,16 @@ export class BillingController {
     }
     const nestedValue = (value as Record<string, unknown>)[key];
     return this.pickString(nestedValue);
+  }
+
+  private trace(event: string, data: Record<string, unknown>): void {
+    console.log(
+      JSON.stringify({
+        source: 'BillingController',
+        event,
+        timestamp: new Date().toISOString(),
+        ...data,
+      }),
+    );
   }
 }

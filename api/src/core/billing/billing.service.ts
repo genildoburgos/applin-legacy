@@ -113,6 +113,7 @@ export class BillingService {
     initPoint: string;
     preferenceId: string;
   }> {
+    this.trace('CHECKOUT_PREFERENCE_START', { userId, packageId });
     const pkg = this.resolvePackage(packageId);
     const preference = new Preference(this.mpClient);
     const returnUrls = this.resolveCheckoutReturnUrls();
@@ -140,6 +141,11 @@ export class BillingService {
           ],
         },
       });
+      this.trace('CHECKOUT_PREFERENCE_CREATED', {
+        userId,
+        packageId,
+        preferenceId: created.id,
+      });
     } catch (err: any) {
       const message = err?.message || String(err);
       this.logger.error(
@@ -149,6 +155,11 @@ export class BillingService {
           details: this.serializeUnknownError(err),
         }),
       );
+      this.trace('CHECKOUT_PREFERENCE_FAILED', {
+        userId,
+        packageId,
+        reason: this.serializeUnknownError(err),
+      });
       throw new InternalServerErrorException(
         'Failed to create checkout preference',
       );
@@ -158,10 +169,22 @@ export class BillingService {
     const preferenceId = created.id;
 
     if (!initPoint || !preferenceId) {
+      this.trace('CHECKOUT_PREFERENCE_INVALID_PROVIDER_RESPONSE', {
+        userId,
+        packageId,
+        hasInitPoint: Boolean(initPoint),
+        hasPreferenceId: Boolean(preferenceId),
+      });
       throw new InternalServerErrorException(
         'Failed to create Mercado Pago checkout preference',
       );
     }
+
+    this.trace('CHECKOUT_PREFERENCE_SUCCESS', {
+      userId,
+      packageId,
+      preferenceId,
+    });
 
     return {
       initPoint,
@@ -173,6 +196,11 @@ export class BillingService {
     userId: string,
     input?: BillingHistoryInput,
   ): Promise<BillingHistoryResult> {
+    this.trace('BILLING_HISTORY_START', {
+      userId,
+      limit: input?.limit ?? null,
+      cursor: input?.cursor ?? null,
+    });
     const safeLimit = Math.min(Math.max(input?.limit ?? 20, 1), 50);
     const perScanLimit = Math.min(Math.max(safeLimit * 3, 25), 200);
     const collected: TransactionRecord[] = [];
@@ -252,7 +280,18 @@ export class BillingService {
     data: { id: string };
     requestId?: string;
   }): Promise<{ received: true; credited: boolean; duplicate?: boolean }> {
+    this.trace('BILLING_WEBHOOK_RECEIVED', {
+      requestId: payload.requestId,
+      type: payload.type,
+      paymentId: payload.data?.id,
+    });
+
     if (payload.type !== 'payment' || !payload.data?.id) {
+      this.trace('BILLING_WEBHOOK_IGNORED_NON_PAYMENT', {
+        requestId: payload.requestId,
+        type: payload.type,
+        paymentId: payload.data?.id,
+      });
       return { received: true, credited: false };
     }
 
@@ -262,6 +301,11 @@ export class BillingService {
       paymentDataRaw = (await paymentClient.get({
         id: payload.data.id,
       })) as PaymentResult;
+      this.trace('BILLING_WEBHOOK_PAYMENT_FETCH_SUCCESS', {
+        requestId: payload.requestId,
+        paymentId: String(paymentDataRaw.id ?? payload.data.id),
+        paymentStatus: paymentDataRaw.status ?? null,
+      });
     } catch (error: unknown) {
       const serializedError = this.serializeUnknownError(error);
       this.logger.warn(
@@ -272,12 +316,22 @@ export class BillingService {
           error: serializedError,
         }),
       );
+      this.trace('BILLING_WEBHOOK_PAYMENT_FETCH_FAILED', {
+        requestId: payload.requestId,
+        paymentId: payload.data.id,
+        reason: serializedError,
+      });
       throw new InternalServerErrorException(
         'Failed to fetch payment details from provider',
       );
     }
 
     if (paymentDataRaw.status !== 'approved') {
+      this.trace('BILLING_WEBHOOK_PAYMENT_NOT_APPROVED', {
+        requestId: payload.requestId,
+        paymentId: String(paymentDataRaw.id ?? payload.data.id),
+        paymentStatus: paymentDataRaw.status ?? null,
+      });
       return { received: true, credited: false };
     }
 
@@ -291,6 +345,10 @@ export class BillingService {
           requestId: payload.requestId,
         }),
       );
+      this.trace('BILLING_WEBHOOK_MISSING_USER', {
+        requestId: payload.requestId,
+        paymentId,
+      });
       return { received: true, credited: false };
     }
 
@@ -313,8 +371,21 @@ export class BillingService {
           requestId: payload.requestId,
         }),
       );
+      this.trace('BILLING_WEBHOOK_INVALID_CREDITS', {
+        requestId: payload.requestId,
+        paymentId,
+        packageId: packageId ?? null,
+      });
       return { received: true, credited: false };
     }
+
+    this.trace('BILLING_WEBHOOK_PROCESSING_CREDIT_START', {
+      requestId: payload.requestId,
+      paymentId,
+      userId,
+      credits,
+      packageId: packageId ?? null,
+    });
 
     const inserted = await this.tryCreateTransactionRecord({
       paymentId,
@@ -327,6 +398,10 @@ export class BillingService {
     });
 
     if (!inserted) {
+      this.trace('BILLING_WEBHOOK_DUPLICATE', {
+        requestId: payload.requestId,
+        paymentId,
+      });
       return { received: true, credited: false, duplicate: true };
     }
 
@@ -388,6 +463,14 @@ export class BillingService {
         }),
       );
 
+      this.trace('BILLING_WEBHOOK_CREDIT_APPLIED', {
+        requestId: payload.requestId,
+        paymentId,
+        userId,
+        credits,
+        newPlan,
+      });
+
       this.logger.log(
         JSON.stringify({
           event: 'CREDIT_ADDED_TRANSACT',
@@ -398,6 +481,12 @@ export class BillingService {
         }),
       );
     } catch (error: unknown) {
+      this.trace('BILLING_WEBHOOK_CREDIT_FAILED', {
+        requestId: payload.requestId,
+        paymentId,
+        reason:
+          error instanceof Error ? error.message : 'unknown_credit_apply_error',
+      });
       await this.markTransactionStatus(paymentId, 'CREDIT_FAILED', {
         requestId: payload.requestId,
         error:
@@ -411,6 +500,12 @@ export class BillingService {
       );
       throw new InternalServerErrorException('Failed to apply billing credits');
     }
+
+    this.trace('BILLING_WEBHOOK_COMPLETED', {
+      requestId: payload.requestId,
+      paymentId,
+      credited: true,
+    });
 
     return { received: true, credited: true };
   }
@@ -625,5 +720,16 @@ export class BillingService {
       createdAt: typeof record.createdAt === 'number' ? record.createdAt : 0,
       updatedAt: typeof record.updatedAt === 'number' ? record.updatedAt : 0,
     };
+  }
+
+  private trace(event: string, data: Record<string, unknown>): void {
+    console.log(
+      JSON.stringify({
+        source: 'BillingService',
+        event,
+        timestamp: new Date().toISOString(),
+        ...data,
+      }),
+    );
   }
 }
