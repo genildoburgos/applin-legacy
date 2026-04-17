@@ -18,6 +18,7 @@ import {
   BadRequestException,
   MaxFileSizeValidator,
   ParseFilePipe,
+  ValidationPipe,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -222,7 +223,14 @@ export class ResumesController {
       }),
     )
     file: Express.Multer.File | undefined,
-    @Body() body: any,
+    @Body(
+      new ValidationPipe({
+        transform: true,
+        whitelist: true,
+        forbidNonWhitelisted: true,
+      }),
+    )
+    body: GenerateResumeFromFileDto,
   ) {
     const authUser = req.user as { id: string };
     const headerValue = req.headers['x-request-id'];
@@ -233,9 +241,7 @@ export class ResumesController {
           ? headerValue[0]
           : undefined;
 
-    const jobDescription = body.jobDescription as string;
-    const targetLanguage = body.targetLanguage as 'pt' | 'en' | 'es';
-    const rawText = body.rawText as string | undefined;
+    const { jobDescription, targetLanguage, rawText } = body;
 
     return this.resumesService.generateResumeFromFileOrText(
       authUser.id,

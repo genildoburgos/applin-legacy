@@ -83,6 +83,7 @@ export class RendererController {
     @Get('render-png/:id')
     @ApiOperation({ summary: 'Gerar screenshot PNG do currículo no modo Long Strip' })
     @ApiParam({ name: 'id', description: 'Resume id' })
+    @Throttle({ default: { limit: 5, ttl: 60000 } })
     async renderPng(
         @Req() req: Request,
         @Param('id') resumeId: string,

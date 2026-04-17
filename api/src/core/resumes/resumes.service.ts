@@ -42,8 +42,10 @@ export interface GenerateAtsResumeResult {
 
 @Injectable()
 export class ResumesService {
+  private static readonly DEFAULT_MAX_DOCUMENT_TEXT_LENGTH = 10000;
   private readonly tableName = process.env.TABLE_RESUMES ?? 'applin-resumes';
   private readonly logger = new Logger(ResumesService.name);
+  private readonly maxDocumentTextLength = this.resolveMaxDocumentTextLength();
 
   constructor(
     @Inject('DYNAMO_CLIENT')
@@ -395,9 +397,20 @@ export class ResumesService {
     targetLanguage: 'pt' | 'en' | 'es',
     requestId?: string,
   ): Promise<GenerateAtsResumeResult> {
-    if (!fileBuffer && !rawText) {
+    const normalizedRawText = rawText?.trim();
+
+    if (!fileBuffer && !normalizedRawText) {
       throw new BadRequestException(
         'Forneça arquivo (PDF/DOCX) ou texto (rawText).',
+      );
+    }
+
+    if (
+      normalizedRawText &&
+      normalizedRawText.length > this.maxDocumentTextLength
+    ) {
+      throw new BadRequestException(
+        'The provided document is too large to process.',
       );
     }
 
@@ -430,8 +443,8 @@ export class ResumesService {
             fileBuffer,
             mimeType,
           );
-        } else if (rawText) {
-          documentText = this.resumeParserService.parseFromText(rawText);
+        } else if (normalizedRawText) {
+          documentText = this.resumeParserService.parseFromText(normalizedRawText);
         } else {
           throw new BadRequestException('Nenhum arquivo ou texto fornecido.');
         }
@@ -440,12 +453,23 @@ export class ResumesService {
         throw new BadRequestException(`Falha ao extrair texto: ${msg}`);
       }
 
+      const normalizedDocumentText = documentText.trim();
+      if (!normalizedDocumentText) {
+        throw new BadRequestException('Falha ao extrair texto: documento vazio.');
+      }
+
+      if (normalizedDocumentText.length > this.maxDocumentTextLength) {
+        throw new BadRequestException(
+          'The provided document is too large to process.',
+        );
+      }
+
       let extractedResumeData: Record<string, unknown>;
       try {
         const extracted = await this.extractionAgent.extractFromDocumentText({
           candidateId: profile.id,
           sourcePdfKey: '',
-          documentText,
+          documentText: normalizedDocumentText,
         });
         extractedResumeData =
           extracted.resumeData as unknown as Record<string, unknown>;
@@ -550,6 +574,15 @@ export class ResumesService {
 
       throw error;
     }
+  }
+
+  private resolveMaxDocumentTextLength(): number {
+    const raw = Number(process.env.RESUME_MAX_TEXT_LENGTH ?? '');
+    if (!Number.isFinite(raw) || raw <= 0) {
+      return ResumesService.DEFAULT_MAX_DOCUMENT_TEXT_LENGTH;
+    }
+
+    return Math.floor(raw);
   }
 
 }

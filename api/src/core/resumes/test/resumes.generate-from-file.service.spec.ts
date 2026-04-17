@@ -280,4 +280,39 @@ describe('ResumesService - generateResumeFromFileOrText', () => {
       resumeId: undefined,
     });
   });
+
+  it('rejects oversized rawText before consuming credit', async () => {
+    await expect(
+      service.generateResumeFromFileOrText(
+        'user-1',
+        undefined,
+        undefined,
+        'x'.repeat(10001),
+        'Backend role',
+        'pt',
+      ),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(usersServiceMock.consumeCreditAtomic).not.toHaveBeenCalled();
+    expect(extractionAgentMock.extractFromDocumentText).not.toHaveBeenCalled();
+  });
+
+  it('rejects oversized extracted document text before IA extraction', async () => {
+    resumeParserServiceMock.parseFromBuffer.mockResolvedValueOnce('x'.repeat(10001));
+
+    await expect(
+      service.generateResumeFromFileOrText(
+        'user-1',
+        Buffer.from('pdf-bytes'),
+        'application/pdf',
+        undefined,
+        'Backend role',
+        'pt',
+      ),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(usersServiceMock.consumeCreditAtomic).toHaveBeenCalledTimes(1);
+    expect(usersServiceMock.refundCredit).toHaveBeenCalledTimes(1);
+    expect(extractionAgentMock.extractFromDocumentText).not.toHaveBeenCalled();
+  });
 });

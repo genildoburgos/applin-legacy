@@ -12,9 +12,11 @@ export class GenerateResumeFromFileDto {
 
   @ApiPropertyOptional({
     description: 'Texto colado do currículo. Omitir se usar file.',
+    maxLength: 10000,
   })
   @IsOptional()
   @IsString()
+  @MaxLength(10000, { message: 'rawText deve ter no máximo 10000 caracteres.' })
   rawText?: string;
 
   @ApiProperty({
