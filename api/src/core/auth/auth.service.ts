@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   InternalServerErrorException,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -38,6 +39,7 @@ interface PasswordResetPayload {
 export class AuthService {
   private static readonly FORGOT_PASSWORD_GENERIC_MESSAGE =
     'Se o e-mail existir, enviaremos instruções de recuperação.';
+  private readonly logger = new Logger(AuthService.name);
 
   constructor(
     private readonly usersService: UsersService,
@@ -90,15 +92,26 @@ export class AuthService {
       return { message: AuthService.FORGOT_PASSWORD_GENERIC_MESSAGE };
     }
 
-    if (!user.senha) {
-      await this.sendGoogleOnlyAccountEmail(user);
-      return { message: AuthService.FORGOT_PASSWORD_GENERIC_MESSAGE };
+    try {
+      if (!user.senha) {
+        await this.sendGoogleOnlyAccountEmail(user);
+        return { message: AuthService.FORGOT_PASSWORD_GENERIC_MESSAGE };
+      }
+
+      const token = this.signPasswordResetToken(user);
+      const resetUrl = this.buildResetPasswordUrl(token);
+
+      await this.sendPasswordResetEmail(user, resetUrl);
+    } catch (error: unknown) {
+      this.logger.error(
+        JSON.stringify({
+          event: 'FORGOT_PASSWORD_DELIVERY_FAILED',
+          userId: user.id,
+          email: user.email,
+          reason: error instanceof Error ? error.message : 'unknown_error',
+        }),
+      );
     }
-
-    const token = this.signPasswordResetToken(user);
-    const resetUrl = this.buildResetPasswordUrl(token);
-
-    await this.sendPasswordResetEmail(user, resetUrl);
 
     return { message: AuthService.FORGOT_PASSWORD_GENERIC_MESSAGE };
   }

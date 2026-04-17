@@ -150,7 +150,7 @@ export class BillingService {
         }),
       );
       throw new InternalServerErrorException(
-        `Mercado Pago error: ${message}`,
+        'Failed to create checkout preference',
       );
     }
 
