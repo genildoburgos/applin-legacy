@@ -103,11 +103,10 @@ Retorna configuracoes publicas remotas para suporte e precificacao no frontend.
 **Resposta 200 (exemplo):**
 ```json
 {
-  "supportUrl": "https://wa.me/5511999999999",
+  "supportUrl": null,
   "billingPackages": {
-    "pack_essential": { "title": "1 Currículo Otimizado", "credits": 1, "price": 14.9 },
-    "pack_pro": { "title": "3 Currículos Otimizados", "credits": 3, "price": 29.9 },
-    "pack_expert": { "title": "10 Currículos Otimizados", "credits": 10, "price": 69.9 }
+    "pack_popular": { "title": "3 Currículos Otimizados", "credits": 3, "price": 19 },
+    "pack_elite": { "title": "10 Currículos Otimizados Premium", "credits": 10, "price": 79 }
   }
 }
 ```
@@ -115,6 +114,9 @@ Retorna configuracoes publicas remotas para suporte e precificacao no frontend.
 Campos de origem:
 - `supportUrl` -> `SUPPORT_WHATSAPP_URL`
 - `billingPackages` -> parse de `BILLING_PACKAGES_JSON`
+
+Observação:
+- `supportUrl` só é retornado quando o usuário autenticado tem `accountPlan: 'ELITE'` (token Bearer válido). Caso contrário, vem como `null`.
 
 **Respostas:** `200`, `500`
 
@@ -186,7 +188,10 @@ Retorna saldo de creditos do usuario autenticado.
 
 **Resposta 200 (exemplo):**
 ```json
-{ "credits": 5 }
+{ 
+  "credits": 5,
+  "accountPlan": "FREE"
+}
 ```
 
 **Respostas:** `200`, `401`, `404`
@@ -240,7 +245,7 @@ Cria preferencia de pagamento no Mercado Pago.
 
 **Body (exemplo):**
 ```json
-{ "packageId": "pack_10" }
+{ "packageId": "pack_popular" }
 ```
 
 **Resposta 201 (exemplo):**

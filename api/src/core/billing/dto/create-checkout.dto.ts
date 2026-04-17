@@ -3,7 +3,7 @@ import { IsString, MinLength } from 'class-validator';
 
 export class CreateCheckoutDto {
   @ApiProperty({
-    example: 'pack_essential',
+    example: 'pack_popular',
     description: 'Identificador do pacote de créditos',
   })
   @IsString()

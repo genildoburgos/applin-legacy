@@ -35,6 +35,7 @@ export interface UserRecord {
   role?: UserRole;
   credits?: number;
   freeCreditsUsed?: boolean;
+  accountPlan?: 'FREE' | 'CLASSIC' | 'ELITE';
 }
 
 export interface PublicUser {
@@ -80,6 +81,7 @@ export class UsersService {
         senha: hashedPassword,
         role: UserRole.USER,
         credits: 1,
+        accountPlan: 'FREE',
       },
       ConditionExpression: 'attribute_not_exists(id)',
     };
@@ -129,6 +131,7 @@ export class UsersService {
       avatarUrl: params.avatarUrl,
       role: UserRole.USER,
       credits: 1,
+      accountPlan: 'FREE',
     };
 
     await this.dynamoClient.send(
@@ -362,12 +365,14 @@ export class UsersService {
       new PutCommand({
         TableName: this.tableName,
         Item: {
+          ...user,
           id: userId,
           nome,
           email,
           senha,
           role: user.role ?? UserRole.USER,
           credits: typeof user.credits === 'number' ? user.credits : 1,
+          accountPlan: user.accountPlan ?? 'FREE',
         },
       }),
     );
@@ -437,12 +442,12 @@ export class UsersService {
 
   async getCredits(
     userId: string,
-  ): Promise<{ credits: number }> {
+  ): Promise<{ credits: number; accountPlan: 'FREE' | 'CLASSIC' | 'ELITE' }> {
     const result = await this.dynamoClient.send(
       new GetCommand({
         TableName: this.tableName,
         Key: { id: userId },
-        ProjectionExpression: 'credits',
+        ProjectionExpression: 'credits, accountPlan',
       }),
     );
 
@@ -452,6 +457,10 @@ export class UsersService {
 
     return {
       credits: typeof result.Item.credits === 'number' ? result.Item.credits : 0,
+      accountPlan:
+        result.Item.accountPlan === 'CLASSIC' || result.Item.accountPlan === 'ELITE'
+          ? result.Item.accountPlan
+          : 'FREE',
     };
   }
 

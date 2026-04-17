@@ -84,6 +84,7 @@ describe('UsersService', () => {
         senha: mockHashedPassword,
         role: UserRole.USER,
         credits: 1,
+        accountPlan: 'FREE',
       });
 
       expect(result).toEqual({

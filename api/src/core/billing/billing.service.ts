@@ -4,6 +4,7 @@ import {
   DynamoDBDocumentClient,
   PutCommand,
   UpdateCommand,
+  TransactWriteCommand,
 } from '@aws-sdk/lib-dynamodb';
 import {
   BadRequestException,
@@ -208,6 +209,12 @@ export class BillingService {
       return { received: true, credited: false };
     }
 
+    const packageIdRaw =
+      paymentDataRaw.metadata?.packageId ??
+      paymentDataRaw.metadata?.package_id ??
+      paymentDataRaw.additional_info?.items?.[0]?.id;
+    const packageId = typeof packageIdRaw === 'string' ? packageIdRaw : undefined;
+
     const credits = this.resolveCreditsAmount(
       paymentDataRaw.metadata,
       paymentDataRaw.additional_info,
@@ -237,16 +244,72 @@ export class BillingService {
     }
 
     try {
-      const newCredits = await this.usersService.addCredits(userId, credits, {
-        requestId: payload.requestId,
-        paymentId,
-        reason: 'mercado_pago_approved_payment',
-      });
+      const user = await this.usersService.findOneById(userId);
+      const currentPlan = user?.accountPlan ?? 'FREE';
+      let newPlan = currentPlan;
 
-      await this.markTransactionStatus(paymentId, 'APPROVED_CREDITED', {
-        requestId: payload.requestId,
-        newCredits,
-      });
+      if (packageId === 'pack_elite') {
+        newPlan = 'ELITE';
+      } else if (packageId === 'pack_popular' && currentPlan === 'FREE') {
+        newPlan = 'CLASSIC';
+      }
+
+      const conditionExp = user?.accountPlan
+        ? 'attribute_exists(id) AND accountPlan = :currentPlan'
+        : 'attribute_exists(id) AND attribute_not_exists(accountPlan)';
+
+      const expValues: Record<string, unknown> = {
+        ':zero': 0,
+        ':credits': credits,
+        ':newPlan': newPlan,
+      };
+
+      if (user?.accountPlan) {
+        expValues[':currentPlan'] = user.accountPlan;
+      }
+
+      await this.dynamoClient.send(
+        new TransactWriteCommand({
+          TransactItems: [
+            {
+              Update: {
+                TableName: process.env.TABLE_USERS ?? 'Users',
+                Key: { id: userId },
+                ConditionExpression: conditionExp,
+                UpdateExpression:
+                  'SET credits = if_not_exists(credits, :zero) + :credits, accountPlan = :newPlan',
+                ExpressionAttributeValues: expValues,
+              },
+            },
+            {
+              Update: {
+                TableName: this.transactionsTable,
+                Key: { paymentId },
+                UpdateExpression:
+                  'SET #status = :status, updatedAt = :updatedAt, requestId = :requestId',
+                ExpressionAttributeNames: {
+                  '#status': 'status',
+                },
+                ExpressionAttributeValues: {
+                  ':status': 'APPROVED_CREDITED',
+                  ':updatedAt': Date.now(),
+                  ':requestId': payload.requestId ?? null,
+                },
+              },
+            },
+          ],
+        }),
+      );
+
+      this.logger.log(
+        JSON.stringify({
+          event: 'CREDIT_ADDED_TRANSACT',
+          userId,
+          credits,
+          newPlan,
+          paymentId,
+        }),
+      );
     } catch (error: unknown) {
       await this.markTransactionStatus(paymentId, 'CREDIT_FAILED', {
         requestId: payload.requestId,

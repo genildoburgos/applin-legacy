@@ -6,4 +6,11 @@ export class GetCreditsResponseDto {
     example: 5,
   })
   credits: number;
+
+  @ApiProperty({
+    description: 'Plano de conta do usuário (FREE, CLASSIC, ELITE)',
+    example: 'FREE',
+    enum: ['FREE', 'CLASSIC', 'ELITE'],
+  })
+  accountPlan: 'FREE' | 'CLASSIC' | 'ELITE';
 }

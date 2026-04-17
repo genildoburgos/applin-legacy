@@ -17,7 +17,10 @@ Regra central:
 - O nome comercial no front pode ser "Applin Coins", mas no backend o campo oficial e único é **`credits`**.
 - **Crédito gratuito inicial é mantido** no onboarding (novo usuário inicia com 1 crédito).
 - **Marca d’água/selo está obsoleta** e não deve ser aplicada na renderização.
-- **Seleção de template é livre** para qualquer usuário que tenha crédito para gerar currículo.
+- **Restrições por tier na geração ATS**:
+- `FREE`: força `targetLanguage='pt'` e `template_key='minimalist'`.
+- `CLASSIC`: `template_key` limitado a `harvard|linkedin|modern` (fallback `harvard`).
+- `ELITE`: habilita dicas avançadas na otimização (`atsScore` e `improvementTips`).
 
 ---
 
@@ -25,9 +28,10 @@ Regra central:
 
 ## Usuário (`users`)
 
-- Mantém autenticação e saldo.
+- Mantém autenticação e saldo e plano de conta.
 - Campo de saldo: `credits`.
-- Novo usuário inicia com `credits: 1` (crédito inicial de boas-vindas).
+- Campo de tier: `accountPlan` (valores suportados: `FREE` | `CLASSIC` | `ELITE`).
+- Novo usuário inicia com `credits: 1` e `accountPlan: 'FREE'`.
 
 ## Perfil (`candidate_profiles`)
 
@@ -46,7 +50,7 @@ Regra central:
   - `plan`
   - `hasApplinSeal`
 - Regras atuais:
-  - novos currículos são persistidos sem diferenciação funcional por plano.
+  - currículos podem ser persistidos com `plan: 'FREE' | 'PREMIUM'` (compatibilidade e regra do renderer).
   - renderização não usa `hasApplinSeal`.
 
 ---
@@ -196,7 +200,8 @@ Endpoints:
 
 Regra de templates:
 
-- qualquer template suportado pode ser usado, sem bloqueio por plano.
+- `plan: 'FREE'` só pode renderizar com template `minimalist`.
+- `plan: 'PREMIUM'` pode renderizar com qualquer template suportado.
 
 Regra de selo/marca d’água:
 
@@ -232,12 +237,14 @@ Fluxo Mercado Pago:
    - valida evento `payment` aprovado
    - resolve quantidade de créditos por metadata/package
    - registra transação idempotente em `Transactions`
-   - incrementa `credits` do usuário
+   - executa uma transação atômica (`TransactWriteCommand`) que simultaneamente:
+     - incrementa `credits` do usuário
+     - promove o `accountPlan` (ex: pacote popular promove p/ `CLASSIC` somente se for `FREE`; pacote de elite promove p/ `ELITE` direto sem rebaixar nível)
    - marca status da transação
 
 Resultado de negócio:
 
-- saldo `credits` aumenta para novas gerações.
+- saldo `credits` aumenta para novas gerações e o plano de assinatura transita atomicamente.
 
 ---
 
@@ -246,7 +253,7 @@ Resultado de negócio:
 1. **Saldo único**: toda cobrança e crédito passa por `credits`.
 2. **Ownership obrigatória**: leitura/edição/render de resume ou profile exige dono autenticado.
 3. **Render sem marca d’água**: não há injeção de selo no HTML.
-4. **Template livre por crédito**: não há restrição por plano no renderer.
+4. **Template no renderer respeita `plan`**: `FREE` limita para `minimalist`; `PREMIUM` libera templates suportados.
 5. **S3 privado + URL assinada**: arquivos nunca são expostos publicamente.
 6. **Fallback e resiliência**:
    - falha de IA após consumo -> refund de crédito
@@ -261,13 +268,13 @@ Resultado de negócio:
 1. cadastro/login
 2. `POST /resumes/generate-from-file` com arquivo (PDF/DOCX) ou `rawText`
 3. revisar profile se necessário
-4. renderizar em qualquer template suportado
+4. renderizar em template suportado (FREE: apenas `minimalist`)
 
 ## "Quero gerar uma nova versão para outra vaga"
 
 1. conferir saldo em `GET /users/me/credits`
 2. chamar `POST /resumes/generate`
-3. renderizar PDF/PNG com template desejado
+3. renderizar PDF/PNG com template desejado (respeitando `plan`)
 
 ## "Acabaram meus créditos"
 
@@ -294,7 +301,7 @@ O fluxo de negócio do Applin funciona assim:
 1. autenticação e criação de identidade,
 2. construção do perfil base,
 3. geração ATS consumindo `credits`,
-4. renderização em template livre (sem marca d’água),
+4. renderização respeitando `plan` (sem marca d’água),
 5. reposição de saldo via billing com webhook idempotente.
 
 Com isso, o sistema mantém previsibilidade de cobrança, segurança de dados e uma jornada simples orientada por saldo de créditos.
