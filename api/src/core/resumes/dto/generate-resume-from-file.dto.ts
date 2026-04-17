@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsString } from 'class-validator';
+import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class GenerateResumeFromFileDto {
   @ApiPropertyOptional({
@@ -19,8 +19,10 @@ export class GenerateResumeFromFileDto {
 
   @ApiProperty({
     description: 'Descrição da vaga para otimização ATS.',
+    maxLength: 4000,
   })
   @IsString()
+  @MaxLength(4000, { message: 'jobDescription deve ter no máximo 4000 caracteres.' })
   jobDescription: string;
 
   @ApiProperty({

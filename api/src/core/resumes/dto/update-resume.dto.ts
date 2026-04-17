@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsObject, IsOptional, IsString } from 'class-validator';
+import { IsIn, IsObject, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class UpdateResumeDto {
   @ApiPropertyOptional({
@@ -11,9 +11,10 @@ export class UpdateResumeDto {
   @IsObject()
   data?: Record<string, unknown>;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 4000 })
   @IsOptional()
   @IsString()
+  @MaxLength(4000, { message: 'jobDescription deve ter no máximo 4000 caracteres.' })
   jobDescription?: string;
 
   @ApiPropertyOptional({
