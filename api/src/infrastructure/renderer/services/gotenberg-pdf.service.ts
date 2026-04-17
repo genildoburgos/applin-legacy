@@ -53,9 +53,13 @@ export class GotenbergPdfService {
       );
 
       if (!response.ok) {
-        const details = await response.text();
         this.logger.error(
-          `Gotenberg failed with status ${response.status}: ${details}`,
+          JSON.stringify({
+            event: 'GOTENBERG_PDF_FAILED',
+            statusCode: response.status,
+            statusText: response.statusText,
+            contentType: response.headers.get('content-type') ?? null,
+          }),
         );
         throw new InternalServerErrorException(
           'Falha ao gerar o PDF com o Gotenberg.',
@@ -104,9 +108,13 @@ export class GotenbergPdfService {
       );
 
       if (!response.ok) {
-        const details = await response.text();
         this.logger.error(
-          `Gotenberg failed with status ${response.status}: ${details}`,
+          JSON.stringify({
+            event: 'GOTENBERG_PNG_FAILED',
+            statusCode: response.status,
+            statusText: response.statusText,
+            contentType: response.headers.get('content-type') ?? null,
+          }),
         );
         throw new InternalServerErrorException(
           'Falha ao gerar o PNG (Screenshot) com o Gotenberg.',

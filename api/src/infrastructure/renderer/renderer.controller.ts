@@ -12,6 +12,7 @@ import {
     ApiUnauthorizedResponse,
     ApiTags,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { AuthGuard } from '../../core/auth/guard/auth.guard';
 import { ErrorResponseDto } from './dto/error-response.dto';
@@ -64,6 +65,7 @@ export class RendererController {
         description: 'Falha interna ao gerar o PDF.',
         type: ErrorResponseDto,
     })
+    @Throttle({ default: { limit: 5, ttl: 60000 } })
     async generatePdf(
         @Req() req: Request,
         @Param('id') resumeId: string,
