@@ -72,6 +72,13 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     exception: unknown,
     statusCode: number,
   ): { errorCode: string; message: string } {
+    if (statusCode >= HttpStatus.INTERNAL_SERVER_ERROR) {
+      return {
+        errorCode: 'INTERNAL_ERROR',
+        message: 'Internal server error',
+      };
+    }
+
     if (exception instanceof HttpException) {
       const response = exception.getResponse();
       if (typeof response === 'string') {
