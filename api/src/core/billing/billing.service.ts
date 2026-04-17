@@ -723,13 +723,5 @@ export class BillingService {
   }
 
   private trace(event: string, data: Record<string, unknown>): void {
-    console.log(
-      JSON.stringify({
-        source: 'BillingService',
-        event,
-        timestamp: new Date().toISOString(),
-        ...data,
-      }),
-    );
   }
 }
