@@ -1,12 +1,11 @@
 'use client';
 
 import { Suspense, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useAuthStore } from '../../../store/authStore';
 
 function SucessoContent() {
   const router = useRouter();
-  const searchParams = useSearchParams();
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
@@ -14,11 +13,6 @@ function SucessoContent() {
     }, 4000);
 
     const syncSession = async () => {
-      const token = searchParams.get('access_token');
-      if (token) {
-        useAuthStore.getState().setAccessToken(token);
-      }
-
       await useAuthStore.getState().fetchMe();
       await useAuthStore.getState().fetchCredits();
 
@@ -33,7 +27,7 @@ function SucessoContent() {
 
     void syncSession();
     return () => window.clearTimeout(timeoutId);
-  }, [router, searchParams]);
+  }, [router]);
 
   return null;
 }

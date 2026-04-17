@@ -53,24 +53,24 @@ export const useAuthStore = create<AuthState>()(
       },
 
       fetchMe: async () => {
-        if (!get().access_token) return;
         set({ error: null });
         try {
           const user = await authService.fetchMe();
           set({ user });
         } catch (error: any) {
           console.error("Failed to fetch user profile", error);
+          throw error;
         }
       },
 
       fetchCredits: async () => {
-        if (!get().access_token) return;
         set({ error: null });
         try {
           const { credits } = await usersService.getCredits();
           set({ credits });
         } catch (error: any) {
           console.error("Failed to fetch user credits", error);
+          throw error;
         }
       },
 

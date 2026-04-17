@@ -2,25 +2,17 @@
 
 import { Suspense, useEffect } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { useAuthStore } from '@/store/authStore';
 
 function PendenteContent() {
-  const searchParams = useSearchParams();
-
   useEffect(() => {
-    const token = searchParams.get('access_token');
-    if (token) {
-      useAuthStore.getState().setAccessToken(token);
-    }
-
     const intervalId = window.setInterval(() => {
       void useAuthStore.getState().fetchCredits();
     }, 5000);
 
     return () => window.clearInterval(intervalId);
-  }, [searchParams]);
+  }, []);
 
   return null;
 }

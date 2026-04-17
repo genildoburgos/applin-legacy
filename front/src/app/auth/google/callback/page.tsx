@@ -10,17 +10,17 @@ export default function GoogleCallbackPage() {
   useEffect(() => {
     const completeGoogleLogin = async () => {
       const params = new URLSearchParams(window.location.search);
-      const token = params.get('access_token');
       const error = params.get('error');
 
-      if (error || !token) {
+      if (error) {
         useAuthStore.getState().logout();
         router.replace('/login');
         return;
       }
 
       try {
-        useAuthStore.getState().setAccessToken(token);
+        // Clear stale Bearer token to force cookie-based session after OAuth callback.
+        useAuthStore.getState().setAccessToken(null);
         await useAuthStore.getState().fetchMe();
         await useAuthStore.getState().fetchCredits();
         router.replace('/gerar');
