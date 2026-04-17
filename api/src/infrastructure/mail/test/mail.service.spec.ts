@@ -15,9 +15,15 @@ jest.mock('resend', () => ({
 
 describe('MailService', () => {
   let service: MailService;
+  let configValues: Record<string, string | undefined>;
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    configValues = {
+      RESEND_API_KEY: 're_test',
+      MAIL_FROM: 'onboarding@resend.dev',
+      NODE_ENV: 'test',
+    };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -25,11 +31,7 @@ describe('MailService', () => {
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn((key: string) => {
-              if (key === 'RESEND_API_KEY') return 're_test';
-              if (key === 'MAIL_FROM') return 'onboarding@resend.dev';
-              return undefined;
-            }),
+            get: jest.fn((key: string) => configValues[key]),
           },
         },
       ],
@@ -67,5 +69,43 @@ describe('MailService', () => {
         html: '<p>Test</p>',
       }),
     ).rejects.toBeInstanceOf(InternalServerErrorException);
+  });
+
+  it('throws internal server error when resend returns api error payload', async () => {
+    sendMock.mockResolvedValueOnce({
+      data: null,
+      error: {
+        name: 'validation_error',
+        message: 'Invalid from address',
+        statusCode: 422,
+      },
+    });
+
+    await expect(
+      service.sendEmail({
+        to: 'user@example.com',
+        subject: 'Hello',
+        html: '<p>Test</p>',
+      }),
+    ).rejects.toBeInstanceOf(InternalServerErrorException);
+  });
+
+  it('throws when MAIL_FROM is missing in production', async () => {
+    configValues.MAIL_FROM = undefined;
+    configValues.NODE_ENV = 'production';
+
+    await expect(
+      Test.createTestingModule({
+        providers: [
+          MailService,
+          {
+            provide: ConfigService,
+            useValue: {
+              get: jest.fn((key: string) => configValues[key]),
+            },
+          },
+        ],
+      }).compile(),
+    ).rejects.toThrow(InternalServerErrorException);
   });
 });
