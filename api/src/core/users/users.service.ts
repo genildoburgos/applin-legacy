@@ -385,6 +385,28 @@ export class UsersService {
     };
   }
 
+  async replacePasswordById(userId: string, plainPassword: string): Promise<void> {
+    const user = await this.findOneById(userId);
+    if (!user) {
+      throw new NotFoundException('Usuário não encontrado.');
+    }
+
+    const hashedPassword = await bcrypt.hash(plainPassword, 10);
+
+    await this.dynamoClient.send(
+      new PutCommand({
+        TableName: this.tableName,
+        Item: {
+          ...user,
+          senha: hashedPassword,
+          role: user.role ?? UserRole.USER,
+          credits: typeof user.credits === 'number' ? user.credits : 1,
+          accountPlan: user.accountPlan ?? 'FREE',
+        },
+      }),
+    );
+  }
+
   async findAll(limit = 25, cursor?: string): Promise<PaginatedUsersResult> {
     const safeLimit = Math.min(Math.max(limit, 1), 50);
     const params = {

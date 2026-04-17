@@ -1,11 +1,20 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
-import { UsersService } from '../users/users.service';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import * as bcrypt from 'bcryptjs';
-import { LoginDto } from './dto/login.dto';
-import { AuthPayload } from './guard/auth-payload.interface';
-import { UserRole } from '../users/entities/user-role.enum';
 import { ConfigService } from '@nestjs/config';
+import * as bcrypt from 'bcryptjs';
+import { MailService } from '../../infrastructure/mail/mail.service';
+import { UsersService } from '../users/users.service';
+import { AuthMessageResponseDto } from './dto/auth-message-response.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { LoginDto } from './dto/login.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
+import { UserRole } from '../users/entities/user-role.enum';
+import { AuthPayload } from './guard/auth-payload.interface';
 
 interface AuthUserRecord {
   id: string;
@@ -17,14 +26,25 @@ interface AuthUserRecord {
   role?: UserRole;
 }
 
+interface PasswordResetPayload {
+  sub: string;
+  email: string;
+  type: 'password_reset';
+  iat?: number;
+  exp?: number;
+}
+
 @Injectable()
 export class AuthService {
+  private static readonly FORGOT_PASSWORD_GENERIC_MESSAGE =
+    'Se o e-mail existir, enviaremos instruções de recuperação.';
 
   constructor(
-    private usersService: UsersService,
-    private jwtService: JwtService,
-    private configService: ConfigService,
-  ) {}
+    private readonly usersService: UsersService,
+    private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
+    private readonly mailService: MailService,
+  ) { }
 
   async login(loginDto: LoginDto): Promise<{ access_token: string }> {
     const user = (await this.usersService.findOneByEmail(
@@ -36,13 +56,12 @@ export class AuthService {
     }
 
     if (!user.senha) {
-      throw new UnauthorizedException('Conta sem credencial local. Use login com Google.');
+      throw new UnauthorizedException(
+        'Conta sem credencial local. Use login com Google.',
+      );
     }
 
-    const isPasswordMatching = await bcrypt.compare(
-      loginDto.senha,
-      user.senha,
-    );
+    const isPasswordMatching = await bcrypt.compare(loginDto.senha, user.senha);
 
     if (!isPasswordMatching) {
       throw new UnauthorizedException('Credenciais inválidas');
@@ -58,6 +77,55 @@ export class AuthService {
     return {
       access_token: this.jwtService.sign(payload),
     };
+  }
+
+  async forgotPassword(
+    dto: ForgotPasswordDto,
+  ): Promise<AuthMessageResponseDto> {
+    const user = (await this.usersService.findOneByEmail(dto.email)) as
+      | AuthUserRecord
+      | undefined;
+
+    if (!user) {
+      return { message: AuthService.FORGOT_PASSWORD_GENERIC_MESSAGE };
+    }
+
+    if (!user.senha) {
+      await this.sendGoogleOnlyAccountEmail(user);
+      return { message: AuthService.FORGOT_PASSWORD_GENERIC_MESSAGE };
+    }
+
+    const token = this.signPasswordResetToken(user);
+    const resetUrl = this.buildResetPasswordUrl(token);
+
+    await this.sendPasswordResetEmail(user, resetUrl);
+
+    return { message: AuthService.FORGOT_PASSWORD_GENERIC_MESSAGE };
+  }
+
+  async resetPassword(
+    dto: ResetPasswordDto,
+  ): Promise<AuthMessageResponseDto> {
+    const payload = await this.verifyPasswordResetToken(dto.token);
+    const user = (await this.usersService.findOneById(payload.sub)) as
+      | AuthUserRecord
+      | undefined;
+
+    if (!user || user.email !== payload.email) {
+      throw new UnauthorizedException(
+        'Token de recuperação inválido ou expirado.',
+      );
+    }
+
+    if (!user.senha) {
+      throw new BadRequestException(
+        'Esta conta usa login com Google e não permite redefinição de senha local.',
+      );
+    }
+
+    await this.usersService.replacePasswordById(user.id, dto.novaSenha);
+
+    return { message: 'Senha redefinida com sucesso.' };
   }
 
   async loginWithGoogle(profile: {
@@ -116,5 +184,82 @@ export class AuthService {
     };
 
     return this.jwtService.sign(payload);
+  }
+
+  private signPasswordResetToken(user: AuthUserRecord): string {
+    const expiresIn =
+      this.configService.get<string>('RESET_PASSWORD_EXPIRES_IN') || '15m';
+
+    return this.jwtService.sign(
+      {
+        sub: user.id,
+        email: user.email,
+        type: 'password_reset',
+      } as PasswordResetPayload,
+      { expiresIn },
+    );
+  }
+
+  private async verifyPasswordResetToken(
+    token: string,
+  ): Promise<PasswordResetPayload> {
+    try {
+      const payload = await this.jwtService.verifyAsync<PasswordResetPayload>(
+        token,
+      );
+
+      if (payload.type !== 'password_reset' || !payload.sub || !payload.email) {
+        throw new UnauthorizedException(
+          'Token de recuperação inválido ou expirado.',
+        );
+      }
+
+      return payload;
+    } catch {
+      throw new UnauthorizedException(
+        'Token de recuperação inválido ou expirado.',
+      );
+    }
+  }
+
+  private buildResetPasswordUrl(token: string): string {
+    const frontendBaseUrl = this.configService.get<string>('FRONTEND_URL')?.trim();
+
+    if (!frontendBaseUrl) {
+      throw new InternalServerErrorException('FRONTEND_URL is not configured');
+    }
+
+    return `${frontendBaseUrl.replace(/\/$/, '')}/reset-password?token=${encodeURIComponent(token)}`;
+  }
+
+  private async sendPasswordResetEmail(
+    user: AuthUserRecord,
+    resetUrl: string,
+  ): Promise<void> {
+    await this.mailService.sendEmail({
+      to: user.email,
+      subject: 'Recuperação de senha - Applin',
+      html: `
+        <p>Olá${user.nome ? `, ${user.nome}` : ''}.</p>
+        <p>Recebemos um pedido para redefinir a sua senha.</p>
+        <p><a href="${resetUrl}">Clique aqui para criar uma nova senha</a></p>
+        <p>Se você não solicitou essa alteração, ignore este e-mail.</p>
+      `,
+      text: `Recebemos um pedido para redefinir a sua senha. Acesse: ${resetUrl}`,
+    });
+  }
+
+  private async sendGoogleOnlyAccountEmail(user: AuthUserRecord): Promise<void> {
+    await this.mailService.sendEmail({
+      to: user.email,
+      subject: 'Sua conta Applin usa login com Google',
+      html: `
+        <p>Olá${user.nome ? `, ${user.nome}` : ''}.</p>
+        <p>A sua conta está vinculada ao login com Google e não possui senha local para recuperação.</p>
+        <p>Para acessar a plataforma, continue usando o botão de login com Google.</p>
+      `,
+      text:
+        'A sua conta está vinculada ao login com Google e não possui senha local para recuperação.',
+    });
   }
 }

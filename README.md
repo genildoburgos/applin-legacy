@@ -109,6 +109,8 @@ Todos os endpoints abaixo exigem JWT, exceto criação de usuário e login.
 | Método | Rota | Contrato |
 |---|---|---|
 | `POST` | `/auth/login` | `LoginDto`: `email`, `password` |
+| `POST` | `/auth/forgot-password` | `ForgotPasswordDto`: `email` |
+| `POST` | `/auth/reset-password` | `ResetPasswordDto`: `token`, `novaSenha` |
 | `GET` | `/auth/me` | Retorna usuário autenticado |
 
 ### Users (`api/src/core/users`)

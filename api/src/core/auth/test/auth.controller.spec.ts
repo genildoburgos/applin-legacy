@@ -7,6 +7,12 @@ describe('AuthController', () => {
   beforeEach(() => {
     const serviceMock = {
       login: jest.fn(),
+      forgotPassword: jest.fn().mockResolvedValue({
+        message: 'Se o e-mail existir, enviaremos instruções de recuperação.',
+      }),
+      resetPassword: jest.fn().mockResolvedValue({
+        message: 'Senha redefinida com sucesso.',
+      }),
       me: jest.fn().mockResolvedValue({
         id: 'user-1',
         email: 'user@example.com',
@@ -26,6 +32,27 @@ describe('AuthController', () => {
       id: 'user-1',
       email: 'user@example.com',
       nome: 'User',
+    });
+  });
+
+  it('delegates forgot-password to auth service', async () => {
+    const result = await controller.forgotPassword({
+      email: 'user@example.com',
+    });
+
+    expect(result).toEqual({
+      message: 'Se o e-mail existir, enviaremos instruções de recuperação.',
+    });
+  });
+
+  it('delegates reset-password to auth service', async () => {
+    const result = await controller.resetPassword({
+      token: 'reset-token',
+      novaSenha: 'novaSenha123',
+    });
+
+    expect(result).toEqual({
+      message: 'Senha redefinida com sucesso.',
     });
   });
 });

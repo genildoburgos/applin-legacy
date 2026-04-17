@@ -13,7 +13,7 @@
 |---|---|
 | [App](#-app) | 1 |
 | [Health](#-health) | 1 |
-| [Auth](#-auth) | 5 |
+| [Auth](#-auth) | 7 |
 | [Users](#-users) | 4 |
 | [Billing](#-billing) | 2 |
 | [Candidate Profile](#-candidate-profile) | 2 |
@@ -21,7 +21,7 @@
 | [Renderer](#-renderer) | 2 |
 | [Files](#-files) | 1 |
 | [Dashboard](#-dashboard) | 1 |
-| **Total** | **26** |
+| **Total** | **28** |
 
 ---
 
@@ -44,6 +44,58 @@ Autentica com e-mail/senha e retorna JWT.
 ```
 
 **Respostas:** `201`, `401`
+
+---
+
+### `POST /auth/forgot-password`
+Recebe um e-mail e, quando elegível, dispara um e-mail transacional de recuperação.
+
+| | |
+|---|---|
+| **Auth** | Publica |
+| **Rate limit** | 5 req / 60s |
+
+**Body (exemplo):**
+```json
+{
+  "email": "usuario@email.com"
+}
+```
+
+**Resposta 201 (exemplo):**
+```json
+{
+  "message": "Se o e-mail existir, enviaremos instruções de recuperação."
+}
+```
+
+**Respostas:** `201`
+
+---
+
+### `POST /auth/reset-password`
+Recebe o token de recuperação e a nova senha local.
+
+| | |
+|---|---|
+| **Auth** | Publica |
+
+**Body (exemplo):**
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "novaSenha": "novaSenha123"
+}
+```
+
+**Resposta 201 (exemplo):**
+```json
+{
+  "message": "Senha redefinida com sucesso."
+}
+```
+
+**Respostas:** `201`, `400`, `401`
 
 ---
 

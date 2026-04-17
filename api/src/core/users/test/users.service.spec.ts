@@ -2,7 +2,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConflictException } from '@nestjs/common';
 import { UsersService } from '../users.service';
-import { PutCommand, QueryCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
+import { GetCommand, PutCommand, QueryCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
 import { CreateUserDto } from '../dto/create-user.dto';
 import { UpdateMeDto } from '../dto/update-me.dto';
 import * as bcrypt from 'bcryptjs';
@@ -266,6 +266,41 @@ describe('UsersService', () => {
 
       // Assert
       expect(result).toBeUndefined();
+    });
+  });
+
+  describe('replacePasswordById', () => {
+    it('hashes and persists the new password while preserving user fields', async () => {
+      (bcrypt.hash as jest.Mock).mockResolvedValue('reset_hash');
+      mockDynamoClient.send
+        .mockResolvedValueOnce({
+          Item: {
+            id: 'user-1',
+            nome: 'User',
+            email: 'user@example.com',
+            senha: 'old_hash',
+            role: UserRole.USER,
+            credits: 3,
+            accountPlan: 'CLASSIC',
+          },
+        })
+        .mockResolvedValueOnce({});
+
+      await service.replacePasswordById('user-1', 'novaSenha123');
+
+      expect(bcrypt.hash).toHaveBeenCalledWith('novaSenha123', 10);
+      const getInput = (mockDynamoClient.send.mock.calls[0][0] as GetCommand).input;
+      expect(getInput.Key).toEqual({ id: 'user-1' });
+      const putInput = (mockDynamoClient.send.mock.calls[1][0] as PutCommand).input;
+      expect(putInput.Item).toEqual({
+        id: 'user-1',
+        nome: 'User',
+        email: 'user@example.com',
+        senha: 'reset_hash',
+        role: UserRole.USER,
+        credits: 3,
+        accountPlan: 'CLASSIC',
+      });
     });
   });
 });

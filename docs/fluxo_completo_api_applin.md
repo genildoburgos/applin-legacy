@@ -68,6 +68,8 @@ Regra central:
 ## Auth (`/auth`)
 
 - `POST /auth/login`
+- `POST /auth/forgot-password`
+- `POST /auth/reset-password`
 - `GET /auth/google`
 - `GET /auth/google/callback`
 - `GET /auth/me`
@@ -151,9 +153,10 @@ Resultado de negócio:
 2. recebe login por:
    - `POST /auth/login` (email/senha), ou
    - OAuth Google (`/auth/google` + callback).
-3. com JWT, consulta `GET /auth/me`.
-4. consulta saldo em `GET /users/me/credits`.
-5. ao encerrar sessão, chama `POST /auth/logout`.
+3. se esquecer a senha local, pode iniciar recuperação em `POST /auth/forgot-password` e concluir em `POST /auth/reset-password`.
+4. com JWT, consulta `GET /auth/me`.
+5. consulta saldo em `GET /users/me/credits`.
+6. ao encerrar sessão, chama `POST /auth/logout`.
 
 Resultado de negócio:
 

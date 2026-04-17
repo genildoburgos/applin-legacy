@@ -1,23 +1,37 @@
 /* eslint-disable */
 import { Test, TestingModule } from '@nestjs/testing';
-import { AuthService } from '../auth.service';
-import { UsersService } from '../../users/users.service';
-import { JwtService } from '@nestjs/jwt';
+import { BadRequestException, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
-import { LoginDto } from '../dto/login.dto';
+import { MailService } from '../../../infrastructure/mail/mail.service';
+import { UsersService } from '../../users/users.service';
 import { UserRole } from '../../users/entities/user-role.enum';
+import { AuthService } from '../auth.service';
+import { ForgotPasswordDto } from '../dto/forgot-password.dto';
+import { LoginDto } from '../dto/login.dto';
+import { ResetPasswordDto } from '../dto/reset-password.dto';
 
-// Mock das dependências
 jest.mock('bcryptjs');
 
 const mockUsersService = {
   findOneByEmail: jest.fn(),
+  findOneById: jest.fn(),
+  findOrCreateByGoogleProfile: jest.fn(),
+  replacePasswordById: jest.fn(),
 };
 
 const mockJwtService = {
   sign: jest.fn(),
+  verifyAsync: jest.fn(),
+};
+
+const mockConfigService = {
+  get: jest.fn(),
+};
+
+const mockMailService = {
+  sendEmail: jest.fn(),
 };
 
 describe('AuthService', () => {
@@ -25,6 +39,11 @@ describe('AuthService', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    mockConfigService.get.mockImplementation((key: string) => {
+      if (key === 'FRONTEND_URL') return 'http://localhost:3001';
+      if (key === 'RESET_PASSWORD_EXPIRES_IN') return '15m';
+      return undefined;
+    });
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -39,7 +58,11 @@ describe('AuthService', () => {
         },
         {
           provide: ConfigService,
-          useValue: { get: jest.fn() },
+          useValue: mockConfigService,
+        },
+        {
+          provide: MailService,
+          useValue: mockMailService,
         },
       ],
     }).compile();
@@ -51,9 +74,6 @@ describe('AuthService', () => {
     expect(service).toBeDefined();
   });
 
-  // =================================================================
-  // Testes para o método login
-  // =================================================================
   describe('login', () => {
     const loginDto: LoginDto = {
       email: 'test@example.com',
@@ -64,57 +84,203 @@ describe('AuthService', () => {
       id: 'user-id-123',
       nome: 'Test User',
       email: 'test@example.com',
-      senha: 'hashed_password', // Senha "hasheada" que viria do DB
+      senha: 'hashed_password',
       role: UserRole.USER,
     };
 
     it('should return an access token when credentials are valid', async () => {
-      // Arrange: Configurar mocks para o cenário de sucesso
       mockUsersService.findOneByEmail.mockResolvedValue(mockUser);
-      (bcrypt.compare as jest.Mock).mockResolvedValue(true); // Senha correta
-      const expectedToken = 'mock_jwt_token';
-      mockJwtService.sign.mockReturnValue(expectedToken);
+      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+      mockJwtService.sign.mockReturnValue('mock_jwt_token');
 
-      // Act: Chamar o método de login
       const result = await service.login(loginDto);
 
-      // Assert: Verificar se tudo foi chamado corretamente
       expect(mockUsersService.findOneByEmail).toHaveBeenCalledWith(loginDto.email);
       expect(bcrypt.compare).toHaveBeenCalledWith(loginDto.senha, mockUser.senha);
-
-      const expectedPayload = {
+      expect(mockJwtService.sign).toHaveBeenCalledWith({
         username: mockUser.email,
         sub: mockUser.id,
         nome: mockUser.nome,
         role: UserRole.USER,
-      };
-      expect(mockJwtService.sign).toHaveBeenCalledWith(expectedPayload);
-
-      expect(result).toEqual({ access_token: expectedToken });
+      });
+      expect(result).toEqual({ access_token: 'mock_jwt_token' });
     });
 
     it('should throw UnauthorizedException if user is not found', async () => {
-      // Arrange: Simular que o usuário não foi encontrado
       mockUsersService.findOneByEmail.mockResolvedValue(undefined);
 
-      // Act & Assert: Verificar se a exceção é lançada
       await expect(service.login(loginDto)).rejects.toThrow(UnauthorizedException);
-
-      // Garantir que as outras funções não foram chamadas
       expect(bcrypt.compare).not.toHaveBeenCalled();
       expect(mockJwtService.sign).not.toHaveBeenCalled();
     });
 
     it('should throw UnauthorizedException if password does not match', async () => {
-      // Arrange: Simular que a senha está incorreta
       mockUsersService.findOneByEmail.mockResolvedValue(mockUser);
-      (bcrypt.compare as jest.Mock).mockResolvedValue(false); // Senha incorreta
+      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
-      // Act & Assert: Verificar se a exceção é lançada
       await expect(service.login(loginDto)).rejects.toThrow(UnauthorizedException);
-
-      // Garantir que o serviço de JWT não foi chamado
       expect(mockJwtService.sign).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('forgotPassword', () => {
+    const dto: ForgotPasswordDto = { email: 'test@example.com' };
+
+    it('returns generic success when user does not exist', async () => {
+      mockUsersService.findOneByEmail.mockResolvedValue(undefined);
+
+      const result = await service.forgotPassword(dto);
+
+      expect(result).toEqual({
+        message: 'Se o e-mail existir, enviaremos instruções de recuperação.',
+      });
+      expect(mockMailService.sendEmail).not.toHaveBeenCalled();
+    });
+
+    it('sends reset email for local-password account', async () => {
+      mockUsersService.findOneByEmail.mockResolvedValue({
+        id: 'user-1',
+        email: 'test@example.com',
+        nome: 'Test',
+        senha: 'hash',
+      });
+      mockJwtService.sign.mockReturnValue('reset-token');
+
+      await service.forgotPassword(dto);
+
+      expect(mockJwtService.sign).toHaveBeenCalledWith(
+        {
+          sub: 'user-1',
+          email: 'test@example.com',
+          type: 'password_reset',
+        },
+        { expiresIn: '15m' },
+      );
+      expect(mockMailService.sendEmail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'test@example.com',
+          subject: 'Recuperação de senha - Applin',
+        }),
+      );
+    });
+
+    it('sends google-only informational email when account has no local password', async () => {
+      mockUsersService.findOneByEmail.mockResolvedValue({
+        id: 'user-1',
+        email: 'test@example.com',
+        nome: 'Test',
+        senha: undefined,
+      });
+
+      await service.forgotPassword(dto);
+
+      expect(mockJwtService.sign).not.toHaveBeenCalled();
+      expect(mockMailService.sendEmail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'test@example.com',
+          subject: 'Sua conta Applin usa login com Google',
+        }),
+      );
+    });
+
+    it('fails fast when frontend url is missing for reset email', async () => {
+      mockConfigService.get.mockImplementation((key: string) => {
+        if (key === 'RESET_PASSWORD_EXPIRES_IN') return '15m';
+        return undefined;
+      });
+      mockUsersService.findOneByEmail.mockResolvedValue({
+        id: 'user-1',
+        email: 'test@example.com',
+        senha: 'hash',
+      });
+      mockJwtService.sign.mockReturnValue('reset-token');
+
+      await expect(service.forgotPassword(dto)).rejects.toBeInstanceOf(
+        InternalServerErrorException,
+      );
+    });
+  });
+
+  describe('resetPassword', () => {
+    const dto: ResetPasswordDto = {
+      token: 'reset-token',
+      novaSenha: 'novaSenha123',
+    };
+
+    it('resets password when token is valid', async () => {
+      mockJwtService.verifyAsync.mockResolvedValue({
+        sub: 'user-1',
+        email: 'test@example.com',
+        type: 'password_reset',
+      });
+      mockUsersService.findOneById.mockResolvedValue({
+        id: 'user-1',
+        email: 'test@example.com',
+        senha: 'hash',
+      });
+      mockUsersService.replacePasswordById.mockResolvedValue(undefined);
+
+      const result = await service.resetPassword(dto);
+
+      expect(mockUsersService.replacePasswordById).toHaveBeenCalledWith(
+        'user-1',
+        'novaSenha123',
+      );
+      expect(result).toEqual({ message: 'Senha redefinida com sucesso.' });
+    });
+
+    it('rejects malformed or invalid token', async () => {
+      mockJwtService.verifyAsync.mockRejectedValue(new Error('invalid token'));
+
+      await expect(service.resetPassword(dto)).rejects.toBeInstanceOf(
+        UnauthorizedException,
+      );
+    });
+
+    it('rejects wrong-purpose token', async () => {
+      mockJwtService.verifyAsync.mockResolvedValue({
+        sub: 'user-1',
+        email: 'test@example.com',
+        type: 'access',
+      });
+
+      await expect(service.resetPassword(dto)).rejects.toBeInstanceOf(
+        UnauthorizedException,
+      );
+    });
+
+    it('rejects token when email no longer matches current user', async () => {
+      mockJwtService.verifyAsync.mockResolvedValue({
+        sub: 'user-1',
+        email: 'old@example.com',
+        type: 'password_reset',
+      });
+      mockUsersService.findOneById.mockResolvedValue({
+        id: 'user-1',
+        email: 'new@example.com',
+        senha: 'hash',
+      });
+
+      await expect(service.resetPassword(dto)).rejects.toBeInstanceOf(
+        UnauthorizedException,
+      );
+    });
+
+    it('rejects reset for google-only account', async () => {
+      mockJwtService.verifyAsync.mockResolvedValue({
+        sub: 'user-1',
+        email: 'test@example.com',
+        type: 'password_reset',
+      });
+      mockUsersService.findOneById.mockResolvedValue({
+        id: 'user-1',
+        email: 'test@example.com',
+        senha: undefined,
+      });
+
+      await expect(service.resetPassword(dto)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
     });
   });
 });

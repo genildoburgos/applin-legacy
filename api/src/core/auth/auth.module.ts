@@ -10,11 +10,13 @@ import { PassportModule } from '@nestjs/passport';
 import { GoogleStrategy } from './google.strategy';
 import { GoogleAuthGuard } from './guard/google-auth.guard';
 import { JwtAuthGuard } from './guard/jwt-auth.guard';
+import { MailModule } from '../../infrastructure/mail/mail.module';
 
 @Module({
   imports: [
     forwardRef(() => UsersModule),
     ConfigModule.forRoot({ isGlobal: true }),
+    MailModule,
     PassportModule.register({ session: false }),
     JwtModule.registerAsync({
       imports: [ConfigModule],
