@@ -233,12 +233,9 @@ export class BillingService {
 
   private resolveNotificationUrl(): string | undefined {
     const explicitWebhookUrl = process.env.BILLING_WEBHOOK_URL;
-    const webhookSecret =
-      process.env.MERCADO_PAGO_WEBHOOK_SECRET ??
-      process.env.BILLING_WEBHOOK_SECRET;
 
     if (explicitWebhookUrl) {
-      return this.appendWebhookSecret(explicitWebhookUrl, webhookSecret);
+      return explicitWebhookUrl;
     }
 
     const backendBaseUrl =
@@ -247,24 +244,7 @@ export class BillingService {
       return undefined;
     }
 
-    const baseWebhookUrl = new URL('/billing/webhook', backendBaseUrl).toString();
-    return this.appendWebhookSecret(baseWebhookUrl, webhookSecret);
-  }
-
-  private appendWebhookSecret(
-    webhookUrl: string,
-    secretRaw: string | undefined,
-  ): string {
-    const secret = secretRaw?.trim();
-    if (!secret) {
-      return webhookUrl;
-    }
-
-    const url = new URL(webhookUrl);
-    if (!url.searchParams.get('secret')) {
-      url.searchParams.set('secret', secret);
-    }
-    return url.toString();
+    return new URL('/billing/webhook', backendBaseUrl).toString();
   }
 
   async handleWebhookNotification(payload: {

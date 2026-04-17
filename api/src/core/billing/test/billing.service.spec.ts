@@ -119,25 +119,22 @@ describe('BillingService', () => {
     });
   });
 
-  it('anexa segredo no notification_url quando configurado', async () => {
+  it('usa notification_url base quando API_URL está configurada', async () => {
     process.env.API_URL = 'https://api.applin.com.br';
-    process.env.MERCADO_PAGO_WEBHOOK_SECRET = 'secret-123';
     preferenceCreateMock.mockResolvedValue({
-      id: 'pref-with-secret',
-      init_point: 'https://mp.test/checkout-secret',
+      id: 'pref-with-webhook-url',
+      init_point: 'https://mp.test/checkout-webhook-url',
     });
 
     await service.createCheckoutPreference('user-1', 'pack_popular');
 
     expect(preferenceCreateMock).toHaveBeenCalledWith({
       body: expect.objectContaining({
-        notification_url:
-          'https://api.applin.com.br/billing/webhook?secret=secret-123',
+        notification_url: 'https://api.applin.com.br/billing/webhook',
       }),
     });
 
     delete process.env.API_URL;
-    delete process.env.MERCADO_PAGO_WEBHOOK_SECRET;
   });
 
   it('rejeita packageId inválido no checkout', async () => {
