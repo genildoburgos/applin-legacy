@@ -1,5 +1,6 @@
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 import { PutCommand, ScanCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
+import { InternalServerErrorException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BillingService } from '../billing.service';
 import { UsersService } from '../../users/users.service';
@@ -202,6 +203,42 @@ describe('BillingService', () => {
       credited: false,
       duplicate: true,
     });
+  });
+
+  it('lança erro 500 quando falha ao buscar payment no Mercado Pago', async () => {
+    paymentGetMock.mockRejectedValueOnce(new Error('mp timeout'));
+
+    await expect(
+      service.handleWebhookNotification({
+        type: 'payment',
+        data: { id: 'pay-fetch-fail' },
+        requestId: 'req-fetch-fail',
+      }),
+    ).rejects.toBeInstanceOf(InternalServerErrorException);
+  });
+
+  it('lança erro 500 quando falha ao aplicar créditos no banco', async () => {
+    paymentGetMock.mockResolvedValue({
+      id: 'pay-credit-fail',
+      status: 'approved',
+      external_reference: 'user-1',
+      metadata: { credits: 3, packageId: 'pack_popular' },
+    });
+    dynamoClientMock.send
+      .mockResolvedValueOnce({})
+      .mockRejectedValueOnce(new Error('dynamo unavailable'))
+      .mockResolvedValueOnce({})
+      .mockResolvedValueOnce({});
+
+    await expect(
+      service.handleWebhookNotification({
+        type: 'payment',
+        data: { id: 'pay-credit-fail' },
+        requestId: 'req-credit-fail',
+      }),
+    ).rejects.toBeInstanceOf(InternalServerErrorException);
+
+    expect(dynamoClientMock.send).toHaveBeenCalledTimes(4);
   });
 
   it('webhook aprovado credita com fallback de additional_info.items[0].id', async () => {

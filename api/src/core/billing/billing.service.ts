@@ -272,8 +272,9 @@ export class BillingService {
           error: serializedError,
         }),
       );
-
-      return { received: true, credited: false };
+      throw new InternalServerErrorException(
+        'Failed to fetch payment details from provider',
+      );
     }
 
     if (paymentDataRaw.status !== 'approved') {
@@ -408,7 +409,7 @@ export class BillingService {
           Key: { paymentId },
         }),
       );
-      throw error;
+      throw new InternalServerErrorException('Failed to apply billing credits');
     }
 
     return { received: true, credited: true };
