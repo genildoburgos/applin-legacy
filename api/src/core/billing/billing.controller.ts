@@ -106,6 +106,21 @@ export class BillingController {
       paymentId,
       route: req.originalUrl ?? req.url,
     });
+
+    if (type !== 'payment' || !paymentId) {
+      this.trace('BILLING_WEBHOOK_SIGNATURE_VALIDATION_NOT_REQUIRED', {
+        requestId,
+        type,
+        paymentId: paymentId || null,
+        reason: type !== 'payment' ? 'non_payment_event' : 'missing_payment_id',
+      });
+      return this.billingService.handleWebhookNotification({
+        type,
+        data: { id: paymentId },
+        requestId,
+      });
+    }
+
     this.verifyWebhookSignature(req, paymentId);
 
     return this.billingService.handleWebhookNotification({
@@ -146,7 +161,7 @@ export class BillingController {
       notificationId,
       hasSignatureHeader: Boolean(signatureHeader),
     });
-    if (!requestId || !signatureHeader || !notificationId) {
+    if (!requestId || !signatureHeader) {
       throw new UnauthorizedException('Invalid Mercado Pago webhook signature');
     }
 

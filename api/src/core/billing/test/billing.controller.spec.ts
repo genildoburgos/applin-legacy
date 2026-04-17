@@ -105,4 +105,29 @@ describe('BillingController', () => {
 
     expect(billingServiceMock.handleWebhookNotification).not.toHaveBeenCalled();
   });
+
+  it('ignores non-payment event without requiring signature validation', async () => {
+    billingServiceMock.handleWebhookNotification.mockResolvedValue({
+      received: true,
+      credited: false,
+    });
+
+    const result = await controller.webhook(
+      {
+        headers: {},
+      } as never,
+      {
+        type: 'merchant_order',
+        data: { id: 'ord-1' },
+      },
+      {},
+    );
+
+    expect(billingServiceMock.handleWebhookNotification).toHaveBeenCalledWith({
+      type: 'merchant_order',
+      data: { id: 'ord-1' },
+      requestId: undefined,
+    });
+    expect(result).toEqual({ received: true, credited: false });
+  });
 });
