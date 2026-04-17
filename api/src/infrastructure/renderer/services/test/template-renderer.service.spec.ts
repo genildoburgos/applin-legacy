@@ -135,6 +135,19 @@ describe('TemplateRendererService', () => {
     expect(html).toContain('Amazon');
   });
 
+  it('renders LinkedIn sidebar when skills or certifications exist', () => {
+    const service = createService();
+    const html = service.render({
+      ...base,
+      skills: [{ group: 'Backend', items: ['Node.js', 'NestJS'] }],
+      certifications: [{ name: 'AWS SAA', issuer: 'Amazon', date: '2024' }],
+    }, 'linkedin');
+
+    expect(html).toContain('resume-grid--sidebar');
+    expect(html).toContain('Skills</h2>');
+    expect(html).toContain('Certifications</h2>');
+  });
+
   it('sets html lang from ResumeData', () => {
     const service = createService();
     const html = service.render({ ...base, htmlLang: 'pt' });

@@ -60,6 +60,7 @@ export interface LinkedinResumeView {
     htmlLang: string;
     name: string;
     title: string;
+    hasSidebar: boolean;
     labels: PdfSectionLabels;
     primaryContactParts: LinkedinPrimaryContactPart[];
     socialLinks: LinkedinSocialLink[];
@@ -77,20 +78,28 @@ export class LinkedinStrategy implements ITemplateStrategy {
     readonly templateId: ResumeTemplateId = 'linkedin';
 
     buildView(data: ResumeData): LinkedinResumeView {
+        const skillsInline = this.flattenSkillsInline(data.skills);
+        const certifications = this.mapCertifications(data.certifications);
+        const languages = data.languages;
+
         return {
             htmlLang: data.htmlLang.trim() || 'pt',
             name: data.name.trim(),
             title: data.title.trim(),
+            hasSidebar:
+                skillsInline.length > 0 ||
+                certifications.length > 0 ||
+                languages.length > 0,
             labels: data.pdfLabels,
             primaryContactParts: this.buildPrimaryContactParts(data),
             socialLinks: this.buildSocialLinks(data),
             summary: data.summary.trim(),
             experience: this.mapExperience(data.experience),
             education: this.mapEducation(data.education),
-            certifications: this.mapCertifications(data.certifications),
-            skillsInline: this.flattenSkillsInline(data.skills),
+            certifications,
+            skillsInline,
             projects: this.mapProjects(data.projects),
-            languages: data.languages,
+            languages,
         };
     }
 
