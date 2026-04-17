@@ -181,6 +181,18 @@ export class ResumesController {
   }
 
   @Post('generate-from-file')
+  @Throttle({
+    default: {
+      limit: 2,
+      ttl: 60000,
+      getTracker: (req: Request) => {
+        const authUser = req.user as { id?: string } | undefined;
+        return authUser?.id ?? req.ip ?? 'unknown';
+      },
+      generateKey: (_context: ExecutionContext, tracker: string, throttlerName: string) =>
+        `${throttlerName}:${tracker}`,
+    },
+  })
   @UseInterceptors(FileInterceptor('file'))
   @ApiOperation({
     summary: 'Gerar resumo completo (arquivo/texto → extração → geração)',

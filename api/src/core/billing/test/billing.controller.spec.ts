@@ -14,6 +14,7 @@ describe('BillingController', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    process.env.MERCADO_PAGO_WEBHOOK_SECRET = 'test-webhook-secret';
   });
 
   it('returns billing history for authenticated user', async () => {
@@ -44,5 +45,50 @@ describe('BillingController', () => {
     });
     expect(result.items).toHaveLength(1);
     expect(result.items[0].paymentId).toBe('pay-1');
+  });
+
+  it('accepts webhook when secret is valid in header', async () => {
+    billingServiceMock.handleWebhookNotification.mockResolvedValue({
+      received: true,
+      credited: true,
+    });
+
+    const result = await controller.webhook(
+      {
+        headers: {
+          'x-request-id': 'req-1',
+          'x-webhook-secret': 'test-webhook-secret',
+        },
+      } as never,
+      {
+        type: 'payment',
+        data: { id: 'pay-1' },
+      },
+      {},
+    );
+
+    expect(billingServiceMock.handleWebhookNotification).toHaveBeenCalledWith({
+      type: 'payment',
+      data: { id: 'pay-1' },
+      requestId: 'req-1',
+    });
+    expect(result).toEqual({ received: true, credited: true });
+  });
+
+  it('rejects webhook when secret is invalid', async () => {
+    await expect(
+      controller.webhook(
+        {
+          headers: {
+            'x-request-id': 'req-2',
+            'x-webhook-secret': 'wrong-secret',
+          },
+        } as never,
+        { type: 'payment', data: { id: 'pay-2' } },
+        {},
+      ),
+    ).rejects.toThrow('Invalid webhook secret');
+
+    expect(billingServiceMock.handleWebhookNotification).not.toHaveBeenCalled();
   });
 });

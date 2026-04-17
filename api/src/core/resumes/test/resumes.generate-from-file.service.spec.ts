@@ -179,6 +179,9 @@ describe('ResumesService - generateResumeFromFileOrText', () => {
       requestId: 'req-1',
       candidateId: 'candidate-1',
     });
+    expect(usersServiceMock.consumeCreditAtomic.mock.invocationCallOrder[0]).toBeLessThan(
+      extractionAgentMock.extractFromDocumentText.mock.invocationCallOrder[0],
+    );
     expect(result.candidateId).toBe('candidate-1');
     expect(result.resumeId).toBeDefined();
     expect(result.warnings).toEqual(['w1']);
@@ -205,7 +208,7 @@ describe('ResumesService - generateResumeFromFileOrText', () => {
     expect(result.resumeId).toBeDefined();
   });
 
-  it('does not consume credit when parsing fails', async () => {
+  it('refunds credit when parsing fails after pre-charge', async () => {
     resumeParserServiceMock.parseFromText.mockImplementation(() => {
       throw new Error('invalid text');
     });
@@ -221,8 +224,12 @@ describe('ResumesService - generateResumeFromFileOrText', () => {
       ),
     ).rejects.toThrow(BadRequestException);
 
-    expect(usersServiceMock.consumeCreditAtomic).not.toHaveBeenCalled();
-    expect(usersServiceMock.refundCredit).not.toHaveBeenCalled();
+    expect(usersServiceMock.consumeCreditAtomic).toHaveBeenCalledTimes(1);
+    expect(usersServiceMock.refundCredit).toHaveBeenCalledWith('user-1', {
+      requestId: undefined,
+      candidateId: 'candidate-1',
+      resumeId: undefined,
+    });
   });
 
   it('refunds credit when optimization fails after consumption', async () => {
@@ -250,7 +257,7 @@ describe('ResumesService - generateResumeFromFileOrText', () => {
     });
   });
 
-  it('fails when extraction agent throws and does not consume credit', async () => {
+  it('fails when extraction agent throws and refunds pre-charged credit', async () => {
     extractionAgentMock.extractFromDocumentText.mockRejectedValueOnce(
       new Error('extract failed'),
     );
@@ -266,7 +273,11 @@ describe('ResumesService - generateResumeFromFileOrText', () => {
       ),
     ).rejects.toThrow(BadRequestException);
 
-    expect(usersServiceMock.consumeCreditAtomic).not.toHaveBeenCalled();
-    expect(usersServiceMock.refundCredit).not.toHaveBeenCalled();
+    expect(usersServiceMock.consumeCreditAtomic).toHaveBeenCalledTimes(1);
+    expect(usersServiceMock.refundCredit).toHaveBeenCalledWith('user-1', {
+      requestId: undefined,
+      candidateId: 'candidate-1',
+      resumeId: undefined,
+    });
   });
 });

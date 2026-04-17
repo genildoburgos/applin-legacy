@@ -395,7 +395,6 @@ export class ResumesService {
     targetLanguage: 'pt' | 'en' | 'es',
     requestId?: string,
   ): Promise<GenerateAtsResumeResult> {
-    // 1. Validate inputs
     if (!fileBuffer && !rawText) {
       throw new BadRequestException(
         'Forneça arquivo (PDF/DOCX) ou texto (rawText).',
@@ -408,7 +407,6 @@ export class ResumesService {
       );
     }
 
-    // 2. Get or create candidate profile
     let profile = await this.candidateProfilesService.getByUserId(authUserId);
     if (!profile) {
       profile = await this.candidateProfilesService.upsertByUserId(authUserId, {});
@@ -418,96 +416,85 @@ export class ResumesService {
       throw new NotFoundException('Não foi possível criar perfil do candidato.');
     }
 
-    // 3. Parse document: extract text
+    await this.usersService.consumeCreditAtomic(authUserId, {
+      requestId,
+      candidateId: profile.id,
+    });
+
     let documentText: string;
+    let updatedProfile = profile;
+    let resumeId: string | undefined;
     try {
-      if (fileBuffer && mimeType) {
-        documentText = await this.resumeParserService.parseFromBuffer(
-          fileBuffer,
-          mimeType,
+      try {
+        if (fileBuffer && mimeType) {
+          documentText = await this.resumeParserService.parseFromBuffer(
+            fileBuffer,
+            mimeType,
+          );
+        } else if (rawText) {
+          documentText = this.resumeParserService.parseFromText(rawText);
+        } else {
+          throw new BadRequestException('Nenhum arquivo ou texto fornecido.');
+        }
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : 'Erro ao processar documento';
+        throw new BadRequestException(`Falha ao extrair texto: ${msg}`);
+      }
+
+      let extractedResumeData: Record<string, unknown>;
+      try {
+        const extracted = await this.extractionAgent.extractFromDocumentText({
+          candidateId: profile.id,
+          sourcePdfKey: '',
+          documentText,
+        });
+        extractedResumeData = extracted.resumeData as Record<string, unknown>;
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : 'Erro na extração IA';
+        throw new BadRequestException(`Falha na extração: ${msg}`);
+      }
+
+      try {
+        await this.candidateProfilesService.updateMasterDataByUserId(
+          authUserId,
+          extractedResumeData,
         );
-      } else if (rawText) {
-        documentText = this.resumeParserService.parseFromText(rawText);
-      } else {
+      } catch (error) {
+        this.logger.error(
+          JSON.stringify({
+            event: 'PROFILE_UPDATE_FAILED',
+            userId: authUserId,
+            candidateId: profile.id,
+            reason: error instanceof Error ? error.message : 'unknown_error',
+          }),
+        );
         throw new BadRequestException(
-          'Nenhum arquivo ou texto fornecido.',
+          'Falha ao atualizar perfil com dados extraídos.',
         );
       }
-    } catch (error) {
-      const msg = error instanceof Error ? error.message : 'Erro ao processar documento';
-      throw new BadRequestException(`Falha ao extrair texto: ${msg}`);
-    }
 
-    // 4. Extract via AI
-    let extractedResumeData: Record<string, unknown>;
-    try {
-      const extracted = await this.extractionAgent.extractFromDocumentText({
-        candidateId: profile.id,
-        sourcePdfKey: '',
-        documentText,
-      });
-      extractedResumeData = extracted.resumeData as unknown as Record<string, unknown>;
-    } catch (error) {
-      const msg = error instanceof Error ? error.message : 'Erro na extração IA';
-      throw new BadRequestException(`Falha na extração: ${msg}`);
-    }
-
-    // 5. Update candidate profile with extracted data
-    try {
-      await this.candidateProfilesService.updateMasterDataByUserId(
+      const refreshedProfile = await this.candidateProfilesService.getByUserId(
         authUserId,
-        extractedResumeData,
       );
-    } catch (error) {
-      this.logger.error(
-        JSON.stringify({
-          event: 'PROFILE_UPDATE_FAILED',
-          userId: authUserId,
-          candidateId: profile.id,
-          reason: error instanceof Error ? error.message : 'unknown_error',
-        }),
-      );
-      throw new BadRequestException(
-        'Falha ao atualizar perfil com dados extraídos.',
-      );
-    }
+      if (!refreshedProfile) {
+        throw new NotFoundException('Perfil não encontrado após atualização.');
+      }
+      updatedProfile = refreshedProfile;
 
-    // 6. Refresh profile to get latest masterData
-    const updatedProfile = await this.candidateProfilesService.getByUserId(
-      authUserId,
-    );
-    if (!updatedProfile) {
-      throw new NotFoundException('Perfil não encontrado após atualização.');
-    }
+      const user = await this.usersService.findOneById(authUserId);
+      const accountPlan = user?.accountPlan ?? 'FREE';
 
-    // 7. Consume credit
-    try {
-      await this.usersService.consumeCreditAtomic(authUserId, {
-        requestId,
-        candidateId: profile.id,
-      });
-    } catch (error) {
-      throw error;
-    }
+      let enforcedLanguage: 'pt' | 'en' | 'es' = targetLanguage;
+      let enableAdvancedTips = false;
+      let enforcedResumePlan: ResumePlan = 'PREMIUM';
 
-    let resumeId: string | undefined;
+      if (accountPlan === 'FREE') {
+        enforcedLanguage = 'pt';
+        enforcedResumePlan = 'FREE';
+      } else if (accountPlan === 'ELITE') {
+        enableAdvancedTips = true;
+      }
 
-    const user = await this.usersService.findOneById(authUserId);
-    const accountPlan = user?.accountPlan ?? 'FREE';
-
-    let enforcedLanguage: 'pt' | 'en' | 'es' = targetLanguage;
-    let enableAdvancedTips = false;
-    let enforcedResumePlan: ResumePlan = 'PREMIUM';
-
-    if (accountPlan === 'FREE') {
-      enforcedLanguage = 'pt';
-      enforcedResumePlan = 'FREE';
-    } else if (accountPlan === 'ELITE') {
-      enableAdvancedTips = true;
-    }
-
-    // 8. Generate resume using updated masterData
-    try {
       const resumeData = normalizeAtsResumeData(
         updatedProfile.masterData as Record<string, unknown>,
         { preferredLang: enforcedLanguage },
@@ -547,7 +534,6 @@ export class ResumesService {
         warnings: optimized.warnings,
       };
     } catch (error: unknown) {
-      // Refund credit on failure
       try {
         await this.usersService.refundCredit(authUserId, {
           requestId,

@@ -3,9 +3,11 @@ import {
   Controller,
   Get,
   HttpCode,
+  InternalServerErrorException,
   Post,
   Query,
   Req,
+  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -67,6 +69,7 @@ export class BillingController {
   ) {
     const normalizedBody = body ?? {};
     const normalizedQuery = query ?? {};
+    this.verifyWebhookSecret(req, normalizedQuery);
 
     const headerValue = req.headers['x-request-id'];
     const requestId =
@@ -94,6 +97,29 @@ export class BillingController {
       data: { id: paymentId },
       requestId,
     });
+  }
+
+  private verifyWebhookSecret(
+    req: Request,
+    query: Record<string, string | string[] | undefined>,
+  ): void {
+    const expectedSecret =
+      process.env.MERCADO_PAGO_WEBHOOK_SECRET?.trim() ||
+      process.env.BILLING_WEBHOOK_SECRET?.trim();
+
+    if (!expectedSecret) {
+      throw new InternalServerErrorException(
+        'MERCADO_PAGO_WEBHOOK_SECRET is not configured',
+      );
+    }
+
+    const headerSecret = this.pickString(req.headers['x-webhook-secret']);
+    const querySecret = this.pickString(query.secret);
+    const providedSecret = headerSecret ?? querySecret;
+
+    if (!providedSecret || providedSecret !== expectedSecret) {
+      throw new UnauthorizedException('Invalid webhook secret');
+    }
   }
 
   private pickString(
