@@ -39,7 +39,7 @@ Validate the recent changes for:
 - [ ] Resume with `plan='FREE'`: `POST /renderer/resume/:id/pdf` with `templateId=harvard` returns `400`.
 - [ ] Resume with `plan='FREE'`: rendering with `templateId=minimalist` succeeds.
 - [ ] Resume with `plan='PREMIUM'`: rendering with non-minimalist template succeeds.
-- [ ] Output from `minimalist-free` has no watermark/seal.
+- [ ] Output do template `minimalist` (FREE) não possui watermark/selo.
 
 ## 5. Billing Checkout + Webhook
 - [ ] `POST /billing/checkout` accepts `packageId='pack_popular'`.

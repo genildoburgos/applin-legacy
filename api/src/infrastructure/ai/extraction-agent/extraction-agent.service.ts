@@ -13,7 +13,7 @@ Sua única tarefa é converter o conteúdo do PDF em um ÚNICO objeto JSON váli
 Formato obrigatório (plano, sem wrapper):
 - NÃO use a chave "resume_data" nem qualquer envelope extra
 - O JSON raiz deve conter: template_key, lang, name, title, email, phone_e164, phone_display, location, linkedin_url, github_url, website_url, summary, skills, experience, education, certifications, projects, languages
-- template_key deve ser um dos valores: harvard | linkedin | professional | minimalist | minimalist-free | modern (use "harvard" como padrão se não houver indicativo no documento)
+- template_key deve ser um dos valores: harvard | linkedin | professional | minimalist | modern (use "harvard" como padrão se não houver indicativo no documento)
 - lang deve ser "pt", "en" ou "es" conforme o idioma principal do documento
 - skills, projects, experience, education, certifications, languages são arrays (use [] se vazio)
 - Em projects, "stack" é SEMPRE um array de strings (tecnologias), nunca uma única string

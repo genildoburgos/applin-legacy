@@ -3,7 +3,7 @@ export interface ResumeEntity {
   candidateId: string;
   plan: ResumePlan;
   /**
-   * Snapshot ATS canônico: template_key (harvard|linkedin|professional|minimalist|minimalist-free|modern),
+   * Snapshot ATS canônico: template_key (harvard|linkedin|professional|minimalist|modern),
    * lang, experience com start_date/end_date, education com degree/institution,
    * projects.stack como array, certifications, etc.
    */

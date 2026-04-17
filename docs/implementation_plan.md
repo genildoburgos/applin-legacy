@@ -5,9 +5,9 @@ Implement fine-grained tiering permissions directly into the resume generation l
 
 ## Proposed Changes
 
-### 1. [api/src/infrastructure/renderer/template-engine/templates/minimalist-free.template.html](file:///home/genildo/%C3%81rea%20de%20trabalho/applin/api/src/infrastructure/renderer/template-engine/templates/minimalist-free.template.html)
-- **[MODIFY]**: Remove any remaining watermark logic (HTML/CSS) to make all resumes completely clean without watermarks.
-  - Note: In the current codebase, the watermark `<div>` is already absent; the remaining `.watermark` CSS should be removed.
+### 1. Renderer templates
+- **[MODIFY]**: Remove deprecated `minimalist-free` template and keep `minimalist` as the free-tier template.
+- **[MODIFY]**: Ensure watermark logic remains fully removed from active templates.
 
 ### 2. [api/src/infrastructure/renderer/services/pdf-renderer.service.ts](file:///home/genildo/%C3%81rea%20de%20trabalho/applin/api/src/infrastructure/renderer/services/pdf-renderer.service.ts)
 - **[MODIFY]**: Locate logic associating `hasApplinSeal` or restrictions and ensure we remove any mention of injecting or validating the seal. We will also refine the `FREE` restricting logic (now the restriction is enforced earlier in AI generation, but we keep the Renderer safety check).
@@ -33,4 +33,4 @@ Implement fine-grained tiering permissions directly into the resume generation l
 ### Manual Verification
 - After generating a Resume as an ELITE user, verify that `atsScore` and `improvementTips` are generated.
 - Verify that `GET /app/config` unauthenticated and authenticating with FREE account yields `supportUrl: null`, while an ELITE token yields the WhatsApp link.
-- Assure PDF rendering no longer returns a watermark in minimalist-free templates.
+- Assure PDF rendering no longer returns a watermark in active templates.

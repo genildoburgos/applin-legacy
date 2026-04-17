@@ -11,6 +11,13 @@ function readString(source: Record<string, unknown>, key: string): string {
   return typeof v === 'string' ? v : '';
 }
 
+function normalizeTemplateKey(rawTemplateKey: string): string {
+  const mapped = rawTemplateKey === 'minimalist-free' ? 'minimalist' : rawTemplateKey;
+  return (SUPPORTED_RESUME_TEMPLATE_IDS as readonly string[]).includes(mapped)
+    ? mapped
+    : 'harvard';
+}
+
 export function splitDateRange(date: string): { start: string; end: string } {
   const trimmed = date.trim();
   if (!trimmed) {
@@ -183,10 +190,7 @@ export function finalizeResumeDataForPersistence(
       ? langRaw
       : targetLanguage;
   const rawTemplateKey = readString(data, 'template_key') || 'harvard';
-  // Sanitiza valores desconhecidos para o default seguro 'harvard'
-  const template_key = (SUPPORTED_RESUME_TEMPLATE_IDS as readonly string[]).includes(rawTemplateKey)
-    ? rawTemplateKey
-    : 'harvard';
+  const template_key = normalizeTemplateKey(rawTemplateKey);
   return {
     ...data,
     lang,
@@ -254,10 +258,7 @@ export function normalizeAtsResumeData(
   }
 
   const rawTemplateKey2 = readString(data, 'template_key') || 'harvard';
-  // Sanitiza valores desconhecidos para o default seguro 'harvard'
-  const template_key = (SUPPORTED_RESUME_TEMPLATE_IDS as readonly string[]).includes(rawTemplateKey2)
-    ? rawTemplateKey2
-    : 'harvard';
+  const template_key = normalizeTemplateKey(rawTemplateKey2);
 
   return {
     ...data,

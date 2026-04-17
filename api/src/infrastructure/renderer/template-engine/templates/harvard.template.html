@@ -1,4 +1,4 @@
-<!-- template: harvard | version: 2.0 | gotenberg-safe: true -->
+<!-- template: harvard | version: 2.1 | gotenberg-safe: true -->
 <!DOCTYPE html>
 <html lang="{{htmlLang}}">
 
@@ -7,10 +7,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{{name}}</title>
   <style>
-    /* ── Page & Reset ── */
+    /* Page & Reset */
     @page {
       size: A4;
-      margin: 9mm 9mm;
+      margin: 8mm 8mm;
     }
 
     *,
@@ -28,24 +28,43 @@
     }
 
     body {
-      font-family: "Times New Roman", Times, serif;
-      color: #111;
       width: 100%;
       overflow-x: visible;
+      background: #fff;
+      color: #111;
+      font-family: Garamond, "Times New Roman", Times, serif;
+      font-size: 12px;
+      line-height: 1.32;
+      letter-spacing: -0.015em;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      background: #fff;
-      line-height: 1.25;
-      letter-spacing: -0.025em;
-      font-size: 12px;
     }
 
-    /* ── Print ── */
+    @media screen {
+      /* Screen-only preview shell.
+         Improves preview readability without changing the PDF margins that
+         depend on the original @page settings. */
+      body {
+        background: #e5e7eb;
+        padding: 24px;
+      }
+    }
+
     @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+
       * {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
     }
 
     .avoid-break {
@@ -55,31 +74,59 @@
       widows: 3;
     }
 
-    a {
-      text-decoration: none;
-      color: inherit;
-    }
-
-    /* ── Layout ── */
+    /* Layout */
     .resume-root {
       width: 100%;
       max-width: 100%;
     }
 
-    /* ── Typography ── */
-    .text-2xl {
-      font-size: 24px;
+    @media screen {
+      /* Screen-only page frame.
+         Preview centering and page chrome only; export still relies on @page. */
+      .resume-root {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 8mm 8mm;
+        background: #fff;
+        box-shadow: 0 14px 40px rgba(15, 23, 42, 0.12);
+      }
+    }
+
+    .page-stack>*+* {
+      margin-top: 14px;
+    }
+
+    /* Typography */
+    .text-name {
+      font-size: 28px;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+
+    .text-title {
+      font-size: 16px;
+      line-height: 1.25;
+    }
+
+    .text-section {
+      font-size: 15px;
       line-height: 1.2;
+      letter-spacing: -0.02em;
     }
 
-    .text-sm {
-      font-size: 14px;
+    .text-entry-title {
+      font-size: 13px;
       line-height: 1.25;
     }
 
-    .text-xs {
+    .text-body {
       font-size: 12px;
-      line-height: 1.25;
+      line-height: 1.45;
+    }
+
+    .text-meta {
+      font-size: 11.5px;
+      line-height: 1.35;
     }
 
     .font-bold {
@@ -102,27 +149,19 @@
       font-style: italic;
     }
 
-    .leading-tight {
-      line-height: 1.25;
-    }
-
-    .tracking-tight {
-      letter-spacing: -0.025em;
+    .text-center {
+      text-align: center;
     }
 
     .text-justify {
       text-align: justify;
     }
 
-    .text-center {
-      text-align: center;
-    }
-
     .whitespace-nowrap {
       white-space: nowrap;
     }
 
-    /* ── Colors ── */
+    /* Colors */
     .text-black {
       color: #000;
     }
@@ -135,11 +174,15 @@
       color: #333;
     }
 
-    .bg-white {
-      background-color: #fff;
+    .text-555 {
+      color: #555;
     }
 
-    /* ── Spacing ── */
+    .text-777 {
+      color: #777;
+    }
+
+    /* Spacing */
     .mb-0 {
       margin-bottom: 0;
     }
@@ -168,37 +211,36 @@
       margin-top: 2px;
     }
 
-    .pb-0\.5 {
-      padding-bottom: 2px;
+    .mt-1 {
+      margin-top: 4px;
+    }
+
+    .pt-2 {
+      padding-top: 8px;
+    }
+
+    .pb-1 {
+      padding-bottom: 4px;
     }
 
     .pb-2 {
       padding-bottom: 8px;
     }
 
-    .pl-0\.5 {
-      padding-left: 2px;
-    }
-
     .pl-4 {
-      padding-left: 16px;
+      padding-left: 18px;
     }
 
-    /* ── Border ── */
+    /* Borders */
     .border-b {
-      border-bottom-width: 1px;
-      border-bottom-style: solid;
+      border-bottom: 1px solid #d4d4d4;
     }
 
-    .border-333 {
-      border-color: #333;
+    .border-light {
+      border-color: #d4d4d4;
     }
 
-    .border-ccc {
-      border-color: #ccc;
-    }
-
-    /* ── Flexbox ── */
+    /* Flexbox */
     .flex {
       display: flex;
     }
@@ -211,6 +253,10 @@
       justify-content: space-between;
     }
 
+    .items-baseline {
+      align-items: baseline;
+    }
+
     .gap-x-2 {
       column-gap: 8px;
     }
@@ -219,165 +265,309 @@
       row-gap: 0;
     }
 
-    /* ── Lists ── */
-    .list-disc {
-      list-style-type: disc;
+    /* Header
+       Visual hierarchy was updated, but contact order and data contract remain
+       the same as the legacy template. */
+    .header-block {
+      padding-bottom: 10px;
+      border-bottom: 1px solid #d4d4d4;
     }
 
-    .list-none {
-      list-style-type: none;
+    .header-title-line {
+      margin-top: 4px;
+      color: #222;
     }
 
-    .space-y-0\.5>*+* {
+    .header-contact {
+      margin-top: 10px;
+      color: #222;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .header-divider {
+      color: #888;
+    }
+
+    /* Sections
+       Section rhythm and rules were tightened to make content fit pages more
+       cleanly without changing section order or markup expectations. */
+    .section-block {
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      padding-bottom: 4px;
+      border-bottom: 1px solid #d4d4d4;
+      color: #111;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+
+    .section-content {
+      margin-top: 8px;
+    }
+
+    /* Entries
+       Entry spacing was normalized so experience and education blocks stay
+       structured and balanced across pages. */
+    .entry {
+      margin-bottom: 12px;
+    }
+
+    .entry:last-child {
+      margin-bottom: 0;
+    }
+
+    .entry-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      column-gap: 12px;
+      row-gap: 2px;
+    }
+
+    .entry-title {
+      color: #111;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .entry-date {
+      color: #222;
+      font-size: 12px;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .entry-subtitle {
+      margin-top: 2px;
+      color: #444;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .entry-subtitle strong {
+      color: #111;
+      font-weight: 400;
+    }
+
+    .entry-copy {
+      margin-top: 4px;
+      color: #222;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .bullet-list {
+      margin-top: 6px;
+      padding-left: 20px;
+      color: #111;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .bullet-list li {
+      margin-bottom: 4px;
+      padding-left: 2px;
+    }
+
+    .bullet-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .links-list {
+      margin-top: 6px;
+      list-style: none;
+      color: #333;
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+
+    .links-list li + li {
       margin-top: 2px;
     }
 
-    /* ── Last child ── */
-    .last-mb-0:last-child {
-      margin-bottom: 0;
+    /* Skills layout
+       Skills keep the same underlying array contract, but the list is rendered
+       in two balanced columns for better page usage, like the requested design. */
+    .skills-columns {
+      column-count: 2;
+      column-gap: 30px;
+      list-style-type: disc;
+      padding-left: 20px;
+      color: #111;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .skills-columns li {
+      break-inside: avoid;
+      margin-bottom: 6px;
+      padding-left: 2px;
+    }
+
+    @media screen {
+      .skills-columns {
+        column-gap: 36px;
+      }
     }
   </style>
 </head>
 
 <body>
-  <div class="resume-root text-sm">
-    <header class="text-center mb-3 border-b border-ccc pb-2">
-      <h1 class="text-2xl font-bold text-black tracking-tight leading-tight mb-1">{{name}}</h1>
-      {{#if title}}
-      <p class="text-sm text-333 leading-tight mb-1">{{title}}</p>
+  <div class="resume-root">
+    <div class="page-stack text-body">
+      <header class="header-block text-center">
+        <h1 class="text-name font-bold text-black">{{name}}</h1>
+        {{#if title}}
+        <p class="header-title-line text-title font-normal">{{title}}</p>
+        {{/if}}
+        {{#if contactSegments}}
+        <p class="header-contact">
+          {{#each contactSegments}}
+          {{#unless @first}}<span class="header-divider"> | </span>{{/unless}}
+          {{#if href}}<a href="{{href}}" {{#if openInNewTab}} target="_blank" rel="noopener noreferrer"
+            {{/if}}>{{display}}</a>{{else}}{{display}}{{/if}}
+          {{/each}}
+        </p>
+        {{/if}}
+      </header>
+
+      {{#if summary}}
+      <section class="section-block avoid-break">
+        <h2 class="section-title">{{labels.summary}}</h2>
+        <div class="section-content">
+          <p class="text-body text-justify text-111">{{summary}}</p>
+        </div>
+      </section>
       {{/if}}
-      {{#if contactSegments}}
-      <p class="text-333 text-xs leading-tight tracking-tight">
-        {{#each contactSegments}}
-        {{#unless @first}} | {{/unless}}
-        {{#if href}}<a href="{{href}}" {{#if openInNewTab}} target="_blank" rel="noopener noreferrer"
-          {{/if}}>{{display}}</a>{{else}}{{display}}{{/if}}
-        {{/each}}
-      </p>
+
+      {{#if experience}}
+      <section class="section-block">
+        <h2 class="section-title">{{labels.experience}}</h2>
+        <div class="section-content">
+          {{#each experience}}
+          <article class="entry avoid-break">
+            <div class="entry-header">
+              <span class="entry-title">{{role}}</span>
+              <span class="entry-date">{{startDate}} &ndash; {{endDate}}</span>
+            </div>
+            <div class="entry-subtitle">
+              <strong>{{company}}</strong>{{#if location}}<span class="text-555"> &middot; {{location}}</span>{{/if}}
+            </div>
+            {{#if achievements}}
+            <ul class="bullet-list">
+              {{#each achievements}}
+              <li>{{this}}</li>
+              {{/each}}
+            </ul>
+            {{/if}}
+          </article>
+          {{/each}}
+        </div>
+      </section>
       {{/if}}
-    </header>
 
-    {{#if summary}}
-    <section class="mb-3">
-      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-333 pb-0.5 mb-1">
-        {{labels.summary}}</h2>
-      <p class="text-111 text-xs leading-tight text-justify">{{summary}}</p>
-    </section>
-    {{/if}}
-
-    {{#if experience}}
-    <section class="mb-3">
-      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-333 pb-0.5 mb-1">
-        {{labels.experience}}</h2>
-      {{#each experience}}
-      <article class="avoid-break mb-2 last-mb-0">
-        <div class="flex flex-wrap justify-between gap-x-2 gap-y-0 text-xs font-semibold text-black leading-tight">
-          <span>{{role}}</span>
-          <span class="text-333 font-normal whitespace-nowrap">{{startDate}} – {{endDate}}</span>
-        </div>
-        <div class="text-xs text-111 leading-tight mb-0.5">
-          <span class="font-semibold text-black">{{company}}</span>
-          {{#if location}}<span class="text-333"> · {{location}}</span>{{/if}}
-        </div>
-        <ul class="list-disc pl-4 mt-0.5 space-y-0.5 text-xs text-111 leading-tight">
-          {{#each achievements}}
-          <li class="pl-0.5">{{this}}</li>
+      {{#if education}}
+      <section class="section-block">
+        <h2 class="section-title">{{labels.education}}</h2>
+        <div class="section-content">
+          {{#each education}}
+          <article class="entry avoid-break">
+            <div class="entry-header">
+              <span class="entry-title">{{degree}}</span>
+              <span class="entry-date">{{startDate}} &ndash; {{endDate}}</span>
+            </div>
+            {{#if institution}}
+            <div class="entry-subtitle">
+              <strong>{{institution}}</strong>{{#if location}}<span class="text-555"> &middot; {{location}}</span>{{/if}}
+            </div>
+            {{/if}}
+            {{#if description}}
+            <div class="entry-copy">{{description}}</div>
+            {{/if}}
+          </article>
           {{/each}}
-        </ul>
-      </article>
-      {{/each}}
-    </section>
-    {{/if}}
-
-    {{#if education}}
-    <section class="mb-3">
-      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-333 pb-0.5 mb-1">
-        {{labels.education}}</h2>
-      {{#each education}}
-      <article class="avoid-break mb-1.5 last-mb-0">
-        <div class="flex flex-wrap justify-between gap-x-2 gap-y-0 text-xs font-semibold text-black leading-tight">
-          <span>{{degree}}</span>
-          <span class="text-333 font-normal whitespace-nowrap">{{startDate}} – {{endDate}}</span>
         </div>
-        {{#if institution}}
-        <div class="text-xs text-111 leading-tight">
-          <span class="font-semibold text-black">{{institution}}</span>
-          {{#if location}}<span class="text-333"> · {{location}}</span>{{/if}}
+      </section>
+      {{/if}}
+
+      {{#if certifications}}
+      <section class="section-block avoid-break">
+        <h2 class="section-title">{{labels.certifications}}</h2>
+        <div class="section-content">
+          {{#each certifications}}
+          <div class="entry-copy">
+            <span class="font-semibold text-black">{{name}}</span>{{#if issuer}}<span class="text-333"> &mdash;
+              {{issuer}}</span>{{/if}}{{#if date}}<span class="text-777"> &middot; {{date}}</span>{{/if}}
+          </div>
+          {{/each}}
         </div>
-        {{/if}}
-        {{#if description}}
-        <div class="text-xs font-normal text-111 leading-tight mt-0.5">{{description}}</div>
-        {{/if}}
-      </article>
-      {{/each}}
-    </section>
-    {{/if}}
+      </section>
+      {{/if}}
 
-    {{#if certifications}}
-    <section class="mb-3">
-      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-333 pb-0.5 mb-1">
-        {{labels.certifications}}</h2>
-      {{#each certifications}}
-      <div class="avoid-break text-xs text-111 leading-tight mb-1 last-mb-0">
-        <span class="font-semibold text-black">{{name}}</span>
-        {{#if issuer}}<span class="text-333"> — {{issuer}}</span>{{/if}}
-        {{#if date}}<span class="text-333"> · {{date}}</span>{{/if}}
-      </div>
-      {{/each}}
-    </section>
-    {{/if}}
+      {{#if skills}}
+      <section class="section-block avoid-break">
+        <h2 class="section-title">{{labels.skills}}</h2>
+        <div class="section-content">
+          <ul class="skills-columns">
+            {{#each skills}}
+            <li class="avoid-break">{{this}}</li>
+            {{/each}}
+          </ul>
+        </div>
+      </section>
+      {{/if}}
 
-    {{#if skills}}
-    <section class="mb-3">
-      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-333 pb-0.5 mb-1">
-        {{labels.skills}}</h2>
-      <ul class="list-disc pl-4 text-xs text-111 leading-tight">
-        {{#each skills}}
-        <li class="avoid-break pl-0.5">{{this}}</li>
-        {{/each}}
-      </ul>
-    </section>
-    {{/if}}
-
-    {{#if projects}}
-    <section class="mb-3">
-      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-333 pb-0.5 mb-1">
-        {{labels.projects}}</h2>
-      {{#each projects}}
-      <article class="avoid-break mb-2 last-mb-0">
-        <div class="text-xs font-semibold text-black leading-tight">{{title}}</div>
-        {{#if stack}}
-        <div class="text-xs text-333 italic leading-tight mb-0.5">Stack: {{stack}}</div>
-        {{/if}}
-        <ul class="list-disc pl-4 mt-0.5 space-y-0.5 text-xs text-111 leading-tight">
-          {{#each bullets}}
-          <li class="pl-0.5">{{this}}</li>
+      {{#if projects}}
+      <section class="section-block">
+        <h2 class="section-title">{{labels.projects}}</h2>
+        <div class="section-content">
+          {{#each projects}}
+          <article class="entry avoid-break">
+            <div class="entry-title">{{title}}</div>
+            {{#if stack}}
+            <div class="entry-subtitle italic">{{stack}}</div>
+            {{/if}}
+            {{#if bullets}}
+            <ul class="bullet-list">
+              {{#each bullets}}
+              <li>{{this}}</li>
+              {{/each}}
+            </ul>
+            {{/if}}
+            {{#if links}}
+            <ul class="links-list">
+              {{#each links}}
+              <li>{{label}}: {{url}}</li>
+              {{/each}}
+            </ul>
+            {{/if}}
+          </article>
           {{/each}}
-        </ul>
-        {{#if links}}
-        <ul class="list-none pl-0 mt-0.5 space-y-0.5 text-xs text-111 leading-tight">
-          {{#each links}}
-          <li>{{label}}: {{url}}</li>
-          {{/each}}
-        </ul>
-        {{/if}}
-      </article>
-      {{/each}}
-    </section>
-    {{/if}}
+        </div>
+      </section>
+      {{/if}}
 
-    {{#if languages}}
-    <section class="mb-0">
-      <h2 class="text-sm font-bold uppercase tracking-tight text-black border-b border-333 pb-0.5 mb-1">
-        {{labels.languages}}</h2>
-      {{#each languages}}
-      <div class="avoid-break text-xs text-111 leading-tight mb-1 last-mb-0">
-        <span class="font-semibold text-black">{{name}}</span>{{#if level}}<span class="text-333"> —
-          {{level}}</span>{{/if}}{{#if note}}<span class="text-333"> · {{note}}</span>{{/if}}
-      </div>
-      {{/each}}
-    </section>
-    {{/if}}
+      {{#if languages}}
+      <section class="section-block avoid-break">
+        <h2 class="section-title">{{labels.languages}}</h2>
+        <div class="section-content">
+          {{#each languages}}
+          <div class="entry-copy">
+            <span class="font-semibold text-black">{{name}}</span>{{#if level}}<span class="text-333"> &mdash;
+              {{level}}</span>{{/if}}{{#if note}}<span class="text-777"> &middot; {{note}}</span>{{/if}}
+          </div>
+          {{/each}}
+        </div>
+      </section>
+      {{/if}}
+    </div>
   </div>
 </body>
 

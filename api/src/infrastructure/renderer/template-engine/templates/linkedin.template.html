@@ -1,4 +1,4 @@
-<!-- template: linkedin | version: 2.0 | gotenberg-safe: true -->
+<!-- template: linkedin | version: 2.1 | gotenberg-safe: true -->
 <!DOCTYPE html>
 <html lang="{{htmlLang}}">
 
@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{{name}}</title>
   <style>
-    /* ── Page & Reset ── */
+    /* Page & Reset */
     @page {
       size: A4;
       margin: 10mm 8mm;
@@ -28,28 +28,44 @@
     }
 
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: #334155;
-      /* slate-700 */
       width: 100%;
       overflow-x: visible;
+      background: #f5f5f4;
+      color: #334155;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+      letter-spacing: 0;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      background-color: #f5f5f4;
-      /* stone-100 */
-      font-size: 12px;
-      line-height: 1.25;
-      letter-spacing: 0;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
 
-    /* ── Print ── */
+    @media screen {
+      /* Screen-only preview shell.
+         Makes the HTML preview feel like a finished page without changing the
+         PDF/export margins controlled by @page. */
+      body {
+        padding: 24px;
+      }
+    }
+
     @media print {
+      body {
+        padding: 0;
+        background: #fff;
+      }
+
       * {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
     }
 
     .avoid-break {
@@ -59,364 +75,432 @@
       widows: 3;
     }
 
-    a {
-      text-decoration: none;
-      color: inherit;
-    }
-
-    /* ── Layout ── */
+    /* Layout */
     .resume-root {
       width: 100%;
       max-width: 100%;
+      background: #fff;
     }
 
-    .space-y-1\.5>*+* {
-      margin-top: 6px;
+    @media screen {
+      /* Screen-only page frame.
+         Preview centering/shadow only; export still depends on @page. */
+      .resume-root {
+        max-width: 980px;
+        margin: 0 auto;
+        box-shadow: 0 16px 44px rgba(15, 23, 42, 0.12);
+      }
     }
 
-    /* ── Cards ── */
-    .card {
-      border-radius: 12px;
-      border: 1px solid #e7e5e4;
-      /* stone-200 */
-      background-color: #fff;
-      padding: 8px 12px;
-      /* py-2 px-3 */
+    .resume-grid {
+      display: grid;
+      grid-template-columns: 1fr;
     }
 
-    /* ── Typography ── */
-    .text-2xl {
-      font-size: 24px;
-      line-height: 1.2;
+    .resume-grid--sidebar {
+      grid-template-columns: minmax(0, 1fr) minmax(220px, 0.42fr);
     }
 
-    .text-sm {
-      font-size: 14px;
-      line-height: 1.25;
+    .main-column {
+      padding: 22px 24px 20px;
+      background: #fff;
     }
 
-    .text-xs {
-      font-size: 12px;
-      line-height: 1.625;
+    /* Sidebar layout.
+       Keeps sidebar content in the same template contract, only changing its
+       visual placement when skills/certifications/languages are available. */
+    .sidebar-column {
+      padding: 24px 22px 20px;
+      background: #294a61;
+      color: #e6eef5;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
 
-    .text-11 {
-      font-size: 11px;
+    /* Header */
+    .header-block {
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #d7dee8;
     }
 
-    .font-bold {
+    .header-name {
+      color: #213547;
+      font-size: 28px;
       font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
     }
 
-    .font-semibold {
+    .header-title {
+      margin-top: 6px;
+      color: #4a86b7;
+      font-size: 16px;
       font-weight: 600;
+      line-height: 1.3;
     }
 
-    .font-normal {
-      font-weight: 400;
-    }
-
-    .leading-tight {
-      line-height: 1.25;
-    }
-
-    .leading-snug {
-      line-height: 1.375;
-    }
-
-    .leading-relaxed {
-      line-height: 1.625;
-    }
-
-    .text-justify {
-      text-align: justify;
-    }
-
-    .whitespace-nowrap {
-      white-space: nowrap;
-    }
-
-    /* ── Colors ── */
-    .text-slate-900 {
-      color: #0f172a;
-    }
-
-    .text-slate-800 {
-      color: #1e293b;
-    }
-
-    .text-slate-700 {
-      color: #334155;
-    }
-
-    .text-slate-600 {
-      color: #475569;
-    }
-
-    .text-slate-500 {
+    .header-meta {
+      margin-top: 10px;
       color: #64748b;
+      font-size: 12px;
+      line-height: 1.55;
     }
 
-    .text-slate-400 {
-      color: #94a3b8;
+    .header-meta + .header-meta {
+      margin-top: 4px;
     }
 
-    .bg-white {
-      background-color: #fff;
+    .header-divider {
+      color: #cbd5e1;
     }
 
-    /* ── Spacing ── */
-    .mb-0 {
+    /* Sections
+       Section blocks and headings were restyled to match the redesign while
+       preserving the same content groups and Handlebars flow. */
+    .section-block {
+      margin-bottom: 18px;
+    }
+
+    .section-block:last-child {
       margin-bottom: 0;
     }
 
-    .mb-1 {
-      margin-bottom: 4px;
+    .section-title {
+      padding-bottom: 6px;
+      border-bottom: 1px solid #d7dee8;
+      color: #213547;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
 
-    .mt-0\.5 {
-      margin-top: 2px;
-    }
-
-    .mt-1 {
-      margin-top: 4px;
-    }
-
-    .mt-2 {
-      margin-top: 8px;
-    }
-
-    /* ── Border ── */
-    .border-t {
-      border-top-width: 1px;
-      border-top-style: solid;
-    }
-
-    .border-stone-200 {
-      border-color: #e7e5e4;
-    }
-
-    .my-2 {
-      margin-top: 8px;
-      margin-bottom: 8px;
-    }
-
-    /* ── Flexbox ── */
-    .flex {
-      display: flex;
-    }
-
-    .flex-wrap {
-      flex-wrap: wrap;
-    }
-
-    .items-baseline {
-      align-items: baseline;
-    }
-
-    .justify-between {
-      justify-content: space-between;
-    }
-
-    .gap-x-2 {
-      column-gap: 8px;
-    }
-
-    .gap-y-0 {
-      row-gap: 0;
-    }
-
-    .gap-2 {
-      gap: 8px;
-    }
-
-    .shrink-0 {
-      flex-shrink: 0;
-    }
-
-    /* ── Lists ── */
-    .list-none {
-      list-style-type: none;
-    }
-
-    .space-y-1>*+* {
-      margin-top: 4px;
-    }
-
-    .space-y-0\.5>*+* {
-      margin-top: 2px;
-    }
-
-    .space-y-2\.5>*+* {
+    .section-content {
       margin-top: 10px;
     }
 
-    /* ── Separators within cards ── */
-    hr.card-sep {
-      border: none;
+    .summary-copy {
+      color: #334155;
+      font-size: 12.25px;
+      line-height: 1.6;
+      text-align: justify;
+    }
+
+    /* Entries
+       Entry title/date/subtitle spacing was normalized to remove the current
+       inconsistencies without changing the underlying data contract. */
+    .entry {
+      margin-bottom: 12px;
+    }
+
+    .entry:last-child {
+      margin-bottom: 0;
+    }
+
+    .entry + .entry {
+      padding-top: 12px;
       border-top: 1px solid #e7e5e4;
-      margin: 10px 0;
+    }
+
+    .entry-role-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      column-gap: 12px;
+      row-gap: 3px;
+    }
+
+    .entry-role {
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .entry-date {
+      color: #94a3b8;
+      font-size: 11px;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .entry-meta {
+      margin-top: 2px;
+      color: #475569;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .entry-meta-strong {
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .entry-copy {
+      margin-top: 6px;
+      color: #334155;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .bullet-list {
+      margin-top: 8px;
+      padding-left: 18px;
+      color: #334155;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .bullet-list li {
+      margin-bottom: 4px;
+      padding-left: 2px;
+    }
+
+    .bullet-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    .link-list {
+      margin-top: 6px;
+      color: #475569;
+      font-size: 12px;
+      line-height: 1.55;
+      list-style: none;
+    }
+
+    .link-list li + li {
+      margin-top: 2px;
+    }
+
+    /* Sidebar sections
+       This is a visual redesign only. Skills/certifications/languages still
+       use the same existing fields from the template contract. */
+    .sidebar-section {
+      margin-bottom: 26px;
+    }
+
+    .sidebar-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .sidebar-title {
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(230, 238, 245, 0.4);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .sidebar-copy {
+      margin-top: 10px;
+      color: #d8e3ec;
+      font-size: 12px;
+      line-height: 1.75;
+    }
+
+    .sidebar-copy strong {
+      color: #ffffff;
+    }
+
+    .sidebar-stack {
+      margin-top: 10px;
+    }
+
+    .sidebar-item {
+      margin-bottom: 10px;
+      color: #d8e3ec;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .sidebar-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .sidebar-item strong {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .sidebar-meta {
+      color: #b8cad8;
+      font-size: 11px;
+      line-height: 1.55;
     }
   </style>
 </head>
 
 <body>
-  <div class="resume-root space-y-1.5" style="padding-top:0;padding-bottom:0">
-    <!-- Header card -->
-    <header class="avoid-break card">
-      <h1 class="text-2xl font-bold leading-tight text-slate-900">{{name}}</h1>
-      {{#if title}}
-      <p class="mt-1 text-sm font-normal leading-snug text-slate-600">{{title}}</p>
-      {{/if}}
-      {{#if primaryContactParts}}
-      <p class="mt-2 text-xs leading-relaxed text-slate-700">
-        {{#each primaryContactParts}}
-        {{#unless @first}}<span class="text-slate-400"> · </span>{{/unless}}
-        {{#if href}}<a href="{{href}}" {{#if openInNewTab}} target="_blank" rel="noopener noreferrer"
-          {{/if}}>{{text}}</a>{{else}}{{text}}{{/if}}
-        {{/each}}
-      </p>
-      {{/if}}
-      {{#if socialLinks}}
-      <p class="mt-1 text-xs leading-relaxed text-slate-700">
-        {{#each socialLinks}}
-        {{#unless @first}}<span class="text-slate-400"> · </span>{{/unless}}
-        {{#if href}}<a href="{{href}}" {{#if openInNewTab}} target="_blank" rel="noopener noreferrer"
-          {{/if}}>{{display}}</a>{{else}}{{display}}{{/if}}
-        {{/each}}
-      </p>
-      {{/if}}
-    </header>
+  <div class="resume-root">
+    <div class="resume-grid {{#if hasSidebar}}resume-grid--sidebar{{/if}}">
+      <main class="main-column">
+        <header class="avoid-break header-block">
+          <h1 class="header-name">{{name}}</h1>
+          {{#if title}}
+          <p class="header-title">{{title}}</p>
+          {{/if}}
 
-    {{#if summary}}
-    <section class="avoid-break card">
-      <h2 class="text-sm font-semibold text-slate-900">{{labels.summary}}</h2>
-      <p class="mt-2 text-xs leading-relaxed text-slate-700 text-justify">{{summary}}</p>
-    </section>
-    {{/if}}
+          {{#if primaryContactParts}}
+          <p class="header-meta">
+            {{#each primaryContactParts}}
+            {{#unless @first}}<span class="header-divider"> &middot; </span>{{/unless}}
+            {{#if href}}<a href="{{href}}" {{#if openInNewTab}} target="_blank" rel="noopener noreferrer"
+              {{/if}}>{{text}}</a>{{else}}{{text}}{{/if}}
+            {{/each}}
+          </p>
+          {{/if}}
 
-    {{#if experience}}
-    <section class="avoid-break card">
-      <h2 class="text-sm font-semibold text-slate-900">{{labels.experience}}</h2>
-      <div class="mt-2 space-y-2.5">
-        {{#each experience}}
-        {{#unless @first}}
-        <hr class="card-sep" />{{/unless}}
-        <article class="avoid-break">
-          <div class="text-sm font-semibold text-slate-900">{{role}}</div>
-          <div class="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0">
-            <span class="text-xs font-semibold text-slate-800">{{company}}</span>
-            <span class="whitespace-nowrap text-11 font-normal text-slate-400">{{startDate}} – {{endDate}}</span>
+          {{#if socialLinks}}
+          <p class="header-meta">
+            {{#each socialLinks}}
+            {{#unless @first}}<span class="header-divider"> &middot; </span>{{/unless}}
+            {{#if href}}<a href="{{href}}" {{#if openInNewTab}} target="_blank" rel="noopener noreferrer"
+              {{/if}}>{{display}}</a>{{else}}{{display}}{{/if}}
+            {{/each}}
+          </p>
+          {{/if}}
+        </header>
+
+        {{#if summary}}
+        <section class="avoid-break section-block">
+          <h2 class="section-title">{{labels.summary}}</h2>
+          <div class="section-content">
+            <p class="summary-copy">{{summary}}</p>
           </div>
-          {{#if location}}
-          <div class="mt-0.5 text-xs leading-relaxed text-slate-700">{{location}}</div>
-          {{/if}}
-          {{#if achievements}}
-          <ul class="mt-1 list-none space-y-1" style="padding-left:0">
-            {{#each achievements}}
-            <li class="flex gap-2 text-xs leading-relaxed text-slate-700"><span
-                class="shrink-0 text-slate-400">•</span><span>{{this}}</span></li>
-            {{/each}}
-          </ul>
-          {{/if}}
-        </article>
-        {{/each}}
-      </div>
-    </section>
-    {{/if}}
+        </section>
+        {{/if}}
 
-    {{#if education}}
-    <section class="avoid-break card">
-      <h2 class="text-sm font-semibold text-slate-900">{{labels.education}}</h2>
-      <div class="mt-2 space-y-2.5">
-        {{#each education}}
-        <article class="avoid-break">
-          <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0">
-            <span class="text-xs font-semibold text-slate-800">{{degree}}</span>
-            <span class="whitespace-nowrap text-11 font-normal text-slate-400">{{startDate}} – {{endDate}}</span>
+        {{#if experience}}
+        <section class="section-block">
+          <h2 class="section-title">{{labels.experience}}</h2>
+          <div class="section-content">
+            {{#each experience}}
+            <article class="avoid-break entry">
+              <div class="entry-role-row">
+                <div class="entry-role">{{role}}</div>
+                <div class="entry-date">{{startDate}} &ndash; {{endDate}}</div>
+              </div>
+              <div class="entry-meta">
+                <span class="entry-meta-strong">{{company}}</span>{{#if location}}<span class="header-divider">
+                  &middot; </span>{{location}}{{/if}}
+              </div>
+              {{#if achievements}}
+              <ul class="bullet-list">
+                {{#each achievements}}
+                <li>{{this}}</li>
+                {{/each}}
+              </ul>
+              {{/if}}
+            </article>
+            {{/each}}
           </div>
-          {{#if institution}}
-          <div class="mt-0.5 text-xs font-semibold text-slate-800">{{institution}}{{#if location}}<span
-              class="font-normal text-slate-600"> · {{location}}</span>{{/if}}</div>
-          {{else}}
-          {{#if location}}
-          <div class="mt-0.5 text-xs text-slate-700">{{location}}</div>
-          {{/if}}
-          {{/if}}
-          {{#if description}}
-          <div class="mt-1 text-xs font-normal leading-relaxed text-slate-700">{{description}}</div>
-          {{/if}}
-        </article>
-        {{/each}}
-      </div>
-    </section>
-    {{/if}}
+        </section>
+        {{/if}}
 
-    {{#if certifications}}
-    <section class="avoid-break card">
-      <h2 class="text-sm font-semibold text-slate-900">{{labels.certifications}}</h2>
-      <div class="mt-2 space-y-2.5">
-        {{#each certifications}}
-        <div class="avoid-break text-xs leading-relaxed text-slate-700">
-          <span class="font-semibold text-slate-800">{{name}}</span>{{#if issuer}}<span class="text-slate-600"> —
-            {{issuer}}</span>{{/if}}{{#if date}}<span class="text-11 text-slate-400"> · {{date}}</span>{{/if}}
-        </div>
-        {{/each}}
-      </div>
-    </section>
-    {{/if}}
-
-    {{#if skillsInline}}
-    <section class="avoid-break card">
-      <h2 class="text-sm font-semibold text-slate-900">{{labels.skills}}</h2>
-      <p class="mt-2 text-xs leading-relaxed text-slate-700">{{skillsInline}}</p>
-    </section>
-    {{/if}}
-
-    {{#if projects}}
-    <section class="avoid-break card">
-      <h2 class="text-sm font-semibold text-slate-900">{{labels.projects}}</h2>
-      <div class="mt-2 space-y-2.5">
-        {{#each projects}}
-        <article class="avoid-break">
-          <div class="text-xs font-semibold text-slate-800">{{title}}</div>
-          {{#if stack}}
-          <div class="mt-0.5 text-xs italic leading-relaxed text-slate-600">Stack: {{stack}}</div>
-          {{/if}}
-          {{#if bullets}}
-          <ul class="mt-1 list-none space-y-1" style="padding-left:0">
-            {{#each bullets}}
-            <li class="flex gap-2 text-xs leading-relaxed text-slate-700"><span
-                class="shrink-0 text-slate-400">•</span><span>{{this}}</span></li>
+        {{#if education}}
+        <section class="section-block">
+          <h2 class="section-title">{{labels.education}}</h2>
+          <div class="section-content">
+            {{#each education}}
+            <article class="avoid-break entry">
+              <div class="entry-role-row">
+                <div class="entry-role">{{degree}}</div>
+                <div class="entry-date">{{startDate}} &ndash; {{endDate}}</div>
+              </div>
+              {{#if institution}}
+              <div class="entry-meta">
+                <span class="entry-meta-strong">{{institution}}</span>{{#if location}}<span class="header-divider">
+                  &middot; </span>{{location}}{{/if}}
+              </div>
+              {{else}}
+              {{#if location}}
+              <div class="entry-meta">{{location}}</div>
+              {{/if}}
+              {{/if}}
+              {{#if description}}
+              <div class="entry-copy">{{description}}</div>
+              {{/if}}
+            </article>
             {{/each}}
-          </ul>
-          {{/if}}
-          {{#if links}}
-          <ul class="mt-1 list-none space-y-0.5 text-xs leading-relaxed text-slate-700" style="padding-left:0">
-            {{#each links}}
-            <li>{{label}}: {{url}}</li>
-            {{/each}}
-          </ul>
-          {{/if}}
-        </article>
-        {{/each}}
-      </div>
-    </section>
-    {{/if}}
+          </div>
+        </section>
+        {{/if}}
 
-    {{#if languages}}
-    <section class="avoid-break card">
-      <h2 class="text-sm font-semibold text-slate-900">{{labels.languages}}</h2>
-      <div class="mt-2 space-y-2.5">
-        {{#each languages}}
-        <div class="avoid-break text-xs leading-relaxed text-slate-700">
-          <span class="font-semibold text-slate-800">{{name}}</span>{{#if level}}<span class="text-slate-600"> —
-            {{level}}</span>{{/if}}{{#if note}}<span class="text-slate-500"> · {{note}}</span>{{/if}}
-        </div>
-        {{/each}}
-      </div>
-    </section>
-    {{/if}}
+        {{#if projects}}
+        <section class="section-block">
+          <h2 class="section-title">{{labels.projects}}</h2>
+          <div class="section-content">
+            {{#each projects}}
+            <article class="avoid-break entry">
+              <div class="entry-role">{{title}}</div>
+              {{#if stack}}
+              <div class="entry-meta">{{stack}}</div>
+              {{/if}}
+              {{#if bullets}}
+              <ul class="bullet-list">
+                {{#each bullets}}
+                <li>{{this}}</li>
+                {{/each}}
+              </ul>
+              {{/if}}
+              {{#if links}}
+              <ul class="link-list">
+                {{#each links}}
+                <li>{{label}}: {{url}}</li>
+                {{/each}}
+              </ul>
+              {{/if}}
+            </article>
+            {{/each}}
+          </div>
+        </section>
+        {{/if}}
+      </main>
+
+      {{#if hasSidebar}}
+      <aside class="sidebar-column">
+        {{#if skillsInline}}
+        <section class="sidebar-section avoid-break">
+          <h2 class="sidebar-title">{{labels.skills}}</h2>
+          <p class="sidebar-copy">{{skillsInline}}</p>
+        </section>
+        {{/if}}
+
+        {{#if certifications}}
+        <section class="sidebar-section avoid-break">
+          <h2 class="sidebar-title">{{labels.certifications}}</h2>
+          <div class="sidebar-stack">
+            {{#each certifications}}
+            <div class="sidebar-item">
+              <strong>{{name}}</strong>
+              {{#if issuer}}<div class="sidebar-meta">{{issuer}}{{#if date}} &middot; {{date}}{{/if}}</div>{{/if}}
+              {{#unless issuer}}{{#if date}}<div class="sidebar-meta">{{date}}</div>{{/if}}{{/unless}}
+            </div>
+            {{/each}}
+          </div>
+        </section>
+        {{/if}}
+
+        {{#if languages}}
+        <section class="sidebar-section avoid-break">
+          <h2 class="sidebar-title">{{labels.languages}}</h2>
+          <div class="sidebar-stack">
+            {{#each languages}}
+            <div class="sidebar-item">
+              <strong>{{name}}</strong>{{#if level}}<span> &mdash; {{level}}</span>{{/if}}
+              {{#if note}}<div class="sidebar-meta">{{note}}</div>{{/if}}
+            </div>
+            {{/each}}
+          </div>
+        </section>
+        {{/if}}
+      </aside>
+      {{/if}}
+    </div>
   </div>
 </body>
 

@@ -3,7 +3,6 @@ import { TemplateStrategyFactory } from '../../template-engine/template-strategy
 import { HarvardStrategy } from '../../template-engine/strategies/harvard.strategy';
 import { LinkedinStrategy } from '../../template-engine/strategies/linkedin.strategy';
 import { MinimalistStrategy } from '../../template-engine/strategies/minimalist.strategy';
-import { MinimalistFreeStrategy } from '../../template-engine/strategies/minimalist-free.strategy';
 import { ModernStrategy } from '../../template-engine/strategies/modern.strategy';
 import { ProfessionalStrategy } from '../../template-engine/strategies/professional.strategy';
 import { pdfLabelsForLanguage, type ResumeData } from '../../types/pdf-renderer.types';
@@ -37,14 +36,12 @@ describe('TemplateRendererService', () => {
     const linkedinStrategy = new LinkedinStrategy();
     const professionalStrategy = new ProfessionalStrategy(harvardStrategy);
     const minimalistStrategy = new MinimalistStrategy();
-    const minimalistFreeStrategy = new MinimalistFreeStrategy();
     const modernStrategy = new ModernStrategy();
     const factory = new TemplateStrategyFactory(
       harvardStrategy,
       linkedinStrategy,
       professionalStrategy,
       minimalistStrategy,
-      minimalistFreeStrategy,
       modernStrategy,
     );
     return new TemplateRendererService(factory);
@@ -119,10 +116,10 @@ describe('TemplateRendererService', () => {
       ],
     });
 
-    expect(html).toContain('<ul class="list-disc');
-    expect(html).toContain('<li class="pl-0.5">Delivered feature A</li>');
-    expect(html).toContain('<li class="pl-0.5">Built UI</li>');
-    expect(html).toContain('Stack: TypeScript, NestJS');
+    expect(html).toContain('<ul class="bullet-list">');
+    expect(html).toContain('<li>Delivered feature A</li>');
+    expect(html).toContain('<li>Built UI</li>');
+    expect(html).toContain('TypeScript, NestJS');
   });
 
   it('renders certifications section when present', () => {

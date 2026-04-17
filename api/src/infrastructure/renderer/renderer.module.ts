@@ -11,7 +11,6 @@ import { TemplateStrategyFactory } from './template-engine/template-strategy.fac
 import { HarvardStrategy } from './template-engine/strategies/harvard.strategy';
 import { LinkedinStrategy } from './template-engine/strategies/linkedin.strategy';
 import { MinimalistStrategy } from './template-engine/strategies/minimalist.strategy';
-import { MinimalistFreeStrategy } from './template-engine/strategies/minimalist-free.strategy';
 import { ModernStrategy } from './template-engine/strategies/modern.strategy';
 import { ProfessionalStrategy } from './template-engine/strategies/professional.strategy';
 import { RendererController } from './renderer.controller';
@@ -34,7 +33,6 @@ import { ResumeParserService } from './services/resume-parser.service';
         HarvardStrategy,
         LinkedinStrategy,
         MinimalistStrategy,
-        MinimalistFreeStrategy,
         ModernStrategy,
         ProfessionalStrategy,
         ResumeParserService,

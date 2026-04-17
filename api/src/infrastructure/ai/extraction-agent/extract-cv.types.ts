@@ -10,7 +10,6 @@ export type AtsTemplateKey =
   | 'linkedin'
   | 'professional'
   | 'minimalist'
-  | 'minimalist-free'
   | 'modern';
 
 export interface AtsProjectLink {

@@ -1,4 +1,4 @@
-<!-- template: modern | version: 2.0 | gotenberg-safe: true -->
+<!-- template: modern | version: 2.1 | gotenberg-safe: true -->
 <!DOCTYPE html>
 <html lang="{{htmlLang}}">
 
@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{name}}</title>
     <style>
-        /* ── Page & Reset ── */
+        /* Page & Reset */
         @page {
             size: A4;
             margin: 0mm;
@@ -28,24 +28,42 @@
         }
 
         body {
-            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-            color: #334155;
-            /* slate-700 */
             width: 100%;
             overflow-x: visible;
+            background: #fff;
+            color: #334155;
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-size: 12px;
+            line-height: 1.42;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
-            background: #fff;
-            font-size: 12px;
-            line-height: 1.375;
         }
 
-        /* ── Print ── */
+        @media screen {
+            /* Screen-only preview shell.
+               Adds workspace framing around the full-bleed document without
+               changing the zero-margin export behavior from @page. */
+            body {
+                background: #dbe2ea;
+                padding: 24px;
+            }
+        }
+
         @media print {
+            body {
+                background: #fff;
+                padding: 0;
+            }
+
             * {
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
         }
 
         .avoid-break {
@@ -55,314 +73,244 @@
             widows: 3;
         }
 
-        a {
-            text-decoration: none;
-            color: inherit;
-        }
-
-        /* ── Layout ── */
+        /* Layout */
         .resume-root {
             width: 100%;
             max-width: 100%;
             display: flex;
             flex-direction: column;
+            background: #ffffff;
         }
 
-        /* ── Header full-bleed ── */
+        @media screen {
+            /* Screen-only page frame.
+               Preview centering and shadow only; exported layout still relies on
+               the original full-bleed page settings. */
+            .resume-root {
+                max-width: 980px;
+                margin: 0 auto;
+                box-shadow: 0 16px 44px rgba(15, 23, 42, 0.16);
+            }
+        }
+
+        .page-body {
+            padding: 18px 24px 18px;
+        }
+
+        /* Color strategy
+           #294a61 is the primary accent for a modern-but-conservative look.
+           Supporting tones stay in the same blue-slate family so the template
+           feels current without becoming visually aggressive. */
         .header-modern {
-            background-color: #4f46e5;
-            /* indigo-600 */
-            padding: 20px 32px;
+            background: linear-gradient(135deg, #20394b 0%, #294a61 52%, #3d6277 100%);
+            padding: 22px 28px 18px;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
             forced-color-adjust: none;
         }
 
-        /* ── Typography ── */
-        .text-26 {
-            font-size: 26px;
-        }
-
-        .text-sm {
-            font-size: 14px;
-        }
-
-        .text-xs {
-            font-size: 12px;
-            line-height: 1.375;
-        }
-
-        .text-11 {
-            font-size: 11px;
-        }
-
-        .font-bold {
+        .header-name {
+            color: #ffffff;
+            font-size: 28px;
             font-weight: 700;
+            line-height: 1.05;
+            letter-spacing: -0.04em;
         }
 
-        .font-semibold {
-            font-weight: 600;
-        }
-
-        .font-medium {
+        .header-title {
+            margin-top: 6px;
+            color: #d8e8f0;
+            font-size: 15px;
             font-weight: 500;
+            line-height: 1.3;
         }
 
-        .font-normal {
-            font-weight: 400;
+        .header-contact {
+            display: flex;
+            flex-wrap: wrap;
+            column-gap: 14px;
+            row-gap: 4px;
+            margin-top: 12px;
+            color: #e4eef4;
+            font-size: 11.5px;
+            line-height: 1.45;
         }
 
-        .uppercase {
-            text-transform: uppercase;
-        }
-
-        .italic {
-            font-style: italic;
-        }
-
-        .leading-none {
-            line-height: 1;
-        }
-
-        .leading-snug {
-            line-height: 1.375;
-        }
-
-        .leading-relaxed {
-            line-height: 1.625;
-        }
-
-        .tracking-tight {
-            letter-spacing: -0.025em;
-        }
-
-        .tracking-wider {
-            letter-spacing: 0.05em;
-        }
-
-        .text-justify {
-            text-align: justify;
-        }
-
-        .whitespace-nowrap {
+        .header-contact-item {
             white-space: nowrap;
         }
 
-        /* ── Colors ── */
-        .text-white {
-            color: #fff;
+        /* Sections
+           Title and spacing rules were tightened so the modern template stays
+           structured and readable even with dense data. */
+        .section-block {
+            margin-bottom: 16px;
         }
 
-        .text-indigo-100 {
-            color: #e0e7ff;
-        }
-
-        .text-indigo-200 {
-            color: #c7d2fe;
-        }
-
-        .text-indigo-700 {
-            color: #4338ca;
-        }
-
-        .text-slate-800 {
-            color: #1e293b;
-        }
-
-        .text-slate-700 {
-            color: #334155;
-        }
-
-        .text-slate-400 {
-            color: #94a3b8;
-        }
-
-        .text-slate-500 {
-            color: #64748b;
-        }
-
-        .bg-white {
-            background-color: #fff;
-        }
-
-        .bg-slate-50 {
-            background-color: #f8fafc;
-        }
-
-        .bg-indigo-50 {
-            background-color: #eef2ff;
-        }
-
-        /* ── Spacing ── */
-        .mb-0 {
+        .section-block:last-child {
             margin-bottom: 0;
         }
 
-        .mb-0\.5 {
-            margin-bottom: 2px;
+        .section-title {
+            padding-bottom: 6px;
+            border-bottom: 1px solid #d7dee5;
+            color: #294a61;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
         }
 
-        .mb-1 {
-            margin-bottom: 4px;
+        .section-content {
+            margin-top: 10px;
         }
 
-        .mb-2 {
-            margin-bottom: 8px;
+        .summary-copy {
+            color: #334155;
+            font-size: 12px;
+            line-height: 1.62;
+            text-align: justify;
         }
 
-        .mb-5 {
-            margin-bottom: 20px;
+        /* Content cards
+           Cards remain part of the template identity, but the chrome is more
+           subtle so the resume reads as professional before decorative. */
+        .content-card {
+            padding: 10px 12px;
+            border: 1px solid #d6e0e6;
+            border-radius: 8px;
+            background: #f7fafb;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
         }
 
-        .mt-1 {
+        .content-card + .content-card {
+            margin-top: 8px;
+        }
+
+        .entry-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            column-gap: 12px;
+            row-gap: 2px;
+        }
+
+        .entry-title {
+            color: #0f172a;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .entry-date {
+            color: #64748b;
+            font-size: 11px;
+            line-height: 1.35;
+            white-space: nowrap;
+        }
+
+        .entry-meta {
+            margin-top: 2px;
+            color: #425466;
+            font-size: 11.75px;
+            line-height: 1.45;
+        }
+
+        .entry-meta strong {
+            color: #294a61;
+            font-weight: 600;
+        }
+
+        .entry-copy {
             margin-top: 4px;
+            color: #334155;
+            font-size: 12px;
+            line-height: 1.58;
         }
 
-        .mt-3 {
-            margin-top: 12px;
+        .stack-line {
+            margin-top: 3px;
+            color: #607181;
+            font-size: 11.25px;
+            font-style: italic;
+            line-height: 1.4;
         }
 
-        .pt-4 {
-            padding-top: 16px;
+        .bullet-list {
+            margin-top: 6px;
+            padding-left: 18px;
+            color: #334155;
+            font-size: 12px;
+            line-height: 1.55;
         }
 
-        .px-body {
-            padding-left: 22px;
-            padding-right: 22px;
-        }
-
-        .pl-0\.5 {
+        .bullet-list li {
+            margin-bottom: 3px;
             padding-left: 2px;
         }
 
-        .pl-2 {
-            padding-left: 8px;
+        .bullet-list li:last-child {
+            margin-bottom: 0;
         }
 
-        .pl-4 {
-            padding-left: 16px;
+        .link-list {
+            margin-top: 6px;
+            list-style: none;
+            color: #475569;
+            font-size: 11.5px;
+            line-height: 1.45;
         }
 
-        .p-2 {
-            padding: 8px;
-        }
-
-        .px-2\.5 {
-            padding-left: 10px;
-            padding-right: 10px;
-        }
-
-        .py-0\.5 {
-            padding-top: 2px;
-            padding-bottom: 2px;
-        }
-
-        /* ── Border ── */
-        .border-l-4 {
-            border-left-width: 4px;
-            border-left-style: solid;
-        }
-
-        .border {
-            border-width: 1px;
-            border-style: solid;
-        }
-
-        .border-indigo-500 {
-            border-color: #6366f1;
-        }
-
-        .border-indigo-200 {
-            border-color: #c7d2fe;
-        }
-
-        .rounded-lg {
-            border-radius: 8px;
-        }
-
-        .rounded-full {
-            border-radius: 9999px;
-        }
-
-        /* ── Flexbox ── */
-        .flex {
-            display: flex;
-        }
-
-        .inline-flex {
-            display: inline-flex;
-        }
-
-        .flex-wrap {
-            flex-wrap: wrap;
-        }
-
-        .items-center {
-            align-items: center;
-        }
-
-        .justify-between {
-            justify-content: space-between;
-        }
-
-        .gap-x-2 {
-            column-gap: 8px;
-        }
-
-        .gap-x-4 {
-            column-gap: 16px;
-        }
-
-        .gap-y-0 {
-            row-gap: 0;
-        }
-
-        .gap-y-1 {
-            row-gap: 4px;
-        }
-
-        .gap-2 {
-            gap: 8px;
-        }
-
-        /* ── Lists ── */
-        .list-disc {
-            list-style-type: disc;
-        }
-
-        .list-none {
-            list-style-type: none;
-        }
-
-        .space-y-0\.5>*+* {
+        .link-list li + li {
             margin-top: 2px;
         }
 
-        /* ── Skill badges container ── */
-        .skill-badges-container {
-            max-height: 4.5em;
-            overflow: hidden;
+        /* Skills layout
+           Skill presentation was redesigned from clipped pills to a compact
+           grid so the template uses horizontal space better without truncating
+           the visible skill set. */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
         }
 
-        /* ── Last child ── */
-        .last-mb-0:last-child {
-            margin-bottom: 0;
+        .skill-chip {
+            display: block;
+            width: 100%;
+            padding: 5px 8px;
+            border: 1px solid #c6d5dd;
+            border-radius: 9999px;
+            background: #edf4f6;
+            color: #294a61;
+            font-size: 10.5px;
+            font-weight: 600;
+            line-height: 1.25;
+            text-align: center;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        @media screen {
+            .skills-grid {
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+            }
         }
     </style>
 </head>
 
 <body>
     <div class="resume-root">
-        <!-- Header full-bleed -->
         <header class="header-modern">
-            <h1 class="text-26 font-bold leading-none tracking-tight text-white">{{name}}</h1>
+            <h1 class="header-name">{{name}}</h1>
             {{#if title}}
-            <p class="text-sm font-medium text-indigo-200 leading-snug mt-1">{{title}}</p>
+            <p class="header-title">{{title}}</p>
             {{/if}}
             {{#if contactSegments}}
-            <div class="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs text-indigo-100">
+            <div class="header-contact">
                 {{#each contactSegments}}
-                <span>
+                <span class="header-contact-item">
                     {{#if href}}<a href="{{href}}" {{#if openInNewTab}} target="_blank" rel="noopener noreferrer"
                         {{/if}}>{{display}}</a>{{else}}{{display}}{{/if}}
                 </span>
@@ -371,145 +319,136 @@
             {{/if}}
         </header>
 
-        <!-- Body content -->
-        <div class="px-body pt-4">
+        <div class="page-body">
             {{#if summary}}
-            <section class="mb-5">
-                <h2
-                    class="text-xs font-semibold uppercase tracking-wider text-indigo-700 border-l-4 border-indigo-500 pl-2 mb-2">
-                    {{labels.summary}}</h2>
-                <p class="text-xs leading-relaxed text-slate-700 text-justify">{{summary}}</p>
+            <section class="section-block">
+                <h2 class="section-title">{{labels.summary}}</h2>
+                <div class="section-content">
+                    <p class="summary-copy">{{summary}}</p>
+                </div>
             </section>
             {{/if}}
 
             {{#if experience}}
-            <section class="mb-5">
-                <h2
-                    class="text-xs font-semibold uppercase tracking-wider text-indigo-700 border-l-4 border-indigo-500 pl-2 mb-2">
-                    {{labels.experience}}</h2>
-                {{#each experience}}
-                <article class="avoid-break bg-slate-50 rounded-lg p-2 mb-2 last-mb-0"
-                    style="-webkit-print-color-adjust:exact;print-color-adjust:exact">
-                    <div class="flex flex-wrap justify-between gap-x-2 gap-y-0 text-xs leading-snug">
-                        <span class="font-semibold text-slate-800">{{role}}</span>
-                        <span class="text-11 text-slate-500 font-normal whitespace-nowrap">{{startDate}} –
-                            {{endDate}}</span>
-                    </div>
-                    <div class="text-xs text-slate-700 leading-snug mb-0.5">
-                        <span class="font-semibold text-slate-800">{{company}}</span>
-                        {{#if location}}<span class="text-slate-500"> · {{location}}</span>{{/if}}
-                    </div>
-                    {{#if achievements}}
-                    <ul class="list-disc pl-4 mt-1 space-y-0.5 text-xs text-slate-700 leading-relaxed">
-                        {{#each achievements}}
-                        <li class="pl-0.5">{{this}}</li>
-                        {{/each}}
-                    </ul>
-                    {{/if}}
-                </article>
-                {{/each}}
-            </section>
-            {{/if}}
-
-            {{#if education}}
-            <section class="mb-5">
-                <h2
-                    class="text-xs font-semibold uppercase tracking-wider text-indigo-700 border-l-4 border-indigo-500 pl-2 mb-2">
-                    {{labels.education}}</h2>
-                {{#each education}}
-                <article class="avoid-break mb-2 last-mb-0">
-                    <div class="flex flex-wrap justify-between gap-x-2 gap-y-0 text-xs leading-snug">
-                        <span class="font-semibold text-slate-800">{{degree}}</span>
-                        <span class="text-11 text-slate-500 font-normal whitespace-nowrap">{{startDate}} –
-                            {{endDate}}</span>
-                    </div>
-                    {{#if institution}}
-                    <div class="text-xs text-slate-700 leading-snug">
-                        <span class="font-semibold text-slate-800">{{institution}}</span>
-                        {{#if location}}<span class="text-slate-500"> · {{location}}</span>{{/if}}
-                    </div>
-                    {{/if}}
-                    {{#if description}}
-                    <div class="text-xs font-normal text-slate-700 leading-relaxed mt-0.5">{{description}}</div>
-                    {{/if}}
-                </article>
-                {{/each}}
-            </section>
-            {{/if}}
-
-            {{#if certifications}}
-            <section class="mb-5">
-                <h2
-                    class="text-xs font-semibold uppercase tracking-wider text-indigo-700 border-l-4 border-indigo-500 pl-2 mb-2">
-                    {{labels.certifications}}</h2>
-                {{#each certifications}}
-                <div class="avoid-break text-xs text-slate-700 leading-relaxed mb-1 last-mb-0">
-                    <span class="font-semibold text-slate-800">{{name}}</span>
-                    {{#if issuer}}<span class="text-slate-500"> — {{issuer}}</span>{{/if}}
-                    {{#if date}}<span class="text-slate-500"> · {{date}}</span>{{/if}}
-                </div>
-                {{/each}}
-            </section>
-            {{/if}}
-
-            {{#if skillBadges}}
-            <section class="mb-5">
-                <h2
-                    class="text-xs font-semibold uppercase tracking-wider text-indigo-700 border-l-4 border-indigo-500 pl-2 mb-2">
-                    {{labels.skills}}</h2>
-                <div class="flex flex-wrap gap-2 skill-badges-container">
-                    {{#each skillBadges}}
-                    <span
-                        class="inline-flex items-center border border-indigo-200 bg-indigo-50 text-indigo-700 rounded-full px-2.5 py-0.5 text-xs"
-                        style="-webkit-print-color-adjust:exact;print-color-adjust:exact">{{this}}</span>
+            <section class="section-block">
+                <h2 class="section-title">{{labels.experience}}</h2>
+                <div class="section-content">
+                    {{#each experience}}
+                    <article class="avoid-break content-card">
+                        <div class="entry-header">
+                            <span class="entry-title">{{role}}</span>
+                            <span class="entry-date">{{startDate}} &ndash; {{endDate}}</span>
+                        </div>
+                        <div class="entry-meta">
+                            <strong>{{company}}</strong>{{#if location}} &middot; {{location}}{{/if}}
+                        </div>
+                        {{#if achievements}}
+                        <ul class="bullet-list">
+                            {{#each achievements}}
+                            <li>{{this}}</li>
+                            {{/each}}
+                        </ul>
+                        {{/if}}
+                    </article>
                     {{/each}}
                 </div>
             </section>
             {{/if}}
 
+            {{#if education}}
+            <section class="section-block">
+                <h2 class="section-title">{{labels.education}}</h2>
+                <div class="section-content">
+                    {{#each education}}
+                    <article class="avoid-break content-card">
+                        <div class="entry-header">
+                            <span class="entry-title">{{degree}}</span>
+                            <span class="entry-date">{{startDate}} &ndash; {{endDate}}</span>
+                        </div>
+                        {{#if institution}}
+                        <div class="entry-meta">
+                            <strong>{{institution}}</strong>{{#if location}} &middot; {{location}}{{/if}}
+                        </div>
+                        {{/if}}
+                        {{#if description}}
+                        <div class="entry-copy">{{description}}</div>
+                        {{/if}}
+                    </article>
+                    {{/each}}
+                </div>
+            </section>
+            {{/if}}
+
+            {{#if certifications}}
+            <section class="section-block">
+                <h2 class="section-title">{{labels.certifications}}</h2>
+                <div class="section-content">
+                    {{#each certifications}}
+                    <div class="entry-copy avoid-break">
+                        <span class="font-semibold" style="color:#1f3443">{{name}}</span>{{#if issuer}}<span
+                            style="color:#607181"> &mdash; {{issuer}}</span>{{/if}}{{#if date}}<span
+                            style="color:#7d8b98"> &middot; {{date}}</span>{{/if}}
+                    </div>
+                    {{/each}}
+                </div>
+            </section>
+            {{/if}}
+
+            {{#if skillBadges}}
+            <section class="section-block avoid-break">
+                <h2 class="section-title">{{labels.skills}}</h2>
+                <div class="section-content">
+                    <div class="skills-grid">
+                        {{#each skillBadges}}
+                        <span class="skill-chip">{{this}}</span>
+                        {{/each}}
+                    </div>
+                </div>
+            </section>
+            {{/if}}
+
             {{#if projects}}
-            <section class="mb-5">
-                <h2
-                    class="text-xs font-semibold uppercase tracking-wider text-indigo-700 border-l-4 border-indigo-500 pl-2 mb-2">
-                    {{labels.projects}}</h2>
-                {{#each projects}}
-                <article class="avoid-break bg-slate-50 rounded-lg p-2 mb-2 last-mb-0"
-                    style="-webkit-print-color-adjust:exact;print-color-adjust:exact">
-                    <div class="text-xs font-semibold text-slate-800 leading-snug">{{title}}</div>
-                    {{#if stack}}
-                    <div class="text-xs text-slate-400 italic leading-snug mb-0.5">Stack: {{stack}}</div>
-                    {{/if}}
-                    {{#if bullets}}
-                    <ul class="list-disc pl-4 mt-1 space-y-0.5 text-xs text-slate-700 leading-relaxed">
-                        {{#each bullets}}
-                        <li class="pl-0.5">{{this}}</li>
-                        {{/each}}
-                    </ul>
-                    {{/if}}
-                    {{#if links}}
-                    <ul class="list-none mt-1 space-y-0.5 text-xs text-slate-700 leading-relaxed"
-                        style="padding-left:0">
-                        {{#each links}}
-                        <li>{{label}}: {{url}}</li>
-                        {{/each}}
-                    </ul>
-                    {{/if}}
-                </article>
-                {{/each}}
+            <section class="section-block">
+                <h2 class="section-title">{{labels.projects}}</h2>
+                <div class="section-content">
+                    {{#each projects}}
+                    <article class="avoid-break content-card">
+                        <div class="entry-title">{{title}}</div>
+                        {{#if stack}}
+                        <div class="stack-line">Stack: {{stack}}</div>
+                        {{/if}}
+                        {{#if bullets}}
+                        <ul class="bullet-list">
+                            {{#each bullets}}
+                            <li>{{this}}</li>
+                            {{/each}}
+                        </ul>
+                        {{/if}}
+                        {{#if links}}
+                        <ul class="link-list">
+                            {{#each links}}
+                            <li>{{label}}: {{url}}</li>
+                            {{/each}}
+                        </ul>
+                        {{/if}}
+                    </article>
+                    {{/each}}
+                </div>
             </section>
             {{/if}}
 
             {{#if languages}}
-            <section class="mb-0">
-                <h2
-                    class="text-xs font-semibold uppercase tracking-wider text-indigo-700 border-l-4 border-indigo-500 pl-2 mb-2">
-                    {{labels.languages}}</h2>
-                {{#each languages}}
-                <div class="avoid-break text-xs text-slate-700 leading-relaxed mb-1 last-mb-0">
-                    <span class="font-semibold text-slate-800">{{name}}</span>{{#if level}}<span class="text-slate-400">
-                        — {{level}}</span>{{/if}}{{#if note}}<span class="text-slate-400"> · {{note}}</span>{{/if}}
+            <section class="section-block">
+                <h2 class="section-title">{{labels.languages}}</h2>
+                <div class="section-content">
+                    {{#each languages}}
+                    <div class="entry-copy avoid-break">
+                        <span class="font-semibold" style="color:#1f3443">{{name}}</span>{{#if level}}<span
+                            style="color:#607181"> &mdash; {{level}}</span>{{/if}}{{#if note}}<span
+                            style="color:#7d8b98"> &middot; {{note}}</span>{{/if}}
+                    </div>
+                    {{/each}}
                 </div>
-                {{/each}}
             </section>
             {{/if}}
         </div>
