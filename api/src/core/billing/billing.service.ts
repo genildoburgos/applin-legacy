@@ -3,6 +3,7 @@ import {
   DeleteCommand,
   DynamoDBDocumentClient,
   PutCommand,
+  ScanCommand,
   UpdateCommand,
   TransactWriteCommand,
 } from '@aws-sdk/lib-dynamodb';
@@ -52,6 +53,39 @@ interface CheckoutReturnUrls {
   success: string;
   failure: string;
   pending: string;
+}
+
+interface TransactionRecord {
+  paymentId: string;
+  provider?: string;
+  userId?: string;
+  credits?: number;
+  status?: string;
+  packageId?: string;
+  packageTitle?: string;
+  createdAt?: number;
+  updatedAt?: number;
+}
+
+export interface BillingHistoryInput {
+  limit?: number;
+  cursor?: string;
+}
+
+export interface BillingHistoryItem {
+  paymentId: string;
+  provider: string;
+  status: string;
+  credits: number;
+  packageId: string | null;
+  packageTitle: string | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface BillingHistoryResult {
+  items: BillingHistoryItem[];
+  nextCursor: string | null;
 }
 
 @Injectable()
@@ -132,6 +166,55 @@ export class BillingService {
     return {
       initPoint,
       preferenceId,
+    };
+  }
+
+  async getHistory(
+    userId: string,
+    input?: BillingHistoryInput,
+  ): Promise<BillingHistoryResult> {
+    const safeLimit = Math.min(Math.max(input?.limit ?? 20, 1), 50);
+    const perScanLimit = Math.min(Math.max(safeLimit * 3, 25), 200);
+    const collected: TransactionRecord[] = [];
+    let lastEvaluatedKey: Record<string, unknown> | undefined =
+      input?.cursor?.trim() ? { paymentId: input.cursor.trim() } : undefined;
+    let scanCount = 0;
+
+    while (collected.length < safeLimit && scanCount < 25) {
+      const result = await this.dynamoClient.send(
+        new ScanCommand({
+          TableName: this.transactionsTable,
+          Limit: perScanLimit,
+          ExclusiveStartKey: lastEvaluatedKey,
+          FilterExpression: 'userId = :userId',
+          ExpressionAttributeValues: {
+            ':userId': userId,
+          },
+        }),
+      );
+
+      const items = (result.Items ?? []) as TransactionRecord[];
+      collected.push(...items);
+      lastEvaluatedKey = result.LastEvaluatedKey as
+        | Record<string, unknown>
+        | undefined;
+      scanCount += 1;
+
+      if (!lastEvaluatedKey) {
+        break;
+      }
+    }
+
+    const sorted = collected
+      .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
+      .slice(0, safeLimit);
+
+    return {
+      items: sorted.map((item) => this.toHistoryItem(item)),
+      nextCursor:
+        typeof lastEvaluatedKey?.paymentId === 'string'
+          ? lastEvaluatedKey.paymentId
+          : null,
     };
   }
 
@@ -235,6 +318,8 @@ export class BillingService {
       paymentId,
       userId,
       credits,
+      packageId,
+      packageTitle: this.resolvePackageTitleSafe(packageId),
       requestId: payload.requestId,
       status: 'PROCESSING',
     });
@@ -419,6 +504,8 @@ export class BillingService {
     paymentId: string;
     userId: string;
     credits: number;
+    packageId?: string;
+    packageTitle?: string;
     requestId?: string;
     status: 'PROCESSING';
   }): Promise<boolean> {
@@ -431,6 +518,8 @@ export class BillingService {
             provider: 'mercado_pago',
             userId: input.userId,
             credits: input.credits,
+            packageId: input.packageId ?? null,
+            packageTitle: input.packageTitle ?? null,
             status: input.status,
             requestId: input.requestId,
             createdAt: Date.now(),
@@ -503,5 +592,36 @@ export class BillingService {
       }
     }
     return String(error);
+  }
+
+  private resolvePackageTitleSafe(packageId: string | undefined): string | undefined {
+    if (!packageId) {
+      return undefined;
+    }
+
+    try {
+      return this.resolvePackage(packageId).title;
+    } catch {
+      return undefined;
+    }
+  }
+
+  private toHistoryItem(record: TransactionRecord): BillingHistoryItem {
+    return {
+      paymentId: record.paymentId,
+      provider: typeof record.provider === 'string' ? record.provider : 'mercado_pago',
+      status: typeof record.status === 'string' ? record.status : 'PROCESSING',
+      credits: typeof record.credits === 'number' ? record.credits : 0,
+      packageId:
+        typeof record.packageId === 'string' && record.packageId.length > 0
+          ? record.packageId
+          : null,
+      packageTitle:
+        typeof record.packageTitle === 'string' && record.packageTitle.length > 0
+          ? record.packageTitle
+          : null,
+      createdAt: typeof record.createdAt === 'number' ? record.createdAt : 0,
+      updatedAt: typeof record.updatedAt === 'number' ? record.updatedAt : 0,
+    };
   }
 }

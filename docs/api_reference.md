@@ -15,13 +15,13 @@
 | [Health](#-health) | 1 |
 | [Auth](#-auth) | 7 |
 | [Users](#-users) | 4 |
-| [Billing](#-billing) | 2 |
+| [Billing](#-billing) | 3 |
 | [Candidate Profile](#-candidate-profile) | 2 |
 | [Resumes](#-resumes) | 7 |
 | [Renderer](#-renderer) | 2 |
 | [Files](#-files) | 1 |
 | [Dashboard](#-dashboard) | 1 |
-| **Total** | **28** |
+| **Total** | **29** |
 
 ---
 
@@ -287,6 +287,40 @@ Lista usuarios (somente admin).
 ---
 
 ## 💳 Billing
+
+### `GET /billing/history`
+Lista o histórico de compras de créditos do usuário autenticado.
+
+| | |
+|---|---|
+| **Auth** | JWT obrigatorio |
+
+**Query params:**
+- `limit` (1..50, padrao 20)
+- `cursor` (paginacao por `paymentId`)
+
+**Resposta 200 (exemplo):**
+```json
+{
+  "items": [
+    {
+      "paymentId": "pay_123456789",
+      "provider": "mercado_pago",
+      "status": "APPROVED_CREDITED",
+      "credits": 3,
+      "packageId": "pack_popular",
+      "packageTitle": "3 Currículos Otimizados",
+      "createdAt": 1713312000000,
+      "updatedAt": 1713312065000
+    }
+  ],
+  "nextCursor": null
+}
+```
+
+**Respostas:** `200`, `401`
+
+---
 
 ### `POST /billing/checkout`
 Cria preferencia de pagamento no Mercado Pago.

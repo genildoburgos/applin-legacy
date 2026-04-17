@@ -104,6 +104,7 @@ Regra central:
 
 ## Billing (`/billing`)
 
+- `GET /billing/history`
 - `POST /billing/checkout`
 - `POST /billing/webhook` (público)
 

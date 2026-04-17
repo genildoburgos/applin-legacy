@@ -1,5 +1,5 @@
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
-import { PutCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
+import { PutCommand, ScanCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BillingService } from '../billing.service';
 import { UsersService } from '../../users/users.service';
@@ -241,5 +241,72 @@ describe('BillingService', () => {
     expect(
       command.input.TransactItems?.[0]?.Update?.ExpressionAttributeValues?.[':newPlan'],
     ).toBe('ELITE');
+  });
+
+  it('persiste packageId e packageTitle na transação de webhook', async () => {
+    paymentGetMock.mockResolvedValue({
+      id: 'pay-meta',
+      status: 'approved',
+      external_reference: 'user-1',
+      metadata: { packageId: 'pack_popular', credits: 3 },
+    });
+    dynamoClientMock.send
+      .mockResolvedValueOnce({})
+      .mockResolvedValueOnce({ Attributes: { status: 'APPROVED_CREDITED' } });
+
+    await service.handleWebhookNotification({
+      type: 'payment',
+      data: { id: 'pay-meta' },
+    });
+
+    const putCommand = dynamoClientMock.send.mock.calls[0][0] as PutCommand;
+    expect(putCommand.input.Item).toEqual(
+      expect.objectContaining({
+        packageId: 'pack_popular',
+        packageTitle: '3 Currículos Otimizados',
+      }),
+    );
+  });
+
+  it('retorna histórico de billing do usuário ordenado por createdAt desc', async () => {
+    dynamoClientMock.send.mockResolvedValueOnce({
+      Items: [
+        {
+          paymentId: 'pay-1',
+          provider: 'mercado_pago',
+          userId: 'user-1',
+          credits: 3,
+          packageId: 'pack_popular',
+          packageTitle: '3 Currículos Otimizados',
+          status: 'APPROVED_CREDITED',
+          createdAt: 10,
+          updatedAt: 12,
+        },
+        {
+          paymentId: 'pay-2',
+          provider: 'mercado_pago',
+          userId: 'user-1',
+          credits: 10,
+          packageId: 'pack_elite',
+          packageTitle: '10 Currículos Otimizados Premium',
+          status: 'APPROVED_CREDITED',
+          createdAt: 20,
+          updatedAt: 21,
+        },
+      ],
+      LastEvaluatedKey: { paymentId: 'pay-2' },
+    });
+
+    const result = await service.getHistory('user-1', { limit: 1 });
+
+    expect(dynamoClientMock.send.mock.calls[0][0]).toBeInstanceOf(ScanCommand);
+    const scanCommand = dynamoClientMock.send.mock.calls[0][0] as ScanCommand;
+    expect(scanCommand.input.FilterExpression).toBe('userId = :userId');
+    expect(scanCommand.input.ExpressionAttributeValues).toEqual({
+      ':userId': 'user-1',
+    });
+    expect(result.items[0].paymentId).toBe('pay-2');
+    expect(result.items).toHaveLength(1);
+    expect(result.nextCursor).toBe('pay-2');
   });
 });

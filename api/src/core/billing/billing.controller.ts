@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   Post,
   Query,
@@ -17,7 +18,9 @@ import type { Request } from 'express';
 import { Public } from '../auth/public.decorator';
 import { AuthGuard } from '../auth/guard/auth.guard';
 import { BillingService } from './billing.service';
+import { BillingHistoryResponseDto } from './dto/billing-history-response.dto';
 import { CreateCheckoutDto } from './dto/create-checkout.dto';
+import { GetBillingHistoryQueryDto } from './dto/get-billing-history-query.dto';
 
 @ApiTags('billing')
 @ApiBearerAuth('JWT')
@@ -25,6 +28,21 @@ import { CreateCheckoutDto } from './dto/create-checkout.dto';
 @Controller('billing')
 export class BillingController {
   constructor(private readonly billingService: BillingService) {}
+
+  @Get('history')
+  @ApiOperation({ summary: 'Listar histórico de compras de créditos do usuário' })
+  @ApiResponse({
+    status: 200,
+    description: 'Histórico retornado com sucesso',
+    type: BillingHistoryResponseDto,
+  })
+  async history(
+    @Req() req: Request,
+    @Query() query: GetBillingHistoryQueryDto,
+  ): Promise<BillingHistoryResponseDto> {
+    const authUser = req.user as { id: string };
+    return this.billingService.getHistory(authUser.id, query);
+  }
 
   @Post('checkout')
   @ApiOperation({ summary: 'Criar preferência de pagamento no Mercado Pago' })
