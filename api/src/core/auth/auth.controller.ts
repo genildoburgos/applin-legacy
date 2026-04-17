@@ -96,6 +96,14 @@ export class AuthController {
   ): Promise<void> {
     const profile = req.user as GoogleAuthProfile;
     const result = await this.authService.loginWithGoogle(profile);
+    const cookieName = process.env.AUTH_COOKIE_NAME ?? 'access_token';
+
+    res.cookie(cookieName, result.access_token, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+    });
     res.redirect(result.redirectUrl);
   }
 

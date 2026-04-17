@@ -147,8 +147,7 @@ export class AuthService {
       this.configService.get<string>('FRONTEND_URL') ??
       'http://localhost:3000';
 
-    const separator = frontendBaseUrl.includes('?') ? '&' : '?';
-    const redirectUrl = `${frontendBaseUrl}${separator}access_token=${encodeURIComponent(accessToken)}`;
+    const redirectUrl = frontendBaseUrl;
 
     return {
       access_token: accessToken,

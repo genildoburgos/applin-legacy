@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Injectable,
   Inject,
+  InternalServerErrorException,
   Logger,
   NotFoundException,
   UnauthorizedException,
@@ -442,8 +443,15 @@ export class UsersService {
       } else {
         return undefined;
       }
-    } catch (error) {
-      return undefined;
+    } catch (error: unknown) {
+      this.logger.error(
+        JSON.stringify({
+          event: 'USER_EMAIL_LOOKUP_FAILED',
+          email,
+          reason: error instanceof Error ? error.message : 'unknown_error',
+        }),
+      );
+      throw new InternalServerErrorException('Failed to query user by email');
     }
   }
 

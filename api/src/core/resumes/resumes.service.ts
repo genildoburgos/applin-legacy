@@ -422,7 +422,6 @@ export class ResumesService {
     });
 
     let documentText: string;
-    let updatedProfile = profile;
     let resumeId: string | undefined;
     try {
       try {
@@ -448,38 +447,12 @@ export class ResumesService {
           sourcePdfKey: '',
           documentText,
         });
-        extractedResumeData = extracted.resumeData as Record<string, unknown>;
+        extractedResumeData =
+          extracted.resumeData as unknown as Record<string, unknown>;
       } catch (error) {
         const msg = error instanceof Error ? error.message : 'Erro na extração IA';
         throw new BadRequestException(`Falha na extração: ${msg}`);
       }
-
-      try {
-        await this.candidateProfilesService.updateMasterDataByUserId(
-          authUserId,
-          extractedResumeData,
-        );
-      } catch (error) {
-        this.logger.error(
-          JSON.stringify({
-            event: 'PROFILE_UPDATE_FAILED',
-            userId: authUserId,
-            candidateId: profile.id,
-            reason: error instanceof Error ? error.message : 'unknown_error',
-          }),
-        );
-        throw new BadRequestException(
-          'Falha ao atualizar perfil com dados extraídos.',
-        );
-      }
-
-      const refreshedProfile = await this.candidateProfilesService.getByUserId(
-        authUserId,
-      );
-      if (!refreshedProfile) {
-        throw new NotFoundException('Perfil não encontrado após atualização.');
-      }
-      updatedProfile = refreshedProfile;
 
       const user = await this.usersService.findOneById(authUserId);
       const accountPlan = user?.accountPlan ?? 'FREE';
@@ -496,7 +469,7 @@ export class ResumesService {
       }
 
       const resumeData = normalizeAtsResumeData(
-        updatedProfile.masterData as Record<string, unknown>,
+        extractedResumeData,
         { preferredLang: enforcedLanguage },
       );
 
@@ -527,11 +500,30 @@ export class ResumesService {
         plan: enforcedResumePlan,
       });
       resumeId = resume.id;
+      const warnings = [...optimized.warnings];
+
+      try {
+        await this.candidateProfilesService.updateMasterDataByUserId(
+          authUserId,
+          extractedResumeData,
+        );
+      } catch (error: unknown) {
+        this.logger.error(
+          JSON.stringify({
+            event: 'PROFILE_UPDATE_FAILED_POST_GENERATION',
+            userId: authUserId,
+            candidateId: profile.id,
+            resumeId,
+            reason: error instanceof Error ? error.message : 'unknown_error',
+          }),
+        );
+        warnings.push('Candidate profile masterData sync failed after generation.');
+      }
 
       return {
         candidateId: profile.id,
         resumeId: resume.id,
-        warnings: optimized.warnings,
+        warnings,
       };
     } catch (error: unknown) {
       try {
