@@ -17,10 +17,9 @@
 | [Users](#-users) | 4 |
 | [Billing](#-billing) | 3 |
 | [Candidate Profile](#-candidate-profile) | 2 |
-| [Resumes](#-resumes) | 8 |
-| [Renderer](#-renderer) | 2 |
+| [Resumes](#-resumes) | 9 |
 | [Dashboard](#-dashboard) | 1 |
-| **Total** | **29** |
+| **Total** | **28** |
 
 ---
 
@@ -493,10 +492,7 @@ Fluxo unificado: recebe arquivo/texto, extrai dados via IA, atualiza `candidate_
 **Respostas:** `201`, `400`, `401`, `403`, `404`
 
 ---
-
-## 🖨️ Renderer
-
-### `POST /renderer/resume/:id/pdf`
+### `POST /resumes/:id/pdf`
 Gera (ou reaproveita) o PDF persistido no S3 para o resume informado.
 
 | | |
@@ -522,25 +518,13 @@ Gera (ou reaproveita) o PDF persistido no S3 para o resume informado.
 ```
 
 Observacao:
-- regras por plano (`accountPlan`) no renderer:
+- regras por plano (`accountPlan`) na geração:
 - `FREE`: apenas `minimalist`.
 - `CLASSIC`: `minimalist`, `harvard`, `professional`.
 - `ELITE`: `minimalist`, `harvard`, `professional`, `linkedin`, `modern`.
 - este endpoint **nao** retorna URL de download; ele apenas garante o artefato persistido.
 
 **Respostas:** `201`, `400`, `401`, `403`, `404`, `429`, `500`
-
----
-
-### `GET /renderer/render-png/:id`
-Renderiza preview PNG (long strip) e retorna URL.
-
-| | |
-|---|---|
-| **Auth** | JWT obrigatorio |
-| **Query** | `templateId` |
-
-**Respostas:** `200`, `400`, `401`, `403`, `404`
 
 ---
 

@@ -23,7 +23,6 @@ import { GotenbergPdfService } from './gotenberg-pdf.service';
 import { TemplateRendererService } from './template-renderer.service';
 import {
   GeneratedResumePdfRenderResult,
-  GeneratedResumePngResult,
   ResumeCertification,
   ResumeData,
   ResumeEducation,
@@ -120,52 +119,6 @@ export class PdfRendererService {
       wasReused: false,
       templateId: templateToRender,
       version: pdfVersion,
-    };
-  }
-
-  async generatePngFromResume(
-    resumeId: string,
-    userId: string,
-    templateId?: ResumeTemplateId,
-    expiresInSeconds?: number,
-  ): Promise<GeneratedResumePngResult> {
-    const resume = await this.resumesService.findOne(resumeId);
-    const profile = await this.candidateProfilesService.getById(resume.candidateId);
-
-    if (!profile) {
-      throw new NotFoundException('Perfil de candidato não encontrado.');
-    }
-
-    if (profile.userId !== userId) {
-      throw new ForbiddenException('Você não tem permissão para gerar o PNG deste currículo.');
-    }
-
-    const user = await this.usersService.findOneById(userId);
-    const accountPlan = normalizeAccountPlan(user?.accountPlan);
-    const templateToRender = this.resolveTemplateForAccountPlan(accountPlan, templateId);
-
-    const resumeData = this.mapResumeData(resume);
-    const html = this.rendererService.render(resumeData, templateToRender);
-    const pngBuffer = await this.gotenbergPdfService.generatePngFromHtml(
-      html,
-      resume.candidateId,
-    );
-
-    const key = `resumes/generated/${resume.candidateId}/${resume.id}.png`;
-    const upload = await this.s3Service.uploadBufferWithKey(
-      pngBuffer,
-      key,
-      'image/png',
-    );
-
-    const downloadUrl = await this.s3Service.getPresignedDownloadUrl(
-      upload.key,
-      expiresInSeconds,
-    );
-
-    return {
-      resumeId: resume.id,
-      downloadUrl,
     };
   }
 

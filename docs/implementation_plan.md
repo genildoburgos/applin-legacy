@@ -11,7 +11,7 @@ Implement fine-grained tiering permissions directly into the resume generation l
 - `FREE`: `minimalist`
 - `CLASSIC`: `minimalist|harvard|professional`
 - `ELITE`: `minimalist|harvard|professional|linkedin|modern`
-- `POST /renderer/resume/:id/pdf` only generates/reuses persisted artifact and returns status metadata.
+- `POST /resumes/:id/pdf` only generates/reuses persisted artifact and returns status metadata.
 - Download URL is retrieved separately at `GET /resumes/:id/download-url` (optional `expiresInSeconds`).
 - Resume PDF lifecycle includes `contentVersion`, `pdfStatus`, `pdfTemplate`, `pdfVersion`, `pdfGeneratedAt`, invalidation on update and S3 cleanup on delete.
 

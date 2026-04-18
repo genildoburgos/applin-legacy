@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Applin API (Local)",
-    "description": "Collection mínima da API Applin mapeada a partir de docs/api_reference.md e controllers Swagger/Nest.\n\nFluxo sugerido:\n1) Users > Create User\n2) Auth > Login (salva {{token}} automaticamente)\n3) Candidate Profile / Resumes / Renderer / Billing\n\nObservação: Billing webhook exige assinatura HMAC válida em x-signature para sucesso.",
+    "description": "Collection mínima da API Applin mapeada a partir de docs/api_reference.md e controllers Swagger/Nest.\n\nFluxo sugerido:\n1) Users > Create User\n2) Auth > Login (salva {{token}} automaticamente)\n3) Candidate Profile / Resumes / Billing\n\nObservação: Billing webhook exige assinatura HMAC válida em x-signature para sucesso.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "version": {
       "major": 1,
@@ -42,11 +42,6 @@
     },
     {
       "key": "candidateId",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "fileId",
       "value": "",
       "type": "string"
     },
@@ -486,14 +481,9 @@
             }
           ],
           "response": []
-        }
-      ]
-    },
-    {
-      "name": "Renderer",
-      "item": [
+        },
         {
-          "name": "Render Resume PDF",
+          "name": "Generate Resume PDF",
           "request": {
             "method": "POST",
             "header": [
@@ -506,16 +496,7 @@
               "mode": "raw",
               "raw": "{\n  \"templateId\": \"minimalist\"\n}"
             },
-            "url": "{{baseUrl}}/renderer/resume/{{resumeId}}/pdf"
-          },
-          "response": []
-        },
-        {
-          "name": "Render Resume PNG",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{baseUrl}}/renderer/render-png/{{resumeId}}?templateId=minimalist"
+            "url": "{{baseUrl}}/resumes/{{resumeId}}/pdf"
           },
           "response": []
         }

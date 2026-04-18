@@ -101,12 +101,8 @@ Regra central:
 - `DELETE /resumes/:id`
 - `POST /resumes/generate`
 - `POST /resumes/generate-from-file`
+- `POST /resumes/:id/pdf`
 - `GET /resumes/:id/download-url`
-
-## Renderer (`/renderer`)
-
-- `POST /renderer/resume/:id/pdf`
-- `GET /renderer/render-png/:id`
 
 ## Billing (`/billing`)
 
@@ -197,12 +193,11 @@ Resultado de negócio:
 
 - novo resume gerado usando regra única por saldo.
 
-## Etapa D - Renderizar em PDF/PNG
+## Etapa D - Renderizar em PDF
 
 Endpoints:
 
-- `POST /renderer/resume/:id/pdf`
-- `GET /renderer/render-png/:id`
+- `POST /resumes/:id/pdf`
 
 Regra de templates:
 
@@ -217,7 +212,7 @@ Regra de selo/marca d’água:
 Resultado:
 
 - arquivo gerado (ou reaproveitado), armazenado no S3.
-- resposta de `POST /renderer/resume/:id/pdf` traz status da geração, sem URL de download.
+- resposta de `POST /resumes/:id/pdf` traz status da geração, sem URL de download.
 - download é feito separadamente em `GET /resumes/:id/download-url` (com `expiresInSeconds` opcional).
 
 ## Etapa E - Limpeza de Dashboard (Exclusão de Resume)
@@ -302,7 +297,7 @@ FREE `minimalist`; CLASSIC `minimalist|harvard|professional`; ELITE `minimalist|
 - Throttling aplicado em rotas sensíveis (ex.: login e geração ATS).
 - `x-request-id` pode ser propagado para rastreabilidade (geração e billing).
 - `dashboard` agrega profile + resumes (sanitizados) para facilitar orquestração no frontend.
-- Módulo `renderer` é focado apenas em geração de saída visual (`pdf/png`) a partir de resumes existentes.
+- Infra de renderer permanece interna para geração visual (`pdf`) a partir de resumes existentes.
 
 ---
 

@@ -154,8 +154,3 @@ export interface GeneratedResumePdfRenderResult {
   templateId: ResumeTemplateId;
   version: string;
 }
-
-export interface GeneratedResumePngResult {
-  resumeId: string;
-  downloadUrl: string;
-}

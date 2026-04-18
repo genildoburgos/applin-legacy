@@ -13,7 +13,6 @@ import { LinkedinStrategy } from './template-engine/strategies/linkedin.strategy
 import { MinimalistStrategy } from './template-engine/strategies/minimalist.strategy';
 import { ModernStrategy } from './template-engine/strategies/modern.strategy';
 import { ProfessionalStrategy } from './template-engine/strategies/professional.strategy';
-import { RendererController } from './renderer.controller';
 import { ResumeParserService } from './services/resume-parser.service';
 
 @Module({
@@ -24,7 +23,6 @@ import { ResumeParserService } from './services/resume-parser.service';
         UsersModule,
         AwsModule,
     ],
-    controllers: [RendererController],
     providers: [
         GotenbergPdfService,
         PdfRendererService,

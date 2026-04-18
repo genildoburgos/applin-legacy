@@ -35,13 +35,13 @@ Validate the recent changes for:
 - [ ] `CLASSIC`: restricted template policy applies as above.
 - [ ] `ELITE`: advanced keys behavior applies as above.
 
-## 4. Renderer Restrictions
-- [ ] Usuário `FREE`: `POST /renderer/resume/:id/pdf` com `templateId=harvard` retorna `400`.
+## 4. PDF Rendering Restrictions
+- [ ] Usuário `FREE`: `POST /resumes/:id/pdf` com `templateId=harvard` retorna `400`.
 - [ ] Usuário `FREE`: rendering com `templateId=minimalist` funciona.
 - [ ] Usuário `CLASSIC`: rendering aceita `minimalist|harvard|professional` e bloqueia `linkedin|modern`.
 - [ ] Usuário `ELITE`: rendering aceita todos templates suportados.
 - [ ] Output do template `minimalist` (FREE) não possui watermark/selo.
-- [ ] `POST /renderer/resume/:id/pdf` retorna metadados de geração (sem URL de download).
+- [ ] `POST /resumes/:id/pdf` retorna metadados de geração (sem URL de download).
 - [ ] `GET /resumes/:id/download-url` retorna URL assinada do PDF pronto.
 
 ## 5. Billing Checkout + Webhook

@@ -82,61 +82,6 @@ export class GotenbergPdfService {
     }
   }
 
-  async generatePngFromHtml(html: string, candidateId: string): Promise<Buffer> {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), this.requestTimeoutMs);
-    const htmlBuffer = Buffer.from(html, 'utf-8');
-
-    try {
-      const form = new FormData();
-      form.append('files', new Blob([htmlBuffer], { type: 'text/html' }), 'index.html');
-      form.append('format', 'png');
-      // Forçar "Long Strip" (Página única sem quebras laterais, captura tudo)
-      form.append('optimizeForSpeed', 'true');
-
-      const response = await fetch(
-        `${this.gotenbergUrl}/forms/chromium/screenshot/html`,
-        {
-          method: 'POST',
-          headers: {
-            'Gotenberg-Output-Filename': `resume-${candidateId}.png`,
-            ...this.getCorrelationHeaders(),
-          },
-          body: form,
-          signal: controller.signal,
-        },
-      );
-
-      if (!response.ok) {
-        this.logger.error(
-          JSON.stringify({
-            event: 'GOTENBERG_PNG_FAILED',
-            statusCode: response.status,
-            statusText: response.statusText,
-            contentType: response.headers.get('content-type') ?? null,
-          }),
-        );
-        throw new InternalServerErrorException(
-          'Falha ao gerar o PNG (Screenshot) com o Gotenberg.',
-        );
-      }
-
-      const arrayBuffer = await response.arrayBuffer();
-      return Buffer.from(arrayBuffer);
-    } catch (error) {
-      if (error instanceof HttpException) {
-        throw error;
-      }
-
-      this.logger.error('Error generating PNG via Gotenberg', error);
-      throw new InternalServerErrorException(
-        'Falha ao comunicar com o Gotenberg.',
-      );
-    } finally {
-      clearTimeout(timeout);
-    }
-  }
-
   private createMetadata(candidateId: string): string {
     const pdfDate = this.toPdfDate(new Date());
     return JSON.stringify({

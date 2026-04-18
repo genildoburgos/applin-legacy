@@ -4,7 +4,7 @@ export class ErrorResponseDto {
   @ApiProperty({ example: '2026-04-11T19:54:58.000Z' })
   timestamp!: string;
 
-  @ApiProperty({ example: '/renderer/resume/abc123/pdf' })
+  @ApiProperty({ example: '/resumes/abc123/pdf' })
   path!: string;
 
   @ApiProperty({ example: 404 })

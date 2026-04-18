@@ -3,6 +3,7 @@ import {
   ParseFilePipe,
 } from '@nestjs/common';
 import { CandidateProfilesService } from '../../candidate-profiles/candidate-profiles.service';
+import { PdfRendererService } from '../../../infrastructure/renderer/services/pdf-renderer.service';
 import { ResumesController } from '../resumes.controller';
 import { ResumesService } from '../resumes.service';
 
@@ -17,6 +18,9 @@ describe('ResumesController', () => {
     createAtsResume: jest.fn(),
     generateResumeFromFileOrText: jest.fn(),
   };
+  const pdfRendererServiceMock = {
+    generateFromResume: jest.fn(),
+  };
 
   const candidateProfilesServiceMock = {
     getById: jest.fn(),
@@ -25,6 +29,7 @@ describe('ResumesController', () => {
   const controller = new ResumesController(
     resumesServiceMock as unknown as ResumesService,
     candidateProfilesServiceMock as unknown as CandidateProfilesService,
+    pdfRendererServiceMock as unknown as PdfRendererService,
   );
 
   beforeEach(() => {
@@ -162,6 +167,35 @@ describe('ResumesController', () => {
       1200,
     );
     expect(result).toEqual({ url: 'https://signed-url' });
+  });
+
+  it('forwards resume pdf generation to renderer service', async () => {
+    pdfRendererServiceMock.generateFromResume.mockResolvedValue({
+      resumeId: 'resume-1',
+      status: 'ready',
+      wasReused: false,
+      templateId: 'minimalist',
+      version: '2',
+    });
+
+    const result = await controller.generatePdf(
+      { user: { id: 'user-1' } } as never,
+      'resume-1',
+      { templateId: 'minimalist' },
+    );
+
+    expect(pdfRendererServiceMock.generateFromResume).toHaveBeenCalledWith(
+      'resume-1',
+      'user-1',
+      'minimalist',
+    );
+    expect(result).toEqual({
+      resumeId: 'resume-1',
+      status: 'ready',
+      wasReused: false,
+      templateId: 'minimalist',
+      version: '2',
+    });
   });
 
   it('forwards file/text payload on generateFromFile', async () => {
