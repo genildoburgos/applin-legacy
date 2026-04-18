@@ -14,6 +14,7 @@ describe('BillingController', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    process.env.BILLING_WEBHOOK_SECRET = 'test-webhook-secret';
   });
 
   it('returns billing history for authenticated user', async () => {
@@ -46,7 +47,7 @@ describe('BillingController', () => {
     expect(result.items[0].paymentId).toBe('pay-1');
   });
 
-  it('processa webhook de payment sem validar assinatura', async () => {
+  it('processa webhook de payment com assinatura secreta válida', async () => {
     billingServiceMock.handleWebhookNotification.mockResolvedValue({
       received: true,
       credited: true,
@@ -64,7 +65,7 @@ describe('BillingController', () => {
         type: 'payment',
         data: { id: paymentId },
       },
-      {},
+      { secret: 'test-webhook-secret' },
     );
 
     expect(billingServiceMock.handleWebhookNotification).toHaveBeenCalledWith({
@@ -75,7 +76,7 @@ describe('BillingController', () => {
     expect(result).toEqual({ received: true, credited: true });
   });
 
-  it('ignora evento sem payment sem exigir assinatura', async () => {
+  it('ignora evento sem payment com assinatura secreta válida', async () => {
     billingServiceMock.handleWebhookNotification.mockResolvedValue({
       received: true,
       credited: false,
@@ -89,7 +90,7 @@ describe('BillingController', () => {
         type: 'merchant_order',
         data: { id: 'ord-1' },
       },
-      {},
+      { secret: 'test-webhook-secret' },
     );
 
     expect(billingServiceMock.handleWebhookNotification).toHaveBeenCalledWith({
@@ -98,5 +99,21 @@ describe('BillingController', () => {
       requestId: undefined,
     });
     expect(result).toEqual({ received: true, credited: false });
+  });
+
+  it('rejeita webhook sem assinatura secreta', async () => {
+    await expect(
+      controller.webhook(
+        {
+          headers: {},
+        } as never,
+        {
+          type: 'payment',
+          data: { id: 'pay-no-secret' },
+        },
+        {},
+      ),
+    ).rejects.toThrow('Invalid webhook signature');
+    expect(billingServiceMock.handleWebhookNotification).not.toHaveBeenCalled();
   });
 });

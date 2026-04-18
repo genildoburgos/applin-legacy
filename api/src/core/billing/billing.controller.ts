@@ -6,8 +6,10 @@ import {
   Post,
   Query,
   Req,
+  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
+import { timingSafeEqual } from 'node:crypto';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -84,6 +86,7 @@ export class BillingController {
         : Array.isArray(headerValue)
           ? headerValue[0]
           : undefined;
+    this.assertWebhookSecret(req, normalizedQuery, requestId);
 
     const typeFromBody = this.pickString(normalizedBody.type);
     const idFromBodyData = this.pickNestedString(normalizedBody.data, 'id');
@@ -155,6 +158,43 @@ export class BillingController {
     }
     const nestedValue = (value as Record<string, unknown>)[key];
     return this.pickString(nestedValue);
+  }
+
+  private assertWebhookSecret(
+    req: Request,
+    query: Record<string, string | string[] | undefined>,
+    requestId: string | undefined,
+  ): void {
+    const configuredSecret = process.env.BILLING_WEBHOOK_SECRET?.trim();
+    if (!configuredSecret) {
+      this.trace('BILLING_WEBHOOK_SECRET_NOT_CONFIGURED', {
+        requestId,
+        route: req.originalUrl ?? req.url,
+      });
+      throw new UnauthorizedException('Webhook secret is not configured');
+    }
+
+    const tokenFromQuery = this.pickString(query.secret);
+    const headerValue = req.headers['x-webhook-secret'];
+    const tokenFromHeader = this.pickString(headerValue);
+    const providedSecret = tokenFromQuery ?? tokenFromHeader;
+    if (!providedSecret || !this.secureEquals(providedSecret, configuredSecret)) {
+      this.trace('BILLING_WEBHOOK_SECRET_INVALID', {
+        requestId,
+        hasQuerySecret: Boolean(tokenFromQuery),
+        hasHeaderSecret: Boolean(tokenFromHeader),
+      });
+      throw new UnauthorizedException('Invalid webhook signature');
+    }
+  }
+
+  private secureEquals(a: string, b: string): boolean {
+    const aBuffer = Buffer.from(a, 'utf8');
+    const bBuffer = Buffer.from(b, 'utf8');
+    if (aBuffer.length !== bBuffer.length) {
+      return false;
+    }
+    return timingSafeEqual(aBuffer, bBuffer);
   }
 
   private trace(event: string, data: Record<string, unknown>): void {

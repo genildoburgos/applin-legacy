@@ -242,7 +242,7 @@ export class BillingService {
     const explicitWebhookUrl = process.env.BILLING_WEBHOOK_URL;
 
     if (explicitWebhookUrl) {
-      return explicitWebhookUrl;
+      return this.appendWebhookSecret(explicitWebhookUrl);
     }
 
     const backendBaseUrl =
@@ -251,7 +251,23 @@ export class BillingService {
       return undefined;
     }
 
-    return new URL('/billing/webhook', backendBaseUrl).toString();
+    return this.appendWebhookSecret(
+      new URL('/billing/webhook', backendBaseUrl).toString(),
+    );
+  }
+
+  private appendWebhookSecret(url: string): string {
+    const secret = process.env.BILLING_WEBHOOK_SECRET?.trim();
+    if (!secret) {
+      return url;
+    }
+    try {
+      const parsedUrl = new URL(url);
+      parsedUrl.searchParams.set('secret', secret);
+      return parsedUrl.toString();
+    } catch {
+      return url;
+    }
   }
 
   async handleWebhookNotification(payload: {

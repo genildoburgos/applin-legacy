@@ -35,6 +35,7 @@ describe('BillingService', () => {
     process.env.TABLE_TRANSACTIONS = 'Transactions';
     process.env.TABLE_TRANSACTIONS_USER_CREATED_AT_INDEX = 'UserIdCreatedAtIndex';
     process.env.FRONTEND_URL = 'http://localhost:3001';
+    process.env.BILLING_WEBHOOK_SECRET = 'test-webhook-secret';
     process.env.BILLING_PACKAGES_JSON = JSON.stringify({
       pack_popular: {
         title: '3 Currículos Otimizados',
@@ -132,7 +133,8 @@ describe('BillingService', () => {
 
     expect(preferenceCreateMock).toHaveBeenCalledWith({
       body: expect.objectContaining({
-        notification_url: 'https://api.applin.com.br/billing/webhook',
+        notification_url:
+          'https://api.applin.com.br/billing/webhook?secret=test-webhook-secret',
       }),
     });
 
