@@ -12,6 +12,13 @@ import { S3Service } from '../../aws/s3/s3.service';
 import { CandidateProfilesService } from '../../../core/candidate-profiles/candidate-profiles.service';
 import { ResumeEntity } from '../../../core/resumes/entities/resume.entity';
 import { ResumesService } from '../../../core/resumes/resumes.service';
+import {
+  getAllowedTemplatesForAccountPlan,
+  normalizeAccountPlan,
+  type AccountPlan,
+  DEFAULT_TEMPLATE_BY_ACCOUNT_PLAN,
+} from '../../../core/resumes/resume-template-plan-policy';
+import { UsersService } from '../../../core/users/users.service';
 import { GotenbergPdfService } from './gotenberg-pdf.service';
 import { TemplateRendererService } from './template-renderer.service';
 import {
@@ -36,6 +43,7 @@ export class PdfRendererService {
   constructor(
     private readonly resumesService: ResumesService,
     private readonly candidateProfilesService: CandidateProfilesService,
+    private readonly usersService: UsersService,
     private readonly rendererService: TemplateRendererService,
     private readonly gotenbergPdfService: GotenbergPdfService,
     private readonly s3Service: S3Service,
@@ -44,7 +52,7 @@ export class PdfRendererService {
   async generateFromResume(
     resumeId: string,
     userId: string,
-    templateId: ResumeTemplateId = 'harvard',
+    templateId?: ResumeTemplateId,
     expiresInSeconds?: number,
   ): Promise<GeneratedResumePdfResult> {
     const resume = await this.resumesService.findOne(resumeId);
@@ -58,12 +66,12 @@ export class PdfRendererService {
       throw new ForbiddenException('Você não tem permissão para gerar o PDF deste currículo.');
     }
 
-    if (resume.plan === 'FREE' && templateId !== 'minimalist') {
-      throw new BadRequestException("Currículos FREE só podem ser renderizados com o template 'minimalist'.");
-    }
+    const user = await this.usersService.findOneById(userId);
+    const accountPlan = normalizeAccountPlan(user?.accountPlan);
+    const templateToRender = this.resolveTemplateForAccountPlan(accountPlan, templateId);
 
     const resumeData = this.mapResumeData(resume);
-    const html = this.rendererService.render(resumeData, templateId);
+    const html = this.rendererService.render(resumeData, templateToRender);
     const pdfBuffer = await this.gotenbergPdfService.generatePdfFromHtml(
       html,
       resume.candidateId,
@@ -91,7 +99,7 @@ export class PdfRendererService {
   async generatePngFromResume(
     resumeId: string,
     userId: string,
-    templateId: ResumeTemplateId = 'harvard',
+    templateId?: ResumeTemplateId,
     expiresInSeconds?: number,
   ): Promise<GeneratedResumePdfResult> {
     const resume = await this.resumesService.findOne(resumeId);
@@ -105,12 +113,12 @@ export class PdfRendererService {
       throw new ForbiddenException('Você não tem permissão para gerar o PNG deste currículo.');
     }
 
-    if (resume.plan === 'FREE' && templateId !== 'minimalist') {
-      throw new BadRequestException("Currículos FREE só podem ser renderizados com o template 'minimalist'.");
-    }
+    const user = await this.usersService.findOneById(userId);
+    const accountPlan = normalizeAccountPlan(user?.accountPlan);
+    const templateToRender = this.resolveTemplateForAccountPlan(accountPlan, templateId);
 
     const resumeData = this.mapResumeData(resume);
-    const html = this.rendererService.render(resumeData, templateId);
+    const html = this.rendererService.render(resumeData, templateToRender);
     const pngBuffer = await this.gotenbergPdfService.generatePngFromHtml(
       html,
       resume.candidateId,
@@ -169,6 +177,25 @@ export class PdfRendererService {
       htmlLang: labelLang,
       pdfLabels: pdfLabelsForLanguage(labelLang),
     };
+  }
+
+  private resolveTemplateForAccountPlan(
+    accountPlan: AccountPlan,
+    requestedTemplate?: ResumeTemplateId,
+  ): ResumeTemplateId {
+    if (!requestedTemplate) {
+      return DEFAULT_TEMPLATE_BY_ACCOUNT_PLAN[accountPlan];
+    }
+
+    const allowedTemplates = getAllowedTemplatesForAccountPlan(accountPlan);
+    if (allowedTemplates.includes(requestedTemplate)) {
+      return requestedTemplate;
+    }
+
+    const allowed = allowedTemplates.map((template) => `'${template}'`).join(', ');
+    throw new BadRequestException(
+      `Plano ${accountPlan} só pode renderizar os templates: ${allowed}.`,
+    );
   }
 
   private resolveLabelLanguage(

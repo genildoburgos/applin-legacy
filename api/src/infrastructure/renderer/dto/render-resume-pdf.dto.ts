@@ -4,8 +4,8 @@ import { SUPPORTED_RESUME_TEMPLATE_IDS, type ResumeTemplateId } from '../types/p
 
 export class RenderResumePdfDto {
   @ApiPropertyOptional({
-    description: 'Identificador do template suportado pelo renderer.',
-    default: 'harvard',
+    description:
+      'Identificador do template suportado pelo renderer. Quando omitido, usa o padrão por plano (FREE=minimalist, CLASSIC/ELITE=harvard).',
     enum: SUPPORTED_RESUME_TEMPLATE_IDS,
     example: 'harvard',
   })

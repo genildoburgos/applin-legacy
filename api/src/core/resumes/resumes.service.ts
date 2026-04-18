@@ -27,6 +27,10 @@ import { CreateResumeDto } from './dto/create-resume.dto';
 import { GenerateResumeDto } from './dto/generate-resume.dto';
 import { UpdateResumeDto } from './dto/update-resume.dto';
 import { ResumeEntity, ResumePlan } from './entities/resume.entity';
+import {
+  normalizeAccountPlan,
+  normalizeTemplateForAccountPlan,
+} from './resume-template-plan-policy';
 
 interface CreateResumeInput extends CreateResumeDto {
   candidateId: string;
@@ -150,7 +154,7 @@ export class ResumesService {
     }
 
     const user = await this.usersService.findOneById(authUserId);
-    const accountPlan = user?.accountPlan ?? 'FREE';
+    const accountPlan = normalizeAccountPlan(user?.accountPlan);
 
     let enforcedLanguage: 'pt' | 'en' | 'es' = dto.targetLanguage;
     let enableAdvancedTips = false;
@@ -168,22 +172,12 @@ export class ResumesService {
       { preferredLang: enforcedLanguage },
     );
 
-    if (accountPlan === 'FREE') {
-      (resumeData as Record<string, unknown>).template_key = 'minimalist';
-    } else if (accountPlan === 'CLASSIC') {
-      const allowed: ReadonlySet<string> = new Set([
-        'harvard',
-        'linkedin',
-        'modern',
-      ]);
-      const currentTemplate =
-        typeof (resumeData as Record<string, unknown>)['template_key'] === 'string'
-          ? String((resumeData as Record<string, unknown>)['template_key'])
-          : '';
-      if (!allowed.has(currentTemplate)) {
-        (resumeData as Record<string, unknown>).template_key = 'harvard';
-      }
-    }
+    const currentTemplate =
+      typeof (resumeData as Record<string, unknown>)['template_key'] === 'string'
+        ? String((resumeData as Record<string, unknown>)['template_key'])
+        : undefined;
+    (resumeData as Record<string, unknown>).template_key =
+      normalizeTemplateForAccountPlan(accountPlan, currentTemplate);
 
     await this.usersService.consumeCreditAtomic(authUserId, {
       requestId,
@@ -479,7 +473,7 @@ export class ResumesService {
       }
 
       const user = await this.usersService.findOneById(authUserId);
-      const accountPlan = user?.accountPlan ?? 'FREE';
+      const accountPlan = normalizeAccountPlan(user?.accountPlan);
 
       let enforcedLanguage: 'pt' | 'en' | 'es' = targetLanguage;
       let enableAdvancedTips = false;
@@ -497,15 +491,12 @@ export class ResumesService {
         { preferredLang: enforcedLanguage },
       );
 
-      if (accountPlan === 'FREE') {
-        (resumeData as any).template_key = 'minimalist';
-      } else if (accountPlan === 'CLASSIC') {
-        const allowed = ['harvard', 'linkedin', 'modern'];
-        const currentTemplate = (resumeData as any).template_key as string;
-        if (!allowed.includes(currentTemplate)) {
-          (resumeData as any).template_key = 'harvard';
-        }
-      }
+      const currentTemplate =
+        typeof (resumeData as Record<string, unknown>)['template_key'] === 'string'
+          ? String((resumeData as Record<string, unknown>)['template_key'])
+          : undefined;
+      (resumeData as Record<string, unknown>).template_key =
+        normalizeTemplateForAccountPlan(accountPlan, currentTemplate);
 
 
       const optimized = await this.optimizationAgent.optimize({
