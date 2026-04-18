@@ -1,5 +1,5 @@
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
-import { PutCommand, ScanCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
+import { PutCommand, QueryCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
 import { InternalServerErrorException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BillingService } from '../billing.service';
@@ -33,6 +33,7 @@ describe('BillingService', () => {
     jest.clearAllMocks();
     process.env.MERCADO_PAGO_ACCESS_TOKEN = 'test-token';
     process.env.TABLE_TRANSACTIONS = 'Transactions';
+    process.env.TABLE_TRANSACTIONS_USER_CREATED_AT_INDEX = 'UserIdCreatedAtIndex';
     process.env.FRONTEND_URL = 'http://localhost:3001';
     process.env.BILLING_PACKAGES_JSON = JSON.stringify({
       pack_popular: {
@@ -238,7 +239,7 @@ describe('BillingService', () => {
       }),
     ).rejects.toBeInstanceOf(InternalServerErrorException);
 
-    expect(dynamoClientMock.send).toHaveBeenCalledTimes(4);
+    expect(dynamoClientMock.send).toHaveBeenCalledTimes(3);
   });
 
   it('webhook aprovado credita com fallback de additional_info.items[0].id', async () => {
@@ -324,19 +325,19 @@ describe('BillingService', () => {
   });
 
   it('retorna histórico de billing do usuário ordenado por createdAt desc', async () => {
+    dynamoClientMock.send.mockReset();
+
+    const cursor = Buffer.from(
+      JSON.stringify({
+        paymentId: 'pay-0',
+        userId: 'user-1',
+        createdAt: 30,
+      }),
+      'utf8',
+    ).toString('base64url');
+
     dynamoClientMock.send.mockResolvedValueOnce({
       Items: [
-        {
-          paymentId: 'pay-1',
-          provider: 'mercado_pago',
-          userId: 'user-1',
-          credits: 3,
-          packageId: 'pack_popular',
-          packageTitle: '3 Currículos Otimizados',
-          status: 'APPROVED_CREDITED',
-          createdAt: 10,
-          updatedAt: 12,
-        },
         {
           paymentId: 'pay-2',
           provider: 'mercado_pago',
@@ -349,19 +350,39 @@ describe('BillingService', () => {
           updatedAt: 21,
         },
       ],
-      LastEvaluatedKey: { paymentId: 'pay-2' },
+      LastEvaluatedKey: {
+        paymentId: 'pay-2',
+        userId: 'user-1',
+        createdAt: 20,
+      },
     });
 
-    const result = await service.getHistory('user-1', { limit: 1 });
+    const result = await service.getHistory('user-1', { limit: 1, cursor });
 
-    expect(dynamoClientMock.send.mock.calls[0][0]).toBeInstanceOf(ScanCommand);
-    const scanCommand = dynamoClientMock.send.mock.calls[0][0] as ScanCommand;
-    expect(scanCommand.input.FilterExpression).toBe('userId = :userId');
-    expect(scanCommand.input.ExpressionAttributeValues).toEqual({
+    expect(dynamoClientMock.send.mock.calls[0][0]).toBeInstanceOf(QueryCommand);
+    const queryCommand = dynamoClientMock.send.mock.calls[0][0] as QueryCommand;
+    expect(queryCommand.input.KeyConditionExpression).toBe('userId = :userId');
+    expect(queryCommand.input.IndexName).toBe('UserIdCreatedAtIndex');
+    expect(queryCommand.input.ScanIndexForward).toBe(false);
+    expect(queryCommand.input.ExpressionAttributeValues).toEqual({
       ':userId': 'user-1',
+    });
+    expect(queryCommand.input.ExclusiveStartKey).toEqual({
+      paymentId: 'pay-0',
+      userId: 'user-1',
+      createdAt: 30,
     });
     expect(result.items[0].paymentId).toBe('pay-2');
     expect(result.items).toHaveLength(1);
-    expect(result.nextCursor).toBe('pay-2');
+    expect(result.nextCursor).toBe(
+      Buffer.from(
+        JSON.stringify({
+          paymentId: 'pay-2',
+          userId: 'user-1',
+          createdAt: 20,
+        }),
+        'utf8',
+      ).toString('base64url'),
+    );
   });
 });

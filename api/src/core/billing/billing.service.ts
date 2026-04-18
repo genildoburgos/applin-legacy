@@ -1,9 +1,8 @@
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 import {
-  DeleteCommand,
   DynamoDBDocumentClient,
   PutCommand,
-  ScanCommand,
+  QueryCommand,
   UpdateCommand,
   TransactWriteCommand,
 } from '@aws-sdk/lib-dynamodb';
@@ -93,6 +92,9 @@ export class BillingService {
   private readonly logger = new Logger(BillingService.name);
   private readonly transactionsTable =
     process.env.TABLE_TRANSACTIONS ?? 'Transactions';
+  private readonly transactionsByUserCreatedAtIndex =
+    process.env.TABLE_TRANSACTIONS_USER_CREATED_AT_INDEX ??
+    'UserIdCreatedAtIndex';
   private readonly mpClient: MercadoPagoConfig;
 
   constructor(
@@ -202,47 +204,24 @@ export class BillingService {
       cursor: input?.cursor ?? null,
     });
     const safeLimit = Math.min(Math.max(input?.limit ?? 20, 1), 50);
-    const perScanLimit = Math.min(Math.max(safeLimit * 3, 25), 200);
-    const collected: TransactionRecord[] = [];
-    let lastEvaluatedKey: Record<string, unknown> | undefined =
-      input?.cursor?.trim() ? { paymentId: input.cursor.trim() } : undefined;
-    let scanCount = 0;
-
-    while (collected.length < safeLimit && scanCount < 25) {
-      const result = await this.dynamoClient.send(
-        new ScanCommand({
-          TableName: this.transactionsTable,
-          Limit: perScanLimit,
-          ExclusiveStartKey: lastEvaluatedKey,
-          FilterExpression: 'userId = :userId',
-          ExpressionAttributeValues: {
-            ':userId': userId,
-          },
-        }),
-      );
-
-      const items = (result.Items ?? []) as TransactionRecord[];
-      collected.push(...items);
-      lastEvaluatedKey = result.LastEvaluatedKey as
-        | Record<string, unknown>
-        | undefined;
-      scanCount += 1;
-
-      if (!lastEvaluatedKey) {
-        break;
-      }
-    }
-
-    const sorted = collected
-      .sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
-      .slice(0, safeLimit);
-
+    const startKey = this.decodeHistoryCursor(input?.cursor);
+    const result = await this.dynamoClient.send(
+      new QueryCommand({
+        TableName: this.transactionsTable,
+        IndexName: this.transactionsByUserCreatedAtIndex,
+        KeyConditionExpression: 'userId = :userId',
+        ExpressionAttributeValues: {
+          ':userId': userId,
+        },
+        ScanIndexForward: false,
+        Limit: safeLimit,
+        ExclusiveStartKey: startKey,
+      }),
+    );
+    const items = (result.Items ?? []) as TransactionRecord[];
     return {
-      items: sorted.map((item) => this.toHistoryItem(item)),
-      nextCursor:
-        typeof lastEvaluatedKey?.paymentId === 'string'
-          ? lastEvaluatedKey.paymentId
-          : null,
+      items: items.map((item) => this.toHistoryItem(item)),
+      nextCursor: this.encodeHistoryCursor(result.LastEvaluatedKey),
     };
   }
 
@@ -492,12 +471,6 @@ export class BillingService {
         error:
           error instanceof Error ? error.message : 'unknown_credit_apply_error',
       });
-      await this.dynamoClient.send(
-        new DeleteCommand({
-          TableName: this.transactionsTable,
-          Key: { paymentId },
-        }),
-      );
       throw new InternalServerErrorException('Failed to apply billing credits');
     }
 
@@ -698,6 +671,35 @@ export class BillingService {
 
     try {
       return this.resolvePackage(packageId).title;
+    } catch {
+      return undefined;
+    }
+  }
+
+  private encodeHistoryCursor(
+    lastEvaluatedKey: Record<string, unknown> | undefined,
+  ): string | null {
+    if (!lastEvaluatedKey) {
+      return null;
+    }
+    return Buffer.from(JSON.stringify(lastEvaluatedKey), 'utf8').toString(
+      'base64url',
+    );
+  }
+
+  private decodeHistoryCursor(
+    cursor: string | undefined,
+  ): Record<string, unknown> | undefined {
+    if (!cursor || cursor.trim().length === 0) {
+      return undefined;
+    }
+    try {
+      const decoded = Buffer.from(cursor, 'base64url').toString('utf8');
+      const parsed = JSON.parse(decoded);
+      if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
+        return parsed as Record<string, unknown>;
+      }
+      return undefined;
     } catch {
       return undefined;
     }

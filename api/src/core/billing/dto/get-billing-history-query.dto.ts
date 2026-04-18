@@ -19,8 +19,9 @@ export class GetBillingHistoryQueryDto {
   limit?: number;
 
   @ApiPropertyOptional({
-    description: 'Cursor para paginação (paymentId do LastEvaluatedKey).',
-    example: 'pay_123456789',
+    description:
+      'Cursor opaco para paginação (base64url do LastEvaluatedKey da consulta por GSI).',
+    example: 'eyJ1c2VySWQiOiJ1c2VyLTEiLCJjcmVhdGVkQXQiOjE3MDAwMDAwMDAsInBheW1lbnRJZCI6InBheS0xIn0',
   })
   @IsOptional()
   @IsString()
