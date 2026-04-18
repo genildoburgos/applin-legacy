@@ -5,6 +5,7 @@ import {
   GenerateResumeDto,
   GenerateResumeFromFileDto,
   GenerateResumeFromFileResponse,
+  ResumeDownloadUrlResponse,
 } from '../types';
 
 export const resumesService = {
@@ -49,6 +50,18 @@ export const resumesService = {
 
   getById: async (id: string): Promise<Resume> => {
     const { data } = await api.get<Resume>(`/resumes/${id}`);
+    return data;
+  },
+
+  getDownloadUrl: async (
+    id: string,
+    expiresInSeconds?: number,
+  ): Promise<ResumeDownloadUrlResponse> => {
+    const params = expiresInSeconds ? { expiresInSeconds } : undefined;
+    const { data } = await api.get<ResumeDownloadUrlResponse>(
+      `/resumes/${id}/download-url`,
+      { params },
+    );
     return data;
   },
 

@@ -13,7 +13,6 @@ Backend central do MVP de otimização de currículos ATS.
 - `AwsModule`
 - `CandidateProfilesModule`
 - `ResumesModule`
-- `FilesModule`
 - `DashboardModule`
 
 Além disso, `ThrottlerGuard` é aplicado globalmente.
@@ -25,8 +24,8 @@ Além disso, `ThrottlerGuard` é aplicado globalmente.
 | Auth | `POST /auth/login`, `GET /auth/me` |
 | Users | `POST /users`, `PATCH /users/me`, `GET /users` (admin) |
 | Candidate Profile | `GET /candidate-profile`, `PATCH /candidate-profile` |
-| Resumes | `POST /resumes`, `GET /resumes?limit=1..50`, `POST /resumes/generate`, `POST /resumes/generate-from-file`, `POST /resumes/:id/generate-pdf`, `GET /resumes/:id` |
-| Files | `GET /files/:id/presigned-url` |
+| Resumes | `POST /resumes`, `GET /resumes?limit=1..50`, `POST /resumes/generate`, `POST /resumes/generate-from-file`, `GET /resumes/:id`, `GET /resumes/:id/download-url` |
+| Renderer | `POST /renderer/resume/:id/pdf`, `GET /renderer/render-png/:id` |
 | Dashboard | `GET /dashboard` |
 
 ## Swagger
@@ -60,6 +59,5 @@ Swagger: `http://localhost:3000/api`
 - Contexto arquitetural: `../README.md`
 - Infraestrutura AWS/Terraform: `../docs/terraform_infra.md`
 - Arquitetura funcional do MVP: `../docs/arquitetura_cv_ats_mvp.md`
-
 
 

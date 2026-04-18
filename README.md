@@ -138,13 +138,8 @@ Todos os endpoints abaixo exigem JWT, exceto criação de usuário e login.
 | `PATCH` | `/resumes/:id` | `UpdateResumeDto` |
 | `POST` | `/resumes/generate` | `GenerateResumeDto` (`jobDescription` obrigatório) |
 | `POST` | `/resumes/generate-from-file` | `multipart/form-data`: `file` (PDF/DOCX) ou `rawText` + `jobDescription` + `targetLanguage` |
-| `POST` | `/resumes/:id/generate-pdf` | `GenerateResumePdfDto` (`expiresInSeconds?`) |
-
-### Files (`api/src/storage/files`)
-
-| Método | Rota | Contrato |
-|---|---|---|
-| `GET` | `/files/:id/presigned-url` | `id` = `resumeId` para baixar PDF gerado |
+| `POST` | `/renderer/resume/:id/pdf` | Gera/reaproveita PDF persistido (`templateId?`) |
+| `GET` | `/resumes/:id/download-url` | `id` = `resumeId` para baixar PDF gerado (`expiresInSeconds?`) |
 
 ### Dashboard (`api/src/core/dashboard`)
 

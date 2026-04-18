@@ -5,9 +5,28 @@ export class RenderResumePdfResponseDto {
   resumeId!: string;
 
   @ApiProperty({
-    example:
-      'https://bucket.s3.amazonaws.com/resumes/generated/candidate-123/resume-123.pdf?X-Amz-Signature=...',
-    description: 'Presigned URL para download do PDF gerado.',
+    example: 'ready',
+    description: 'Estado atual do artefato PDF após a requisição de geração.',
   })
-  downloadUrl!: string;
+  status!: 'ready';
+
+  @ApiProperty({
+    example: false,
+    description:
+      'Indica se o PDF existente foi reaproveitado (true) ou se uma nova renderização foi executada (false).',
+  })
+  wasReused!: boolean;
+
+  @ApiProperty({
+    example: 'harvard',
+    description: 'Template efetivamente usado na geração.',
+  })
+  templateId!: string;
+
+  @ApiProperty({
+    example: '3',
+    description:
+      'Versão do conteúdo do currículo utilizada para gerar/reaproveitar o PDF.',
+  })
+  version!: string;
 }

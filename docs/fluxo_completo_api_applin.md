@@ -19,7 +19,7 @@ Regra central:
 - **Marca d’água/selo está obsoleta** e não deve ser aplicada na renderização.
 - **Restrições por tier na geração ATS**:
 - `FREE`: força `targetLanguage='pt'` e `template_key='minimalist'`.
-- `CLASSIC`: `template_key` limitado a `harvard|linkedin|modern` (fallback `harvard`).
+- `CLASSIC`: `template_key` limitado a `minimalist|harvard|professional` (fallback `harvard`).
 - `ELITE`: habilita dicas avançadas na otimização (`atsScore` e `improvementTips`).
 
 ---
@@ -45,13 +45,18 @@ Regra central:
   - `data` (snapshot ATS normalizado)
   - `jobDescription`
   - `targetLanguage`
+  - `contentVersion`
   - `pdfKey`
-- Campos legados de compatibilidade:
-  - `plan`
-  - `hasApplinSeal`
+  - `pdfStatus` (`not_generated|ready|stale|failed`)
+  - `pdfTemplate`
+  - `pdfVersion`
+  - `pdfGeneratedAt`
+- Campo legado de compatibilidade:
+  - `plan` (`FREE|PREMIUM`) para compatibilidade histórica.
 - Regras atuais:
-  - currículos podem ser persistidos com `plan: 'FREE' | 'PREMIUM'` (compatibilidade e regra do renderer).
-  - renderização não usa `hasApplinSeal`.
+  - update de `resume` invalida PDF atual e incrementa `contentVersion`.
+  - remoção de `resume` aciona cleanup do artefato PDF no S3.
+  - renderização não usa watermark/selo.
 
 ---
 
@@ -96,6 +101,7 @@ Regra central:
 - `DELETE /resumes/:id`
 - `POST /resumes/generate`
 - `POST /resumes/generate-from-file`
+- `GET /resumes/:id/download-url`
 
 ## Renderer (`/renderer`)
 
@@ -107,10 +113,6 @@ Regra central:
 - `GET /billing/history`
 - `POST /billing/checkout`
 - `POST /billing/webhook` (público)
-
-## Files (`/files`)
-
-- `GET /files/:id/presigned-url`
 
 ## Dashboard (`/dashboard`)
 
@@ -204,8 +206,9 @@ Endpoints:
 
 Regra de templates:
 
-- `plan: 'FREE'` só pode renderizar com template `minimalist`.
-- `plan: 'PREMIUM'` pode renderizar com qualquer template suportado.
+- `accountPlan: 'FREE'` só pode renderizar com template `minimalist`.
+- `accountPlan: 'CLASSIC'` pode renderizar `minimalist|harvard|professional`.
+- `accountPlan: 'ELITE'` pode renderizar `minimalist|harvard|professional|linkedin|modern`.
 
 Regra de selo/marca d’água:
 
@@ -213,7 +216,9 @@ Regra de selo/marca d’água:
 
 Resultado:
 
-- arquivo gerado, armazenado no S3, URL assinada retornada.
+- arquivo gerado (ou reaproveitado), armazenado no S3.
+- resposta de `POST /renderer/resume/:id/pdf` traz status da geração, sem URL de download.
+- download é feito separadamente em `GET /resumes/:id/download-url` (com `expiresInSeconds` opcional).
 
 ## Etapa E - Limpeza de Dashboard (Exclusão de Resume)
 
@@ -257,7 +262,8 @@ Resultado de negócio:
 1. **Saldo único**: toda cobrança e crédito passa por `credits`.
 2. **Ownership obrigatória**: leitura/edição/render de resume ou profile exige dono autenticado.
 3. **Render sem marca d’água**: não há injeção de selo no HTML.
-4. **Template no renderer respeita `plan`**: `FREE` limita para `minimalist`; `PREMIUM` libera templates suportados.
+4. **Template no renderer respeita `accountPlan`**:
+FREE `minimalist`; CLASSIC `minimalist|harvard|professional`; ELITE `minimalist|harvard|professional|linkedin|modern`.
 5. **S3 privado + URL assinada**: arquivos nunca são expostos publicamente.
 6. **Fallback e resiliência**:
    - falha de IA após consumo -> refund de crédito
@@ -273,12 +279,14 @@ Resultado de negócio:
 2. `POST /resumes/generate-from-file` com arquivo (PDF/DOCX) ou `rawText`
 3. revisar profile se necessário
 4. renderizar em template suportado (FREE: apenas `minimalist`)
+5. baixar arquivo em `GET /resumes/:id/download-url`
 
 ## "Quero gerar uma nova versão para outra vaga"
 
 1. conferir saldo em `GET /users/me/credits`
 2. chamar `POST /resumes/generate`
-3. renderizar PDF/PNG com template desejado (respeitando `plan`)
+3. renderizar PDF/PNG com template desejado (respeitando `accountPlan`)
+4. baixar PDF em `GET /resumes/:id/download-url` quando necessário
 
 ## "Acabaram meus créditos"
 
@@ -305,7 +313,7 @@ O fluxo de negócio do Applin funciona assim:
 1. autenticação e criação de identidade,
 2. construção do perfil base,
 3. geração ATS consumindo `credits`,
-4. renderização respeitando `plan` (sem marca d’água),
+4. renderização respeitando `accountPlan` (sem marca d’água),
 5. reposição de saldo via billing com webhook idempotente.
 
 Com isso, o sistema mantém previsibilidade de cobrança, segurança de dados e uma jornada simples orientada por saldo de créditos.

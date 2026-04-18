@@ -4,7 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { RequestIdMiddleware } from '../src/common/middleware/request-id.middleware';
 import { AuthGuard } from '../src/core/auth/guard/auth.guard';
-import { PdfRendererService } from '../src/infrastructure/renderer/pdf-renderer.service';
+import { PdfRendererService } from '../src/infrastructure/renderer/services/pdf-renderer.service';
 import { RenderResumePdfDto } from '../src/infrastructure/renderer/dto/render-resume-pdf.dto';
 import { RendererController } from '../src/infrastructure/renderer/renderer.controller';
 
@@ -51,12 +51,14 @@ describe('Renderer Controller (e2e)', () => {
     it('POST /renderer/resume/:id/pdf - delegate rendering logic to PDF service and return correctly', async () => {
         pdfRendererServiceMock.generateFromResume.mockResolvedValue({
             resumeId: 'resume-500',
-            downloadUrl: 'https://signed-url/500',
+            status: 'ready',
+            wasReused: false,
+            templateId: 'linkedin',
+            version: '1',
         });
 
         const dto: RenderResumePdfDto = {
             templateId: 'linkedin',
-            expiresInSeconds: 1200,
         };
 
         const response = await request(app.getHttpServer())
@@ -66,13 +68,15 @@ describe('Renderer Controller (e2e)', () => {
 
         expect(response.body).toEqual({
             resumeId: 'resume-500',
-            downloadUrl: 'https://signed-url/500',
+            status: 'ready',
+            wasReused: false,
+            templateId: 'linkedin',
+            version: '1',
         });
         expect(pdfRendererServiceMock.generateFromResume).toHaveBeenCalledWith(
             'resume-500',
             'user-e2e-1',
             'linkedin',
-            1200,
         );
     });
 });

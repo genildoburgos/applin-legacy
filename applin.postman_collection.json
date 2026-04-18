@@ -504,7 +504,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"templateId\": \"minimalist\",\n  \"expiresInSeconds\": 600\n}"
+              "raw": "{\n  \"templateId\": \"minimalist\"\n}"
             },
             "url": "{{baseUrl}}/renderer/resume/{{resumeId}}/pdf"
           },
@@ -522,14 +522,14 @@
       ]
     },
     {
-      "name": "Files",
+      "name": "Resume Downloads",
       "item": [
         {
-          "name": "Get File Presigned URL",
+          "name": "Get Resume Download URL",
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/files/{{fileId}}/presigned-url"
+            "url": "{{baseUrl}}/resumes/{{resumeId}}/download-url?expiresInSeconds=900"
           },
           "response": []
         }

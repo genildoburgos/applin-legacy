@@ -3,6 +3,7 @@ import {
   ForbiddenException,
   Inject,
   Injectable,
+  InternalServerErrorException,
   Logger,
   NotFoundException,
   Optional,
@@ -367,6 +368,40 @@ export class ResumesService {
 
       throw error;
     }
+  }
+
+  async getGeneratedPdfDownloadUrl(
+    userId: string,
+    resumeId: string,
+    expiresInSeconds?: number,
+  ): Promise<{ url: string }> {
+    const resume = await this.findOne(resumeId);
+    const isReady =
+      (resume.pdfStatus === 'ready' || resume.pdfStatus == null) &&
+      Boolean(resume.pdfKey);
+    if (!isReady || !resume.pdfKey) {
+      throw new NotFoundException(`Generated file not ready for resume "${resumeId}"`);
+    }
+
+    const profile = await this.candidateProfilesService.getById(resume.candidateId);
+    if (!profile) {
+      throw new NotFoundException('Candidate profile not found');
+    }
+
+    if (profile.userId !== userId) {
+      throw new ForbiddenException('Not allowed to access this file');
+    }
+
+    if (!this.s3Service) {
+      throw new InternalServerErrorException('Storage service unavailable');
+    }
+
+    const url = await this.s3Service.getPresignedDownloadUrl(
+      resume.pdfKey,
+      expiresInSeconds,
+    );
+
+    return { url };
   }
 
   async attachGeneratedPdf(

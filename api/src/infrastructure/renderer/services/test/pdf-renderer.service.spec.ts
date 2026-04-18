@@ -55,7 +55,7 @@ describe('PdfRendererService', () => {
     service = module.get<PdfRendererService>(PdfRendererService);
   });
 
-  it('generates, stores and returns PDF metadata', async () => {
+  it('generates and returns render status metadata (without download URL)', async () => {
     resumesService.findOne.mockResolvedValue({
       id: 'resume-1',
       candidateId: 'candidate-1',
@@ -96,12 +96,7 @@ describe('PdfRendererService', () => {
       accountPlan: 'ELITE',
     });
 
-    const result = await service.generateFromResume(
-      'resume-1',
-      'user-1',
-      'harvard',
-      1200,
-    );
+    const result = await service.generateFromResume('resume-1', 'user-1', 'harvard');
 
     expect(rendererService.render).toHaveBeenCalledTimes(1);
     expect(gotenbergPdfService.generatePdfFromHtml).toHaveBeenCalledWith(
@@ -120,7 +115,10 @@ describe('PdfRendererService', () => {
     });
     expect(result).toEqual({
       resumeId: 'resume-1',
-      downloadUrl: 'https://signed-url',
+      status: 'ready',
+      wasReused: false,
+      templateId: 'harvard',
+      version: '1',
     });
   });
 
@@ -394,7 +392,10 @@ describe('PdfRendererService', () => {
     expect(resumesService.attachGeneratedPdf).not.toHaveBeenCalled();
     expect(result).toEqual({
       resumeId: 'resume-1',
-      downloadUrl: 'https://signed-ready',
+      status: 'ready',
+      wasReused: true,
+      templateId: 'harvard',
+      version: '3',
     });
   });
 });

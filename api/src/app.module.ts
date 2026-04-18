@@ -9,7 +9,6 @@ import { AwsModule } from './infrastructure/aws/s3/aws.module';
 import { RendererModule } from './infrastructure/renderer/renderer.module';
 import { CandidateProfilesModule } from './core/candidate-profiles/candidate-profiles.module';
 import { ResumesModule } from './core/resumes/resumes.module';
-import { FilesModule } from './infrastructure/storage/files/files.module';
 import { DashboardModule } from './core/dashboard/dashboard.module';
 import { BillingModule } from './core/billing/billing.module';
 import { AppConfigModule } from './core/app-config/app-config.module';
@@ -35,7 +34,6 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
     RendererModule,
     CandidateProfilesModule,
     ResumesModule,
-    FilesModule,
     DashboardModule,
     BillingModule,
     AppConfigModule,

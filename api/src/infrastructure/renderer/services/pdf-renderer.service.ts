@@ -22,7 +22,8 @@ import { UsersService } from '../../../core/users/users.service';
 import { GotenbergPdfService } from './gotenberg-pdf.service';
 import { TemplateRendererService } from './template-renderer.service';
 import {
-  GeneratedResumePdfResult,
+  GeneratedResumePdfRenderResult,
+  GeneratedResumePngResult,
   ResumeCertification,
   ResumeData,
   ResumeEducation,
@@ -53,8 +54,7 @@ export class PdfRendererService {
     resumeId: string,
     userId: string,
     templateId?: ResumeTemplateId,
-    expiresInSeconds?: number,
-  ): Promise<GeneratedResumePdfResult> {
+  ): Promise<GeneratedResumePdfRenderResult> {
     const resume = await this.resumesService.findOne(resumeId);
     const profile = await this.candidateProfilesService.getById(resume.candidateId);
 
@@ -72,13 +72,12 @@ export class PdfRendererService {
     const pdfVersion = this.resolvePdfVersion(resume);
 
     if (this.isPdfUpToDate(resume, templateToRender, pdfVersion)) {
-      const downloadUrl = await this.s3Service.getPresignedDownloadUrl(
-        resume.pdfKey as string,
-        expiresInSeconds,
-      );
       return {
         resumeId: resume.id,
-        downloadUrl,
+        status: 'ready',
+        wasReused: true,
+        templateId: templateToRender,
+        version: pdfVersion,
       };
     }
 
@@ -115,14 +114,12 @@ export class PdfRendererService {
     });
 
     await this.safeDeletePreviousPdf(resume.pdfKey, uploadKey);
-    const downloadUrl = await this.s3Service.getPresignedDownloadUrl(
-      uploadKey,
-      expiresInSeconds,
-    );
-
     return {
       resumeId: resume.id,
-      downloadUrl,
+      status: 'ready',
+      wasReused: false,
+      templateId: templateToRender,
+      version: pdfVersion,
     };
   }
 
@@ -131,7 +128,7 @@ export class PdfRendererService {
     userId: string,
     templateId?: ResumeTemplateId,
     expiresInSeconds?: number,
-  ): Promise<GeneratedResumePdfResult> {
+  ): Promise<GeneratedResumePngResult> {
     const resume = await this.resumesService.findOne(resumeId);
     const profile = await this.candidateProfilesService.getById(resume.candidateId);
 

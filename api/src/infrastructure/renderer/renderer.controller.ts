@@ -34,7 +34,7 @@ export class RendererController {
     @ApiOperation({
         summary: 'Gerar PDF do currículo',
         description:
-            'Renderiza o currículo com o template suportado, gera o PDF e retorna a URL assinada para download.',
+            'Renderiza (ou reaproveita, se já estiver atualizado) o PDF do currículo e persiste no S3. O download deve ser feito via /resumes/:id/download-url.',
     })
     @ApiParam({ name: 'id', description: 'Resume id' })
     @ApiCreatedResponse({
@@ -76,7 +76,6 @@ export class RendererController {
             resumeId,
             authUser.id,
             dto.templateId,
-            dto.expiresInSeconds,
         );
     }
 

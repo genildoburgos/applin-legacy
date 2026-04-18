@@ -24,6 +24,7 @@ import {
   ApiBearerAuth,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiResponse,
   ApiTooManyRequestsResponse,
   ApiTags,
@@ -38,6 +39,7 @@ import { CandidateProfilesService } from '../candidate-profiles/candidate-profil
 import { CreateResumeDto } from './dto/create-resume.dto';
 import { GenerateResumeDto } from './dto/generate-resume.dto';
 import { GenerateResumeFromFileDto } from './dto/generate-resume-from-file.dto';
+import { GetResumeDownloadUrlQueryDto } from './dto/get-resume-download-url-query.dto';
 import { ListResumesQueryDto } from './dto/list-resumes-query.dto';
 import { UpdateResumeDto } from './dto/update-resume.dto';
 import { ResumesService } from './resumes.service';
@@ -93,6 +95,28 @@ export class ResumesController {
     }
 
     return this.sanitizeResume(resume);
+  }
+
+  @Get(':id/download-url')
+  @ApiOperation({ summary: 'Get private generated resume download URL' })
+  @ApiParam({ name: 'id', description: 'Resume id' })
+  @ApiQuery({
+    name: 'expiresInSeconds',
+    required: false,
+    description: 'Tempo de expiração da URL assinada (60..3600).',
+  })
+  @ApiResponse({ status: 200, description: 'Presigned URL generated' })
+  async getDownloadUrl(
+    @Req() req: Request,
+    @Param('id') id: string,
+    @Query() query: GetResumeDownloadUrlQueryDto,
+  ) {
+    const authUser = req.user as { id: string };
+    return this.resumesService.getGeneratedPdfDownloadUrl(
+      authUser.id,
+      id,
+      query.expiresInSeconds,
+    );
   }
 
   @Patch(':id')

@@ -13,6 +13,7 @@ describe('ResumesController', () => {
     findOne: jest.fn(),
     update: jest.fn(),
     remove: jest.fn(),
+    getGeneratedPdfDownloadUrl: jest.fn(),
     createAtsResume: jest.fn(),
     generateResumeFromFileOrText: jest.fn(),
   };
@@ -142,6 +143,25 @@ describe('ResumesController', () => {
       'req-123',
     );
     expect(result.resumeId).toBe('resume-1');
+  });
+
+  it('forwards download-url query to service', async () => {
+    resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({
+      url: 'https://signed-url',
+    });
+
+    const result = await controller.getDownloadUrl(
+      { user: { id: 'user-1' } } as never,
+      'resume-1',
+      { expiresInSeconds: 1200 },
+    );
+
+    expect(resumesServiceMock.getGeneratedPdfDownloadUrl).toHaveBeenCalledWith(
+      'user-1',
+      'resume-1',
+      1200,
+    );
+    expect(result).toEqual({ url: 'https://signed-url' });
   });
 
   it('forwards file/text payload on generateFromFile', async () => {

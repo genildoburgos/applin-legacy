@@ -24,7 +24,7 @@ Validate the recent changes for:
 ## 2. Resume Generation (`POST /resumes/generate`)
 - [ ] `FREE`: force `targetLanguage` to `pt` even when request sends `en`/`es`.
 - [ ] `FREE`: force `template_key` to `minimalist` even when request sends another template.
-- [ ] `CLASSIC`: allow only `harvard|linkedin|modern`; invalid template falls back to `harvard`.
+- [ ] `CLASSIC`: allow only `minimalist|harvard|professional`; invalid template falls back to `harvard`.
 - [ ] `ELITE`: optimization output includes advanced keys (`atsScore`, `improvementTips`).
 - [ ] Non-ELITE: advanced keys are not present in persisted resume data.
 - [ ] Credit is consumed once per successful generation.
@@ -36,10 +36,13 @@ Validate the recent changes for:
 - [ ] `ELITE`: advanced keys behavior applies as above.
 
 ## 4. Renderer Restrictions
-- [ ] Resume with `plan='FREE'`: `POST /renderer/resume/:id/pdf` with `templateId=harvard` returns `400`.
-- [ ] Resume with `plan='FREE'`: rendering with `templateId=minimalist` succeeds.
-- [ ] Resume with `plan='PREMIUM'`: rendering with non-minimalist template succeeds.
+- [ ] Usuário `FREE`: `POST /renderer/resume/:id/pdf` com `templateId=harvard` retorna `400`.
+- [ ] Usuário `FREE`: rendering com `templateId=minimalist` funciona.
+- [ ] Usuário `CLASSIC`: rendering aceita `minimalist|harvard|professional` e bloqueia `linkedin|modern`.
+- [ ] Usuário `ELITE`: rendering aceita todos templates suportados.
 - [ ] Output do template `minimalist` (FREE) não possui watermark/selo.
+- [ ] `POST /renderer/resume/:id/pdf` retorna metadados de geração (sem URL de download).
+- [ ] `GET /resumes/:id/download-url` retorna URL assinada do PDF pronto.
 
 ## 5. Billing Checkout + Webhook
 - [ ] `POST /billing/checkout` accepts `packageId='pack_popular'`.

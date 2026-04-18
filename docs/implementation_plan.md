@@ -1,7 +1,19 @@
 # Tier Restrictions and Optimization Improvements Implementation Plan
 
+> Status: implemented.  
+> This file is kept as historical context and aligned below with the current API behavior.
+
 ## Goal Description
 Implement fine-grained tiering permissions directly into the resume generation lifecycle, removing the deprecated "Applin Seal" (watermark) logic, and securely guarding the WhatsApp support link by `accountPlan`.
+
+## Current Baseline (API)
+- Renderer template gating by `accountPlan`:
+- `FREE`: `minimalist`
+- `CLASSIC`: `minimalist|harvard|professional`
+- `ELITE`: `minimalist|harvard|professional|linkedin|modern`
+- `POST /renderer/resume/:id/pdf` only generates/reuses persisted artifact and returns status metadata.
+- Download URL is retrieved separately at `GET /resumes/:id/download-url` (optional `expiresInSeconds`).
+- Resume PDF lifecycle includes `contentVersion`, `pdfStatus`, `pdfTemplate`, `pdfVersion`, `pdfGeneratedAt`, invalidation on update and S3 cleanup on delete.
 
 ## Proposed Changes
 
@@ -18,7 +30,7 @@ Implement fine-grained tiering permissions directly into the resume generation l
 ### 4. [api/src/core/resumes/resumes.service.ts](file:///home/genildo/%C3%81rea%20de%20trabalho/applin/api/src/core/resumes/resumes.service.ts) ([createAtsResume](file:///home/genildo/%C3%81rea%20de%20trabalho/applin/api/src/core/resumes/resumes.service.ts#106-215))
 - **[MODIFY]**: Fetch the user's profile and `accountPlan`. 
   - If `accountPlan === 'FREE'`: Set `targetLanguage = 'pt'` and inject `template_key = 'minimalist'` explicitly into the `resumeData`, overriding any other selection.
-  - If `accountPlan === 'CLASSIC'`: Ensure `template_key` belongs to `['harvard', 'linkedin', 'modern']` if sent; else set a default from that pool over exclusive templates. 
+  - If `accountPlan === 'CLASSIC'`: Ensure `template_key` belongs to `['minimalist', 'harvard', 'professional']` if sent; else set a default from that pool. 
   - If `accountPlan === 'ELITE'`: Pass an `enableAdvancedTips: true` flag to [OptimizationAgentService](file:///home/genildo/%C3%81rea%20de%20trabalho/applin/api/src/infrastructure/ai/optimization-agent/optimization-agent.service.ts#71-141).
 
 ### 5. [api/src/infrastructure/ai/optimization-agent/optimization-agent.service.ts](file:///home/genildo/%C3%81rea%20de%20trabalho/applin/api/src/infrastructure/ai/optimization-agent/optimization-agent.service.ts)

@@ -61,6 +61,10 @@ export interface GenerateResumeFromFileResponse {
   warnings?: string[];
 }
 
+export interface ResumeDownloadUrlResponse {
+  url: string;
+}
+
 // --- Resumes ---
 export interface Resume {
   id: string;

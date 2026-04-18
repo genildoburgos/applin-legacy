@@ -147,7 +147,15 @@ export interface ResumeData {
   pdfLabels: PdfSectionLabels;
 }
 
-export interface GeneratedResumePdfResult {
+export interface GeneratedResumePdfRenderResult {
+  resumeId: string;
+  status: 'ready';
+  wasReused: boolean;
+  templateId: ResumeTemplateId;
+  version: string;
+}
+
+export interface GeneratedResumePngResult {
   resumeId: string;
   downloadUrl: string;
 }

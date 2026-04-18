@@ -17,9 +17,8 @@
 | [Users](#-users) | 4 |
 | [Billing](#-billing) | 3 |
 | [Candidate Profile](#-candidate-profile) | 2 |
-| [Resumes](#-resumes) | 7 |
+| [Resumes](#-resumes) | 8 |
 | [Renderer](#-renderer) | 2 |
-| [Files](#-files) | 1 |
 | [Dashboard](#-dashboard) | 1 |
 | **Total** | **29** |
 
@@ -498,7 +497,7 @@ Fluxo unificado: recebe arquivo/texto, extrai dados via IA, atualiza `candidate_
 ## 🖨️ Renderer
 
 ### `POST /renderer/resume/:id/pdf`
-Renderiza resume para PDF e retorna URL assinada.
+Gera (ou reaproveita) o PDF persistido no S3 para o resume informado.
 
 | | |
 |---|---|
@@ -507,13 +506,27 @@ Renderiza resume para PDF e retorna URL assinada.
 **Body (exemplo):**
 ```json
 {
+  "templateId": "harvard"
+}
+```
+
+**Response (exemplo):**
+```json
+{
+  "resumeId": "resume-123",
+  "status": "ready",
+  "wasReused": false,
   "templateId": "harvard",
-  "expiresInSeconds": 1200
+  "version": "3"
 }
 ```
 
 Observacao:
-- qualquer template suportado pode ser usado quando houver credito para gerar o resume; nao ha restricao por plano FREE/PREMIUM nem aplicacao de marca d'agua.
+- regras por plano (`accountPlan`) no renderer:
+- `FREE`: apenas `minimalist`.
+- `CLASSIC`: `minimalist`, `harvard`, `professional`.
+- `ELITE`: `minimalist`, `harvard`, `professional`, `linkedin`, `modern`.
+- este endpoint **nao** retorna URL de download; ele apenas garante o artefato persistido.
 
 **Respostas:** `201`, `400`, `401`, `403`, `404`, `429`, `500`
 
@@ -531,15 +544,14 @@ Renderiza preview PNG (long strip) e retorna URL.
 
 ---
 
-## 📁 Files
-
-### `GET /files/:id/presigned-url`
+### `GET /resumes/:id/download-url`
 Gera URL assinada para download do PDF gerado de um resume.
 
 | | |
 |---|---|
 | **Auth** | JWT obrigatorio |
 | **Path Param** | `id` = `resumeId` |
+| **Query (opcional)** | `expiresInSeconds` (60..3600) |
 
 **Respostas:** `200`, `403`, `404`
 
