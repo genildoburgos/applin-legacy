@@ -1,6 +1,6 @@
 /* eslint-disable */
 import { Test, TestingModule } from '@nestjs/testing';
-import { ConflictException } from '@nestjs/common';
+import { ConflictException, InternalServerErrorException } from '@nestjs/common';
 import { UsersService } from '../users.service';
 import { GetCommand, PutCommand, QueryCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
 import { CreateUserDto } from '../dto/create-user.dto';
@@ -8,6 +8,7 @@ import { UpdateMeDto } from '../dto/update-me.dto';
 import * as bcrypt from 'bcryptjs';
 import { v4 as uuidv4 } from 'uuid';
 import { UserRole } from '../entities/user-role.enum';
+import { MailService } from '../../../infrastructure/mail/mail.service';
 
 // Mock das dependências externas
 jest.mock('bcryptjs');
@@ -15,6 +16,10 @@ jest.mock('uuid');
 
 const mockDynamoClient = {
   send: jest.fn(),
+};
+
+const mockMailService = {
+  sendEmail: jest.fn(),
 };
 
 describe('UsersService', () => {
@@ -29,6 +34,10 @@ describe('UsersService', () => {
         {
           provide: 'DYNAMO_CLIENT',
           useValue: mockDynamoClient,
+        },
+        {
+          provide: MailService,
+          useValue: mockMailService,
         },
       ],
     }).compile();
@@ -56,6 +65,7 @@ describe('UsersService', () => {
       const mockHashedPassword = 'hashed_password';
       (uuidv4 as jest.Mock).mockReturnValue(mockUserId);
       (bcrypt.hash as jest.Mock).mockResolvedValue(mockHashedPassword);
+      mockMailService.sendEmail.mockResolvedValue(undefined);
       mockDynamoClient.send
         .mockResolvedValueOnce({ Items: [] })
         .mockResolvedValueOnce({});
@@ -94,6 +104,12 @@ describe('UsersService', () => {
         role: UserRole.USER,
       });
       expect(result).not.toHaveProperty('senha');
+      expect(mockMailService.sendEmail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: createUserDto.email,
+          subject: 'Bem-vindo(a) à Applin',
+        }),
+      );
     });
 
     it('should reject duplicate email with ConflictException', async () => {
@@ -131,6 +147,72 @@ describe('UsersService', () => {
       });
 
       await expect(service.create(dto)).rejects.toBeInstanceOf(ConflictException);
+    });
+
+    it('should not fail user creation when welcome email delivery fails', async () => {
+      const mockUserId = 'test-uuid';
+      (uuidv4 as jest.Mock).mockReturnValue(mockUserId);
+      (bcrypt.hash as jest.Mock).mockResolvedValue('hashed_password');
+      mockDynamoClient.send
+        .mockResolvedValueOnce({ Items: [] })
+        .mockResolvedValueOnce({});
+      mockMailService.sendEmail.mockRejectedValueOnce(new Error('mail down'));
+
+      await expect(service.create(createUserDto)).resolves.toEqual({
+        id: mockUserId,
+        nome: createUserDto.nome,
+        email: createUserDto.email,
+        role: UserRole.USER,
+      });
+      expect(mockMailService.sendEmail).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('findOrCreateByGoogleProfile', () => {
+    it('sends welcome email when creating a new Google user', async () => {
+      (uuidv4 as jest.Mock).mockReturnValue('google-user-1');
+      mockDynamoClient.send
+        .mockResolvedValueOnce({ Items: [] })
+        .mockResolvedValueOnce({});
+      mockMailService.sendEmail.mockResolvedValue(undefined);
+
+      const result = await service.findOrCreateByGoogleProfile({
+        email: 'google@example.com',
+        googleId: 'gid-1',
+        nome: 'Google User',
+      });
+
+      expect(result.id).toBe('google-user-1');
+      expect(mockMailService.sendEmail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          to: 'google@example.com',
+          subject: 'Bem-vindo(a) à Applin',
+        }),
+      );
+    });
+
+    it('does not send welcome email for existing Google user', async () => {
+      mockDynamoClient.send
+        .mockResolvedValueOnce({
+          Items: [
+            {
+              id: 'user-1',
+              email: 'google@example.com',
+              nome: 'Existing',
+              role: UserRole.USER,
+            },
+          ],
+        })
+        .mockResolvedValueOnce({});
+      mockMailService.sendEmail.mockResolvedValue(undefined);
+
+      await service.findOrCreateByGoogleProfile({
+        email: 'google@example.com',
+        googleId: 'gid-1',
+        nome: 'Google User',
+      });
+
+      expect(mockMailService.sendEmail).not.toHaveBeenCalled();
     });
   });
 
@@ -257,15 +339,14 @@ describe('UsersService', () => {
       expect(result).toBeUndefined();
     });
 
-    it('should return undefined if the database call fails', async () => {
+    it('should throw InternalServerErrorException if the database call fails', async () => {
       // Arrange
       mockDynamoClient.send.mockRejectedValue(new Error('DB Error'));
 
       // Act
-      const result = await service.findOneByEmail(email);
-
-      // Assert
-      expect(result).toBeUndefined();
+      await expect(service.findOneByEmail(email)).rejects.toBeInstanceOf(
+        InternalServerErrorException,
+      );
     });
   });
 

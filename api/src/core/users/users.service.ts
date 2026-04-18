@@ -25,6 +25,7 @@ import {
 import { v4 as uuidv4 } from 'uuid';
 import * as bcrypt from 'bcryptjs';
 import { UserRole } from './entities/user-role.enum';
+import { MailService } from '../../infrastructure/mail/mail.service';
 
 export interface UserRecord {
   id: string;
@@ -60,6 +61,7 @@ export class UsersService {
   constructor(
     @Inject('DYNAMO_CLIENT')
     private readonly dynamoClient: DynamoDBDocumentClient,
+    private readonly mailService: MailService,
   ) { }
 
   async create(createUserDto: CreateUserDto): Promise<PublicUser> {
@@ -88,6 +90,12 @@ export class UsersService {
     };
 
     await this.dynamoClient.send(new PutCommand(params));
+
+    await this.sendWelcomeEmail({
+      id: userId,
+      nome: createUserDto.nome,
+      email: emailNormalized,
+    });
 
     return {
       id: userId,
@@ -142,6 +150,12 @@ export class UsersService {
         ConditionExpression: 'attribute_not_exists(id)',
       }),
     );
+
+    await this.sendWelcomeEmail({
+      id: newGoogleUser.id,
+      nome: newGoogleUser.nome,
+      email: newGoogleUser.email,
+    });
 
     return newGoogleUser;
   }
@@ -501,6 +515,37 @@ export class UsersService {
       email: user.email,
       role: user.role ?? UserRole.USER,
     };
+  }
+
+  private async sendWelcomeEmail(input: {
+    id: string;
+    nome?: string;
+    email: string;
+  }): Promise<void> {
+    try {
+      await this.mailService.sendEmail({
+        to: input.email,
+        subject: 'Bem-vindo(a) à Applin',
+        html: `
+          <p>Olá${input.nome ? `, ${input.nome}` : ''}.</p>
+          <p>Seu cadastro na Applin foi criado com sucesso.</p>
+          <p>Agora você já pode começar a gerar e otimizar seus currículos.</p>
+        `,
+        text:
+          `Olá${input.nome ? `, ${input.nome}` : ''}. ` +
+          'Seu cadastro na Applin foi criado com sucesso. ' +
+          'Agora você já pode começar a gerar e otimizar seus currículos.',
+      });
+    } catch (error: unknown) {
+      this.logger.error(
+        JSON.stringify({
+          event: 'WELCOME_EMAIL_FAILED',
+          userId: input.id,
+          email: input.email,
+          reason: error instanceof Error ? error.message : 'unknown_error',
+        }),
+      );
+    }
   }
 
 }
