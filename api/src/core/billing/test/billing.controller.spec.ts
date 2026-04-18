@@ -1,18 +1,7 @@
-import { createHmac } from 'crypto';
 import { BillingController } from '../billing.controller';
 import { BillingService } from '../billing.service';
 
 describe('BillingController', () => {
-  const signatureSecret = 'mp_signature_test_secret';
-
-  const signWebhook = (paymentId: string, requestId: string, ts: string): string => {
-    const manifest = `id:${paymentId};request-id:${requestId};ts:${ts};`;
-    const digest = createHmac('sha256', signatureSecret)
-      .update(manifest)
-      .digest('hex');
-    return `ts=${ts},v1=${digest}`;
-  };
-
   const billingServiceMock = {
     createCheckoutPreference: jest.fn(),
     handleWebhookNotification: jest.fn(),
@@ -25,7 +14,6 @@ describe('BillingController', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    process.env.MERCADO_PAGO_WEBHOOK_SIGNATURE_KEY = signatureSecret;
   });
 
   it('returns billing history for authenticated user', async () => {
@@ -58,7 +46,7 @@ describe('BillingController', () => {
     expect(result.items[0].paymentId).toBe('pay-1');
   });
 
-  it('accepts webhook when signature is valid', async () => {
+  it('processa webhook de payment sem validar assinatura', async () => {
     billingServiceMock.handleWebhookNotification.mockResolvedValue({
       received: true,
       credited: true,
@@ -66,12 +54,10 @@ describe('BillingController', () => {
 
     const paymentId = 'pay-1';
     const requestId = 'req-1';
-    const ts = '1712345678';
     const result = await controller.webhook(
       {
         headers: {
           'x-request-id': requestId,
-          'x-signature': signWebhook(paymentId, requestId, ts),
         },
       } as never,
       {
@@ -89,24 +75,7 @@ describe('BillingController', () => {
     expect(result).toEqual({ received: true, credited: true });
   });
 
-  it('rejects webhook when signature is invalid', async () => {
-    await expect(
-      controller.webhook(
-        {
-          headers: {
-            'x-request-id': 'req-2',
-            'x-signature': 'ts=1712345678,v1=deadbeef',
-          },
-        } as never,
-        { type: 'payment', data: { id: 'pay-2' } },
-        {},
-      ),
-    ).rejects.toThrow('Invalid Mercado Pago webhook signature');
-
-    expect(billingServiceMock.handleWebhookNotification).not.toHaveBeenCalled();
-  });
-
-  it('ignores non-payment event without requiring signature validation', async () => {
+  it('ignora evento sem payment sem exigir assinatura', async () => {
     billingServiceMock.handleWebhookNotification.mockResolvedValue({
       received: true,
       credited: false,

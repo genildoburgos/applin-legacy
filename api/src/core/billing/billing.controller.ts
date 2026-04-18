@@ -3,14 +3,11 @@ import {
   Controller,
   Get,
   HttpCode,
-  InternalServerErrorException,
   Post,
   Query,
   Req,
-  UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
-import { createHmac, timingSafeEqual } from 'crypto';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -108,7 +105,7 @@ export class BillingController {
     });
 
     if (type !== 'payment' || !paymentId) {
-      this.trace('BILLING_WEBHOOK_SIGNATURE_VALIDATION_NOT_REQUIRED', {
+      this.trace('BILLING_WEBHOOK_PAYMENT_IGNORED', {
         requestId,
         type,
         paymentId: paymentId || null,
@@ -121,110 +118,11 @@ export class BillingController {
       });
     }
 
-    this.verifyWebhookSignature(req, paymentId);
-
     return this.billingService.handleWebhookNotification({
       type,
       data: { id: paymentId },
       requestId,
     });
-  }
-
-  private verifyWebhookSignature(req: Request, notificationId: string): void {
-    const skipSignatureValidation =
-      (process.env.BILLING_SKIP_WEBHOOK_SIGNATURE ?? '').toLowerCase() ===
-      'true';
-    const isProduction =
-      (process.env.NODE_ENV ?? 'development').toLowerCase() === 'production';
-
-    if (skipSignatureValidation && !isProduction) {
-      this.trace('BILLING_WEBHOOK_SIGNATURE_VALIDATION_SKIPPED', {
-        requestId: this.pickString(req.headers['x-request-id']) ?? null,
-        notificationId,
-      });
-      return;
-    }
-
-    const signatureSecret =
-      process.env.MERCADO_PAGO_WEBHOOK_SIGNATURE_KEY?.trim() ||
-      process.env.MERCADO_PAGO_WEBHOOK_SECRET?.trim();
-    if (!signatureSecret) {
-      throw new InternalServerErrorException(
-        'MERCADO_PAGO_WEBHOOK_SIGNATURE_KEY is not configured',
-      );
-    }
-
-    const requestId = this.pickString(req.headers['x-request-id']);
-    const signatureHeader = this.pickString(req.headers['x-signature']);
-    this.trace('BILLING_WEBHOOK_SIGNATURE_VALIDATION_START', {
-      requestId: requestId ?? null,
-      notificationId,
-      hasSignatureHeader: Boolean(signatureHeader),
-    });
-    if (!requestId || !signatureHeader) {
-      throw new UnauthorizedException('Invalid Mercado Pago webhook signature');
-    }
-
-    const parts = this.parseSignatureHeader(signatureHeader);
-    if (!parts.ts || !parts.v1) {
-      throw new UnauthorizedException('Invalid Mercado Pago webhook signature');
-    }
-
-    const manifest = `id:${notificationId};request-id:${requestId};ts:${parts.ts};`;
-    const expectedDigest = createHmac('sha256', signatureSecret)
-      .update(manifest)
-      .digest('hex');
-
-    if (!this.safeHexEquals(expectedDigest, parts.v1)) {
-      throw new UnauthorizedException('Invalid Mercado Pago webhook signature');
-    }
-
-    this.trace('BILLING_WEBHOOK_SIGNATURE_VALIDATION_SUCCESS', {
-      requestId,
-      notificationId,
-      ts: parts.ts,
-    });
-  }
-
-  private parseSignatureHeader(value: string): { ts?: string; v1?: string } {
-    const parsed: { ts?: string; v1?: string } = {};
-    for (const part of value.split(',')) {
-      const [rawKey, rawVal] = part.split('=');
-      const key = rawKey?.trim().toLowerCase();
-      const val = rawVal?.trim();
-      if (!key || !val) {
-        continue;
-      }
-      if (key === 'ts') {
-        parsed.ts = val;
-      }
-      if (key === 'v1') {
-        parsed.v1 = val.toLowerCase();
-      }
-    }
-    return parsed;
-  }
-
-  private safeHexEquals(expectedHex: string, providedHex: string): boolean {
-    if (
-      expectedHex.length === 0 ||
-      providedHex.length === 0 ||
-      expectedHex.length !== providedHex.length ||
-      expectedHex.length % 2 !== 0
-    ) {
-      return false;
-    }
-
-    try {
-      const expected = Buffer.from(expectedHex, 'hex');
-      const provided = Buffer.from(providedHex, 'hex');
-      if (expected.length !== provided.length) {
-        return false;
-      }
-      return timingSafeEqual(expected, provided);
-    } catch {
-      return false;
-    }
   }
 
   private pickString(
