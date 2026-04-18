@@ -69,24 +69,54 @@ export class PdfRendererService {
     const user = await this.usersService.findOneById(userId);
     const accountPlan = normalizeAccountPlan(user?.accountPlan);
     const templateToRender = this.resolveTemplateForAccountPlan(accountPlan, templateId);
+    const pdfVersion = this.resolvePdfVersion(resume);
 
-    const resumeData = this.mapResumeData(resume);
-    const html = this.rendererService.render(resumeData, templateToRender);
-    const pdfBuffer = await this.gotenbergPdfService.generatePdfFromHtml(
-      html,
-      resume.candidateId,
-    );
+    if (this.isPdfUpToDate(resume, templateToRender, pdfVersion)) {
+      const downloadUrl = await this.s3Service.getPresignedDownloadUrl(
+        resume.pdfKey as string,
+        expiresInSeconds,
+      );
+      return {
+        resumeId: resume.id,
+        downloadUrl,
+      };
+    }
 
-    const key = `resumes/generated/${resume.candidateId}/${resume.id}.pdf`;
-    const upload = await this.s3Service.uploadBufferWithKey(
-      pdfBuffer,
-      key,
-      'application/pdf',
-    );
+    let uploadKey: string;
+    try {
+      const resumeData = this.mapResumeData(resume);
+      const html = this.rendererService.render(resumeData, templateToRender);
+      const pdfBuffer = await this.gotenbergPdfService.generatePdfFromHtml(
+        html,
+        resume.candidateId,
+      );
 
-    await this.resumesService.attachGeneratedPdf(resume.id, upload.key);
+      const key = this.buildVersionedPdfKey(
+        resume.candidateId,
+        resume.id,
+        templateToRender,
+        pdfVersion,
+      );
+      const upload = await this.s3Service.uploadBufferWithKey(
+        pdfBuffer,
+        key,
+        'application/pdf',
+      );
+      uploadKey = upload.key;
+    } catch (error) {
+      await this.safeMarkPdfAsFailed(resume.id);
+      throw error;
+    }
+
+    await this.resumesService.attachGeneratedPdf(resume.id, {
+      pdfKey: uploadKey,
+      templateId: templateToRender,
+      version: pdfVersion,
+    });
+
+    await this.safeDeletePreviousPdf(resume.pdfKey, uploadKey);
     const downloadUrl = await this.s3Service.getPresignedDownloadUrl(
-      upload.key,
+      uploadKey,
       expiresInSeconds,
     );
 
@@ -196,6 +226,72 @@ export class PdfRendererService {
     throw new BadRequestException(
       `Plano ${accountPlan} só pode renderizar os templates: ${allowed}.`,
     );
+  }
+
+  private resolvePdfVersion(resume: ResumeEntity): string {
+    if (
+      typeof resume.contentVersion === 'number' &&
+      Number.isFinite(resume.contentVersion) &&
+      resume.contentVersion > 0
+    ) {
+      return String(Math.floor(resume.contentVersion));
+    }
+    return '1';
+  }
+
+  private isPdfUpToDate(
+    resume: ResumeEntity,
+    templateId: ResumeTemplateId,
+    version: string,
+  ): boolean {
+    if (!resume.pdfKey) {
+      return false;
+    }
+
+    const legacyReady = resume.pdfStatus == null;
+    const statusReady = resume.pdfStatus === 'ready' || legacyReady;
+    return (
+      statusReady &&
+      resume.pdfTemplate === templateId &&
+      resume.pdfVersion === version
+    );
+  }
+
+  private buildVersionedPdfKey(
+    candidateId: string,
+    resumeId: string,
+    templateId: ResumeTemplateId,
+    version: string,
+  ): string {
+    return `resumes/generated/${candidateId}/${resumeId}/${templateId}/v${version}.pdf`;
+  }
+
+  private async safeMarkPdfAsFailed(resumeId: string): Promise<void> {
+    try {
+      await this.resumesService.markPdfGenerationFailed(resumeId);
+    } catch (error) {
+      this.logger.error(
+        `Falha ao atualizar status do PDF para failed (resumeId=${resumeId})`,
+        error as Error,
+      );
+    }
+  }
+
+  private async safeDeletePreviousPdf(
+    previousKey: string | undefined,
+    currentKey: string,
+  ): Promise<void> {
+    if (!previousKey || previousKey === currentKey) {
+      return;
+    }
+
+    try {
+      await this.s3Service.deleteFile(previousKey);
+    } catch (error) {
+      this.logger.warn(
+        `Falha ao remover PDF antigo do S3 (key=${previousKey})`,
+      );
+    }
   }
 
   private resolveLabelLanguage(

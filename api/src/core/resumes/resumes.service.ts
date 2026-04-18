@@ -5,6 +5,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import {
   DynamoDBDocumentClient,
@@ -19,7 +20,9 @@ import {
   normalizeAtsResumeData,
 } from '../../common/shared/resume-data-normalize';
 import { OptimizationAgentService } from '../../infrastructure/ai/optimization-agent/optimization-agent.service';
+import { S3Service } from '../../infrastructure/aws/s3/s3.service';
 import { ResumeParserService } from '../../infrastructure/renderer/services/resume-parser.service';
+import type { ResumeTemplateId } from '../../infrastructure/renderer/types/pdf-renderer.types';
 import { ExtractionAgentService } from '../../infrastructure/ai/extraction-agent/extraction-agent.service';
 import { CandidateProfilesService } from '../candidate-profiles/candidate-profiles.service';
 import { UsersService } from '../users/users.service';
@@ -35,6 +38,12 @@ import {
 interface CreateResumeInput extends CreateResumeDto {
   candidateId: string;
   plan?: ResumePlan;
+}
+
+interface AttachGeneratedPdfInput {
+  pdfKey: string;
+  templateId: ResumeTemplateId;
+  version: string;
 }
 
 export interface GenerateAtsResumeResult {
@@ -59,6 +68,7 @@ export class ResumesService {
     private readonly usersService: UsersService,
     private readonly resumeParserService: ResumeParserService,
     private readonly extractionAgent: ExtractionAgentService,
+    @Optional() private readonly s3Service?: S3Service,
   ) { }
 
   async create(dto: CreateResumeInput): Promise<ResumeEntity> {
@@ -75,6 +85,8 @@ export class ResumesService {
       data,
       jobDescription: dto.jobDescription,
       targetLanguage,
+      contentVersion: 1,
+      pdfStatus: 'not_generated',
       createdAt: now,
       updatedAt: now,
     };
@@ -305,11 +317,15 @@ export class ResumesService {
           targetLanguage,
         )
         : existing.data;
+    const { pdfKey, pdfUrl, pdfTemplate, pdfVersion, pdfGeneratedAt, ...rest } =
+      existing;
     const item: ResumeEntity = {
-      ...existing,
+      ...rest,
       data,
       jobDescription: dto.jobDescription ?? existing.jobDescription,
       targetLanguage,
+      contentVersion: this.resolveContentVersion(existing) + 1,
+      pdfStatus: pdfKey ? 'stale' : 'not_generated',
       updatedAt: Date.now(),
     };
 
@@ -324,6 +340,12 @@ export class ResumesService {
   }
 
   async remove(id: string): Promise<void> {
+    const existing = await this.findOne(id);
+
+    if (existing.pdfKey && this.s3Service) {
+      await this.s3Service.deleteFile(existing.pdfKey);
+    }
+
     try {
       await this.dynamoClient.send(
         new DeleteCommand({
@@ -349,12 +371,16 @@ export class ResumesService {
 
   async attachGeneratedPdf(
     id: string,
-    pdfKey: string,
+    payload: AttachGeneratedPdfInput,
   ): Promise<ResumeEntity> {
     const existing = await this.findOne(id);
     const item: ResumeEntity = {
       ...existing,
-      pdfKey,
+      pdfKey: payload.pdfKey,
+      pdfStatus: 'ready',
+      pdfTemplate: payload.templateId,
+      pdfVersion: payload.version,
+      pdfGeneratedAt: Date.now(),
       updatedAt: Date.now(),
     };
 
@@ -370,7 +396,7 @@ export class ResumesService {
 
   async attachGeneratedPdfByCandidateId(
     candidateId: string,
-    pdfKey: string,
+    payload: AttachGeneratedPdfInput,
   ): Promise<ResumeEntity> {
     const resumes = await this.findByCandidateId(candidateId);
     if (resumes.length === 0) {
@@ -379,7 +405,23 @@ export class ResumesService {
       );
     }
 
-    return this.attachGeneratedPdf(resumes[0].id, pdfKey);
+    return this.attachGeneratedPdf(resumes[0].id, payload);
+  }
+
+  async markPdfGenerationFailed(id: string): Promise<void> {
+    const existing = await this.findOne(id);
+    const item: ResumeEntity = {
+      ...existing,
+      pdfStatus: 'failed',
+      updatedAt: Date.now(),
+    };
+
+    await this.dynamoClient.send(
+      new PutCommand({
+        TableName: this.tableName,
+        Item: item,
+      }),
+    );
   }
 
   async generateResumeFromFileOrText(
@@ -574,6 +616,18 @@ export class ResumesService {
     }
 
     return Math.floor(raw);
+  }
+
+  private resolveContentVersion(resume: ResumeEntity): number {
+    if (
+      typeof resume.contentVersion === 'number' &&
+      Number.isFinite(resume.contentVersion) &&
+      resume.contentVersion > 0
+    ) {
+      return Math.floor(resume.contentVersion);
+    }
+
+    return 1;
   }
 
 }

@@ -18,6 +18,7 @@ describe('PdfRendererService', () => {
   const resumesService = {
     findOne: jest.fn(),
     attachGeneratedPdf: jest.fn(),
+    markPdfGenerationFailed: jest.fn(),
   };
   const candidateProfilesService = {
     getById: jest.fn(),
@@ -34,6 +35,7 @@ describe('PdfRendererService', () => {
   const s3Service = {
     uploadBufferWithKey: jest.fn(),
     getPresignedDownloadUrl: jest.fn(),
+    deleteFile: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -58,6 +60,7 @@ describe('PdfRendererService', () => {
       id: 'resume-1',
       candidateId: 'candidate-1',
       plan: 'PREMIUM',
+      contentVersion: 1,
       data: {
         name: 'John',
         title: 'Engineer',
@@ -83,8 +86,8 @@ describe('PdfRendererService', () => {
     rendererService.render.mockReturnValue('<html>resume</html>');
     gotenbergPdfService.generatePdfFromHtml.mockResolvedValue(Buffer.from('pdf'));
     s3Service.uploadBufferWithKey.mockResolvedValue({
-      key: 'resumes/generated/candidate-1/resume-1.pdf',
-      url: 'https://bucket.s3.us-east-1.amazonaws.com/resumes/generated/candidate-1/resume-1.pdf',
+      key: 'resumes/generated/candidate-1/resume-1/harvard/v1.pdf',
+      url: 'https://bucket.s3.us-east-1.amazonaws.com/resumes/generated/candidate-1/resume-1/harvard/v1.pdf',
     });
     s3Service.getPresignedDownloadUrl.mockResolvedValue('https://signed-url');
     resumesService.attachGeneratedPdf.mockResolvedValue(undefined);
@@ -92,7 +95,13 @@ describe('PdfRendererService', () => {
       id: 'user-1',
       accountPlan: 'ELITE',
     });
-    const result = await service.generateFromResume('resume-1', 'user-1', 'harvard', 1200);
+
+    const result = await service.generateFromResume(
+      'resume-1',
+      'user-1',
+      'harvard',
+      1200,
+    );
 
     expect(rendererService.render).toHaveBeenCalledTimes(1);
     expect(gotenbergPdfService.generatePdfFromHtml).toHaveBeenCalledWith(
@@ -101,13 +110,14 @@ describe('PdfRendererService', () => {
     );
     expect(s3Service.uploadBufferWithKey).toHaveBeenCalledWith(
       expect.any(Buffer),
-      'resumes/generated/candidate-1/resume-1.pdf',
+      'resumes/generated/candidate-1/resume-1/harvard/v1.pdf',
       'application/pdf',
     );
-    expect(resumesService.attachGeneratedPdf).toHaveBeenCalledWith(
-      'resume-1',
-      'resumes/generated/candidate-1/resume-1.pdf',
-    );
+    expect(resumesService.attachGeneratedPdf).toHaveBeenCalledWith('resume-1', {
+      pdfKey: 'resumes/generated/candidate-1/resume-1/harvard/v1.pdf',
+      templateId: 'harvard',
+      version: '1',
+    });
     expect(result).toEqual({
       resumeId: 'resume-1',
       downloadUrl: 'https://signed-url',
@@ -119,6 +129,7 @@ describe('PdfRendererService', () => {
       id: 'resume-1',
       candidateId: 'candidate-1',
       plan: 'PREMIUM',
+      contentVersion: 1,
       data: {},
     });
     candidateProfilesService.getById.mockResolvedValue(null);
@@ -137,6 +148,7 @@ describe('PdfRendererService', () => {
       id: 'resume-1',
       candidateId: 'candidate-1',
       plan: 'PREMIUM',
+      contentVersion: 1,
       data: {},
     });
     candidateProfilesService.getById.mockResolvedValue({
@@ -158,6 +170,7 @@ describe('PdfRendererService', () => {
       id: 'resume-1',
       candidateId: 'candidate-1',
       plan: 'PREMIUM',
+      contentVersion: 1,
       data: {
         name: 'Genildo B.',
         summary: 'Summary text',
@@ -223,11 +236,12 @@ describe('PdfRendererService', () => {
     expect(rendered.linkedin_url).toContain('linkedin.com');
   });
 
-  it('propagates gotenberg failures', async () => {
+  it('propagates gotenberg failures and marks status as failed', async () => {
     resumesService.findOne.mockResolvedValue({
       id: 'resume-1',
       candidateId: 'candidate-1',
       plan: 'PREMIUM',
+      contentVersion: 1,
       data: {
         name: 'John',
         title: 'Engineer',
@@ -258,9 +272,11 @@ describe('PdfRendererService', () => {
     gotenbergPdfService.generatePdfFromHtml.mockRejectedValue(
       new Error('gotenberg down'),
     );
+
     await expect(service.generateFromResume('resume-1', 'user-1')).rejects.toThrow(
       'gotenberg down',
     );
+    expect(resumesService.markPdfGenerationFailed).toHaveBeenCalledWith('resume-1');
   });
 
   it('blocks disallowed templates for FREE accounts', async () => {
@@ -268,6 +284,7 @@ describe('PdfRendererService', () => {
       id: 'resume-1',
       candidateId: 'candidate-1',
       plan: 'FREE',
+      contentVersion: 1,
       data: {},
     });
     candidateProfilesService.getById.mockResolvedValue({
@@ -293,6 +310,7 @@ describe('PdfRendererService', () => {
       id: 'resume-1',
       candidateId: 'candidate-1',
       plan: 'FREE',
+      contentVersion: 1,
       data: {},
     });
     candidateProfilesService.getById.mockResolvedValue({
@@ -325,6 +343,7 @@ describe('PdfRendererService', () => {
       id: 'resume-1',
       candidateId: 'candidate-1',
       plan: 'PREMIUM',
+      contentVersion: 1,
       data: {},
     });
     candidateProfilesService.getById.mockResolvedValue({
@@ -343,5 +362,39 @@ describe('PdfRendererService', () => {
         "Plano CLASSIC só pode renderizar os templates: 'minimalist', 'harvard', 'professional'.",
       ),
     );
+  });
+
+  it('reuses existing ready PDF when template and version match (lazy)', async () => {
+    resumesService.findOne.mockResolvedValue({
+      id: 'resume-1',
+      candidateId: 'candidate-1',
+      plan: 'PREMIUM',
+      contentVersion: 3,
+      pdfStatus: 'ready',
+      pdfTemplate: 'harvard',
+      pdfVersion: '3',
+      pdfKey: 'resumes/generated/candidate-1/resume-1/harvard/v3.pdf',
+      data: { name: 'John' },
+    });
+    candidateProfilesService.getById.mockResolvedValue({
+      id: 'candidate-1',
+      userId: 'user-1',
+    });
+    usersService.findOneById.mockResolvedValue({
+      id: 'user-1',
+      accountPlan: 'CLASSIC',
+    });
+    s3Service.getPresignedDownloadUrl.mockResolvedValue('https://signed-ready');
+
+    const result = await service.generateFromResume('resume-1', 'user-1', 'harvard');
+
+    expect(rendererService.render).not.toHaveBeenCalled();
+    expect(gotenbergPdfService.generatePdfFromHtml).not.toHaveBeenCalled();
+    expect(s3Service.uploadBufferWithKey).not.toHaveBeenCalled();
+    expect(resumesService.attachGeneratedPdf).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      resumeId: 'resume-1',
+      downloadUrl: 'https://signed-ready',
+    });
   });
 });

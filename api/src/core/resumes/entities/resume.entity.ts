@@ -1,3 +1,11 @@
+import type { ResumeTemplateId } from '../../../infrastructure/renderer/types/pdf-renderer.types';
+
+export type ResumePdfStatus =
+  | 'not_generated'
+  | 'ready'
+  | 'stale'
+  | 'failed';
+
 export interface ResumeEntity {
   id: string;
   candidateId: string;
@@ -11,8 +19,17 @@ export interface ResumeEntity {
   jobDescription?: string;
   /** Idioma do conteúdo/labels ao gerar otimização e PDF. */
   targetLanguage?: 'pt' | 'en' | 'es';
+  /**
+   * Versão canônica do conteúdo do currículo.
+   * Incrementa a cada update e invalida o artefato PDF anterior.
+   */
+  contentVersion?: number;
   pdfKey?: string;
   pdfUrl?: string;
+  pdfStatus?: ResumePdfStatus;
+  pdfTemplate?: ResumeTemplateId;
+  pdfVersion?: string;
+  pdfGeneratedAt?: number;
   createdAt: number;
   updatedAt: number;
 }

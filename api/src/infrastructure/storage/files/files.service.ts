@@ -20,8 +20,11 @@ export class FilesService {
     fileId: string,
   ): Promise<{ url: string }> {
     const resume = await this.resumesService.findOne(fileId);
-    if (!resume.pdfKey) {
-      throw new NotFoundException(`Generated file not found for resume "${fileId}"`);
+    const isReady =
+      (resume.pdfStatus === 'ready' || resume.pdfStatus == null) &&
+      Boolean(resume.pdfKey);
+    if (!isReady || !resume.pdfKey) {
+      throw new NotFoundException(`Generated file not ready for resume "${fileId}"`);
     }
 
     const profile = await this.candidateProfilesService.getById(resume.candidateId);
