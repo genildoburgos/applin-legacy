@@ -1,0 +1,73 @@
+import { NextRequest } from 'next/server';
+
+export const BFF_AUTH_COOKIE = 'applin_bff_token';
+export const BACKEND_AUTH_COOKIE = process.env.AUTH_COOKIE_NAME ?? 'access_token';
+
+const HOP_BY_HOP_HEADERS = new Set([
+  'connection',
+  'keep-alive',
+  'proxy-authenticate',
+  'proxy-authorization',
+  'te',
+  'trailer',
+  'transfer-encoding',
+  'upgrade',
+]);
+
+export function getBackendBaseUrl(): string {
+  return process.env.API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+}
+
+export function pickForwardHeaders(request: NextRequest): Headers {
+  const headers = new Headers();
+  const incoming = ['accept', 'content-type', 'x-request-id'];
+
+  for (const name of incoming) {
+    const value = request.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+
+  const backendCookie = request.cookies.get(BACKEND_AUTH_COOKIE)?.value;
+  const bffCookie = request.cookies.get(BFF_AUTH_COOKIE)?.value;
+  const bearer = bffCookie || backendCookie;
+
+  if (bearer) {
+    headers.set('authorization', `Bearer ${bearer}`);
+  }
+
+  const rawCookie = request.headers.get('cookie');
+  if (rawCookie) {
+    headers.set('cookie', rawCookie);
+  }
+
+  return headers;
+}
+
+export function filterResponseHeaders(upstream: Response): Headers {
+  const headers = new Headers();
+  upstream.headers.forEach((value, key) => {
+    if (!HOP_BY_HOP_HEADERS.has(key.toLowerCase())) {
+      headers.set(key, value);
+    }
+  });
+  return headers;
+}
+
+export async function readRequestBody(request: NextRequest): Promise<BodyInit | undefined> {
+  if (request.method === 'GET' || request.method === 'HEAD') {
+    return undefined;
+  }
+
+  const contentType = request.headers.get('content-type') || '';
+  if (!contentType) return undefined;
+
+  if (contentType.includes('application/json')) {
+    return JSON.stringify(await request.json());
+  }
+
+  if (contentType.includes('multipart/form-data')) {
+    return await request.formData();
+  }
+
+  return await request.text();
+}
