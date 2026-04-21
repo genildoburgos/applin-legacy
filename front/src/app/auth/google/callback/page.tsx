@@ -1,7 +1,8 @@
 'use client';
-// exemplo inicial de call back google
+
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { authService } from '@/services/auth.service';
 import { useAuthStore } from '../../../../store/authStore';
 
 export default function GoogleCallbackPage() {
@@ -10,22 +11,26 @@ export default function GoogleCallbackPage() {
   useEffect(() => {
     const completeGoogleLogin = async () => {
       const params = new URLSearchParams(window.location.search);
-      const error = params.get('error');
+      const oauthError = params.get('error');
 
-      if (error) {
-        useAuthStore.getState().logout();
+      if (oauthError) {
+        useAuthStore.getState().clearSession();
         router.replace('/login');
         return;
       }
 
+      const token = params.get('token') || params.get('access_token');
+
       try {
-        // Clear stale Bearer token to force cookie-based session after OAuth callback.
-        useAuthStore.getState().setAccessToken(null);
+        if (token) {
+          await authService.establishSession(token);
+        }
+
         await useAuthStore.getState().fetchMe();
         await useAuthStore.getState().fetchCredits();
         router.replace('/gerar');
       } catch {
-        useAuthStore.getState().logout();
+        useAuthStore.getState().clearSession();
         router.replace('/login');
       }
     };
