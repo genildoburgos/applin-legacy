@@ -1,11 +1,14 @@
 import { api } from '../lib/api';
 import {
-  Resume,
   CreateResumeDto,
+  GeneratePdfDto,
+  GeneratePdfResponse,
   GenerateResumeDto,
   GenerateResumeFromFileDto,
   GenerateResumeFromFileResponse,
+  Resume,
   ResumeDownloadUrlResponse,
+  UpdateResumeDto,
 } from '../types';
 
 export const resumesService = {
@@ -23,22 +26,15 @@ export const resumesService = {
     dto: GenerateResumeFromFileDto,
   ): Promise<GenerateResumeFromFileResponse> => {
     const formData = new FormData();
-    if (dto.file) {
-      formData.append('file', dto.file);
-    }
-    if (dto.rawText?.trim()) {
-      formData.append('rawText', dto.rawText);
-    }
+    if (dto.file) formData.append('file', dto.file);
+    if (dto.rawText?.trim()) formData.append('rawText', dto.rawText);
     formData.append('jobDescription', dto.jobDescription);
     formData.append('targetLanguage', dto.targetLanguage);
 
-    const { data } = await api.post<GenerateResumeFromFileResponse>(
-      '/resumes/generate-from-file',
-      formData,
-      {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      },
-    );
+    const { data } = await api.post<GenerateResumeFromFileResponse>('/resumes/generate-from-file', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+
     return data;
   },
 
@@ -53,20 +49,23 @@ export const resumesService = {
     return data;
   },
 
-  getDownloadUrl: async (
-    id: string,
-    expiresInSeconds?: number,
-  ): Promise<ResumeDownloadUrlResponse> => {
+  getDownloadUrl: async (id: string, expiresInSeconds?: number): Promise<ResumeDownloadUrlResponse> => {
     const params = expiresInSeconds ? { expiresInSeconds } : undefined;
-    const { data } = await api.get<ResumeDownloadUrlResponse>(
-      `/resumes/${id}/download-url`,
-      { params },
-    );
+    const { data } = await api.get<ResumeDownloadUrlResponse>(`/resumes/${id}/download-url`, { params });
     return data;
   },
 
-  updateResume: async (id: string, updates: Partial<Resume>): Promise<Resume> => {
+  generatePdf: async (id: string, dto: GeneratePdfDto): Promise<GeneratePdfResponse> => {
+    const { data } = await api.post<GeneratePdfResponse>(`/resumes/${id}/pdf`, dto);
+    return data;
+  },
+
+  updateResume: async (id: string, updates: UpdateResumeDto): Promise<Resume> => {
     const { data } = await api.patch<Resume>(`/resumes/${id}`, updates);
     return data;
-  }
+  },
+
+  deleteResume: async (id: string): Promise<void> => {
+    await api.delete(`/resumes/${id}`);
+  },
 };

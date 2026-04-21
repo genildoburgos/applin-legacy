@@ -1,7 +1,47 @@
+// --- Shared ---
+export type ResumeData = Record<string, unknown>;
+export type AccountPlan = 'FREE' | 'CLASSIC' | 'ELITE';
+
+export interface MessageResponse {
+  message: string;
+}
+
+// --- App / Health ---
+export interface BillingPackage {
+  title: string;
+  credits: number;
+  price: number;
+}
+
+export interface AppConfigResponse {
+  supportUrl: string | null;
+  billingPackages: Record<string, BillingPackage>;
+}
+
+export interface HealthResponse {
+  status: string;
+  timestamp: string;
+  version: string;
+  dynamodb?: {
+    status: string;
+    latencyMs?: number;
+  };
+  cached?: boolean;
+}
+
 // --- Auth ---
 export interface LoginDto {
   email: string;
   senha?: string;
+}
+
+export interface ForgotPasswordDto {
+  email: string;
+}
+
+export interface ResetPasswordDto {
+  token: string;
+  novaSenha: string;
 }
 
 export interface TokenResponse {
@@ -14,10 +54,20 @@ export interface PublicUser {
   nome: string;
   email: string;
   role: string;
+  accountPlan?: AccountPlan;
+  credits?: number;
 }
 
 export interface CreditsResponse {
   credits: number;
+  accountPlan: AccountPlan;
+}
+
+export interface RegisterUserDto {
+  nome: string;
+  email: string;
+  senha: string;
+  adminToken?: string;
 }
 
 export interface UpdateMeDto {
@@ -33,9 +83,23 @@ export interface CheckoutResponse {
   preferenceId: string;
 }
 
-// --- Candidate Profile ---
-export type ResumeData = Record<string, unknown>; // Aliased para evitar 'any' espalhados
+export interface BillingHistoryItem {
+  paymentId: string;
+  provider: string;
+  status: string;
+  credits: number;
+  packageId: string;
+  packageTitle: string;
+  createdAt: number;
+  updatedAt: number;
+}
 
+export interface BillingHistoryResponse {
+  items: BillingHistoryItem[];
+  nextCursor: string | null;
+}
+
+// --- Candidate Profile ---
 export interface CandidateProfile {
   id: string;
   userId: string;
@@ -46,6 +110,47 @@ export interface CandidateProfile {
 
 export interface UpsertCandidateProfileDto {
   masterData: ResumeData;
+}
+
+// --- Resumes ---
+export type PdfStatus = 'not_generated' | 'ready' | 'stale' | 'failed';
+
+export interface Resume {
+  id: string;
+  candidateId: string;
+  targetLanguage: string;
+  jobDescription?: string;
+  data?: ResumeData;
+  resumeData?: ResumeData;
+  contentVersion?: number;
+  pdfStatus?: PdfStatus;
+  pdfTemplate?: string;
+  pdfVersion?: string;
+  pdfGeneratedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateResumeDto {
+  targetLanguage: string;
+  jobDescription?: string;
+  resumeData?: ResumeData;
+  data?: ResumeData;
+}
+
+export interface UpdateResumeDto {
+  targetLanguage?: string;
+  jobDescription?: string;
+  resumeData?: ResumeData;
+  data?: ResumeData;
+}
+
+export interface GenerateResumeDto {
+  candidateId: string;
+  jobDescription: string;
+  targetLanguage: 'pt' | 'en' | 'es';
+  resumeData?: ResumeData;
+  data?: ResumeData;
 }
 
 export interface GenerateResumeFromFileDto {
@@ -61,32 +166,20 @@ export interface GenerateResumeFromFileResponse {
   warnings?: string[];
 }
 
+export interface GeneratePdfDto {
+  templateId: string;
+}
+
+export interface GeneratePdfResponse {
+  resumeId: string;
+  status: PdfStatus;
+  wasReused: boolean;
+  templateId: string;
+  version: string;
+}
+
 export interface ResumeDownloadUrlResponse {
   url: string;
-}
-
-// --- Resumes ---
-export interface Resume {
-  id: string;
-  candidateId: string;
-  targetLanguage: string;
-  jobDescription?: string;
-  resumeData: ResumeData;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface CreateResumeDto {
-  targetLanguage: string;
-  jobDescription?: string;
-  resumeData: ResumeData;
-}
-
-export interface GenerateResumeDto {
-  candidateId: string;
-  jobDescription: string;
-  targetLanguage: 'pt' | 'en' | 'es';
-  resumeData?: ResumeData;
 }
 
 // --- Dashboard ---

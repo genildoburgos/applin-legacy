@@ -7,7 +7,6 @@ interface DashboardState {
   candidateProfile: CandidateProfile | null;
   resumes: Resume[];
 
-  // Granular loading states
   isFetchingDashboard: boolean;
   isGenerating: boolean;
   error: string | null;
@@ -17,7 +16,16 @@ interface DashboardState {
   clearError: () => void;
 }
 
-export const useDashboardStore = create<DashboardState>((set, get) => ({
+function readErrorMessage(error: unknown, fallback: string): string {
+  if (typeof error === 'object' && error !== null && 'response' in error) {
+    const response = (error as { response?: { data?: { message?: string } } }).response;
+    const message = response?.data?.message;
+    if (typeof message === 'string' && message.length > 0) return message;
+  }
+  return fallback;
+}
+
+export const useDashboardStore = create<DashboardState>((set) => ({
   candidateProfile: null,
   resumes: [],
   isFetchingDashboard: false,
@@ -30,12 +38,11 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
       const data = await dashboardService.getDashboard();
       set({
         candidateProfile: data.candidateProfile,
-        resumes: data.resumes
+        resumes: data.resumes,
       });
-    } catch (error: any) {
-      const msg = error.response?.data?.message || 'Erro ao carregar o dashboard';
-      set({ error: msg });
-      console.error("Failed to fetch dashboard", error);
+    } catch (error: unknown) {
+      set({ error: readErrorMessage(error, 'Erro ao carregar o dashboard') });
+      console.error('Failed to fetch dashboard', error);
     } finally {
       set({ isFetchingDashboard: false });
     }
@@ -45,17 +52,15 @@ export const useDashboardStore = create<DashboardState>((set, get) => ({
     set({ isGenerating: true, error: null });
     try {
       const newResume = await resumesService.generateResume(dto);
-      // Aproveitando o retorno: atualiza o estado localmente sem precisar refetch na lista inteira
       set((state) => ({ resumes: [...state.resumes, newResume] }));
-      return newResume; // Devolvido para a UI orquestrar (ex: descontar crédito na authStore e redirecionar)
-    } catch (error: any) {
-      const msg = error.response?.data?.message || 'Falha ao otimizar currículo';
-      set({ error: msg });
+      return newResume;
+    } catch (error: unknown) {
+      set({ error: readErrorMessage(error, 'Falha ao otimizar curriculo') });
       throw error;
     } finally {
       set({ isGenerating: false });
     }
   },
 
-  clearError: () => set({ error: null })
+  clearError: () => set({ error: null }),
 }));
