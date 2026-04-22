@@ -4,6 +4,7 @@ import ProvaSection from "@/components/landing/ProvaSection";
 import PrecosSection from "@/components/landing/PrecosSection";
 import FaqSection from "@/components/landing/FaqSection";
 import CtaFinalSection from "@/components/landing/CtaFinalSection";
+import Footer from "@/components/layout/Footer";
 
 export default function Home() {
   return (
@@ -14,6 +15,7 @@ export default function Home() {
       <PrecosSection />
       <FaqSection />
       <CtaFinalSection />
+      <Footer />
     </main>
   );
 }
