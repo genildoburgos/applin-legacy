@@ -9,7 +9,7 @@ import Footer from "@/components/layout/Footer";
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col bg-white font-sans text-black">
+    <main className="flex min-h-screen flex-col bg-[#0A0F14] font-sans text-white">
       <Header />
       <HeroSection />
       <DorSection />

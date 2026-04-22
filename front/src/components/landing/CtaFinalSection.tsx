@@ -1,42 +1,70 @@
-import Image from "next/image";
-import Link from "next/link";
+"use client";
+
+import React from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { motion } from 'framer-motion';
 
 export default function CtaFinalSection() {
-  return (
-    <div className="relative w-full h-[60vh] md:h-[600px]">
-      <div className="flex flex-col gap-3 justify-center h-full max-w-[90%] md:max-w-[1200px] mx-auto text-white pr-12 md:pr-0">
-        <h4 className="text-2xl md:text-4xl font-medium md:font-bold">
-          Aqui, você fala com <br />
-          gente que ajuda gente!
-        </h4>
-        <p className="max-w-[500px]">
-          Você é livre para adotar ou não adotar, mas se por acaso percebeu que
-          a ferramenta pode fazer a diferença, ai vem falar conosco, que
-          queremos te ajudar a vender mais
-        </p>
-        <Link href="https://google.com" passHref target="_blank">
-          <button className="flex gap-2 items-center w-[300px] border-2 font-bold rounded-full py-4 px-8 mt-4">
-            <div className="relative w-6 h-6">
-              <Image
-                src="/landing-page/whatsapp.svg"
-                fill
-                alt="Whatsapp Logo"
-                className="object-cover object-left"
-              />
+    return (
+        <section className="py-24 px-6 bg-[#0A0F14]">
+            <div className="container mx-auto max-w-5xl">
+                <motion.div 
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6, ease: "easeOut" }}
+                    className="relative overflow-hidden bg-[#0A0F14] border border-slate-800/50 rounded-[2rem] p-8 md:p-12"
+                >
+                    {/* Background Glow Effect */}
+                    <div className="absolute -top-24 -right-24 w-64 h-64 bg-[#EAB308]/5 blur-[100px] rounded-full" />
+                    <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-[#EAB308]/5 blur-[100px] rounded-full" />
+
+                    <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-left">
+                        
+                        {/* Icon Side */}
+                        <div className="flex-shrink-0">
+                            <div className="relative group">
+                                <div className="absolute inset-0 bg-[#EAB308]/20 blur-2xl rounded-full group-hover:bg-[#EAB308]/30 transition-all duration-500" />
+                                <div className="relative bg-slate-900/50 border border-slate-700/50 p-4 rounded-2xl">
+                                    <div className="relative w-12 h-12">
+                                        <Image 
+                                            src="/applin/applin-logo.png"
+                                            alt="Applin Icon"
+                                            fill
+                                            className="object-contain"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Text Center */}
+                        <div className="flex-grow max-w-xl">
+                            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4 tracking-tight">
+                                Vamos conquistar sua próxima entrevista?
+                            </h2>
+                            <p className="text-slate-400 text-lg md:text-xl">
+                                Otimize seu currículo em menos de <span className="text-white font-medium">3 minutos</span>. É sério!
+                            </p>
+                        </div>
+
+                        {/* Action Side */}
+                        <div className="flex-shrink-0 w-full md:w-auto">
+                            <Link href="/gerar" className="block w-full">
+                                <motion.button
+                                    whileHover={{ scale: 1.05 }}
+                                    whileTap={{ scale: 0.98 }}
+                                    className="w-full md:w-auto px-10 py-5 bg-[#EAB308] hover:bg-[#FACC15] text-[#0A0F14] font-bold rounded-2xl transition-all duration-300 shadow-[0_0_30px_rgba(234,179,8,0.2)] hover:shadow-[0_0_40px_rgba(234,179,8,0.3)] flex items-center justify-center gap-3 text-lg"
+                                >
+                                    Criar Currículo Grátis
+                                </motion.button>
+                            </Link>
+                        </div>
+
+                    </div>
+                </motion.div>
             </div>
-            <span>Vem falar no WhatsApp</span>
-          </button>
-        </Link>
-      </div>
-      <div className="absolute top-0 h-full w-full bg-black -z-10 bg-opacity-40" />
-      <div className="absolute top-0 w-full h-full -z-20">
-        <Image
-          src="/landing-page/woman.jpg"
-          fill
-          alt="Mulher sorrindo"
-          className="object-cover object-[60%] md:object-top"
-        />
-      </div>
-    </div>
-  );
+        </section>
+    );
 }
