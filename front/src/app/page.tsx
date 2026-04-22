@@ -15,8 +15,8 @@ export default function Home() {
     <main className="flex min-h-screen flex-col bg-[#0A0F14] font-sans text-white">
       <Header />
       <HeroSection />
-      <PrecosSection />
       <ComoFuncionaSection />
+      <PrecosSection />
       <AIEngineSection />
       {/* <DorSection />
       <ProvaSection /> */}
