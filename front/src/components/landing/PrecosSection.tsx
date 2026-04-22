@@ -6,22 +6,7 @@ import Link from "next/link";
 
 const plans = [
   {
-    name: "FREE",
-    price: "0",
-    description: "Para quem está começando.",
-    features: [
-      "1 currículo otimizado",
-      "Modelo minimalista",
-      "Preview completo"
-    ],
-    cta: "Criar currículo grátis",
-    ctaStyle: "bg-transparent border border-slate-600 text-white hover:bg-slate-800 transition-colors",
-    href: "/cadastro?plan=free",
-  },
-  {
-    name: "CLASSIC",
-    badge: "MAIS POPULAR",
-    badgeStyle: "bg-slate-800 text-slate-300 border border-slate-700",
+    name: "PROFISSIONAL",
     price: "19",
     description: "O essencial para se destacar.",
     features: [
@@ -30,13 +15,13 @@ const plans = [
       "Multi-idioma (EN/PT/ES)",
       "Exportação ATS"
     ],
-    cta: "Escolher Classic",
+    cta: "Escolher Profissional",
     ctaStyle: "bg-slate-800 text-white hover:bg-slate-700 transition-colors",
-    href: "/cadastro?plan=classic",
+    href: "/cadastro?plan=professional",
   },
   {
     name: "ELITE",
-    badge: "A VANTAGEM INJUSTA",
+    badge: "O MAIS POPULAR",
     badgeStyle: "bg-[#EAB308] text-black",
     price: "49",
     description: "Poder máximo para sua carreira.",
@@ -72,7 +57,7 @@ export default function PrecosSection() {
     <section id="precos" className="bg-[#0A0F14] py-24 text-white">
       <div className="max-w-7xl mx-auto px-6 md:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-3xl md:text-5xl font-bold mb-6">
+          <h2 className="text-3xl md:text-5xl font-bold mb-6 tracking-tight">
             Invista na sua <span className="text-[#EAB308]">Carreira</span>
           </h2>
           <p className="text-slate-400 text-lg">
@@ -81,7 +66,7 @@ export default function PrecosSection() {
         </div>
 
         <motion.div 
-          className="grid grid-cols-1 md:grid-cols-3 gap-8"
+          className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -91,10 +76,10 @@ export default function PrecosSection() {
             <motion.div 
               key={plan.name}
               variants={itemVariants}
-              className={`relative flex flex-col bg-white/5 backdrop-blur-md rounded-sm p-8 transition-all duration-300 ${
+              className={`relative flex flex-col bg-white/5 backdrop-blur-md rounded-sm p-8 transition-all duration-300 min-h-[520px] ${
                 plan.name === 'ELITE' 
-                  ? 'border-2 border-[#EAB308]' 
-                  : 'border border-slate-800/50 hover:border-amber-500/30'
+                  ? 'border-2 border-[#EAB308] md:scale-105 z-10' 
+                  : 'border border-slate-800/50'
               }`}
             >
               {plan.badge && (
@@ -106,16 +91,20 @@ export default function PrecosSection() {
               )}
               
               <div className="mb-6">
-                <h3 className="text-xl font-medium text-slate-300 mb-2">{plan.name}</h3>
-                <div className="flex items-baseline gap-1">
-                  <span className="text-2xl text-slate-400">R$</span>
-                  <span className="text-5xl font-bold text-white">{plan.price}</span>
+                <h3 className="text-xl font-bold text-slate-100 mb-2 uppercase tracking-wide">{plan.name}</h3>
+                <div className="flex items-baseline gap-1 mt-4">
+                  <span className="text-xl text-slate-400">R$</span>
+                  <span className="text-6xl font-bold text-white">{plan.price}</span>
+                  <span className="text-slate-500 text-sm ml-2">/único</span>
                 </div>
-                <p className="text-slate-400 mt-4 text-sm leading-relaxed">{plan.description}</p>
+                <p className="text-slate-400 mt-6 text-sm leading-relaxed">{plan.description}</p>
               </div>
 
-              <div className="border-t border-slate-800 pt-6 flex-1 flex flex-col">
-                <ul className="flex-1 space-y-4 mb-8">
+              {/* Subtle Horizontal Divider */}
+              <div className="w-full h-[1px] bg-slate-800/60 my-6" />
+
+              <div className="flex-1 flex flex-col">
+                <ul className="flex-1 space-y-4 mb-10">
                   {plan.features.map((feature, i) => (
                     <li key={i} className="flex items-start gap-3">
                       <CheckCircle className="w-[18px] h-[18px] text-[#EAB308] shrink-0 mt-[1px]" />
@@ -125,7 +114,7 @@ export default function PrecosSection() {
                 </ul>
 
                 <Link href={plan.href} passHref className="mt-auto w-full">
-                  <button className={`w-full py-4 rounded-sm font-bold text-sm uppercase tracking-widest ${plan.ctaStyle}`}>
+                  <button className={`w-full py-4 rounded-sm font-bold text-xs uppercase tracking-widest transition-all duration-300 ${plan.ctaStyle}`}>
                     {plan.cta}
                   </button>
                 </Link>
@@ -133,6 +122,19 @@ export default function PrecosSection() {
             </motion.div>
           ))}
         </motion.div>
+
+        {/* Entry CTA (Value Anchor Sub-section) */}
+        <div className="mt-20 pt-12 border-t border-slate-900/50 text-center max-w-2xl mx-auto">
+          <p className="text-slate-400 mb-6 text-sm">
+            Quer testar primeiro? Gere 1 currículo gratuito no modelo minimalista com review completo.
+          </p>
+          <Link href="/cadastro?plan=free" passHref>
+            <button className="text-slate-100 hover:text-[#EAB308] font-bold text-xs uppercase tracking-widest transition-all duration-300 flex items-center justify-center mx-auto group">
+              Gerar meu currículo grátis
+              <span className="ml-2 group-hover:translate-x-1 transition-transform duration-300">→</span>
+            </button>
+          </Link>
+        </div>
       </div>
     </section>
   );
