@@ -7,9 +7,9 @@ import { motion } from 'framer-motion';
 
 export default function CtaFinalSection() {
     return (
-        <section className="py-20 px-6 bg-[#0A0F14]">
+        <section className="pt-12 pb-24 px-6 bg-[#0A0F14]">
             <div className="container mx-auto max-w-5xl">
-                <motion.div 
+                <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
@@ -21,14 +21,14 @@ export default function CtaFinalSection() {
                     <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-[#EAB308]/5 blur-[100px] rounded-full" />
 
                     <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-left">
-                        
+
                         {/* Icon Side */}
                         <div className="flex-shrink-0">
                             <div className="relative group">
                                 <div className="absolute inset-0 bg-[#EAB308]/20 blur-2xl rounded-sm group-hover:bg-[#EAB308]/30 transition-all duration-500" />
                                 <div className="relative bg-slate-900/50 border border-slate-700/50 p-4 rounded-sm">
                                     <div className="relative w-12 h-12">
-                                        <Image 
+                                        <Image
                                             src="/applin/applin-logo.png"
                                             alt="Applin Icon"
                                             fill

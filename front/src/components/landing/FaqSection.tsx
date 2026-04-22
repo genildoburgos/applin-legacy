@@ -45,7 +45,7 @@ export default function FaqSection() {
   const [selectedQuestion, setSelectedQuestion] = useState("");
 
   return (
-    <div id="faq" className="bg-[#0A0F14] py-16">
+    <div id="faq" className="bg-[#0A0F14] pt-24 pb-12">
       <div className="max-w-3xl mx-auto px-6">
         <h2 className="text-3xl md:text-5xl font-bold text-white text-center mb-12">
           Perguntas Frequentes
