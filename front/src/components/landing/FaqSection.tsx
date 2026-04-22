@@ -1,46 +1,61 @@
 "use client";
 
-import Image from "next/image";
 import * as Accordion from "@radix-ui/react-accordion";
 import { useState } from "react";
 import { faqQuestions } from "./config";
 
+const PlusIcon = ({ className }: { className?: string }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <circle cx="12" cy="12" r="10" />
+    <line x1="8" y1="12" x2="16" y2="12" />
+    <line x1="12" y1="8" x2="12" y2="16" />
+  </svg>
+);
+
+const MinusIcon = ({ className }: { className?: string }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <circle cx="12" cy="12" r="10" />
+    <line x1="8" y1="12" x2="16" y2="12" />
+  </svg>
+);
+
 export default function FaqSection() {
-  const [selectedQuestion, setSelectedQuestion] = useState(
-    faqQuestions[0].question
-  );
+  const [selectedQuestion, setSelectedQuestion] = useState("");
 
   return (
-    <div id="faq" className="bg-[#F5F5F5] py-[50px] md:py-[100px]">
-      <div className="flex flex-col md:flex-row max-w-[90%] md:max-w-[1200px] mx-auto">
-        <div className="w-full md:px-8 text-center md:text-left">
-          <div className="hidden md:block relative w-[180px] h-[180px]">
-            <Image
-              src="/landing-page/img-question.svg"
-              fill
-              alt="Documento com ponto de interrogação"
-              className="object-cover object-center"
-            />
-          </div>
-          <h5 className="text-2xl md:text-4xl font-bold mb-2">
-            Não fique com dúvidas <br />
-            sobre o Template
-          </h5>
-          <p className="hidden md:block">
-            Nosso propósito é ajudar pessoas como você a alcançar e vender para
-            mais e mais pessoas. Portanto, não fique com dúvidas, venha ver como
-            é simples adotar o Template no seu negócio.
-          </p>
-          <p className="block md:hidden">
-            Venha ver como é simples adotar o Template no seu negócio.
-          </p>
-        </div>
-        <div className="w-full flex h-[520px] md:h-[350px] flex-col gap-4 mt-4 md:mt-0">
+    <div id="faq" className="bg-[#0A0F14] py-[50px] md:py-[100px]">
+      <div className="max-w-3xl mx-auto px-6">
+        <h2 className="text-3xl md:text-5xl font-bold text-white text-center mb-12">
+          Perguntas Frequentes
+        </h2>
+        <div className="w-full flex flex-col">
           <Accordion.Root
             type="single"
-            defaultValue="Quais informações conseguirei visualizar?"
+            collapsible
             value={selectedQuestion}
-            onValueChange={(val) => val && setSelectedQuestion(val)}
+            onValueChange={(val) => setSelectedQuestion(val)}
           >
             {faqQuestions.map((question) => (
               <Question
@@ -66,47 +81,28 @@ interface QuestionProps {
 }
 
 function Question({ question, answer, selectedQuestion, setSelectedQuestion }: QuestionProps) {
-  function handleAccordionClick() {
-    if (selectedQuestion === question) {
-      setSelectedQuestion("");
-      return;
-    }
-    setSelectedQuestion(question);
-  }
+  const isOpen = selectedQuestion === question;
 
   return (
     <Accordion.Item
       value={question}
-      className="p-3 max-w-full data-[state=open]:bg-white rounded-lg"
+      className="py-5 border-b border-slate-800/50 outline-none"
     >
-      <Accordion.Header
-        onClick={handleAccordionClick}
-        className="flex cursor-pointer"
-      >
-        <Accordion.Trigger className="w-full">
-          <h2 className="text-left text-[#1F2937] font-bold">{question}</h2>
+      <Accordion.Header className="flex">
+        <Accordion.Trigger
+          className="w-full flex items-center justify-between outline-none"
+        >
+          <span className={`text-left font-bold transition-colors ${isOpen ? 'text-[#EAB308]' : 'text-white'}`}>
+            {question}
+          </span>
+          <div className={`ml-4 flex-shrink-0 transition-colors ${isOpen ? 'text-[#EAB308]' : 'text-white'}`}>
+            {isOpen ? <MinusIcon className="w-5 h-5" /> : <PlusIcon className="w-5 h-5" />}
+          </div>
         </Accordion.Trigger>
-        {selectedQuestion === question ? (
-          <div className="relative w-[20px] h-[20px] data-[state=open]:bg-red-10">
-            <Image
-              src="/landing-page/minus.svg"
-              fill
-              alt="Sinal de fechar"
-              className="object-cover object-center"
-            />
-          </div>
-        ) : (
-          <div className="relative w-[20px] h-[20px] data-[state=open]:hidden">
-            <Image
-              src="/landing-page/plus.svg"
-              fill
-              alt="Sinal de abrir"
-              className="object-cover object-center"
-            />
-          </div>
-        )}
       </Accordion.Header>
-      <Accordion.Content className="mt-2 text-sm">{answer}</Accordion.Content>
+      <Accordion.Content className="mt-3 text-slate-400 text-sm leading-relaxed outline-none">
+        {answer}
+      </Accordion.Content>
     </Accordion.Item>
   );
 }
