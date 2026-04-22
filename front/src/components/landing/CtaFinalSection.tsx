@@ -14,7 +14,7 @@ export default function CtaFinalSection() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.6, ease: "easeOut" }}
-                    className="relative overflow-hidden bg-[#0A0F14] border border-slate-800/50 rounded-[2rem] p-8 md:p-12"
+                    className="relative overflow-hidden bg-[#0A0F14] border-2 border-slate-800/60 rounded-sm p-8 md:px-12 md:py-16"
                 >
                     {/* Background Glow Effect */}
                     <div className="absolute -top-24 -right-24 w-64 h-64 bg-[#EAB308]/5 blur-[100px] rounded-full" />
@@ -25,8 +25,8 @@ export default function CtaFinalSection() {
                         {/* Icon Side */}
                         <div className="flex-shrink-0">
                             <div className="relative group">
-                                <div className="absolute inset-0 bg-[#EAB308]/20 blur-2xl rounded-full group-hover:bg-[#EAB308]/30 transition-all duration-500" />
-                                <div className="relative bg-slate-900/50 border border-slate-700/50 p-4 rounded-2xl">
+                                <div className="absolute inset-0 bg-[#EAB308]/20 blur-2xl rounded-sm group-hover:bg-[#EAB308]/30 transition-all duration-500" />
+                                <div className="relative bg-slate-900/50 border border-slate-700/50 p-4 rounded-sm">
                                     <div className="relative w-12 h-12">
                                         <Image 
                                             src="/applin/applin-logo.png"
@@ -55,7 +55,7 @@ export default function CtaFinalSection() {
                                 <motion.button
                                     whileHover={{ scale: 1.05 }}
                                     whileTap={{ scale: 0.98 }}
-                                    className="w-full md:w-auto px-10 py-5 bg-[#EAB308] hover:bg-[#FACC15] text-[#0A0F14] font-bold rounded-2xl transition-all duration-300 shadow-[0_0_30px_rgba(234,179,8,0.2)] hover:shadow-[0_0_40px_rgba(234,179,8,0.3)] flex items-center justify-center gap-3 text-lg"
+                                    className="w-full md:w-auto px-10 py-5 bg-[#EAB308] hover:bg-[#FACC15] text-black font-bold rounded-sm transition-all duration-300 shadow-[0_0_30px_rgba(234,179,8,0.2)] hover:shadow-[0_0_40px_rgba(234,179,8,0.3)] flex items-center justify-center gap-3 text-lg"
                                 >
                                     Criar Currículo Grátis
                                 </motion.button>

@@ -36,7 +36,7 @@ const GithubIcon = ({ className }: { className?: string }) => (
 
 export default function Footer() {
     return (
-        <footer className="bg-[#0A0F14] text-slate-300 py-16 border-t border-slate-800/50">
+        <footer className="bg-[#0A0F14] text-slate-300 py-16 border-t border-slate-800/80">
             <div className="container mx-auto px-6 lg:px-8 max-w-7xl">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 lg:gap-8">
 
@@ -58,24 +58,24 @@ export default function Footer() {
                                 href="https://www.linkedin.com/in/genildo-burgos/"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2 px-4 py-2 border border-slate-800/60 rounded-lg bg-slate-900/50 hover:bg-slate-800 hover:border-slate-700 transition-all duration-300 group opacity-80 hover:opacity-100"
+                                className="inline-flex items-center gap-2 px-4 py-2 border border-slate-800/60 rounded-sm bg-slate-900/50 hover:bg-slate-800 hover:border-slate-700 transition-all duration-300 group opacity-80 hover:opacity-100"
                             >
                                 <span className="text-slate-400 text-xs flex items-center">
                                     Feito por <strong className="text-slate-200 group-hover:text-white font-medium ml-1">Genildo Burgos</strong>
                                     <img
                                         src="/desenvolvedor-imagem.jpeg"
                                         alt="Genildo Burgos"
-                                        className="w-6 h-6 rounded-full object-cover ml-2 border border-slate-700 group-hover:border-slate-500 transition-colors"
+                                        className="w-6 h-6 rounded-sm object-cover ml-2 border border-slate-700 group-hover:border-slate-500 transition-colors"
                                     />
                                 </span>
                             </a>
                             <span className="text-slate-500 text-xs flex items-center gap-2">
                                 Me siga no
                                 <div className="flex items-center gap-2">
-                                    <a href="https://www.linkedin.com/in/genildo-burgos/" target="_blank" rel="noopener noreferrer" className="w-7 h-7 flex items-center justify-center rounded-full bg-slate-800 hover:bg-blue-600 text-slate-300 hover:text-white transition-colors duration-300">
+                                    <a href="https://www.linkedin.com/in/genildo-burgos/" target="_blank" rel="noopener noreferrer" className="w-7 h-7 flex items-center justify-center rounded-sm bg-slate-800 hover:bg-blue-600 text-slate-300 hover:text-white transition-colors duration-300">
                                         <LinkedinIcon className="w-3.5 h-3.5" />
                                     </a>
-                                    <a href="https://github.com/genildoburgos" target="_blank" rel="noopener noreferrer" className="w-7 h-7 flex items-center justify-center rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors duration-300">
+                                    <a href="https://github.com/genildoburgos" target="_blank" rel="noopener noreferrer" className="w-7 h-7 flex items-center justify-center rounded-sm bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors duration-300">
                                         <GithubIcon className="w-3.5 h-3.5" />
                                     </a>
                                 </div>
@@ -125,7 +125,7 @@ export default function Footer() {
                 </div>
 
                 {/* Rodapé Inferior */}
-                <div className="mt-16 pt-8 border-t border-slate-800/50 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div className="mt-16 pt-8 border-t border-slate-800/80 flex flex-col md:flex-row justify-between items-center gap-6">
                     <div className="text-sm text-slate-500 font-medium">
                         © {new Date().getFullYear()} Applin. Todos os direitos reservados.
                     </div>

@@ -20,7 +20,7 @@ const plans = [
   },
   {
     name: "CLASSIC",
-    badge: "Mais Popular",
+    badge: "MAIS POPULAR",
     badgeStyle: "bg-slate-800 text-slate-300 border border-slate-700",
     price: "19",
     description: "O essencial para se destacar.",
@@ -36,7 +36,7 @@ const plans = [
   },
   {
     name: "ELITE",
-    badge: "A Vantagem Injusta",
+    badge: "A VANTAGEM INJUSTA",
     badgeStyle: "bg-[#EAB308] text-black",
     price: "49",
     description: "Poder máximo para sua carreira.",
@@ -91,15 +91,15 @@ export default function PrecosSection() {
             <motion.div 
               key={plan.name}
               variants={itemVariants}
-              className={`relative flex flex-col bg-white/5 backdrop-blur-md rounded-sm p-8 ${
+              className={`relative flex flex-col bg-white/5 backdrop-blur-md rounded-sm p-8 transition-all duration-300 ${
                 plan.name === 'ELITE' 
                   ? 'border-2 border-[#EAB308]' 
-                  : 'border border-slate-800/50'
+                  : 'border border-slate-800/50 hover:border-amber-500/30'
               }`}
             >
               {plan.badge && (
-                <div className="absolute -top-3.5 left-0 right-0 flex justify-center">
-                  <span className={`px-4 py-1 text-xs font-bold uppercase tracking-wider rounded-sm ${plan.badgeStyle || 'bg-[#EAB308] text-black'}`}>
+                <div className="absolute -top-3 left-0 right-0 flex justify-center">
+                  <span className={`px-4 py-1 text-[10px] font-bold uppercase tracking-[0.2em] rounded-sm whitespace-nowrap ${plan.badgeStyle || 'bg-[#EAB308] text-black'}`}>
                     {plan.badge}
                   </span>
                 </div>
@@ -111,21 +111,21 @@ export default function PrecosSection() {
                   <span className="text-2xl text-slate-400">R$</span>
                   <span className="text-5xl font-bold text-white">{plan.price}</span>
                 </div>
-                <p className="text-slate-400 mt-4 text-sm">{plan.description}</p>
+                <p className="text-slate-400 mt-4 text-sm leading-relaxed">{plan.description}</p>
               </div>
 
               <div className="border-t border-slate-800 pt-6 flex-1 flex flex-col">
                 <ul className="flex-1 space-y-4 mb-8">
                   {plan.features.map((feature, i) => (
                     <li key={i} className="flex items-start gap-3">
-                      <CheckCircle className="w-5 h-5 text-[#EAB308] shrink-0 mt-0.5" />
-                      <span className="text-slate-300 leading-tight">{feature}</span>
+                      <CheckCircle className="w-[18px] h-[18px] text-[#EAB308] shrink-0 mt-[1px]" />
+                      <span className="text-slate-300 text-sm leading-tight flex-1">{feature}</span>
                     </li>
                   ))}
                 </ul>
 
                 <Link href={plan.href} passHref className="mt-auto w-full">
-                  <button className={`w-full py-4 rounded-sm font-bold text-sm uppercase tracking-wide ${plan.ctaStyle}`}>
+                  <button className={`w-full py-4 rounded-sm font-bold text-sm uppercase tracking-widest ${plan.ctaStyle}`}>
                     {plan.cta}
                   </button>
                 </Link>
