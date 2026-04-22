@@ -24,12 +24,13 @@ const plans = [
     badge: "O MAIS POPULAR",
     badgeStyle: "bg-[#EAB308] text-black",
     price: "49",
-    description: "Poder máximo para sua carreira.",
+    description: "7 versões personalizadas pelo preço de uma. O investimento definitivo para sua aprovação.",
     features: [
-      "7 currículos IA",
-      "Todos os modelos",
+      "Até 7 currículos otimizados por vaga",
+      "Adapte seu currículo para cada oportunidade da semana",
       "Check-up de sugestões IA",
-      "Validação ATS Score"
+      "Validação ATS Score",
+      "Todos os modelos profissionais"
     ],
     cta: "Ser Elite Agora",
     ctaStyle: "bg-[#EAB308] text-black hover:bg-[#ca9a04] transition-colors shadow-[0_0_15px_rgba(234,179,8,0.3)]",
