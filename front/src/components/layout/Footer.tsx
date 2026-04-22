@@ -58,7 +58,7 @@ export default function Footer() {
                                 href="https://www.linkedin.com/in/genildo-burgos/"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2 px-4 py-2 border border-slate-800/60 rounded-lg bg-slate-900/50 hover:bg-slate-800 hover:border-slate-700 transition-all duration-300 group"
+                                className="inline-flex items-center gap-2 px-4 py-2 border border-slate-800/60 rounded-lg bg-slate-900/50 hover:bg-slate-800 hover:border-slate-700 transition-all duration-300 group opacity-80 hover:opacity-100"
                             >
                                 <span className="text-slate-400 text-xs flex items-center">
                                     Feito por <strong className="text-slate-200 group-hover:text-white font-medium ml-1">Genildo Burgos</strong>
@@ -75,7 +75,7 @@ export default function Footer() {
                                     <a href="https://www.linkedin.com/in/genildo-burgos/" target="_blank" rel="noopener noreferrer" className="w-7 h-7 flex items-center justify-center rounded-full bg-slate-800 hover:bg-blue-600 text-slate-300 hover:text-white transition-colors duration-300">
                                         <LinkedinIcon className="w-3.5 h-3.5" />
                                     </a>
-                                    <a href="https://github.com/genildoburgos" target="_blank" rel="noopener noreferrer" className="w-7 h-7 flex items-center justify-center rounded-full bg-slate-800 hover:bg-slate-600 text-slate-300 hover:text-white transition-colors duration-300">
+                                    <a href="https://github.com/genildoburgos" target="_blank" rel="noopener noreferrer" className="w-7 h-7 flex items-center justify-center rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors duration-300">
                                         <GithubIcon className="w-3.5 h-3.5" />
                                     </a>
                                 </div>
@@ -87,10 +87,10 @@ export default function Footer() {
                     <div className="flex flex-col space-y-5">
                         <h3 className="text-xs font-semibold text-white tracking-widest uppercase">Navegação</h3>
                         <ul className="space-y-3.5 text-sm">
-                            <li><Link href="/#como-funciona" className="text-slate-400 hover:text-indigo-400 transition-colors">Como funciona</Link></li>
-                            <li><Link href="/#modelos" className="text-slate-400 hover:text-indigo-400 transition-colors">Modelos</Link></li>
-                            <li><Link href="/#precos" className="text-slate-400 hover:text-indigo-400 transition-colors">Preços</Link></li>
-                            <li><Link href="/#faq" className="text-slate-400 hover:text-indigo-400 transition-colors">Perguntas frequentes</Link></li>
+                            <li><Link href="/#como-funciona" className="text-slate-400 hover:text-indigo-400 transition-colors duration-300">Como funciona</Link></li>
+                            <li><Link href="/#modelos" className="text-slate-400 hover:text-indigo-400 transition-colors duration-300">Modelos</Link></li>
+                            <li><Link href="/#precos" className="text-slate-400 hover:text-indigo-400 transition-colors duration-300">Preços</Link></li>
+                            <li><Link href="/#faq" className="text-slate-400 hover:text-indigo-400 transition-colors duration-300">Perguntas frequentes</Link></li>
                         </ul>
                     </div>
 
@@ -98,8 +98,8 @@ export default function Footer() {
                     <div className="flex flex-col space-y-5">
                         <h3 className="text-xs font-semibold text-white tracking-widest uppercase">Legal</h3>
                         <ul className="space-y-3.5 text-sm">
-                            <li><Link href="/termos" className="text-slate-400 hover:text-indigo-400 transition-colors">Termos de Uso</Link></li>
-                            <li><Link href="/privacidade" className="text-slate-400 hover:text-indigo-400 transition-colors">Política de Privacidade</Link></li>
+                            <li><Link href="/termos" className="text-slate-400 hover:text-indigo-400 transition-colors duration-300">Termos de Uso</Link></li>
+                            <li><Link href="/privacidade" className="text-slate-400 hover:text-indigo-400 transition-colors duration-300">Política de Privacidade</Link></li>
                         </ul>
                     </div>
 
@@ -108,13 +108,13 @@ export default function Footer() {
                         <h3 className="text-xs font-semibold text-white tracking-widest uppercase">Contato</h3>
                         <ul className="space-y-3.5 text-sm">
                             <li>
-                                <a href="mailto:suporte@applin.com.br" className="flex items-center gap-2 text-slate-400 hover:text-indigo-400 transition-colors">
+                                <a href="mailto:suporte@applin.com.br" className="flex items-center gap-2 text-slate-400 hover:text-indigo-400 transition-colors duration-300">
                                     <Mail className="w-4 h-4" />
                                     <span>E-mail de suporte</span>
                                 </a>
                             </li>
                             <li>
-                                <a href="https://linkedin.com/company/applin" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-slate-400 hover:text-indigo-400 transition-colors">
+                                <a href="https://linkedin.com/company/applin" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-slate-400 hover:text-indigo-400 transition-colors duration-300">
                                     <LinkedinIcon className="w-4 h-4" />
                                     <span>LinkedIn da startup</span>
                                 </a>
@@ -127,7 +127,7 @@ export default function Footer() {
                 {/* Rodapé Inferior */}
                 <div className="mt-16 pt-8 border-t border-slate-800/80 flex flex-col md:flex-row justify-between items-center gap-6">
                     <div className="text-sm text-slate-500 font-medium">
-                        © 2026 Applin. Todos os direitos reservados.
+                        © {new Date().getFullYear()} Applin. Todos os direitos reservados.
                     </div>
                     <div className="flex items-center gap-3">
                         <span className="text-xs text-slate-500 uppercase tracking-wide font-medium">Pagamento 100% seguro</span>
@@ -135,7 +135,7 @@ export default function Footer() {
                             <img
                                 src="/mercado-pago/PNGs/MP_RGB_HANDSHAKE_color_horizontal.png"
                                 alt="Mercado Pago"
-                                className="h-15 object-contain"
+                                className="h-15 object-contain grayscale opacity-70 hover:grayscale-0 hover:opacity-100 transition-all duration-300"
                             />
                         </div>
                     </div>
