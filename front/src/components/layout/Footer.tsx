@@ -36,7 +36,7 @@ const GithubIcon = ({ className }: { className?: string }) => (
 
 export default function Footer() {
     return (
-        <footer className="bg-[#040D1B] text-slate-300 py-16 border-t border-slate-800">
+        <footer className="bg-[#0A0F14] text-slate-300 py-16 border-t border-slate-800/50">
             <div className="container mx-auto px-6 lg:px-8 max-w-7xl">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 lg:gap-8">
 
@@ -87,10 +87,10 @@ export default function Footer() {
                     <div className="flex flex-col space-y-5">
                         <h3 className="text-xs font-semibold text-white tracking-widest uppercase">Navegação</h3>
                         <ul className="space-y-3.5 text-sm">
-                            <li><Link href="/#como-funciona" className="text-slate-400 hover:text-indigo-400 transition-colors duration-300">Como funciona</Link></li>
-                            <li><Link href="/#modelos" className="text-slate-400 hover:text-indigo-400 transition-colors duration-300">Modelos</Link></li>
-                            <li><Link href="/#precos" className="text-slate-400 hover:text-indigo-400 transition-colors duration-300">Preços</Link></li>
-                            <li><Link href="/#faq" className="text-slate-400 hover:text-indigo-400 transition-colors duration-300">Perguntas frequentes</Link></li>
+                            <li><Link href="/#como-funciona" className="text-slate-400 hover:text-white transition-colors duration-300">Como funciona</Link></li>
+                            <li><Link href="/#modelos" className="text-slate-400 hover:text-white transition-colors duration-300">Modelos</Link></li>
+                            <li><Link href="/#precos" className="text-slate-400 hover:text-white transition-colors duration-300">Preços</Link></li>
+                            <li><Link href="/#faq" className="text-slate-400 hover:text-white transition-colors duration-300">Perguntas frequentes</Link></li>
                         </ul>
                     </div>
 
@@ -98,8 +98,8 @@ export default function Footer() {
                     <div className="flex flex-col space-y-5">
                         <h3 className="text-xs font-semibold text-white tracking-widest uppercase">Legal</h3>
                         <ul className="space-y-3.5 text-sm">
-                            <li><Link href="/termos" className="text-slate-400 hover:text-indigo-400 transition-colors duration-300">Termos de Uso</Link></li>
-                            <li><Link href="/privacidade" className="text-slate-400 hover:text-indigo-400 transition-colors duration-300">Política de Privacidade</Link></li>
+                            <li><Link href="/termos" className="text-slate-400 hover:text-white transition-colors duration-300">Termos de Uso</Link></li>
+                            <li><Link href="/privacidade" className="text-slate-400 hover:text-white transition-colors duration-300">Política de Privacidade</Link></li>
                         </ul>
                     </div>
 
@@ -108,13 +108,13 @@ export default function Footer() {
                         <h3 className="text-xs font-semibold text-white tracking-widest uppercase">Contato</h3>
                         <ul className="space-y-3.5 text-sm">
                             <li>
-                                <a href="mailto:suporte@applin.com.br" className="flex items-center gap-2 text-slate-400 hover:text-indigo-400 transition-colors duration-300">
+                                <a href="mailto:suporte@applin.com.br" className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors duration-300">
                                     <Mail className="w-4 h-4" />
                                     <span>E-mail de suporte</span>
                                 </a>
                             </li>
                             <li>
-                                <a href="https://linkedin.com/company/applin" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-slate-400 hover:text-indigo-400 transition-colors duration-300">
+                                <a href="https://linkedin.com/company/applin" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors duration-300">
                                     <LinkedinIcon className="w-4 h-4" />
                                     <span>LinkedIn da startup</span>
                                 </a>
@@ -125,7 +125,7 @@ export default function Footer() {
                 </div>
 
                 {/* Rodapé Inferior */}
-                <div className="mt-16 pt-8 border-t border-slate-800/80 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div className="mt-16 pt-8 border-t border-slate-800/50 flex flex-col md:flex-row justify-between items-center gap-6">
                     <div className="text-sm text-slate-500 font-medium">
                         © {new Date().getFullYear()} Applin. Todos os direitos reservados.
                     </div>

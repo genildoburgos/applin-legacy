@@ -42,7 +42,7 @@ export default function Header() {
     return (
         <>
             <header
-                className="absolute top-0 w-full z-50 transition-all duration-300 bg-[#040D1B]/95 backdrop-blur-md border-b border-slate-800"
+                className="absolute top-0 w-full z-50 transition-all duration-300 bg-[#0A0F14]/95 backdrop-blur-md border-b border-slate-800/50"
             >
                 <div className="container mx-auto px-6 lg:px-8 max-w-7xl h-20 flex items-center justify-between">
 
@@ -69,21 +69,21 @@ export default function Header() {
                                 aria-label={`Ir para ${link.name}`}
                             >
                                 {link.name}
-                                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-indigo-500 transition-all duration-300 group-hover:w-full"></span>
+                                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#EAB308] transition-all duration-300 group-hover:w-full"></span>
                             </Link>
                         ))}
 
-                        <div className="flex items-center gap-4 ml-2">
+                        <div className="flex items-center gap-6 ml-2">
                             <Link
                                 href="/login"
-                                className="text-sm font-medium text-slate-300 hover:text-white transition-colors duration-300"
+                                className="text-sm font-medium text-slate-400 hover:text-white transition-colors duration-300"
                             >
                                 Entrar
                             </Link>
 
                             <Link
                                 href="/gerar"
-                                className="px-6 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 rounded-full transition-all duration-300 transform hover:scale-105 shadow-[0_0_20px_rgba(79,70,229,0.3)] active:scale-95"
+                                className="px-6 py-2.5 text-sm font-bold text-slate-900 bg-[#EAB308] hover:bg-[#FACC15] rounded-full transition-all duration-300 transform hover:scale-105 shadow-[0_0_20px_rgba(234,179,8,0.2)] active:scale-95"
                             >
                                 Criar Currículo Grátis
                             </Link>
@@ -112,7 +112,7 @@ export default function Header() {
 
             {/* Mobile Nav Drawer */}
             <div
-                className={`fixed top-0 right-0 h-full w-[80%] max-w-sm bg-[#040D1B] z-50 shadow-2xl transform transition-transform duration-300 ease-in-out md:hidden flex flex-col pt-24 px-6 ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
+                className={`fixed top-0 right-0 h-full w-[80%] max-w-sm bg-[#0A0F14] z-50 shadow-2xl transform transition-transform duration-300 ease-in-out md:hidden flex flex-col pt-24 px-6 ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
                     }`}
             >
                 <div className="flex flex-col space-y-6">
@@ -129,7 +129,7 @@ export default function Header() {
 
                     <Link
                         href="/login"
-                        className="text-lg text-slate-300 hover:text-white font-medium py-2 border-b border-slate-800/50 transition-colors"
+                        className="text-lg text-slate-400 hover:text-white font-medium py-2 border-b border-slate-800/50 transition-colors"
                         onClick={() => setMobileMenuOpen(false)}
                     >
                         Entrar
@@ -137,7 +137,7 @@ export default function Header() {
 
                     <Link
                         href="/gerar"
-                        className="mt-6 px-6 py-3 text-center font-semibold text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 rounded-lg transition-all duration-300 shadow-[0_0_20px_rgba(79,70,229,0.3)]"
+                        className="mt-6 px-6 py-3 text-center font-bold text-slate-900 bg-[#EAB308] hover:bg-[#FACC15] rounded-lg transition-all duration-300 shadow-[0_0_20px_rgba(234,179,8,0.2)]"
                         onClick={() => setMobileMenuOpen(false)}
                     >
                         Criar Currículo Grátis
