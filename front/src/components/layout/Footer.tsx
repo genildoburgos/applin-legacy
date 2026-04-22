@@ -36,9 +36,9 @@ const GithubIcon = ({ className }: { className?: string }) => (
 
 export default function Footer() {
     return (
-        <footer className="bg-[#0A0F14] text-slate-300 py-16 border-t border-slate-800/80">
+        <footer className="bg-[#0A0F14] text-slate-300 py-12 border-t border-slate-800/80">
             <div className="container mx-auto px-6 lg:px-8 max-w-7xl">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 lg:gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-12 lg:gap-8">
 
                     {/* Coluna 1: Institucional (Ocupa 2 colunas em telas grandes) */}
                     <div className="flex flex-col space-y-6 lg:col-span-2">
@@ -69,17 +69,6 @@ export default function Footer() {
                                     />
                                 </span>
                             </a>
-                            <span className="text-slate-500 text-xs flex items-center gap-2">
-                                Me siga no
-                                <div className="flex items-center gap-2">
-                                    <a href="https://www.linkedin.com/in/genildo-burgos/" target="_blank" rel="noopener noreferrer" className="w-7 h-7 flex items-center justify-center rounded-sm bg-slate-800 hover:bg-blue-600 text-slate-300 hover:text-white transition-colors duration-300">
-                                        <LinkedinIcon className="w-3.5 h-3.5" />
-                                    </a>
-                                    <a href="https://github.com/genildoburgos" target="_blank" rel="noopener noreferrer" className="w-7 h-7 flex items-center justify-center rounded-sm bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors duration-300">
-                                        <GithubIcon className="w-3.5 h-3.5" />
-                                    </a>
-                                </div>
-                            </span>
                         </div>
                     </div>
 
@@ -94,7 +83,17 @@ export default function Footer() {
                         </ul>
                     </div>
 
-                    {/* Coluna 3: Legal */}
+                    {/* Coluna 3: Projetos */}
+                    <div className="flex flex-col space-y-5">
+                        <h3 className="text-xs font-semibold text-white tracking-widest uppercase">Projetos</h3>
+                        <ul className="space-y-3.5 text-sm">
+                            <li><a href="#" className="text-slate-400 hover:text-white transition-colors duration-300">Applin SaaS</a></li>
+                            <li><a href="https://hvu.ufape.edu.br" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors duration-300">Sistema HVU (UFAPE)</a></li>
+                            <li><a href="https://genildoburgos.com" target="_blank" rel="noopener noreferrer" className="text-slate-400 hover:text-white transition-colors duration-300">Portfolio Pessoal</a></li>
+                        </ul>
+                    </div>
+
+                    {/* Coluna 4: Legal */}
                     <div className="flex flex-col space-y-5">
                         <h3 className="text-xs font-semibold text-white tracking-widest uppercase">Legal</h3>
                         <ul className="space-y-3.5 text-sm">
@@ -103,20 +102,20 @@ export default function Footer() {
                         </ul>
                     </div>
 
-                    {/* Coluna 4: Contato */}
+                    {/* Coluna 5: Contato */}
                     <div className="flex flex-col space-y-5">
                         <h3 className="text-xs font-semibold text-white tracking-widest uppercase">Contato</h3>
                         <ul className="space-y-3.5 text-sm">
                             <li>
                                 <a href="mailto:suporte@applin.com.br" className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors duration-300">
                                     <Mail className="w-4 h-4" />
-                                    <span>E-mail de suporte</span>
+                                    <span>E-mail</span>
                                 </a>
                             </li>
                             <li>
                                 <a href="https://linkedin.com/company/applin" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-slate-400 hover:text-white transition-colors duration-300">
                                     <LinkedinIcon className="w-4 h-4" />
-                                    <span>LinkedIn da startup</span>
+                                    <span>LinkedIn</span>
                                 </a>
                             </li>
                         </ul>

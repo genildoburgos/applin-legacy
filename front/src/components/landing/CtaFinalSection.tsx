@@ -7,7 +7,7 @@ import { motion } from 'framer-motion';
 
 export default function CtaFinalSection() {
     return (
-        <section className="py-24 px-6 bg-[#0A0F14]">
+        <section className="py-20 px-6 bg-[#0A0F14]">
             <div className="container mx-auto max-w-5xl">
                 <motion.div 
                     initial={{ opacity: 0, y: 20 }}
@@ -41,11 +41,11 @@ export default function CtaFinalSection() {
 
                         {/* Text Center */}
                         <div className="flex-grow max-w-xl">
-                            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4 tracking-tight">
-                                Vamos conquistar sua próxima entrevista?
+                            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4 tracking-tight leading-tight">
+                                Otimize seu currículo para qualquer vaga em segundos.
                             </h2>
                             <p className="text-slate-400 text-lg md:text-xl">
-                                Otimize seu currículo em menos de <span className="text-white font-medium">3 minutos</span>. É sério!
+                                Sincronize sua trajetória com a descrição da vaga e conquiste sua próxima entrevista.
                             </p>
                         </div>
 
@@ -57,7 +57,7 @@ export default function CtaFinalSection() {
                                     whileTap={{ scale: 0.98 }}
                                     className="w-full md:w-auto px-10 py-5 bg-[#EAB308] hover:bg-[#FACC15] text-black font-bold rounded-sm transition-all duration-300 shadow-[0_0_30px_rgba(234,179,8,0.2)] hover:shadow-[0_0_40px_rgba(234,179,8,0.3)] flex items-center justify-center gap-3 text-lg"
                                 >
-                                    Criar Currículo Grátis
+                                    Começar Agora
                                 </motion.button>
                             </Link>
                         </div>
