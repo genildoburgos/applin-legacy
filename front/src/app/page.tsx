@@ -1,5 +1,6 @@
 import Header from "@/components/layout/Header";
 import HeroSection from "@/components/landing/HeroSection";
+import ComoFuncionaSection from "@/components/landing/ComoFuncionaSection";
 // import DorSection from "@/components/landing/DorSection";
 // import ProvaSection from "@/components/landing/ProvaSection";
 import ModelosSection from "@/components/landing/ModelosSection";
@@ -13,6 +14,7 @@ export default function Home() {
     <main className="flex min-h-screen flex-col bg-[#0A0F14] font-sans text-white">
       <Header />
       <HeroSection />
+      <ComoFuncionaSection />
       {/* <DorSection />
       <ProvaSection /> */}
       <ModelosSection />
