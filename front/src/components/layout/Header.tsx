@@ -48,9 +48,9 @@ export default function Header() {
 
                     {/* Logo */}
                     <Link href="/" className="flex items-center" aria-label="Página inicial Applin">
-                        <div className="relative h-8 md:h-12 w-32 md:w-40">
+                        <div className="relative h-8 md:h-12 w-32 md:w-60">
                             <Image
-                                src="/applin/applin-vertical-logo.png"
+                                src="/applin/applin-vertical-logo-yellow.png"
                                 alt="Applin Logo"
                                 fill
                                 className="object-contain object-left"

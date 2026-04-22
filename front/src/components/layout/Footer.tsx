@@ -44,7 +44,7 @@ export default function Footer() {
                     <div className="flex flex-col space-y-6 lg:col-span-2">
                         <div className="flex items-center">
                             <img
-                                src="/applin/applin-vertical-logo.png"
+                                src="/applin/applin-vertical-logo-yellow.png"
                                 alt="Applin Logo"
                                 className="h-15 object-contain"
                             />
