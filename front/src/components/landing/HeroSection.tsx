@@ -118,7 +118,7 @@ export default function HeroSection() {
       </div>
 
       {/* Barra de Prova Social */}
-      <div className="border-t border-slate-800/80 bg-[#0A0F14]/80 py-8 relative z-10">
+      <div className="bg-[#0A0F14]/80 py-8 relative z-10">
         <div className="max-w-7xl mx-auto px-6 md:px-8 flex flex-col md:flex-row items-center justify-center gap-12 md:gap-16">
           <p className="text-xs font-bold text-slate-400 uppercase tracking-[0.2em] whitespace-nowrap">
             +1542 currículos aprovados

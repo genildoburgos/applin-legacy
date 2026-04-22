@@ -41,7 +41,7 @@ const itemVariants: Variants = {
 
 export default function ComoFuncionaSection() {
   return (
-    <section id="como-funciona" className="bg-[#0A0F14] py-24 text-white border-t border-slate-800/50">
+    <section id="como-funciona" className="bg-[#0A0F14] py-24 text-white">
       <div className="max-w-7xl mx-auto px-6 md:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <span className="text-[#EAB308] font-bold tracking-[0.2em] uppercase text-sm mb-4 block">
