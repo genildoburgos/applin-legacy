@@ -5,28 +5,35 @@ export interface FAQItem {
 
 export const faqQuestions: FAQItem[] = [
   {
-    question: "Quais informações conseguirei visualizar?",
-    answer:
-      "De forma dinâmica e focada em insights, disponibilizamos informações que ajudarão quando o assunto é vantagem competitiva. Seus novos clientes estão crescendo? Seus clientes recorrentes estão diminuindo? Aumentando? Quais cidades possui maior força comercial? Além de várias outras informações que trarão mais assertividade para suas estratégias.",
+    question: "O que é o plano gratuito?",
+    answer: "Você gera 1 currículo gratuito no modelo Minimalista com marca d'água. A IA trabalha normalmente — o conteúdo é o mesmo do pago. Para remover a marca d'água e escolher qualquer modelo (Harvard, LinkedIn, Moderno ou Profissional), você usa 1 crédito.",
   },
   {
-    question: "Qual segurança tenho dos meus dados?",
-    answer:
-      "Além de uma equipe jurídica especializada em compliance que garante o funcionamento do Template seguindo todas as normas da LGPD, enviamos um contrato de Confidencialidade de Dados para resguardar juridicamente você e sua empresa de qualquer vazamento de informações. Esse contrato é parte de todo processo de compliance que temos para garantir que os dados da sua empresa aparecerão de forma única e exclusiva para você.",
+    question: "A IA inventa coisas no meu currículo?",
+    answer: "Não. O Applin é um agente de otimização, não de criação. Ele trabalha exclusivamente com os dados que você fornece, reescrevendo suas experiências reais com as palavras-chave e estrutura que os sistemas ATS exigem.",
   },
   {
-    question: "Tem alguma multa ao cancelar?",
-    answer:
-      "Não! Você pode cancelar quando quiser, sem nenhuma multa ou carência. O objetivo é trazer inteligência de dados enquanto faz sentido para sua empresa. Cancele quando quiser sem nenhum custo por isso.",
+    question: "Meu currículo do Canva funciona?",
+    answer: "Sim, desde que o texto seja selecionável no PDF. Se você consegue copiar o texto do seu arquivo, o Applin consegue processar.",
   },
   {
-    question: "É fácil a integração?",
-    answer:
-      "Com toda certeza! Você precisa apenas fornecer um token de integração do Bling e nós já conseguiremos buscar automaticamente os dados. Com poucos cliques você já tem um dashboard 100% funcional e que atualiza de maneira automática.",
+    question: "Os créditos expiram?",
+    answer: "Não. Seus créditos ficam disponíveis pelo tempo que você precisar.",
   },
   {
-    question: "O template pode ser usado em qualquer empresa?",
-    answer:
-      "Conseguimos fazer integração com uma conta Bling de qualquer empresa. Pode ficar despreocupado(a)!",
+    question: "Posso usar para vagas internacionais?",
+    answer: "Sim. O Applin gera currículos em Português, Inglês ou Espanhol por 1 crédito.",
+  },
+  {
+    question: "O que é ATS Score?",
+    answer: "É uma classificação que mostra o quanto cada modelo de currículo é compatível com os sistemas automatizados de recrutamento. Alto = lido por 99% dos sistemas de RH. Médio = lido por 85%.",
+  },
+  {
+    question: "Como é feito o pagamento?",
+    answer: "Via Mercado Pago, de forma segura. Aceitamos cartão de crédito, débito e Pix.",
+  },
+  {
+    question: "Posso acumular créditos de planos diferentes?",
+    answer: "Sim. Se você comprar os planos disponíveis mais de uma vez",
   },
 ];
