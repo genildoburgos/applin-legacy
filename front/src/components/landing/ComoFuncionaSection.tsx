@@ -1,26 +1,26 @@
 "use client";
 
 import { motion, Variants } from "framer-motion";
-import { Upload, Sparkles, Download } from "lucide-react";
+import { Target, Languages, FileEdit } from "lucide-react";
 
 const steps = [
   {
     number: "01",
-    title: "Cole seu currículo",
-    description: "Faça upload do seu PDF atual e cole a descrição da vaga. Funciona com qualquer formato — inclusive do Canva.",
-    icon: Upload,
+    title: "Sincronize com a Vaga",
+    description: "Faça upload do seu currículo atual e cole a descrição da vaga desejada. A IA mapeia instantaneamente as lacunas e oportunidades.",
+    icon: Target,
   },
   {
     number: "02",
-    title: "A IA reescreve tudo",
-    description: "O Google Gemini analisa sua trajetória e reescreve suas experiências em uma narrativa profissional, sem inventar nada.",
-    icon: Sparkles,
+    title: "Otimização IA",
+    description: "Escolha o idioma (EN, PT, ES) e o modelo ideal (Classic, Elite, etc). Nossa IA reescreve suas experiências focando nos requisitos da vaga.",
+    icon: Languages,
   },
   {
     number: "03",
-    title: "Baixe seu currículo otimizado",
-    description: "Escolha entre modelos profissionais e baixe o PDF 100% legível por sistemas ATS.",
-    icon: Download,
+    title: "Revise e Conquiste",
+    description: "Você tem controle total: revise manualmente cada detalhe antes de baixar o PDF final otimizado para sistemas ATS.",
+    icon: FileEdit,
   }
 ];
 
@@ -45,7 +45,7 @@ export default function ComoFuncionaSection() {
       <div className="max-w-7xl mx-auto px-6 md:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <span className="text-[#EAB308] font-bold tracking-[0.2em] uppercase text-sm mb-4 block">
-            Três passos. Menos de 2 minutos.
+            Três passos para a aprovação
           </span>
           <h2 className="text-3xl md:text-5xl font-bold text-white mb-6 tracking-tight">
             Como o Applin funciona?

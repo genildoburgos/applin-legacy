@@ -24,17 +24,17 @@ export default function HeroSection() {
             className="flex flex-col items-start text-left pb-16 lg:pb-24"
           >
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tight mb-6 text-slate-100">
-              Seu currículo está sendo descartado por um <span className="text-[#EAB308]">ROBÔ</span> antes de chegar ao RH.
+              O currículo perfeito para a <span className="text-[#EAB308]">vaga que você quer.</span>
             </h1>
             
             <p className="text-lg md:text-xl text-slate-400 mb-10 leading-relaxed max-w-xl">
-              O Applin usa inteligência artificial para reescrever e estruturar seu currículo — garantindo que ele passe pelos filtros ATS e chegue a um humano.
+              Sincronize sua trajetória com a descrição da vaga. IA focada em palavras-chave e estrutura de impacto para vencer o filtro ATS.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center gap-6 w-full sm:w-auto">
               <Link href="/cadastro" className="w-full sm:w-auto">
                 <button className="w-full sm:w-auto px-10 py-5 bg-[#EAB308] hover:bg-[#FACC15] text-black font-bold rounded-sm uppercase tracking-widest text-sm transition-all duration-300 shadow-[0_0_20px_rgba(234,179,8,0.2)] hover:shadow-[0_0_35px_rgba(234,179,8,0.4)]">
-                  Criar Currículo Grátis
+                  Começar Otimização
                 </button>
               </Link>
               <Link href="#como-funciona" className="text-slate-400 hover:text-white font-medium text-sm transition-colors duration-300 uppercase tracking-widest flex items-center gap-2">
