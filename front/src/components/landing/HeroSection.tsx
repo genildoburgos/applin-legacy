@@ -24,7 +24,7 @@ export default function HeroSection() {
             className="flex flex-col items-start text-left pb-16 lg:pb-24"
           >
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tight mb-6 text-slate-100">
-              O currículo perfeito para a <span className="text-[#EAB308]">vaga que você quer.</span>
+              O currículo estratégico para a <span className="text-[#EAB308]">vaga que você quer.</span>
             </h1>
             
             <p className="text-lg md:text-xl text-slate-400 mb-10 leading-relaxed max-w-xl">

@@ -29,7 +29,7 @@ const plans = [
       "Até 7 currículos otimizados por vaga",
       "Adapte seu currículo para cada oportunidade da semana",
       "Check-up de sugestões IA",
-      "Validação ATS Score",
+      "Validação de palavras-chave",
       "Todos os modelos profissionais"
     ],
     cta: "Ser Elite Agora",
@@ -62,7 +62,7 @@ export default function PrecosSection() {
             Invista na sua <span className="text-[#EAB308]">Carreira</span>
           </h2>
           <p className="text-slate-400 text-lg">
-            Escolha o plano ideal para criar o currículo perfeito e conquistar a vaga dos seus sonhos.
+            Escolha o plano ideal para criar um currículo otimizado e conquistar sua aprovação.
           </p>
         </div>
 

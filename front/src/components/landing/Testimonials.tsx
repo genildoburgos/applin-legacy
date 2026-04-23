@@ -16,7 +16,7 @@ const testimonials = [
     role: "UX Researcher",
     company: "Freelancer",
     avatar: "/landing-page/caroline.jpg",
-    text: "Incrível como a percepção de valor do meu currículo mudou. O sistema de validação ATS Score é um divisor de águas para quem busca vagas competitivas."
+    text: "O impacto técnico na percepção de valor do meu currículo foi imediato. A validação de palavras-chave é um divisor de águas para quem busca vagas competitivas."
   },
   {
     name: "Solange G.",
@@ -75,7 +75,7 @@ export default function TestimonialsSection() {
               </div>
               
               <p className="text-slate-400 text-sm leading-relaxed mb-8 flex-1 italic">
-                "{testimonial.text}"
+                &quot;{testimonial.text}&quot;
               </p>
 
               <div className="flex items-center gap-4 border-t border-slate-800/60 pt-6">

@@ -5,35 +5,31 @@ export interface FAQItem {
 
 export const faqQuestions: FAQItem[] = [
   {
-    question: "O que é o plano gratuito?",
-    answer: "Você gera 1 currículo gratuito no modelo Minimalista com marca d'água. A IA trabalha normalmente — o conteúdo é o mesmo do pago. Para remover a marca d'água e escolher qualquer modelo (Harvard, LinkedIn, Moderno ou Profissional), você usa 1 crédito.",
+    question: "O que é a análise inicial gratuita?",
+    answer: "Você pode gerar 1 currículo gratuito no modelo Minimalista para testar o sistema. A IA trabalha normalmente com todo o seu conteúdo. Para remover a restrição e escolher modelos premium, basta assinar um dos planos.",
   },
   {
     question: "A IA inventa coisas no meu currículo?",
-    answer: "Não. O Applin é um agente de otimização, não de criação. Ele trabalha exclusivamente com os dados que você fornece, reescrevendo suas experiências reais com as palavras-chave e estrutura que os sistemas ATS exigem.",
+    answer: "Não. O Applin é um agente de otimização focado na verdade. Ele trabalha exclusivamente com os dados que você fornece, reescrevendo suas experiências reais com as palavras-chave e a estrutura exigida pelos sistemas ATS.",
   },
   {
-    question: "Meu currículo do Canva funciona?",
-    answer: "Sim, desde que o texto seja selecionável no PDF. Se você consegue copiar o texto do seu arquivo, o Applin consegue processar.",
+    question: "Como eu recebo meu currículo final?",
+    answer: "Seu currículo é gerado em formato PDF nativo, otimizado para ATS. Isso significa que o texto é 100% selecionável e legível por sistemas de recrutamento, diferentemente de PDFs gerados como imagem em ferramentas de design.",
   },
   {
-    question: "Os créditos expiram?",
-    answer: "Não. Seus créditos ficam disponíveis pelo tempo que você precisar.",
+    question: "As versões que adquiri expiram?",
+    answer: "Não. Sua cota de currículos otimizados fica vinculada à sua conta e não possui data de expiração. Você usa quando precisar.",
   },
   {
     question: "Posso usar para vagas internacionais?",
-    answer: "Sim. O Applin gera currículos em Português, Inglês ou Espanhol por 1 crédito.",
+    answer: "Sim. A inteligência do Applin permite gerar currículos em Português, Inglês ou Espanhol (a geração em cada idioma consome uma versão da sua cota).",
   },
   {
-    question: "O que é ATS Score?",
-    answer: "É uma classificação que mostra o quanto cada modelo de currículo é compatível com os sistemas automatizados de recrutamento. Alto = lido por 99% dos sistemas de RH. Médio = lido por 85%.",
+    question: "Meus dados estão seguros?",
+    answer: "Sim. Levamos sua privacidade a sério. As informações do seu currículo e descrição das vagas são processadas com segurança e não são comercializadas ou compartilhadas com terceiros.",
   },
   {
     question: "Como é feito o pagamento?",
-    answer: "Via Mercado Pago, de forma segura. Aceitamos cartão de crédito, débito e Pix.",
-  },
-  {
-    question: "Posso acumular créditos de planos diferentes?",
-    answer: "Sim. Se você comprar os planos disponíveis mais de uma vez",
-  },
+    answer: "O pagamento é processado via Mercado Pago de forma 100% segura. Aceitamos PIX, boleto e todos os principais cartões de crédito.",
+  }
 ];

@@ -133,9 +133,9 @@ export default function ComoFuncionaSection() {
               ANTES — currículo genérico
             </div>
             <ul className="space-y-4">
-              <li className="text-red-400/70 text-sm md:text-base">"Profissional com experiência em TI"</li>
-              <li className="text-red-400/70 text-sm md:text-base">"Habilidades em sistemas e processos"</li>
-              <li className="text-red-400/70 text-sm md:text-base">"Trabalho bem em equipe"</li>
+              <li className="text-red-400/70 text-sm md:text-base">&quot;Profissional com experiência em TI&quot;</li>
+              <li className="text-red-400/70 text-sm md:text-base">&quot;Habilidades em sistemas e processos&quot;</li>
+              <li className="text-red-400/70 text-sm md:text-base">&quot;Trabalho bem em equipe&quot;</li>
             </ul>
           </div>
 
@@ -147,9 +147,9 @@ export default function ComoFuncionaSection() {
                 DEPOIS — otimizado para a vaga
               </div>
               <ul className="space-y-4 font-medium">
-                <li className="text-green-400/90 text-sm md:text-base">"Engenheiro de software com 4 anos em Node.js"</li>
-                <li className="text-green-400/90 text-sm md:text-base">"Liderou migração de microserviços AWS reduzindo latência em 40%"</li>
-                <li className="text-green-400/90 text-sm md:text-base">"Colaboração ágil em squads de produto"</li>
+                <li className="text-green-400/90 text-sm md:text-base">&quot;Engenheiro de software com 4 anos em Node.js&quot;</li>
+                <li className="text-green-400/90 text-sm md:text-base">&quot;Liderou migração de microserviços AWS reduzindo latência em 40%&quot;</li>
+                <li className="text-green-400/90 text-sm md:text-base">&quot;Colaboração ágil em squads de produto&quot;</li>
               </ul>
             </div>
           </div>

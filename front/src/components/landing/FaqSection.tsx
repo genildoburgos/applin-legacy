@@ -63,7 +63,6 @@ export default function FaqSection() {
                 question={question.question}
                 answer={question.answer}
                 selectedQuestion={selectedQuestion}
-                setSelectedQuestion={setSelectedQuestion}
               />
             ))}
           </Accordion.Root>
@@ -77,10 +76,9 @@ interface QuestionProps {
   question: string;
   answer: string;
   selectedQuestion: string;
-  setSelectedQuestion: (val: string) => void;
 }
 
-function Question({ question, answer, selectedQuestion, setSelectedQuestion }: QuestionProps) {
+function Question({ question, answer, selectedQuestion }: QuestionProps) {
   const isOpen = selectedQuestion === question;
 
   return (
