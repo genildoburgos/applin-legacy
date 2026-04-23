@@ -43,11 +43,11 @@ export default function HeroSection() {
             </div>
 
             <div className="mt-8 flex flex-wrap items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em]">
-              <span>Powered by Google Gemini</span>
+              <span>POWERED BY GOOGLE GEMINI</span>
               <span className="text-[#EAB308] font-bold mx-1">•</span>
-              <span>100% Validado para ATS</span>
+              <span>100% VALIDADO PARA ATS</span>
               <span className="text-[#EAB308] font-bold mx-1">•</span>
-              <span>Sem cartão de crédito</span>
+              <span>ESTRUTURA DE ALTO IMPACTO</span>
             </div>
           </motion.div>
 
