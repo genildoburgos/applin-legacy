@@ -2,8 +2,7 @@ import Header from "@/components/layout/Header";
 import HeroSection from "@/components/landing/HeroSection";
 import ComoFuncionaSection from "@/components/landing/ComoFuncionaSection";
 import AIEngineSection from "@/components/landing/AIEngineSection";
-// import DorSection from "@/components/landing/DorSection";
-// import ProvaSection from "@/components/landing/ProvaSection";
+import Testimonials from "@/components/landing/Testimonials";
 import ModelosSection from "@/components/landing/ModelosSection";
 import PrecosSection from "@/components/landing/PrecosSection";
 import FaqSection from "@/components/landing/FaqSection";
@@ -18,8 +17,7 @@ export default function Home() {
       <ComoFuncionaSection />
       <PrecosSection />
       <AIEngineSection />
-      {/* <DorSection />
-      <ProvaSection /> */}
+      <Testimonials />
       <ModelosSection />
       <FaqSection />
       <CtaFinalSection />

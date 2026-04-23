@@ -28,13 +28,13 @@ export default function HeroSection() {
             </h1>
             
             <p className="text-lg md:text-xl text-slate-400 mb-10 leading-relaxed max-w-xl">
-              Sincronize sua trajetória com a descrição da vaga. IA focada em palavras-chave e estrutura de impacto para vencer o filtro ATS.
+              Use o PDF ou DOCx que você já tem. O Applin usa IA para reestruturar e inserir as palavras-chave certas para a vaga que você quer.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center gap-6 w-full sm:w-auto">
               <Link href="/cadastro" className="w-full sm:w-auto">
                 <button className="w-full sm:w-auto px-10 py-5 bg-[#EAB308] hover:bg-[#FACC15] text-black font-bold rounded-sm uppercase tracking-widest text-sm transition-all duration-300 shadow-[0_0_20px_rgba(234,179,8,0.2)] hover:shadow-[0_0_35px_rgba(234,179,8,0.4)]">
-                  Começar Otimização
+                  Otimizar meu Currículo Agora
                 </button>
               </Link>
               <Link href="#como-funciona" className="text-slate-400 hover:text-white font-medium text-sm transition-colors duration-300 uppercase tracking-widest flex items-center gap-2">
@@ -42,12 +42,12 @@ export default function HeroSection() {
               </Link>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-2 text-[10px] font-bold text-slate-500 uppercase tracking-[0.15em]">
-              <span>Sem mensalidade</span>
-              <span className="w-1 h-1 rounded-sm bg-slate-700" />
+            <div className="mt-8 flex flex-wrap items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-[0.15em]">
+              <span>Powered by Google Gemini</span>
+              <span className="text-[#EAB308] font-bold mx-1">•</span>
+              <span>100% Validado para ATS</span>
+              <span className="text-[#EAB308] font-bold mx-1">•</span>
               <span>Sem cartão de crédito</span>
-              <span className="w-1 h-1 rounded-sm bg-slate-700" />
-              <span>Primeiro grátis</span>
             </div>
           </motion.div>
 
@@ -97,19 +97,6 @@ export default function HeroSection() {
                     <p className="text-sm font-medium text-slate-200 leading-tight">Pronto para envio</p>
                   </div>
                 </div>
-              </div>
-            </motion.div>
-
-            {/* Badge ATS Flutuante */}
-            <motion.div 
-              animate={{ y: [8, -8, 8] }}
-              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-              className="absolute top-10 right-4 md:right-0 z-20 bg-slate-900/90 backdrop-blur-md border border-slate-700/50 px-5 py-4 rounded-sm shadow-2xl flex items-center gap-4"
-            >
-              <CheckCircle2 className="w-6 h-6 text-[#10B981]" />
-              <div className="flex flex-col">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] leading-none mb-1.5">ATS Score</span>
-                <span className="text-2xl font-black text-white leading-none">98%</span>
               </div>
             </motion.div>
           </motion.div>

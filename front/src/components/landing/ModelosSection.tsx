@@ -10,7 +10,7 @@ const modelos = [
     id: "tech-innovator",
     name: "Tech Innovator",
     image: "/modelos/moderno_page-0001.jpg",
-    badge: "99% ATS Friendly",
+    badge: "Otimizado para ATS",
     isElite: false,
   },
   {
