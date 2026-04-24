@@ -1,314 +1,520 @@
-# Fluxo Completo da API Applin (Negócio + Técnico)
+# Fluxo Completo da API Applin
 
-Este documento descreve o fluxo ponta a ponta da API do Applin com foco em regra de negócio, consumo de créditos e geração/renderização de currículos.
+Documento de referencia tecnica e de negocio para a jornada atual de geracao de curriculos ATS no Applin.
 
----
-
-## 1) Visão Geral do Produto
-
-O Applin trabalha com:
-
-- **Perfil base do candidato** (`candidate_profile`): fonte principal dos dados do usuário.
-- **Variantes de currículo** (`resumes`): snapshots gerados manualmente ou por IA.
-- **Créditos** (`credits`): saldo usado para gerar variantes ATS.
-
-Regra central:
-
-- O nome comercial no front pode ser "Applin Coins", mas no backend o campo oficial e único é **`credits`**.
-- **Crédito gratuito inicial é mantido** no onboarding (novo usuário inicia com 1 crédito).
-- **Marca d’água/selo está obsoleta** e não deve ser aplicada na renderização.
-- **Restrições por tier na geração ATS**:
-- `FREE`: força `targetLanguage='pt'` e `template_key='minimalist'`.
-- `CLASSIC`: `template_key` limitado a `minimalist|harvard|professional` (fallback `harvard`).
-- `ELITE`: habilita dicas avançadas na otimização (`atsScore` e `improvementTips`).
+Data de referencia: `2026-04-24`
 
 ---
 
-## 2) Entidades e Estados de Negócio
+## 1. Visao Geral do Produto
 
-## Usuário (`users`)
+O Applin opera hoje com quatro eixos principais:
 
-- Mantém autenticação e saldo e plano de conta.
-- Campo de saldo: `credits`.
-- Campo de tier: `accountPlan` (valores suportados: `FREE` | `CLASSIC` | `ELITE`).
-- Novo usuário inicia com `credits: 1` e `accountPlan: 'FREE'`.
+- autenticacao e sessao do usuario
+- perfil base do candidato (`candidate_profile`)
+- variantes de curriculo (`resumes`)
+- monetizacao por `credits` e `accountPlan`
 
-## Perfil (`candidate_profiles`)
+Na jornada atual do site, a entrada principal de geracao acontece na rota `/curriculos`, nao em `/gerar`. A rota `/gerar` existe apenas como redirect de compatibilidade.
 
-- Um perfil por usuário.
-- Armazena `masterData` estruturado para base de geração.
-- É a base para `POST /resumes/generate`.
+O fluxo completo combina:
 
-## Currículo (`resumes`)
-
-- Campos relevantes:
-  - `data` (snapshot ATS normalizado)
-  - `jobDescription`
-  - `targetLanguage`
-  - `contentVersion`
-  - `pdfKey`
-  - `pdfStatus` (`not_generated|ready|stale|failed`)
-  - `pdfTemplate`
-  - `pdfVersion`
-  - `pdfGeneratedAt`
-- Campo legado de compatibilidade:
-  - `plan` (`FREE|PREMIUM`) para compatibilidade histórica.
-- Regras atuais:
-  - update de `resume` invalida PDF atual e incrementa `contentVersion`.
-  - remoção de `resume` aciona cleanup do artefato PDF no S3.
-  - renderização não usa watermark/selo.
+1. captura da vaga e do curriculo no front
+2. interrupcao de autenticacao quando necessario
+3. geracao ATS no backend
+4. preview HTML fiel ao PDF
+5. edicao com autosave
+6. exportacao final com validacao de plano e creditos
 
 ---
 
-## 3) Mapa de Endpoints (API)
+## 2. Regras de Negocio Atuais
 
-## App (`/app`)
+### 2.1 Creditos
 
-- `GET /app/config` (público)
+- o campo oficial de saldo no backend e `credits`
+- novo usuario inicia com `credits: 1`
+- cada geracao ATS consome `1` credito
+- se houver falha apos consumo de credito, o backend executa refund
 
-## Health (`/`)
+### 2.2 Plano da conta
 
-- `GET /health` (público)
+Campo oficial: `accountPlan`
 
-## Auth (`/auth`)
+Valores suportados:
+
+- `FREE`
+- `CLASSIC`
+- `ELITE`
+
+### 2.3 Idioma
+
+Regra atual:
+
+- `FREE`, `CLASSIC` e `ELITE` podem escolher `pt`, `en` ou `es`
+- a antiga regra que forcava `targetLanguage='pt'` para `FREE` nao se aplica mais
+
+### 2.4 Templates por plano
+
+As restricoes de template continuam valendo no preview canonicamente renderizado e no PDF final:
+
+- `FREE`: `minimalist`
+- `CLASSIC`: `minimalist | harvard | professional`
+- `ELITE`: `minimalist | harvard | professional | linkedin | modern`
+
+### 2.5 Ownership e seguranca
+
+- leitura, edicao, preview, renderizacao e exclusao de curriculos exigem ownership do recurso
+- PDFs ficam em storage privado
+- download e sempre feito via URL assinada
+
+---
+
+## 3. Entidades Principais
+
+### 3.1 Users
+
+Responsavel por:
+
+- identidade
+- credenciais
+- saldo (`credits`)
+- plano (`accountPlan`)
+
+### 3.2 Candidate Profile
+
+Responsavel por:
+
+- `masterData` estruturado do candidato
+- base para geracoes futuras via `POST /resumes/generate`
+
+### 3.3 Resumes
+
+Representa snapshots de curriculo gerados ou editados.
+
+Campos relevantes:
+
+- `data`
+- `jobDescription`
+- `targetLanguage`
+- `contentVersion`
+- `pdfStatus`
+- `pdfTemplate`
+- `pdfVersion`
+- `pdfGeneratedAt`
+
+Estados de PDF:
+
+- `not_generated`
+- `ready`
+- `stale`
+- `failed`
+
+Regra importante:
+
+- qualquer alteracao persistida em `resume.data` invalida o PDF atual e marca nova necessidade de renderizacao
+
+---
+
+## 4. Mapa de Endpoints Envolvidos na Jornada
+
+### Auth
 
 - `POST /auth/login`
-- `POST /auth/forgot-password`
-- `POST /auth/reset-password`
 - `GET /auth/google`
 - `GET /auth/google/callback`
 - `GET /auth/me`
 - `POST /auth/logout`
 
-## Users (`/users`)
+### Users
 
-- `POST /users` (cadastro)
-- `GET /users/me/credits` (saldo)
-- `PATCH /users/me` (atualização perfil do usuário)
-- `GET /users` (admin only)
+- `POST /users`
+- `GET /users/me/credits`
 
-## Candidate Profile (`/candidate-profile`)
+### Candidate Profile
 
 - `GET /candidate-profile`
 - `PATCH /candidate-profile`
 
-## Resumes (`/resumes`)
+### Resumes
 
-- `POST /resumes`
-- `GET /resumes?limit=1..50`
-- `GET /resumes/:id`
-- `PATCH /resumes/:id`
-- `DELETE /resumes/:id`
 - `POST /resumes/generate`
 - `POST /resumes/generate-from-file`
+- `GET /resumes/:id`
+- `PATCH /resumes/:id`
+- `POST /resumes/:id/preview-html`
 - `POST /resumes/:id/pdf`
 - `GET /resumes/:id/download-url`
+- `DELETE /resumes/:id`
 
-## Billing (`/billing`)
+### Billing
 
-- `GET /billing/history`
 - `POST /billing/checkout`
-- `POST /billing/webhook` (público)
-
-## Dashboard (`/dashboard`)
-
-- `GET /dashboard`
+- `POST /billing/webhook`
+- `GET /billing/history`
 
 ---
 
-## 4) Jornada Completa do Usuário (End-to-End)
+## 5. Jornada Completa do Usuario e da API
 
-## Etapa 0 - Bootstrap de Configuração Remota
+## Etapa 0 - Bootstrap da aplicacao
 
-Endpoint: `GET /app/config` (público)
+O frontend pode carregar configuracoes remotas com:
+
+- `GET /app/config`
+
+Objetivo:
+
+- obter `supportUrl`
+- obter pacotes e precos configurados no backend
+
+---
+
+## Etapa 1 - Inicio da jornada em `/curriculos`
+
+O usuario acessa a pagina principal de geracao e informa:
+
+- descricao da vaga (`jobDescription`)
+- arquivo PDF/DOCX ou texto bruto do curriculo
+- idioma alvo (`pt`, `en` ou `es`)
+
+No frontend, esse momento corresponde ao estado de rascunho.
+
+Estados iniciais esperados:
+
+- `IDLE_DRAFT`
+- depois `ANALYZING`
+
+Persistencia local:
+
+- `localStorage` para rascunho estruturado
+- `IndexedDB` para arquivo quando o navegador consegue manter o blob
+- arquivos grandes podem cair em modo `metadata_only`
+
+Resultado de negocio:
+
+- o usuario nao perde o contexto ao entrar, autenticar ou voltar para a rota
+
+---
+
+## Etapa 2 - Interrupcao estrategica para autenticacao
+
+Se o usuario ainda nao estiver autenticado, o fluxo entra em:
+
+- `AUTH_PENDING`
+
+Comportamento esperado:
+
+1. o front salva o rascunho local
+2. abre modal de login/cadastro
+3. usuario pode autenticar por email/senha ou Google
+4. apos autenticacao, o front volta para `/curriculos`
+5. o sistema retoma automaticamente a jornada
+
+Importante:
+
+- o login enriquecido ja ajuda a hidratar `user`, `credits` e `accountPlan`
+- `GET /auth/me` tambem devolve snapshot de saldo e plano
+- o redirect final do fluxo atual precisa apontar para `/curriculos`, nao para `/gerar`
+
+Resultado de negocio:
+
+- a autenticacao funciona como desbloqueio da experiencia, nao como saida do funil
+
+---
+
+## Etapa 3 - Geracao ATS
+
+Existem dois caminhos de backend:
+
+### 3.1 Fluxo unificado com arquivo ou texto
+
+Endpoint:
+
+- `POST /resumes/generate-from-file`
 
 Uso:
 
-1. frontend consulta no carregamento da aplicação.
-2. backend retorna `supportUrl` (WhatsApp) e `billingPackages` (precificação).
-3. front renderiza canais de suporte e planos sem exigir novo deploy para ajustes de ambiente.
+- recebe `file` ou `rawText`
+- recebe `jobDescription`
+- recebe `targetLanguage`
+- extrai estrutura
+- cria ou atualiza a base necessaria
+- gera o resume ATS
 
-Resultado de negócio:
+### 3.2 Fluxo a partir de perfil existente
 
-- suporte e pacotes podem ser ajustados por configuração remota do backend.
+Endpoint:
 
-## Etapa 0.1 - Monitoramento de Saúde do Servidor
-
-Endpoint: `GET /health` (público)
+- `POST /resumes/generate`
 
 Uso:
 
-1. serviços de uptime consultam o endpoint periodicamente.
-2. backend responde status geral da aplicação e estado do DynamoDB.
-3. resposta pode vir com cache curto para evitar sobrecarga por alta frequência de probes.
+- parte de um `candidate_profile` existente
+- reaproveita `masterData`
+- gera nova variante para outra vaga
 
-Resultado de negócio:
+Regras de negocio dessa etapa:
 
-- visibilidade básica de disponibilidade para operação.
+1. ownership e validado
+2. a descricao da vaga e obrigatoria
+3. 1 credito e consumido por geracao
+4. em falha apos consumo, ha refund
+5. `FREE` pode gerar em `pt`, `en` e `es`
 
-## Etapa A - Cadastro e Login
+Resultado de negocio:
 
-1. usuário cria conta em `POST /users`.
-2. recebe login por:
-   - `POST /auth/login` (email/senha), ou
-   - OAuth Google (`/auth/google` + callback).
-3. se esquecer a senha local, pode iniciar recuperação em `POST /auth/forgot-password` e concluir em `POST /auth/reset-password`.
-4. com JWT, consulta `GET /auth/me`.
-5. consulta saldo em `GET /users/me/credits`.
-6. ao encerrar sessão, chama `POST /auth/logout`.
+- o usuario sai da etapa de entrada com um `resumeId` e um snapshot ATS inicial
 
-Resultado de negócio:
+---
 
-- usuário autenticado e com `credits` disponíveis para operar.
+## Etapa 4 - Carregamento do resume e entrada em revisao
 
-## Etapa B - Construir Perfil Base
+Depois da geracao, o frontend busca o resume persistido:
 
-Opções:
+- `GET /resumes/:id`
 
-- **Upload de arquivo ou texto + geração em fluxo único**: `POST /resumes/generate-from-file`
-  - aceita `file` (PDF/DOCX) ou `rawText`
-  - extrai estrutura via IA para preencher `masterData`
-  - otimiza para vaga e já cria resume
-- **Edição manual**: `PATCH /candidate-profile`
-  - revisa e corrige dados estruturados
+O fluxo entra em:
 
-Resultado de negócio:
+- `REVIEW_MODE`
 
-- `candidate_profile` pronto e/ou resume já gerado no mesmo fluxo.
+O frontend passa a trabalhar com:
 
-## Etapa C - Gerar Variante ATS
+- `previewData`
+- `inlineEdits`
+- `selectedTemplate`
+- `resumeId`
 
-Endpoint: `POST /resumes/generate`
+Resultado de negocio:
 
-Fluxo de negócio:
+- o usuario ve o curriculo gerado antes da exportacao final
 
-1. valida ownership do perfil.
-2. valida `jobDescription`.
-3. consome 1 `credits` atômico.
-4. otimiza conteúdo via IA com base no `masterData`.
-5. persiste resume.
-6. se falhar após consumo, faz refund de crédito.
+---
 
-Resultado de negócio:
+## Etapa 5 - Preview HTML fiel ao PDF
 
-- novo resume gerado usando regra única por saldo.
+Este e o ponto mais importante da arquitetura visual atual.
 
-## Etapa D - Renderizar em PDF
+Endpoint:
 
-Endpoints:
+- `POST /resumes/:id/preview-html`
+
+Objetivo:
+
+- gerar um HTML de preview usando o mesmo pipeline visual do PDF final
+
+O endpoint aceita:
+
+- `templateId`
+- `resumeData` opcional como override sem persistencia
+
+Isso permite:
+
+- trocar template no front sem salvar imediatamente
+- testar edits locais no preview
+- manter alta fidelidade entre preview e PDF final
+
+Motor tecnico:
+
+- strategies de template do backend
+- `TemplateRendererService`
+- `PdfRendererService.previewHtmlFromResume(...)`
+
+Resultado de negocio:
+
+- o usuario revisa algo visualmente muito proximo do PDF que sera baixado
+
+---
+
+## Etapa 6 - Edicao local com autosave
+
+No modo de revisao, o usuario pode editar:
+
+- campos rapidos como nome, titulo e resumo
+- estrutura completa via edicao avancada do `resumeData`
+
+Estrategia atual do frontend:
+
+1. aplica edits primeiro no draft local
+2. atualiza o preview visual
+3. agenda autosave com debounce
+4. persiste via `PATCH /resumes/:id`
+
+Endpoint:
+
+- `PATCH /resumes/:id`
+
+Consequencias tecnicas:
+
+- o backend invalida o PDF antigo
+- o resume passa a refletir a nova versao de conteudo
+
+Resultado de negocio:
+
+- o usuario nao precisa clicar manualmente em "salvar" a cada alteracao
+- o sistema reduz risco de perda de edicao
+
+---
+
+## Etapa 7 - Validacao de plano e creditos antes da exportacao
+
+Antes de liberar a exportacao final, o sistema precisa validar:
+
+- se o usuario ainda possui `credits`
+- se o `templateId` escolhido e permitido para o `accountPlan`
+
+Validacao recomendada no fluxo:
+
+1. verificar snapshot local de `credits`
+2. revalidar no backend via `GET /users/me/credits` quando necessario
+3. resolver o template final permitido
+4. impedir exportacao se o saldo for zero ou se o template nao for permitido
+
+Observacao:
+
+- o frontend pode mostrar preview em template mais rico em alguns contextos de upsell, mas o backend continua sendo a autoridade final para o template de exportacao
+
+---
+
+## Etapa 8 - Congelamento do conteudo e geracao final do PDF
+
+O momento de "congelar" o curriculo para exportacao acontece no clique de exportar.
+
+Sequencia recomendada:
+
+1. flush das edicoes pendentes
+2. `PATCH /resumes/:id` se houver dirty state
+3. revalidacao de creditos e plano
+4. `POST /resumes/:id/pdf`
+5. `GET /resumes/:id/download-url`
+
+Endpoint principal:
 
 - `POST /resumes/:id/pdf`
 
-Regra de templates:
+Depois:
 
-- `accountPlan: 'FREE'` só pode renderizar com template `minimalist`.
-- `accountPlan: 'CLASSIC'` pode renderizar `minimalist|harvard|professional`.
-- `accountPlan: 'ELITE'` pode renderizar `minimalist|harvard|professional|linkedin|modern`.
+- `GET /resumes/:id/download-url`
 
-Regra de selo/marca d’água:
+Resultado de negocio:
 
-- não é aplicada.
+- o usuario baixa um PDF coerente com o ultimo estado salvo do curriculo
+
+---
+
+## Etapa 9 - Download do arquivo
+
+O download nao vem na resposta do `POST /pdf`.
+
+O fluxo correto e:
+
+1. gerar ou reaproveitar o PDF
+2. solicitar URL assinada
+3. abrir o download
+
+Endpoint:
+
+- `GET /resumes/:id/download-url`
 
 Resultado:
 
-- arquivo gerado (ou reaproveitado), armazenado no S3.
-- resposta de `POST /resumes/:id/pdf` traz status da geração, sem URL de download.
-- download é feito separadamente em `GET /resumes/:id/download-url` (com `expiresInSeconds` opcional).
-
-## Etapa E - Limpeza de Dashboard (Exclusão de Resume)
-
-Endpoint: `DELETE /resumes/:id`
-
-Fluxo:
-
-1. resolve o resume por ID.
-2. valida ownership.
-3. remove item na tabela `resumes`.
-4. retorna `204 No Content`.
-
-Resultado de negócio:
-
-- usuário limpa variantes antigas do dashboard.
-
-## Etapa F - Compra de Créditos
-
-Fluxo Mercado Pago:
-
-1. `POST /billing/checkout` cria preferência com `packageId`.
-2. usuário paga no checkout.
-3. MP chama `POST /billing/webhook`.
-4. backend:
-   - valida evento `payment` aprovado
-   - resolve quantidade de créditos por metadata/package
-   - registra transação idempotente em `Transactions`
-   - executa uma transação atômica (`TransactWriteCommand`) que simultaneamente:
-     - incrementa `credits` do usuário
-     - promove o `accountPlan` (ex: pacote popular promove p/ `CLASSIC` somente se for `FREE`; pacote de elite promove p/ `ELITE` direto sem rebaixar nível)
-   - marca status da transação
-
-Resultado de negócio:
-
-- saldo `credits` aumenta para novas gerações e o plano de assinatura transita atomicamente.
+- acesso temporario e seguro ao arquivo privado
 
 ---
 
-## 5) Regras de Negócio Críticas
+## Etapa 10 - Dashboard e reutilizacao
 
-1. **Saldo único**: toda cobrança e crédito passa por `credits`.
-2. **Ownership obrigatória**: leitura/edição/render de resume ou profile exige dono autenticado.
-3. **Render sem marca d’água**: não há injeção de selo no HTML.
-4. **Template no renderer respeita `accountPlan`**:
-FREE `minimalist`; CLASSIC `minimalist|harvard|professional`; ELITE `minimalist|harvard|professional|linkedin|modern`.
-5. **S3 privado + URL assinada**: arquivos nunca são expostos publicamente.
-6. **Fallback e resiliência**:
-   - falha de IA após consumo -> refund de crédito
-   - webhook duplicado -> tratado por idempotência
+Depois de criado, o resume passa a integrar o dashboard do usuario.
 
----
+Usos comuns:
 
-## 6) Fluxos Rápidos por Objetivo
-
-## "Quero meu primeiro currículo"
-
-1. cadastro/login
-2. `POST /resumes/generate-from-file` com arquivo (PDF/DOCX) ou `rawText`
-3. revisar profile se necessário
-4. renderizar em template suportado (FREE: apenas `minimalist`)
-5. baixar arquivo em `GET /resumes/:id/download-url`
-
-## "Quero gerar uma nova versão para outra vaga"
-
-1. conferir saldo em `GET /users/me/credits`
-2. chamar `POST /resumes/generate`
-3. renderizar PDF/PNG com template desejado (respeitando `accountPlan`)
-4. baixar PDF em `GET /resumes/:id/download-url` quando necessário
-
-## "Acabaram meus créditos"
-
-1. `POST /billing/checkout`
-2. pagar no MP
-3. aguardar webhook creditar saldo
-4. repetir geração normalmente
+- revisar versoes anteriores
+- apagar curriculos antigos
+- gerar novas variantes para outras vagas
+- exportar novamente quando o PDF ainda estiver valido
 
 ---
 
-## 7) Observações Operacionais
+## Etapa 11 - Compra de creditos e promocao de plano
 
-- Throttling aplicado em rotas sensíveis (ex.: login e geração ATS).
-- `x-request-id` pode ser propagado para rastreabilidade (geração e billing).
-- `dashboard` agrega profile + resumes (sanitizados) para facilitar orquestração no frontend.
-- Infra de renderer permanece interna para geração visual (`pdf`) a partir de resumes existentes.
+Quando o usuario fica sem creditos:
+
+1. frontend chama `POST /billing/checkout`
+2. usuario paga no gateway
+3. gateway chama `POST /billing/webhook`
+4. backend credita saldo e atualiza plano de forma atomica
+
+Resultado de negocio:
+
+- saldo e plano sao sincronizados sem risco de dupla aplicacao por eventos repetidos
 
 ---
 
-## 8) Resumo Executivo
+## 6. Fluxo Tecnico Resumido da Jornada Atual
 
-O fluxo de negócio do Applin funciona assim:
+```mermaid
+sequenceDiagram
+    autonumber
+    participant U as Usuario
+    participant F as Front /curriculos
+    participant LS as localStorage/IndexedDB
+    participant API as Applin API
 
-1. autenticação e criação de identidade,
-2. construção do perfil base,
-3. geração ATS consumindo `credits`,
-4. renderização respeitando `accountPlan` (sem marca d’água),
-5. reposição de saldo via billing com webhook idempotente.
+    U->>F: Preenche vaga + arquivo/texto + idioma
+    F->>LS: Salva draft local
+    F->>F: ANALYZING
 
-Com isso, o sistema mantém previsibilidade de cobrança, segurança de dados e uma jornada simples orientada por saldo de créditos.
+    alt nao autenticado
+        F->>F: AUTH_PENDING
+        F->>LS: Persiste draft
+        U->>API: Login
+        API-->>F: Sessao + user + credits + accountPlan
+    end
+
+    F->>API: POST /resumes/generate-from-file ou /generate
+    API-->>F: candidateId + resumeId
+    F->>API: GET /resumes/:id
+    API-->>F: resume.data
+    F->>F: REVIEW_MODE
+
+    F->>API: POST /resumes/:id/preview-html
+    API-->>F: html fiel ao renderer
+
+    U->>F: Edita conteudo
+    F->>F: Atualiza draft local
+    F->>API: PATCH /resumes/:id
+
+    U->>F: Exportar PDF
+    F->>API: GET /users/me/credits
+    F->>API: POST /resumes/:id/pdf
+    F->>API: GET /resumes/:id/download-url
+    API-->>F: URL assinada
+```
+
+---
+
+## 7. Riscos e Cuidados Operacionais
+
+- documentacao antiga ainda pode mencionar `/gerar` como rota principal; isso esta desatualizado
+- documentacao antiga tambem pode dizer que `FREE` gera apenas em portugues; isso esta incorreto
+- se o frontend montar preview em JSX sem passar pelo renderer canonicamente usado no backend, ha risco de divergencia visual com o PDF
+- se o autosave falhar silenciosamente, o usuario pode exportar uma versao desatualizada; o fluxo precisa flush antes do `POST /pdf`
+- template e credito devem sempre ser validados pelo backend, nao apenas pela UI
+
+---
+
+## 8. Resumo Executivo
+
+O fluxo real do Applin hoje e:
+
+1. o usuario entra em `/curriculos`
+2. informa vaga, curriculo e idioma
+3. autentica se necessario
+4. o backend gera um resume ATS consumindo credito
+5. o frontend entra em revisao com preview HTML fiel ao renderer do PDF
+6. o usuario edita com autosave
+7. o sistema revalida saldo e template
+8. o backend gera o PDF final
+9. o usuario baixa o arquivo por URL assinada
+
+Esse desenho reduz perda de contexto, melhora a fidelidade visual do preview e mantem o backend como autoridade para monetizacao, ownership e renderizacao final.

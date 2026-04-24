@@ -1,10 +1,22 @@
 # API Applin (NestJS)
 
-Backend central do MVP de otimização de currículos ATS.
+Backend central da jornada de geracao de curriculos ATS do Applin.
 
-## Módulos da aplicação
+Data de referencia deste documento: `2026-04-24`
 
-`AppModule` (`api/src/app.module.ts`) importa:
+## Responsabilidades principais
+
+- autenticacao e sessao
+- ownership e autorizacao
+- saldo de creditos e plano
+- geracao ATS com Gemini
+- persistencia de `candidate_profile` e `resumes`
+- preview HTML fiel ao PDF
+- geracao final de PDF e URL assinada
+
+## Modulos da aplicacao
+
+`AppModule` importa:
 
 - `AiModule`
 - `UsersModule`
@@ -14,50 +26,99 @@ Backend central do MVP de otimização de currículos ATS.
 - `CandidateProfilesModule`
 - `ResumesModule`
 - `DashboardModule`
+- `RendererModule`
 
-Além disso, `ThrottlerGuard` é aplicado globalmente.
+Observacao:
 
-## Endpoints expostos (alto nível)
+- `ThrottlerGuard` e aplicado globalmente
 
-| Domínio | Rotas principais |
+## Endpoints de alto nivel
+
+| Dominio | Rotas principais |
 |---|---|
-| Auth | `POST /auth/login`, `GET /auth/me` |
-| Users | `POST /users`, `PATCH /users/me`, `GET /users` (admin) |
+| Auth | `POST /auth/login`, `GET /auth/me`, `POST /auth/logout` |
+| Users | `POST /users`, `GET /users/me/credits`, `PATCH /users/me`, `GET /users` |
 | Candidate Profile | `GET /candidate-profile`, `PATCH /candidate-profile` |
-| Resumes | `POST /resumes`, `GET /resumes?limit=1..50`, `POST /resumes/generate`, `POST /resumes/generate-from-file`, `GET /resumes/:id`, `GET /resumes/:id/download-url` |
-| Renderer | `POST /renderer/resume/:id/pdf`, `GET /renderer/render-png/:id` |
+| Resumes | `POST /resumes`, `GET /resumes`, `GET /resumes/:id`, `PATCH /resumes/:id`, `POST /resumes/generate`, `POST /resumes/generate-from-file`, `POST /resumes/:id/preview-html`, `POST /resumes/:id/pdf`, `GET /resumes/:id/download-url`, `DELETE /resumes/:id` |
+| Billing | `GET /billing/history`, `POST /billing/checkout`, `POST /billing/webhook` |
 | Dashboard | `GET /dashboard` |
 
 ## Swagger
 
-- URL de desenvolvimento: `http://localhost:3000/api`
-- `Bearer JWT` habilitado por `ApiBearerAuth('JWT')`
-- Swagger desabilitado quando `NODE_ENV=production`
+- desenvolvimento: `http://localhost:3000/api`
+- auth: `Bearer JWT`
+- desabilitado quando `NODE_ENV=production`
 
-## Segurança e governança técnica
+## Regras de negocio que o backend precisa manter
 
-- Autenticação JWT + `AuthGuard`
-- RBAC com `RolesGuard` para rotas administrativas
-- Rate limit global e limites específicos em endpoints sensíveis
-- `POST /resumes/generate`: limite rigoroso de 3 req / 60s por usuário/IP
-- Upload de arquivo no fluxo de geração (`POST /resumes/generate-from-file`) com validação de MIME e tamanho
-- CORS por allowlist (`CORS_ORIGINS`)
-- Logs e filtro global de exceções
+- `credits` e o saldo oficial
+- novo usuario inicia com `credits: 1` e `accountPlan: FREE`
+- `FREE` pode escolher `pt`, `en` e `es`
+- templates por plano:
+  - `FREE`: `minimalist`
+  - `CLASSIC`: `minimalist | harvard | professional`
+  - `ELITE`: `minimalist | harvard | professional | linkedin | modern`
+- qualquer alteracao persistida em `resume.data` invalida o PDF atual
+- preview HTML e PDF final devem usar o mesmo renderer
+- ownership e obrigatoria para leitura, edicao, preview, render e delete
 
-## Execução local rápida
+## Endpoints criticos da jornada atual
+
+### Sessao
+
+- `POST /auth/login`
+  - retorna `access_token`, `user`, `credits`, `accountPlan`
+- `GET /auth/me`
+  - retorna snapshot do usuario autenticado com saldo e plano
+
+### Geracao
+
+- `POST /resumes/generate`
+- `POST /resumes/generate-from-file`
+
+Regras:
+
+- consome 1 credito por geracao ATS
+- em falha apos consumo, deve haver refund
+
+### Revisao visual
+
+- `POST /resumes/:id/preview-html`
+
+Objetivo:
+
+- gerar HTML fiel ao renderer do PDF
+- permitir override de `resumeData` sem persistencia
+
+### Persistencia de edicoes
+
+- `PATCH /resumes/:id`
+
+Efeito esperado:
+
+- persistir `resume.data`
+- marcar o PDF anterior como stale ou exigir regeneracao
+
+### Exportacao final
+
+- `POST /resumes/:id/pdf`
+- `GET /resumes/:id/download-url`
+
+## Execucao local rapida
 
 ```powershell
-Set-Location "c:\Users\GenildoBurgosBarros\Documents\Documentação\applin\api"
+Set-Location "C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\api"
 npm install
 docker compose up -d api gotenberg
 ```
 
-Swagger: `http://localhost:3000/api`
+Swagger:
 
-## Referências
+- `http://localhost:3000/api`
 
-- Contexto arquitetural: `../README.md`
-- Infraestrutura AWS/Terraform: `../docs/terraform_infra.md`
-- Arquitetura funcional do MVP: `../docs/arquitetura_cv_ats_mvp.md`
+## Referencias canônicas
 
-
+- [README.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\README.md)
+- [api_reference.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\docs\api_reference.md)
+- [fluxo_completo_api_applin.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\docs\fluxo_completo_api_applin.md)
+- [jornada_geracao_curriculo_applin.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\docs\jornada_geracao_curriculo_applin.md)

@@ -1,21 +1,68 @@
 # Applin
 
-Monorepo do MVP de um SaaS para otimização de currículos ATS, 100% code-driven.
+Monorepo do Applin, plataforma de geracao e adaptacao de curriculos ATS.
 
-## Visão Geral da Arquitetura (Fluxo de Dados)
+Data de referencia deste README: `2026-04-24`
+
+## Visao Geral
+
+O produto combina:
+
+- ingestao de curriculo por PDF, DOCX ou texto
+- adaptacao para uma vaga especifica com Gemini
+- preview HTML fiel ao PDF final
+- exportacao controlada por creditos e plano
+
+Rota principal da experiencia:
+
+- `/curriculos`
+
+Observacao:
+
+- `/gerar` permanece apenas como redirect de compatibilidade
+
+## Arquitetura de alto nivel
 
 ```text
-Frontend (Next.js)
-   -> API NestJS (Auth, RBAC, validação, contratos)
-   -> S3 (upload/download privado via presigned URL)
-   -> Extração/Otimização ATS (Gemini in-process no NestJS)
-   -> Render HTML (template nativo)
+Frontend Next.js (/curriculos)
+   -> BFF/API routes do front
+   -> API NestJS
+   -> Gemini in-process
+   -> Renderer de templates
    -> Gotenberg (HTML -> PDF)
-   -> S3 (PDF final privado)
-   -> Dashboard (Application-Side Joins no DynamoDB)
+   -> S3 privado
+   -> DynamoDB
 ```
 
-### Módulos ativos do backend
+## Jornada principal do produto
+
+1. usuario informa vaga, arquivo ou texto, e idioma
+2. frontend salva draft local
+3. autenticacao acontece no meio do fluxo, se necessario
+4. backend gera o curriculo ATS
+5. frontend entra em revisao
+6. preview HTML e renderizado pelo mesmo pipeline do PDF
+7. edicoes sao autosalvas
+8. creditos e plano sao revalidados antes da exportacao
+9. PDF final e gerado e baixado por URL assinada
+
+## Stack
+
+### Backend
+
+- NestJS + TypeScript
+- DynamoDB
+- S3
+- Google Gemini
+- Gotenberg
+
+### Frontend
+
+- Next.js
+- React
+- Zustand
+
+## Modulos ativos do backend
 
 - `ai`
 - `core/auth`
@@ -26,139 +73,139 @@ Frontend (Next.js)
 - `core/dashboard`
 - `aws/s3`
 - `storage/files`
+- `infrastructure/renderer`
 
-## Pré-requisitos e Stack
-
-### Stack imutável do MVP
-
-- **Backend central:** NestJS + TypeScript (`SOLID` e `DDD`)
-- **Banco/Storage:** AWS DynamoDB + AWS S3
-- **IA:** Google Gemini via `@google/generative-ai` (in-process)
-- **PDF Factory:** Gotenberg em Docker (Chromium headless)
-- **Documentação de rotas:** Swagger (`/api` em ambiente não-prod)
-
-### Pré-requisitos locais
+## Pre-requisitos locais
 
 - Node.js 18+
 - npm 9+
 - Docker + Docker Compose
-- Credenciais AWS válidas (DynamoDB + S3)
+- Credenciais AWS validas
 
-## Variáveis de Ambiente Necessárias
+## Variaveis de ambiente relevantes
 
-`api/.env` (base mínima para subir o backend com IA e PDF):
+`api/.env`:
 
-| Variável | Obrigatória | Uso |
+| Variavel | Obrigatoria | Uso |
 |---|---:|---|
 | `PORT` | Sim | Porta HTTP da API |
-| `NODE_ENV` | Sim | `development` / `production` |
-| `CORS_ORIGINS` | Sim | Origens permitidas (CSV) |
+| `NODE_ENV` | Sim | Ambiente |
+| `CORS_ORIGINS` | Sim | Origens permitidas |
 | `JWT_SECRET` | Sim | Assinatura JWT |
-| `ALLOW_PUBLIC_REGISTRATION` | Sim | Habilita/Desabilita cadastro público |
-| `ADMIN_REGISTRATION_SECRET` | Condicional | Obrigatória quando `ALLOW_PUBLIC_REGISTRATION=false` |
-| `AWS_REGION` | Sim | Região AWS |
+| `ALLOW_PUBLIC_REGISTRATION` | Sim | Cadastro publico |
+| `ADMIN_REGISTRATION_SECRET` | Condicional | Cadastro restrito |
+| `AWS_REGION` | Sim | Regiao AWS |
 | `PROVIDER_BUCKET` | Sim | Bucket S3 privado |
 | `PROVIDER_ACCESS_KEY_ID` | Sim | Access key AWS |
 | `PROVIDER_SECRET_ACCESS_KEY` | Sim | Secret key AWS |
-| `AWS_SESSION_TOKEN` | Sim (estado atual) | Token de sessão AWS (o código atual usa `getOrThrow`) |
-| `TABLE_USERS` | Sim | Tabela de usuários |
-| `TABLE_CANDIDATE_PROFILES` | Sim | Tabela de perfis base |
-| `TABLE_RESUMES` | Sim | Tabela de currículos |
-| `GEMINI_API_KEY` | Sim | Chave do Gemini |
-| `GEMINI_MODEL_EXTRACT` | Opcional | Default: `gemini-2.5-flash` |
-| `GEMINI_MODEL_OPTIMIZE` | Opcional | Default: `gemini-2.5-flash` |
-| `AI_USE_GEMINI_EXTRACT` | Sim | Liga/desliga extração no upload |
-| `GOTENBERG_URL` | Sim | URL do serviço Gotenberg |
-| `GOTENBERG_TIMEOUT_MS` | Opcional | Timeout para geração PDF |
+| `AWS_SESSION_TOKEN` | Sim no estado atual | Token de sessao AWS |
+| `TABLE_USERS` | Sim | Tabela de usuarios |
+| `TABLE_CANDIDATE_PROFILES` | Sim | Tabela de perfis |
+| `TABLE_RESUMES` | Sim | Tabela de curriculos |
+| `GEMINI_API_KEY` | Sim | Chave Gemini |
+| `GEMINI_MODEL_EXTRACT` | Opcional | Modelo de extracao |
+| `GEMINI_MODEL_OPTIMIZE` | Opcional | Modelo de otimizacao |
+| `AI_USE_GEMINI_EXTRACT` | Sim | Liga/desliga extracao |
+| `GOTENBERG_URL` | Sim | URL do Gotenberg |
+| `GOTENBERG_TIMEOUT_MS` | Opcional | Timeout de renderizacao |
 
-Exemplo rápido de `.env` está em `api/.env.example`.
+Exemplo: [api/.env.example](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\api\.env.example)
 
-## Como rodar o projeto localmente
+## Como rodar localmente
 
-### 1) API + Gotenberg (fluxo recomendado)
+### API + Gotenberg
 
 ```powershell
-Set-Location "c:\Users\GenildoBurgosBarros\Documents\Documentação\applin\api"
+Set-Location "C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\api"
 npm install
 docker compose up -d api gotenberg
 ```
 
-Serviços esperados:
+Servicos esperados:
 
 - API: `http://localhost:3000`
 - Swagger: `http://localhost:3000/api`
 - Gotenberg: `http://localhost:3333`
 
-### 2) Tunnel (opcional)
-
-Use apenas quando precisar expor a API externamente no ambiente local.
+### Tunnel opcional
 
 ```powershell
-Set-Location "c:\Users\GenildoBurgosBarros\Documents\Documentação\applin\api"
+Set-Location "C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\api"
 docker compose up -d tunnel
 ```
 
-Pré-condição: `TUNNEL_TOKEN` configurado no `api/.env`.
+## Contratos principais da API
 
-## Contratos de API (Controllers/DTOs)
+Resumo de alto nivel. Os detalhes estao em [api_reference.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\docs\api_reference.md).
 
-Todos os endpoints abaixo exigem JWT, exceto criação de usuário e login.
+### Auth
 
-### Auth (`api/src/core/auth`)
-
-| Método | Rota | Contrato |
+| Metodo | Rota | Observacao |
 |---|---|---|
-| `POST` | `/auth/login` | `LoginDto`: `email`, `password` |
-| `POST` | `/auth/forgot-password` | `ForgotPasswordDto`: `email` |
-| `POST` | `/auth/reset-password` | `ResetPasswordDto`: `token`, `novaSenha` |
-| `GET` | `/auth/me` | Retorna usuário autenticado |
+| `POST` | `/auth/login` | Retorna `access_token`, `user`, `credits`, `accountPlan` |
+| `POST` | `/auth/forgot-password` | Inicio da recuperacao |
+| `POST` | `/auth/reset-password` | Finaliza redefinicao |
+| `GET` | `/auth/me` | Snapshot do usuario com saldo e plano |
 
-### Users (`api/src/core/users`)
+### Users
 
-| Método | Rota | Contrato |
+| Metodo | Rota | Observacao |
 |---|---|---|
-| `POST` | `/users` | `CreateUserDto`: `name`, `email`, `password`, `adminToken?` |
-| `PATCH` | `/users/me` | `UpdateMeDto`: atualização parcial do usuário |
-| `GET` | `/users` | Admin only, query: `limit`, `cursor` |
+| `POST` | `/users` | Novo usuario inicia com `credits: 1` |
+| `GET` | `/users/me/credits` | Saldo e plano |
+| `PATCH` | `/users/me` | Atualizacao da conta |
+| `GET` | `/users` | Uso administrativo |
 
-### Candidate Profile (`api/src/core/candidate-profiles`)
+### Candidate Profile
 
-| Método | Rota | Contrato |
+| Metodo | Rota | Observacao |
 |---|---|---|
-| `GET` | `/candidate-profile` | Retorna perfil base do usuário autenticado |
-| `PATCH` | `/candidate-profile` | `UpsertCandidateProfileDto` (edição parcial recomendada) |
+| `GET` | `/candidate-profile` | Perfil base |
+| `PATCH` | `/candidate-profile` | Atualizacao parcial |
 
-### Resumes (`api/src/core/resumes`)
+### Resumes
 
-| Método | Rota | Contrato |
+| Metodo | Rota | Observacao |
 |---|---|---|
-| `POST` | `/resumes` | `CreateResumeDto` (variante manual, perfil inferido pelo JWT) |
-| `GET` | `/resumes` | Lista currículos do usuário autenticado (`limit` opcional, padrão 20, máximo 50) |
-| `GET` | `/resumes/:id` | Obtém currículo por ID |
-| `PATCH` | `/resumes/:id` | `UpdateResumeDto` |
-| `POST` | `/resumes/generate` | `GenerateResumeDto` (`jobDescription` obrigatório) |
-| `POST` | `/resumes/generate-from-file` | `multipart/form-data`: `file` (PDF/DOCX) ou `rawText` + `jobDescription` + `targetLanguage` |
-| `POST` | `/renderer/resume/:id/pdf` | Gera/reaproveita PDF persistido (`templateId?`) |
-| `GET` | `/resumes/:id/download-url` | `id` = `resumeId` para baixar PDF gerado (`expiresInSeconds?`) |
+| `POST` | `/resumes` | Variante manual |
+| `GET` | `/resumes` | Lista do usuario |
+| `GET` | `/resumes/:id` | Resume por ID |
+| `PATCH` | `/resumes/:id` | Atualiza `resume.data` e invalida PDF anterior |
+| `POST` | `/resumes/generate` | Gera variante ATS a partir de profile existente |
+| `POST` | `/resumes/generate-from-file` | Fluxo unificado com arquivo ou texto |
+| `POST` | `/resumes/:id/preview-html` | HTML fiel ao renderer do PDF |
+| `POST` | `/resumes/:id/pdf` | Gera ou reaproveita PDF final |
+| `GET` | `/resumes/:id/download-url` | URL assinada para download |
 
-### Dashboard (`api/src/core/dashboard`)
+### Dashboard
 
-| Método | Rota | Contrato |
+| Metodo | Rota | Observacao |
 |---|---|---|
-| `GET` | `/dashboard` | Payload agregado por usuário autenticado |
+| `GET` | `/dashboard` | Dados agregados do usuario |
 
-## Navegação principal da documentação
+## Regras de negocio criticas
 
-Documentação canônica:
+- `credits` e o saldo oficial
+- `FREE` pode escolher `pt`, `en` e `es`
+- templates seguem restricao por plano:
+  - `FREE`: `minimalist`
+  - `CLASSIC`: `minimalist | harvard | professional`
+  - `ELITE`: `minimalist | harvard | professional | linkedin | modern`
+- preview e PDF final devem permanecer alinhados pelo renderer do backend
 
-- `README.md`
-- `api/README.md`
-- `docs/arquitetura_cv_ats_mvp.md`
-- `docs/terraform_infra.md`
-- `docs/fluxo_pratico_checagem_api_producao.md`
-- `docs/resume/src/index.ts`
+## Navegacao principal da documentacao
 
-Diretriz de navegação:
+Documentos de referencia atuais:
 
-- `docs/legacy` permanece **fora da navegação principal**, somente para histórico técnico.
-- `docs/features` permanece **fora da navegação principal**, somente para histórico de planejamento.
+- [README.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\README.md)
+- [api/README.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\api\README.md)
+- [api_reference.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\docs\api_reference.md)
+- [fluxo_completo_api_applin.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\docs\fluxo_completo_api_applin.md)
+- [land-page.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\docs\land-page.md)
+- [jornada_geracao_curriculo_applin.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\docs\jornada_geracao_curriculo_applin.md)
+- [terraform_infra.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\docs\terraform_infra.md)
+
+Diretriz:
+
+- `docs/legacy` fica fora da navegacao principal
+- `docs/features` fica fora da navegacao principal

@@ -1,37 +1,53 @@
-# Applin API — Referencia de Endpoints
+# Applin API - Referencia de Endpoints
 
-> **Base URL (dev):** `http://localhost:3000`  
-> **Swagger UI (dev):** `http://localhost:3000/api`  
-> **Versao:** 1.0  
-> **Auth padrao:** Bearer JWT nos endpoints protegidos (`Authorization: Bearer <token>`)
+> Base URL (dev): `http://localhost:3000`  
+> Swagger UI (dev): `http://localhost:3000/api`  
+> Versao de referencia desta documentacao: `2026-04-24`  
+> Auth padrao: Bearer JWT nos endpoints protegidos (`Authorization: Bearer <token>`)
+
+Este documento descreve os contratos relevantes da API do Applin no estado atual do produto, incluindo login enriquecido, geracao de curriculos ATS, preview HTML fiel ao PDF e exportacao final.
 
 ---
 
 ## Sumario
 
 | Modulo | Endpoints |
-|---|---|
-| [App](#-app) | 1 |
-| [Health](#-health) | 1 |
-| [Auth](#-auth) | 7 |
-| [Users](#-users) | 4 |
-| [Billing](#-billing) | 3 |
-| [Candidate Profile](#-candidate-profile) | 2 |
-| [Resumes](#-resumes) | 9 |
-| [Dashboard](#-dashboard) | 1 |
-| **Total** | **28** |
+|---|---:|
+| App | 1 |
+| Health | 1 |
+| Auth | 7 |
+| Users | 4 |
+| Billing | 3 |
+| Candidate Profile | 2 |
+| Resumes | 10 |
+| Dashboard | 1 |
+| **Total** | **29** |
 
 ---
 
-## 🔐 Auth
+## Convencoes Gerais
+
+- Formato padrao: `application/json`, exceto upload multipart.
+- Todos os endpoints protegidos exigem JWT valido.
+- Ownership e obrigatoria para leitura, edicao, preview, renderizacao e exclusao de curriculos.
+- O backend e a autoridade final para `credits`, `accountPlan`, ownership e permissao de template.
+- Usuarios `FREE` podem gerar curriculos em `pt`, `en` e `es`. A restricao de idioma nao existe mais.
+- Restricoes por plano continuam valendo para template de preview/renderizacao final:
+  - `FREE`: `minimalist`
+  - `CLASSIC`: `minimalist | harvard | professional`
+  - `ELITE`: `minimalist | harvard | professional | linkedin | modern`
+
+---
+
+## Auth
 
 ### `POST /auth/login`
-Autentica com e-mail/senha e retorna JWT.
+Autentica com email e senha e retorna sessao enriquecida para reduzir round trips no frontend.
 
-| | |
+| Campo | Valor |
 |---|---|
-| **Auth** | Publica |
-| **Rate limit** | 8 req / 60s |
+| Auth | Publica |
+| Rate limit | 8 req / 60s |
 
 **Body (exemplo):**
 ```json
@@ -41,17 +57,32 @@ Autentica com e-mail/senha e retorna JWT.
 }
 ```
 
+**Resposta 201 (exemplo):**
+```json
+{
+  "access_token": "jwt",
+  "user": {
+    "id": "user_123",
+    "email": "usuario@email.com",
+    "nome": "Usuario",
+    "role": "user"
+  },
+  "credits": 1,
+  "accountPlan": "FREE"
+}
+```
+
 **Respostas:** `201`, `401`
 
 ---
 
 ### `POST /auth/forgot-password`
-Recebe um e-mail e, quando elegível, dispara um e-mail transacional de recuperação.
+Recebe um email e, quando elegivel, dispara a jornada de recuperacao.
 
-| | |
+| Campo | Valor |
 |---|---|
-| **Auth** | Publica |
-| **Rate limit** | 5 req / 60s |
+| Auth | Publica |
+| Rate limit | 5 req / 60s |
 
 **Body (exemplo):**
 ```json
@@ -63,7 +94,7 @@ Recebe um e-mail e, quando elegível, dispara um e-mail transacional de recupera
 **Resposta 201 (exemplo):**
 ```json
 {
-  "message": "Se o e-mail existir, enviaremos instruções de recuperação."
+  "message": "Se o e-mail existir, enviaremos instrucoes de recuperacao."
 }
 ```
 
@@ -72,16 +103,16 @@ Recebe um e-mail e, quando elegível, dispara um e-mail transacional de recupera
 ---
 
 ### `POST /auth/reset-password`
-Recebe o token de recuperação e a nova senha local.
+Recebe o token de recuperacao e a nova senha local.
 
-| | |
+| Campo | Valor |
 |---|---|
-| **Auth** | Publica |
+| Auth | Publica |
 
 **Body (exemplo):**
 ```json
 {
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "token": "jwt_de_recuperacao",
   "novaSenha": "novaSenha123"
 }
 ```
@@ -98,29 +129,41 @@ Recebe o token de recuperação e a nova senha local.
 ---
 
 ### `GET /auth/google`
-Inicia login OAuth com Google.
+Inicia o login OAuth com Google.
 
-| | |
+| Campo | Valor |
 |---|---|
-| **Auth** | Publica (GoogleAuthGuard) |
+| Auth | Publica (GoogleAuthGuard) |
 
 ---
 
 ### `GET /auth/google/callback`
-Callback do OAuth Google; ao fim, redireciona para o front com token.
+Callback do OAuth Google. O backend autentica o usuario e devolve o token para o fluxo do frontend/BFF.
 
-| | |
+| Campo | Valor |
 |---|---|
-| **Auth** | Publica (GoogleAuthGuard) |
+| Auth | Publica (GoogleAuthGuard) |
 
 ---
 
 ### `GET /auth/me`
-Retorna usuario autenticado atual.
+Retorna o usuario autenticado atual com snapshot de saldo e plano.
 
-| | |
+| Campo | Valor |
 |---|---|
-| **Auth** | JWT obrigatorio |
+| Auth | JWT obrigatorio |
+
+**Resposta 200 (exemplo):**
+```json
+{
+  "id": "user_123",
+  "email": "usuario@email.com",
+  "nome": "Usuario",
+  "role": "user",
+  "credits": 3,
+  "accountPlan": "CLASSIC"
+}
+```
 
 **Respostas:** `200`, `401`
 
@@ -129,63 +172,64 @@ Retorna usuario autenticado atual.
 ### `POST /auth/logout`
 Invalida a sessao atual.
 
-| | |
+| Campo | Valor |
 |---|---|
-| **Auth** | JWT obrigatorio (`JwtAuthGuard`) |
+| Auth | JWT obrigatorio |
 
 Comportamento:
-- Se houver sessao via cookie HttpOnly, o backend limpa o cookie via `Set-Cookie` (expiracao/clear).
-- Se o fluxo for Bearer JWT (LocalStorage), retorna apenas `204`; a remocao do token e feita no frontend.
+- se houver sessao via cookie HttpOnly, o backend limpa o cookie
+- se o fluxo for Bearer JWT em storage do frontend, a remocao local do token continua responsabilidade do front
 
 **Respostas:** `204`, `401`
 
 ---
 
-## ⚙️ App
+## App
 
 ### `GET /app/config`
-Retorna configuracoes publicas remotas para suporte e precificacao no frontend.
+Retorna configuracoes remotas publicas para suporte e precificacao.
 
-| | |
+| Campo | Valor |
 |---|---|
-| **Auth** | Publica |
+| Auth | Publica |
 
 **Resposta 200 (exemplo):**
 ```json
 {
   "supportUrl": null,
   "billingPackages": {
-    "pack_popular": { "title": "3 Currículos Otimizados", "credits": 3, "price": 19 },
-    "pack_elite": { "title": "10 Currículos Otimizados Premium", "credits": 10, "price": 79 }
+    "pack_popular": {
+      "title": "3 Curriculos Otimizados",
+      "credits": 3,
+      "price": 19
+    },
+    "pack_elite": {
+      "title": "10 Curriculos Otimizados Premium",
+      "credits": 10,
+      "price": 79
+    }
   }
 }
 ```
-
-Campos de origem:
-- `supportUrl` -> `SUPPORT_WHATSAPP_URL`
-- `billingPackages` -> parse de `BILLING_PACKAGES_JSON`
-
-Observação:
-- `supportUrl` só é retornado quando o usuário autenticado tem `accountPlan: 'ELITE'` (token Bearer válido). Caso contrário, vem como `null`.
 
 **Respostas:** `200`, `500`
 
 ---
 
-## ❤️ Health
+## Health
 
 ### `GET /health`
 Health check publico para monitoramento do servidor e conectividade com DynamoDB.
 
-| | |
+| Campo | Valor |
 |---|---|
-| **Auth** | Publica |
+| Auth | Publica |
 
 **Resposta 200 (exemplo):**
 ```json
 {
   "status": "ok",
-  "timestamp": "2026-04-14T15:20:00.000Z",
+  "timestamp": "2026-04-24T15:20:00.000Z",
   "version": "0.1.0",
   "dynamodb": {
     "status": "up",
@@ -195,23 +239,19 @@ Health check publico para monitoramento do servidor e conectividade com DynamoDB
 }
 ```
 
-Observacoes:
-- Usa cache em memoria por curto periodo para reduzir carga no servidor caseiro.
-- Verifica conectividade com DynamoDB via operacao leve.
-
 **Respostas:** `200`
 
 ---
 
-## 👤 Users
+## Users
 
 ### `POST /users`
-Cria usuario. Pode exigir `adminToken` quando cadastro publico estiver desativado.
+Cria um usuario. Pode exigir `adminToken` quando o cadastro publico estiver desativado.
 
-| | |
+| Campo | Valor |
 |---|---|
-| **Auth** | Publica |
-| **Rate limit** | 5 req / 60s |
+| Auth | Publica |
+| Rate limit | 5 req / 60s |
 
 **Body (exemplo):**
 ```json
@@ -225,20 +265,21 @@ Cria usuario. Pode exigir `adminToken` quando cadastro publico estiver desativad
 
 **Respostas:** `201`, `403`, `409`
 
-> Novo usuario inicia com `credits: 1`.
+Observacao:
+- novo usuario inicia com `credits: 1` e `accountPlan: "FREE"`
 
 ---
 
 ### `GET /users/me/credits`
-Retorna saldo de creditos do usuario autenticado.
+Retorna o saldo de creditos e o plano atual do usuario autenticado.
 
-| | |
+| Campo | Valor |
 |---|---|
-| **Auth** | JWT obrigatorio |
+| Auth | JWT obrigatorio |
 
 **Resposta 200 (exemplo):**
 ```json
-{ 
+{
   "credits": 5,
   "accountPlan": "FREE"
 }
@@ -249,11 +290,11 @@ Retorna saldo de creditos do usuario autenticado.
 ---
 
 ### `PATCH /users/me`
-Atualiza dados do proprio usuario (nome, e-mail, senha).
+Atualiza dados do proprio usuario.
 
-| | |
+| Campo | Valor |
 |---|---|
-| **Auth** | JWT obrigatorio |
+| Auth | JWT obrigatorio |
 
 **Body (campos opcionais):**
 ```json
@@ -270,300 +311,326 @@ Atualiza dados do proprio usuario (nome, e-mail, senha).
 ---
 
 ### `GET /users`
-Lista usuarios (somente admin).
+Lista usuarios. Uso administrativo.
 
-| | |
+| Campo | Valor |
 |---|---|
-| **Auth** | JWT + role `ADMIN` |
-
-**Query params:**
-- `limit` (1..50, padrao 25)
-- `cursor` (paginacao)
+| Auth | JWT obrigatorio |
 
 **Respostas:** `200`, `401`, `403`
 
 ---
 
-## 💳 Billing
+## Candidate Profile
 
-### `GET /billing/history`
-Lista o histórico de compras de créditos do usuário autenticado.
+### `GET /candidate-profile`
+Retorna o perfil base do candidato autenticado.
 
-| | |
+| Campo | Valor |
 |---|---|
-| **Auth** | JWT obrigatorio |
+| Auth | JWT obrigatorio |
 
-**Query params:**
-- `limit` (1..50, padrao 20)
-- `cursor` (paginacao por `paymentId`)
-
-**Resposta 200 (exemplo):**
-```json
-{
-  "items": [
-    {
-      "paymentId": "pay_123456789",
-      "provider": "mercado_pago",
-      "status": "APPROVED_CREDITED",
-      "credits": 3,
-      "packageId": "pack_popular",
-      "packageTitle": "3 Currículos Otimizados",
-      "createdAt": 1713312000000,
-      "updatedAt": 1713312065000
-    }
-  ],
-  "nextCursor": null
-}
-```
-
-**Respostas:** `200`, `401`
+**Respostas:** `200`, `401`, `404`
 
 ---
 
-### `POST /billing/checkout`
-Cria preferencia de pagamento no Mercado Pago.
+### `PATCH /candidate-profile`
+Atualiza o perfil base estruturado do candidato.
 
-| | |
+| Campo | Valor |
 |---|---|
-| **Auth** | JWT obrigatorio |
+| Auth | JWT obrigatorio |
+
+**Respostas:** `200`, `400`, `401`
+
+---
+
+## Resumes
+
+### `POST /resumes`
+Cria manualmente uma variante de curriculo sem IA.
+
+| Campo | Valor |
+|---|---|
+| Auth | JWT obrigatorio |
 
 **Body (exemplo):**
 ```json
-{ "packageId": "pack_popular" }
+{
+  "candidateId": "cand_123",
+  "jobDescription": "Descricao da vaga",
+  "targetLanguage": "pt",
+  "data": {
+    "name": "Joao Silva",
+    "summary": "Resumo"
+  }
+}
+```
+
+**Respostas:** `201`, `400`, `401`
+
+---
+
+### `GET /resumes`
+Lista curriculos do usuario autenticado.
+
+| Campo | Valor |
+|---|---|
+| Auth | JWT obrigatorio |
+
+**Query params:**
+- `limit` entre `1` e `50`
+
+**Respostas:** `200`, `400`, `401`
+
+---
+
+### `GET /resumes/:id`
+Retorna um curriculo especifico.
+
+| Campo | Valor |
+|---|---|
+| Auth | JWT obrigatorio |
+
+**Respostas:** `200`, `401`, `403`, `404`
+
+---
+
+### `PATCH /resumes/:id`
+Atualiza `resume.data`. Ao persistir alteracoes de conteudo, o PDF atual e invalidado e passa a exigir nova renderizacao.
+
+| Campo | Valor |
+|---|---|
+| Auth | JWT obrigatorio |
+
+**Body (exemplo):**
+```json
+{
+  "data": {
+    "name": "Joao Silva",
+    "title": "Senior Backend Engineer",
+    "summary": "Resumo atualizado pelo usuario"
+  }
+}
+```
+
+**Respostas:** `200`, `400`, `401`, `403`, `404`
+
+---
+
+### `DELETE /resumes/:id`
+Exclui um curriculo do dashboard.
+
+| Campo | Valor |
+|---|---|
+| Auth | JWT obrigatorio |
+
+**Respostas:** `204`, `401`, `403`, `404`
+
+---
+
+### `POST /resumes/generate`
+Gera um curriculo ATS a partir de um `candidate_profile` existente.
+
+| Campo | Valor |
+|---|---|
+| Auth | JWT obrigatorio |
+| Rate limit | 3 req / 60s |
+
+**Body (exemplo):**
+```json
+{
+  "candidateId": "cand_123",
+  "jobDescription": "Descricao completa da vaga",
+  "targetLanguage": "en"
+}
 ```
 
 **Resposta 201 (exemplo):**
 ```json
 {
-  "initPoint": "https://www.mercadopago.com.br/checkout/...",
-  "preferenceId": "..."
+  "id": "resume_123",
+  "candidateId": "cand_123",
+  "jobDescription": "Descricao completa da vaga",
+  "targetLanguage": "en",
+  "data": {},
+  "pdfStatus": "not_generated"
 }
 ```
 
-**Respostas:** `201`, `400`
+**Respostas:** `201`, `400`, `401`, `402`, `404`, `429`
 
----
-
-### `POST /billing/webhook`
-Webhook publico do Mercado Pago para creditar saldo apos pagamento aprovado.
-
-| | |
-|---|---|
-| **Auth** | Publica |
-| **Headers** | `x-request-id` opcional |
-
-**Body (exemplo MP):**
-```json
-{
-  "type": "payment",
-  "data": { "id": "mp_payment_id" }
-}
-```
-
-**Resposta 200 (exemplo):**
-```json
-{ "received": true, "credited": true }
-```
-
-> Possui idempotencia para ignorar eventos duplicados (`duplicate: true`).
-
----
-
-## 📄 Candidate Profile
-
-### `GET /candidate-profile`
-Retorna perfil base do usuario autenticado.
-
-| | |
-|---|---|
-| **Auth** | JWT obrigatorio |
-
-**Respostas:** `200`, `401`
-
----
-
-### `PATCH /candidate-profile`
-Atualiza parcialmente o perfil do candidato (revisao manual).
-
-| | |
-|---|---|
-| **Auth** | JWT obrigatorio |
-
-**Body:** `UpsertCandidateProfileDto`
-
-**Respostas:** `200`, `401`
-
----
-
-## 📝 Resumes
-
-### `POST /resumes`
-Cria variante manual (sem IA) para o usuário autenticado. O perfil é inferido pelo JWT.
-
-| | |
-|---|---|
-| **Auth** | JWT obrigatorio |
-
-**Body:** `CreateResumeDto`
-
-**Respostas:** `201`, `401`
-
----
-
-### `GET /resumes`
-Lista resumes do usuário autenticado.
-
-| | |
-|---|---|
-| **Auth** | JWT obrigatorio |
-| **Query** | `limit` opcional, padrão `20`, máximo `50` |
-
-**Respostas:** `200`, `401`
-
----
-
-### `GET /resumes/:id`
-Retorna resume por ID.
-
-| | |
-|---|---|
-| **Auth** | JWT obrigatorio |
-
-**Respostas:** `200`, `403`, `404`
-
----
-
-### `PATCH /resumes/:id`
-Atualiza resume existente.
-
-| | |
-|---|---|
-| **Auth** | JWT obrigatorio |
-
-**Body:** `UpdateResumeDto`
-
-**Respostas:** `200`, `403`, `404`
-
----
-
-### `DELETE /resumes/:id`
-Remove um resume do dashboard com validacao de ownership do usuario autenticado.
-
-| | |
-|---|---|
-| **Auth** | JWT obrigatorio |
-
-**Respostas:** `204`, `403`, `404`
-
----
-
-### `POST /resumes/generate`
-Gera variante ATS com IA. Consome 1 credito.
-
-| | |
-|---|---|
-| **Auth** | JWT obrigatorio |
-| **Headers** | `x-request-id` opcional |
-| **Rate limit** | `3 req / 60s` por usuário/IP |
-
-**Body (exemplo):**
-```json
-{
-  "candidateId": "uuid",
-  "jobDescription": "Descricao da vaga...",
-  "targetLanguage": "pt"
-}
-```
-
-**Respostas:** `201`, `400`, `402`, `403`, `404`
+Observacoes:
+- consome `1` credito por geracao ATS
+- em falha apos consumo, o backend executa refund
+- `FREE` tambem pode escolher `pt`, `en` ou `es`
 
 ---
 
 ### `POST /resumes/generate-from-file`
-Fluxo unificado: recebe arquivo/texto, extrai dados via IA, atualiza `candidate_profile`, otimiza para ATS e cria resume. Consome 1 credito.
+Executa o fluxo unificado de ingestao de arquivo ou texto bruto, extracao estrutural e geracao ATS para a vaga informada.
 
-| | |
+| Campo | Valor |
 |---|---|
-| **Auth** | JWT obrigatorio |
-| **Headers** | `x-request-id` opcional |
-| **Content-Type** | `multipart/form-data` |
-| **Body** | `file` (PDF/DOCX, opcional), `rawText` (opcional), `jobDescription` (obrigatorio), `targetLanguage` (`pt\|en\|es`, obrigatorio) |
+| Auth | JWT obrigatorio |
+| Content-Type | `multipart/form-data` |
+| Rate limit | 3 req / 60s |
 
-**Respostas:** `201`, `400`, `401`, `403`, `404`
+**Campos aceitos:**
+- `file`: PDF ou DOCX
+- `rawText`: texto bruto alternativo ao arquivo
+- `jobDescription`: obrigatorio
+- `targetLanguage`: `pt | en | es`
+
+**Resposta 201 (exemplo):**
+```json
+{
+  "candidateId": "cand_123",
+  "resumeId": "resume_123",
+  "warnings": []
+}
+```
+
+**Respostas:** `201`, `400`, `401`, `402`, `413`, `429`
+
+Observacoes:
+- endpoint usado pela jornada principal em `/curriculos`
+- aceita upload ou texto bruto
+- `FREE` nao sofre mais restricao de idioma
 
 ---
-### `POST /resumes/:id/pdf`
-Gera (ou reaproveita) o PDF persistido no S3 para o resume informado.
 
-| | |
+### `POST /resumes/:id/preview-html`
+Gera HTML de preview fiel ao mesmo pipeline visual usado na geracao final do PDF.
+
+| Campo | Valor |
 |---|---|
-| **Auth** | JWT obrigatorio |
+| Auth | JWT obrigatorio |
 
 **Body (exemplo):**
 ```json
 {
-  "templateId": "harvard"
+  "templateId": "harvard",
+  "resumeData": {
+    "name": "Joao Silva",
+    "title": "Senior Backend Engineer",
+    "summary": "Resumo ajustado localmente no preview"
+  }
 }
 ```
 
-**Response (exemplo):**
+**Resposta 201 (exemplo):**
 ```json
 {
-  "resumeId": "resume-123",
-  "status": "ready",
-  "wasReused": false,
+  "resumeId": "resume_123",
   "templateId": "harvard",
-  "version": "3"
+  "html": "<!doctype html><html>...</html>"
 }
 ```
 
-Observacao:
-- regras por plano (`accountPlan`) na geração:
-- `FREE`: apenas `minimalist`.
-- `CLASSIC`: `minimalist`, `harvard`, `professional`.
-- `ELITE`: `minimalist`, `harvard`, `professional`, `linkedin`, `modern`.
-- este endpoint **nao** retorna URL de download; ele apenas garante o artefato persistido.
+**Respostas:** `201`, `400`, `401`, `403`, `404`
+
+Observacoes:
+- pode receber `resumeData` como override sem persistencia
+- usa o mesmo renderer de templates do PDF final
+- respeita ownership e permissao de template por `accountPlan`
+
+---
+
+### `POST /resumes/:id/pdf`
+Gera ou reaproveita o PDF final do curriculo.
+
+| Campo | Valor |
+|---|---|
+| Auth | JWT obrigatorio |
+| Rate limit | 5 req / 60s |
+
+**Body (exemplo):**
+```json
+{
+  "templateId": "professional"
+}
+```
+
+**Resposta 201 (exemplo):**
+```json
+{
+  "resumeId": "resume_123",
+  "status": "ready",
+  "templateId": "professional",
+  "version": "3",
+  "wasReused": false
+}
+```
 
 **Respostas:** `201`, `400`, `401`, `403`, `404`, `429`, `500`
+
+Observacoes:
+- aplica as regras de template por plano
+- o arquivo fica privado no storage
+- o download e feito em chamada separada
 
 ---
 
 ### `GET /resumes/:id/download-url`
-Gera URL assinada para download do PDF gerado de um resume.
+Gera URL assinada para download do PDF pronto.
 
-| | |
+| Campo | Valor |
 |---|---|
-| **Auth** | JWT obrigatorio |
-| **Path Param** | `id` = `resumeId` |
-| **Query (opcional)** | `expiresInSeconds` (60..3600) |
+| Auth | JWT obrigatorio |
 
-**Respostas:** `200`, `403`, `404`
+**Query params:**
+- `expiresInSeconds` opcional, entre `60` e `3600`
+
+**Resposta 200 (exemplo):**
+```json
+{
+  "url": "https://signed-url"
+}
+```
+
+**Respostas:** `200`, `400`, `401`, `403`, `404`
 
 ---
 
-## 📊 Dashboard
+## Billing
+
+### `GET /billing/history`
+Retorna o historico de compras do usuario autenticado.
+
+### `POST /billing/checkout`
+Cria a preferencia de pagamento para compra de creditos.
+
+### `POST /billing/webhook`
+Recebe confirmacoes do gateway de pagamento.
+
+Observacoes de negocio:
+- o webhook e idempotente
+- a creditação de saldo e a promocao de plano sao feitas de forma atomica
+
+---
+
+## Dashboard
 
 ### `GET /dashboard`
-Retorna payload agregado: `candidateProfile` + lista de `resumes`.
+Retorna dados agregados para o frontend, incluindo snapshot de perfil e curriculos.
 
-| | |
+| Campo | Valor |
 |---|---|
-| **Auth** | JWT obrigatorio |
+| Auth | JWT obrigatorio |
 
 **Respostas:** `200`, `401`
 
 ---
 
-## Variaveis de Ambiente Relevantes
+## Notas de Integracao para o Frontend
 
-| Variavel | Descricao |
-|---|---|
-| `ALLOW_PUBLIC_REGISTRATION` | Habilita cadastro publico sem token admin |
-| `ADMIN_REGISTRATION_SECRET` | Token para cadastro restrito |
-| `BILLING_PACKAGES_JSON` | JSON de pacotes de creditos |
-| `SUPPORT_WHATSAPP_URL` | Link publico do WhatsApp de suporte |
-| `MERCADO_PAGO_ACCESS_TOKEN` | Token Mercado Pago |
-| `AI_USE_GEMINI_EXTRACT` | Ativa extracao IA no fluxo de geracao por arquivo/texto |
-| `GOOGLE_AUTH_SUCCESS_REDIRECT_URL` | Redirect do callback Google |
-| `FRONTEND_URL` | Base de retorno do checkout/oauth |
-| `CORS_ORIGINS` | Origens permitidas |
+- A jornada principal de geracao fica em `/curriculos`.
+- `/gerar` permanece apenas como redirect de compatibilidade para `/curriculos`.
+- O frontend pode usar o payload enriquecido de `POST /auth/login` e `GET /auth/me` para hidratar `user`, `credits` e `accountPlan`.
+- O preview de alta fidelidade deve usar `POST /resumes/:id/preview-html`.
+- Antes de exportar PDF, o frontend deve:
+  1. persistir edits locais via `PATCH /resumes/:id`
+  2. revalidar creditos e plano
+  3. chamar `POST /resumes/:id/pdf`
+  4. obter a URL final via `GET /resumes/:id/download-url`
