@@ -25,6 +25,8 @@ interface AuthUserRecord {
   googleId?: string;
   avatarUrl?: string;
   role?: UserRole;
+  credits?: number;
+  accountPlan?: 'FREE' | 'CLASSIC' | 'ELITE';
 }
 
 interface PasswordResetPayload {
@@ -48,7 +50,12 @@ export class AuthService {
     private readonly mailService: MailService,
   ) { }
 
-  async login(loginDto: LoginDto): Promise<{ access_token: string }> {
+  async login(loginDto: LoginDto): Promise<{
+    access_token: string;
+    user: { id: string; email: string; nome?: string; role: UserRole };
+    credits: number;
+    accountPlan: 'FREE' | 'CLASSIC' | 'ELITE';
+  }> {
     const user = (await this.usersService.findOneByEmail(
       loginDto.email,
     )) as AuthUserRecord | undefined;
@@ -76,8 +83,19 @@ export class AuthService {
       role: user.role ?? UserRole.USER,
     };
 
+    const accessToken = this.jwtService.sign(payload);
+    const me = await this.me(user.id);
+
     return {
-      access_token: this.jwtService.sign(payload),
+      access_token: accessToken,
+      user: {
+        id: me.id,
+        email: me.email,
+        nome: me.nome,
+        role: me.role,
+      },
+      credits: me.credits,
+      accountPlan: me.accountPlan,
     };
   }
 
@@ -170,7 +188,14 @@ export class AuthService {
 
   async me(
     userId: string,
-  ): Promise<{ id: string; email: string; nome?: string; role: UserRole }> {
+  ): Promise<{
+    id: string;
+    email: string;
+    nome?: string;
+    role: UserRole;
+    credits: number;
+    accountPlan: 'FREE' | 'CLASSIC' | 'ELITE';
+  }> {
     const user = (await this.usersService.findOneById(userId)) as
       | AuthUserRecord
       | undefined;
@@ -179,11 +204,15 @@ export class AuthService {
       throw new UnauthorizedException('Usuário não encontrado');
     }
 
+    const credits = await this.usersService.getCredits(user.id);
+
     return {
       id: user.id,
       email: user.email,
       nome: user.nome,
       role: user.role ?? UserRole.USER,
+      credits: credits.credits,
+      accountPlan: credits.accountPlan,
     };
   }
 

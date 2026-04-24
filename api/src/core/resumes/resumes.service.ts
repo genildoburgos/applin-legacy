@@ -174,7 +174,6 @@ export class ResumesService {
     let enforcedResumePlan: ResumePlan = 'PREMIUM';
 
     if (accountPlan === 'FREE') {
-      enforcedLanguage = 'pt';
       enforcedResumePlan = 'FREE';
     } else if (accountPlan === 'ELITE') {
       enableAdvancedTips = true;
@@ -557,7 +556,6 @@ export class ResumesService {
       let enforcedResumePlan: ResumePlan = 'PREMIUM';
 
       if (accountPlan === 'FREE') {
-        enforcedLanguage = 'pt';
         enforcedResumePlan = 'FREE';
       } else if (accountPlan === 'ELITE') {
         enableAdvancedTips = true;
