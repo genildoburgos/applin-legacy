@@ -54,6 +54,7 @@ import { RenderResumePdfDto } from './dto/render-resume-pdf.dto';
 import { RenderResumePdfResponseDto } from './dto/render-resume-pdf-response.dto';
 import { ErrorResponseDto } from '../../common/dto/error-response.dto';
 import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-renderer.service';
+import { PreviewResumeHtmlDto } from './dto/preview-resume-html.dto';
 
 @ApiTags('resumes')
 @ApiBearerAuth('JWT')
@@ -154,6 +155,28 @@ export class ResumesController {
       resumeId,
       authUser.id,
       dto.templateId,
+    );
+  }
+
+  @Post(':id/preview-html')
+  @ApiOperation({
+    summary: 'Gerar HTML de preview fiel ao renderer de PDF',
+    description:
+      'Renderiza o template com as mesmas strategies do PDF. Pode receber override de resumeData sem persistência.',
+  })
+  @ApiParam({ name: 'id', description: 'Resume id' })
+  @ApiResponse({ status: 201, description: 'HTML de preview gerado.' })
+  async previewHtml(
+    @Req() req: Request,
+    @Param('id') resumeId: string,
+    @Body() dto: PreviewResumeHtmlDto,
+  ) {
+    const authUser = req.user as { id: string };
+    return this.pdfRendererService.previewHtmlFromResume(
+      resumeId,
+      authUser.id,
+      dto.templateId,
+      dto.resumeData,
     );
   }
 

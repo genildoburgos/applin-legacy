@@ -122,10 +122,51 @@ export class PdfRendererService {
     };
   }
 
-  private mapResumeData(resume: ResumeEntity): ResumeData {
-    const data = normalizeAtsResumeData(
-      resume.data as Record<string, unknown>,
+  async previewHtmlFromResume(
+    resumeId: string,
+    userId: string,
+    templateId?: ResumeTemplateId,
+    resumeDataOverride?: Record<string, unknown>,
+  ): Promise<{ resumeId: string; templateId: ResumeTemplateId; html: string }> {
+    const resume = await this.resumesService.findOne(resumeId);
+    const profile = await this.candidateProfilesService.getById(resume.candidateId);
+
+    if (!profile) {
+      throw new NotFoundException('Perfil de candidato não encontrado.');
+    }
+
+    if (profile.userId !== userId) {
+      throw new ForbiddenException('Você não tem permissão para visualizar este currículo.');
+    }
+
+    const user = await this.usersService.findOneById(userId);
+    const accountPlan = normalizeAccountPlan(user?.accountPlan);
+    const templateToRender = this.resolveTemplateForAccountPlan(accountPlan, templateId);
+
+    const snapshot = resumeDataOverride
+      ? normalizeAtsResumeData(resumeDataOverride)
+      : normalizeAtsResumeData(resume.data as Record<string, unknown>);
+    const rendered = this.rendererService.render(
+      this.mapResumeDataFromSnapshot(snapshot, resume.targetLanguage),
+      templateToRender,
     );
+
+    return {
+      resumeId: resume.id,
+      templateId: templateToRender,
+      html: rendered,
+    };
+  }
+
+  private mapResumeData(resume: ResumeEntity): ResumeData {
+    const data = normalizeAtsResumeData(resume.data as Record<string, unknown>);
+    return this.mapResumeDataFromSnapshot(data, resume.targetLanguage);
+  }
+
+  private mapResumeDataFromSnapshot(
+    data: Record<string, unknown>,
+    targetLanguage: ResumeEntity['targetLanguage'],
+  ): ResumeData {
     const linkedinUrl =
       this.readString(data, 'linkedin_url') || this.readString(data, 'linkedin');
     const githubUrl =
@@ -134,7 +175,7 @@ export class PdfRendererService {
       this.readString(data, 'website_url') || this.readString(data, 'portfolio');
     const phoneDisplay =
       this.readString(data, 'phone_display') || this.readString(data, 'phone');
-    const labelLang = this.resolveLabelLanguage(data, resume.targetLanguage);
+    const labelLang = this.resolveLabelLanguage(data, targetLanguage);
     return {
       name: this.readString(data, 'name'),
       title: this.readString(data, 'title'),

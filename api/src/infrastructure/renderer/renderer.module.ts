@@ -35,6 +35,6 @@ import { ResumeParserService } from './services/resume-parser.service';
         ProfessionalStrategy,
         ResumeParserService,
     ],
-    exports: [PdfRendererService, ResumeParserService, GotenbergPdfService],
+    exports: [PdfRendererService, ResumeParserService, GotenbergPdfService, TemplateRendererService],
 })
 export class RendererModule { }
