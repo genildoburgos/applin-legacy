@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Header from '@/components/layout/Header';
 import ComoFuncionaSection from '@/components/landing/ComoFuncionaSection';
 import AIEngineSection from '@/components/landing/AIEngineSection';
@@ -27,6 +27,9 @@ export default function CurriculosPage() {
   const auth = useAuthStore();
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [isAutoSaving, setIsAutoSaving] = useState(false);
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  const savePromiseRef = useRef<Promise<void> | null>(null);
 
   const canSubmit = useMemo(() => {
     const hasDocument = Boolean(flow.file) || flow.rawText.trim().length > 0;
@@ -69,6 +72,7 @@ export default function CurriculosPage() {
         resumeId,
         previewData: (resume.data ?? resume.resumeData ?? {}) as Record<string, unknown>,
       });
+      flow.setDraftFields({ inlineEdits: {} });
       flow.setShouldResumeAfterAuth(false, null);
       flow.persistDraft();
     } catch (error: unknown) {
@@ -130,19 +134,48 @@ export default function CurriculosPage() {
     flow.persistDraft();
   };
 
+  const flushInlineEdits = async () => {
+    if (!flow.resumeId || !flow.previewData) return;
+    if (Object.keys(flow.inlineEdits).length === 0) return;
+
+    if (savePromiseRef.current) {
+      await savePromiseRef.current;
+      return;
+    }
+
+    setIsAutoSaving(true);
+    const pending = (async () => {
+      try {
+        const updated = await resumesService.updateResume(flow.resumeId!, {
+          data: flow.previewData!,
+        });
+        flow.setDraftFields({
+          previewData: (updated.data ?? updated.resumeData ?? flow.previewData) as Record<string, unknown>,
+          inlineEdits: {},
+        });
+        flow.persistDraft();
+        setLastSavedAt(new Date().toISOString());
+      } catch (error: unknown) {
+        flow.setError(error instanceof Error ? error.message : 'Falha ao salvar edições.');
+      } finally {
+        setIsAutoSaving(false);
+      }
+    })();
+    savePromiseRef.current = pending;
+    await pending;
+    savePromiseRef.current = null;
+  };
+
   const handleExport = async () => {
     if (!flow.resumeId || !flow.previewData) return;
-    if (auth.credits <= 0) return;
 
     try {
       setIsExporting(true);
-      const exportTemplate = resolveExportTemplate(auth.accountPlan, flow.selectedTemplate);
-
-      if (Object.keys(flow.inlineEdits).length > 0) {
-        await resumesService.updateResume(flow.resumeId, {
-          data: flow.previewData,
-        });
-      }
+      await flushInlineEdits();
+      await auth.fetchCredits();
+      const latest = useAuthStore.getState();
+      if (latest.credits <= 0) return;
+      const exportTemplate = resolveExportTemplate(latest.accountPlan, flow.selectedTemplate);
 
       await resumesService.generatePdf(flow.resumeId, { templateId: exportTemplate });
       const download = await resumesService.getDownloadUrl(flow.resumeId);
@@ -167,6 +200,17 @@ export default function CurriculosPage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flow.isHydrated, auth.user, flow.shouldResumeAfterAuth]);
+
+  useEffect(() => {
+    if (flow.fsmState !== 'REVIEW_MODE') return;
+    if (!flow.resumeId) return;
+    if (Object.keys(flow.inlineEdits).length === 0) return;
+    const timer = window.setTimeout(() => {
+      void flushInlineEdits();
+    }, 1200);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flow.inlineEdits, flow.fsmState, flow.resumeId, flow.previewData]);
 
   const previewData = flow.previewData as FlowState['previewData'];
 
@@ -216,6 +260,7 @@ export default function CurriculosPage() {
 
           <div className="space-y-4">
             <ResumePreviewCanvas
+              resumeId={flow.resumeId}
               resumeData={previewData}
               selectedTemplate={flow.selectedTemplate}
               onTemplateChange={(template) => {
@@ -223,6 +268,9 @@ export default function CurriculosPage() {
                 flow.persistDraft();
               }}
               onApplyEdits={handleApplyEdits}
+              isSaving={isAutoSaving}
+              hasUnsavedEdits={Object.keys(flow.inlineEdits).length > 0}
+              lastSavedAt={lastSavedAt}
             />
 
             <button

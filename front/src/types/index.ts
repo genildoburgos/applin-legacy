@@ -185,6 +185,12 @@ export interface GeneratePdfResponse {
   version: string;
 }
 
+export interface ResumePreviewHtmlResponse {
+  resumeId: string;
+  templateId: 'harvard' | 'minimalist' | 'professional' | 'linkedin' | 'modern';
+  html: string;
+}
+
 export interface ResumeDownloadUrlResponse {
   url: string;
 }

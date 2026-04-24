@@ -1,7 +1,6 @@
+import { redirect } from 'next/navigation';
+
 export default function GerarPage() {
-    return (
-        <div>
-            <h1>Gerar</h1>
-        </div>
-    );
+  redirect('/curriculos');
 }
+

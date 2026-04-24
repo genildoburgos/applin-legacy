@@ -6,6 +6,8 @@ import {
   GenerateResumeDto,
   GenerateResumeFromFileDto,
   GenerateResumeFromFileResponse,
+  ResumeData,
+  ResumePreviewHtmlResponse,
   Resume,
   ResumeDownloadUrlResponse,
   UpdateResumeDto,
@@ -57,6 +59,14 @@ export const resumesService = {
 
   generatePdf: async (id: string, dto: GeneratePdfDto): Promise<GeneratePdfResponse> => {
     const { data } = await api.post<GeneratePdfResponse>(`/resumes/${id}/pdf`, dto);
+    return data;
+  },
+
+  previewHtml: async (
+    id: string,
+    dto: { templateId?: 'harvard' | 'minimalist' | 'professional' | 'linkedin' | 'modern'; resumeData?: ResumeData },
+  ): Promise<ResumePreviewHtmlResponse> => {
+    const { data } = await api.post<ResumePreviewHtmlResponse>(`/resumes/${id}/preview-html`, dto);
     return data;
   },
 
