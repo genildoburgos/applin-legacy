@@ -48,6 +48,13 @@ export interface TokenResponse {
   access_token: string;
 }
 
+export interface SessionEstablishedResponse {
+  access_token?: string;
+  user: PublicUser | null;
+  credits: number;
+  accountPlan: AccountPlan;
+}
+
 // --- Users ---
 export interface PublicUser {
   id: string;

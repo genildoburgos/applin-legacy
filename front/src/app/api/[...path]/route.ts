@@ -19,6 +19,45 @@ function setSessionCookie(response: NextResponse, token: string): void {
   });
 }
 
+async function fetchSessionSnapshot(token: string): Promise<{
+  user: Record<string, unknown>;
+  credits: number;
+  accountPlan: string;
+} | null> {
+  try {
+    const headers = {
+      authorization: `Bearer ${token}`,
+      accept: 'application/json',
+    };
+
+    const [meRes, creditsRes] = await Promise.all([
+      fetch(`${getBackendBaseUrl()}/auth/me`, { headers }),
+      fetch(`${getBackendBaseUrl()}/users/me/credits`, { headers }),
+    ]);
+
+    if (!meRes.ok || !creditsRes.ok) {
+      return null;
+    }
+
+    const user = (await meRes.json()) as Record<string, unknown>;
+    const creditsData = (await creditsRes.json()) as {
+      credits?: number;
+      accountPlan?: string;
+    };
+
+    return {
+      user,
+      credits: typeof creditsData.credits === 'number' ? creditsData.credits : 0,
+      accountPlan:
+        creditsData.accountPlan === 'CLASSIC' || creditsData.accountPlan === 'ELITE'
+          ? creditsData.accountPlan
+          : 'FREE',
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function forward(request: NextRequest, path: string[]): Promise<Response> {
   const backendPath = `/${path.join('/')}`;
   const url = new URL(`${getBackendBaseUrl()}${backendPath}`);
@@ -60,7 +99,19 @@ async function handleLogin(request: NextRequest): Promise<Response> {
   const response = NextResponse.json(data, { status: upstream.status });
 
   if (upstream.ok && typeof data.access_token === 'string') {
-    setSessionCookie(response, data.access_token);
+    const session = await fetchSessionSnapshot(data.access_token);
+    if (session) {
+      data = {
+        ...data,
+        user: session.user,
+        credits: session.credits,
+        accountPlan: session.accountPlan,
+      };
+    }
+
+    const enrichedResponse = NextResponse.json(data, { status: upstream.status });
+    setSessionCookie(enrichedResponse, String(data.access_token));
+    return enrichedResponse;
   }
 
   return response;
@@ -72,7 +123,11 @@ async function handleSession(request: NextRequest): Promise<Response> {
     return NextResponse.json({ message: 'token is required' }, { status: 400 });
   }
 
-  const response = NextResponse.json({ ok: true }, { status: 201 });
+  const session = await fetchSessionSnapshot(payload.token);
+  const response = NextResponse.json(
+    session ?? { user: null, credits: 0, accountPlan: 'FREE' },
+    { status: 201 },
+  );
   setSessionCookie(response, payload.token);
   return response;
 }

@@ -97,7 +97,7 @@ export default function Header({ variant }: { variant?: 'default' | 'cv' }) {
                             </Link>
 
                             <Link
-                                href="/gerar"
+                                href="/curriculos"
                                 className={`px-6 py-2.5 text-sm font-bold rounded-full transition-all duration-300 transform hover:scale-105 active:scale-95 ${
                                     variant === 'cv' 
                                     ? 'text-slate-900 bg-[#EAB308] hover:bg-[#FACC15] shadow-[0_0_20px_rgba(234,179,8,0.2)]' 
@@ -166,7 +166,7 @@ export default function Header({ variant }: { variant?: 'default' | 'cv' }) {
                     </Link>
 
                     <Link
-                        href="/gerar"
+                        href="/curriculos"
                         className={`mt-6 px-6 py-3 text-center font-bold rounded-lg transition-all duration-300 ${
                             variant === 'cv' 
                             ? 'text-slate-900 bg-[#EAB308] hover:bg-[#FACC15] shadow-[0_0_20px_rgba(234,179,8,0.2)]' 

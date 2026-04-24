@@ -51,7 +51,7 @@ export default function CtaFinalSection() {
 
                         {/* Action Side */}
                         <div className="flex-shrink-0 w-full md:w-auto">
-                            <Link href="/gerar" className="block w-full">
+                            <Link href="/curriculos" className="block w-full">
                                 <motion.button
                                     whileHover={{ scale: 1.05 }}
                                     whileTap={{ scale: 0.98 }}

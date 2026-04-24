@@ -22,13 +22,23 @@ export default function GoogleCallbackPage() {
       const token = params.get('token') || params.get('access_token');
 
       try {
+        const returnTo = window.localStorage.getItem('applin_auth_return_to') || '/curriculos';
+        window.localStorage.removeItem('applin_auth_return_to');
+
         if (token) {
-          await authService.establishSession(token);
+          const session = await authService.establishSession(token);
+          if (session.user) {
+            useAuthStore.getState().applySession(session);
+          } else {
+            await useAuthStore.getState().fetchMe();
+            await useAuthStore.getState().fetchCredits();
+          }
+        } else {
+          await useAuthStore.getState().fetchMe();
+          await useAuthStore.getState().fetchCredits();
         }
 
-        await useAuthStore.getState().fetchMe();
-        await useAuthStore.getState().fetchCredits();
-        router.replace('/gerar');
+        router.replace(returnTo);
       } catch {
         useAuthStore.getState().clearSession();
         router.replace('/login');

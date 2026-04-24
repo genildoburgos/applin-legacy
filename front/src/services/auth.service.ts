@@ -4,18 +4,19 @@ import {
   LoginDto,
   PublicUser,
   ResetPasswordDto,
-  TokenResponse,
+  SessionEstablishedResponse,
   MessageResponse,
 } from '../types';
 
 export const authService = {
-  login: async (dto: LoginDto): Promise<TokenResponse> => {
-    const { data } = await api.post<TokenResponse>('/auth/login', dto);
+  login: async (dto: LoginDto): Promise<SessionEstablishedResponse> => {
+    const { data } = await api.post<SessionEstablishedResponse>('/auth/login', dto);
     return data;
   },
 
-  establishSession: async (token: string): Promise<void> => {
-    await api.post('/auth/session', { token });
+  establishSession: async (token: string): Promise<SessionEstablishedResponse> => {
+    const { data } = await api.post<SessionEstablishedResponse>('/auth/session', { token });
+    return data;
   },
 
   forgotPassword: async (dto: ForgotPasswordDto): Promise<MessageResponse> => {

@@ -9,7 +9,7 @@ function SucessoContent() {
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
-      router.replace('/gerar');
+      router.replace('/curriculos');
     }, 4000);
 
     const syncSession = async () => {

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { PublicUser, LoginDto } from '../types';
+import { PublicUser, LoginDto, SessionEstablishedResponse } from '../types';
 import { authService } from '../services/auth.service';
 import { usersService } from '../services/users.service';
 
@@ -14,6 +14,7 @@ interface AuthState {
   logout: () => Promise<void>;
   fetchMe: () => Promise<void>;
   fetchCredits: () => Promise<void>;
+  applySession: (session: SessionEstablishedResponse) => void;
   clearSession: () => void;
   clearError: () => void;
 }
@@ -37,9 +38,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   login: async (dto: LoginDto) => {
     set({ isLoading: true, error: null });
     try {
-      await authService.login(dto);
-      await get().fetchMe();
-      await get().fetchCredits();
+      const session = await authService.login(dto);
+      get().applySession(session);
     } catch (error: unknown) {
       set({ error: readErrorMessage(error, 'Erro ao realizar login') });
       throw error;
@@ -79,6 +79,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       throw error;
     }
   },
+
+  applySession: (session: SessionEstablishedResponse) =>
+    set({
+      user: session.user,
+      credits: session.credits,
+      accountPlan: session.accountPlan,
+      error: null,
+    }),
 
   clearSession: () => set({ user: null, credits: 0, accountPlan: null, error: null }),
   clearError: () => set({ error: null }),
