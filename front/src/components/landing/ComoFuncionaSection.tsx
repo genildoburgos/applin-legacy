@@ -2,6 +2,7 @@
 
 import { motion, Variants } from "framer-motion";
 import { Upload, Zap, Eye } from "lucide-react";
+import BeforeAfterComparison from "./BeforeAfterComparison";
 
 const steps = [
   {
@@ -44,7 +45,7 @@ const itemVariants: Variants = {
 
 export default function ComoFuncionaSection() {
   return (
-    <section id="como-funciona" className="bg-[#0A0F14] py-24 text-white">
+    <section id="como-funciona" className="bg-[#0A0F14] py-24 text-white border-t border-slate-900/50">
       <div className="max-w-7xl mx-auto px-6 md:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <span className="text-[#EAB308] font-bold tracking-[0.2em] uppercase text-sm mb-4 block">
@@ -53,7 +54,7 @@ export default function ComoFuncionaSection() {
           <h2 className="text-3xl md:text-5xl font-bold text-white mb-4 tracking-tight">
             Do currículo genérico à vaga certa.
           </h2>
-          <p className="text-slate-400 text-lg">
+          <p className="text-slate-300 text-lg">
             Cinco minutos. Sem reescrever do zero.
           </p>
         </div>
@@ -74,7 +75,7 @@ export default function ComoFuncionaSection() {
                 key={step.number}
                 variants={itemVariants}
                 className={`relative flex flex-col rounded-sm p-8 transition-all duration-300 h-full ${isHighlighted
-                    ? "bg-[#EAB308]/[0.02] border border-[#EAB308]/30 shadow-[0_0_30px_rgba(234,179,8,0.03)]"
+                    ? "bg-[#EAB308]/[0.03] border border-[#EAB308]/30 shadow-[0_0_40px_rgba(234,179,8,0.05)]"
                     : "bg-slate-900/40 border border-slate-800"
                   }`}
               >
@@ -93,11 +94,11 @@ export default function ComoFuncionaSection() {
                   </div>
                 </div>
 
-                <h3 className="text-xl font-bold text-slate-200 mb-4 tracking-tight leading-snug">
+                <h3 className="text-xl font-bold text-white mb-4 tracking-tight leading-snug">
                   {step.title}
                 </h3>
 
-                <p className="text-slate-400 leading-relaxed text-sm flex-grow">
+                <p className="text-slate-300 leading-relaxed text-sm flex-grow">
                   {step.description}
                 </p>
 
@@ -107,7 +108,7 @@ export default function ComoFuncionaSection() {
                       key={tag}
                       className={`text-xs px-4 py-1.5 rounded-full border ${isHighlighted
                           ? "border-[#EAB308]/30 text-[#EAB308] bg-[#EAB308]/5"
-                          : "border-slate-800 text-slate-400 bg-slate-800/20"
+                          : "border-slate-800 text-slate-300 bg-slate-800/20"
                         }`}
                     >
                       {tag}
@@ -118,43 +119,6 @@ export default function ComoFuncionaSection() {
             );
           })}
         </motion.div>
-
-        {/* Antes / Depois */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.4, duration: 0.6 }}
-          className="mt-16 grid grid-cols-1 md:grid-cols-2 gap-4 max-w-5xl mx-auto"
-        >
-          {/* ANTES */}
-          <div className="border border-red-900/30 bg-red-950/20 rounded-sm p-6 md:p-8 text-left h-full">
-            <div className="text-red-500/80 text-xs font-semibold uppercase tracking-wider mb-6">
-              ANTES — currículo genérico
-            </div>
-            <ul className="space-y-4">
-              <li className="text-red-400/70 text-sm md:text-base">&quot;Profissional com experiência em TI&quot;</li>
-              <li className="text-red-400/70 text-sm md:text-base">&quot;Habilidades em sistemas e processos&quot;</li>
-              <li className="text-red-400/70 text-sm md:text-base">&quot;Trabalho bem em equipe&quot;</li>
-            </ul>
-          </div>
-
-          {/* DEPOIS */}
-          <div className="border border-green-900/40 bg-green-950/20 rounded-sm p-6 md:p-8 text-left relative overflow-hidden h-full">
-            <div className="absolute inset-0 bg-green-500/5 blur-[50px]"></div>
-            <div className="relative z-10">
-              <div className="text-green-500/90 text-xs font-semibold uppercase tracking-wider mb-6">
-                DEPOIS — otimizado para a vaga
-              </div>
-              <ul className="space-y-4 font-medium">
-                <li className="text-green-400/90 text-sm md:text-base">&quot;Engenheiro de software com 4 anos em Node.js&quot;</li>
-                <li className="text-green-400/90 text-sm md:text-base">&quot;Liderou migração de microserviços AWS reduzindo latência em 40%&quot;</li>
-                <li className="text-green-400/90 text-sm md:text-base">&quot;Colaboração ágil em squads de produto&quot;</li>
-              </ul>
-            </div>
-          </div>
-        </motion.div>
-
       </div>
     </section>
   );

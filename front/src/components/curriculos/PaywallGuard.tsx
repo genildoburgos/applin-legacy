@@ -34,21 +34,21 @@ export default function PaywallGuard({ credits, accountPlan, selectedTemplate }:
   if (!noCredits && !blockedTemplate) return null;
 
   return (
-    <section className="rounded-sm border border-amber-500/40 bg-amber-500/10 p-4">
-      <h3 className="text-sm font-semibold uppercase tracking-wider text-amber-300">Exportação bloqueada</h3>
+    <section className="rounded-sm border border-amber-200 bg-amber-50 p-4">
+      <h3 className="text-sm font-semibold uppercase tracking-wider text-amber-800">Exportação bloqueada</h3>
       {noCredits ? (
-        <p className="mt-2 text-sm text-slate-100">
+        <p className="mt-2 text-sm text-slate-700">
           Seus créditos acabaram. Recarregue para gerar o PDF final.
         </p>
       ) : null}
       {blockedTemplate ? (
-        <p className="mt-2 text-sm text-slate-100">
+        <p className="mt-2 text-sm text-slate-700">
           Seu plano atual não permite exportar no template selecionado.
         </p>
       ) : null}
       <Link
         href="/planos"
-        className="mt-3 inline-flex h-9 items-center rounded-sm bg-amber-400 px-4 text-sm font-semibold text-black hover:bg-amber-300"
+        className="mt-3 inline-flex h-9 items-center rounded-sm bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800"
       >
         Ver planos e créditos
       </Link>

@@ -44,10 +44,10 @@ const itemVariants: Variants = {
 
 export default function TestimonialsSection() {
   return (
-    <section id="depoimentos" className="bg-[#0A0F14] py-24 text-white">
+    <section id="depoimentos" className="bg-[#0A0F14] py-24 text-white border-t border-slate-800/40">
       <div className="max-w-7xl mx-auto px-6 md:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-3xl md:text-5xl font-bold mb-6 tracking-tight">
+          <h2 className="text-3xl md:text-5xl font-bold mb-6 tracking-tight text-white">
             Quem usa, <span className="text-[#EAB308]">aprova</span>
           </h2>
           <p className="text-slate-400 text-lg">
@@ -66,7 +66,7 @@ export default function TestimonialsSection() {
             <motion.div 
               key={i}
               variants={itemVariants}
-              className="bg-white/5 backdrop-blur-md border border-slate-800/50 rounded-sm p-8 flex flex-col h-full hover:border-slate-700 transition-colors duration-300"
+              className="bg-slate-900/40 border border-slate-800 rounded-sm p-8 flex flex-col h-full hover:border-slate-700 transition-colors duration-300 shadow-sm"
             >
               <div className="flex gap-1 mb-6">
                 {[...Array(5)].map((_, i) => (
@@ -74,11 +74,11 @@ export default function TestimonialsSection() {
                 ))}
               </div>
               
-              <p className="text-slate-400 text-sm leading-relaxed mb-8 flex-1 italic">
+              <p className="text-slate-300 text-sm leading-relaxed mb-8 flex-1 italic font-medium">
                 &quot;{testimonial.text}&quot;
               </p>
 
-              <div className="flex items-center gap-4 border-t border-slate-800/60 pt-6">
+              <div className="flex items-center gap-4 border-t border-slate-800 pt-6">
                 <div className="relative w-12 h-12 rounded-sm overflow-hidden bg-slate-800 border border-slate-700">
                   <img
                     src={testimonial.avatar}
@@ -88,8 +88,8 @@ export default function TestimonialsSection() {
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-white">{testimonial.name}</h4>
-                  <p className="text-[10px] text-slate-500 uppercase tracking-widest font-medium">
-                    {testimonial.role} <span className="text-slate-600 mx-1">|</span> {testimonial.company}
+                  <p className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">
+                    {testimonial.role} <span className="text-slate-700 mx-1">|</span> {testimonial.company}
                   </p>
                 </div>
               </div>

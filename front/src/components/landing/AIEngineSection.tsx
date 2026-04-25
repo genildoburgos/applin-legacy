@@ -75,10 +75,10 @@ export default function AIEngineSection() {
                 <feature.icon size={28} strokeWidth={1.5} />
               </div>
               <div>
-                <h4 className="text-slate-100 font-bold mb-2 tracking-tight">
+                <h4 className="text-white font-bold mb-2 tracking-tight">
                   {feature.title}
                 </h4>
-                <p className="text-slate-400 text-sm leading-relaxed max-w-[240px]">
+                <p className="text-slate-300 text-sm leading-relaxed max-w-[240px]">
                   {feature.description}
                 </p>
               </div>

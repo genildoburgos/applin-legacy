@@ -52,22 +52,22 @@ export default function ModelosSection() {
           <h2 className="text-3xl md:text-5xl font-bold text-white mb-6 tracking-tight">
             Modelos que abrem portas
           </h2>
-          <p className="text-slate-400 text-lg">
+          <p className="text-slate-300 text-lg">
             Templates validados por especialistas e otimizados para sistemas ATS.
           </p>
         </div>
 
         {/* Micro-benefits line */}
         <div className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8 mb-16 pt-8 border-t border-slate-800/40">
-          <span className="text-slate-500 text-xs font-medium tracking-wider uppercase flex items-center">
+          <span className="text-slate-400 text-xs font-medium tracking-wider uppercase flex items-center">
             <Check className="w-4 h-4 text-[#EAB308] mr-2" strokeWidth={3} /> Layout Harvard/LinkedIn
           </span>
           <span className="hidden md:block text-slate-800">•</span>
-          <span className="text-slate-500 text-xs font-medium tracking-wider uppercase flex items-center">
+          <span className="text-slate-400 text-xs font-medium tracking-wider uppercase flex items-center">
             <Check className="w-4 h-4 text-[#EAB308] mr-2" strokeWidth={3} /> Seções Modulares
           </span>
           <span className="hidden md:block text-slate-800">•</span>
-          <span className="text-slate-500 text-xs font-medium tracking-wider uppercase flex items-center">
+          <span className="text-slate-400 text-xs font-medium tracking-wider uppercase flex items-center">
             <Check className="w-4 h-4 text-[#EAB308] mr-2" strokeWidth={3} /> Otimização de Espaço
           </span>
         </div>

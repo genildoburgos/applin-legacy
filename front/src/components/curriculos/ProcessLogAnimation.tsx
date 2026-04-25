@@ -16,12 +16,12 @@ export default function ProcessLogAnimation({ state }: ProcessLogAnimationProps)
   }
 
   return (
-    <section className="rounded-sm border border-slate-800 bg-slate-950/70 p-5">
-      <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">Processamento</p>
+    <section className="rounded-sm border border-slate-800 bg-[#111821] p-5">
+      <p className="text-xs font-semibold uppercase tracking-wider text-[#EAB308]">Processamento</p>
       <ul className="mt-3 space-y-2">
         {LOGS.map((log) => (
           <li key={log} className="flex items-start gap-2 text-sm text-slate-300">
-            <span className="mt-1 inline-block h-2 w-2 animate-pulse rounded-full bg-amber-300" />
+            <span className="mt-1 inline-block h-2 w-2 animate-pulse rounded-full bg-[#EAB308]" />
             <span>{log}</span>
           </li>
         ))}

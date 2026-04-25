@@ -93,22 +93,22 @@ export default function ResumePreviewCanvas({
 
   if (!resumeData) {
     return (
-      <section className="rounded-sm border border-slate-800 bg-slate-950/70 p-5">
+      <section className="rounded-sm border border-slate-800 bg-[#111821] p-5">
         <p className="text-sm text-slate-400">O preview aparece apos a geracao.</p>
       </section>
     );
   }
 
   return (
-    <section className="rounded-sm border border-slate-800 bg-slate-950/70 p-5">
+    <section className="rounded-sm border border-slate-800 bg-[#111821] p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-white">Preview high-fidelity</h3>
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-100">Preview high-fidelity</h3>
         <select
           value={selectedTemplate}
           onChange={(event) =>
             onTemplateChange(event.target.value as ResumePreviewCanvasProps['selectedTemplate'])
           }
-          className="h-8 rounded-sm border border-slate-700 bg-slate-900 px-2 text-xs uppercase tracking-wider text-slate-200"
+          className="h-8 rounded-sm border border-slate-600 bg-[#0A0F14] px-2 text-xs uppercase tracking-wider text-slate-200"
         >
           <option value="harvard">Harvard</option>
           <option value="minimalist">Minimalist</option>
@@ -121,7 +121,7 @@ export default function ResumePreviewCanvas({
       <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
         <span
           className={`rounded-sm px-2 py-1 ${
-            isSaving ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-300'
+            isSaving ? 'bg-[#EAB308]/20 text-[#EAB308]' : 'bg-slate-800 text-slate-300'
           }`}
         >
           {isSaving ? 'Saving...' : hasUnsavedEdits ? 'Unsaved edits' : 'Saved'}
@@ -133,9 +133,9 @@ export default function ResumePreviewCanvas({
         ) : null}
       </div>
 
-      <div className="mb-4 overflow-hidden rounded-sm border border-slate-800 bg-slate-900">
+      <div className="mb-4 overflow-hidden rounded-sm border border-slate-200 bg-white">
         {isPreviewLoading ? (
-          <div className="flex h-[540px] items-center justify-center text-sm text-slate-400">
+          <div className="flex h-[540px] items-center justify-center text-sm text-slate-500">
             Renderizando preview...
           </div>
         ) : previewHtml ? (
@@ -146,7 +146,7 @@ export default function ResumePreviewCanvas({
             sandbox="allow-same-origin"
           />
         ) : (
-          <div className="flex h-[540px] items-center justify-center text-sm text-slate-400">
+          <div className="flex h-[540px] items-center justify-center text-sm text-slate-500">
             Preview indisponivel.
           </div>
         )}
@@ -157,23 +157,23 @@ export default function ResumePreviewCanvas({
         <Input
           value={name}
           onChange={(event) => onApplyEdits({ name: event.target.value })}
-          className="border-slate-700 bg-slate-900 text-slate-100"
+          className="border-slate-700 bg-[#0A0F14] text-slate-100"
         />
         <label className="text-xs uppercase tracking-wider text-slate-400">Titulo</label>
         <Input
           value={title}
           onChange={(event) => onApplyEdits({ title: event.target.value })}
-          className="border-slate-700 bg-slate-900 text-slate-100"
+          className="border-slate-700 bg-[#0A0F14] text-slate-100"
         />
         <label className="text-xs uppercase tracking-wider text-slate-400">Resumo</label>
         <Textarea
           value={summary}
           onChange={(event) => onApplyEdits({ summary: event.target.value })}
-          className="min-h-24 border-slate-700 bg-slate-900 text-slate-100"
+          className="min-h-24 border-slate-700 bg-[#0A0F14] text-slate-100"
         />
       </div>
 
-      <div className="mt-4 rounded-sm border border-slate-800 bg-slate-900/60 p-3">
+      <div className="mt-4 rounded-sm border border-slate-700 bg-[#0A0F14] p-3">
         <label className="text-xs uppercase tracking-wider text-slate-400">
           Edicao avancada (JSON)
         </label>
@@ -186,14 +186,13 @@ export default function ResumePreviewCanvas({
           type="button"
           onClick={applyJsonDraft}
           variant="outline"
-          className="mt-2 border-slate-700 text-slate-200 hover:bg-slate-800"
+          className="mt-2 border-slate-600 text-slate-200 hover:bg-slate-800"
         >
           Aplicar JSON no draft local
         </Button>
       </div>
 
-      {previewError ? <p className="mt-3 text-sm text-red-300">{previewError}</p> : null}
+      {previewError ? <p className="mt-3 text-sm text-red-600">{previewError}</p> : null}
     </section>
   );
 }
-

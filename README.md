@@ -17,10 +17,6 @@ Rota principal da experiencia:
 
 - `/curriculos`
 
-Observacao:
-
-- `/gerar` permanece apenas como redirect de compatibilidade
-
 ## Arquitetura de alto nivel
 
 ```text
