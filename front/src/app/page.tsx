@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import { LogoIcon } from "@/components/brand/Logo";
 import { motion } from "framer-motion";
 import { ArrowRight, Globe, Shield } from "lucide-react";
 import RootHeader from "@/components/layout/RootHeader";
@@ -67,7 +67,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className="relative h-44 w-full md:h-52 md:w-64">
-               <Image src="/applin/applin-logo-icon.png" alt="Applin" fill className="object-contain" />
+               <LogoIcon className="h-full w-full text-brand/20" />
             </div>
           </div>
         </section>

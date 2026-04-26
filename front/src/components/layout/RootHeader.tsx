@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/brand/Logo";
 
 export default function RootHeader() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -25,15 +25,7 @@ export default function RootHeader() {
                 <div className="container mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
                     <Link href="/" className="flex items-center gap-2 group" aria-label="Página inicial Applin">
-                        <div className="relative h-10 w-32">
-                            <Image
-                                src="/applin/applin-logo.png"
-                                alt="Applin Logo"
-                                fill
-                                className="object-contain object-left"
-                                priority
-                            />
-                        </div>
+                        <Logo variant="applin" className="h-10 w-32 text-foreground" />
                     </Link>
 
                     <nav className="hidden md:flex items-center gap-8" aria-label="Navegação principal">

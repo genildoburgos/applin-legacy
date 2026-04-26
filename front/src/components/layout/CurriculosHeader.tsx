@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/brand/Logo";
 
 export default function CurriculosHeader() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -30,15 +30,7 @@ export default function CurriculosHeader() {
                 <div className="container mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
                     <Link href="/curriculos" className="flex items-center gap-2 group" aria-label="Currículos Applin">
-                        <div className="relative h-10 w-48">
-                            <Image
-                                src="/applin/applin-curriculos-logo.png"
-                                alt="Applin Currículos Logo"
-                                fill
-                                className="object-contain object-left"
-                                priority
-                            />
-                        </div>
+                        <Logo variant="curriculos" className="h-10 w-48 text-foreground" />
                     </Link>
 
                     <nav className="hidden md:flex items-center gap-8" aria-label="Navegação Currículos">

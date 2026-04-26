@@ -2,9 +2,9 @@
 
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Button } from "@/components/ui/button";
+import { LogoIcon } from "@/components/brand/Logo";
 
 export default function CtaFinalSection() {
     return (
@@ -25,12 +25,7 @@ export default function CtaFinalSection() {
                             <div className="relative group">
                                 <div className="relative rounded-lg border border-border bg-muted p-4">
                                     <div className="relative w-12 h-12">
-                                        <Image
-                                            src="/applin/applin-logo-icon.png"
-                                            alt="Applin Icon"
-                                            fill
-                                            className="object-contain"
-                                        />
+                                        <LogoIcon className="h-12 w-12 text-foreground" />
                                     </div>
                                 </div>
                             </div>

@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { Logo } from "@/components/brand/Logo";
 
 export default function Footer() {
     return (
@@ -10,13 +10,7 @@ export default function Footer() {
 
                     <div className="flex flex-col space-y-6 lg:col-span-2">
                         <div className="flex items-center gap-2">
-                            <Image
-                                src="/applin/applin-logo.png"
-                                alt="Applin Logo"
-                                width={136}
-                                height={32}
-                                className="h-10 w-auto object-contain"
-                            />
+                            <Logo variant="applin" className="h-10 w-auto text-foreground" />
                         </div>
                         <p className="max-w-xs text-sm leading-relaxed">
                             Career Automation Infrastructure. Agentes de IA modulares para orquestrar sua evolução profissional.
