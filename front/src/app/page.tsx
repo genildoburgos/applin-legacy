@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight, Globe, Shield } from "lucide-react";
-import Header from "@/components/layout/Header";
+import RootHeader from "@/components/layout/RootHeader";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 
@@ -13,7 +13,7 @@ export default function HomePage() {
     <div className="min-h-screen bg-background font-sans selection:bg-brand selection:text-brand-foreground">
       <div className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(circle_at_top_right,_rgba(234,179,8,0.12),_transparent_45%)]" />
 
-      <Header />
+      <RootHeader />
 
       <main className="relative z-10 pt-32 pb-24">
         <section className="container mx-auto mb-4 max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -25,7 +25,7 @@ export default function HomePage() {
           >
             <h1 className="mb-8 pt-10 text-5xl font-semibold tracking-tight text-foreground md:text-7xl">
               Orquestre sua <br />
-              <span className="text-muted-foreground">evolução profissional.</span>
+              <span className="text-brand">evolução profissional.</span>
             </h1>
             
             <p className="mb-12 max-w-2xl text-xl font-medium leading-relaxed text-muted-foreground">
@@ -47,7 +47,7 @@ export default function HomePage() {
         </section>
 
         <section className="container mx-auto mt-24 max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="relative flex flex-col items-center justify-between gap-10 overflow-hidden rounded-xl border border-border bg-card p-8 md:flex-row md:p-12">
+          <div className="relative flex flex-col items-center justify-between gap-10 overflow-hidden rounded-xl border border-brand/30 bg-card p-8 md:flex-row md:p-12">
             <div className="pointer-events-none absolute right-[-10%] top-[-40%] h-64 w-64 rounded-full bg-brand/15 blur-3xl" />
             
             <div className="max-w-xl relative z-10">
