@@ -2,7 +2,6 @@
 
 import { motion, Variants } from "framer-motion";
 import { Upload, Zap, Eye } from "lucide-react";
-import BeforeAfterComparison from "./BeforeAfterComparison";
 
 const steps = [
   {
@@ -45,16 +44,16 @@ const itemVariants: Variants = {
 
 export default function ComoFuncionaSection() {
   return (
-    <section id="como-funciona" className="bg-[#0A0F14] py-24 text-white border-t border-slate-900/50">
-      <div className="max-w-7xl mx-auto px-6 md:px-8">
+    <section id="como-funciona" className="border-t border-border py-24">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="text-[#EAB308] font-bold tracking-[0.2em] uppercase text-sm mb-4 block">
+          <span className="mb-4 block text-sm font-semibold uppercase tracking-[0.2em] text-brand">
             COMO FUNCIONA
           </span>
-          <h2 className="text-3xl md:text-5xl font-bold text-white mb-4 tracking-tight">
+          <h2 className="mb-4 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
             Do currículo genérico à vaga certa.
           </h2>
-          <p className="text-slate-300 text-lg">
+          <p className="text-lg text-muted-foreground">
             Cinco minutos. Sem reescrever do zero.
           </p>
         </div>
@@ -74,31 +73,31 @@ export default function ComoFuncionaSection() {
               <motion.div
                 key={step.number}
                 variants={itemVariants}
-                className={`relative flex flex-col rounded-sm p-8 transition-all duration-300 h-full ${isHighlighted
-                    ? "bg-[#EAB308]/[0.03] border border-[#EAB308]/30 shadow-[0_0_40px_rgba(234,179,8,0.05)]"
-                    : "bg-slate-900/40 border border-slate-800"
+                className={`relative flex h-full flex-col rounded-lg border p-8 transition-colors duration-300 ${isHighlighted
+                    ? "border-brand/40 bg-brand/5"
+                    : "border-border bg-card"
                   }`}
               >
                 <div className="flex items-center justify-between mb-8">
-                  <span className={`text-sm font-semibold tracking-widest ${isHighlighted ? "text-[#EAB308]" : "text-[#EAB308]/60"}`}>
+                  <span className={`text-sm font-semibold tracking-widest ${isHighlighted ? "text-brand" : "text-muted-foreground"}`}>
                     {step.number}
                   </span>
                 </div>
 
                 <div className="mb-6">
-                  <div className={`w-12 h-12 rounded-sm border flex items-center justify-center transition-colors duration-300 ${isHighlighted
-                      ? "bg-[#EAB308]/10 border-[#EAB308]/40 text-[#EAB308]"
-                      : "bg-slate-800/40 border-slate-700 text-[#EAB308]"
+                  <div className={`flex h-12 w-12 items-center justify-center rounded-md border transition-colors duration-300 ${isHighlighted
+                      ? "border-brand/40 bg-brand/10 text-brand"
+                      : "border-border bg-muted text-brand"
                     }`}>
                     <Icon className="w-5 h-5" />
                   </div>
                 </div>
 
-                <h3 className="text-xl font-bold text-white mb-4 tracking-tight leading-snug">
+                <h3 className="mb-4 text-xl font-semibold leading-snug tracking-tight text-foreground">
                   {step.title}
                 </h3>
 
-                <p className="text-slate-300 leading-relaxed text-sm flex-grow">
+                <p className="flex-grow text-sm leading-relaxed text-muted-foreground">
                   {step.description}
                 </p>
 
@@ -106,9 +105,9 @@ export default function ComoFuncionaSection() {
                   {step.tags.map(tag => (
                     <span
                       key={tag}
-                      className={`text-xs px-4 py-1.5 rounded-full border ${isHighlighted
-                          ? "border-[#EAB308]/30 text-[#EAB308] bg-[#EAB308]/5"
-                          : "border-slate-800 text-slate-300 bg-slate-800/20"
+                      className={`rounded-full border px-4 py-1.5 text-xs ${isHighlighted
+                          ? "border-brand/40 bg-brand/10 text-brand"
+                          : "border-border bg-muted text-muted-foreground"
                         }`}
                     >
                       {tag}

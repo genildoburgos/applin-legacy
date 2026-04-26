@@ -19,18 +19,20 @@ function PendenteContent() {
 
 export default function PendentePage() {
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-xl flex-col items-center justify-center gap-4 px-6 text-center">
+    <div className="mx-auto flex min-h-screen w-full max-w-xl flex-col items-center justify-center px-4 sm:px-6">
       <Suspense>
         <PendenteContent />
       </Suspense>
-      <h1 className="text-3xl font-semibold">Pagamento pendente</h1>
-      <p className="text-sm text-muted-foreground">
-        O pagamento ainda está sendo confirmado. Se você pagou via Pix, isso pode levar alguns minutos.
-      </p>
-      <div className="flex gap-3">
-        <Button asChild>
-          <Link href="/planos">Voltar aos planos</Link>
-        </Button>
+      <div className="w-full space-y-4 rounded-xl border border-border bg-card p-8 text-center shadow-sm">
+        <h1 className="text-3xl font-semibold">Pagamento pendente</h1>
+        <p className="text-sm text-muted-foreground">
+          O pagamento ainda está sendo confirmado. Se você pagou via Pix, isso pode levar alguns minutos.
+        </p>
+        <div className="flex justify-center gap-3">
+          <Button asChild variant="outline">
+            <Link href="/planos">Voltar aos planos</Link>
+          </Button>
+        </div>
       </div>
     </div>
   );

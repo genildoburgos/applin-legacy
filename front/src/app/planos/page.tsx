@@ -63,7 +63,7 @@ export default function PlanosPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-6 px-6 py-12">
+    <div className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-6 px-4 py-12 sm:px-6">
       <div className="space-y-2 text-center">
         <h1 className="text-3xl font-semibold">Planos Applin</h1>
         <p className="text-sm text-muted-foreground">Escolha um plano e siga para o checkout seguro via Mercado Pago.</p>
@@ -80,10 +80,10 @@ export default function PlanosPage() {
           return (
             <div
               key={plan.id}
-              className={`flex flex-col rounded-xl border p-6 shadow-sm ${plan.highlight ? 'border-primary ring-1 ring-primary/20' : 'border-border'}`}
+              className={`flex flex-col rounded-xl border bg-card p-6 shadow-sm ${plan.highlight ? 'border-brand ring-1 ring-brand/20' : 'border-border'}`}
             >
               {plan.highlight ? (
-                <span className="mb-3 inline-flex w-fit rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
+                <span className="mb-3 inline-flex w-fit rounded-full bg-brand px-3 py-1 text-xs font-medium text-brand-foreground">
                   Mais escolhido
                 </span>
               ) : null}
@@ -102,7 +102,7 @@ export default function PlanosPage() {
               </div>
 
               <div className="mt-6">
-                <Button className="w-full" onClick={() => handleCheckout(plan.id)} disabled={Boolean(loadingPlanId)}>
+                <Button variant={plan.highlight ? "brand" : "default"} className="w-full" onClick={() => handleCheckout(plan.id)} disabled={Boolean(loadingPlanId)}>
                   {isLoading ? 'Abrindo checkout...' : 'Comprar agora'}
                 </Button>
               </div>

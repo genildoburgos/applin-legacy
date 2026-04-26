@@ -47,7 +47,7 @@ export default function PaywallGuard({ credits, accountPlan, selectedTemplate }:
         </p>
       ) : null}
       <Link
-        href="/planos"
+        href="/curriculos/planos"
         className="mt-3 inline-flex h-9 items-center rounded-sm bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800"
       >
         Ver planos e créditos

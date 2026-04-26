@@ -126,7 +126,7 @@ export default function ModelosSection() {
 
         {/* Footer Button */}
         <div className="flex justify-center">
-          <Link href="/planos" passHref>
+          <Link href="/curriculos/planos" passHref>
             <button className="px-8 py-4 border border-slate-800 hover:border-slate-600 text-slate-400 hover:text-white rounded-sm text-sm font-bold uppercase tracking-widest transition-all duration-300 flex items-center group">
               Ver todos os modelos de elite
               <span className="ml-2 group-hover:translate-x-1 transition-transform duration-300">→</span>

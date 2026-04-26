@@ -45,9 +45,9 @@ export default function FaqSection() {
   const [selectedQuestion, setSelectedQuestion] = useState("");
 
   return (
-    <div id="faq" className="bg-[#0A0F14] py-24 border-t border-slate-800/40">
-      <div className="max-w-3xl mx-auto px-6">
-        <h2 className="text-3xl md:text-5xl font-bold text-white text-center mb-12">
+    <div id="faq" className="border-t border-border py-24">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6">
+        <h2 className="mb-12 text-center text-3xl font-semibold text-foreground md:text-5xl">
           Perguntas Frequentes
         </h2>
         <div className="w-full flex flex-col">
@@ -84,21 +84,21 @@ function Question({ question, answer, selectedQuestion }: QuestionProps) {
   return (
     <Accordion.Item
       value={question}
-      className="py-5 border-b border-slate-800/60 outline-none"
+      className="border-b border-border py-5 outline-none"
     >
       <Accordion.Header className="flex">
         <Accordion.Trigger
           className="w-full flex items-center justify-between outline-none group"
         >
-          <span className={`text-left font-bold transition-colors ${isOpen ? 'text-[#EAB308]' : 'text-slate-200 group-hover:text-white'}`}>
+          <span className={`text-left font-semibold transition-colors ${isOpen ? 'text-brand' : 'text-foreground group-hover:text-brand'}`}>
             {question}
           </span>
-          <div className={`ml-4 flex-shrink-0 transition-colors ${isOpen ? 'text-[#EAB308]' : 'text-slate-400 group-hover:text-white'}`}>
+          <div className={`ml-4 flex-shrink-0 transition-colors ${isOpen ? 'text-brand' : 'text-muted-foreground group-hover:text-foreground'}`}>
             {isOpen ? <MinusIcon className="w-5 h-5" /> : <PlusIcon className="w-5 h-5" />}
           </div>
         </Accordion.Trigger>
       </Accordion.Header>
-      <Accordion.Content className="mt-3 text-slate-400 text-sm leading-relaxed outline-none font-medium">
+      <Accordion.Content className="mt-3 text-sm font-medium leading-relaxed text-muted-foreground outline-none">
         {answer}
       </Accordion.Content>
     </Accordion.Item>

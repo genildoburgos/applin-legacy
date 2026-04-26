@@ -3,27 +3,12 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-
-// Inline SVG components to avoid any lucide-react export issues
-const MenuIcon = ({ className }: { className?: string }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-        <line x1="4" x2="20" y1="12" y2="12" />
-        <line x1="4" x2="20" y1="6" y2="6" />
-        <line x1="4" x2="20" y1="18" y2="18" />
-    </svg>
-);
-
-const XIcon = ({ className }: { className?: string }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-        <path d="M18 6 6 18" />
-        <path d="m6 6 12 12" />
-    </svg>
-);
+import { Menu, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 export default function Header() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-    // Prevent scrolling when mobile menu is open
     useEffect(() => {
         if (mobileMenuOpen) {
             document.body.style.overflow = 'hidden';
@@ -39,15 +24,14 @@ export default function Header() {
     return (
         <>
             <header
-                className={`fixed top-0 w-full z-50 transition-all duration-300 backdrop-blur-md border-b bg-[#0A0F14]/80 border-slate-800/50`}
+                className="fixed top-0 z-50 w-full border-b border-border/80 bg-background/95 backdrop-blur-md"
             >
-                <div className="container mx-auto px-6 lg:px-8 max-w-7xl h-20 flex items-center justify-between">
+                <div className="container mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
-                    {/* Logo */}
                     <Link href="/" className="flex items-center gap-2 group" aria-label="Página inicial Applin">
-                        <div className="relative h-12 md:h-10 w-30 md:w-32">
+                        <div className="relative h-10 w-32">
                             <Image
-                                src="/applin/applin-logo-branco.png"
+                                src="/applin/applin-logo.png"
                                 alt="Applin Logo"
                                 fill
                                 className="object-contain object-left"
@@ -56,62 +40,53 @@ export default function Header() {
                         </div>
                     </Link>
 
-                    {/* Desktop Nav */}
                     <nav className="hidden md:flex items-center gap-8" aria-label="Navegação principal">
                         {navLinks.map((link) => (
                             <Link
                                 key={link.name}
                                 href={link.href}
-                                className={`text-sm font-medium transition-all duration-300 relative group text-slate-300 hover:text-white`}
+                                className="group relative text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
                                 aria-label={`Ir para ${link.name}`}
                             >
                                 {link.name}
-                                <span className={`absolute -bottom-1 left-0 w-0 h-0.5 transition-all duration-300 group-hover:w-full bg-[#EAB308]`}></span>
+                                <span className="absolute -bottom-1 left-0 h-0.5 w-0 bg-brand transition-all duration-300 group-hover:w-full" />
                             </Link>
                         ))}
 
-                        <div className="flex items-center gap-6 ml-2">
-                            <Link
-                                href="/curriculos"
-                                className={`px-6 py-2.5 text-sm font-bold rounded-full transition-all duration-300 transform hover:scale-105 active:scale-95 text-slate-900 bg-[#EAB308] hover:bg-[#FACC15] shadow-[0_0_20px_rgba(234,179,8,0.2)]`}
-                            >
-                                Criar Currículo
-                            </Link>
-                        </div>
+                        <Button asChild variant="brand" className="ml-2 h-10 rounded-lg px-5 font-semibold">
+                            <Link href="/curriculos">Criar Currículo</Link>
+                        </Button>
                     </nav>
 
-                    {/* Mobile Menu Button */}
                     <button
-                        className={`md:hidden p-2 transition-colors relative z-50 text-slate-300 hover:text-white`}
+                        className="relative z-50 p-2 text-muted-foreground transition-colors hover:text-foreground md:hidden"
                         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                         aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
                         aria-expanded={mobileMenuOpen}
                     >
-                        {mobileMenuOpen ? <XIcon className="w-6 h-6" /> : <MenuIcon className="w-6 h-6" />}
+                        {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
                     </button>
                 </div>
             </header>
 
-            {/* Mobile Menu Overlay */}
             <div
-                className={`fixed inset-0 z-40 bg-black/80 backdrop-blur-sm transition-opacity duration-300 md:hidden ${mobileMenuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+                className={`fixed inset-0 z-40 bg-slate-950/30 backdrop-blur-sm transition-opacity duration-300 md:hidden ${mobileMenuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
                     }`}
                 aria-hidden="true"
                 onClick={() => setMobileMenuOpen(false)}
             />
 
-            {/* Mobile Nav Drawer */}
             <div
-                className={`fixed top-0 right-0 h-full w-[80%] max-w-sm z-50 shadow-2xl transform transition-transform duration-300 ease-in-out md:hidden flex flex-col pt-24 px-6 ${
+                className={`fixed right-0 top-0 z-50 flex h-full w-[80%] max-w-sm transform flex-col border-l border-border bg-background px-6 pt-24 shadow-2xl transition-transform duration-300 ease-in-out md:hidden ${
                     mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
-                } bg-[#0A0F14]`}
+                }`}
             >
                 <div className="flex flex-col space-y-6">
                     {navLinks.map((link) => (
                         <Link
                             key={link.name}
                             href={link.href}
-                            className={`text-lg font-medium py-2 border-b transition-colors text-slate-300 hover:text-white border-slate-800/50`}
+                            className="border-b border-border py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
                             onClick={() => setMobileMenuOpen(false)}
                         >
                             {link.name}
@@ -120,19 +95,15 @@ export default function Header() {
 
                     <Link
                         href="/login"
-                        className={`text-lg font-medium py-2 border-b transition-colors text-slate-400 hover:text-white border-slate-800/50`}
+                        className="border-b border-border py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
                         onClick={() => setMobileMenuOpen(false)}
                     >
                         Entrar
                     </Link>
 
-                    <Link
-                        href="/curriculos"
-                        className={`mt-6 px-6 py-3 text-center font-bold rounded-lg transition-all duration-300 text-slate-900 bg-[#EAB308] hover:bg-[#FACC15] shadow-[0_0_20px_rgba(234,179,8,0.2)]`}
-                        onClick={() => setMobileMenuOpen(false)}
-                    >
-                        Criar Currículo Grátis
-                    </Link>
+                    <Button asChild variant="brand" className="mt-6 h-11 rounded-lg font-semibold" onClick={() => setMobileMenuOpen(false)}>
+                        <Link href="/curriculos">Criar Currículo Grátis</Link>
+                    </Button>
                 </div>
             </div>
         </>

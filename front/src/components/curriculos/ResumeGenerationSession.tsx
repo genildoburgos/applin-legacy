@@ -231,7 +231,7 @@ export default function ResumeGenerationSession() {
                 </p>
 
                 <div className="flex w-full flex-col items-center gap-6 sm:w-auto sm:flex-row">
-                  <Link href="/cadastro" className="w-full sm:w-auto">
+                  <Link href="/curriculos/cadastro" className="w-full sm:w-auto">
                     <button
                       type="button"
                       className="w-full rounded-sm bg-[#EAB308] px-10 py-5 text-sm font-bold uppercase tracking-widest text-black shadow-[0_0_20px_rgba(234,179,8,0.2)] transition-all duration-300 hover:bg-[#FACC15] hover:shadow-[0_0_35px_rgba(234,179,8,0.4)] sm:w-auto"

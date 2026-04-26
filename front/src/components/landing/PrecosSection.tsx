@@ -17,7 +17,7 @@ const plans = [
     ],
     cta: "Escolher Profissional",
     ctaStyle: "bg-slate-800 text-white hover:bg-slate-700 transition-colors",
-    href: "/cadastro?plan=professional",
+    href: "/curriculos/cadastro?plan=professional",
   },
   {
     name: "ELITE",
@@ -34,7 +34,7 @@ const plans = [
     ],
     cta: "Ser Elite Agora",
     ctaStyle: "bg-[#EAB308] text-black hover:bg-[#FACC15] transition-colors shadow-[0_10px_20px_rgba(234,179,8,0.2)]",
-    href: "/cadastro?plan=elite",
+    href: "/curriculos/cadastro?plan=elite",
   }
 ];
 
@@ -129,7 +129,7 @@ export default function PrecosSection() {
           <p className="text-slate-400 mb-6 text-sm">
             Quer testar primeiro? Gere 1 currículo gratuito no modelo minimalista com review completo.
           </p>
-          <Link href="/cadastro?plan=free" passHref>
+          <Link href="/curriculos/cadastro?plan=free" passHref>
             <button className="text-white hover:text-[#EAB308] font-bold text-xs uppercase tracking-widest transition-all duration-300 flex items-center justify-center mx-auto group">
               Gerar meu currículo grátis
               <span className="ml-2 group-hover:translate-x-1 transition-transform duration-300">→</span>

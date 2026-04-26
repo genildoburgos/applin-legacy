@@ -47,13 +47,13 @@ const itemVariants: Variants = {
 
 export default function AIEngineSection() {
   return (
-    <section className="bg-[#0A0F14] py-24 border-t border-slate-900/50">
-      <div className="max-w-7xl mx-auto px-6 md:px-8">
+    <section className="border-t border-border py-24">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-16">
-          <h2 className="text-sm font-bold tracking-[0.2em] text-[#EAB308] uppercase mb-4">
+          <h2 className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-brand">
             AI ENGINE
           </h2>
-          <h3 className="text-3xl md:text-4xl font-bold text-white tracking-tight">
+          <h3 className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
             Engenharia de precisão para sua carreira
           </h3>
         </div>
@@ -69,16 +69,16 @@ export default function AIEngineSection() {
             <motion.div 
               key={index}
               variants={itemVariants}
-              className="flex flex-col items-start space-y-4"
+              className="flex flex-col items-start space-y-4 rounded-lg border border-border bg-card p-6"
             >
-              <div className="text-[#EAB308]">
+              <div className="text-brand">
                 <feature.icon size={28} strokeWidth={1.5} />
               </div>
               <div>
-                <h4 className="text-white font-bold mb-2 tracking-tight">
+                <h4 className="mb-2 font-semibold tracking-tight text-foreground">
                   {feature.title}
                 </h4>
-                <p className="text-slate-300 text-sm leading-relaxed max-w-[240px]">
+                <p className="max-w-[240px] text-sm leading-relaxed text-muted-foreground">
                   {feature.description}
                 </p>
               </div>
