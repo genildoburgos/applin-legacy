@@ -26,8 +26,8 @@ export default function BeforeAfterComparison() {
 
           <div className="relative h-full overflow-hidden rounded-lg border border-brand/30 bg-brand/5 p-6 text-left md:p-8">
             <div className="relative z-10">
-              <div className="mb-6 text-xs font-semibold uppercase tracking-wider text-brand">
-                DEPOIS — otimizado para a vaga
+              <div className="mb-6 text-xs font-semibold uppercase tracking-wider text-emerald-600">
+                DEPOIS — otimizado para a vaga  
               </div>
               <ul className="space-y-4 font-medium">
                 <li className="text-sm text-foreground md:text-base">&quot;Engenheiro de software com 4 anos em Node.js&quot;</li>
