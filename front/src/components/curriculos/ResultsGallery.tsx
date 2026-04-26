@@ -36,18 +36,18 @@ export default function ResultsGallery({
   onExport,
 }: ResultsGalleryProps) {
   return (
-    <section className="bg-[#0A0F14] pb-20 pt-8">
-      <div className="mx-auto max-w-7xl px-6 md:px-8">
+    <section className="bg-background pb-20 pt-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-5 flex items-center justify-between gap-3">
-          <h2 className="text-lg font-bold uppercase tracking-[0.2em] text-slate-200">Results Gallery</h2>
-          <span className="text-xs uppercase tracking-[0.18em] text-slate-500">
-            {isReady ? 'Harvard preview desbloqueado' : 'Aguardando sincronização'}
+          <h2 className="text-lg font-bold uppercase tracking-[0.2em] text-foreground">Sua versão adaptada está pronta para revisão.</h2>
+          <span className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+            {isReady ? 'Preview fiel do currículo' : 'Aguardando sincronização'}
           </span>
         </div>
 
         {!isReady ? (
-          <div className="rounded-sm border border-slate-800 bg-[#111821] p-8 text-center">
-            <p className="text-sm text-slate-300">
+          <div className="rounded-xl border border-border bg-muted/30 p-8 text-center">
+            <p className="text-sm text-muted-foreground">
               Seu preview otimizado aparecerá aqui após autenticação e sincronização da vaga.
             </p>
           </div>
@@ -70,7 +70,7 @@ export default function ResultsGallery({
               type="button"
               onClick={onExport}
               disabled={!resumeId || !previewData || credits <= 0 || isExporting}
-              className="h-10 w-full rounded-sm bg-[#EAB308] px-4 text-sm font-semibold text-black transition hover:bg-[#FACC15] disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-12 w-full rounded-lg bg-brand px-4 text-sm font-bold text-brand-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isExporting ? 'Gerando PDF...' : 'Exportar PDF final'}
             </button>

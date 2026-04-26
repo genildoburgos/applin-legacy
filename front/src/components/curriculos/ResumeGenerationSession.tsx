@@ -210,9 +210,9 @@ export default function ResumeGenerationSession() {
 
   return (
     <>
-      <section className="relative overflow-hidden border-t border-slate-800/40 bg-[#0A0F14] pb-10 pt-24">
-        <div className="pointer-events-none absolute left-[-10%] top-[-15%] h-[420px] w-[420px] rounded-full bg-[#EAB308]/10 blur-[120px]" />
-        <div className="relative mx-auto max-w-7xl px-6 md:px-8">
+      <section className="relative overflow-hidden border-b border-border bg-background pb-10 pt-32">
+        <div className="pointer-events-none absolute left-[-10%] top-[-15%] h-[420px] w-[420px] rounded-full bg-brand/5 blur-[120px]" />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-start gap-12 lg:grid-cols-2">
             <div className="space-y-6">
               <motion.div
@@ -221,38 +221,29 @@ export default function ResumeGenerationSession() {
                 transition={{ duration: 0.8, ease: 'easeOut' }}
                 className="flex flex-col items-start pb-16 text-left lg:pb-24"
               >
-                <h1 className="mb-6 text-4xl font-extrabold leading-tight tracking-tight text-slate-100 md:text-5xl lg:text-6xl">
-                  O currículo estratégico para a <span className="text-[#EAB308]">vaga que você quer.</span>
+                <h1 className="mb-6 text-4xl font-semibold leading-tight tracking-tight text-foreground md:text-5xl lg:text-6xl">
+                  Transforme seu currículo antigo em uma <span className="text-brand">versão otimizada</span> para a vaga que você quer.
                 </h1>
 
-                <p className="mb-10 max-w-xl text-lg leading-relaxed text-slate-400 md:text-xl">
-                  Use o PDF ou DOCx que você já tem. O Applin usa IA para reestruturar e inserir as palavras-chave
-                  certas para a vaga que você quer.
+                <p className="mb-10 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
+                  Envie seu PDF, DOCX ou texto, cole a descrição da vaga e deixe o Applin reestruturar seu currículo com IA para destacar palavras-chave, experiências e conquistas relevantes.
                 </p>
 
                 <div className="flex w-full flex-col items-center gap-6 sm:w-auto sm:flex-row">
-                  <Link href="/curriculos/cadastro" className="w-full sm:w-auto">
-                    <button
-                      type="button"
-                      className="w-full rounded-sm bg-[#EAB308] px-10 py-5 text-sm font-bold uppercase tracking-widest text-black shadow-[0_0_20px_rgba(234,179,8,0.2)] transition-all duration-300 hover:bg-[#FACC15] hover:shadow-[0_0_35px_rgba(234,179,8,0.4)] sm:w-auto"
-                    >
-                      Otimizar meu Currículo Agora
-                    </button>
-                  </Link>
                   <Link
                     href="#como-funciona"
-                    className="flex items-center gap-2 text-sm font-medium uppercase tracking-widest text-slate-400 transition-colors duration-300 hover:text-white"
+                    className="flex items-center gap-2 text-sm font-medium uppercase tracking-widest text-muted-foreground transition-colors duration-300 hover:text-foreground"
                   >
                     Ver como funciona <span className="text-lg leading-none">↓</span>
                   </Link>
                 </div>
 
-                <div className="mt-8 flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-400">
+                <div className="mt-8 flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground">
                   <span>POWERED BY GOOGLE GEMINI</span>
-                  <span className="mx-1 font-bold text-[#EAB308]">•</span>
-                  <span>100% VALIDADO PARA ATS</span>
-                  <span className="mx-1 font-bold text-[#EAB308]">•</span>
-                  <span>ESTRUTURA DE ALTO IMPACTO</span>
+                  <span className="mx-1 font-bold text-brand">•</span>
+                  <span>OTIMIZAÇÃO ATS</span>
+                  <span className="mx-1 font-bold text-brand">•</span>
+                  <span>PREVIEW FIEL ANTES DA EXPORTAÇÃO</span>
                 </div>
               </motion.div>
             </div>
@@ -278,7 +269,7 @@ export default function ResumeGenerationSession() {
               <ProcessLogAnimation state={flow.fsmState} />
 
               {flow.error ? (
-                <p className="rounded-sm border border-red-500/40 bg-red-950/40 p-3 text-sm text-red-200">
+                <p className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
                   {flow.error}
                 </p>
               ) : null}

@@ -39,33 +39,33 @@ export default function SyncHeroForm({
   };
 
   return (
-    <section className="rounded-sm border border-slate-700 bg-[#111821] p-5 shadow-[0_20px_60px_-30px_rgba(234,179,8,0.45)] md:p-6">
+    <section className="rounded-xl border border-border bg-card p-5 shadow-sm md:p-6">
       <div className="mb-5">
-        <h2 className="text-xl font-semibold text-slate-100">Sincronize seu currículo com a vaga-alvo</h2>
-        <p className="mt-1 text-sm font-medium text-slate-400">
-          Cole a vaga, envie seu arquivo e gere uma versão otimizada para ATS em minutos.
+        <h2 className="text-xl font-semibold text-foreground">Comece pelo currículo que você já tem.</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Envie PDF, DOCX ou cole a vaga que você quer disputar para gerar uma versão adaptada.
         </p>
       </div>
 
       <div className="grid gap-4">
-        <label className="text-[11px] font-bold uppercase tracking-[0.22em] text-slate-300">
+        <label className="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
           1. Descrição ou link da vaga
         </label>
         <Textarea
           value={jobDescription}
           onChange={(event) => onJobDescriptionChange(event.target.value)}
-          className="min-h-28 border-slate-700 bg-[#0A0F14] text-slate-100 placeholder:text-slate-500"
+          className="min-h-28 border-border bg-background text-foreground placeholder:text-muted-foreground"
           placeholder="Cole aqui a descrição completa ou o link da vaga"
         />
 
-        <label className="text-[11px] font-bold uppercase tracking-[0.22em] text-slate-300">
+        <label className="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
           2. Upload do currículo (PDF/DOCX)
         </label>
         <label
-          className={`flex min-h-24 cursor-pointer items-center justify-center rounded-sm border border-dashed px-4 py-5 text-center transition ${
+          className={`flex min-h-24 cursor-pointer items-center justify-center rounded-lg border border-dashed px-4 py-5 text-center transition ${
             isDragging
-              ? 'border-[#EAB308] bg-[#EAB308]/10'
-              : 'border-slate-600 bg-[#0A0F14] hover:border-slate-400'
+              ? 'border-brand bg-brand/5'
+              : 'border-border bg-background hover:border-brand/40'
           }`}
           onDragOver={(event) => {
             event.preventDefault();
@@ -80,12 +80,12 @@ export default function SyncHeroForm({
             onChange={handleFileInput}
             className="hidden"
           />
-          <span className="text-sm text-slate-300">
+          <span className="text-sm text-muted-foreground">
             {fileName ? `Arquivo selecionado: ${fileName}` : 'Arraste e solte aqui ou clique para selecionar'}
           </span>
         </label>
 
-        <label className="text-[11px] font-bold uppercase tracking-[0.22em] text-slate-300">
+        <label className="text-[11px] font-bold uppercase tracking-[0.22em] text-muted-foreground">
           3. Idioma de saída
         </label>
         <div className="flex gap-2">
@@ -96,8 +96,8 @@ export default function SyncHeroForm({
               onClick={() => onLanguageChange(lang)}
               className={`rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-wider transition ${
                 targetLanguage === lang
-                  ? 'border-[#EAB308] bg-[#EAB308] text-black'
-                  : 'border-slate-600 bg-[#0A0F14] text-slate-300 hover:border-slate-300'
+                  ? 'border-brand bg-brand text-brand-foreground shadow-sm'
+                  : 'border-border bg-background text-muted-foreground hover:border-muted-foreground'
               }`}
             >
               {lang.toUpperCase()}
@@ -109,9 +109,9 @@ export default function SyncHeroForm({
           type="button"
           onClick={onSubmit}
           disabled={isSubmitting}
-          className="mt-2 h-11 rounded-sm bg-[#EAB308] px-4 text-sm font-extrabold tracking-wide text-black transition hover:bg-[#FACC15] disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-2 h-11 rounded-lg bg-brand px-4 text-sm font-bold tracking-wide text-brand-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isSubmitting ? 'SINCRONIZANDO...' : 'SINCRONIZAR E OTIMIZAR \u2192'}
+          {isSubmitting ? 'GERANDO...' : 'GERAR CURRÍCULO ADAPTADO \u2192'}
         </button>
       </div>
     </section>

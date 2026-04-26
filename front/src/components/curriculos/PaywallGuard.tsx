@@ -34,21 +34,24 @@ export default function PaywallGuard({ credits, accountPlan, selectedTemplate }:
   if (!noCredits && !blockedTemplate) return null;
 
   return (
-    <section className="rounded-sm border border-amber-200 bg-amber-50 p-4">
-      <h3 className="text-sm font-semibold uppercase tracking-wider text-amber-800">Exportação bloqueada</h3>
-      {noCredits ? (
-        <p className="mt-2 text-sm text-slate-700">
-          Seus créditos acabaram. Recarregue para gerar o PDF final.
+    <section className="rounded-xl border border-brand/20 bg-brand/5 p-4">
+      <h3 className="text-sm font-semibold uppercase tracking-wider text-brand">Revise antes de exportar</h3>
+      <p className="mt-2 text-sm text-foreground">
+        Você pode continuar ajustando o preview. Para gerar o PDF final, use créditos disponíveis ou escolha um plano compatível com este modelo.
+      </p>
+      {noCredits && !blockedTemplate ? (
+        <p className="mt-1 text-xs text-muted-foreground font-medium">
+          (Seus créditos acabaram)
         </p>
       ) : null}
       {blockedTemplate ? (
-        <p className="mt-2 text-sm text-slate-700">
-          Seu plano atual não permite exportar no template selecionado.
+        <p className="mt-1 text-xs text-muted-foreground font-medium">
+          (Este modelo requer um plano superior)
         </p>
       ) : null}
       <Link
         href="/curriculos/planos"
-        className="mt-3 inline-flex h-9 items-center rounded-sm bg-slate-900 px-4 text-sm font-semibold text-white hover:bg-slate-800"
+        className="mt-3 inline-flex h-9 items-center rounded-lg bg-brand px-4 text-sm font-bold text-brand-foreground hover:opacity-90 transition-opacity"
       >
         Ver planos e créditos
       </Link>
