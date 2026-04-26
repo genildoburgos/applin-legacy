@@ -46,10 +46,10 @@ function CadastroContent() {
 
             <ul className="space-y-4">
               {[
-                "Crie currículos ilimitados",
-                "Otimização ATS em tempo real",
-                "Acesso a templates exclusivos",
-                "Dicas de especialistas integradas"
+                "Adapte seu currículo para vagas específicas",
+                "Use PDF, DOCX ou texto como ponto de partida",
+                "Revise no preview antes de exportar",
+                "Use créditos conforme seu plano"
               ].map((benefit) => (
                 <li key={benefit} className="flex items-center text-lg text-muted-foreground">
                   <div className="mr-3 flex h-6 w-6 items-center justify-center rounded-full bg-brand/10">
@@ -66,7 +66,7 @@ function CadastroContent() {
             <div className="text-center md:text-left">
               <h2 className="text-2xl font-bold text-foreground">Criar sua conta</h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                Junte-se a milhares de candidatos que já estão usando a Applin.
+                Crie sua conta para salvar sua versão adaptada, revisar o preview e exportar quando estiver pronto.
               </p>
             </div>
 

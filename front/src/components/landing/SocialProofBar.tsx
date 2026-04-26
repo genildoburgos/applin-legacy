@@ -7,7 +7,7 @@ export default function SocialProofBar() {
     <div className="relative z-10 border-y border-border bg-muted/30 py-10">
       <div className="container mx-auto flex max-w-7xl flex-col items-center justify-center gap-10 px-4 sm:px-6 md:flex-row md:gap-16 lg:px-8">
         <p className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-          +1542 currículos aprovados
+          Currículos adaptados para candidaturas mais direcionadas
         </p>
         <div className="flex flex-wrap items-center justify-center gap-8 opacity-60 transition-opacity duration-300 hover:opacity-100 md:gap-14">
           <div className="relative h-6 w-20 flex-shrink-0">

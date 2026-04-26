@@ -9,7 +9,7 @@ export default function LoginPage() {
       <div className="w-full max-w-md space-y-6 rounded-xl border border-border bg-card p-8 text-center shadow-sm">
         <h1 className="text-2xl font-semibold text-foreground">Entrar na Applin</h1>
         <p className="text-sm text-muted-foreground">
-          Continue com sua conta Google para acessar geração de currículos e créditos.
+          Entre para continuar sua adaptação, revisar o preview e gerenciar seus créditos.
         </p>
         <Button asChild variant="brand" className="h-11 w-full font-semibold">
           <a href={googleLoginUrl}>Continuar com Google</a>

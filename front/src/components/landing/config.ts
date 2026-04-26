@@ -5,31 +5,31 @@ export interface FAQItem {
 
 export const faqQuestions: FAQItem[] = [
   {
-    question: "O que é a análise inicial gratuita?",
-    answer: "Você pode gerar 1 currículo gratuito no modelo Minimalista para testar o sistema. A IA trabalha normalmente com todo o seu conteúdo. Para remover a restrição e escolher modelos premium, basta assinar um dos planos.",
+    question: "O que preciso enviar para gerar meu currículo?",
+    answer: "Você precisa do seu currículo atual (em PDF, DOCX ou texto colado) e da descrição da vaga que deseja disputar. A IA usará essas duas informações para criar a versão adaptada.",
   },
   {
-    question: "A IA inventa coisas no meu currículo?",
-    answer: "Não. O Applin é um agente de otimização focado na verdade. Ele trabalha exclusivamente com os dados que você fornece, reescrevendo suas experiências reais com as palavras-chave e a estrutura exigida pelos sistemas ATS.",
+    question: "Posso editar antes de baixar?",
+    answer: "Sim. Após a IA gerar a sugestão, você tem acesso a um preview fiel onde pode revisar e editar qualquer trecho diretamente antes de usar seus créditos para exportar o PDF.",
   },
   {
-    question: "Como eu recebo meu currículo final?",
-    answer: "Seu currículo é gerado em formato PDF nativo, otimizado para ATS. Isso significa que o texto é 100% selecionável e legível por sistemas de recrutamento, diferentemente de PDFs gerados como imagem em ferramentas de design.",
+    question: "A IA inventa informações?",
+    answer: "Não. O Applin reorganiza e valoriza as informações que você já possui. Ele foca em destacar suas conquistas reais usando palavras-chave e estruturas que fazem sentido para a vaga, sem criar experiências falsas.",
   },
   {
-    question: "As versões que adquiri expiram?",
-    answer: "Não. Sua cota de currículos otimizados fica vinculada à sua conta e não possui data de expiração. Você usa quando precisar.",
+    question: "Todos os modelos estão disponíveis em qualquer plano?",
+    answer: "Não. O plano FREE libera o modelo Minimalist. O plano CLASSIC libera Minimalist, Harvard e Professional. O plano ELITE libera todos os modelos, incluindo Modern e LinkedIn.",
   },
   {
-    question: "Posso usar para vagas internacionais?",
-    answer: "Sim. A inteligência do Applin permite gerar currículos em Português, Inglês ou Espanhol (a geração em cada idioma consome uma versão da sua cota).",
+    question: "O Applin garante que vou ser chamado para entrevista?",
+    answer: "Nenhuma ferramenta pode garantir entrevistas, pois isso depende de muitos fatores externos. O que garantimos é um currículo tecnicamente superior, mais estratégico e melhor posicionado para ser lido por recrutadores e sistemas ATS.",
   },
   {
-    question: "Meus dados estão seguros?",
-    answer: "Sim. Levamos sua privacidade a sério. As informações do seu currículo e descrição das vagas são processadas com segurança e não são comercializadas ou compartilhadas com terceiros.",
+    question: "O preview é igual ao PDF final?",
+    answer: "Sim. O Applin utiliza o mesmo motor de renderização no preview e no arquivo final, garantindo que o que você vê na tela seja exatamente o que você receberá no download.",
   },
   {
-    question: "Como é feito o pagamento?",
-    answer: "O pagamento é processado via Mercado Pago de forma 100% segura. Aceitamos PIX, boleto e todos os principais cartões de crédito.",
+    question: "Os créditos expiram?",
+    answer: "Não. Seus créditos ficam vinculados à sua conta e não possuem data de expiração. Você pode usá-los no seu ritmo, conforme surgirem as oportunidades.",
   }
 ];

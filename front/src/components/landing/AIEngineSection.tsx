@@ -6,23 +6,23 @@ import { motion, Variants } from "framer-motion";
 const aiFeatures = [
   {
     icon: Scan,
-    title: "Matching de Vaga",
-    description: "Sincronize seu perfil com os requisitos reais da vaga."
+    title: "Resumo Profissional Direcionado",
+    description: "IA que reorganiza seu resumo para conectar suas experiências à vaga."
   },
   {
     icon: PenTool,
-    title: "Escrita de Impacto",
-    description: "IA que redige experiências focadas em resultados."
+    title: "Experiências com Impacto",
+    description: "Destaque suas conquistas reais de forma clara e objetiva."
   },
   {
     icon: Search,
-    title: "Otimização de Keywords",
-    description: "IA identifica e insere as habilidades que os recrutadores buscam."
+    title: "Palavras-chave Estratégicas",
+    description: "Identificação e posicionamento dos termos mais relevantes para a triagem."
   },
   {
     icon: ShieldCheck,
-    title: "Blindagem ATS",
-    description: "Estruturas rigorosamente testadas para 100% de legibilidade."
+    title: "Estrutura Legível",
+    description: "Layouts pensados para facilitar a leitura por sistemas e recrutadores."
   }
 ];
 
@@ -47,14 +47,14 @@ const itemVariants: Variants = {
 
 export default function AIEngineSection() {
   return (
-    <section className="border-t border-border py-24">
+    <section id="ats" className="border-t border-border py-24">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-16">
           <h2 className="mb-4 text-sm font-semibold uppercase tracking-[0.2em] text-brand">
-            AI ENGINE
+            Ajustes Estratégicos
           </h2>
           <h3 className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
-            Engenharia de precisão para sua carreira
+            Cada ajuste tem um objetivo: deixar sua candidatura mais clara, relevante e competitiva.
           </h3>
         </div>
 

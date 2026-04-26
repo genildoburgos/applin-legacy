@@ -6,24 +6,38 @@ import { Upload, Zap, Eye } from "lucide-react";
 const steps = [
   {
     number: "01",
-    title: "Envie o currículo que você já tem",
-    description: "Cole o PDF ou DOCX atual. Não importa o formato — a IA extrai tudo. Nada de preencher do zero.",
+    title: "Envie seu currículo atual",
+    description: "Use o PDF, DOCX ou o texto que você já tem como ponto de partida. O Applin extrai as informações essenciais para você.",
     tags: ["PDF · DOCX · texto"],
     icon: Upload,
   },
   {
     number: "02",
-    title: "Cole a vaga. A IA faz a sincronização.",
-    description: "Escolha o idioma e o modelo. O Gemini reescreve sua trajetória usando as palavras-chave exatas que o robô de triagem da empresa está programado para buscar.",
-    tags: ["IA · idioma · template"],
+    title: "Cole a descrição da vaga",
+    description: "Diga à IA qual vaga você quer disputar. É aqui que a mágica da personalização começa a acontecer.",
+    tags: ["vaga-alvo · contexto"],
     icon: Zap,
   },
   {
     number: "03",
-    title: "Revise com preview ao vivo. Baixe pronto.",
-    description: "Edite qualquer trecho diretamente no editor com preview em tempo real. Quando estiver certo, exporte em PDF ou PNG — pronto para enviar.",
-    tags: ["preview · edição · download"],
+    title: "Gere uma versão adaptada",
+    description: "O Gemini reestrutura seu currículo destacando conquistas, habilidades e palavras-chave que fazem sentido para a oportunidade.",
+    tags: ["IA · otimização · ATS"],
+    icon: Zap,
+  },
+  {
+    number: "04",
+    title: "Revise no preview fiel",
+    description: "Veja exatamente como o currículo ficará antes de baixar. Ajuste o que for necessário em tempo real.",
+    tags: ["preview · edição"],
     icon: Eye,
+  },
+  {
+    number: "05",
+    title: "Exporte quando estiver pronto",
+    description: "Gere seu PDF final usando créditos do seu plano. Seu currículo está pronto para ser enviado com muito mais confiança.",
+    tags: ["PDF · pronto"],
+    icon: Upload,
   }
 ];
 
@@ -59,7 +73,7 @@ export default function ComoFuncionaSection() {
         </div>
 
         <motion.div
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8"
+          className="flex flex-wrap justify-center gap-6 lg:gap-8"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -67,13 +81,13 @@ export default function ComoFuncionaSection() {
         >
           {steps.map((step) => {
             const Icon = step.icon;
-            const isHighlighted = step.number === "02";
+            const isHighlighted = step.number === "03"; // Highlight the AI part
 
             return (
               <motion.div
                 key={step.number}
                 variants={itemVariants}
-                className={`relative flex h-full flex-col rounded-lg border p-8 transition-colors duration-300 ${isHighlighted
+                className={`relative flex w-full md:w-[calc(33.333%-1.5rem)] lg:w-[calc(33.333%-2rem)] flex-col rounded-lg border p-8 transition-colors duration-300 ${isHighlighted
                     ? "border-brand/40 bg-brand/5"
                     : "border-border bg-card"
                   }`}

@@ -22,16 +22,16 @@ export default function HeroSection() {
             className="flex flex-col items-start pb-10 text-left"
           >
             <h1 className="mb-6 text-4xl font-semibold leading-tight tracking-tight text-foreground md:text-5xl lg:text-6xl">
-              O currículo estratégico para a <span className="text-brand">vaga que você quer.</span>
+              Transforme seu currículo antigo em uma <span className="text-brand">versão otimizada</span> para a vaga que você quer.
             </h1>
             
             <p className="mb-10 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
-              Use o PDF ou DOCx que você já tem. O Applin usa IA para reestruturar e inserir as palavras-chave certas para a vaga que você quer.
+              Envie seu PDF, DOCX ou texto, cole a descrição da vaga e deixe o Applin reestruturar seu currículo com IA para destacar palavras-chave, experiências e conquistas relevantes.
             </p>
 
             <div className="flex w-full flex-col items-center gap-4 sm:w-auto sm:flex-row">
               <Button asChild variant="brand" size="lg" className="h-12 w-full px-8 text-sm font-semibold uppercase tracking-wide sm:w-auto">
-                <Link href="/curriculos/cadastro">Otimizar Meu Currículo</Link>
+                <Link href="/curriculos">Otimizar meu currículo agora</Link>
               </Button>
               <Link href="#como-funciona" className="flex items-center gap-2 text-sm font-medium uppercase tracking-wide text-muted-foreground transition-colors duration-300 hover:text-foreground">
                 Ver como funciona <span className="text-lg leading-none">↓</span>
@@ -41,9 +41,9 @@ export default function HeroSection() {
             <div className="mt-8 flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
               <span>POWERED BY GOOGLE GEMINI</span>
               <span className="mx-1 text-brand">•</span>
-              <span>100% VALIDADO PARA ATS</span>
+              <span>OTIMIZAÇÃO ATS</span>
               <span className="mx-1 text-brand">•</span>
-              <span>ESTRUTURA DE ALTO IMPACTO</span>
+              <span>PREVIEW FIEL ANTES DA EXPORTAÇÃO</span>
             </div>
           </motion.div>
 

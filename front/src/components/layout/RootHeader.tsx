@@ -38,7 +38,7 @@ export default function RootHeader() {
                         </Link>
 
                         <Button asChild variant="brand" className="ml-2 h-10 rounded-lg px-5 font-semibold">
-                            <Link href="/curriculos">Começar Agora</Link>
+                            <Link href="/curriculos">Adaptar meu currículo</Link>
                         </Button>
                     </nav>
 
@@ -75,7 +75,7 @@ export default function RootHeader() {
                     </Link>
 
                     <Button asChild variant="brand" className="mt-6 h-11 rounded-lg font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                        <Link href="/curriculos">Começar Agora</Link>
+                        <Link href="/curriculos">Adaptar meu currículo</Link>
                     </Button>
                 </div>
             </div>

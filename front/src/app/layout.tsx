@@ -9,8 +9,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Applin",
-  description: "Currículos que passam pelo ATS.",
+  title: "Applin | Currículos Otimizados com IA",
+  description: "Currículos adaptados para vagas específicas, com IA, ATS e preview fiel.",
 };
 
 export default function RootLayout({

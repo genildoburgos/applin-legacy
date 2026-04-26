@@ -13,7 +13,7 @@ export default function Footer() {
                             <Logo variant="applin" className="h-10 w-auto text-foreground" />
                         </div>
                         <p className="max-w-xs text-sm leading-relaxed">
-                            Career Automation Infrastructure. Agentes de IA modulares para orquestrar sua evolução profissional.
+                            O Applin transforma o currículo que você já tem em versões mais claras, organizadas e adaptadas para vagas específicas.
                         </p>
 
                         <div className="pt-4 text-xs font-medium tracking-wide">

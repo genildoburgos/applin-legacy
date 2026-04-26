@@ -18,8 +18,11 @@ export default function CurriculosHeader() {
     }, [mobileMenuOpen]);
 
     const navLinks = [
-        { name: 'Modelos', href: '/curriculos/modelos' },
-        { name: 'Planos', href: '/curriculos/planos' },
+        { name: 'Como funciona', href: '/curriculos#como-funciona' },
+        { name: 'ATS', href: '/curriculos#ats' },
+        { name: 'Modelos', href: '/curriculos#modelos' },
+        { name: 'Preços', href: '/curriculos#precos' },
+        { name: 'FAQ', href: '/curriculos#faq' },
     ];
 
     return (
@@ -46,7 +49,7 @@ export default function CurriculosHeader() {
                         ))}
 
                         <Button asChild variant="brand" className="ml-2 h-10 rounded-lg px-5 font-semibold">
-                            <Link href="/curriculos/cadastro?plan=free">Começar grátis</Link>
+                            <Link href="/curriculos">Adaptar meu currículo</Link>
                         </Button>
                     </nav>
 
@@ -86,7 +89,7 @@ export default function CurriculosHeader() {
                     ))}
 
                     <Button asChild variant="brand" className="mt-6 h-11 rounded-lg font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                        <Link href="/curriculos/cadastro?plan=free">Começar grátis</Link>
+                        <Link href="/curriculos">Adaptar meu currículo</Link>
                     </Button>
                 </div>
             </div>

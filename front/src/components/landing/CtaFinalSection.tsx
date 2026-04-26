@@ -33,16 +33,19 @@ export default function CtaFinalSection() {
 
                         <div className="flex-grow max-w-xl">
                             <h2 className="mb-4 text-3xl font-semibold leading-tight tracking-tight text-foreground md:text-4xl">
-                                Otimize seu currículo para qualquer vaga em segundos.
+                                Seu próximo envio pode ser mais estratégico que o último.
                             </h2>
-                            <p className="text-lg font-medium text-muted-foreground md:text-xl">
-                                Sincronize sua trajetória com a descrição da vaga e conquiste sua próxima entrevista.
+                            <p className="mb-4 text-lg font-medium text-muted-foreground md:text-xl">
+                                Use o currículo que você já tem, cole a vaga desejada e gere uma versão mais clara, organizada e alinhada à oportunidade.
+                            </p>
+                            <p className="text-sm text-slate-500">
+                                Comece grátis. Revise antes de exportar. Use créditos apenas quando estiver pronto.
                             </p>
                         </div>
 
                         <div className="flex-shrink-0 w-full md:w-auto">
                             <Button asChild variant="brand" size="lg" className="h-12 w-full rounded-lg px-8 text-base font-semibold md:w-auto">
-                                <Link href="/curriculos">Começar Agora</Link>
+                                <Link href="/curriculos">Adaptar meu currículo agora</Link>
                             </Button>
                         </div>
 

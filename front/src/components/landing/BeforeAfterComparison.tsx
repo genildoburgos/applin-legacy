@@ -6,6 +6,15 @@ export default function BeforeAfterComparison() {
   return (
     <section className="pb-24">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <h2 className="mb-4 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
+            De currículo genérico a currículo direcionado.
+          </h2>
+          <p className="text-lg text-muted-foreground">
+            O Applin não inventa experiências. Ele reorganiza e valoriza as informações que você fornece.
+          </p>
+        </div>
+
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -18,9 +27,9 @@ export default function BeforeAfterComparison() {
               ANTES — currículo genérico
             </div>
             <ul className="space-y-4">
-              <li className="text-sm text-muted-foreground md:text-base">&quot;Profissional com experiência em TI&quot;</li>
-              <li className="text-sm text-muted-foreground md:text-base">&quot;Habilidades em sistemas e processos&quot;</li>
-              <li className="text-sm text-muted-foreground md:text-base">&quot;Trabalho bem em equipe&quot;</li>
+              <li className="text-sm text-muted-foreground md:text-base">&quot;Responsável por campanhas digitais&quot;</li>
+              <li className="text-sm text-muted-foreground md:text-base">&quot;Criação de relatórios&quot;</li>
+              <li className="text-sm text-muted-foreground md:text-base">&quot;Apoio ao time comercial&quot;</li>
             </ul>
           </div>
 
@@ -30,9 +39,9 @@ export default function BeforeAfterComparison() {
                 DEPOIS — otimizado para a vaga  
               </div>
               <ul className="space-y-4 font-medium">
-                <li className="text-sm text-foreground md:text-base">&quot;Engenheiro de software com 4 anos em Node.js&quot;</li>
-                <li className="text-sm text-foreground md:text-base">&quot;Liderou migração de microserviços AWS reduzindo latência em 40%&quot;</li>
-                <li className="text-sm text-foreground md:text-base">&quot;Colaboração ágil em squads de produto&quot;</li>
+                <li className="text-sm text-foreground md:text-base">&quot;Planejou campanhas digitais alinhadas a metas de aquisição e conversão&quot;</li>
+                <li className="text-sm text-foreground md:text-base">&quot;Monitorou indicadores para apoiar decisões de marketing e vendas&quot;</li>
+                <li className="text-sm text-foreground md:text-base">&quot;Estruturou relatórios com foco em resultados, canais e oportunidades de melhoria&quot;</li>
               </ul>
             </div>
           </div>

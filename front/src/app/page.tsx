@@ -24,23 +24,22 @@ export default function HomePage() {
             className="max-w-3xl"
           >
             <h1 className="mb-8 pt-10 text-5xl font-semibold tracking-tight text-foreground md:text-7xl">
-              Orquestre sua <br />
-              <span className="text-brand">evolução profissional.</span>
+              Transforme seu currículo antigo em uma <br />
+              <span className="text-brand">versão otimizada</span> para a vaga que você quer.
             </h1>
             
             <p className="mb-12 max-w-2xl text-xl font-medium leading-relaxed text-muted-foreground">
-              Agentes de IA modulares projetados para engenharia de carreira, 
-              otimização estratégica e inteligência de mercado.
+              Envie seu PDF, DOCX ou texto, cole a descrição da vaga e deixe o Applin adaptar seu currículo com IA para destacar experiências, conquistas e palavras-chave relevantes.
             </p>
 
             <div className="mb-14 flex flex-wrap gap-4">
               <Button asChild variant="brand" size="lg" className="h-12 rounded-lg px-8 font-semibold">
                 <Link href="/curriculos" className="inline-flex items-center gap-2">
-                  Começar agora <ArrowRight size={18} />
+                  Adaptar meu currículo <ArrowRight size={18} />
                 </Link>
               </Button>
               <Button asChild variant="outline" size="lg" className="h-12 rounded-lg px-8 font-semibold">
-                <Link href="/documentacao">Documentação</Link>
+                <Link href="/curriculos#como-funciona">Ver como funciona</Link>
               </Button>
             </div>
           </motion.div>
@@ -51,18 +50,16 @@ export default function HomePage() {
             <div className="pointer-events-none absolute right-[-10%] top-[-40%] h-64 w-64 rounded-full bg-brand/15 blur-3xl" />
             
             <div className="max-w-xl relative z-10">
-              <h2 className="mb-4 text-2xl font-semibold text-foreground">Arquitetura de Próxima Geração</h2>
+              <h2 className="mb-4 text-2xl font-semibold text-foreground">Do currículo genérico a uma candidatura mais direcionada.</h2>
               <p className="mb-6 font-medium leading-relaxed text-muted-foreground">
-                Nossa infraestrutura utiliza modelos de linguagem de ponta e heurísticas customizadas 
-                para garantir que sua representação profissional seja tecnicamente impecável e 
-                estrategicamente posicionada.
+                O Applin cruza seu currículo com a descrição da vaga para reorganizar resumo, experiências e habilidades com foco em clareza, ATS e leitura por recrutadores.
               </p>
               <div className="flex items-center gap-6">
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                  <Globe size={14} /> Global Availability
+                  <Globe size={14} /> Foco em Resultados
                 </div>
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                  <Shield size={14} /> Enterprise Security
+                  <Shield size={14} /> Privacidade Garantida
                 </div>
               </div>
             </div>

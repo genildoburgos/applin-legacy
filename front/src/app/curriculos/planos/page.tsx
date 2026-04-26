@@ -13,26 +13,26 @@ const plans = [
     title: 'FREE',
     price: 0,
     credits: 1,
-    description: 'Experimente a plataforma e crie seu primeiro currículo.',
+    description: 'Para testar a adaptação com seu currículo real.',
     features: [
-      '1 currículo gratuito',
-      'Modelo básico profissional',
-      'Editor manual intuitivo',
-      'Download em PDF',
+      '1 crédito de exportação',
+      'Template Minimalist',
+      'Adaptação para uma vaga específica',
+      'Preview antes de exportar',
     ],
     highlight: false,
   },
   {
-    id: 'POPULAR',
-    title: 'POPULAR',
-    price: 19,
+    id: 'CLASSIC',
+    title: 'CLASSIC',
+    price: 29,
     credits: 3,
-    description: 'A escolha ideal para quem busca recolocação rápida.',
+    description: 'Para quem quer se candidatar com mais consistência.',
     features: [
-      '3 currículos com IA',
-      'Modelos profissionais variados',
-      'Otimização para sistemas ATS',
-      'Sugestões de palavras-chave',
+      '3 créditos de exportação',
+      'Minimalist, Harvard e Professional',
+      'Versões para diferentes vagas',
+      'Preview e edição antes do PDF',
       'Suporte via chat',
     ],
     highlight: true,
@@ -42,14 +42,13 @@ const plans = [
     title: 'ELITE',
     price: 49,
     credits: 7,
-    description: 'Solução completa para profissionais de alto nível.',
+    description: 'Para quem quer mais modelos, volume e flexibilidade.',
     features: [
-      '7 currículos otimizados',
-      'Acesso a todos os modelos',
-      'Análise de IA avançada',
-      'Palavras-chave personalizadas',
+      '7 créditos de exportação',
+      'Todos os modelos (Modern e LinkedIn)',
+      'Mais liberdade para criar versões por vaga',
+      'Ideal para candidaturas frequentes',
       'Suporte prioritário',
-      'Dicas de entrevista',
     ],
     highlight: false,
   }
@@ -68,11 +67,10 @@ export default function PlanosPage() {
               Preços Transparentes
             </Badge>
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-6">
-              Escolha o plano ideal para sua <span className="text-brand">carreira</span>
+              Escolha como quer <span className="text-brand">evoluir</span> suas candidaturas.
             </h1>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Selecione a melhor opção para gerar currículos otimizados e aumentar suas chances 
-              de aprovação em processos seletivos.
+              Use créditos para gerar e exportar versões adaptadas do seu currículo para vagas específicas, com preview antes do PDF final.
             </p>
           </div>
 
@@ -151,12 +149,12 @@ export default function PlanosPage() {
           </div>
           {/* CTA Section */}
           <div className="mt-20 text-center bg-brand/5 rounded-3xl p-8 md:p-12 border border-brand/10">
-            <h2 className="text-2xl md:text-3xl font-bold mb-4">Pronto para transformar sua carreira?</h2>
+            <h2 className="text-2xl md:text-3xl font-bold mb-4">Pronto para adaptar seu currículo para uma vaga real?</h2>
             <p className="text-muted-foreground mb-8 max-w-xl mx-auto">
-              Comece agora mesmo a criar seu currículo otimizado e destaque-se no mercado de trabalho.
+              Comece com o currículo que você já tem, revise o resultado e exporte quando estiver pronto.
             </p>
             <Button asChild size="lg" className="h-14 px-8 text-lg font-bold shadow-lg shadow-brand/20">
-              <a href="/curriculos/cadastro">Criar meu currículo agora</a>
+              <a href="/curriculos">Adaptar meu currículo agora</a>
             </Button>
           </div>
         </div>

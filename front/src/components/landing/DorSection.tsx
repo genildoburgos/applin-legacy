@@ -1,86 +1,66 @@
-import Image from "next/image";
+"use client";
+
+import { motion } from "framer-motion";
+import { XCircle, AlertCircle, Search } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+
+const pains = [
+  {
+    icon: XCircle,
+    title: "Currículo genérico",
+    description: "Você usa o mesmo arquivo para todas as vagas, sem destacar o que realmente importa para cada recrutador."
+  },
+  {
+    icon: AlertCircle,
+    title: "Conquistas escondidas",
+    description: "Suas experiências reais ficam perdidas em blocos de texto que não comunicam seu valor estratégico."
+  },
+  {
+    icon: Search,
+    title: "Falha na triagem",
+    description: "Os sistemas ATS e recrutadores não encontram as palavras-chave certas e descartam seu perfil em segundos."
+  }
+];
 
 export default function DorSection() {
   return (
-    <div
-      id="vantagens"
-      className="max-w-[90%] md:max-w-[1200px] mx-auto pt-10 md:pt-0"
-    >
-      <div className="relative text-center mt-10 w-full md:w-[800px] mx-auto">
-        <h2 className="block md:hidden relative text-3xl md:text-4xl font-medium mb-4">
-          Eles &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; descobriram o
-          poder das <br className="hidden md:block" />
-          métricas mais importantes em um só lugar
-          <div className="absolute left-[20.5%] -top-[12%] w-[70px] h-[70px] md:left-[18.7%] md:-top-[46.5%] md:w-[120px] md:h-[120px]">
-            <Image
-              src="/landing-page/people-in-text.svg"
-              fill
-              alt="People smilling"
-              className="object-contain object-center"
-            />
-          </div>
-        </h2>
-        <h2 className="hidden md:block relative text-3xl md:text-4xl font-medium mb-4">
-          Eles
-          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-          descobriram o poder das <br className="hidden md:block" />
-          métricas mais importantes em um só lugar
-          <div className="absolute left-[20.5%] -top-[12%] w-[70px] h-[70px] md:left-[20%] md:-top-[46.5%] md:w-[120px] md:h-[120px]">
-            <Image
-              src="/landing-page/people-in-text.svg"
-              fill
-              alt="People smilling"
-              className="object-contain object-center"
-            />
-          </div>
-        </h2>
-        <p>
-          Não basta apenas ter dados disponíveis no Bling, é preciso saber como
-          tratá-los e <br className="hidden md:block" />
-          transformá-los em informação útil e é aí que o Template pode te ajudar
-        </p>
-      </div>
-      <div className="flex flex-col md:flex-row justify-center gap-6 h-[750px] md:h-[450px] mt-12">
-        <div className="relative w-full h-full bg-[#08C07B] rounded-[25px] md:rounded-[50px] text-white p-5 md:p-10 overflow-hidden">
-          <h3 className="text-xl md:text-3xl mb-4">
-            Feito para todo tipo de <br className="hidden md:block" />
-            e-commerce que usa o Bling
-          </h3>
-          <p>
-            Somos uma ferramenta indispensável para você que usa o{" "}
-            <br className="hidden md:block" />
-            Bling e quer entender melhor seus números e negócio
+    <section className="py-24 border-t border-border bg-muted/20">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <h2 className="mb-4 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
+            Enviando currículos e recebendo silêncio?
+          </h2>
+          <p className="text-lg text-muted-foreground">
+            O problema pode estar na forma como sua experiência aparece para as empresas.
           </p>
-          <div className="absolute right-0 left-0 -bottom-3 mx-auto w-[90%] md:w-[80%] h-[50%] md:h-[55%]">
-            <Image
-              src="/landing-page/note-bling.png"
-              fill
-              alt="Imagem do Bling ERP"
-              className="object-contain object-center"
-              quality={100}
-            />
-          </div>
         </div>
-        <div className="relative w-full h-full bg-[#F5F5F5] rounded-[25px] md:rounded-[50px] p-5 md:p-10 overflow-hidden">
-          <h3 className="text-xl md:text-3xl font-medium mb-4">
-            Integre ao Bling com <br className="hidden md:block" />
-            poucos cliques
-          </h3>
-          <p>
-            Veja como é fácil: Você conecta sua conta Bling, integra e já{" "}
-            <br className="hidden md:block" />
-            consegue construir um dashboard completo em segundos
-          </p>
-          <div className="absolute right-0 left-0 -bottom-4 mx-auto w-[90%] md:w-[80%] h-[50%] md:h-[55%]">
-            <Image
-              src="/landing-page/note-cel.png"
-              fill
-              alt="Imagem do dashboard"
-              className="object-contain object-center"
-            />
-          </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+          {pains.map((pain, index) => (
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.1 }}
+              className="flex flex-col p-8 rounded-xl border border-border bg-card shadow-sm hover:shadow-md transition-shadow"
+            >
+              <div className="mb-6 h-12 w-12 flex items-center justify-center rounded-lg bg-destructive/10 text-destructive">
+                <pain.icon size={24} />
+              </div>
+              <h3 className="mb-3 text-xl font-semibold text-foreground">{pain.title}</h3>
+              <p className="text-muted-foreground leading-relaxed">{pain.description}</p>
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="flex justify-center">
+          <Button asChild variant="brand" size="lg" className="h-12 rounded-lg px-8 font-semibold">
+            <Link href="/curriculos">Adaptar meu currículo para uma vaga</Link>
+          </Button>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

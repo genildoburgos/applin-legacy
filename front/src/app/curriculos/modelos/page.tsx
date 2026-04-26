@@ -11,39 +11,39 @@ import Footer from "@/components/layout/Footer";
 
 const modelos = [
   {
-    id: "tech-innovator",
-    name: "Tech Innovator",
-    image: "/modelos/moderno_page-0001.jpg",
-    badge: "Otimizado para ATS",
+    id: "minimalist",
+    name: "Minimalist",
+    image: "/modelos/minimalista_page-0001.jpg",
+    badge: "Disponível no Free",
     isElite: false,
   },
   {
-    id: "executive-gold",
-    name: "Executive Gold",
+    id: "harvard",
+    name: "Harvard",
     image: "/modelos/havard_page-0001.jpg",
-    badge: "RECOMENDADO",
+    badge: "Clássico",
+    isElite: false,
+  },
+  {
+    id: "professional",
+    name: "Professional",
+    image: "/modelos/profissional_page-0001.jpg",
+    badge: "Corporativo",
+    isElite: false,
+  },
+  {
+    id: "modern",
+    name: "Modern",
+    image: "/modelos/moderno_page-0001.jpg",
+    badge: "Moderno",
     isElite: true,
   },
   {
-    id: "classic-corporate",
-    name: "Classic Corporate",
-    image: "/modelos/profissional_page-0001.jpg",
-    badge: "Ideal para Sênior",
-    isElite: false,
-  },
-  {
-    id: "minimalist-pro",
-    name: "Minimalist Pro",
-    image: "/modelos/minimalista_page-0001.jpg",
-    badge: "Clean & Moderno",
-    isElite: false,
-  },
-  {
-    id: "linkedin-master",
-    name: "LinkedIn Master",
+    id: "linkedin",
+    name: "LinkedIn",
     image: "/modelos/linkedin_page-0001.jpg",
     badge: "Padrão LinkedIn",
-    isElite: false,
+    isElite: true,
   }
 ];
 
@@ -72,14 +72,13 @@ export default function ModelosPage() {
         <section className="container mx-auto px-4 mb-16 text-center">
           <div className="max-w-3xl mx-auto">
             <Badge variant="outline" className="mb-4 border-brand/20 text-brand bg-brand/5 px-3 py-1">
-              Templates de Elite
+              Modelos Profissionais
             </Badge>
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-6">
-              Modelos que abrem <span className="text-brand">portas</span>
+              Modelos profissionais para destacar o <span className="text-brand">conteúdo certo.</span>
             </h1>
             <p className="text-lg text-muted-foreground mb-8">
-              Nossos templates são validados por especialistas de recrutamento e otimizados 
-              para passar em qualquer sistema ATS (Applicant Tracking System).
+              Templates limpos e organizados para facilitar a leitura por recrutadores e sistemas ATS, com preview antes da exportação.
             </p>
             
             <div className="flex flex-wrap items-center justify-center gap-6 py-6 border-y border-border/50">
@@ -127,7 +126,7 @@ export default function ModelosPage() {
                   {/* Overlay CTA on Hover */}
                   <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
                     <Button asChild variant="brand" className="font-bold uppercase tracking-wider translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
-                      <Link href={`/curriculos/cadastro?template=${modelo.id}`}>
+                      <Link href={`/curriculos`}>
                         Começar com este
                       </Link>
                     </Button>
@@ -158,10 +157,10 @@ export default function ModelosPage() {
               </div>
               <h3 className="text-xl font-bold mb-2">Seu próximo passo</h3>
               <p className="text-muted-foreground mb-6">
-                Escolha um modelo e comece a construir sua carreira hoje mesmo.
+                Escolha um modelo, adapte seu currículo para uma vaga real e revise o preview antes de exportar.
               </p>
               <Button asChild variant="outline" className="w-full">
-                <Link href="/curriculos/cadastro">Criar conta agora</Link>
+                <Link href="/curriculos">Adaptar meu currículo</Link>
               </Button>
             </motion.div>
           </motion.div>
