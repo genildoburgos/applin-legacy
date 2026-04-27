@@ -68,9 +68,9 @@ export default function CurriculosHeader() {
                         </div>
 
                         <Button asChild variant="brand" className="h-10 rounded-lg px-5 font-semibold shadow-sm shadow-brand/20">
-                            <Link href="/app?state=GENERATING" className="flex items-center gap-2">
+                            <Link href="/curriculos#gerar" className="flex items-center gap-2">
                                 <Sparkles size={16} className="fill-current" />
-                                Gerar currículo
+                                Adaptar meu currículo
                             </Link>
                         </Button>
                     </div>
@@ -131,9 +131,9 @@ export default function CurriculosHeader() {
                         </div>
                         
                         <Button asChild variant="brand" className="h-14 rounded-xl font-bold text-lg shadow-lg shadow-brand/20 mt-2" onClick={() => setMobileMenuOpen(false)}>
-                            <Link href="/app?state=GENERATING" className="flex items-center justify-center gap-2">
+                            <Link href="/curriculos#gerar" className="flex items-center justify-center gap-2">
                                 <Sparkles size={20} className="fill-current" />
-                                Gerar currículo agora
+                                Adaptar meu currículo agora
                             </Link>
                         </Button>
                     </div>

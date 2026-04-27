@@ -16,13 +16,11 @@ const plans = [
       "Preview antes de exportar"
     ],
     cta: "Começar Grátis",
-    ctaStyle: "bg-slate-800 text-white hover:bg-slate-700 transition-colors",
-    href: "/curriculos",
+    href: "/curriculos#gerar",
   },
   {
     name: "CLASSIC",
     badge: "O MAIS POPULAR",
-    badgeStyle: "bg-[#EAB308] text-black",
     price: "29",
     description: "Para quem quer se candidatar com mais consistência.",
     features: [
@@ -32,7 +30,6 @@ const plans = [
       "Preview e edição antes do PDF"
     ],
     cta: "Escolher Classic",
-    ctaStyle: "bg-[#EAB308] text-black hover:bg-[#FACC15] transition-colors shadow-[0_10px_20px_rgba(234,179,8,0.2)]",
     href: "/curriculos/planos",
   },
   {
@@ -46,7 +43,6 @@ const plans = [
       "Ideal para candidaturas frequentes"
     ],
     cta: "Ser Elite Agora",
-    ctaStyle: "bg-slate-800 text-white hover:bg-slate-700 transition-colors",
     href: "/curriculos/planos",
   }
 ];
@@ -68,9 +64,12 @@ const itemVariants: Variants = {
 
 export default function PrecosSection() {
   return (
-    <section id="precos" className="bg-background py-24 text-foreground border-t border-border">
+    <section id="precos" className="bg-background py-16 md:py-24 text-foreground border-t border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-brand">
+            PLANOS E PREÇOS
+          </p>
           <h2 className="text-3xl md:text-5xl font-semibold mb-6 tracking-tight text-foreground">
             Escolha como quer <span className="text-brand">evoluir</span> suas candidaturas.
           </h2>
@@ -98,7 +97,7 @@ export default function PrecosSection() {
             >
               {plan.badge && (
                 <div className="absolute -top-3 left-0 right-0 flex justify-center">
-                  <span className={`px-4 py-1 text-[10px] font-bold uppercase tracking-[0.2em] rounded-lg whitespace-nowrap ${plan.badgeStyle || 'bg-brand text-brand-foreground'}`}>
+                  <span className="px-4 py-1 text-[10px] font-bold uppercase tracking-[0.2em] rounded-lg whitespace-nowrap bg-brand text-brand-foreground">
                     {plan.badge}
                   </span>
                 </div>
@@ -130,7 +129,7 @@ export default function PrecosSection() {
                 <Link href={plan.href} passHref className="mt-auto w-full">
                   <button className={`w-full py-4 rounded-lg font-bold text-xs uppercase tracking-widest transition-all duration-300 ${
                     plan.name === 'CLASSIC' 
-                      ? 'bg-brand text-brand-foreground hover:opacity-90' 
+                      ? 'bg-brand text-brand-foreground hover:opacity-90 shadow-md' 
                       : 'border border-border text-foreground hover:bg-muted'
                   }`}>
                     {plan.cta}
@@ -146,7 +145,7 @@ export default function PrecosSection() {
           <p className="text-muted-foreground mb-6 text-sm">
             Créditos não expiram e ficam vinculados à sua conta.
           </p>
-          <Link href="/curriculos" passHref>
+          <Link href="/curriculos#gerar" passHref>
             <button className="text-foreground hover:text-brand font-bold text-xs uppercase tracking-widest transition-all duration-300 flex items-center justify-center mx-auto group">
               Adaptar meu currículo agora
               <span className="ml-2 group-hover:translate-x-1 transition-transform duration-300">→</span>

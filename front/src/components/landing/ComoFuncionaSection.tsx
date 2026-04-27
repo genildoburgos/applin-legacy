@@ -58,12 +58,12 @@ const itemVariants: Variants = {
 
 export default function ComoFuncionaSection() {
   return (
-    <section id="como-funciona" className="border-t border-border py-24">
+    <section id="como-funciona" className="border-t border-border py-16 md:py-24">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="mb-4 block text-sm font-semibold uppercase tracking-[0.2em] text-brand">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-brand">
             COMO FUNCIONA
-          </span>
+          </p>
           <h2 className="mb-4 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
             Do currículo genérico à vaga certa.
           </h2>
@@ -73,7 +73,7 @@ export default function ComoFuncionaSection() {
         </div>
 
         <motion.div
-          className="flex flex-wrap justify-center gap-6 lg:gap-8"
+          className="grid gap-6 md:grid-cols-2 lg:grid-cols-5"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -87,7 +87,7 @@ export default function ComoFuncionaSection() {
               <motion.div
                 key={step.number}
                 variants={itemVariants}
-                className={`relative flex w-full md:w-[calc(33.333%-1.5rem)] lg:w-[calc(33.333%-2rem)] flex-col rounded-lg border p-8 transition-colors duration-300 ${isHighlighted
+                className={`relative flex w-full flex-col rounded-lg border p-8 transition-colors duration-300 ${isHighlighted
                     ? "border-brand/40 bg-brand/5"
                     : "border-border bg-card"
                   }`}

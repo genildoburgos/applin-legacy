@@ -10,8 +10,9 @@ const modelos = [
     id: "minimalist",
     name: "Minimalist",
     image: "/modelos/minimalista_page-0001.jpg",
-    badge: "Disponível no Free",
+    badge: "Free",
     isElite: false,
+    plan: "FREE",
   },
   {
     id: "harvard",
@@ -19,6 +20,15 @@ const modelos = [
     image: "/modelos/havard_page-0001.jpg",
     badge: "Clássico",
     isElite: false,
+    plan: "CLASSIC",
+  },
+  {
+    id: "professional",
+    name: "Professional",
+    image: "/modelos/profissional_page-0001.jpg",
+    badge: "Clássico",
+    isElite: false,
+    plan: "CLASSIC",
   },
   {
     id: "modern",
@@ -26,6 +36,15 @@ const modelos = [
     image: "/modelos/moderno_page-0001.jpg",
     badge: "Elite",
     isElite: true,
+    plan: "ELITE",
+  },
+  {
+    id: "linkedin",
+    name: "LinkedIn",
+    image: "/modelos/linkedin_page-0001.jpg",
+    badge: "Elite",
+    isElite: true,
+    plan: "ELITE",
   }
 ];
 
@@ -34,7 +53,7 @@ const containerVariants: Variants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.2
+      staggerChildren: 0.1
     }
   }
 };
@@ -46,40 +65,37 @@ const itemVariants: Variants = {
 
 export default function ModelosSection() {
   return (
-    <section id="modelos" className="bg-muted/30 py-24 text-foreground border-t border-border">
+    <section id="modelos" className="bg-muted/30 py-16 md:py-24 text-foreground border-t border-border">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-8">
+        <div className="text-center max-w-3xl mx-auto mb-12">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-brand">
+            DESIGN PROFISSIONAL
+          </p>
           <h2 className="text-3xl md:text-5xl font-semibold text-foreground mb-6 tracking-tight">
-            Modelos profissionais para destacar o conteúdo certo.
+            Modelos otimizados para destacar seu valor.
           </h2>
           <p className="text-muted-foreground text-lg">
-            Templates limpos, organizados e conectados ao mesmo renderer usado no PDF final.
+            Templates limpos, organizados e conectados ao mesmo motor de renderização usado no PDF final.
           </p>
         </div>
 
         {/* Micro-benefits line */}
-        <div className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8 mb-8 pt-8 border-t border-border">
-          <span className="text-muted-foreground text-xs font-medium tracking-wider uppercase flex items-center">
-            <Check className="w-4 h-4 text-brand mr-2" strokeWidth={3} /> Layout Harvard/LinkedIn
+        <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8 mb-12 pt-8 border-t border-border">
+          <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase flex items-center">
+            <Check className="w-3 h-3 text-brand mr-2" strokeWidth={3} /> Layout Harvard/LinkedIn
           </span>
           <span className="hidden md:block text-border">•</span>
-          <span className="text-muted-foreground text-xs font-medium tracking-wider uppercase flex items-center">
-            <Check className="w-4 h-4 text-brand mr-2" strokeWidth={3} /> Seções Modulares
+          <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase flex items-center">
+            <Check className="w-3 h-3 text-brand mr-2" strokeWidth={3} /> Seções Modulares
           </span>
           <span className="hidden md:block text-border">•</span>
-          <span className="text-muted-foreground text-xs font-medium tracking-wider uppercase flex items-center">
-            <Check className="w-4 h-4 text-brand mr-2" strokeWidth={3} /> Otimização de Espaço
+          <span className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase flex items-center">
+            <Check className="w-3 h-3 text-brand mr-2" strokeWidth={3} /> Otimização de Espaço
           </span>
-        </div>
-
-        <div className="mb-16 text-center">
-          <p className="text-sm text-muted-foreground max-w-2xl mx-auto">
-            A disponibilidade depende do seu plano: <strong className="text-foreground">FREE</strong> libera Minimalist; <strong className="text-foreground">CLASSIC</strong> libera Minimalist, Harvard e Professional; <strong className="text-foreground">ELITE</strong> libera todos.
-          </p>
         </div>
 
         <motion.div 
-          className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mb-16"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -91,7 +107,7 @@ export default function ModelosSection() {
               variants={itemVariants}
               className={`group relative flex flex-col bg-card rounded-xl overflow-hidden transition-all duration-300 border ${
                 modelo.isElite 
-                  ? 'border-brand shadow-lg z-10 md:-translate-y-2' 
+                  ? 'border-brand/40 shadow-sm' 
                   : 'border-border hover:border-brand/40'
               }`}
             >
@@ -107,20 +123,22 @@ export default function ModelosSection() {
                 
                 {/* Overlay CTA on Hover */}
                 <div className="absolute inset-0 bg-background/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px]">
-                  <Link href={`/curriculos`} passHref>
-                    <button className="px-6 py-3 bg-brand hover:opacity-90 text-brand-foreground font-bold rounded-lg uppercase tracking-widest text-xs transition-transform duration-300 transform translate-y-4 group-hover:translate-y-0">
-                      Adaptar meu currículo
+                  <Link href={`/curriculos#gerar`} passHref>
+                    <button className="px-4 py-2 bg-brand hover:opacity-90 text-brand-foreground font-bold rounded-lg uppercase tracking-widest text-[10px] transition-transform duration-300 transform translate-y-4 group-hover:translate-y-0">
+                      Usar este modelo
                     </button>
                   </Link>
                 </div>
               </div>
 
               {/* Info Bottom */}
-              <div className="p-6 flex flex-row items-center justify-between gap-4 border-t border-border bg-card h-20">
-                <h3 className="text-sm font-bold text-foreground tracking-tight leading-none truncate">{modelo.name}</h3>
-                <span className={`px-2 py-1 text-[9px] font-bold uppercase tracking-[0.15em] rounded-lg whitespace-nowrap flex-shrink-0 leading-none ${
-                  modelo.isElite 
+              <div className="p-4 flex flex-row items-center justify-between gap-2 border-t border-border bg-card">
+                <h3 className="text-xs font-bold text-foreground tracking-tight truncate">{modelo.name}</h3>
+                <span className={`px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] rounded-md whitespace-nowrap flex-shrink-0 ${
+                  modelo.plan === 'ELITE' 
                     ? 'bg-brand text-brand-foreground' 
+                    : modelo.plan === 'CLASSIC'
+                    ? 'bg-amber-100 text-amber-700 border border-amber-200'
                     : 'bg-muted text-muted-foreground border border-border'
                 }`}>
                   {modelo.badge}

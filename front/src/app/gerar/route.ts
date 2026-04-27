@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
 
-export async function GET() {
-  // We can't easily check auth here without complex logic or accessing cookies/store
-  // But for a simple redirect, we can just point to /app which has its own auth guard.
-  // The requirement says: "Deve apontar para /curriculos se público, ou /app se usuário já autenticado."
-  // Since this is a server-side route, it's easier to redirect to /app and let /app handle the auth check.
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
   
-  return NextResponse.redirect(new URL('/app', process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'));
+  // Se houver parâmetros que devem ser passados adiante (como state=GENERATING), 
+  // agora eles devem ser tratados na página de landing /curriculos ou no fluxo de auth.
+  // Conforme o plano, redirecionamos sempre para a landing canônica.
+  
+  return NextResponse.redirect(new URL('/curriculos', request.url));
 }

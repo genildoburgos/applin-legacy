@@ -25,7 +25,7 @@ const pains = [
 
 export default function DorSection() {
   return (
-    <section className="py-24 border-t border-border bg-muted/20">
+    <section className="py-16 md:py-20 border-t border-border bg-muted/30">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <h2 className="mb-4 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">

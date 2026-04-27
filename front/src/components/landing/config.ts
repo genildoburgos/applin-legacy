@@ -5,31 +5,51 @@ export interface FAQItem {
 
 export const faqQuestions: FAQItem[] = [
   {
-    question: "O que preciso enviar para gerar meu currículo?",
-    answer: "Você precisa do seu currículo atual (em PDF, DOCX ou texto colado) e da descrição da vaga que deseja disputar. A IA usará essas duas informações para criar a versão adaptada.",
+    question: "O que eu preciso enviar para gerar meu currículo?",
+    answer: "Você precisa enviar um currículo em PDF, DOCX ou texto e colar a descrição da vaga que deseja disputar.",
   },
   {
     question: "Posso editar antes de baixar?",
-    answer: "Sim. Após a IA gerar a sugestão, você tem acesso a um preview fiel onde pode revisar e editar qualquer trecho diretamente antes de usar seus créditos para exportar o PDF.",
+    answer: "Sim. O sistema exibe um preview fiel e permite revisar o conteúdo antes da exportação.",
   },
   {
     question: "A IA inventa informações?",
-    answer: "Não. O Applin reorganiza e valoriza as informações que você já possui. Ele foca em destacar suas conquistas reais usando palavras-chave e estruturas que fazem sentido para a vaga, sem criar experiências falsas.",
+    answer: "Não. A proposta é reorganizar, reescrever e destacar informações reais fornecidas por você.",
   },
   {
-    question: "Todos os modelos estão disponíveis em qualquer plano?",
-    answer: "Não. O plano FREE libera o modelo Minimalist. O plano CLASSIC libera Minimalist, Harvard e Professional. O plano ELITE libera todos os modelos, incluindo Modern e LinkedIn.",
+    question: "Quais idiomas são suportados?",
+    answer: "Português, inglês e espanhol.",
   },
   {
-    question: "O Applin garante que vou ser chamado para entrevista?",
-    answer: "Nenhuma ferramenta pode garantir entrevistas, pois isso depende de muitos fatores externos. O que garantimos é um currículo tecnicamente superior, mais estratégico e melhor posicionado para ser lido por recrutadores e sistemas ATS.",
-  },
-  {
-    question: "O preview é igual ao PDF final?",
-    answer: "Sim. O Applin utiliza o mesmo motor de renderização no preview e no arquivo final, garantindo que o que você vê na tela seja exatamente o que você receberá no download.",
+    question: "Como recebo o arquivo final?",
+    answer: "O PDF é gerado no backend e liberado por link privado de download.",
   },
   {
     question: "Os créditos expiram?",
-    answer: "Não. Seus créditos ficam vinculados à sua conta e não possuem data de expiração. Você pode usá-los no seu ritmo, conforme surgirem as oportunidades.",
+    answer: "Não. Eles ficam vinculados à sua conta.",
+  },
+  {
+    question: "Todos os modelos estão disponíveis em qualquer plano?",
+    answer: "Não. FREE libera Minimalist; CLASSIC libera Minimalist, Harvard e Professional; ELITE libera todos os modelos.",
+  },
+  {
+    question: "O Applin garante que vou ser chamado para entrevista?",
+    answer: "Não. O Applin melhora apresentação, clareza e aderência do currículo à vaga, mas a decisão depende do processo seletivo, mercado e critérios da empresa.",
+  },
+  {
+    question: "Posso usar o mesmo currículo para várias vagas?",
+    answer: "Pode, mas o ideal é adaptar uma versão para cada vaga importante. Essa é justamente a proposta do Applin.",
+  },
+  {
+    question: "O preview é igual ao PDF final?",
+    answer: "A experiência foi desenhada para manter alta fidelidade entre o preview HTML e o PDF exportado, usando o mesmo pipeline visual.",
+  },
+  {
+    question: "Preciso pagar antes de ver o resultado?",
+    answer: "Não para avaliar a adaptação. Você pode gerar e revisar antes de decidir exportar conforme os créditos e plano disponíveis.",
+  },
+  {
+    question: "Posso adaptar o currículo para vagas diferentes?",
+    answer: "Sim. A lógica do produto é adaptar o currículo para oportunidades específicas.",
   }
 ];

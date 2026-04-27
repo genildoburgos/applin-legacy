@@ -24,13 +24,13 @@ export default function HomePage() {
             className="max-w-3xl"
           >
             <h1 className="mb-8 pt-10 text-5xl font-semibold tracking-tight text-foreground md:text-7xl">
-              Orquestre sua <br />
-              <span className="text-muted-foreground">evolução profissional.</span>
+              Seu currículo adaptado para <br />
+              <span className="text-muted-foreground">cada oportunidade.</span>
             </h1>
             
             <p className="mb-12 max-w-2xl text-xl font-medium leading-relaxed text-muted-foreground">
-Agentes de IA modulares projetados para engenharia de carreira, 
-              otimização estratégica e inteligência de mercado.            </p>
+              Use inteligência artificial para destacar suas experiências reais e alinhar seu currículo aos requisitos específicos de cada vaga em segundos.
+            </p>
 
             <div className="mb-14 flex flex-wrap gap-4">
               <Button asChild variant="brand" size="lg" className="h-12 rounded-lg px-8 font-semibold">
