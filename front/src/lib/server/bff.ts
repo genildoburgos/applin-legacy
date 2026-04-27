@@ -20,7 +20,16 @@ export function getBackendBaseUrl(): string {
 
 export function pickForwardHeaders(request: NextRequest): Headers {
   const headers = new Headers();
-  const incoming = ['accept', 'content-type', 'x-request-id'];
+  const contentType = request.headers.get('content-type') || '';
+  
+  // Headers que queremos copiar da requisição original
+  const incoming = ['accept', 'x-request-id'];
+  
+  // Só copiamos o content-type se NÃO for multipart.
+  // Em multipart, o fetch reconstruirá o header com o boundary correto.
+  if (contentType && !contentType.includes('multipart/form-data')) {
+    incoming.push('content-type');
+  }
 
   for (const name of incoming) {
     const value = request.headers.get(name);

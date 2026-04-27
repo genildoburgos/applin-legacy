@@ -65,10 +65,18 @@ async function forward(request: NextRequest, path: string[]): Promise<Response> 
     url.searchParams.append(key, value);
   });
 
+  const headers = pickForwardHeaders(request);
+  const body = await readRequestBody(request);
+
+  console.log(`[BFF] Forwarding to Backend: ${request.method} ${url.toString()}`, {
+    hasBody: !!body,
+    isFormData: body instanceof FormData
+  });
+
   const response = await fetch(url.toString(), {
     method: request.method,
-    headers: pickForwardHeaders(request),
-    body: await readRequestBody(request),
+    headers,
+    body,
     redirect: 'manual',
   });
 

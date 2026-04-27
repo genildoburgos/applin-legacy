@@ -33,11 +33,15 @@ export const resumesService = {
     formData.append('jobDescription', dto.jobDescription);
     formData.append('targetLanguage', dto.targetLanguage);
 
-    const { data } = await api.post<GenerateResumeFromFileResponse>('/resumes/generate-from-file', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-
-    return data;
+    try {
+      // IMPORTANTE: Não definir Content-Type manualmente para FormData!
+      // O Axios/Browser precisa gerar o boundary automaticamente.
+      const { data } = await api.post<GenerateResumeFromFileResponse>('/resumes/generate-from-file', formData);
+      return data;
+    } catch (error) {
+      console.error('[Frontend] Erro na rota /resumes/generate-from-file:', error);
+      throw error;
+    }
   },
 
   getMyResumes: async (limit?: number): Promise<Resume[]> => {

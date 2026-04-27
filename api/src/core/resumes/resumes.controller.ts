@@ -257,7 +257,7 @@ export class ResumesController {
   @Post('generate')
   @Throttle({
     default: {
-      limit: 3,
+      limit: 10,
       ttl: 60000,
       getTracker: (req: Request) => {
         const authUser = req.user as { id?: string } | undefined;
@@ -291,7 +291,7 @@ export class ResumesController {
   @Post('generate-from-file')
   @Throttle({
     default: {
-      limit: 2,
+      limit: 10,
       ttl: 60000,
       getTracker: (req: Request) => {
         const authUser = req.user as { id?: string } | undefined;

@@ -22,6 +22,7 @@ export default function ResumeGenerationSession() {
   const [isExporting, setIsExporting] = useState(false);
   const [isAutoSaving, setIsAutoSaving] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
   const savePromiseRef = useRef<Promise<void> | null>(null);
 
   const canSubmit = useMemo(() => {
@@ -192,6 +193,7 @@ export default function ResumeGenerationSession() {
   };
 
   useEffect(() => {
+    setMounted(true);
     void flow.hydrateFromStorage();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -218,6 +220,18 @@ export default function ResumeGenerationSession() {
   const previewData = flow.previewData as FlowState['previewData'];
   const isSubmitting = flow.fsmState === 'ANALYZING' || flow.fsmState === 'RECOVERY_SYNC';
   const isResultsReady = flow.fsmState === 'REVIEW_MODE' || flow.fsmState === 'FINAL_GEN';
+
+  if (!mounted) {
+    return (
+      <section className="relative overflow-hidden border-b border-border bg-background pb-10 pt-32 min-h-[600px]">
+        <div className="container mx-auto max-w-7xl px-4 text-center">
+          <div className="h-32" />
+          <div className="h-10 w-64 bg-muted animate-pulse rounded mx-auto mb-6" />
+          <div className="h-6 w-96 bg-muted animate-pulse rounded mx-auto" />
+        </div>
+      </section>
+    );
+  }
 
   return (
     <>
