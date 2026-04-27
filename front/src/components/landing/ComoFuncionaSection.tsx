@@ -6,36 +6,36 @@ import { Upload, Zap, Eye } from "lucide-react";
 const steps = [
   {
     number: "01",
-    title: "Envie seu currículo atual",
-    description: "Use o PDF, DOCX ou o texto que você já tem como ponto de partida. O Applin extrai as informações essenciais para você.",
-    tags: ["PDF · DOCX · texto"],
-    icon: Upload,
-  },
-  {
-    number: "02",
-    title: "Cole a descrição da vaga",
-    description: "Diga à IA qual vaga você quer disputar. É aqui que a mágica da personalização começa a acontecer.",
+    title: "Cole a vaga",
+    description: "Basta copiar e colar a descrição da oportunidade desejada.",
     tags: ["vaga-alvo · contexto"],
     icon: Zap,
   },
   {
+    number: "02",
+    title: "Envie seu currículo",
+    description: "Faça upload do seu PDF, DOCX ou cole seu texto atual.",
+    tags: ["PDF · DOCX · texto"],
+    icon: Upload,
+  },
+  {
     number: "03",
-    title: "Gere uma versão adaptada",
-    description: "O Gemini reestrutura seu currículo destacando conquistas, habilidades e palavras-chave que fazem sentido para a oportunidade.",
-    tags: ["IA · otimização · ATS"],
+    title: "Adapte em segundos",
+    description: "O sistema reescreve e destaca o que mais importa para a vaga.",
+    tags: ["otimização · ATS", "Idioma: PT · EN · ES"],
     icon: Zap,
   },
   {
     number: "04",
-    title: "Revise no preview fiel",
-    description: "Veja exatamente como o currículo ficará antes de baixar. Ajuste o que for necessário em tempo real.",
+    title: "Revise a prévia",
+    description: "Veja exatamente o resultado e faça ajustes em tempo real.",
     tags: ["preview · edição"],
     icon: Eye,
   },
   {
     number: "05",
-    title: "Exporte quando estiver pronto",
-    description: "Gere seu PDF final usando créditos do seu plano. Seu currículo está pronto para ser enviado com muito mais confiança.",
+    title: "Baixe seu PDF",
+    description: "Seu currículo otimizado está pronto para ser enviado com confiança.",
     tags: ["PDF · pronto"],
     icon: Upload,
   }
@@ -62,13 +62,13 @@ export default function ComoFuncionaSection() {
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-brand">
-            COMO FUNCIONA
+            RÁPIDO E DIRETO
           </p>
           <h2 className="mb-4 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            Do currículo genérico à vaga certa.
+            O currículo perfeito em segundos.
           </h2>
           <p className="text-lg text-muted-foreground">
-            Cinco minutos. Sem reescrever do zero.
+            Esqueça horas reescrevendo tudo do zero. Apenas copie, cole e exporte sua versão campeã.
           </p>
         </div>
 
@@ -81,28 +81,21 @@ export default function ComoFuncionaSection() {
         >
           {steps.map((step) => {
             const Icon = step.icon;
-            const isHighlighted = step.number === "03"; // Highlight the AI part
 
             return (
               <motion.div
                 key={step.number}
                 variants={itemVariants}
-                className={`relative flex w-full flex-col rounded-lg border p-8 transition-colors duration-300 ${isHighlighted
-                    ? "border-brand/40 bg-brand/5"
-                    : "border-border bg-card"
-                  }`}
+                className="relative flex w-full flex-col rounded-lg border p-8 transition-colors duration-300 border-border bg-card"
               >
                 <div className="flex items-center justify-between mb-8">
-                  <span className={`text-sm font-semibold tracking-widest ${isHighlighted ? "text-brand" : "text-muted-foreground"}`}>
+                  <span className="text-sm font-semibold tracking-widest text-muted-foreground">
                     {step.number}
                   </span>
                 </div>
 
                 <div className="mb-6">
-                  <div className={`flex h-12 w-12 items-center justify-center rounded-md border transition-colors duration-300 ${isHighlighted
-                      ? "border-brand/40 bg-brand/10 text-brand"
-                      : "border-border bg-muted text-brand"
-                    }`}>
+                  <div className="flex h-12 w-12 items-center justify-center rounded-md border border-border bg-muted text-brand transition-colors duration-300">
                     <Icon className="w-5 h-5" />
                   </div>
                 </div>
@@ -119,10 +112,7 @@ export default function ComoFuncionaSection() {
                   {step.tags.map(tag => (
                     <span
                       key={tag}
-                      className={`rounded-full border px-4 py-1.5 text-xs ${isHighlighted
-                          ? "border-brand/40 bg-brand/10 text-brand"
-                          : "border-border bg-muted text-muted-foreground"
-                        }`}
+                      className="rounded-full border px-4 py-1.5 text-xs border-border bg-muted text-muted-foreground"
                     >
                       {tag}
                     </span>

@@ -102,7 +102,7 @@ export default function CurriculosHeader() {
                         )}
 
                         <Button asChild variant="brand" className="h-10 rounded-lg px-5 font-semibold shadow-sm shadow-brand/20">
-                            <Link href="/curriculos#gerar" className="flex items-center gap-2">
+                            <Link href="/curriculos#formulario-geracao" className="flex items-center gap-2">
                                 <Sparkles size={16} className="fill-current" />
                                 Adaptar para uma vaga
                             </Link>
@@ -170,7 +170,7 @@ export default function CurriculosHeader() {
                         )}
 
                         <Button asChild variant="brand" className="h-14 rounded-xl font-bold text-lg shadow-lg shadow-brand/20 mt-2" onClick={() => setMobileMenuOpen(false)}>
-                            <Link href="/curriculos#gerar" className="flex items-center justify-center gap-2">
+                            <Link href="/curriculos#formulario-geracao" className="flex items-center justify-center gap-2">
                                 <Sparkles size={20} className="fill-current" />
                                 Adaptar para uma vaga
                             </Link>

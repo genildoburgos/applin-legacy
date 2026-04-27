@@ -83,7 +83,7 @@ export default function ManualVsApplinSection() {
 
         <div className="mt-12 flex justify-center">
           <Button asChild variant="brand" size="lg" className="h-12 px-8 font-semibold">
-            <Link href="/curriculos#gerar">Economizar tempo na próxima candidatura</Link>
+            <Link href="/curriculos#formulario-geracao">Economizar tempo na próxima candidatura</Link>
           </Button>
         </div>
       </div>

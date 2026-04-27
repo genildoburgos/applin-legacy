@@ -102,19 +102,21 @@ export default function GuidedHeroForm({
               {jobMode === 'link' ? (
                 <motion.div key="link" initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }}>
                   <Input
+                    id="formulario-geracao"
                     value={jobDescription}
                     onChange={(e) => onJobDescriptionChange(e.target.value)}
                     placeholder="Cole o link da vaga"
-                    className="h-12 border-border bg-background focus:ring-brand/10 transition-all"
+                    className="scroll-mt-32 h-12 border-border bg-background focus:ring-brand/10 target:ring-2 target:ring-brand target:border-brand transition-all"
                   />
                 </motion.div>
               ) : (
                 <motion.div key="text" initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }}>
                   <Textarea
+                    id="formulario-geracao"
                     value={jobDescription}
                     onChange={(e) => onJobDescriptionChange(e.target.value)}
                     placeholder="Cole a descrição da vaga"
-                    className="min-h-[120px] resize-none border-border bg-background focus:ring-brand/10 transition-all"
+                    className="scroll-mt-32 min-h-[120px] resize-none border-border bg-background focus:ring-brand/10 target:ring-2 target:ring-brand target:border-brand transition-all"
                   />
                 </motion.div>
               )}

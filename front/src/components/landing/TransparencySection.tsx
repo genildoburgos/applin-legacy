@@ -73,7 +73,7 @@ export default function TransparencySection() {
 
         <div className="mt-12 flex justify-center">
           <Button asChild variant="brand" size="lg" className="h-12 px-8 font-semibold">
-            <Link href="/curriculos#gerar">Adaptar com controle antes de baixar</Link>
+            <Link href="/curriculos#formulario-geracao">Adaptar com controle antes de baixar</Link>
           </Button>
         </div>
       </div>

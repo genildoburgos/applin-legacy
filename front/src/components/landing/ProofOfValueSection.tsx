@@ -62,7 +62,7 @@ export default function ProofOfValueSection() {
 
         <div className="mt-12 flex justify-center">
           <Button asChild variant="brand" size="lg" className="h-12 px-8 font-semibold">
-            <Link href="/curriculos#gerar">Gerar e revisar antes de exportar</Link>
+            <Link href="/curriculos#formulario-geracao">Gerar e revisar antes de exportar</Link>
           </Button>
         </div>
       </div>

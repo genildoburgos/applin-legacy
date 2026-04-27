@@ -16,7 +16,7 @@ const plans = [
       "Preview antes de exportar"
     ],
     cta: "Começar Grátis",
-    href: "/curriculos#gerar",
+    href: "/curriculos#formulario-geracao",
   },
   {
     name: "CLASSIC",
@@ -78,7 +78,7 @@ export default function PrecosSection() {
           </p>
         </div>
 
-        <motion.div 
+        <motion.div
           className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto"
           variants={containerVariants}
           initial="hidden"
@@ -86,14 +86,13 @@ export default function PrecosSection() {
           viewport={{ once: true, margin: "-100px" }}
         >
           {plans.map((plan) => (
-            <motion.div 
+            <motion.div
               key={plan.name}
               variants={itemVariants}
-              className={`relative flex flex-col rounded-xl p-8 transition-all duration-300 min-h-[520px] ${
-                plan.name === 'CLASSIC' 
-                  ? 'border-2 border-brand md:scale-105 z-10 shadow-xl bg-card' 
+              className={`relative flex flex-col rounded-xl p-8 transition-all duration-300 min-h-[520px] ${plan.name === 'CLASSIC'
+                  ? 'border-2 border-brand md:scale-105 z-10 shadow-xl bg-card'
                   : 'border border-border bg-card shadow-sm'
-              }`}
+                }`}
             >
               {plan.badge && (
                 <div className="absolute -top-3 left-0 right-0 flex justify-center">
@@ -102,7 +101,7 @@ export default function PrecosSection() {
                   </span>
                 </div>
               )}
-              
+
               <div className="mb-6">
                 <h3 className="text-xl font-bold text-foreground mb-2 uppercase tracking-wide">{plan.name}</h3>
                 <div className="flex items-baseline gap-1 mt-4">
@@ -127,11 +126,10 @@ export default function PrecosSection() {
                 </ul>
 
                 <Link href={plan.href} passHref className="mt-auto w-full">
-                  <button className={`w-full py-4 rounded-lg font-bold text-xs uppercase tracking-widest transition-all duration-300 ${
-                    plan.name === 'CLASSIC' 
-                      ? 'bg-brand text-brand-foreground hover:opacity-90 shadow-md' 
+                  <button className={`w-full py-4 rounded-lg font-bold text-xs uppercase tracking-widest transition-all duration-300 ${plan.name === 'CLASSIC'
+                      ? 'bg-brand text-brand-foreground hover:opacity-90 shadow-md'
                       : 'border border-border text-foreground hover:bg-muted'
-                  }`}>
+                    }`}>
                     {plan.cta}
                   </button>
                 </Link>
@@ -145,7 +143,7 @@ export default function PrecosSection() {
           <p className="text-muted-foreground mb-6 text-sm">
             Créditos não expiram e ficam vinculados à sua conta.
           </p>
-          <Link href="/curriculos#gerar" passHref>
+          <Link href="/curriculos#formulario-geracao" passHref>
             <button className="text-foreground hover:text-brand font-bold text-xs uppercase tracking-widest transition-all duration-300 flex items-center justify-center mx-auto group">
               Adaptar meu currículo agora
               <span className="ml-2 group-hover:translate-x-1 transition-transform duration-300">→</span>

@@ -38,7 +38,7 @@ export default function RootHeader() {
                         </Link>
 
                         <Button asChild variant="brand" className="ml-2 h-10 rounded-lg px-5 font-semibold">
-                            <Link href="/curriculos">Adaptar meu currículo</Link>
+                            <Link href="/curriculos#formulario-geracao">Adaptar meu currículo</Link>
                         </Button>
                     </nav>
 
@@ -61,9 +61,8 @@ export default function RootHeader() {
             />
 
             <div
-                className={`fixed right-0 top-0 z-50 flex h-full w-[80%] max-w-sm transform flex-col border-l border-border bg-background px-6 pt-24 shadow-2xl transition-transform duration-300 ease-in-out md:hidden ${
-                    mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
-                }`}
+                className={`fixed right-0 top-0 z-50 flex h-full w-[80%] max-w-sm transform flex-col border-l border-border bg-background px-6 pt-24 shadow-2xl transition-transform duration-300 ease-in-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
+                    }`}
             >
                 <div className="flex flex-col space-y-6">
                     <Link
@@ -75,7 +74,7 @@ export default function RootHeader() {
                     </Link>
 
                     <Button asChild variant="brand" className="mt-6 h-11 rounded-lg font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                        <Link href="/curriculos">Adaptar meu currículo</Link>
+                        <Link href="/curriculos#formulario-geracao">Adaptar meu currículo</Link>
                     </Button>
                 </div>
             </div>
