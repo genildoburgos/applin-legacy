@@ -11,10 +11,16 @@ import {
 
 export type CurriculosFlowState =
   | 'IDLE_DRAFT'
+  | 'BOOTSTRAPPING'
   | 'ANALYZING'
+  | 'GENERATING'
+  | 'RENDERING'
+  | 'REVIEW_MODE'
+  | 'EMPTY_STATE'
+  | 'RESUME_LIST'
+  | 'PAYWALL'
   | 'AUTH_PENDING'
   | 'RECOVERY_SYNC'
-  | 'REVIEW_MODE'
   | 'FINAL_GEN'
   | 'ERROR';
 

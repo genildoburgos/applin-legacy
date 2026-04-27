@@ -60,7 +60,9 @@ async function fetchSessionSnapshot(token: string): Promise<{
 
 async function forward(request: NextRequest, path: string[]): Promise<Response> {
   const backendPath = `/${path.join('/')}`;
-  const url = new URL(`${getBackendBaseUrl()}${backendPath}`);
+  const baseUrl = getBackendBaseUrl();
+  const url = new URL(`${baseUrl}${backendPath}`);
+  
   request.nextUrl.searchParams.forEach((value, key) => {
     url.searchParams.append(key, value);
   });
@@ -68,95 +70,123 @@ async function forward(request: NextRequest, path: string[]): Promise<Response> 
   const headers = pickForwardHeaders(request);
   const body = await readRequestBody(request);
 
-  console.log(`[BFF] Forwarding to Backend: ${request.method} ${url.toString()}`, {
-    hasBody: !!body,
-    isFormData: body instanceof FormData
-  });
+  console.log(`[BFF] Forwarding to Backend: ${request.method} ${url.toString()}`);
 
-  const response = await fetch(url.toString(), {
-    method: request.method,
-    headers,
-    body,
-    redirect: 'manual',
-  });
+  try {
+    const response = await fetch(url.toString(), {
+      method: request.method,
+      headers,
+      body,
+      redirect: 'manual',
+    });
 
-  return new NextResponse(response.body, {
-    status: response.status,
-    headers: filterResponseHeaders(response),
-  });
+    return new NextResponse(response.body, {
+      status: response.status,
+      headers: filterResponseHeaders(response),
+    });
+  } catch (error: any) {
+    console.error(`[BFF] Fetch failed to ${url.toString()}:`, error.message);
+    return NextResponse.json(
+      { message: `Erro de conexão com o backend em ${baseUrl}`, error: error.message },
+      { status: 502 }
+    );
+  }
 }
 
 async function handleLogin(request: NextRequest): Promise<Response> {
-  const payload = await request.json();
-
-  const upstream = await fetch(`${getBackendBaseUrl()}/auth/login`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', accept: 'application/json' },
-    body: JSON.stringify(payload),
-    redirect: 'manual',
-  });
-
-  const text = await upstream.text();
-  let data: Record<string, unknown> = {};
   try {
-    data = text ? (JSON.parse(text) as Record<string, unknown>) : {};
-  } catch {
-    data = {};
-  }
+    const payload = await request.json();
+    const baseUrl = getBackendBaseUrl();
 
-  const response = NextResponse.json(data, { status: upstream.status });
+    const upstream = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify(payload),
+      redirect: 'manual',
+    });
 
-  if (upstream.ok && typeof data.access_token === 'string') {
-    const session = await fetchSessionSnapshot(data.access_token);
-    if (session) {
-      data = {
-        ...data,
-        user: session.user,
-        credits: session.credits,
-        accountPlan: session.accountPlan,
-      };
+    const text = await upstream.text();
+    let data: Record<string, unknown> = {};
+    try {
+      data = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+    } catch {
+      data = { _raw: text };
     }
 
-    const enrichedResponse = NextResponse.json(data, { status: upstream.status });
-    setSessionCookie(enrichedResponse, String(data.access_token));
-    return enrichedResponse;
-  }
+    if (upstream.ok && typeof data.access_token === 'string') {
+      const session = await fetchSessionSnapshot(data.access_token);
+      if (session) {
+        data = {
+          ...data,
+          user: session.user,
+          credits: session.credits,
+          accountPlan: session.accountPlan,
+        };
+      }
 
-  return response;
+      const enrichedResponse = NextResponse.json(data, { status: upstream.status });
+      setSessionCookie(enrichedResponse, String(data.access_token));
+      return enrichedResponse;
+    }
+
+    return NextResponse.json(data, { status: upstream.status });
+  } catch (error: any) {
+    console.error(`[BFF] Login failed:`, error.message);
+    return NextResponse.json(
+      { message: 'Falha na comunicação com o serviço de autenticação', error: error.message },
+      { status: 502 }
+    );
+  }
 }
 
 async function handleSession(request: NextRequest): Promise<Response> {
-  const payload = (await request.json()) as { token?: string };
-  if (!payload.token) {
-    return NextResponse.json({ message: 'token is required' }, { status: 400 });
-  }
+  try {
+    const payload = (await request.json()) as { token?: string };
+    if (!payload.token) {
+      return NextResponse.json({ message: 'token is required' }, { status: 400 });
+    }
 
-  const session = await fetchSessionSnapshot(payload.token);
-  const response = NextResponse.json(
-    session ?? { user: null, credits: 0, accountPlan: 'FREE' },
-    { status: 201 },
-  );
-  setSessionCookie(response, payload.token);
-  return response;
+    const session = await fetchSessionSnapshot(payload.token);
+    const response = NextResponse.json(
+      session ?? { user: null, credits: 0, accountPlan: 'FREE' },
+      { status: 201 },
+    );
+    setSessionCookie(response, payload.token);
+    return response;
+  } catch (error: any) {
+    return NextResponse.json({ message: 'Falha ao restaurar sessão', error: error.message }, { status: 502 });
+  }
 }
 
 async function handleLogout(request: NextRequest): Promise<Response> {
-  const upstream = await fetch(`${getBackendBaseUrl()}/auth/logout`, {
-    method: 'POST',
-    headers: pickForwardHeaders(request),
-    redirect: 'manual',
-  });
+  try {
+    const upstream = await fetch(`${getBackendBaseUrl()}/auth/logout`, {
+      method: 'POST',
+      headers: pickForwardHeaders(request),
+      redirect: 'manual',
+    });
 
-  const status = upstream.status >= 400 ? 204 : upstream.status || 204;
-  const response = new NextResponse(null, { status });
-  response.cookies.set(BFF_AUTH_COOKIE, '', {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
-    maxAge: 0,
-  });
-  return response;
+    const status = upstream.status >= 400 ? 204 : upstream.status || 204;
+    const response = new NextResponse(null, { status });
+    response.cookies.set(BFF_AUTH_COOKIE, '', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+      maxAge: 0,
+    });
+    return response;
+  } catch (error: any) {
+    const response = new NextResponse(null, { status: 204 });
+    response.cookies.set(BFF_AUTH_COOKIE, '', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+      maxAge: 0,
+    });
+    return response;
+  }
 }
 
 async function handler(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
