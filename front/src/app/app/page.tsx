@@ -8,11 +8,14 @@ import ResultsGallery from '@/components/curriculos/ResultsGallery';
 import { resolveExportTemplate } from '@/components/curriculos/PaywallGuard';
 import ProcessLogAnimation from '@/components/curriculos/ProcessLogAnimation';
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Files } from 'lucide-react';
+import { PlusCircle, Files, CreditCard } from 'lucide-react';
 import Link from 'next/link';
 import { Resume } from '@/types';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 export default function AppPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const fsmState = useCurriculosFlowStore((s) => s.fsmState);
   const setFsmState = useCurriculosFlowStore((s) => s.setFsmState);
   const hydrateFromStorage = useCurriculosFlowStore((s) => s.hydrateFromStorage);
@@ -166,8 +169,13 @@ export default function AppPage() {
       const flowState = useCurriculosFlowStore.getState();
       const hasDraft = flowState.jobDescription.trim() && (flowState.file || flowState.rawText.trim() || flowState.candidateId);
       
+      const stateParam = searchParams.get('state');
+
       if (hasDraft && (flowState.fsmState === 'IDLE_DRAFT' || flowState.fsmState === 'AUTH_PENDING' || flowState.fsmState === 'BOOTSTRAPPING')) {
         void runGeneration();
+      } else if (stateParam === 'GENERATING' && !hasDraft) {
+        // Se pediu para gerar mas não tem draft, manda pro início do fluxo
+        router.push('/curriculos');
       } else {
         // Se não tem draft, busca histórico
         await fetchResumes();
@@ -181,7 +189,7 @@ export default function AppPage() {
 
     bootstrap();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [searchParams, router]);
 
   // Dashboard rendering based on state
   switch (fsmState) {

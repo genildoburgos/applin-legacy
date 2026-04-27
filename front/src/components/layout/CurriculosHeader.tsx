@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Menu, X } from "lucide-react";
+import { Menu, X, LogIn, UserPlus, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/Logo";
 
@@ -32,26 +32,48 @@ export default function CurriculosHeader() {
             >
                 <div className="container mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
-                    <Link href="/curriculos" className="flex items-center gap-2 group" aria-label="Currículos Applin">
-                        <Logo variant="curriculos" className="h-10 w-48 text-foreground" />
-                    </Link>
+                    <div className="flex items-center gap-10">
+                        <Link href="/curriculos" className="flex items-center gap-2 group" aria-label="Currículos Applin">
+                            <Logo variant="curriculos" className="h-10 w-48 text-foreground" />
+                        </Link>
 
-                    <nav className="hidden md:flex items-center gap-8" aria-label="Navegação Currículos">
-                        {navLinks.map((link) => (
-                            <Link
-                                key={link.name}
-                                href={link.href}
-                                className="group relative text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-                            >
-                                {link.name}
-                                <span className="absolute -bottom-1 left-0 h-0.5 w-0 bg-brand transition-all duration-300 group-hover:w-full" />
+                        <nav className="hidden lg:flex items-center gap-6" aria-label="Navegação Currículos">
+                            {navLinks.map((link) => (
+                                <Link
+                                    key={link.name}
+                                    href={link.href}
+                                    className="group relative text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                                >
+                                    {link.name}
+                                    <span className="absolute -bottom-1 left-0 h-0.5 w-0 bg-brand transition-all duration-300 group-hover:w-full" />
+                                </Link>
+                            ))}
+                        </nav>
+                    </div>
+
+                    <div className="hidden md:flex items-center gap-3">
+                        <div className="flex items-center gap-1 mr-2 pr-4 border-r border-border/60">
+                            <Button asChild variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground font-medium">
+                                <Link href="/app?auth=login" className="flex items-center gap-2">
+                                    <LogIn size={16} />
+                                    Entrar
+                                </Link>
+                            </Button>
+                            <Button asChild variant="outline" size="sm" className="text-muted-foreground hover:text-foreground font-medium border-border/60">
+                                <Link href="/app?auth=signup" className="flex items-center gap-2">
+                                    <UserPlus size={16} />
+                                    Criar conta
+                                </Link>
+                            </Button>
+                        </div>
+
+                        <Button asChild variant="brand" className="h-10 rounded-lg px-5 font-semibold shadow-sm shadow-brand/20">
+                            <Link href="/app?state=GENERATING" className="flex items-center gap-2">
+                                <Sparkles size={16} className="fill-current" />
+                                Gerar currículo
                             </Link>
-                        ))}
-
-                        <Button asChild variant="brand" className="ml-2 h-10 rounded-lg px-5 font-semibold">
-                            <Link href="/curriculos">Adaptar meu currículo</Link>
                         </Button>
-                    </nav>
+                    </div>
 
                     <button
                         className="relative z-50 p-2 text-muted-foreground transition-colors hover:text-foreground md:hidden"
@@ -72,25 +94,49 @@ export default function CurriculosHeader() {
             />
 
             <div
-                className={`fixed right-0 top-0 z-50 flex h-full w-[80%] max-w-sm transform flex-col border-l border-border bg-background px-6 pt-24 shadow-2xl transition-transform duration-300 ease-in-out md:hidden ${
+                className={`fixed right-0 top-0 z-50 flex h-full w-[85%] max-w-sm transform flex-col border-l border-border bg-background px-6 pt-24 shadow-2xl transition-transform duration-300 ease-in-out md:hidden ${
                     mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
                 }`}
             >
-                <div className="flex flex-col space-y-6">
-                    {navLinks.map((link) => (
-                        <Link
-                            key={link.name}
-                            href={link.href}
-                            className="border-b border-border py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
-                            onClick={() => setMobileMenuOpen(false)}
-                        >
-                            {link.name}
-                        </Link>
-                    ))}
+                <div className="flex flex-col h-full">
+                    <nav className="flex flex-col space-y-4 mb-8">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-1">Navegação</p>
+                        {navLinks.map((link) => (
+                            <Link
+                                key={link.name}
+                                href={link.href}
+                                className="flex items-center py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground active:text-brand"
+                                onClick={() => setMobileMenuOpen(false)}
+                            >
+                                {link.name}
+                            </Link>
+                        ))}
+                    </nav>
 
-                    <Button asChild variant="brand" className="mt-6 h-11 rounded-lg font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                        <Link href="/curriculos">Adaptar meu currículo</Link>
-                    </Button>
+                    <div className="mt-auto pb-10 flex flex-col gap-4 border-t border-border pt-8">
+                        <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-1">Minha Conta</p>
+                        <div className="grid grid-cols-2 gap-3">
+                            <Button asChild variant="outline" className="h-11 font-semibold" onClick={() => setMobileMenuOpen(false)}>
+                                <Link href="/app?auth=login" className="flex items-center gap-2">
+                                    <LogIn size={18} />
+                                    Entrar
+                                </Link>
+                            </Button>
+                            <Button asChild variant="outline" className="h-11 font-semibold" onClick={() => setMobileMenuOpen(false)}>
+                                <Link href="/app?auth=signup" className="flex items-center gap-2">
+                                    <UserPlus size={18} />
+                                    Criar conta
+                                </Link>
+                            </Button>
+                        </div>
+                        
+                        <Button asChild variant="brand" className="h-14 rounded-xl font-bold text-lg shadow-lg shadow-brand/20 mt-2" onClick={() => setMobileMenuOpen(false)}>
+                            <Link href="/app?state=GENERATING" className="flex items-center justify-center gap-2">
+                                <Sparkles size={20} className="fill-current" />
+                                Gerar currículo agora
+                            </Link>
+                        </Button>
+                    </div>
                 </div>
             </div>
         </>

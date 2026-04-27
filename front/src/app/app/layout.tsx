@@ -23,17 +23,38 @@ export default function DashboardLayout({
     setIsMounted(true);
     
     const init = async () => {
+      const searchParams = new URLSearchParams(window.location.search);
+      const authAction = searchParams.get('auth');
+      
       try {
-        await fetchMe();
-        await fetchCredits();
-      } catch (err) {
-        router.push('/login?callbackUrl=/app');
+        if (!user) {
+          await fetchMe();
+          await fetchCredits();
+        }
+
+        // If user is authenticated but we have auth action, clean up the URL
+        if (authAction) {
+          const newParams = new URLSearchParams(window.location.search);
+          newParams.delete('auth');
+          const query = newParams.toString();
+          router.replace(`/app${query ? `?${query}` : ''}`);
+        }
+      } catch {
+        // Not authenticated
+        let target = '/curriculos/login';
+        if (authAction === 'signup') {
+          target = '/curriculos/cadastro';
+        }
+        
+        // Save return URL with all current params (like state=GENERATING)
+        const returnTo = window.location.pathname + window.location.search;
+        window.localStorage.setItem('applin_auth_return_to', returnTo);
+        
+        router.push(target);
       }
     };
     
-    if (!user) {
-      init();
-    }
+    init();
   }, [user, fetchMe, fetchCredits, router]);
 
   if (!isMounted) return null;
