@@ -15,14 +15,14 @@ export default function GoogleCallbackPage() {
 
       if (oauthError) {
         useAuthStore.getState().clearSession();
-        router.replace('/curriculos/login');
+        router.replace('/curriculos');
         return;
       }
 
       const token = params.get('token') || params.get('access_token');
 
       try {
-        const returnTo = window.localStorage.getItem('applin_auth_return_to') || '/curriculos';
+        const returnTo = window.localStorage.getItem('applin_auth_return_to') || '/app';
         window.localStorage.removeItem('applin_auth_return_to');
 
         if (token) {
@@ -41,7 +41,7 @@ export default function GoogleCallbackPage() {
         router.replace(returnTo);
       } catch {
         useAuthStore.getState().clearSession();
-        router.replace('/curriculos/login');
+        router.replace('/curriculos');
       }
     };
 

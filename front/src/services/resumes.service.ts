@@ -50,6 +50,12 @@ export const resumesService = {
     return data;
   },
 
+  listResumes: async (limit?: number): Promise<Resume[]> => {
+    const params = limit ? { limit } : undefined;
+    const { data } = await api.get<Resume[]>('/resumes', { params });
+    return data;
+  },
+
   getById: async (id: string): Promise<Resume> => {
     const { data } = await api.get<Resume>(`/resumes/${id}`);
     return data;

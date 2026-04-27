@@ -97,6 +97,7 @@ export class AuthController {
     const profile = req.user as GoogleAuthProfile;
     const result = await this.authService.loginWithGoogle(profile);
     const cookieName = process.env.AUTH_COOKIE_NAME ?? 'access_token';
+    let redirectTarget = result.redirectUrl;
 
     res.cookie(cookieName, result.access_token, {
       httpOnly: true,
@@ -104,7 +105,24 @@ export class AuthController {
       secure: process.env.NODE_ENV === 'production',
       path: '/',
     });
-    res.redirect(result.redirectUrl);
+
+    try {
+      const redirectUrl = new URL(result.redirectUrl);
+      const hasToken =
+        redirectUrl.searchParams.has('token') ||
+        redirectUrl.searchParams.has('access_token');
+
+      if (!hasToken) {
+        redirectUrl.searchParams.set('token', result.access_token);
+      }
+
+      redirectTarget = redirectUrl.toString();
+    } catch {
+      const separator = result.redirectUrl.includes('?') ? '&' : '?';
+      redirectTarget = `${result.redirectUrl}${separator}token=${encodeURIComponent(result.access_token)}`;
+    }
+
+    res.redirect(redirectTarget);
   }
 
   @Get('me')
