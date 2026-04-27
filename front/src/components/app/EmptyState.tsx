@@ -15,7 +15,7 @@ export function EmptyState() {
         Você ainda não gerou nenhum currículo otimizado. Comece agora enviando seu currículo e a descrição da vaga.
       </p>
       <Button asChild size="lg" variant="brand">
-        <Link href="/curriculos">Gerar meu primeiro currículo</Link>
+        <Link href="/app?state=GENERATING">Gerar meu primeiro currículo</Link>
       </Button>
     </div>
   );

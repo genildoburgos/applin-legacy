@@ -19,7 +19,9 @@ export function ResumeListState() {
     try {
       const list = await resumesService.listResumes();
       setResumes(list);
-      if (list.length === 0) {
+      // Somente altera para EMPTY_STATE se estivermos tentando mostrar a lista
+      const currentState = useCurriculosFlowStore.getState().fsmState;
+      if (list.length === 0 && currentState === 'RESUME_LIST') {
         setFsmState('EMPTY_STATE');
       }
     } catch (error) {
@@ -53,7 +55,7 @@ export function ResumeListState() {
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold">Meus Currículos</h2>
         <Button asChild variant="brand">
-          <Link href="/curriculos">
+          <Link href="/app?state=GENERATING">
             <PlusCircle className="mr-2 h-4 w-4" /> Novo Currículo
           </Link>
         </Button>

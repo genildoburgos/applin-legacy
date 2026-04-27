@@ -172,34 +172,40 @@ export default function AppPage() {
       const flowState = useCurriculosFlowStore.getState();
       const hasDraft = flowState.jobDescription.trim() && (flowState.file || flowState.rawText.trim() || flowState.candidateId);
 
-      // Se tem um rascunho ativo e o estado permite geração, inicia automaticamente
+      // Prioridade 1.1: Se clicou em "Gerar", respeita esse estado antes de qualquer fallback de histórico
+      if (stateParam === 'GENERATING') {
+        if (hasDraft && (flowState.fsmState === 'IDLE_DRAFT' || flowState.fsmState === 'AUTH_PENDING' || flowState.fsmState === 'BOOTSTRAPPING' || flowState.fsmState === 'ANALYZING')) {
+          void runGeneration();
+        } else {
+          setFsmState('NEW_GENERATION');
+        }
+        return;
+      }
+
+      // Se tem um rascunho ativo vindo de outro lugar (ex: landing) e o estado permite geração, inicia automaticamente
       if (hasDraft && (flowState.fsmState === 'IDLE_DRAFT' || flowState.fsmState === 'AUTH_PENDING' || flowState.fsmState === 'BOOTSTRAPPING' || flowState.fsmState === 'ANALYZING')) {
         void runGeneration();
         return;
       } 
-      
-      // Se clicou em "Gerar" e não tem rascunho pronto, mostra o formulário interno
-      if (stateParam === 'GENERATING' && !hasDraft) {
-        setFsmState('NEW_GENERATION');
-        return;
-      }
 
       if (stateParam === 'RESUME_LIST') {
         setFsmState('RESUME_LIST');
         return;
       }
 
-      // Fallback: Busca histórico
-      try {
-        const list = await resumesService.listResumes();
-        if (list.length > 0) {
-          setFsmState('RESUME_LIST');
-        } else {
+      // Fallback: Busca histórico somente se não houver parâmetro de estado na URL
+      if (!stateParam) {
+        try {
+          const list = await resumesService.listResumes();
+          if (list.length > 0) {
+            setFsmState('RESUME_LIST');
+          } else {
+            setFsmState('EMPTY_STATE');
+          }
+        } catch (error) {
+          console.error('Failed to fetch resumes', error);
           setFsmState('EMPTY_STATE');
         }
-      } catch (error) {
-        console.error('Failed to fetch resumes', error);
-        setFsmState('EMPTY_STATE');
       }
     };
 
