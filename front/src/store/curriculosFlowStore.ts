@@ -22,6 +22,8 @@ export type CurriculosFlowState =
   | 'AUTH_PENDING'
   | 'RECOVERY_SYNC'
   | 'FINAL_GEN'
+  | 'SETTINGS'
+  | 'NEW_GENERATION'
   | 'ERROR';
 
 interface CurriculosFlowStore {

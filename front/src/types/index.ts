@@ -126,6 +126,7 @@ export interface Resume {
   id: string;
   candidateId: string;
   targetLanguage: string;
+  jobTitle?: string;
   jobDescription?: string;
   data?: ResumeData;
   resumeData?: ResumeData;

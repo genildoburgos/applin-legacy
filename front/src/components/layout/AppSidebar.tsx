@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Logo } from '@/components/brand/Logo';
 import {
@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuthStore } from '@/store/authStore';
+import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { useState } from 'react';
 
 const sidebarItems = [
@@ -22,32 +23,39 @@ const sidebarItems = [
     label: 'Gerar currículo',
     icon: PlusCircle,
     href: '/app?state=GENERATING',
-    activeStates: ['GENERATING', 'ANALYZING', 'RENDERING', 'IDLE_DRAFT'],
+    state: 'GENERATING',
+    activeStates: ['GENERATING', 'ANALYZING', 'RENDERING', 'BOOTSTRAPPING'],
   },
   {
     label: 'Meus currículos',
     icon: Files,
     href: '/app?state=RESUME_LIST',
-    activeStates: ['RESUME_LIST', 'REVIEW_MODE'],
+    state: 'RESUME_LIST',
+    activeStates: ['RESUME_LIST', 'REVIEW_MODE', 'FINAL_GEN', 'EMPTY_STATE'],
   },
   {
     label: 'Créditos / Plano',
     icon: CreditCard,
     href: '/app?state=PAYWALL',
+    state: 'PAYWALL',
     activeStates: ['PAYWALL'],
   },
   {
     label: 'Configurações',
     icon: Settings,
     href: '/app?state=SETTINGS',
-    activeStates: [],
+    state: 'SETTINGS',
+    activeStates: ['SETTINGS'],
   },
 ];
 
 export function AppSidebar() {
-  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const logout = useAuthStore((s) => s.logout);
+  const fsmState = useCurriculosFlowStore((s) => s.fsmState);
   const [isCollapsed, setIsCollapsed] = useState(false);
+
+  const currentState = searchParams.get('state') || fsmState;
 
   return (
     <aside
@@ -78,19 +86,23 @@ export function AppSidebar() {
       </div>
 
       <div className="mt-8 flex flex-1 flex-col gap-2 px-4">
-        {sidebarItems.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            className={cn(
-              'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground',
-              pathname === item.href ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'
-            )}
-          >
-            <item.icon size={20} />
-            {!isCollapsed && <span>{item.label}</span>}
-          </Link>
-        ))}
+        {sidebarItems.map((item) => {
+          const isActive = item.activeStates.includes(currentState as string) || (item.state === currentState);
+          
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground',
+                isActive ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'
+              )}
+            >
+              <item.icon size={20} />
+              {!isCollapsed && <span>{item.label}</span>}
+            </Link>
+          );
+        })}
       </div>
 
       <div className="mt-auto border-t border-border p-4">
