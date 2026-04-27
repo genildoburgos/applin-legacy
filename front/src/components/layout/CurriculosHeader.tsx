@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Menu, X, LogIn, UserPlus, Sparkles } from "lucide-react";
+import { Menu, X, LogIn, UserPlus, Sparkles, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/Logo";
 
@@ -18,12 +18,20 @@ export default function CurriculosHeader() {
     }, [mobileMenuOpen]);
 
     const navLinks = [
-        { name: 'Como funciona', href: '/curriculos#como-funciona' },
-        { name: 'ATS', href: '/curriculos#ats' },
-        { name: 'Modelos', href: '/curriculos#modelos' },
+        { name: 'Como Funciona', href: '/curriculos#como-funciona' },
+        { name: 'Melhorias', href: '/curriculos#melhorias' },
+        { name: 'Testes ATS', href: '/curriculos#ats' },
+        { name: 'Para Quem?', href: '/curriculos#para-quem' },
+        { name: 'Transparência', href: '/curriculos#transparencia' },
+        { name: 'Modelos de Currículo', href: '/curriculos#modelos' },
+        { name: 'Prova de Valor', href: '/curriculos#prova-valor' },
+        { name: 'Dúvidas Comuns', href: '/curriculos#objecoes' },
         { name: 'Preços', href: '/curriculos#precos' },
         { name: 'FAQ', href: '/curriculos#faq' },
     ];
+
+    // TODO: Integrar com store de autenticação real no futuro (ex: useAuthStore)
+    const isMockAuth = false;
 
     return (
         <>
@@ -38,39 +46,65 @@ export default function CurriculosHeader() {
                         </Link>
 
                         <nav className="hidden lg:flex items-center gap-6" aria-label="Navegação Currículos">
-                            {navLinks.map((link) => (
-                                <Link
-                                    key={link.name}
-                                    href={link.href}
-                                    className="group relative text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-                                >
-                                    {link.name}
-                                    <span className="absolute -bottom-1 left-0 h-0.5 w-0 bg-brand transition-all duration-300 group-hover:w-full" />
-                                </Link>
-                            ))}
+                            <div className="relative group/nav">
+                                <button className="flex items-center gap-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground py-2 cursor-pointer">
+                                    Explorar <ChevronDown size={14} className="transition-transform duration-200 group-hover/nav:rotate-180" />
+                                </button>
+                                {/* O dropdown é visível apenas enquanto há hover no elemento pai ou em si mesmo */}
+                                <div className="absolute left-0 top-full hidden pt-1 group-hover/nav:block">
+                                    <div className="w-56 rounded-xl border border-border bg-card p-2 shadow-2xl flex flex-col gap-1 z-50">
+                                        {navLinks.map((link) => (
+                                            <Link
+                                                key={link.name}
+                                                href={link.href}
+                                                className="block rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground font-medium"
+                                            >
+                                                {link.name}
+                                            </Link>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <Link href="/curriculos#modelos" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                                Modelos
+                            </Link>
+                            <Link href="/curriculos#precos" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                                Preços
+                            </Link>
+                            <Link href="/curriculos#faq" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                                FAQ
+                            </Link>
                         </nav>
                     </div>
 
                     <div className="hidden md:flex items-center gap-3">
-                        <div className="flex items-center gap-1 mr-2 pr-4 border-r border-border/60">
-                            <Button asChild variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground font-medium">
-                                <Link href="/app?auth=login" className="flex items-center gap-2">
-                                    <LogIn size={16} />
+                        {isMockAuth ? (
+                            <div className="flex items-center gap-4 mr-2 pr-4 border-r border-border/60">
+                                <Link href="/app" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+                                    Meus currículos
+                                </Link>
+                                <div className="h-8 w-8 rounded-full bg-brand/20 border border-brand/30 flex items-center justify-center text-sm font-bold text-brand cursor-pointer">
+                                    U
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="flex items-center gap-4 mr-2 pr-4 border-r border-border/60">
+                                <Link href="/app?auth=login" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
                                     Entrar
                                 </Link>
-                            </Button>
-                            <Button asChild variant="outline" size="sm" className="text-muted-foreground hover:text-foreground font-medium border-border/60">
-                                <Link href="/app?auth=signup" className="flex items-center gap-2">
-                                    <UserPlus size={16} />
-                                    Criar conta
-                                </Link>
-                            </Button>
-                        </div>
+                                <Button asChild variant="outline" size="sm" className="font-semibold border-border/80 shadow-sm">
+                                    <Link href="/app?auth=signup">
+                                        Criar conta
+                                    </Link>
+                                </Button>
+                            </div>
+                        )}
 
                         <Button asChild variant="brand" className="h-10 rounded-lg px-5 font-semibold shadow-sm shadow-brand/20">
                             <Link href="/curriculos#gerar" className="flex items-center gap-2">
                                 <Sparkles size={16} className="fill-current" />
-                                Adaptar meu currículo
+                                Adaptar para uma vaga
                             </Link>
                         </Button>
                     </div>
@@ -94,9 +128,8 @@ export default function CurriculosHeader() {
             />
 
             <div
-                className={`fixed right-0 top-0 z-50 flex h-full w-[85%] max-w-sm transform flex-col border-l border-border bg-background px-6 pt-24 shadow-2xl transition-transform duration-300 ease-in-out md:hidden ${
-                    mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
-                }`}
+                className={`fixed right-0 top-0 z-50 flex h-full w-[85%] max-w-sm transform flex-col border-l border-border bg-background px-6 pt-24 shadow-2xl transition-transform duration-300 ease-in-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
+                    }`}
             >
                 <div className="flex flex-col h-full">
                     <nav className="flex flex-col space-y-4 mb-8">
@@ -115,25 +148,31 @@ export default function CurriculosHeader() {
 
                     <div className="mt-auto pb-10 flex flex-col gap-4 border-t border-border pt-8">
                         <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-1">Minha Conta</p>
-                        <div className="grid grid-cols-2 gap-3">
+
+                        {isMockAuth ? (
                             <Button asChild variant="outline" className="h-11 font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                                <Link href="/app?auth=login" className="flex items-center gap-2">
-                                    <LogIn size={18} />
-                                    Entrar
+                                <Link href="/app" className="flex items-center gap-2">
+                                    <div className="h-5 w-5 rounded-full bg-brand/20 flex items-center justify-center text-[10px] font-bold text-brand">U</div>
+                                    Meus currículos
                                 </Link>
                             </Button>
-                            <Button asChild variant="outline" className="h-11 font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                                <Link href="/app?auth=signup" className="flex items-center gap-2">
-                                    <UserPlus size={18} />
-                                    Criar conta
+                        ) : (
+                            <>
+                                <Link href="/app?auth=login" className="px-1 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>
+                                    Entrar na minha conta
                                 </Link>
-                            </Button>
-                        </div>
-                        
+                                <Button asChild variant="outline" className="h-11 font-semibold shadow-sm" onClick={() => setMobileMenuOpen(false)}>
+                                    <Link href="/app?auth=signup">
+                                        Criar conta grátis
+                                    </Link>
+                                </Button>
+                            </>
+                        )}
+
                         <Button asChild variant="brand" className="h-14 rounded-xl font-bold text-lg shadow-lg shadow-brand/20 mt-2" onClick={() => setMobileMenuOpen(false)}>
                             <Link href="/curriculos#gerar" className="flex items-center justify-center gap-2">
                                 <Sparkles size={20} className="fill-current" />
-                                Adaptar meu currículo agora
+                                Adaptar para uma vaga
                             </Link>
                         </Button>
                     </div>

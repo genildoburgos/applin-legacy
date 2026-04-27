@@ -33,14 +33,15 @@ export default function GuidedHeroForm({
   onSubmit,
 }: GuidedHeroFormProps) {
   const [isDragging, setIsDragging] = useState(false);
-  const [jobMode, setJobMode] = useState<'link' | 'text'>('link');
+  const [jobMode, setJobMode] = useState<'link' | 'text'>('text');
   const [hasManuallyToggledJob, setHasManuallyToggledJob] = useState(false);
 
   const isStep1Complete = jobDescription.trim().length > 5;
   const isStep2Complete = sourceMode === 'rawText' ? rawText.trim().length > 50 : !!fileName;
   const canSubmit = isStep1Complete && isStep2Complete;
 
-  // Auto-detection logic
+  // Auto-detection logic (desativada para simplificar cognitivamente)
+  /*
   useEffect(() => {
     if (hasManuallyToggledJob || jobDescription.trim().length === 0) return;
 
@@ -53,6 +54,7 @@ export default function GuidedHeroForm({
       setJobMode('text');
     }
   }, [jobDescription, jobMode, hasManuallyToggledJob]);
+  */
 
   const handleFileInput = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] ?? null;
@@ -75,9 +77,10 @@ export default function GuidedHeroForm({
             <div className="flex items-center justify-between">
               <label className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
                 <Target size={14} className={isStep1Complete ? 'text-emerald-500' : 'text-brand'} />
-                1. Cole o link da vaga
+                1. Cole a descrição da vaga
               </label>
-              
+
+              {/* Opções comentadas para simplificar
               <div className="flex gap-4 text-[10px] font-bold uppercase tracking-tight">
                 <button 
                   onClick={() => { setJobMode('link'); setHasManuallyToggledJob(true); }}
@@ -92,8 +95,9 @@ export default function GuidedHeroForm({
                   Texto
                 </button>
               </div>
+              */}
             </div>
-            
+
             <AnimatePresence mode="wait">
               {jobMode === 'link' ? (
                 <motion.div key="link" initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }}>
@@ -124,7 +128,8 @@ export default function GuidedHeroForm({
                 <FileUp size={14} className={isStep2Complete ? 'text-emerald-500' : 'text-brand'} />
                 2. Envie seu currículo
               </label>
-              
+
+              {/* Opções comentadas para simplificar
               <div className="flex gap-4 text-[10px] font-bold uppercase tracking-tight">
                 <button 
                   onClick={() => onSourceModeChange('file')}
@@ -139,6 +144,7 @@ export default function GuidedHeroForm({
                   Texto
                 </button>
               </div>
+              */}
             </div>
 
             <AnimatePresence mode="wait">
@@ -155,9 +161,8 @@ export default function GuidedHeroForm({
                 <motion.label
                   key="cv-file"
                   initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                  className={`flex min-h-[110px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed transition-all ${
-                    isDragging ? 'border-brand bg-brand/5' : 'border-border bg-muted/20 hover:border-brand/40'
-                  }`}
+                  className={`flex min-h-[110px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed transition-all ${isDragging ? 'border-brand bg-brand/5' : 'border-border bg-muted/20 hover:border-brand/40'
+                    }`}
                   onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
                   onDragLeave={() => setIsDragging(false)}
                   onDrop={handleDrop}
@@ -194,8 +199,8 @@ export default function GuidedHeroForm({
             >
               {isSubmitting ? (
                 <div className="flex items-center gap-2">
-                   <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                   <span>Processando...</span>
+                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                  <span>Processando...</span>
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
@@ -204,7 +209,7 @@ export default function GuidedHeroForm({
                 </div>
               )}
             </Button>
-            
+
             <div className="mt-4 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">
               <Sparkles size={12} className="text-brand" />
               <span>Você verá uma prévia antes de exportar</span>

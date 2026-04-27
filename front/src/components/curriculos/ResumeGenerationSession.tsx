@@ -101,18 +101,17 @@ export default function ResumeGenerationSession() {
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, ease: 'easeOut' }}
-                className="flex flex-col items-start pb-16 text-left lg:pb-24"
+                className="flex flex-col items-start text-left"
               >
                 <h1 className="mb-6 text-4xl font-bold leading-tight tracking-tight text-foreground md:text-5xl lg:text-6xl">
-                  Transforme seu currículo antigo em uma versão <span className="text-brand">otimizada</span> para a vaga que você quer.
+                  Adapte seu currículo para <span className="text-brand">qualquer vaga</span> em segundos.
                 </h1>
 
                 <p className="mb-10 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
-                  Envie seu PDF, DOCX ou texto, cole a descrição da vaga e deixe o Applin reestruturar seu currículo com IA para destacar palavras-chave, experiências e conquistas relevantes.
+                  Cole a vaga, envie seu currículo e deixe a IA fazer o resto.
                 </p>
-
                 <div className="flex w-full flex-col items-start gap-4">
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  {/* <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <div className="h-1.5 w-1.5 rounded-full bg-brand" />
                     Não precisa reescrever tudo do zero
                   </div>
@@ -123,8 +122,8 @@ export default function ResumeGenerationSession() {
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <div className="h-1.5 w-1.5 rounded-full bg-brand" />
                     Edição antes do PDF final
-                  </div>
-                  
+                  </div> */}
+
                   <div className="flex w-full flex-col items-center gap-6 pt-6 sm:w-auto sm:flex-row">
                     <Link
                       href="#como-funciona"
@@ -155,7 +154,7 @@ export default function ResumeGenerationSession() {
               />
 
               {flow.error ? (
-                <motion.div 
+                <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   className="mt-6 w-full max-w-[560px] rounded-xl border border-destructive/20 bg-destructive/5 p-4 flex items-center gap-3"
