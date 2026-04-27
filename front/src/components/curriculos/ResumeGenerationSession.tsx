@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import SyncHeroForm from '@/components/curriculos/SyncHeroForm';
+import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import ProcessLogAnimation from '@/components/curriculos/ProcessLogAnimation';
 import AuthInterruptionModal from '@/components/curriculos/AuthInterruptionModal';
 import ResultsGallery from '@/components/curriculos/ResultsGallery';
@@ -25,8 +25,8 @@ export default function ResumeGenerationSession() {
   const savePromiseRef = useRef<Promise<void> | null>(null);
 
   const canSubmit = useMemo(() => {
-    return Boolean(flow.jobDescription.trim()) && Boolean(flow.file);
-  }, [flow.file, flow.jobDescription]);
+    return Boolean(flow.jobDescription.trim()) && Boolean(flow.file || flow.rawText.trim());
+  }, [flow.file, flow.jobDescription, flow.rawText]);
 
   const runGeneration = async () => {
     try {
@@ -74,7 +74,7 @@ export default function ResumeGenerationSession() {
 
   const startFlow = async () => {
     if (!canSubmit) {
-      flow.setError('Preencha a vaga e envie seu currículo em PDF ou DOCX.');
+      flow.setError('Informe a vaga e envie seu currículo em PDF/DOCX ou cole o texto para continuar.');
       return;
     }
 
@@ -105,7 +105,18 @@ export default function ResumeGenerationSession() {
     }
     const meta = await buildDraftFileMeta(flow.draftId, file);
     flow.setFileState(file, meta);
+    // When file is selected, we prioritize it and optionally clear rawText to avoid ambiguity
     flow.setDraftFields({ sourceMode: 'file' });
+    flow.persistDraft();
+  };
+
+  const handleSourceModeChange = (mode: 'file' | 'rawText') => {
+    flow.setDraftFields({ sourceMode: mode });
+    flow.persistDraft();
+  };
+
+  const handleRawTextChange = (text: string) => {
+    flow.setDraftFields({ rawText: text });
     flow.persistDraft();
   };
 
@@ -213,7 +224,7 @@ export default function ResumeGenerationSession() {
       <section className="relative overflow-hidden border-b border-border bg-background pb-10 pt-32">
         <div className="pointer-events-none absolute left-[-10%] top-[-15%] h-[420px] w-[420px] rounded-full bg-brand/5 blur-[120px]" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-start gap-12 lg:grid-cols-2">
+          <div className="grid items-center gap-12 lg:grid-cols-[45%_55%]">
             <div className="space-y-6">
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
@@ -221,57 +232,53 @@ export default function ResumeGenerationSession() {
                 transition={{ duration: 0.8, ease: 'easeOut' }}
                 className="flex flex-col items-start pb-16 text-left lg:pb-24"
               >
-                <h1 className="mb-6 text-4xl font-semibold leading-tight tracking-tight text-foreground md:text-5xl lg:text-6xl">
-                  Transforme seu currículo antigo em uma <span className="text-brand">versão otimizada</span> para a vaga que você quer.
+                <h1 className="mb-6 text-4xl font-bold leading-tight tracking-tight text-foreground md:text-5xl lg:text-6xl">
+                  O emprego dos seus sonhos exige um <span className="text-brand">currículo de elite.</span>
                 </h1>
 
                 <p className="mb-10 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
-                  Envie seu PDF, DOCX ou texto, cole a descrição da vaga e deixe o Applin reestruturar seu currículo com IA para destacar palavras-chave, experiências e conquistas relevantes.
+                  O Applin usa IA para reestruturar seu currículo focando nos requisitos da vaga, garantindo aprovação em filtros ATS e impacto imediato.
                 </p>
 
                 <div className="flex w-full flex-col items-center gap-6 sm:w-auto sm:flex-row">
                   <Link
                     href="#como-funciona"
-                    className="flex items-center gap-2 text-sm font-medium uppercase tracking-widest text-muted-foreground transition-colors duration-300 hover:text-foreground"
+                    className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-muted-foreground/60 transition-colors duration-300 hover:text-foreground"
                   >
-                    Ver como funciona <span className="text-lg leading-none">↓</span>
+                    Veja como funciona <span className="text-lg leading-none">↓</span>
                   </Link>
-                </div>
-
-                <div className="mt-8 flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground">
-                  <span>POWERED BY GOOGLE GEMINI</span>
-                  <span className="mx-1 font-bold text-brand">•</span>
-                  <span>OTIMIZAÇÃO ATS</span>
-                  <span className="mx-1 font-bold text-brand">•</span>
-                  <span>PREVIEW FIEL ANTES DA EXPORTAÇÃO</span>
                 </div>
               </motion.div>
             </div>
 
-            <div className="space-y-4">
-              <SyncHeroForm
+            <div className="flex flex-col items-center lg:items-end">
+              <GuidedHeroForm
                 jobDescription={flow.jobDescription}
-                targetLanguage={flow.targetLanguage}
+                rawText={flow.rawText}
+                sourceMode={flow.sourceMode}
                 fileName={flow.sourceFileMeta?.name ?? null}
+                isSubmitting={isSubmitting}
                 onJobDescriptionChange={(value) => {
                   flow.setDraftFields({ jobDescription: value });
                   flow.persistDraft();
                 }}
-                onLanguageChange={(value) => {
-                  flow.setDraftFields({ targetLanguage: value });
-                  flow.persistDraft();
-                }}
+                onRawTextChange={handleRawTextChange}
+                onSourceModeChange={handleSourceModeChange}
                 onFileChange={handleFileChange}
                 onSubmit={() => void startFlow()}
-                isSubmitting={isSubmitting}
               />
 
-              <ProcessLogAnimation state={flow.fsmState} />
-
               {flow.error ? (
-                <p className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
-                  {flow.error}
-                </p>
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="mt-6 w-full max-w-[560px] rounded-xl border border-destructive/20 bg-destructive/5 p-4 flex items-center gap-3"
+                >
+                  <div className="h-2 w-2 rounded-full bg-destructive animate-pulse" />
+                  <p className="text-xs font-medium text-destructive">
+                    {flow.error}
+                  </p>
+                </motion.div>
               ) : null}
             </div>
           </div>
