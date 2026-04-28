@@ -1,6 +1,6 @@
 'use client';
 
-import { ChangeEvent, DragEvent, useState, useEffect } from 'react';
+import { ChangeEvent, DragEvent, useState } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,6 @@ interface GuidedHeroFormProps {
   isSubmitting: boolean;
   onJobDescriptionChange: (value: string) => void;
   onRawTextChange: (value: string) => void;
-  onSourceModeChange: (mode: 'file' | 'rawText') => void;
   onFileChange: (file: File | null) => void;
   onSubmit: () => void;
 }
@@ -28,33 +27,15 @@ export default function GuidedHeroForm({
   isSubmitting,
   onJobDescriptionChange,
   onRawTextChange,
-  onSourceModeChange,
   onFileChange,
   onSubmit,
 }: GuidedHeroFormProps) {
   const [isDragging, setIsDragging] = useState(false);
-  const [jobMode, setJobMode] = useState<'link' | 'text'>('text');
-  const [hasManuallyToggledJob, setHasManuallyToggledJob] = useState(false);
+  const [jobMode] = useState<'link' | 'text'>('text');
 
   const isStep1Complete = jobDescription.trim().length > 5;
   const isStep2Complete = sourceMode === 'rawText' ? rawText.trim().length > 50 : !!fileName;
   const canSubmit = isStep1Complete && isStep2Complete;
-
-  // Auto-detection logic (desativada para simplificar cognitivamente)
-  /*
-  useEffect(() => {
-    if (hasManuallyToggledJob || jobDescription.trim().length === 0) return;
-
-    const trimmed = jobDescription.trim();
-    const isUrl = /^(https?:\/\/|www\.)[^\s]+$/i.test(trimmed) || (!trimmed.includes('\n') && trimmed.includes('.') && trimmed.length < 150);
-    
-    if (isUrl && jobMode !== 'link') {
-      setJobMode('link');
-    } else if (!isUrl && jobMode !== 'text' && (trimmed.length > 150 || trimmed.includes('\n'))) {
-      setJobMode('text');
-    }
-  }, [jobDescription, jobMode, hasManuallyToggledJob]);
-  */
 
   const handleFileInput = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] ?? null;

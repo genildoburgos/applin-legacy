@@ -23,8 +23,9 @@ export default function EsqueciSenhaPage() {
     try {
       await authService.forgotPassword({ email });
       setSuccess(true);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Erro ao processar solicitação. Tente novamente.');
+    } catch (err: unknown) {
+      const errorResponse = err as { response?: { data?: { message?: string } } };
+      setError(errorResponse.response?.data?.message || 'Erro ao processar solicitação. Tente novamente.');
     } finally {
       setIsLoading(false);
     }

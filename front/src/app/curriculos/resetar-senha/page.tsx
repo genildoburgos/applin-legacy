@@ -46,8 +46,9 @@ function ResetarSenhaContent() {
       setTimeout(() => {
         router.push('/curriculos/login');
       }, 3000);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Erro ao redefinir senha. O link pode ter expirado.');
+    } catch (err: unknown) {
+      const errorResponse = err as { response?: { data?: { message?: string } } };
+      setError(errorResponse.response?.data?.message || 'Erro ao redefinir senha. O link pode ter expirado.');
     } finally {
       setIsLoading(false);
     }

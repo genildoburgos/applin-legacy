@@ -22,7 +22,7 @@ export default function LoginPage() {
     try {
       await login({ email, senha });
       router.push('/app');
-    } catch (err) {
+    } catch {
       // Erro é tratado pelo store
     }
   };
