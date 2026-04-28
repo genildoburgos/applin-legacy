@@ -101,7 +101,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   applySession: (session: SessionEstablishedResponse) => {
-    logger.log('Sessão aplicada', { userId: session.user.id });
+    logger.log('Sessão aplicada', { userId: session.user?.id });
     set({
       user: session.user,
       credits: session.credits,
