@@ -10,7 +10,8 @@ import {
 export const runtime = 'nodejs';
 
 function getErrorMessage(error: unknown): string {
-  return error instanceof Error ? getErrorMessage(error) : 'Unknown error';
+  if (error instanceof Error) return error.message;
+  return String(error);
 }
 
 function setSessionCookie(response: NextResponse, token: string): void {

@@ -16,6 +16,8 @@ const HOP_BY_HOP_HEADERS = new Set([
   'trailer',
   'transfer-encoding',
   'upgrade',
+  'content-encoding',
+  'content-length',
 ]);
 
 export function getBackendBaseUrl(): string {
