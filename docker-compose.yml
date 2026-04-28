@@ -1,25 +1,25 @@
 services:
-  front:
-    build:
-      context: ./front      # build context aponta para o subdiretório do frontend
-      dockerfile: Dockerfile
-      args:
-        - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
-    container_name: applin-front
-    restart: always
-    ports:
-      - "3001:3000"
-    env_file:
-      - .env
-    depends_on:
-      api:
-        condition: service_healthy  # aguarda a API passar no healthcheck
-    networks:
-      - internal-net
+  # front:
+  #   build:
+  #     context: ./front
+  #     dockerfile: Dockerfile
+  #     args:
+  #       - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+  #   container_name: applin-front
+  #   restart: always
+  #   ports:
+  #     - "3001:3000"
+  #   env_file:
+  #     - .env
+  #   depends_on:
+  #     api:
+  #       condition: service_healthy
+  #   networks:
+  #     - internal-net
 
   api:
     build:
-      context: ./api      # build context aponta para o subdiretório da API
+      context: ./api
       dockerfile: Dockerfile
     container_name: applin-api
     init: true
@@ -63,7 +63,7 @@ services:
     command:
       - "gotenberg"
       - "--api-port=3000"
-      - "--libreoffice-disable-routes" 
+      - "--libreoffice-disable-routes"
       - "--pdfengines-disable-routes"
       - "--chromium-max-concurrency=3"
       - "--chromium-clear-cache"
@@ -104,3 +104,4 @@ services:
 
 networks:
   internal-net:
+    driver: bridge
