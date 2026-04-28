@@ -9,7 +9,7 @@ import { resumesService } from '@/services/resumes.service';
 interface ResumePreviewCanvasProps {
   resumeId: string | null;
   resumeData: ResumeData | null;
-  selectedTemplate: 'harvard' | 'minimalist' | 'professional'; // | 'linkedin' | 'modern';
+  selectedTemplate: string;
   onEdit: () => void;
 }
 

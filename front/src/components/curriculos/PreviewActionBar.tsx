@@ -4,8 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Pencil, Layout, Download, CheckCircle2, RotateCw } from 'lucide-react';
 
 interface PreviewActionBarProps {
-  selectedTemplate: 'harvard' | 'minimalist' | 'professional' | 'linkedin' | 'modern';
-  onTemplateChange: (template: 'harvard' | 'minimalist' | 'professional' | 'linkedin' | 'modern') => void;
+  selectedTemplate: string;
+  onTemplateChange: (template: string) => void;
   onEdit: () => void;
   onExport: () => void;
   isSaving: boolean;
