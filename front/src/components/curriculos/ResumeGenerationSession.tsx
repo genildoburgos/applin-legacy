@@ -148,6 +148,7 @@ export default function ResumeGenerationSession() {
                   flow.persistDraft();
                 }}
                 onRawTextChange={handleRawTextChange}
+                onSourceModeChange={handleSourceModeChange}
                 onFileChange={handleFileChange}
                 onSubmit={() => void startFlow()}
               />

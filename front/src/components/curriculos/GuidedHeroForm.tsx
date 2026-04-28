@@ -15,6 +15,7 @@ interface GuidedHeroFormProps {
   isSubmitting: boolean;
   onJobDescriptionChange: (value: string) => void;
   onRawTextChange: (value: string) => void;
+  onSourceModeChange?: (mode: 'file' | 'rawText') => void;
   onFileChange: (file: File | null) => void;
   onSubmit: () => void;
 }
@@ -27,6 +28,7 @@ export default function GuidedHeroForm({
   isSubmitting,
   onJobDescriptionChange,
   onRawTextChange,
+  onSourceModeChange,
   onFileChange,
   onSubmit,
 }: GuidedHeroFormProps) {
@@ -112,22 +114,20 @@ export default function GuidedHeroForm({
                 2. Envie seu currículo
               </label>
 
-              {/* Opções comentadas para simplificar
               <div className="flex gap-4 text-[10px] font-bold uppercase tracking-tight">
                 <button 
-                  onClick={() => onSourceModeChange('file')}
+                  onClick={() => onSourceModeChange?.('file')}
                   className={sourceMode === 'file' || !sourceMode ? 'text-brand underline underline-offset-4' : 'text-muted-foreground'}
                 >
                   Arquivo
                 </button>
                 <button 
-                  onClick={() => onSourceModeChange('rawText')}
+                  onClick={() => onSourceModeChange?.('rawText')}
                   className={sourceMode === 'rawText' ? 'text-brand underline underline-offset-4' : 'text-muted-foreground'}
                 >
                   Texto
                 </button>
               </div>
-              */}
             </div>
 
             <AnimatePresence mode="wait">
