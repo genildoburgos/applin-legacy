@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { PublicUser, LoginDto, SessionEstablishedResponse, RegisterUserDto } from '../types';
 import { authService } from '../services/auth.service';
 import { usersService } from '../services/users.service';
+import logger from '../lib/logger';
 
 interface AuthState {
   user: PublicUser | null;
@@ -37,6 +38,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   error: null,
 
   login: async (dto: LoginDto) => {
+    logger.log('Iniciando login...', { email: dto.email });
     set({ isLoading: true, error: null });
     try {
       const session = await authService.login(dto);
@@ -50,6 +52,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   register: async (dto: RegisterUserDto) => {
+    logger.log('Iniciando cadastro...', { email: dto.email });
     set({ isLoading: true, error: null });
     try {
       await usersService.register(dto);
@@ -65,12 +68,13 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   logout: async () => {
+    logger.log('Iniciando logout...');
     try {
       await authService.logout();
-    } catch {
-      // Mesmo sem sessao valida no backend, queremos limpar estado local.
+    } catch (error) {
+      logger.error('Erro no logout (backend)', error);
     } finally {
-      set({ user: null, credits: 0, accountPlan: null, error: null });
+      get().clearSession();
     }
   },
 
@@ -80,7 +84,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const user = await authService.fetchMe();
       set({ user });
     } catch (error: unknown) {
-      console.error('Failed to fetch user profile', error);
+      logger.error('Failed to fetch user profile', error);
       throw error;
     }
   },
@@ -91,19 +95,25 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const { credits, accountPlan } = await usersService.getCredits();
       set({ credits, accountPlan });
     } catch (error: unknown) {
-      console.error('Failed to fetch user credits', error);
+      logger.error('Failed to fetch user credits', error);
       throw error;
     }
   },
 
-  applySession: (session: SessionEstablishedResponse) =>
+  applySession: (session: SessionEstablishedResponse) => {
+    logger.log('Sessão aplicada', { userId: session.user.id });
     set({
       user: session.user,
       credits: session.credits,
       accountPlan: session.accountPlan,
       error: null,
-    }),
+    });
+  },
 
-  clearSession: () => set({ user: null, credits: 0, accountPlan: null, error: null }),
+  clearSession: () => {
+    logger.log('Sessão limpa');
+    set({ user: null, credits: 0, accountPlan: null, error: null });
+  },
+  
   clearError: () => set({ error: null }),
 }));

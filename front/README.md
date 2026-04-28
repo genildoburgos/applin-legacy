@@ -20,9 +20,33 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-## Learn More
+## Debugging e Logs
 
-To learn more about Next.js, take a look at the following resources:
+Este projeto possui um sistema de logging centralizado (`src/lib/logger.ts`) que monitora requisições HTTP e processos internos.
+
+### Como ativar em Produção
+
+Para debugar o ambiente de produção sem afetar os usuários comuns, você pode ativar o modo debug localmente no seu navegador:
+
+1. Abra o console do navegador (F12).
+2. Execute o comando:
+   ```javascript
+   localStorage.setItem('APP_DEBUG', 'true'); window.location.reload();
+   ```
+3. O console passará a exibir detalhadamente todas as requisições (Payloads) e respostas (Data) da API, além de logs de fluxo.
+
+Para desativar:
+```javascript
+localStorage.removeItem('APP_DEBUG'); window.location.reload();
+```
+
+### Configuração via Env
+
+Você também pode ativar o modo debug globalmente (para todos os usuários) definindo a seguinte variável no seu `.env`:
+
+```env
+NEXT_PUBLIC_DEBUG_MODE=true
+```
 
 - [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
 - [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.

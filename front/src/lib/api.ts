@@ -1,7 +1,6 @@
 import axios from 'axios';
 import { useAuthStore } from '../store/authStore';
-
-const NODE_ENV = process.env.NODE_ENV ?? 'development';
+import logger from './logger';
 
 export const api = axios.create({
   baseURL: '/api',
@@ -13,22 +12,20 @@ export const api = axios.create({
 
 // Interceptor de requisição para garantir headers consistentes
 api.interceptors.request.use((config) => {
-  // Se houver necessidade de token manual no futuro, injetar aqui.
-  // Por enquanto, confiamos no BFF + Cookies (withCredentials: true).
+  logger.request(config.method || 'GET', config.url || '', config.data);
   return config;
 });
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    logger.response(response.config.url || '', response.data);
+    return response;
+  },
   (error) => {
-    // Log detalhado para debug em desenvolvimento
-    if (NODE_ENV === 'development') {
-      console.error('[API Error]', {
-        status: error.response?.status,
-        data: error.response?.data,
-        config: error.config?.url,
-      });
-    }
+    logger.error(`API Error: ${error.config?.url}`, {
+      status: error.response?.status,
+      data: error.response?.data,
+    });
 
     if (typeof window !== 'undefined' && error.response?.status === 401) {
       // Evitar loop de deslogue se já estivermos na home ou login
