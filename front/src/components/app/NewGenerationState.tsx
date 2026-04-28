@@ -7,7 +7,10 @@ import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { buildDraftFileMeta } from '@/lib/draftStorage';
 import { Sparkles } from 'lucide-react';
 
+import { useRouter } from 'next/navigation';
+
 export function NewGenerationState() {
+  const router = useRouter();
   const flow = useCurriculosFlowStore();
 
   const canSubmit = useMemo(() => {
@@ -21,8 +24,10 @@ export function NewGenerationState() {
     }
 
     flow.setError(null);
-    flow.setFsmState('ANALYZING');
     flow.persistDraft();
+    
+    // Empurra para a URL para disparar o bootstrap do AppPage que chama runGeneration
+    router.push('/app?state=GENERATING');
   };
 
   const handleFileChange = async (file: File | null) => {

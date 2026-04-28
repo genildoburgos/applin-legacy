@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { useAuthStore } from '@/store/authStore';
 import { resumesService } from '@/services/resumes.service';
-import ResultsGallery from '@/components/curriculos/ResultsGallery';
+import ReviewModeState from '@/components/app/ReviewModeState';
 import { resolveExportTemplate } from '@/components/curriculos/PaywallGuard';
 import { useRouter, useSearchParams } from 'next/navigation';
 
@@ -42,24 +42,51 @@ export default function AppPage() {
   const credits = useAuthStore((s) => s.credits);
   const accountPlan = useAuthStore((s) => s.accountPlan);
   const fetchCredits = useAuthStore((s) => s.fetchCredits);
+  const fetchMe = useAuthStore((s) => s.fetchMe);
+  const user = useAuthStore((s) => s.user);
 
   const [isExporting, setIsExporting] = useState(false);
   const [isAutoSaving, setIsAutoSaving] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
 
+  // Auto-save: Dispara 5s após a última edição no modal
+  useEffect(() => {
+    if (Object.keys(inlineEdits).length === 0 || !resumeId) return;
+
+    const timer = setTimeout(() => {
+      void flushInlineEdits();
+    }, 5000);
+
+    return () => clearTimeout(timer);
+  }, [inlineEdits, resumeId]);
+
   // Geração automática se houver draft
   const runGeneration = async () => {
     try {
+      // 1. Validar se tem créditos antes de começar
+      await fetchCredits();
+      const latestCredits = useAuthStore.getState().credits;
+      if (latestCredits <= 0) {
+        setFsmState('PAYWALL');
+        return;
+      }
+
       setFsmState('GENERATING');
-      
+
       let currentResumeId = resumeId;
       let currentCandidateId = candidateId;
 
+      const trimmedJob = jobDescription.trim();
+      if (!trimmedJob) {
+        throw new Error('A descrição da vaga é obrigatória para a geração.');
+      }
+
+      // 2. Chamar o serviço adequado
       if (file || rawText.trim()) {
         const generated = await resumesService.generateResumeFromFile({
           file: file ?? undefined,
           rawText: rawText.trim() || undefined,
-          jobDescription: jobDescription.trim(),
+          jobDescription: trimmedJob,
           targetLanguage: targetLanguage,
         });
         currentCandidateId = generated.candidateId;
@@ -67,7 +94,7 @@ export default function AppPage() {
       } else if (candidateId) {
         const generated = await resumesService.generateResume({
           candidateId: candidateId,
-          jobDescription: jobDescription.trim(),
+          jobDescription: trimmedJob,
           targetLanguage: targetLanguage,
         });
         currentCandidateId = generated.candidateId;
@@ -78,16 +105,25 @@ export default function AppPage() {
         throw new Error('Não foi possível gerar o rascunho de currículo.');
       }
 
+      // 3. Buscar dados finais e transicionar para modo de revisão
       const resume = await resumesService.getById(currentResumeId);
       setGenerationResult({
         candidateId: currentCandidateId,
         resumeId: currentResumeId,
         previewData: (resume.data ?? resume.resumeData ?? {}) as Record<string, unknown>,
       });
+
       setDraftFields({ inlineEdits: {} });
       setShouldResumeAfterAuth(false, null);
       persistDraft();
+
+      // 4. Limpar o parâmetro state da URL para evitar loops em refresh
+      router.replace('/app', { scroll: false });
+
+      // Forçar scroll para o topo ao terminar
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error: unknown) {
+      console.error('[GenerationFlow] Error:', error);
       const message = error instanceof Error ? error.message : 'Falha ao gerar currículo.';
       setError(message);
     }
@@ -155,26 +191,45 @@ export default function AppPage() {
     const bootstrap = async () => {
       // Prioridade 1: Query param determina estado explícito
       const stateParam = searchParams.get('state');
-      
+
       if (stateParam === 'SETTINGS') {
         setFsmState('SETTINGS');
         return;
       }
-      
+
       if (stateParam === 'PAYWALL') {
         setFsmState('PAYWALL');
         return;
       }
 
       setFsmState('BOOTSTRAPPING');
+
+      try {
+        if (!user) {
+          await fetchMe();
+        }
+      } catch (err) {
+        console.warn('Sessão não restaurada', err);
+      }
+
       await hydrateFromStorage();
-      
+
       const flowState = useCurriculosFlowStore.getState();
       const hasDraft = flowState.jobDescription.trim() && (flowState.file || flowState.rawText.trim() || flowState.candidateId);
 
       // Prioridade 1.1: Se clicou em "Gerar", respeita esse estado antes de qualquer fallback de histórico
       if (stateParam === 'GENERATING') {
-        if (hasDraft && (flowState.fsmState === 'IDLE_DRAFT' || flowState.fsmState === 'AUTH_PENDING' || flowState.fsmState === 'BOOTSTRAPPING' || flowState.fsmState === 'ANALYZING')) {
+        const canGenerate = hasDraft && (
+          flowState.fsmState === 'IDLE_DRAFT' ||
+          flowState.fsmState === 'AUTH_PENDING' ||
+          flowState.fsmState === 'BOOTSTRAPPING' ||
+          flowState.fsmState === 'ANALYZING' ||
+          flowState.fsmState === 'REVIEW_MODE' ||
+          flowState.fsmState === 'FINAL_GEN' ||
+          flowState.fsmState === 'NEW_GENERATION'
+        );
+
+        if (canGenerate) {
           void runGeneration();
         } else {
           setFsmState('NEW_GENERATION');
@@ -186,7 +241,7 @@ export default function AppPage() {
       if (hasDraft && (flowState.fsmState === 'IDLE_DRAFT' || flowState.fsmState === 'AUTH_PENDING' || flowState.fsmState === 'BOOTSTRAPPING' || flowState.fsmState === 'ANALYZING')) {
         void runGeneration();
         return;
-      } 
+      }
 
       if (stateParam === 'RESUME_LIST') {
         setFsmState('RESUME_LIST');
@@ -224,8 +279,7 @@ export default function AppPage() {
     case 'REVIEW_MODE':
     case 'FINAL_GEN':
       return (
-        <ResultsGallery
-          isReady={true}
+        <ReviewModeState
           resumeId={resumeId}
           previewData={previewData}
           selectedTemplate={selectedTemplate}
@@ -236,11 +290,11 @@ export default function AppPage() {
           onApplyEdits={handleApplyEdits}
           isSaving={isAutoSaving}
           hasUnsavedEdits={Object.keys(inlineEdits).length > 0}
-          lastSavedAt={lastSavedAt}
           credits={credits}
           accountPlan={accountPlan}
           isExporting={isExporting}
           onExport={() => handleExport()}
+          runGeneration={runGeneration}
         />
       );
 
