@@ -1,43 +1,41 @@
 "use client";
 
 import { motion, Variants } from "framer-motion";
-import { Upload, Zap, Eye } from "lucide-react";
+import { Upload, Zap, Eye, Sparkles, FileDown, Link as LinkIcon, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 const steps = [
   {
     number: "01",
     title: "Cole a vaga",
-    description: "Basta copiar e colar a descrição da oportunidade desejada.",
-    tags: ["vaga-alvo · contexto"],
-    icon: Zap,
+    description: "Link ou descrição da vaga",
+    icon: LinkIcon,
   },
   {
     number: "02",
-    title: "Envie seu currículo",
-    description: "Faça upload do seu PDF, DOCX ou cole seu texto atual.",
-    tags: ["PDF · DOCX · texto"],
+    title: "Seu currículo",
+    description: "PDF, DOCX ou texto atual",
     icon: Upload,
   },
   {
     number: "03",
-    title: "Adapte em segundos",
-    description: "O sistema reescreve e destaca o que mais importa para a vaga.",
-    tags: ["otimização · ATS", "Idioma: PT · EN · ES"],
-    icon: Zap,
+    title: "IA adapta tudo",
+    description: "Otimização automática para a vaga",
+    extra: "Saída em: PT · EN · ES",
+    icon: Sparkles,
   },
   {
     number: "04",
     title: "Revise a prévia",
-    description: "Veja exatamente o resultado e faça ajustes em tempo real.",
-    tags: ["preview · edição"],
+    description: "Edição e ajustes em tempo real",
     icon: Eye,
   },
   {
     number: "05",
     title: "Baixe seu PDF",
-    description: "Seu currículo otimizado está pronto para ser enviado com confiança.",
-    tags: ["PDF · pronto"],
-    icon: Upload,
+    description: "Versão final pronta para aplicar",
+    icon: FileDown,
   }
 ];
 
@@ -46,14 +44,14 @@ const containerVariants: Variants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.2
+      staggerChildren: 0.1
     }
   }
 };
 
 const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
+  hidden: { opacity: 0, y: 10 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } }
 };
 
 export default function ComoFuncionaSection() {
@@ -73,7 +71,7 @@ export default function ComoFuncionaSection() {
         </div>
 
         <motion.div
-          className="grid gap-6 md:grid-cols-2 lg:grid-cols-5"
+          className="grid gap-4 md:grid-cols-2 lg:grid-cols-5"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -86,42 +84,46 @@ export default function ComoFuncionaSection() {
               <motion.div
                 key={step.number}
                 variants={itemVariants}
-                className="relative flex w-full flex-col rounded-lg border p-8 transition-colors duration-300 border-border bg-card"
+                className="relative flex w-full flex-col rounded-xl border p-6 transition-all duration-300 border-border bg-card hover:border-brand/30"
               >
-                <div className="flex items-center justify-between mb-8">
-                  <span className="text-sm font-semibold tracking-widest text-muted-foreground">
+                <div className="flex items-center justify-between mb-4">
+                  <span className="text-xs font-bold tracking-widest text-muted-foreground/50">
                     {step.number}
                   </span>
                 </div>
 
-                <div className="mb-6">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-md border border-border bg-muted text-brand transition-colors duration-300">
+                <div className="mb-4">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand/10 text-brand">
                     <Icon className="w-5 h-5" />
                   </div>
                 </div>
 
-                <h3 className="mb-4 text-xl font-semibold leading-snug tracking-tight text-foreground">
+                <h3 className="mb-1 text-lg font-semibold tracking-tight text-foreground">
                   {step.title}
                 </h3>
 
-                <p className="flex-grow text-sm leading-relaxed text-muted-foreground">
+                <p className="text-sm leading-snug text-muted-foreground">
                   {step.description}
                 </p>
 
-                <div className="mt-8 flex flex-wrap gap-2">
-                  {step.tags.map(tag => (
-                    <span
-                      key={tag}
-                      className="rounded-full border px-4 py-1.5 text-xs border-border bg-muted text-muted-foreground"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
+                {step.extra && (
+                  <p className="mt-4 text-[11px] font-medium uppercase tracking-wider text-brand/80">
+                    {step.extra}
+                  </p>
+                )}
               </motion.div>
             );
           })}
         </motion.div>
+
+        <div className="mt-16 flex justify-center">
+          <Button asChild variant="brand" size="lg" className="h-12 px-8 text-base">
+            <Link href="#formulario-geracao" className="flex items-center gap-2">
+              Criar meu currículo agora
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
       </div>
     </section>
   );

@@ -1,36 +1,46 @@
 "use client";
 
-import { CheckCircle2, Layout, Target, Zap, MousePointer2, Settings, FileText } from "lucide-react";
+import { 
+  UserCheck, 
+  TrendingUp, 
+  Key, 
+  AlignLeft, 
+  Sparkles, 
+  MousePointerClick,
+  ArrowRight
+} from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 const improvements = [
   {
-    icon: Target,
+    icon: UserCheck,
     title: "Resumo profissional direcionado",
     description: "Conectamos sua trajetória diretamente ao que a vaga busca logo nas primeiras linhas."
   },
   {
-    icon: Zap,
+    icon: TrendingUp,
     title: "Experiências com mais impacto",
     description: "Reestruturamos seus tópicos para destacar resultados e conquistas em vez de apenas tarefas."
   },
   {
-    icon: Layout,
+    icon: Key,
     title: "Palavras-chave posicionadas",
     description: "Inserimos os termos técnicos e competências que os recrutadores usam na triagem."
   },
   {
-    icon: FileText,
+    icon: AlignLeft,
     title: "Estrutura mais legível",
     description: "Organizamos a hierarquia de informações para uma leitura rápida e eficiente."
   },
   {
-    icon: Settings,
+    icon: Sparkles,
     title: "Adaptação por oportunidade",
-    description: "Cada vaga é diferente. O Applin gera uma versão específica para cada candidatura."
+    description: "Cada vaga é diferente. O Applin gera uma version específica para cada candidatura."
   },
   {
-    icon: MousePointer2,
+    icon: MousePointerClick,
     title: "Controle antes de baixar",
     description: "Você revisa cada sugestão da IA e edita o que quiser antes de gerar o PDF final."
   }
@@ -66,6 +76,15 @@ export default function ImprovementsSection() {
               </p>
             </Card>
           ))}
+        </div>
+
+        <div className="mt-16 flex justify-center">
+          <Button asChild variant="outline" size="lg" className="h-12 px-8 text-base">
+            <Link href="#formulario-geracao" className="flex items-center gap-2">
+              Quero melhorar meu currículo
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
         </div>
       </div>
     </section>

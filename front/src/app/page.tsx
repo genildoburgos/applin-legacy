@@ -34,7 +34,7 @@ export default function HomePage() {
 
             <div className="mb-14 flex flex-wrap gap-4">
               <Button asChild variant="brand" size="lg" className="h-12 rounded-lg px-8 font-semibold">
-                <Link href="/curriculos" className="inline-flex items-center gap-2">
+                <Link href="/curriculos#formulario-geracao" className="inline-flex items-center gap-2">
                   Adaptar meu currículo <ArrowRight size={18} />
                 </Link>
               </Button>

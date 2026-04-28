@@ -1,27 +1,48 @@
 "use client";
 
 import { Card } from "@/components/ui/card";
+import { 
+  RefreshCw, 
+  ArrowRightLeft, 
+  FileStack, 
+  Compass, 
+  GraduationCap,
+  Award,
+  ArrowRight
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 const profiles = [
   {
     title: "Em recolocação",
-    description: "Atualize seu currículo antigo com as tendências atuais do mercado."
+    description: "Atualize seu currículo antigo com as tendências atuais do mercado.",
+    icon: RefreshCw
   },
   {
     title: "Transição de carreira",
-    description: "Destaque suas competências transferíveis para sua nova área de atuação."
+    description: "Destaque suas competências transferíveis para sua nova área de atuação.",
+    icon: ArrowRightLeft
   },
   {
     title: "Múltiplas aplicações",
-    description: "Gere versões específicas para cada vaga sem gastar horas reescrevendo."
+    description: "Gere versões específicas para cada vaga sem gastar horas reescrevendo.",
+    icon: FileStack
   },
   {
     title: "Áreas estratégicas",
-    description: "Ideal para Tecnologia, Marketing, Vendas, Operações e Negócios."
+    description: "Ideal para Tecnologia, Marketing, Vendas, Operações e Negócios.",
+    icon: Compass
   },
   {
     title: "Início de carreira",
-    description: "Valorize estágios e projetos acadêmicos com uma estrutura profissional."
+    description: "Valorize estágios e projetos acadêmicos com uma estrutura profissional.",
+    icon: GraduationCap
+  },
+  {
+    title: "Profissionais experientes",
+    description: "Reorganize conquistas, resultados e experiências para destacar seu valor em cargos mais competitivos.",
+    icon: Award
   }
 ];
 
@@ -44,6 +65,9 @@ export default function AudienceSection() {
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {profiles.map((profile, index) => (
             <Card key={index} className="rounded-xl border-border bg-card p-6 shadow-sm">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-brand/10 text-brand">
+                <profile.icon className="h-5 w-5" />
+              </div>
               <h3 className="text-lg font-semibold tracking-tight text-foreground">
                 {profile.title}
               </h3>
@@ -52,6 +76,15 @@ export default function AudienceSection() {
               </p>
             </Card>
           ))}
+        </div>
+
+        <div className="mt-16 flex justify-center">
+          <Button asChild variant="brand" size="lg" className="h-12 px-8 text-base">
+            <Link href="#formulario-geracao" className="flex items-center gap-2">
+              Começar minha adaptação
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
         </div>
       </div>
     </section>
