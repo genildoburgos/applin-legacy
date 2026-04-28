@@ -1,0 +1,62 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import RootHeader from "@/components/layout/RootHeader";
+import Footer from "@/components/layout/Footer";
+
+export const metadata: Metadata = {
+  title: "Central de Ajuda | Applin",
+  description: "Ajuda rápida para usar o Applin e tirar dúvidas frequentes.",
+};
+
+const faqs = [
+  {
+    question: "Como gero um currículo otimizado?",
+    answer: "Acesse a página de currículos, preencha os dados e envie a vaga de referência para a adaptação.",
+  },
+  {
+    question: "Posso editar depois de gerar?",
+    answer: "Sim. Você pode revisar e ajustar os conteúdos antes de usar a versão final.",
+  },
+  {
+    question: "Esqueci minha senha. O que fazer?",
+    answer: "Use a opção de recuperação na tela de login para redefinir seu acesso com segurança.",
+  },
+];
+
+export default function AjudaPage() {
+  return (
+    <div className="min-h-screen bg-background font-sans">
+      <RootHeader />
+      <main className="container mx-auto max-w-4xl px-4 pb-24 pt-32 sm:px-6 lg:px-8">
+        <h1 className="mb-3 text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
+          Central de Ajuda
+        </h1>
+        <p className="mb-10 text-muted-foreground">
+          Respostas rápidas para as dúvidas mais comuns.
+        </p>
+
+        <div className="space-y-4">
+          {faqs.map((faq) => (
+            <section key={faq.question} className="rounded-lg border border-border bg-card p-5">
+              <h2 className="mb-2 text-base font-semibold text-foreground">{faq.question}</h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">{faq.answer}</p>
+            </section>
+          ))}
+        </div>
+
+        <div className="mt-10 rounded-lg border border-border/60 bg-muted/40 p-5 text-sm text-muted-foreground">
+          Não encontrou o que precisava? Fale com o suporte em{" "}
+          <a href="mailto:suporte@applin.com.br" className="font-medium text-foreground underline">
+            suporte@applin.com.br
+          </a>{" "}
+          ou volte para{" "}
+          <Link href="/curriculos" className="font-medium text-foreground underline">
+            Currículos
+          </Link>
+          .
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}

@@ -31,7 +31,7 @@ const sidebarItems = [
     icon: Files,
     href: '/app?state=RESUME_LIST',
     state: 'RESUME_LIST',
-    activeStates: ['RESUME_LIST', 'REVIEW_MODE', 'FINAL_GEN', 'EMPTY_STATE'],
+    activeStates: ['RESUME_LIST', 'REVIEW_MODE', 'RESUME_PREVIEW', 'FINAL_GEN', 'EMPTY_STATE'],
   },
   {
     label: 'Créditos / Plano',

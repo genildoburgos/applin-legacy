@@ -18,6 +18,7 @@ export type CurriculosFlowState =
   | 'REVIEW_MODE'
   | 'EMPTY_STATE'
   | 'RESUME_LIST'
+  | 'RESUME_PREVIEW'
   | 'PAYWALL'
   | 'AUTH_PENDING'
   | 'RECOVERY_SYNC'

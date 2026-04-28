@@ -24,6 +24,7 @@ interface ReviewModeStateProps {
   isExporting: boolean;
   onExport: () => void;
   runGeneration: () => Promise<void>;
+  showRegenerationPanel?: boolean;
 }
 
 export default function ReviewModeState({
@@ -39,6 +40,7 @@ export default function ReviewModeState({
   isExporting,
   onExport,
   runGeneration,
+  showRegenerationPanel = true,
 }: ReviewModeStateProps) {
   const flow = useCurriculosFlowStore();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -58,7 +60,7 @@ export default function ReviewModeState({
   return (
     <div className="mx-auto max-w-[1600px] px-4 py-6 md:px-6 lg:px-8">
       <div className="flex flex-col lg:flex-row gap-8">
-        {/* Left Column: Regeneration Form */}
+        {showRegenerationPanel && (
         <aside className="w-full lg:w-[40%] xl:w-[35%] space-y-6">
           <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
             <div className="mb-6 flex items-center gap-3">
@@ -85,6 +87,10 @@ export default function ReviewModeState({
                 flow.setDraftFields({ rawText: text });
                 flow.persistDraft();
               }}
+              onSourceModeChange={(mode) => {
+                flow.setDraftFields({ sourceMode: mode });
+                flow.persistDraft();
+              }}
               onFileChange={handleFileChange}
               onSubmit={() => void runGeneration()}
             />
@@ -104,9 +110,10 @@ export default function ReviewModeState({
              </ul>
           </div>
         </aside>
+        )}
 
         {/* Right Column: Preview & Actions */}
-        <main className="w-full lg:w-[60%] xl:w-[65%] space-y-6">
+        <main className={showRegenerationPanel ? "w-full lg:w-[60%] xl:w-[65%] space-y-6" : "w-full space-y-6"}>
           <div className="space-y-4">
             <PreviewActionBar
               selectedTemplate={selectedTemplate}

@@ -82,7 +82,7 @@ export function ResumeListState() {
       resumeId: resume.id,
       previewData: (resume.data ?? resume.resumeData ?? {}) as Record<string, unknown>,
     });
-    setFsmState('REVIEW_MODE');
+    setFsmState('RESUME_PREVIEW');
   };
 
   const handleDownload = async (e: React.MouseEvent, id: string) => {

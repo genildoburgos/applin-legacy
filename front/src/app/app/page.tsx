@@ -62,7 +62,11 @@ export default function AppPage() {
 
   // Geração automática se houver draft
   const runGeneration = async () => {
+    if (fsmState === 'GENERATING' || fsmState === 'ANALYZING') return;
+
     try {
+      setFsmState('GENERATING');
+      
       // 1. Validar se tem créditos antes de começar
       await fetchCredits();
       const latestCredits = useAuthStore.getState().credits;
@@ -70,8 +74,6 @@ export default function AppPage() {
         setFsmState('PAYWALL');
         return;
       }
-
-      setFsmState('GENERATING');
 
       let currentResumeId = resumeId;
       let currentCandidateId = candidateId;
@@ -202,6 +204,12 @@ export default function AppPage() {
         return;
       }
 
+      // Se já estamos em REVIEW_MODE e o stateParam é nulo, não resetamos para a lista
+      const currentState = useCurriculosFlowStore.getState().fsmState;
+      if (!stateParam && (currentState === 'REVIEW_MODE' || currentState === 'FINAL_GEN')) {
+        return;
+      }
+
       setFsmState('BOOTSTRAPPING');
 
       try {
@@ -278,6 +286,7 @@ export default function AppPage() {
 
     case 'REVIEW_MODE':
     case 'FINAL_GEN':
+    case 'RESUME_PREVIEW':
       return (
         <ReviewModeState
           resumeId={resumeId}
@@ -295,6 +304,7 @@ export default function AppPage() {
           isExporting={isExporting}
           onExport={() => handleExport()}
           runGeneration={runGeneration}
+          showRegenerationPanel={fsmState !== 'RESUME_PREVIEW'}
         />
       );
 
