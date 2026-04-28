@@ -12,7 +12,7 @@ RUN npm ci
 # Copia o restante do código e executa o build
 COPY . .
 
-ARG NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_API_URL=https://api.applin.com.br
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 
 RUN npm run build

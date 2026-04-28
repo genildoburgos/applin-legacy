@@ -1,7 +1,11 @@
 import { NextRequest } from 'next/server';
 
+const FALLBACK_NEXT_PUBLIC_API_URL = 'https://api.applin.com.br';
+const FALLBACK_API_BASE_URL = 'https://api.applin.com.br';
+const FALLBACK_AUTH_COOKIE_NAME = 'access_token';
+
 export const BFF_AUTH_COOKIE = 'applin_bff_token';
-export const BACKEND_AUTH_COOKIE = process.env.AUTH_COOKIE_NAME ?? 'access_token';
+export const BACKEND_AUTH_COOKIE = process.env.AUTH_COOKIE_NAME ?? FALLBACK_AUTH_COOKIE_NAME;
 
 const HOP_BY_HOP_HEADERS = new Set([
   'connection',
@@ -15,7 +19,10 @@ const HOP_BY_HOP_HEADERS = new Set([
 ]);
 
 export function getBackendBaseUrl(): string {
-  return process.env.API_BASE_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+  return process.env.API_BASE_URL
+    || process.env.NEXT_PUBLIC_API_URL
+    || FALLBACK_API_BASE_URL
+    || FALLBACK_NEXT_PUBLIC_API_URL;
 }
 
 export function pickForwardHeaders(request: NextRequest): Headers {

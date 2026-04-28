@@ -1,6 +1,8 @@
 import axios from 'axios';
 import { useAuthStore } from '../store/authStore';
 
+const NODE_ENV = process.env.NODE_ENV ?? 'development';
+
 export const api = axios.create({
   baseURL: '/api',
   withCredentials: true,
@@ -20,7 +22,7 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     // Log detalhado para debug em desenvolvimento
-    if (process.env.NODE_ENV === 'development') {
+    if (NODE_ENV === 'development') {
       console.error('[API Error]', {
         status: error.response?.status,
         data: error.response?.data,
