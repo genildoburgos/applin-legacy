@@ -18,7 +18,7 @@ export function GeneratingState({ fsmState }: GeneratingStateProps) {
 
   return (
     <div className="flex h-full flex-col items-center justify-center space-y-8">
-      <ProcessLogAnimation state={animationState as any} />
+      <ProcessLogAnimation state={animationState as "ANALYZING" | "ERROR"} />
       <p className="text-muted-foreground animate-pulse">
         {isGenerating ? 'Gerando sua versão otimizada...' : 'Analisando vaga e currículo...'}
       </p>
