@@ -7,7 +7,7 @@ import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Check, Loader2, AlertCircle, Sparkles } from 'lucide-react';
+import { Check, Loader2, AlertCircle } from 'lucide-react';
 import CurriculosHeader from '@/components/layout/CurriculosHeader';
 import Footer from '@/components/layout/Footer';
 
@@ -28,7 +28,7 @@ function CadastroContent() {
     try {
       await register({ nome, email, senha });
       router.push('/app');
-    } catch (err) {
+    } catch {
       // Erro é tratado pelo store
     }
   };

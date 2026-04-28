@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import { AppSidebar } from '@/components/layout/AppSidebar';
@@ -20,6 +20,7 @@ export default function DashboardLayout({
   const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsMounted(true);
     
     const init = async () => {
@@ -69,11 +70,19 @@ export default function DashboardLayout({
 
   return (
     <div className="flex h-screen bg-background">
-      <AppSidebar />
+      <Suspense fallback={<div className="w-64 bg-card border-r border-border" />}>
+        <AppSidebar />
+      </Suspense>
       <div className="flex flex-1 flex-col overflow-hidden">
         <AppHeader />
         <main className="flex-1 overflow-y-auto p-8">
-          {children}
+          <Suspense fallback={
+            <div className="flex h-full items-center justify-center">
+              <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand border-t-transparent" />
+            </div>
+          }>
+            {children}
+          </Suspense>
         </main>
       </div>
     </div>

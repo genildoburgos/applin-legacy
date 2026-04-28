@@ -53,6 +53,7 @@ export function AppSidebar() {
   const searchParams = useSearchParams();
   const logout = useAuthStore((s) => s.logout);
   const fsmState = useCurriculosFlowStore((s) => s.fsmState);
+  const resetFlow = useCurriculosFlowStore((s) => s.resetFlow);
   const [isCollapsed, setIsCollapsed] = useState(false);
 
   const currentState = searchParams.get('state') || fsmState;
@@ -93,6 +94,11 @@ export function AppSidebar() {
             <Link
               key={item.href}
               href={item.href}
+              onClick={() => {
+                if (item.state === 'GENERATING') {
+                  resetFlow();
+                }
+              }}
               className={cn(
                 'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground',
                 isActive ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'

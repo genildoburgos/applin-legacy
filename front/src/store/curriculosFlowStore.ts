@@ -63,6 +63,7 @@ interface CurriculosFlowStore {
   hydrateFromStorage: () => Promise<void>;
   persistDraft: () => void;
   clearDraft: () => Promise<void>;
+  resetFlow: () => void;
 }
 
 function createDraftId(): string {
@@ -184,6 +185,17 @@ export const useCurriculosFlowStore = create<CurriculosFlowStore>((set, get) => 
     set({
       ...initialState,
       draftId: createDraftId(),
+      isHydrated: true,
+    });
+  },
+
+  resetFlow: () => {
+    const state = get();
+    state.clearDraft();
+    set({
+      ...initialState,
+      draftId: createDraftId(),
+      fsmState: 'NEW_GENERATION',
       isHydrated: true,
     });
   },

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { PublicUser, LoginDto, SessionEstablishedResponse } from '../types';
+import { PublicUser, LoginDto, SessionEstablishedResponse, RegisterUserDto } from '../types';
 import { authService } from '../services/auth.service';
 import { usersService } from '../services/users.service';
 
@@ -11,6 +11,7 @@ interface AuthState {
   error: string | null;
 
   login: (dto: LoginDto) => Promise<void>;
+  register: (dto: RegisterUserDto) => Promise<void>;
   logout: () => Promise<void>;
   fetchMe: () => Promise<void>;
   fetchCredits: () => Promise<void>;
@@ -42,6 +43,21 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       get().applySession(session);
     } catch (error: unknown) {
       set({ error: readErrorMessage(error, 'Erro ao realizar login') });
+      throw error;
+    } finally {
+      set({ isLoading: false });
+    }
+  },
+
+  register: async (dto: RegisterUserDto) => {
+    set({ isLoading: true, error: null });
+    try {
+      await usersService.register(dto);
+      // Após registrar, fazemos login automático para obter a sessão
+      const session = await authService.login({ email: dto.email, senha: dto.senha });
+      get().applySession(session);
+    } catch (error: unknown) {
+      set({ error: readErrorMessage(error, 'Erro ao realizar cadastro') });
       throw error;
     } finally {
       set({ isLoading: false });
