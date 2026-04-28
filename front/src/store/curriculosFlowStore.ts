@@ -37,7 +37,7 @@ interface CurriculosFlowStore {
   rawText: string;
   jobDescription: string;
   targetLanguage: 'pt' | 'en' | 'es';
-  selectedTemplate: 'harvard' | 'minimalist' | 'professional'; // | 'linkedin' | 'modern';
+  selectedTemplate: string;
   previewData: Record<string, unknown> | null;
   inlineEdits: Record<string, unknown>;
   shouldResumeAfterAuth: boolean;

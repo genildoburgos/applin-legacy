@@ -49,7 +49,7 @@ async function fetchSessionSnapshot(token: string): Promise<{
       user,
       credits: typeof creditsData.credits === 'number' ? creditsData.credits : 0,
       accountPlan:
-        creditsData.accountPlan === 'CLASSIC' // || creditsData.accountPlan === 'ELITE'
+        creditsData.accountPlan === 'CLASSIC' || creditsData.accountPlan === 'ELITE'
           ? creditsData.accountPlan
           : 'FREE',
     };

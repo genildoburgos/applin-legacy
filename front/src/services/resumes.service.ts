@@ -74,9 +74,9 @@ export const resumesService = {
 
   async previewHtml(
     resumeId: string,
-    dto: { templateId?: 'harvard' | 'minimalist' | 'professional'; resumeData?: ResumeData }, // | 'linkedin' | 'modern'
+    dto: { templateId?: string; resumeData?: ResumeData },
   ): Promise<ResumePreviewHtmlResponse> {
-    const { data } = await api.post<ResumePreviewHtmlResponse>(`/resumes/${id}/preview-html`, dto);
+    const { data } = await api.post<ResumePreviewHtmlResponse>(`/resumes/${resumeId}/preview-html`, dto);
     return data;
   },
 
