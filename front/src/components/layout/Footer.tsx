@@ -24,8 +24,8 @@ export default function Footer() {
                     <div className="flex flex-col space-y-5">
                         <h3 className="text-xs font-semibold uppercase tracking-widest text-foreground">Produto</h3>
                         <ul className="space-y-3.5 text-sm">
-                            <li><Link href="/curriculos#modelos" className="transition-colors duration-300 hover:text-brand">Currículos</Link></li>
-                            <li><Link href="/curriculos#precos" className="transition-colors duration-300 hover:text-brand">Preços</Link></li>
+                            <li><Link href="/curriculos/modelos" className="transition-colors duration-300 hover:text-brand">Modelos de Currículo</Link></li>
+                            <li><Link href="/curriculos/planos" className="transition-colors duration-300 hover:text-brand">Preços e Planos</Link></li>
                         </ul>
                     </div>
 

@@ -26,7 +26,7 @@ export default function CurriculosHeader() {
         { name: 'Modelos de Currículo', href: '/curriculos#modelos' },
         { name: 'Prova de Valor', href: '/curriculos#prova-valor' },
         { name: 'Dúvidas Comuns', href: '/curriculos#objecoes' },
-        { name: 'Preços', href: '/curriculos#precos' },
+        { name: 'Planos', href: '/curriculos#precos' },
         { name: 'FAQ', href: '/curriculos#faq' },
     ];
 
@@ -66,10 +66,10 @@ export default function CurriculosHeader() {
                                 </div>
                             </div>
 
-                            <Link href="/curriculos#modelos" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                            <Link href="/curriculos/modelos" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
                                 Modelos
                             </Link>
-                            <Link href="/curriculos#precos" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                            <Link href="/curriculos/planos" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
                                 Preços
                             </Link>
                             <Link href="/curriculos#faq" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
@@ -90,11 +90,11 @@ export default function CurriculosHeader() {
                             </div>
                         ) : (
                             <div className="flex items-center gap-4 mr-2 pr-4 border-r border-border/60">
-                                <Link href="/app?auth=login" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                                <Link href="/curriculos/login" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
                                     Entrar
                                 </Link>
                                 <Button asChild variant="outline" size="sm" className="font-semibold border-border/80 shadow-sm">
-                                    <Link href="/app?auth=signup">
+                                    <Link href="/curriculos/cadastro">
                                         Criar conta
                                     </Link>
                                 </Button>
@@ -158,11 +158,11 @@ export default function CurriculosHeader() {
                             </Button>
                         ) : (
                             <>
-                                <Link href="/app?auth=login" className="px-1 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>
+                                <Link href="/curriculos/login" className="px-1 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>
                                     Entrar na minha conta
                                 </Link>
                                 <Button asChild variant="outline" className="h-11 font-semibold shadow-sm" onClick={() => setMobileMenuOpen(false)}>
-                                    <Link href="/app?auth=signup">
+                                    <Link href="/curriculos/cadastro">
                                         Criar conta grátis
                                     </Link>
                                 </Button>
