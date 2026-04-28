@@ -59,10 +59,11 @@ Uso de cor:
 ## Escopo de Refatoracao Prioritario
 - Rotas criticas do MVP:
 - `/`
-- `/curriculos`
-- `/login`
-- `/cadastro`
-- `/planos`, `/planos/sucesso`, `/planos/falha`, `/planos/pendente`
+- `/curriculos` (Landing e Início de Geração)
+- `/app` (Dashboard e Geração para Logados)
+- `/curriculos/login`
+- `/curriculos/cadastro`
+- `/curriculos/planos`, `/curriculos/planos/sucesso`, `/curriculos/planos/falha`, `/curriculos/planos/pendente`
 
 ## Fora do Escopo MVP (Pos-fase)
 - Storybook e catalogo visual completo.

@@ -625,7 +625,8 @@ Retorna dados agregados para o frontend, incluindo snapshot de perfil e curricul
 
 ## Notas de Integracao para o Frontend
 
-- A jornada principal de geracao fica em `/curriculos`.
+- A jornada de entrada e landing page com geracao inicial fica em `/curriculos`.
+- O dashboard principal, historico e hub de geracao para usuarios logados fica em `/app`.
 - `/gerar` permanece apenas como redirect de compatibilidade para `/curriculos`.
 - O frontend pode usar o payload enriquecido de `POST /auth/login` e `GET /auth/me` para hidratar `user`, `credits` e `accountPlan`.
 - O preview de alta fidelidade deve usar `POST /resumes/:id/preview-html`.
