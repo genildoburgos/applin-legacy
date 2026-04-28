@@ -1,21 +1,184 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
-import { CreditCard } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useAuthStore } from '@/store/authStore';
+import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
+import { appService } from '@/services/app.service';
+import { billingService } from '@/services/billing.service';
+import { Badge } from '@/components/ui/badge';
+import { CheckCircle, Coins, Loader2, Zap, ArrowRight, ShieldCheck } from 'lucide-react';
+import { AppConfigResponse } from '@/types';
+import { motion } from 'framer-motion';
 
 export function PaywallState() {
-  return (
-    <div className="flex h-full flex-col items-center justify-center text-center">
-      <div className="mb-6 rounded-full bg-brand/10 p-6 text-brand">
-        <CreditCard size={48} />
+  const credits = useAuthStore((s) => s.credits);
+  const accountPlan = useAuthStore((s) => s.accountPlan);
+  const resumeId = useCurriculosFlowStore((s) => s.resumeId);
+  const [config, setConfig] = useState<AppConfigResponse | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isProcessing, setIsProcessing] = useState<string | null>(null);
+
+  const hasResumeReady = !!resumeId;
+
+  useEffect(() => {
+    const loadConfig = async () => {
+      try {
+        const data = await appService.getConfig();
+        setConfig(data);
+      } catch (error) {
+        console.error('Failed to load billing config', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    loadConfig();
+  }, []);
+
+  const handleCheckout = async (packageId: string) => {
+    setIsProcessing(packageId);
+    try {
+      const { initPoint } = await billingService.createCheckout(packageId);
+      window.location.href = initPoint;
+    } catch (error) {
+      console.error('Checkout failed', error);
+      alert('Falha ao iniciar checkout. Tente novamente.');
+      setIsProcessing(null);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex h-[300px] items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-brand" />
       </div>
-      <h2 className="mb-2 text-2xl font-bold">Seus créditos acabaram</h2>
-      <p className="mb-8 max-w-md text-muted-foreground">
-        Para gerar e exportar novos currículos, você precisa adquirir créditos ou assinar um plano.
-      </p>
-      <Button size="lg" variant="brand" onClick={() => {/* TODO: Implement checkout */}}>
-        Comprar Créditos
-      </Button>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-8 animate-in fade-in duration-500 pb-10">
+      
+      {/* 1. Unificado: Contexto (Créditos + Plano) */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between p-6 rounded-xl bg-card border border-border gap-4 shadow-sm">
+        <div className="flex items-center gap-4">
+          <div className="h-12 w-12 rounded-full bg-brand/10 flex items-center justify-center text-brand shrink-0">
+            <Coins size={24} />
+          </div>
+          <div className="space-y-0.5">
+            <h2 className="text-xl font-bold tracking-tight text-foreground">
+              Você tem <span className="text-brand">{credits} {credits === 1 ? 'crédito' : 'créditos'}</span>
+            </h2>
+            <p className="text-sm text-muted-foreground flex items-center gap-1.5 font-medium">
+              <Zap size={14} className="text-brand" />
+              Plano <span className="capitalize font-bold">{accountPlan?.toLowerCase() || 'Free'}</span>
+            </p>
+          </div>
+        </div>
+        <div>
+          <Badge variant="outline" className="bg-green-500/5 border-green-500/20 text-green-600 px-4 py-1.5 font-bold uppercase tracking-wider text-[10px]">
+            Pronto para usar
+          </Badge>
+        </div>
+      </div>
+
+      {/* 2. Mensagem de Ação Direta */}
+      <div className="text-center md:text-left space-y-2">
+        <h3 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
+          {hasResumeReady ? 'Libere seu currículo agora' : 'Escolha mais créditos para continuar'}
+        </h3>
+        <p className="text-muted-foreground text-base max-w-2xl">
+          Use créditos para gerar e exportar versões adaptadas do seu currículo. Seus créditos nunca expiram.
+        </p>
+      </div>
+
+      {/* 3. Cards de Planos - Idênticos à PlanosPage e PrecosSection */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-4">
+        {config?.billingPackages && Object.entries(config.billingPackages).map(([id, pkg]) => {
+          const isPopular = id === 'pack_popular';
+          
+          return (
+            <motion.div
+              key={id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className={`relative flex flex-col rounded-2xl p-8 transition-all duration-300 min-h-[480px] ${isPopular
+                  ? 'border-2 border-brand md:scale-105 z-10 shadow-xl bg-card'
+                  : 'border border-border bg-card shadow-sm'
+                }`}
+            >
+              {isPopular && (
+                <div className="absolute -top-3 left-0 right-0 flex justify-center">
+                  <span className="px-3 py-0.5 text-[9px] font-bold uppercase tracking-[0.2em] rounded-lg whitespace-nowrap bg-brand text-brand-foreground shadow-sm">
+                    O MAIS POPULAR
+                  </span>
+                </div>
+              )}
+              
+              <div className="mb-4">
+                <h3 className="text-lg font-bold text-foreground mb-1 uppercase tracking-wide">{pkg.title}</h3>
+                <div className="flex items-baseline gap-1 mt-2">
+                  <span className="text-lg text-muted-foreground">R$</span>
+                  <span className="text-5xl font-bold text-foreground">{pkg.price}</span>
+                  <span className="text-muted-foreground text-xs ml-1 font-medium">/único</span>
+                </div>
+                <Badge variant="secondary" className="mt-3 bg-brand/10 text-brand border-none font-bold text-[10px]">
+                  {pkg.credits} {pkg.credits === 1 ? 'crédito' : 'créditos'}
+                </Badge>
+                <p className="text-muted-foreground mt-4 text-sm leading-relaxed font-medium min-h-[32px]">
+                   ≈ {pkg.credits} {pkg.credits === 1 ? 'currículo completo' : 'currículos completos'}
+                </p>
+              </div>
+
+              {/* Subtle Horizontal Divider */}
+              <div className="w-full h-[1px] bg-border my-4" />
+
+              <div className="flex-1 flex flex-col">
+                <ul className="flex-1 space-y-3 mb-8">
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
+                    <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">
+                      {pkg.credits} créditos de exportação
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
+                    <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">Uso vitalício dos créditos</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
+                    <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">Download ilimitado do PDF</span>
+                  </li>
+                </ul>
+
+                <button 
+                  onClick={() => handleCheckout(id)} 
+                  disabled={!!isProcessing}
+                  className={`mt-auto w-full py-4 rounded-lg font-bold text-[10px] uppercase tracking-[0.2em] transition-all duration-300 flex items-center justify-center gap-2 ${isPopular
+                      ? 'bg-brand text-brand-foreground hover:opacity-90 shadow-md'
+                      : 'border border-border text-foreground hover:bg-muted'
+                    }`}
+                >
+                  {isProcessing === id ? (
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                  ) : (
+                    <>
+                      {hasResumeReady ? 'Baixar agora' : 'Gerar agora'}
+                      <ArrowRight size={14} className={isPopular ? 'ml-1' : 'hidden'} />
+                    </>
+                  )}
+                </button>
+              </div>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {/* 4. Rodapé Limpo */}
+      <div className="flex flex-col items-center gap-3 pt-8 border-t border-border">
+        <div className="flex items-center gap-2 text-muted-foreground/60 text-[11px] font-medium tracking-wide">
+          <ShieldCheck size={16} className="text-brand/60" />
+          Pagamento processado com segurança via Mercado Pago
+        </div>
+      </div>
     </div>
   );
 }
