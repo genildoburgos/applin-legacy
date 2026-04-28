@@ -99,7 +99,7 @@ export default function ReviewModeState({
                </li>
                <li className="flex gap-2">
                  <span className="text-brand font-bold">•</span>
-                 Use o botão "Editar Dados" para refinamentos manuais finos.
+                 Use o botão &quot;Editar Dados&quot; para refinamentos manuais finos.
                </li>
              </ul>
           </div>
@@ -146,3 +146,4 @@ export default function ReviewModeState({
     </div>
   );
 }
+

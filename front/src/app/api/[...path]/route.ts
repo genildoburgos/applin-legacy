@@ -9,6 +9,10 @@ import {
 
 export const runtime = 'nodejs';
 
+function getErrorMessage(error: unknown): string {
+  return error instanceof Error ? getErrorMessage(error) : 'Unknown error';
+}
+
 function setSessionCookie(response: NextResponse, token: string): void {
   response.cookies.set(BFF_AUTH_COOKIE, token, {
     httpOnly: true,
@@ -84,10 +88,10 @@ async function forward(request: NextRequest, path: string[]): Promise<Response> 
       status: response.status,
       headers: filterResponseHeaders(response),
     });
-  } catch (error: any) {
-    console.error(`[BFF] Fetch failed to ${url.toString()}:`, error.message);
+  } catch (error: unknown) {
+    console.error(`[BFF] Fetch failed to ${url.toString()}:`, getErrorMessage(error));
     return NextResponse.json(
-      { message: `Erro de conexão com o backend em ${baseUrl}`, error: error.message },
+      { message: `Erro de conexão com o backend em ${baseUrl}`, error: getErrorMessage(error) },
       { status: 502 }
     );
   }
@@ -130,10 +134,10 @@ async function handleLogin(request: NextRequest): Promise<Response> {
     }
 
     return NextResponse.json(data, { status: upstream.status });
-  } catch (error: any) {
-    console.error(`[BFF] Login failed:`, error.message);
+  } catch (error: unknown) {
+    console.error(`[BFF] Login failed:`, getErrorMessage(error));
     return NextResponse.json(
-      { message: 'Falha na comunicação com o serviço de autenticação', error: error.message },
+      { message: 'Falha na comunicação com o serviço de autenticação', error: getErrorMessage(error) },
       { status: 502 }
     );
   }
@@ -153,8 +157,8 @@ async function handleSession(request: NextRequest): Promise<Response> {
     );
     setSessionCookie(response, payload.token);
     return response;
-  } catch (error: any) {
-    return NextResponse.json({ message: 'Falha ao restaurar sessão', error: error.message }, { status: 502 });
+  } catch (error: unknown) {
+    return NextResponse.json({ message: 'Falha ao restaurar sessão', error: getErrorMessage(error) }, { status: 502 });
   }
 }
 
@@ -176,7 +180,7 @@ async function handleLogout(request: NextRequest): Promise<Response> {
       maxAge: 0,
     });
     return response;
-  } catch (error: any) {
+  } catch {
     const response = new NextResponse(null, { status: 204 });
     response.cookies.set(BFF_AUTH_COOKIE, '', {
       httpOnly: true,
@@ -209,3 +213,4 @@ async function handler(request: NextRequest, { params }: { params: Promise<{ pat
 }
 
 export { handler as GET, handler as POST, handler as PATCH, handler as DELETE, handler as PUT };
+

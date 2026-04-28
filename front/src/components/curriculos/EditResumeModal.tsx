@@ -18,7 +18,7 @@ import SkillsTab from './edit-tabs/SkillsTab';
 import ProjectsTab from './edit-tabs/ProjectsTab';
 import LanguagesTab from './edit-tabs/LanguagesTab';
 import CertificationsTab from './edit-tabs/CertificationsTab';
-import { User, FileText, Briefcase, GraduationCap, Code, FolderGit2, Languages, Award, Save, X } from 'lucide-react';
+import { User, FileText, Briefcase, GraduationCap, Code, FolderGit2, Languages, Award, Save, X, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface EditResumeModalProps {
@@ -30,7 +30,7 @@ interface EditResumeModalProps {
 
 type TabType = 'personal' | 'summary' | 'experience' | 'education' | 'skills' | 'projects' | 'languages' | 'certifications';
 
-const TABS: { id: TabType; label: string; icon: any }[] = [
+const TABS: { id: TabType; label: string; icon: LucideIcon }[] = [
   { id: 'personal', label: 'Pessoal', icon: User },
   { id: 'summary', label: 'Resumo', icon: FileText },
   { id: 'experience', label: 'Experiência', icon: Briefcase },
@@ -51,9 +51,15 @@ export default function EditResumeModal({
   const [activeTab, setActiveTab] = useState<TabType>('personal');
 
   useEffect(() => {
-    if (isOpen) {
-      setFormData(initialData as unknown as ResumeFormData);
+    if (!isOpen) {
+      return;
     }
+
+    const frame = requestAnimationFrame(() => {
+      setFormData(initialData as unknown as ResumeFormData);
+    });
+
+    return () => cancelAnimationFrame(frame);
   }, [isOpen, initialData]);
 
   const handleUpdate = (updates: Partial<ResumeFormData>) => {
@@ -141,3 +147,4 @@ export default function EditResumeModal({
     </Dialog>
   );
 }
+

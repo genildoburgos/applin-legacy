@@ -8,9 +8,11 @@ interface GeneratingStateProps {
   fsmState: CurriculosFlowState;
 }
 
+type AnimationState = 'ANALYZING' | 'GENERATING' | 'RENDERING' | 'ERROR' | 'SUCCESS';
+
 export function GeneratingState({ fsmState }: GeneratingStateProps) {
   // Mapeamento seguro para os estados da animação
-  const getAnimationState = () => {
+  const getAnimationState = (): AnimationState => {
     switch (fsmState) {
       case 'ANALYZING': return 'ANALYZING';
       case 'GENERATING': return 'GENERATING';
@@ -31,7 +33,7 @@ export function GeneratingState({ fsmState }: GeneratingStateProps) {
         <p className="text-sm text-muted-foreground uppercase tracking-widest font-medium">Nossa IA está trabalhando na sua aprovação</p>
       </div>
       
-      <ProcessLogAnimation state={getAnimationState() as any} />
+      <ProcessLogAnimation state={getAnimationState()} />
       
       <div className="mt-12 flex flex-col items-center gap-2">
          <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/50">Powered by Applin Intelligence</p>
@@ -39,3 +41,4 @@ export function GeneratingState({ fsmState }: GeneratingStateProps) {
     </motion.div>
   );
 }
+
