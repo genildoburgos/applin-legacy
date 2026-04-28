@@ -15,6 +15,10 @@ export default function CurriculosHeader() {
         } else {
             document.body.style.overflow = 'unset';
         }
+
+        return () => {
+            document.body.style.overflow = 'unset';
+        };
     }, [mobileMenuOpen]);
 
     const navLinks = [

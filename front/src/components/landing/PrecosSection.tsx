@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { CheckCircle } from "lucide-react";
 import { motion, Variants } from "framer-motion";
@@ -32,21 +32,6 @@ const plans = [
     cta: "Escolher Classic",
     href: "/curriculos/planos",
   },
-  /* 
-  {
-    name: "ELITE",
-    price: "49",
-    description: "Para quem quer mais modelos, volume e flexibilidade.",
-    features: [
-      "7 créditos de exportação",
-      "Todos os modelos (inclui Modern e LinkedIn)",
-      "Mais liberdade para criar versões por vaga",
-      "Ideal para candidaturas frequentes"
-    ],
-    cta: "Ser Elite Agora",
-    href: "/curriculos/planos",
-  }
-  */
 ];
 
 const containerVariants: Variants = {
@@ -92,8 +77,8 @@ export default function PrecosSection() {
               key={plan.name}
               variants={itemVariants}
               className={`relative flex flex-col rounded-xl p-8 transition-all duration-300 min-h-[520px] ${plan.name === 'CLASSIC'
-                  ? 'border-2 border-brand md:scale-105 z-10 shadow-xl bg-card'
-                  : 'border border-border bg-card shadow-sm'
+                ? 'border-2 border-brand md:scale-105 z-10 shadow-xl bg-card'
+                : 'border border-border bg-card shadow-sm'
                 }`}
             >
               {plan.badge && (
@@ -114,7 +99,6 @@ export default function PrecosSection() {
                 <p className="text-muted-foreground mt-6 text-sm leading-relaxed font-medium">{plan.description}</p>
               </div>
 
-              {/* Subtle Horizontal Divider */}
               <div className="w-full h-[1px] bg-border my-6" />
 
               <div className="flex-1 flex flex-col">
@@ -127,29 +111,27 @@ export default function PrecosSection() {
                   ))}
                 </ul>
 
-                <Link href={plan.href} passHref className="mt-auto w-full">
-                  <button className={`w-full py-4 rounded-lg font-bold text-xs uppercase tracking-widest transition-all duration-300 ${plan.name === 'CLASSIC'
-                      ? 'bg-brand text-brand-foreground hover:opacity-90 shadow-md'
-                      : 'border border-border text-foreground hover:bg-muted'
-                    }`}>
-                    {plan.cta}
-                  </button>
+                <Link
+                  href={plan.href}
+                  className={`mt-auto inline-flex w-full items-center justify-center rounded-lg py-4 text-center text-xs font-bold uppercase tracking-widest transition-all duration-300 ${plan.name === 'CLASSIC'
+                    ? 'bg-brand text-brand-foreground hover:opacity-90 shadow-md'
+                    : 'border border-border text-foreground hover:bg-muted'
+                    }`}
+                >
+                  {plan.cta}
                 </Link>
               </div>
             </motion.div>
           ))}
         </motion.div>
 
-        {/* Entry CTA (Value Anchor Sub-section) */}
         <div className="mt-20 pt-12 border-t border-border text-center max-w-2xl mx-auto">
           <p className="text-muted-foreground mb-6 text-sm">
             Créditos não expiram e ficam vinculados à sua conta.
           </p>
-          <Link href="/curriculos#formulario-geracao" passHref>
-            <button className="text-foreground hover:text-brand font-bold text-xs uppercase tracking-widest transition-all duration-300 flex items-center justify-center mx-auto group">
-              Adaptar meu currículo agora
-              <span className="ml-2 group-hover:translate-x-1 transition-transform duration-300">→</span>
-            </button>
+          <Link href="/curriculos#formulario-geracao" className="group mx-auto inline-flex items-center justify-center text-xs font-bold uppercase tracking-widest text-foreground transition-colors duration-300 hover:text-brand">
+            Adaptar meu currículo agora
+            <span className="ml-2 transition-transform duration-300 group-hover:translate-x-1">→</span>
           </Link>
         </div>
       </div>

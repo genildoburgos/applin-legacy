@@ -20,7 +20,7 @@ import CtaFinalSection from '@/components/landing/CtaFinalSection';
 
 export default function CurriculosPage() {
   return (
-    <main className="flex min-h-screen flex-col bg-background font-sans text-foreground">
+    <main className="flex min-h-screen flex-col overflow-x-hidden bg-background font-sans text-foreground">
       <CurriculosHeader />
       
       <ResumeGenerationSession />
