@@ -1,6 +1,6 @@
 // --- Shared ---
 export type ResumeData = Record<string, unknown>;
-export type AccountPlan = 'FREE' | 'CLASSIC' | 'ELITE';
+export type AccountPlan = 'FREE' | 'CLASSIC'; // | 'ELITE';
 
 export interface MessageResponse {
   message: string;
@@ -188,7 +188,7 @@ export interface GeneratePdfResponse {
 
 export interface ResumePreviewHtmlResponse {
   resumeId: string;
-  templateId: 'harvard' | 'minimalist' | 'professional' | 'linkedin' | 'modern';
+  templateId: 'harvard' | 'minimalist' | 'professional'; // | 'linkedin' | 'modern';
   html: string;
 }
 

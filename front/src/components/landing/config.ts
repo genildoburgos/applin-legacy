@@ -51,7 +51,7 @@ export const faqQuestions: FAQItem[] = [
   {
     question: "Todos os modelos estão disponíveis em qualquer plano?",
     answer:
-      "Não. FREE libera Minimalist; CLASSIC libera Minimalist, Harvard e Professional; ELITE libera todos os modelos.",
+      "Não. FREE libera Minimalist; CLASSIC libera Minimalist, Harvard e Professional.",
   },
   {
     question: "Os créditos expiram?",

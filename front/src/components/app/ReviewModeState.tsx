@@ -14,8 +14,8 @@ import { Sparkles } from 'lucide-react';
 interface ReviewModeStateProps {
   resumeId: string | null;
   previewData: Record<string, unknown> | null;
-  selectedTemplate: 'harvard' | 'minimalist' | 'professional' | 'linkedin' | 'modern';
-  onTemplateChange: (template: 'harvard' | 'minimalist' | 'professional' | 'linkedin' | 'modern') => void;
+  selectedTemplate: 'harvard' | 'minimalist' | 'professional'; // | 'linkedin' | 'modern';
+  onTemplateChange: (template: 'harvard' | 'minimalist' | 'professional') => void; // | 'linkedin' | 'modern'
   onApplyEdits: (updates: Record<string, unknown>) => void;
   isSaving: boolean;
   hasUnsavedEdits: boolean;

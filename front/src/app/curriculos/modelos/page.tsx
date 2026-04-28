@@ -32,6 +32,7 @@ const modelos = [
     badge: "Corporativo",
     isElite: false,
   },
+  /* 
   {
     id: "modern",
     name: "Modern",
@@ -46,6 +47,7 @@ const modelos = [
     badge: "Padrão LinkedIn",
     isElite: true,
   }
+  */
 ];
 
 const containerVariants: Variants = {
@@ -84,7 +86,7 @@ export default function ModelosPage() {
 
             <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 py-4 border-y border-border/50">
               <span className="flex items-center text-xs font-semibold text-muted-foreground uppercase tracking-tight">
-                <Check className="w-3.5 h-3.5 text-brand mr-2" strokeWidth={3} /> Layout Harvard & LinkedIn
+                <Check className="w-3.5 h-3.5 text-brand mr-2" strokeWidth={3} /> Layout Harvard
               </span>
               <span className="flex items-center text-xs font-semibold text-muted-foreground uppercase tracking-tight">
                 <Check className="w-3.5 h-3.5 text-brand mr-2" strokeWidth={3} /> Seções 100% Modulares
@@ -99,7 +101,7 @@ export default function ModelosPage() {
         {/* Templates Grid */}
         <section className="container mx-auto px-4 max-w-6xl">
           <motion.div
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-8 md:gap-10 max-w-4xl mx-auto"
             variants={containerVariants}
             initial="hidden"
             animate="visible"

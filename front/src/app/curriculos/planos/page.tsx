@@ -44,6 +44,7 @@ const plans = [
     cta: 'Escolher Classic',
     href: '/curriculos/cadastro',
   },
+  /* 
   {
     id: 'ELITE',
     name: 'ELITE',
@@ -61,6 +62,7 @@ const plans = [
     cta: 'Ser Elite Agora',
     href: '/curriculos/cadastro',
   }
+  */
 ];
 
 const containerVariants: Variants = {
@@ -99,7 +101,7 @@ export default function PlanosPage() {
           </div>
 
           <motion.div
-            className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-10 max-w-5xl mx-auto mb-16 md:mb-20"
+            className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 max-w-4xl mx-auto mb-16 md:mb-20"
             variants={containerVariants}
             initial="hidden"
             animate="visible"

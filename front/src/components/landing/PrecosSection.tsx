@@ -32,6 +32,7 @@ const plans = [
     cta: "Escolher Classic",
     href: "/curriculos/planos",
   },
+  /* 
   {
     name: "ELITE",
     price: "49",
@@ -45,6 +46,7 @@ const plans = [
     cta: "Ser Elite Agora",
     href: "/curriculos/planos",
   }
+  */
 ];
 
 const containerVariants: Variants = {
@@ -79,7 +81,7 @@ export default function PrecosSection() {
         </div>
 
         <motion.div
-          className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto"
+          className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"

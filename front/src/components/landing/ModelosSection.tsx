@@ -34,6 +34,7 @@ const modelos = [
     description: "Para profissionais experientes",
     isRecommended: true
   },
+  /* 
   {
     id: "modern",
     name: "Modern",
@@ -52,6 +53,7 @@ const modelos = [
     plan: "ELITE",
     description: "Maior aprovação em ATS"
   }
+  */
 ];
 
 const containerVariants: Variants = {
@@ -84,7 +86,7 @@ export default function ModelosSection() {
 
 
         <motion.div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mb-16"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-16"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
