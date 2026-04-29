@@ -59,6 +59,10 @@ export interface ConfirmEmailDto {
   code: string;
 }
 
+export interface ResendConfirmationDto {
+  email: string;
+}
+
 // --- Users ---
 export interface PublicUser {
   id: string;

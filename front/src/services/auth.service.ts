@@ -7,6 +7,7 @@ import {
   SessionEstablishedResponse,
   MessageResponse,
   ConfirmEmailDto,
+  ResendConfirmationDto,
 } from '../types';
 
 export const authService = {
@@ -32,6 +33,11 @@ export const authService = {
 
   confirmEmail: async (dto: ConfirmEmailDto): Promise<MessageResponse> => {
     const { data } = await api.post<MessageResponse>('/auth/confirm-email', dto);
+    return data;
+  },
+
+  resendConfirmation: async (dto: ResendConfirmationDto): Promise<MessageResponse> => {
+    const { data } = await api.post<MessageResponse>('/auth/resend-confirmation', dto);
     return data;
   },
 

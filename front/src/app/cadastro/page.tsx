@@ -22,6 +22,7 @@ export default function CadastroPage() {
   const [senha, setSenha] = useState('');
   const [confirmationCode, setConfirmationCode] = useState('');
   const [isConfirming, setIsConfirming] = useState(false);
+  const [isResendingCode, setIsResendingCode] = useState(false);
   const [confirmationError, setConfirmationError] = useState<string | null>(null);
   const [confirmationSuccess, setConfirmationSuccess] = useState<string | null>(null);
 
@@ -51,10 +52,11 @@ export default function CadastroPage() {
         email,
         code: confirmationCode,
       });
-      setConfirmationSuccess('E-mail confirmado. Estamos entrando na sua conta...');
       await login({ email, senha });
+      setConfirmationSuccess('E-mail confirmado. Estamos entrando na sua conta...');
       router.push('/app');
     } catch (err: unknown) {
+      setConfirmationSuccess(null);
       const message =
         typeof err === 'object' &&
         err !== null &&
@@ -86,6 +88,44 @@ export default function CadastroPage() {
 
   const handleGoogleLogin = () => {
     window.location.href = '/api/auth/google';
+  };
+
+  const handleResendCode = async () => {
+    setConfirmationError(null);
+    setConfirmationSuccess(null);
+    setIsResendingCode(true);
+
+    try {
+      const result = await authService.resendConfirmation({ email });
+      setConfirmationSuccess(result.message);
+    } catch (err: unknown) {
+      const message =
+        typeof err === 'object' &&
+        err !== null &&
+        'response' in err &&
+        typeof (
+          err as {
+            response?: {
+              data?: {
+                message?: string;
+              };
+            };
+          }
+        ).response?.data?.message === 'string'
+          ? (
+              err as {
+                response?: {
+                  data?: {
+                    message?: string;
+                  };
+                };
+              }
+            ).response?.data?.message ?? 'Não foi possível reenviar o código agora.'
+          : 'Não foi possível reenviar o código agora.';
+      setConfirmationError(message);
+    } finally {
+      setIsResendingCode(false);
+    }
   };
 
   return (
@@ -272,6 +312,23 @@ export default function CadastroPage() {
                     </div>
                   ) : (
                     'Confirmar e entrar'
+                  )}
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleResendCode}
+                  disabled={isResendingCode}
+                  className="h-11 w-full"
+                >
+                  {isResendingCode ? (
+                    <div className="flex items-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Reenviando...</span>
+                    </div>
+                  ) : (
+                    'Reenviar código'
                   )}
                 </Button>
               </form>
