@@ -27,27 +27,60 @@ describe('AiGatewayService', () => {
     delete process.env.AI_MODEL_MEDIUM;
     delete process.env.AI_MODEL_LIGHT;
     delete process.env.AI_KEY_FORBIDDEN_COOLDOWN_MS;
+    delete process.env.AI_RATE_LIMIT_COOLDOWN_MS;
+    delete process.env.AI_MAX_ATTEMPTS_TOTAL;
+    delete process.env.AI_MAX_KEYS_PER_REQUEST;
+    delete process.env.AI_MAX_LATENCY_MS;
   });
 
-  it('should rotate through API keys on failure', async () => {
+  it('should fallback to next model on the same key before rotating key', async () => {
+    process.env.GEMINI_API_KEYS = 'key1,key2';
+    process.env.AI_MODEL_PRIMARY = 'primary';
+    process.env.AI_MODEL_MEDIUM = 'medium';
+
+    const primaryModel = {
+      generateContent: jest.fn().mockRejectedValue(new Error('Primary failed')),
+    };
+    const mediumModel = {
+      generateContent: jest.fn().mockResolvedValue({
+        response: { text: () => JSON.stringify({ success: true, model: 'medium' }) },
+      }),
+    };
+
+    mockGoogleAI.getGenerativeModel.mockImplementation(({ model }) => {
+      if (model === 'primary') return primaryModel as any;
+      if (model === 'medium') return mediumModel as any;
+      return {} as any;
+    });
+
+    const result = await service.generateJsonFromPrompt('sys', 'user', { operation: 'optimize' });
+
+    expect(result.parsed).toEqual({ success: true, model: 'medium' });
+    expect(primaryModel.generateContent).toHaveBeenCalledTimes(1);
+    expect(mediumModel.generateContent).toHaveBeenCalledTimes(1);
+    // key2 should not be used because key1 succeeded in model fallback.
+    expect((GoogleGenerativeAI as unknown as jest.Mock).mock.calls).not.toContainEqual(['key2']);
+  });
+
+  it('should rotate to next key on 403 forbidden', async () => {
     process.env.GEMINI_API_KEYS = 'key1,key2';
     process.env.AI_MODEL_PRIMARY = 'primary';
 
-    const mockModel = {
+    const model403ThenOk = {
       generateContent: jest.fn()
-        .mockRejectedValueOnce(new Error('Key 1 failed'))
+        .mockRejectedValueOnce(new Error('403 Forbidden: project denied access'))
         .mockResolvedValueOnce({
           response: { text: () => JSON.stringify({ success: true }) },
         }),
     };
-    mockGoogleAI.getGenerativeModel.mockReturnValue(mockModel as any);
+    mockGoogleAI.getGenerativeModel.mockReturnValue(model403ThenOk as any);
 
     const result = await service.generateJsonFromPrompt('sys', 'user', { operation: 'optimize' });
 
     expect(result.parsed).toEqual({ success: true });
-    expect(GoogleGenerativeAI).toHaveBeenCalledTimes(3);
-    expect(GoogleGenerativeAI).toHaveBeenNthCalledWith(2, 'key1');
-    expect(GoogleGenerativeAI).toHaveBeenNthCalledWith(3, 'key2');
+    expect((GoogleGenerativeAI as unknown as jest.Mock).mock.calls).toEqual(
+      expect.arrayContaining([['key1'], ['key2']]),
+    );
   });
 
   it('should fallback to next model if all keys fail for primary', async () => {
@@ -182,5 +215,46 @@ describe('AiGatewayService', () => {
     await expect(
       service.generateJsonFromPrompt('sys', 'user', { operation: 'optimize' }),
     ).rejects.toThrow(/Categoria final: API_KEY_FORBIDDEN/);
+  });
+
+  it('should apply rate-limit cooldown per key+model and continue to another model', async () => {
+    process.env.GEMINI_API_KEYS = 'key1';
+    process.env.AI_MODEL_PRIMARY = 'primary';
+    process.env.AI_MODEL_MEDIUM = 'medium';
+    process.env.AI_RATE_LIMIT_COOLDOWN_MS = '600000';
+
+    const primaryModel = {
+      generateContent: jest.fn().mockRejectedValue(new Error('429 Too Many Requests retry in 55s')),
+    };
+    const mediumModel = {
+      generateContent: jest.fn().mockResolvedValue({
+        response: { text: () => JSON.stringify({ success: true, model: 'medium' }) },
+      }),
+    };
+    mockGoogleAI.getGenerativeModel.mockImplementation(({ model }) => {
+      if (model === 'primary') return primaryModel as any;
+      if (model === 'medium') return mediumModel as any;
+      return {} as any;
+    });
+
+    const result = await service.generateJsonFromPrompt('sys', 'user', { operation: 'optimize' });
+    expect(result.parsed).toEqual({ success: true, model: 'medium' });
+    expect(primaryModel.generateContent).toHaveBeenCalledTimes(1);
+    expect(mediumModel.generateContent).toHaveBeenCalledTimes(1);
+  });
+
+  it('should fail fast when max attempts total is reached', async () => {
+    process.env.GEMINI_API_KEYS = 'key1,key2,key3';
+    process.env.AI_MODEL_PRIMARY = 'primary';
+    process.env.AI_MODEL_MEDIUM = 'medium';
+    process.env.AI_MAX_ATTEMPTS_TOTAL = '1';
+
+    mockGoogleAI.getGenerativeModel.mockReturnValue({
+      generateContent: jest.fn().mockRejectedValue(new Error('429 Too Many Requests')),
+    } as any);
+
+    await expect(
+      service.generateJsonFromPrompt('sys', 'user', { operation: 'optimize' }),
+    ).rejects.toThrow(/Limite de tentativas atingido/);
   });
 });

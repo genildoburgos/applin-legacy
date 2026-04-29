@@ -6,6 +6,10 @@ const DEFAULT_OPTIMIZE_MODEL = 'gemini-2.5-flash';
 const JSON_GENERATION_TIMEOUT_MS = 120_000;
 const DIAGNOSTIC_TIMEOUT_MS = 15_000;
 const DEFAULT_API_KEY_FORBIDDEN_COOLDOWN_MS = 5 * 60_000;
+const DEFAULT_RATE_LIMIT_COOLDOWN_MS = 60_000;
+const DEFAULT_MAX_ATTEMPTS_TOTAL = 8;
+const DEFAULT_MAX_KEYS_PER_REQUEST = 3;
+const DEFAULT_MAX_LATENCY_MS = 20_000;
 
 export interface GenerateJsonOptions {
   operation: 'extract' | 'optimize';
@@ -66,7 +70,12 @@ export class AiGatewayService implements OnModuleInit {
   private readonly logger = new Logger(AiGatewayService.name);
   private lastUsedKeyIndex = 0;
   private readonly forbiddenKeyCooldownMs = this.resolveForbiddenKeyCooldownMs();
+  private readonly rateLimitCooldownMs = this.resolveRateLimitCooldownMs();
+  private readonly maxAttemptsTotal = this.resolveMaxAttemptsTotal();
+  private readonly maxKeysPerRequest = this.resolveMaxKeysPerRequest();
+  private readonly maxLatencyMs = this.resolveMaxLatencyMs();
   private readonly keyCooldownUntil = new Map<number, number>();
+  private readonly keyModelCooldownUntil = new Map<string, number>();
   private static readonly MODEL_NOT_FOUND_PATTERNS = [
     '404',
     'is not found for api version',
@@ -193,25 +202,61 @@ export class AiGatewayService implements OnModuleInit {
       TIMEOUT: 0,
       UNKNOWN: 0,
     };
+    let attemptsTotal = 0;
+    const keysTried = new Set<number>();
+    const keyOrder = this.getAvailableKeyOrder(apiKeys);
+    const maxKeysToTry = Math.min(this.maxKeysPerRequest, keyOrder.length);
 
-    for (const modelName of models) {
-      const attemptsForThisModel = Math.max(apiKeys.length, 1);
+    if (keyOrder.length === 0) {
+      lastClassification = {
+        category: 'API_KEY_FORBIDDEN',
+        isModelNotFound: false,
+        isRateLimit: false,
+        isApiKeyForbidden: true,
+        message: 'Todas as chaves estão em cooldown temporário por erro 403.',
+      };
+      failureCounts[lastClassification.category]++;
+      lastError = new Error(lastClassification.message);
+    }
 
-      for (let attempt = 1; attempt <= attemptsForThisModel; attempt++) {
-        const selectedKey = this.selectNextAvailableApiKey(apiKeys);
-        if (!selectedKey) {
+    for (let keyOrderIndex = 0; keyOrderIndex < maxKeysToTry; keyOrderIndex++) {
+      const selectedKey = keyOrder[keyOrderIndex];
+      keysTried.add(selectedKey.keyIndex);
+
+      for (const modelName of models) {
+        const durationMsNow = Date.now() - started;
+        if (durationMsNow >= this.maxLatencyMs) {
           lastClassification = {
-            category: 'API_KEY_FORBIDDEN',
+            category: 'TIMEOUT',
             isModelNotFound: false,
             isRateLimit: false,
-            isApiKeyForbidden: true,
-            message: 'Todas as chaves estão em cooldown temporário por erro 403.',
+            isApiKeyForbidden: false,
+            message: `Budget de latência atingido (${this.maxLatencyMs}ms).`,
           };
           failureCounts[lastClassification.category]++;
           lastError = new Error(lastClassification.message);
           break;
         }
+        if (attemptsTotal >= this.maxAttemptsTotal) {
+          lastClassification = {
+            category: 'TIMEOUT',
+            isModelNotFound: false,
+            isRateLimit: false,
+            isApiKeyForbidden: false,
+            message: `Limite de tentativas atingido (${this.maxAttemptsTotal}).`,
+          };
+          failureCounts[lastClassification.category]++;
+          lastError = new Error(lastClassification.message);
+          break;
+        }
+        if (this.isKeyOnCooldown(selectedKey.keyIndex)) {
+          break;
+        }
+        if (this.isKeyModelOnCooldown(selectedKey.keyIndex, modelName)) {
+          continue;
+        }
 
+        attemptsTotal++;
         try {
           const rawText = await this.generateContentWithTimeout(
             selectedKey.apiKey,
@@ -228,7 +273,7 @@ export class AiGatewayService implements OnModuleInit {
               durationMs,
               model: modelName,
               status: 'ok',
-              attempt,
+              attempt: attemptsTotal,
               keyIndex: selectedKey.keyIndex,
               userPromptChars: userPrompt.length,
             }),
@@ -242,6 +287,9 @@ export class AiGatewayService implements OnModuleInit {
 
           if (classification.isApiKeyForbidden) {
             this.markKeyAsForbidden(selectedKey.keyIndex);
+          } else if (classification.isRateLimit) {
+            const retryDelayMs = this.extractRetryDelayMs(classification.message);
+            this.markKeyModelAsRateLimited(selectedKey.keyIndex, modelName, retryDelayMs);
           }
 
           this.logger.warn(
@@ -250,7 +298,7 @@ export class AiGatewayService implements OnModuleInit {
               operation: options.operation,
               model: modelName,
               status: 'retry',
-              attempt,
+              attempt: attemptsTotal,
               keyIndex: selectedKey.keyIndex,
               keyHint: this.maskApiKey(selectedKey.apiKey),
               category: classification.category,
@@ -261,11 +309,18 @@ export class AiGatewayService implements OnModuleInit {
             }),
           );
 
-          // Model inexistente/incompatível não melhora com retry.
-          if (classification.isModelNotFound) {
+          // 403 invalida a chave atual; troca para próxima chave.
+          if (classification.isApiKeyForbidden) {
             break;
           }
+          // Model inexistente/incompatível não melhora com retry no mesmo modelo.
+          if (classification.isModelNotFound) {
+            continue;
+          }
         }
+      }
+      if ((Date.now() - started) >= this.maxLatencyMs || attemptsTotal >= this.maxAttemptsTotal) {
+        break;
       }
     }
 
@@ -278,6 +333,8 @@ export class AiGatewayService implements OnModuleInit {
         status: 'error',
         category: lastClassification?.category ?? 'UNKNOWN',
         failureCounts,
+        attemptsTotal,
+        keysTried: Array.from(keysTried),
         message: lastError instanceof Error ? lastError.message : String(lastError),
       }),
     );
@@ -352,23 +409,79 @@ export class AiGatewayService implements OnModuleInit {
     return Math.floor(parsed);
   }
 
-  private selectNextAvailableApiKey(
-    apiKeys: string[],
-  ): { apiKey: string; keyIndex: number } | null {
-    if (apiKeys.length === 0) {
-      return null;
+  private resolveRateLimitCooldownMs(): number {
+    const parsed = Number(process.env.AI_RATE_LIMIT_COOLDOWN_MS ?? '');
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      return DEFAULT_RATE_LIMIT_COOLDOWN_MS;
     }
+    return Math.floor(parsed);
+  }
+
+  private resolveMaxAttemptsTotal(): number {
+    const parsed = Number(process.env.AI_MAX_ATTEMPTS_TOTAL ?? '');
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      return DEFAULT_MAX_ATTEMPTS_TOTAL;
+    }
+    return Math.floor(parsed);
+  }
+
+  private resolveMaxKeysPerRequest(): number {
+    const parsed = Number(process.env.AI_MAX_KEYS_PER_REQUEST ?? '');
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      return DEFAULT_MAX_KEYS_PER_REQUEST;
+    }
+    return Math.floor(parsed);
+  }
+
+  private resolveMaxLatencyMs(): number {
+    const parsed = Number(process.env.AI_MAX_LATENCY_MS ?? '');
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      return DEFAULT_MAX_LATENCY_MS;
+    }
+    return Math.floor(parsed);
+  }
+
+  private getAvailableKeyOrder(
+    apiKeys: string[],
+  ): Array<{ apiKey: string; keyIndex: number }> {
     const now = Date.now();
+    const result: Array<{ apiKey: string; keyIndex: number }> = [];
     for (let offset = 0; offset < apiKeys.length; offset++) {
       const keyIndex = (this.lastUsedKeyIndex + offset) % apiKeys.length;
       const cooldownUntil = this.keyCooldownUntil.get(keyIndex) ?? 0;
       if (cooldownUntil <= now) {
         this.keyCooldownUntil.delete(keyIndex);
-        this.lastUsedKeyIndex = (keyIndex + 1) % apiKeys.length;
-        return { apiKey: apiKeys[keyIndex], keyIndex };
+        result.push({ apiKey: apiKeys[keyIndex], keyIndex });
       }
     }
-    return null;
+    if (result.length > 0) {
+      const last = result[result.length - 1];
+      this.lastUsedKeyIndex = (last.keyIndex + 1) % apiKeys.length;
+    }
+    return result;
+  }
+
+  private isKeyOnCooldown(keyIndex: number): boolean {
+    const cooldownUntil = this.keyCooldownUntil.get(keyIndex) ?? 0;
+    if (cooldownUntil <= Date.now()) {
+      this.keyCooldownUntil.delete(keyIndex);
+      return false;
+    }
+    return true;
+  }
+
+  private getKeyModelCooldownKey(keyIndex: number, modelName: string): string {
+    return `${keyIndex}:${modelName}`;
+  }
+
+  private isKeyModelOnCooldown(keyIndex: number, modelName: string): boolean {
+    const key = this.getKeyModelCooldownKey(keyIndex, modelName);
+    const cooldownUntil = this.keyModelCooldownUntil.get(key) ?? 0;
+    if (cooldownUntil <= Date.now()) {
+      this.keyModelCooldownUntil.delete(key);
+      return false;
+    }
+    return true;
   }
 
   private markKeyAsForbidden(keyIndex: number): void {
@@ -376,6 +489,16 @@ export class AiGatewayService implements OnModuleInit {
       return;
     }
     this.keyCooldownUntil.set(keyIndex, Date.now() + this.forbiddenKeyCooldownMs);
+  }
+
+  private markKeyModelAsRateLimited(
+    keyIndex: number,
+    modelName: string,
+    retryDelayMs?: number,
+  ): void {
+    const cooldownMs = retryDelayMs && retryDelayMs > 0 ? retryDelayMs : this.rateLimitCooldownMs;
+    const key = this.getKeyModelCooldownKey(keyIndex, modelName);
+    this.keyModelCooldownUntil.set(key, Date.now() + cooldownMs);
   }
 
   private classifyError(err: unknown): AiErrorClassification {
@@ -425,6 +548,22 @@ export class AiGatewayService implements OnModuleInit {
     const lastMessage = lastError instanceof Error ? lastError.message : String(lastError);
     const category = lastClassification?.category ?? 'UNKNOWN';
     return `Gemini exauriu tentativas. Categoria final: ${category}. Contagem: ${countsText || 'n/a'}. Último erro: ${lastMessage}`;
+  }
+
+  private extractRetryDelayMs(message: string): number | undefined {
+    const retryDelayMatch = message.match(/retryDelay"\s*:\s*"(\d+)s"/i);
+    if (retryDelayMatch) {
+      return Number(retryDelayMatch[1]) * 1000;
+    }
+    const retryInSecondsMatch = message.match(/retry in\s+(\d+(?:\.\d+)?)s/i);
+    if (retryInSecondsMatch) {
+      return Math.ceil(Number(retryInSecondsMatch[1]) * 1000);
+    }
+    const retryInMsMatch = message.match(/retry in\s+(\d+)ms/i);
+    if (retryInMsMatch) {
+      return Number(retryInMsMatch[1]);
+    }
+    return undefined;
   }
 
   private maskApiKey(apiKey: string): string {
