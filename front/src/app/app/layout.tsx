@@ -28,9 +28,16 @@ export default function DashboardLayout({
       const authAction = searchParams.get('auth');
       
       try {
+        let currentUser = user;
         if (!user) {
           await fetchMe();
           await fetchCredits();
+          currentUser = useAuthStore.getState().user;
+        }
+
+        if (currentUser && currentUser.isEmailConfirmed === false) {
+          router.push('/cadastro');
+          return;
         }
 
         // If user is authenticated but we have auth action, clean up the URL

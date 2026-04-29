@@ -51,6 +51,12 @@ export interface SessionEstablishedResponse {
   access_token?: string;
   user: PublicUser | null;
   credits: number;
+  accountPlan?: 'FREE' | 'CLASSIC' | 'ELITE';
+}
+
+export interface ConfirmEmailDto {
+  email: string;
+  code: string;
 }
 
 // --- Users ---
@@ -59,6 +65,7 @@ export interface PublicUser {
   nome: string;
   email: string;
   role: string;
+  isEmailConfirmed: boolean;
   credits?: number;
 }
 

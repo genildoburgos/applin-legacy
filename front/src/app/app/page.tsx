@@ -16,6 +16,7 @@ import { PaywallState } from '@/components/app/PaywallState';
 import { ResumeListState } from '@/components/app/ResumeListState';
 import { SettingsState } from '@/components/app/SettingsState';
 import { NewGenerationState } from '@/components/app/NewGenerationState';
+import { WelcomeModal } from '@/components/app/WelcomeModal';
 
 export default function AppPage() {
   const router = useRouter();
@@ -47,6 +48,7 @@ export default function AppPage() {
   const [isExporting, setIsExporting] = useState(false);
   const [isAutoSaving, setIsAutoSaving] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  const [showWelcomeModal, setShowWelcomeModal] = useState(false);
 
   // Auto-save: Dispara 5s após a última edição no modal
   useEffect(() => {
@@ -58,6 +60,17 @@ export default function AppPage() {
 
     return () => clearTimeout(timer);
   }, [inlineEdits, resumeId]);
+
+  useEffect(() => {
+    if (!user || user.isEmailConfirmed === false) return;
+
+    const key = `applin_welcome_seen_${user.id}`;
+    const alreadySeen = window.localStorage.getItem(key) === '1';
+
+    if (!alreadySeen) {
+      setShowWelcomeModal(true);
+    }
+  }, [user]);
 
   // Geração automática se houver draft
   const runGeneration = async () => {
@@ -275,18 +288,26 @@ export default function AppPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, router]);
 
-  // Dashboard rendering based on state
+  const handleWelcomeModalContinue = (dontShowAgain: boolean) => {
+    if (user && dontShowAgain) {
+      window.localStorage.setItem(`applin_welcome_seen_${user.id}`, '1');
+    }
+    setShowWelcomeModal(false);
+  };
+
+  let content: React.ReactNode;
   switch (fsmState) {
     case 'BOOTSTRAPPING':
     case 'ANALYZING':
     case 'GENERATING':
     case 'RENDERING':
-      return <GeneratingState fsmState={fsmState} />;
+      content = <GeneratingState fsmState={fsmState} />;
+      break;
 
     case 'REVIEW_MODE':
     case 'FINAL_GEN':
     case 'RESUME_PREVIEW':
-      return (
+      content = (
         <ReviewModeState
           resumeId={resumeId}
           previewData={previewData}
@@ -305,26 +326,45 @@ export default function AppPage() {
           showRegenerationPanel={fsmState !== 'RESUME_PREVIEW'}
         />
       );
+      break;
 
     case 'RESUME_LIST':
-      return <ResumeListState />;
+      content = <ResumeListState />;
+      break;
 
     case 'NEW_GENERATION':
-      return <NewGenerationState />;
+      content = <NewGenerationState />;
+      break;
 
     case 'EMPTY_STATE':
-      return <EmptyState />;
+      content = <EmptyState />;
+      break;
 
     case 'PAYWALL':
-      return <PaywallState />;
+      content = <PaywallState />;
+      break;
 
     case 'ERROR':
-      return <ErrorState error={flowError} />;
+      content = <ErrorState error={flowError} />;
+      break;
 
     case 'SETTINGS':
-      return <SettingsState />;
+      content = <SettingsState />;
+      break;
 
     default:
-      return null;
+      content = null;
+      break;
   }
+
+  return (
+    <>
+      <WelcomeModal
+        open={showWelcomeModal}
+        nome={user?.nome}
+        onContinue={handleWelcomeModalContinue}
+      />
+      {content}
+    </>
+  );
 }

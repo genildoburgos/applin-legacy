@@ -54,9 +54,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true, error: null });
     try {
       await usersService.register(dto);
-      // Após registrar, fazemos login automático para obter a sessão
-      const session = await authService.login({ email: dto.email, senha: dto.senha });
-      get().applySession(session);
     } catch (error: unknown) {
       set({ error: readErrorMessage(error, 'Erro ao realizar cadastro') });
       throw error;

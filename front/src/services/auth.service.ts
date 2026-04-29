@@ -6,6 +6,7 @@ import {
   ResetPasswordDto,
   SessionEstablishedResponse,
   MessageResponse,
+  ConfirmEmailDto,
 } from '../types';
 
 export const authService = {
@@ -26,6 +27,11 @@ export const authService = {
 
   resetPassword: async (dto: ResetPasswordDto): Promise<MessageResponse> => {
     const { data } = await api.post<MessageResponse>('/auth/reset-password', dto);
+    return data;
+  },
+
+  confirmEmail: async (dto: ConfirmEmailDto): Promise<MessageResponse> => {
+    const { data } = await api.post<MessageResponse>('/auth/confirm-email', dto);
     return data;
   },
 
