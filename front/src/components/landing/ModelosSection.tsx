@@ -108,7 +108,7 @@ export default function ModelosSection() {
                 </div>
               )}
 
-              <Link href="/curriculos#formulario-geracao" className="relative w-full aspect-[1/1.4] overflow-hidden bg-muted block cursor-pointer">
+              <Link href="/cadastro" className="relative w-full aspect-[1/1.4] overflow-hidden bg-muted block cursor-pointer">
                 <Image
                   src={modelo.image}
                   alt={`Modelo de currículo ${modelo.name}`}

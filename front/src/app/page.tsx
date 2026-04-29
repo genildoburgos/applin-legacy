@@ -1,74 +1,180 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { LogoIcon } from "@/components/brand/Logo";
-import { motion } from "framer-motion";
-import { ArrowRight, Globe, Shield } from "lucide-react";
-import RootHeader from "@/components/layout/RootHeader";
-import Footer from "@/components/layout/Footer";
-import { Button } from "@/components/ui/button";
+import { useState } from 'react';
+import { useAuthStore } from '@/store/authStore';
+import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Check, Sparkles, Loader2, AlertCircle } from 'lucide-react';
+import Link from 'next/link';
+import CurriculosHeader from '@/components/layout/CurriculosHeader';
+import Footer from '@/components/layout/Footer';
 
-export default function HomePage() {
+export default function HomeLoginPage() {
+  const [email, setEmail] = useState('');
+  const [senha, setSenha] = useState('');
+  const { login, isLoading, error, clearError } = useAuthStore();
+  const router = useRouter();
+
+  const handleEmailLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await login({ email, senha });
+      router.push('/app');
+    } catch {
+      // Erro é tratado pelo store
+    }
+  };
+
+  const handleGoogleLogin = () => {
+    window.location.href = '/api/auth/google';
+  };
+
   return (
-    <div className="min-h-screen bg-background font-sans selection:bg-brand selection:text-brand-foreground">
-      <div className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(circle_at_top_right,_rgba(234,179,8,0.12),_transparent_45%)]" />
+    <div className="flex min-h-screen flex-col bg-background">
+      <CurriculosHeader />
 
-      <RootHeader />
-
-      <main className="relative z-10 pt-32 pb-24">
-        <section className="container mx-auto mb-4 max-w-7xl px-4 sm:px-6 lg:px-8">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="max-w-3xl"
-          >
-            <h1 className="mb-8 pt-10 text-5xl font-semibold tracking-tight text-foreground md:text-7xl">
-              Seu currículo adaptado para <br />
-              <span className="text-muted-foreground">cada oportunidade.</span>
-            </h1>
-            
-            <p className="mb-12 max-w-2xl text-xl font-medium leading-relaxed text-muted-foreground">
-              Use inteligência artificial para destacar suas experiências reais e alinhar seu currículo aos requisitos específicos de cada vaga em segundos.
-            </p>
-
-            <div className="mb-14 flex flex-wrap gap-4">
-              <Button asChild variant="brand" size="lg" className="h-12 rounded-lg px-8 font-semibold">
-                <Link href="/curriculos#formulario-geracao" className="inline-flex items-center gap-2">
-                  Adaptar meu currículo <ArrowRight size={18} />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="lg" className="h-12 rounded-lg px-8 font-semibold">
-                <Link href="/curriculos#como-funciona">Ver como funciona</Link>
-              </Button>
+      <main className="flex flex-grow items-center justify-center px-4 py-12 md:py-24">
+        <div className="grid w-full max-w-5xl items-center gap-12 md:grid-cols-2">
+          <div className="hidden space-y-8 md:block">
+            <div>
+              <h1 className="mb-6 text-4xl font-bold tracking-tight text-foreground">
+                Comece sua jornada para o <span className="text-brand">sucesso</span>
+              </h1>
+              <p className="text-lg text-muted-foreground">
+                Junte-se a milhares de candidatos que já otimizaram seus currículos com a Applin.
+              </p>
             </div>
-          </motion.div>
-        </section>
 
-        <section className="container mx-auto mt-24 max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="relative flex flex-col items-center justify-between gap-10 overflow-hidden rounded-xl border border-brand/30 bg-card p-8 md:flex-row md:p-12">
-            <div className="pointer-events-none absolute right-[-10%] top-[-40%] h-64 w-64 rounded-full bg-brand/15 blur-3xl" />
-            
-            <div className="max-w-xl relative z-10">
-              <h2 className="mb-4 text-2xl font-semibold text-foreground">Arquitetura de Próxima Geração</h2>
-              <p className="mb-6 font-medium leading-relaxed text-muted-foreground">
-Nossa infraestrutura utiliza modelos de linguagem de ponta e heurísticas customizadas 
-                para garantir que sua representação profissional seja tecnicamente impecável e 
-                estrategicamente posicionada.              </p>
-              <div className="flex items-center gap-6">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                  <Globe size={14} /> Foco em Resultados
+            <ul className="space-y-4">
+              {[
+                'Adapte seu currículo para vagas específicas',
+                'Use IA para destacar suas melhores qualidades',
+                'Preview fiel ao PDF em tempo real',
+                'Exportação em alta qualidade para ATS',
+              ].map((benefit) => (
+                <li key={benefit} className="flex items-center text-muted-foreground">
+                  <div className="mr-3 flex h-6 w-6 items-center justify-center rounded-full bg-brand/10">
+                    <Check className="h-4 w-4 text-brand" strokeWidth={3} />
+                  </div>
+                  <span className="font-medium">{benefit}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mx-auto w-full max-w-md space-y-8 rounded-2xl border border-border bg-card p-8 shadow-xl shadow-brand/5">
+            <div className="text-center md:text-left">
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand md:mx-0">
+                <Sparkles size={24} />
+              </div>
+              <h2 className="text-2xl font-bold text-foreground">Acesse sua conta</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Entre para gerenciar seus currículos e créditos.
+              </p>
+            </div>
+
+            <div className="space-y-6">
+              <Button
+                type="button"
+                onClick={handleGoogleLogin}
+                variant="brand"
+                className="h-12 w-full text-sm font-bold uppercase tracking-wider shadow-lg shadow-brand/20 transition-all hover:scale-[1.02]"
+              >
+                Continuar com Google
+              </Button>
+
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center" aria-hidden="true">
+                  <div className="w-full border-t border-border"></div>
                 </div>
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                  <Shield size={14} /> Privacidade Garantida
+                <div className="relative flex justify-center text-[10px] font-bold uppercase tracking-widest">
+                  <span className="bg-card px-3 text-muted-foreground/60">Ou use seu e-mail</span>
                 </div>
               </div>
+
+              <form onSubmit={handleEmailLogin} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    E-mail
+                  </Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="seu@email.com"
+                    required
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (error) clearError();
+                    }}
+                    className="h-11 border-border/60 bg-muted/5 focus:border-brand/40 focus:ring-brand/5"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="senha" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      Senha
+                    </Label>
+                    <Link href="/esqueci-senha" className="text-xs font-medium text-brand hover:underline">
+                      Esqueceu a senha?
+                    </Link>
+                  </div>
+                  <Input
+                    id="senha"
+                    type="password"
+                    placeholder="••••••••"
+                    required
+                    value={senha}
+                    onChange={(e) => {
+                      setSenha(e.target.value);
+                      if (error) clearError();
+                    }}
+                    className="h-11 border-border/60 bg-muted/5 focus:border-brand/40 focus:ring-brand/5"
+                  />
+                </div>
+
+                {error && (
+                  <div className="animate-in fade-in slide-in-from-top-1 flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-xs font-bold text-destructive">
+                    <AlertCircle size={14} />
+                    <span>{error}</span>
+                  </div>
+                )}
+
+                <Button
+                  type="submit"
+                  disabled={isLoading}
+                  className="h-12 w-full rounded-lg text-sm font-bold transition-all"
+                  variant="default"
+                >
+                  {isLoading ? (
+                    <div className="flex items-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Entrando...</span>
+                    </div>
+                  ) : (
+                    'Entrar na conta'
+                  )}
+                </Button>
+              </form>
+
+              <div className="text-center">
+                <p className="text-sm text-muted-foreground">
+                  Ainda não tem conta?{' '}
+                  <Link href="/cadastro" className="font-bold text-foreground transition-colors hover:text-brand">
+                    Criar conta
+                  </Link>
+                </p>
+              </div>
             </div>
-            <div className="relative h-44 w-full md:h-52 md:w-64">
-               <LogoIcon className="h-full w-full text-brand/20" />
-            </div>
+
+            <p className="text-center text-[10px] text-muted-foreground">
+              Ao continuar, você concorda com nossos Termos de Uso.
+            </p>
           </div>
-        </section>
+        </div>
       </main>
 
       <Footer />

@@ -11,40 +11,30 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       {
-        source: '/cadastro',
-        destination: '/curriculos/cadastro',
+        source: '/curriculos',
+        destination: '/',
         permanent: true,
       },
       {
-        source: '/login',
-        destination: '/curriculos/login',
+        source: '/curriculos/login',
+        destination: '/',
         permanent: true,
       },
       {
-        source: '/modelos',
-        destination: '/curriculos/modelos',
+        source: '/curriculos/cadastro',
+        destination: '/cadastro',
         permanent: true,
       },
       {
-        source: '/planos',
-        destination: '/curriculos/planos',
+        source: '/curriculos/esqueci-senha',
+        destination: '/esqueci-senha',
         permanent: true,
       },
       {
-        source: '/planos/sucesso',
-        destination: '/curriculos/planos/sucesso',
+        source: '/curriculos/resetar-senha',
+        destination: '/resetar-senha',
         permanent: true,
-      },
-      {
-        source: '/planos/falha',
-        destination: '/curriculos/planos/falha',
-        permanent: true,
-      },
-      {
-        source: '/planos/pendente',
-        destination: '/curriculos/planos/pendente',
-        permanent: true,
-      },
+      }
     ];
   },
 };

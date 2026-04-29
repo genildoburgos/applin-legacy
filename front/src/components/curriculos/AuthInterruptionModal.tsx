@@ -36,7 +36,7 @@ export default function AuthInterruptionModal({
   };
 
   const handleGoogleLogin = () => {
-    window.localStorage.setItem('applin_auth_return_to', '/curriculos');
+    window.localStorage.setItem('applin_auth_return_to', '/');
     window.location.href = '/api/auth/google';
   };
 

@@ -42,9 +42,9 @@ export default function DashboardLayout({
         }
       } catch {
         // Not authenticated
-        let target = '/curriculos/login';
+        let target = '/';
         if (authAction === 'signup') {
-          target = '/curriculos/cadastro';
+          target = '/cadastro';
         }
         
         // Save return URL with all current params (like state=GENERATING)

@@ -30,15 +30,15 @@ export default function RootHeader() {
 
                     <nav className="hidden md:flex items-center gap-8" aria-label="Navegação principal">
                         <Link
-                            href="/curriculos"
+                            href="/"
                             className="group relative text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
                         >
-                            Currículos
+                            Login
                             <span className="absolute -bottom-1 left-0 h-0.5 w-0 bg-brand transition-all duration-300 group-hover:w-full" />
                         </Link>
 
                         <Button asChild variant="brand" className="ml-2 h-10 rounded-lg px-5 font-semibold">
-                            <Link href="/curriculos#formulario-geracao">Adaptar meu currículo</Link>
+                            <Link href="/cadastro">Criar conta</Link>
                         </Button>
                     </nav>
 
@@ -66,15 +66,15 @@ export default function RootHeader() {
             >
                 <div className="flex flex-col space-y-6">
                     <Link
-                        href="/curriculos"
+                        href="/"
                         className="border-b border-border py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
                         onClick={() => setMobileMenuOpen(false)}
                     >
-                        Currículos
+                        Login
                     </Link>
 
                     <Button asChild variant="brand" className="mt-6 h-11 rounded-lg font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                        <Link href="/curriculos#formulario-geracao">Adaptar meu currículo</Link>
+                        <Link href="/cadastro">Criar conta</Link>
                     </Button>
                 </div>
             </div>

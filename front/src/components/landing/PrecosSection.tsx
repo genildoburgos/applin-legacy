@@ -16,7 +16,7 @@ const plans = [
       "Preview antes de exportar"
     ],
     cta: "Começar Grátis",
-    href: "/curriculos#formulario-geracao",
+    href: "/cadastro",
   },
   {
     name: "CLASSIC",
@@ -30,7 +30,7 @@ const plans = [
       "Preview e edição antes do PDF"
     ],
     cta: "Escolher Classic",
-    href: "/curriculos/planos",
+    href: "/cadastro",
   },
 ];
 
@@ -129,7 +129,7 @@ export default function PrecosSection() {
           <p className="text-muted-foreground mb-6 text-sm">
             Créditos não expiram e ficam vinculados à sua conta.
           </p>
-          <Link href="/curriculos#formulario-geracao" className="group mx-auto inline-flex items-center justify-center text-xs font-bold uppercase tracking-widest text-foreground transition-colors duration-300 hover:text-brand">
+          <Link href="/cadastro" className="group mx-auto inline-flex items-center justify-center text-xs font-bold uppercase tracking-widest text-foreground transition-colors duration-300 hover:text-brand">
             Adaptar meu currículo agora
             <span className="ml-2 transition-transform duration-300 group-hover:translate-x-1">→</span>
           </Link>

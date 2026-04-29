@@ -57,7 +57,7 @@ export default function DorSection() {
 
         <div className="flex justify-center">
           <Button asChild variant="brand" size="lg" className="h-12 rounded-lg px-8 font-semibold">
-            <Link href="/curriculos#formulario-geracao">Adaptar meu currículo para uma vaga</Link>
+            <Link href="/cadastro">Adaptar meu currículo para uma vaga</Link>
           </Button>
         </div>
       </div>

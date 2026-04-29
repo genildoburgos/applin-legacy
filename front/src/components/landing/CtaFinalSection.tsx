@@ -45,7 +45,7 @@ export default function CtaFinalSection() {
 
                         <div className="flex-shrink-0 w-full md:w-auto">
                             <Button asChild variant="brand" size="lg" className="h-12 w-full rounded-lg px-8 text-base font-semibold md:w-auto">
-                                <Link href="/curriculos#formulario-geracao">Adaptar meu currículo agora</Link>
+                                <Link href="/cadastro">Adaptar meu currículo agora</Link>
                             </Button>
                         </div>
 

@@ -33,7 +33,7 @@ export interface PersistedDraft {
   inlineEdits: Record<string, unknown>;
   recovery: {
     shouldResumeAfterAuth: boolean;
-    returnTo: '/curriculos';
+    returnTo: '/';
     authSource: 'google' | 'email' | null;
   };
 }

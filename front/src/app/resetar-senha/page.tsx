@@ -15,7 +15,7 @@ function ResetarSenhaContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const token = searchParams.get('token');
-  
+
   const [novaSenha, setNovaSenha] = useState('');
   const [confirmarSenha, setConfirmarSenha] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -44,7 +44,7 @@ function ResetarSenhaContent() {
       await authService.resetPassword({ token, novaSenha });
       setSuccess(true);
       setTimeout(() => {
-        router.push('/curriculos/login');
+        router.push('/');
       }, 3000);
     } catch (err: unknown) {
       const errorResponse = err as { response?: { data?: { message?: string } } };
@@ -65,7 +65,7 @@ function ResetarSenhaContent() {
           Este link de recuperação parece ser inválido ou expirou.
         </p>
         <Button asChild variant="outline">
-          <Link href="/curriculos/esqueci-senha">Solicitar novo link</Link>
+          <Link href="/esqueci-senha">Solicitar novo link</Link>
         </Button>
       </div>
     );
@@ -161,7 +161,7 @@ function ResetarSenhaContent() {
             </p>
           </div>
           <Button asChild className="w-full h-11">
-            <Link href="/curriculos/login">Ir para o login agora</Link>
+            <Link href="/">Ir para o login agora</Link>
           </Button>
         </div>
       )}
@@ -173,7 +173,7 @@ export default function ResetarSenhaPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <CurriculosHeader />
-      
+
       <main className="flex-grow flex items-center justify-center px-4 py-12 md:py-24">
         <Suspense fallback={
           <div className="flex items-center justify-center">

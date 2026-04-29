@@ -50,10 +50,10 @@ export default function PaywallGuard({ credits, accountPlan, selectedTemplate }:
         </p>
       ) : null}
       <Link
-        href="/curriculos/planos"
+        href="/app"
         className="mt-3 inline-flex h-9 items-center rounded-lg bg-brand px-4 text-sm font-bold text-brand-foreground hover:opacity-90 transition-opacity"
       >
-        Ver planos e créditos
+        Voltar para o app
       </Link>
     </section>
   );

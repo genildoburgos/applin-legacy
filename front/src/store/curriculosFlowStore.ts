@@ -172,7 +172,7 @@ export const useCurriculosFlowStore = create<CurriculosFlowStore>((set, get) => 
       inlineEdits: state.inlineEdits,
       recovery: {
         shouldResumeAfterAuth: state.shouldResumeAfterAuth,
-        returnTo: '/curriculos',
+        returnTo: '/',
         authSource: state.authSource,
       },
     };

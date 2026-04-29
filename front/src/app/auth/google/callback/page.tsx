@@ -15,7 +15,7 @@ export default function GoogleCallbackPage() {
 
       if (oauthError) {
         useAuthStore.getState().clearSession();
-        router.replace('/curriculos');
+        router.replace('/');
         return;
       }
 
@@ -41,7 +41,7 @@ export default function GoogleCallbackPage() {
         router.replace(returnTo);
       } catch {
         useAuthStore.getState().clearSession();
-        router.replace('/curriculos');
+        router.replace('/');
       }
     };
 

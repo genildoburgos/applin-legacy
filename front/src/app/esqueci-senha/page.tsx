@@ -34,18 +34,18 @@ export default function EsqueciSenhaPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <CurriculosHeader />
-      
+
       <main className="flex-grow flex items-center justify-center px-4 py-12 md:py-24">
         <div className="w-full max-w-md space-y-8 rounded-2xl border border-border bg-card p-8 shadow-xl shadow-brand/5">
           <div className="text-center">
-            <Link 
-              href="/curriculos/login" 
+            <Link
+              href="/"
               className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-brand transition-colors mb-6"
             >
               <ArrowLeft size={14} />
               Voltar para login
             </Link>
-            
+
             <h1 className="text-2xl font-bold text-foreground">Recuperar senha</h1>
             <p className="mt-2 text-sm text-muted-foreground">
               Enviaremos as instruções de recuperação para o seu e-mail.
@@ -100,7 +100,7 @@ export default function EsqueciSenhaPage() {
                 </p>
               </div>
               <Button asChild className="w-full h-11">
-                <Link href="/curriculos/login">Voltar para o login</Link>
+                <Link href="/">Voltar para o login</Link>
               </Button>
               <p className="text-xs text-muted-foreground">
                 Não recebeu? Verifique sua caixa de spam ou <button onClick={() => setSuccess(false)} className="text-brand font-bold hover:underline">tente outro e-mail</button>.

@@ -50,8 +50,8 @@ export default function AjudaPage() {
             suporte@applin.com.br
           </a>{" "}
           ou volte para{" "}
-          <Link href="/curriculos" className="font-medium text-foreground underline">
-            Currículos
+          <Link href="/" className="font-medium text-foreground underline">
+            Login
           </Link>
           .
         </div>
