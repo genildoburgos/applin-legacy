@@ -22,14 +22,38 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
-    logger.error(`API Error: ${error.config?.url}`, {
-      status: error.response?.status,
-      data: error.response?.data,
-    });
+    const url = error?.config?.url || '';
+    const status = error?.response?.status as number | undefined;
+    const responseData = error?.response?.data;
+    const hasStructuredData =
+      typeof responseData === 'object' &&
+      responseData !== null &&
+      Object.keys(responseData).length > 0;
+
+    const diagnostics = {
+      status,
+      code: error?.code,
+      message: error?.message,
+      ...(hasStructuredData ? { data: responseData } : {}),
+    };
+
+    const isAuthLoginEndpoint = typeof url === 'string' && url.includes('/auth/login');
+    const isExpectedAuthRejection =
+      isAuthLoginEndpoint && (status === 400 || status === 401 || status === 403);
+
+    if (isExpectedAuthRejection) {
+      logger.warn(`Auth request rejected: ${url}`, diagnostics);
+    } else {
+      logger.error(`API Error: ${url}`, diagnostics);
+    }
 
     if (typeof window !== 'undefined' && error.response?.status === 401) {
       // Evitar loop de deslogue se já estivermos na home ou login
-      const isPublicPage = window.location.pathname === '/' || window.location.pathname.includes('/auth');
+      const publicPaths = ['/', '/cadastro', '/esqueci-senha', '/resetar-senha', '/termos', '/privacidade', '/ajuda'];
+      const isPublicPage =
+        publicPaths.includes(window.location.pathname) ||
+        window.location.pathname.includes('/auth');
+
       if (!isPublicPage) {
         useAuthStore.getState().clearSession();
         window.location.href = '/?error=session_expired';
