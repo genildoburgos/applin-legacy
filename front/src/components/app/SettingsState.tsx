@@ -1,95 +1,37 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { Check, Eye, EyeOff, Loader2, Lock, User, Wallet } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
-import { usersService } from '@/services/users.service';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { AlertCircle, CheckCircle2, Loader2, Lock, User, Wallet } from 'lucide-react';
+import { useProfileForm } from '@/hooks/useProfileForm';
+import { usePasswordForm } from '@/hooks/usePasswordForm';
+import { FormFeedback } from '@/components/shared/FormFeedback';
+import logger from '@/lib/logger';
 
 export function SettingsState() {
-  const user = useAuthStore((s) => s.user);
   const credits = useAuthStore((s) => s.credits);
-  const fetchMe = useAuthStore((s) => s.fetchMe);
-  
-  // Profile State
-  const [name, setName] = useState(user?.nome || '');
-  const [email, setEmail] = useState(user?.email || '');
-  const [isSavingProfile, setIsSavingProfile] = useState(false);
-  
-  // Password State
-  const [senhaAtual, setSenhaAtual] = useState('');
-  const [novaSenha, setNovaSenha] = useState('');
-  const [confirmarSenha, setConfirmarSenha] = useState('');
-  const [isSavingPassword, setIsSavingPassword] = useState(false);
+  const router = useRouter();
 
-  // Feedback State
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const profile = useProfileForm();
+  const security = usePasswordForm();
 
-  const handleSaveProfile = async () => {
-    setIsSavingProfile(true);
-    setSuccessMessage(null);
-    setErrorMessage(null);
-    try {
-      await usersService.updateMe({ nome: name, email: email });
-      await fetchMe();
-      setSuccessMessage('Dados atualizados com sucesso');
-      setTimeout(() => setSuccessMessage(null), 3000);
-    } catch (error: unknown) {
-      const errorResponse = error as { response?: { data?: { message?: string } } };
-      setErrorMessage(errorResponse.response?.data?.message || 'Falha ao salvar perfil');
-    } finally {
-      setIsSavingProfile(false);
-    }
-  };
-
-  const handleSavePassword = async () => {
-    if (novaSenha.length < 6) {
-      setErrorMessage('A nova senha deve ter no mínimo 6 caracteres');
-      return;
-    }
-    if (novaSenha !== confirmarSenha) {
-      setErrorMessage('As senhas não coincidem');
-      return;
-    }
-    
-    setIsSavingPassword(true);
-    setSuccessMessage(null);
-    setErrorMessage(null);
-    try {
-      await usersService.updateMe({ senhaAtual, novaSenha });
-      setSenhaAtual('');
-      setNovaSenha('');
-      setConfirmarSenha('');
-      setSuccessMessage('Senha atualizada com sucesso');
-      setTimeout(() => setSuccessMessage(null), 3000);
-    } catch (error: unknown) {
-      const errorResponse = error as { response?: { data?: { message?: string } } };
-      setErrorMessage(errorResponse.response?.data?.message || 'Senha atual incorreta');
-    } finally {
-      setIsSavingPassword(false);
-    }
-  };
+  useEffect(() => {
+    logger.log('settings_view');
+  }, []);
 
   return (
     <div className="mx-auto max-w-4xl space-y-8 animate-in fade-in duration-500 pb-10">
       <div className="space-y-1">
-        <h2 className="text-2xl font-bold tracking-tight">Configurações</h2>
-        <p className="text-sm text-muted-foreground">Gerencie suas informações e segurança da conta.</p>
+        <h2 className="text-2xl font-bold tracking-tight">Configuracoes</h2>
+        <p className="text-sm text-muted-foreground">Gerencie suas informacoes e seguranca da conta.</p>
       </div>
 
-      {(successMessage || errorMessage) && (
-        <div className={`flex items-center gap-3 p-3 rounded-lg border text-sm font-medium animate-in slide-in-from-top-2 ${successMessage ? 'bg-green-50 border-green-100 text-green-700' : 'bg-red-50 border-red-100 text-red-700'}`}>
-          {successMessage ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
-          {successMessage || errorMessage}
-        </div>
-      )}
-
       <div className="grid gap-6">
-        {/* Perfil */}
         <Card className="border-border/60 shadow-none overflow-hidden">
           <CardHeader className="pb-4 border-b border-border/40 bg-muted/[0.02]">
             <div className="flex items-center gap-2">
@@ -99,108 +41,206 @@ export function SettingsState() {
             <p className="text-xs text-muted-foreground">Seu nome e e-mail principal de acesso.</p>
           </CardHeader>
           <CardContent className="pt-6 space-y-4">
+            <FormFeedback error={profile.error} success={profile.success} />
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label htmlFor="name" className="text-xs font-semibold">Nome Completo</Label>
                 <Input
                   id="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  value={profile.name}
+                  onChange={(e) => {
+                    profile.setName(e.target.value);
+                    if (profile.error) profile.setError(null);
+                  }}
                   placeholder="Seu nome"
                   className="h-10 border-border/60 focus:ring-brand/10"
                 />
+                {profile.isDirty && profile.nameError ? (
+                  <p className="text-xs text-red-600">{profile.nameError}</p>
+                ) : null}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="email" className="text-xs font-semibold">E-mail</Label>
                 <Input
                   id="email"
                   type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  value={profile.email}
+                  onChange={(e) => {
+                    profile.setEmail(e.target.value);
+                    if (profile.error) profile.setError(null);
+                  }}
                   placeholder="seu@email.com"
                   className="h-10 border-border/60 focus:ring-brand/10"
                 />
+                {profile.isDirty && profile.emailError ? (
+                  <p className="text-xs text-red-600">{profile.emailError}</p>
+                ) : null}
               </div>
             </div>
             <div className="flex justify-end pt-2">
-              <Button onClick={handleSaveProfile} disabled={isSavingProfile} className="font-bold">
-                {isSavingProfile ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                Salvar alterações
+              <Button
+                onClick={profile.handleSave}
+                disabled={profile.isSaving || !profile.isDirty || !profile.isValid}
+                className="font-bold min-w-[140px]"
+              >
+                {profile.isSaving ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Salvando...
+                  </>
+                ) : profile.isDirty ? (
+                  'Salvar alteracoes'
+                ) : (
+                  'Sem alteracoes'
+                )}
               </Button>
             </div>
           </CardContent>
         </Card>
 
-        {/* Segurança */}
         <Card className="border-border/60 shadow-none overflow-hidden">
           <CardHeader className="pb-4 border-b border-border/40 bg-muted/[0.02]">
             <div className="flex items-center gap-2">
               <Lock size={18} className="text-brand" />
-              <CardTitle className="text-lg">Segurança</CardTitle>
+              <CardTitle className="text-lg">Seguranca</CardTitle>
             </div>
             <p className="text-xs text-muted-foreground">Mantenha sua conta protegida com uma senha forte.</p>
           </CardHeader>
           <CardContent className="pt-6 space-y-4">
+            <FormFeedback error={security.error} success={security.success} />
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-1.5">
                 <Label htmlFor="senhaAtual" className="text-xs font-semibold">Senha Atual</Label>
-                <Input
-                  id="senhaAtual"
-                  type="password"
-                  value={senhaAtual}
-                  onChange={(e) => setSenhaAtual(e.target.value)}
-                  placeholder="••••••••"
-                  className="h-10 border-border/60"
-                />
+                <div className="relative">
+                  <Input
+                    id="senhaAtual"
+                    type={security.showCurrentPassword ? 'text' : 'password'}
+                    value={security.senhaAtual}
+                    onChange={(e) => {
+                      security.setSenhaAtual(e.target.value);
+                      if (security.error) security.setError(null);
+                    }}
+                    placeholder="********"
+                    className="h-10 border-border/60 pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => security.setShowCurrentPassword(!security.showCurrentPassword)}
+                    aria-label={security.showCurrentPassword ? 'Ocultar senha atual' : 'Mostrar senha atual'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    {security.showCurrentPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="novaSenha" className="text-xs font-semibold">Nova Senha</Label>
-                <Input
-                  id="novaSenha"
-                  type="password"
-                  value={novaSenha}
-                  onChange={(e) => setNovaSenha(e.target.value)}
-                  placeholder="Mínimo 6 caracteres"
-                  className="h-10 border-border/60"
-                />
+                <div className="relative">
+                  <Input
+                    id="novaSenha"
+                    type={security.showNewPassword ? 'text' : 'password'}
+                    value={security.novaSenha}
+                    onChange={(e) => {
+                      security.setNovaSenha(e.target.value);
+                      if (security.error) security.setError(null);
+                    }}
+                    placeholder="Minimo 6 caracteres"
+                    className="h-10 border-border/60 pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => security.setShowNewPassword(!security.showNewPassword)}
+                    aria-label={security.showNewPassword ? 'Ocultar nova senha' : 'Mostrar nova senha'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    {security.showNewPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="confirmarSenha" className="text-xs font-semibold">Confirmar Senha</Label>
-                <Input
-                  id="confirmarSenha"
-                  type="password"
-                  value={confirmarSenha}
-                  onChange={(e) => setConfirmarSenha(e.target.value)}
-                  placeholder="Repita a nova senha"
-                  className="h-10 border-border/60"
-                />
+                <div className="relative">
+                  <Input
+                    id="confirmarSenha"
+                    type={security.showConfirmPassword ? 'text' : 'password'}
+                    value={security.confirmarSenha}
+                    onChange={(e) => {
+                      security.setConfirmarSenha(e.target.value);
+                      if (security.error) security.setError(null);
+                    }}
+                    placeholder="Repita a nova senha"
+                    className="h-10 border-border/60 pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => security.setShowConfirmPassword(!security.showConfirmPassword)}
+                    aria-label={security.showConfirmPassword ? 'Ocultar confirmacao de senha' : 'Mostrar confirmacao de senha'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    {security.showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
               </div>
             </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+              <div className={`flex items-center gap-2 text-xs ${security.passwordRules.minLength ? 'text-green-600' : 'text-muted-foreground'}`}>
+                {security.passwordRules.minLength ? <Check size={14} /> : <div className="w-3.5 h-3.5 rounded-full border border-muted-foreground/30" />}
+                Minimo de 6 caracteres
+              </div>
+              <div className={`flex items-center gap-2 text-xs ${security.passwordRules.match ? 'text-green-600' : 'text-muted-foreground'}`}>
+                {security.passwordRules.match ? <Check size={14} /> : <div className="w-3.5 h-3.5 rounded-full border border-muted-foreground/30" />}
+                Senhas coincidem
+              </div>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Dica: use letras maiusculas, minusculas, numeros e simbolos para uma senha mais forte.
+            </p>
+
             <div className="flex justify-end pt-2">
-              <Button onClick={handleSavePassword} disabled={isSavingPassword} variant="outline" className="font-bold">
-                {isSavingPassword ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                Atualizar senha
+              <Button
+                onClick={security.handleSave}
+                disabled={security.isSaving || !security.isDirty || !security.isValid}
+                variant="outline"
+                className="font-bold min-w-[140px]"
+              >
+                {security.isSaving ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Atualizando...
+                  </>
+                ) : (
+                  'Atualizar senha'
+                )}
               </Button>
             </div>
           </CardContent>
         </Card>
 
-        {/* Conta */}
         <Card className="border-border/60 shadow-none overflow-hidden">
           <CardHeader className="pb-4 border-b border-border/40 bg-muted/[0.02]">
             <div className="flex items-center gap-2">
               <Wallet size={18} className="text-brand" />
               <CardTitle className="text-lg">Conta</CardTitle>
             </div>
-            <p className="text-xs text-muted-foreground">Detalhes dos seus créditos ativos.</p>
+            <p className="text-xs text-muted-foreground">Detalhes dos seus creditos ativos.</p>
           </CardHeader>
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-xs text-muted-foreground">Você possui {credits} créditos disponíveis.</p>
+                <p className="text-xs text-muted-foreground">Voce possui {credits} creditos disponiveis.</p>
               </div>
-              <Button variant="ghost" className="text-xs font-bold text-brand hover:text-brand hover:bg-brand/5" onClick={() => window.location.search = '?state=PAYWALL'}>
-                Comprar créditos
+              <Button
+                variant="ghost"
+                className="text-xs font-bold text-brand hover:text-brand hover:bg-brand/5"
+                onClick={() => {
+                  logger.log('go_to_plans_click', { source: 'settings' });
+                  router.push('/app?state=PAYWALL');
+                }}
+              >
+                Comprar creditos
               </Button>
             </div>
           </CardContent>
