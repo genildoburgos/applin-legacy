@@ -16,6 +16,7 @@ jest.mock('bcryptjs');
 
 const mockUsersService = {
   findOneByEmail: jest.fn(),
+  findByEmailCandidates: jest.fn(),
   findOneById: jest.fn(),
   findOrCreateByGoogleProfile: jest.fn(),
   replacePasswordById: jest.fn(),
@@ -92,7 +93,7 @@ describe('AuthService', () => {
     };
 
     it('should return an access token when credentials are valid', async () => {
-      mockUsersService.findOneByEmail.mockResolvedValue(mockUser);
+      mockUsersService.findByEmailCandidates.mockResolvedValue([mockUser]);
       mockUsersService.findOneById.mockResolvedValue(mockUser);
       mockUsersService.getCredits.mockResolvedValue({
         credits: 3,
@@ -103,7 +104,9 @@ describe('AuthService', () => {
 
       const result = await service.login(loginDto);
 
-      expect(mockUsersService.findOneByEmail).toHaveBeenCalledWith(loginDto.email);
+      expect(mockUsersService.findByEmailCandidates).toHaveBeenCalledWith(
+        loginDto.email,
+      );
       expect(bcrypt.compare).toHaveBeenCalledWith(loginDto.senha, mockUser.senha);
       expect(mockJwtService.sign).toHaveBeenCalledWith({
         username: mockUser.email,
@@ -126,7 +129,7 @@ describe('AuthService', () => {
     });
 
     it('should throw UnauthorizedException if user is not found', async () => {
-      mockUsersService.findOneByEmail.mockResolvedValue(undefined);
+      mockUsersService.findByEmailCandidates.mockResolvedValue([]);
 
       await expect(service.login(loginDto)).rejects.toThrow(UnauthorizedException);
       expect(bcrypt.compare).not.toHaveBeenCalled();
@@ -134,7 +137,7 @@ describe('AuthService', () => {
     });
 
     it('should throw UnauthorizedException if password does not match', async () => {
-      mockUsersService.findOneByEmail.mockResolvedValue(mockUser);
+      mockUsersService.findByEmailCandidates.mockResolvedValue([mockUser]);
       (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
       await expect(service.login(loginDto)).rejects.toThrow(UnauthorizedException);
@@ -142,10 +145,12 @@ describe('AuthService', () => {
     });
 
     it('should block login when local account email is not confirmed', async () => {
-      mockUsersService.findOneByEmail.mockResolvedValue({
+      mockUsersService.findByEmailCandidates.mockResolvedValue([
+        {
         ...mockUser,
         isEmailConfirmed: false,
-      });
+        },
+      ]);
       (bcrypt.compare as jest.Mock).mockResolvedValue(true);
 
       await expect(service.login(loginDto)).rejects.toBeInstanceOf(
@@ -159,7 +164,7 @@ describe('AuthService', () => {
     const dto: ForgotPasswordDto = { email: 'test@example.com' };
 
     it('returns generic success when user does not exist', async () => {
-      mockUsersService.findOneByEmail.mockResolvedValue(undefined);
+      mockUsersService.findByEmailCandidates.mockResolvedValue([]);
 
       const result = await service.forgotPassword(dto);
 
@@ -170,12 +175,14 @@ describe('AuthService', () => {
     });
 
     it('sends reset email for local-password account', async () => {
-      mockUsersService.findOneByEmail.mockResolvedValue({
+      mockUsersService.findByEmailCandidates.mockResolvedValue([
+        {
         id: 'user-1',
         email: 'test@example.com',
         nome: 'Test',
         senha: 'hash',
-      });
+        },
+      ]);
       mockJwtService.sign.mockReturnValue('reset-token');
 
       await service.forgotPassword(dto);
@@ -197,22 +204,19 @@ describe('AuthService', () => {
     });
 
     it('sends google-only informational email when account has no local password', async () => {
-      mockUsersService.findOneByEmail.mockResolvedValue({
+      mockUsersService.findByEmailCandidates.mockResolvedValue([
+        {
         id: 'user-1',
         email: 'test@example.com',
         nome: 'Test',
         senha: undefined,
-      });
+        },
+      ]);
 
       await service.forgotPassword(dto);
 
       expect(mockJwtService.sign).not.toHaveBeenCalled();
-      expect(mockMailService.sendEmail).toHaveBeenCalledWith(
-        expect.objectContaining({
-          to: 'test@example.com',
-          subject: 'Sua conta Applin usa login com Google',
-        }),
-      );
+      expect(mockMailService.sendEmail).not.toHaveBeenCalled();
     });
 
     it('returns generic message even when frontend url is missing for reset email', async () => {
@@ -220,11 +224,13 @@ describe('AuthService', () => {
         if (key === 'RESET_PASSWORD_EXPIRES_IN') return '15m';
         return undefined;
       });
-      mockUsersService.findOneByEmail.mockResolvedValue({
+      mockUsersService.findByEmailCandidates.mockResolvedValue([
+        {
         id: 'user-1',
         email: 'test@example.com',
         senha: 'hash',
-      });
+        },
+      ]);
       mockJwtService.sign.mockReturnValue('reset-token');
 
       await expect(service.forgotPassword(dto)).resolves.toEqual({

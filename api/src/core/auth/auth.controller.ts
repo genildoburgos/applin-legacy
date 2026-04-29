@@ -14,6 +14,7 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { ConfirmEmailDto } from './dto/confirm-email.dto';
+import { ResendConfirmationDto } from './dto/resend-confirmation.dto';
 import {
   ApiTags,
   ApiOperation,
@@ -97,6 +98,23 @@ export class AuthController {
     @Body() dto: ConfirmEmailDto,
   ): Promise<AuthMessageResponseDto> {
     return this.authService.confirmEmail(dto.email, dto.code);
+  }
+
+  @Post('resend-confirmation')
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @ApiOperation({
+    summary: 'Reenvia código de confirmação para contas ainda não confirmadas',
+  })
+  @ApiBody({ type: ResendConfirmationDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Resposta genérica para evitar enumeração de usuários',
+    type: AuthMessageResponseDto,
+  })
+  async resendConfirmation(
+    @Body() dto: ResendConfirmationDto,
+  ): Promise<AuthMessageResponseDto> {
+    return this.authService.resendEmailConfirmation(dto.email);
   }
 
   @Get('google')

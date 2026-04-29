@@ -1,6 +1,10 @@
 /* eslint-disable */
 import { Test, TestingModule } from '@nestjs/testing';
-import { ConflictException, InternalServerErrorException } from '@nestjs/common';
+import {
+  ConflictException,
+  InternalServerErrorException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { UsersService } from '../users.service';
 import { GetCommand, PutCommand, QueryCommand, ScanCommand } from '@aws-sdk/lib-dynamodb';
 import { CreateUserDto } from '../dto/create-user.dto';
@@ -28,7 +32,7 @@ describe('UsersService', () => {
   let service: UsersService;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
+    jest.resetAllMocks();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -154,7 +158,7 @@ describe('UsersService', () => {
       await expect(service.create(dto)).rejects.toBeInstanceOf(ConflictException);
     });
 
-    it('should fail user creation when confirmation code delivery fails', async () => {
+    it('should keep user creation even when confirmation code delivery fails', async () => {
       const mockUserId = 'test-uuid';
       (uuidv4 as jest.Mock).mockReturnValue(mockUserId);
       (bcrypt.hash as jest.Mock).mockResolvedValue('hashed_password');
@@ -164,10 +168,40 @@ describe('UsersService', () => {
         .mockResolvedValueOnce({});
       mockMailService.sendEmailConfirmationCode.mockRejectedValueOnce(new Error('mail down'));
 
-      await expect(service.create(createUserDto)).rejects.toBeInstanceOf(
-        InternalServerErrorException,
-      );
+      await expect(service.create(createUserDto)).resolves.toEqual({
+        id: mockUserId,
+        nome: createUserDto.nome,
+        email: createUserDto.email,
+        role: UserRole.USER,
+        isEmailConfirmed: false,
+      });
       expect(mockMailService.sendEmailConfirmationCode).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('resendEmailConfirmationCode', () => {
+    it('throws service unavailable when resend delivery fails', async () => {
+      mockDynamoClient.send
+        .mockResolvedValueOnce({
+          Items: [
+            {
+              id: 'user-1',
+              nome: 'User',
+              email: 'user@example.com',
+              senha: 'hash',
+              isEmailConfirmed: false,
+            },
+          ],
+        })
+        .mockResolvedValueOnce({})
+        .mockResolvedValueOnce({});
+      mockMailService.sendEmailConfirmationCode.mockRejectedValueOnce(
+        new Error('mail down'),
+      );
+
+      await expect(
+        service.resendEmailConfirmationCode('user@example.com'),
+      ).rejects.toBeInstanceOf(ServiceUnavailableException);
     });
   });
 

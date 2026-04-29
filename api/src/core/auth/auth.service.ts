@@ -63,41 +63,55 @@ export class AuthService {
     credits: number;
     accountPlan: 'FREE' | 'CLASSIC' | 'ELITE';
   }> {
-    const user = (await this.usersService.findOneByEmail(
+    const candidates = (await this.usersService.findByEmailCandidates(
       loginDto.email,
-    )) as AuthUserRecord | undefined;
+    )) as AuthUserRecord[];
+    const localCandidates = candidates.filter(
+      (candidate) =>
+        typeof candidate.senha === 'string' && candidate.senha.length > 0,
+    );
 
-    if (!user) {
+    if (candidates.length === 0) {
       throw new UnauthorizedException('Credenciais inválidas');
     }
 
-    if (!user.senha) {
+    if (localCandidates.length === 0) {
       throw new UnauthorizedException(
         'Conta sem credencial local. Use login com Google.',
       );
     }
 
-    const isPasswordMatching = await bcrypt.compare(loginDto.senha, user.senha);
+    let matchedUser: AuthUserRecord | undefined;
+    for (const candidate of localCandidates) {
+      const isPasswordMatching = await bcrypt.compare(
+        loginDto.senha,
+        candidate.senha as string,
+      );
+      if (isPasswordMatching) {
+        matchedUser = candidate;
+        break;
+      }
+    }
 
-    if (!isPasswordMatching) {
+    if (!matchedUser) {
       throw new UnauthorizedException('Credenciais inválidas');
     }
 
-    if (user.isEmailConfirmed === false) {
+    if (matchedUser.isEmailConfirmed === false) {
       throw new UnauthorizedException(
         'Confirme seu e-mail antes de acessar sua conta.',
       );
     }
 
     const payload: AuthPayload = {
-      username: user.email,
-      sub: user.id,
-      nome: user.nome,
-      role: user.role ?? UserRole.USER,
+      username: matchedUser.email,
+      sub: matchedUser.id,
+      nome: matchedUser.nome,
+      role: matchedUser.role ?? UserRole.USER,
     };
 
     const accessToken = this.jwtService.sign(payload);
-    const me = await this.me(user.id);
+    const me = await this.me(matchedUser.id);
 
     return {
       access_token: accessToken,
@@ -123,23 +137,31 @@ export class AuthService {
     };
   }
 
+  async resendEmailConfirmation(
+    email: string,
+  ): Promise<AuthMessageResponseDto> {
+    await this.usersService.resendEmailConfirmationCode(email);
+    return {
+      message: 'Se o e-mail existir e ainda não estiver confirmado, um novo código foi enviado.',
+    };
+  }
+
   async forgotPassword(
     dto: ForgotPasswordDto,
   ): Promise<AuthMessageResponseDto> {
-    const user = (await this.usersService.findOneByEmail(dto.email)) as
-      | AuthUserRecord
-      | undefined;
+    const user = (
+      await this.usersService.findByEmailCandidates(dto.email)
+    ).find(
+      (candidate) =>
+        typeof (candidate as AuthUserRecord).senha === 'string' &&
+        ((candidate as AuthUserRecord).senha?.length ?? 0) > 0,
+    ) as AuthUserRecord | undefined;
 
     if (!user) {
       return { message: AuthService.FORGOT_PASSWORD_GENERIC_MESSAGE };
     }
 
     try {
-      if (!user.senha) {
-        await this.sendGoogleOnlyAccountEmail(user);
-        return { message: AuthService.FORGOT_PASSWORD_GENERIC_MESSAGE };
-      }
-
       const token = this.signPasswordResetToken(user);
       const resetUrl = this.buildResetPasswordUrl(token);
 

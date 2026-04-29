@@ -9,6 +9,7 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -85,9 +86,11 @@ export class UsersService {
 
   async create(createUserDto: CreateUserDto): Promise<PublicUser> {
     const emailNormalized = createUserDto.email.trim().toLowerCase();
-    const duplicate = await this.findOneByEmail(emailNormalized);
-    if (duplicate) {
-      throw new ConflictException('Este e-mail já está cadastrado.');
+    const candidates = await this.findByEmailCandidates(emailNormalized);
+    if (candidates.length > 0) {
+      throw new ConflictException(
+        'Já existe uma conta para este e-mail. Faça login para continuar.',
+      );
     }
 
     const userId = uuidv4();
@@ -179,20 +182,58 @@ export class UsersService {
     return newGoogleUser;
   }
 
+  async resendEmailConfirmationCode(email: string): Promise<void> {
+    const normalizedEmail = email.trim().toLowerCase();
+    const candidates = await this.findByEmailCandidates(normalizedEmail);
+    const user = candidates.find(
+      (candidate) =>
+        typeof candidate.senha === 'string' &&
+        candidate.senha.length > 0 &&
+        candidate.isEmailConfirmed === false,
+    );
+
+    if (!user) {
+      return;
+    }
+
+    const wasSent = await this.issueEmailConfirmationCode({
+      userId: user.id,
+      nome: user.nome,
+      email: user.email,
+    });
+
+    if (!wasSent) {
+      throw new ServiceUnavailableException(
+        'Não foi possível reenviar o código no momento. Tente novamente em alguns minutos.',
+      );
+    }
+  }
+
   async confirmEmailWithCode(
     email: string,
     code: string,
   ): Promise<PublicUser> {
     const normalizedEmail = email.trim().toLowerCase();
     const normalizedCode = code.trim();
-    const user = await this.findOneByEmail(normalizedEmail);
+    const candidates = await this.findByEmailCandidates(normalizedEmail);
+    const user = candidates.find(
+      (candidate) =>
+        typeof candidate.senha === 'string' &&
+        candidate.senha.length > 0 &&
+        candidate.isEmailConfirmed === false,
+    );
 
     if (!user) {
+      const confirmedLocalAccount = candidates.find(
+        (candidate) =>
+          typeof candidate.senha === 'string' &&
+          candidate.senha.length > 0 &&
+          candidate.isEmailConfirmed !== false,
+      );
+      if (confirmedLocalAccount) {
+        return this.toPublicUser(confirmedLocalAccount);
+      }
       throw new BadRequestException('Código inválido ou expirado.');
-    }
-
-    if (user.isEmailConfirmed) {
-      return this.toPublicUser(user);
     }
 
     const codeRecord = await this.getEmailConfirmationRecord(user.id);
@@ -523,6 +564,11 @@ export class UsersService {
   }
 
   async findOneByEmail(email: string): Promise<UserRecord | undefined> {
+    const matches = await this.findByEmailCandidates(email);
+    return matches[0];
+  }
+
+  async findByEmailCandidates(email: string): Promise<UserRecord[]> {
     const params = {
       TableName: this.tableName,
       IndexName: this.emailIndexName,
@@ -530,16 +576,11 @@ export class UsersService {
       ExpressionAttributeValues: {
         ':email': email,
       },
-      Limit: 1,
     };
 
     try {
       const result = await this.dynamoClient.send(new QueryCommand(params));
-      if (result.Items && result.Items.length > 0) {
-        return result.Items[0] as UserRecord;
-      } else {
-        return undefined;
-      }
+      return (result.Items ?? []) as UserRecord[];
     } catch (error: unknown) {
       this.logger.error(
         JSON.stringify({
@@ -605,7 +646,7 @@ export class UsersService {
     userId: string;
     nome?: string;
     email: string;
-  }): Promise<void> {
+  }): Promise<boolean> {
     const code = randomInt(0, 1_000_000).toString().padStart(6, '0');
     const nowInSeconds = Math.floor(Date.now() / 1000);
     const expiresAt = nowInSeconds + this.emailConfirmationTtlSeconds;
@@ -633,6 +674,7 @@ export class UsersService {
         code,
         expiresInMinutes: Math.max(1, Math.ceil(this.emailConfirmationTtlSeconds / 60)),
       });
+      return true;
     } catch (error: unknown) {
       this.logger.error(
         JSON.stringify({
@@ -642,9 +684,7 @@ export class UsersService {
           reason: error instanceof Error ? error.message : 'unknown_error',
         }),
       );
-      throw new InternalServerErrorException(
-        'Não foi possível enviar o código de confirmação. Tente novamente.',
-      );
+      return false;
     }
   }
 

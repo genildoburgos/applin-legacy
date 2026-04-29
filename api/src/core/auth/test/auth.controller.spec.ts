@@ -16,6 +16,10 @@ describe('AuthController', () => {
       confirmEmail: jest.fn().mockResolvedValue({
         message: 'E-mail confirmado com sucesso. Agora você já pode entrar.',
       }),
+      resendEmailConfirmation: jest.fn().mockResolvedValue({
+        message:
+          'Se o e-mail existir e ainda não estiver confirmado, um novo código foi enviado.',
+      }),
       me: jest.fn().mockResolvedValue({
         id: 'user-1',
         email: 'user@example.com',
