@@ -10,9 +10,22 @@ import { Request, Response } from 'express';
 import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 
+type HttpLogEvent = {
+  level: 'info' | 'warn' | 'error';
+  message: string;
+  requestId: string;
+  method: string;
+  route: string;
+  statusCode: number;
+  durationMs: number;
+  timestamp: string;
+};
+
 @Injectable()
 export class HttpLoggingInterceptor implements NestInterceptor {
   private readonly logger = new Logger(HttpLoggingInterceptor.name);
+  private readonly nodeEnv = (process.env.NODE_ENV ?? 'development').toLowerCase();
+  private readonly isProduction = this.nodeEnv === 'production';
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const httpContext = context.switchToHttp();
@@ -24,37 +37,87 @@ export class HttpLoggingInterceptor implements NestInterceptor {
 
     return next.handle().pipe(
       tap(() => {
-        const durationMs = Date.now() - startedAt;
-        this.logger.log(
-          JSON.stringify({
-            level: 'info',
-            message: 'Request completed',
-            requestId,
-            method: request.method,
-            route,
-            statusCode: response.statusCode,
-            durationMs,
-          }),
-        );
+        const statusCode = response.statusCode;
+        const event = this.buildLogEvent({
+          message: 'Request completed',
+          requestId,
+          method: request.method,
+          route,
+          statusCode,
+          durationMs: Date.now() - startedAt,
+        });
+        this.write(event);
       }),
       catchError((error: unknown) => {
-        const durationMs = Date.now() - startedAt;
         const statusCode =
           error instanceof HttpException ? error.getStatus() : response.statusCode;
+        const event = this.buildLogEvent({
+          message: 'Request failed',
+          requestId,
+          method: request.method,
+          route,
+          statusCode,
+          durationMs: Date.now() - startedAt,
+        });
 
-        this.logger.error(
-          JSON.stringify({
-            level: 'error',
-            message: 'Request failed',
-            requestId,
-            method: request.method,
-            route,
-            statusCode,
-            durationMs,
-          }),
-        );
+        this.write(event);
         return throwError(() => error);
       }),
     );
+  }
+
+  private buildLogEvent(input: Omit<HttpLogEvent, 'level' | 'timestamp'>): HttpLogEvent {
+    return {
+      ...input,
+      level: this.resolveLevel(input.statusCode),
+      timestamp: new Date().toISOString(),
+    };
+  }
+
+  private resolveLevel(statusCode: number): HttpLogEvent['level'] {
+    if (statusCode >= 500) {
+      return 'error';
+    }
+    if (statusCode >= 400) {
+      return 'warn';
+    }
+    return 'info';
+  }
+
+  private write(event: HttpLogEvent): void {
+    const message = this.isProduction
+      ? JSON.stringify(event)
+      : this.formatHumanReadable(event);
+
+    if (event.level === 'error') {
+      this.logger.error(message);
+      return;
+    }
+    if (event.level === 'warn') {
+      this.logger.warn(message);
+      return;
+    }
+    this.logger.log(message);
+  }
+
+  private formatHumanReadable(event: HttpLogEvent): string {
+    const status = this.colorizeStatus(event.statusCode);
+    return [
+      `${event.method.padEnd(6)}`,
+      `${event.route}`,
+      `status=${status}`,
+      `duration=${event.durationMs}ms`,
+      `requestId=${event.requestId}`,
+    ].join(' | ');
+  }
+
+  private colorizeStatus(statusCode: number): string {
+    if (statusCode >= 500) {
+      return `\u001b[31m${statusCode}\u001b[0m`;
+    }
+    if (statusCode >= 400) {
+      return `\u001b[33m${statusCode}\u001b[0m`;
+    }
+    return `\u001b[32m${statusCode}\u001b[0m`;
   }
 }
