@@ -70,7 +70,11 @@ export interface PaginatedUsersResult {
 
 @Injectable()
 export class UsersService {
-  private static readonly LEGACY_CREDITS_EXPIRY_DAYS = 30;
+  private static readonly FREE_WELCOME_CREDITS = 1;
+  private static readonly FREE_CREDITS_EXPIRY_DAYS = 7;
+  private static readonly PAID_CREDITS_EXPIRY_DAYS = 30;
+  private static readonly LEGACY_CREDITS_EXPIRY_DAYS =
+    UsersService.PAID_CREDITS_EXPIRY_DAYS;
   private readonly tableName = process.env.TABLE_USERS ?? 'Users';
   private readonly emailIndexName = 'EmailIndex';
   private readonly emailConfirmationTtlSeconds = Number(
@@ -98,8 +102,7 @@ export class UsersService {
     const saltRounds = 10;
     const hashedPassword = await bcrypt.hash(createUserDto.senha, saltRounds);
 
-    const initialExpiry = new Date();
-    initialExpiry.setDate(initialExpiry.getDate() + 7);
+    const initialExpiry = this.buildFreeCreditsExpiryDate();
 
     const params = {
       TableName: this.tableName,
@@ -109,7 +112,7 @@ export class UsersService {
         email: emailNormalized,
         senha: hashedPassword,
         role: UserRole.USER,
-        credits: 3,
+        credits: UsersService.FREE_WELCOME_CREDITS,
         creditsExpiry: initialExpiry.toISOString(),
         isEmailConfirmed: false,
       },
@@ -161,8 +164,7 @@ export class UsersService {
     }
 
     const userId = uuidv4();
-    const initialExpiry = new Date();
-    initialExpiry.setDate(initialExpiry.getDate() + 7);
+    const initialExpiry = this.buildFreeCreditsExpiryDate();
 
     const newGoogleUser: UserRecord = {
       id: userId,
@@ -171,7 +173,7 @@ export class UsersService {
       googleId: params.googleId,
       avatarUrl: params.avatarUrl,
       role: UserRole.USER,
-      credits: 3,
+      credits: UsersService.FREE_WELCOME_CREDITS,
       creditsExpiry: initialExpiry.toISOString(),
       isEmailConfirmed: true,
     };
@@ -256,8 +258,7 @@ export class UsersService {
       throw new BadRequestException('Código inválido ou expirado.');
     }
 
-    const initialExpiry = new Date();
-    initialExpiry.setDate(initialExpiry.getDate() + 7);
+    const initialExpiry = this.buildFreeCreditsExpiryDate();
 
     await this.dynamoClient.send(
       new PutCommand({
@@ -266,7 +267,10 @@ export class UsersService {
           ...user,
           isEmailConfirmed: true,
           role: user.role ?? UserRole.USER,
-          credits: typeof user.credits === 'number' ? user.credits : 3,
+          credits:
+            typeof user.credits === 'number'
+              ? user.credits
+              : UsersService.FREE_WELCOME_CREDITS,
           creditsExpiry: user.creditsExpiry ?? initialExpiry.toISOString(),
         },
       }),
@@ -439,7 +443,9 @@ export class UsersService {
     const currentExpiry = user.creditsExpiry ? new Date(user.creditsExpiry) : now;
     const baseDate = currentExpiry > now ? currentExpiry : now;
     const newExpiry = new Date(baseDate);
-    newExpiry.setDate(newExpiry.getDate() + 30);
+    newExpiry.setDate(
+      newExpiry.getDate() + UsersService.PAID_CREDITS_EXPIRY_DAYS,
+    );
 
     const result = await this.dynamoClient.send(
       new UpdateCommand({
@@ -521,9 +527,7 @@ export class UsersService {
       }
     }
 
-    const now = new Date();
-    const initialExpiry = new Date(now);
-    initialExpiry.setDate(initialExpiry.getDate() + 7);
+    const initialExpiry = this.buildFreeCreditsExpiryDate();
 
     await this.dynamoClient.send(
       new PutCommand({
@@ -535,7 +539,10 @@ export class UsersService {
           email,
           senha,
           role: user.role ?? UserRole.USER,
-          credits: typeof user.credits === 'number' ? user.credits : 3,
+          credits:
+            typeof user.credits === 'number'
+              ? user.credits
+              : UsersService.FREE_WELCOME_CREDITS,
           creditsExpiry: user.creditsExpiry ?? initialExpiry.toISOString(),
         },
       }),
@@ -558,9 +565,7 @@ export class UsersService {
 
     const hashedPassword = await bcrypt.hash(plainPassword, 10);
 
-    const now = new Date();
-    const initialExpiry = new Date(now);
-    initialExpiry.setDate(initialExpiry.getDate() + 7);
+    const initialExpiry = this.buildFreeCreditsExpiryDate();
 
     await this.dynamoClient.send(
       new PutCommand({
@@ -569,7 +574,10 @@ export class UsersService {
           ...user,
           senha: hashedPassword,
           role: user.role ?? UserRole.USER,
-          credits: typeof user.credits === 'number' ? user.credits : 3,
+          credits:
+            typeof user.credits === 'number'
+              ? user.credits
+              : UsersService.FREE_WELCOME_CREDITS,
           creditsExpiry: user.creditsExpiry ?? initialExpiry.toISOString(),
         },
       }),
@@ -788,6 +796,12 @@ export class UsersService {
         'name' in error &&
         (error as { name: string }).name === 'ConditionalCheckFailedException')
     );
+  }
+
+  private buildFreeCreditsExpiryDate(baseDate: Date = new Date()): Date {
+    const expiry = new Date(baseDate);
+    expiry.setDate(expiry.getDate() + UsersService.FREE_CREDITS_EXPIRY_DAYS);
+    return expiry;
   }
 
   private async sendWelcomeEmail(input: {

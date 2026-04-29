@@ -111,24 +111,25 @@ export class MailService {
 
   async sendWelcomeEmail(input: WelcomeTemplateInput): Promise<void> {
     const safeName = input.nome?.trim();
-    const greeting = safeName ? `Olá, ${safeName}.` : 'Olá.';
+    const greeting = safeName ? `Ola, ${safeName}.` : 'Ola.';
 
     await this.sendEmail({
       to: input.to,
-      subject: 'Bem-vindo(a) à Applin: seus 3 créditos já estão liberados',
+      subject: 'Bem-vindo(a) a Applin: seu credito gratuito ja esta ativo',
       html: `
         <p>${greeting}</p>
-        <p>Seu e-mail foi confirmado e sua conta Applin está pronta para uso.</p>
-        <p><strong>Você já recebeu 3 créditos gratuitos para começar.</strong></p>
-        <p>Como funciona: <strong>1 crédito = 1 currículo otimizado</strong> para uma vaga específica.</p>
-        <p>Agora é só entrar na plataforma, enviar seu currículo base e adaptar para as próximas oportunidades.</p>
+        <p>Seu e-mail foi confirmado e sua conta Applin esta pronta para uso.</p>
+        <p><strong>Voce recebeu 1 credito gratuito de boas-vindas, valido por 7 dias.</strong></p>
+        <p>Como funciona: <strong>1 credito = 1 curriculo otimizado</strong> para uma vaga especifica.</p>
+        <p>Dica: use esse credito na vaga que voce mais quer disputar e veja a diferenca no posicionamento do seu curriculo.</p>
       `,
       text:
         `${greeting} ` +
-        'Seu e-mail foi confirmado e sua conta Applin está pronta para uso. ' +
-        'Você já recebeu 3 créditos gratuitos para começar. ' +
-        'Como funciona: 1 crédito = 1 currículo otimizado para uma vaga específica. ' +
-        'Agora é só entrar na plataforma e começar.',
+        'Seu e-mail foi confirmado e sua conta Applin esta pronta para uso. ' +
+        'Voce recebeu 1 credito gratuito de boas-vindas, valido por 7 dias. ' +
+        'Como funciona: 1 credito = 1 curriculo otimizado para uma vaga especifica. ' +
+        'Use esse credito na vaga que voce mais quer disputar e veja a diferenca.',
     });
   }
 }
+

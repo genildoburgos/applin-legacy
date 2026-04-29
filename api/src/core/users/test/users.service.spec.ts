@@ -100,8 +100,8 @@ describe('UsersService', () => {
         email: createUserDto.email,
         senha: mockHashedPassword,
         role: UserRole.USER,
-        credits: 3,
-        accountPlan: 'FREE',
+        credits: 1,
+        creditsExpiry: expect.any(String),
         isEmailConfirmed: false,
       });
 
@@ -223,8 +223,8 @@ describe('UsersService', () => {
       const putCommand = mockDynamoClient.send.mock.calls[1][0] as PutCommand;
       expect(putCommand.input.Item).toEqual(
         expect.objectContaining({
-          credits: 3,
-          accountPlan: 'FREE',
+          credits: 1,
+          creditsExpiry: expect.any(String),
         }),
       );
       expect(mockMailService.sendWelcomeEmail).toHaveBeenCalledWith(
@@ -426,6 +426,7 @@ describe('UsersService', () => {
         role: UserRole.USER,
         credits: 3,
         accountPlan: 'CLASSIC',
+        creditsExpiry: expect.any(String),
       });
     });
   });
