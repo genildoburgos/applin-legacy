@@ -170,13 +170,15 @@ export class ResumesService {
     const accountPlan = normalizeAccountPlan(user?.accountPlan);
 
     let enforcedLanguage: 'pt' | 'en' | 'es' = dto.targetLanguage;
-    let enableAdvancedTips = false;
+    let gerar_melhoria = false;
+    let gerar_ats_score = false;
     let enforcedResumePlan: ResumePlan = 'PREMIUM';
 
     if (accountPlan === 'FREE') {
       enforcedResumePlan = 'FREE';
     } else if (accountPlan === 'ELITE') {
-      enableAdvancedTips = true;
+      gerar_melhoria = true;
+      gerar_ats_score = true;
     }
 
     const resumeData = normalizeAtsResumeData(
@@ -204,7 +206,8 @@ export class ResumesService {
         jobDescription: normalizedJobDescription,
         resumeData: resumeData as Record<string, unknown>,
         targetLanguage: enforcedLanguage,
-        enableAdvancedTips,
+        gerar_melhoria,
+        gerar_ats_score,
       });
 
       const resume = await this.create({
@@ -552,13 +555,15 @@ export class ResumesService {
       const accountPlan = normalizeAccountPlan(user?.accountPlan);
 
       let enforcedLanguage: 'pt' | 'en' | 'es' = targetLanguage;
-      let enableAdvancedTips = false;
+      let gerar_melhoria = false;
+      let gerar_ats_score = false;
       let enforcedResumePlan: ResumePlan = 'PREMIUM';
 
       if (accountPlan === 'FREE') {
         enforcedResumePlan = 'FREE';
       } else if (accountPlan === 'ELITE') {
-        enableAdvancedTips = true;
+        gerar_melhoria = true;
+        gerar_ats_score = true;
       }
 
       const resumeData = normalizeAtsResumeData(
@@ -579,7 +584,8 @@ export class ResumesService {
         jobDescription: jobDescription.trim(),
         resumeData: resumeData as Record<string, unknown>,
         targetLanguage: enforcedLanguage,
-        enableAdvancedTips,
+        gerar_melhoria,
+        gerar_ats_score,
       });
 
       const resume = await this.create({

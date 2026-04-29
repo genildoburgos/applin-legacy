@@ -79,6 +79,8 @@ export interface AtsResumeData {
   certifications: AtsCertificationItem[];
   projects: AtsProjectItem[];
   languages: AtsLanguageItem[];
+  atsScore?: number;
+  improvementTips?: string[];
 }
 
 export interface ExtractCvInput {
