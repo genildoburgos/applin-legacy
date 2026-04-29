@@ -11,6 +11,7 @@ const creditPackages = [
     description: "Para testar a adaptação com seu currículo real.",
     features: [
       "1 crédito de exportação",
+      "Validade de 7 dias (boas-vindas)",
       "Todos os templates desbloqueados",
       "Adaptação para uma vaga específica",
       "Preview antes de exportar"
@@ -25,6 +26,7 @@ const creditPackages = [
     description: "Para quem quer se candidatar com mais consistência.",
     features: [
       "3 créditos de exportação",
+      "Validade de 30 dias",
       "Todos os templates desbloqueados",
       "Versões para diferentes vagas",
       "Preview e edição antes do PDF"
@@ -127,7 +129,7 @@ export default function PrecosSection() {
 
         <div className="mt-20 pt-12 border-t border-border text-center max-w-2xl mx-auto">
           <p className="text-muted-foreground mb-6 text-sm">
-            Créditos não expiram e ficam vinculados à sua conta.
+            O crédito gratuito de boas-vindas vale por 7 dias. Créditos comprados valem por 30 dias.
           </p>
           <Link href="/cadastro" className="group mx-auto inline-flex items-center justify-center text-xs font-bold uppercase tracking-widest text-foreground transition-colors duration-300 hover:text-brand">
             Adaptar meu currículo agora

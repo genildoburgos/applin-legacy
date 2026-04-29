@@ -55,12 +55,13 @@ export const faqQuestions: FAQItem[] = [
   },
   {
     question: "Os créditos expiram?",
-    answer: "Não. Eles ficam vinculados à sua conta.",
+    answer:
+      "Sim. O credito gratuito de boas-vindas expira em 7 dias. Creditos comprados possuem validade de 30 dias.",
   },
   {
     question: "Posso comprar créditos avulsos?",
     answer:
-      "Sim. Os créditos comprados ficam vinculados à sua conta e podem ser usados para exportações conforme as regras do produto.",
+      "Sim. Os creditos comprados ficam vinculados a sua conta e podem ser usados por 30 dias para exportacoes conforme as regras do produto.",
   },
   {
     question: "Como funciona o pagamento?",

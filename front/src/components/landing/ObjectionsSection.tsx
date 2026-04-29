@@ -77,7 +77,7 @@ export default function ObjectionsSection() {
 
         <div className="mt-16 flex flex-col items-center justify-center gap-4">
           <p className="text-sm text-muted-foreground">
-            Ainda tem dúvidas? Comece grátis e veja o resultado.
+            Ainda tem duvidas? Crie a conta e teste com 1 credito gratuito (7 dias).
           </p>
           <Button asChild variant="brand" size="lg" className="h-12 px-8 text-base">
             <Link href="#formulario-geracao" className="flex items-center gap-2">
@@ -90,4 +90,5 @@ export default function ObjectionsSection() {
     </section>
   );
 }
+
 

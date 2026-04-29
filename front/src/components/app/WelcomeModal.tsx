@@ -34,11 +34,11 @@ export function WelcomeModal({ open, nome, onContinue }: WelcomeModalProps) {
 
           <div className="space-y-4 px-4 py-4 sm:px-6">
             <div className="rounded-lg border border-brand/20 bg-brand/5 p-4">
-              <p className="text-sm font-semibold text-foreground">Seus 3 creditos gratuitos ja estao disponiveis!</p>
+              <p className="text-sm font-semibold text-foreground">Seu credito gratuito de boas-vindas ja esta ativo.</p>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Use-os em ate <strong>7 dias</strong> para gerar curriculos otimizados.
+                Voce tem <strong>1 credito gratuito</strong> para usar em ate <strong>7 dias</strong>.
                 <br />
-                (1 credito = 1 curriculo adaptado para uma vaga especifica)
+                (1 credito = 1 curriculo otimizado para 1 vaga especifica)
               </p>
             </div>
 

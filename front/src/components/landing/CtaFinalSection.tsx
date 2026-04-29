@@ -39,7 +39,7 @@ export default function CtaFinalSection() {
                                 Use o currículo que você já tem, cole a vaga desejada e gere uma versão mais clara, organizada e alinhada à oportunidade.
                             </p>
                             <p className="text-sm text-slate-500">
-                                Comece grátis. Revise antes de exportar. Use créditos apenas quando estiver pronto.
+                                Crie sua conta e receba 1 credito gratuito de boas-vindas (valido por 7 dias).
                             </p>
                         </div>
 
@@ -55,3 +55,4 @@ export default function CtaFinalSection() {
         </section>
     );
 }
+

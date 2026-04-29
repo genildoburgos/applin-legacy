@@ -147,7 +147,7 @@ export default function CadastroPage() {
               <div className="text-center">
                 <h1 className="text-3xl font-bold text-foreground">Criar sua conta</h1>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Preencha os dados abaixo para começar.
+                  Crie sua conta e ative 1 credito gratuito para gerar seu primeiro curriculo otimizado (valido por 7 dias).
                 </p>
               </div>
 
@@ -388,3 +388,4 @@ export default function CadastroPage() {
     </div>
   );
 }
+
