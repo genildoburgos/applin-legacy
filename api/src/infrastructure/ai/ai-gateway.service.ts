@@ -40,15 +40,15 @@ export class AiGatewayService {
         ? process.env.AI_MODEL_PRIMARY || process.env.GEMINI_MODEL_OPTIMIZE || DEFAULT_OPTIMIZE_MODEL
         : process.env.AI_MODEL_PRIMARY || process.env.GEMINI_MODEL_EXTRACT || DEFAULT_EXTRACT_MODEL;
 
-    const medium = process.env.AI_MODEL_MEDIUM || 'gemini-2.0-flash-lite';
-    const light = process.env.AI_MODEL_LIGHT || 'gemma-2';
+    const medium = process.env.AI_MODEL_MEDIUM || 'gemini-1.5-flash';
+    const light = process.env.AI_MODEL_LIGHT || 'gemini-1.5-flash-8b';
 
     return [primary, medium, light];
   }
 
   /**
    * Calls Gemini with a system instruction + user content, parses the first JSON object in the reply.
-   * Implements model fallback and API key rotation.
+   * Implements model fallback and API key rotation with backoff.
    */
   async generateJsonFromPrompt(
     systemPrompt: string,
@@ -61,7 +61,6 @@ export class AiGatewayService {
     let lastError: unknown;
 
     for (const modelName of models) {
-      // For each model, try at least once, rotating keys if multiple exist
       const attemptsForThisModel = Math.max(apiKeys.length, 1);
 
       for (let attempt = 1; attempt <= attemptsForThisModel; attempt++) {
@@ -86,28 +85,29 @@ export class AiGatewayService {
               status: 'ok',
               attempt,
               userPromptChars: userPrompt.length,
-              systemPromptChars: systemPrompt.length,
-              responseChars: rawText.length,
             }),
           );
           return { parsed, rawText };
         } catch (err) {
           lastError = err;
-          const durationMs = Date.now() - started;
+          const isRateLimit = String(err).includes('429') || String(err).includes('quota');
+          
           this.logger.warn(
             JSON.stringify({
               candidateId: options.candidateId,
               operation: options.operation,
-              durationMs,
               model: modelName,
               status: 'retry',
               attempt,
-              userPromptChars: userPrompt.length,
+              isRateLimit,
               message: err instanceof Error ? err.message : String(err),
             }),
           );
-          // If we have more keys, try the next key with the SAME model.
-          // If we exhausted keys for this model, the outer loop will try the next model.
+
+          if (isRateLimit && attempt < attemptsForThisModel) {
+            // Wait 2s before trying the next key to avoid immediate quota hit
+            await new Promise(resolve => setTimeout(resolve, 2000));
+          }
         }
       }
     }
@@ -118,13 +118,12 @@ export class AiGatewayService {
         candidateId: options.candidateId,
         operation: options.operation,
         durationMs,
-        model: models[0], // Log primary model as reference
         status: 'error',
         message: lastError instanceof Error ? lastError.message : String(lastError),
       }),
     );
     throw new ServiceUnavailableException(
-      'Gemini did not return valid JSON after model fallback and key rotation.',
+      'Gemini exauriu tentativas (Rate Limit ou Erro de Modelo). Verifique suas chaves de API.',
     );
   }
 
