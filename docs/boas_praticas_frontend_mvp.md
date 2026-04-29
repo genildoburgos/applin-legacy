@@ -1,71 +1,71 @@
 # Boas Praticas Frontend MVP (Applin)
 
 ## Objetivo
-Padronizar o frontend para acelerar entregas do MVP com consistencia visual, tecnica e de experiencia.
+Padronizar o frontend para acelerar entregas do MVP com consistencia visual, tecnica e de experiencia no modelo atual de creditos com TTL.
 
 ## Stack e Diretriz
 - `Next.js (App Router)` + `Tailwind CSS v4` + `shadcn/Radix`.
-- Estilizacao via utilitarios Tailwind e tokens globais em `front/src/app/globals.css`.
-- Reuso maximo de componentes em `front/src/components/ui`.
-- Evitar CSS customizado e estilos inline em telas de produto.
+- Estado global com `Zustand` (`authStore` e `curriculosFlowStore`).
+- Servicos HTTP centralizados em `front/src/services/*`.
+- BFF/proxy em `front/src/app/api/[...path]/route.ts` para trafego browser -> backend.
+- Evitar chamadas diretas ao backend no client quando ja existir servico/BFF.
 
-## Paleta Clean e Minimalista (Padrao MVP)
-- `--background`: `#FFFFFF`
-- `--foreground`: `#0F172A`
-- `--muted`: `#F8FAFC`
-- `--muted-foreground`: `#64748B`
-- `--border` e `--input`: `#E2E8F0`
-- `--primary`: `#0F172A`
-- `--primary-foreground`: `#FFFFFF`
-- `--brand`: `#EAB308`
-- `--brand-foreground`: `#111827`
-- `--destructive`: `#DC2626`
-- `--ring`: `#EAB308`
+## Regras de Monetizacao no Front
+- Nao usar `accountPlan` em logica de UI/negocio.
+- Fonte de verdade: `credits` e `creditsExpiry`.
+- Antes de gerar curriculo e antes de exportar PDF, sempre chamar `fetchCredits()`.
+- Se `credits <= 0`, transicionar para estado `PAYWALL`.
+- Exibir validade no header e marcar urgencia em amarelo quando vencimento estiver a menos de 3 dias.
 
-Uso de cor:
-- `brand` apenas para CTA principal, destaque ativo, foco e pequenos acentos.
-- Base visual neutra em `background/card/muted` + texto `foreground/muted-foreground`.
+## Paywall e Pricing
+- Nao hardcodar preco/pacote em regra de negocio.
+- Carregar pacotes via `appService.getConfig()` (`GET /app/config`).
+- Tratar `billingPackages` como dinamico (IDs e precos vindos do backend/env).
+- CTA e copy devem refletir validade de 30 dias com extensao a cada nova compra.
 
-## Layout, Espacamento e Tipografia
-- Container padrao: `container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8`.
-- Secoes principais: `py-16 md:py-24`.
-- Cards e blocos: `rounded-lg` ou `rounded-xl`, borda `border-border`, sombra leve.
-- Tipografia:
-- Titulos: `font-semibold` + tracking normal.
-- Corpo: `text-muted-foreground` para texto de apoio.
-- Evitar caixa alta excessiva fora de labels curtas.
+## Fluxo Principal (`/app`)
+- O estado do fluxo e dirigido por `fsmState` em `curriculosFlowStore`.
+- Estados principais usados em producao:
+  - `BOOTSTRAPPING`, `GENERATING`, `REVIEW_MODE`, `PAYWALL`, `RESUME_LIST`, `EMPTY_STATE`, `SETTINGS`, `ERROR`, `FINAL_GEN`.
+- Persistir rascunho com `persistDraft()` nas transicoes relevantes.
+- Ao aplicar edicoes locais, fazer autosave para backend antes de exportar.
 
-## Componentes e Reuso
-- Priorizar `Button`, `Input`, `Card`, `Dialog`, `Badge`, `Tooltip` de `src/components/ui`.
-- `Button`:
-- `variant="default"` para acoes principais sobrias.
-- `variant="brand"` para CTA comercial/decisao.
-- `variant="outline"` para secundarias.
-- Novas interfaces devem compor componentes existentes antes de criar novos.
+## Persistencia de Rascunho
+- `localStorage` (`applin_draft`) guarda estado serializado do fluxo.
+- Arquivos pequenos sao persistidos em IndexedDB (`applin_draft_db`), grandes ficam em `metadata_only`.
+- Nao quebrar compatibilidade do contrato `PersistedDraft` sem migracao.
+- Ao alterar schema de draft, versionar e garantir fallback para dados antigos.
 
-## Acessibilidade e Responsividade
-- Garantir foco visivel (`ring`) e navegacao por teclado.
-- Contraste minimo AA em CTA, texto e estados de erro/sucesso.
-- Testar breakpoints base em `375`, `768` e `1440` px.
-- Evitar texto truncado sem contexto e overflow visual em cards/botoes.
+## Contratos e Tipos
+- Manter `front/src/types/index.ts` alinhado aos DTOs reais da API.
+- Campos obrigatorios no contexto atual:
+  - Sessao: `credits`, `creditsExpiry?`
+  - Billing history: `packageId` e `packageTitle` podem ser `null`
+- Toda mudanca de contrato deve atualizar:
+  1. type/interface
+  2. service
+  3. store/componentes consumidores
 
-## Checklist de PR (MVP)
-- Sem hardcode de cor (`#hex`) em telas principais.
-- Sem `style={{ ... }}` para cor, espacamento ou tipografia.
-- Uso de tokens semanticos (`bg-background`, `text-foreground`, `text-muted-foreground`, `bg-brand`).
-- Componentes de `src/components/ui` reutilizados quando possivel.
-- `npm run lint` e `npm run build` passando em `front`.
+## Layout, UI e Acessibilidade
+- Reusar componentes `src/components/ui` antes de criar novos.
+- Usar tokens semanticos (`bg-background`, `text-foreground`, `text-muted-foreground`, `bg-brand`).
+- Garantir foco visivel, contraste e navegacao por teclado.
+- Testar responsividade minima em `375`, `768` e `1440`.
 
-## Escopo de Refatoracao Prioritario
-- Rotas criticas do MVP:
-- `/`
-- `/curriculos` (Landing e Início de Geração)
-- `/app` (Dashboard e Geração para Logados)
-- `/curriculos/login`
-- `/curriculos/cadastro`
-- `/curriculos/planos`, `/curriculos/planos/sucesso`, `/curriculos/planos/falha`, `/curriculos/planos/pendente`
+## Rotas Ativas do Front
+- `/` login principal
+- `/cadastro`
+- `/esqueci-senha`
+- `/resetar-senha`
+- `/auth/google/callback`
+- `/app` (hub principal de geracao/revisao/paywall/lista)
+- `/gerar` (entrada de geracao)
+- `/ajuda`, `/privacidade`, `/termos`
 
-## Fora do Escopo MVP (Pos-fase)
-- Storybook e catalogo visual completo.
-- Plugin adicional de lint focado em Tailwind.
-- Refatoracao total de todas as telas legadas nao criticas.
+## Checklist de PR (Frontend)
+- Sem referencia nova a `accountPlan`.
+- Fluxo de creditos validado em geracao e exportacao.
+- `billingPackages` consumido via API de config, sem preco hardcoded em regra.
+- Draft continua persistindo e restaurando sem regressao.
+- Build do front passando (`npm run build`).
+- Lint dos arquivos alterados executado (escopo do diff).
