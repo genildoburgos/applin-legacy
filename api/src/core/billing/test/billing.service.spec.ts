@@ -1,5 +1,10 @@
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
-import { PutCommand, QueryCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
+import {
+  GetCommand,
+  PutCommand,
+  QueryCommand,
+  TransactWriteCommand,
+} from '@aws-sdk/lib-dynamodb';
 import { InternalServerErrorException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BillingService } from '../billing.service';
@@ -26,6 +31,12 @@ describe('BillingService', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    dynamoClientMock.send.mockImplementation((command) => {
+      if (command instanceof GetCommand) {
+        return Promise.resolve({ Item: { id: 'user-1', creditsExpiry: '2026-04-01T00:00:00.000Z' } });
+      }
+      return Promise.resolve({});
+    });
     process.env.MERCADO_PAGO_ACCESS_TOKEN = 'test-token';
     process.env.TABLE_TRANSACTIONS = 'Transactions';
     process.env.TABLE_TRANSACTIONS_USER_CREATED_AT_INDEX = 'UserIdCreatedAtIndex';
@@ -40,7 +51,7 @@ describe('BillingService', () => {
       pack_elite: {
         title: '10 Currículos Otimizados Premium',
         credits: 10,
-        price: 79,
+        price: 49,
       },
     });
     const module: TestingModule = await Test.createTestingModule({
@@ -80,7 +91,7 @@ describe('BillingService', () => {
     });
   });
 
-  it('pack_elite envia 10 créditos e preço 79 na preference', async () => {
+  it('pack_elite envia 10 créditos e preço 49 na preference', async () => {
     preferenceCreateMock.mockResolvedValue({
       id: 'pref-single',
       init_point: 'https://mp.test/checkout-single',
@@ -103,7 +114,7 @@ describe('BillingService', () => {
           {
             id: 'pack_elite',
             title: '10 Currículos Otimizados Premium',
-            unit_price: 79,
+            unit_price: 49,
             quantity: 1,
           },
         ],
@@ -153,9 +164,6 @@ describe('BillingService', () => {
       external_reference: 'user-1',
       metadata: { credits: 3 },
     });
-    dynamoClientMock.send
-      .mockResolvedValueOnce({})
-      .mockResolvedValueOnce({ Attributes: { status: 'APPROVED_CREDITED' } });
     const result = await service.handleWebhookNotification({
       type: 'payment',
       data: { id: 'pay-1' },
@@ -164,10 +172,13 @@ describe('BillingService', () => {
 
     expect(result).toEqual({ received: true, credited: true });
     expect(
-      dynamoClientMock.send.mock.calls[0][0] instanceof PutCommand,
+      dynamoClientMock.send.mock.calls[0][0] instanceof GetCommand,
     ).toBeTruthy();
     expect(
-      dynamoClientMock.send.mock.calls[1][0] instanceof TransactWriteCommand,
+      dynamoClientMock.send.mock.calls[1][0] instanceof PutCommand,
+    ).toBeTruthy();
+    expect(
+      dynamoClientMock.send.mock.calls[3][0] instanceof TransactWriteCommand,
     ).toBeTruthy();
   });
 
@@ -178,12 +189,14 @@ describe('BillingService', () => {
       external_reference: 'user-1',
       metadata: { credits: 10 },
     });
-    dynamoClientMock.send.mockRejectedValueOnce(
-      new ConditionalCheckFailedException({
-        $metadata: {},
-        message: 'duplicate',
-      }),
-    );
+    dynamoClientMock.send
+      .mockResolvedValueOnce({ Item: { id: 'user-1' } })
+      .mockRejectedValueOnce(
+        new ConditionalCheckFailedException({
+          $metadata: {},
+          message: 'duplicate',
+        }),
+      );
 
     const result = await service.handleWebhookNotification({
       type: 'payment',
@@ -217,9 +230,14 @@ describe('BillingService', () => {
       metadata: { credits: 3, packageId: 'pack_popular' },
     });
     dynamoClientMock.send
+      .mockResolvedValueOnce({
+        Item: { id: 'user-1', creditsExpiry: '2026-04-01T00:00:00.000Z' },
+      })
       .mockResolvedValueOnce({})
+      .mockResolvedValueOnce({
+        Item: { id: 'user-1', creditsExpiry: '2026-04-01T00:00:00.000Z' },
+      })
       .mockRejectedValueOnce(new Error('dynamo unavailable'))
-      .mockResolvedValueOnce({})
       .mockResolvedValueOnce({});
 
     await expect(
@@ -230,7 +248,7 @@ describe('BillingService', () => {
       }),
     ).rejects.toBeInstanceOf(InternalServerErrorException);
 
-    expect(dynamoClientMock.send).toHaveBeenCalledTimes(3);
+    expect(dynamoClientMock.send).toHaveBeenCalledTimes(5);
   });
 
   it('webhook aprovado credita com fallback de additional_info.items[0].id', async () => {
@@ -242,9 +260,6 @@ describe('BillingService', () => {
         items: [{ id: 'pack_popular' }],
       },
     });
-    dynamoClientMock.send
-      .mockResolvedValueOnce({})
-      .mockResolvedValueOnce({ Attributes: { status: 'APPROVED_CREDITED' } });
 
     const result = await service.handleWebhookNotification({
       type: 'payment',
@@ -254,21 +269,17 @@ describe('BillingService', () => {
 
     expect(result).toEqual({ received: true, credited: true });
     expect(
-      dynamoClientMock.send.mock.calls[1][0] instanceof TransactWriteCommand,
+      dynamoClientMock.send.mock.calls[3][0] instanceof TransactWriteCommand,
     ).toBeTruthy();
   });
 
-  it('não atualiza accountPlan durante crédito aprovado', async () => {
+  it('atualiza credits e creditsExpiry sem accountPlan durante crédito aprovado', async () => {
     paymentGetMock.mockResolvedValue({
       id: 'pay-elite-upgrade',
       status: 'approved',
       external_reference: 'user-1',
       metadata: { packageId: 'pack_elite', credits: 10 },
     });
-    dynamoClientMock.send
-      .mockResolvedValueOnce({})
-      .mockResolvedValueOnce({ Attributes: { status: 'APPROVED_CREDITED' } });
-
     const result = await service.handleWebhookNotification({
       type: 'payment',
       data: { id: 'pay-elite-upgrade' },
@@ -276,16 +287,20 @@ describe('BillingService', () => {
     });
 
     expect(result).toEqual({ received: true, credited: true });
-    const command = dynamoClientMock.send.mock.calls[1][0] as TransactWriteCommand;
+    const command = dynamoClientMock.send.mock.calls[3][0] as TransactWriteCommand;
     expect(
       command.input.TransactItems?.[0]?.Update?.UpdateExpression,
-    ).toBe('SET credits = if_not_exists(credits, :zero) + :credits');
-    expect(
-      command.input.TransactItems?.[0]?.Update?.ExpressionAttributeValues,
-    ).toEqual({
+    ).toContain('creditsExpiry = :newExpiry');
+    expect(command.input.TransactItems?.[0]?.Update?.UpdateExpression).not.toContain(
+      'accountPlan',
+    );
+    const values =
+      command.input.TransactItems?.[0]?.Update?.ExpressionAttributeValues ?? {};
+    expect(values).toMatchObject({
       ':zero': 0,
       ':credits': 10,
     });
+    expect(typeof values[':newExpiry']).toBe('string');
   });
 
   it('persiste packageId e packageTitle na transação de webhook', async () => {
@@ -295,16 +310,13 @@ describe('BillingService', () => {
       external_reference: 'user-1',
       metadata: { packageId: 'pack_popular', credits: 3 },
     });
-    dynamoClientMock.send
-      .mockResolvedValueOnce({})
-      .mockResolvedValueOnce({ Attributes: { status: 'APPROVED_CREDITED' } });
 
     await service.handleWebhookNotification({
       type: 'payment',
       data: { id: 'pay-meta' },
     });
 
-    const putCommand = dynamoClientMock.send.mock.calls[0][0] as PutCommand;
+    const putCommand = dynamoClientMock.send.mock.calls[1][0] as PutCommand;
     expect(putCommand.input.Item).toEqual(
       expect.objectContaining({
         packageId: 'pack_popular',
@@ -375,3 +387,7 @@ describe('BillingService', () => {
     );
   });
 });
+
+
+
+

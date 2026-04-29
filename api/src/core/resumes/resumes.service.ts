@@ -31,10 +31,6 @@ import { CreateResumeDto } from './dto/create-resume.dto';
 import { GenerateResumeDto } from './dto/generate-resume.dto';
 import { UpdateResumeDto } from './dto/update-resume.dto';
 import { ResumeEntity, ResumePlan } from './entities/resume.entity';
-import {
-  normalizeAccountPlan,
-  normalizeTemplateForAccountPlan,
-} from './resume-template-plan-policy';
 
 interface CreateResumeInput extends CreateResumeDto {
   candidateId: string;
@@ -167,32 +163,22 @@ export class ResumesService {
       );
     }
 
-    const user = await this.usersService.findOneById(authUserId);
-    const accountPlan = normalizeAccountPlan(user?.accountPlan);
-
     let enforcedLanguage: 'pt' | 'en' | 'es' = dto.targetLanguage;
-    let gerar_melhoria = false;
-    let gerar_ats_score = false;
+    let gerar_melhoria = true; // Agora todos tem acesso a melhorias via crédito
+    let gerar_ats_score = true;
     let enforcedResumePlan: ResumePlan = 'PREMIUM';
-
-    if (accountPlan === 'FREE') {
-      enforcedResumePlan = 'FREE';
-    } else if (accountPlan === 'ELITE') {
-      gerar_melhoria = true;
-      gerar_ats_score = true;
-    }
 
     const resumeData = normalizeAtsResumeData(
       resumeDataRaw as Record<string, unknown>,
       { preferredLang: enforcedLanguage },
     );
 
+    // Remove restrição de template por plano
     const currentTemplate =
       typeof (resumeData as Record<string, unknown>)['template_key'] === 'string'
         ? String((resumeData as Record<string, unknown>)['template_key'])
-        : undefined;
-    (resumeData as Record<string, unknown>).template_key =
-      normalizeTemplateForAccountPlan(accountPlan, currentTemplate);
+        : 'modern';
+    (resumeData as Record<string, unknown>).template_key = currentTemplate;
 
     await this.usersService.consumeCreditAtomic(authUserId, {
       requestId,
@@ -553,20 +539,10 @@ export class ResumesService {
         throw new BadRequestException(`Falha na extração: ${msg}`);
       }
 
-      const user = await this.usersService.findOneById(authUserId);
-      const accountPlan = normalizeAccountPlan(user?.accountPlan);
-
       let enforcedLanguage: 'pt' | 'en' | 'es' = targetLanguage;
-      let gerar_melhoria = false;
-      let gerar_ats_score = false;
+      let gerar_melhoria = true;
+      let gerar_ats_score = true;
       let enforcedResumePlan: ResumePlan = 'PREMIUM';
-
-      if (accountPlan === 'FREE') {
-        enforcedResumePlan = 'FREE';
-      } else if (accountPlan === 'ELITE') {
-        gerar_melhoria = true;
-        gerar_ats_score = true;
-      }
 
       const resumeData = normalizeAtsResumeData(
         extractedResumeData,
@@ -576,9 +552,8 @@ export class ResumesService {
       const currentTemplate =
         typeof (resumeData as Record<string, unknown>)['template_key'] === 'string'
           ? String((resumeData as Record<string, unknown>)['template_key'])
-          : undefined;
-      (resumeData as Record<string, unknown>).template_key =
-        normalizeTemplateForAccountPlan(accountPlan, currentTemplate);
+          : 'modern';
+      (resumeData as Record<string, unknown>).template_key = currentTemplate;
 
 
       const optimized = await this.optimizationAgent.optimize({

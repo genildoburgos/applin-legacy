@@ -21,10 +21,7 @@ export class AppConfigService {
           secret: this.configService.get<string>('JWT_SECRET'),
         });
         if (payload?.sub) {
-          const user = await this.usersService.findOneById(payload.sub);
-          if (user?.accountPlan === 'ELITE') {
-            isElite = true;
-          }
+          isElite = true; // For now, all authenticated users get support access
         }
       } catch {
         // Ignorar token inválido em rota pública

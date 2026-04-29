@@ -51,7 +51,7 @@ export interface SessionEstablishedResponse {
   access_token?: string;
   user: PublicUser | null;
   credits: number;
-  accountPlan?: 'FREE' | 'CLASSIC' | 'ELITE';
+  creditsExpiry?: string;
 }
 
 export interface ConfirmEmailDto {
@@ -75,6 +75,7 @@ export interface PublicUser {
 
 export interface CreditsResponse {
   credits: number;
+  creditsExpiry?: string;
 }
 
 export interface RegisterUserDto {
@@ -102,8 +103,8 @@ export interface BillingHistoryItem {
   provider: string;
   status: string;
   credits: number;
-  packageId: string;
-  packageTitle: string;
+  packageId: string | null;
+  packageTitle: string | null;
   createdAt: number;
   updatedAt: number;
 }

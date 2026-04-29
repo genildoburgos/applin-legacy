@@ -39,8 +39,8 @@ export interface UserRecord {
   avatarUrl?: string;
   role?: UserRole;
   credits?: number;
+  creditsExpiry?: string;
   freeCreditsUsed?: boolean;
-  accountPlan?: 'FREE' | 'CLASSIC' | 'ELITE';
   isEmailConfirmed?: boolean;
 }
 
@@ -97,6 +97,9 @@ export class UsersService {
     const saltRounds = 10;
     const hashedPassword = await bcrypt.hash(createUserDto.senha, saltRounds);
 
+    const initialExpiry = new Date();
+    initialExpiry.setDate(initialExpiry.getDate() + 7);
+
     const params = {
       TableName: this.tableName,
       Item: {
@@ -106,7 +109,7 @@ export class UsersService {
         senha: hashedPassword,
         role: UserRole.USER,
         credits: 3,
-        accountPlan: 'FREE',
+        creditsExpiry: initialExpiry.toISOString(),
         isEmailConfirmed: false,
       },
       ConditionExpression: 'attribute_not_exists(id)',
@@ -157,6 +160,9 @@ export class UsersService {
     }
 
     const userId = uuidv4();
+    const initialExpiry = new Date();
+    initialExpiry.setDate(initialExpiry.getDate() + 7);
+
     const newGoogleUser: UserRecord = {
       id: userId,
       nome: params.nome,
@@ -165,7 +171,7 @@ export class UsersService {
       avatarUrl: params.avatarUrl,
       role: UserRole.USER,
       credits: 3,
-      accountPlan: 'FREE',
+      creditsExpiry: initialExpiry.toISOString(),
       isEmailConfirmed: true,
     };
 
@@ -249,6 +255,9 @@ export class UsersService {
       throw new BadRequestException('Código inválido ou expirado.');
     }
 
+    const initialExpiry = new Date();
+    initialExpiry.setDate(initialExpiry.getDate() + 7);
+
     await this.dynamoClient.send(
       new PutCommand({
         TableName: this.tableName,
@@ -257,7 +266,7 @@ export class UsersService {
           isEmailConfirmed: true,
           role: user.role ?? UserRole.USER,
           credits: typeof user.credits === 'number' ? user.credits : 3,
-          accountPlan: user.accountPlan ?? 'FREE',
+          creditsExpiry: user.creditsExpiry ?? initialExpiry.toISOString(),
         },
       }),
     );
@@ -317,17 +326,19 @@ export class UsersService {
     userId: string,
     context?: { requestId?: string; candidateId?: string },
   ): Promise<number> {
+    const now = new Date().toISOString();
     try {
       const result = await this.dynamoClient.send(
         new UpdateCommand({
           TableName: this.tableName,
           Key: { id: userId },
           ConditionExpression:
-            'attribute_exists(id) AND attribute_exists(credits) AND credits > :zero',
+            'attribute_exists(id) AND attribute_exists(credits) AND credits > :zero AND attribute_exists(creditsExpiry) AND creditsExpiry >= :now',
           UpdateExpression: 'SET credits = credits - :one',
           ExpressionAttributeValues: {
             ':zero': 0,
             ':one': 1,
+            ':now': now,
           },
           ReturnValues: 'UPDATED_NEW',
         }),
@@ -420,15 +431,27 @@ export class UsersService {
       throw new BadRequestException('amount must be a positive integer.');
     }
 
+    const user = await this.findOneById(userId);
+    if (!user) {
+      throw new NotFoundException('Usuário não encontrado.');
+    }
+
+    const now = new Date();
+    const currentExpiry = user.creditsExpiry ? new Date(user.creditsExpiry) : now;
+    const baseDate = currentExpiry > now ? currentExpiry : now;
+    const newExpiry = new Date(baseDate);
+    newExpiry.setDate(newExpiry.getDate() + 30);
+
     const result = await this.dynamoClient.send(
       new UpdateCommand({
         TableName: this.tableName,
         Key: { id: userId },
         ConditionExpression: 'attribute_exists(id)',
-        UpdateExpression: 'SET credits = if_not_exists(credits, :zero) + :amount',
+        UpdateExpression: 'SET credits = if_not_exists(credits, :zero) + :amount, creditsExpiry = :newExpiry',
         ExpressionAttributeValues: {
           ':zero': 0,
           ':amount': amount,
+          ':newExpiry': newExpiry.toISOString(),
         },
         ReturnValues: 'UPDATED_NEW',
       }),
@@ -499,6 +522,10 @@ export class UsersService {
       }
     }
 
+    const now = new Date();
+    const initialExpiry = new Date(now);
+    initialExpiry.setDate(initialExpiry.getDate() + 7);
+
     await this.dynamoClient.send(
       new PutCommand({
         TableName: this.tableName,
@@ -509,8 +536,8 @@ export class UsersService {
           email,
           senha,
           role: user.role ?? UserRole.USER,
-          credits: typeof user.credits === 'number' ? user.credits : 1,
-          accountPlan: user.accountPlan ?? 'FREE',
+          credits: typeof user.credits === 'number' ? user.credits : 3,
+          creditsExpiry: user.creditsExpiry ?? initialExpiry.toISOString(),
         },
       }),
     );
@@ -532,6 +559,10 @@ export class UsersService {
 
     const hashedPassword = await bcrypt.hash(plainPassword, 10);
 
+    const now = new Date();
+    const initialExpiry = new Date(now);
+    initialExpiry.setDate(initialExpiry.getDate() + 7);
+
     await this.dynamoClient.send(
       new PutCommand({
         TableName: this.tableName,
@@ -539,8 +570,8 @@ export class UsersService {
           ...user,
           senha: hashedPassword,
           role: user.role ?? UserRole.USER,
-          credits: typeof user.credits === 'number' ? user.credits : 1,
-          accountPlan: user.accountPlan ?? 'FREE',
+          credits: typeof user.credits === 'number' ? user.credits : 3,
+          creditsExpiry: user.creditsExpiry ?? initialExpiry.toISOString(),
         },
       }),
     );
@@ -610,12 +641,12 @@ export class UsersService {
 
   async getCredits(
     userId: string,
-  ): Promise<{ credits: number; accountPlan: 'FREE' | 'CLASSIC' | 'ELITE' }> {
+  ): Promise<{ credits: number; creditsExpiry?: string }> {
     const result = await this.dynamoClient.send(
       new GetCommand({
         TableName: this.tableName,
         Key: { id: userId },
-        ProjectionExpression: 'credits, accountPlan',
+        ProjectionExpression: 'credits, creditsExpiry',
       }),
     );
 
@@ -625,10 +656,7 @@ export class UsersService {
 
     return {
       credits: typeof result.Item.credits === 'number' ? result.Item.credits : 0,
-      accountPlan:
-        result.Item.accountPlan === 'CLASSIC' || result.Item.accountPlan === 'ELITE'
-          ? result.Item.accountPlan
-          : 'FREE',
+      creditsExpiry: result.Item.creditsExpiry as string | undefined,
     };
   }
 

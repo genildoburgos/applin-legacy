@@ -11,8 +11,9 @@ export class AppConfigResponseDto {
   @ApiProperty({
     description: 'Pacotes de cobranca expostos para o frontend.',
     example: {
+      pack_trial: { title: 'Aplicacao Unica', credits: 1, price: 9 },
       pack_popular: { title: '3 Curriculos Otimizados', credits: 3, price: 19 },
-      pack_elite: { title: '10 Curriculos Otimizados Premium', credits: 10, price: 79 },
+      pack_elite: { title: '10 Curriculos Otimizados Premium', credits: 10, price: 49 },
     },
   })
   billingPackages: Record<string, unknown>;

@@ -13,12 +13,6 @@ import { S3Service } from '../../aws/s3/s3.service';
 import { CandidateProfilesService } from '../../../core/candidate-profiles/candidate-profiles.service';
 import { ResumeEntity } from '../../../core/resumes/entities/resume.entity';
 import { ResumesService } from '../../../core/resumes/resumes.service';
-import {
-  getAllowedTemplatesForAccountPlan,
-  normalizeAccountPlan,
-  type AccountPlan,
-  DEFAULT_TEMPLATE_BY_ACCOUNT_PLAN,
-} from '../../../core/resumes/resume-template-plan-policy';
 import { UsersService } from '../../../core/users/users.service';
 import { GotenbergPdfService } from './gotenberg-pdf.service';
 import { TemplateRendererService } from './template-renderer.service';
@@ -66,9 +60,7 @@ export class PdfRendererService {
       throw new ForbiddenException('Você não tem permissão para gerar o PDF deste currículo.');
     }
 
-    const user = await this.usersService.findOneById(userId);
-    const accountPlan = normalizeAccountPlan(user?.accountPlan);
-    const templateToRender = this.resolveTemplateForAccountPlan(accountPlan, templateId);
+    const templateToRender = this.resolveTemplateForAccountPlan(templateId);
     const pdfVersion = this.resolvePdfVersion(resume);
 
     const resumeData = this.mapResumeData(resume);
@@ -143,9 +135,7 @@ export class PdfRendererService {
       throw new ForbiddenException('Você não tem permissão para visualizar este currículo.');
     }
 
-    const user = await this.usersService.findOneById(userId);
-    const accountPlan = normalizeAccountPlan(user?.accountPlan);
-    const templateToRender = this.resolveTemplateForAccountPlan(accountPlan, templateId);
+    const templateToRender = this.resolveTemplateForAccountPlan(templateId);
 
     const snapshot = resumeDataOverride
       ? normalizeAtsResumeData(resumeDataOverride)
@@ -205,22 +195,9 @@ export class PdfRendererService {
   }
 
   private resolveTemplateForAccountPlan(
-    accountPlan: AccountPlan,
     requestedTemplate?: ResumeTemplateId,
   ): ResumeTemplateId {
-    if (!requestedTemplate) {
-      return DEFAULT_TEMPLATE_BY_ACCOUNT_PLAN[accountPlan];
-    }
-
-    const allowedTemplates = getAllowedTemplatesForAccountPlan(accountPlan);
-    if (allowedTemplates.includes(requestedTemplate)) {
-      return requestedTemplate;
-    }
-
-    const allowed = allowedTemplates.map((template) => `'${template}'`).join(', ');
-    throw new BadRequestException(
-      `Plano ${accountPlan} só pode renderizar os templates: ${allowed}.`,
-    );
+    return requestedTemplate || 'harvard';
   }
 
   private resolvePdfVersion(resume: ResumeEntity): string {

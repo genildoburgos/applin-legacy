@@ -6,4 +6,6 @@ export class User {
   email: string;
   role: UserRole;
   isEmailConfirmed: boolean;
+  credits?: number;
+  creditsExpiry?: string;
 }

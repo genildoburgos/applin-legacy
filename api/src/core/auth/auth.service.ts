@@ -26,7 +26,7 @@ interface AuthUserRecord {
   avatarUrl?: string;
   role?: UserRole;
   credits?: number;
-  accountPlan?: 'FREE' | 'CLASSIC' | 'ELITE';
+  creditsExpiry?: string;
   isEmailConfirmed?: boolean;
 }
 
@@ -61,7 +61,7 @@ export class AuthService {
       isEmailConfirmed: boolean;
     };
     credits: number;
-    accountPlan: 'FREE' | 'CLASSIC' | 'ELITE';
+    creditsExpiry?: string;
   }> {
     const candidates = (await this.usersService.findByEmailCandidates(
       loginDto.email,
@@ -123,7 +123,7 @@ export class AuthService {
         isEmailConfirmed: me.isEmailConfirmed,
       },
       credits: me.credits,
-      accountPlan: me.accountPlan,
+      creditsExpiry: me.creditsExpiry,
     };
   }
 
@@ -241,7 +241,7 @@ export class AuthService {
     role: UserRole;
     isEmailConfirmed: boolean;
     credits: number;
-    accountPlan: 'FREE' | 'CLASSIC' | 'ELITE';
+    creditsExpiry?: string;
   }> {
     const user = (await this.usersService.findOneById(userId)) as
       | AuthUserRecord
@@ -260,7 +260,7 @@ export class AuthService {
       role: user.role ?? UserRole.USER,
       isEmailConfirmed: user.isEmailConfirmed !== false,
       credits: credits.credits,
-      accountPlan: credits.accountPlan,
+      creditsExpiry: credits.creditsExpiry,
     };
   }
 

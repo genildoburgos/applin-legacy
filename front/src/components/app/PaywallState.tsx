@@ -83,10 +83,10 @@ export function PaywallState() {
       {/* 2. Mensagem de Ação Direta */}
       <div className="text-center md:text-left space-y-2">
         <h3 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
-          {hasResumeReady ? 'Libere seu currículo agora' : 'Escolha mais créditos para continuar'}
+          {hasResumeReady ? 'Adquira créditos e libere seu currículo' : 'Adquira créditos para continuar'}
         </h3>
         <p className="text-muted-foreground text-base max-w-2xl">
-          Use créditos para gerar e exportar versões adaptadas do seu currículo. Seus créditos nunca expiram.
+          Adquira créditos para gerar e exportar versões adaptadas do seu currículo.
         </p>
       </div>
 
@@ -141,7 +141,7 @@ export function PaywallState() {
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
-                    <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">Uso vitalício dos créditos</span>
+                    <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">Validade de 30 dias</span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
@@ -161,7 +161,7 @@ export function PaywallState() {
                     <Loader2 className="h-3 w-3 animate-spin" />
                   ) : (
                     <>
-                      {hasResumeReady ? 'Baixar agora' : 'Gerar agora'}
+                      {'Adquirir créditos'}
                       <ArrowRight size={14} className={isPopular ? 'ml-1' : 'hidden'} />
                     </>
                   )}
@@ -182,3 +182,4 @@ export function PaywallState() {
     </div>
   );
 }
+

@@ -7,6 +7,7 @@ import logger from '../lib/logger';
 interface AuthState {
   user: PublicUser | null;
   credits: number;
+  creditsExpiry: string | null;
   isLoading: boolean;
   error: string | null;
 
@@ -32,6 +33,7 @@ function readErrorMessage(error: unknown, fallback: string): string {
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   credits: 0,
+  creditsExpiry: null,
   isLoading: false,
   error: null,
 
@@ -87,8 +89,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   fetchCredits: async () => {
     set({ error: null });
     try {
-      const { credits } = await usersService.getCredits();
-      set({ credits });
+      const { credits, creditsExpiry } = await usersService.getCredits();
+      set({ credits, creditsExpiry: creditsExpiry ?? null });
     } catch (error: unknown) {
       logger.error('Failed to fetch user credits', error);
       throw error;
@@ -100,13 +102,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({
       user: session.user,
       credits: session.credits,
+      creditsExpiry: session.creditsExpiry ?? null,
       error: null,
     });
   },
 
   clearSession: () => {
     logger.log('Sessão limpa');
-    set({ user: null, credits: 0, error: null });
+    set({ user: null, credits: 0, creditsExpiry: null, error: null });
   },
   
   clearError: () => set({ error: null }),

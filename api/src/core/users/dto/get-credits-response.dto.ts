@@ -8,9 +8,9 @@ export class GetCreditsResponseDto {
   credits: number;
 
   @ApiProperty({
-    description: 'Plano de conta do usuário (FREE, CLASSIC, ELITE)',
-    example: 'FREE',
-    enum: ['FREE', 'CLASSIC', 'ELITE'],
+    description: 'Data de expiração dos créditos no formato ISO 8601',
+    example: '2024-05-30T12:00:00Z',
+    required: false,
   })
-  accountPlan: 'FREE' | 'CLASSIC' | 'ELITE';
+  creditsExpiry?: string;
 }
