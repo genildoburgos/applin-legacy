@@ -1,9 +1,11 @@
-import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, ServiceUnavailableException } from '@nestjs/common';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const DEFAULT_EXTRACT_MODEL = 'gemini-2.5-flash';
 const DEFAULT_OPTIMIZE_MODEL = 'gemini-2.5-flash';
 const JSON_GENERATION_TIMEOUT_MS = 120_000;
+const DIAGNOSTIC_TIMEOUT_MS = 15_000;
+const DEFAULT_API_KEY_FORBIDDEN_COOLDOWN_MS = 5 * 60_000;
 
 export interface GenerateJsonOptions {
   operation: 'extract' | 'optimize';
@@ -15,10 +17,87 @@ export interface GenerateJsonResult {
   rawText: string;
 }
 
+export type AiFailureCategory =
+  | 'API_KEY_FORBIDDEN'
+  | 'RATE_LIMIT'
+  | 'MODEL_NOT_FOUND'
+  | 'TIMEOUT'
+  | 'UNKNOWN';
+
+interface AiErrorClassification {
+  category: AiFailureCategory;
+  isModelNotFound: boolean;
+  isRateLimit: boolean;
+  isApiKeyForbidden: boolean;
+  message: string;
+}
+
+export interface AiKeyDiagnostic {
+  keyIndex: number;
+  keyHint: string;
+  listModels: {
+    ok: boolean;
+    statusCode?: number;
+    error?: string;
+  };
+  generateProbe: {
+    ok: boolean;
+    model?: string;
+    category?: AiFailureCategory;
+    error?: string;
+  };
+}
+
+export interface AiAccessDiagnosticsReport {
+  status: 'ok' | 'degraded' | 'down';
+  timestamp: string;
+  operation: GenerateJsonOptions['operation'];
+  models: string[];
+  summary: {
+    totalKeys: number;
+    keysWithListModelsOk: number;
+    keysWithGenerateProbeOk: number;
+  };
+  keys: AiKeyDiagnostic[];
+}
+
 @Injectable()
-export class AiGatewayService {
+export class AiGatewayService implements OnModuleInit {
   private readonly logger = new Logger(AiGatewayService.name);
   private lastUsedKeyIndex = 0;
+  private readonly forbiddenKeyCooldownMs = this.resolveForbiddenKeyCooldownMs();
+  private readonly keyCooldownUntil = new Map<number, number>();
+  private static readonly MODEL_NOT_FOUND_PATTERNS = [
+    '404',
+    'is not found for api version',
+    'not supported for generatecontent',
+  ];
+
+  onModuleInit(): void {
+    if (process.env.AI_DIAGNOSTIC_ON_STARTUP !== 'true') {
+      return;
+    }
+
+    void this.runAccessDiagnostics('optimize')
+      .then((report) => {
+        this.logger.log(
+          JSON.stringify({
+            event: 'AI_STARTUP_DIAGNOSTIC',
+            status: report.status,
+            summary: report.summary,
+            models: report.models,
+          }),
+        );
+      })
+      .catch((err: unknown) => {
+        this.logger.warn(
+          JSON.stringify({
+            event: 'AI_STARTUP_DIAGNOSTIC_FAILED',
+            message: err instanceof Error ? err.message : String(err),
+          }),
+        );
+      });
+  }
 
   private getApiKeys(): string[] {
     const keysStr = process.env.GEMINI_API_KEYS || process.env.GEMINI_API_KEY;
@@ -30,20 +109,67 @@ export class AiGatewayService {
     return keysStr.split(',').map((k) => k.trim()).filter(Boolean);
   }
 
-  private getClient(apiKey: string): GoogleGenerativeAI {
-    return new GoogleGenerativeAI(apiKey);
+  private getClient(apiKey?: string): GoogleGenerativeAI {
+    const resolvedApiKey = apiKey ?? this.getApiKeys()[0];
+    return new GoogleGenerativeAI(resolvedApiKey);
   }
 
   private getModelHierarchy(operation: GenerateJsonOptions['operation']): string[] {
-    const primary =
+    const operationModel =
       operation === 'optimize'
-        ? process.env.AI_MODEL_PRIMARY || process.env.GEMINI_MODEL_OPTIMIZE || DEFAULT_OPTIMIZE_MODEL
-        : process.env.AI_MODEL_PRIMARY || process.env.GEMINI_MODEL_EXTRACT || DEFAULT_EXTRACT_MODEL;
+        ? process.env.GEMINI_MODEL_OPTIMIZE || DEFAULT_OPTIMIZE_MODEL
+        : process.env.GEMINI_MODEL_EXTRACT || DEFAULT_EXTRACT_MODEL;
 
-    const medium = process.env.AI_MODEL_MEDIUM || 'gemini-1.5-flash';
-    const light = process.env.AI_MODEL_LIGHT || 'gemini-1.5-flash-8b';
+    const primary = process.env.AI_MODEL_PRIMARY;
+    const medium = process.env.AI_MODEL_MEDIUM;
+    const light = process.env.AI_MODEL_LIGHT;
 
-    return [primary, medium, light];
+    return [primary, medium, light, operationModel]
+      .map((model) => model?.trim())
+      .filter((model): model is string => !!model)
+      .filter((model, index, array) => array.indexOf(model) === index);
+  }
+
+  async runAccessDiagnostics(
+    operation: GenerateJsonOptions['operation'] = 'optimize',
+  ): Promise<AiAccessDiagnosticsReport> {
+    const apiKeys = this.getApiKeys();
+    const models = this.getModelHierarchy(operation);
+    const diagnostics: AiKeyDiagnostic[] = [];
+
+    for (let keyIndex = 0; keyIndex < apiKeys.length; keyIndex++) {
+      const apiKey = apiKeys[keyIndex];
+      const listModels = await this.checkModelsList(apiKey);
+      const generateProbe = await this.checkGenerateProbe(apiKey, models);
+      diagnostics.push({
+        keyIndex,
+        keyHint: this.maskApiKey(apiKey),
+        listModels,
+        generateProbe,
+      });
+    }
+
+    const keysWithListModelsOk = diagnostics.filter((item) => item.listModels.ok).length;
+    const keysWithGenerateProbeOk = diagnostics.filter((item) => item.generateProbe.ok).length;
+    const status =
+      keysWithGenerateProbeOk === diagnostics.length
+        ? 'ok'
+        : keysWithGenerateProbeOk > 0
+          ? 'degraded'
+          : 'down';
+
+    return {
+      status,
+      timestamp: new Date().toISOString(),
+      operation,
+      models,
+      summary: {
+        totalKeys: diagnostics.length,
+        keysWithListModelsOk,
+        keysWithGenerateProbeOk,
+      },
+      keys: diagnostics,
+    };
   }
 
   /**
@@ -59,17 +185,36 @@ export class AiGatewayService {
     const apiKeys = this.getApiKeys();
     const started = Date.now();
     let lastError: unknown;
+    let lastClassification: AiErrorClassification | null = null;
+    const failureCounts: Record<AiFailureCategory, number> = {
+      API_KEY_FORBIDDEN: 0,
+      RATE_LIMIT: 0,
+      MODEL_NOT_FOUND: 0,
+      TIMEOUT: 0,
+      UNKNOWN: 0,
+    };
 
     for (const modelName of models) {
       const attemptsForThisModel = Math.max(apiKeys.length, 1);
 
       for (let attempt = 1; attempt <= attemptsForThisModel; attempt++) {
-        const apiKey = apiKeys[this.lastUsedKeyIndex % apiKeys.length];
-        this.lastUsedKeyIndex++;
+        const selectedKey = this.selectNextAvailableApiKey(apiKeys);
+        if (!selectedKey) {
+          lastClassification = {
+            category: 'API_KEY_FORBIDDEN',
+            isModelNotFound: false,
+            isRateLimit: false,
+            isApiKeyForbidden: true,
+            message: 'Todas as chaves estão em cooldown temporário por erro 403.',
+          };
+          failureCounts[lastClassification.category]++;
+          lastError = new Error(lastClassification.message);
+          break;
+        }
 
         try {
           const rawText = await this.generateContentWithTimeout(
-            apiKey,
+            selectedKey.apiKey,
             modelName,
             systemPrompt,
             userPrompt,
@@ -84,14 +229,21 @@ export class AiGatewayService {
               model: modelName,
               status: 'ok',
               attempt,
+              keyIndex: selectedKey.keyIndex,
               userPromptChars: userPrompt.length,
             }),
           );
           return { parsed, rawText };
         } catch (err) {
           lastError = err;
-          const isRateLimit = String(err).includes('429') || String(err).includes('quota');
-          
+          const classification = this.classifyError(err);
+          lastClassification = classification;
+          failureCounts[classification.category]++;
+
+          if (classification.isApiKeyForbidden) {
+            this.markKeyAsForbidden(selectedKey.keyIndex);
+          }
+
           this.logger.warn(
             JSON.stringify({
               candidateId: options.candidateId,
@@ -99,10 +251,20 @@ export class AiGatewayService {
               model: modelName,
               status: 'retry',
               attempt,
-              isRateLimit,
-              message: err instanceof Error ? err.message : String(err),
+              keyIndex: selectedKey.keyIndex,
+              keyHint: this.maskApiKey(selectedKey.apiKey),
+              category: classification.category,
+              isRateLimit: classification.isRateLimit,
+              isModelNotFound: classification.isModelNotFound,
+              isApiKeyForbidden: classification.isApiKeyForbidden,
+              message: classification.message,
             }),
           );
+
+          // Model inexistente/incompatível não melhora com retry.
+          if (classification.isModelNotFound) {
+            break;
+          }
         }
       }
     }
@@ -114,11 +276,13 @@ export class AiGatewayService {
         operation: options.operation,
         durationMs,
         status: 'error',
+        category: lastClassification?.category ?? 'UNKNOWN',
+        failureCounts,
         message: lastError instanceof Error ? lastError.message : String(lastError),
       }),
     );
     throw new ServiceUnavailableException(
-      'Gemini exauriu tentativas (Rate Limit ou Erro de Modelo). Verifique suas chaves de API.',
+      this.buildExhaustedAttemptsMessage(lastClassification, failureCounts, lastError),
     );
   }
 
@@ -171,5 +335,198 @@ export class AiGatewayService {
 
   private stripCodeFences(text: string): string {
     return text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '');
+  }
+
+  private isModelNotFoundError(message: string): boolean {
+    const normalized = message.toLowerCase();
+    return AiGatewayService.MODEL_NOT_FOUND_PATTERNS.some((pattern) =>
+      normalized.includes(pattern),
+    );
+  }
+
+  private resolveForbiddenKeyCooldownMs(): number {
+    const parsed = Number(process.env.AI_KEY_FORBIDDEN_COOLDOWN_MS ?? '');
+    if (!Number.isFinite(parsed) || parsed < 0) {
+      return DEFAULT_API_KEY_FORBIDDEN_COOLDOWN_MS;
+    }
+    return Math.floor(parsed);
+  }
+
+  private selectNextAvailableApiKey(
+    apiKeys: string[],
+  ): { apiKey: string; keyIndex: number } | null {
+    if (apiKeys.length === 0) {
+      return null;
+    }
+    const now = Date.now();
+    for (let offset = 0; offset < apiKeys.length; offset++) {
+      const keyIndex = (this.lastUsedKeyIndex + offset) % apiKeys.length;
+      const cooldownUntil = this.keyCooldownUntil.get(keyIndex) ?? 0;
+      if (cooldownUntil <= now) {
+        this.keyCooldownUntil.delete(keyIndex);
+        this.lastUsedKeyIndex = (keyIndex + 1) % apiKeys.length;
+        return { apiKey: apiKeys[keyIndex], keyIndex };
+      }
+    }
+    return null;
+  }
+
+  private markKeyAsForbidden(keyIndex: number): void {
+    if (this.forbiddenKeyCooldownMs <= 0) {
+      return;
+    }
+    this.keyCooldownUntil.set(keyIndex, Date.now() + this.forbiddenKeyCooldownMs);
+  }
+
+  private classifyError(err: unknown): AiErrorClassification {
+    const message = err instanceof Error ? err.message : String(err);
+    const normalized = message.toLowerCase();
+    const isModelNotFound = this.isModelNotFoundError(message);
+    const isRateLimit =
+      normalized.includes('429') ||
+      normalized.includes('quota exceeded') ||
+      normalized.includes('rate limit');
+    const isApiKeyForbidden =
+      normalized.includes('403') &&
+      (normalized.includes('denied access') ||
+        normalized.includes('forbidden') ||
+        normalized.includes('permission'));
+    const isTimeout = normalized.includes('timed out');
+
+    let category: AiFailureCategory = 'UNKNOWN';
+    if (isApiKeyForbidden) {
+      category = 'API_KEY_FORBIDDEN';
+    } else if (isRateLimit) {
+      category = 'RATE_LIMIT';
+    } else if (isModelNotFound) {
+      category = 'MODEL_NOT_FOUND';
+    } else if (isTimeout) {
+      category = 'TIMEOUT';
+    }
+
+    return {
+      category,
+      isModelNotFound,
+      isRateLimit,
+      isApiKeyForbidden,
+      message,
+    };
+  }
+
+  private buildExhaustedAttemptsMessage(
+    lastClassification: AiErrorClassification | null,
+    failureCounts: Record<AiFailureCategory, number>,
+    lastError: unknown,
+  ): string {
+    const countsText = Object.entries(failureCounts)
+      .filter(([, count]) => count > 0)
+      .map(([category, count]) => `${category}:${count}`)
+      .join(', ');
+    const lastMessage = lastError instanceof Error ? lastError.message : String(lastError);
+    const category = lastClassification?.category ?? 'UNKNOWN';
+    return `Gemini exauriu tentativas. Categoria final: ${category}. Contagem: ${countsText || 'n/a'}. Último erro: ${lastMessage}`;
+  }
+
+  private maskApiKey(apiKey: string): string {
+    if (apiKey.length <= 6) {
+      return '***';
+    }
+    return `***${apiKey.slice(-4)}`;
+  }
+
+  private truncateText(text: string, maxLen = 280): string {
+    if (text.length <= maxLen) {
+      return text;
+    }
+    return `${text.slice(0, maxLen)}...`;
+  }
+
+  private async checkModelsList(apiKey: string): Promise<{
+    ok: boolean;
+    statusCode?: number;
+    error?: string;
+  }> {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), DIAGNOSTIC_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(endpoint, { method: 'GET', signal: controller.signal });
+      if (response.ok) {
+        return { ok: true, statusCode: response.status };
+      }
+      const body = await response.text();
+      return {
+        ok: false,
+        statusCode: response.status,
+        error: this.truncateText(body),
+      };
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      return { ok: false, error: this.truncateText(message) };
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  private async checkGenerateProbe(
+    apiKey: string,
+    models: string[],
+  ): Promise<{ ok: boolean; model?: string; category?: AiFailureCategory; error?: string }> {
+    let lastClassification: AiErrorClassification | null = null;
+
+    for (const model of models) {
+      try {
+        await this.generateProbeWithTimeout(apiKey, model);
+        return { ok: true, model };
+      } catch (err) {
+        const classification = this.classifyError(err);
+        lastClassification = classification;
+        if (classification.isModelNotFound) {
+          continue;
+        }
+        return {
+          ok: false,
+          model,
+          category: classification.category,
+          error: this.truncateText(classification.message),
+        };
+      }
+    }
+
+    return {
+      ok: false,
+      model: models[models.length - 1],
+      category: lastClassification?.category ?? 'UNKNOWN',
+      error: this.truncateText(lastClassification?.message ?? 'Nenhum modelo conseguiu responder'),
+    };
+  }
+
+  private async generateProbeWithTimeout(apiKey: string, modelName: string): Promise<void> {
+    const client = this.getClient(apiKey);
+    const model = client.getGenerativeModel({
+      model: modelName,
+    });
+
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timeoutId = setTimeout(() => {
+        reject(new Error(`Gemini probe timed out after ${DIAGNOSTIC_TIMEOUT_MS}ms`));
+      }, DIAGNOSTIC_TIMEOUT_MS);
+    });
+
+    const probePromise = model
+      .generateContent('Responda apenas com OK.')
+      .finally(() => {
+        if (timeoutId !== undefined) {
+          clearTimeout(timeoutId);
+        }
+      });
+
+    const result = await Promise.race([probePromise, timeoutPromise]);
+    const text = result.response.text();
+    if (!text || !text.trim()) {
+      throw new Error('Empty response during generate probe');
+    }
   }
 }
