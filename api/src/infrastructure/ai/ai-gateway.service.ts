@@ -103,11 +103,6 @@ export class AiGatewayService {
               message: err instanceof Error ? err.message : String(err),
             }),
           );
-
-          if (isRateLimit && attempt < attemptsForThisModel) {
-            // Wait 2s before trying the next key to avoid immediate quota hit
-            await new Promise(resolve => setTimeout(resolve, 2000));
-          }
         }
       }
     }
