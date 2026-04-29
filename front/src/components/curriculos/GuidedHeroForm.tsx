@@ -4,7 +4,7 @@ import { ChangeEvent, DragEvent, useState } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Target, FileUp, Sparkles, ChevronRight, FileText } from 'lucide-react';
+import { Target, FileUp, Sparkles, ChevronRight, FileText, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface GuidedHeroFormProps {
@@ -35,9 +35,19 @@ export default function GuidedHeroForm({
   const [isDragging, setIsDragging] = useState(false);
   const [jobMode] = useState<'link' | 'text'>('text');
 
-  const isStep1Complete = jobDescription.trim().length > 5;
-  const isStep2Complete = sourceMode === 'rawText' ? rawText.trim().length > 50 : !!fileName;
+  const jobLength = jobDescription.trim().length;
+  const isJobShort = jobLength > 0 && jobLength < 50;
+  const isStep1Complete = jobLength >= 50;
+
+  const rawTextLength = rawText.trim().length;
+  const isRawTextShort = sourceMode === 'rawText' && rawTextLength > 0 && rawTextLength < 50;
+  const isStep2Complete = sourceMode === 'rawText' ? rawTextLength >= 50 : !!fileName;
+
   const canSubmit = isStep1Complete && isStep2Complete;
+
+  let buttonDisabledReason = '';
+  if (!isStep1Complete) buttonDisabledReason = 'Preencha a descrição da vaga (min. 50 caracteres)';
+  else if (!isStep2Complete) buttonDisabledReason = 'Envie ou cole seu currículo base';
 
   const handleFileInput = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] ?? null;
@@ -62,23 +72,6 @@ export default function GuidedHeroForm({
                 <Target size={14} className={isStep1Complete ? 'text-emerald-500' : 'text-brand'} />
                 1. Cole a descrição da vaga
               </label>
-
-              {/* Opções comentadas para simplificar
-              <div className="flex gap-4 text-[10px] font-bold uppercase tracking-tight">
-                <button 
-                  onClick={() => { setJobMode('link'); setHasManuallyToggledJob(true); }}
-                  className={jobMode === 'link' ? 'text-brand underline underline-offset-4' : 'text-muted-foreground'}
-                >
-                  Link
-                </button>
-                <button 
-                  onClick={() => { setJobMode('text'); setHasManuallyToggledJob(true); }}
-                  className={jobMode === 'text' ? 'text-brand underline underline-offset-4' : 'text-muted-foreground'}
-                >
-                  Texto
-                </button>
-              </div>
-              */}
             </div>
 
             <AnimatePresence mode="wait">
@@ -89,7 +82,7 @@ export default function GuidedHeroForm({
                     value={jobDescription}
                     onChange={(e) => onJobDescriptionChange(e.target.value)}
                     placeholder="Cole o link da vaga"
-                    className="scroll-mt-32 h-12 border-border bg-background focus:ring-brand/10 target:ring-2 target:ring-brand target:border-brand transition-all"
+                    className={`scroll-mt-32 h-12 border-border bg-background focus:ring-brand/10 target:ring-2 target:ring-brand transition-all ${isJobShort ? 'border-red-500 focus:border-red-500' : 'target:border-brand'}`}
                   />
                 </motion.div>
               ) : (
@@ -98,12 +91,20 @@ export default function GuidedHeroForm({
                     id="formulario-geracao"
                     value={jobDescription}
                     onChange={(e) => onJobDescriptionChange(e.target.value)}
-                    placeholder="Cole a descrição da vaga"
-                    className="scroll-mt-32 min-h-[120px] resize-none border-border bg-background focus:ring-brand/10 target:ring-2 target:ring-brand target:border-brand transition-all"
+                    placeholder="Cole a descrição da vaga (recomendado copiar tudo)"
+                    className={`scroll-mt-32 min-h-[120px] resize-none border-border bg-background focus:ring-brand/10 target:ring-2 target:ring-brand transition-all ${isJobShort ? 'border-red-500 focus:border-red-500 ring-red-500/20' : 'target:border-brand'}`}
                   />
                 </motion.div>
               )}
             </AnimatePresence>
+            <div className="flex justify-between items-start mt-1 text-[10px] font-medium">
+              <span className={isJobShort ? 'text-red-500 flex items-center gap-1' : 'text-transparent'}>
+                {isJobShort && <><AlertCircle size={10} /> Descrição muito curta</>}
+              </span>
+              <span className={jobLength >= 50 ? 'text-emerald-500' : 'text-muted-foreground'}>
+                {jobLength} caracteres {jobLength < 50 && '(min. 50)'}
+              </span>
+            </div>
           </div>
 
           {/* CURRÍCULO */}
@@ -136,9 +137,17 @@ export default function GuidedHeroForm({
                   <Textarea
                     value={rawText}
                     onChange={(e) => onRawTextChange(e.target.value)}
-                    placeholder="Cole o texto do seu currículo"
-                    className="min-h-[120px] resize-none border-border bg-background focus:ring-brand/10 transition-all"
+                    placeholder="Cole o texto do seu currículo atual"
+                    className={`min-h-[120px] resize-none border-border bg-background focus:ring-brand/10 transition-all ${isRawTextShort ? 'border-red-500 focus:border-red-500 ring-red-500/20' : ''}`}
                   />
+                  <div className="flex justify-between items-start mt-1 text-[10px] font-medium">
+                    <span className={isRawTextShort ? 'text-red-500 flex items-center gap-1' : 'text-transparent'}>
+                      {isRawTextShort && <><AlertCircle size={10} /> Texto muito curto</>}
+                    </span>
+                    <span className={rawTextLength >= 50 ? 'text-emerald-500' : 'text-muted-foreground'}>
+                      {rawTextLength} caracteres {rawTextLength < 50 && '(min. 50)'}
+                    </span>
+                  </div>
                 </motion.div>
               ) : (
                 <motion.label
@@ -192,8 +201,15 @@ export default function GuidedHeroForm({
                 </div>
               )}
             </Button>
+            
+            {!canSubmit && !isSubmitting && (
+              <div className="mt-3 flex items-center justify-center text-[11px] font-medium text-red-500/80">
+                <AlertCircle size={12} className="mr-1" />
+                <span>{buttonDisabledReason}</span>
+              </div>
+            )}
 
-            <div className="mt-4 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">
+            <div className="mt-3 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">
               <Sparkles size={12} className="text-brand" />
               <span>Você verá uma prévia antes de exportar</span>
             </div>

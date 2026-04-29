@@ -23,6 +23,7 @@ interface ReviewModeStateProps {
   onExport: () => void;
   runGeneration: () => Promise<void>;
   showRegenerationPanel?: boolean;
+  lastSavedAt?: string | null;
 }
 
 export default function ReviewModeState({
@@ -38,6 +39,7 @@ export default function ReviewModeState({
   onExport,
   runGeneration,
   showRegenerationPanel = true,
+  lastSavedAt,
 }: ReviewModeStateProps) {
   const flow = useCurriculosFlowStore();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -121,6 +123,7 @@ export default function ReviewModeState({
               hasUnsavedEdits={hasUnsavedEdits}
               isExporting={isExporting}
               credits={credits}
+              lastSavedAt={lastSavedAt}
             />
 
             <PaywallGuard 

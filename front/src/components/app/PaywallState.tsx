@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { CheckCircle, Coins, Loader2, Zap, ArrowRight, ShieldCheck } from 'lucide-react';
 import { AppConfigResponse } from '@/types';
 import { motion } from 'framer-motion';
+import { toast } from '@/store/toastStore';
 
 export function PaywallState() {
   const credits = useAuthStore((s) => s.credits);
@@ -40,7 +41,7 @@ export function PaywallState() {
       window.location.href = initPoint;
     } catch (error) {
       console.error('Checkout failed', error);
-      alert('Falha ao iniciar checkout. Tente novamente.');
+      toast.error('Falha ao iniciar checkout. Tente novamente.');
       setIsProcessing(null);
     }
   };

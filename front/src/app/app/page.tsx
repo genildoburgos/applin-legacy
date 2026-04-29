@@ -17,6 +17,7 @@ import { ResumeListState } from '@/components/app/ResumeListState';
 import { SettingsState } from '@/components/app/SettingsState';
 import { NewGenerationState } from '@/components/app/NewGenerationState';
 import { WelcomeModal } from '@/components/app/WelcomeModal';
+import { FlowStepper } from '@/components/app/Stepper';
 
 export default function AppPage() {
   const router = useRouter();
@@ -324,6 +325,7 @@ export default function AppPage() {
           onExport={() => handleExport()}
           runGeneration={runGeneration}
           showRegenerationPanel={fsmState !== 'RESUME_PREVIEW'}
+          lastSavedAt={lastSavedAt}
         />
       );
       break;
@@ -364,6 +366,9 @@ export default function AppPage() {
         nome={user?.nome}
         onContinue={handleWelcomeModalContinue}
       />
+      {fsmState !== 'RESUME_LIST' && fsmState !== 'SETTINGS' && fsmState !== 'EMPTY_STATE' && (
+        <FlowStepper />
+      )}
       {content}
     </>
   );

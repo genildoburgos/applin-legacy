@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { Button } from '@/components/ui/button';
 import { Pencil, Layout, Download, CheckCircle2, RotateCw } from 'lucide-react';
@@ -12,6 +12,7 @@ interface PreviewActionBarProps {
   hasUnsavedEdits: boolean;
   isExporting: boolean;
   credits: number;
+  lastSavedAt?: string | null;
 }
 
 export default function PreviewActionBar({
@@ -23,7 +24,12 @@ export default function PreviewActionBar({
   hasUnsavedEdits,
   isExporting,
   credits,
+  lastSavedAt,
 }: PreviewActionBarProps) {
+  const formattedLastSaved = lastSavedAt
+    ? new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(lastSavedAt))
+    : null;
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 shadow-sm">
       <div className="flex items-center gap-4">
@@ -31,9 +37,7 @@ export default function PreviewActionBar({
           <Layout className="h-4 w-4 text-muted-foreground" />
           <select
             value={selectedTemplate}
-            onChange={(event) =>
-              onTemplateChange(event.target.value as PreviewActionBarProps['selectedTemplate'])
-            }
+            onChange={(event) => onTemplateChange(event.target.value)}
             className="h-9 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground outline-none focus:ring-1 focus:ring-brand"
           >
             <option value="harvard">Harvard</option>
@@ -44,7 +48,7 @@ export default function PreviewActionBar({
           </select>
         </div>
 
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex items-center gap-2 text-xs" aria-live="polite">
           {isSaving ? (
             <span className="flex items-center gap-1.5 font-medium text-brand">
               <RotateCw className="h-3 w-3 animate-spin" />
@@ -53,26 +57,21 @@ export default function PreviewActionBar({
           ) : hasUnsavedEdits ? (
             <span className="flex items-center gap-1.5 text-muted-foreground">
               <CheckCircle2 className="h-3 w-3 opacity-50" />
-              Alterações pendentes
+              Alteracoes pendentes
             </span>
           ) : (
             <span className="flex items-center gap-1.5 text-brand">
               <CheckCircle2 className="h-3 w-3" />
-              Salvo
+              Salvo {formattedLastSaved && `(as ${formattedLastSaved})`}
             </span>
           )}
         </div>
       </div>
 
       <div className="flex items-center gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={onEdit}
-          className="flex items-center gap-2"
-        >
+        <Button variant="outline" size="sm" onClick={onEdit} className="flex items-center gap-2">
           <Pencil className="h-4 w-4" />
-          Editar Dados
+          Editar dados
         </Button>
 
         <Button

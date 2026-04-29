@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { ResumeData } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Pencil, Loader2, AlertCircle } from 'lucide-react';
@@ -22,6 +22,11 @@ export default function ResumePreviewCanvas({
   const [previewHtml, setPreviewHtml] = useState('');
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
+
+  const handleRetry = useCallback(() => {
+    setRetryCount((prev) => prev + 1);
+  }, []);
 
   useEffect(() => {
     if (!resumeId || !resumeData) return;
@@ -56,7 +61,7 @@ export default function ResumePreviewCanvas({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [resumeId, resumeData, selectedTemplate]);
+  }, [resumeId, resumeData, selectedTemplate, retryCount]);
 
   if (!resumeData) {
     return (
@@ -98,7 +103,7 @@ export default function ResumePreviewCanvas({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => window.location.reload()}
+              onClick={handleRetry}
               className="mt-4"
             >
               Tentar Novamente
