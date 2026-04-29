@@ -719,7 +719,7 @@ CTA:
 
 ## Microcopy abaixo dos planos
 
-**Creditos nao expiram e ficam vinculados a sua conta. Voce decide quando exportar.**
+**O credito gratuito de boas-vindas vale por 7 dias. Creditos comprados valem por 30 dias.**
 
 ---
 
@@ -790,7 +790,7 @@ O PDF e gerado no backend e liberado por link privado de download.
 
 ### 6. Os creditos expiram?
 
-Nao. Eles ficam vinculados a sua conta.
+O credito gratuito de boas-vindas expira em 7 dias. Creditos comprados expiram em 30 dias.
 
 ### 7. Todos os modelos estao disponiveis em qualquer plano?
 
@@ -830,7 +830,7 @@ Use o curriculo que voce ja tem, cole a vaga desejada e gere uma versao mais cla
 
 ## Microcopy final
 
-**Comece gratis. Revise antes de exportar. Use creditos apenas quando estiver pronto.**
+**Crie sua conta e receba 1 credito gratuito (7 dias). Revise antes de exportar e compre creditos quando quiser escalar.**
 
 ---
 

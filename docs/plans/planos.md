@@ -103,7 +103,7 @@ Adicionar nos cards:
 - **Extensão de Validade na Compra:** A regra atrelada à nova compra estenderá o TTL de forma cumulativa ou fixa (ex: `novo_vencimento = max(hoje, creditsExpiry atual) + 30 dias`).
 
 ### 2. Lógica de Onboarding (Geração de Leads)
-- **Injeção no Fluxo:** A atribuição dos 3 créditos gratuitos (`freeCreditsUsed = false`) ocorrerá no momento de registro (`users.service.ts` ou handler de criação Auth0/Google). 
+- **Injecao no Fluxo:** A atribuicao de 1 credito gratuito de boas-vindas ocorrera no momento de registro (`users.service.ts` ou handler de criacao Auth0/Google).
 - **TTL de Conversão Rápida:** Recomendado aplicar um TTL agressivo (ex: **7 dias**) aos créditos gratuitos. Isso instiga o Lead a testar a plataforma e tomar a decisão de compra rapidamente.
 
 ### 3. O "Paywall Guard" no Pipeline de 6 Etapas
@@ -116,12 +116,12 @@ Adicionar nos cards:
 - **Concorrência Controlada:** O uso de `if_not_exists(credits, :zero) + :credits` no repositório de usuários garantirá que requisições duplicadas do webhook não sobrecrevam créditos erroneamente, adicionado o TTL correspondente.
 
 ### 5. Visibilidade e UX (Minimalismo Estético)
-- **Status Sutil:** No Header ou Dropdown de Perfil, exibir de forma limpa: `⚡ 3 Créditos (Exp: 2d)`.
+- **Status Sutil:** No Header ou Dropdown de Perfil, exibir de forma limpa: `1 credito (expira em 2d)`.
 - **Gatilho de Urgência (Âmbar):** Quando restarem 3 dias ou menos, o indicador visual muda para a cor Âmbar (warning), mantendo a paleta de Carbono limpa, mas destacando a necessidade de ação imediata (FOMO).
 
 ### 6. Mensagem de Boas-Vindas
 - **Clareza de Expirabilidade:** No primeiro acesso ou dashboard vazio, exibir um modal leve ou toast acolhedor, introduzindo o modelo de TTL:
-*"Bem-vindo ao Applin! ⚡ Adicionamos 3 créditos gratuitos à sua conta para você testar nossa inteligência artificial. Seus créditos expiram em 7 dias, então crie agora seu currículo de alto impacto!"*
+*"Bem-vindo ao Applin! Voce recebeu 1 credito gratuito para testar nossa IA. Ele expira em 7 dias, entao vale usar na vaga que mais importa para voce."*
 
 ---
 
