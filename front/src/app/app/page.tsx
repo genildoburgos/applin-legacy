@@ -19,6 +19,15 @@ import { NewGenerationState } from '@/components/app/NewGenerationState';
 import { WelcomeModal } from '@/components/app/WelcomeModal';
 import { FlowStepper } from '@/components/app/Stepper';
 
+function hasActiveCredits(credits: number, creditsExpiry: string | null): boolean {
+  if (credits <= 0) return false;
+  if (!creditsExpiry) return true;
+
+  const expiryDate = new Date(creditsExpiry);
+  if (Number.isNaN(expiryDate.getTime())) return true;
+  return expiryDate.getTime() >= Date.now();
+}
+
 export default function AppPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -82,8 +91,8 @@ export default function AppPage() {
       
       // 1. Validar se tem créditos antes de começar
       await fetchCredits();
-      const latestCredits = useAuthStore.getState().credits;
-      if (latestCredits <= 0) {
+      const authState = useAuthStore.getState();
+      if (!hasActiveCredits(authState.credits, authState.creditsExpiry)) {
         setFsmState('PAYWALL');
         return;
       }
@@ -93,7 +102,8 @@ export default function AppPage() {
 
       const trimmedJob = jobDescription.trim();
       if (!trimmedJob) {
-        throw new Error('A descrição da vaga é obrigatória para a geração.');
+        setError('A descrição da vaga é obrigatória para a geração.');
+        return;
       }
 
       // 2. Chamar o serviço adequado
@@ -184,7 +194,8 @@ export default function AppPage() {
       setIsExporting(true);
       await flushInlineEdits();
       await fetchCredits();
-      if (credits <= 0) {
+      const authState = useAuthStore.getState();
+      if (!hasActiveCredits(authState.credits, authState.creditsExpiry)) {
         setFsmState('PAYWALL');
         return;
       }

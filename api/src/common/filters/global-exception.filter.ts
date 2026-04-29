@@ -92,6 +92,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         const errorCode =
           typeof response.errorCode === 'string'
             ? response.errorCode
+            : typeof response.code === 'string'
+              ? response.code
             : this.mapErrorCode(statusCode);
 
         const message = this.normalizeMessage(response.message);
@@ -112,7 +114,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
   private isHttpErrorResponse(
     value: unknown,
-  ): value is { errorCode?: unknown; message?: unknown } {
+  ): value is { errorCode?: unknown; code?: unknown; message?: unknown } {
     return typeof value === 'object' && value !== null;
   }
 
@@ -143,6 +145,8 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         return 'NOT_FOUND';
       case HttpStatus.TOO_MANY_REQUESTS:
         return 'TOO_MANY_REQUESTS';
+      case HttpStatus.PAYMENT_REQUIRED:
+        return 'PAYMENT_REQUIRED';
       default:
         return 'INTERNAL_ERROR';
     }

@@ -70,6 +70,7 @@ export interface PaginatedUsersResult {
 
 @Injectable()
 export class UsersService {
+  private static readonly LEGACY_CREDITS_EXPIRY_DAYS = 30;
   private readonly tableName = process.env.TABLE_USERS ?? 'Users';
   private readonly emailIndexName = 'EmailIndex';
   private readonly emailConfirmationTtlSeconds = Number(
@@ -326,7 +327,10 @@ export class UsersService {
     userId: string,
     context?: { requestId?: string; candidateId?: string },
   ): Promise<number> {
-    const now = new Date().toISOString();
+    const nowDate = new Date();
+    const now = nowDate.toISOString();
+    await this.backfillLegacyCreditsExpiry(userId, nowDate, context);
+
     try {
       const result = await this.dynamoClient.send(
         new UpdateCommand({
@@ -359,13 +363,7 @@ export class UsersService {
       );
       return credits;
     } catch (error: unknown) {
-      if (
-        error instanceof ConditionalCheckFailedException ||
-        (typeof error === 'object' &&
-          error !== null &&
-          'name' in error &&
-          (error as { name: string }).name === 'ConditionalCheckFailedException')
-      ) {
+      if (this.isConditionalCheckFailed(error)) {
         this.logger.warn(
           JSON.stringify({
             event: 'CREDIT_DENIED_NO_BALANCE',
@@ -376,6 +374,7 @@ export class UsersService {
         );
         throw new HttpException(
           {
+            errorCode: 'INSUFFICIENT_CREDITS',
             code: 'INSUFFICIENT_CREDITS',
             message: 'Créditos insuficientes para gerar currículo.',
           },
@@ -737,6 +736,58 @@ export class UsersService {
     }
 
     return result.Item as EmailConfirmationRecord;
+  }
+
+  private async backfillLegacyCreditsExpiry(
+    userId: string,
+    nowDate: Date,
+    context?: { requestId?: string; candidateId?: string },
+  ): Promise<void> {
+    const legacyExpiry = new Date(nowDate);
+    legacyExpiry.setDate(
+      legacyExpiry.getDate() + UsersService.LEGACY_CREDITS_EXPIRY_DAYS,
+    );
+
+    try {
+      await this.dynamoClient.send(
+        new UpdateCommand({
+          TableName: this.tableName,
+          Key: { id: userId },
+          ConditionExpression:
+            'attribute_exists(id) AND attribute_exists(credits) AND credits > :zero AND attribute_not_exists(creditsExpiry)',
+          UpdateExpression: 'SET creditsExpiry = :legacyExpiry',
+          ExpressionAttributeValues: {
+            ':zero': 0,
+            ':legacyExpiry': legacyExpiry.toISOString(),
+          },
+        }),
+      );
+
+      this.logger.log(
+        JSON.stringify({
+          event: 'CREDITS_EXPIRY_BACKFILLED',
+          userId,
+          requestId: context?.requestId,
+          candidateId: context?.candidateId,
+          creditsExpiry: legacyExpiry.toISOString(),
+        }),
+      );
+    } catch (error: unknown) {
+      if (this.isConditionalCheckFailed(error)) {
+        return;
+      }
+      throw error;
+    }
+  }
+
+  private isConditionalCheckFailed(error: unknown): boolean {
+    return (
+      error instanceof ConditionalCheckFailedException ||
+      (typeof error === 'object' &&
+        error !== null &&
+        'name' in error &&
+        (error as { name: string }).name === 'ConditionalCheckFailedException')
+    );
   }
 
   private async sendWelcomeEmail(input: {

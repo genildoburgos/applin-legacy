@@ -1,6 +1,7 @@
 import {
   CallHandler,
   ExecutionContext,
+  HttpException,
   Injectable,
   Logger,
   NestInterceptor,
@@ -38,6 +39,9 @@ export class HttpLoggingInterceptor implements NestInterceptor {
       }),
       catchError((error: unknown) => {
         const durationMs = Date.now() - startedAt;
+        const statusCode =
+          error instanceof HttpException ? error.getStatus() : response.statusCode;
+
         this.logger.error(
           JSON.stringify({
             level: 'error',
@@ -45,7 +49,7 @@ export class HttpLoggingInterceptor implements NestInterceptor {
             requestId,
             method: request.method,
             route,
-            statusCode: response.statusCode,
+            statusCode,
             durationMs,
           }),
         );
