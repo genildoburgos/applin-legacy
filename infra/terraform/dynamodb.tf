@@ -26,6 +26,11 @@ resource "aws_dynamodb_table" "users" {
   server_side_encryption {
     enabled = true
   }
+
+  ttl {
+    attribute_name = "ttl"
+    enabled        = true
+  }
 }
 
 resource "aws_dynamodb_table" "candidate_profiles" {
