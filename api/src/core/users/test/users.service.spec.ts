@@ -93,7 +93,7 @@ describe('UsersService', () => {
         email: createUserDto.email,
         senha: mockHashedPassword,
         role: UserRole.USER,
-        credits: 1,
+        credits: 3,
         accountPlan: 'FREE',
       });
 
@@ -183,6 +183,13 @@ describe('UsersService', () => {
       });
 
       expect(result.id).toBe('google-user-1');
+      const putCommand = mockDynamoClient.send.mock.calls[1][0] as PutCommand;
+      expect(putCommand.input.Item).toEqual(
+        expect.objectContaining({
+          credits: 3,
+          accountPlan: 'FREE',
+        }),
+      );
       expect(mockMailService.sendEmail).toHaveBeenCalledWith(
         expect.objectContaining({
           to: 'google@example.com',

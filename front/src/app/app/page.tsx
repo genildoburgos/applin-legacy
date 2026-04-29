@@ -40,7 +40,6 @@ export default function AppPage() {
   const setError = useCurriculosFlowStore((s) => s.setError);
 
   const credits = useAuthStore((s) => s.credits);
-  const accountPlan = useAuthStore((s) => s.accountPlan);
   const fetchCredits = useAuthStore((s) => s.fetchCredits);
   const fetchMe = useAuthStore((s) => s.fetchMe);
   const user = useAuthStore((s) => s.user);
@@ -175,7 +174,7 @@ export default function AppPage() {
         setFsmState('PAYWALL');
         return;
       }
-      const exportTemplate = resolveExportTemplate(accountPlan, selectedTemplate);
+      const exportTemplate = resolveExportTemplate(selectedTemplate);
 
       await resumesService.generatePdf(resumeId, { templateId: exportTemplate });
       const download = await resumesService.getDownloadUrl(resumeId);
@@ -300,7 +299,6 @@ export default function AppPage() {
           isSaving={isAutoSaving}
           hasUnsavedEdits={Object.keys(inlineEdits).length > 0}
           credits={credits}
-          accountPlan={accountPlan}
           isExporting={isExporting}
           onExport={() => handleExport()}
           runGeneration={runGeneration}

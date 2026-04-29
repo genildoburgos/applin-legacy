@@ -14,7 +14,6 @@ import {
   Logger,
 } from '@nestjs/common';
 import { MercadoPagoConfig, Payment, Preference } from 'mercadopago';
-import { UsersService } from '../users/users.service';
 
 interface BillingPackageConfig {
   title: string;
@@ -100,7 +99,6 @@ export class BillingService {
   constructor(
     @Inject('DYNAMO_CLIENT')
     private readonly dynamoClient: DynamoDBDocumentClient,
-    private readonly usersService: UsersService,
   ) {
     const accessToken = process.env.MERCADO_PAGO_ACCESS_TOKEN;
     if (!accessToken) {
@@ -401,30 +399,6 @@ export class BillingService {
     }
 
     try {
-      const user = await this.usersService.findOneById(userId);
-      const currentPlan = user?.accountPlan ?? 'FREE';
-      let newPlan = currentPlan;
-
-      if (packageId === 'pack_elite') {
-        newPlan = 'ELITE';
-      } else if (packageId === 'pack_popular' && currentPlan === 'FREE') {
-        newPlan = 'CLASSIC';
-      }
-
-      const conditionExp = user?.accountPlan
-        ? 'attribute_exists(id) AND accountPlan = :currentPlan'
-        : 'attribute_exists(id) AND attribute_not_exists(accountPlan)';
-
-      const expValues: Record<string, unknown> = {
-        ':zero': 0,
-        ':credits': credits,
-        ':newPlan': newPlan,
-      };
-
-      if (user?.accountPlan) {
-        expValues[':currentPlan'] = user.accountPlan;
-      }
-
       await this.dynamoClient.send(
         new TransactWriteCommand({
           TransactItems: [
@@ -432,10 +406,13 @@ export class BillingService {
               Update: {
                 TableName: process.env.TABLE_USERS ?? 'Users',
                 Key: { id: userId },
-                ConditionExpression: conditionExp,
+                ConditionExpression: 'attribute_exists(id)',
                 UpdateExpression:
-                  'SET credits = if_not_exists(credits, :zero) + :credits, accountPlan = :newPlan',
-                ExpressionAttributeValues: expValues,
+                  'SET credits = if_not_exists(credits, :zero) + :credits',
+                ExpressionAttributeValues: {
+                  ':zero': 0,
+                  ':credits': credits,
+                },
               },
             },
             {
@@ -463,7 +440,6 @@ export class BillingService {
         paymentId,
         userId,
         credits,
-        newPlan,
       });
 
       this.logger.log(
@@ -471,7 +447,6 @@ export class BillingService {
           event: 'CREDIT_ADDED_TRANSACT',
           userId,
           credits,
-          newPlan,
           paymentId,
         }),
       );

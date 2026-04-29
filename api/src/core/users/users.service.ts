@@ -83,7 +83,7 @@ export class UsersService {
         email: emailNormalized,
         senha: hashedPassword,
         role: UserRole.USER,
-        credits: 1,
+        credits: 3,
         accountPlan: 'FREE',
       },
       ConditionExpression: 'attribute_not_exists(id)',
@@ -139,7 +139,7 @@ export class UsersService {
       googleId: params.googleId,
       avatarUrl: params.avatarUrl,
       role: UserRole.USER,
-      credits: 1,
+      credits: 3,
       accountPlan: 'FREE',
     };
 

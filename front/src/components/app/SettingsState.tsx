@@ -12,7 +12,6 @@ import { AlertCircle, CheckCircle2, Loader2, Lock, User, Wallet } from 'lucide-r
 export function SettingsState() {
   const user = useAuthStore((s) => s.user);
   const credits = useAuthStore((s) => s.credits);
-  const accountPlan = useAuthStore((s) => s.accountPlan);
   const fetchMe = useAuthStore((s) => s.fetchMe);
   
   // Profile State
@@ -191,18 +190,17 @@ export function SettingsState() {
           <CardHeader className="pb-4 border-b border-border/40 bg-muted/[0.02]">
             <div className="flex items-center gap-2">
               <Wallet size={18} className="text-brand" />
-              <CardTitle className="text-lg">Conta e Plano</CardTitle>
+              <CardTitle className="text-lg">Conta</CardTitle>
             </div>
-            <p className="text-xs text-muted-foreground">Detalhes do seu plano e créditos ativos.</p>
+            <p className="text-xs text-muted-foreground">Detalhes dos seus créditos ativos.</p>
           </CardHeader>
           <CardContent className="pt-6">
             <div className="flex items-center justify-between">
               <div className="space-y-1">
-                <p className="text-sm font-medium">Plano atual: <span className="capitalize text-brand font-bold">{accountPlan?.toLowerCase() || 'Free'}</span></p>
                 <p className="text-xs text-muted-foreground">Você possui {credits} créditos disponíveis.</p>
               </div>
               <Button variant="ghost" className="text-xs font-bold text-brand hover:text-brand hover:bg-brand/5" onClick={() => window.location.search = '?state=PAYWALL'}>
-                Ver planos
+                Comprar créditos
               </Button>
             </div>
           </CardContent>
@@ -211,4 +209,3 @@ export function SettingsState() {
     </div>
   );
 }
-

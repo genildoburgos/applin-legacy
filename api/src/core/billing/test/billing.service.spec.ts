@@ -3,7 +3,6 @@ import { PutCommand, QueryCommand, TransactWriteCommand } from '@aws-sdk/lib-dyn
 import { InternalServerErrorException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BillingService } from '../billing.service';
-import { UsersService } from '../../users/users.service';
 
 const preferenceCreateMock = jest.fn();
 const paymentGetMock = jest.fn();
@@ -25,10 +24,6 @@ describe('BillingService', () => {
     send: jest.fn(),
   };
 
-  const usersServiceMock = {
-    findOneById: jest.fn(),
-  };
-
   beforeEach(async () => {
     jest.clearAllMocks();
     process.env.MERCADO_PAGO_ACCESS_TOKEN = 'test-token';
@@ -48,16 +43,10 @@ describe('BillingService', () => {
         price: 79,
       },
     });
-    usersServiceMock.findOneById.mockResolvedValue({
-      id: 'user-1',
-      accountPlan: 'FREE',
-    });
-
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         BillingService,
         { provide: 'DYNAMO_CLIENT', useValue: dynamoClientMock },
-        { provide: UsersService, useValue: usersServiceMock },
       ],
     }).compile();
 
@@ -267,17 +256,9 @@ describe('BillingService', () => {
     expect(
       dynamoClientMock.send.mock.calls[1][0] instanceof TransactWriteCommand,
     ).toBeTruthy();
-    const command = dynamoClientMock.send.mock.calls[1][0] as TransactWriteCommand;
-    expect(
-      command.input.TransactItems?.[0]?.Update?.ExpressionAttributeValues?.[':newPlan'],
-    ).toBe('CLASSIC');
   });
 
-  it('promove para ELITE quando payment packageId é pack_elite', async () => {
-    usersServiceMock.findOneById.mockResolvedValueOnce({
-      id: 'user-1',
-      accountPlan: 'CLASSIC',
-    });
+  it('não atualiza accountPlan durante crédito aprovado', async () => {
     paymentGetMock.mockResolvedValue({
       id: 'pay-elite-upgrade',
       status: 'approved',
@@ -297,8 +278,14 @@ describe('BillingService', () => {
     expect(result).toEqual({ received: true, credited: true });
     const command = dynamoClientMock.send.mock.calls[1][0] as TransactWriteCommand;
     expect(
-      command.input.TransactItems?.[0]?.Update?.ExpressionAttributeValues?.[':newPlan'],
-    ).toBe('ELITE');
+      command.input.TransactItems?.[0]?.Update?.UpdateExpression,
+    ).toBe('SET credits = if_not_exists(credits, :zero) + :credits');
+    expect(
+      command.input.TransactItems?.[0]?.Update?.ExpressionAttributeValues,
+    ).toEqual({
+      ':zero': 0,
+      ':credits': 10,
+    });
   });
 
   it('persiste packageId e packageTitle na transação de webhook', async () => {

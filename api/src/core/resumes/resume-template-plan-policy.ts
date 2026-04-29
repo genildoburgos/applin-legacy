@@ -8,7 +8,7 @@ export const ALLOWED_TEMPLATES_BY_ACCOUNT_PLAN: Record<
   AccountPlan,
   readonly ResumeTemplateId[]
 > = {
-  FREE: ['minimalist'],
+  FREE: ['minimalist', 'harvard', 'professional', 'linkedin', 'modern'],
   CLASSIC: ['minimalist', 'harvard', 'professional'],
   ELITE: ['minimalist', 'harvard', 'professional', 'linkedin', 'modern'],
 } as const;

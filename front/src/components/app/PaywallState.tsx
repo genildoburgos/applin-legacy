@@ -12,7 +12,6 @@ import { motion } from 'framer-motion';
 
 export function PaywallState() {
   const credits = useAuthStore((s) => s.credits);
-  const accountPlan = useAuthStore((s) => s.accountPlan);
   const resumeId = useCurriculosFlowStore((s) => s.resumeId);
   const [config, setConfig] = useState<AppConfigResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -57,7 +56,7 @@ export function PaywallState() {
   return (
     <div className="mx-auto max-w-5xl space-y-8 animate-in fade-in duration-500 pb-10">
       
-      {/* 1. Unificado: Contexto (Créditos + Plano) */}
+      {/* 1. Contexto de créditos */}
       <div className="flex flex-col md:flex-row md:items-center justify-between p-6 rounded-xl bg-card border border-border gap-4 shadow-sm">
         <div className="flex items-center gap-4">
           <div className="h-12 w-12 rounded-full bg-brand/10 flex items-center justify-center text-brand shrink-0">
@@ -69,7 +68,7 @@ export function PaywallState() {
             </h2>
             <p className="text-sm text-muted-foreground flex items-center gap-1.5 font-medium">
               <Zap size={14} className="text-brand" />
-              Plano <span className="capitalize font-bold">{accountPlan?.toLowerCase() || 'Free'}</span>
+              Use seus créditos para gerar e exportar currículos.
             </p>
           </div>
         </div>
@@ -90,7 +89,7 @@ export function PaywallState() {
         </p>
       </div>
 
-      {/* 3. Cards de Planos - Idênticos à PlanosPage e PrecosSection */}
+      {/* 3. Cards de créditos */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-4">
         {config?.billingPackages && Object.entries(config.billingPackages).map(([id, pkg]) => {
           const isPopular = id === 'pack_popular';

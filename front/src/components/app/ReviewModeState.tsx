@@ -8,7 +8,6 @@ import PaywallGuard from '@/components/curriculos/PaywallGuard';
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { buildDraftFileMeta } from '@/lib/draftStorage';
-import { AccountPlan } from '@/types';
 import { Sparkles } from 'lucide-react';
 
 interface ReviewModeStateProps {
@@ -20,7 +19,6 @@ interface ReviewModeStateProps {
   isSaving: boolean;
   hasUnsavedEdits: boolean;
   credits: number;
-  accountPlan: AccountPlan | null;
   isExporting: boolean;
   onExport: () => void;
   runGeneration: () => Promise<void>;
@@ -36,7 +34,6 @@ export default function ReviewModeState({
   isSaving,
   hasUnsavedEdits,
   credits,
-  accountPlan,
   isExporting,
   onExport,
   runGeneration,
@@ -128,7 +125,6 @@ export default function ReviewModeState({
 
             <PaywallGuard 
               credits={credits} 
-              accountPlan={accountPlan} 
               selectedTemplate={selectedTemplate} 
             />
           </div>
@@ -153,4 +149,3 @@ export default function ReviewModeState({
     </div>
   );
 }
-

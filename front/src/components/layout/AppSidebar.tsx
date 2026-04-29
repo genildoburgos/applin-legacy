@@ -34,7 +34,7 @@ const sidebarItems = [
     activeStates: ['RESUME_LIST', 'REVIEW_MODE', 'RESUME_PREVIEW', 'FINAL_GEN', 'EMPTY_STATE'],
   },
   {
-    label: 'Créditos / Plano',
+    label: 'Créditos',
     icon: CreditCard,
     href: '/app?state=PAYWALL',
     state: 'PAYWALL',

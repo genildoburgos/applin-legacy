@@ -46,12 +46,12 @@ export const faqQuestions: FAQItem[] = [
   {
     question: "Preciso pagar antes de ver o resultado?",
     answer:
-      "Não para avaliar a adaptação. Você pode gerar e revisar antes de decidir exportar conforme os créditos e plano disponíveis.",
+      "Não para avaliar a adaptação. Você pode gerar e revisar antes de decidir exportar conforme os créditos disponíveis.",
   },
   {
-    question: "Todos os modelos estão disponíveis em qualquer plano?",
+    question: "Todos os modelos estão disponíveis?",
     answer:
-      "Não. FREE libera Minimalist; CLASSIC libera Minimalist, Harvard e Professional.",
+      "Sim. Todos os modelos ficam disponíveis para seleção e exportação, desde que você tenha créditos.",
   },
   {
     question: "Os créditos expiram?",
@@ -60,12 +60,12 @@ export const faqQuestions: FAQItem[] = [
   {
     question: "Posso comprar créditos avulsos?",
     answer:
-      "Sim, se essa opção estiver disponível na área de planos ou créditos. Os créditos comprados ficam vinculados à sua conta e podem ser usados para exportações conforme as regras do produto.",
+      "Sim. Os créditos comprados ficam vinculados à sua conta e podem ser usados para exportações conforme as regras do produto.",
   },
   {
     question: "Como funciona o pagamento?",
     answer:
-      "Os pagamentos são processados pelo Mercado Pago. Após escolher um plano ou pacote de créditos, você será direcionado para concluir a compra com segurança.",
+      "Os pagamentos são processados pelo Mercado Pago. Após escolher um pacote de créditos, você será direcionado para concluir a compra com segurança.",
   },
   {
     question: "Quais formas de pagamento são aceitas?",
@@ -75,22 +75,22 @@ export const faqQuestions: FAQItem[] = [
   {
     question: "O pagamento é seguro?",
     answer:
-      "Sim. O pagamento é realizado em ambiente seguro do Mercado Pago, que processa os dados da transação. O Applin apenas recebe a confirmação necessária para liberar o plano ou os créditos.",
+      "Sim. O pagamento é realizado em ambiente seguro do Mercado Pago, que processa os dados da transação. O Applin apenas recebe a confirmação necessária para liberar os créditos.",
   },
   {
     question: "Quando meus créditos são liberados após o pagamento?",
     answer:
-      "Após a confirmação do pagamento pelo Mercado Pago, os créditos ou benefícios do plano são vinculados à sua conta automaticamente.",
+      "Após a confirmação do pagamento pelo Mercado Pago, os créditos são vinculados à sua conta automaticamente.",
   },
   {
     question: "Recebo confirmação da compra?",
     answer:
-      "Sim. Após a confirmação do pagamento, o Mercado Pago pode enviar um comprovante da transação, e o Applin atualiza sua conta com os créditos ou plano adquirido.",
+      "Sim. Após a confirmação do pagamento, o Mercado Pago pode enviar um comprovante da transação, e o Applin atualiza sua conta com os créditos adquiridos.",
   },
   {
     question: "O que acontece se o pagamento não for aprovado?",
     answer:
-      "Se o pagamento não for aprovado, os créditos ou benefícios do plano não são liberados. Você pode tentar novamente usando outra forma de pagamento disponível no Mercado Pago.",
+      "Se o pagamento não for aprovado, os créditos não são liberados. Você pode tentar novamente usando outra forma de pagamento disponível no Mercado Pago.",
   },
   {
     question: "O Applin garante que vou ser chamado para entrevista?",

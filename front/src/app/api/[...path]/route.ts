@@ -27,7 +27,6 @@ function setSessionCookie(response: NextResponse, token: string): void {
 async function fetchSessionSnapshot(token: string): Promise<{
   user: Record<string, unknown>;
   credits: number;
-  accountPlan: string;
 } | null> {
   try {
     const headers = {
@@ -47,16 +46,11 @@ async function fetchSessionSnapshot(token: string): Promise<{
     const user = (await meRes.json()) as Record<string, unknown>;
     const creditsData = (await creditsRes.json()) as {
       credits?: number;
-      accountPlan?: string;
     };
 
     return {
       user,
       credits: typeof creditsData.credits === 'number' ? creditsData.credits : 0,
-      accountPlan:
-        creditsData.accountPlan === 'CLASSIC' || creditsData.accountPlan === 'ELITE'
-          ? creditsData.accountPlan
-          : 'FREE',
     };
   } catch {
     return null;
@@ -125,7 +119,6 @@ async function handleLogin(request: NextRequest): Promise<Response> {
           ...data,
           user: session.user,
           credits: session.credits,
-          accountPlan: session.accountPlan,
         };
       }
 
@@ -153,7 +146,7 @@ async function handleSession(request: NextRequest): Promise<Response> {
 
     const session = await fetchSessionSnapshot(payload.token);
     const response = NextResponse.json(
-      session ?? { user: null, credits: 0, accountPlan: 'FREE' },
+      session ?? { user: null, credits: 0 },
       { status: 201 },
     );
     setSessionCookie(response, payload.token);
@@ -214,4 +207,3 @@ async function handler(request: NextRequest, { params }: { params: Promise<{ pat
 }
 
 export { handler as GET, handler as POST, handler as PATCH, handler as DELETE, handler as PUT };
-

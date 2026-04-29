@@ -10,50 +10,43 @@ const modelos = [
     id: "minimalist",
     name: "Minimalist",
     image: "/modelos/minimalista_page-0001.jpg",
-    badge: "Free",
+    badge: "Disponível",
     isElite: false,
-    plan: "FREE",
     description: "Para candidaturas rápidas"
   },
   {
     id: "harvard",
     name: "Harvard",
     image: "/modelos/havard_page-0001.jpg",
-    badge: "Clássico",
+    badge: "Disponível",
     isElite: false,
-    plan: "CLASSIC",
     description: "Ideal para mundo corporativo"
   },
   {
     id: "professional",
     name: "Professional",
     image: "/modelos/profissional_page-0001.jpg",
-    badge: "Clássico",
+    badge: "Disponível",
     isElite: false,
-    plan: "CLASSIC",
     description: "Para profissionais experientes",
     isRecommended: true
   },
-  /* 
   {
     id: "modern",
     name: "Modern",
     image: "/modelos/moderno_page-0001.jpg",
-    badge: "Elite",
+    badge: "Disponível",
     isElite: true,
-    plan: "ELITE",
     description: "Para vagas criativas/tech"
   },
   {
     id: "linkedin",
     name: "LinkedIn",
     image: "/modelos/linkedin_page-0001.jpg",
-    badge: "Elite",
+    badge: "Disponível",
     isElite: true,
-    plan: "ELITE",
     description: "Maior aprovação em ATS"
   }
-  */
 ];
 
 const containerVariants: Variants = {
@@ -129,11 +122,9 @@ export default function ModelosSection() {
               <div className={`p-4 flex flex-col gap-2 border-t transition-colors ${modelo.isRecommended ? 'border-brand/30 bg-muted/20 group-hover:bg-muted/40' : 'border-border bg-card group-hover:bg-muted/20'}`}>
                 <div className="flex flex-row items-center justify-between gap-2">
                   <h3 className="text-xs font-bold text-foreground tracking-tight truncate">{modelo.name}</h3>
-                  <span className={`px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] rounded-md whitespace-nowrap flex-shrink-0 ${modelo.plan === 'ELITE'
+                  <span className={`px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] rounded-md whitespace-nowrap flex-shrink-0 ${modelo.isElite
                     ? 'bg-brand text-brand-foreground'
-                    : modelo.plan === 'CLASSIC'
-                      ? 'bg-amber-100 text-amber-700 border border-amber-200'
-                      : 'bg-muted text-muted-foreground border border-border'
+                    : 'bg-muted text-muted-foreground border border-border'
                     }`}>
                     {modelo.badge}
                   </span>

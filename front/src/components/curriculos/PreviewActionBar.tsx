@@ -39,10 +39,8 @@ export default function PreviewActionBar({
             <option value="harvard">Harvard</option>
             <option value="minimalist">Minimalist</option>
             <option value="professional">Professional</option>
-            {/* 
             <option value="linkedin">LinkedIn</option>
             <option value="modern">Modern</option>
-            */}
           </select>
         </div>
 

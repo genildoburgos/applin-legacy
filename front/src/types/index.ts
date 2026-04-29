@@ -1,6 +1,5 @@
 // --- Shared ---
 export type ResumeData = Record<string, unknown>;
-export type AccountPlan = 'FREE' | 'CLASSIC' | 'ELITE';
 
 export interface MessageResponse {
   message: string;
@@ -52,7 +51,6 @@ export interface SessionEstablishedResponse {
   access_token?: string;
   user: PublicUser | null;
   credits: number;
-  accountPlan: AccountPlan;
 }
 
 // --- Users ---
@@ -61,13 +59,11 @@ export interface PublicUser {
   nome: string;
   email: string;
   role: string;
-  accountPlan?: AccountPlan;
   credits?: number;
 }
 
 export interface CreditsResponse {
   credits: number;
-  accountPlan: AccountPlan;
 }
 
 export interface RegisterUserDto {
