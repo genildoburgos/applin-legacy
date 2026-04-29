@@ -1,7 +1,6 @@
 import {
   CallHandler,
   ExecutionContext,
-  HttpException,
   Injectable,
   Logger,
   NestInterceptor,
@@ -32,6 +31,7 @@ export class HttpLoggingInterceptor implements NestInterceptor {
     const request = httpContext.getRequest<Request>();
     const response = httpContext.getResponse<Response>();
     const startedAt = Date.now();
+    (request as Request & { startedAtMs?: number }).startedAtMs = startedAt;
     const requestId = request.requestId ?? 'unknown';
     const route = request.originalUrl ?? request.url;
 
@@ -49,18 +49,7 @@ export class HttpLoggingInterceptor implements NestInterceptor {
         this.write(event);
       }),
       catchError((error: unknown) => {
-        const statusCode =
-          error instanceof HttpException ? error.getStatus() : response.statusCode;
-        const event = this.buildLogEvent({
-          message: 'Request failed',
-          requestId,
-          method: request.method,
-          route,
-          statusCode,
-          durationMs: Date.now() - startedAt,
-        });
-
-        this.write(event);
+        // Errors are logged by GlobalExceptionFilter to avoid duplicated output.
         return throwError(() => error);
       }),
     );
