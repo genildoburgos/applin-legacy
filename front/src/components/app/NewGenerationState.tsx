@@ -6,7 +6,6 @@ import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { buildDraftFileMeta } from '@/lib/draftStorage';
 import { Sparkles } from 'lucide-react';
-
 import { useRouter } from 'next/navigation';
 
 export function NewGenerationState() {
@@ -19,14 +18,12 @@ export function NewGenerationState() {
 
   const startFlow = async () => {
     if (!canSubmit) {
-      flow.setError('Informe a vaga e envie seu currículo em PDF/DOCX ou cole o texto para continuar.');
+      flow.setError('Informe a vaga e envie seu curriculo em PDF/DOCX ou cole o texto para continuar.');
       return;
     }
 
     flow.setError(null);
     flow.persistDraft();
-    
-    // Empurra para a URL para disparar o bootstrap do AppPage que chama runGeneration
     router.push('/app?state=GENERATING');
   };
 
@@ -36,6 +33,7 @@ export function NewGenerationState() {
       flow.persistDraft();
       return;
     }
+
     const meta = await buildDraftFileMeta(flow.draftId, file);
     flow.setFileState(file, meta);
     flow.setDraftFields({ sourceMode: 'file' });
@@ -53,18 +51,19 @@ export function NewGenerationState() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center py-4 md:py-10 animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <div className="mb-12 text-center max-w-2xl">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand/10 text-brand shadow-inner shadow-brand/20">
+    <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 flex flex-col items-center justify-center px-1 py-2 sm:py-6 md:py-10">
+      <div className="mb-8 max-w-2xl text-center sm:mb-10">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand/10 text-brand shadow-inner shadow-brand/20 sm:h-16 sm:w-16">
           <Sparkles size={32} />
         </div>
-        <h2 className="text-4xl font-black tracking-tight text-foreground">Novo Currículo</h2>
-        <p className="mt-4 text-lg text-muted-foreground leading-relaxed">
-          Nossa IA vai analisar a descrição da vaga e adaptar seu currículo realçando suas qualidades mais relevantes para esta oportunidade.
+        <h2 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl md:text-4xl">Novo Curriculo</h2>
+        <p className="mt-3 px-2 text-sm leading-relaxed text-muted-foreground sm:mt-4 sm:px-0 sm:text-base md:text-lg">
+          Nossa IA vai analisar a descricao da vaga e adaptar seu curriculo realcando suas qualidades mais relevantes
+          para esta oportunidade.
         </p>
       </div>
 
-      <div className="w-full flex justify-center">
+      <div className="flex w-full justify-center">
         <GuidedHeroForm
           jobDescription={flow.jobDescription}
           rawText={flow.rawText}
@@ -83,30 +82,28 @@ export function NewGenerationState() {
       </div>
 
       {flow.error ? (
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="mt-8 w-full max-w-[560px] rounded-2xl border border-destructive/20 bg-destructive/5 p-4 flex items-center gap-3 shadow-lg shadow-destructive/5"
+          className="mt-6 flex w-full max-w-[560px] items-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-4 shadow-lg shadow-destructive/5 sm:mt-8"
         >
-          <div className="h-2 w-2 rounded-full bg-destructive animate-pulse" />
-          <p className="text-sm font-bold text-destructive">
-            {flow.error}
-          </p>
+          <div className="h-2 w-2 animate-pulse rounded-full bg-destructive" />
+          <p className="text-sm font-bold text-destructive">{flow.error}</p>
         </motion.div>
       ) : null}
-      
-      <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-4xl text-center">
+
+      <div className="mt-10 grid w-full max-w-4xl grid-cols-1 gap-4 text-center sm:gap-6 md:mt-12 md:grid-cols-3 md:gap-8">
         <div className="space-y-2">
-          <p className="text-brand font-black text-xl">100% ATS</p>
-          <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest">Otimizado para robôs</p>
+          <p className="text-xl font-black text-brand">100% ATS</p>
+          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Otimizado para robos</p>
         </div>
         <div className="space-y-2">
-          <p className="text-brand font-black text-xl">IA Integrada</p>
-          <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest">Análise de semântica</p>
+          <p className="text-xl font-black text-brand">IA Integrada</p>
+          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Analise de semantica</p>
         </div>
         <div className="space-y-2">
-          <p className="text-brand font-black text-xl">PDF Fiel</p>
-          <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest">Preview em tempo real</p>
+          <p className="text-xl font-black text-brand">PDF Fiel</p>
+          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Preview em tempo real</p>
         </div>
       </div>
     </div>

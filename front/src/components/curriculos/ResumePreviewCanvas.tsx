@@ -75,7 +75,7 @@ export default function ResumePreviewCanvas({
   return (
     <div className="group relative overflow-hidden rounded-xl border border-border bg-white shadow-lg transition-all hover:shadow-xl">
       {/* Overlay Edit Button */}
-      <div className="absolute top-4 right-4 z-10 opacity-0 transition-opacity group-hover:opacity-100">
+      <div className="absolute right-3 top-3 z-10 opacity-100 transition-opacity md:right-4 md:top-4 md:opacity-0 md:group-hover:opacity-100">
         <Button
           onClick={onEdit}
           size="sm"
@@ -86,7 +86,7 @@ export default function ResumePreviewCanvas({
         </Button>
       </div>
 
-      <div className="relative min-h-[600px] w-full bg-white">
+      <div className="relative min-h-[420px] w-full bg-white sm:min-h-[520px] lg:min-h-[600px]">
         {isPreviewLoading && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-white/80 backdrop-blur-[2px]">
             <Loader2 className="h-8 w-8 animate-spin text-brand" />
@@ -110,12 +110,7 @@ export default function ResumePreviewCanvas({
             </Button>
           </div>
         ) : previewHtml ? (
-          <iframe
-            title="Resume Preview"
-            srcDoc={previewHtml}
-            className="h-[800px] w-full border-none lg:h-[1100px]"
-            sandbox="allow-same-origin"
-          />
+          <iframe title="Resume Preview" srcDoc={previewHtml} className="h-[640px] w-full border-none sm:h-[800px] lg:h-[1100px]" sandbox="allow-same-origin" />
         ) : (
           <div className="flex h-[600px] items-center justify-center text-sm text-muted-foreground">
             Preview indisponível.

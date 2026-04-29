@@ -18,7 +18,7 @@ import { useAuthStore } from '@/store/authStore';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { useState } from 'react';
 
-const sidebarItems = [
+export const sidebarItems = [
   {
     label: 'Gerar currículo',
     icon: PlusCircle,
@@ -49,20 +49,60 @@ const sidebarItems = [
   },
 ];
 
-export function AppSidebar() {
+interface AppNavigationLinksProps {
+  isCollapsed?: boolean;
+  onNavigate?: () => void;
+  className?: string;
+}
+
+export function AppNavigationLinks({
+  isCollapsed = false,
+  onNavigate,
+  className,
+}: AppNavigationLinksProps) {
   const searchParams = useSearchParams();
-  const logout = useAuthStore((s) => s.logout);
   const fsmState = useCurriculosFlowStore((s) => s.fsmState);
   const resetFlow = useCurriculosFlowStore((s) => s.resetFlow);
-  const [isCollapsed, setIsCollapsed] = useState(false);
-
   const currentState = searchParams.get('state') || fsmState;
+
+  return (
+    <nav className={cn('flex flex-1 flex-col gap-2 px-4', className)} aria-label="Navegacao do app">
+      {sidebarItems.map((item) => {
+        const isActive = item.activeStates.includes(currentState as string) || item.state === currentState;
+
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={() => {
+              if (item.state === 'GENERATING') {
+                resetFlow();
+              }
+              onNavigate?.();
+            }}
+            className={cn(
+              'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground',
+              isActive ? 'bg-accent text-accent-foreground' : 'text-muted-foreground',
+            )}
+          >
+            <item.icon size={20} />
+            {!isCollapsed && <span>{item.label}</span>}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function AppSidebar() {
+  const logout = useAuthStore((s) => s.logout);
+  const [isCollapsed, setIsCollapsed] = useState(false);
 
   return (
     <aside
       className={cn(
-        'relative flex h-screen flex-col border-r border-border bg-card transition-all duration-300',
-        isCollapsed ? 'w-20' : 'w-64'
+        'relative hidden h-full flex-col border-r border-border bg-card transition-all duration-300 md:flex',
+        isCollapsed ? 'md:w-20' : 'md:w-64',
       )}
     >
       <div className="flex h-16 items-center justify-between px-6">
@@ -79,44 +119,21 @@ export function AppSidebar() {
         <Button
           variant="ghost"
           size="icon"
-          className="absolute -right-3 top-20 h-6 w-6 rounded-full border border-border bg-background"
+          className="absolute -right-3 top-20 hidden h-6 w-6 rounded-full border border-border bg-background lg:flex"
           onClick={() => setIsCollapsed(!isCollapsed)}
         >
           {isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
         </Button>
       </div>
 
-      <div className="mt-8 flex flex-1 flex-col gap-2 px-4">
-        {sidebarItems.map((item) => {
-          const isActive = item.activeStates.includes(currentState as string) || (item.state === currentState);
-          
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => {
-                if (item.state === 'GENERATING') {
-                  resetFlow();
-                }
-              }}
-              className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground',
-                isActive ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'
-              )}
-            >
-              <item.icon size={20} />
-              {!isCollapsed && <span>{item.label}</span>}
-            </Link>
-          );
-        })}
-      </div>
+      <AppNavigationLinks isCollapsed={isCollapsed} className="mt-8" />
 
       <div className="mt-auto border-t border-border p-4">
         <Button
           variant="ghost"
           className={cn(
             'w-full justify-start gap-3 px-3 text-muted-foreground hover:text-destructive',
-            isCollapsed && 'justify-center'
+            isCollapsed && 'justify-center',
           )}
           onClick={() => logout()}
         >

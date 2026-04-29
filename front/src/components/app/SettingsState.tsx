@@ -82,7 +82,7 @@ export function SettingsState() {
               <Button
                 onClick={profile.handleSave}
                 disabled={profile.isSaving || !profile.isDirty || !profile.isValid}
-                className="font-bold min-w-[140px]"
+                className="w-full font-bold sm:w-auto sm:min-w-[140px]"
               >
                 {profile.isSaving ? (
                   <>
@@ -204,7 +204,7 @@ export function SettingsState() {
                 onClick={security.handleSave}
                 disabled={security.isSaving || !security.isDirty || !security.isValid}
                 variant="outline"
-                className="font-bold min-w-[140px]"
+                className="w-full font-bold sm:w-auto sm:min-w-[140px]"
               >
                 {security.isSaving ? (
                   <>
@@ -228,7 +228,7 @@ export function SettingsState() {
             <p className="text-xs text-muted-foreground">Detalhes dos seus creditos ativos.</p>
           </CardHeader>
           <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
               <div className="space-y-1">
                 <p className="text-xs text-muted-foreground">Voce possui {credits} creditos disponiveis.</p>
               </div>

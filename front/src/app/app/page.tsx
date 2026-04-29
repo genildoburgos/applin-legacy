@@ -334,8 +334,6 @@ export default function AppPage() {
           credits={credits}
           isExporting={isExporting}
           onExport={() => handleExport()}
-          runGeneration={runGeneration}
-          showRegenerationPanel={fsmState !== 'RESUME_PREVIEW'}
           lastSavedAt={lastSavedAt}
         />
       );
@@ -370,6 +368,17 @@ export default function AppPage() {
       break;
   }
 
+  const shouldShowFlowStepper = [
+    'NEW_GENERATION',
+    'BOOTSTRAPPING',
+    'ANALYZING',
+    'GENERATING',
+    'RENDERING',
+    'REVIEW_MODE',
+    'FINAL_GEN',
+    'ERROR',
+  ].includes(fsmState);
+
   return (
     <>
       <WelcomeModal
@@ -377,9 +386,7 @@ export default function AppPage() {
         nome={user?.nome}
         onContinue={handleWelcomeModalContinue}
       />
-      {fsmState !== 'RESUME_LIST' && fsmState !== 'SETTINGS' && fsmState !== 'EMPTY_STATE' && (
-        <FlowStepper />
-      )}
+      {shouldShowFlowStepper && !showWelcomeModal && <FlowStepper />}
       {content}
     </>
   );

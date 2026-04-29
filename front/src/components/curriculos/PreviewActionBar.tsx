@@ -31,14 +31,14 @@ export default function PreviewActionBar({
     : null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-card p-4 shadow-sm">
-      <div className="flex items-center gap-4">
+    <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
         <div className="flex items-center gap-2">
           <Layout className="h-4 w-4 text-muted-foreground" />
           <select
             value={selectedTemplate}
             onChange={(event) => onTemplateChange(event.target.value)}
-            className="h-9 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground outline-none focus:ring-1 focus:ring-brand"
+            className="h-9 min-w-0 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground outline-none focus:ring-1 focus:ring-brand"
           >
             <option value="harvard">Harvard</option>
             <option value="minimalist">Minimalist</option>
@@ -68,8 +68,8 @@ export default function PreviewActionBar({
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm" onClick={onEdit} className="flex items-center gap-2">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <Button variant="outline" size="sm" onClick={onEdit} className="w-full gap-2 sm:w-auto">
           <Pencil className="h-4 w-4" />
           Editar dados
         </Button>
@@ -79,7 +79,7 @@ export default function PreviewActionBar({
           size="sm"
           onClick={onExport}
           disabled={credits <= 0 || isExporting}
-          className="flex items-center gap-2 bg-brand text-brand-foreground hover:opacity-90"
+          className="w-full gap-2 bg-brand text-brand-foreground hover:opacity-90 sm:w-auto"
         >
           {isExporting ? (
             <>

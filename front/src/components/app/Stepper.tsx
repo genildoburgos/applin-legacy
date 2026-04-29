@@ -1,4 +1,4 @@
-﻿import { Check, ChevronRight } from 'lucide-react';
+import { Check, ChevronRight } from 'lucide-react';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 
 export function FlowStepper() {
@@ -11,18 +11,16 @@ export function FlowStepper() {
     'GENERATING',
     'RENDERING',
     'REVIEW_MODE',
-    'RESUME_PREVIEW',
     'FINAL_GEN',
-    'PAYWALL',
     'ERROR',
   ].includes(fsmState);
 
   if (!isFlowState) return null;
 
   const steps = [
-    { id: 1, label: 'Vaga e Base', states: ['NEW_GENERATION', 'BOOTSTRAPPING', 'PAYWALL', 'ERROR'] },
+    { id: 1, label: 'Vaga e Base', states: ['NEW_GENERATION', 'BOOTSTRAPPING', 'ERROR'] },
     { id: 2, label: 'Processando', states: ['ANALYZING', 'GENERATING', 'RENDERING'] },
-    { id: 3, label: 'Revisao', states: ['REVIEW_MODE', 'RESUME_PREVIEW'] },
+    { id: 3, label: 'Revisao', states: ['REVIEW_MODE'] },
     { id: 4, label: 'Exportacao', states: ['FINAL_GEN'] },
   ];
 
@@ -34,16 +32,16 @@ export function FlowStepper() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] px-4 pt-6 md:px-6 lg:px-8 pb-2">
-      <div className="flex items-center space-x-2 md:space-x-4 overflow-x-auto no-scrollbar">
+    <div className="mx-auto w-full max-w-[1600px] px-1 pb-2 pt-4 sm:px-3 md:px-6 lg:px-8">
+      <div className="no-scrollbar flex items-center overflow-x-auto px-1 pb-1">
         {steps.map((step, index) => {
           const isCompleted = step.id < currentStepId;
           const isCurrent = step.id === currentStepId;
 
           return (
-            <div key={step.id} className="flex items-center">
+            <div key={step.id} className="flex shrink-0 items-center">
               <div
-                className={`flex items-center justify-center h-8 px-4 rounded-full text-xs font-bold uppercase tracking-wider transition-colors whitespace-nowrap ${
+                className={`flex h-8 items-center justify-center rounded-full px-3 text-[10px] font-bold uppercase tracking-wide whitespace-nowrap transition-colors sm:px-4 sm:text-xs sm:tracking-wider ${
                   isCompleted
                     ? 'bg-brand text-brand-foreground'
                     : isCurrent
@@ -51,15 +49,11 @@ export function FlowStepper() {
                       : 'bg-muted/50 text-muted-foreground'
                 }`}
               >
-                {isCompleted ? (
-                  <Check className="h-4 w-4 mr-2" />
-                ) : (
-                  <span className="mr-2 opacity-50">{step.id}.</span>
-                )}
+                {isCompleted ? <Check className="mr-1.5 h-4 w-4" /> : <span className="mr-1.5 opacity-50">{step.id}.</span>}
                 {step.label}
               </div>
               {index < steps.length - 1 && (
-                <div className="flex items-center px-2 md:px-4 text-muted-foreground/30">
+                <div className="px-1.5 text-muted-foreground/30 sm:px-2.5">
                   <ChevronRight className="h-4 w-4" />
                 </div>
               )}

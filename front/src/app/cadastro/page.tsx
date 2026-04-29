@@ -20,6 +20,8 @@ export default function CadastroPage() {
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
+  const [confirmarSenha, setConfirmarSenha] = useState('');
+  const [passwordConfirmationError, setPasswordConfirmationError] = useState<string | null>(null);
   const [confirmationCode, setConfirmationCode] = useState('');
   const [isConfirming, setIsConfirming] = useState(false);
   const [isResendingCode, setIsResendingCode] = useState(false);
@@ -32,6 +34,12 @@ export default function CadastroPage() {
     e.preventDefault();
     setConfirmationError(null);
     setConfirmationSuccess(null);
+    setPasswordConfirmationError(null);
+
+    if (senha !== confirmarSenha) {
+      setPasswordConfirmationError('As senhas nao coincidem.');
+      return;
+    }
 
     try {
       await register({ nome, email, senha });
@@ -211,11 +219,38 @@ export default function CadastroPage() {
                       value={senha}
                       onChange={(e) => {
                         setSenha(e.target.value);
+                        if (passwordConfirmationError) setPasswordConfirmationError(null);
                         if (error) clearError();
                       }}
                       className="h-11 border-border/60 bg-muted/5 focus:border-brand/40 focus:ring-brand/5"
                     />
                   </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="confirmarSenha" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      Confirmar Senha
+                    </Label>
+                    <Input
+                      id="confirmarSenha"
+                      type="password"
+                      placeholder="Digite a senha novamente"
+                      required
+                      value={confirmarSenha}
+                      onChange={(e) => {
+                        setConfirmarSenha(e.target.value);
+                        if (passwordConfirmationError) setPasswordConfirmationError(null);
+                        if (error) clearError();
+                      }}
+                      className="h-11 border-border/60 bg-muted/5 focus:border-brand/40 focus:ring-brand/5"
+                    />
+                  </div>
+
+                  {passwordConfirmationError && (
+                    <div className="animate-in fade-in slide-in-from-top-1 flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-xs font-bold text-destructive">
+                      <AlertCircle size={14} />
+                      <span>{passwordConfirmationError}</span>
+                    </div>
+                  )}
 
                   {error && (
                     <div className="animate-in fade-in slide-in-from-top-1 flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-xs font-bold text-destructive">
@@ -226,7 +261,7 @@ export default function CadastroPage() {
 
                   <Button
                     type="submit"
-                    disabled={isLoading}
+                    disabled={isLoading || senha.length === 0 || confirmarSenha.length === 0 || senha !== confirmarSenha}
                     className="h-12 w-full rounded-lg text-sm font-bold transition-all"
                     variant="brand"
                   >
