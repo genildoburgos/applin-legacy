@@ -5,6 +5,7 @@ import {
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
+import { createHash } from 'crypto';
 import {
   normalizeAtsResumeData,
 } from '../../../common/shared/resume-data-normalize';
@@ -70,7 +71,11 @@ export class PdfRendererService {
     const templateToRender = this.resolveTemplateForAccountPlan(accountPlan, templateId);
     const pdfVersion = this.resolvePdfVersion(resume);
 
-    if (this.isPdfUpToDate(resume, templateToRender, pdfVersion)) {
+    const resumeData = this.mapResumeData(resume);
+    const html = this.rendererService.render(resumeData, templateToRender);
+    const currentHash = createHash('sha256').update(html).digest('hex');
+
+    if (this.isPdfUpToDate(resume, templateToRender, pdfVersion, currentHash)) {
       return {
         resumeId: resume.id,
         status: 'ready',
@@ -82,8 +87,6 @@ export class PdfRendererService {
 
     let uploadKey: string;
     try {
-      const resumeData = this.mapResumeData(resume);
-      const html = this.rendererService.render(resumeData, templateToRender);
       const pdfBuffer = await this.gotenbergPdfService.generatePdfFromHtml(
         html,
         resume.candidateId,
@@ -110,6 +113,7 @@ export class PdfRendererService {
       pdfKey: uploadKey,
       templateId: templateToRender,
       version: pdfVersion,
+      pdfHash: currentHash,
     });
 
     await this.safeDeletePreviousPdf(resume.pdfKey, uploadKey);
@@ -234,6 +238,7 @@ export class PdfRendererService {
     resume: ResumeEntity,
     templateId: ResumeTemplateId,
     version: string,
+    currentHash?: string,
   ): boolean {
     if (!resume.pdfKey) {
       return false;
@@ -241,6 +246,16 @@ export class PdfRendererService {
 
     const legacyReady = resume.pdfStatus == null;
     const statusReady = resume.pdfStatus === 'ready' || legacyReady;
+
+    // Se temos um hash atual, comparamos com o hash salvo.
+    if (currentHash && resume.pdfHash) {
+      return (
+        statusReady &&
+        resume.pdfTemplate === templateId &&
+        resume.pdfHash === currentHash
+      );
+    }
+
     return (
       statusReady &&
       resume.pdfTemplate === templateId &&

@@ -45,6 +45,7 @@ interface AttachGeneratedPdfInput {
   pdfKey: string;
   templateId: ResumeTemplateId;
   version: string;
+  pdfHash?: string;
 }
 
 export interface GenerateAtsResumeResult {
@@ -417,6 +418,7 @@ export class ResumesService {
       pdfStatus: 'ready',
       pdfTemplate: payload.templateId,
       pdfVersion: payload.version,
+      pdfHash: payload.pdfHash,
       pdfGeneratedAt: Date.now(),
       updatedAt: Date.now(),
     };

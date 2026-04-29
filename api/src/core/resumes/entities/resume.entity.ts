@@ -29,6 +29,7 @@ export interface ResumeEntity {
   pdfStatus?: ResumePdfStatus;
   pdfTemplate?: ResumeTemplateId;
   pdfVersion?: string;
+  pdfHash?: string;
   pdfGeneratedAt?: number;
   createdAt: number;
   updatedAt: number;
