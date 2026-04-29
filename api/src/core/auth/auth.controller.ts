@@ -13,6 +13,7 @@ import { AuthMessageResponseDto } from './dto/auth-message-response.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { ConfirmEmailDto } from './dto/confirm-email.dto';
 import {
   ApiTags,
   ApiOperation,
@@ -78,6 +79,24 @@ export class AuthController {
     @Body() dto: ResetPasswordDto,
   ): Promise<AuthMessageResponseDto> {
     return this.authService.resetPassword(dto);
+  }
+
+  @Post('confirm-email')
+  @Throttle({ default: { limit: 8, ttl: 60000 } })
+  @ApiOperation({
+    summary: 'Valida o código de 6 dígitos enviado para o e-mail do usuário',
+  })
+  @ApiBody({ type: ConfirmEmailDto })
+  @ApiResponse({
+    status: 201,
+    description: 'E-mail confirmado com sucesso',
+    type: AuthMessageResponseDto,
+  })
+  @ApiResponse({ status: 400, description: 'Código inválido ou expirado' })
+  async confirmEmail(
+    @Body() dto: ConfirmEmailDto,
+  ): Promise<AuthMessageResponseDto> {
+    return this.authService.confirmEmail(dto.email, dto.code);
   }
 
   @Get('google')

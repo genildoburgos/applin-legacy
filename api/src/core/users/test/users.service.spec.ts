@@ -20,6 +20,8 @@ const mockDynamoClient = {
 
 const mockMailService = {
   sendEmail: jest.fn(),
+  sendEmailConfirmationCode: jest.fn(),
+  sendWelcomeEmail: jest.fn(),
 };
 
 describe('UsersService', () => {
@@ -65,9 +67,10 @@ describe('UsersService', () => {
       const mockHashedPassword = 'hashed_password';
       (uuidv4 as jest.Mock).mockReturnValue(mockUserId);
       (bcrypt.hash as jest.Mock).mockResolvedValue(mockHashedPassword);
-      mockMailService.sendEmail.mockResolvedValue(undefined);
+      mockMailService.sendEmailConfirmationCode.mockResolvedValue(undefined);
       mockDynamoClient.send
         .mockResolvedValueOnce({ Items: [] })
+        .mockResolvedValueOnce({})
         .mockResolvedValueOnce({});
 
       // Act
@@ -76,7 +79,7 @@ describe('UsersService', () => {
       // Assert
       expect(uuidv4).toHaveBeenCalledTimes(1);
       expect(bcrypt.hash).toHaveBeenCalledWith(createUserDto.senha, 10);
-      expect(mockDynamoClient.send).toHaveBeenCalledTimes(2);
+      expect(mockDynamoClient.send).toHaveBeenCalledTimes(3);
 
       const queryCommand = (mockDynamoClient.send.mock.calls[0][0] as QueryCommand)
         .input;
@@ -95,6 +98,7 @@ describe('UsersService', () => {
         role: UserRole.USER,
         credits: 3,
         accountPlan: 'FREE',
+        isEmailConfirmed: false,
       });
 
       expect(result).toEqual({
@@ -102,12 +106,13 @@ describe('UsersService', () => {
         nome: createUserDto.nome,
         email: createUserDto.email,
         role: UserRole.USER,
+        isEmailConfirmed: false,
       });
       expect(result).not.toHaveProperty('senha');
-      expect(mockMailService.sendEmail).toHaveBeenCalledWith(
+      expect(mockMailService.sendEmailConfirmationCode).toHaveBeenCalledWith(
         expect.objectContaining({
           to: createUserDto.email,
-          subject: 'Bem-vindo(a) à Applin',
+          nome: createUserDto.nome,
         }),
       );
     });
@@ -149,22 +154,20 @@ describe('UsersService', () => {
       await expect(service.create(dto)).rejects.toBeInstanceOf(ConflictException);
     });
 
-    it('should not fail user creation when welcome email delivery fails', async () => {
+    it('should fail user creation when confirmation code delivery fails', async () => {
       const mockUserId = 'test-uuid';
       (uuidv4 as jest.Mock).mockReturnValue(mockUserId);
       (bcrypt.hash as jest.Mock).mockResolvedValue('hashed_password');
       mockDynamoClient.send
         .mockResolvedValueOnce({ Items: [] })
+        .mockResolvedValueOnce({})
         .mockResolvedValueOnce({});
-      mockMailService.sendEmail.mockRejectedValueOnce(new Error('mail down'));
+      mockMailService.sendEmailConfirmationCode.mockRejectedValueOnce(new Error('mail down'));
 
-      await expect(service.create(createUserDto)).resolves.toEqual({
-        id: mockUserId,
-        nome: createUserDto.nome,
-        email: createUserDto.email,
-        role: UserRole.USER,
-      });
-      expect(mockMailService.sendEmail).toHaveBeenCalledTimes(1);
+      await expect(service.create(createUserDto)).rejects.toBeInstanceOf(
+        InternalServerErrorException,
+      );
+      expect(mockMailService.sendEmailConfirmationCode).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -174,7 +177,7 @@ describe('UsersService', () => {
       mockDynamoClient.send
         .mockResolvedValueOnce({ Items: [] })
         .mockResolvedValueOnce({});
-      mockMailService.sendEmail.mockResolvedValue(undefined);
+      mockMailService.sendWelcomeEmail.mockResolvedValue(undefined);
 
       const result = await service.findOrCreateByGoogleProfile({
         email: 'google@example.com',
@@ -190,10 +193,10 @@ describe('UsersService', () => {
           accountPlan: 'FREE',
         }),
       );
-      expect(mockMailService.sendEmail).toHaveBeenCalledWith(
+      expect(mockMailService.sendWelcomeEmail).toHaveBeenCalledWith(
         expect.objectContaining({
           to: 'google@example.com',
-          subject: 'Bem-vindo(a) à Applin',
+          nome: 'Google User',
         }),
       );
     });
@@ -211,7 +214,7 @@ describe('UsersService', () => {
           ],
         })
         .mockResolvedValueOnce({});
-      mockMailService.sendEmail.mockResolvedValue(undefined);
+      mockMailService.sendWelcomeEmail.mockResolvedValue(undefined);
 
       await service.findOrCreateByGoogleProfile({
         email: 'google@example.com',
@@ -219,7 +222,7 @@ describe('UsersService', () => {
         nome: 'Google User',
       });
 
-      expect(mockMailService.sendEmail).not.toHaveBeenCalled();
+      expect(mockMailService.sendWelcomeEmail).not.toHaveBeenCalled();
     });
   });
 
@@ -297,6 +300,7 @@ describe('UsersService', () => {
         nome: 'User One',
         email: 'one@test.com',
         role: UserRole.USER,
+        isEmailConfirmed: true,
       });
       expect(result.items[0]).not.toHaveProperty('senha');
       expect(result.nextCursor).toBe('2');

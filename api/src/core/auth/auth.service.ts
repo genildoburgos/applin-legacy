@@ -27,6 +27,7 @@ interface AuthUserRecord {
   role?: UserRole;
   credits?: number;
   accountPlan?: 'FREE' | 'CLASSIC' | 'ELITE';
+  isEmailConfirmed?: boolean;
 }
 
 interface PasswordResetPayload {
@@ -52,7 +53,13 @@ export class AuthService {
 
   async login(loginDto: LoginDto): Promise<{
     access_token: string;
-    user: { id: string; email: string; nome?: string; role: UserRole };
+    user: {
+      id: string;
+      email: string;
+      nome?: string;
+      role: UserRole;
+      isEmailConfirmed: boolean;
+    };
     credits: number;
     accountPlan: 'FREE' | 'CLASSIC' | 'ELITE';
   }> {
@@ -76,6 +83,12 @@ export class AuthService {
       throw new UnauthorizedException('Credenciais inválidas');
     }
 
+    if (user.isEmailConfirmed === false) {
+      throw new UnauthorizedException(
+        'Confirme seu e-mail antes de acessar sua conta.',
+      );
+    }
+
     const payload: AuthPayload = {
       username: user.email,
       sub: user.id,
@@ -93,9 +106,20 @@ export class AuthService {
         email: me.email,
         nome: me.nome,
         role: me.role,
+        isEmailConfirmed: me.isEmailConfirmed,
       },
       credits: me.credits,
       accountPlan: me.accountPlan,
+    };
+  }
+
+  async confirmEmail(
+    email: string,
+    code: string,
+  ): Promise<AuthMessageResponseDto> {
+    await this.usersService.confirmEmailWithCode(email, code);
+    return {
+      message: 'E-mail confirmado com sucesso. Agora você já pode entrar.',
     };
   }
 
@@ -193,6 +217,7 @@ export class AuthService {
     email: string;
     nome?: string;
     role: UserRole;
+    isEmailConfirmed: boolean;
     credits: number;
     accountPlan: 'FREE' | 'CLASSIC' | 'ELITE';
   }> {
@@ -211,6 +236,7 @@ export class AuthService {
       email: user.email,
       nome: user.nome,
       role: user.role ?? UserRole.USER,
+      isEmailConfirmed: user.isEmailConfirmed !== false,
       credits: credits.credits,
       accountPlan: credits.accountPlan,
     };

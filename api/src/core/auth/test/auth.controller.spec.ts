@@ -13,6 +13,9 @@ describe('AuthController', () => {
       resetPassword: jest.fn().mockResolvedValue({
         message: 'Senha redefinida com sucesso.',
       }),
+      confirmEmail: jest.fn().mockResolvedValue({
+        message: 'E-mail confirmado com sucesso. Agora você já pode entrar.',
+      }),
       me: jest.fn().mockResolvedValue({
         id: 'user-1',
         email: 'user@example.com',
@@ -53,6 +56,17 @@ describe('AuthController', () => {
 
     expect(result).toEqual({
       message: 'Senha redefinida com sucesso.',
+    });
+  });
+
+  it('delegates confirm-email to auth service', async () => {
+    const result = await controller.confirmEmail({
+      email: 'user@example.com',
+      code: '123456',
+    });
+
+    expect(result).toEqual({
+      message: 'E-mail confirmado com sucesso. Agora você já pode entrar.',
     });
   });
 });

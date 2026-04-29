@@ -1,6 +1,6 @@
 /* eslint-disable */
 import { Test, TestingModule } from '@nestjs/testing';
-import { BadRequestException, InternalServerErrorException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
@@ -19,6 +19,8 @@ const mockUsersService = {
   findOneById: jest.fn(),
   findOrCreateByGoogleProfile: jest.fn(),
   replacePasswordById: jest.fn(),
+  getCredits: jest.fn(),
+  confirmEmailWithCode: jest.fn(),
 };
 
 const mockJwtService = {
@@ -86,10 +88,16 @@ describe('AuthService', () => {
       email: 'test@example.com',
       senha: 'hashed_password',
       role: UserRole.USER,
+      isEmailConfirmed: true,
     };
 
     it('should return an access token when credentials are valid', async () => {
       mockUsersService.findOneByEmail.mockResolvedValue(mockUser);
+      mockUsersService.findOneById.mockResolvedValue(mockUser);
+      mockUsersService.getCredits.mockResolvedValue({
+        credits: 3,
+        accountPlan: 'FREE',
+      });
       (bcrypt.compare as jest.Mock).mockResolvedValue(true);
       mockJwtService.sign.mockReturnValue('mock_jwt_token');
 
@@ -103,7 +111,18 @@ describe('AuthService', () => {
         nome: mockUser.nome,
         role: UserRole.USER,
       });
-      expect(result).toEqual({ access_token: 'mock_jwt_token' });
+      expect(result).toEqual({
+        access_token: 'mock_jwt_token',
+        user: {
+          id: 'user-id-123',
+          email: 'test@example.com',
+          nome: 'Test User',
+          role: UserRole.USER,
+          isEmailConfirmed: true,
+        },
+        credits: 3,
+        accountPlan: 'FREE',
+      });
     });
 
     it('should throw UnauthorizedException if user is not found', async () => {
@@ -119,6 +138,19 @@ describe('AuthService', () => {
       (bcrypt.compare as jest.Mock).mockResolvedValue(false);
 
       await expect(service.login(loginDto)).rejects.toThrow(UnauthorizedException);
+      expect(mockJwtService.sign).not.toHaveBeenCalled();
+    });
+
+    it('should block login when local account email is not confirmed', async () => {
+      mockUsersService.findOneByEmail.mockResolvedValue({
+        ...mockUser,
+        isEmailConfirmed: false,
+      });
+      (bcrypt.compare as jest.Mock).mockResolvedValue(true);
+
+      await expect(service.login(loginDto)).rejects.toBeInstanceOf(
+        UnauthorizedException,
+      );
       expect(mockJwtService.sign).not.toHaveBeenCalled();
     });
   });
@@ -183,7 +215,7 @@ describe('AuthService', () => {
       );
     });
 
-    it('fails fast when frontend url is missing for reset email', async () => {
+    it('returns generic message even when frontend url is missing for reset email', async () => {
       mockConfigService.get.mockImplementation((key: string) => {
         if (key === 'RESET_PASSWORD_EXPIRES_IN') return '15m';
         return undefined;
@@ -195,9 +227,9 @@ describe('AuthService', () => {
       });
       mockJwtService.sign.mockReturnValue('reset-token');
 
-      await expect(service.forgotPassword(dto)).rejects.toBeInstanceOf(
-        InternalServerErrorException,
-      );
+      await expect(service.forgotPassword(dto)).resolves.toEqual({
+        message: 'Se o e-mail existir, enviaremos instruções de recuperação.',
+      });
     });
   });
 
@@ -281,6 +313,28 @@ describe('AuthService', () => {
       await expect(service.resetPassword(dto)).rejects.toBeInstanceOf(
         BadRequestException,
       );
+    });
+  });
+
+  describe('confirmEmail', () => {
+    it('delegates email confirmation to users service', async () => {
+      mockUsersService.confirmEmailWithCode.mockResolvedValue({
+        id: 'user-1',
+        nome: 'User',
+        email: 'user@example.com',
+        role: UserRole.USER,
+        isEmailConfirmed: true,
+      });
+
+      const result = await service.confirmEmail('user@example.com', '123456');
+
+      expect(mockUsersService.confirmEmailWithCode).toHaveBeenCalledWith(
+        'user@example.com',
+        '123456',
+      );
+      expect(result).toEqual({
+        message: 'E-mail confirmado com sucesso. Agora você já pode entrar.',
+      });
     });
   });
 });

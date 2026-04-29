@@ -9,6 +9,18 @@ export interface SendMailInput {
   text?: string;
 }
 
+export interface EmailConfirmationTemplateInput {
+  to: string;
+  code: string;
+  nome?: string;
+  expiresInMinutes: number;
+}
+
+export interface WelcomeTemplateInput {
+  to: string;
+  nome?: string;
+}
+
 interface ResendErrorShape {
   message?: string;
   name?: string;
@@ -68,5 +80,55 @@ export class MailService {
       );
       throw new InternalServerErrorException('Failed to send transactional email');
     }
+  }
+
+  async sendEmailConfirmationCode(
+    input: EmailConfirmationTemplateInput,
+  ): Promise<void> {
+    const safeName = input.nome?.trim();
+    const greeting = safeName ? `Olá, ${safeName}.` : 'Olá.';
+    const validityText = `${input.expiresInMinutes} minuto${input.expiresInMinutes > 1 ? 's' : ''}`;
+
+    await this.sendEmail({
+      to: input.to,
+      subject: 'Confirme seu e-mail para ativar sua conta na Applin',
+      html: `
+        <p>${greeting}</p>
+        <p>Seu código de confirmação é:</p>
+        <p style="font-size: 32px; letter-spacing: 8px; font-weight: 700; margin: 12px 0;">
+          ${input.code}
+        </p>
+        <p>Esse código expira em ${validityText}.</p>
+        <p>Se você não solicitou este cadastro, ignore esta mensagem.</p>
+      `,
+      text:
+        `${greeting} ` +
+        `Seu código de confirmação é ${input.code}. ` +
+        `Esse código expira em ${validityText}. ` +
+        'Se você não solicitou este cadastro, ignore esta mensagem.',
+    });
+  }
+
+  async sendWelcomeEmail(input: WelcomeTemplateInput): Promise<void> {
+    const safeName = input.nome?.trim();
+    const greeting = safeName ? `Olá, ${safeName}.` : 'Olá.';
+
+    await this.sendEmail({
+      to: input.to,
+      subject: 'Bem-vindo(a) à Applin: seus 3 créditos já estão liberados',
+      html: `
+        <p>${greeting}</p>
+        <p>Seu e-mail foi confirmado e sua conta Applin está pronta para uso.</p>
+        <p><strong>Você já recebeu 3 créditos gratuitos para começar.</strong></p>
+        <p>Como funciona: <strong>1 crédito = 1 currículo otimizado</strong> para uma vaga específica.</p>
+        <p>Agora é só entrar na plataforma, enviar seu currículo base e adaptar para as próximas oportunidades.</p>
+      `,
+      text:
+        `${greeting} ` +
+        'Seu e-mail foi confirmado e sua conta Applin está pronta para uso. ' +
+        'Você já recebeu 3 créditos gratuitos para começar. ' +
+        'Como funciona: 1 crédito = 1 currículo otimizado para uma vaga específica. ' +
+        'Agora é só entrar na plataforma e começar.',
+    });
   }
 }

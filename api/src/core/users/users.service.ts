@@ -16,6 +16,7 @@ import { UpdateMeDto } from './dto/update-me.dto';
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 import {
   DynamoDBDocumentClient,
+  DeleteCommand,
   GetCommand,
   PutCommand,
   QueryCommand,
@@ -24,6 +25,7 @@ import {
 } from '@aws-sdk/lib-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
 import * as bcrypt from 'bcryptjs';
+import { randomInt } from 'crypto';
 import { UserRole } from './entities/user-role.enum';
 import { MailService } from '../../infrastructure/mail/mail.service';
 
@@ -38,6 +40,7 @@ export interface UserRecord {
   credits?: number;
   freeCreditsUsed?: boolean;
   accountPlan?: 'FREE' | 'CLASSIC' | 'ELITE';
+  isEmailConfirmed?: boolean;
 }
 
 export interface PublicUser {
@@ -45,6 +48,18 @@ export interface PublicUser {
   nome: string;
   email: string;
   role: UserRole;
+  isEmailConfirmed: boolean;
+}
+
+interface EmailConfirmationRecord {
+  id: string;
+  type: 'EMAIL_CONFIRMATION_CODE';
+  userId: string;
+  email: string;
+  code: string;
+  expiresAt: number;
+  ttl: number;
+  createdAt: number;
 }
 
 export interface PaginatedUsersResult {
@@ -56,6 +71,10 @@ export interface PaginatedUsersResult {
 export class UsersService {
   private readonly tableName = process.env.TABLE_USERS ?? 'Users';
   private readonly emailIndexName = 'EmailIndex';
+  private readonly emailConfirmationTtlSeconds = Number(
+    process.env.EMAIL_CONFIRMATION_TTL_SECONDS ?? 900,
+  );
+  private readonly emailConfirmationPrefix = 'email-confirmation#';
   private readonly logger = new Logger(UsersService.name);
 
   constructor(
@@ -85,14 +104,15 @@ export class UsersService {
         role: UserRole.USER,
         credits: 3,
         accountPlan: 'FREE',
+        isEmailConfirmed: false,
       },
       ConditionExpression: 'attribute_not_exists(id)',
     };
 
     await this.dynamoClient.send(new PutCommand(params));
 
-    await this.sendWelcomeEmail({
-      id: userId,
+    await this.issueEmailConfirmationCode({
+      userId,
       nome: createUserDto.nome,
       email: emailNormalized,
     });
@@ -102,6 +122,7 @@ export class UsersService {
       nome: createUserDto.nome,
       email: emailNormalized,
       role: UserRole.USER,
+      isEmailConfirmed: false,
     };
   }
 
@@ -119,6 +140,7 @@ export class UsersService {
         ...existingUser,
         googleId: existingUser.googleId ?? params.googleId,
         avatarUrl: params.avatarUrl ?? existingUser.avatarUrl,
+        isEmailConfirmed: true,
       };
 
       await this.dynamoClient.send(
@@ -141,6 +163,7 @@ export class UsersService {
       role: UserRole.USER,
       credits: 3,
       accountPlan: 'FREE',
+      isEmailConfirmed: true,
     };
 
     await this.dynamoClient.send(
@@ -151,13 +174,72 @@ export class UsersService {
       }),
     );
 
-    await this.sendWelcomeEmail({
-      id: newGoogleUser.id,
-      nome: newGoogleUser.nome,
-      email: newGoogleUser.email,
-    });
+    await this.sendWelcomeEmail(newGoogleUser);
 
     return newGoogleUser;
+  }
+
+  async confirmEmailWithCode(
+    email: string,
+    code: string,
+  ): Promise<PublicUser> {
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedCode = code.trim();
+    const user = await this.findOneByEmail(normalizedEmail);
+
+    if (!user) {
+      throw new BadRequestException('Código inválido ou expirado.');
+    }
+
+    if (user.isEmailConfirmed) {
+      return this.toPublicUser(user);
+    }
+
+    const codeRecord = await this.getEmailConfirmationRecord(user.id);
+    const nowInSeconds = Math.floor(Date.now() / 1000);
+
+    const isCodeValid =
+      !!codeRecord &&
+      codeRecord.code === normalizedCode &&
+      codeRecord.email === normalizedEmail &&
+      codeRecord.expiresAt > nowInSeconds;
+
+    if (!isCodeValid) {
+      throw new BadRequestException('Código inválido ou expirado.');
+    }
+
+    await this.dynamoClient.send(
+      new PutCommand({
+        TableName: this.tableName,
+        Item: {
+          ...user,
+          isEmailConfirmed: true,
+          role: user.role ?? UserRole.USER,
+          credits: typeof user.credits === 'number' ? user.credits : 3,
+          accountPlan: user.accountPlan ?? 'FREE',
+        },
+      }),
+    );
+
+    await this.dynamoClient.send(
+      new DeleteCommand({
+        TableName: this.tableName,
+        Key: {
+          id: this.buildEmailConfirmationId(user.id),
+        },
+      }),
+    );
+
+    await this.sendWelcomeEmail({
+      id: user.id,
+      nome: user.nome,
+      email: user.email,
+    });
+
+    return this.toPublicUser({
+      ...user,
+      isEmailConfirmed: true,
+    });
   }
 
   async checkAndMarkFreeCredit(userId: string): Promise<boolean> {
@@ -397,6 +479,7 @@ export class UsersService {
       nome,
       email,
       role: user.role ?? UserRole.USER,
+      isEmailConfirmed: user.isEmailConfirmed !== false,
     };
   }
 
@@ -514,7 +597,78 @@ export class UsersService {
       nome: user.nome,
       email: user.email,
       role: user.role ?? UserRole.USER,
+      isEmailConfirmed: user.isEmailConfirmed !== false,
     };
+  }
+
+  private async issueEmailConfirmationCode(input: {
+    userId: string;
+    nome?: string;
+    email: string;
+  }): Promise<void> {
+    const code = randomInt(0, 1_000_000).toString().padStart(6, '0');
+    const nowInSeconds = Math.floor(Date.now() / 1000);
+    const expiresAt = nowInSeconds + this.emailConfirmationTtlSeconds;
+
+    await this.dynamoClient.send(
+      new PutCommand({
+        TableName: this.tableName,
+        Item: {
+          id: this.buildEmailConfirmationId(input.userId),
+          type: 'EMAIL_CONFIRMATION_CODE',
+          userId: input.userId,
+          email: input.email,
+          code,
+          expiresAt,
+          ttl: expiresAt,
+          createdAt: nowInSeconds,
+        } as EmailConfirmationRecord,
+      }),
+    );
+
+    try {
+      await this.mailService.sendEmailConfirmationCode({
+        to: input.email,
+        nome: input.nome,
+        code,
+        expiresInMinutes: Math.max(1, Math.ceil(this.emailConfirmationTtlSeconds / 60)),
+      });
+    } catch (error: unknown) {
+      this.logger.error(
+        JSON.stringify({
+          event: 'EMAIL_CONFIRMATION_SEND_FAILED',
+          userId: input.userId,
+          email: input.email,
+          reason: error instanceof Error ? error.message : 'unknown_error',
+        }),
+      );
+      throw new InternalServerErrorException(
+        'Não foi possível enviar o código de confirmação. Tente novamente.',
+      );
+    }
+  }
+
+  private buildEmailConfirmationId(userId: string): string {
+    return `${this.emailConfirmationPrefix}${userId}`;
+  }
+
+  private async getEmailConfirmationRecord(
+    userId: string,
+  ): Promise<EmailConfirmationRecord | undefined> {
+    const result = await this.dynamoClient.send(
+      new GetCommand({
+        TableName: this.tableName,
+        Key: {
+          id: this.buildEmailConfirmationId(userId),
+        },
+      }),
+    );
+
+    if (!result.Item) {
+      return undefined;
+    }
+
+    return result.Item as EmailConfirmationRecord;
   }
 
   private async sendWelcomeEmail(input: {
@@ -523,18 +677,9 @@ export class UsersService {
     email: string;
   }): Promise<void> {
     try {
-      await this.mailService.sendEmail({
+      await this.mailService.sendWelcomeEmail({
         to: input.email,
-        subject: 'Bem-vindo(a) à Applin',
-        html: `
-          <p>Olá${input.nome ? `, ${input.nome}` : ''}.</p>
-          <p>Seu cadastro na Applin foi criado com sucesso.</p>
-          <p>Agora você já pode começar a gerar e otimizar seus currículos.</p>
-        `,
-        text:
-          `Olá${input.nome ? `, ${input.nome}` : ''}. ` +
-          'Seu cadastro na Applin foi criado com sucesso. ' +
-          'Agora você já pode começar a gerar e otimizar seus currículos.',
+        nome: input.nome,
       });
     } catch (error: unknown) {
       this.logger.error(
