@@ -84,7 +84,7 @@ export function AppHeader() {
           <div className="flex items-center gap-1.5">
             <Coins size={16} className="text-brand" />
             <span className="whitespace-nowrap">
-              {credits} {credits === 1 ? 'credito' : 'creditos'}
+              {credits} {credits === 1 ? 'crédito' : 'créditos'}
             </span>
           </div>
 

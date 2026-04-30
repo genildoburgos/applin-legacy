@@ -69,6 +69,7 @@ export default function AppPage() {
     }, 5000);
 
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inlineEdits, resumeId]);
 
   useEffect(() => {
@@ -193,12 +194,7 @@ export default function AppPage() {
     try {
       setIsExporting(true);
       await flushInlineEdits();
-      await fetchCredits();
-      const authState = useAuthStore.getState();
-      if (!hasActiveCredits(authState.credits, authState.creditsExpiry)) {
-        setFsmState('PAYWALL');
-        return;
-      }
+      
       const exportTemplate = resolveExportTemplate(selectedTemplate);
 
       await resumesService.generatePdf(resumeId, { templateId: exportTemplate });

@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import { useState, useEffect } from 'react';
 import { useToastStore, ToastType } from '@/store/toastStore';
 import { X, CheckCircle, AlertCircle, Info } from 'lucide-react';
 
@@ -11,7 +12,14 @@ interface ToastData {
 
 export function ToastContainer() {
   const { toasts, removeToast } = useToastStore();
-  if (typeof window === 'undefined') return null;
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
 
   return (
     <div className="pointer-events-none fixed bottom-4 right-4 z-[9999] flex w-full max-w-xs flex-col gap-2">

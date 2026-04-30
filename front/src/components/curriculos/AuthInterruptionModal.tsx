@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sparkles } from 'lucide-react';
@@ -58,7 +58,7 @@ export default function AuthInterruptionModal({
             type="button"
             onClick={handleGoogleLogin}
             variant="brand"
-            className="h-12 w-full text-sm font-bold uppercase tracking-wider shadow-lg shadow-brand/20"
+            className="h-12 w-full truncate px-4 text-sm font-bold uppercase tracking-wider shadow-lg shadow-brand/20"
           >
             Continuar com Google
           </Button>

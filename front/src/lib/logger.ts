@@ -1,7 +1,5 @@
 // src/lib/logger.ts
 
-type LogLevel = 'info' | 'warn' | 'error' | 'debug';
-
 const isDev = process.env.NODE_ENV === 'development';
 
 /**
@@ -18,25 +16,25 @@ const isDebugMode = () => {
 };
 
 const logger = {
-  log: (message: string, data?: any) => {
+  log: (message: string, data?: unknown) => {
     if (isDev || isDebugMode()) {
       console.log(`[LOG][${new Date().toISOString()}] ${message}`, data || '');
     }
   },
 
-  error: (message: string, error?: any) => {
+  error: (message: string, error?: unknown) => {
     // Erros sempre aparecem no console por padrão, mas você pode condicionar se preferir
     console.error(`[ERROR][${new Date().toISOString()}] ${message}`, error || '');
   },
 
-  warn: (message: string, data?: any) => {
+  warn: (message: string, data?: unknown) => {
     if (isDev || isDebugMode()) {
       console.warn(`[WARN][${new Date().toISOString()}] ${message}`, data || '');
     }
   },
 
   // Monitor de requisições HTTP
-  request: (method: string, url: string, data?: any) => {
+  request: (method: string, url: string, data?: unknown) => {
     if (isDev || isDebugMode()) {
       console.groupCollapsed(`🚀 HTTP Request: ${method.toUpperCase()} ${url}`);
       if (data) console.log('Payload:', data);
@@ -44,7 +42,7 @@ const logger = {
     }
   },
 
-  response: (url: string, response: any) => {
+  response: (url: string, response: unknown) => {
     if (isDev || isDebugMode()) {
       console.groupCollapsed(`✅ HTTP Response: ${url}`);
       console.log('Data:', response);

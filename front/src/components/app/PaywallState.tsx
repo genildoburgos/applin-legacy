@@ -136,18 +136,17 @@ export function PaywallState() {
                   <li className="flex items-start gap-2.5">
                     <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
                     <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">
-                      {pkg.credits} créditos de exportação
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
-                    <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">Validade de 30 dias</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
-                    <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">Download ilimitado do PDF</span>
-                  </li>
-                </ul>
+                       {pkg.credits} créditos de geração
+                     </span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                     <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
+                     <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">Validade de 30 dias</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                     <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
+                     <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">Geração e Download ilimitado após criado</span>
+                    </li>                </ul>
 
                 <button 
                   onClick={() => handleCheckout(id)} 

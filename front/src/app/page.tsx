@@ -32,10 +32,10 @@ export default function HomeLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-screen flex-col bg-background pt-20">
       <CurriculosHeader />
 
-      <main className="flex flex-grow items-center justify-center px-4 py-12 md:py-24">
+      <main className="flex flex-grow items-start justify-center px-4 py-8 md:items-center md:py-24">
         <div className="grid w-full max-w-5xl items-center gap-12 md:grid-cols-2">
           <div className="hidden space-y-8 md:block">
             <div>
@@ -80,7 +80,7 @@ export default function HomeLoginPage() {
                 type="button"
                 onClick={handleGoogleLogin}
                 variant="brand"
-                className="h-12 w-full text-sm font-bold uppercase tracking-wider shadow-lg shadow-brand/20 transition-all hover:scale-[1.02]"
+                className="h-12 w-full truncate px-4 text-sm font-bold uppercase tracking-wider shadow-lg shadow-brand/20 transition-all hover:scale-[1.02]"
               >
                 Continuar com Google
               </Button>
