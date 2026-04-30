@@ -18,6 +18,7 @@ import { SettingsState } from '@/components/app/SettingsState';
 import { NewGenerationState } from '@/components/app/NewGenerationState';
 import { WelcomeModal } from '@/components/app/WelcomeModal';
 import { FlowStepper } from '@/components/app/Stepper';
+import { mapApiErrorToUi } from '@/lib/apiError';
 
 function hasActiveCredits(credits: number): boolean {
   return credits > 0;
@@ -54,6 +55,7 @@ export default function AppPage() {
   const [isAutoSaving, setIsAutoSaving] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
+  const [lastErrorRetryAction, setLastErrorRetryAction] = useState<'generation' | 'export' | 'list' | 'none'>('none');
 
   // Auto-save: Dispara 5s após a última edição no modal
   useEffect(() => {
@@ -149,14 +151,9 @@ export default function AppPage() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error: unknown) {
       console.error('[GenerationFlow] Error:', error);
-      const message = error instanceof Error ? error.message : 'Não foi possível gerar o currículo.';
-      
-      // Se for erro de crédito, usar a mensagem solicitada
-      if (message.toLowerCase().includes('crédito') || message.toLowerCase().includes('credits')) {
-        setError('Você precisa de créditos para gerar um currículo otimizado com IA.');
-      } else {
-        setError(message);
-      }
+      const uiError = mapApiErrorToUi(error, 'generation');
+      setLastErrorRetryAction(uiError.retryAction);
+      setError(uiError.message);
     }
   };
 
@@ -213,7 +210,9 @@ export default function AppPage() {
       router.replace('/app?state=RESUME_LIST', { scroll: false });
     } catch (error: unknown) {
       console.error('[ExportError]', error);
-      setError('Não foi possível exportar o PDF. Tente novamente.');
+      const uiError = mapApiErrorToUi(error, 'export');
+      setLastErrorRetryAction(uiError.retryAction);
+      setError(uiError.message);
     } finally {
       setIsExporting(false);
     }
@@ -302,7 +301,9 @@ export default function AppPage() {
           }
         } catch (error) {
           console.error('Failed to fetch resumes', error);
-          setError('Não foi possível carregar seus currículos. Tente novamente.');
+          const uiError = mapApiErrorToUi(error, 'list');
+          setLastErrorRetryAction(uiError.retryAction);
+          setError(uiError.message);
         }
       }
     };
@@ -368,7 +369,23 @@ export default function AppPage() {
       break;
 
     case 'ERROR':
-      content = <ErrorState error={flowError} />;
+      content = (
+        <ErrorState
+          error={flowError}
+          onRetry={() => {
+            if (lastErrorRetryAction === 'generation') {
+              void runGeneration();
+              return;
+            }
+            if (lastErrorRetryAction === 'export') {
+              void handleExport();
+              return;
+            }
+            setFsmState('BOOTSTRAPPING');
+            router.push('/app?state=RESUME_LIST');
+          }}
+        />
+      );
       break;
 
     case 'SETTINGS':

@@ -62,7 +62,6 @@ export function AppNavigationLinks({
 }: AppNavigationLinksProps) {
   const searchParams = useSearchParams();
   const fsmState = useCurriculosFlowStore((s) => s.fsmState);
-  const resetFlow = useCurriculosFlowStore((s) => s.resetFlow);
   const currentState = searchParams.get('state') || fsmState;
 
   return (
@@ -74,12 +73,7 @@ export function AppNavigationLinks({
           <Link
             key={item.href}
             href={item.href}
-            onClick={() => {
-              if (item.state === 'GENERATING') {
-                resetFlow();
-              }
-              onNavigate?.();
-            }}
+            onClick={() => onNavigate?.()}
             className={cn(
               'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground',
               isActive ? 'bg-accent text-accent-foreground' : 'text-muted-foreground',

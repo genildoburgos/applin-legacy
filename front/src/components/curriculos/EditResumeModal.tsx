@@ -132,11 +132,11 @@ export default function EditResumeModal({
           </div>
         </div>
 
-        <DialogFooter className="p-4 border-t border-border bg-muted/20 flex flex-col sm:flex-row justify-end gap-3 items-center">
+        <DialogFooter className="p-4 pt-6 border-t border-border bg-muted/20 flex flex-col sm:flex-row justify-end gap-3 items-center">
           <p className="text-xs text-muted-foreground sm:mr-auto text-center sm:text-left">
             Suas alterações serão refletidas no preview ao salvar.
           </p>
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <div className="mt-2 flex items-center gap-2 w-full justify-end sm:mt-0 sm:w-auto">
             <Button variant="ghost" size="sm" onClick={onClose} className="w-full sm:w-auto">Cancelar</Button>
             <Button size="sm" onClick={handleSave} className="bg-brand text-brand-foreground hover:opacity-90 w-full sm:w-auto">
               Confirmar Edição
