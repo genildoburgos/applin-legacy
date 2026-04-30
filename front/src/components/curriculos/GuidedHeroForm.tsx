@@ -18,6 +18,7 @@ interface GuidedHeroFormProps {
   onSourceModeChange?: (mode: 'file' | 'rawText') => void;
   onFileChange: (file: File | null) => void;
   onSubmit: () => void;
+  isFlat?: boolean;
 }
 
 export default function GuidedHeroForm({
@@ -31,6 +32,7 @@ export default function GuidedHeroForm({
   onSourceModeChange,
   onFileChange,
   onSubmit,
+  isFlat = false,
 }: GuidedHeroFormProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [jobMode] = useState<'link' | 'text'>('text');
@@ -46,8 +48,8 @@ export default function GuidedHeroForm({
   const canSubmit = isStep1Complete && isStep2Complete;
 
   let buttonDisabledReason = '';
-  if (!isStep1Complete) buttonDisabledReason = 'Preencha a descricao da vaga (min. 50 caracteres)';
-  else if (!isStep2Complete) buttonDisabledReason = 'Envie ou cole seu curriculo base';
+  if (!isStep1Complete) buttonDisabledReason = 'Preencha a descrição da vaga (min. 50 caracteres)';
+  else if (!isStep2Complete) buttonDisabledReason = 'Envie ou cole seu currículo base';
 
   const handleFileInput = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] ?? null;
@@ -61,15 +63,19 @@ export default function GuidedHeroForm({
     onFileChange(file);
   };
 
+  const containerClasses = isFlat
+    ? "w-full"
+    : "mx-auto w-full max-w-[560px] overflow-hidden rounded-2xl border border-border bg-card shadow-2xl shadow-brand/5";
+
   return (
-    <div className="mx-auto w-full max-w-[560px] overflow-hidden rounded-2xl border border-border bg-card shadow-2xl shadow-brand/5">
-      <div className="p-6 md:p-8">
+    <div className={containerClasses}>
+      <div className={isFlat ? "" : "p-6 md:p-8"}>
         <div className="space-y-7">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <label className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
                 <Target size={14} className={isStep1Complete ? 'text-emerald-500' : 'text-brand'} />
-                1. Cole a descricao da vaga
+                1. Cole a descrição da vaga
               </label>
             </div>
 
@@ -92,7 +98,7 @@ export default function GuidedHeroForm({
                     id="formulario-geracao"
                     value={jobDescription}
                     onChange={(e) => onJobDescriptionChange(e.target.value)}
-                    placeholder="Cole a descricao da vaga (recomendado copiar tudo)"
+                    placeholder="Cole a descrição da vaga (recomendado copiar tudo)"
                     className={`scroll-mt-32 min-h-[120px] resize-none border-border bg-background transition-all focus:ring-brand/10 target:ring-2 target:ring-brand ${
                       isJobShort ? 'border-red-500 ring-red-500/20 focus:border-red-500' : 'target:border-brand'
                     }`}
@@ -104,7 +110,7 @@ export default function GuidedHeroForm({
               <span className={isJobShort ? 'flex items-center gap-1 text-red-500' : 'text-transparent'}>
                 {isJobShort && (
                   <>
-                    <AlertCircle size={10} /> Descricao muito curta
+                    <AlertCircle size={10} /> Descrição muito curta
                   </>
                 )}
               </span>
@@ -149,7 +155,7 @@ export default function GuidedHeroForm({
                   <Textarea
                     value={rawText}
                     onChange={(e) => onRawTextChange(e.target.value)}
-                    placeholder="Cole o texto do seu curriculo atual"
+                    placeholder="Cole o texto do seu currículo atual"
                     className={`min-h-[120px] resize-none border-border bg-background transition-all focus:ring-brand/10 ${
                       isRawTextShort ? 'border-red-500 ring-red-500/20 focus:border-red-500' : ''
                     }`}
@@ -232,7 +238,7 @@ export default function GuidedHeroForm({
 
             <div className="mt-3 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">
               <Sparkles size={12} className="text-brand" />
-              <span>Voce vera uma previa antes de exportar</span>
+              <span>Você verá uma prévia antes de exportar</span>
             </div>
           </div>
         </div>

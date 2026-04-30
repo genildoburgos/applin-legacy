@@ -5,7 +5,17 @@ import { motion } from 'framer-motion';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { buildDraftFileMeta } from '@/lib/draftStorage';
-import { Sparkles } from 'lucide-react';
+import { 
+  Sparkles, 
+  ClipboardList, 
+  UploadCloud, 
+  Download, 
+  CheckCircle2, 
+  Zap, 
+  FileText, 
+  ShieldCheck,
+  Lightbulb
+} from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 export function NewGenerationState() {
@@ -18,7 +28,7 @@ export function NewGenerationState() {
 
   const startFlow = async () => {
     if (!canSubmit) {
-      flow.setError('Informe a vaga e envie seu curriculo em PDF/DOCX ou cole o texto para continuar.');
+      flow.setError('Informe a vaga e envie seu currículo em PDF/DOCX ou cole o texto para continuar.');
       return;
     }
 
@@ -51,61 +61,185 @@ export function NewGenerationState() {
   };
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 flex flex-col items-center justify-center px-1 py-2 sm:py-6 md:py-10">
-      <div className="mb-8 max-w-2xl text-center sm:mb-10">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand/10 text-brand shadow-inner shadow-brand/20 sm:h-16 sm:w-16">
-          <Sparkles size={32} />
+    <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 mx-auto max-w-7xl px-4 py-6 sm:py-8 lg:px-8">
+      {/* Page Header */}
+      <header className="mb-8 lg:mb-12">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand/10 text-brand shadow-sm">
+            <Sparkles size={20} />
+          </div>
+          <div>
+            <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">Novo Currículo</h1>
+            <p className="text-sm text-muted-foreground sm:text-base">
+              Use a IA para adaptar seu currículo à vaga e aumentar suas chances.
+            </p>
+          </div>
         </div>
-        <h2 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl md:text-4xl">Novo Currículo</h2>
-        <p className="mt-3 px-2 text-sm leading-relaxed text-muted-foreground sm:mt-4 sm:px-0 sm:text-base md:text-lg">
-          Nossa IA vai analisar a descrição da vaga e adaptar seu currículo realçando suas qualidades mais relevantes
-          para esta oportunidade.
-        </p>
-      </div>
+      </header>
 
-      <div className="flex w-full justify-center">
-        <GuidedHeroForm
-          jobDescription={flow.jobDescription}
-          rawText={flow.rawText}
-          sourceMode={flow.sourceMode}
-          fileName={flow.sourceFileMeta?.name ?? null}
-          isSubmitting={flow.fsmState === 'ANALYZING' || flow.fsmState === 'GENERATING'}
-          onJobDescriptionChange={(value) => {
-            flow.setDraftFields({ jobDescription: value });
-            flow.persistDraft();
-          }}
-          onRawTextChange={handleRawTextChange}
-          onSourceModeChange={handleSourceModeChange}
-          onFileChange={handleFileChange}
-          onSubmit={() => void startFlow()}
-        />
-      </div>
+      {/* Main Grid */}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.75fr)]">
+        
+        {/* Left Column: Form */}
+        <div className="space-y-6">
+          <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+            <div className="p-1 sm:p-4 md:p-6 lg:p-8">
+              <GuidedHeroForm
+                jobDescription={flow.jobDescription}
+                rawText={flow.rawText}
+                sourceMode={flow.sourceMode}
+                fileName={flow.sourceFileMeta?.name ?? null}
+                isSubmitting={flow.fsmState === 'ANALYZING' || flow.fsmState === 'GENERATING'}
+                onJobDescriptionChange={(value) => {
+                  flow.setDraftFields({ jobDescription: value });
+                  flow.persistDraft();
+                }}
+                onRawTextChange={handleRawTextChange}
+                onSourceModeChange={handleSourceModeChange}
+                onFileChange={handleFileChange}
+                onSubmit={() => void startFlow()}
+                isFlat
+              />
+            </div>
+          </div>
 
-      {flow.error ? (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="mt-6 flex w-full max-w-[560px] items-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-4 shadow-lg shadow-destructive/5 sm:mt-8"
-        >
-          <div className="h-2 w-2 animate-pulse rounded-full bg-destructive" />
-          <p className="text-sm font-bold text-destructive">{flow.error}</p>
-        </motion.div>
-      ) : null}
+          {/* Error Message */}
+          {flow.error ? (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="flex items-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-4 shadow-lg shadow-destructive/5"
+            >
+              <div className="h-2 w-2 animate-pulse rounded-full bg-destructive" />
+              <p className="text-sm font-bold text-destructive">{flow.error}</p>
+            </motion.div>
+          ) : null}
+        </div>
 
-      <div className="mt-10 grid w-full max-w-4xl grid-cols-1 gap-4 text-center sm:gap-6 md:mt-12 md:grid-cols-3 md:gap-8">
-        <div className="space-y-2">
-          <p className="text-xl font-black text-brand">100% ATS</p>
-          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Otimizado para robos</p>
-        </div>
-        <div className="space-y-2">
-          <p className="text-xl font-black text-brand">IA Integrada</p>
-          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Analise de semantica</p>
-        </div>
-        <div className="space-y-2">
-          <p className="text-xl font-black text-brand">PDF Fiel</p>
-          <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">Preview em tempo real</p>
-        </div>
+        {/* Right Column: Info Cards */}
+        <aside className="space-y-6">
+          
+          {/* How it works */}
+          <InfoCard title="Como funciona" icon={<Zap className="text-brand" size={18} />}>
+            <div className="space-y-4">
+              <StepItem 
+                icon={<ClipboardList size={16} />} 
+                title="1. Cole a descrição da vaga"
+                description="A IA analisa requisitos, responsabilidades e contexto da oportunidade."
+              />
+              <StepItem 
+                icon={<UploadCloud size={16} />} 
+                title="2. Envie seu currículo"
+                description="Faça upload do arquivo ou cole o texto do currículo."
+              />
+              <StepItem 
+                icon={<Sparkles size={16} />} 
+                title="3. IA processa e otimiza"
+                description="O conteúdo é ajustado com foco em aderência, clareza e palavras-chave."
+              />
+              <StepItem 
+                icon={<Download size={16} />} 
+                title="4. Revise e exporte"
+                description="Confira as sugestões e exporte o currículo final em PDF."
+              />
+            </div>
+          </InfoCard>
+
+          {/* What IA optimizes */}
+          <InfoCard title="O que a IA vai otimizar" icon={<ShieldCheck className="text-brand" size={18} />}>
+            <ul className="space-y-3">
+              <CheckItem label="Palavras-chave ATS relevantes" />
+              <CheckItem label="Aderência à vaga e requisitos" />
+              <CheckItem label="Clareza, impacto e resultados" />
+              <CheckItem label="Exportação fiel em PDF" />
+            </ul>
+          </InfoCard>
+
+          {/* Benefits */}
+          <InfoCard title="Benefícios" icon={<Sparkles className="text-brand" size={18} />}>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
+              <BenefitItem 
+                title="100% ATS" 
+                subtitle="Otimizado para robôs" 
+                icon={<Zap size={14} />} 
+              />
+              <BenefitItem 
+                title="IA Integrada" 
+                subtitle="Análise inteligente" 
+                icon={<Sparkles size={14} />} 
+              />
+              <BenefitItem 
+                title="PDF Fiel" 
+                subtitle="Preview em tempo real" 
+                icon={<FileText size={14} />} 
+              />
+            </div>
+          </InfoCard>
+
+          {/* Tip Card */}
+          <div className="rounded-2xl border border-brand/10 bg-brand/5 p-4">
+            <div className="flex gap-3">
+              <Lightbulb className="mt-0.5 shrink-0 text-brand" size={18} />
+              <p className="text-sm leading-relaxed text-foreground/80">
+                <span className="font-bold text-brand">Dica:</span> cole a descrição completa da vaga para melhores resultados.
+              </p>
+            </div>
+          </div>
+
+        </aside>
       </div>
     </div>
   );
 }
+
+function InfoCard({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
+      <div className="mb-5 flex items-center gap-2">
+        <div className="flex h-8 w-8 items-center justify-center rounded-2xl bg-brand/10">
+          {icon}
+        </div>
+        <h3 className="font-bold text-foreground">{title}</h3>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function StepItem({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
+  return (
+    <div className="flex gap-3">
+      <div className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+        {icon}
+      </div>
+      <div className="space-y-1">
+        <h4 className="text-sm font-bold text-foreground leading-none">{title}</h4>
+        <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
+      </div>
+    </div>
+  );
+}
+
+function CheckItem({ label }: { label: string }) {
+  return (
+    <li className="flex items-center gap-2 text-sm text-foreground/80">
+      <CheckCircle2 size={16} className="text-brand" />
+      <span>{label}</span>
+    </li>
+  );
+}
+
+function BenefitItem({ title, subtitle, icon }: { title: string; subtitle: string; icon: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-brand/10 text-brand">
+        {icon}
+      </div>
+      <div>
+        <p className="text-xs font-black text-brand uppercase tracking-tight">{title}</p>
+        <p className="text-[10px] font-medium text-muted-foreground leading-none">{subtitle}</p>
+      </div>
+    </div>
+  );
+}
+
