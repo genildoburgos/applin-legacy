@@ -22,9 +22,9 @@ export const sidebarItems = [
   {
     label: 'Gerar currículo',
     icon: PlusCircle,
-    href: '/app?state=GENERATING',
-    state: 'GENERATING',
-    activeStates: ['GENERATING', 'ANALYZING', 'RENDERING', 'BOOTSTRAPPING'],
+    href: '/app?state=NEW_GENERATION',
+    state: 'NEW_GENERATION',
+    activeStates: ['NEW_GENERATION', 'GENERATING', 'ANALYZING', 'RENDERING', 'BOOTSTRAPPING'],
   },
   {
     label: 'Meus currículos',
@@ -138,3 +138,4 @@ export function AppSidebar() {
     </aside>
   );
 }
+

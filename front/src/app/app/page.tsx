@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { useAuthStore } from '@/store/authStore';
 import { resumesService } from '@/services/resumes.service';
@@ -52,7 +52,8 @@ export default function AppPage() {
   const user = useAuthStore((s) => s.user);
 
   const [exportModalOpen, setExportModalOpen] = useState(false);
-  const [exportUrl, setExportUrl] = useState<string | null>(null);
+  const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [exportExpiresAt, setExportExpiresAt] = useState<string | null>(null);
   const [isPreparingExport, setIsPreparingExport] = useState(false);
   const [isCopyingLink, setIsCopyingLink] = useState(false);
@@ -61,10 +62,12 @@ export default function AppPage() {
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
   const [lastErrorRetryAction, setLastErrorRetryAction] = useState<'generation' | 'export' | 'list' | 'none'>('none');
+  const generationAbortRef = useRef<AbortController | null>(null);
 
   // Limpa URL de exportação quando o currículo muda para evitar baixar arquivo errado
   useEffect(() => {
-    setExportUrl(null);
+    setDownloadUrl(null);
+    setShareUrl(null);
     setExportExpiresAt(null);
   }, [resumeId]);
 
@@ -91,9 +94,32 @@ export default function AppPage() {
     }
   }, [user]);
 
-  // Geração automática se houver draft
+  useEffect(() => {
+    return () => {
+      generationAbortRef.current?.abort();
+      generationAbortRef.current = null;
+    };
+  }, []);
+
+  const isRequestCanceled = (error: unknown): boolean => {
+    if (!error || typeof error !== 'object') return false;
+    const maybe = error as { name?: string; code?: string };
+    return maybe.name === 'CanceledError' || maybe.code === 'ERR_CANCELED';
+  };
+
+  const handleCancelGeneration = () => {
+    generationAbortRef.current?.abort();
+    generationAbortRef.current = null;
+    setError(null);
+    setFsmState('NEW_GENERATION');
+  };
+
+  // Geração controlada pela FSM
   const runGeneration = async () => {
     if (fsmState === 'GENERATING' || fsmState === 'ANALYZING') return;
+    generationAbortRef.current?.abort();
+    const controller = new AbortController();
+    generationAbortRef.current = controller;
 
     try {
       setFsmState('GENERATING');
@@ -122,7 +148,7 @@ export default function AppPage() {
           rawText: rawText.trim() || undefined,
           jobDescription: trimmedJob,
           targetLanguage: targetLanguage,
-        });
+        }, { signal: controller.signal });
         currentCandidateId = generated.candidateId;
         currentResumeId = generated.resumeId;
       } else if (candidateId) {
@@ -130,7 +156,7 @@ export default function AppPage() {
           candidateId: candidateId,
           jobDescription: trimmedJob,
           targetLanguage: targetLanguage,
-        });
+        }, { signal: controller.signal });
         currentCandidateId = generated.candidateId;
         currentResumeId = generated.id;
       }
@@ -161,10 +187,17 @@ export default function AppPage() {
       // Forçar scroll para o topo ao terminar
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error: unknown) {
+      if (isRequestCanceled(error)) {
+        return;
+      }
       console.error('[GenerationFlow] Error:', error);
       const uiError = mapApiErrorToUi(error, 'generation');
       setLastErrorRetryAction(uiError.retryAction);
       setError(uiError.message);
+    } finally {
+      if (generationAbortRef.current === controller) {
+        generationAbortRef.current = null;
+      }
     }
   };
 
@@ -210,9 +243,13 @@ export default function AppPage() {
       const exportTemplate = resolveExportTemplate(selectedTemplate);
 
       await resumesService.generatePdf(resumeId, { templateId: exportTemplate });
-      const download = await resumesService.getDownloadUrl(resumeId);
-      
-      setExportUrl(download.url);
+      const [download, share] = await Promise.all([
+        resumesService.getDownloadUrl(resumeId, { disposition: 'attachment' }),
+        resumesService.getDownloadUrl(resumeId, { disposition: 'inline' }),
+      ]);
+
+      setDownloadUrl(download.url);
+      setShareUrl(share.url);
       // Calcula expiração em 15 minutos (900000ms)
       const expiresAt = new Date(Date.now() + 900000).toISOString();
       setExportExpiresAt(expiresAt);
@@ -231,16 +268,16 @@ export default function AppPage() {
     setExportModalOpen(true);
     
     // Se já tiver uma URL válida, não precisa gerar de novo
-    const isUrlValid = exportUrl && exportExpiresAt && new Date(exportExpiresAt).getTime() > Date.now();
+    const isUrlValid = downloadUrl && shareUrl && exportExpiresAt && new Date(exportExpiresAt).getTime() > Date.now();
     if (!isUrlValid) {
       await handlePrepareExportLink();
     }
   };
 
   const handleDownload = () => {
-    if (exportUrl) {
+    if (downloadUrl) {
       const link = document.createElement('a');
-      link.href = exportUrl;
+      link.href = downloadUrl;
       // O nome do arquivo será definido pelo header Content-Disposition do S3
       link.setAttribute('download', ''); 
       document.body.appendChild(link);
@@ -250,11 +287,11 @@ export default function AppPage() {
   };
 
   const handleCopyLink = async () => {
-    if (!exportUrl) return;
+    if (!shareUrl) return;
 
     try {
       setIsCopyingLink(true);
-      await navigator.clipboard.writeText(exportUrl);
+      await navigator.clipboard.writeText(shareUrl);
     } catch (error: unknown) {
       const uiError = mapApiErrorToUi(error, 'export');
       setError(uiError.message);
@@ -272,6 +309,7 @@ export default function AppPage() {
     const bootstrap = async () => {
       // Prioridade 1: Query param determina estado explícito
       const stateParam = searchParams.get('state');
+      const actionParam = searchParams.get('action');
 
       if (stateParam === 'SETTINGS') {
         setFsmState('SETTINGS');
@@ -304,8 +342,15 @@ export default function AppPage() {
       const flowState = useCurriculosFlowStore.getState();
       const hasDraft = flowState.jobDescription.trim() && (flowState.file || flowState.rawText.trim() || flowState.candidateId);
 
-      // Prioridade 1.1: Se clicou em "Gerar", respeita esse estado antes de qualquer fallback de histórico
-      if (stateParam === 'GENERATING') {
+      // Gatilho explícito de geração separado do estado da tela.
+      // `action=generate` existe apenas como fallback de compatibilidade (links externos/legados).
+      // O caminho padrão deve chamar `runGeneration()` diretamente via callback (onGenerate).
+      if (actionParam === 'generate') {
+        // Limpa o action=generate da URL imediatamente para evitar loop de re-renders
+        const newParams = new URLSearchParams(window.location.search);
+        newParams.delete('action');
+        router.replace(`/app?${newParams.toString()}`, { scroll: false });
+
         const canGenerate = hasDraft && (
           flowState.fsmState === 'IDLE_DRAFT' ||
           flowState.fsmState === 'AUTH_PENDING' ||
@@ -324,11 +369,15 @@ export default function AppPage() {
         return;
       }
 
-      // Se tem um rascunho ativo vindo de outro lugar (ex: landing) e o estado permite geração, inicia automaticamente
-      if (hasDraft && (flowState.fsmState === 'IDLE_DRAFT' || flowState.fsmState === 'AUTH_PENDING' || flowState.fsmState === 'BOOTSTRAPPING' || flowState.fsmState === 'ANALYZING')) {
-        void runGeneration();
+      if (stateParam === 'NEW_GENERATION') {
+        setFsmState('NEW_GENERATION');
         return;
       }
+
+      // Possível necessidade futura:
+      // se o produto voltar a suportar "draft antes de auth" e retomada automática pós-login,
+      // implementar regra explícita no store/FSM (ex.: shouldResumeAfterAuth + guards),
+      // nunca por parâmetro de URL para evitar loops e corrida de navegação.
 
       if (stateParam === 'RESUME_LIST') {
         setFsmState('RESUME_LIST');
@@ -370,7 +419,7 @@ export default function AppPage() {
     case 'ANALYZING':
     case 'GENERATING':
     case 'RENDERING':
-      content = <GeneratingState fsmState={fsmState} />;
+      content = <GeneratingState fsmState={fsmState} onCancel={handleCancelGeneration} />;
       break;
 
     case 'REVIEW_MODE':
@@ -395,7 +444,7 @@ export default function AppPage() {
           onBackToList={handleBackToList}
           exportModalOpen={exportModalOpen}
           setExportModalOpen={setExportModalOpen}
-          exportUrl={exportUrl}
+          shareUrl={shareUrl}
           exportExpiresAt={exportExpiresAt}
           isCopyingLink={isCopyingLink}
           onDownload={handleDownload}
@@ -410,7 +459,7 @@ export default function AppPage() {
       break;
 
     case 'NEW_GENERATION':
-      content = <NewGenerationState />;
+      content = <NewGenerationState onGenerate={() => void runGeneration()} />;
       break;
 
     case 'EMPTY_STATE':

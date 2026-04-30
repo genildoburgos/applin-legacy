@@ -19,13 +19,19 @@ export const resumesService = {
     return data;
   },
 
-  generateResume: async (dto: GenerateResumeDto): Promise<Resume> => {
-    const { data } = await api.post<Resume>('/resumes/generate', dto);
+  generateResume: async (
+    dto: GenerateResumeDto,
+    options?: { signal?: AbortSignal },
+  ): Promise<Resume> => {
+    const { data } = await api.post<Resume>('/resumes/generate', dto, {
+      signal: options?.signal,
+    });
     return data;
   },
 
   generateResumeFromFile: async (
     dto: GenerateResumeFromFileDto,
+    options?: { signal?: AbortSignal },
   ): Promise<GenerateResumeFromFileResponse> => {
     const formData = new FormData();
     if (dto.file) formData.append('file', dto.file);
@@ -36,7 +42,9 @@ export const resumesService = {
     try {
       // IMPORTANTE: Não definir Content-Type manualmente para FormData!
       // O Axios/Browser precisa gerar o boundary automaticamente.
-      const { data } = await api.post<GenerateResumeFromFileResponse>('/resumes/generate-from-file', formData);
+      const { data } = await api.post<GenerateResumeFromFileResponse>('/resumes/generate-from-file', formData, {
+        signal: options?.signal,
+      });
       return data;
     } catch (error) {
       console.error('[Frontend] Erro na rota /resumes/generate-from-file:', error);
@@ -61,8 +69,14 @@ export const resumesService = {
     return data;
   },
 
-  getDownloadUrl: async (id: string, expiresInSeconds?: number): Promise<ResumeDownloadUrlResponse> => {
-    const params = expiresInSeconds ? { expiresInSeconds } : undefined;
+  getDownloadUrl: async (
+    id: string,
+    options?: { expiresInSeconds?: number; disposition?: 'inline' | 'attachment' },
+  ): Promise<ResumeDownloadUrlResponse> => {
+    const params = {
+      ...(options?.expiresInSeconds ? { expiresInSeconds: options.expiresInSeconds } : {}),
+      ...(options?.disposition ? { disposition: options.disposition } : {}),
+    };
     const { data } = await api.get<ResumeDownloadUrlResponse>(`/resumes/${id}/download-url`, { params });
     return data;
   },

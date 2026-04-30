@@ -28,7 +28,7 @@ export function EmptyState() {
           variant="brand"
           className="h-14 w-full px-6 font-bold shadow-xl shadow-brand/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
         >
-          <Link href="/app?state=GENERATING">
+          <Link href="/app?state=NEW_GENERATION">
             <PlusCircle className="mr-2 h-5 w-5" />
             Criar meu primeiro currículo
           </Link>

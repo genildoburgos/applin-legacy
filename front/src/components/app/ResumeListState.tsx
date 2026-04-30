@@ -65,7 +65,7 @@ export function ResumeListState() {
           <p className="text-sm text-muted-foreground">Gerencie, edite e exporte suas otimizacoes.</p>
         </div>
         <Button asChild variant="brand" className="group h-12 w-full px-6 shadow-md transition-all hover:shadow-lg sm:w-auto">
-          <Link href="/app?state=GENERATING">
+          <Link href="/app?state=NEW_GENERATION">
             <PlusCircle className="mr-2 h-5 w-5 transition-transform duration-300 group-hover:rotate-90" />
             <span className="font-bold">Novo curriculo</span>
           </Link>

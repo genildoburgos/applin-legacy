@@ -99,7 +99,7 @@ export default function GuidedHeroForm({
                     value={jobDescription}
                     onChange={(e) => onJobDescriptionChange(e.target.value)}
                     placeholder="Cole a descrição da vaga (recomendado copiar tudo)"
-                    className={`scroll-mt-32 min-h-[120px] resize-none border-border bg-background transition-all focus:ring-brand/10 target:ring-2 target:ring-brand ${
+                    className={`scroll-mt-32 h-44 max-h-72 overflow-y-auto [field-sizing:fixed] resize-none border-border bg-background transition-all focus:ring-brand/10 target:ring-2 target:ring-brand ${
                       isJobShort ? 'border-red-500 ring-red-500/20 focus:border-red-500' : 'target:border-brand'
                     }`}
                   />
@@ -156,7 +156,7 @@ export default function GuidedHeroForm({
                     value={rawText}
                     onChange={(e) => onRawTextChange(e.target.value)}
                     placeholder="Cole o texto do seu currículo atual"
-                    className={`min-h-[120px] resize-none border-border bg-background transition-all focus:ring-brand/10 ${
+                    className={`h-44 max-h-72 overflow-y-auto [field-sizing:fixed] resize-none border-border bg-background transition-all focus:ring-brand/10 ${
                       isRawTextShort ? 'border-red-500 ring-red-500/20 focus:border-red-500' : ''
                     }`}
                   />
@@ -246,6 +246,7 @@ export default function GuidedHeroForm({
     </div>
   );
 }
+
 
 
 

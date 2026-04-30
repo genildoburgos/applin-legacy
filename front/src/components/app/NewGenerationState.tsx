@@ -5,20 +5,20 @@ import { motion } from 'framer-motion';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { buildDraftFileMeta } from '@/lib/draftStorage';
-import { 
-  Sparkles, 
-  ClipboardList, 
-  UploadCloud, 
-  Download, 
-  CheckCircle2, 
-  Zap, 
-  FileText, 
+import {
+  Sparkles,
+  ClipboardList,
+  UploadCloud,
+  Download,
+  CheckCircle2,
+  Zap,
+  FileText,
   ShieldCheck,
   Lightbulb
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
-export function NewGenerationState() {
+export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) {
   const router = useRouter();
   const flow = useCurriculosFlowStore();
 
@@ -28,13 +28,21 @@ export function NewGenerationState() {
 
   const startFlow = async () => {
     if (!canSubmit) {
-      flow.setError('Informe a vaga e envie seu currículo em PDF/DOCX ou cole o texto para continuar.');
+      flow.setError('Informe a vaga e envie seu curriculo em PDF/DOCX ou cole o texto para continuar.');
       return;
     }
 
     flow.setError(null);
     flow.persistDraft();
-    router.push('/app?state=GENERATING');
+
+    // Caminho principal: acao disparada pela FSM dona do fluxo (AppPage), sem depender de URL.
+    if (onGenerate) {
+      onGenerate();
+    } else {
+      // Fallback de compatibilidade externa/legada (ex.: links antigos com query action=generate).
+      // Nao usar como caminho normal do app.
+      router.push('/app?state=NEW_GENERATION&action=generate');
+    }
   };
 
   const handleFileChange = async (file: File | null) => {
@@ -62,25 +70,21 @@ export function NewGenerationState() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 mx-auto max-w-7xl px-4 py-6 sm:py-8 lg:px-8">
-      {/* Page Header */}
       <header className="mb-8 lg:mb-12">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand/10 text-brand shadow-sm">
             <Sparkles size={20} />
           </div>
           <div>
-            <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">Novo Currículo</h1>
+            <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">Novo Curriculo</h1>
             <p className="text-sm text-muted-foreground sm:text-base">
-              Use a IA para adaptar seu currículo à vaga e aumentar suas chances.
+              Use a IA para adaptar seu curriculo a vaga e aumentar suas chances.
             </p>
           </div>
         </div>
       </header>
 
-      {/* Main Grid */}
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.75fr)]">
-        
-        {/* Left Column: Form */}
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.75fr)]">
         <div className="space-y-6">
           <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
             <div className="p-1 sm:p-4 md:p-6 lg:p-8">
@@ -103,7 +107,6 @@ export function NewGenerationState() {
             </div>
           </div>
 
-          {/* Error Message */}
           {flow.error ? (
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
@@ -116,76 +119,66 @@ export function NewGenerationState() {
           ) : null}
         </div>
 
-        {/* Right Column: Info Cards */}
-        <aside className="space-y-6">
-          
-          {/* How it works */}
+        <aside className="space-y-4 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-8.5rem)] lg:overflow-y-auto lg:pr-1">
           <InfoCard title="Como funciona" icon={<Zap className="text-brand" size={18} />}>
             <div className="space-y-4">
-              <StepItem 
-                icon={<ClipboardList size={16} />} 
-                title="1. Cole a descrição da vaga"
+              <StepItem
+                icon={<ClipboardList size={16} />}
+                title="1. Cole a descricao da vaga"
                 description="A IA analisa requisitos, responsabilidades e contexto da oportunidade."
               />
-              <StepItem 
-                icon={<UploadCloud size={16} />} 
-                title="2. Envie seu currículo"
-                description="Faça upload do arquivo ou cole o texto do currículo."
+              <StepItem
+                icon={<UploadCloud size={16} />}
+                title="2. Envie seu curriculo"
+                description="Faca upload do arquivo ou cole o texto do curriculo."
               />
-              <StepItem 
-                icon={<Sparkles size={16} />} 
+              <StepItem
+                icon={<Sparkles size={16} />}
                 title="3. IA processa e otimiza"
-                description="O conteúdo é ajustado com foco em aderência, clareza e palavras-chave."
+                description="O conteudo e ajustado com foco em aderencia, clareza e palavras-chave."
               />
-              <StepItem 
-                icon={<Download size={16} />} 
+              <StepItem
+                icon={<Download size={16} />}
                 title="4. Revise e exporte"
-                description="Confira as sugestões e exporte o currículo final em PDF."
+                description="Confira as sugestoes e exporte o curriculo final em PDF."
               />
             </div>
           </InfoCard>
 
-          {/* What IA optimizes */}
-          <InfoCard title="O que a IA vai otimizar" icon={<ShieldCheck className="text-brand" size={18} />}>
-            <ul className="space-y-3">
+          <InfoCard title="O que voce recebe" icon={<ShieldCheck className="text-brand" size={18} />}>
+            <ul className="mb-4 space-y-2.5">
               <CheckItem label="Palavras-chave ATS relevantes" />
-              <CheckItem label="Aderência à vaga e requisitos" />
+              <CheckItem label="Aderencia a vaga e requisitos" />
               <CheckItem label="Clareza, impacto e resultados" />
-              <CheckItem label="Exportação fiel em PDF" />
+              <CheckItem label="Exportacao fiel em PDF" />
             </ul>
-          </InfoCard>
-
-          {/* Benefits */}
-          <InfoCard title="Benefícios" icon={<Sparkles className="text-brand" size={18} />}>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
-              <BenefitItem 
-                title="100% ATS" 
-                subtitle="Otimizado para robôs" 
-                icon={<Zap size={14} />} 
+              <BenefitItem
+                title="100% ATS"
+                subtitle="Otimizado para robos"
+                icon={<Zap size={14} />}
               />
-              <BenefitItem 
-                title="IA Integrada" 
-                subtitle="Análise inteligente" 
-                icon={<Sparkles size={14} />} 
+              <BenefitItem
+                title="IA Integrada"
+                subtitle="Analise inteligente"
+                icon={<Sparkles size={14} />}
               />
-              <BenefitItem 
-                title="PDF Fiel" 
-                subtitle="Preview em tempo real" 
-                icon={<FileText size={14} />} 
+              <BenefitItem
+                title="PDF Fiel"
+                subtitle="Preview em tempo real"
+                icon={<FileText size={14} />}
               />
             </div>
           </InfoCard>
 
-          {/* Tip Card */}
           <div className="rounded-2xl border border-brand/10 bg-brand/5 p-4">
             <div className="flex gap-3">
               <Lightbulb className="mt-0.5 shrink-0 text-brand" size={18} />
               <p className="text-sm leading-relaxed text-foreground/80">
-                <span className="font-bold text-brand">Dica:</span> cole a descrição completa da vaga para melhores resultados.
+                <span className="font-bold text-brand">Dica:</span> cole a descricao completa da vaga para melhores resultados.
               </p>
             </div>
           </div>
-
         </aside>
       </div>
     </div>
@@ -194,8 +187,8 @@ export function NewGenerationState() {
 
 function InfoCard({ title, icon, children }: { title: string; icon: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
-      <div className="mb-5 flex items-center gap-2">
+    <div className="rounded-3xl border border-border bg-card p-5 shadow-sm">
+      <div className="mb-4 flex items-center gap-2">
         <div className="flex h-8 w-8 items-center justify-center rounded-2xl bg-brand/10">
           {icon}
         </div>
@@ -231,7 +224,7 @@ function CheckItem({ label }: { label: string }) {
 
 function BenefitItem({ title, subtitle, icon }: { title: string; subtitle: string; icon: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm">
+    <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm">
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-brand/10 text-brand">
         {icon}
       </div>
@@ -242,4 +235,3 @@ function BenefitItem({ title, subtitle, icon }: { title: string; subtitle: strin
     </div>
   );
 }
-

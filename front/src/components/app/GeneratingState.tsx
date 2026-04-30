@@ -3,14 +3,16 @@
 import ProcessLogAnimation from '@/components/curriculos/ProcessLogAnimation';
 import { CurriculosFlowState } from '@/store/curriculosFlowStore';
 import { motion } from 'framer-motion';
+import { Button } from '@/components/ui/button';
 
 interface GeneratingStateProps {
   fsmState: CurriculosFlowState;
+  onCancel?: () => void;
 }
 
 type AnimationState = 'ANALYZING' | 'GENERATING' | 'RENDERING' | 'ERROR' | 'SUCCESS';
 
-export function GeneratingState({ fsmState }: GeneratingStateProps) {
+export function GeneratingState({ fsmState, onCancel }: GeneratingStateProps) {
   // Mapeamento seguro para os estados da animacao
   const getAnimationState = (): AnimationState => {
     switch (fsmState) {
@@ -37,6 +39,11 @@ export function GeneratingState({ fsmState }: GeneratingStateProps) {
       <ProcessLogAnimation state={getAnimationState()} />
 
       <div className="mt-12 flex flex-col items-center gap-2">
+        {onCancel ? (
+          <Button variant="outline" size="sm" onClick={onCancel}>
+            Cancelar geracao
+          </Button>
+        ) : null}
         <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/50">Powered by Applin Intelligence</p>
       </div>
     </motion.div>
