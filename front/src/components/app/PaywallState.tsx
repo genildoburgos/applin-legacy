@@ -37,7 +37,8 @@ export function PaywallState() {
   const handleCheckout = async (packageId: string) => {
     setIsProcessing(packageId);
     try {
-      const { initPoint } = await billingService.createCheckout(packageId);
+      const returnUrl = `${window.location.pathname}${window.location.search}`;
+      const { initPoint } = await billingService.createCheckout(packageId, returnUrl);
       window.location.href = initPoint;
     } catch (error) {
       console.error('Checkout failed', error);
@@ -181,4 +182,3 @@ export function PaywallState() {
     </div>
   );
 }
-

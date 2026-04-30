@@ -2,8 +2,14 @@ import { api } from '../lib/api';
 import { BillingHistoryResponse, CheckoutResponse } from '../types';
 
 export const billingService = {
-  createCheckout: async (packageId: string): Promise<CheckoutResponse> => {
-    const { data } = await api.post<CheckoutResponse>('/billing/checkout', { packageId });
+  createCheckout: async (
+    packageId: string,
+    returnUrl?: string,
+  ): Promise<CheckoutResponse> => {
+    const { data } = await api.post<CheckoutResponse>('/billing/checkout', {
+      packageId,
+      returnUrl,
+    });
     return data;
   },
 

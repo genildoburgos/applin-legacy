@@ -14,6 +14,7 @@ import {
   InternalServerErrorException,
   Logger,
 } from '@nestjs/common';
+import * as crypto from 'crypto';
 import { MercadoPagoConfig, Payment, Preference } from 'mercadopago';
 
 interface BillingPackageConfig {
@@ -110,38 +111,68 @@ export class BillingService {
     this.mpClient = new MercadoPagoConfig({ accessToken });
   }
 
-  async createCheckoutPreference(userId: string, packageId: string): Promise<{
+  async createCheckoutPreference(
+    userId: string,
+    packageId: string,
+    returnUrl?: string,
+  ): Promise<{
     initPoint: string;
     preferenceId: string;
   }> {
-    this.trace('CHECKOUT_PREFERENCE_START', { userId, packageId });
+    this.trace('CHECKOUT_PREFERENCE_START', { userId, packageId, returnUrl: returnUrl ?? null });
     const pkg = this.resolvePackage(packageId);
     const preference = new Preference(this.mpClient);
-    const returnUrls = this.resolveCheckoutReturnUrls();
+    const returnUrls = this.resolveCheckoutReturnUrls(returnUrl);
+    const autoReturn = this.resolveAutoReturn(returnUrls.success);
     const notificationUrl = this.resolveNotificationUrl();
+    const testPayerEmail = process.env.MERCADO_PAGO_TEST_PAYER_EMAIL?.trim();
+    const preferenceBody = {
+      external_reference: userId,
+      auto_return: autoReturn,
+      back_urls: {
+        success: returnUrls.success,
+        failure: returnUrls.failure,
+        pending: returnUrls.pending,
+      },
+      notification_url: notificationUrl,
+      payer: testPayerEmail
+        ? {
+            email: testPayerEmail,
+          }
+        : undefined,
+      metadata: {
+        packageId,
+        credits: pkg.credits,
+      },
+      items: [
+        {
+          id: packageId,
+          title: pkg.title,
+          unit_price: pkg.price,
+          quantity: 1,
+        },
+      ],
+    };
+    this.logger.log(
+      JSON.stringify({
+        event: 'MERCADO_PAGO_PREFERENCE_BODY_DEBUG',
+        preferenceBody,
+      }),
+    );
 
     let created: Awaited<ReturnType<typeof preference.create>>;
     try {
       created = await preference.create({
-        body: {
-          external_reference: userId,
-          auto_return: returnUrls.success.includes('localhost') ? undefined : 'approved',
-          back_urls: returnUrls,
-          notification_url: notificationUrl,
-          metadata: {
-            packageId,
-            credits: pkg.credits,
-          },
-          items: [
-            {
-              id: packageId,
-              title: pkg.title,
-              unit_price: pkg.price,
-              quantity: 1,
-            },
-          ],
-        },
+        body: preferenceBody,
       });
+      this.logger.log(
+        JSON.stringify({
+          event: 'MERCADO_PAGO_PREFERENCE_CREATED_DEBUG',
+          preferenceId: created.id,
+          initPoint: created.init_point,
+          sandboxInitPoint: created.sandbox_init_point,
+        }),
+      );
       this.trace('CHECKOUT_PREFERENCE_CREATED', {
         userId,
         packageId,
@@ -224,14 +255,62 @@ export class BillingService {
     };
   }
 
-  private resolveCheckoutReturnUrls(): CheckoutReturnUrls {
+  private sanitizeReturnPath(returnUrl?: string): string | undefined {
+    if (!returnUrl) {
+      return undefined;
+    }
+    if (!returnUrl.startsWith('/')) {
+      return undefined;
+    }
+    if (returnUrl.startsWith('//')) {
+      return undefined;
+    }
+    return returnUrl;
+  }
+
+  private resolveAutoReturn(successUrl: string): 'approved' | undefined {
+    const mode = process.env.BILLING_AUTO_RETURN?.trim().toLowerCase();
+    if (mode === 'disabled' || mode === 'off' || mode === 'false') {
+      return undefined;
+    }
+    if (mode === 'approved' || mode === 'force') {
+      return 'approved';
+    }
+
+    try {
+      const parsed = new URL(successUrl);
+      const host = parsed.hostname.toLowerCase();
+      const isLocalhost =
+        host === 'localhost' ||
+        host === '127.0.0.1' ||
+        host === '::1';
+
+      return isLocalhost ? undefined : 'approved';
+    } catch {
+      return undefined;
+    }
+  }
+
+  shouldSkipWebhookSignatureValidation(): boolean {
+    const skipSignatureRaw =
+      process.env.BILLING_WEBHOOK_SKIP_SIGNATURE?.trim().toLowerCase() ?? '';
+    return (
+      process.env.NODE_ENV !== 'production' &&
+      (skipSignatureRaw === '1' ||
+        skipSignatureRaw === 'true' ||
+        skipSignatureRaw === 'yes')
+    );
+  }
+
+  private resolveCheckoutReturnUrls(returnUrl?: string): CheckoutReturnUrls {
     const frontendBaseUrl =
       process.env.FRONTEND_URL ??
       process.env.GOOGLE_AUTH_SUCCESS_REDIRECT_URL ??
       'http://localhost:3001';
+    const safeReturnPath = this.sanitizeReturnPath(returnUrl);
 
     return {
-      success: new URL('/planos/sucesso', frontendBaseUrl).toString(),
+      success: new URL(safeReturnPath ?? '/planos/sucesso', frontendBaseUrl).toString(),
       failure: new URL('/planos/falha', frontendBaseUrl).toString(),
       pending: new URL('/planos/pendente', frontendBaseUrl).toString(),
     };
@@ -241,7 +320,7 @@ export class BillingService {
     const explicitWebhookUrl = process.env.BILLING_WEBHOOK_URL;
 
     if (explicitWebhookUrl) {
-      return this.appendWebhookSecret(explicitWebhookUrl);
+      return explicitWebhookUrl;
     }
 
     const backendBaseUrl =
@@ -250,23 +329,47 @@ export class BillingService {
       return undefined;
     }
 
-    return this.appendWebhookSecret(
-      new URL('/billing/webhook', backendBaseUrl).toString(),
-    );
+    return new URL('/billing/webhook', backendBaseUrl).toString();
   }
 
-  private appendWebhookSecret(url: string): string {
+  validateMercadoPagoWebhookSignature(input: {
+    xSignature?: string;
+    xRequestId?: string;
+    dataId?: string;
+  }): boolean {
     const secret = process.env.BILLING_WEBHOOK_SECRET?.trim();
     if (!secret) {
-      return url;
+      this.logger.error('BILLING_WEBHOOK_SECRET is not configured');
+      return false;
     }
-    try {
-      const parsedUrl = new URL(url);
-      parsedUrl.searchParams.set('secret', secret);
-      return parsedUrl.toString();
-    } catch {
-      return url;
+
+    if (!input.xSignature || !input.xRequestId || !input.dataId) {
+      return false;
     }
+
+    const parts = input.xSignature.split(',').map((part) => part.trim());
+    const ts = parts.find((part) => part.startsWith('ts='))?.replace('ts=', '');
+    const v1 = parts.find((part) => part.startsWith('v1='))?.replace('v1=', '');
+    if (!ts || !v1) {
+      return false;
+    }
+
+    const normalizedDataId = input.dataId.toLowerCase();
+    const manifest = `id:${normalizedDataId};request-id:${input.xRequestId};ts:${ts};`;
+    const generatedSignature = crypto
+      .createHmac('sha256', secret)
+      .update(manifest)
+      .digest('hex');
+
+    if (!/^[a-fA-F0-9]+$/.test(v1) || v1.length % 2 !== 0) {
+      return false;
+    }
+    const expectedBuffer = Buffer.from(v1, 'hex');
+    const generatedBuffer = Buffer.from(generatedSignature, 'hex');
+    if (expectedBuffer.length !== generatedBuffer.length) {
+      return false;
+    }
+    return crypto.timingSafeEqual(expectedBuffer, generatedBuffer);
   }
 
   async handleWebhookNotification(payload: {
@@ -310,6 +413,20 @@ export class BillingService {
           error: serializedError,
         }),
       );
+      const normalizedError = serializedError.toLowerCase();
+      const isPaymentNotFound =
+        normalizedError.includes('payment not found') ||
+        normalizedError.includes('"status":404') ||
+        normalizedError.includes('"error":"not_found"');
+
+      if (isPaymentNotFound) {
+        this.trace('BILLING_WEBHOOK_PAYMENT_NOT_FOUND', {
+          requestId: payload.requestId,
+          paymentId: payload.data.id,
+        });
+        return { received: true, credited: false };
+      }
+
       this.trace('BILLING_WEBHOOK_PAYMENT_FETCH_FAILED', {
         requestId: payload.requestId,
         paymentId: payload.data.id,

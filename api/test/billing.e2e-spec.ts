@@ -32,10 +32,12 @@ describe('BillingController (e2e)', () => {
   const billingServiceMock = {
     createCheckoutPreference: jest.fn(),
     handleWebhookNotification: jest.fn(),
+    validateMercadoPagoWebhookSignature: jest.fn(),
   };
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    billingServiceMock.validateMercadoPagoWebhookSignature.mockReturnValue(true);
 
     const moduleBuilder = Test.createTestingModule({
       controllers: [BillingController],
@@ -75,6 +77,7 @@ describe('BillingController (e2e)', () => {
     expect(billingServiceMock.createCheckoutPreference).toHaveBeenCalledWith(
       'user-e2e-billing',
       'pack_essential',
+      undefined,
     );
   });
 
@@ -86,6 +89,8 @@ describe('BillingController (e2e)', () => {
 
     const response = await request(app.getHttpServer())
       .post('/billing/webhook')
+      .set('x-signature', 'ts=1742505638683,v1=test')
+      .set('x-request-id', 'req-1')
       .send({ type: 'payment', data: { id: '12345' } })
       .expect(200);
 
@@ -109,6 +114,8 @@ describe('BillingController (e2e)', () => {
 
     const response = await request(app.getHttpServer())
       .post('/billing/webhook?topic=payment&id=98765')
+      .set('x-signature', 'ts=1742505638683,v1=test')
+      .set('x-request-id', 'req-2')
       .send({})
       .expect(200);
 
@@ -132,6 +139,8 @@ describe('BillingController (e2e)', () => {
 
     const response = await request(app.getHttpServer())
       .post('/billing/webhook?type=payment&id=123')
+      .set('x-signature', 'ts=1742505638683,v1=test')
+      .set('x-request-id', 'req-3')
       .expect(200);
 
     expect(response.body).toEqual({
@@ -154,6 +163,8 @@ describe('BillingController (e2e)', () => {
 
     const response = await request(app.getHttpServer())
       .post('/billing/webhook?type=payment&data.id=456')
+      .set('x-signature', 'ts=1742505638683,v1=test')
+      .set('x-request-id', 'req-4')
       .expect(200);
 
     expect(response.body).toEqual({
@@ -166,5 +177,17 @@ describe('BillingController (e2e)', () => {
         data: { id: '456' },
       }),
     );
+  });
+
+  it('POST /billing/webhook retorna 401 com assinatura inválida', async () => {
+    billingServiceMock.validateMercadoPagoWebhookSignature.mockReturnValue(false);
+
+    await request(app.getHttpServer())
+      .post('/billing/webhook?type=payment&id=999')
+      .set('x-signature', 'ts=1742505638683,v1=bad')
+      .set('x-request-id', 'req-invalid')
+      .expect(401);
+
+    expect(billingServiceMock.handleWebhookNotification).not.toHaveBeenCalled();
   });
 });

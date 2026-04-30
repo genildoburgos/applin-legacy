@@ -7,6 +7,7 @@ import {
 } from '@aws-sdk/lib-dynamodb';
 import { InternalServerErrorException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import * as crypto from 'crypto';
 import { BillingService } from '../billing.service';
 
 const preferenceCreateMock = jest.fn();
@@ -42,6 +43,10 @@ describe('BillingService', () => {
     process.env.TABLE_TRANSACTIONS_USER_CREATED_AT_INDEX = 'UserIdCreatedAtIndex';
     process.env.FRONTEND_URL = 'http://localhost:3001';
     process.env.BILLING_WEBHOOK_SECRET = 'test-webhook-secret';
+    process.env.NODE_ENV = 'test';
+    delete process.env.BILLING_WEBHOOK_SKIP_SIGNATURE;
+    delete process.env.BILLING_AUTO_RETURN;
+    delete process.env.MERCADO_PAGO_TEST_PAYER_EMAIL;
     process.env.BILLING_PACKAGES_JSON = JSON.stringify({
       pack_popular: {
         title: '3 Currículos Otimizados',
@@ -68,6 +73,7 @@ describe('BillingService', () => {
     preferenceCreateMock.mockResolvedValue({
       id: 'pref-123',
       init_point: 'https://mp.test/checkout',
+      sandbox_init_point: 'https://sandbox.mp.test/checkout',
     });
 
     const result = await service.createCheckoutPreference('user-1', 'pack_popular');
@@ -88,6 +94,24 @@ describe('BillingService', () => {
     expect(result).toEqual({
       initPoint: 'https://mp.test/checkout',
       preferenceId: 'pref-123',
+    });
+  });
+
+  it('envia payer.email quando MERCADO_PAGO_TEST_PAYER_EMAIL está definido', async () => {
+    process.env.MERCADO_PAGO_TEST_PAYER_EMAIL = 'comprador.teste@example.com';
+    preferenceCreateMock.mockResolvedValue({
+      id: 'pref-test-payer',
+      init_point: 'https://mp.test/checkout-test-payer',
+    });
+
+    await service.createCheckoutPreference('user-1', 'pack_popular');
+
+    expect(preferenceCreateMock).toHaveBeenCalledWith({
+      body: expect.objectContaining({
+        payer: {
+          email: 'comprador.teste@example.com',
+        },
+      }),
     });
   });
 
@@ -134,7 +158,7 @@ describe('BillingService', () => {
     expect(preferenceCreateMock).toHaveBeenCalledWith({
       body: expect.objectContaining({
         notification_url:
-          'https://api.applin.com.br/billing/webhook?secret=test-webhook-secret',
+          'https://api.applin.com.br/billing/webhook',
       }),
     });
 
@@ -145,6 +169,89 @@ describe('BillingService', () => {
     await expect(
       service.createCheckoutPreference('user-1', 'invalid_pkg'),
     ).rejects.toThrow('packageId inválido');
+  });
+
+  it('usa returnUrl interno como destino de sucesso', async () => {
+    preferenceCreateMock.mockResolvedValue({
+      id: 'pref-return-url',
+      init_point: 'https://mp.test/checkout-return-url',
+    });
+
+    await service.createCheckoutPreference('user-1', 'pack_popular', '/app?state=PAYWALL');
+
+    expect(preferenceCreateMock).toHaveBeenCalledWith({
+      body: expect.objectContaining({
+        back_urls: {
+          success: 'http://localhost:3001/app?state=PAYWALL',
+          failure: 'http://localhost:3001/planos/falha',
+          pending: 'http://localhost:3001/planos/pendente',
+        },
+      }),
+    });
+  });
+
+  it('ignora returnUrl absoluto e usa fallback seguro', async () => {
+    preferenceCreateMock.mockResolvedValue({
+      id: 'pref-return-url-fallback',
+      init_point: 'https://mp.test/checkout-return-url-fallback',
+    });
+
+    await service.createCheckoutPreference('user-1', 'pack_popular', 'https://evil.com/phish');
+
+    expect(preferenceCreateMock).toHaveBeenCalledWith({
+      body: expect.objectContaining({
+        back_urls: {
+          success: 'http://localhost:3001/planos/sucesso',
+          failure: 'http://localhost:3001/planos/falha',
+          pending: 'http://localhost:3001/planos/pendente',
+        },
+      }),
+    });
+  });
+
+  it('mantém auto_return aprovado fora de localhost', async () => {
+    process.env.FRONTEND_URL = 'https://app.applin.com.br';
+    preferenceCreateMock.mockResolvedValue({
+      id: 'pref-prod-auto-return',
+      init_point: 'https://mp.test/checkout-prod',
+    });
+
+    await service.createCheckoutPreference('user-1', 'pack_popular', '/app');
+
+    expect(preferenceCreateMock).toHaveBeenCalledWith({
+      body: expect.objectContaining({
+        auto_return: 'approved',
+        back_urls: {
+          success: 'https://app.applin.com.br/app',
+          failure: 'https://app.applin.com.br/planos/falha',
+          pending: 'https://app.applin.com.br/planos/pendente',
+        },
+      }),
+    });
+  });
+
+  it('permite forçar auto_return aprovado por env', async () => {
+    process.env.BILLING_AUTO_RETURN = 'approved';
+    preferenceCreateMock.mockResolvedValue({
+      id: 'pref-force-auto-return',
+      init_point: 'https://mp.test/checkout-force',
+    });
+
+    await service.createCheckoutPreference('user-1', 'pack_popular');
+
+    expect(preferenceCreateMock).toHaveBeenCalledWith({
+      body: expect.objectContaining({
+        auto_return: 'approved',
+      }),
+    });
+    delete process.env.BILLING_AUTO_RETURN;
+  });
+
+  it('permite ignorar validação de assinatura em ambiente não produção por env', () => {
+    process.env.NODE_ENV = 'development';
+    process.env.BILLING_WEBHOOK_SKIP_SIGNATURE = 'true';
+
+    expect(service.shouldSkipWebhookSignatureValidation()).toBe(true);
   });
 
   it('webhook ignora evento que não é payment', async () => {
@@ -220,6 +327,20 @@ describe('BillingService', () => {
         requestId: 'req-fetch-fail',
       }),
     ).rejects.toBeInstanceOf(InternalServerErrorException);
+  });
+
+  it('retorna received sem crédito quando payment não existe (simulação MP)', async () => {
+    paymentGetMock.mockRejectedValueOnce(
+      new Error('Payment not found {"status":404,"error":"not_found"}'),
+    );
+
+    const result = await service.handleWebhookNotification({
+      type: 'payment',
+      data: { id: '123456' },
+      requestId: 'req-sim-1',
+    });
+
+    expect(result).toEqual({ received: true, credited: false });
   });
 
   it('lança erro 500 quando falha ao aplicar créditos no banco', async () => {
@@ -386,8 +507,34 @@ describe('BillingService', () => {
       ).toString('base64url'),
     );
   });
+
+  it('valida assinatura do webhook Mercado Pago com x-signature', async () => {
+    const secret = process.env.BILLING_WEBHOOK_SECRET as string;
+    const xRequestId = 'req-123';
+    const dataId = 'PAY-123';
+    const ts = '1742505638683';
+    const manifest = `id:${dataId.toLowerCase()};request-id:${xRequestId};ts:${ts};`;
+    const v1 = crypto
+      .createHmac('sha256', secret)
+      .update(manifest)
+      .digest('hex');
+
+    const isValid = service.validateMercadoPagoWebhookSignature({
+      xSignature: `ts=${ts},v1=${v1}`,
+      xRequestId,
+      dataId,
+    });
+
+    expect(isValid).toBe(true);
+  });
+
+  it('rejeita assinatura inválida do webhook Mercado Pago', async () => {
+    const isValid = service.validateMercadoPagoWebhookSignature({
+      xSignature: 'ts=1742505638683,v1=abcdef',
+      xRequestId: 'req-123',
+      dataId: 'pay-123',
+    });
+
+    expect(isValid).toBe(false);
+  });
 });
-
-
-
-
