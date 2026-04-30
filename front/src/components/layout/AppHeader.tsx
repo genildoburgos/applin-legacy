@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/authStore';
-import { Coins, Clock, LogOut, Menu } from 'lucide-react';
+import { Coins, LogOut, Menu, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Logo } from '@/components/brand/Logo';
@@ -12,25 +12,8 @@ import { AppNavigationLinks } from '@/components/layout/AppSidebar';
 export function AppHeader() {
   const user = useAuthStore((s) => s.user);
   const credits = useAuthStore((s) => s.credits);
-  const creditsExpiry = useAuthStore((s) => s.creditsExpiry);
   const logout = useAuthStore((s) => s.logout);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  const getExpiryInfo = () => {
-    if (!creditsExpiry) return null;
-    const expiryDate = new Date(creditsExpiry);
-    if (Number.isNaN(expiryDate.getTime())) return null;
-    const now = new Date();
-    const diffTime = expiryDate.getTime() - now.getTime();
-    const msPerDay = 1000 * 60 * 60 * 24;
-    const diffDays = Math.ceil(diffTime / msPerDay);
-
-    if (diffDays <= 0) return { label: 'Expirado', isUrgent: true };
-    if (diffTime < 3 * msPerDay) return { label: `${diffDays}d`, isUrgent: true };
-    return { label: `${diffDays}d`, isUrgent: false };
-  };
-
-  const expiryInfo = getExpiryInfo();
 
   return (
     <header className="flex h-16 items-center justify-between gap-3 border-b border-border bg-background px-4 sm:px-6">
@@ -80,26 +63,25 @@ export function AppHeader() {
       </div>
 
       <div className="flex items-center gap-2 sm:gap-4">
-        <div className="flex items-center gap-2 text-xs font-medium sm:gap-3 sm:text-sm">
-          <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 text-xs font-bold sm:text-sm">
             <Coins size={16} className="text-brand" />
-            <span className="whitespace-nowrap">
+            <span className="whitespace-nowrap text-foreground">
               {credits} {credits === 1 ? 'credito' : 'creditos'}
             </span>
           </div>
 
-          {expiryInfo && (
-            <div
-              className={`flex items-center gap-1 rounded-full border px-2 py-0.5 ${
-                expiryInfo.isUrgent
-                  ? 'border-amber-500/20 bg-amber-500/10 text-amber-600'
-                  : 'border-border bg-muted text-muted-foreground'
-              }`}
+          <Link href="/app?state=PAYWALL">
+            <Button 
+              size="sm" 
+              variant="outline" 
+              className="h-7 w-7 rounded-full p-0 border-brand/20 bg-brand/5 text-brand hover:bg-brand hover:text-white transition-all shadow-sm"
+              aria-label="Adquirir mais créditos"
+              title="Adquirir creditos"
             >
-              <Clock size={12} />
-              <span className="text-[10px] font-bold uppercase">{expiryInfo.label}</span>
-            </div>
-          )}
+              <Plus size={14} strokeWidth={3} />
+            </Button>
+          </Link>
         </div>
       </div>
     </header>

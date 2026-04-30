@@ -56,12 +56,12 @@ export const faqQuestions: FAQItem[] = [
   {
     question: "Os créditos expiram?",
     answer:
-      "Sim. O credito gratuito de boas-vindas expira em 7 dias. Creditos comprados possuem validade de 30 dias.",
+      "O credito gratuito de boas-vindas expira em 7 dias. Creditos comprados sao permanentes.",
   },
   {
     question: "Posso comprar créditos avulsos?",
     answer:
-      "Sim. Os creditos comprados ficam vinculados a sua conta e podem ser usados por 30 dias para exportacoes conforme as regras do produto.",
+      "Sim. Os creditos comprados ficam vinculados a sua conta e podem ser usados sem prazo de expiracao.",
   },
   {
     question: "Como funciona o pagamento?",
@@ -99,3 +99,4 @@ export const faqQuestions: FAQItem[] = [
       "Não. O Applin melhora apresentação, clareza e aderência do currículo à vaga, mas a decisão depende do processo seletivo, mercado e critérios da empresa.",
   },
 ];
+

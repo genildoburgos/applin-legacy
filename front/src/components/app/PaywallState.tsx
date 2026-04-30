@@ -10,6 +10,7 @@ import { CheckCircle, Coins, Loader2, Zap, ArrowRight, ShieldCheck } from 'lucid
 import { AppConfigResponse } from '@/types';
 import { motion } from 'framer-motion';
 import { toast } from '@/store/toastStore';
+import { BillingHistory } from './BillingHistory';
 
 export function PaywallState() {
   const credits = useAuthStore((s) => s.credits);
@@ -141,11 +142,11 @@ export function PaywallState() {
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
-                    <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">Validade de 30 dias</span>
+                    <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">Download ilimitado do PDF</span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
-                    <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">Download ilimitado do PDF</span>
+                    <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">Acesso a todos os modelos</span>
                   </li>
                 </ul>
 
@@ -172,7 +173,12 @@ export function PaywallState() {
         })}
       </div>
 
-      {/* 4. Rodapé Limpo */}
+      {/* 4. Histórico de Billing */}
+      <div className="pt-8 border-t border-border">
+        <BillingHistory />
+      </div>
+
+      {/* 5. Rodapé Limpo */}
       <div className="flex flex-col items-center gap-3 pt-8 border-t border-border">
         <div className="flex items-center gap-2 text-muted-foreground/60 text-[11px] font-medium tracking-wide">
           <ShieldCheck size={16} className="text-brand/60" />
@@ -182,4 +188,3 @@ export function PaywallState() {
     </div>
   );
 }
-

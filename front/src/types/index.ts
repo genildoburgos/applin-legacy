@@ -76,6 +76,7 @@ export interface PublicUser {
 export interface CreditsResponse {
   credits: number;
   creditsExpiry?: string;
+  isPaidUser?: boolean;
 }
 
 export interface RegisterUserDto {

@@ -19,13 +19,8 @@ import { NewGenerationState } from '@/components/app/NewGenerationState';
 import { WelcomeModal } from '@/components/app/WelcomeModal';
 import { FlowStepper } from '@/components/app/Stepper';
 
-function hasActiveCredits(credits: number, creditsExpiry: string | null): boolean {
-  if (credits <= 0) return false;
-  if (!creditsExpiry) return true;
-
-  const expiryDate = new Date(creditsExpiry);
-  if (Number.isNaN(expiryDate.getTime())) return true;
-  return expiryDate.getTime() >= Date.now();
+function hasActiveCredits(credits: number): boolean {
+  return credits > 0;
 }
 
 export default function AppPage() {
@@ -92,7 +87,7 @@ export default function AppPage() {
       // 1. Validar se tem créditos antes de começar
       await fetchCredits();
       const authState = useAuthStore.getState();
-      if (!hasActiveCredits(authState.credits, authState.creditsExpiry)) {
+      if (!hasActiveCredits(authState.credits)) {
         setFsmState('PAYWALL');
         return;
       }
@@ -195,7 +190,7 @@ export default function AppPage() {
       await flushInlineEdits();
       await fetchCredits();
       const authState = useAuthStore.getState();
-      if (!hasActiveCredits(authState.credits, authState.creditsExpiry)) {
+      if (!hasActiveCredits(authState.credits)) {
         setFsmState('PAYWALL');
         return;
       }
