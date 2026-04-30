@@ -111,24 +111,24 @@ export class MailService {
 
   async sendWelcomeEmail(input: WelcomeTemplateInput): Promise<void> {
     const safeName = input.nome?.trim();
-    const greeting = safeName ? `Ola, ${safeName}.` : 'Ola.';
+    const greeting = safeName ? `Olá, ${safeName}.` : 'Olá.';
 
     await this.sendEmail({
       to: input.to,
-      subject: 'Bem-vindo(a) a Applin: seu credito gratuito ja esta ativo',
+      subject: 'Bem-vindo(a) à Applin: seu crédito gratuito já está ativo',
       html: `
         <p>${greeting}</p>
-        <p>Seu e-mail foi confirmado e sua conta Applin esta pronta para uso.</p>
-        <p><strong>Voce recebeu 1 credito gratuito de boas-vindas, valido por 7 dias.</strong></p>
-        <p>Como funciona: <strong>1 credito = 1 curriculo otimizado</strong> para uma vaga especifica.</p>
-        <p>Dica: use esse credito na vaga que voce mais quer disputar e veja a diferenca no posicionamento do seu curriculo.</p>
+        <p>Seu e-mail foi confirmado e sua conta Applin está pronta para uso.</p>
+        <p><strong>Você recebeu 1 crédito gratuito de boas-vindas, válido por 7 dias.</strong></p>
+        <p>Como funciona: <strong>1 crédito = 1 currículo otimizado</strong> para uma vaga específica.</p>
+        <p>Dica: use esse crédito na vaga que você mais quer disputar e veja a diferença no posicionamento do seu currículo.</p>
       `,
       text:
         `${greeting} ` +
-        'Seu e-mail foi confirmado e sua conta Applin esta pronta para uso. ' +
-        'Voce recebeu 1 credito gratuito de boas-vindas, valido por 7 dias. ' +
-        'Como funciona: 1 credito = 1 curriculo otimizado para uma vaga especifica. ' +
-        'Use esse credito na vaga que voce mais quer disputar e veja a diferenca.',
+        'Seu e-mail foi confirmado e sua conta Applin está pronta para uso. ' +
+        'Você recebeu 1 crédito gratuito de boas-vindas, válido por 7 dias. ' +
+        'Como funciona: 1 crédito = 1 currículo otimizado para uma vaga específica. ' +
+        'Use esse crédito na vaga que você mais quer disputar e veja a diferença.',
     });
   }
 }
