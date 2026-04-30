@@ -62,6 +62,12 @@ export default function AppPage() {
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
   const [lastErrorRetryAction, setLastErrorRetryAction] = useState<'generation' | 'export' | 'list' | 'none'>('none');
 
+  // Limpa URL de exportação quando o currículo muda para evitar baixar arquivo errado
+  useEffect(() => {
+    setExportUrl(null);
+    setExportExpiresAt(null);
+  }, [resumeId]);
+
   // Auto-save: Dispara 5s após a última edição no modal
   useEffect(() => {
     if (Object.keys(inlineEdits).length === 0 || !resumeId) return;
@@ -233,7 +239,13 @@ export default function AppPage() {
 
   const handleDownload = () => {
     if (exportUrl) {
-      window.open(exportUrl, '_blank', 'noopener,noreferrer');
+      const link = document.createElement('a');
+      link.href = exportUrl;
+      // O nome do arquivo será definido pelo header Content-Disposition do S3
+      link.setAttribute('download', ''); 
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     }
   };
 

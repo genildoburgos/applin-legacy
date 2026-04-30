@@ -1,9 +1,9 @@
-﻿'use client';
+'use client';
 
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { X, Copy, Download, Loader2, Check, RefreshCw } from 'lucide-react';
+import { X, Copy, Download, Loader2, Check, RefreshCw, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import ResumePreviewCanvas from './ResumePreviewCanvas';
 
@@ -40,11 +40,8 @@ export default function ExportResumeModal({
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    if (!open) {
-      return;
-    }
+    if (!open) return;
     const interval = setInterval(() => setNow(Date.now()), 10000);
-
     return () => clearInterval(interval);
   }, [open]);
 
@@ -58,102 +55,115 @@ export default function ExportResumeModal({
 
   return (
     <Dialog open={open} onOpenChange={(value) => !value && onClose()}>
-      <DialogContent className="max-w-[90vw] overflow-hidden rounded-3xl border-none bg-zinc-950/95 p-0 shadow-2xl backdrop-blur-xl sm:max-w-[600px]">
-        <div className="flex items-center justify-between p-6 pb-2">
-          <h2 className="max-w-[80%] text-xl font-bold leading-tight tracking-tight text-white md:text-2xl">
-            Curriculo inteligente com IA para vaga
-          </h2>
+      <DialogContent className="max-w-[95vw] overflow-hidden rounded-2xl border-border bg-background p-0 shadow-2xl sm:max-w-[500px]">
+        {/* Header */}
+        <div className="flex items-center justify-between border-b px-6 py-4">
+          <div className="flex items-center gap-2">
+            <div className="rounded-full bg-brand/10 p-2 text-brand">
+              <FileText className="h-5 w-5" />
+            </div>
+            <h2 className="text-lg font-bold tracking-tight text-foreground">
+              Exportar Currículo
+            </h2>
+          </div>
           <Button
             variant="ghost"
             size="icon"
             onClick={onClose}
-            className="rounded-full text-zinc-400 hover:bg-white/10 hover:text-white"
-            aria-label="Fechar modal de exportacao"
+            className="h-8 w-8 rounded-full text-muted-foreground hover:bg-accent"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </Button>
         </div>
 
-        <div className="flex flex-col items-center gap-8 px-6 py-4">
-          <div className="group relative aspect-[1/1.2] max-h-[400px] w-full overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-inner">
+        <div className="flex flex-col items-center gap-6 p-6">
+          {/* Preview Container - Simplified */}
+          <div className="relative aspect-[1/1.4] w-full max-w-[280px] overflow-hidden rounded-xl border border-border bg-muted/30 shadow-sm">
             {isPreparing ? (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-zinc-900/50 backdrop-blur-sm">
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background/60 backdrop-blur-[2px]">
                 <Loader2 className="h-8 w-8 animate-spin text-brand" />
-                <p className="text-sm font-medium text-zinc-300">Preparando seu curriculo...</p>
+                <p className="text-xs font-medium text-muted-foreground">Preparando PDF...</p>
               </div>
             ) : isExpired ? (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-zinc-900/80 p-6 text-center backdrop-blur-sm">
-                <div className="rounded-full border border-amber-500/20 bg-amber-500/10 p-3">
-                  <RefreshCw className="h-6 w-6 text-amber-500" />
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-background/90 p-6 text-center">
+                <div className="rounded-full bg-amber-500/10 p-3">
+                  <RefreshCw className="h-5 w-5 text-amber-500" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-lg font-semibold text-white">O link expirou</p>
-                  <p className="text-sm text-zinc-400">
-                    Para garantir a seguranca dos seus dados, os links de download expiram em 15 minutos.
+                  <p className="text-sm font-semibold text-foreground">Link expirado</p>
+                  <p className="text-[10px] leading-relaxed text-muted-foreground">
+                    Os links de download expiram em 15 minutos por segurança.
                   </p>
                 </div>
                 <Button
+                  size="sm"
                   onClick={onRegenerate}
-                  className="bg-brand text-brand-foreground hover:opacity-90"
-                  aria-label="Regenerar link de download"
+                  className="mt-2 bg-brand text-brand-foreground hover:opacity-90"
                 >
                   Gerar novo link
                 </Button>
               </div>
             ) : null}
 
+            {/* Static Preview Overlay to prevent interaction */}
+            <div className="absolute inset-0 z-[5]" />
+
             <div
               className={cn(
-                'h-full w-full transition-all duration-500',
-                isPreparing || isExpired ? 'scale-95 opacity-50 blur-sm' : 'scale-[1.02] group-hover:scale-100',
+                'h-full w-full transition-opacity duration-300',
+                (isPreparing || isExpired) ? 'opacity-20 grayscale' : 'opacity-100'
               )}
             >
-              <div className="h-[200%] w-[200%] origin-top-left scale-[0.5]">
-                <ResumePreviewCanvas
-                  resumeId={resumeId}
-                  resumeData={previewData}
-                  selectedTemplate={selectedTemplate}
-                  onEdit={() => {}}
-                />
-              </div>
+                <div className="pointer-events-none h-full w-full overflow-hidden">
+                    <div className="h-[400%] w-[400%] origin-top-left scale-[0.25]">
+                        <ResumePreviewCanvas
+                            resumeId={resumeId}
+                            resumeData={previewData}
+                            selectedTemplate={selectedTemplate}
+                            onEdit={() => {}}
+                        />
+                    </div>
+                </div>
             </div>
           </div>
 
-          <div className="mb-4 grid w-full max-w-[400px] grid-cols-2 gap-4">
+          {/* Action Buttons */}
+          <div className="grid w-full grid-cols-2 gap-4">
             <button
               onClick={handleCopy}
               disabled={isPreparing || isExpired || !exportUrl || isCopying}
-              className="group flex flex-col items-center gap-3 rounded-3xl border border-white/10 bg-white/5 p-4 transition-all hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
-              aria-label="Copiar link de download"
+              className="group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-4 transition-all hover:bg-accent hover:border-brand/30 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <div className="rounded-full bg-zinc-800 p-4 transition-colors group-hover:bg-brand group-hover:text-brand-foreground">
+              <div className="rounded-full bg-secondary p-3 transition-colors group-hover:bg-brand group-hover:text-brand-foreground">
                 {isCopying ? (
-                  <Loader2 className="h-6 w-6 animate-spin text-white group-hover:text-brand-foreground" />
+                  <Loader2 className="h-5 w-5 animate-spin" />
                 ) : isCopied ? (
-                  <Check className="h-6 w-6" />
+                  <Check className="h-5 w-5" />
                 ) : (
-                  <Copy className="h-6 w-6 text-white group-hover:text-brand-foreground" />
+                  <Copy className="h-5 w-5" />
                 )}
               </div>
-              <span className="text-sm font-semibold text-zinc-300 group-hover:text-white">Copiar link</span>
+              <span className="text-xs font-semibold text-foreground">Copiar link</span>
             </button>
 
             <button
               onClick={onDownload}
               disabled={isPreparing || isExpired || !exportUrl}
-              className="group flex flex-col items-center gap-3 rounded-3xl border border-white/10 bg-white/5 p-4 transition-all hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
-              aria-label="Baixar PDF"
+              className="group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-4 transition-all hover:bg-accent hover:border-brand/30 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <div className="rounded-full bg-zinc-800 p-4 transition-colors group-hover:bg-brand group-hover:text-brand-foreground">
-                <Download className="h-6 w-6 text-white group-hover:text-brand-foreground" />
+              <div className="rounded-full bg-secondary p-3 transition-colors group-hover:bg-brand group-hover:text-brand-foreground">
+                <Download className="h-5 w-5" />
               </div>
-              <span className="text-sm font-semibold text-zinc-300 group-hover:text-white">Baixar PDF</span>
+              <span className="text-xs font-semibold text-foreground">Baixar PDF</span>
             </button>
           </div>
 
-          <p className="max-w-[300px] text-center text-xs leading-relaxed text-zinc-500">
-            O link de download e valido por 15 minutos por questoes de seguranca.
-          </p>
+          <div className="flex items-center gap-2 rounded-lg bg-amber-500/5 px-3 py-2">
+            <div className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+            <p className="text-[10px] font-medium text-amber-600/80">
+              Link de download válido por 15 minutos.
+            </p>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

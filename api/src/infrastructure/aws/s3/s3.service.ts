@@ -98,9 +98,14 @@ export class S3Service{
 
     async getPresignedDownloadUrl(key: string, expiresInSeconds: number = 900): Promise<string> {
         const safeExpires = Math.min(Math.max(expiresInSeconds, 60), 3600);
+        
+        // Extrair nome do arquivo da chave se possível, caso contrário usar padrão
+        const filename = key.split('/').pop() || 'curriculo.pdf';
+
         const command = new GetObjectCommand({
             Bucket: this.bucketName,
             Key: key,
+            ResponseContentDisposition: `attachment; filename="${filename}"`,
         });
 
         try {
