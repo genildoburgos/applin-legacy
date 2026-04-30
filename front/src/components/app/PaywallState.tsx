@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
+import { usePolling } from '@/hooks/usePolling';
 import { appService } from '@/services/app.service';
 import { billingService } from '@/services/billing.service';
 import { Badge } from '@/components/ui/badge';
@@ -14,12 +15,35 @@ import { BillingHistory } from './BillingHistory';
 
 export function PaywallState() {
   const credits = useAuthStore((s) => s.credits);
+  const fetchCredits = useAuthStore((s) => s.fetchCredits);
   const resumeId = useCurriculosFlowStore((s) => s.resumeId);
+  const setFsmState = useCurriculosFlowStore((s) => s.setFsmState);
   const [config, setConfig] = useState<AppConfigResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isProcessing, setIsProcessing] = useState<string | null>(null);
+  const previousCreditsRef = useRef(credits);
 
   const hasResumeReady = !!resumeId;
+
+  // Polling para atualizar créditos (útil para pagamentos assíncronos como PIX)
+  usePolling(() => {
+    void fetchCredits().catch(() => {
+      // No-op: store already logs fetch errors.
+    });
+  }, 5000);
+
+  // Verifica se os créditos aumentaram durante o polling
+  useEffect(() => {
+    if (credits > previousCreditsRef.current) {
+      toast.success('Pagamento aprovado! Seus créditos foram atualizados.');
+      
+      // Se estava zerado e agora tem crédito, destrava a tela voltando pro fluxo
+      if (previousCreditsRef.current === 0) {
+        setFsmState('NEW_GENERATION');
+      }
+    }
+    previousCreditsRef.current = credits;
+  }, [credits, setFsmState]);
 
   useEffect(() => {
     const loadConfig = async () => {

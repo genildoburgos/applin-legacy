@@ -3,7 +3,9 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/authStore';
-import { Coins, LogOut, Menu, Plus } from 'lucide-react';
+import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
+import { usePolling } from '@/hooks/usePolling';
+import { LogOut, Menu, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Logo } from '@/components/brand/Logo';
@@ -12,8 +14,18 @@ import { AppNavigationLinks } from '@/components/layout/AppSidebar';
 export function AppHeader() {
   const user = useAuthStore((s) => s.user);
   const credits = useAuthStore((s) => s.credits);
+  const fetchCredits = useAuthStore((s) => s.fetchCredits);
+  const fsmState = useCurriculosFlowStore((s) => s.fsmState);
   const logout = useAuthStore((s) => s.logout);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Polling global de créditos para manter o Header sempre atualizado
+  // Se 'user' for nulo/inválido, passamos 'null' pro hook, o que irá pausar o polling inteligentemente
+  usePolling(() => {
+    void fetchCredits().catch(() => {
+      // No-op: store already logs fetch errors.
+    });
+  }, user && fsmState !== 'PAYWALL' ? 60000 : null);
 
   return (
     <header className="flex h-16 items-center justify-between gap-3 border-b border-border bg-background px-4 sm:px-6">
