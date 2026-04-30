@@ -1,19 +1,24 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { usePolling } from '@/hooks/usePolling';
 import { appService } from '@/services/app.service';
 import { billingService } from '@/services/billing.service';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, Coins, Loader2, Zap, ArrowRight, ShieldCheck } from 'lucide-react';
+import { CheckCircle, Coins, Loader2, Zap, ArrowRight, ShieldCheck, Clock } from 'lucide-react';
 import { AppConfigResponse } from '@/types';
 import { motion } from 'framer-motion';
 import { toast } from '@/store/toastStore';
 import { BillingHistory } from './BillingHistory';
 
 export function PaywallState() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+
   const credits = useAuthStore((s) => s.credits);
   const fetchCredits = useAuthStore((s) => s.fetchCredits);
   const resumeId = useCurriculosFlowStore((s) => s.resumeId);
@@ -21,9 +26,19 @@ export function PaywallState() {
   const [config, setConfig] = useState<AppConfigResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isProcessing, setIsProcessing] = useState<string | null>(null);
+  const [paymentStatus, setPaymentStatus] = useState<string | null>(null);
   const previousCreditsRef = useRef(credits);
 
   const hasResumeReady = !!resumeId;
+
+  // Lógica para capturar o parâmetro da URL
+  useEffect(() => {
+    const status = searchParams.get('payment_status');
+    if (status) {
+      setPaymentStatus(status);
+      router.replace(pathname, { scroll: false });
+    }
+  }, [searchParams, router, pathname]);
 
   // Polling para atualizar créditos (útil para pagamentos assíncronos como PIX)
   usePolling(() => {
@@ -36,6 +51,7 @@ export function PaywallState() {
   useEffect(() => {
     if (credits > previousCreditsRef.current) {
       toast.success('Pagamento aprovado! Seus créditos foram atualizados.');
+      setPaymentStatus('success');
       
       // Se estava zerado e agora tem crédito, destrava a tela voltando pro fluxo
       if (previousCreditsRef.current === 0) {
@@ -105,6 +121,32 @@ export function PaywallState() {
           </Badge>
         </div>
       </div>
+
+      {/* Banner de Pagamento Pendente / Sucesso */}
+      {paymentStatus === 'pending' && (
+        <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-xl flex items-start gap-3">
+          <Clock className="w-5 h-5 text-yellow-600 shrink-0 mt-0.5" />
+          <div>
+            <h4 className="font-semibold text-yellow-800 dark:text-yellow-500">Pagamento em processamento</h4>
+            <p className="text-sm text-yellow-700/80 dark:text-yellow-500/80 mt-1">
+              Aguardando a confirmação da instituição financeira. Pagamentos via PIX podem levar alguns instantes.
+              Esta tela será atualizada automaticamente assim que o pagamento for aprovado.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {paymentStatus === 'success' && (
+        <div className="p-4 bg-green-500/10 border border-green-500/20 rounded-xl flex items-start gap-3">
+          <CheckCircle className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
+          <div>
+            <h4 className="font-semibold text-green-800 dark:text-green-500">Pagamento confirmado!</h4>
+            <p className="text-sm text-green-700/80 dark:text-green-500/80 mt-1">
+              Seus créditos já estão disponíveis na sua conta.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* 2. Mensagem de Ação Direta */}
       <div className="text-center md:text-left space-y-2">

@@ -16,6 +16,7 @@ import {
 } from '@nestjs/common';
 import * as crypto from 'crypto';
 import { MercadoPagoConfig, Payment, Preference } from 'mercadopago';
+import { MailService } from '../../infrastructure/mail/mail.service';
 
 interface BillingPackageConfig {
   title: string;

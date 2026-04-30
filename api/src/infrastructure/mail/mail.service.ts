@@ -21,6 +21,12 @@ export interface WelcomeTemplateInput {
   nome?: string;
 }
 
+export interface PaymentSuccessTemplateInput {
+  to: string;
+  nome?: string;
+  creditsAdded: number;
+}
+
 interface ResendErrorShape {
   message?: string;
   name?: string;
@@ -129,6 +135,29 @@ export class MailService {
         'Você recebeu 1 crédito gratuito de boas-vindas, válido por 7 dias. ' +
         'Como funciona: 1 crédito = 1 currículo otimizado para uma vaga específica. ' +
         'Use esse crédito na vaga que você mais quer disputar e veja a diferença.',
+    });
+  }
+
+  async sendPaymentSuccessEmail(input: PaymentSuccessTemplateInput): Promise<void> {
+    const safeName = input.nome?.trim();
+    const greeting = safeName ? `Olá, ${safeName}.` : 'Olá.';
+    const creditText = input.creditsAdded === 1 ? '1 crédito foi adicionado' : `${input.creditsAdded} créditos foram adicionados`;
+
+    await this.sendEmail({
+      to: input.to,
+      subject: 'Pagamento confirmado! Seus créditos Applin estão disponíveis',
+      html: `
+        <p>${greeting}</p>
+        <p>Recebemos a confirmação do seu pagamento com sucesso.</p>
+        <p><strong>${creditText}</strong> à sua conta e já estão prontos para uso.</p>
+        <p>Acesse o painel da Applin e gere agora mesmo currículos otimizados para se destacar nas suas vagas!</p>
+        <p>Obrigado por confiar em nossa plataforma.</p>
+      `,
+      text:
+        `${greeting} ` +
+        'Recebemos a confirmação do seu pagamento com sucesso. ' +
+        `${creditText} à sua conta e já estão prontos para uso. ` +
+        'Acesse o painel da Applin e gere agora mesmo currículos otimizados para se destacar nas suas vagas!',
     });
   }
 }
