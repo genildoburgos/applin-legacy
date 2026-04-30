@@ -30,6 +30,14 @@ Padronizar o frontend para acelerar entregas do MVP com consistencia visual, tec
 - Persistir rascunho com `persistDraft()` nas transicoes relevantes.
 - Ao aplicar edicoes locais, fazer autosave para backend antes de exportar.
 
+## URL vs Acao Transiente
+- Query params devem representar apenas view navegavel/compartilhavel (`state=NEW_GENERATION`, `state=RESUME_LIST`, `state=SETTINGS`, etc.).
+- Acoes transientes (`generate`, `analyzing`, `loading`, requests em andamento) nao devem ser controladas por URL.
+- A fonte de verdade para acao e transicao e a FSM no Zustand + callbacks internos de componente.
+- `action=generate` deve existir somente como fallback de compatibilidade externa/legada (ex.: links antigos), com limpeza imediata da URL ao entrar no fluxo.
+- Durante `GENERATING`, oferecer acao explicita de cancelamento no front; cancelar deve abortar request em andamento e retornar para `NEW_GENERATION` sem travar a UI.
+- Se no futuro voltar o cenario "draft antes do auth" com retomada automatica pos-login, implementar regra explicita no store/FSM (ex.: `shouldResumeAfterAuth` + guards), nunca por URL.
+
 ## Persistencia de Rascunho
 - `localStorage` (`applin_draft`) guarda estado serializado do fluxo.
 - Arquivos pequenos sao persistidos em IndexedDB (`applin_draft_db`), grandes ficam em `metadata_only`.
@@ -69,3 +77,4 @@ Padronizar o frontend para acelerar entregas do MVP com consistencia visual, tec
 - Draft continua persistindo e restaurando sem regressao.
 - Build do front passando (`npm run build`).
 - Lint dos arquivos alterados executado (escopo do diff).
+
