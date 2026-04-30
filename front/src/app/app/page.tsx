@@ -51,7 +51,12 @@ export default function AppPage() {
   const fetchMe = useAuthStore((s) => s.fetchMe);
   const user = useAuthStore((s) => s.user);
 
-  const [isExporting, setIsExporting] = useState(false);
+  const [exportModalOpen, setExportModalOpen] = useState(false);
+  const [exportUrl, setExportUrl] = useState<string | null>(null);
+  const [exportExpiresAt, setExportExpiresAt] = useState<string | null>(null);
+  const [isPreparingExport, setIsPreparingExport] = useState(false);
+  const [isCopyingLink, setIsCopyingLink] = useState(false);
+
   const [isAutoSaving, setIsAutoSaving] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
@@ -190,31 +195,59 @@ export default function AppPage() {
     }
   };
 
-  const handleExport = async () => {
+  const handlePrepareExportLink = async () => {
     if (!resumeId || !previewData) return;
 
     try {
-      setIsExporting(true);
+      setIsPreparingExport(true);
       await flushInlineEdits();
       const exportTemplate = resolveExportTemplate(selectedTemplate);
 
       await resumesService.generatePdf(resumeId, { templateId: exportTemplate });
       const download = await resumesService.getDownloadUrl(resumeId);
-      window.open(download.url, '_blank', 'noopener,noreferrer');
       
-      // Atualizar créditos também após exportar (apenas para sincronia, pois export é free)
+      setExportUrl(download.url);
+      // Calcula expiração em 15 minutos (900000ms)
+      const expiresAt = new Date(Date.now() + 900000).toISOString();
+      setExportExpiresAt(expiresAt);
+      
       void fetchCredits();
-
-      // Ir para a lista de currículos após exportar para dar uma sensação de conclusão
-      setFsmState('RESUME_LIST');
-      router.replace('/app?state=RESUME_LIST', { scroll: false });
     } catch (error: unknown) {
       console.error('[ExportError]', error);
       const uiError = mapApiErrorToUi(error, 'export');
-      setLastErrorRetryAction(uiError.retryAction);
       setError(uiError.message);
     } finally {
-      setIsExporting(false);
+      setIsPreparingExport(false);
+    }
+  };
+
+  const handleExport = async () => {
+    setExportModalOpen(true);
+    
+    // Se já tiver uma URL válida, não precisa gerar de novo
+    const isUrlValid = exportUrl && exportExpiresAt && new Date(exportExpiresAt).getTime() > Date.now();
+    if (!isUrlValid) {
+      await handlePrepareExportLink();
+    }
+  };
+
+  const handleDownload = () => {
+    if (exportUrl) {
+      window.open(exportUrl, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  const handleCopyLink = async () => {
+    if (!exportUrl) return;
+
+    try {
+      setIsCopyingLink(true);
+      await navigator.clipboard.writeText(exportUrl);
+    } catch (error: unknown) {
+      const uiError = mapApiErrorToUi(error, 'export');
+      setError(uiError.message);
+    } finally {
+      setIsCopyingLink(false);
     }
   };
 
@@ -344,10 +377,18 @@ export default function AppPage() {
           isSaving={isAutoSaving}
           hasUnsavedEdits={Object.keys(inlineEdits).length > 0}
           credits={credits}
-          isExporting={isExporting}
+          isExporting={isPreparingExport}
           onExport={() => handleExport()}
           lastSavedAt={lastSavedAt}
           onBackToList={handleBackToList}
+          exportModalOpen={exportModalOpen}
+          setExportModalOpen={setExportModalOpen}
+          exportUrl={exportUrl}
+          exportExpiresAt={exportExpiresAt}
+          isCopyingLink={isCopyingLink}
+          onDownload={handleDownload}
+          onCopyLink={() => void handleCopyLink()}
+          onRegenerate={handlePrepareExportLink}
         />
       );
       break;

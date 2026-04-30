@@ -12,7 +12,6 @@ interface PreviewActionBarProps {
   onExport: () => void;
   isSaving: boolean;
   hasUnsavedEdits: boolean;
-  isExporting: boolean;
   credits: number;
   lastSavedAt?: string | null;
   onBackToList: () => void;
@@ -25,7 +24,6 @@ export default function PreviewActionBar({
   onExport,
   isSaving,
   hasUnsavedEdits,
-  isExporting,
   lastSavedAt,
   onBackToList,
 }: PreviewActionBarProps) {
@@ -106,20 +104,11 @@ export default function PreviewActionBar({
           variant="default"
           size="sm"
           onClick={onExport}
-          disabled={isExporting}
-          className="w-full gap-2 bg-brand text-brand-foreground hover:opacity-90 sm:w-auto"
+          className="bg-brand text-brand-foreground hover:opacity-90 sm:w-10 sm:px-0"
+          title="Exportar PDF"
+          aria-label="Abrir modal de exportacao em PDF"
         >
-          {isExporting ? (
-            <>
-              <RotateCw className="h-4 w-4 animate-spin" />
-              Exportando...
-            </>
-          ) : (
-            <>
-              <Download className="h-4 w-4" />
-              Exportar PDF
-            </>
-          )}
+          <Download className="h-4 w-4" />
         </Button>
       </div>
     </div>

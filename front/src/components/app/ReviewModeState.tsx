@@ -5,6 +5,7 @@ import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
 import PreviewActionBar from '@/components/curriculos/PreviewActionBar';
 import PaywallGuard from '@/components/curriculos/PaywallGuard';
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
+import ExportResumeModal from '@/components/curriculos/ExportResumeModal';
 
 interface ReviewModeStateProps {
   resumeId: string | null;
@@ -19,6 +20,16 @@ interface ReviewModeStateProps {
   onExport: () => void;
   lastSavedAt?: string | null;
   onBackToList: () => void;
+  
+  // New export props
+  exportModalOpen: boolean;
+  setExportModalOpen: (open: boolean) => void;
+  exportUrl: string | null;
+  exportExpiresAt: string | null;
+  isCopyingLink: boolean;
+  onDownload: () => void;
+  onCopyLink: () => void;
+  onRegenerate: () => void;
 }
 
 export default function ReviewModeState({
@@ -34,6 +45,15 @@ export default function ReviewModeState({
   onExport,
   lastSavedAt,
   onBackToList,
+  
+  exportModalOpen,
+  setExportModalOpen,
+  exportUrl,
+  exportExpiresAt,
+  isCopyingLink,
+  onDownload,
+  onCopyLink,
+  onRegenerate,
 }: ReviewModeStateProps) {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
@@ -49,7 +69,6 @@ export default function ReviewModeState({
               onExport={onExport}
               isSaving={isSaving}
               hasUnsavedEdits={hasUnsavedEdits}
-              isExporting={isExporting}
               credits={credits}
               lastSavedAt={lastSavedAt}
               onBackToList={onBackToList}
@@ -75,6 +94,21 @@ export default function ReviewModeState({
         onClose={() => setIsEditModalOpen(false)}
         initialData={previewData || {}}
         onSave={onApplyEdits}
+      />
+
+      <ExportResumeModal
+        open={exportModalOpen}
+        onClose={() => setExportModalOpen(false)}
+        resumeId={resumeId}
+        previewData={previewData}
+        selectedTemplate={selectedTemplate}
+        exportUrl={exportUrl}
+        expiresAt={exportExpiresAt}
+        isPreparing={isExporting}
+        isCopying={isCopyingLink}
+        onCopyLink={onCopyLink}
+        onDownload={onDownload}
+        onRegenerate={onRegenerate}
       />
     </div>
   );
