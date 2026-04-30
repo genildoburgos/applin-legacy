@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { ResumeData } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Pencil, Loader2, AlertCircle } from 'lucide-react';
@@ -11,6 +11,7 @@ interface ResumePreviewCanvasProps {
   resumeData: ResumeData | null;
   selectedTemplate: string;
   onEdit: () => void;
+  hideEditOverlay?: boolean;
 }
 
 export default function ResumePreviewCanvas({
@@ -18,11 +19,14 @@ export default function ResumePreviewCanvas({
   resumeData,
   selectedTemplate,
   onEdit,
+  hideEditOverlay = false,
 }: ResumePreviewCanvasProps) {
   const [previewHtml, setPreviewHtml] = useState('');
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  const [iframeHeight, setIframeHeight] = useState(900);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   const handleRetry = useCallback(() => {
     setRetryCount((prev) => prev + 1);
@@ -63,6 +67,20 @@ export default function ResumePreviewCanvas({
     };
   }, [resumeId, resumeData, selectedTemplate, retryCount]);
 
+  const handleIframeLoad = useCallback(() => {
+    if (!iframeRef.current) return;
+    try {
+      const doc = iframeRef.current.contentDocument;
+      if (!doc) return;
+      const bodyHeight = doc.body?.scrollHeight ?? 0;
+      const rootHeight = doc.documentElement?.scrollHeight ?? 0;
+      const nextHeight = Math.max(bodyHeight, rootHeight, 900);
+      setIframeHeight(nextHeight);
+    } catch {
+      setIframeHeight(900);
+    }
+  }, []);
+
   if (!resumeData) {
     return (
       <section className="flex h-[600px] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/30 p-12 text-center">
@@ -75,7 +93,7 @@ export default function ResumePreviewCanvas({
   return (
     <div className="group relative overflow-hidden rounded-xl border border-border bg-white shadow-lg transition-all hover:shadow-xl">
       {/* Overlay Edit Button */}
-      <div className="absolute right-3 top-3 z-10 opacity-100 transition-opacity md:right-4 md:top-4 md:opacity-0 md:group-hover:opacity-100">
+      <div className={`absolute right-3 top-3 z-20 transition-opacity md:right-4 md:top-4 md:group-hover:opacity-100 ${hideEditOverlay ? 'pointer-events-none opacity-0' : 'opacity-100 md:opacity-0'}`}>
         <Button
           onClick={onEdit}
           size="sm"
@@ -86,7 +104,7 @@ export default function ResumePreviewCanvas({
         </Button>
       </div>
 
-      <div className="relative min-h-[420px] w-full bg-white sm:min-h-[520px] lg:min-h-[600px]">
+      <div className="relative min-h-[420px] w-full bg-white">
         {isPreviewLoading && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-white/80 backdrop-blur-[2px]">
             <Loader2 className="h-8 w-8 animate-spin text-brand" />
@@ -110,7 +128,15 @@ export default function ResumePreviewCanvas({
             </Button>
           </div>
         ) : previewHtml ? (
-          <iframe title="Resume Preview" srcDoc={previewHtml} className="h-[640px] w-full border-none sm:h-[800px] lg:h-[1100px]" sandbox="allow-same-origin" />
+          <iframe
+            ref={iframeRef}
+            title="Resume Preview"
+            srcDoc={previewHtml}
+            onLoad={handleIframeLoad}
+            className="w-full border-none"
+            style={{ height: `${iframeHeight}px` }}
+            sandbox="allow-same-origin"
+          />
         ) : (
           <div className="flex h-[600px] items-center justify-center text-sm text-muted-foreground">
             Preview indisponível.

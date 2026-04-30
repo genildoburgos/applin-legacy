@@ -133,6 +133,10 @@ export default function AppPage() {
 
       // 3. Buscar dados finais e transicionar para modo de revisão
       const resume = await resumesService.getById(currentResumeId);
+      
+      // Atualizar créditos após o consumo na geração
+      void fetchCredits();
+
       setGenerationResult({
         candidateId: currentCandidateId,
         resumeId: currentResumeId,
@@ -200,13 +204,24 @@ export default function AppPage() {
       await resumesService.generatePdf(resumeId, { templateId: exportTemplate });
       const download = await resumesService.getDownloadUrl(resumeId);
       window.open(download.url, '_blank', 'noopener,noreferrer');
-      setFsmState('FINAL_GEN');
+      
+      // Atualizar créditos também após exportar
+      void fetchCredits();
+
+      // Ir para a lista de currículos após exportar para dar uma sensação de conclusão
+      setFsmState('RESUME_LIST');
+      router.replace('/app?state=RESUME_LIST', { scroll: false });
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Falha ao exportar PDF.';
       setError(message);
     } finally {
       setIsExporting(false);
     }
+  };
+
+  const handleBackToList = () => {
+    setFsmState('RESUME_LIST');
+    router.replace('/app?state=RESUME_LIST', { scroll: false });
   };
 
   useEffect(() => {
@@ -331,6 +346,7 @@ export default function AppPage() {
           isExporting={isExporting}
           onExport={() => handleExport()}
           lastSavedAt={lastSavedAt}
+          onBackToList={handleBackToList}
         />
       );
       break;

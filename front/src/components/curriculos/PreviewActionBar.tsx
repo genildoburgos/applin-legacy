@@ -1,7 +1,8 @@
 ﻿'use client';
 
 import { Button } from '@/components/ui/button';
-import { Pencil, Layout, Download, CheckCircle2, RotateCw } from 'lucide-react';
+import { Pencil, Layout, Download, CheckCircle2, RotateCw, ArrowLeft } from 'lucide-react';
+import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 
 interface PreviewActionBarProps {
   selectedTemplate: string;
@@ -13,6 +14,7 @@ interface PreviewActionBarProps {
   isExporting: boolean;
   credits: number;
   lastSavedAt?: string | null;
+  onBackToList: () => void;
 }
 
 export default function PreviewActionBar({
@@ -25,7 +27,10 @@ export default function PreviewActionBar({
   isExporting,
   credits,
   lastSavedAt,
+  onBackToList,
 }: PreviewActionBarProps) {
+  const setFsmState = useCurriculosFlowStore((s) => s.setFsmState);
+
   const formattedLastSaved = lastSavedAt
     ? new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(lastSavedAt))
     : null;
@@ -33,6 +38,19 @@ export default function PreviewActionBar({
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm md:flex-row md:items-center md:justify-between">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          onClick={() => {
+            setFsmState('RESUME_LIST');
+            onBackToList();
+          }}
+          className="mr-2 gap-2 text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Meus Currículos
+        </Button>
+
         <div className="flex items-center gap-2">
           <Layout className="h-4 w-4 text-muted-foreground" />
           <select

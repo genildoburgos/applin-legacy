@@ -18,6 +18,7 @@ interface ReviewModeStateProps {
   isExporting: boolean;
   onExport: () => void;
   lastSavedAt?: string | null;
+  onBackToList: () => void;
 }
 
 export default function ReviewModeState({
@@ -32,6 +33,7 @@ export default function ReviewModeState({
   isExporting,
   onExport,
   lastSavedAt,
+  onBackToList,
 }: ReviewModeStateProps) {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
@@ -50,6 +52,7 @@ export default function ReviewModeState({
               isExporting={isExporting}
               credits={credits}
               lastSavedAt={lastSavedAt}
+              onBackToList={onBackToList}
             />
 
             <PaywallGuard credits={credits} selectedTemplate={selectedTemplate} />
@@ -61,6 +64,7 @@ export default function ReviewModeState({
               resumeData={previewData}
               selectedTemplate={selectedTemplate}
               onEdit={() => setIsEditModalOpen(true)}
+              hideEditOverlay={isEditModalOpen}
             />
           </div>
         </main>
