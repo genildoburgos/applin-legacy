@@ -341,12 +341,13 @@ export class UsersService {
           TableName: this.tableName,
           Key: { id: userId },
           ConditionExpression:
-            'attribute_exists(id) AND attribute_exists(credits) AND credits > :zero AND attribute_exists(creditsExpiry) AND creditsExpiry >= :now',
+            'attribute_exists(id) AND attribute_exists(credits) AND credits > :zero AND (isPaidUser = :true OR (attribute_exists(creditsExpiry) AND creditsExpiry >= :now))',
           UpdateExpression: 'SET credits = credits - :one',
           ExpressionAttributeValues: {
             ':zero': 0,
             ':one': 1,
             ':now': now,
+            ':true': true,
           },
           ReturnValues: 'UPDATED_NEW',
         }),
@@ -439,24 +440,16 @@ export class UsersService {
       throw new NotFoundException('Usuário não encontrado.');
     }
 
-    const now = new Date();
-    const currentExpiry = user.creditsExpiry ? new Date(user.creditsExpiry) : now;
-    const baseDate = currentExpiry > now ? currentExpiry : now;
-    const newExpiry = new Date(baseDate);
-    newExpiry.setDate(
-      newExpiry.getDate() + UsersService.PAID_CREDITS_EXPIRY_DAYS,
-    );
-
     const result = await this.dynamoClient.send(
       new UpdateCommand({
         TableName: this.tableName,
         Key: { id: userId },
         ConditionExpression: 'attribute_exists(id)',
-        UpdateExpression: 'SET credits = if_not_exists(credits, :zero) + :amount, creditsExpiry = :newExpiry',
+        UpdateExpression: 'SET credits = if_not_exists(credits, :zero) + :amount, isPaidUser = :true',
         ExpressionAttributeValues: {
           ':zero': 0,
           ':amount': amount,
-          ':newExpiry': newExpiry.toISOString(),
+          ':true': true,
         },
         ReturnValues: 'UPDATED_NEW',
       }),
@@ -648,12 +641,12 @@ export class UsersService {
 
   async getCredits(
     userId: string,
-  ): Promise<{ credits: number; creditsExpiry?: string }> {
+  ): Promise<{ credits: number; creditsExpiry?: string; isPaidUser?: boolean }> {
     const result = await this.dynamoClient.send(
       new GetCommand({
         TableName: this.tableName,
         Key: { id: userId },
-        ProjectionExpression: 'credits, creditsExpiry',
+        ProjectionExpression: 'credits, creditsExpiry, isPaidUser',
       }),
     );
 
@@ -664,6 +657,7 @@ export class UsersService {
     return {
       credits: typeof result.Item.credits === 'number' ? result.Item.credits : 0,
       creditsExpiry: result.Item.creditsExpiry as string | undefined,
+      isPaidUser: result.Item.isPaidUser as boolean | undefined,
     };
   }
 

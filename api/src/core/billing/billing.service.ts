@@ -412,7 +412,7 @@ export class BillingService {
     }
 
     try {
-      await this.applyCreditsWithTtlExtensionAtomic({
+      await this.applyCreditsAtomic({
         paymentId,
         userId,
         credits,
@@ -595,7 +595,7 @@ export class BillingService {
     }
   }
 
-  private async applyCreditsWithTtlExtensionAtomic(input: {
+  private async applyCreditsAtomic(input: {
     paymentId: string;
     userId: string;
     credits: number;
@@ -604,27 +604,6 @@ export class BillingService {
     const usersTable = process.env.TABLE_USERS ?? 'Users';
 
     for (let attempt = 1; attempt <= 3; attempt += 1) {
-      const userResult = await this.dynamoClient.send(
-        new GetCommand({
-          TableName: usersTable,
-          Key: { id: input.userId },
-          ProjectionExpression: 'id, creditsExpiry',
-        }),
-      );
-      const user = userResult.Item as { id?: string; creditsExpiry?: string } | undefined;
-      if (!user?.id) {
-        throw new InternalServerErrorException('User not found while applying credits');
-      }
-
-      const now = new Date();
-      const currentExpiry = this.parseExpiryOrUndefined(user.creditsExpiry);
-      const baseDate = currentExpiry && currentExpiry > now ? currentExpiry : now;
-      const newExpiry = new Date(baseDate);
-      newExpiry.setDate(newExpiry.getDate() + 30);
-
-      const hasExistingExpiry =
-        typeof user.creditsExpiry === 'string' && user.creditsExpiry.length > 0;
-
       try {
         await this.dynamoClient.send(
           new TransactWriteCommand({
@@ -633,18 +612,13 @@ export class BillingService {
                 Update: {
                   TableName: usersTable,
                   Key: { id: input.userId },
-                  ConditionExpression: hasExistingExpiry
-                    ? 'attribute_exists(id) AND creditsExpiry = :currentExpiry'
-                    : 'attribute_exists(id) AND attribute_not_exists(creditsExpiry)',
+                  ConditionExpression: 'attribute_exists(id)',
                   UpdateExpression:
-                    'SET credits = if_not_exists(credits, :zero) + :credits, creditsExpiry = :newExpiry',
+                    'SET credits = if_not_exists(credits, :zero) + :credits, isPaidUser = :true',
                   ExpressionAttributeValues: {
                     ':zero': 0,
                     ':credits': input.credits,
-                    ':newExpiry': newExpiry.toISOString(),
-                    ...(hasExistingExpiry
-                      ? { ':currentExpiry': user.creditsExpiry }
-                      : {}),
+                    ':true': true,
                   },
                 },
               },
@@ -679,17 +653,6 @@ export class BillingService {
         }
       }
     }
-  }
-
-  private parseExpiryOrUndefined(value: unknown): Date | undefined {
-    if (typeof value !== 'string' || value.trim().length === 0) {
-      return undefined;
-    }
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) {
-      return undefined;
-    }
-    return date;
   }
 
   private async markTransactionStatus(

@@ -178,7 +178,7 @@ describe('BillingService', () => {
       dynamoClientMock.send.mock.calls[1][0] instanceof PutCommand,
     ).toBeTruthy();
     expect(
-      dynamoClientMock.send.mock.calls[3][0] instanceof TransactWriteCommand,
+      dynamoClientMock.send.mock.calls[2][0] instanceof TransactWriteCommand,
     ).toBeTruthy();
   });
 
@@ -234,9 +234,6 @@ describe('BillingService', () => {
         Item: { id: 'user-1', creditsExpiry: '2026-04-01T00:00:00.000Z' },
       })
       .mockResolvedValueOnce({})
-      .mockResolvedValueOnce({
-        Item: { id: 'user-1', creditsExpiry: '2026-04-01T00:00:00.000Z' },
-      })
       .mockRejectedValueOnce(new Error('dynamo unavailable'))
       .mockResolvedValueOnce({});
 
@@ -248,7 +245,7 @@ describe('BillingService', () => {
       }),
     ).rejects.toBeInstanceOf(InternalServerErrorException);
 
-    expect(dynamoClientMock.send).toHaveBeenCalledTimes(5);
+    expect(dynamoClientMock.send).toHaveBeenCalledTimes(4);
   });
 
   it('webhook aprovado credita com fallback de additional_info.items[0].id', async () => {
@@ -269,11 +266,11 @@ describe('BillingService', () => {
 
     expect(result).toEqual({ received: true, credited: true });
     expect(
-      dynamoClientMock.send.mock.calls[3][0] instanceof TransactWriteCommand,
+      dynamoClientMock.send.mock.calls[2][0] instanceof TransactWriteCommand,
     ).toBeTruthy();
   });
 
-  it('atualiza credits e creditsExpiry sem accountPlan durante crédito aprovado', async () => {
+  it('atualiza credits e marca isPaidUser sem accountPlan durante crédito aprovado', async () => {
     paymentGetMock.mockResolvedValue({
       id: 'pay-elite-upgrade',
       status: 'approved',
@@ -287,10 +284,10 @@ describe('BillingService', () => {
     });
 
     expect(result).toEqual({ received: true, credited: true });
-    const command = dynamoClientMock.send.mock.calls[3][0] as TransactWriteCommand;
+    const command = dynamoClientMock.send.mock.calls[2][0] as TransactWriteCommand;
     expect(
       command.input.TransactItems?.[0]?.Update?.UpdateExpression,
-    ).toContain('creditsExpiry = :newExpiry');
+    ).toContain('isPaidUser = :true');
     expect(command.input.TransactItems?.[0]?.Update?.UpdateExpression).not.toContain(
       'accountPlan',
     );
@@ -299,8 +296,9 @@ describe('BillingService', () => {
     expect(values).toMatchObject({
       ':zero': 0,
       ':credits': 10,
+      ':true': true,
     });
-    expect(typeof values[':newExpiry']).toBe('string');
+    expect(values[':newExpiry']).toBeUndefined();
   });
 
   it('persiste packageId e packageTitle na transação de webhook', async () => {
@@ -387,6 +385,7 @@ describe('BillingService', () => {
     );
   });
 });
+
 
 
 

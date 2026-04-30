@@ -8,4 +8,5 @@ export class User {
   isEmailConfirmed: boolean;
   credits?: number;
   creditsExpiry?: string;
+  isPaidUser?: boolean;
 }

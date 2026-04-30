@@ -13,4 +13,11 @@ export class GetCreditsResponseDto {
     required: false,
   })
   creditsExpiry?: string;
+
+  @ApiProperty({
+    description: 'Indica se o usuário já realizou compras (isento de expiração)',
+    example: true,
+    required: false,
+  })
+  isPaidUser?: boolean;
 }
