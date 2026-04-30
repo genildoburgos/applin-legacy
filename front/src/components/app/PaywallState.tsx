@@ -145,7 +145,7 @@ export function PaywallState() {
                     </li>
                     <li className="flex items-start gap-2.5">
                      <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
-                     <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">Geração e Download ilimitado após criado</span>
+                     <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">Geração e Download ilimitado</span>
                     </li>                </ul>
 
                 <button 
