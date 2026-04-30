@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState } from 'react';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
@@ -8,7 +8,7 @@ import ReviewModeState from '@/components/app/ReviewModeState';
 import { resolveExportTemplate } from '@/components/curriculos/PaywallGuard';
 import { useRouter, useSearchParams } from 'next/navigation';
 
-// Novos componentes extraÃ­dos
+// Novos componentes extraídos
 import { EmptyState } from '@/components/app/EmptyState';
 import { ErrorState } from '@/components/app/ErrorState';
 import { GeneratingState } from '@/components/app/GeneratingState';
@@ -55,7 +55,7 @@ export default function AppPage() {
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
 
-  // Auto-save: Dispara 5s apÃ³s a Ãºltima ediÃ§Ã£o no modal
+  // Auto-save: Dispara 5s após a última edição no modal
   useEffect(() => {
     if (Object.keys(inlineEdits).length === 0 || !resumeId) return;
 
@@ -78,14 +78,14 @@ export default function AppPage() {
     }
   }, [user]);
 
-  // GeraÃ§Ã£o automÃ¡tica se houver draft
+  // Geração automática se houver draft
   const runGeneration = async () => {
     if (fsmState === 'GENERATING' || fsmState === 'ANALYZING') return;
 
     try {
       setFsmState('GENERATING');
       
-      // 1. Validar se tem crÃ©ditos antes de comeÃ§ar
+      // 1. Validar se tem créditos antes de começar
       await fetchCredits();
       const authState = useAuthStore.getState();
       if (!hasActiveCredits(authState.credits)) {
@@ -98,11 +98,11 @@ export default function AppPage() {
 
       const trimmedJob = jobDescription.trim();
       if (!trimmedJob) {
-        setError('A descriÃ§Ã£o da vaga Ã© obrigatÃ³ria para a geraÃ§Ã£o.');
+        setError('A descrição da vaga é obrigatória para a geração.');
         return;
       }
 
-      // 2. Chamar o serviÃ§o adequado
+      // 2. Chamar o serviço adequado
       if (file || rawText.trim()) {
         const generated = await resumesService.generateResumeFromFile({
           file: file ?? undefined,
@@ -123,13 +123,13 @@ export default function AppPage() {
       }
 
       if (!currentResumeId || !currentCandidateId) {
-        throw new Error('NÃ£o foi possÃ­vel gerar o rascunho de currÃ­culo.');
+        throw new Error('Não foi possível gerar o rascunho de currículo.');
       }
 
-      // 3. Buscar dados finais e transicionar para modo de revisÃ£o
+      // 3. Buscar dados finais e transicionar para modo de revisão
       const resume = await resumesService.getById(currentResumeId);
       
-      // Atualizar crÃ©ditos apÃ³s o consumo na geraÃ§Ã£o
+      // Atualizar créditos após o consumo na geração
       void fetchCredits();
 
       setGenerationResult({
@@ -142,18 +142,18 @@ export default function AppPage() {
       setShouldResumeAfterAuth(false, null);
       persistDraft();
 
-      // 4. Limpar o parÃ¢metro state da URL para evitar loops em refresh
+      // 4. Limpar o parâmetro state da URL para evitar loops em refresh
       router.replace('/app', { scroll: false });
 
-      // ForÃ§ar scroll para o topo ao terminar
+      // Forçar scroll para o topo ao terminar
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error: unknown) {
       console.error('[GenerationFlow] Error:', error);
-      const message = error instanceof Error ? error.message : 'NÃ£o foi possÃ­vel gerar o currÃ­culo.';
+      const message = error instanceof Error ? error.message : 'Não foi possível gerar o currículo.';
       
-      // Se for erro de crÃ©dito, usar a mensagem solicitada
-      if (message.toLowerCase().includes('crÃ©dito') || message.toLowerCase().includes('credits')) {
-        setError('VocÃª precisa de crÃ©ditos para gerar um currÃ­culo otimizado com IA.');
+      // Se for erro de crédito, usar a mensagem solicitada
+      if (message.toLowerCase().includes('crédito') || message.toLowerCase().includes('credits')) {
+        setError('Você precisa de créditos para gerar um currículo otimizado com IA.');
       } else {
         setError(message);
       }
@@ -186,7 +186,7 @@ export default function AppPage() {
       persistDraft();
       setLastSavedAt(new Date().toISOString());
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Falha ao salvar ediÃ§Ãµes.';
+      const message = error instanceof Error ? error.message : 'Falha ao salvar edições.';
       setError(message);
     } finally {
       setIsAutoSaving(false);
@@ -205,15 +205,15 @@ export default function AppPage() {
       const download = await resumesService.getDownloadUrl(resumeId);
       window.open(download.url, '_blank', 'noopener,noreferrer');
       
-      // Atualizar crÃ©ditos tambÃ©m apÃ³s exportar (apenas para sincronia, pois export Ã© free)
+      // Atualizar créditos também após exportar (apenas para sincronia, pois export é free)
       void fetchCredits();
 
-      // Ir para a lista de currÃ­culos apÃ³s exportar para dar uma sensaÃ§Ã£o de conclusÃ£o
+      // Ir para a lista de currículos após exportar para dar uma sensação de conclusão
       setFsmState('RESUME_LIST');
       router.replace('/app?state=RESUME_LIST', { scroll: false });
     } catch (error: unknown) {
       console.error('[ExportError]', error);
-      setError('NÃ£o foi possÃ­vel exportar o PDF. Tente novamente.');
+      setError('Não foi possível exportar o PDF. Tente novamente.');
     } finally {
       setIsExporting(false);
     }
@@ -226,7 +226,7 @@ export default function AppPage() {
 
   useEffect(() => {
     const bootstrap = async () => {
-      // Prioridade 1: Query param determina estado explÃ­cito
+      // Prioridade 1: Query param determina estado explícito
       const stateParam = searchParams.get('state');
 
       if (stateParam === 'SETTINGS') {
@@ -239,7 +239,7 @@ export default function AppPage() {
         return;
       }
 
-      // Se jÃ¡ estamos em REVIEW_MODE e o stateParam Ã© nulo, nÃ£o resetamos para a lista
+      // Se já estamos em REVIEW_MODE e o stateParam é nulo, não resetamos para a lista
       const currentState = useCurriculosFlowStore.getState().fsmState;
       if (!stateParam && (currentState === 'REVIEW_MODE' || currentState === 'FINAL_GEN')) {
         return;
@@ -252,7 +252,7 @@ export default function AppPage() {
           await fetchMe();
         }
       } catch (err) {
-        console.warn('SessÃ£o nÃ£o restaurada', err);
+        console.warn('Sessão não restaurada', err);
       }
 
       await hydrateFromStorage();
@@ -260,7 +260,7 @@ export default function AppPage() {
       const flowState = useCurriculosFlowStore.getState();
       const hasDraft = flowState.jobDescription.trim() && (flowState.file || flowState.rawText.trim() || flowState.candidateId);
 
-      // Prioridade 1.1: Se clicou em "Gerar", respeita esse estado antes de qualquer fallback de histÃ³rico
+      // Prioridade 1.1: Se clicou em "Gerar", respeita esse estado antes de qualquer fallback de histórico
       if (stateParam === 'GENERATING') {
         const canGenerate = hasDraft && (
           flowState.fsmState === 'IDLE_DRAFT' ||
@@ -280,7 +280,7 @@ export default function AppPage() {
         return;
       }
 
-      // Se tem um rascunho ativo vindo de outro lugar (ex: landing) e o estado permite geraÃ§Ã£o, inicia automaticamente
+      // Se tem um rascunho ativo vindo de outro lugar (ex: landing) e o estado permite geração, inicia automaticamente
       if (hasDraft && (flowState.fsmState === 'IDLE_DRAFT' || flowState.fsmState === 'AUTH_PENDING' || flowState.fsmState === 'BOOTSTRAPPING' || flowState.fsmState === 'ANALYZING')) {
         void runGeneration();
         return;
@@ -291,7 +291,7 @@ export default function AppPage() {
         return;
       }
 
-      // Fallback: Busca histÃ³rico somente se nÃ£o houver parÃ¢metro de estado na URL
+      // Fallback: Busca histórico somente se não houver parâmetro de estado na URL
       if (!stateParam) {
         try {
           const list = await resumesService.listResumes();
@@ -302,7 +302,7 @@ export default function AppPage() {
           }
         } catch (error) {
           console.error('Failed to fetch resumes', error);
-          setError('NÃ£o foi possÃ­vel carregar seus currÃ­culos. Tente novamente.');
+          setError('Não foi possível carregar seus currículos. Tente novamente.');
         }
       }
     };
@@ -403,4 +403,3 @@ export default function AppPage() {
     </>
   );
 }
-

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -23,7 +23,7 @@ export default function ResumeGenerationSession() {
 
   const startFlow = async () => {
     if (!canSubmit) {
-      flow.setError('Informe a vaga e envie seu currÃ­culo em PDF/DOCX ou cole o texto para continuar.');
+      flow.setError('Informe a vaga e envie seu currículo em PDF/DOCX ou cole o texto para continuar.');
       return;
     }
 
@@ -39,7 +39,7 @@ export default function ResumeGenerationSession() {
       return;
     }
 
-    // Se jÃ¡ estÃ¡ autenticado, vai para o app para gerar
+    // Se já está autenticado, vai para o app para gerar
     router.push('/app');
   };
 
@@ -104,16 +104,16 @@ export default function ResumeGenerationSession() {
                 className="flex flex-col items-start text-left"
               >
                 <h1 className="mb-6 max-w-[14ch] text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl md:max-w-none md:text-5xl lg:text-6xl">
-                  Adapte seu currÃ­culo para <span className="text-brand">qualquer vaga</span> em segundos.
+                  Adapte seu currículo para <span className="text-brand">qualquer vaga</span> em segundos.
                 </h1>
 
                 <p className="mb-10 max-w-xl text-lg leading-relaxed text-muted-foreground md:text-xl">
-                  Cole a vaga, envie seu currÃ­culo e deixe a IA fazer o resto.
+                  Cole a vaga, envie seu currículo e deixe a IA fazer o resto.
                 </p>
                 <div className="flex w-full flex-col items-start gap-4">
                   {/* <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <div className="h-1.5 w-1.5 rounded-full bg-brand" />
-                    NÃ£o precisa reescrever tudo do zero
+                    Não precisa reescrever tudo do zero
                   </div>
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <div className="h-1.5 w-1.5 rounded-full bg-brand" />
@@ -121,7 +121,7 @@ export default function ResumeGenerationSession() {
                   </div>
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <div className="h-1.5 w-1.5 rounded-full bg-brand" />
-                    EdiÃ§Ã£o antes do PDF final
+                    Edição antes do PDF final
                   </div> */}
 
                   <div className="flex w-full flex-col items-center gap-6 pt-6 sm:w-auto sm:flex-row">
@@ -129,7 +129,7 @@ export default function ResumeGenerationSession() {
                       href="#como-funciona"
                       className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-muted-foreground/60 transition-colors duration-300 hover:text-foreground"
                     >
-                      Veja como funciona <span className="text-lg leading-none">â†“</span>
+                      Veja como funciona <span className="text-lg leading-none">↓</span>
                     </Link>
                   </div>
                 </div>
@@ -178,4 +178,3 @@ export default function ResumeGenerationSession() {
     </>
   );
 }
-

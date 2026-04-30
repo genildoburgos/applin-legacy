@@ -15,14 +15,14 @@ const STATUS_MAP: Record<string, { label: string; variant: BadgeVariant; classNa
   completed: { label: 'Pago', variant: 'default', className: 'bg-green-500 hover:bg-green-600' },
   APPROVED_CREDITED: { label: 'Pago', variant: 'default', className: 'bg-green-500 hover:bg-green-600' },
   pending: { label: 'Pendente', variant: 'secondary' },
-  in_process: { label: 'Em Processamento', variant: 'secondary' },
+  in_process: { label: 'Em processamento', variant: 'secondary' },
   PROCESSING: { label: 'Processando', variant: 'secondary' },
   failed: { label: 'Falhou', variant: 'destructive' },
   rejected: { label: 'Rejeitado', variant: 'destructive' },
   cancelled: { label: 'Cancelado', variant: 'outline' },
   canceled: { label: 'Cancelado', variant: 'outline' },
   refunded: { label: 'Reembolsado', variant: 'outline' },
-  chargeback: { label: 'Contestacao', variant: 'destructive' },
+  chargeback: { label: 'Contestação', variant: 'destructive' },
 };
 
 export function BillingHistory() {
@@ -48,7 +48,7 @@ export function BillingHistory() {
       setNextCursor(response.nextCursor);
     } catch (err) {
       console.error('Failed to load billing history', err);
-      setError('Nao foi possivel carregar o historico de compras.');
+      setError('Não foi possível carregar o histórico de compras.');
     } finally {
       setIsLoading(false);
       setIsRefetching(false);
@@ -90,7 +90,7 @@ export function BillingHistory() {
       <div className="space-y-4">
         <div className="flex items-center gap-2">
           <Receipt size={20} className="text-brand" />
-          <h3 className="text-lg font-bold tracking-tight text-foreground">Historico de Transacoes</h3>
+          <h3 className="text-lg font-bold tracking-tight text-foreground">Histórico de transações</h3>
         </div>
         <div className="rounded-xl border border-border bg-card p-4">
           <div className="space-y-3">
@@ -109,7 +109,7 @@ export function BillingHistory() {
         <AlertCircle className="h-10 w-10 text-destructive" />
         <div className="space-y-1">
           <p className="font-bold text-destructive">{error}</p>
-          <p className="text-sm text-muted-foreground">Tente atualizar a pagina em alguns instantes.</p>
+          <p className="text-sm text-muted-foreground">Tente atualizar a página em alguns instantes.</p>
         </div>
         <Button variant="outline" size="sm" onClick={() => loadHistory()}>
           Tentar novamente
@@ -127,7 +127,7 @@ export function BillingHistory() {
         <div className="space-y-1">
           <h4 className="font-bold text-foreground">Nenhuma compra registrada.</h4>
           <p className="text-sm text-muted-foreground max-w-[280px]">
-            Suas transacoes aparecerao aqui assim que voce adquirir seu primeiro pacote.
+            Suas transações aparecerão aqui assim que você adquirir seu primeiro pacote.
           </p>
         </div>
       </div>
@@ -138,7 +138,7 @@ export function BillingHistory() {
     <div className="space-y-6">
       <div className="flex items-center gap-2">
         <Receipt size={20} className="text-brand" />
-        <h3 className="text-lg font-bold tracking-tight text-foreground">Historico de Transacoes</h3>
+        <h3 className="text-lg font-bold tracking-tight text-foreground">Histórico de transações</h3>
       </div>
 
       <div className="rounded-xl border border-border bg-card overflow-hidden">
@@ -148,7 +148,7 @@ export function BillingHistory() {
               <tr>
                 <th className="px-4 py-3 font-bold text-[10px] uppercase tracking-wider text-muted-foreground">Data</th>
                 <th className="px-4 py-3 font-bold text-[10px] uppercase tracking-wider text-muted-foreground">Pacote</th>
-                <th className="px-4 py-3 font-bold text-[10px] uppercase tracking-wider text-muted-foreground">Creditos</th>
+                <th className="px-4 py-3 font-bold text-[10px] uppercase tracking-wider text-muted-foreground">Créditos</th>
                 <th className="px-4 py-3 font-bold text-[10px] uppercase tracking-wider text-muted-foreground text-right">Status</th>
               </tr>
             </thead>

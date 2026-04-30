@@ -58,16 +58,15 @@ export function AppHeader() {
         </Sheet>
 
         <h1 className="truncate text-sm font-medium text-muted-foreground">
-          Ola, <span className="text-foreground">{user?.nome ?? 'Usuario'}</span>
+          Olá, <span className="text-foreground">{user?.nome ?? 'Usuário'}</span>
         </h1>
       </div>
 
       <div className="flex items-center gap-2 sm:gap-4">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 text-xs font-bold sm:text-sm">
-            <Coins size={16} className="text-brand" />
+        <div className="flex items-center gap-2">
+          <div className="text-xs font-bold sm:text-sm">
             <span className="whitespace-nowrap text-foreground">
-              {credits} {credits === 1 ? 'crÃ©dito' : 'crÃ©ditos'}
+              {credits} {credits === 1 ? 'crédito' : 'créditos'}
             </span>
           </div>
 
@@ -75,11 +74,11 @@ export function AppHeader() {
             <Button 
               size="sm" 
               variant="outline" 
-              className="h-7 w-7 rounded-full p-0 border-brand/20 bg-brand/5 text-brand hover:bg-brand hover:text-white transition-all shadow-sm"
-              aria-label="Adquirir mais crÃ©ditos"
-              title="Adquirir creditos"
+              className="h-8 w-8 rounded-full p-0 border-brand/20 bg-brand/5 text-brand hover:bg-brand hover:text-white transition-all shadow-sm"
+              aria-label="Adquirir mais créditos"
+              title="Adquirir créditos"
             >
-              <Plus size={14} strokeWidth={3} />
+              <Plus size={16} strokeWidth={3} />
             </Button>
           </Link>
         </div>

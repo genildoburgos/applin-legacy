@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState } from 'react';
 import { useAuthStore } from '@/store/authStore';
@@ -59,7 +59,7 @@ export function PaywallState() {
   return (
     <div className="mx-auto max-w-5xl space-y-8 animate-in fade-in duration-500 pb-10">
       
-      {/* 1. Contexto de crÃ©ditos */}
+      {/* 1. Contexto de créditos */}
       <div className="flex flex-col md:flex-row md:items-center justify-between p-6 rounded-xl bg-card border border-border gap-4 shadow-sm">
         <div className="flex items-center gap-4">
           <div className="h-12 w-12 rounded-full bg-brand/10 flex items-center justify-center text-brand shrink-0">
@@ -67,11 +67,11 @@ export function PaywallState() {
           </div>
           <div className="space-y-0.5">
             <h2 className="text-xl font-bold tracking-tight text-foreground">
-              VocÃª tem <span className="text-brand">{credits} {credits === 1 ? 'crÃ©dito' : 'crÃ©ditos'}</span>
+              Você tem <span className="text-brand">{credits} {credits === 1 ? 'crédito' : 'créditos'}</span>
             </h2>
             <p className="text-sm text-muted-foreground flex items-center gap-1.5 font-medium">
               <Zap size={14} className="text-brand" />
-              Use seus crÃ©ditos para gerar novos currÃ­culos otimizados.
+              Use seus créditos para gerar novos currículos otimizados.
             </p>
           </div>
         </div>
@@ -82,17 +82,17 @@ export function PaywallState() {
         </div>
       </div>
 
-      {/* 2. Mensagem de AÃ§Ã£o Direta */}
+      {/* 2. Mensagem de Ação Direta */}
       <div className="text-center md:text-left space-y-2">
         <h3 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
-          {hasResumeReady ? 'Adquira crÃ©ditos para continuar' : 'Adquira crÃ©ditos para gerar seu currÃ­culo'}
+          {hasResumeReady ? 'Adquira créditos para continuar' : 'Adquira créditos para gerar seu currículo'}
         </h3>
         <p className="text-muted-foreground text-base max-w-2xl">
-          Adquira crÃ©ditos para gerar versÃµes adaptadas do seu currÃ­culo com inteligÃªncia artificial.
+          Adquira créditos para gerar versões adaptadas do seu currículo com inteligência artificial.
         </p>
       </div>
 
-      {/* 3. Cards de crÃ©ditos */}
+      {/* 3. Cards de créditos */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-4">
         {config?.billingPackages && Object.entries(config.billingPackages).map(([id, pkg]) => {
           const isPopular = id === 'pack_popular';
@@ -120,13 +120,13 @@ export function PaywallState() {
                 <div className="flex items-baseline gap-1 mt-2">
                   <span className="text-lg text-muted-foreground">R$</span>
                   <span className="text-5xl font-bold text-foreground">{pkg.price}</span>
-                  <span className="text-muted-foreground text-xs ml-1 font-medium">/Ãºnico</span>
+                  <span className="text-muted-foreground text-xs ml-1 font-medium">/único</span>
                 </div>
                 <Badge variant="secondary" className="mt-3 bg-brand/10 text-brand border-none font-bold text-[10px]">
-                  {pkg.credits} {pkg.credits === 1 ? 'crÃ©dito' : 'crÃ©ditos'}
+                  {pkg.credits} {pkg.credits === 1 ? 'crédito' : 'créditos'}
                 </Badge>
                 <p className="text-muted-foreground mt-4 text-sm leading-relaxed font-medium min-h-[32px]">
-                   â‰ˆ {pkg.credits} {pkg.credits === 1 ? 'currÃ­culo completo' : 'currÃ­culos completos'}
+                   ≈ {pkg.credits} {pkg.credits === 1 ? 'currículo completo' : 'currículos completos'}
                 </p>
               </div>
 
@@ -138,7 +138,7 @@ export function PaywallState() {
                   <li className="flex items-start gap-2.5">
                     <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
                     <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">
-                      {pkg.credits} crÃ©ditos de geraÃ§Ã£o
+                      {pkg.credits} créditos de geração
                      </span>
                     </li>
                     <li className="flex items-start gap-2.5">
@@ -147,7 +147,7 @@ export function PaywallState() {
                     </li>
                     <li className="flex items-start gap-2.5">
                      <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
-                     <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">GeraÃ§Ã£o e Download ilimitado</span>
+                     <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">Geração e download ilimitado</span>
                     </li>
                 </ul>
 
@@ -163,7 +163,7 @@ export function PaywallState() {
                     <Loader2 className="h-3 w-3 animate-spin" />
                   ) : (
                     <>
-                      {'Adquirir crÃ©ditos'}
+                      {'Adquirir créditos'}
                       <ArrowRight size={14} className={isPopular ? 'ml-1' : 'hidden'} />
                     </>
                   )}
@@ -174,22 +174,18 @@ export function PaywallState() {
         })}
       </div>
 
-      {/* 4. HistÃ³rico de Billing */}
+      {/* 4. Histórico de faturamento */}
       <div className="pt-8 border-t border-border">
         <BillingHistory />
       </div>
 
-      {/* 5. RodapÃ© Limpo */}
+      {/* 5. Rodapé Limpo */}
       <div className="flex flex-col items-center gap-3 pt-8 border-t border-border">
         <div className="flex items-center gap-2 text-muted-foreground/60 text-[11px] font-medium tracking-wide">
           <ShieldCheck size={16} className="text-brand/60" />
-          Pagamento processado com seguranÃ§a via Mercado Pago
+          Pagamento processado com segurança via Mercado Pago
         </div>
       </div>
     </div>
   );
 }
-
-
-
-
