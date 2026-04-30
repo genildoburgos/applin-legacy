@@ -64,6 +64,7 @@ export default function AppPage() {
     }, 5000);
 
     return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inlineEdits, resumeId]);
 
   useEffect(() => {
@@ -127,6 +128,10 @@ export default function AppPage() {
 
       // 3. Buscar dados finais e transicionar para modo de revisão
       const resume = await resumesService.getById(currentResumeId);
+      
+      // Atualizar créditos após o consumo na geração
+      void fetchCredits();
+
       setGenerationResult({
         candidateId: currentCandidateId,
         resumeId: currentResumeId,
@@ -144,8 +149,14 @@ export default function AppPage() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error: unknown) {
       console.error('[GenerationFlow] Error:', error);
-      const message = error instanceof Error ? error.message : 'Falha ao gerar currículo.';
-      setError(message);
+      const message = error instanceof Error ? error.message : 'Não foi possível gerar o currículo.';
+      
+      // Se for erro de crédito, usar a mensagem solicitada
+      if (message.toLowerCase().includes('crédito') || message.toLowerCase().includes('credits')) {
+        setError('Você precisa de créditos para gerar um currículo otimizado com IA.');
+      } else {
+        setError(message);
+      }
     }
   };
 
@@ -188,24 +199,29 @@ export default function AppPage() {
     try {
       setIsExporting(true);
       await flushInlineEdits();
-      await fetchCredits();
-      const authState = useAuthStore.getState();
-      if (!hasActiveCredits(authState.credits)) {
-        setFsmState('PAYWALL');
-        return;
-      }
       const exportTemplate = resolveExportTemplate(selectedTemplate);
 
       await resumesService.generatePdf(resumeId, { templateId: exportTemplate });
       const download = await resumesService.getDownloadUrl(resumeId);
       window.open(download.url, '_blank', 'noopener,noreferrer');
-      setFsmState('FINAL_GEN');
+      
+      // Atualizar créditos também após exportar (apenas para sincronia, pois export é free)
+      void fetchCredits();
+
+      // Ir para a lista de currículos após exportar para dar uma sensação de conclusão
+      setFsmState('RESUME_LIST');
+      router.replace('/app?state=RESUME_LIST', { scroll: false });
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Falha ao exportar PDF.';
-      setError(message);
+      console.error('[ExportError]', error);
+      setError('Não foi possível exportar o PDF. Tente novamente.');
     } finally {
       setIsExporting(false);
     }
+  };
+
+  const handleBackToList = () => {
+    setFsmState('RESUME_LIST');
+    router.replace('/app?state=RESUME_LIST', { scroll: false });
   };
 
   useEffect(() => {
@@ -286,7 +302,7 @@ export default function AppPage() {
           }
         } catch (error) {
           console.error('Failed to fetch resumes', error);
-          setFsmState('EMPTY_STATE');
+          setError('Não foi possível carregar seus currículos. Tente novamente.');
         }
       }
     };
@@ -330,6 +346,7 @@ export default function AppPage() {
           isExporting={isExporting}
           onExport={() => handleExport()}
           lastSavedAt={lastSavedAt}
+          onBackToList={handleBackToList}
         />
       );
       break;

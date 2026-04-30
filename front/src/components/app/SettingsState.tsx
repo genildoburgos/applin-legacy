@@ -225,12 +225,12 @@ export function SettingsState() {
               <Wallet size={18} className="text-brand" />
               <CardTitle className="text-lg">Conta</CardTitle>
             </div>
-            <p className="text-xs text-muted-foreground">Detalhes dos seus creditos ativos.</p>
+            <p className="text-xs text-muted-foreground">Detalhes dos seus créditos ativos.</p>
           </CardHeader>
           <CardContent className="pt-6">
             <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
               <div className="space-y-1">
-                <p className="text-xs text-muted-foreground">Voce possui {credits} creditos disponiveis.</p>
+                <p className="text-xs text-muted-foreground">Você possui {credits} créditos disponíveis.</p>
               </div>
               <Button
                 variant="ghost"
@@ -240,7 +240,7 @@ export function SettingsState() {
                   router.push('/app?state=PAYWALL');
                 }}
               >
-                Comprar creditos
+                Comprar créditos
               </Button>
             </div>
           </CardContent>

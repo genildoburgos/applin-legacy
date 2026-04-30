@@ -37,7 +37,7 @@ export default function CadastroPage() {
     setPasswordConfirmationError(null);
 
     if (senha !== confirmarSenha) {
-      setPasswordConfirmationError('As senhas nao coincidem.');
+      setPasswordConfirmationError('As senhas não coincidem.');
       return;
     }
 

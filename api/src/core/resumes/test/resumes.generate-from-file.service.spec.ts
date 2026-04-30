@@ -20,6 +20,7 @@ interface ResumeRecord {
 
 describe('ResumesService - generateResumeFromFileOrText', () => {
   let service: ResumesService;
+  const previousMaxTextLength = process.env.RESUME_MAX_TEXT_LENGTH;
 
   const resumesTable = new Map<string, ResumeRecord>();
 
@@ -69,6 +70,7 @@ describe('ResumesService - generateResumeFromFileOrText', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
     resumesTable.clear();
+    process.env.RESUME_MAX_TEXT_LENGTH = '10000';
 
     candidateProfilesServiceMock.getByUserId.mockResolvedValue({
       id: 'candidate-1',
@@ -133,6 +135,14 @@ describe('ResumesService - generateResumeFromFileOrText', () => {
     }).compile();
 
     service = module.get<ResumesService>(ResumesService);
+  });
+
+  afterAll(() => {
+    if (previousMaxTextLength == null) {
+      delete process.env.RESUME_MAX_TEXT_LENGTH;
+      return;
+    }
+    process.env.RESUME_MAX_TEXT_LENGTH = previousMaxTextLength;
   });
 
   it('throws BadRequestException when neither file nor rawText is provided', async () => {

@@ -164,8 +164,7 @@ export class ResumesService {
     }
 
     let enforcedLanguage: 'pt' | 'en' | 'es' = dto.targetLanguage;
-    let gerar_melhoria = true; // Agora todos tem acesso a melhorias via crédito
-    let gerar_ats_score = true;
+    // TODO(post-MVP): reativar gerar_melhoria/gerar_ats_score com policy por plano.
     let enforcedResumePlan: ResumePlan = 'PREMIUM';
 
     const resumeData = normalizeAtsResumeData(
@@ -193,9 +192,12 @@ export class ResumesService {
         jobDescription: normalizedJobDescription,
         resumeData: resumeData as Record<string, unknown>,
         targetLanguage: enforcedLanguage,
-        gerar_melhoria,
-        gerar_ats_score,
       });
+
+      const factualWarnings = this.collectFactualWarnings(
+        resumeData as Record<string, unknown>,
+        optimized.resumeData as unknown as Record<string, unknown>,
+      );
 
       const resume = await this.create({
         candidateId: profile.id,
@@ -206,10 +208,47 @@ export class ResumesService {
       });
       resumeId = resume.id;
 
+      this.logger.log(
+        JSON.stringify({
+          event: 'RESUME_GENERATION_STEP',
+          step: 'resume_persisted',
+          candidateId: profile.id,
+          requestId,
+          resumeId,
+        }),
+      );
+
+      this.logger.log(
+        JSON.stringify({
+          event: 'RESUME_GENERATION_STEP',
+          step: 'resume_optimized',
+          candidateId: profile.id,
+          requestId,
+          resumeId,
+          factualWarnings,
+        }),
+      );
+
+      if (process.env.RESUME_GENERATION_DEBUG === 'true') {
+        const optimizedSummary = optimized.resumeData.summary;
+        this.logger.debug(
+          JSON.stringify({
+            event: 'RESUME_GENERATION_DEBUG',
+            candidateId: profile.id,
+            operation: 'createAtsResume',
+            optimizedDataSize: JSON.stringify(optimized.resumeData).length,
+            optimizedSummaryPreview:
+              typeof optimizedSummary === 'string'
+                ? optimizedSummary.slice(0, 180)
+                : '',
+          }),
+        );
+      }
+
       return {
         candidateId: profile.id,
         resumeId: resume.id,
-        warnings: optimized.warnings,
+        warnings: [...optimized.warnings, ...factualWarnings],
         ...(dto.resumeData !== undefined
           ? { legacyResumeDataUsed: true as const }
           : {}),
@@ -519,6 +558,16 @@ export class ResumesService {
         throw new BadRequestException('Falha ao extrair texto: documento vazio.');
       }
 
+      this.logger.log(
+        JSON.stringify({
+          event: 'RESUME_GENERATION_STEP',
+          step: 'document_parsed',
+          candidateId: profile.id,
+          requestId,
+          documentTextLength: normalizedDocumentText.length,
+        }),
+      );
+
       if (normalizedDocumentText.length > this.maxDocumentTextLength) {
         throw new BadRequestException(
           'The provided document is too large to process.',
@@ -534,14 +583,24 @@ export class ResumesService {
         });
         extractedResumeData =
           extracted.resumeData as unknown as Record<string, unknown>;
+
+        this.logger.log(
+          JSON.stringify({
+            event: 'RESUME_GENERATION_STEP',
+            step: 'resume_extracted',
+            candidateId: profile.id,
+            requestId,
+            model: extracted.model,
+            extractedDataSize: JSON.stringify(extractedResumeData).length,
+          }),
+        );
       } catch (error) {
         const msg = error instanceof Error ? error.message : 'Erro na extração IA';
         throw new BadRequestException(`Falha na extração: ${msg}`);
       }
 
       let enforcedLanguage: 'pt' | 'en' | 'es' = targetLanguage;
-      let gerar_melhoria = true;
-      let gerar_ats_score = true;
+      // TODO(post-MVP): reativar gerar_melhoria/gerar_ats_score com policy por plano.
       let enforcedResumePlan: ResumePlan = 'PREMIUM';
 
       const resumeData = normalizeAtsResumeData(
@@ -561,9 +620,12 @@ export class ResumesService {
         jobDescription: jobDescription.trim(),
         resumeData: resumeData as Record<string, unknown>,
         targetLanguage: enforcedLanguage,
-        gerar_melhoria,
-        gerar_ats_score,
       });
+
+      const factualWarnings = this.collectFactualWarnings(
+        resumeData as Record<string, unknown>,
+        optimized.resumeData as unknown as Record<string, unknown>,
+      );
 
       const resume = await this.create({
         candidateId: profile.id,
@@ -573,7 +635,44 @@ export class ResumesService {
         plan: enforcedResumePlan,
       });
       resumeId = resume.id;
-      const warnings = [...optimized.warnings];
+      const warnings = [...optimized.warnings, ...factualWarnings];
+
+      this.logger.log(
+        JSON.stringify({
+          event: 'RESUME_GENERATION_STEP',
+          step: 'resume_persisted',
+          candidateId: profile.id,
+          requestId,
+          resumeId,
+        }),
+      );
+
+      this.logger.log(
+        JSON.stringify({
+          event: 'RESUME_GENERATION_STEP',
+          step: 'resume_optimized',
+          candidateId: profile.id,
+          requestId,
+          resumeId,
+          factualWarnings,
+        }),
+      );
+
+      if (process.env.RESUME_GENERATION_DEBUG === 'true') {
+        const optimizedSummary = optimized.resumeData.summary;
+        this.logger.debug(
+          JSON.stringify({
+            event: 'RESUME_GENERATION_DEBUG',
+            candidateId: profile.id,
+            operation: 'generateResumeFromFileOrText',
+            optimizedDataSize: JSON.stringify(optimized.resumeData).length,
+            optimizedSummaryPreview:
+              typeof optimizedSummary === 'string'
+                ? optimizedSummary.slice(0, 180)
+                : '',
+          }),
+        );
+      }
 
       try {
         await this.candidateProfilesService.updateMasterDataByUserId(
@@ -626,7 +725,7 @@ export class ResumesService {
   }
 
   private resolveMaxDocumentTextLength(): number {
-    const raw = Number(process.env.RESUME_MAX_TEXT_LENGTH ?? '');
+    const raw = Number(process.env.RESUME_MAX_TEXT_LENGTH ?? '20000');
     if (!Number.isFinite(raw) || raw <= 0) {
       return ResumesService.DEFAULT_MAX_DOCUMENT_TEXT_LENGTH;
     }
@@ -646,4 +745,278 @@ export class ResumesService {
     return 1;
   }
 
+  /**
+   * Coleta validações factuais do currículo otimizado em relação ao currículo base.
+   */
+  private collectFactualWarnings(
+    base: Record<string, unknown>,
+    optimized: Record<string, unknown>,
+  ): string[] {
+    return [
+      ...this.validateNoNewCompanies(base, optimized),
+      ...this.validateNoNewCertifications(base, optimized),
+      ...this.validateNoNewEducationInstitutions(base, optimized),
+      ...this.validateNoNewExperienceDates(base, optimized),
+      ...this.validateNoSuspiciousMetrics(base, optimized),
+    ];
+  }
+
+  private validateNoNewCompanies(
+    base: Record<string, unknown>,
+    optimized: Record<string, unknown>,
+  ): string[] {
+    const baseExperiences = Array.isArray(base.experience) ? base.experience : [];
+    const optimizedExperiences = Array.isArray(optimized.experience) ? optimized.experience : [];
+
+    const baseCompanies = new Set(
+      baseExperiences
+        .map((e: any) => e?.company?.toLowerCase().trim())
+        .filter(Boolean),
+    );
+
+    const newCompanies = optimizedExperiences
+      .map((e: any) => e?.company?.trim())
+      .filter((company: string) => company && !baseCompanies.has(company.toLowerCase()));
+
+    if (newCompanies.length > 0) {
+      this.logger.warn(
+        JSON.stringify({
+          event: 'FACTUAL_INTEGRITY_WARNING',
+          reason: 'Optimized resume contains companies not present in the base resume.',
+          newCompanies,
+        }),
+      );
+      return [
+        `O currículo otimizado contém empresas que parecem não estar no original: ${newCompanies.join(', ')}.`,
+      ];
+    }
+
+    return [];
+  }
+
+  private validateNoNewCertifications(
+    base: Record<string, unknown>,
+    optimized: Record<string, unknown>,
+  ): string[] {
+    const baseCerts = Array.isArray(base.certifications) ? base.certifications : [];
+    const optimizedCerts = Array.isArray(optimized.certifications)
+      ? optimized.certifications
+      : [];
+
+    const normalize = (value: unknown): string =>
+      typeof value === 'string' ? value.trim().toLowerCase() : '';
+    const toCertKey = (item: unknown): string => {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) return '';
+      const cert = item as Record<string, unknown>;
+      return `${normalize(cert.name)}|${normalize(cert.issuer)}`;
+    };
+
+    const baseKeys = new Set(baseCerts.map(toCertKey).filter(Boolean));
+    const newCerts = optimizedCerts
+      .map((item) => {
+        const key = toCertKey(item);
+        if (!key || baseKeys.has(key)) return '';
+        const cert = item as Record<string, unknown>;
+        const name = typeof cert.name === 'string' ? cert.name.trim() : '';
+        const issuer = typeof cert.issuer === 'string' ? cert.issuer.trim() : '';
+        return issuer ? `${name} (${issuer})` : name;
+      })
+      .filter(Boolean);
+
+    if (newCerts.length > 0) {
+      this.logger.warn(
+        JSON.stringify({
+          event: 'FACTUAL_INTEGRITY_WARNING',
+          reason: 'Optimized resume contains certifications not present in the base resume.',
+          newCertifications: newCerts,
+        }),
+      );
+      return [
+        `O currículo otimizado contém certificações que não estão no original: ${newCerts.join(', ')}.`,
+      ];
+    }
+
+    return [];
+  }
+
+  private validateNoNewEducationInstitutions(
+    base: Record<string, unknown>,
+    optimized: Record<string, unknown>,
+  ): string[] {
+    const baseEducation = Array.isArray(base.education) ? base.education : [];
+    const optimizedEducation = Array.isArray(optimized.education)
+      ? optimized.education
+      : [];
+    const normalize = (value: unknown): string =>
+      typeof value === 'string' ? value.trim().toLowerCase() : '';
+
+    const baseInstitutions = new Set(
+      baseEducation
+        .map((item) =>
+          item && typeof item === 'object' && !Array.isArray(item)
+            ? normalize((item as Record<string, unknown>).institution)
+            : '',
+        )
+        .filter(Boolean),
+    );
+
+    const newInstitutions = optimizedEducation
+      .map((item) =>
+        item && typeof item === 'object' && !Array.isArray(item)
+          ? (item as Record<string, unknown>).institution
+          : '',
+      )
+      .filter(
+        (institution): institution is string =>
+          typeof institution === 'string' &&
+          institution.trim().length > 0 &&
+          !baseInstitutions.has(institution.trim().toLowerCase()),
+      );
+
+    if (newInstitutions.length > 0) {
+      this.logger.warn(
+        JSON.stringify({
+          event: 'FACTUAL_INTEGRITY_WARNING',
+          reason: 'Optimized resume contains education institutions not present in the base resume.',
+          newEducationInstitutions: newInstitutions,
+        }),
+      );
+      return [
+        `O currículo otimizado contém instituições de ensino novas: ${newInstitutions.join(', ')}.`,
+      ];
+    }
+
+    return [];
+  }
+
+  private validateNoNewExperienceDates(
+    base: Record<string, unknown>,
+    optimized: Record<string, unknown>,
+  ): string[] {
+    const baseExperiences = Array.isArray(base.experience) ? base.experience : [];
+    const optimizedExperiences = Array.isArray(optimized.experience) ? optimized.experience : [];
+    const normalize = (value: unknown): string =>
+      typeof value === 'string' ? value.trim().toLowerCase() : '';
+
+    const baseByCompanyRole = new Map<string, { startDate: string; endDate: string }>();
+    for (const item of baseExperiences) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+      const exp = item as Record<string, unknown>;
+      const key = `${normalize(exp.company)}|${normalize(exp.role)}`;
+      if (!key || key === '|') continue;
+      baseByCompanyRole.set(key, {
+        startDate: normalize(exp.start_date),
+        endDate: normalize(exp.end_date),
+      });
+    }
+
+    const dateChanges: string[] = [];
+    for (const item of optimizedExperiences) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+      const exp = item as Record<string, unknown>;
+      const company = typeof exp.company === 'string' ? exp.company.trim() : '';
+      const role = typeof exp.role === 'string' ? exp.role.trim() : '';
+      const key = `${normalize(exp.company)}|${normalize(exp.role)}`;
+      if (!key || key === '|' || !baseByCompanyRole.has(key)) continue;
+
+      const current = baseByCompanyRole.get(key)!;
+      const optStart = normalize(exp.start_date);
+      const optEnd = normalize(exp.end_date);
+      if (current.startDate !== optStart || current.endDate !== optEnd) {
+        dateChanges.push(
+          `${role || '(sem cargo)'} @ ${company || '(sem empresa)'}: ${current.startDate || '""'}-${current.endDate || '""'} -> ${optStart || '""'}-${optEnd || '""'}`,
+        );
+      }
+    }
+
+    if (dateChanges.length > 0) {
+      this.logger.warn(
+        JSON.stringify({
+          event: 'FACTUAL_INTEGRITY_WARNING',
+          reason: 'Optimized resume changed start/end dates of existing experiences.',
+          dateChanges,
+        }),
+      );
+      return [
+        'O currículo otimizado alterou datas de experiências existentes; revise a consistência factual.',
+      ];
+    }
+
+    return [];
+  }
+
+  private validateNoSuspiciousMetrics(
+    base: Record<string, unknown>,
+    optimized: Record<string, unknown>,
+  ): string[] {
+    const baseText = this.collectNarrativeText(base).join('\n').toLowerCase();
+    const optimizedText = this.collectNarrativeText(optimized);
+
+    const metricPattern = /(\d+(?:[.,]\d+)?\s*%|\b\d+(?:[.,]\d+)?\s*(?:k|m|mil|mi|milh(?:ão|oes|ões)?|million|billion)\b)/gi;
+    const found = new Set<string>();
+
+    for (const text of optimizedText) {
+      const matches = text.match(metricPattern) ?? [];
+      for (const match of matches) {
+        const normalized = match.trim().toLowerCase();
+        if (normalized && !baseText.includes(normalized)) {
+          found.add(match.trim());
+        }
+      }
+    }
+
+    if (found.size > 0) {
+      const suspiciousMetrics = Array.from(found);
+      this.logger.warn(
+        JSON.stringify({
+          event: 'FACTUAL_INTEGRITY_WARNING',
+          reason: 'Optimized resume introduced metrics not found in the base resume text.',
+          suspiciousMetrics,
+        }),
+      );
+      return [
+        `O currículo otimizado pode ter introduzido métricas novas: ${suspiciousMetrics.join(', ')}.`,
+      ];
+    }
+
+    return [];
+  }
+
+  private collectNarrativeText(data: Record<string, unknown>): string[] {
+    const texts: string[] = [];
+    const appendString = (value: unknown): void => {
+      if (typeof value === 'string' && value.trim().length > 0) {
+        texts.push(value.trim());
+      }
+    };
+
+    appendString(data.summary);
+    appendString(data.title);
+
+    const sections = ['experience', 'projects', 'education', 'certifications'] as const;
+    for (const section of sections) {
+      const items = data[section];
+      if (!Array.isArray(items)) continue;
+      for (const item of items) {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+        const record = item as Record<string, unknown>;
+        for (const value of Object.values(record)) {
+          if (Array.isArray(value)) {
+            for (const nested of value) {
+              appendString(nested);
+              if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+                for (const deep of Object.values(nested as Record<string, unknown>)) {
+                  appendString(deep);
+                }
+              }
+            }
+          } else {
+            appendString(value);
+          }
+        }
+      }
+    }
+
+    return texts;
+  }
 }

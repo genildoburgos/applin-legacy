@@ -72,6 +72,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       logger.error('Erro no logout (backend)', error);
     } finally {
       get().clearSession();
+      if (typeof window !== 'undefined') {
+        window.location.href = '/';
+      }
     }
   },
 

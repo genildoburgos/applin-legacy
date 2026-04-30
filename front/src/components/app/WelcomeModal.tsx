@@ -26,7 +26,7 @@ export function WelcomeModal({ open, nome, onContinue }: WelcomeModalProps) {
                 Bem-vindo{nome ? `, ${nome}` : ''}!
               </DialogTitle>
               <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
-                A Applin usa IA para otimizar seu curriculo com foco na vaga certa, linguagem estrategica e melhor
+                A Applin usa IA para otimizar seu currículo com foco na vaga certa, linguagem estratégica e melhor
                 leitura por ATS.
               </DialogDescription>
             </DialogHeader>
@@ -34,18 +34,18 @@ export function WelcomeModal({ open, nome, onContinue }: WelcomeModalProps) {
 
           <div className="space-y-4 px-4 py-4 sm:px-6">
             <div className="rounded-lg border border-brand/20 bg-brand/5 p-4">
-              <p className="text-sm font-semibold text-foreground">Seu credito gratuito de boas-vindas ja esta ativo.</p>
+              <p className="text-sm font-semibold text-foreground">Seu crédito gratuito de boas-vindas já está ativo.</p>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Voce tem <strong>1 credito gratuito</strong> para usar em ate <strong>7 dias</strong>.
+                Você tem <strong>1 crédito gratuito</strong> para usar em até <strong>7 dias</strong>.
                 <br />
-                (1 credito = 1 curriculo otimizado para 1 vaga especifica)
+                (1 crédito = 1 currículo otimizado para 1 vaga específica)
               </p>
             </div>
 
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>Envie seu curriculo base ou cole o conteudo.</li>
-              <li>Adicione a descricao da vaga desejada.</li>
-              <li>Receba uma versao otimizada e pronta para exportar em PDF.</li>
+              <li>Envie seu currículo base ou cole o conteúdo.</li>
+              <li>Adicione a descrição da vaga desejada.</li>
+              <li>Receba uma versão otimizada e pronta para exportar em PDF.</li>
             </ul>
 
             <label className="flex items-center gap-2 text-sm text-muted-foreground">

@@ -133,7 +133,7 @@ export class AiGatewayService implements OnModuleInit {
     const medium = process.env.AI_MODEL_MEDIUM;
     const light = process.env.AI_MODEL_LIGHT;
 
-    return [primary, medium, light, operationModel]
+    return [operationModel, primary, medium, light]
       .map((model) => model?.trim())
       .filter((model): model is string => !!model)
       .filter((model, index, array) => array.indexOf(model) === index);

@@ -118,7 +118,7 @@ export default function GuidedHeroForm({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
                 <FileUp size={14} className={isStep2Complete ? 'text-emerald-500' : 'text-brand'} />
-                2. Envie seu curriculo
+                2. Envie seu currículo
               </label>
 
               <div className="flex gap-4 text-[10px] font-bold uppercase tracking-tight">
@@ -217,7 +217,7 @@ export default function GuidedHeroForm({
                 </div>
               ) : (
                 <div className="flex w-full items-center justify-center gap-1.5 sm:gap-2">
-                  <span className="break-words text-center">Adaptar meu curriculo para essa vaga</span>
+                  <span className="break-words text-center">Adaptar meu currículo para essa vaga</span>
                   <ChevronRight size={18} className="shrink-0" />
                 </div>
               )}
@@ -240,3 +240,7 @@ export default function GuidedHeroForm({
     </div>
   );
 }
+
+
+
+

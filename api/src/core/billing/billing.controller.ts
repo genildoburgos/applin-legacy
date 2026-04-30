@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   HttpCode,
   Post,
   Query,
@@ -9,7 +10,6 @@ import {
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
-import { timingSafeEqual } from 'node:crypto';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -59,10 +59,12 @@ export class BillingController {
     this.trace('BILLING_CHECKOUT_REQUEST', {
       userId: authUser.id,
       packageId: dto.packageId,
+      returnUrl: dto.returnUrl ?? null,
     });
     return this.billingService.createCheckoutPreference(
       authUser.id,
       dto.packageId,
+      dto.returnUrl,
     );
   }
 
@@ -75,44 +77,75 @@ export class BillingController {
     @Req() req: Request,
     @Body() body: Record<string, unknown>,
     @Query() query: Record<string, string | string[] | undefined>,
+    @Headers('x-signature') xSignature?: string,
+    @Headers('x-request-id') xRequestId?: string,
+    @Query('data.id') dataIdFromQuery?: string,
   ) {
     const normalizedBody = body ?? {};
     const normalizedQuery = query ?? {};
 
-    const headerValue = req.headers['x-request-id'];
-    const requestId =
-      typeof headerValue === 'string'
-        ? headerValue
-        : Array.isArray(headerValue)
-          ? headerValue[0]
-          : undefined;
-    this.assertWebhookSecret(req, normalizedQuery, requestId);
-
     const typeFromBody = this.pickString(normalizedBody.type);
-    const idFromBodyData = this.pickNestedString(normalizedBody.data, 'id');
-    const idFromBody = this.pickString(normalizedBody.id);
     const typeFromQuery =
       this.pickString(normalizedQuery.type) ??
       this.pickString(normalizedQuery.topic);
-    const idFromQuery =
-      this.pickString(normalizedQuery.id) ??
-      this.pickString(normalizedQuery['data.id']);
+    const dataIdFromQueryValue =
+      dataIdFromQuery ?? this.pickString(normalizedQuery['data.id']);
+    const idFromBodyData = this.pickNestedString(normalizedBody.data, 'id');
+    const idFromBody = this.pickString(normalizedBody.id);
+    const idFromQuery = this.pickString(normalizedQuery.id);
 
     const type = typeFromBody ?? typeFromQuery ?? '';
-    const paymentId = idFromBodyData ?? idFromBody ?? idFromQuery ?? '';
+    const paymentId = dataIdFromQueryValue ?? idFromBodyData ?? idFromBody ?? idFromQuery ?? '';
+    const requestId = xRequestId;
+
+    if (type !== 'payment') {
+      this.trace('BILLING_WEBHOOK_PAYMENT_IGNORED', {
+        requestId,
+        type,
+        paymentId: paymentId || null,
+        reason: 'non_payment_event',
+      });
+      return this.billingService.handleWebhookNotification({
+        type,
+        data: { id: paymentId },
+        requestId,
+      });
+    }
+
+    const skipSignatureValidation =
+      this.billingService.shouldSkipWebhookSignatureValidation();
+
+    const isValidSignature = skipSignatureValidation
+      ? true
+      : this.billingService.validateMercadoPagoWebhookSignature({
+          xSignature,
+          xRequestId: requestId,
+          dataId: dataIdFromQueryValue || undefined,
+        });
+    if (!isValidSignature) {
+      this.trace('BILLING_WEBHOOK_SIGNATURE_INVALID', {
+        requestId: requestId ?? null,
+        type,
+        paymentId: paymentId || null,
+        hasSignature: Boolean(xSignature),
+      });
+      throw new UnauthorizedException('Invalid Mercado Pago webhook signature');
+    }
+
     this.trace('BILLING_WEBHOOK_REQUEST', {
       requestId,
       type,
       paymentId,
       route: req.originalUrl ?? req.url,
+      signatureValidationSkipped: skipSignatureValidation,
     });
 
-    if (type !== 'payment' || !paymentId) {
+    if (!paymentId) {
       this.trace('BILLING_WEBHOOK_PAYMENT_IGNORED', {
         requestId,
         type,
         paymentId: paymentId || null,
-        reason: type !== 'payment' ? 'non_payment_event' : 'missing_payment_id',
+        reason: 'missing_payment_id',
       });
       return this.billingService.handleWebhookNotification({
         type,
@@ -158,43 +191,6 @@ export class BillingController {
     }
     const nestedValue = (value as Record<string, unknown>)[key];
     return this.pickString(nestedValue);
-  }
-
-  private assertWebhookSecret(
-    req: Request,
-    query: Record<string, string | string[] | undefined>,
-    requestId: string | undefined,
-  ): void {
-    const configuredSecret = process.env.BILLING_WEBHOOK_SECRET?.trim();
-    if (!configuredSecret) {
-      this.trace('BILLING_WEBHOOK_SECRET_NOT_CONFIGURED', {
-        requestId,
-        route: req.originalUrl ?? req.url,
-      });
-      throw new UnauthorizedException('Webhook secret is not configured');
-    }
-
-    const tokenFromQuery = this.pickString(query.secret);
-    const headerValue = req.headers['x-webhook-secret'];
-    const tokenFromHeader = this.pickString(headerValue);
-    const providedSecret = tokenFromQuery ?? tokenFromHeader;
-    if (!providedSecret || !this.secureEquals(providedSecret, configuredSecret)) {
-      this.trace('BILLING_WEBHOOK_SECRET_INVALID', {
-        requestId,
-        hasQuerySecret: Boolean(tokenFromQuery),
-        hasHeaderSecret: Boolean(tokenFromHeader),
-      });
-      throw new UnauthorizedException('Invalid webhook signature');
-    }
-  }
-
-  private secureEquals(a: string, b: string): boolean {
-    const aBuffer = Buffer.from(a, 'utf8');
-    const bBuffer = Buffer.from(b, 'utf8');
-    if (aBuffer.length !== bBuffer.length) {
-      return false;
-    }
-    return timingSafeEqual(aBuffer, bBuffer);
   }
 
   private trace(event: string, data: Record<string, unknown>): void {

@@ -64,7 +64,7 @@ export function ResumeListToolbar({
             }`}
           >
             {status === 'all' && 'Todos'}
-            {status === 'ready' && 'Prontos'}
+            {status === 'ready' && 'Para revisão'}
             {status === 'exported' && 'Exportados'}
             {status === 'draft' && 'Rascunhos'}
           </button>

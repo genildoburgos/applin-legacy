@@ -56,9 +56,9 @@ export function NewGenerationState() {
         <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand/10 text-brand shadow-inner shadow-brand/20 sm:h-16 sm:w-16">
           <Sparkles size={32} />
         </div>
-        <h2 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl md:text-4xl">Novo Curriculo</h2>
+        <h2 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl md:text-4xl">Novo Currículo</h2>
         <p className="mt-3 px-2 text-sm leading-relaxed text-muted-foreground sm:mt-4 sm:px-0 sm:text-base md:text-lg">
-          Nossa IA vai analisar a descricao da vaga e adaptar seu curriculo realcando suas qualidades mais relevantes
+          Nossa IA vai analisar a descrição da vaga e adaptar seu currículo realçando suas qualidades mais relevantes
           para esta oportunidade.
         </p>
       </div>

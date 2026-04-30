@@ -6,30 +6,49 @@ import {
   normalizeAtsResumeData,
 } from '../../../common/shared/resume-data-normalize';
 
-/** Prompt do otimizador Gemini — mesmo schema ATS do extrator. */
-const OPTIMIZER_SYSTEM_PROMPT = `Especialista em ATS. Otimize o currículo para a vaga sem alterar fatos.
+/** Prompt do otimizador Gemini — versão leve para MVP. */
+const OPTIMIZER_SYSTEM_PROMPT = `Você otimiza currículos para ATS mantendo o schema JSON original.
 
-REGRAS:
-- Saída: JSON plano (nível raiz), sem markdown, sem explicações.
-- Mantenha chaves originais: template_key, lang, name, title, email, phone_e164, phone_display, location, linkedin_url, github_url, website_url, summary, skills, experience, education, certifications, projects, languages.
-- Melhore impacto e palavras-chave ATS nos bullets de 'experience' e 'summary'.
-- 'lang' deve ser EXATAMENTE o código solicitado na diretiva abaixo.
-- Use "" para campos simples vazios. Não invente dados.
+SAÍDA OBRIGATÓRIA:
+- Retorne somente JSON válido no nível raiz.
+- Sem markdown e sem explicações.
+- Sem wrapper ("resume_data").
+- Preserve exatamente as chaves do schema principal:
+template_key, lang, name, title, email, phone_e164, phone_display, location, linkedin_url, github_url, website_url, summary, skills, experience, education, certifications, projects, languages.
+- Não adicione campos extras.
+- Mantenha tipos: strings como "", listas como [] quando vazio.
 
-ESTRUTURA DE REFERÊNCIA:
-{
-  "summary": "...",
-  "skills": [ { "group": "...", "items": ["..."] } ],
-  "experience": [ { "role": "...", "bullets": ["..."] } ],
-  "projects": [ { "title": "...", "stack": ["..."], "bullets": ["..."] } ]
-}`;
+REGRAS DE CONTEÚDO:
+- Preserve fatos: empresas, datas, certificações, instituições, métricas, links e títulos de projeto.
+- Não invente tecnologias, resultados, senioridade, cargos ou experiências.
+- Use palavras-chave da vaga apenas quando houver evidência no currículo base.
+- Evite copiar frases longas do currículo original.
+- Evite frases longas e linguagem genérica.
+
+REGRAS DE SUMMARY:
+- Máximo de 3 frases.
+- Máximo de 550 caracteres.
+- Direto, específico e aderente à vaga.
+
+REGRAS DE BULLETS (PT-BR):
+- Reescreva bullets com estilo consistente.
+- Prefira verbos de ação ou substantivos de ação no início.
+- Objetivos e impactos curtos, claros e verificáveis.
+- Não repetir textos longos do conteúdo base.
+
+REGRAS DE EXPERIÊNCIA/PROJETOS:
+- Preserve role, company, location, start_date, end_date.
+- Preserve projetos existentes (title, stack, links).
+- Reescreva apenas summary e bullets conforme aderência à vaga, sem alterar fatos.`;
 
 export interface OptimizeResumeInput {
   candidateId: string;
   jobDescription: string;
   resumeData: Record<string, unknown>;
   targetLanguage: 'pt' | 'en' | 'es';
+  // TODO: Reativar na fase pós-MVP com política de plano e validação avançada.
   gerar_melhoria?: boolean;
+  // TODO: Reativar na fase pós-MVP com calibração e auditoria de score.
   gerar_ats_score?: boolean;
 }
 
@@ -57,28 +76,29 @@ export class OptimizationAgentService {
   async optimize(input: OptimizeResumeInput): Promise<OptimizeResumeOutput> {
     const model = process.env.GEMINI_MODEL_OPTIMIZE ?? 'gemini-2.5-flash';
 
-    const userPrompt = `Descrição da vaga:
+    const userPrompt = `TAREFA:
+Adapte o currículo base para a descrição da vaga abaixo.
+
+DESCRIÇÃO DA VAGA:
 ${input.jobDescription}
 
-Currículo base (JSON plano):
-${JSON.stringify(input.resumeData, null, 2)}`;
+CURRÍCULO BASE JÁ EXTRAÍDO E NORMALIZADO:
+${JSON.stringify(input.resumeData, null, 2)}
 
-    let advancedTipsDirective = '';
-    if (input.gerar_ats_score || input.gerar_melhoria) {
-      advancedTipsDirective = '\nOBRIGATÓRIO: Além do schema ATS padrão, inclua as seguintes chaves na raiz do JSON se solicitado:';
-      if (input.gerar_ats_score) {
-        advancedTipsDirective += '\n- "atsScore": (inteiro de 0 a 100 avaliando o currículo contra a vaga)';
-      }
-      if (input.gerar_melhoria) {
-        advancedTipsDirective += '\n- "improvementTips": (Array de strings contendo 3 a 5 dicas acionáveis de melhora)';
-      }
-    } else {
-      advancedTipsDirective = '\nIMPORTANTE: Não inclua chaves extras como "atsScore" ou "improvementTips" na raiz do JSON.';
-    }
+INSTRUÇÕES ESPECÍFICAS:
+- Gere uma versão final do currículo otimizada para esta vaga.
+- Preserve todos os fatos do currículo base.
+- Não invente tecnologias, cargos, empresas, datas, métricas, certificações ou projetos.
+- Não adicione campos extras fora do schema principal.
+- Reescreva summary, experience.bullets, skills e projects.bullets.
+- Priorize as experiências e projetos com maior aderência à vaga.
+- Use palavras-chave da vaga somente quando houver evidência no currículo base.
+- Retorne somente JSON válido no schema esperado.`;
+    // TODO(post-MVP): reativar advancedTipsDirective para atsScore/improvementTips.
 
     const systemPrompt = `${OPTIMIZER_SYSTEM_PROMPT}
 
-${buildLanguageDirective(input.targetLanguage)}${advancedTipsDirective}`;
+${buildLanguageDirective(input.targetLanguage)}`;
 
     const { parsed } = await this.aiGateway.generateJsonFromPrompt(
       systemPrompt,
@@ -87,11 +107,7 @@ ${buildLanguageDirective(input.targetLanguage)}${advancedTipsDirective}`;
     );
 
     const { resumeData: rawResumeData, warnings } = this.unwrapResumeData(parsed);
-    const resumeData = this.applyAdvancedTipsPolicy(
-      rawResumeData,
-      !!input.gerar_melhoria,
-      !!input.gerar_ats_score,
-    );
+    const resumeData = this.stripAdvancedFields(rawResumeData);
     const normalized = normalizeAtsResumeData(resumeData, {
       preferredLang: input.targetLanguage,
     });
@@ -112,16 +128,14 @@ ${buildLanguageDirective(input.targetLanguage)}${advancedTipsDirective}`;
     };
   }
 
-  private applyAdvancedTipsPolicy(
+  private stripAdvancedFields(
     resumeData: Record<string, unknown>,
-    gerar_melhoria: boolean,
-    gerar_ats_score: boolean,
   ): Record<string, unknown> {
-    // Defensive: ensure public tiers never receive advanced keys even if model includes them.
-    if (!gerar_ats_score && 'atsScore' in resumeData) {
+    // MVP: campos avançados ficam desativados por enquanto.
+    if ('atsScore' in resumeData) {
       delete (resumeData as Record<string, unknown>).atsScore;
     }
-    if (!gerar_melhoria && 'improvementTips' in resumeData) {
+    if ('improvementTips' in resumeData) {
       delete (resumeData as Record<string, unknown>).improvementTips;
     }
     return resumeData;
