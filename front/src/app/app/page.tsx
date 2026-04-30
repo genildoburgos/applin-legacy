@@ -154,8 +154,14 @@ export default function AppPage() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error: unknown) {
       console.error('[GenerationFlow] Error:', error);
-      const message = error instanceof Error ? error.message : 'Falha ao gerar currículo.';
-      setError(message);
+      const message = error instanceof Error ? error.message : 'Não foi possível gerar o currículo.';
+      
+      // Se for erro de crédito, usar a mensagem solicitada
+      if (message.toLowerCase().includes('crédito') || message.toLowerCase().includes('credits')) {
+        setError('Você precisa de créditos para gerar um currículo otimizado com IA.');
+      } else {
+        setError(message);
+      }
     }
   };
 
@@ -205,15 +211,15 @@ export default function AppPage() {
       const download = await resumesService.getDownloadUrl(resumeId);
       window.open(download.url, '_blank', 'noopener,noreferrer');
       
-      // Atualizar créditos também após exportar
+      // Atualizar créditos também após exportar (apenas para sincronia, pois export é free)
       void fetchCredits();
 
       // Ir para a lista de currículos após exportar para dar uma sensação de conclusão
       setFsmState('RESUME_LIST');
       router.replace('/app?state=RESUME_LIST', { scroll: false });
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Falha ao exportar PDF.';
-      setError(message);
+      console.error('[ExportError]', error);
+      setError('Não foi possível exportar o PDF. Tente novamente.');
     } finally {
       setIsExporting(false);
     }
@@ -302,7 +308,7 @@ export default function AppPage() {
           }
         } catch (error) {
           console.error('Failed to fetch resumes', error);
-          setFsmState('EMPTY_STATE');
+          setError('Não foi possível carregar seus currículos. Tente novamente.');
         }
       }
     };

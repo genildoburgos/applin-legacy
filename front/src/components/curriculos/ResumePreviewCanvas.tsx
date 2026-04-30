@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { ResumeData } from '@/types';
 import { Button } from '@/components/ui/button';
-import { Pencil, Loader2, AlertCircle } from 'lucide-react';
+import { Pencil, Loader2, AlertCircle, ZoomIn, ZoomOut } from 'lucide-react';
 import { resumesService } from '@/services/resumes.service';
 
 interface ResumePreviewCanvasProps {
@@ -19,13 +19,13 @@ export default function ResumePreviewCanvas({
   resumeData,
   selectedTemplate,
   onEdit,
-  hideEditOverlay = false,
 }: ResumePreviewCanvasProps) {
   const [previewHtml, setPreviewHtml] = useState('');
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const [iframeHeight, setIframeHeight] = useState(900);
+  const [zoom, setZoom] = useState(100);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   const handleRetry = useCallback(() => {
@@ -81,6 +81,12 @@ export default function ResumePreviewCanvas({
     }
   }, []);
 
+  const handleZoom = (direction: 'in' | 'out' | 'reset') => {
+    if (direction === 'in') setZoom(prev => Math.min(prev + 25, 125));
+    else if (direction === 'out') setZoom(prev => Math.max(prev - 25, 75));
+    else setZoom(100);
+  };
+
   if (!resumeData) {
     return (
       <section className="flex h-[600px] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/30 p-12 text-center">
@@ -91,31 +97,59 @@ export default function ResumePreviewCanvas({
   }
 
   return (
-    <div className="group relative overflow-hidden rounded-xl border border-border bg-white shadow-lg transition-all hover:shadow-xl">
-      {/* Overlay Edit Button */}
-      <div className={`absolute right-3 top-3 z-20 transition-opacity md:right-4 md:top-4 md:group-hover:opacity-100 ${hideEditOverlay ? 'pointer-events-none opacity-0' : 'opacity-100 md:opacity-0'}`}>
-        <Button
+    <div className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-muted/20 shadow-lg transition-all hover:shadow-xl">
+      {/* Header do Preview com Controles */}
+      <div className="z-20 flex items-center justify-between border-b border-border bg-white/80 p-3 backdrop-blur-md">
+        <div className="flex items-center gap-2">
+          <div className="flex items-center rounded-lg border border-border bg-white p-1 shadow-sm">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 text-muted-foreground hover:text-brand"
+              onClick={() => handleZoom('out')}
+              disabled={zoom <= 75}
+              title="Reduzir"
+            >
+              <ZoomOut className="h-4 w-4" />
+            </Button>
+            <span className="min-w-[45px] text-center text-[10px] font-bold text-muted-foreground">
+              {zoom}%
+            </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 text-muted-foreground hover:text-brand"
+              onClick={() => handleZoom('in')}
+              disabled={zoom >= 125}
+              title="Aumentar"
+            >
+              <ZoomIn className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+
+        {/* <Button
           onClick={onEdit}
           size="sm"
-          className="flex items-center gap-2 bg-brand/90 backdrop-blur-sm text-brand-foreground hover:bg-brand"
+          className="flex items-center gap-2 bg-brand text-brand-foreground hover:opacity-90"
         >
           <Pencil className="h-4 w-4" />
-          Editar Dados
-        </Button>
+          Editar currículo
+        </Button> */}
       </div>
 
-      <div className="relative min-h-[420px] w-full bg-white">
+      <div className="relative flex min-h-[500px] w-full items-start justify-center overflow-auto p-4 py-8 md:p-8 lg:p-12">
         {isPreviewLoading && (
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-white/80 backdrop-blur-[2px]">
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/60 backdrop-blur-[2px]">
             <Loader2 className="h-8 w-8 animate-spin text-brand" />
-            <p className="mt-4 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-              Renderizando Preview...
+            <p className="mt-4 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+              Renderizando...
             </p>
           </div>
         )}
 
         {previewError ? (
-          <div className="flex h-[600px] flex-col items-center justify-center p-8 text-center text-red-500">
+          <div className="flex h-[400px] flex-col items-center justify-center p-8 text-center text-red-500">
             <AlertCircle className="mb-2 h-10 w-10" />
             <p className="text-sm font-medium">{previewError}</p>
             <Button
@@ -128,17 +162,25 @@ export default function ResumePreviewCanvas({
             </Button>
           </div>
         ) : previewHtml ? (
-          <iframe
-            ref={iframeRef}
-            title="Resume Preview"
-            srcDoc={previewHtml}
-            onLoad={handleIframeLoad}
-            className="w-full border-none"
-            style={{ height: `${iframeHeight}px` }}
-            sandbox="allow-same-origin"
-          />
+          <div 
+            className="w-full max-w-[850px] origin-top transition-transform duration-200 ease-out"
+            style={{ 
+              transform: `scale(${zoom / 100})`,
+              marginBottom: `${(iframeHeight * (zoom / 100)) - iframeHeight}px` 
+            }}
+          >
+            <iframe
+              ref={iframeRef}
+              title="Resume Preview"
+              srcDoc={previewHtml}
+              onLoad={handleIframeLoad}
+              className="w-full border-none bg-white shadow-2xl ring-1 ring-border/50"
+              style={{ height: `${iframeHeight}px` }}
+              sandbox="allow-same-origin"
+            />
+          </div>
         ) : (
-          <div className="flex h-[600px] items-center justify-center text-sm text-muted-foreground">
+          <div className="flex h-[400px] items-center justify-center text-sm text-muted-foreground">
             Preview indisponível.
           </div>
         )}

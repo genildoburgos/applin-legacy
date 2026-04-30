@@ -34,7 +34,11 @@ function getRelativeTime(date: string | number | Date) {
 export function ResumeCard({ resume, onOpen, onDownload, onDelete }: ResumeCardProps) {
   const isExported = resume.pdfStatus === 'ready';
   const hasData = !!(resume.resumeData || resume.data);
-  const statusLabel = isExported ? 'Exportado' : hasData ? 'Pronto' : 'Rascunho';
+  const statusLabel = isExported
+    ? 'Exportado'
+    : hasData
+      ? 'Pronto para revisão'
+      : 'Rascunho';
 
   const statusColors = {
     exported: 'bg-green-50 text-green-700 border-green-100',
@@ -45,11 +49,24 @@ export function ResumeCard({ resume, onOpen, onDownload, onDelete }: ResumeCardP
   const currentStatus = isExported ? 'exported' : hasData ? 'ready' : 'draft';
   const statusColor = statusColors[currentStatus];
 
-  const title =
-    resume.jobTitle ||
-    (((resume.resumeData as Record<string, unknown>)?.basics as Record<string, unknown> | undefined)
-      ?.label as string) ||
-    'Curriculo otimizado';
+  // Logic for Title and Company
+  // Sometimes jobTitle is "Cargo @ Empresa" or just "Cargo"
+  const jobTitleRaw = resume.jobTitle || 
+    (((resume.resumeData as Record<string, unknown>)?.basics as Record<string, unknown> | undefined)?.label as string) || 
+    'Currículo otimizado';
+  
+  let displayTitle = jobTitleRaw;
+  let displayCompany = '';
+
+  if (jobTitleRaw.includes('@')) {
+    const [title, company] = jobTitleRaw.split('@').map(s => s.trim());
+    displayTitle = title;
+    displayCompany = company;
+  }
+
+  const templateLabel = resume.pdfTemplate 
+    ? resume.pdfTemplate.charAt(0).toUpperCase() + resume.pdfTemplate.slice(1)
+    : 'Padrão';
 
   return (
     <Card
@@ -93,7 +110,7 @@ export function ResumeCard({ resume, onOpen, onDownload, onDelete }: ResumeCardP
 
       <CardContent className="flex-1 pb-4">
         <div className="space-y-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge
               variant="outline"
               className={`border-none px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest ${statusColor}`}
@@ -104,11 +121,24 @@ export function ResumeCard({ resume, onOpen, onDownload, onDelete }: ResumeCardP
               <Globe2 size={10} />
               {resume.targetLanguage?.toUpperCase() || 'PT'}
             </div>
+            {resume.pdfTemplate && (
+              <div className="flex items-center gap-1 rounded-full bg-muted/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                <FileText size={10} />
+                {templateLabel}
+              </div>
+            )}
           </div>
 
-          <h3 className="line-clamp-1 text-lg font-bold leading-tight transition-colors group-hover:text-brand">
-            {title}
-          </h3>
+          <div>
+            <h3 className="line-clamp-1 text-lg font-bold leading-tight transition-colors group-hover:text-brand">
+              {displayTitle}
+            </h3>
+            {displayCompany && (
+              <p className="text-sm font-medium text-muted-foreground">
+                {displayCompany}
+              </p>
+            )}
+          </div>
 
           <p className="line-clamp-2 min-h-[2.5rem] text-xs leading-relaxed text-muted-foreground/80">
             {resume.jobDescription || 'Personalizado para os requisitos da vaga.'}

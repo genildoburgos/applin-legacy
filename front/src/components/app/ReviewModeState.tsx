@@ -55,7 +55,6 @@ export default function ReviewModeState({
               onBackToList={onBackToList}
             />
 
-            <PaywallGuard credits={credits} selectedTemplate={selectedTemplate} />
           </div>
 
           <div className="lg:sticky lg:top-24">
@@ -64,9 +63,10 @@ export default function ReviewModeState({
               resumeData={previewData}
               selectedTemplate={selectedTemplate}
               onEdit={() => setIsEditModalOpen(true)}
-              hideEditOverlay={isEditModalOpen}
             />
           </div>
+          <PaywallGuard credits={credits} />
+
         </main>
       </div>
 

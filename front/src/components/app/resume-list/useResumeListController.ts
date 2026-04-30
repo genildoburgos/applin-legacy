@@ -49,7 +49,7 @@ export function useResumeListController() {
       setResumes(list);
     } catch (err) {
       console.error('Failed to fetch resumes', err);
-      setError('Nao foi possivel carregar seus curriculos. Verifique sua conexao e tente novamente.');
+      setError('Não foi possível carregar seus currículos. Tente novamente.');
     } finally {
       setIsLoading(false);
     }

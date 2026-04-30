@@ -69,7 +69,7 @@ export function PaywallState() {
             </h2>
             <p className="text-sm text-muted-foreground flex items-center gap-1.5 font-medium">
               <Zap size={14} className="text-brand" />
-              Use seus créditos para gerar e exportar currículos.
+              Use seus créditos para gerar novos currículos otimizados.
             </p>
           </div>
         </div>
@@ -83,10 +83,10 @@ export function PaywallState() {
       {/* 2. Mensagem de Ação Direta */}
       <div className="text-center md:text-left space-y-2">
         <h3 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
-          {hasResumeReady ? 'Adquira créditos e libere seu currículo' : 'Adquira créditos para continuar'}
+          {hasResumeReady ? 'Adquira créditos para continuar' : 'Adquira créditos para gerar seu currículo'}
         </h3>
         <p className="text-muted-foreground text-base max-w-2xl">
-          Adquira créditos para gerar e exportar versões adaptadas do seu currículo.
+          Adquira créditos para gerar versões adaptadas do seu currículo com inteligência artificial.
         </p>
       </div>
 
