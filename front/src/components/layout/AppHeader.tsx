@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -67,7 +67,7 @@ export function AppHeader() {
           <div className="flex items-center gap-1.5 text-xs font-bold sm:text-sm">
             <Coins size={16} className="text-brand" />
             <span className="whitespace-nowrap text-foreground">
-              {credits} {credits === 1 ? 'crédito' : 'créditos'}
+              {credits} {credits === 1 ? 'crÃ©dito' : 'crÃ©ditos'}
             </span>
           </div>
 
@@ -76,7 +76,7 @@ export function AppHeader() {
               size="sm" 
               variant="outline" 
               className="h-7 w-7 rounded-full p-0 border-brand/20 bg-brand/5 text-brand hover:bg-brand hover:text-white transition-all shadow-sm"
-              aria-label="Adquirir mais créditos"
+              aria-label="Adquirir mais crÃ©ditos"
               title="Adquirir creditos"
             >
               <Plus size={14} strokeWidth={3} />
@@ -87,6 +87,7 @@ export function AppHeader() {
     </header>
   );
 }
+
 
 
 
