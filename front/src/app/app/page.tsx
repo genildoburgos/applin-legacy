@@ -19,6 +19,7 @@ import { NewGenerationState } from '@/components/app/NewGenerationState';
 import { WelcomeModal } from '@/components/app/WelcomeModal';
 import { FlowStepper } from '@/components/app/Stepper';
 import { mapApiErrorToUi } from '@/lib/apiError';
+import { toast } from '@/store/toastStore';
 
 function hasActiveCredits(credits: number): boolean {
   return credits > 0;
@@ -310,6 +311,24 @@ export default function AppPage() {
       // Prioridade 1: Query param determina estado explícito
       const stateParam = searchParams.get('state');
       const actionParam = searchParams.get('action');
+      const paymentStatus = searchParams.get('payment_status');
+
+      if (paymentStatus) {
+        if (paymentStatus === 'success') {
+          toast.success('Pagamento aprovado. Créditos atualizados.');
+          await fetchCredits();
+        } else if (paymentStatus === 'pending') {
+          toast.info('Pagamento pendente. Assim que aprovado, os créditos serão liberados.');
+        } else if (paymentStatus === 'failure') {
+          toast.error('Pagamento não concluído. Tente novamente.');
+        }
+        
+        // Remove payment_status from URL to prevent re-triggering toasts on reload
+        const newParams = new URLSearchParams(window.location.search);
+        newParams.delete('payment_status');
+        const queryStr = newParams.toString();
+        router.replace(`/app${queryStr ? `?${queryStr}` : ''}`, { scroll: false });
+      }
 
       if (stateParam === 'SETTINGS') {
         setFsmState('SETTINGS');

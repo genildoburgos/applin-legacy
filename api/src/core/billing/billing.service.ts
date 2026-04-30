@@ -307,12 +307,18 @@ export class BillingService {
       process.env.FRONTEND_URL ??
       process.env.GOOGLE_AUTH_SUCCESS_REDIRECT_URL ??
       'http://localhost:3001';
-    const safeReturnPath = this.sanitizeReturnPath(returnUrl);
+    const safeReturnPath = this.sanitizeReturnPath(returnUrl) ?? '/app';
+
+    const appendStatus = (status: string) => {
+      const url = new URL(safeReturnPath, frontendBaseUrl);
+      url.searchParams.set('payment_status', status);
+      return url.toString();
+    };
 
     return {
-      success: new URL(safeReturnPath ?? '/planos/sucesso', frontendBaseUrl).toString(),
-      failure: new URL('/planos/falha', frontendBaseUrl).toString(),
-      pending: new URL('/planos/pendente', frontendBaseUrl).toString(),
+      success: appendStatus('success'),
+      failure: appendStatus('failure'),
+      pending: appendStatus('pending'),
     };
   }
 
