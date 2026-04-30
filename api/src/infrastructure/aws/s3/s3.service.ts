@@ -96,7 +96,11 @@ export class S3Service{
         }
     }
 
-    async getPresignedDownloadUrl(key: string, expiresInSeconds: number = 900): Promise<string> {
+    async getPresignedDownloadUrl(
+        key: string,
+        expiresInSeconds: number = 900,
+        disposition: 'inline' | 'attachment' = 'attachment',
+    ): Promise<string> {
         const safeExpires = Math.min(Math.max(expiresInSeconds, 60), 3600);
         
         // Extrair nome do arquivo da chave se possível, caso contrário usar padrão
@@ -105,7 +109,7 @@ export class S3Service{
         const command = new GetObjectCommand({
             Bucket: this.bucketName,
             Key: key,
-            ResponseContentDisposition: `attachment; filename="${filename}"`,
+            ResponseContentDisposition: `${disposition}; filename="${filename}"`,
         });
 
         try {

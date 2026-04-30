@@ -5,15 +5,13 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { X, Copy, Download, Loader2, Check, RefreshCw, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import ResumePreviewCanvas from './ResumePreviewCanvas';
 
 interface ExportResumeModalProps {
   open: boolean;
   onClose: () => void;
   resumeId: string | null;
   previewData: Record<string, unknown> | null;
-  selectedTemplate: string;
-  exportUrl: string | null;
+  shareUrl: string | null;
   expiresAt: string | null;
   isPreparing: boolean;
   isCopying: boolean;
@@ -27,8 +25,7 @@ export default function ExportResumeModal({
   onClose,
   resumeId,
   previewData,
-  selectedTemplate,
-  exportUrl,
+  shareUrl,
   expiresAt,
   isPreparing,
   isCopying,
@@ -55,7 +52,7 @@ export default function ExportResumeModal({
 
   return (
     <Dialog open={open} onOpenChange={(value) => !value && onClose()}>
-      <DialogContent className="max-w-[95vw] overflow-hidden rounded-2xl border-border bg-background p-0 shadow-2xl sm:max-w-[500px]">
+      <DialogContent showCloseButton={false} className="max-w-[95vw] overflow-hidden rounded-2xl border-border bg-background p-0 shadow-2xl sm:max-w-[500px]">
         {/* Header */}
         <div className="flex items-center justify-between border-b px-6 py-4">
           <div className="flex items-center gap-2">
@@ -105,24 +102,31 @@ export default function ExportResumeModal({
               </div>
             ) : null}
 
-            {/* Static Preview Overlay to prevent interaction */}
-            <div className="absolute inset-0 z-[5]" />
-
             <div
               className={cn(
                 'h-full w-full transition-opacity duration-300',
                 (isPreparing || isExpired) ? 'opacity-20 grayscale' : 'opacity-100'
               )}
             >
-                <div className="pointer-events-none h-full w-full overflow-hidden">
-                    <div className="h-[400%] w-[400%] origin-top-left scale-[0.25]">
-                        <ResumePreviewCanvas
-                            resumeId={resumeId}
-                            resumeData={previewData}
-                            selectedTemplate={selectedTemplate}
-                            onEdit={() => {}}
-                        />
+                <div className="pointer-events-none h-full w-full bg-white p-5">
+                  <div className="h-full w-full rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+                    <div className="mb-4 h-3 w-20 rounded bg-slate-200" />
+                    <div className="mb-3 h-5 w-2/3 rounded bg-slate-700/90" />
+                    <div className="mb-8 h-3 w-1/2 rounded bg-slate-300" />
+                    <div className="space-y-2">
+                      <div className="h-2.5 w-full rounded bg-slate-200" />
+                      <div className="h-2.5 w-11/12 rounded bg-slate-200" />
+                      <div className="h-2.5 w-10/12 rounded bg-slate-200" />
                     </div>
+                    <div className="mt-8 space-y-2">
+                      <div className="h-2.5 w-1/3 rounded bg-slate-300" />
+                      <div className="h-2.5 w-full rounded bg-slate-200" />
+                      <div className="h-2.5 w-10/12 rounded bg-slate-200" />
+                    </div>
+                    {resumeId || previewData ? (
+                      <p className="mt-8 text-[10px] font-medium text-slate-500">Prévia estática ilustrativa</p>
+                    ) : null}
+                  </div>
                 </div>
             </div>
           </div>
@@ -131,7 +135,7 @@ export default function ExportResumeModal({
           <div className="grid w-full grid-cols-2 gap-4">
             <button
               onClick={handleCopy}
-              disabled={isPreparing || isExpired || !exportUrl || isCopying}
+              disabled={isPreparing || isExpired || !shareUrl || isCopying}
               className="group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-4 transition-all hover:bg-accent hover:border-brand/30 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <div className="rounded-full bg-secondary p-3 transition-colors group-hover:bg-brand group-hover:text-brand-foreground">
@@ -148,7 +152,7 @@ export default function ExportResumeModal({
 
             <button
               onClick={onDownload}
-              disabled={isPreparing || isExpired || !exportUrl}
+              disabled={isPreparing || isExpired || !shareUrl}
               className="group flex flex-col items-center gap-2 rounded-2xl border border-border bg-card p-4 transition-all hover:bg-accent hover:border-brand/30 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <div className="rounded-full bg-secondary p-3 transition-colors group-hover:bg-brand group-hover:text-brand-foreground">

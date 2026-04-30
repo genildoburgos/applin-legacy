@@ -24,7 +24,7 @@ interface ReviewModeStateProps {
   // New export props
   exportModalOpen: boolean;
   setExportModalOpen: (open: boolean) => void;
-  exportUrl: string | null;
+  shareUrl: string | null;
   exportExpiresAt: string | null;
   isCopyingLink: boolean;
   onDownload: () => void;
@@ -48,7 +48,7 @@ export default function ReviewModeState({
   
   exportModalOpen,
   setExportModalOpen,
-  exportUrl,
+  shareUrl,
   exportExpiresAt,
   isCopyingLink,
   onDownload,
@@ -101,8 +101,7 @@ export default function ReviewModeState({
         onClose={() => setExportModalOpen(false)}
         resumeId={resumeId}
         previewData={previewData}
-        selectedTemplate={selectedTemplate}
-        exportUrl={exportUrl}
+        shareUrl={shareUrl}
         expiresAt={exportExpiresAt}
         isPreparing={isExporting}
         isCopying={isCopyingLink}

@@ -402,6 +402,7 @@ export class ResumesService {
     userId: string,
     resumeId: string,
     expiresInSeconds?: number,
+    disposition: 'inline' | 'attachment' = 'attachment',
   ): Promise<{ url: string }> {
     const resume = await this.findOne(resumeId);
     const isReady =
@@ -427,6 +428,7 @@ export class ResumesService {
     const url = await this.s3Service.getPresignedDownloadUrl(
       resume.pdfKey,
       expiresInSeconds,
+      disposition,
     );
 
     return { url };

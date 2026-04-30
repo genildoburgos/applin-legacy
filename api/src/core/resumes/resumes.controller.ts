@@ -188,6 +188,12 @@ export class ResumesController {
     required: false,
     description: 'Tempo de expiração da URL assinada (60..3600).',
   })
+  @ApiQuery({
+    name: 'disposition',
+    required: false,
+    enum: ['inline', 'attachment'],
+    description: 'inline abre no navegador; attachment força download.',
+  })
   @ApiResponse({ status: 200, description: 'Presigned URL generated' })
   async getDownloadUrl(
     @Req() req: Request,
@@ -199,6 +205,7 @@ export class ResumesController {
       authUser.id,
       id,
       query.expiresInSeconds,
+      query.disposition,
     );
   }
 
