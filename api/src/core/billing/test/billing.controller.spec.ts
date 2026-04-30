@@ -125,6 +125,7 @@ describe('BillingController', () => {
       'ord-1',
     );
 
+    expect(billingServiceMock.validateMercadoPagoWebhookSignature).not.toHaveBeenCalled();
     expect(billingServiceMock.handleWebhookNotification).toHaveBeenCalledWith({
       type: 'merchant_order',
       data: { id: 'ord-1' },

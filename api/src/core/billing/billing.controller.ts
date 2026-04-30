@@ -85,18 +85,32 @@ export class BillingController {
     const normalizedQuery = query ?? {};
 
     const typeFromBody = this.pickString(normalizedBody.type);
-    const idFromBodyData = this.pickNestedString(normalizedBody.data, 'id');
-    const idFromBody = this.pickString(normalizedBody.id);
     const typeFromQuery =
       this.pickString(normalizedQuery.type) ??
       this.pickString(normalizedQuery.topic);
-    const idFromQuery =
-      this.pickString(normalizedQuery.id) ??
-      this.pickString(normalizedQuery['data.id']);
+    const dataIdFromQueryValue =
+      dataIdFromQuery ?? this.pickString(normalizedQuery['data.id']);
+    const idFromBodyData = this.pickNestedString(normalizedBody.data, 'id');
+    const idFromBody = this.pickString(normalizedBody.id);
+    const idFromQuery = this.pickString(normalizedQuery.id);
 
     const type = typeFromBody ?? typeFromQuery ?? '';
-    const paymentId = dataIdFromQuery ?? idFromBodyData ?? idFromBody ?? idFromQuery ?? '';
+    const paymentId = dataIdFromQueryValue ?? idFromBodyData ?? idFromBody ?? idFromQuery ?? '';
     const requestId = xRequestId;
+
+    if (type !== 'payment') {
+      this.trace('BILLING_WEBHOOK_PAYMENT_IGNORED', {
+        requestId,
+        type,
+        paymentId: paymentId || null,
+        reason: 'non_payment_event',
+      });
+      return this.billingService.handleWebhookNotification({
+        type,
+        data: { id: paymentId },
+        requestId,
+      });
+    }
 
     const skipSignatureValidation =
       this.billingService.shouldSkipWebhookSignatureValidation();
@@ -106,7 +120,7 @@ export class BillingController {
       : this.billingService.validateMercadoPagoWebhookSignature({
           xSignature,
           xRequestId: requestId,
-          dataId: paymentId || undefined,
+          dataId: dataIdFromQueryValue || undefined,
         });
     if (!isValidSignature) {
       this.trace('BILLING_WEBHOOK_SIGNATURE_INVALID', {
@@ -126,12 +140,12 @@ export class BillingController {
       signatureValidationSkipped: skipSignatureValidation,
     });
 
-    if (type !== 'payment' || !paymentId) {
+    if (!paymentId) {
       this.trace('BILLING_WEBHOOK_PAYMENT_IGNORED', {
         requestId,
         type,
         paymentId: paymentId || null,
-        reason: type !== 'payment' ? 'non_payment_event' : 'missing_payment_id',
+        reason: 'missing_payment_id',
       });
       return this.billingService.handleWebhookNotification({
         type,
