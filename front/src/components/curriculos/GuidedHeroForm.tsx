@@ -53,9 +53,9 @@ export default function GuidedHeroForm({
 
   const canSubmit = isStep1Complete && isStep2Complete;
 
-  // let buttonDisabledReason = '';
-  // if (!isStep1Complete) buttonDisabledReason = 'Preencha a descrição da vaga (min. 50 caracteres)';
-  // else if (!isStep2Complete) buttonDisabledReason = 'Envie ou cole seu currículo base';
+  let buttonDisabledReason = '';
+  if (!isStep1Complete) buttonDisabledReason = 'Falta a descrição da vaga (mín. 50 caracteres).';
+  else if (!isStep2Complete) buttonDisabledReason = 'Falta enviar o currículo base (arquivo ou texto).';
 
   const handleFileInput = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] ?? null;
@@ -270,8 +270,8 @@ export default function GuidedHeroForm({
             <Button
               onClick={onSubmit}
               disabled={!canSubmit || isSubmitting}
-              className="h-14 w-full rounded-xl px-4 text-[11px] font-black leading-tight tracking-wide whitespace-normal text-center shadow-xl transition-all sm:h-16 sm:text-sm sm:tracking-widest"
-              variant={canSubmit ? 'brand' : 'outline'}
+              className="h-14 w-full rounded-xl border border-brand/40 px-4 text-[11px] font-black leading-tight tracking-wide whitespace-normal text-center shadow-xl transition-all sm:h-16 sm:text-sm sm:tracking-widest disabled:cursor-not-allowed disabled:opacity-100 disabled:bg-brand/35 disabled:text-foreground"
+              variant="brand"
             >
               {isSubmitting ? (
                 <div className="flex w-full items-center justify-center gap-2">
@@ -286,12 +286,12 @@ export default function GuidedHeroForm({
               )}
             </Button>
 
-            {/* {!canSubmit && !isSubmitting && (
+            {!canSubmit && !isSubmitting && (
               <div className="mt-3 flex items-center justify-center px-2 text-center text-[11px] font-medium text-red-500/80">
                 <AlertCircle size={12} className="mr-1 shrink-0" />
                 <span className="break-words">{buttonDisabledReason}</span>
               </div>
-            )} */}
+            )}
 
             <div className="mt-3 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">
               <Sparkles size={12} className="text-brand" />
@@ -303,6 +303,5 @@ export default function GuidedHeroForm({
     </div>
   );
 }
-
 
 
