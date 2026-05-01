@@ -71,11 +71,29 @@ export default function EditResumeModal({
     onClose();
   };
 
+  const handleDismissAttempt = () => {
+    const confirmed = window.confirm('Deseja sair do editor sem salvar as alterações?');
+    if (confirmed) {
+      onClose();
+    }
+  };
+
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-[95vw] sm:max-w-[95vw] md:max-w-[1200px] h-[90vh] p-0 flex flex-col overflow-hidden border-border bg-background">
-        <DialogHeader className="p-6 border-b border-border bg-muted/20">
-          <div className="flex items-center justify-between">
+    <Dialog open={isOpen} onOpenChange={(open) => !open && handleDismissAttempt()}>
+      <DialogContent
+        showCloseButton={false}
+        className="flex h-[90vh] w-[95vw] max-h-[90vh] flex-col overflow-hidden border-border bg-background p-0 sm:max-w-[95vw] md:max-w-[1200px]"
+        onInteractOutside={(event) => {
+          event.preventDefault();
+          handleDismissAttempt();
+        }}
+        onEscapeKeyDown={(event) => {
+          event.preventDefault();
+          handleDismissAttempt();
+        }}
+      >
+        <DialogHeader className="border-b border-border bg-muted/20 px-6 py-5">
+          <div className="flex items-center justify-between gap-4">
             <DialogTitle className="text-xl font-bold uppercase tracking-tight flex items-center gap-2">
               <div className="h-8 w-1 bg-brand rounded-full" />
               Editor de Currículo
@@ -93,9 +111,10 @@ export default function EditResumeModal({
           </div>
         </DialogHeader>
 
-        <div className="flex flex-1 overflow-hidden">
+        <div className="flex min-h-0 flex-1 overflow-hidden">
           {/* Sidebar Tabs */}
-          <div className="w-64 border-r border-border bg-muted/10 p-4 flex flex-col gap-1 overflow-y-auto shrink-0">
+          <div className="w-64 shrink-0 overflow-y-auto border-r border-border bg-muted/10 px-4 py-5">
+            <div className="flex flex-col gap-2">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -104,7 +123,7 @@ export default function EditResumeModal({
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all text-left w-full",
+                    "flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium transition-all",
                     isActive
                       ? "bg-brand/10 text-brand ring-1 ring-brand/20 shadow-sm"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -115,11 +134,12 @@ export default function EditResumeModal({
                 </button>
               );
             })}
+            </div>
           </div>
 
           {/* Tab Content */}
-          <div className="flex-1 overflow-y-auto bg-background min-w-0">
-            <div className="max-w-4xl mx-auto py-6 px-6">
+          <div className="min-w-0 flex-1 overflow-y-auto bg-background">
+            <div className="mx-auto w-full max-w-4xl px-7 py-8">
               {activeTab === 'personal' && <PersonalTab data={formData} onChange={handleUpdate} />}
               {activeTab === 'summary' && <SummaryTab data={formData} onChange={handleUpdate} />}
               {activeTab === 'experience' && <ExperienceTab data={formData} onChange={handleUpdate} />}
@@ -132,13 +152,15 @@ export default function EditResumeModal({
           </div>
         </div>
 
-        <DialogFooter className="p-4 pt-6 border-t border-border bg-muted/20 flex flex-col sm:flex-row justify-end gap-3 items-center">
-          <p className="text-xs text-muted-foreground sm:mr-auto text-center sm:text-left">
+        <DialogFooter className="mx-0 mb-0 mt-auto flex items-center justify-end gap-3 rounded-none border-t border-border bg-muted/20 px-6 py-3 sm:flex-row">
+          <p className="text-xs text-muted-foreground sm:mr-auto text-left">
             Suas alterações serão refletidas no preview ao salvar.
           </p>
-          <div className="mt-2 flex items-center gap-2 w-full justify-end sm:mt-0 sm:w-auto">
-            <Button variant="ghost" size="sm" onClick={onClose} className="w-full sm:w-auto">Cancelar</Button>
-            <Button size="sm" onClick={handleSave} className="bg-brand text-brand-foreground hover:opacity-90 w-full sm:w-auto">
+          <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
+            <Button variant="ghost" size="sm" onClick={onClose} className="w-full sm:w-auto">
+              Cancelar
+            </Button>
+            <Button variant="brand" size="sm" onClick={handleSave} className="w-full sm:w-auto">
               Confirmar Edição
             </Button>
           </div>
@@ -147,4 +169,3 @@ export default function EditResumeModal({
     </Dialog>
   );
 }
-

@@ -1,4 +1,4 @@
-﻿import { Search, SortAsc } from 'lucide-react';
+import { Search, SortAsc } from 'lucide-react';
 import { SortOption, FilterStatus } from './useResumeListController';
 
 interface ResumeListToolbarProps {

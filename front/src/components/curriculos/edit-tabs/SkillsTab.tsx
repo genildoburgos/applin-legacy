@@ -31,7 +31,7 @@ export default function SkillsTab({ data, onChange }: SkillsTabProps) {
   };
 
   return (
-    <div className="grid gap-6 p-4">
+    <div className="grid gap-6">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Competências</h3>
         <Button onClick={addGroup} size="sm" variant="outline" className="flex items-center gap-2">

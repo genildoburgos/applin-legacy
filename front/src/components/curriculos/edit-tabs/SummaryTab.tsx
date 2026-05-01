@@ -11,7 +11,7 @@ interface SummaryTabProps {
 
 export default function SummaryTab({ data, onChange }: SummaryTabProps) {
   return (
-    <div className="grid gap-4 p-4">
+    <div className="grid gap-4">
       <div className="grid gap-2">
         <Label htmlFor="summary">Resumo Profissional</Label>
         <Textarea

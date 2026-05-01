@@ -1,7 +1,7 @@
-﻿'use client';
+'use client';
 
 import { Button } from '@/components/ui/button';
-import { PlusCircle, Search } from 'lucide-react';
+import { PlusCircle, Search, Zap } from 'lucide-react';
 import Link from 'next/link';
 import { EmptyState } from './EmptyState';
 import { useResumeListController } from './resume-list/useResumeListController';
@@ -58,18 +58,34 @@ export function ResumeListState() {
   }
 
   return (
-    <div className="animate-in space-y-8 fade-in duration-500 pb-10">
-      <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+    <div className="mx-auto w-full max-w-7xl animate-in space-y-8 fade-in duration-500 pb-10">
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div>
           <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Meus curriculos</h2>
           <p className="text-sm text-muted-foreground">Gerencie, edite e exporte suas otimizacoes.</p>
         </div>
-        <Button asChild variant="brand" className="group h-12 w-full px-6 shadow-md transition-all hover:shadow-lg sm:w-auto">
-          <Link href="/app?state=NEW_GENERATION">
-            <PlusCircle className="mr-2 h-5 w-5 transition-transform duration-300 group-hover:rotate-90" />
-            <span className="font-bold">Novo curriculo</span>
-          </Link>
-        </Button>
+        <div className="flex flex-col items-center gap-3 sm:flex-row">
+          <Button
+            asChild
+            variant="outline"
+            className="w-full rounded-xl border-brand/30 bg-brand/10 px-4 py-2 text-sm font-semibold text-brand hover:bg-brand/15 sm:w-auto"
+          >
+            <Link href="/app?state=PAYWALL">
+              <Zap size={14} />
+              Adquirir Créditos
+            </Link>
+          </Button>
+          <Button
+            asChild
+            variant="brand"
+            className="w-full rounded-xl px-4 py-2 text-sm font-semibold sm:w-auto"
+          >
+            <Link href="/app?state=NEW_GENERATION">
+              <PlusCircle className="h-4 w-4" />
+              <span>Novo curriculo</span>
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <ResumeListToolbar

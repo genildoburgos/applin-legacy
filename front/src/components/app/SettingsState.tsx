@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, Eye, EyeOff, Loader2, Lock, User, Wallet } from 'lucide-react';
+import { Check, Eye, EyeOff, Loader2, Lock, User, Wallet, Zap } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,9 +26,19 @@ export function SettingsState() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-8 animate-in fade-in duration-500 pb-10">
-      <div className="space-y-1">
-        <h2 className="text-2xl font-bold tracking-tight">Configuracoes</h2>
-        <p className="text-sm text-muted-foreground">Gerencie suas informacoes e seguranca da conta.</p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h2 className="text-2xl font-bold tracking-tight">Configuracoes</h2>
+          <p className="text-sm text-muted-foreground">Gerencie suas informacoes e seguranca da conta.</p>
+        </div>
+        <Button
+          variant="outline"
+          className="flex items-center gap-2 rounded-xl bg-brand/10 px-4 py-2 text-sm font-bold text-brand transition-colors hover:bg-brand hover:text-white border border-brand/20 shadow-sm"
+          onClick={() => router.push('/app?state=PAYWALL')}
+        >
+          <Zap size={16} className="fill-current" />
+          Adquirir Créditos
+        </Button>
       </div>
 
       <div className="grid gap-6">

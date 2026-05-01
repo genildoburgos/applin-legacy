@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useAuthStore } from '@/store/authStore';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { usePolling } from '@/hooks/usePolling';
-import { LogOut, Menu, Plus } from 'lucide-react';
+import { LogOut, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Logo } from '@/components/brand/Logo';
@@ -75,30 +75,21 @@ export function AppHeader() {
       </div>
 
       <div className="flex items-center gap-2 sm:gap-4">
-        <div className="flex items-center gap-2">
-          <div className="text-xs font-bold sm:text-sm">
-            <span className="whitespace-nowrap text-foreground">
-              {credits} {credits === 1 ? 'crédito' : 'créditos'}
-            </span>
-          </div>
-
-          <Link href="/app?state=PAYWALL">
-            <Button 
-              size="sm" 
-              variant="outline" 
-              className="h-8 w-8 rounded-full p-0 border-brand/20 bg-brand/5 text-brand hover:bg-brand hover:text-white transition-all shadow-sm"
-              aria-label="Adquirir mais créditos"
-              title="Adquirir créditos"
-            >
-              <Plus size={16} strokeWidth={3} />
-            </Button>
-          </Link>
+        <div
+          className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-1.5"
+          aria-label={`${credits} ${credits === 1 ? 'crédito disponível' : 'créditos disponíveis'}`}
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-brand/80" />
+          <span className="text-[11px] font-medium text-muted-foreground">
+            Créditos
+          </span>
+          <span className="text-sm font-semibold text-foreground sm:text-base">
+            {credits}
+          </span>
         </div>
       </div>
     </header>
   );
 }
-
-
 
 
