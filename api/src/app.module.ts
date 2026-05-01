@@ -3,6 +3,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { AiModule } from './infrastructure/ai/ai.module';
 import { UsersModule } from './core/users/users.module';
 import { ConfigModule } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
 import { DynamoDBModule } from './infrastructure/database/dynamodb.module';
 import { AuthModule } from './core/auth/auth.module';
 import { AwsModule } from './infrastructure/aws/s3/aws.module';
@@ -20,6 +21,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    ScheduleModule.forRoot(),
     ThrottlerModule.forRoot([
       {
         ttl: 60000,

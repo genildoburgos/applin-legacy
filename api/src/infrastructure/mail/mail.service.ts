@@ -27,6 +27,12 @@ export interface PaymentSuccessTemplateInput {
   creditsAdded: number;
 }
 
+export interface FollowUpTemplateInput {
+  to: string;
+  nome?: string;
+  link: string;
+}
+
 interface ResendErrorShape {
   message?: string;
   name?: string;
@@ -128,13 +134,15 @@ export class MailService {
         <p><strong>Você recebeu 1 crédito gratuito de boas-vindas, válido por 7 dias.</strong></p>
         <p>Como funciona: <strong>1 crédito = 1 currículo otimizado</strong> para uma vaga específica.</p>
         <p>Dica: use esse crédito na vaga que você mais quer disputar e veja a diferença no posicionamento do seu currículo.</p>
+        <p>Se tiver qualquer dúvida ou o PDF não sair como esperado, responda a este e-mail ou entre em contato em (+55 87 9656-1296 - Genildo Burgos) que eu te ajudo pessoalmente.</p>
       `,
       text:
         `${greeting} ` +
         'Seu e-mail foi confirmado e sua conta Applin está pronta para uso. ' +
         'Você recebeu 1 crédito gratuito de boas-vindas, válido por 7 dias. ' +
         'Como funciona: 1 crédito = 1 currículo otimizado para uma vaga específica. ' +
-        'Use esse crédito na vaga que você mais quer disputar e veja a diferença.',
+        'Use esse crédito na vaga que você mais quer disputar e veja a diferença. ' +
+        'Se tiver qualquer dúvida ou o PDF não sair como esperado, responda a este e-mail ou entre em contato em (+55 87 9656-1296 - Genildo Burgos) que eu te ajudo pessoalmente.',
     });
   }
 
@@ -152,13 +160,37 @@ export class MailService {
         <p><strong>${creditText}</strong> à sua conta e já estão prontos para uso.</p>
         <p>Acesse o painel da Applin e gere agora mesmo currículos otimizados para se destacar nas suas vagas!</p>
         <p>Obrigado por confiar em nossa plataforma.</p>
+        <p>Se tiver qualquer dúvida ou o PDF não sair como esperado, responda a este e-mail ou entre em contato em (+55 87 9656-1296 - Genildo Burgos) que eu te ajudo pessoalmente.</p>
       `,
       text:
         `${greeting} ` +
         'Recebemos a confirmação do seu pagamento com sucesso. ' +
         `${creditText} à sua conta e já estão prontos para uso. ` +
-        'Acesse o painel da Applin e gere agora mesmo currículos otimizados para se destacar nas suas vagas!',
+        'Acesse o painel da Applin e gere agora mesmo currículos otimizados para se destacar nas suas vagas! ' +
+        'Se tiver qualquer dúvida ou o PDF não sair como esperado, responda a este e-mail ou entre em contato em (+55 87 9656-1296 - Genildo Burgos) que eu te ajudo pessoalmente.',
+    });
+  }
+
+  async sendFollowUpEmail(input: FollowUpTemplateInput): Promise<void> {
+    const safeName = input.nome?.trim();
+    const greeting = safeName ? `Olá, ${safeName}.` : 'Olá.';
+
+    await this.sendEmail({
+      to: input.to,
+      subject: 'O seu currículo te ajudou? - Applin',
+      html: `
+        <p>${greeting}</p>
+        <p>Vi que você gerou um currículo recentemente na Applin.</p>
+        <p>O currículo te ajudou na sua candidatura?</p>
+        <p>Se precisar adaptar para outra vaga, você pode adquirir novos créditos aqui: <a href="${input.link}">Comprar Créditos</a></p>
+        <p>Qualquer dúvida, responda a este e-mail ou entre em contato em (+55 87 9656-1296 - Genildo Burgos) que eu te ajudo pessoalmente.</p>
+      `,
+      text:
+        `${greeting}\n\n` +
+        'Vi que você gerou um currículo recentemente na Applin.\n' +
+        'O currículo te ajudou na sua candidatura?\n\n' +
+        `Se precisar adaptar para outra vaga, você pode adquirir novos créditos acessando: ${input.link}\n\n` +
+        'Qualquer dúvida, responda a este e-mail ou entre em contato em (+55 87 9656-1296 - Genildo Burgos) que eu te ajudo pessoalmente.',
     });
   }
 }
-
