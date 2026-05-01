@@ -142,12 +142,18 @@ export default function ResumeGenerationSession() {
                 rawText={flow.rawText}
                 sourceMode={flow.sourceMode}
                 fileName={flow.sourceFileMeta?.name ?? null}
+                targetLanguage={flow.targetLanguage}
+                isPaidUser={auth.isPaidUser}
                 isSubmitting={flow.fsmState === 'ANALYZING'}
                 onJobDescriptionChange={(value) => {
                   flow.setDraftFields({ jobDescription: value });
                   flow.persistDraft();
                 }}
                 onRawTextChange={handleRawTextChange}
+                onTargetLanguageChange={(value) => {
+                  flow.setDraftFields({ targetLanguage: value });
+                  flow.persistDraft();
+                }}
                 onSourceModeChange={handleSourceModeChange}
                 onFileChange={handleFileChange}
                 onSubmit={() => void startFlow()}

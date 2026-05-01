@@ -4,6 +4,11 @@ import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Pencil, Layout, Download, CheckCircle2, RotateCw, ArrowLeft } from 'lucide-react';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
+import {
+  ALL_TEMPLATES,
+  FREE_EXPORT_TEMPLATE,
+  canUsePremiumTemplates,
+} from './PaywallGuard';
 
 interface PreviewActionBarProps {
   selectedTemplate: string;
@@ -13,6 +18,7 @@ interface PreviewActionBarProps {
   isSaving: boolean;
   hasUnsavedEdits: boolean;
   credits: number;
+  isPaidUser: boolean | null;
   lastSavedAt?: string | null;
   onBackToList: () => void;
 }
@@ -26,12 +32,13 @@ export default function PreviewActionBar({
   hasUnsavedEdits,
   lastSavedAt,
   onBackToList,
+  isPaidUser,
 }: PreviewActionBarProps) {
   const setFsmState = useCurriculosFlowStore((s) => s.setFsmState);
-  const allowedTemplates = ['harvard', 'linkedin', 'modern'] as const;
-  const safeSelectedTemplate = allowedTemplates.includes(selectedTemplate as (typeof allowedTemplates)[number])
+  const hasPremiumAccess = canUsePremiumTemplates(isPaidUser);
+  const safeSelectedTemplate = ALL_TEMPLATES.includes(selectedTemplate as (typeof ALL_TEMPLATES)[number])
     ? selectedTemplate
-    : 'harvard';
+    : FREE_EXPORT_TEMPLATE;
 
   useEffect(() => {
     if (selectedTemplate !== safeSelectedTemplate) {
@@ -67,12 +74,25 @@ export default function PreviewActionBar({
             className="h-9 min-w-0 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground outline-none focus:ring-1 focus:ring-brand"
           >
             <option value="harvard">Harvard</option>
-            {/* <option value="minimalist">Minimalist</option> */}
-            {/* <option value="professional">Professional</option> */}
-            <option value="linkedin">LinkedIn</option>
-            <option value="modern">Modern</option>
+            {/* <option value="minimalist">
+              Minimalist {hasPremiumAccess ? '' : '(Premium)'}
+            </option> */}
+            {/* <option value="professional">
+              Professional {hasPremiumAccess ? '' : '(Premium)'}
+            </option> */}
+            <option value="linkedin">
+              LinkedIn {hasPremiumAccess ? '' : '(Premium)'}
+            </option>
+            <option value="modern">
+              Modern {hasPremiumAccess ? '' : '(Premium)'}
+            </option>
           </select>
         </div>
+        {!hasPremiumAccess ? (
+          <p className="text-[11px] font-medium text-muted-foreground">
+            Você pode visualizar os modelos premium. A exportação free é apenas em Harvard.
+          </p>
+        ) : null}
 
         <div className="flex items-center gap-2 text-xs" aria-live="polite">
           {isSaving ? (
