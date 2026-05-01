@@ -54,12 +54,14 @@ export function LogoIcon({ className, ...props }: React.SVGProps<SVGSVGElement>)
 export function Logo({ variant = 'applin', className, ...props }: LogoProps) {
   const isCurriculos = variant === 'curriculos';
   
-  // Adjusted viewBox widths to prevent clipping and ensure proper spacing
-  // applin version: icon(40) + gap(8) + text(~80) = ~128
-  // curriculos version: icon(40) + gap(8) + applin(~80) + gap(4) + curriculos(~80) = ~212
+  // Adjusted viewBox widths to include the BETA badge
+  // applin: icon(40) + gap(8) + text(~80) + gap(8) + beta(~36) = ~172
+  // curriculos: icon(40) + gap(8) + applin(~80) + gap(4) + curriculos(~80) + gap(8) + beta(~36) = ~256
+  const viewBoxWidth = isCurriculos ? 256 : 172;
+
   return (
     <svg
-      viewBox={isCurriculos ? "0 0 220 40" : "0 0 130 40"}
+      viewBox={`0 0 ${viewBoxWidth} 40`}
       xmlns="http://www.w3.org/2000/svg"
       className={cn('h-10 w-auto', className)}
       {...props}
@@ -95,6 +97,24 @@ export function Logo({ variant = 'applin', className, ...props }: LogoProps) {
           currículos
         </text>
       )}
+
+      {/* Beta Tag */}
+      <g transform={`translate(${isCurriculos ? 216 : 132}, 10)`}>
+        <rect width="36" height="16" rx="4" fill="currentColor" className="opacity-10" />
+        <text
+          x="18"
+          y="12"
+          textAnchor="middle"
+          dominantBaseline="middle"
+          fill="currentColor"
+          fontSize="9"
+          fontWeight="800"
+          className="opacity-80"
+          style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}
+        >
+          BETA
+        </text>
+      </g>
     </svg>
   );
 }

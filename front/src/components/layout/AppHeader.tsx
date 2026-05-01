@@ -30,48 +30,59 @@ export function AppHeader() {
   return (
     <header className="flex h-16 items-center justify-between gap-3 border-b border-border bg-background px-4 sm:px-6">
       <div className="flex min-w-0 items-center gap-3">
-        <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-          <SheetTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden"
-              aria-label="Abrir menu de navegacao"
-            >
-              <Menu size={18} />
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="w-[84vw] max-w-[320px] p-0" showCloseButton={false}>
-            <SheetHeader className="border-b border-border px-4 py-4">
-              <SheetTitle className="sr-only">Menu</SheetTitle>
-              <Link href="/app" onClick={() => setIsMobileMenuOpen(false)} className="inline-flex">
-                <Logo className="h-8 w-auto" />
-              </Link>
-            </SheetHeader>
+        <div className="flex items-center gap-2">
+          <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
+            <SheetTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="md:hidden"
+                aria-label="Abrir menu de navegacao"
+              >
+                <Menu size={18} />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-[84vw] max-w-[320px] p-0" showCloseButton={false}>
+              <SheetHeader className="border-b border-border px-4 py-4">
+                <SheetTitle className="sr-only">Menu</SheetTitle>
+                <Link href="/app" onClick={() => setIsMobileMenuOpen(false)} className="inline-flex">
+                  <Logo className="h-8 w-auto" />
+                </Link>
+              </SheetHeader>
 
-            <div className="flex min-h-0 flex-1 flex-col pb-3">
-              <AppNavigationLinks onNavigate={() => setIsMobileMenuOpen(false)} className="mt-5" />
+              <div className="flex min-h-0 flex-1 flex-col pb-3">
+                <AppNavigationLinks onNavigate={() => setIsMobileMenuOpen(false)} className="mt-5" />
 
-              <div className="mt-auto border-t border-border px-4 pt-3">
-                <Button
-                  variant="ghost"
-                  className="w-full justify-start gap-3 px-3 text-muted-foreground hover:text-destructive"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    logout();
-                  }}
-                >
-                  <LogOut size={18} />
-                  <span>Sair</span>
-                </Button>
+                <div className="mt-auto border-t border-border px-4 pt-3">
+                  <Button
+                    variant="ghost"
+                    className="w-full justify-start gap-3 px-3 text-muted-foreground hover:text-destructive"
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      logout();
+                    }}
+                  >
+                    <LogOut size={18} />
+                    <span>Sair</span>
+                  </Button>
+                </div>
               </div>
-            </div>
-          </SheetContent>
-        </Sheet>
+            </SheetContent>
+          </Sheet>
 
-        <h1 className="truncate text-sm font-medium text-muted-foreground">
-          Olá, <span className="text-foreground">{user?.nome ?? 'Usuário'}</span>
-        </h1>
+          <Link href="/app" className="md:hidden">
+            <Logo className="h-6 w-auto" />
+          </Link>
+        </div>
+
+        <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
+          <h1 className="truncate text-sm font-medium text-muted-foreground">
+            Olá, <span className="text-foreground">{user?.nome ?? 'Usuário'}</span>
+          </h1>
+          <span className="hidden w-fit rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-bold text-brand uppercase tracking-wider border border-brand/20 sm:inline-flex">
+            Beta
+          </span>
+        </div>
       </div>
 
       <div className="flex items-center gap-2 sm:gap-4">
