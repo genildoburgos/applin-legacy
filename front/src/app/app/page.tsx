@@ -625,7 +625,7 @@ function FeatureLockModal({
           <Button variant="outline" onClick={onClose}>
             Continuar no fluxo
           </Button>
-          <Button onClick={onGoToPlans}>
+          <Button variant="brand" onClick={onGoToPlans}>
             Ver planos e desbloquear
           </Button>
         </DialogFooter>
