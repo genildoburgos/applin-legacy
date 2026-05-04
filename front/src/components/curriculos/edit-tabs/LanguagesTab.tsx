@@ -31,7 +31,7 @@ export default function LanguagesTab({ data, onChange }: LanguagesTabProps) {
   };
 
   return (
-    <div className="grid gap-6 p-4">
+    <div className="grid gap-6">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Idiomas</h3>
         <Button onClick={addLanguage} size="sm" variant="outline" className="flex items-center gap-2">

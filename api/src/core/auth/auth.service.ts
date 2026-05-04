@@ -318,7 +318,7 @@ export class AuthService {
       throw new InternalServerErrorException('FRONTEND_URL is not configured');
     }
 
-    return `${frontendBaseUrl.replace(/\/$/, '')}/reset-password?token=${encodeURIComponent(token)}`;
+    return `${frontendBaseUrl.replace(/\/$/, '')}/resetar-senha?token=${encodeURIComponent(token)}`;
   }
 
   private async sendPasswordResetEmail(

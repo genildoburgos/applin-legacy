@@ -342,12 +342,13 @@ export class UsersService {
           Key: { id: userId },
           ConditionExpression:
             'attribute_exists(id) AND attribute_exists(credits) AND credits > :zero AND (isPaidUser = :true OR (attribute_exists(creditsExpiry) AND creditsExpiry >= :now))',
-          UpdateExpression: 'SET credits = credits - :one',
+          UpdateExpression: 'SET credits = credits - :one, lastResumeAt = :now, followUpEmailSent = :false',
           ExpressionAttributeValues: {
             ':zero': 0,
             ':one': 1,
             ':now': now,
             ':true': true,
+            ':false': false,
           },
           ReturnValues: 'UPDATED_NEW',
         }),

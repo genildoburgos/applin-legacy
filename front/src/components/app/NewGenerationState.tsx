@@ -1,14 +1,16 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
+import { useAuthStore } from '@/store/authStore';
 import { buildDraftFileMeta } from '@/lib/draftStorage';
 import {
   Sparkles,
   ClipboardList,
   UploadCloud,
+  Languages,
   Download,
   CheckCircle2,
   Zap,
@@ -17,10 +19,19 @@ import {
   Lightbulb
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) {
   const router = useRouter();
   const flow = useCurriculosFlowStore();
+  const isPaidUser = useAuthStore((s) => s.isPaidUser);
+
+  useEffect(() => {
+    if (isPaidUser === false && flow.targetLanguage !== 'pt') {
+      flow.setDraftFields({ targetLanguage: 'pt' });
+      flow.persistDraft();
+    }
+  }, [flow, isPaidUser]);
 
   const canSubmit = useMemo(() => {
     return Boolean(flow.jobDescription.trim()) && Boolean(flow.file || flow.rawText.trim());
@@ -71,16 +82,25 @@ export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 mx-auto max-w-7xl px-4 py-6 sm:py-8 lg:px-8">
       <header className="mb-8 lg:mb-12">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand/10 text-brand shadow-sm">
-            <Sparkles size={20} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand/10 text-brand shadow-sm">
+              <Sparkles size={20} />
+            </div>
+            <div>
+              <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">Novo Curriculo</h1>
+              <p className="text-sm text-muted-foreground sm:text-base">
+                Use a IA para adaptar seu curriculo a vaga e aumentar suas chances.
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">Novo Curriculo</h1>
-            <p className="text-sm text-muted-foreground sm:text-base">
-              Use a IA para adaptar seu curriculo a vaga e aumentar suas chances.
-            </p>
-          </div>
+          <Link
+            href="/app?state=PAYWALL"
+            className="inline-flex items-center gap-2 rounded-xl border border-brand/30 bg-brand/10 px-4 py-2 text-sm font-semibold text-brand transition-colors hover:bg-brand/15"
+          >
+            <Zap size={14} />
+            Adquirir Creditos
+          </Link>
         </div>
       </header>
 
@@ -93,12 +113,18 @@ export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) 
                 rawText={flow.rawText}
                 sourceMode={flow.sourceMode}
                 fileName={flow.sourceFileMeta?.name ?? null}
+                targetLanguage={flow.targetLanguage}
+                isPaidUser={isPaidUser}
                 isSubmitting={flow.fsmState === 'ANALYZING' || flow.fsmState === 'GENERATING'}
                 onJobDescriptionChange={(value) => {
                   flow.setDraftFields({ jobDescription: value });
                   flow.persistDraft();
                 }}
                 onRawTextChange={handleRawTextChange}
+                onTargetLanguageChange={(value) => {
+                  flow.setDraftFields({ targetLanguage: value });
+                  flow.persistDraft();
+                }}
                 onSourceModeChange={handleSourceModeChange}
                 onFileChange={handleFileChange}
                 onSubmit={() => void startFlow()}
@@ -133,13 +159,18 @@ export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) 
                 description="Faca upload do arquivo ou cole o texto do curriculo."
               />
               <StepItem
+                icon={<Languages size={16} />}
+                title="3. Selecione o idioma final"
+                description="Escolha em qual idioma o curriculo sera gerado para a vaga."
+              />
+              <StepItem
                 icon={<Sparkles size={16} />}
-                title="3. IA processa e otimiza"
+                title="4. IA processa e otimiza"
                 description="O conteudo e ajustado com foco em aderencia, clareza e palavras-chave."
               />
               <StepItem
                 icon={<Download size={16} />}
-                title="4. Revise e exporte"
+                title="5. Revise e exporte"
                 description="Confira as sugestoes e exporte o curriculo final em PDF."
               />
             </div>

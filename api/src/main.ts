@@ -1,4 +1,11 @@
 // MVP: SaaS para geração e otimização de currículos ATS-friendly com IA
+import * as crypto from 'node:crypto';
+
+// Polyfill para crypto.randomUUID() em ambientes onde não é global (ex: Node 18)
+if (!globalThis.crypto) {
+  (globalThis as any).crypto = crypto;
+}
+
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';

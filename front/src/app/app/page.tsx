@@ -5,7 +5,11 @@ import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { useAuthStore } from '@/store/authStore';
 import { resumesService } from '@/services/resumes.service';
 import ReviewModeState from '@/components/app/ReviewModeState';
-import { resolveExportTemplate } from '@/components/curriculos/PaywallGuard';
+import {
+  canExportTemplateForUser,
+  canUsePremiumTemplates,
+  resolveExportTemplate,
+} from '@/components/curriculos/PaywallGuard';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 // Novos componentes extraídos
@@ -18,12 +22,23 @@ import { SettingsState } from '@/components/app/SettingsState';
 import { NewGenerationState } from '@/components/app/NewGenerationState';
 import { WelcomeModal } from '@/components/app/WelcomeModal';
 import { FlowStepper } from '@/components/app/Stepper';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { mapApiErrorToUi } from '@/lib/apiError';
 import { toast } from '@/store/toastStore';
 
 function hasActiveCredits(credits: number): boolean {
   return credits > 0;
 }
+
+type FeatureLockReason = 'language' | 'template';
 
 export default function AppPage() {
   const router = useRouter();
@@ -48,6 +63,7 @@ export default function AppPage() {
   const setError = useCurriculosFlowStore((s) => s.setError);
 
   const credits = useAuthStore((s) => s.credits);
+  const isPaidUser = useAuthStore((s) => s.isPaidUser);
   const fetchCredits = useAuthStore((s) => s.fetchCredits);
   const fetchMe = useAuthStore((s) => s.fetchMe);
   const user = useAuthStore((s) => s.user);
@@ -62,6 +78,7 @@ export default function AppPage() {
   const [isAutoSaving, setIsAutoSaving] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
+  const [featureLockReason, setFeatureLockReason] = useState<FeatureLockReason | null>(null);
   const [lastErrorRetryAction, setLastErrorRetryAction] = useState<'generation' | 'export' | 'list' | 'none'>('none');
   const generationAbortRef = useRef<AbortController | null>(null);
 
@@ -115,6 +132,10 @@ export default function AppPage() {
     setFsmState('NEW_GENERATION');
   };
 
+  const openFeatureLockModal = (reason: FeatureLockReason) => {
+    setFeatureLockReason(reason);
+  };
+
   // Geração controlada pela FSM
   const runGeneration = async () => {
     if (fsmState === 'GENERATING' || fsmState === 'ANALYZING') return;
@@ -130,6 +151,11 @@ export default function AppPage() {
       const authState = useAuthStore.getState();
       if (!hasActiveCredits(authState.credits)) {
         setFsmState('PAYWALL');
+        return;
+      }
+      if (!canUsePremiumTemplates(authState.isPaidUser) && targetLanguage !== 'pt') {
+        setFsmState('NEW_GENERATION');
+        openFeatureLockModal('language');
         return;
       }
 
@@ -241,7 +267,15 @@ export default function AppPage() {
     try {
       setIsPreparingExport(true);
       await flushInlineEdits();
-      const exportTemplate = resolveExportTemplate(selectedTemplate);
+      await fetchCredits();
+      const authState = useAuthStore.getState();
+
+      if (!canExportTemplateForUser(selectedTemplate, authState.isPaidUser)) {
+        openFeatureLockModal('template');
+        return;
+      }
+
+      const exportTemplate = resolveExportTemplate(selectedTemplate, authState.isPaidUser);
 
       await resumesService.generatePdf(resumeId, { templateId: exportTemplate });
       const [download, share] = await Promise.all([
@@ -266,6 +300,11 @@ export default function AppPage() {
   };
 
   const handleExport = async () => {
+    if (!canExportTemplateForUser(selectedTemplate, isPaidUser)) {
+      openFeatureLockModal('template');
+      return;
+    }
+
     setExportModalOpen(true);
     
     // Se já tiver uma URL válida, não precisa gerar de novo
@@ -315,7 +354,7 @@ export default function AppPage() {
 
       if (paymentStatus) {
         if (paymentStatus === 'success') {
-          toast.success('Pagamento aprovado. Créditos atualizados.');
+          toast.info('Validando pagamento. Seus créditos serão liberados em instantes.');
           await fetchCredits();
         } else if (paymentStatus === 'pending') {
           toast.info('Pagamento pendente. Assim que aprovado, os créditos serão liberados.');
@@ -351,6 +390,9 @@ export default function AppPage() {
       try {
         if (!user) {
           await fetchMe();
+        }
+        if (useAuthStore.getState().user) {
+          await fetchCredits();
         }
       } catch (err) {
         console.warn('Sessão não restaurada', err);
@@ -432,6 +474,12 @@ export default function AppPage() {
     setShowWelcomeModal(false);
   };
 
+  const handleGoToPlansFromModal = () => {
+    setFeatureLockReason(null);
+    setFsmState('PAYWALL');
+    router.replace('/app?state=PAYWALL', { scroll: false });
+  };
+
   let content: React.ReactNode;
   switch (fsmState) {
     case 'BOOTSTRAPPING':
@@ -457,6 +505,7 @@ export default function AppPage() {
           isSaving={isAutoSaving}
           hasUnsavedEdits={Object.keys(inlineEdits).length > 0}
           credits={credits}
+          isPaidUser={isPaidUser}
           isExporting={isPreparingExport}
           onExport={() => handleExport()}
           lastSavedAt={lastSavedAt}
@@ -536,8 +585,51 @@ export default function AppPage() {
         nome={user?.nome}
         onContinue={handleWelcomeModalContinue}
       />
-      {shouldShowFlowStepper && !showWelcomeModal && <FlowStepper />}
+      <FeatureLockModal
+        reason={featureLockReason}
+        onClose={() => setFeatureLockReason(null)}
+        onGoToPlans={handleGoToPlansFromModal}
+      />
+      {/* {shouldShowFlowStepper && !showWelcomeModal && <FlowStepper />} */}
       {content}
     </>
+  );
+}
+
+function FeatureLockModal({
+  reason,
+  onClose,
+  onGoToPlans,
+}: {
+  reason: FeatureLockReason | null;
+  onClose: () => void;
+  onGoToPlans: () => void;
+}) {
+  const isOpen = reason !== null;
+  const isLanguageLock = reason === 'language';
+
+  return (
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>
+            {isLanguageLock ? 'Idioma premium bloqueado no plano free' : 'Modelo premium bloqueado no plano free'}
+          </DialogTitle>
+          <DialogDescription>
+            {isLanguageLock
+              ? 'No plano free, a geração está disponível apenas em português. Com créditos pagos, você libera inglês e espanhol.'
+              : 'No plano free, a exportação em PDF é liberada apenas no modelo Harvard. Com créditos pagos, você desbloqueia todos os modelos do MVP.'}
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter className="gap-2 sm:justify-end">
+          <Button variant="outline" onClick={onClose}>
+            Continuar no fluxo
+          </Button>
+          <Button variant="brand" onClick={onGoToPlans}>
+            Ver planos e desbloquear
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

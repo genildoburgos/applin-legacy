@@ -8,9 +8,9 @@ import { usePolling } from '@/hooks/usePolling';
 import { appService } from '@/services/app.service';
 import { billingService } from '@/services/billing.service';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { CheckCircle, Coins, Loader2, Zap, ArrowRight, ShieldCheck, Clock } from 'lucide-react';
 import { AppConfigResponse } from '@/types';
-import { motion } from 'framer-motion';
 import { toast } from '@/store/toastStore';
 import { BillingHistory } from './BillingHistory';
 
@@ -30,6 +30,7 @@ export function PaywallState() {
   const previousCreditsRef = useRef(credits);
 
   const hasResumeReady = !!resumeId;
+  const packageEntries = config?.billingPackages ? Object.entries(config.billingPackages) : [];
 
   // Lógica para capturar o parâmetro da URL
   useEffect(() => {
@@ -154,88 +155,92 @@ export function PaywallState() {
           {hasResumeReady ? 'Adquira créditos para continuar' : 'Adquira créditos para gerar seu currículo'}
         </h3>
         <p className="text-muted-foreground text-base max-w-2xl">
-          Adquira créditos para gerar versões adaptadas do seu currículo com inteligência artificial.
+          Escolha um pacote. Cada crédito gera 1 currículo otimizado.
         </p>
       </div>
 
       {/* 3. Cards de créditos */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-4">
-        {config?.billingPackages && Object.entries(config.billingPackages).map(([id, pkg]) => {
+      <div className="grid grid-cols-1 gap-6 pt-2 md:grid-cols-3">
+        {packageEntries.map(([id, pkg]) => {
           const isPopular = id === 'pack_popular';
-          
+
           return (
-            <motion.div
+            <article
               key={id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className={`relative flex flex-col rounded-2xl p-8 transition-all duration-300 min-h-[480px] ${isPopular
-                  ? 'border-2 border-brand md:scale-105 z-10 shadow-xl bg-card'
-                  : 'border border-border bg-card shadow-sm'
+              className={`relative flex min-h-[430px] flex-col rounded-2xl border bg-card p-6 shadow-sm ${isPopular
+                  ? 'border-brand ring-1 ring-brand/30'
+                  : 'border-border'
                 }`}
             >
               {isPopular && (
                 <div className="absolute -top-3 left-0 right-0 flex justify-center">
-                  <span className="px-3 py-0.5 text-[9px] font-bold uppercase tracking-[0.2em] rounded-lg whitespace-nowrap bg-brand text-brand-foreground shadow-sm">
-                    O MAIS POPULAR
+                  <span className="rounded-full bg-brand px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-brand-foreground shadow-sm">
+                    Mais popular
                   </span>
                 </div>
               )}
-              
+
               <div className="mb-4">
-                <h3 className="text-lg font-bold text-foreground mb-1 uppercase tracking-wide">{pkg.title}</h3>
-                <div className="flex items-baseline gap-1 mt-2">
+                <h3 className="mb-1 text-xl font-bold text-foreground">{pkg.title}</h3>
+                <p className="text-sm text-muted-foreground">Pagamento único</p>
+                <div className="mt-4 flex items-baseline gap-1">
                   <span className="text-lg text-muted-foreground">R$</span>
-                  <span className="text-5xl font-bold text-foreground">{pkg.price}</span>
-                  <span className="text-muted-foreground text-xs ml-1 font-medium">/único</span>
+                  <span className="text-5xl font-black tracking-tight text-foreground">{pkg.price}</span>
                 </div>
-                <Badge variant="secondary" className="mt-3 bg-brand/10 text-brand border-none font-bold text-[10px]">
-                  {pkg.credits} {pkg.credits === 1 ? 'crédito' : 'créditos'}
+                <Badge variant="secondary" className="mt-3 border-none bg-brand/10 text-brand">
+                  {pkg.credits} {pkg.credits === 1 ? 'crédito' : 'créditos'} inclusos
                 </Badge>
-                <p className="text-muted-foreground mt-4 text-sm leading-relaxed font-medium min-h-[32px]">
-                   ≈ {pkg.credits} {pkg.credits === 1 ? 'currículo completo' : 'currículos completos'}
+                <p className="mt-4 text-sm font-medium text-muted-foreground">
+                  Rende até {pkg.credits} {pkg.credits === 1 ? 'currículo' : 'currículos'}.
                 </p>
               </div>
 
-              {/* Subtle Horizontal Divider */}
-              <div className="w-full h-[1px] bg-border my-4" />
+              <div className="my-4 h-px w-full bg-border" />
 
-              <div className="flex-1 flex flex-col">
-                <ul className="flex-1 space-y-3 mb-8">
+              <div className="flex flex-1 flex-col">
+                <ul className="mb-6 flex-1 space-y-2.5">
                   <li className="flex items-start gap-2.5">
                     <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
-                    <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">
+                    <span className="text-sm leading-tight text-muted-foreground">
                       {pkg.credits} créditos de geração
-                     </span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                     <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
-                     <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">Sem expiração</span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                     <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
-                     <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">Geração e download ilimitado</span>
-                    </li>
+                    </span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
+                    <span className="text-sm leading-tight text-muted-foreground">Sem expiração</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
+                    <span className="text-sm leading-tight text-muted-foreground">Download em PDF incluído</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
+                    <span className="text-sm leading-tight text-muted-foreground">Acesso a todos os modelos de currículo</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle className="w-4 h-4 text-brand shrink-0 mt-[2px]" />
+                    <span className="text-sm leading-tight text-muted-foreground">Geração em PT-BR, EN e ES</span>
+                  </li>
                 </ul>
 
-                <button 
-                  onClick={() => handleCheckout(id)} 
+                <Button
+                  type="button"
+                  onClick={() => handleCheckout(id)}
                   disabled={!!isProcessing}
-                  className={`mt-auto w-full py-4 rounded-lg font-bold text-[10px] uppercase tracking-[0.2em] transition-all duration-300 flex items-center justify-center gap-2 ${isPopular
-                      ? 'bg-brand text-brand-foreground hover:opacity-90 shadow-md'
-                      : 'border border-border text-foreground hover:bg-muted'
-                    }`}
+                  variant={isPopular ? 'brand' : 'outline'}
+                  className="mt-auto h-11 w-full text-xs font-bold uppercase tracking-[0.14em]"
                 >
                   {isProcessing === id ? (
                     <Loader2 className="h-3 w-3 animate-spin" />
                   ) : (
                     <>
-                      {'Adquirir créditos'}
-                      <ArrowRight size={14} className={isPopular ? 'ml-1' : 'hidden'} />
+                      Adquirir créditos
+                      {isPopular ? <ArrowRight size={14} className="ml-1" /> : null}
                     </>
                   )}
-                </button>
+                </Button>
               </div>
-            </motion.div>
+            </article>
           );
         })}
       </div>

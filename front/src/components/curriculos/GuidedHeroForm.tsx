@@ -12,9 +12,12 @@ interface GuidedHeroFormProps {
   rawText: string;
   sourceMode: 'file' | 'rawText' | null;
   fileName: string | null;
+  targetLanguage: 'pt' | 'en' | 'es';
+  isPaidUser: boolean | null;
   isSubmitting: boolean;
   onJobDescriptionChange: (value: string) => void;
   onRawTextChange: (value: string) => void;
+  onTargetLanguageChange: (value: 'pt' | 'en' | 'es') => void;
   onSourceModeChange?: (mode: 'file' | 'rawText') => void;
   onFileChange: (file: File | null) => void;
   onSubmit: () => void;
@@ -26,9 +29,12 @@ export default function GuidedHeroForm({
   rawText,
   sourceMode,
   fileName,
+  targetLanguage,
+  isPaidUser,
   isSubmitting,
   onJobDescriptionChange,
   onRawTextChange,
+  onTargetLanguageChange,
   onSourceModeChange,
   onFileChange,
   onSubmit,
@@ -48,8 +54,8 @@ export default function GuidedHeroForm({
   const canSubmit = isStep1Complete && isStep2Complete;
 
   let buttonDisabledReason = '';
-  if (!isStep1Complete) buttonDisabledReason = 'Preencha a descrição da vaga (min. 50 caracteres)';
-  else if (!isStep2Complete) buttonDisabledReason = 'Envie ou cole seu currículo base';
+  if (!isStep1Complete) buttonDisabledReason = 'Falta a descrição da vaga (mín. 50 caracteres).';
+  else if (!isStep2Complete) buttonDisabledReason = 'Falta enviar o currículo base (arquivo ou texto).';
 
   const handleFileInput = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] ?? null;
@@ -209,12 +215,63 @@ export default function GuidedHeroForm({
             </AnimatePresence>
           </div>
 
+          <div className="space-y-3">
+            <label className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+              <Sparkles size={14} className="text-brand" />
+              3. Idioma do currículo final
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => onTargetLanguageChange('pt')}
+                className={`h-10 rounded-lg border text-xs font-bold uppercase tracking-wider transition ${
+                  targetLanguage === 'pt'
+                    ? 'border-brand bg-brand/10 text-brand'
+                    : 'border-border bg-background text-foreground hover:border-brand/40'
+                }`}
+              >
+                Português
+              </button>
+              <button
+                type="button"
+                disabled={isPaidUser === false}
+                title={isPaidUser === false ? 'Disponível para usuários pagantes.' : undefined}
+                onClick={() => onTargetLanguageChange('en')}
+                className={`h-10 rounded-lg border text-xs font-bold uppercase tracking-wider transition ${
+                  targetLanguage === 'en'
+                    ? 'border-brand bg-brand/10 text-brand'
+                    : 'border-border bg-background text-foreground hover:border-brand/40'
+                } disabled:cursor-not-allowed disabled:opacity-50`}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                disabled={isPaidUser === false}
+                title={isPaidUser === false ? 'Disponível para usuários pagantes.' : undefined}
+                onClick={() => onTargetLanguageChange('es')}
+                className={`h-10 rounded-lg border text-xs font-bold uppercase tracking-wider transition ${
+                  targetLanguage === 'es'
+                    ? 'border-brand bg-brand/10 text-brand'
+                    : 'border-border bg-background text-foreground hover:border-brand/40'
+                } disabled:cursor-not-allowed disabled:opacity-50`}
+              >
+                Español
+              </button>
+            </div>
+            {isPaidUser === false ? (
+              <p className="text-[11px] font-medium text-muted-foreground">
+                EN e ES são recursos premium. Desbloqueie ao comprar créditos.
+              </p>
+            ) : null}
+          </div>
+
           <div className="pt-2">
             <Button
               onClick={onSubmit}
               disabled={!canSubmit || isSubmitting}
-              className="h-14 w-full rounded-xl px-4 text-[11px] font-black leading-tight tracking-wide whitespace-normal text-center shadow-xl transition-all sm:h-16 sm:text-sm sm:tracking-widest"
-              variant={canSubmit ? 'brand' : 'outline'}
+              className="h-14 w-full rounded-xl border border-brand/40 px-4 text-[11px] font-black leading-tight tracking-wide whitespace-normal text-center shadow-xl transition-all sm:h-16 sm:text-sm sm:tracking-widest disabled:cursor-not-allowed disabled:opacity-100 disabled:bg-brand/35 disabled:text-foreground"
+              variant="brand"
             >
               {isSubmitting ? (
                 <div className="flex w-full items-center justify-center gap-2">
@@ -246,8 +303,5 @@ export default function GuidedHeroForm({
     </div>
   );
 }
-
-
-
 
 
