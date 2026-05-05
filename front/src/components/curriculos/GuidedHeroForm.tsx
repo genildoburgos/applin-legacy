@@ -1,11 +1,16 @@
 'use client';
 
-import { ChangeEvent, DragEvent, useState } from 'react';
+import { ChangeEvent, DragEvent, useRef, useState } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Target, FileUp, Sparkles, ChevronRight, FileText, AlertCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { trackEvent } from '@/lib/analytics';
+import {
+  MAX_JOB_DESCRIPTION_LENGTH,
+  MIN_JOB_DESCRIPTION_LENGTH,
+} from '@/lib/jobDescription';
 
 interface GuidedHeroFormProps {
   jobDescription: string;
@@ -42,10 +47,11 @@ export default function GuidedHeroForm({
 }: GuidedHeroFormProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [jobMode] = useState<'link' | 'text'>('text');
+  const hasTrackedExceededLimitRef = useRef(false);
 
   const jobLength = jobDescription.trim().length;
-  const isJobShort = jobLength > 0 && jobLength < 50;
-  const isStep1Complete = jobLength >= 50;
+  const isJobShort = jobLength > 0 && jobLength < MIN_JOB_DESCRIPTION_LENGTH;
+  const isStep1Complete = jobLength >= MIN_JOB_DESCRIPTION_LENGTH;
 
   const rawTextLength = rawText.trim().length;
   const isRawTextShort = sourceMode === 'rawText' && rawTextLength > 0 && rawTextLength < 50;
@@ -54,8 +60,31 @@ export default function GuidedHeroForm({
   const canSubmit = isStep1Complete && isStep2Complete;
 
   let buttonDisabledReason = '';
-  if (!isStep1Complete) buttonDisabledReason = 'Falta a descrição da vaga (mín. 50 caracteres).';
+  if (!isStep1Complete) buttonDisabledReason = `Falta a descrição da vaga (mín. ${MIN_JOB_DESCRIPTION_LENGTH} caracteres).`;
   else if (!isStep2Complete) buttonDisabledReason = 'Falta enviar o currículo base (arquivo ou texto).';
+
+  const handleJobDescriptionChange = (value: string) => {
+    if (value.length > MAX_JOB_DESCRIPTION_LENGTH && !hasTrackedExceededLimitRef.current) {
+      trackEvent('job_description_excedeu_limite', {
+        attemptedLength: value.length,
+        limit: MAX_JOB_DESCRIPTION_LENGTH,
+      });
+      hasTrackedExceededLimitRef.current = true;
+    }
+
+    if (value.length <= MAX_JOB_DESCRIPTION_LENGTH && hasTrackedExceededLimitRef.current) {
+      hasTrackedExceededLimitRef.current = false;
+    }
+
+    const limitedValue = value.slice(0, MAX_JOB_DESCRIPTION_LENGTH);
+    onJobDescriptionChange(limitedValue);
+  };
+
+  const handleJobDescriptionPaste = (value: string) => {
+    trackEvent('job_description_colada', {
+      pastedLength: value.length,
+    });
+  };
 
   const handleFileInput = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] ?? null;
@@ -91,7 +120,9 @@ export default function GuidedHeroForm({
                   <Input
                     id="formulario-geracao"
                     value={jobDescription}
-                    onChange={(e) => onJobDescriptionChange(e.target.value)}
+                    maxLength={MAX_JOB_DESCRIPTION_LENGTH}
+                    onPaste={(e) => handleJobDescriptionPaste(e.clipboardData.getData('text'))}
+                    onChange={(e) => handleJobDescriptionChange(e.target.value)}
                     placeholder="Cole o link da vaga"
                     className={`scroll-mt-32 h-12 border-border bg-background transition-all focus:ring-brand/10 target:ring-2 target:ring-brand ${
                       isJobShort ? 'border-red-500 focus:border-red-500' : 'target:border-brand'
@@ -103,7 +134,9 @@ export default function GuidedHeroForm({
                   <Textarea
                     id="formulario-geracao"
                     value={jobDescription}
-                    onChange={(e) => onJobDescriptionChange(e.target.value)}
+                    maxLength={MAX_JOB_DESCRIPTION_LENGTH}
+                    onPaste={(e) => handleJobDescriptionPaste(e.clipboardData.getData('text'))}
+                    onChange={(e) => handleJobDescriptionChange(e.target.value)}
                     placeholder="Cole a descrição da vaga (recomendado copiar tudo)"
                     className={`scroll-mt-32 h-44 max-h-72 overflow-y-auto [field-sizing:fixed] resize-none border-border bg-background transition-all focus:ring-brand/10 target:ring-2 target:ring-brand ${
                       isJobShort ? 'border-red-500 ring-red-500/20 focus:border-red-500' : 'target:border-brand'
@@ -120,8 +153,8 @@ export default function GuidedHeroForm({
                   </>
                 )}
               </span>
-              <span className={jobLength >= 50 ? 'text-emerald-500' : 'text-muted-foreground'}>
-                {jobLength} caracteres {jobLength < 50 && '(min. 50)'}
+              <span className={jobLength >= MIN_JOB_DESCRIPTION_LENGTH ? 'text-emerald-500' : 'text-muted-foreground'}>
+                {jobLength}/{MAX_JOB_DESCRIPTION_LENGTH} caracteres {jobLength < MIN_JOB_DESCRIPTION_LENGTH && `(min. ${MIN_JOB_DESCRIPTION_LENGTH})`}
               </span>
             </div>
           </div>

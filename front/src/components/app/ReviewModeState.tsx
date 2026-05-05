@@ -1,11 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
 import PreviewActionBar from '@/components/curriculos/PreviewActionBar';
 import PaywallGuard from '@/components/curriculos/PaywallGuard';
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
 import ExportResumeModal from '@/components/curriculos/ExportResumeModal';
+import { Button } from '@/components/ui/button';
+import { trackEvent } from '@/lib/analytics';
 
 interface ReviewModeStateProps {
   resumeId: string | null;
@@ -59,6 +61,11 @@ export default function ReviewModeState({
 }: ReviewModeStateProps) {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
+  useEffect(() => {
+    if (!resumeId) return;
+    trackEvent('botao_download_visualizado', { resumeId, origin: 'review_mode' });
+  }, [resumeId]);
+
   return (
     <div className="mx-auto max-w-[1600px] px-4 py-6 md:px-6 lg:px-8">
       <div className="flex flex-col gap-8">
@@ -77,6 +84,17 @@ export default function ReviewModeState({
               onBackToList={onBackToList}
             />
 
+            <section className="rounded-xl border border-brand/20 bg-brand/5 p-4">
+              <h2 className="text-base font-semibold text-foreground">Seu currículo está pronto</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Compare com seu currículo antigo, revise as informações e personalize se quiser. Quando estiver ok, baixe o PDF para usar na candidatura.
+              </p>
+              <div className="mt-3">
+                <Button type="button" variant="brand" onClick={onExport} className="w-full sm:w-auto">
+                  Baixar currículo em PDF
+                </Button>
+              </div>
+            </section>
           </div>
 
           <div className="lg:sticky lg:top-24">

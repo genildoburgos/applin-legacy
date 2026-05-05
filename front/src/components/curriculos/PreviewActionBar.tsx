@@ -121,14 +121,15 @@ export default function PreviewActionBar({
         </Button>
 
         <Button
-          variant="default"
+          variant="brand"
           size="sm"
           onClick={onExport}
-          className="bg-brand text-brand-foreground hover:opacity-90 sm:w-10 sm:px-0"
-          title="Exportar PDF"
+          className="w-full gap-2 sm:w-auto"
+          title="Baixar currículo em PDF"
           aria-label="Abrir modal de exportacao em PDF"
         >
           <Download className="h-4 w-4" />
+          Baixar currículo em PDF
         </Button>
       </div>
     </div>

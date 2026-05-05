@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
@@ -20,11 +20,22 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) {
   const router = useRouter();
   const flow = useCurriculosFlowStore();
   const isPaidUser = useAuthStore((s) => s.isPaidUser);
+  const credits = useAuthStore((s) => s.credits);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   useEffect(() => {
     if (isPaidUser === false && flow.targetLanguage !== 'pt') {
@@ -45,15 +56,21 @@ export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) 
 
     flow.setError(null);
     flow.persistDraft();
+    setConfirmOpen(true);
+  };
+
+  const confirmAndStartFlow = () => {
+    setConfirmOpen(false);
 
     // Caminho principal: acao disparada pela FSM dona do fluxo (AppPage), sem depender de URL.
     if (onGenerate) {
       onGenerate();
-    } else {
-      // Fallback de compatibilidade externa/legada (ex.: links antigos com query action=generate).
-      // Nao usar como caminho normal do app.
-      router.push('/app?state=NEW_GENERATION&action=generate');
+      return;
     }
+
+    // Fallback de compatibilidade externa/legada (ex.: links antigos com query action=generate).
+    // Nao usar como caminho normal do app.
+    router.push('/app?state=NEW_GENERATION&action=generate');
   };
 
   const handleFileChange = async (file: File | null) => {
@@ -212,6 +229,30 @@ export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) 
           </div>
         </aside>
       </div>
+
+      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Confirmar geração</DialogTitle>
+            <DialogDescription>
+              {isPaidUser === false
+                ? 'Você está usando seu crédito gratuito. Após gerar, você poderá editar e baixar o currículo em PDF.'
+                : 'Você está prestes a gerar um currículo adaptado para esta vaga. Isso consumirá 1 crédito.'}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+            Créditos disponíveis: <span className="font-semibold text-foreground">{credits}</span>
+          </div>
+          <DialogFooter className="gap-2 sm:justify-end">
+            <Button variant="outline" onClick={() => setConfirmOpen(false)}>
+              Cancelar
+            </Button>
+            <Button variant="brand" onClick={confirmAndStartFlow}>
+              {isPaidUser === false ? 'Gerar meu currículo' : 'Confirmar e gerar'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

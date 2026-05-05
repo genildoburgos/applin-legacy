@@ -321,7 +321,7 @@ export class ResumesController {
       properties: {
         file: { type: 'string', format: 'binary', description: 'PDF ou DOCX (até 5MB) - opcional se rawText for fornecido' },
         rawText: { type: 'string', description: 'Texto copiado do currículo - opcional se file for fornecido' },
-        jobDescription: { type: 'string', maxLength: 4000, description: 'Descrição da vaga' },
+        jobDescription: { type: 'string', maxLength: 8000, description: 'Descrição da vaga' },
         targetLanguage: { type: 'string', enum: ['pt', 'en', 'es'], description: 'Idioma alvo' },
       },
       required: ['jobDescription', 'targetLanguage'],

@@ -21,11 +21,11 @@ export class GenerateResumeDto {
 
   @ApiPropertyOptional({
     description: 'Texto da vaga — obrigatório para otimização ATS.',
-    maxLength: 4000,
+    maxLength: 8000,
   })
   @IsOptional()
   @IsString()
-  @MaxLength(4000, { message: 'jobDescription deve ter no máximo 4000 caracteres.' })
+  @MaxLength(8000, { message: 'jobDescription deve ter no máximo 8000 caracteres.' })
   jobDescription?: string;
 
   @ApiPropertyOptional({

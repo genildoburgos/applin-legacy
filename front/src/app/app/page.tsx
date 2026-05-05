@@ -32,6 +32,11 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { mapApiErrorToUi } from '@/lib/apiError';
+import { trackEvent } from '@/lib/analytics';
+import {
+  MAX_JOB_DESCRIPTION_LENGTH,
+  normalizeJobDescription,
+} from '@/lib/jobDescription';
 import { toast } from '@/store/toastStore';
 
 function hasActiveCredits(credits: number): boolean {
@@ -168,12 +173,29 @@ export default function AppPage() {
         return;
       }
 
+      const normalizedJobDescription = normalizeJobDescription(trimmedJob);
+      if (normalizedJobDescription !== trimmedJob) {
+        trackEvent('job_description_normalizada', {
+          beforeLength: trimmedJob.length,
+          afterLength: normalizedJobDescription.length,
+        });
+      }
+
+      const safeJobDescription = normalizedJobDescription.slice(0, MAX_JOB_DESCRIPTION_LENGTH);
+      if (safeJobDescription.length !== normalizedJobDescription.length) {
+        trackEvent('job_description_excedeu_limite', {
+          attemptedLength: normalizedJobDescription.length,
+          limit: MAX_JOB_DESCRIPTION_LENGTH,
+          stage: 'before_submit',
+        });
+      }
+
       // 2. Chamar o serviço adequado
       if (file || rawText.trim()) {
         const generated = await resumesService.generateResumeFromFile({
           file: file ?? undefined,
           rawText: rawText.trim() || undefined,
-          jobDescription: trimmedJob,
+          jobDescription: safeJobDescription,
           targetLanguage: targetLanguage,
         }, { signal: controller.signal });
         currentCandidateId = generated.candidateId;
@@ -181,7 +203,7 @@ export default function AppPage() {
       } else if (candidateId) {
         const generated = await resumesService.generateResume({
           candidateId: candidateId,
-          jobDescription: trimmedJob,
+          jobDescription: safeJobDescription,
           targetLanguage: targetLanguage,
         }, { signal: controller.signal });
         currentCandidateId = generated.candidateId;
@@ -285,6 +307,11 @@ export default function AppPage() {
 
       setDownloadUrl(download.url);
       setShareUrl(share.url);
+      trackEvent('download_url_gerada', {
+        resumeId,
+        hasDownloadUrl: Boolean(download.url),
+        hasShareUrl: Boolean(share.url),
+      });
       // Calcula expiração em 15 minutos (900000ms)
       const expiresAt = new Date(Date.now() + 900000).toISOString();
       setExportExpiresAt(expiresAt);
@@ -293,6 +320,11 @@ export default function AppPage() {
     } catch (error: unknown) {
       console.error('[ExportError]', error);
       const uiError = mapApiErrorToUi(error, 'export');
+      trackEvent('download_falhou', {
+        stage: 'geracao_url_download',
+        resumeId,
+        message: uiError.message,
+      });
       setError(uiError.message);
     } finally {
       setIsPreparingExport(false);
@@ -315,14 +347,37 @@ export default function AppPage() {
   };
 
   const handleDownload = () => {
-    if (downloadUrl) {
+    trackEvent('clicou_baixar_pdf', {
+      resumeId,
+      hasDownloadUrl: Boolean(downloadUrl),
+    });
+
+    if (!downloadUrl) {
+      trackEvent('download_falhou', {
+        stage: 'download_click_sem_url',
+        resumeId,
+      });
+      return;
+    }
+
+    try {
       const link = document.createElement('a');
       link.href = downloadUrl;
       // O nome do arquivo será definido pelo header Content-Disposition do S3
-      link.setAttribute('download', ''); 
+      link.setAttribute('download', '');
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      trackEvent('download_concluido', {
+        stage: 'download_disparado_no_navegador',
+        resumeId,
+      });
+    } catch (error: unknown) {
+      trackEvent('download_falhou', {
+        stage: 'download_click_exception',
+        resumeId,
+        message: error instanceof Error ? error.message : 'unknown_error',
+      });
     }
   };
 
