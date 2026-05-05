@@ -1,5 +1,25 @@
 # Plano Mão na Massa — MVP Applin
 
+## Status de execução (atualizado em 2026-05-05)
+
+| Etapa | Status | Evidência |
+|---|---|---|
+| Etapa 0 — Baseline e diagnóstico | Feito | `docs/diagnostico_funil_mvp.md` criado e commitado |
+| Etapa 1 — Pós-geração e download | Feito | CTA de download reforçado + eventos de download no frontend |
+| Etapa 2 — Crédito e validação de inputs | Parcial | Modal de confirmação + limite/normalização de vaga + eventos; validações de arquivo ainda pendentes |
+| Etapa 3 — Parsing PDF resiliente | Pendente | Não iniciado nesta rodada |
+| Etapa 4 — Polling/créditos/401 | Pendente | Não iniciado nesta rodada |
+| Etapa 5 — Webhook resiliente | Pendente | Não iniciado nesta rodada |
+| Etapa 6 — UX estrutural Currículos/Conta | Pendente | Não iniciado nesta rodada |
+| Etapa 7 — Landing/FAQ/ajuda | Pendente | Não iniciado nesta rodada |
+| Etapa 8 — Estrutura técnica e deploy API | Pendente | Não iniciado nesta rodada |
+| Etapa 9 — Consolidação de instrumentação | Pendente | Não iniciado nesta rodada |
+
+## Itens excluídos desta rodada
+
+- Nenhum item foi excluído do plano.
+- O que não foi implementado permanece como pendente para próximas etapas.
+
 ## Objetivo
 Executar o plano do MVP em ordem de impacto no funil real:
 

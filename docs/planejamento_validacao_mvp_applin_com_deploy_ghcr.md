@@ -1,5 +1,36 @@
 # Planejamento de Validação e Evolução do MVP — SaaS de Currículos com IA
 
+## Status de execução do planejamento (atualizado em 05 de maio de 2026)
+
+### Prioridades (seção 5)
+
+| Item | Status | Observação |
+|---|---|---|
+| 5.1 Corrigir pós-geração e download | Feito | CTA principal de download e reforço de pós-geração implementados |
+| 5.2 Confirmação antes de consumir crédito | Feito | Modal de confirmação implementado com variação para crédito gratuito |
+| 5.3 Tratamento de input incompatível | Parcial | Melhorias em validação de vaga foram feitas; tratamento completo de parsing PDF ainda pendente |
+| 5.4 Reorganizar experiência em torno de Currículos | Pendente | Não iniciado |
+| 5.5 Landing/copy/FAQ | Pendente | Não iniciado |
+| 5.6 Organização técnica/CI-CD API | Pendente | Não iniciado |
+| 5.7 Polling, créditos e sincronização de pagamento | Pendente | Não iniciado |
+| 5.8 Melhorar adaptação da IA para vaga | Pendente | Não iniciado |
+
+### Prompts com execução já realizada (seção 13)
+
+| Prompt | Status | Observação |
+|---|---|---|
+| Prompt 1 (mapear fluxo atual) | Feito | Consolidado em `docs/diagnostico_funil_mvp.md` |
+| Prompt 2 / 17 (CTA download mais visível) | Feito | CTA de download reforçado no review/preview |
+| Prompt 3 (confirmação de crédito) | Feito | Modal de confirmação implementado |
+| Prompt 5 (eventos do funil) | Parcial | Eventos de download e vaga implementados; restante de analytics ainda pendente |
+| Prompt 16 (limite/normalização da vaga) | Feito | Limite para 8000 + normalização + contador + eventos |
+| Prompt 15 / 18 / 19 / 20 | Pendente | Ainda não implementados |
+
+### Itens excluídos desta rodada
+
+- Nenhum item foi excluído do planejamento.
+- Os itens não implementados permanecem explicitamente pendentes.
+
 ## 1. Contexto do produto
 
 O produto é um SaaS para criação de currículos bem formatados, modernos e ATS-friendly. O fluxo principal atual é:
