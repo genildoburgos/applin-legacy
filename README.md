@@ -80,7 +80,7 @@ Frontend Next.js (/curriculos)
 
 ## Variaveis de ambiente relevantes
 
-`api/.env`:
+`apps/api/.env`:
 
 | Variavel | Obrigatoria | Uso |
 |---|---:|---|
@@ -105,14 +105,14 @@ Frontend Next.js (/curriculos)
 | `GOTENBERG_URL` | Sim | URL do Gotenberg |
 | `GOTENBERG_TIMEOUT_MS` | Opcional | Timeout de renderizacao |
 
-Exemplo: [api/.env.example](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\api\.env.example)
+Exemplo: [apps/api/.env.example](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\apps\api\.env.example)
 
 ## Como rodar localmente
 
 ### API + Gotenberg
 
 ```powershell
-Set-Location "C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\api"
+Set-Location "C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\apps\api"
 npm install
 docker compose up -d api gotenberg
 ```
@@ -126,7 +126,7 @@ Servicos esperados:
 ### Tunnel opcional
 
 ```powershell
-Set-Location "C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\api"
+Set-Location "C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\apps\api"
 docker compose up -d tunnel
 ```
 
@@ -194,7 +194,7 @@ Resumo de alto nivel. Os detalhes estao em [api_reference.md](C:\Users\GenildoBu
 Documentos de referencia atuais:
 
 - [README.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\README.md)
-- [api/README.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\api\README.md)
+- [apps/api/README.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\apps\api\README.md)
 - [api_reference.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\docs\api_reference.md)
 - [fluxo_completo_api_applin.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\docs\fluxo_completo_api_applin.md)
 - [land-page.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\docs\land-page.md)
