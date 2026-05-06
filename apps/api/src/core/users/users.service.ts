@@ -40,6 +40,7 @@ export interface UserRecord {
   role?: UserRole;
   credits?: number;
   creditsExpiry?: string;
+  accountPlan?: string;
   freeCreditsUsed?: boolean;
   isEmailConfirmed?: boolean;
 }

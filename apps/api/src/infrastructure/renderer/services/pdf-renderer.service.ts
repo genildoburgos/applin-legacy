@@ -60,7 +60,13 @@ export class PdfRendererService {
       throw new ForbiddenException('Você não tem permissão para gerar o PDF deste currículo.');
     }
 
-    const templateToRender = this.resolveTemplateForAccountPlan(templateId);
+    const user = await this.usersService.findOneById(userId);
+    const accountPlan = user?.accountPlan || 'FREE';
+
+    const templateToRender = this.resolveTemplateForAccountPlan(
+      accountPlan,
+      templateId,
+    );
     const pdfVersion = this.resolvePdfVersion(resume);
 
     const resumeData = this.mapResumeData(resume);
@@ -135,7 +141,12 @@ export class PdfRendererService {
       throw new ForbiddenException('Você não tem permissão para visualizar este currículo.');
     }
 
-    const templateToRender = this.resolveTemplateForAccountPlan(templateId);
+    const user = await this.usersService.findOneById(userId);
+    const accountPlan = user?.accountPlan || 'FREE';
+    const templateToRender = this.resolveTemplateForAccountPlan(
+      accountPlan,
+      templateId,
+    );
 
     const snapshot = resumeDataOverride
       ? normalizeAtsResumeData(resumeDataOverride)
@@ -195,9 +206,29 @@ export class PdfRendererService {
   }
 
   private resolveTemplateForAccountPlan(
+    accountPlan: string,
     requestedTemplate?: ResumeTemplateId,
   ): ResumeTemplateId {
-    return requestedTemplate || 'harvard';
+    const template = requestedTemplate || 'minimalist';
+
+    if (accountPlan === 'FREE') {
+      if (template !== 'minimalist') {
+        throw new BadRequestException(
+          "Plano FREE só pode renderizar os templates: 'minimalist'.",
+        );
+      }
+    }
+
+    if (accountPlan === 'CLASSIC') {
+      const allowedForClassic = ['minimalist', 'harvard', 'professional'];
+      if (!allowedForClassic.includes(template)) {
+        throw new BadRequestException(
+          `Plano ${accountPlan} só pode renderizar os templates: 'minimalist', 'harvard', 'professional'.`,
+        );
+      }
+    }
+
+    return template;
   }
 
   private resolvePdfVersion(resume: ResumeEntity): string {

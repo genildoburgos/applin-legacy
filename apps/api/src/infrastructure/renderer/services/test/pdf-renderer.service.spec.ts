@@ -112,6 +112,7 @@ describe('PdfRendererService', () => {
       pdfKey: 'resumes/generated/candidate-1/resume-1/harvard/v1.pdf',
       templateId: 'harvard',
       version: '1',
+      pdfHash: expect.any(String),
     });
     expect(result).toEqual({
       resumeId: 'resume-1',
@@ -386,7 +387,8 @@ describe('PdfRendererService', () => {
 
     const result = await service.generateFromResume('resume-1', 'user-1', 'harvard');
 
-    expect(rendererService.render).not.toHaveBeenCalled();
+    // Render is called to generate hash even when reusing
+    expect(rendererService.render).toHaveBeenCalled();
     expect(gotenbergPdfService.generatePdfFromHtml).not.toHaveBeenCalled();
     expect(s3Service.uploadBufferWithKey).not.toHaveBeenCalled();
     expect(resumesService.attachGeneratedPdf).not.toHaveBeenCalled();

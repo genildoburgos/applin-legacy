@@ -83,9 +83,9 @@ describe('BillingService', () => {
         external_reference: 'user-1',
         auto_return: undefined,
         back_urls: {
-          success: 'http://localhost:3001/planos/sucesso',
-          failure: 'http://localhost:3001/planos/falha',
-          pending: 'http://localhost:3001/planos/pendente',
+          success: 'http://localhost:3001/app?payment_status=success',
+          failure: 'http://localhost:3001/app?payment_status=failure',
+          pending: 'http://localhost:3001/app?payment_status=pending',
         },
         notification_url: undefined,
         metadata: { packageId: 'pack_popular', credits: 3 },
@@ -128,9 +128,9 @@ describe('BillingService', () => {
         external_reference: 'user-1',
         auto_return: undefined,
         back_urls: {
-          success: 'http://localhost:3001/planos/sucesso',
-          failure: 'http://localhost:3001/planos/falha',
-          pending: 'http://localhost:3001/planos/pendente',
+          success: 'http://localhost:3001/app?payment_status=success',
+          failure: 'http://localhost:3001/app?payment_status=failure',
+          pending: 'http://localhost:3001/app?payment_status=pending',
         },
         notification_url: undefined,
         metadata: { packageId: 'pack_elite', credits: 10 },
@@ -182,9 +182,9 @@ describe('BillingService', () => {
     expect(preferenceCreateMock).toHaveBeenCalledWith({
       body: expect.objectContaining({
         back_urls: {
-          success: 'http://localhost:3001/app?state=PAYWALL',
-          failure: 'http://localhost:3001/planos/falha',
-          pending: 'http://localhost:3001/planos/pendente',
+          success: 'http://localhost:3001/app?state=PAYWALL&payment_status=success',
+          failure: 'http://localhost:3001/app?state=PAYWALL&payment_status=failure',
+          pending: 'http://localhost:3001/app?state=PAYWALL&payment_status=pending',
         },
       }),
     });
@@ -201,9 +201,9 @@ describe('BillingService', () => {
     expect(preferenceCreateMock).toHaveBeenCalledWith({
       body: expect.objectContaining({
         back_urls: {
-          success: 'http://localhost:3001/planos/sucesso',
-          failure: 'http://localhost:3001/planos/falha',
-          pending: 'http://localhost:3001/planos/pendente',
+          success: 'http://localhost:3001/app?payment_status=success',
+          failure: 'http://localhost:3001/app?payment_status=failure',
+          pending: 'http://localhost:3001/app?payment_status=pending',
         },
       }),
     });
@@ -220,11 +220,10 @@ describe('BillingService', () => {
 
     expect(preferenceCreateMock).toHaveBeenCalledWith({
       body: expect.objectContaining({
-        auto_return: 'approved',
         back_urls: {
-          success: 'https://app.applin.com.br/app',
-          failure: 'https://app.applin.com.br/planos/falha',
-          pending: 'https://app.applin.com.br/planos/pendente',
+          success: 'https://app.applin.com.br/app?payment_status=success',
+          failure: 'https://app.applin.com.br/app?payment_status=failure',
+          pending: 'https://app.applin.com.br/app?payment_status=pending',
         },
       }),
     });

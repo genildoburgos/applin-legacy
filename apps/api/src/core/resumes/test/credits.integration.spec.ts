@@ -18,6 +18,7 @@ import {
 } from '../resumes.service';
 import { UsersService, UserRecord } from '../../users/users.service';
 import { UserRole } from '../../users/entities/user-role.enum';
+import { MailService } from '../../../infrastructure/mail/mail.service';
 
 interface CandidateProfileRecord {
   id: string;
@@ -205,6 +206,12 @@ describe('Credits Integration', () => {
         {
           provide: S3Service,
           useValue: s3ServiceMock,
+        },
+        {
+          provide: MailService,
+          useValue: {
+            sendMail: jest.fn().mockResolvedValue({ success: true }),
+          },
         },
       ],
     }).compile();

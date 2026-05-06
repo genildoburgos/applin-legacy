@@ -62,6 +62,7 @@ export class AuthService {
     };
     credits: number;
     creditsExpiry?: string;
+    accountPlan: string;
   }> {
     const candidates = (await this.usersService.findByEmailCandidates(
       loginDto.email,
@@ -124,6 +125,7 @@ export class AuthService {
       },
       credits: me.credits,
       creditsExpiry: me.creditsExpiry,
+      accountPlan: me.accountPlan,
     };
   }
 
@@ -242,6 +244,7 @@ export class AuthService {
     isEmailConfirmed: boolean;
     credits: number;
     creditsExpiry?: string;
+    accountPlan: string;
   }> {
     const user = (await this.usersService.findOneById(userId)) as
       | AuthUserRecord
@@ -252,6 +255,7 @@ export class AuthService {
     }
 
     const credits = await this.usersService.getCredits(user.id);
+    const accountPlan = user.accountPlan || 'FREE';
 
     return {
       id: user.id,
@@ -261,6 +265,7 @@ export class AuthService {
       isEmailConfirmed: user.isEmailConfirmed !== false,
       credits: credits.credits,
       creditsExpiry: credits.creditsExpiry,
+      accountPlan,
     };
   }
 

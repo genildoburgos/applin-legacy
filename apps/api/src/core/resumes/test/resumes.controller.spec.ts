@@ -165,6 +165,7 @@ describe('ResumesController', () => {
       'user-1',
       'resume-1',
       1200,
+      undefined,
     );
     expect(result).toEqual({ url: 'https://signed-url' });
   });
