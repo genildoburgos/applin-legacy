@@ -42,11 +42,16 @@ export function PaywallState() {
   }, [searchParams, router, pathname]);
 
   // Polling para atualizar créditos (útil para pagamentos assíncronos como PIX)
-  usePolling(() => {
-    void fetchCredits().catch(() => {
-      // No-op: store already logs fetch errors.
-    });
-  }, 5000);
+  const { hasTimeout, reset: forceRetry } = usePolling(
+    async () => {
+      await fetchCredits();
+    },
+    {
+      enabled: paymentStatus === 'pending' || paymentStatus === 'success',
+      strategy: [0, 5000, 10000, 20000, 30000, 60000],
+      maxAttempts: 12, // Timeout around ~10 mins max overall, or just 12 attempts
+    }
+  );
 
   // Verifica se os créditos aumentaram durante o polling
   useEffect(() => {
@@ -125,15 +130,21 @@ export function PaywallState() {
 
       {/* Banner de Pagamento Pendente / Sucesso */}
       {paymentStatus === 'pending' && (
-        <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-xl flex items-start gap-3">
-          <Clock className="w-5 h-5 text-yellow-600 shrink-0 mt-0.5" />
-          <div>
-            <h4 className="font-semibold text-yellow-800 dark:text-yellow-500">Pagamento em processamento</h4>
-            <p className="text-sm text-yellow-700/80 dark:text-yellow-500/80 mt-1">
-              Aguardando a confirmação da instituição financeira. Pagamentos via PIX podem levar alguns instantes.
-              Esta tela será atualizada automaticamente assim que o pagamento for aprovado.
-            </p>
+        <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <Clock className="w-5 h-5 text-yellow-600 shrink-0 mt-0.5" />
+            <div>
+              <h4 className="font-semibold text-yellow-800 dark:text-yellow-500">Pagamento em processamento</h4>
+              <p className="text-sm text-yellow-700/80 dark:text-yellow-500/80 mt-1">
+                {hasTimeout 
+                  ? 'Aguardando confirmação. O tempo de checagem automática excedeu, mas você pode atualizar manualmente.'
+                  : 'Aguardando a confirmação da instituição financeira. Pagamentos via PIX podem levar alguns instantes. Esta tela será atualizada automaticamente assim que o pagamento for aprovado.'}
+              </p>
+            </div>
           </div>
+          <Button variant="outline" size="sm" className="whitespace-nowrap" onClick={() => { forceRetry(); void fetchCredits(); }}>
+            Atualizar status
+          </Button>
         </div>
       )}
 
