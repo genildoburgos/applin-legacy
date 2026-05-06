@@ -667,6 +667,7 @@ export default function AppPage() {
         isOpen={showConfirmModal}
         onClose={() => setShowConfirmModal(false)}
         onConfirm={() => void runGeneration()}
+        isPaidUser={isPaidUser}
       />
       {/* {shouldShowFlowStepper && !showWelcomeModal && <FlowStepper />} */}
       {content}
@@ -678,10 +679,12 @@ function ConfirmGenerationModal({
   isOpen,
   onClose,
   onConfirm,
+  isPaidUser,
 }: {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
+  isPaidUser: boolean | null;
 }) {
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -689,7 +692,11 @@ function ConfirmGenerationModal({
         <DialogHeader>
           <DialogTitle>Confirmar geração</DialogTitle>
           <DialogDescription>
-            A geração deste currículo consumirá <strong>1 crédito</strong> do seu saldo. Deseja continuar?
+            {isPaidUser === false ? (
+              <span>A geração deste currículo consumirá <strong>1 crédito gratuito</strong> do seu saldo promocional. Deseja continuar?</span>
+            ) : (
+              <span>A geração deste currículo consumirá <strong>1 crédito</strong> do seu saldo. Deseja continuar?</span>
+            )}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:justify-end">

@@ -22,10 +22,8 @@ export function AppHeader() {
   // Polling global de créditos para manter o Header sempre atualizado
   // Se 'user' for nulo/inválido ou na paywall, passamos null/enabled: false.
   usePolling(
-    () => {
-      void fetchCredits().catch(() => {
-        // No-op: store already logs fetch errors.
-      });
+    async () => {
+      await fetchCredits();
     },
     {
       enabled: !!user && fsmState !== 'PAYWALL',

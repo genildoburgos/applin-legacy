@@ -329,7 +329,14 @@ describe('BillingService', () => {
   });
 
   it('lança erro 404 para forçar retry do MP quando payment não existe', async () => {
-    paymentGetMock.mockRejectedValueOnce(
+    const setTimeoutSpy = jest.spyOn(global, 'setTimeout').mockImplementation((cb) => {
+      if (typeof cb === 'function') {
+        cb();
+      }
+      return {} as any;
+    });
+    
+    paymentGetMock.mockRejectedValue(
       new Error('Payment not found {"status":404,"error":"not_found"}'),
     );
 
@@ -340,6 +347,8 @@ describe('BillingService', () => {
         requestId: 'req-sim-1',
       }),
     ).rejects.toBeInstanceOf(NotFoundException);
+
+    setTimeoutSpy.mockRestore();
   });
 
   it('lança erro 500 quando falha ao aplicar créditos no banco', async () => {

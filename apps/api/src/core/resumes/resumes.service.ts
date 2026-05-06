@@ -561,8 +561,8 @@ export class ResumesService {
             reason: msg,
           }),
         );
-        throw new UnprocessableEntityException(
-          'Não consegui ler este arquivo. Exporte novamente, envie outro formato compatível ou cole o texto manualmente. Seu crédito não foi consumido.',
+        throw new InternalServerErrorException(
+          'Falha na extração de dados via IA. Tente novamente mais tarde.',
         );
       }
 
@@ -617,8 +617,8 @@ export class ResumesService {
             reason: msg,
           }),
         );
-        throw new UnprocessableEntityException(
-          'Não consegui ler este arquivo. Exporte novamente, envie outro formato compatível ou cole o texto manualmente. Seu crédito não foi consumido.',
+        throw new InternalServerErrorException(
+          'Falha na extração de dados via IA. Tente novamente mais tarde.',
         );
       }
 

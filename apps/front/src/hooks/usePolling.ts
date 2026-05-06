@@ -100,6 +100,9 @@ export function usePolling(
   return {
     hasTimeout,
     reset: () => {
+      if (timeoutIdRef.current !== null) {
+        clearTimeout(timeoutIdRef.current);
+      }
       isCanceledRef.current = false;
       attemptsRef.current = 0;
       setHasTimeout(false);
