@@ -13,6 +13,7 @@ import {
   Injectable,
   InternalServerErrorException,
   Logger,
+  NotFoundException,
 } from '@nestjs/common';
 import * as crypto from 'crypto';
 import { MercadoPagoConfig, Payment, Preference } from 'mercadopago';
@@ -400,17 +401,53 @@ export class BillingService {
     }
 
     const paymentClient = new Payment(this.mpClient);
-    let paymentDataRaw: PaymentResult;
-    try {
-      paymentDataRaw = (await paymentClient.get({
-        id: payload.data.id,
-      })) as PaymentResult;
-      this.trace('BILLING_WEBHOOK_PAYMENT_FETCH_SUCCESS', {
-        requestId: payload.requestId,
-        paymentId: String(paymentDataRaw.id ?? payload.data.id),
-        paymentStatus: paymentDataRaw.status ?? null,
-      });
-    } catch (error: unknown) {
+    let paymentDataRaw: PaymentResult | null = null;
+    let lastFetchError: unknown = null;
+
+    const retryDelays = [10000, 30000, 60000];
+
+    for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
+      try {
+        paymentDataRaw = (await paymentClient.get({
+          id: payload.data.id,
+        })) as PaymentResult;
+        
+        this.trace('BILLING_WEBHOOK_PAYMENT_FETCH_SUCCESS', {
+          requestId: payload.requestId,
+          paymentId: String(paymentDataRaw.id ?? payload.data.id),
+          paymentStatus: paymentDataRaw.status ?? null,
+        });
+        
+        lastFetchError = null;
+        break; // fetched successfully
+      } catch (error: unknown) {
+        lastFetchError = error;
+        const serializedError = this.serializeUnknownError(error);
+        const normalizedError = serializedError.toLowerCase();
+        const isPaymentNotFound =
+          normalizedError.includes('payment not found') ||
+          normalizedError.includes('"status":404') ||
+          normalizedError.includes('"error":"not_found"');
+
+        if (isPaymentNotFound && attempt < retryDelays.length) {
+          this.logger.warn(
+            JSON.stringify({
+              event: 'BILLING_WEBHOOK_PAYMENT_RETRY_SCHEDULED',
+              requestId: payload.requestId,
+              paymentId: payload.data.id,
+              attempt: attempt + 1,
+              delayMs: retryDelays[attempt],
+            }),
+          );
+          await new Promise((resolve) => setTimeout(resolve, retryDelays[attempt]));
+        } else {
+          break; // Out of retries or different error
+        }
+      }
+    }
+
+    if (lastFetchError || !paymentDataRaw) {
+      const error = lastFetchError ?? new Error('Failed to fetch payment (unknown error)');
       const serializedError = this.serializeUnknownError(error);
       this.logger.warn(
         JSON.stringify({
@@ -431,7 +468,8 @@ export class BillingService {
           requestId: payload.requestId,
           paymentId: payload.data.id,
         });
-        return { received: true, credited: false };
+        // Lançamos erro 404 para forçar o Mercado Pago a fazer retry do webhook
+        throw new NotFoundException('Payment not found');
       }
 
       this.trace('BILLING_WEBHOOK_PAYMENT_FETCH_FAILED', {

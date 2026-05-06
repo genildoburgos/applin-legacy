@@ -5,7 +5,7 @@ import {
   QueryCommand,
   TransactWriteCommand,
 } from '@aws-sdk/lib-dynamodb';
-import { InternalServerErrorException } from '@nestjs/common';
+import { InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as crypto from 'crypto';
 import { BillingService } from '../billing.service';
@@ -328,18 +328,27 @@ describe('BillingService', () => {
     ).rejects.toBeInstanceOf(InternalServerErrorException);
   });
 
-  it('retorna received sem crédito quando payment não existe (simulação MP)', async () => {
-    paymentGetMock.mockRejectedValueOnce(
+  it('lança erro 404 para forçar retry do MP quando payment não existe', async () => {
+    const setTimeoutSpy = jest.spyOn(global, 'setTimeout').mockImplementation((cb) => {
+      if (typeof cb === 'function') {
+        cb();
+      }
+      return {} as any;
+    });
+    
+    paymentGetMock.mockRejectedValue(
       new Error('Payment not found {"status":404,"error":"not_found"}'),
     );
 
-    const result = await service.handleWebhookNotification({
-      type: 'payment',
-      data: { id: '123456' },
-      requestId: 'req-sim-1',
-    });
+    await expect(
+      service.handleWebhookNotification({
+        type: 'payment',
+        data: { id: '123456' },
+        requestId: 'req-sim-1',
+      }),
+    ).rejects.toBeInstanceOf(NotFoundException);
 
-    expect(result).toEqual({ received: true, credited: false });
+    setTimeoutSpy.mockRestore();
   });
 
   it('lança erro 500 quando falha ao aplicar créditos no banco', async () => {
