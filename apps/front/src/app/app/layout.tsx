@@ -5,12 +5,17 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import { AppSidebar } from '@/components/layout/AppSidebar';
 import { AppHeader } from '@/components/layout/AppHeader';
+import { WelcomeModal } from '@/components/app/WelcomeModal';
+
+import { useCheckoutReturn } from '@/hooks/useCheckoutReturn';
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  useCheckoutReturn();
+  
   const user = useAuthStore((s) => s.user);
   const isLoading = useAuthStore((s) => s.isLoading);
   const fetchMe = useAuthStore((s) => s.fetchMe);
@@ -18,6 +23,7 @@ export default function DashboardLayout({
   
   const router = useRouter();
   const [isMounted, setIsMounted] = useState(false);
+  const [showWelcomeModal, setShowWelcomeModal] = useState(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -38,6 +44,15 @@ export default function DashboardLayout({
         if (currentUser && currentUser.isEmailConfirmed === false) {
           router.push('/cadastro');
           return;
+        }
+
+        // Welcome modal logic
+        if (currentUser && currentUser.isEmailConfirmed !== false) {
+          const key = `applin_welcome_seen_${currentUser.id}`;
+          const alreadySeen = window.localStorage.getItem(key) === '1';
+          if (!alreadySeen) {
+            setShowWelcomeModal(true);
+          }
         }
 
         // If user is authenticated but we have auth action, clean up the URL
@@ -65,6 +80,13 @@ export default function DashboardLayout({
     init();
   }, [user, fetchMe, fetchCredits, router]);
 
+  const handleWelcomeModalContinue = (dontShowAgain: boolean) => {
+    if (user && dontShowAgain) {
+      window.localStorage.setItem(`applin_welcome_seen_${user.id}`, '1');
+    }
+    setShowWelcomeModal(false);
+  };
+
   if (!isMounted) return null;
 
   if (!user && isLoading) {
@@ -77,6 +99,11 @@ export default function DashboardLayout({
 
   return (
     <div className="flex min-h-dvh bg-background">
+      <WelcomeModal
+        open={showWelcomeModal}
+        nome={user?.nome}
+        onContinue={handleWelcomeModalContinue}
+      />
       <Suspense fallback={<div className="hidden border-r border-border bg-card md:block md:w-64" />}>
         <AppSidebar />
       </Suspense>

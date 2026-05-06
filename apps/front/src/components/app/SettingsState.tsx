@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useProfileForm } from '@/hooks/useProfileForm';
 import { usePasswordForm } from '@/hooks/usePasswordForm';
 import { FormFeedback } from '@/components/shared/FormFeedback';
-import logger from '@/lib/logger';
+import { trackEvent } from '@/lib/analytics';
 
 export function SettingsState() {
   const credits = useAuthStore((s) => s.credits);
@@ -21,7 +21,7 @@ export function SettingsState() {
   const security = usePasswordForm();
 
   useEffect(() => {
-    logger.log('settings_view');
+    trackEvent('settings_view');
   }, []);
 
   return (
@@ -34,7 +34,7 @@ export function SettingsState() {
         <Button
           variant="outline"
           className="flex items-center gap-2 rounded-xl bg-brand/10 px-4 py-2 text-sm font-bold text-brand transition-colors hover:bg-brand hover:text-white border border-brand/20 shadow-sm"
-          onClick={() => router.push('/app?state=PAYWALL')}
+          onClick={() => router.push('/app/account/billing')}
         >
           <Zap size={16} className="fill-current" />
           Adquirir Créditos
@@ -247,7 +247,7 @@ export function SettingsState() {
                 className="text-xs font-bold text-brand hover:text-brand hover:bg-brand/5"
                 onClick={() => {
                   logger.log('go_to_plans_click', { source: 'settings' });
-                  router.push('/app?state=PAYWALL');
+                  router.push('/app/account/billing');
                 }}
               >
                 Comprar créditos
