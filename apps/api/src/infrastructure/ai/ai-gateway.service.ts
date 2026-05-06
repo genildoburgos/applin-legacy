@@ -365,18 +365,22 @@ export class AiGatewayService implements OnModuleInit {
       }, JSON_GENERATION_TIMEOUT_MS);
     });
 
-    const generatePromise = model.generateContent(userPrompt).finally(() => {
+    const generatePromise = Promise.resolve().then(() =>
+      model.generateContent(userPrompt),
+    );
+
+    try {
+      const result = await Promise.race([generatePromise, timeoutPromise]);
+      const text = result.response.text();
+      if (!text?.trim()) {
+        throw new Error('Empty response from Gemini');
+      }
+      return text;
+    } finally {
       if (timeoutId !== undefined) {
         clearTimeout(timeoutId);
       }
-    });
-
-    const result = await Promise.race([generatePromise, timeoutPromise]);
-    const text = result.response.text();
-    if (!text?.trim()) {
-      throw new Error('Empty response from Gemini');
     }
-    return text;
   }
 
   private parseJsonObject(rawText: string): unknown {
