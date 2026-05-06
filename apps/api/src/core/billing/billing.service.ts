@@ -13,6 +13,7 @@ import {
   Injectable,
   InternalServerErrorException,
   Logger,
+  NotFoundException,
 } from '@nestjs/common';
 import * as crypto from 'crypto';
 import { MercadoPagoConfig, Payment, Preference } from 'mercadopago';
@@ -431,7 +432,8 @@ export class BillingService {
           requestId: payload.requestId,
           paymentId: payload.data.id,
         });
-        return { received: true, credited: false };
+        // Lançamos erro 404 para forçar o Mercado Pago a fazer retry do webhook
+        throw new NotFoundException('Payment not found');
       }
 
       this.trace('BILLING_WEBHOOK_PAYMENT_FETCH_FAILED', {

@@ -5,7 +5,7 @@ import {
   QueryCommand,
   TransactWriteCommand,
 } from '@aws-sdk/lib-dynamodb';
-import { InternalServerErrorException } from '@nestjs/common';
+import { InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as crypto from 'crypto';
 import { BillingService } from '../billing.service';
@@ -328,18 +328,18 @@ describe('BillingService', () => {
     ).rejects.toBeInstanceOf(InternalServerErrorException);
   });
 
-  it('retorna received sem crédito quando payment não existe (simulação MP)', async () => {
+  it('lança erro 404 para forçar retry do MP quando payment não existe', async () => {
     paymentGetMock.mockRejectedValueOnce(
       new Error('Payment not found {"status":404,"error":"not_found"}'),
     );
 
-    const result = await service.handleWebhookNotification({
-      type: 'payment',
-      data: { id: '123456' },
-      requestId: 'req-sim-1',
-    });
-
-    expect(result).toEqual({ received: true, credited: false });
+    await expect(
+      service.handleWebhookNotification({
+        type: 'payment',
+        data: { id: '123456' },
+        requestId: 'req-sim-1',
+      }),
+    ).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('lança erro 500 quando falha ao aplicar créditos no banco', async () => {
