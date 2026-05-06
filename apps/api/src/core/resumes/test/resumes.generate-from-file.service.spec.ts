@@ -1,5 +1,5 @@
 import { GetCommand, PutCommand } from '@aws-sdk/lib-dynamodb';
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, UnprocessableEntityException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { OptimizationAgentService } from '../../../infrastructure/ai/optimization-agent/optimization-agent.service';
 import { ResumeParserService } from '../../../infrastructure/renderer/services/resume-parser.service';
@@ -232,7 +232,7 @@ describe('ResumesService - generateResumeFromFileOrText', () => {
         'Backend role',
         'pt',
       ),
-    ).rejects.toThrow(BadRequestException);
+    ).rejects.toThrow(UnprocessableEntityException);
 
     expect(usersServiceMock.consumeCreditAtomic).toHaveBeenCalledTimes(1);
     expect(usersServiceMock.refundCredit).toHaveBeenCalledWith('user-1', {
@@ -281,7 +281,7 @@ describe('ResumesService - generateResumeFromFileOrText', () => {
         'Backend role',
         'pt',
       ),
-    ).rejects.toThrow(BadRequestException);
+    ).rejects.toThrow(UnprocessableEntityException);
 
     expect(usersServiceMock.consumeCreditAtomic).toHaveBeenCalledTimes(1);
     expect(usersServiceMock.refundCredit).toHaveBeenCalledWith('user-1', {

@@ -7,6 +7,7 @@ import {
   Logger,
   NotFoundException,
   Optional,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import {
   DynamoDBDocumentClient,
@@ -552,7 +553,17 @@ export class ResumesService {
         }
       } catch (error) {
         const msg = error instanceof Error ? error.message : 'Erro ao processar documento';
-        throw new BadRequestException(`Falha ao extrair texto: ${msg}`);
+        this.logger.error(
+          JSON.stringify({
+            event: 'arquivo_curriculo_parse_falhou',
+            candidateId: profile.id,
+            requestId,
+            reason: msg,
+          }),
+        );
+        throw new UnprocessableEntityException(
+          'Não consegui ler este arquivo. Exporte novamente, envie outro formato compatível ou cole o texto manualmente. Seu crédito não foi consumido.',
+        );
       }
 
       const normalizedDocumentText = documentText.trim();
@@ -598,7 +609,17 @@ export class ResumesService {
         );
       } catch (error) {
         const msg = error instanceof Error ? error.message : 'Erro na extração IA';
-        throw new BadRequestException(`Falha na extração: ${msg}`);
+        this.logger.error(
+          JSON.stringify({
+            event: 'arquivo_curriculo_parse_falhou',
+            candidateId: profile.id,
+            requestId,
+            reason: msg,
+          }),
+        );
+        throw new UnprocessableEntityException(
+          'Não consegui ler este arquivo. Exporte novamente, envie outro formato compatível ou cole o texto manualmente. Seu crédito não foi consumido.',
+        );
       }
 
       let enforcedLanguage: 'pt' | 'en' | 'es' = targetLanguage;
