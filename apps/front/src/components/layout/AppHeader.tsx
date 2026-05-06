@@ -20,12 +20,18 @@ export function AppHeader() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Polling global de créditos para manter o Header sempre atualizado
-  // Se 'user' for nulo/inválido, passamos 'null' pro hook, o que irá pausar o polling inteligentemente
-  usePolling(() => {
-    void fetchCredits().catch(() => {
-      // No-op: store already logs fetch errors.
-    });
-  }, user && fsmState !== 'PAYWALL' ? 60000 : null);
+  // Se 'user' for nulo/inválido ou na paywall, passamos null/enabled: false.
+  usePolling(
+    () => {
+      void fetchCredits().catch(() => {
+        // No-op: store already logs fetch errors.
+      });
+    },
+    {
+      enabled: !!user && fsmState !== 'PAYWALL',
+      strategy: 60000,
+    }
+  );
 
   return (
     <header className="flex h-16 items-center justify-between gap-3 border-b border-border bg-background px-4 sm:px-6">

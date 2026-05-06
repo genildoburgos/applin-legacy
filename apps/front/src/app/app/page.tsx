@@ -651,17 +651,6 @@ export default function AppPage() {
       break;
   }
 
-  const shouldShowFlowStepper = [
-    'NEW_GENERATION',
-    'BOOTSTRAPPING',
-    'ANALYZING',
-    'GENERATING',
-    'RENDERING',
-    'REVIEW_MODE',
-    'FINAL_GEN',
-    'ERROR',
-  ].includes(fsmState);
-
   return (
     <>
       <WelcomeModal
