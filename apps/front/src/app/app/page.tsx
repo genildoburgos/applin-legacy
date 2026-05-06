@@ -84,6 +84,7 @@ export default function AppPage() {
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
   const [featureLockReason, setFeatureLockReason] = useState<FeatureLockReason | null>(null);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [lastErrorRetryAction, setLastErrorRetryAction] = useState<'generation' | 'export' | 'list' | 'none'>('none');
   const generationAbortRef = useRef<AbortController | null>(null);
 
@@ -141,8 +142,36 @@ export default function AppPage() {
     setFeatureLockReason(reason);
   };
 
+  const requestGeneration = async () => {
+    if (fsmState === 'GENERATING' || fsmState === 'ANALYZING') return;
+
+    await fetchCredits();
+    const authState = useAuthStore.getState();
+    if (!hasActiveCredits(authState.credits)) {
+      setFsmState('PAYWALL');
+      return;
+    }
+    if (!canUsePremiumTemplates(authState.isPaidUser) && targetLanguage !== 'pt') {
+      setFsmState('NEW_GENERATION');
+      openFeatureLockModal('language');
+      return;
+    }
+
+    const trimmedJob = jobDescription.trim();
+    if (!trimmedJob) {
+      setError('A descrição da vaga é obrigatória para a geração.');
+      return;
+    }
+
+    const normalizedJobDescription = normalizeJobDescription(trimmedJob);
+    const safeJobDescription = normalizedJobDescription.slice(0, MAX_JOB_DESCRIPTION_LENGTH);
+
+    setShowConfirmModal(true);
+  };
+
   // Geração controlada pela FSM
   const runGeneration = async () => {
+    setShowConfirmModal(false);
     if (fsmState === 'GENERATING' || fsmState === 'ANALYZING') return;
     generationAbortRef.current?.abort();
     const controller = new AbortController();
@@ -582,7 +611,7 @@ export default function AppPage() {
       break;
 
     case 'NEW_GENERATION':
-      content = <NewGenerationState onGenerate={() => void runGeneration()} />;
+      content = <NewGenerationState onGenerate={() => void requestGeneration()} />;
       break;
 
     case 'EMPTY_STATE':
@@ -645,9 +674,45 @@ export default function AppPage() {
         onClose={() => setFeatureLockReason(null)}
         onGoToPlans={handleGoToPlansFromModal}
       />
+      <ConfirmGenerationModal
+        isOpen={showConfirmModal}
+        onClose={() => setShowConfirmModal(false)}
+        onConfirm={() => void runGeneration()}
+      />
       {/* {shouldShowFlowStepper && !showWelcomeModal && <FlowStepper />} */}
       {content}
     </>
+  );
+}
+
+function ConfirmGenerationModal({
+  isOpen,
+  onClose,
+  onConfirm,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Confirmar geração</DialogTitle>
+          <DialogDescription>
+            A geração deste currículo consumirá <strong>1 crédito</strong> do seu saldo. Deseja continuar?
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter className="gap-2 sm:justify-end">
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button variant="brand" onClick={onConfirm}>
+            Gerar Currículo
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
