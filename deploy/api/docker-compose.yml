@@ -1,6 +1,6 @@
 services:
   api:
-    image: ${APPLIN_API_IMAGE:-genildodocker/applin-api:latest}
+    image: ${APPLIN_API_IMAGE:-ghcr.io/genildoburgos/applin-api:latest}
     container_name: applin-api
     init: true
     restart: always

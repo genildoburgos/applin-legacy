@@ -102,6 +102,18 @@ export function AppHeader() {
             {credits}
           </span>
         </div>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-9 w-9 rounded-full text-muted-foreground hover:bg-brand/5 hover:text-brand"
+          onClick={() => setIsHelpModalOpen(true)}
+          aria-label="Ajuda"
+        >
+          <HelpCircle size={19} />
+        </Button>
+
+        <HelpModal open={isHelpModalOpen} onClose={() => setIsHelpModalOpen(false)} />
       </div>
     </header>
   );

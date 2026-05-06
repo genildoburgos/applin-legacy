@@ -89,6 +89,7 @@ export function PaywallState() {
   }, []);
 
   const handleCheckout = async (packageId: string) => {
+    trackEvent('checkout_started', { packageId });
     setIsProcessing(packageId);
     try {
       const returnUrl = `${window.location.pathname}${window.location.search}`;

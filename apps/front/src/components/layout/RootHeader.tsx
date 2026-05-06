@@ -30,10 +30,10 @@ export default function RootHeader() {
 
                     <nav className="hidden md:flex items-center gap-8" aria-label="Navegação principal">
                         <Link
-                            href="/"
+                            href="/login"
                             className="group relative text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
                         >
-                            Login
+                            Entrar
                             <span className="absolute -bottom-1 left-0 h-0.5 w-0 bg-brand transition-all duration-300 group-hover:w-full" />
                         </Link>
 
@@ -66,11 +66,11 @@ export default function RootHeader() {
             >
                 <div className="flex flex-col space-y-6">
                     <Link
-                        href="/"
+                        href="/login"
                         className="border-b border-border py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
                         onClick={() => setMobileMenuOpen(false)}
                     >
-                        Login
+                        Entrar
                     </Link>
 
                     <Button asChild variant="brand" className="mt-6 h-11 rounded-lg font-semibold" onClick={() => setMobileMenuOpen(false)}>
