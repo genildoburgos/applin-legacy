@@ -1,0 +1,87 @@
+services:
+  api:
+    image: ${APPLIN_API_IMAGE:-genildodocker/applin-api:latest}
+    container_name: applin-api
+    init: true
+    restart: always
+    expose:
+      - "3000"
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >
+          node -e "const http=require('http');const req=http.request({host:'127.0.0.1',port:3000,path:'/api',timeout:2000},res=>{if(res.statusCode===200){process.exit(0);}process.exit(1);});req.on('error',()=>process.exit(1));req.end();"
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    mem_limit: 384m
+    cpus: 0.75
+    stop_grace_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - internal-net
+
+  gotenberg:
+    image: ${GOTENBERG_IMAGE:-gotenberg/gotenberg:8}
+    container_name: applin-gotenberg
+    init: true
+    restart: always
+    expose:
+      - "3000"
+    ports:
+      - "3333:3000"
+    shm_size: "256m"
+    command:
+      - "gotenberg"
+      - "--api-port=3000"
+      - "--libreoffice-disable-routes"
+      - "--pdfengines-disable-routes"
+      - "--chromium-max-concurrency=3"
+      - "--chromium-clear-cache"
+      - "--chromium-clear-cookies"
+      - "--chromium-disable-javascript=false"
+    mem_limit: 512m
+    cpus: 1.0
+    stop_grace_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - internal-net
+
+  tunnel:
+    image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest}
+    container_name: applin-cloudflared
+    init: true
+    restart: always
+    command: tunnel run
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN}
+    mem_limit: 96m
+    cpus: 0.25
+    stop_grace_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - internal-net
+
+networks:
+  internal-net:
+    driver: bridge
