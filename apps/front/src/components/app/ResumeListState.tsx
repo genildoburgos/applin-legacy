@@ -70,7 +70,7 @@ export function ResumeListState() {
             variant="outline"
             className="w-full rounded-xl border-brand/30 bg-brand/10 px-4 py-2 text-sm font-semibold text-brand hover:bg-brand/15 sm:w-auto"
           >
-            <Link href="/app?state=PAYWALL">
+            <Link href="/app/account/billing">
               <Zap size={14} />
               Adquirir Créditos
             </Link>
@@ -80,7 +80,7 @@ export function ResumeListState() {
             variant="brand"
             className="w-full rounded-xl px-4 py-2 text-sm font-semibold sm:w-auto"
           >
-            <Link href="/app?state=NEW_GENERATION">
+            <Link href="/app/resumes/new">
               <PlusCircle className="h-4 w-4" />
               <span>Novo curriculo</span>
             </Link>

@@ -1,180 +1,71 @@
 'use client';
 
-import { useState } from 'react';
-import { useAuthStore } from '@/store/authStore';
-import { useRouter } from 'next/navigation';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Check, Sparkles, Loader2, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
-import CurriculosHeader from '@/components/layout/CurriculosHeader';
+import { Button } from '@/components/ui/button';
+import { Sparkles, ArrowRight } from 'lucide-react';
+import RootHeader from '@/components/layout/RootHeader';
 import Footer from '@/components/layout/Footer';
+import AtsEducationSection from '@/components/landing/AtsEducationSection';
+import BeforeAfterComparison from '@/components/landing/BeforeAfterComparison';
+import ComoFuncionaSection from '@/components/landing/ComoFuncionaSection';
+import CtaFinalSection from '@/components/landing/CtaFinalSection';
+import DorSection from '@/components/landing/DorSection';
+import FaqSection from '@/components/landing/FaqSection';
+import ImprovementsSection from '@/components/landing/ImprovementsSection';
+import ManualVsApplinSection from '@/components/landing/ManualVsApplinSection';
+import ModelosSection from '@/components/landing/ModelosSection';
+import PrecosSection from '@/components/landing/PrecosSection';
+import ProofOfValueSection from '@/components/landing/ProofOfValueSection';
+import TransparencySection from '@/components/landing/TransparencySection';
 
-export default function HomeLoginPage() {
-  const [email, setEmail] = useState('');
-  const [senha, setSenha] = useState('');
-  const { login, isLoading, error, clearError } = useAuthStore();
-  const router = useRouter();
-
-  const handleEmailLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      await login({ email, senha });
-      router.push('/app');
-    } catch {
-      // Erro é tratado pelo store
-    }
-  };
-
-  const handleGoogleLogin = () => {
-    window.location.href = '/api/auth/google';
-  };
-
+export default function LandingPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-background pt-20">
-      <CurriculosHeader />
+    <div className="flex min-h-screen flex-col bg-background">
+      <RootHeader />
 
-      <main className="flex flex-grow items-start justify-center px-4 py-8 md:items-center md:py-24">
-        <div className="grid w-full max-w-5xl items-center gap-12 md:grid-cols-2">
-          <div className="hidden space-y-8 md:block">
-            <div>
-              <h1 className="mb-6 text-4xl font-bold tracking-tight text-foreground">
-                Comece sua jornada para o <span className="text-brand">sucesso</span>
+      <main>
+        {/* Hero Section */}
+        <section className="relative overflow-hidden pt-24 pb-16 md:pt-32 md:pb-24">
+          <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col items-center text-center">
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand/5 px-4 py-1.5 text-sm font-semibold text-brand">
+                <Sparkles size={16} />
+                <span>Otimizado por IA</span>
+              </div>
+              <h1 className="mb-6 text-4xl font-black tracking-tight text-foreground sm:text-6xl lg:text-7xl lg:leading-[1.1]">
+                Adapte seu currículo para <br />
+                <span className="text-brand">qualquer vaga</span> em segundos.
               </h1>
-              <p className="text-lg text-muted-foreground">
-                Junte-se a milhares de candidatos que já otimizaram seus currículos com a Applin.
+              <p className="mb-10 max-w-2xl text-lg text-muted-foreground md:text-xl">
+                Pare de ser ignorado pelos robôs de RH. Use nossa inteligência artificial para destacar suas experiências certas e conseguir mais entrevistas.
               </p>
-            </div>
-
-            <ul className="space-y-4">
-              {[
-                'Adapte seu currículo para vagas específicas',
-                'Use IA para destacar suas melhores qualidades',
-                'Preview fiel ao PDF em tempo real',
-                'Exportação em alta qualidade para ATS',
-              ].map((benefit) => (
-                <li key={benefit} className="flex items-center text-muted-foreground">
-                  <div className="mr-3 flex h-6 w-6 items-center justify-center rounded-full bg-brand/10">
-                    <Check className="h-4 w-4 text-brand" strokeWidth={3} />
-                  </div>
-                  <span className="font-medium">{benefit}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="mx-auto w-full max-w-md space-y-8 rounded-2xl border border-border bg-card p-8 shadow-xl shadow-brand/5">
-            <div className="text-center md:text-left">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand md:mx-0">
-                <Sparkles size={24} />
-              </div>
-              <h2 className="text-2xl font-bold text-foreground">Acesse sua conta</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Entre para gerenciar seus currículos e créditos.
-              </p>
-            </div>
-
-            <div className="space-y-6">
-              <Button
-                type="button"
-                onClick={handleGoogleLogin}
-                variant="brand"
-                className="h-12 w-full truncate px-4 text-sm font-bold uppercase tracking-wider shadow-lg shadow-brand/20 transition-all hover:scale-[1.02]"
-              >
-                Continuar com Google
-              </Button>
-
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center" aria-hidden="true">
-                  <div className="w-full border-t border-border"></div>
-                </div>
-                <div className="relative flex justify-center text-[10px] font-bold uppercase tracking-widest">
-                  <span className="bg-card px-3 text-muted-foreground/60">Ou use seu e-mail</span>
-                </div>
-              </div>
-
-              <form onSubmit={handleEmailLogin} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                    E-mail
-                  </Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="seu@email.com"
-                    required
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      if (error) clearError();
-                    }}
-                    className="h-11 border-border/60 bg-muted/5 focus:border-brand/40 focus:ring-brand/5"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="senha" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                      Senha
-                    </Label>
-                    <Link href="/esqueci-senha" className="text-xs font-medium text-brand hover:underline">
-                      Esqueceu a senha?
-                    </Link>
-                  </div>
-                  <Input
-                    id="senha"
-                    type="password"
-                    placeholder="••••••••"
-                    required
-                    value={senha}
-                    onChange={(e) => {
-                      setSenha(e.target.value);
-                      if (error) clearError();
-                    }}
-                    className="h-11 border-border/60 bg-muted/5 focus:border-brand/40 focus:ring-brand/5"
-                  />
-                </div>
-
-                {error && (
-                  <div className="animate-in fade-in slide-in-from-top-1 flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-xs font-bold text-destructive">
-                    <AlertCircle size={14} />
-                    <span>{error}</span>
-                  </div>
-                )}
-
-                <Button
-                  type="submit"
-                  disabled={isLoading}
-                  className="h-12 w-full rounded-lg text-sm font-bold transition-all"
-                  variant="default"
-                >
-                  {isLoading ? (
-                    <div className="flex items-center gap-2">
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Entrando...</span>
-                    </div>
-                  ) : (
-                    'Entrar na conta'
-                  )}
-                </Button>
-              </form>
-
-              <div className="text-center">
-                <p className="text-sm text-muted-foreground">
-                  Ainda não tem conta?{' '}
-                  <Link href="/cadastro" className="font-bold text-foreground transition-colors hover:text-brand">
-                    Criar conta
+              <div className="flex flex-col items-center gap-4 sm:flex-row">
+                <Button asChild size="lg" className="h-14 px-8 text-base font-bold uppercase tracking-wider shadow-xl shadow-brand/20">
+                  <Link href="/login">
+                    Gerar currículo grátis
+                    <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>
+                </Button>
+                <p className="text-sm font-medium text-muted-foreground">
+                  Sem cartão de crédito necessário
                 </p>
               </div>
             </div>
-
-            <p className="text-center text-[10px] text-muted-foreground">
-              Ao continuar, você concorda com nossos Termos de Uso.
-            </p>
           </div>
-        </div>
+        </section>
+
+        <ProofOfValueSection />
+        <DorSection />
+        <ComoFuncionaSection />
+        <BeforeAfterComparison />
+        <ModelosSection />
+        <ManualVsApplinSection />
+        <ImprovementsSection />
+        <AtsEducationSection />
+        <TransparencySection />
+        <PrecosSection />
+        <FaqSection />
+        <CtaFinalSection />
       </main>
 
       <Footer />

@@ -14,6 +14,8 @@ import { AppConfigResponse } from '@/types';
 import { toast } from '@/store/toastStore';
 import { BillingHistory } from './BillingHistory';
 
+import { trackEvent } from '@/lib/analytics';
+
 export function PaywallState() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -23,6 +25,11 @@ export function PaywallState() {
   const fetchCredits = useAuthStore((s) => s.fetchCredits);
   const resumeId = useCurriculosFlowStore((s) => s.resumeId);
   const setFsmState = useCurriculosFlowStore((s) => s.setFsmState);
+  
+  useEffect(() => {
+    trackEvent('paywall_view');
+  }, []);
+
   const [config, setConfig] = useState<AppConfigResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isProcessing, setIsProcessing] = useState<string | null>(null);
@@ -82,6 +89,7 @@ export function PaywallState() {
   }, []);
 
   const handleCheckout = async (packageId: string) => {
+    trackEvent('checkout_started', { packageId });
     setIsProcessing(packageId);
     try {
       const returnUrl = `${window.location.pathname}${window.location.search}`;

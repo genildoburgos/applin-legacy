@@ -3,30 +3,32 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/authStore';
-import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { usePolling } from '@/hooks/usePolling';
-import { LogOut, Menu } from 'lucide-react';
+import { HelpCircle, LogOut, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Logo } from '@/components/brand/Logo';
 import { AppNavigationLinks } from '@/components/layout/AppSidebar';
+import { HelpModal } from '@/components/app/HelpModal';
+
+import { usePathname } from 'next/navigation';
 
 export function AppHeader() {
   const user = useAuthStore((s) => s.user);
   const credits = useAuthStore((s) => s.credits);
   const fetchCredits = useAuthStore((s) => s.fetchCredits);
-  const fsmState = useCurriculosFlowStore((s) => s.fsmState);
   const logout = useAuthStore((s) => s.logout);
+  const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
 
   // Polling global de créditos para manter o Header sempre atualizado
-  // Se 'user' for nulo/inválido ou na paywall, passamos null/enabled: false.
   usePolling(
     async () => {
       await fetchCredits();
     },
     {
-      enabled: !!user && fsmState !== 'PAYWALL',
+      enabled: !!user && !pathname.includes('/billing'),
       strategy: 60000,
     }
   );
@@ -49,7 +51,7 @@ export function AppHeader() {
             <SheetContent side="left" className="w-[84vw] max-w-[320px] p-0" showCloseButton={false}>
               <SheetHeader className="border-b border-border px-4 py-4">
                 <SheetTitle className="sr-only">Menu</SheetTitle>
-                <Link href="/app" onClick={() => setIsMobileMenuOpen(false)} className="inline-flex">
+                <Link href="/app/resumes" onClick={() => setIsMobileMenuOpen(false)} className="inline-flex">
                   <Logo className="h-8 w-auto" />
                 </Link>
               </SheetHeader>
@@ -74,7 +76,7 @@ export function AppHeader() {
             </SheetContent>
           </Sheet>
 
-          <Link href="/app" className="md:hidden">
+          <Link href="/app/resumes" className="md:hidden">
             <Logo className="h-6 w-auto" />
           </Link>
         </div>
@@ -102,6 +104,18 @@ export function AppHeader() {
             {credits}
           </span>
         </div>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-9 w-9 rounded-full text-muted-foreground hover:bg-brand/5 hover:text-brand"
+          onClick={() => setIsHelpModalOpen(true)}
+          aria-label="Ajuda"
+        >
+          <HelpCircle size={19} />
+        </Button>
+
+        <HelpModal open={isHelpModalOpen} onClose={() => setIsHelpModalOpen(false)} />
       </div>
     </header>
   );
