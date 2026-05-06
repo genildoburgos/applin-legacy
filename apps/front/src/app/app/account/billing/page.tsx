@@ -1,10 +1,10 @@
-'use client';
-
-import { PaywallState } from '@/components/app/PaywallState';
-import { useCheckoutReturn } from '@/hooks/useCheckoutReturn';
+import { Suspense } from 'react';
+import BillingContent from './BillingContent';
 
 export default function BillingPage() {
-  useCheckoutReturn();
-  
-  return <PaywallState />;
+  return (
+    <Suspense fallback={null}>
+      <BillingContent />
+    </Suspense>
+  );
 }

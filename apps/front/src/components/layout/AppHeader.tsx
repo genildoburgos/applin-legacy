@@ -4,11 +4,12 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/authStore';
 import { usePolling } from '@/hooks/usePolling';
-import { LogOut, Menu } from 'lucide-react';
+import { HelpCircle, LogOut, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Logo } from '@/components/brand/Logo';
 import { AppNavigationLinks } from '@/components/layout/AppSidebar';
+import { HelpModal } from '@/components/app/HelpModal';
 
 import { usePathname } from 'next/navigation';
 
@@ -19,6 +20,7 @@ export function AppHeader() {
   const logout = useAuthStore((s) => s.logout);
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
 
   // Polling global de créditos para manter o Header sempre atualizado
   usePolling(

@@ -246,7 +246,7 @@ export function SettingsState() {
                 variant="ghost"
                 className="text-xs font-bold text-brand hover:text-brand hover:bg-brand/5"
                 onClick={() => {
-                  logger.log('go_to_plans_click', { source: 'settings' });
+                  trackEvent('go_to_plans_click', { source: 'settings' });
                   router.push('/app/account/billing');
                 }}
               >

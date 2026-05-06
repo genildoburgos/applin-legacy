@@ -9,13 +9,16 @@ import { WelcomeModal } from '@/components/app/WelcomeModal';
 
 import { useCheckoutReturn } from '@/hooks/useCheckoutReturn';
 
+function CheckoutHandler() {
+  useCheckoutReturn();
+  return null;
+}
+
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  useCheckoutReturn();
-  
   const user = useAuthStore((s) => s.user);
   const isLoading = useAuthStore((s) => s.isLoading);
   const fetchMe = useAuthStore((s) => s.fetchMe);
@@ -99,6 +102,9 @@ export default function DashboardLayout({
 
   return (
     <div className="flex min-h-dvh bg-background">
+      <Suspense fallback={null}>
+        <CheckoutHandler />
+      </Suspense>
       <WelcomeModal
         open={showWelcomeModal}
         nome={user?.nome}
