@@ -27,6 +27,7 @@ interface AuthUserRecord {
   role?: UserRole;
   credits?: number;
   creditsExpiry?: string;
+  accountPlan?: string;
   isEmailConfirmed?: boolean;
 }
 
