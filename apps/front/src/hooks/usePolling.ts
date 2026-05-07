@@ -2,10 +2,19 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 
 type BackoffStrategy = number[];
 
+export interface PollingTraceContext {
+  attempt: number;
+  delayMs: number;
+  maxAttempts?: number;
+}
+
 export interface PollingOptions {
   enabled: boolean;
   strategy?: BackoffStrategy | number;
   maxAttempts?: number;
+  onStart?: () => void;
+  onBackoffApplied?: (context: PollingTraceContext) => void;
+  onUpdated?: (context: PollingTraceContext) => void;
   onTimeout?: () => void;
 }
 
@@ -22,12 +31,24 @@ export function usePolling(
       ? { enabled: false }
       : options;
 
-  const { enabled, strategy = DEFAULT_BACKOFF, maxAttempts, onTimeout } = opts;
+  const {
+    enabled,
+    strategy = DEFAULT_BACKOFF,
+    maxAttempts,
+    onStart,
+    onBackoffApplied,
+    onUpdated,
+    onTimeout,
+  } = opts;
   const savedCallback = useRef(callback);
   const inFlightRef = useRef(false);
   const isCanceledRef = useRef(false);
   const attemptsRef = useRef(0);
   const timeoutIdRef = useRef<number | null>(null);
+  const onStartRef = useRef(onStart);
+  const onBackoffAppliedRef = useRef(onBackoffApplied);
+  const onUpdatedRef = useRef(onUpdated);
+  const onTimeoutRef = useRef(onTimeout);
 
   const [hasTimeout, setHasTimeout] = useState(false);
 
@@ -35,12 +56,19 @@ export function usePolling(
     savedCallback.current = callback;
   }, [callback]);
 
+  useEffect(() => {
+    onStartRef.current = onStart;
+    onBackoffAppliedRef.current = onBackoffApplied;
+    onUpdatedRef.current = onUpdated;
+    onTimeoutRef.current = onTimeout;
+  }, [onBackoffApplied, onStart, onTimeout, onUpdated]);
+
   const scheduleNext = useCallback(() => {
     if (!enabled || isCanceledRef.current) return;
 
     if (maxAttempts !== undefined && attemptsRef.current >= maxAttempts) {
       setHasTimeout(true);
-      if (onTimeout) onTimeout();
+      onTimeoutRef.current?.();
       return;
     }
 
@@ -52,7 +80,13 @@ export function usePolling(
       delay = strategy[idx];
     }
 
-    attemptsRef.current++;
+    const attempt = attemptsRef.current + 1;
+    onBackoffAppliedRef.current?.({
+      attempt,
+      delayMs: delay,
+      maxAttempts,
+    });
+    attemptsRef.current = attempt;
 
     timeoutIdRef.current = window.setTimeout(async () => {
       if (inFlightRef.current || isCanceledRef.current) return;
@@ -60,6 +94,11 @@ export function usePolling(
       inFlightRef.current = true;
       try {
         await Promise.resolve(savedCallback.current());
+        onUpdatedRef.current?.({
+          attempt,
+          delayMs: delay,
+          maxAttempts,
+        });
       } catch (error: unknown) {
         // Stop polling on 401
         const err = error as Record<string, unknown>;
@@ -74,7 +113,7 @@ export function usePolling(
         scheduleNext();
       }
     }, delay);
-  }, [enabled, strategy, maxAttempts, onTimeout]);
+  }, [enabled, strategy, maxAttempts]);
 
   useEffect(() => {
     isCanceledRef.current = false;
@@ -86,6 +125,7 @@ export function usePolling(
     }
 
     if (enabled) {
+      onStartRef.current?.();
       scheduleNext();
     }
 
@@ -106,6 +146,7 @@ export function usePolling(
       isCanceledRef.current = false;
       attemptsRef.current = 0;
       setHasTimeout(false);
+      onStartRef.current?.();
       scheduleNext();
     }
   };

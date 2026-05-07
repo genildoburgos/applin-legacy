@@ -22,6 +22,7 @@ export function PaywallState() {
   const pathname = usePathname();
 
   const credits = useAuthStore((s) => s.credits);
+  const userId = useAuthStore((s) => s.user?.id);
   const fetchCredits = useAuthStore((s) => s.fetchCredits);
   const resumeId = useCurriculosFlowStore((s) => s.resumeId);
   const setFsmState = useCurriculosFlowStore((s) => s.setFsmState);
@@ -35,6 +36,7 @@ export function PaywallState() {
   const [isProcessing, setIsProcessing] = useState<string | null>(null);
   const [paymentStatus, setPaymentStatus] = useState<string | null>(null);
   const previousCreditsRef = useRef(credits);
+  const pendingBannerTrackedRef = useRef(false);
 
   const hasResumeReady = !!resumeId;
   const packageEntries = config?.billingPackages ? Object.entries(config.billingPackages) : [];
@@ -57,8 +59,66 @@ export function PaywallState() {
       enabled: paymentStatus === 'pending' || paymentStatus === 'success',
       strategy: [0, 5000, 10000, 20000, 30000, 60000],
       maxAttempts: 12, // Timeout around ~10 mins max overall, or just 12 attempts
+      onStart: () => {
+        trackEvent('polling_creditos_iniciado', {
+          paymentStatus,
+          userId: userId ?? undefined,
+          resumeId: resumeId ?? undefined,
+          requestId: searchParams.get('request_id') ?? undefined,
+          maxAttempts: 12,
+        });
+      },
+      onBackoffApplied: ({ attempt, delayMs, maxAttempts }) => {
+        trackEvent('polling_creditos_backoff_aplicado', {
+          paymentStatus,
+          attempt,
+          delayMs,
+          maxAttempts,
+          userId: userId ?? undefined,
+          resumeId: resumeId ?? undefined,
+          requestId: searchParams.get('request_id') ?? undefined,
+        });
+      },
+      onUpdated: ({ attempt, delayMs, maxAttempts }) => {
+        trackEvent('polling_creditos_atualizado', {
+          paymentStatus,
+          attempt,
+          delayMs,
+          maxAttempts,
+          creditsAtual: useAuthStore.getState().credits,
+          userId: userId ?? undefined,
+          resumeId: resumeId ?? undefined,
+          requestId: searchParams.get('request_id') ?? undefined,
+        });
+      },
+      onTimeout: () => {
+        trackEvent('polling_creditos_timeout', {
+          paymentStatus,
+          userId: userId ?? undefined,
+          resumeId: resumeId ?? undefined,
+          requestId: searchParams.get('request_id') ?? undefined,
+          maxAttempts: 12,
+        });
+      },
     }
   );
+
+  useEffect(() => {
+    if (paymentStatus === 'pending' && !pendingBannerTrackedRef.current) {
+      pendingBannerTrackedRef.current = true;
+      trackEvent('pagamento_processando_exibido', {
+        hasTimeout,
+        userId: userId ?? undefined,
+        resumeId: resumeId ?? undefined,
+        requestId: searchParams.get('request_id') ?? undefined,
+      });
+      return;
+    }
+
+    if (paymentStatus !== 'pending') {
+      pendingBannerTrackedRef.current = false;
+    }
+  }, [hasTimeout, paymentStatus, resumeId, searchParams, userId]);
 
   // Verifica se os créditos aumentaram durante o polling
   useEffect(() => {
