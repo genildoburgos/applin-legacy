@@ -922,5 +922,56 @@ export class BillingService {
   }
 
   private trace(event: string, data: Record<string, unknown>): void {
+    const payload: Record<string, unknown> = {
+      event,
+      timestamp: new Date().toISOString(),
+    };
+
+    const requestId = this.pickTraceString(data.requestId);
+    const userId = this.pickTraceString(data.userId);
+    const paymentId = this.pickTraceString(data.paymentId);
+    const resumeId = this.pickTraceString(data.resumeId);
+
+    if (requestId) {
+      payload.requestId = requestId;
+    }
+    if (userId) {
+      payload.userId = userId;
+    }
+    if (paymentId) {
+      payload.paymentId = paymentId;
+    }
+    if (resumeId) {
+      payload.resumeId = resumeId;
+    }
+
+    for (const [key, value] of Object.entries(data)) {
+      if (value === undefined || key in payload) {
+        continue;
+      }
+      payload[key] = value;
+    }
+
+    try {
+      this.logger.log(JSON.stringify(payload));
+    } catch (error: unknown) {
+      this.logger.warn(
+        JSON.stringify({
+          event: 'BILLING_TRACE_SERIALIZE_FAILED',
+          timestamp: new Date().toISOString(),
+          originalEvent: event,
+          reason: this.serializeUnknownError(error),
+        }),
+      );
+    }
+  }
+
+  private pickTraceString(value: unknown): string | undefined {
+    if (typeof value === 'string' && value.length > 0) {
+      return value;
+    }
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      return String(value);
+    }
   }
 }

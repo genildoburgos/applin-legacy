@@ -5,7 +5,7 @@ import {
   QueryCommand,
   TransactWriteCommand,
 } from '@aws-sdk/lib-dynamodb';
-import { InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { InternalServerErrorException, Logger, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as crypto from 'crypto';
 import { BillingService } from '../billing.service';
@@ -95,6 +95,38 @@ describe('BillingService', () => {
       initPoint: 'https://mp.test/checkout',
       preferenceId: 'pref-123',
     });
+  });
+
+  it('trace gera log estruturado com payload minimo e contexto', () => {
+    const loggerSpy = jest
+      .spyOn(Logger.prototype, 'log')
+      .mockImplementation(() => undefined);
+
+    (service as any).trace('BILLING_TRACE_TEST', {
+      requestId: 'req-trace-1',
+      userId: 'user-trace-1',
+      paymentId: 'pay-trace-1',
+      resumeId: 'resume-trace-1',
+      extra: 'value',
+    });
+
+    expect(loggerSpy).toHaveBeenCalledTimes(1);
+    const logMessage = loggerSpy.mock.calls[0][0];
+    expect(typeof logMessage).toBe('string');
+
+    const parsed = JSON.parse(logMessage as string) as Record<string, unknown>;
+    expect(parsed).toMatchObject({
+      event: 'BILLING_TRACE_TEST',
+      requestId: 'req-trace-1',
+      userId: 'user-trace-1',
+      paymentId: 'pay-trace-1',
+      resumeId: 'resume-trace-1',
+      extra: 'value',
+    });
+    expect(typeof parsed.timestamp).toBe('string');
+    expect(Number.isNaN(Date.parse(String(parsed.timestamp)))).toBe(false);
+
+    loggerSpy.mockRestore();
   });
 
   it('envia payer.email quando MERCADO_PAGO_TEST_PAYER_EMAIL está definido', async () => {
