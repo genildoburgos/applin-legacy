@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, use } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { useAuthStore } from '@/store/authStore';
 import { resumesService } from '@/services/resumes.service';
@@ -13,7 +13,9 @@ import { trackEvent } from '@/lib/analytics';
 
 export default function ResumeDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { id } = use(params);
+  const openEditOnLoad = searchParams.get('mode') === 'edit';
   
   useEffect(() => {
     trackEvent('resume_detail_view', { resumeId: id });
@@ -106,6 +108,7 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
       onDownload={handleDownload}
       onCopyLink={() => void handleCopyLink()}
       onRegenerate={() => void handlePrepareExportLink()}
+      openEditOnLoad={openEditOnLoad}
     />
   );
 }

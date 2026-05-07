@@ -46,7 +46,12 @@ export function useResumeGeneration() {
   const runGeneration = async (
     onFeatureLock?: (reason: 'language' | 'template') => void,
     onPaywall?: () => void,
-    onError?: (action: string) => void
+    onError?: (action: string) => void,
+    onSuccess?: (payload: {
+      candidateId: string;
+      resumeId: string;
+      previewData: Record<string, unknown>;
+    }) => void
   ) => {
     if (fsmState === 'GENERATING' || fsmState === 'ANALYZING') return;
     generationAbortRef.current?.abort();
@@ -129,6 +134,15 @@ export function useResumeGeneration() {
       setDraftFields({ inlineEdits: {} });
       setShouldResumeAfterAuth(false, null);
       persistDraft();
+
+      if (onSuccess) {
+        onSuccess({
+          candidateId: currentCandidateId,
+          resumeId: currentResumeId,
+          previewData: (resume.data ?? resume.resumeData ?? {}) as Record<string, unknown>,
+        });
+        return;
+      }
 
       router.replace(`/app/resumes/${currentResumeId}`);
       window.scrollTo({ top: 0, behavior: 'smooth' });

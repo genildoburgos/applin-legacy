@@ -1,8 +1,10 @@
 'use client';
 
-import { Button } from '@/components/ui/button';
-import { PlusCircle, Search, Zap } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Search, PlusCircle, Zap } from 'lucide-react';
 import { EmptyState } from './EmptyState';
 import { useResumeListController } from './resume-list/useResumeListController';
 import { ResumeCard } from './resume-list/ResumeCard';
@@ -10,8 +12,21 @@ import { ResumeListToolbar } from './resume-list/ResumeListToolbar';
 import { DeleteConfirmationModal } from './resume-list/DeleteConfirmationModal';
 import { toast } from '@/store/toastStore';
 import { ErrorState } from './ErrorState';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { NewGenerationState } from './NewGenerationState';
+import { GeneratingState } from './GeneratingState';
+import { useResumeGeneration } from '@/hooks/useResumeGeneration';
+import { useAuthStore } from '@/store/authStore';
+import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
+import { FeatureLockModal, FeatureLockReason } from './Modals';
+import { canUsePremiumTemplates } from '@/components/curriculos/PaywallGuard';
+
+const GENERATION_STATES = new Set(['GENERATING', 'ANALYZING', 'RENDERING']);
 
 export function ResumeListState() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
   const {
     resumes,
     rawResumesCount,
@@ -23,7 +38,9 @@ export function ResumeListState() {
     setSortBy,
     filterBy,
     setFilterBy,
-    handleOpenEditor,
+    handleView,
+    handleEdit,
+    prepareRegeneration,
     handleDownload,
     initiateDelete,
     confirmDelete,
@@ -32,6 +49,40 @@ export function ResumeListState() {
     isDeleting,
     refresh,
   } = useResumeListController();
+
+  const credits = useAuthStore((s) => s.credits);
+  const isPaidUser = useAuthStore((s) => s.isPaidUser);
+  const fsmState = useCurriculosFlowStore((s) => s.fsmState);
+  const jobDescription = useCurriculosFlowStore((s) => s.jobDescription);
+  const targetLanguage = useCurriculosFlowStore((s) => s.targetLanguage);
+  const setError = useCurriculosFlowStore((s) => s.setError);
+  const setFsmState = useCurriculosFlowStore((s) => s.setFsmState);
+
+  const { runGeneration, cancelGeneration } = useResumeGeneration();
+
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [recentResumeId, setRecentResumeId] = useState<string | null>(null);
+  const [featureLockReason, setFeatureLockReason] = useState<FeatureLockReason | null>(null);
+
+  useEffect(() => {
+    if (searchParams.get('compose') !== '1') return;
+
+    setFsmState('NEW_GENERATION');
+    setError(null);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setIsCreateOpen(true);
+
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete('compose');
+    const query = next.toString();
+    router.replace(query ? `/app/resumes?${query}` : '/app/resumes', { scroll: false });
+  }, [router, searchParams, setError, setFsmState]);
+
+  useEffect(() => {
+    if (!recentResumeId) return;
+    const timer = window.setTimeout(() => setRecentResumeId(null), 12000);
+    return () => window.clearTimeout(timer);
+  }, [recentResumeId]);
 
   const onConfirmDelete = async () => {
     const result = await confirmDelete();
@@ -49,104 +100,198 @@ export function ResumeListState() {
     }
   };
 
-  if (!isLoading && rawResumesCount === 0) {
-    return <EmptyState />;
-  }
+  const openCreateFlow = () => {
+    setError(null);
+    setFsmState('NEW_GENERATION');
+    setIsCreateOpen(true);
+  };
 
-  if (error && resumes.length === 0) {
-    return <ErrorState error={error} onRetry={refresh} />;
-  }
+  const openRegeneration = (resume: (typeof resumes)[number]) => {
+    prepareRegeneration(resume);
+    setIsCreateOpen(true);
+  };
+
+  const handleRequestGeneration = async () => {
+    if (!credits || credits <= 0) {
+      setIsCreateOpen(false);
+      router.push('/app/account/billing');
+      return;
+    }
+
+    if (!canUsePremiumTemplates(isPaidUser) && targetLanguage !== 'pt') {
+      setFeatureLockReason('language');
+      return;
+    }
+
+    const trimmedJob = jobDescription.trim();
+    if (!trimmedJob) {
+      setError('A descricao da vaga e obrigatoria para a geracao.');
+      return;
+    }
+
+    await runGeneration(
+      (reason) => setFeatureLockReason(reason),
+      () => {
+        setIsCreateOpen(false);
+        router.push('/app/account/billing');
+      },
+      undefined,
+      async ({ resumeId }) => {
+        await refresh();
+        setSearchTerm('');
+        setSortBy('latest');
+        setFilterBy('all');
+        setFsmState('RESUME_LIST');
+        setRecentResumeId(resumeId);
+        setIsCreateOpen(false);
+        toast.success('Curriculo gerado e adicionado a sua lista.');
+      }
+    );
+  };
+
+  const isGenerating = GENERATION_STATES.has(fsmState);
 
   return (
-    <div className="mx-auto w-full max-w-7xl animate-in space-y-8 fade-in duration-500 pb-10">
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Meus curriculos</h2>
-          <p className="text-sm text-muted-foreground">Gerencie, edite e exporte suas otimizacoes.</p>
-        </div>
-        <div className="flex flex-col items-center gap-3 sm:flex-row">
-          <Button
-            asChild
-            variant="outline"
-            className="w-full rounded-xl border-brand/30 bg-brand/10 px-4 py-2 text-sm font-semibold text-brand hover:bg-brand/15 sm:w-auto"
-          >
-            <Link href="/app/account/billing">
-              <Zap size={14} />
-              Adquirir Créditos
-            </Link>
-          </Button>
-          <Button
-            asChild
-            variant="brand"
-            className="w-full rounded-xl px-4 py-2 text-sm font-semibold sm:w-auto"
-          >
-            <Link href="/app/resumes/new">
+    <>
+      <div className="mx-auto w-full max-w-7xl animate-in space-y-8 fade-in duration-500 pb-10">
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Meus curriculos</h2>
+            <p className="text-sm text-muted-foreground">Crie, revise e exporte seus curriculos em um unico fluxo.</p>
+          </div>
+          <div className="flex flex-col items-center gap-3 sm:flex-row">
+            <Button
+              asChild
+              variant="outline"
+              className="w-full rounded-xl border-brand/30 bg-brand/10 px-4 py-2 text-sm font-semibold text-brand hover:bg-brand/15 sm:w-auto"
+            >
+              <Link href="/app/account/billing">
+                <Zap size={14} />
+                Adquirir Creditos
+              </Link>
+            </Button>
+            <Button
+              variant="brand"
+              className="w-full rounded-xl px-4 py-2 text-sm font-semibold sm:w-auto"
+              onClick={openCreateFlow}
+            >
               <PlusCircle className="h-4 w-4" />
-              <span>Novo curriculo</span>
-            </Link>
-          </Button>
+              <span>Criar novo curriculo</span>
+            </Button>
+          </div>
         </div>
+
+        {error && rawResumesCount === 0 && !isLoading ? (
+          <ErrorState error={error} onRetry={refresh} />
+        ) : null}
+
+        {error && resumes.length === 0 && rawResumesCount > 0 ? (
+          <ErrorState error={error} onRetry={refresh} />
+        ) : null}
+
+        {rawResumesCount > 0 ? (
+          <ResumeListToolbar
+            searchTerm={searchTerm}
+            onSearchChange={setSearchTerm}
+            sortBy={sortBy}
+            onSortChange={setSortBy}
+            filterBy={filterBy}
+            onFilterChange={setFilterBy}
+          />
+        ) : null}
+
+        {isLoading ? (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3, 4, 5, 6].map((item) => (
+              <div key={item} className="h-[240px] animate-pulse rounded-2xl border border-border/40 bg-muted/30" />
+            ))}
+          </div>
+        ) : rawResumesCount === 0 ? (
+          <EmptyState onCreateNew={openCreateFlow} />
+        ) : resumes.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/60 bg-muted/5 py-24 text-center">
+            <div className="mb-4 rounded-full bg-muted/10 p-4">
+              <Search className="text-muted-foreground/40" size={32} />
+            </div>
+            <p className="font-semibold text-muted-foreground">Nenhum resultado encontrado</p>
+            <p className="mb-6 text-sm text-muted-foreground/60">Tente ajustar seus termos de busca ou filtros.</p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setSearchTerm('');
+                setFilterBy('all');
+              }}
+              className="rounded-full"
+            >
+              Limpar filtros
+            </Button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {resumes.map((resume) => (
+              <ResumeCard
+                key={resume.id}
+                resume={resume}
+                onView={handleView}
+                onEdit={handleEdit}
+                onDownload={onDownload}
+                onDelete={initiateDelete}
+                onRegenerate={openRegeneration}
+                isHighlighted={recentResumeId === resume.id}
+              />
+            ))}
+          </div>
+        )}
+
+        <DeleteConfirmationModal
+          isOpen={!!resumeToDelete}
+          resume={resumeToDelete}
+          onClose={cancelDelete}
+          onConfirm={onConfirmDelete}
+          isLoading={isDeleting}
+        />
       </div>
 
-      <ResumeListToolbar
-        searchTerm={searchTerm}
-        onSearchChange={setSearchTerm}
-        sortBy={sortBy}
-        onSortChange={setSortBy}
-        filterBy={filterBy}
-        onFilterChange={setFilterBy}
-      />
+      <Sheet
+        open={isCreateOpen}
+        onOpenChange={(open) => {
+          setIsCreateOpen(open);
+          if (!open && isGenerating) {
+            cancelGeneration();
+            setFsmState('RESUME_LIST');
+          }
+        }}
+      >
+        <SheetContent side="right" className="w-full max-w-none overflow-y-auto border-l border-border p-0 sm:max-w-[980px]">
+          <SheetHeader className="border-b border-border px-5 py-4 sm:px-6">
+            <SheetTitle>Geracao de curriculo</SheetTitle>
+            <SheetDescription>
+              Preencha os dados da vaga e gere uma nova versao sem sair da area de Curriculos.
+            </SheetDescription>
+          </SheetHeader>
 
-      {isLoading ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-[240px] animate-pulse rounded-2xl border border-border/40 bg-muted/30" />
-          ))}
-        </div>
-      ) : (
-        <>
-          {resumes.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/60 bg-muted/5 py-24 text-center">
-              <div className="mb-4 rounded-full bg-muted/10 p-4">
-                <Search className="text-muted-foreground/40" size={32} />
+          <div className="min-h-[calc(100dvh-78px)]">
+            {isGenerating ? (
+              <div className="px-4 py-6 sm:px-6">
+                <GeneratingState fsmState={fsmState} onCancel={cancelGeneration} />
               </div>
-              <p className="font-semibold text-muted-foreground">Nenhum resultado encontrado</p>
-              <p className="mb-6 text-sm text-muted-foreground/60">Tente ajustar seus termos de busca ou filtros.</p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setSearchTerm('');
-                  setFilterBy('all');
-                }}
-                className="rounded-full"
-              >
-                Limpar filtros
-              </Button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {resumes.map((resume) => (
-                <ResumeCard
-                  key={resume.id}
-                  resume={resume}
-                  onOpen={handleOpenEditor}
-                  onDownload={onDownload}
-                  onDelete={initiateDelete}
-                />
-              ))}
-            </div>
-          )}
-        </>
-      )}
+            ) : (
+              <NewGenerationState onGenerate={() => void handleRequestGeneration()} />
+            )}
+          </div>
+        </SheetContent>
+      </Sheet>
 
-      <DeleteConfirmationModal
-        isOpen={!!resumeToDelete}
-        resume={resumeToDelete}
-        onClose={cancelDelete}
-        onConfirm={onConfirmDelete}
-        isLoading={isDeleting}
+      <FeatureLockModal
+        reason={featureLockReason}
+        onClose={() => setFeatureLockReason(null)}
+        onGoToPlans={() => {
+          setFeatureLockReason(null);
+          setIsCreateOpen(false);
+          router.push('/app/account/billing');
+        }}
       />
-    </div>
+    </>
   );
 }

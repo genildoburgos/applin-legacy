@@ -12,12 +12,12 @@ export default function AppPage() {
     const state = searchParams.get('state');
 
     if (action === 'generate') {
-      router.replace('/app/resumes/new');
+      router.replace('/app/resumes?compose=1');
       return;
     }
 
     if (state === 'NEW_GENERATION') {
-      router.replace('/app/resumes/new');
+      router.replace('/app/resumes?compose=1');
       return;
     }
 
