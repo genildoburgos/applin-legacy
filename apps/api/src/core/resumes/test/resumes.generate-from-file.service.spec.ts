@@ -1,12 +1,16 @@
 import { GetCommand, PutCommand } from '@aws-sdk/lib-dynamodb';
-import { BadRequestException, InternalServerErrorException, UnprocessableEntityException } from '@nestjs/common';
+import { BadRequestException, InternalServerErrorException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { OptimizationAgentService } from '../../../infrastructure/ai/optimization-agent/optimization-agent.service';
-import { ResumeParserService } from '../../../infrastructure/renderer/services/resume-parser.service';
+import {
+  ResumeParseException,
+  ResumeParserService,
+} from '../../../infrastructure/renderer/services/resume-parser.service';
 import { ExtractionAgentService } from '../../../infrastructure/ai/extraction-agent/extraction-agent.service';
 import { CandidateProfilesService } from '../../candidate-profiles/candidate-profiles.service';
 import { UsersService } from '../../users/users.service';
 import { ResumesService } from '../resumes.service';
+import { RESUME_PARSE_USER_ACTIONABLE_MESSAGE } from '../resume-validation.constants';
 
 interface ResumeRecord {
   id: string;
@@ -218,7 +222,32 @@ describe('ResumesService - generateResumeFromFileOrText', () => {
     expect(result.resumeId).toBeDefined();
   });
 
-  it('refunds credit when parsing fails after pre-charge', async () => {
+  it('refunds credit when file parsing fails and returns actionable message', async () => {
+    resumeParserServiceMock.parseFromBuffer.mockRejectedValueOnce(
+      new ResumeParseException('pdf_corrupted', 'PDF corrompido ou incompleto.'),
+    );
+
+    const request = service.generateResumeFromFileOrText(
+      'user-1',
+      Buffer.from('pdf-bytes'),
+      'application/pdf',
+      undefined,
+      'Backend role',
+      'pt',
+    );
+
+    await expect(request).rejects.toThrow(BadRequestException);
+    await expect(request).rejects.toThrow(RESUME_PARSE_USER_ACTIONABLE_MESSAGE);
+
+    expect(usersServiceMock.consumeCreditAtomic).toHaveBeenCalledTimes(1);
+    expect(usersServiceMock.refundCredit).toHaveBeenCalledWith('user-1', {
+      requestId: undefined,
+      candidateId: 'candidate-1',
+      resumeId: undefined,
+    });
+  });
+
+  it('refunds credit when raw text parsing fails after pre-charge', async () => {
     resumeParserServiceMock.parseFromText.mockImplementation(() => {
       throw new Error('invalid text');
     });

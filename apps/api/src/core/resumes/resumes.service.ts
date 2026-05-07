@@ -7,7 +7,6 @@ import {
   Logger,
   NotFoundException,
   Optional,
-  UnprocessableEntityException,
 } from '@nestjs/common';
 import {
   DynamoDBDocumentClient,
@@ -23,7 +22,11 @@ import {
 } from '../../common/shared/resume-data-normalize';
 import { OptimizationAgentService } from '../../infrastructure/ai/optimization-agent/optimization-agent.service';
 import { S3Service } from '../../infrastructure/aws/s3/s3.service';
-import { ResumeParserService } from '../../infrastructure/renderer/services/resume-parser.service';
+import {
+  ResumeParseException,
+  ResumeParserService,
+  type ResumeParseFailureType,
+} from '../../infrastructure/renderer/services/resume-parser.service';
 import type { ResumeTemplateId } from '../../infrastructure/renderer/types/pdf-renderer.types';
 import { ExtractionAgentService } from '../../infrastructure/ai/extraction-agent/extraction-agent.service';
 import { CandidateProfilesService } from '../candidate-profiles/candidate-profiles.service';
@@ -32,6 +35,7 @@ import { CreateResumeDto } from './dto/create-resume.dto';
 import { GenerateResumeDto } from './dto/generate-resume.dto';
 import { UpdateResumeDto } from './dto/update-resume.dto';
 import { ResumeEntity, ResumePlan } from './entities/resume.entity';
+import { RESUME_PARSE_USER_ACTIONABLE_MESSAGE } from './resume-validation.constants';
 
 interface CreateResumeInput extends CreateResumeDto {
   candidateId: string;
@@ -553,14 +557,24 @@ export class ResumesService {
         }
       } catch (error) {
         const msg = error instanceof Error ? error.message : 'Erro ao processar documento';
+        const parseFailureType = this.resolveParseFailureType(error);
         this.logger.error(
           JSON.stringify({
             event: 'arquivo_curriculo_parse_falhou',
             candidateId: profile.id,
             requestId,
+            parseFailureType,
             reason: msg,
           }),
         );
+        if (fileBuffer) {
+          throw new BadRequestException(RESUME_PARSE_USER_ACTIONABLE_MESSAGE);
+        }
+
+        if (error instanceof BadRequestException) {
+          throw error;
+        }
+
         throw new InternalServerErrorException(
           'Falha na extração de dados via IA. Tente novamente mais tarde.',
         );
@@ -621,7 +635,6 @@ export class ResumesService {
           'Falha na extração de dados via IA. Tente novamente mais tarde.',
         );
       }
-
       let enforcedLanguage: 'pt' | 'en' | 'es' = targetLanguage;
       // TODO(post-MVP): reativar gerar_melhoria/gerar_ats_score com policy por plano.
       let enforcedResumePlan: ResumePlan = 'PREMIUM';
@@ -766,6 +779,14 @@ export class ResumesService {
     }
 
     return 1;
+  }
+
+  private resolveParseFailureType(error: unknown): ResumeParseFailureType {
+    if (error instanceof ResumeParseException) {
+      return error.failureType;
+    }
+
+    return 'unknown';
   }
 
   /**
@@ -1043,3 +1064,4 @@ export class ResumesService {
     return texts;
   }
 }
+
