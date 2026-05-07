@@ -201,6 +201,21 @@ Documentos de referencia atuais:
 - [jornada_geracao_curriculo_applin.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\docs\jornada_geracao_curriculo_applin.md)
 - [terraform_infra.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\docs\terraform_infra.md)
 
+## Integração Contínua (CI)
+
+Os workflows do GitHub Actions garantem a qualidade do código antes do deploy.
+
+### Workflows
+- **API CI**: Executa linting, build e testes unitários/e2e para `apps/api`.
+- **Front CI**: Executa linting para `apps/front` (o build é validado pelo Vercel).
+
+### Como interpretar falhas:
+1. **Lint**: Falha se o código não seguir os padrões de estilo (ESLint). Corrija localmente com `npm run lint` no diretório do app.
+2. **Build**: Falha se houver erros de compilação TypeScript ou dependências ausentes.
+3. **Test**: Falha se algum teste unitário ou de integração quebrar. Verifique os logs do GitHub Actions para identificar o teste falho.
+
+As pipelines são acionadas apenas por mudanças em seus respectivos diretórios (`apps/api` ou `apps/front`).
+
 Diretriz:
 
 - `docs/legacy` fica fora da navegacao principal
