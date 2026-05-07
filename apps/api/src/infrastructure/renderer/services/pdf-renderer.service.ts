@@ -301,7 +301,7 @@ export class PdfRendererService {
 
     try {
       await this.s3Service.deleteFile(previousKey);
-    } catch (error) {
+    } catch {
       this.logger.warn(
         `Falha ao remover PDF antigo do S3 (key=${previousKey})`,
       );

@@ -68,10 +68,12 @@ export function mapApiErrorToUi(
   if (status === 400 || errorCode === 'VALIDATION_ERROR') {
     if (context === 'generation') {
       return {
-        message: withRequestId(
-          message || 'Dados da vaga ou curriculo invalidos. Revise os campos e tente novamente.',
-          requestId,
-        ),
+        message:
+          message ||
+          withRequestId(
+            'Dados da vaga ou curriculo invalidos. Revise os campos e tente novamente.',
+            requestId,
+          ),
         retryAction: 'none',
       };
     }

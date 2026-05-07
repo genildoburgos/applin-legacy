@@ -1,4 +1,5 @@
-﻿import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Resume } from '@/types';
 import { resumesService } from '@/services/resumes.service';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
@@ -10,6 +11,7 @@ const SORT_OPTIONS: SortOption[] = ['latest', 'oldest', 'title'];
 const FILTER_OPTIONS: FilterStatus[] = ['all', 'ready', 'exported', 'draft'];
 
 export function useResumeListController() {
+  const router = useRouter();
   const [resumes, setResumes] = useState<Resume[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +51,7 @@ export function useResumeListController() {
       setResumes(list);
     } catch (err) {
       console.error('Failed to fetch resumes', err);
-      setError('Não foi possível carregar seus currículos. Tente novamente.');
+      setError('Nao foi possivel carregar seus curriculos. Tente novamente.');
     } finally {
       setIsLoading(false);
     }
@@ -59,13 +61,38 @@ export function useResumeListController() {
     fetchResumes();
   }, [fetchResumes]);
 
-  const handleOpenEditor = (resume: Resume) => {
+  const openResume = (resume: Resume, mode: 'view' | 'edit') => {
     setGenerationResult({
       candidateId: resume.candidateId,
       resumeId: resume.id,
       previewData: (resume.data ?? resume.resumeData ?? {}) as Record<string, unknown>,
     });
     setFsmState('RESUME_PREVIEW');
+    const suffix = mode === 'edit' ? '?mode=edit' : '';
+    router.push(`/app/resumes/${resume.id}${suffix}`);
+  };
+
+  const handleView = (resume: Resume) => {
+    openResume(resume, 'view');
+  };
+
+  const handleEdit = (resume: Resume) => {
+    openResume(resume, 'edit');
+  };
+
+  const prepareRegeneration = (resume: Resume) => {
+    useCurriculosFlowStore.setState({
+      candidateId: resume.candidateId,
+      resumeId: resume.id,
+      file: null,
+      sourceFileMeta: null,
+      sourceMode: null,
+      rawText: '',
+      jobDescription: resume.jobDescription ?? '',
+      error: null,
+      fsmState: 'NEW_GENERATION',
+    });
+    useCurriculosFlowStore.getState().persistDraft();
   };
 
   const handleDownload = async (id: string) => {
@@ -171,7 +198,9 @@ export function useResumeListController() {
     setSortBy,
     filterBy,
     setFilterBy,
-    handleOpenEditor,
+    handleView,
+    handleEdit,
+    prepareRegeneration,
     handleDownload,
     initiateDelete,
     confirmDelete,

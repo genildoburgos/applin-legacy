@@ -45,12 +45,12 @@ export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) 
   }, [flow, isPaidUser]);
 
   const canSubmit = useMemo(() => {
-    return Boolean(flow.jobDescription.trim()) && Boolean(flow.file || flow.rawText.trim());
-  }, [flow.file, flow.jobDescription, flow.rawText]);
+    return Boolean(flow.jobDescription.trim()) && Boolean(flow.file || flow.rawText.trim() || flow.candidateId);
+  }, [flow.candidateId, flow.file, flow.jobDescription, flow.rawText]);
 
   const startFlow = async () => {
     if (!canSubmit) {
-      flow.setError('Informe a vaga e envie seu curriculo em PDF/DOCX ou cole o texto para continuar.');
+      flow.setError('Informe a vaga e envie seu curriculo em PDF/DOCX, cole o texto ou use um curriculo ja salvo.');
       return;
     }
 
@@ -70,7 +70,7 @@ export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) 
 
     // Fallback de compatibilidade externa/legada (ex.: links antigos com query action=generate).
     // Nao usar como caminho normal do app.
-    router.push('/app?state=NEW_GENERATION&action=generate');
+    router.push('/app/resumes?compose=1&action=generate');
   };
 
   const handleFileChange = async (file: File | null) => {

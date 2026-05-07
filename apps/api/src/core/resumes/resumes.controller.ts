@@ -15,7 +15,6 @@ import {
   UseGuards,
   UseInterceptors,
   UploadedFile,
-  BadRequestException,
   MaxFileSizeValidator,
   ParseFilePipe,
   ValidationPipe,
@@ -371,7 +370,7 @@ export class ResumesController {
   private sanitizeResume(
     resume: ResumeEntity,
   ): Omit<ResumeEntity, 'pdfKey' | 'pdfUrl'> {
-    const { pdfKey, pdfUrl, ...safeResume } = resume;
+    const { pdfKey: _pdfKey, pdfUrl: _pdfUrl, ...safeResume } = resume;
     return safeResume;
   }
 }

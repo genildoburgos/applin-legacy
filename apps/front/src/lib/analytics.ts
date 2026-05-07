@@ -2,14 +2,49 @@ import logger from './logger';
 
 type AnalyticsPayload = Record<string, unknown>;
 
+function pickContextId(value: unknown): string | undefined {
+  if (typeof value === 'string' && value.length > 0) {
+    return value;
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return String(value);
+  }
+  return undefined;
+}
+
 export function trackEvent(event: string, payload: AnalyticsPayload = {}): void {
-  const detail = {
+  const timestamp = new Date().toISOString();
+  const normalizedPayload: AnalyticsPayload = {
+    ...payload,
     event,
-    payload,
-    timestamp: new Date().toISOString(),
+    timestamp,
   };
 
-  logger.log(`[analytics] ${event}`, payload);
+  const requestId = pickContextId(payload.requestId);
+  const userId = pickContextId(payload.userId);
+  const paymentId = pickContextId(payload.paymentId);
+  const resumeId = pickContextId(payload.resumeId);
+
+  if (requestId) {
+    normalizedPayload.requestId = requestId;
+  }
+  if (userId) {
+    normalizedPayload.userId = userId;
+  }
+  if (paymentId) {
+    normalizedPayload.paymentId = paymentId;
+  }
+  if (resumeId) {
+    normalizedPayload.resumeId = resumeId;
+  }
+
+  const detail = {
+    event,
+    payload: normalizedPayload,
+    timestamp,
+  };
+
+  logger.log(`[analytics] ${event}`, normalizedPayload);
 
   if (typeof window !== 'undefined') {
     window.dispatchEvent(

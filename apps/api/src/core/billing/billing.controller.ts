@@ -193,6 +193,6 @@ export class BillingController {
     return this.pickString(nestedValue);
   }
 
-  private trace(event: string, data: Record<string, unknown>): void {
+  private trace(_event: string, _data: Record<string, unknown>): void {
   }
 }

@@ -2454,3 +2454,21 @@ Pessoas com dor real geram, baixam, usam e pagam por currículos adaptados para 
 ```
 
 Enquanto essa pergunta não for respondida, evitar construir muitas funcionalidades novas. As novas tarefas estruturais — reorganizar a página de Currículos, criar landing page/FAQ e organizar front/API/infra — fazem sentido desde que sejam tratadas como suporte à validação, não como expansão prematura do produto. O foco continua sendo aprendizado validado.
+
+---
+
+## Atualizacao executiva de status (2026-05-07)
+
+### Feito
+- Reforco do funil principal: geracao -> review -> download.
+- Confirmacao de consumo de credito e validacoes de entrada.
+- Ajustes de polling/sessao e experiencia de retorno de checkout.
+- Instrumentacao final com checklist E2E unico de release.
+
+### Pendente residual
+- Refinos de aquisicao (landing/copy/FAQ) e ajuda contextual adicional.
+- Dashboard consolidado para leitura semanal automatica de metricas.
+
+### Descartado (por decisao)
+- Bloco de deploy Docker/GHCR/VPS nao sera baseline obrigatoria desta trilha.
+- Operacao desta fase permanece com CI e deploy web no fluxo atual.

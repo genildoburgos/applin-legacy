@@ -1,14 +1,28 @@
-﻿import { Resume } from '@/types';
+import { Resume } from '@/types';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Files, Trash2, ChevronRight, Download, Clock, Globe2, FileText } from 'lucide-react';
+import {
+  Download,
+  Eye,
+  FileText,
+  Files,
+  Globe2,
+  Pencil,
+  RefreshCw,
+  Trash2,
+  Clock,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface ResumeCardProps {
   resume: Resume;
-  onOpen: (resume: Resume) => void;
+  onView: (resume: Resume) => void;
+  onEdit: (resume: Resume) => void;
   onDownload: (id: string) => void;
+  onRegenerate: (resume: Resume) => void;
   onDelete: (resume: Resume) => void;
+  isHighlighted?: boolean;
 }
 
 function getRelativeTime(date: string | number | Date) {
@@ -31,13 +45,21 @@ function getRelativeTime(date: string | number | Date) {
   }
 }
 
-export function ResumeCard({ resume, onOpen, onDownload, onDelete }: ResumeCardProps) {
+export function ResumeCard({
+  resume,
+  onView,
+  onEdit,
+  onDownload,
+  onRegenerate,
+  onDelete,
+  isHighlighted = false,
+}: ResumeCardProps) {
   const isExported = resume.pdfStatus === 'ready';
   const hasData = !!(resume.resumeData || resume.data);
   const statusLabel = isExported
     ? 'Exportado'
     : hasData
-      ? 'Pronto para revisão'
+      ? 'Pronto para revisao'
       : 'Rascunho';
 
   const statusColors = {
@@ -49,63 +71,53 @@ export function ResumeCard({ resume, onOpen, onDownload, onDelete }: ResumeCardP
   const currentStatus = isExported ? 'exported' : hasData ? 'ready' : 'draft';
   const statusColor = statusColors[currentStatus];
 
-  // Logic for Title and Company
-  // Sometimes jobTitle is "Cargo @ Empresa" or just "Cargo"
-  const jobTitleRaw = resume.jobTitle || 
-    (((resume.resumeData as Record<string, unknown>)?.basics as Record<string, unknown> | undefined)?.label as string) || 
-    'Currículo otimizado';
-  
+  const jobTitleRaw =
+    resume.jobTitle ||
+    (((resume.resumeData as Record<string, unknown>)?.basics as Record<string, unknown> | undefined)
+      ?.label as string) ||
+    'Curriculo otimizado';
+
   let displayTitle = jobTitleRaw;
   let displayCompany = '';
 
   if (jobTitleRaw.includes('@')) {
-    const [title, company] = jobTitleRaw.split('@').map(s => s.trim());
+    const [title, company] = jobTitleRaw.split('@').map((value) => value.trim());
     displayTitle = title;
     displayCompany = company;
   }
 
-  const templateLabel = resume.pdfTemplate 
+  const templateLabel = resume.pdfTemplate
     ? resume.pdfTemplate.charAt(0).toUpperCase() + resume.pdfTemplate.slice(1)
-    : 'Padrão';
+    : 'Padrao';
 
   return (
     <Card
-      onClick={() => onOpen(resume)}
-      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border/60 bg-white transition-all hover:-translate-y-1 hover:border-brand/40 hover:shadow-xl"
+      className={cn(
+        'relative flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-white transition-all hover:-translate-y-1 hover:border-brand/40 hover:shadow-xl',
+        isHighlighted && 'border-brand/70 ring-2 ring-brand/30'
+      )}
     >
+      {isHighlighted ? (
+        <div className="absolute right-3 top-3 rounded-full bg-brand px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-brand-foreground">
+          Novo
+        </div>
+      ) : null}
+
       <CardHeader className="flex-row items-start justify-between space-y-0 pb-2">
         <div className={`rounded-lg p-2 ${isExported ? 'bg-green-50 text-green-600' : 'bg-brand/5 text-brand'}`}>
           {isExported ? <FileText size={22} /> : <Files size={22} />}
         </div>
 
-        <div className="flex items-center gap-1 transition-opacity sm:opacity-0 group-hover:opacity-100">
-          {isExported && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-9 w-9 rounded-full hover:bg-green-50 hover:text-green-600"
-              onClick={(e) => {
-                e.stopPropagation();
-                onDownload(resume.id);
-              }}
-              title="Baixar PDF"
-            >
-              <Download size={18} />
-            </Button>
-          )}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-9 w-9 rounded-full hover:bg-red-50 hover:text-red-600"
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete(resume);
-            }}
-            title="Excluir"
-          >
-            <Trash2 size={18} />
-          </Button>
-        </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-9 w-9 rounded-full hover:bg-red-50 hover:text-red-600"
+          onClick={() => onDelete(resume)}
+          title="Excluir"
+          aria-label="Excluir curriculo"
+        >
+          <Trash2 size={18} />
+        </Button>
       </CardHeader>
 
       <CardContent className="flex-1 pb-4">
@@ -121,23 +133,23 @@ export function ResumeCard({ resume, onOpen, onDownload, onDelete }: ResumeCardP
               <Globe2 size={10} />
               {resume.targetLanguage?.toUpperCase() || 'PT'}
             </div>
-            {resume.pdfTemplate && (
+            {resume.pdfTemplate ? (
               <div className="flex items-center gap-1 rounded-full bg-muted/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                 <FileText size={10} />
                 {templateLabel}
               </div>
-            )}
+            ) : null}
           </div>
 
           <div>
-            <h3 className="line-clamp-1 text-lg font-bold leading-tight transition-colors group-hover:text-brand">
+            <h3 className="line-clamp-1 text-lg font-bold leading-tight">
               {displayTitle}
             </h3>
-            {displayCompany && (
+            {displayCompany ? (
               <p className="text-sm font-medium text-muted-foreground">
                 {displayCompany}
               </p>
-            )}
+            ) : null}
           </div>
 
           <p className="line-clamp-2 min-h-[2.5rem] text-xs leading-relaxed text-muted-foreground/80">
@@ -147,13 +159,45 @@ export function ResumeCard({ resume, onOpen, onDownload, onDelete }: ResumeCardP
       </CardContent>
 
       <CardFooter className="border-t border-border/40 bg-muted/[0.02] pt-3">
-        <div className="flex w-full items-center justify-between">
+        <div className="w-full space-y-3">
           <div className="flex items-center text-[10px] font-medium text-muted-foreground">
             <Clock size={12} className="mr-1.5 opacity-60" />
             Atualizado {getRelativeTime(resume.updatedAt || resume.createdAt)}
           </div>
-          <div className="flex items-center gap-1 text-xs font-bold text-brand transition-transform group-hover:translate-x-1">
-            Abrir <ChevronRight size={14} />
+
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <Button variant="outline" size="sm" className="justify-start gap-2" onClick={() => onView(resume)}>
+              <Eye size={14} />
+              Visualizar
+            </Button>
+            <Button variant="outline" size="sm" className="justify-start gap-2" onClick={() => onEdit(resume)}>
+              <Pencil size={14} />
+              Editar
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="justify-start gap-2"
+              onClick={() => onDownload(resume.id)}
+              disabled={!isExported}
+              title={isExported ? 'Baixar PDF' : 'Finalize no modo de revisao para habilitar PDF'}
+            >
+              <Download size={14} />
+              Baixar PDF
+            </Button>
+            {hasData ? (
+              <Button
+                variant="outline"
+                size="sm"
+                className="justify-start gap-2"
+                onClick={() => onRegenerate(resume)}
+              >
+                <RefreshCw size={14} />
+                Nova versao
+              </Button>
+            ) : (
+              <div className="hidden sm:block" />
+            )}
           </div>
         </div>
       </CardFooter>

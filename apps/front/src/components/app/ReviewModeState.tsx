@@ -33,6 +33,7 @@ interface ReviewModeStateProps {
   onDownload: () => void;
   onCopyLink: () => void;
   onRegenerate: () => void;
+  openEditOnLoad?: boolean;
 }
 
 export default function ReviewModeState({
@@ -58,6 +59,7 @@ export default function ReviewModeState({
   onDownload,
   onCopyLink,
   onRegenerate,
+  openEditOnLoad = false,
 }: ReviewModeStateProps) {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
@@ -65,6 +67,13 @@ export default function ReviewModeState({
     if (!resumeId) return;
     trackEvent('botao_download_visualizado', { resumeId, origin: 'review_mode' });
   }, [resumeId]);
+
+  useEffect(() => {
+    if (openEditOnLoad) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setIsEditModalOpen(true);
+    }
+  }, [openEditOnLoad]);
 
   return (
     <div className="mx-auto max-w-[1600px] px-4 py-6 md:px-6 lg:px-8">

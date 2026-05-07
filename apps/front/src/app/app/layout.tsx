@@ -3,7 +3,6 @@
 import { useEffect, useState, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
-import { AppSidebar } from '@/components/layout/AppSidebar';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { WelcomeModal } from '@/components/app/WelcomeModal';
 
@@ -110,9 +109,6 @@ export default function DashboardLayout({
         nome={user?.nome}
         onContinue={handleWelcomeModalContinue}
       />
-      <Suspense fallback={<div className="hidden border-r border-border bg-card md:block md:w-64" />}>
-        <AppSidebar />
-      </Suspense>
       <div className="flex min-w-0 flex-1 flex-col">
         <AppHeader />
         <main className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
