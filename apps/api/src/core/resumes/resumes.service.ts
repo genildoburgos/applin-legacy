@@ -168,9 +168,9 @@ export class ResumesService {
       );
     }
 
-    let enforcedLanguage: 'pt' | 'en' | 'es' = dto.targetLanguage;
+    const enforcedLanguage: 'pt' | 'en' | 'es' = dto.targetLanguage;
     // TODO(post-MVP): reativar gerar_melhoria/gerar_ats_score com policy por plano.
-    let enforcedResumePlan: ResumePlan = 'PREMIUM';
+    const enforcedResumePlan: ResumePlan = 'PREMIUM';
 
     const resumeData = normalizeAtsResumeData(
       resumeDataRaw as Record<string, unknown>,
@@ -351,8 +351,14 @@ export class ResumesService {
           targetLanguage,
         )
         : existing.data;
-    const { pdfKey, pdfUrl, pdfTemplate, pdfVersion, pdfGeneratedAt, ...rest } =
-      existing;
+    const {
+      pdfKey,
+      pdfUrl: _pdfUrl,
+      pdfTemplate: _pdfTemplate,
+      pdfVersion: _pdfVersion,
+      pdfGeneratedAt: _pdfGeneratedAt,
+      ...rest
+    } = existing;
     const item: ResumeEntity = {
       ...rest,
       data,
@@ -635,9 +641,9 @@ export class ResumesService {
           'Falha na extração de dados via IA. Tente novamente mais tarde.',
         );
       }
-      let enforcedLanguage: 'pt' | 'en' | 'es' = targetLanguage;
+      const enforcedLanguage: 'pt' | 'en' | 'es' = targetLanguage;
       // TODO(post-MVP): reativar gerar_melhoria/gerar_ats_score com policy por plano.
-      let enforcedResumePlan: ResumePlan = 'PREMIUM';
+      const enforcedResumePlan: ResumePlan = 'PREMIUM';
 
       const resumeData = normalizeAtsResumeData(
         extractedResumeData,

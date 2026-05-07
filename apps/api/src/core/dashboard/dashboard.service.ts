@@ -37,7 +37,7 @@ export class DashboardService {
   private sanitizeResume(
     resume: ResumeEntity,
   ): Omit<ResumeEntity, 'pdfKey' | 'pdfUrl'> {
-    const { pdfKey, pdfUrl, ...safeResume } = resume;
+    const { pdfKey: _pdfKey, pdfUrl: _pdfUrl, ...safeResume } = resume;
     return safeResume;
   }
 }
