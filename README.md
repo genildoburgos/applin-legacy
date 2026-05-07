@@ -2,7 +2,7 @@
 
 Monorepo do Applin, plataforma de geracao e adaptacao de curriculos ATS.
 
-Data de referencia deste README: `2026-04-24`
+Data de referencia deste README: `2026-05-07`
 
 ## Visao Geral
 
@@ -220,3 +220,31 @@ Diretriz:
 
 - `docs/legacy` fica fora da navegacao principal
 - `docs/features` fica fora da navegacao principal
+
+## Fluxo atual (2026-05-07)
+
+Funil oficial de produto e medicao:
+
+1. `geracao_iniciada`
+2. `geracao_concluida`
+3. `review_visualizado`
+4. `download_clicado`
+5. `download_concluido`
+6. `checkout_iniciado`
+7. `credito_atualizado`
+
+Referencia operacional unica:
+- `docs/metricas_checklist_fluxo.md`
+
+## CI atual (2026-05-07)
+
+- `API CI` (`.github/workflows/api-ci.yml`):
+  - trigger por mudancas em `apps/api/**`
+  - etapas: `npm ci`, `npm run lint`, `npm run build`, `npm run test`
+- `Front CI` (`.github/workflows/front-ci.yml`):
+  - trigger por mudancas em `apps/front/**`
+  - etapas: `npm ci`, `npm run lint`
+
+Regra de release:
+- falha de CI bloqueia merge
+- validacao manual obrigatoria segue o checklist unico em `docs/metricas_checklist_fluxo.md`
