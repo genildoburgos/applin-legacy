@@ -91,6 +91,7 @@ export interface BillingHistoryResult {
 
 @Injectable()
 export class BillingService {
+  private static readonly TOP_UP_CREDITS_EXPIRY_DAYS = 30;
   private readonly logger = new Logger(BillingService.name);
   private readonly transactionsTable =
     process.env.TABLE_TRANSACTIONS ?? 'Transactions';
@@ -553,6 +554,9 @@ export class BillingService {
       this.logger.warn(`User ${userId} not found for payment ${paymentId}`);
       return { received: true, credited: false };
     }
+    const creditsExpiry = this.buildTopUpCreditsExpiryDate(
+      user.creditsExpiry as string | undefined,
+    ).toISOString();
 
     const inserted = await this.tryCreateTransactionRecord({
       paymentId,
@@ -577,6 +581,7 @@ export class BillingService {
         paymentId,
         userId,
         credits,
+        creditsExpiry,
         requestId: payload.requestId,
       });
 
@@ -760,6 +765,7 @@ export class BillingService {
     paymentId: string;
     userId: string;
     credits: number;
+    creditsExpiry: string;
     requestId?: string;
   }): Promise<void> {
     const usersTable = process.env.TABLE_USERS ?? 'Users';
@@ -775,11 +781,11 @@ export class BillingService {
                   Key: { id: input.userId },
                   ConditionExpression: 'attribute_exists(id)',
                   UpdateExpression:
-                    'SET credits = if_not_exists(credits, :zero) + :credits, isPaidUser = :true',
+                    'SET credits = if_not_exists(credits, :zero) + :credits, creditsExpiry = :creditsExpiry',
                   ExpressionAttributeValues: {
                     ':zero': 0,
                     ':credits': input.credits,
-                    ':true': true,
+                    ':creditsExpiry': input.creditsExpiry,
                   },
                 },
               },
@@ -972,5 +978,21 @@ export class BillingService {
     if (typeof value === 'number' && Number.isFinite(value)) {
       return String(value);
     }
+  }
+
+  private buildTopUpCreditsExpiryDate(
+    existingExpiry?: string,
+    baseDate: Date = new Date(),
+  ): Date {
+    const parsedExisting =
+      typeof existingExpiry === 'string' ? new Date(existingExpiry) : undefined;
+    const hasValidExisting =
+      parsedExisting instanceof Date &&
+      !Number.isNaN(parsedExisting.getTime());
+    const startingPoint =
+      hasValidExisting && parsedExisting > baseDate ? parsedExisting : baseDate;
+    const expiry = new Date(startingPoint);
+    expiry.setDate(expiry.getDate() + BillingService.TOP_UP_CREDITS_EXPIRY_DAYS);
+    return expiry;
   }
 }

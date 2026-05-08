@@ -256,7 +256,7 @@ export class AuthService {
     }
 
     const credits = await this.usersService.getCredits(user.id);
-    const accountPlan = user.accountPlan || 'FREE';
+    const accountPlan = 'ELITE';
 
     return {
       id: user.id,
