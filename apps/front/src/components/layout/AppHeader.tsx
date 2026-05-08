@@ -29,7 +29,7 @@ export function AppHeader() {
   );
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/95 px-4 py-3 backdrop-blur-sm sm:px-6">
+    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/95 px-4 py-2.5 backdrop-blur-sm sm:px-6">
       <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 sm:gap-3">
         <Link href="/app/resumes" className="inline-flex items-center" aria-label="Ir para curriculos">
           <Logo className="h-7 w-auto sm:h-8" />
@@ -53,31 +53,28 @@ export function AppHeader() {
               <span className="sm:hidden">Conta</span>
             </Link>
           </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="gap-2 text-muted-foreground hover:bg-brand/5 hover:text-brand"
+            onClick={() => setIsHelpModalOpen(true)}
+            aria-label="Ajuda"
+          >
+            <HelpCircle size={16} />
+            <span className="hidden sm:inline">Ajuda</span>
+          </Button>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            className="gap-2 text-muted-foreground hover:text-destructive"
+            onClick={() => logout()}
+            aria-label="Sair"
+          >
+            <LogOut size={16} />
+            <span className="hidden sm:inline">Sair</span>
+          </Button>
         </div>
-      </div>
-
-      <div className="mx-auto mt-2 flex w-full max-w-7xl items-center justify-end gap-1 sm:mt-0 sm:gap-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="gap-2 text-muted-foreground hover:bg-brand/5 hover:text-brand"
-          onClick={() => setIsHelpModalOpen(true)}
-          aria-label="Ajuda"
-        >
-          <HelpCircle size={16} />
-          <span>Ajuda</span>
-        </Button>
-
-        <Button
-          variant="ghost"
-          size="sm"
-          className="gap-2 text-muted-foreground hover:text-destructive"
-          onClick={() => logout()}
-          aria-label="Sair"
-        >
-          <LogOut size={16} />
-          <span>Sair</span>
-        </Button>
       </div>
 
       <HelpModal open={isHelpModalOpen} onClose={() => setIsHelpModalOpen(false)} />

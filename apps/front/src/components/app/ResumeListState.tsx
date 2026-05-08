@@ -198,47 +198,44 @@ export function ResumeListState() {
 
   return (
     <>
-      <div className="mx-auto w-full max-w-7xl animate-in space-y-8 fade-in duration-500 pb-10">
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground/80">Dashboard</p>
+      <div className="mx-auto w-full max-w-7xl animate-in space-y-7 pb-10 fade-in duration-500">
+        <div className="flex flex-col gap-6 border-b border-border/40 pb-7 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground/80">Dashboard</p>
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="rounded-lg text-muted-foreground hover:text-foreground"
+              >
+                <Link href="/app/account/billing">
+                  <Zap size={14} />
+                  Creditos e planos
+                </Link>
+              </Button>
+            </div>
+            <div className="max-w-2xl space-y-3">
+              <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+                Crie curriculos otimizados para ATS.
+              </h1>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Organize suas versoes, refine cada candidatura e exporte com consistencia em um unico workspace.
+              </p>
+            </div>
+          </div>
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
             <Button
-              asChild
-              variant="ghost"
-              size="sm"
-              className="rounded-lg text-muted-foreground hover:text-foreground"
+              variant="brand"
+              size="lg"
+              className="w-full rounded-xl px-5 font-semibold sm:w-auto"
+              onClick={openCreateFlow}
             >
-              <Link href="/app/account/billing">
-                <Zap size={14} />
-                Creditos e planos
-              </Link>
+              <PlusCircle className="h-4 w-4" />
+              <span>Criar resume</span>
+              <ArrowRight className="h-4 w-4" />
             </Button>
           </div>
-
-          <section className="rounded-2xl border border-white/8 bg-card/70 px-6 py-8 sm:px-8 sm:py-10">
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-              <div className="max-w-2xl space-y-3">
-                <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-                  Crie curriculos otimizados para ATS.
-                </h1>
-                <p className="text-sm leading-relaxed text-muted-foreground">
-                  Organize suas versoes, refine cada candidatura e exporte com consistencia em um unico workspace.
-                </p>
-              </div>
-              <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-                <Button
-                  variant="brand"
-                  size="lg"
-                  className="w-full rounded-xl px-5 font-semibold sm:w-auto"
-                  onClick={openCreateFlow}
-                >
-                  <PlusCircle className="h-4 w-4" />
-                  <span>Criar resume</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          </section>
         </div>
 
         {error && rawResumesCount === 0 && !isLoading ? (
@@ -261,7 +258,7 @@ export function ResumeListState() {
         ) : null}
 
         {isLoading ? (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3, 4, 5, 6].map((item) => (
               <div key={item} className="h-[240px] animate-pulse rounded-2xl border border-white/8 bg-muted/15" />
             ))}
@@ -269,7 +266,7 @@ export function ResumeListState() {
         ) : rawResumesCount === 0 ? (
           <EmptyState onCreateNew={openCreateFlow} />
         ) : resumes.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/60 bg-muted/5 py-24 text-center">
+          <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/50 bg-muted/5 py-20 text-center">
             <div className="mb-4 rounded-full bg-muted/10 p-4">
               <Search className="text-muted-foreground/40" size={32} />
             </div>
@@ -288,7 +285,7 @@ export function ResumeListState() {
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {resumes.map((resume) => (
               <ResumeCard
                 key={resume.id}

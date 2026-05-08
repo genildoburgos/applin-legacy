@@ -19,7 +19,7 @@ export function ResumeListToolbar({
   onFilterChange,
 }: ResumeListToolbarProps) {
   return (
-    <div className="mb-8 flex flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
         <div className="group relative w-full max-w-xl flex-1">
           <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors group-focus-within:text-brand">

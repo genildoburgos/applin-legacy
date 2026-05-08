@@ -221,8 +221,8 @@ export function PaywallState() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 animate-in fade-in duration-500 pb-10">
-      <div className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-6 shadow-sm md:flex-row md:items-center">
+    <div className="mx-auto max-w-5xl animate-in space-y-7 pb-10 fade-in duration-500">
+      <div className="flex flex-col justify-between gap-4 rounded-xl border border-border/70 bg-card/80 p-6 md:flex-row md:items-center">
         <div className="flex items-center gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
             <Coins size={24} />
@@ -280,7 +280,7 @@ export function PaywallState() {
         </div>
       )}
 
-      <div className="space-y-2 text-center md:text-left">
+      <div className="space-y-2 border-b border-border/40 pb-7 text-center md:text-left">
         <h3 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
           {hasResumeReady ? 'Adquira creditos para continuar' : 'Adquira creditos para gerar seu curriculo'}
         </h3>
@@ -289,14 +289,14 @@ export function PaywallState() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 pt-2 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {packageEntries.map(([id, pkg]) => {
           const isPopular = id === 'pack_popular';
 
           return (
             <article
               key={id}
-              className={`relative flex min-h-[430px] flex-col rounded-2xl border bg-card p-6 shadow-sm ${isPopular ? 'border-brand ring-1 ring-brand/30' : 'border-border'}`}
+              className={`relative flex min-h-[430px] flex-col rounded-2xl border bg-card/80 p-6 ${isPopular ? 'border-brand ring-1 ring-brand/30' : 'border-border/70'}`}
             >
               {isPopular && (
                 <div className="absolute left-0 right-0 -top-3 flex justify-center">
@@ -320,8 +320,6 @@ export function PaywallState() {
                   Rende ate {pkg.credits} {pkg.credits === 1 ? 'curriculo' : 'curriculos'}.
                 </p>
               </div>
-
-              <div className="my-4 h-px w-full bg-border" />
 
               <div className="flex flex-1 flex-col">
                 <ul className="mb-6 flex-1 space-y-2.5">
@@ -369,11 +367,11 @@ export function PaywallState() {
         })}
       </div>
 
-      <div className="border-t border-border pt-8">
+      <div className="border-t border-border/50 pt-7">
         <BillingHistory />
       </div>
 
-      <div className="flex flex-col items-center gap-3 border-t border-border pt-8">
+      <div className="flex flex-col items-center gap-3 border-t border-border/50 pt-7">
         <div className="flex items-center gap-2 text-[11px] font-medium tracking-wide text-muted-foreground/60">
           <ShieldCheck size={16} className="text-brand/60" />
           Pagamento processado com seguranca via Mercado Pago
