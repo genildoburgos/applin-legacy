@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
@@ -33,16 +33,8 @@ import {
 export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) {
   const router = useRouter();
   const flow = useCurriculosFlowStore();
-  const isPaidUser = useAuthStore((s) => s.isPaidUser);
   const credits = useAuthStore((s) => s.credits);
   const [confirmOpen, setConfirmOpen] = useState(false);
-
-  useEffect(() => {
-    if (isPaidUser === false && flow.targetLanguage !== 'pt') {
-      flow.setDraftFields({ targetLanguage: 'pt' });
-      flow.persistDraft();
-    }
-  }, [flow, isPaidUser]);
 
   const canSubmit = useMemo(() => {
     return Boolean(flow.jobDescription.trim()) && Boolean(flow.file || flow.rawText.trim() || flow.candidateId);
@@ -131,7 +123,6 @@ export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) 
                 sourceMode={flow.sourceMode}
                 fileName={flow.sourceFileMeta?.name ?? null}
                 targetLanguage={flow.targetLanguage}
-                isPaidUser={isPaidUser}
                 isSubmitting={flow.fsmState === 'ANALYZING' || flow.fsmState === 'GENERATING'}
                 onJobDescriptionChange={(value) => {
                   flow.setDraftFields({ jobDescription: value });
@@ -235,9 +226,7 @@ export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) 
           <DialogHeader>
             <DialogTitle>Confirmar geração</DialogTitle>
             <DialogDescription>
-              {isPaidUser === false
-                ? 'Você está usando seu crédito gratuito. Após gerar, você poderá editar e baixar o currículo em PDF.'
-                : 'Você está prestes a gerar um currículo adaptado para esta vaga. Isso consumirá 1 crédito.'}
+              Você está prestes a gerar um currículo adaptado para esta vaga. Isso consumirá 1 crédito.
             </DialogDescription>
           </DialogHeader>
           <div className="rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
@@ -248,7 +237,7 @@ export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) 
               Cancelar
             </Button>
             <Button variant="brand" onClick={confirmAndStartFlow}>
-              {isPaidUser === false ? 'Gerar meu currículo' : 'Confirmar e gerar'}
+              Confirmar e gerar
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -307,3 +296,4 @@ function BenefitItem({ title, subtitle, icon }: { title: string; subtitle: strin
     </div>
   );
 }
+

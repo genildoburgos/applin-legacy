@@ -3,7 +3,6 @@
 import { useEffect, useState, use } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
-import { useAuthStore } from '@/store/authStore';
 import { resumesService } from '@/services/resumes.service';
 import ReviewModeState from '@/components/app/ReviewModeState';
 import { useAutoSave } from '@/hooks/useAutoSave';
@@ -30,8 +29,6 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
   const setDraftFields = useCurriculosFlowStore((s) => s.setDraftFields);
   const persistDraft = useCurriculosFlowStore((s) => s.persistDraft);
 
-  const credits = useAuthStore((s) => s.credits);
-  const isPaidUser = useAuthStore((s) => s.isPaidUser);
 
   const { isAutoSaving, lastSavedAt, handleApplyEdits } = useAutoSave();
   const {
@@ -93,8 +90,6 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
       onApplyEdits={handleApplyEdits}
       isSaving={isAutoSaving}
       hasUnsavedEdits={false} // useAutoSave manages this internally via inlineEdits in store
-      credits={credits}
-      isPaidUser={isPaidUser}
       isExporting={isPreparingExport}
       onExport={() => void handleExport()}
       lastSavedAt={lastSavedAt}
