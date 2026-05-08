@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import axios from 'axios';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { useAuthStore } from '@/store/authStore';
 import { resumesService } from '@/services/resumes.service';
@@ -36,6 +37,13 @@ export function useResumeGeneration() {
     return maybe.name === 'CanceledError' || maybe.code === 'ERR_CANCELED';
   };
 
+  const isPaymentRequiredError = (error: unknown): boolean => {
+    if (!axios.isAxiosError(error)) return false;
+    const status = error.response?.status;
+    const data = (error.response?.data ?? {}) as { errorCode?: string };
+    return status === 402 || data.errorCode === 'PAYMENT_REQUIRED';
+  };
+
   const cancelGeneration = () => {
     generationAbortRef.current?.abort();
     generationAbortRef.current = null;
@@ -44,7 +52,6 @@ export function useResumeGeneration() {
   };
 
   const runGeneration = async (
-    onFeatureLock?: (reason: 'language' | 'template') => void,
     onPaywall?: () => void,
     onError?: (action: string) => void,
     onSuccess?: (payload: {
@@ -68,10 +75,6 @@ export function useResumeGeneration() {
         else router.push('/app/account');
         return;
       }
-      
-      // We don't have canUsePremiumTemplates locally, so if we need to we should either import it or pass it.
-      // Let's assume the caller will handle the lock check, or we bring the check here.
-      // We'll trust the caller already verified locks before confirmation, but let's do a basic check or just proceed.
 
       let currentResumeId = resumeId;
       let currentCandidateId = candidateId;
@@ -148,6 +151,11 @@ export function useResumeGeneration() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error: unknown) {
       if (isRequestCanceled(error)) return;
+      if (isPaymentRequiredError(error)) {
+        if (onPaywall) onPaywall();
+        else router.push('/app/account/billing');
+        return;
+      }
       console.error('[GenerationFlow] Error:', error);
       const uiError = mapApiErrorToUi(error, 'generation');
       setError(uiError.message);

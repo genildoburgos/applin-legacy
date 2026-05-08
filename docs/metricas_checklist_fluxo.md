@@ -161,3 +161,15 @@ Definicao de pronto para release:
 - Checklist E2E sem bloqueador aberto.
 - Eventos do funil oficial coletados e comparaveis com a semana anterior.
 - Sem regressao conhecida de credito, download ou sessao.
+
+## 5. Playbook admin semanal (operacional)
+
+Este documento define o contrato de eventos e o checklist E2E.
+A operacao semanal oficial (consultas padrao, tabela fixa de KPIs, matriz de incidentes e criterio de acionamento) esta em:
+
+- [Playbook Admin Semanal de Metricas (Operacional)](feature/playbook_admin_metrica_operacional.md)
+
+Regra de governanca:
+- fonte oficial inicial: logs estruturados da API
+- recorte oficial do funil: `event_version = v1` + `week_start`
+- sem criar endpoint novo nesta fase

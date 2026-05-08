@@ -18,8 +18,6 @@ import { GeneratingState } from './GeneratingState';
 import { useResumeGeneration } from '@/hooks/useResumeGeneration';
 import { useAuthStore } from '@/store/authStore';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
-import { FeatureLockModal, FeatureLockReason } from './Modals';
-import { canUsePremiumTemplates } from '@/components/curriculos/PaywallGuard';
 
 const GENERATION_STATES = new Set(['GENERATING', 'ANALYZING', 'RENDERING']);
 
@@ -51,10 +49,8 @@ export function ResumeListState() {
   } = useResumeListController();
 
   const credits = useAuthStore((s) => s.credits);
-  const isPaidUser = useAuthStore((s) => s.isPaidUser);
   const fsmState = useCurriculosFlowStore((s) => s.fsmState);
   const jobDescription = useCurriculosFlowStore((s) => s.jobDescription);
-  const targetLanguage = useCurriculosFlowStore((s) => s.targetLanguage);
   const setError = useCurriculosFlowStore((s) => s.setError);
   const setFsmState = useCurriculosFlowStore((s) => s.setFsmState);
 
@@ -62,7 +58,6 @@ export function ResumeListState() {
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [recentResumeId, setRecentResumeId] = useState<string | null>(null);
-  const [featureLockReason, setFeatureLockReason] = useState<FeatureLockReason | null>(null);
 
   useEffect(() => {
     if (searchParams.get('compose') !== '1') return;
@@ -118,11 +113,6 @@ export function ResumeListState() {
       return;
     }
 
-    if (!canUsePremiumTemplates(isPaidUser) && targetLanguage !== 'pt') {
-      setFeatureLockReason('language');
-      return;
-    }
-
     const trimmedJob = jobDescription.trim();
     if (!trimmedJob) {
       setError('A descricao da vaga e obrigatoria para a geracao.');
@@ -130,21 +120,17 @@ export function ResumeListState() {
     }
 
     await runGeneration(
-      (reason) => setFeatureLockReason(reason),
       () => {
         setIsCreateOpen(false);
         router.push('/app/account/billing');
       },
       undefined,
-      async ({ resumeId }) => {
-        await refresh();
-        setSearchTerm('');
-        setSortBy('latest');
-        setFilterBy('all');
-        setFsmState('RESUME_LIST');
-        setRecentResumeId(resumeId);
+      ({ resumeId }) => {
         setIsCreateOpen(false);
-        toast.success('Curriculo gerado e adicionado a sua lista.');
+        setFsmState('RESUME_PREVIEW');
+        setRecentResumeId(resumeId);
+        toast.success('Curriculo gerado. Revise antes de exportar.');
+        router.push(`/app/resumes/${resumeId}`);
       }
     );
   };
@@ -282,16 +268,6 @@ export function ResumeListState() {
           </div>
         </SheetContent>
       </Sheet>
-
-      <FeatureLockModal
-        reason={featureLockReason}
-        onClose={() => setFeatureLockReason(null)}
-        onGoToPlans={() => {
-          setFeatureLockReason(null);
-          setIsCreateOpen(false);
-          router.push('/app/account/billing');
-        }}
-      />
     </>
   );
 }

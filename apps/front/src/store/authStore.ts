@@ -15,7 +15,6 @@ interface AuthState {
   user: PublicUser | null;
   credits: number;
   creditsExpiry: string | null;
-  isPaidUser: boolean | null;
   checkoutReturn: CheckoutReturnState;
   isLoading: boolean;
   error: string | null;
@@ -56,7 +55,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   credits: 0,
   creditsExpiry: null,
-  isPaidUser: null,
   checkoutReturn: EMPTY_CHECKOUT_RETURN,
   isLoading: false,
   error: null,
@@ -116,11 +114,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   fetchCredits: async () => {
     set({ error: null });
     try {
-      const { credits, creditsExpiry, isPaidUser } = await usersService.getCredits();
+      const { credits, creditsExpiry } = await usersService.getCredits();
       set({
         credits,
         creditsExpiry: creditsExpiry ?? null,
-        isPaidUser: typeof isPaidUser === 'boolean' ? isPaidUser : null,
       });
     } catch (error: unknown) {
       logger.error('Failed to fetch user credits', error);
@@ -149,7 +146,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       user: session.user,
       credits: session.credits,
       creditsExpiry: session.creditsExpiry ?? null,
-      isPaidUser: typeof session.isPaidUser === 'boolean' ? session.isPaidUser : null,
       error: null,
     });
   },
@@ -160,7 +156,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       user: null,
       credits: 0,
       creditsExpiry: null,
-      isPaidUser: null,
       checkoutReturn: EMPTY_CHECKOUT_RETURN,
       error: null,
     });

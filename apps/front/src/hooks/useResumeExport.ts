@@ -3,10 +3,7 @@ import { useAuthStore } from '@/store/authStore';
 import { resumesService } from '@/services/resumes.service';
 import { trackEvent } from '@/lib/analytics';
 import { mapApiErrorToUi } from '@/lib/apiError';
-import {
-  canExportTemplateForUser,
-  resolveExportTemplate,
-} from '@/components/curriculos/PaywallGuard';
+import { resolveExportTemplate } from '@/components/curriculos/PaywallGuard';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 
 export function useResumeExport(resumeId: string | null) {
@@ -18,9 +15,11 @@ export function useResumeExport(resumeId: string | null) {
   const [isCopyingLink, setIsCopyingLink] = useState(false);
 
   const fetchCredits = useAuthStore((s) => s.fetchCredits);
-  const isPaidUser = useAuthStore((s) => s.isPaidUser);
   const selectedTemplate = useCurriculosFlowStore((s) => s.selectedTemplate);
   const previewData = useCurriculosFlowStore((s) => s.previewData);
+  const inlineEdits = useCurriculosFlowStore((s) => s.inlineEdits);
+  const setDraftFields = useCurriculosFlowStore((s) => s.setDraftFields);
+  const persistDraft = useCurriculosFlowStore((s) => s.persistDraft);
   const setError = useCurriculosFlowStore((s) => s.setError);
 
   useEffect(() => {
@@ -29,20 +28,23 @@ export function useResumeExport(resumeId: string | null) {
     setExportExpiresAt(null);
   }, [resumeId]);
 
-  const handlePrepareExportLink = async (onFeatureLock?: () => void) => {
+  const handlePrepareExportLink = async () => {
     if (!resumeId || !previewData) return;
 
     try {
       setIsPreparingExport(true);
       await fetchCredits();
-      const authState = useAuthStore.getState();
-
-      if (!canExportTemplateForUser(selectedTemplate, authState.isPaidUser)) {
-        if (onFeatureLock) onFeatureLock();
-        return;
+      const exportTemplate = resolveExportTemplate(selectedTemplate);
+      if (Object.keys(inlineEdits).length > 0) {
+        const updated = await resumesService.updateResume(resumeId, {
+          data: previewData,
+        });
+        setDraftFields({
+          previewData: (updated.data ?? updated.resumeData ?? previewData) as Record<string, unknown>,
+          inlineEdits: {},
+        });
+        persistDraft();
       }
-
-      const exportTemplate = resolveExportTemplate(selectedTemplate, authState.isPaidUser);
 
       await resumesService.generatePdf(resumeId, { templateId: exportTemplate });
       const [download, share] = await Promise.all([
@@ -75,17 +77,12 @@ export function useResumeExport(resumeId: string | null) {
     }
   };
 
-  const handleExport = async (onFeatureLock?: () => void) => {
-    if (!canExportTemplateForUser(selectedTemplate, isPaidUser)) {
-      if (onFeatureLock) onFeatureLock();
-      return;
-    }
-
+  const handleExport = async () => {
     setExportModalOpen(true);
     
     const isUrlValid = downloadUrl && shareUrl && exportExpiresAt && new Date(exportExpiresAt).getTime() > Date.now();
     if (!isUrlValid) {
-      await handlePrepareExportLink(onFeatureLock);
+      await handlePrepareExportLink();
     }
   };
 

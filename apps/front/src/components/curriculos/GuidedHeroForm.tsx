@@ -18,7 +18,6 @@ interface GuidedHeroFormProps {
   sourceMode: 'file' | 'rawText' | null;
   fileName: string | null;
   targetLanguage: 'pt' | 'en' | 'es';
-  isPaidUser: boolean | null;
   isSubmitting: boolean;
   onJobDescriptionChange: (value: string) => void;
   onRawTextChange: (value: string) => void;
@@ -35,7 +34,6 @@ export default function GuidedHeroForm({
   sourceMode,
   fileName,
   targetLanguage,
-  isPaidUser,
   isSubmitting,
   onJobDescriptionChange,
   onRawTextChange,
@@ -267,36 +265,27 @@ export default function GuidedHeroForm({
               </button>
               <button
                 type="button"
-                disabled={isPaidUser === false}
-                title={isPaidUser === false ? 'Disponível para usuários pagantes.' : undefined}
                 onClick={() => onTargetLanguageChange('en')}
                 className={`h-10 rounded-lg border text-xs font-bold uppercase tracking-wider transition ${
                   targetLanguage === 'en'
                     ? 'border-brand bg-brand/10 text-brand'
                     : 'border-border bg-background text-foreground hover:border-brand/40'
-                } disabled:cursor-not-allowed disabled:opacity-50`}
+                }`}
               >
                 English
               </button>
               <button
                 type="button"
-                disabled={isPaidUser === false}
-                title={isPaidUser === false ? 'Disponível para usuários pagantes.' : undefined}
                 onClick={() => onTargetLanguageChange('es')}
                 className={`h-10 rounded-lg border text-xs font-bold uppercase tracking-wider transition ${
                   targetLanguage === 'es'
                     ? 'border-brand bg-brand/10 text-brand'
                     : 'border-border bg-background text-foreground hover:border-brand/40'
-                } disabled:cursor-not-allowed disabled:opacity-50`}
+                }`}
               >
                 Español
               </button>
             </div>
-            {isPaidUser === false ? (
-              <p className="text-[11px] font-medium text-muted-foreground">
-                EN e ES são recursos premium. Desbloqueie ao comprar créditos.
-              </p>
-            ) : null}
           </div>
 
           <div className="pt-2">
@@ -336,5 +325,8 @@ export default function GuidedHeroForm({
     </div>
   );
 }
+
+
+
 
 

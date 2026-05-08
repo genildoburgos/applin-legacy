@@ -431,7 +431,7 @@ describe('BillingService', () => {
     ).toBeTruthy();
   });
 
-  it('atualiza credits e marca isPaidUser sem accountPlan durante crédito aprovado', async () => {
+  it('atualiza credits e renova creditsExpiry durante crédito aprovado', async () => {
     paymentGetMock.mockResolvedValue({
       id: 'pay-elite-upgrade',
       status: 'approved',
@@ -448,7 +448,7 @@ describe('BillingService', () => {
     const command = dynamoClientMock.send.mock.calls[2][0] as TransactWriteCommand;
     expect(
       command.input.TransactItems?.[0]?.Update?.UpdateExpression,
-    ).toContain('isPaidUser = :true');
+    ).toContain('creditsExpiry = :creditsExpiry');
     expect(command.input.TransactItems?.[0]?.Update?.UpdateExpression).not.toContain(
       'accountPlan',
     );
@@ -457,9 +457,8 @@ describe('BillingService', () => {
     expect(values).toMatchObject({
       ':zero': 0,
       ':credits': 10,
-      ':true': true,
     });
-    expect(values[':newExpiry']).toBeUndefined();
+    expect(typeof values[':creditsExpiry']).toBe('string');
   });
 
   it('persiste packageId e packageTitle na transação de webhook', async () => {
@@ -576,3 +575,4 @@ describe('BillingService', () => {
     expect(isValid).toBe(false);
   });
 });
+

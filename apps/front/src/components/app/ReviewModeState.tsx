@@ -17,8 +17,6 @@ interface ReviewModeStateProps {
   onApplyEdits: (updates: Record<string, unknown>) => void;
   isSaving: boolean;
   hasUnsavedEdits: boolean;
-  credits: number;
-  isPaidUser: boolean | null;
   isExporting: boolean;
   onExport: () => void;
   lastSavedAt?: string | null;
@@ -44,8 +42,6 @@ export default function ReviewModeState({
   onApplyEdits,
   isSaving,
   hasUnsavedEdits,
-  credits,
-  isPaidUser,
   isExporting,
   onExport,
   lastSavedAt,
@@ -87,8 +83,6 @@ export default function ReviewModeState({
               onExport={onExport}
               isSaving={isSaving}
               hasUnsavedEdits={hasUnsavedEdits}
-              credits={credits}
-              isPaidUser={isPaidUser}
               lastSavedAt={lastSavedAt}
               onBackToList={onBackToList}
             />
@@ -114,7 +108,7 @@ export default function ReviewModeState({
               onEdit={() => setIsEditModalOpen(true)}
             />
           </div>
-          <PaywallGuard credits={credits} isPaidUser={isPaidUser} />
+          <PaywallGuard />
 
         </main>
       </div>

@@ -52,7 +52,6 @@ export interface SessionEstablishedResponse {
   user: PublicUser | null;
   credits: number;
   creditsExpiry?: string;
-  isPaidUser?: boolean;
 }
 
 export interface ConfirmEmailDto {
@@ -72,13 +71,11 @@ export interface PublicUser {
   role: string;
   isEmailConfirmed: boolean;
   credits?: number;
-  isPaidUser?: boolean;
 }
 
 export interface CreditsResponse {
   credits: number;
   creditsExpiry?: string;
-  isPaidUser?: boolean;
 }
 
 export interface RegisterUserDto {
