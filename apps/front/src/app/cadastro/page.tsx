@@ -140,8 +140,8 @@ export default function CadastroPage() {
     <div className="flex min-h-screen flex-col bg-background">
       <CurriculosHeader />
 
-      <main className="flex flex-grow items-center justify-center px-4 py-12 md:py-24">
-        <div className="mx-auto w-full max-w-xl space-y-8 rounded-2xl border border-border bg-card p-8 shadow-xl shadow-brand/5 md:p-10">
+      <main className="flex grow items-center justify-center px-4 py-12 md:py-24">
+        <div className="mx-auto w-full max-w-xl space-y-8 rounded-2xl border border-border bg-card p-8 shadow-soft md:p-10">
           {step === 'FORM' ? (
             <>
               <div className="text-center">

@@ -72,7 +72,7 @@ function ResetarSenhaContent() {
   }
 
   return (
-    <div className="w-full max-w-md space-y-8 rounded-2xl border border-border bg-card p-8 shadow-xl shadow-brand/5">
+    <div className="w-full max-w-md space-y-8 rounded-2xl border border-border bg-card p-8 shadow-soft">
       <div className="text-center">
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
           <ShieldCheck size={24} />
@@ -174,7 +174,7 @@ export default function ResetarSenhaPage() {
     <div className="flex min-h-screen flex-col bg-background">
       <CurriculosHeader />
 
-      <main className="flex-grow flex items-center justify-center px-4 py-12 md:py-24">
+      <main className="flex grow items-center justify-center px-4 py-12 md:py-24">
         <Suspense fallback={
           <div className="flex items-center justify-center">
             <Loader2 className="h-8 w-8 animate-spin text-brand" />

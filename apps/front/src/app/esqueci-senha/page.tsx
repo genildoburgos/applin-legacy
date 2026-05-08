@@ -35,8 +35,8 @@ export default function EsqueciSenhaPage() {
     <div className="flex min-h-screen flex-col bg-background">
       <CurriculosHeader />
 
-      <main className="flex-grow flex items-center justify-center px-4 py-12 md:py-24">
-        <div className="w-full max-w-md space-y-8 rounded-2xl border border-border bg-card p-8 shadow-xl shadow-brand/5">
+      <main className="flex grow items-center justify-center px-4 py-12 md:py-24">
+        <div className="w-full max-w-md space-y-8 rounded-2xl border border-border bg-card p-8 shadow-soft">
           <div className="text-center">
             <Link
               href="/"

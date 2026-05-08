@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Files, PlusCircle, Sparkles } from 'lucide-react';
+import { Files, PlusCircle } from 'lucide-react';
 import Link from 'next/link';
 
 interface EmptyStateProps {
@@ -10,12 +10,9 @@ interface EmptyStateProps {
 
 export function EmptyState({ onCreateNew }: EmptyStateProps) {
   return (
-    <div className="animate-in fade-in zoom-in duration-500 flex min-h-[500px] flex-col items-center justify-center px-4 py-10 text-center sm:py-12">
-      <div className="relative mb-7 sm:mb-8">
-        <div className="absolute -right-2 -top-2 z-10 rounded-full bg-brand p-2 text-white shadow-lg animate-bounce">
-          <Sparkles size={18} />
-        </div>
-        <div className="rounded-3xl border border-brand/10 bg-brand/5 p-8 text-brand shadow-inner sm:p-10">
+    <div className="animate-in fade-in duration-500 flex min-h-[500px] flex-col items-center justify-center px-4 py-10 text-center sm:py-12">
+      <div className="mb-7 sm:mb-8">
+        <div className="rounded-2xl border border-border bg-muted/20 p-8 text-brand sm:p-10">
           <Files size={72} className="opacity-80" />
         </div>
       </div>
@@ -30,7 +27,7 @@ export function EmptyState({ onCreateNew }: EmptyStateProps) {
           <Button
             size="lg"
             variant="brand"
-            className="h-14 w-full px-6 font-bold shadow-xl shadow-brand/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="h-12 w-full px-6 font-semibold shadow-soft transition-colors hover:bg-brand/85"
             onClick={onCreateNew}
           >
             <PlusCircle className="mr-2 h-5 w-5" />
@@ -41,7 +38,7 @@ export function EmptyState({ onCreateNew }: EmptyStateProps) {
             asChild
             size="lg"
             variant="brand"
-            className="h-14 w-full px-6 font-bold shadow-xl shadow-brand/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="h-12 w-full px-6 font-semibold shadow-soft transition-colors hover:bg-brand/85"
           >
             <Link href="/app/resumes?compose=1">
               <PlusCircle className="mr-2 h-5 w-5" />
