@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, Variants } from "framer-motion";
-import { Upload, Zap, Eye, Sparkles, FileDown, Link as LinkIcon, ArrowRight } from "lucide-react";
+import { Upload, Eye, Sparkles, FileDown, Link as LinkIcon, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
