@@ -72,7 +72,7 @@ function ResetarSenhaContent() {
   }
 
   return (
-    <div className="w-full max-w-md space-y-8 rounded-2xl border border-border bg-card p-8 shadow-soft">
+    <div className="w-full max-w-md space-y-8 rounded-2xl border border-border/60 bg-card p-8 shadow-soft">
       <div className="text-center">
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
           <ShieldCheck size={24} />
@@ -87,7 +87,7 @@ function ResetarSenhaContent() {
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="novaSenha" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Nova Senha</Label>
+              <Label htmlFor="novaSenha" className="text-xs font-medium text-muted-foreground">Nova Senha</Label>
               <div className="relative">
                 <Input
                   id="novaSenha"
@@ -99,12 +99,12 @@ function ResetarSenhaContent() {
                     setNovaSenha(e.target.value);
                     if (error) setError(null);
                   }}
-                  className="h-11 pr-10 border-border/60 bg-muted/5 focus:border-brand/40 focus:ring-brand/5"
+                  className="h-11 border-border/60 bg-muted/10 pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-sm text-muted-foreground hover:text-foreground"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -112,7 +112,7 @@ function ResetarSenhaContent() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="confirmarSenha" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Confirmar Nova Senha</Label>
+              <Label htmlFor="confirmarSenha" className="text-xs font-medium text-muted-foreground">Confirmar Nova Senha</Label>
               <Input
                 id="confirmarSenha"
                 type={showPassword ? "text" : "password"}
@@ -123,7 +123,7 @@ function ResetarSenhaContent() {
                   setConfirmarSenha(e.target.value);
                   if (error) setError(null);
                 }}
-                className="h-11 border-border/60 bg-muted/5 focus:border-brand/40 focus:ring-brand/5"
+                className="h-11 border-border/60 bg-muted/10"
               />
             </div>
           </div>

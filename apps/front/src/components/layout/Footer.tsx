@@ -4,7 +4,7 @@ import { Logo } from "@/components/brand/Logo";
 
 export default function Footer() {
     return (
-        <footer className="border-t border-border bg-muted/40 pb-12 pt-16 text-muted-foreground">
+        <footer className="border-t border-border/60 bg-background pb-12 pt-16 text-muted-foreground">
             <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-5 lg:gap-8">
 
@@ -24,8 +24,8 @@ export default function Footer() {
                     <div className="flex flex-col space-y-5">
                         <h3 className="text-xs font-semibold uppercase tracking-widest text-foreground">Produto</h3>
                         <ul className="space-y-3.5 text-sm">
-                            <li><Link href="/" className="transition-colors duration-300 hover:text-brand">Login</Link></li>
-                            <li><Link href="/cadastro" className="transition-colors duration-300 hover:text-brand">Criar Conta</Link></li>
+                            <li><Link href="/login" className="transition-colors duration-300 hover:text-foreground">Login</Link></li>
+                            <li><Link href="/cadastro" className="transition-colors duration-300 hover:text-foreground">Criar Conta</Link></li>
                         </ul>
                     </div>
 
@@ -33,12 +33,12 @@ export default function Footer() {
                         <h3 className="text-xs font-semibold uppercase tracking-widest text-foreground">Suporte</h3>
                         <ul className="space-y-3.5 text-sm">
                             <li>
-                                <a href="mailto:suporte@applin.com.br" className="transition-colors duration-300 hover:text-brand">
+                                <a href="mailto:suporte@applin.com.br" className="transition-colors duration-300 hover:text-foreground">
                                     E-mail de Suporte
                                 </a>
                             </li>
                             <li>
-                                <Link href="/ajuda" className="transition-colors duration-300 hover:text-brand">
+                                <Link href="/ajuda" className="transition-colors duration-300 hover:text-foreground">
                                     Central de Ajuda
                                 </Link>
                             </li>
@@ -48,8 +48,8 @@ export default function Footer() {
                     <div className="flex flex-col space-y-5">
                         <h3 className="text-xs font-semibold uppercase tracking-widest text-foreground">Legal</h3>
                         <ul className="space-y-3.5 text-sm">
-                            <li><Link href="/termos" className="transition-colors duration-300 hover:text-brand">Termos de Uso</Link></li>
-                            <li><Link href="/privacidade" className="transition-colors duration-300 hover:text-brand">Política de Privacidade</Link></li>
+                            <li><Link href="/termos" className="transition-colors duration-300 hover:text-foreground">Termos de Uso</Link></li>
+                            <li><Link href="/privacidade" className="transition-colors duration-300 hover:text-foreground">Política de Privacidade</Link></li>
                         </ul>
                     </div>
 

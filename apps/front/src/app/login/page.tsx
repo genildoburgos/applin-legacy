@@ -64,7 +64,7 @@ export default function HomeLoginPage() {
             </ul>
           </div>
 
-          <div className="mx-auto w-full max-w-md space-y-8 rounded-2xl border border-border bg-card p-8 shadow-soft">
+          <div className="mx-auto w-full max-w-md space-y-8 rounded-2xl border border-border/60 bg-card p-8 shadow-soft">
             <div className="text-center md:text-left">
               <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand md:mx-0">
                 <Sparkles size={24} />
@@ -80,7 +80,7 @@ export default function HomeLoginPage() {
                 type="button"
                 onClick={handleGoogleLogin}
                 variant="brand"
-                className="h-12 w-full truncate px-4 text-sm font-semibold uppercase tracking-wider shadow-soft transition-colors hover:bg-brand/85"
+                className="h-12 w-full truncate px-4 text-sm font-semibold shadow-soft"
               >
                 Continuar com Google
               </Button>
@@ -96,7 +96,7 @@ export default function HomeLoginPage() {
 
               <form onSubmit={handleEmailLogin} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <Label htmlFor="email" className="text-xs font-medium text-muted-foreground">
                     E-mail
                   </Label>
                   <Input
@@ -109,13 +109,13 @@ export default function HomeLoginPage() {
                       setEmail(e.target.value);
                       if (error) clearError();
                     }}
-                    className="h-11 border-border/60 bg-muted/5 focus:border-brand/40 focus:ring-brand/5"
+                    className="h-11 border-border/60 bg-muted/10"
                   />
                 </div>
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <Label htmlFor="senha" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <Label htmlFor="senha" className="text-xs font-medium text-muted-foreground">
                       Senha
                     </Label>
                     <Link href="/esqueci-senha" className="text-xs font-medium text-brand hover:underline">
@@ -132,7 +132,7 @@ export default function HomeLoginPage() {
                       setSenha(e.target.value);
                       if (error) clearError();
                     }}
-                    className="h-11 border-border/60 bg-muted/5 focus:border-brand/40 focus:ring-brand/5"
+                    className="h-11 border-border/60 bg-muted/10"
                   />
                 </div>
 

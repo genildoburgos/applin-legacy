@@ -37,20 +37,20 @@ export default function AjudaPage() {
 
         <div className="space-y-4">
           {faqs.map((faq) => (
-            <section key={faq.question} className="rounded-lg border border-border bg-card p-5">
+            <section key={faq.question} className="rounded-lg border border-border/60 bg-card p-5">
               <h2 className="mb-2 text-base font-semibold text-foreground">{faq.question}</h2>
               <p className="text-sm leading-relaxed text-muted-foreground">{faq.answer}</p>
             </section>
           ))}
         </div>
 
-        <div className="mt-10 rounded-lg border border-border/60 bg-muted/40 p-5 text-sm text-muted-foreground">
+        <div className="mt-10 rounded-lg border border-border/60 bg-muted/30 p-5 text-sm text-muted-foreground">
           Não encontrou o que precisava? Fale com o suporte em{" "}
-          <a href="mailto:suporte@applin.com.br" className="font-medium text-foreground underline">
+          <a href="mailto:suporte@applin.com.br" className="font-medium text-foreground underline transition-colors hover:text-brand">
             suporte@applin.com.br
           </a>{" "}
           ou volte para{" "}
-          <Link href="/" className="font-medium text-foreground underline">
+          <Link href="/login" className="font-medium text-foreground underline transition-colors hover:text-brand">
             Login
           </Link>
           .

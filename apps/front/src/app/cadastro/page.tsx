@@ -141,7 +141,7 @@ export default function CadastroPage() {
       <CurriculosHeader />
 
       <main className="flex grow items-center justify-center px-4 py-12 md:py-24">
-        <div className="mx-auto w-full max-w-xl space-y-8 rounded-2xl border border-border bg-card p-8 shadow-soft md:p-10">
+        <div className="mx-auto w-full max-w-xl space-y-8 rounded-2xl border border-border/60 bg-card p-8 shadow-soft md:p-10">
           {step === 'FORM' ? (
             <>
               <div className="text-center">
@@ -172,7 +172,7 @@ export default function CadastroPage() {
 
                 <form onSubmit={handleRegister} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="nome" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <Label htmlFor="nome" className="text-xs font-medium text-muted-foreground">
                       Nome Completo
                     </Label>
                     <Input
@@ -185,12 +185,12 @@ export default function CadastroPage() {
                         setNome(e.target.value);
                         if (error) clearError();
                       }}
-                      className="h-11 border-border/60 bg-muted/5 focus:border-brand/40 focus:ring-brand/5"
+                      className="h-11 border-border/60 bg-muted/10"
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="email" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <Label htmlFor="email" className="text-xs font-medium text-muted-foreground">
                       E-mail
                     </Label>
                     <Input
@@ -203,12 +203,12 @@ export default function CadastroPage() {
                         setEmail(e.target.value);
                         if (error) clearError();
                       }}
-                      className="h-11 border-border/60 bg-muted/5 focus:border-brand/40 focus:ring-brand/5"
+                      className="h-11 border-border/60 bg-muted/10"
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="senha" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <Label htmlFor="senha" className="text-xs font-medium text-muted-foreground">
                       Senha
                     </Label>
                     <Input
@@ -222,12 +222,12 @@ export default function CadastroPage() {
                         if (passwordConfirmationError) setPasswordConfirmationError(null);
                         if (error) clearError();
                       }}
-                      className="h-11 border-border/60 bg-muted/5 focus:border-brand/40 focus:ring-brand/5"
+                      className="h-11 border-border/60 bg-muted/10"
                     />
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="confirmarSenha" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    <Label htmlFor="confirmarSenha" className="text-xs font-medium text-muted-foreground">
                       Confirmar Senha
                     </Label>
                     <Input
@@ -241,7 +241,7 @@ export default function CadastroPage() {
                         if (passwordConfirmationError) setPasswordConfirmationError(null);
                         if (error) clearError();
                       }}
-                      className="h-11 border-border/60 bg-muted/5 focus:border-brand/40 focus:ring-brand/5"
+                      className="h-11 border-border/60 bg-muted/10"
                     />
                   </div>
 
@@ -300,7 +300,7 @@ export default function CadastroPage() {
 
               <form onSubmit={handleConfirmEmail} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="confirmationCode" className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <Label htmlFor="confirmationCode" className="text-xs font-medium text-muted-foreground">
                     Código de confirmação
                   </Label>
                   <Input
@@ -317,7 +317,7 @@ export default function CadastroPage() {
                       setConfirmationCode(onlyDigits);
                       if (confirmationError) setConfirmationError(null);
                     }}
-                    className="h-12 border-border/60 bg-muted/5 text-center text-2xl tracking-[0.35em] focus:border-brand/40 focus:ring-brand/5"
+                    className="h-12 border-border/60 bg-muted/10 text-center text-2xl tracking-[0.35em]"
                   />
                 </div>
 

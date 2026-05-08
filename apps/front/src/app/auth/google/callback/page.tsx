@@ -49,8 +49,10 @@ export default function GoogleCallbackPage() {
   }, [router]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center">
-      <p>Concluindo login com Google...</p>
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <div className="w-full max-w-md rounded-2xl border border-border/60 bg-card p-8 text-center shadow-soft">
+        <p className="text-sm font-medium text-muted-foreground">Concluindo login com Google...</p>
+      </div>
     </div>
   );
 }
