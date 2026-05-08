@@ -29,6 +29,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) {
   const router = useRouter();
@@ -154,61 +155,77 @@ export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) 
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-8.5rem)] lg:overflow-y-auto lg:pr-1">
-          <InfoCard title="Como funciona" icon={<Zap className="text-brand" size={18} />}>
-            <div className="space-y-4">
-              <StepItem
-                icon={<ClipboardList size={16} />}
-                title="1. Cole a descricao da vaga"
-                description="A IA analisa requisitos, responsabilidades e contexto da oportunidade."
-              />
-              <StepItem
-                icon={<UploadCloud size={16} />}
-                title="2. Envie seu curriculo"
-                description="Faca upload do arquivo ou cole o texto do curriculo."
-              />
-              <StepItem
-                icon={<Languages size={16} />}
-                title="3. Selecione o idioma final"
-                description="Escolha em qual idioma o curriculo sera gerado para a vaga."
-              />
-              <StepItem
-                icon={<Sparkles size={16} />}
-                title="4. IA processa e otimiza"
-                description="O conteudo e ajustado com foco em aderencia, clareza e palavras-chave."
-              />
-              <StepItem
-                icon={<Download size={16} />}
-                title="5. Revise e exporte"
-                description="Confira as sugestoes e exporte o curriculo final em PDF."
-              />
-            </div>
-          </InfoCard>
+          <Accordion type="multiple" className="space-y-3">
+            <InfoCard title="Como funciona" icon={<Zap className="text-brand" size={18} />}>
+              <AccordionItem value="how-it-works" className="border-none">
+                <AccordionTrigger className="py-1 text-sm font-semibold text-foreground hover:no-underline">
+                  Mostrar etapas da geração
+                </AccordionTrigger>
+                <AccordionContent className="pt-3">
+                  <div className="space-y-4">
+                    <StepItem
+                      icon={<ClipboardList size={16} />}
+                      title="1. Cole a descricao da vaga"
+                      description="A IA analisa requisitos, responsabilidades e contexto da oportunidade."
+                    />
+                    <StepItem
+                      icon={<UploadCloud size={16} />}
+                      title="2. Envie seu curriculo"
+                      description="Faca upload do arquivo ou cole o texto do curriculo."
+                    />
+                    <StepItem
+                      icon={<Languages size={16} />}
+                      title="3. Selecione o idioma final"
+                      description="Escolha em qual idioma o curriculo sera gerado para a vaga."
+                    />
+                    <StepItem
+                      icon={<Sparkles size={16} />}
+                      title="4. IA processa e otimiza"
+                      description="O conteudo e ajustado com foco em aderencia, clareza e palavras-chave."
+                    />
+                    <StepItem
+                      icon={<Download size={16} />}
+                      title="5. Revise e exporte"
+                      description="Confira as sugestoes e exporte o curriculo final em PDF."
+                    />
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            </InfoCard>
 
-          <InfoCard title="O que voce recebe" icon={<ShieldCheck className="text-brand" size={18} />}>
-            <ul className="mb-4 space-y-2.5">
-              <CheckItem label="Palavras-chave ATS relevantes" />
-              <CheckItem label="Aderencia a vaga e requisitos" />
-              <CheckItem label="Clareza, impacto e resultados" />
-              <CheckItem label="Exportacao fiel em PDF" />
-            </ul>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
-              <BenefitItem
-                title="100% ATS"
-                subtitle="Otimizado para robos"
-                icon={<Zap size={14} />}
-              />
-              <BenefitItem
-                title="IA Integrada"
-                subtitle="Analise inteligente"
-                icon={<Sparkles size={14} />}
-              />
-              <BenefitItem
-                title="PDF Fiel"
-                subtitle="Preview em tempo real"
-                icon={<FileText size={14} />}
-              />
-            </div>
-          </InfoCard>
+            <InfoCard title="O que voce recebe" icon={<ShieldCheck className="text-brand" size={18} />}>
+              <AccordionItem value="outcomes" className="border-none">
+                <AccordionTrigger className="py-1 text-sm font-semibold text-foreground hover:no-underline">
+                  Mostrar beneficios
+                </AccordionTrigger>
+                <AccordionContent className="pt-3">
+                  <ul className="mb-4 space-y-2.5">
+                    <CheckItem label="Palavras-chave ATS relevantes" />
+                    <CheckItem label="Aderencia a vaga e requisitos" />
+                    <CheckItem label="Clareza, impacto e resultados" />
+                    <CheckItem label="Exportacao fiel em PDF" />
+                  </ul>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1">
+                    <BenefitItem
+                      title="100% ATS"
+                      subtitle="Otimizado para robos"
+                      icon={<Zap size={14} />}
+                    />
+                    <BenefitItem
+                      title="IA Integrada"
+                      subtitle="Analise inteligente"
+                      icon={<Sparkles size={14} />}
+                    />
+                    <BenefitItem
+                      title="PDF Fiel"
+                      subtitle="Preview em tempo real"
+                      icon={<FileText size={14} />}
+                    />
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            </InfoCard>
+          </Accordion>
 
           <div className="rounded-2xl border border-brand/10 bg-brand/5 p-4">
             <div className="flex gap-3">

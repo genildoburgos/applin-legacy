@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -13,11 +13,14 @@ import { DeleteConfirmationModal } from './resume-list/DeleteConfirmationModal';
 import { toast } from '@/store/toastStore';
 import { ErrorState } from './ErrorState';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { NewGenerationState } from './NewGenerationState';
 import { GeneratingState } from './GeneratingState';
 import { useResumeGeneration } from '@/hooks/useResumeGeneration';
 import { useAuthStore } from '@/store/authStore';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
+import { FeatureLockModal, FeatureLockReason } from './Modals';
+import { canUsePremiumTemplates } from '@/components/curriculos/PaywallGuard';
 
 const GENERATION_STATES = new Set(['GENERATING', 'ANALYZING', 'RENDERING']);
 
@@ -49,15 +52,22 @@ export function ResumeListState() {
   } = useResumeListController();
 
   const credits = useAuthStore((s) => s.credits);
+  const isPaidUser = useAuthStore((s) => s.isPaidUser);
   const fsmState = useCurriculosFlowStore((s) => s.fsmState);
   const jobDescription = useCurriculosFlowStore((s) => s.jobDescription);
+  const targetLanguage = useCurriculosFlowStore((s) => s.targetLanguage);
   const setError = useCurriculosFlowStore((s) => s.setError);
   const setFsmState = useCurriculosFlowStore((s) => s.setFsmState);
 
   const { runGeneration, cancelGeneration } = useResumeGeneration();
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(max-width: 1023px)').matches;
+  });
   const [recentResumeId, setRecentResumeId] = useState<string | null>(null);
+  const [featureLockReason, setFeatureLockReason] = useState<FeatureLockReason | null>(null);
 
   useEffect(() => {
     if (searchParams.get('compose') !== '1') return;
@@ -78,6 +88,14 @@ export function ResumeListState() {
     const timer = window.setTimeout(() => setRecentResumeId(null), 12000);
     return () => window.clearTimeout(timer);
   }, [recentResumeId]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mediaQuery = window.matchMedia('(max-width: 1023px)');
+    const onChange = (event: MediaQueryListEvent) => setIsMobileViewport(event.matches);
+    mediaQuery.addEventListener('change', onChange);
+    return () => mediaQuery.removeEventListener('change', onChange);
+  }, []);
 
   const onConfirmDelete = async () => {
     const result = await confirmDelete();
@@ -106,10 +124,15 @@ export function ResumeListState() {
     setIsCreateOpen(true);
   };
 
-  const handleRequestGeneration = async () => {
+  const handleRequestGeneration = useCallback(async () => {
     if (!credits || credits <= 0) {
       setIsCreateOpen(false);
       router.push('/app/account/billing');
+      return;
+    }
+
+    if (!canUsePremiumTemplates(isPaidUser) && targetLanguage !== 'pt') {
+      setFeatureLockReason('language');
       return;
     }
 
@@ -120,22 +143,58 @@ export function ResumeListState() {
     }
 
     await runGeneration(
+      (reason) => setFeatureLockReason(reason),
       () => {
         setIsCreateOpen(false);
         router.push('/app/account/billing');
       },
       undefined,
-      ({ resumeId }) => {
-        setIsCreateOpen(false);
-        setFsmState('RESUME_PREVIEW');
+      async ({ resumeId }) => {
+        await refresh();
+        setSearchTerm('');
+        setSortBy('latest');
+        setFilterBy('all');
+        setFsmState('RESUME_LIST');
         setRecentResumeId(resumeId);
-        toast.success('Curriculo gerado. Revise antes de exportar.');
-        router.push(`/app/resumes/${resumeId}`);
+        setIsCreateOpen(false);
+        toast.success('Curriculo gerado e adicionado a sua lista.');
       }
     );
-  };
+  }, [
+    credits,
+    isPaidUser,
+    targetLanguage,
+    jobDescription,
+    runGeneration,
+    refresh,
+    setSearchTerm,
+    setSortBy,
+    setFilterBy,
+    setFsmState,
+    setError,
+    router,
+  ]);
 
   const isGenerating = GENERATION_STATES.has(fsmState);
+  const creationContent = useMemo(
+    () =>
+      isGenerating ? (
+        <div className="px-4 py-6 sm:px-6">
+          <GeneratingState fsmState={fsmState} onCancel={cancelGeneration} />
+        </div>
+      ) : (
+        <NewGenerationState onGenerate={() => void handleRequestGeneration()} />
+      ),
+    [cancelGeneration, fsmState, handleRequestGeneration, isGenerating]
+  );
+
+  const handleCreateContainerOpenChange = (open: boolean) => {
+    setIsCreateOpen(open);
+    if (!open && isGenerating) {
+      cancelGeneration();
+      setFsmState('RESUME_LIST');
+    }
+  };
 
   return (
     <>
@@ -239,35 +298,44 @@ export function ResumeListState() {
         />
       </div>
 
-      <Sheet
-        open={isCreateOpen}
-        onOpenChange={(open) => {
-          setIsCreateOpen(open);
-          if (!open && isGenerating) {
-            cancelGeneration();
-            setFsmState('RESUME_LIST');
-          }
-        }}
-      >
-        <SheetContent side="right" className="w-full max-w-none overflow-y-auto border-l border-border p-0 sm:max-w-[980px]">
-          <SheetHeader className="border-b border-border px-5 py-4 sm:px-6">
-            <SheetTitle>Geracao de curriculo</SheetTitle>
-            <SheetDescription>
-              Preencha os dados da vaga e gere uma nova versao sem sair da area de Curriculos.
-            </SheetDescription>
-          </SheetHeader>
+      {isMobileViewport ? (
+        <Sheet open={isCreateOpen} onOpenChange={handleCreateContainerOpenChange}>
+          <SheetContent
+            side="bottom"
+            className="h-dvh w-full max-w-none overflow-y-auto border-t border-border p-0 sm:h-[92dvh]"
+          >
+            <SheetHeader className="border-b border-border px-5 py-4 sm:px-6">
+              <SheetTitle>Geracao de curriculo</SheetTitle>
+              <SheetDescription>
+                Preencha os dados da vaga e gere uma nova versao sem sair da area de Curriculos.
+              </SheetDescription>
+            </SheetHeader>
+            <div className="min-h-[calc(100dvh-78px)]">{creationContent}</div>
+          </SheetContent>
+        </Sheet>
+      ) : (
+        <Dialog open={isCreateOpen} onOpenChange={handleCreateContainerOpenChange}>
+          <DialogContent className="h-[90dvh] max-w-[1120px] overflow-hidden p-0">
+            <DialogHeader className="border-b border-border px-5 py-4 sm:px-6">
+              <DialogTitle>Geracao de curriculo</DialogTitle>
+              <DialogDescription>
+                Preencha os dados da vaga e gere uma nova versao sem sair da area de Curriculos.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="h-[calc(90dvh-78px)] overflow-y-auto">{creationContent}</div>
+          </DialogContent>
+        </Dialog>
+      )}
 
-          <div className="min-h-[calc(100dvh-78px)]">
-            {isGenerating ? (
-              <div className="px-4 py-6 sm:px-6">
-                <GeneratingState fsmState={fsmState} onCancel={cancelGeneration} />
-              </div>
-            ) : (
-              <NewGenerationState onGenerate={() => void handleRequestGeneration()} />
-            )}
-          </div>
-        </SheetContent>
-      </Sheet>
+      <FeatureLockModal
+        reason={featureLockReason}
+        onClose={() => setFeatureLockReason(null)}
+        onGoToPlans={() => {
+          setFeatureLockReason(null);
+          setIsCreateOpen(false);
+          router.push('/app/account/billing');
+        }}
+      />
     </>
   );
 }
