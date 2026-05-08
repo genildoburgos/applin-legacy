@@ -570,6 +570,51 @@ Do NOT redesign screens before stabilizing foundations.
 
 ---
 
+# PHASE 0 - CRITICAL UX HOTFIX (GENERATION ENTRY CONTAINER)
+
+## Goal
+
+Apply a minimal-risk UX correction to the resume generation entry flow before larger visual refactors.
+
+## Problem Found
+
+In the current frontend implementation, the "Criar novo curriculo" flow is opening as a lateral sheet container (`ResumeListState`) instead of the expected modal experience.
+
+## Minimal Fix Scope
+
+- Restore a modal-first generation entry on desktop (centered dialog).
+- Keep a mobile-friendly pattern (drawer/sheet or full-screen modal) only on small breakpoints.
+- Preserve existing business flow and generation FSM behavior.
+- Reduce perceived content overload in the generation entry surface by collapsing secondary guidance blocks by default.
+- Keep focus management and escape/overlay close behavior fully accessible.
+
+## Acceptance Criteria
+
+- Clicking "Criar novo curriculo" opens the expected container pattern (desktop modal, mobile adaptive container).
+- Confirmation modal still opens correctly after form validation.
+- No regression in generation states (`NEW_GENERATION`, `ANALYZING`, `GENERATING`, `REVIEW_MODE`).
+- No regression for paywall and billing redirects.
+
+## Agent Prompt - Phase 0
+
+```txt
+Apply a minimal UX hotfix in the resume generation entry flow.
+
+CONTEXT:
+The current behavior opens only a lateral sheet and users expect a modal-first experience.
+
+IMPLEMENT:
+- Desktop: centered modal container for "Criar novo curriculo".
+- Mobile: keep adaptive container (sheet/drawer/full-screen) with good usability.
+- Preserve current business logic, FSM transitions, paywall checks, and route behavior.
+- Keep accessibility: focus trap, close on escape/overlay, keyboard-safe.
+- Reduce visual overload in this entry container using progressive disclosure for secondary informational blocks.
+
+Do not redesign the full feature. This is a stability and UX correction.
+```
+
+---
+
 # PHASE 1 — FOUNDATION
 
 ## Goal
@@ -802,3 +847,82 @@ Mobile should feel simplified and uncluttered. Use bottom-sheet actions and redu
 
 The interface should disappear behind the workflow.
 Applin will feel like a mature, high-value professional tool.
+
+---
+
+# 20. Frontend Coverage Matrix (Mandatory Scope)
+
+This masterplan must cover **all frontend surfaces**, not only the authenticated app.
+
+## Public Marketing Surface
+
+- `/` (Landing page + all `components/landing/*` sections)
+- `RootHeader`
+- `Footer`
+
+## Public Acquisition & Authentication Surface
+
+- `/login`
+- `/cadastro` (signup + email confirmation step)
+- `/esqueci-senha`
+- `/resetar-senha`
+- `/auth/google/callback`
+
+## Public Trust & Support Surface
+
+- `/ajuda`
+- `/termos`
+- `/privacidade`
+
+## Authenticated Product Surface
+
+- `/app` (state router/entry orchestration)
+- `/app/resumes` (dashboard/list + compose state)
+- `/app/resumes/new` (compose redirect flow)
+- `/app/resumes/[id]` (editor/review workspace)
+- `/app/account` (settings)
+- `/app/account/billing` (paywall/billing)
+
+## Shared System Surface
+
+- `src/app/layout.tsx` and `src/app/globals.css`
+- typography tokens and font loading strategy
+- core UI primitives in `src/components/ui/*`
+- shared feedback components (loading/error/success/toast)
+
+No phase can be marked complete without passing this coverage matrix.
+
+---
+
+# PHASE 8 - PUBLIC SURFACES ALIGNMENT (LANDING + AUTH + LEGAL + HELP)
+
+## Goal
+
+Align non-authenticated pages with the same premium design system while preserving conversion and clarity.
+
+## Tasks
+
+- Refactor landing page sections to the quiet premium visual language while keeping conversion hierarchy.
+- Standardize all auth screens (`/login`, `/cadastro`, `/esqueci-senha`, `/resetar-senha`, callback loading state) with consistent spacing, form rhythm, feedback states, and focus-visible behavior.
+- Refactor trust/support pages (`/ajuda`, `/termos`, `/privacidade`) to share the same typography, spacing, and readability system.
+- Normalize public headers/footers and their responsive behavior.
+- Ensure mobile behavior is intentionally designed across all public pages.
+
+## Agent Prompt - Phase 8
+
+```txt
+Refactor all Applin public-facing surfaces to match the premium dark-first system already defined for the product app.
+
+SCOPE (MANDATORY):
+- Landing page (/), including all landing sections and conversion CTAs.
+- Authentication pages (/login, /cadastro, /esqueci-senha, /resetar-senha, /auth/google/callback).
+- Trust and support pages (/ajuda, /termos, /privacidade).
+
+GOALS:
+- Keep conversion clarity and strong CTA hierarchy.
+- Remove visual noise and inconsistent component patterns.
+- Unify spacing, typography, and focus-visible accessibility states.
+- Keep legal/help pages highly readable and calm.
+
+Do not introduce flashy marketing styles. Use the same restrained premium language from the main app.
+```
