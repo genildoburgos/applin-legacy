@@ -28,6 +28,7 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
   const selectedTemplate = useCurriculosFlowStore((s) => s.selectedTemplate);
   const setDraftFields = useCurriculosFlowStore((s) => s.setDraftFields);
   const persistDraft = useCurriculosFlowStore((s) => s.persistDraft);
+  const hasUnsavedEdits = useCurriculosFlowStore((s) => Object.keys(s.inlineEdits).length > 0);
 
 
   const { isAutoSaving, lastSavedAt, handleApplyEdits } = useAutoSave();
@@ -89,7 +90,7 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
       }}
       onApplyEdits={handleApplyEdits}
       isSaving={isAutoSaving}
-      hasUnsavedEdits={false} // useAutoSave manages this internally via inlineEdits in store
+      hasUnsavedEdits={hasUnsavedEdits}
       isExporting={isPreparingExport}
       onExport={() => void handleExport()}
       lastSavedAt={lastSavedAt}

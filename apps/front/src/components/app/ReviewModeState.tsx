@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
 import PreviewActionBar from '@/components/curriculos/PreviewActionBar';
 import PaywallGuard from '@/components/curriculos/PaywallGuard';
-import EditResumeModal from '@/components/curriculos/EditResumeModal';
+import EditResumePanel from '@/components/curriculos/EditResumePanel';
 import ExportResumeModal from '@/components/curriculos/ExportResumeModal';
-import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/lib/analytics';
 
 interface ReviewModeStateProps {
@@ -57,68 +56,66 @@ export default function ReviewModeState({
   onRegenerate,
   openEditOnLoad = false,
 }: ReviewModeStateProps) {
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-
   useEffect(() => {
     if (!resumeId) return;
     trackEvent('botao_download_visualizado', { resumeId, origin: 'review_mode' });
   }, [resumeId]);
 
   useEffect(() => {
-    if (openEditOnLoad) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setIsEditModalOpen(true);
-    }
+    if (!openEditOnLoad) return;
+    const formRoot = document.getElementById('resume-editor-form');
+    formRoot?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [openEditOnLoad]);
 
+  const atsScoreRaw = (previewData?.atsScore as number | undefined) ?? null;
+  const atsScore = typeof atsScoreRaw === 'number' && Number.isFinite(atsScoreRaw) ? Math.round(atsScoreRaw) : null;
+
   return (
-    <div className="mx-auto max-w-[1600px] px-4 py-6 md:px-6 lg:px-8">
-      <div className="flex flex-col gap-8">
-        <main className="w-full space-y-6">
-          <div className="space-y-4">
+    <div className="mx-auto max-w-[1700px] px-3 py-3 sm:px-4 md:px-5 lg:px-6">
+      <div className="space-y-4">
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-card px-3 py-2">
+          <p className="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">Modo foco</p>
+          <p className="font-mono text-xs text-muted-foreground">
+            ATS {atsScore !== null ? `${atsScore}/100` : '--/100'}
+          </p>
+        </div>
+
+        <main className="space-y-4">
+          <div>
             <PreviewActionBar
               selectedTemplate={selectedTemplate}
               onTemplateChange={onTemplateChange}
-              onEdit={() => setIsEditModalOpen(true)}
               onExport={onExport}
+              onRegenerate={onRegenerate}
               isSaving={isSaving}
               hasUnsavedEdits={hasUnsavedEdits}
               lastSavedAt={lastSavedAt}
               onBackToList={onBackToList}
             />
+          </div>
 
-            <section className="rounded-xl border border-brand/20 bg-brand/5 p-4">
-              <h2 className="text-base font-semibold text-foreground">Seu currículo está pronto</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Compare com seu currículo antigo, revise as informações e personalize se quiser. Quando estiver ok, baixe o PDF para usar na candidatura.
-              </p>
-              <div className="mt-3">
-                <Button type="button" variant="brand" onClick={onExport} className="w-full sm:w-auto">
-                  Baixar currículo em PDF
-                </Button>
+          <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+            <div id="resume-editor-form" className="min-w-0 xl:sticky xl:top-4 xl:self-start">
+              <EditResumePanel
+                initialData={previewData || {}}
+                onSave={onApplyEdits}
+              />
+            </div>
+
+            <div className="min-w-0">
+              <div className="rounded-xl border border-border/70 bg-card p-2 sm:p-3">
+                <ResumePreviewCanvas
+                  resumeId={resumeId}
+                  resumeData={previewData}
+                  selectedTemplate={selectedTemplate}
+                  onEdit={() => undefined}
+                />
               </div>
-            </section>
-          </div>
-
-          <div className="lg:sticky lg:top-24">
-            <ResumePreviewCanvas
-              resumeId={resumeId}
-              resumeData={previewData}
-              selectedTemplate={selectedTemplate}
-              onEdit={() => setIsEditModalOpen(true)}
-            />
-          </div>
+            </div>
+          </section>
           <PaywallGuard />
-
         </main>
       </div>
-
-      <EditResumeModal
-        isOpen={isEditModalOpen}
-        onClose={() => setIsEditModalOpen(false)}
-        initialData={previewData || {}}
-        onSave={onApplyEdits}
-      />
 
       <ExportResumeModal
         open={exportModalOpen}

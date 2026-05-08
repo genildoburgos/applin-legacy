@@ -2,15 +2,15 @@
 
 import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Pencil, Layout, Download, CheckCircle2, RotateCw, ArrowLeft } from 'lucide-react';
+import { Layout, Download, CheckCircle2, RotateCw, ArrowLeft, RefreshCcw } from 'lucide-react';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { ALL_TEMPLATES } from './PaywallGuard';
 
 interface PreviewActionBarProps {
   selectedTemplate: string;
   onTemplateChange: (template: string) => void;
-  onEdit: () => void;
   onExport: () => void;
+  onRegenerate: () => void;
   isSaving: boolean;
   hasUnsavedEdits: boolean;
   lastSavedAt?: string | null;
@@ -20,8 +20,8 @@ interface PreviewActionBarProps {
 export default function PreviewActionBar({
   selectedTemplate,
   onTemplateChange,
-  onEdit,
   onExport,
+  onRegenerate,
   isSaving,
   hasUnsavedEdits,
   lastSavedAt,
@@ -94,9 +94,9 @@ export default function PreviewActionBar({
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <Button variant="outline" size="sm" onClick={onEdit} className="w-full gap-2 sm:w-auto">
-          <Pencil className="h-4 w-4" />
-          Editar currículo
+        <Button variant="outline" size="sm" onClick={onRegenerate} className="w-full gap-2 sm:w-auto">
+          <RefreshCcw className="h-4 w-4" />
+          Regenerar link
         </Button>
 
         <Button
