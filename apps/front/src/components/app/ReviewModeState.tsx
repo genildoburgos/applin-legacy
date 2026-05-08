@@ -108,7 +108,6 @@ export default function ReviewModeState({
                   resumeId={resumeId}
                   resumeData={previewData}
                   selectedTemplate={selectedTemplate}
-                  onEdit={() => undefined}
                 />
               </div>
             </div>

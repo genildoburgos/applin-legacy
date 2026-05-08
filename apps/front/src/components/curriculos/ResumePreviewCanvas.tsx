@@ -3,14 +3,13 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { ResumeData } from '@/types';
 import { Button } from '@/components/ui/button';
-import { Pencil, Loader2, AlertCircle, ZoomIn, ZoomOut } from 'lucide-react';
+import { Loader2, AlertCircle, ZoomIn, ZoomOut } from 'lucide-react';
 import { resumesService } from '@/services/resumes.service';
 
 interface ResumePreviewCanvasProps {
   resumeId: string | null;
   resumeData: ResumeData | null;
   selectedTemplate: string;
-  onEdit: () => void;
   hideEditOverlay?: boolean;
 }
 
@@ -18,7 +17,6 @@ export default function ResumePreviewCanvas({
   resumeId,
   resumeData,
   selectedTemplate,
-  onEdit,
 }: ResumePreviewCanvasProps) {
   const [previewHtml, setPreviewHtml] = useState('');
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
@@ -140,11 +138,27 @@ export default function ResumePreviewCanvas({
 
       <div className="relative flex min-h-[500px] w-full items-start justify-center overflow-auto p-4 py-8 md:p-8 lg:p-12">
         {isPreviewLoading && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/60 backdrop-blur-[2px]">
-            <Loader2 className="h-8 w-8 animate-spin text-brand" />
-            <p className="mt-4 text-xs font-bold uppercase tracking-widest text-muted-foreground">
-              Renderizando...
-            </p>
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/80 px-6 backdrop-blur-sm">
+            <div className="w-full max-w-[850px] overflow-hidden rounded-lg border border-border/60 bg-card/70 p-4 shadow-sm">
+              <div className="mb-4 flex items-center justify-between">
+                <div className="h-4 w-28 animate-pulse rounded bg-muted/70" />
+                <div className="h-4 w-16 animate-pulse rounded bg-muted/60" />
+              </div>
+              <div className="space-y-3">
+                <div className="h-3 w-11/12 animate-pulse rounded bg-muted/70" />
+                <div className="h-3 w-10/12 animate-pulse rounded bg-muted/60" />
+                <div className="h-3 w-8/12 animate-pulse rounded bg-muted/50" />
+                <div className="mt-5 grid grid-cols-2 gap-3">
+                  <div className="h-16 animate-pulse rounded bg-muted/60" />
+                  <div className="h-16 animate-pulse rounded bg-muted/50" />
+                </div>
+                <div className="h-28 animate-pulse rounded bg-muted/55" />
+              </div>
+            </div>
+            <div className="mt-5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin text-brand" />
+              Preparando preview premium do PDF...
+            </div>
           </div>
         )}
 

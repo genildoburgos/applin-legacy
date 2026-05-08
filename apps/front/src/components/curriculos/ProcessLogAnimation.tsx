@@ -31,6 +31,12 @@ const STEPS = [
 
 export default function ProcessLogAnimation({ state }: ProcessLogAnimationProps) {
   const [currentStep, setCurrentStep] = useState(0);
+  const statusMessage =
+    state === 'ANALYZING'
+      ? 'Analisando contexto da vaga e dados do curriculo'
+      : state === 'RENDERING'
+        ? 'Consolidando versao final para revisao'
+        : 'Sua versao otimizada esta chegando';
 
   useEffect(() => {
     if (state === 'ERROR' || state === 'SUCCESS') return;
@@ -121,7 +127,7 @@ export default function ProcessLogAnimation({ state }: ProcessLogAnimationProps)
            <div className="h-1 w-1 rounded-full bg-brand animate-bounce" />
         </div>
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
-          Sua versão otimizada está chegando
+          {statusMessage}
         </p>
       </div>
     </div>
