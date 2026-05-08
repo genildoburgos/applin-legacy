@@ -17,6 +17,9 @@ export function useResumeExport(resumeId: string | null) {
   const fetchCredits = useAuthStore((s) => s.fetchCredits);
   const selectedTemplate = useCurriculosFlowStore((s) => s.selectedTemplate);
   const previewData = useCurriculosFlowStore((s) => s.previewData);
+  const inlineEdits = useCurriculosFlowStore((s) => s.inlineEdits);
+  const setDraftFields = useCurriculosFlowStore((s) => s.setDraftFields);
+  const persistDraft = useCurriculosFlowStore((s) => s.persistDraft);
   const setError = useCurriculosFlowStore((s) => s.setError);
 
   useEffect(() => {
@@ -32,6 +35,16 @@ export function useResumeExport(resumeId: string | null) {
       setIsPreparingExport(true);
       await fetchCredits();
       const exportTemplate = resolveExportTemplate(selectedTemplate);
+      if (Object.keys(inlineEdits).length > 0) {
+        const updated = await resumesService.updateResume(resumeId, {
+          data: previewData,
+        });
+        setDraftFields({
+          previewData: (updated.data ?? updated.resumeData ?? previewData) as Record<string, unknown>,
+          inlineEdits: {},
+        });
+        persistDraft();
+      }
 
       await resumesService.generatePdf(resumeId, { templateId: exportTemplate });
       const [download, share] = await Promise.all([
