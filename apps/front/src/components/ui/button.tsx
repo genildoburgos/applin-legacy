@@ -10,9 +10,9 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-[image:var(--gradient-brand)] text-primary-foreground shadow-[var(--glow-brand)] hover:translate-y-[-1px] hover:brightness-110",
+          "bg-primary text-primary-foreground hover:bg-primary/90 hover:translate-y-[-1px]",
         brand:
-          "bg-[image:var(--gradient-brand)] text-primary-foreground shadow-[var(--glow-brand)] hover:translate-y-[-1px] hover:brightness-110",
+          "bg-primary text-primary-foreground hover:bg-primary/90 hover:translate-y-[-1px]",
         outline:
           "border-border bg-card/70 text-text-primary shadow-(--shadow-soft) hover:border-primary/45 hover:bg-primary/12 hover:text-text-primary aria-expanded:bg-primary/12 aria-expanded:text-text-primary",
         secondary:

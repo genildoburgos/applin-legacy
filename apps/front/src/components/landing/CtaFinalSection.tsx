@@ -15,8 +15,8 @@ export default function CtaFinalSection() {
           transition={{ duration: 0.6, ease: "easeOut" }}
           className="surface-glass relative overflow-hidden rounded-2xl border border-border p-8 md:px-12 md:py-16"
         >
-          <div className="absolute -right-12 -top-12 h-56 w-56 rounded-full bg-primary/20 blur-3xl" />
-          <div className="absolute -bottom-16 left-16 h-56 w-56 rounded-full bg-accent-cyan/14 blur-3xl" />
+          <div className="absolute -right-12 -top-12 h-56 w-56 rounded-full bg-primary/5 blur-2xl" />
+          <div className="absolute -bottom-16 left-16 h-56 w-56 rounded-full bg-accent-cyan/5 blur-2xl" />
           <div className="relative z-10 flex flex-col items-center justify-between gap-8 text-center md:flex-row md:text-left">
             <div className="shrink-0">
               <div className="relative rounded-xl border border-border/85 bg-elevated/45 p-4 shadow-(--shadow-soft)">
@@ -43,7 +43,7 @@ export default function CtaFinalSection() {
                 asChild
                 variant="brand"
                 size="lg"
-                className="glow-brand h-12 w-full rounded-xl px-8 text-base font-semibold md:w-auto"
+                className="h-12 w-full rounded-xl px-8 text-base font-semibold md:w-auto"
               >
                 <Link href="/cadastro">Adaptar meu currículo agora</Link>
               </Button>

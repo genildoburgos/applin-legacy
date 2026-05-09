@@ -41,8 +41,8 @@ export default function BeforeAfterComparison() {
               </li>
             </ul>
           </div>
-          <div className="relative h-full overflow-hidden rounded-2xl border border-primary/45 bg-[image:var(--gradient-surface)] p-8 text-left shadow-[var(--glow-brand)]">
-            <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-accent-cyan/24 blur-2xl" />
+          <div className="relative h-full overflow-hidden rounded-2xl border border-primary/30 bg-card p-8 text-left">
+            <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-accent-cyan/10 blur-xl" />
             <div className="relative z-10">
               <div className="mb-8 text-xs font-bold tracking-widest text-primary uppercase">
                 DEPOIS - Adaptado para a vaga

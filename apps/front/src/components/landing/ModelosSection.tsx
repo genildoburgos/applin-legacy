@@ -83,7 +83,7 @@ export default function ModelosSection() {
               className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-card transition-all duration-300 ${modelo.isElite ? "border-primary/45 shadow-[var(--shadow-interactive)]" : "border-border hover:border-primary/45 hover:shadow-(--shadow-soft)"}`}
             >
               {modelo.isRecommended && (
-                <div className="absolute top-0 left-1/2 z-10 w-max -translate-x-1/2 rounded-b-md bg-[image:var(--gradient-brand)] px-3 py-1 text-[9px] font-bold tracking-widest text-primary-foreground uppercase shadow-[var(--glow-brand)]">
+                <div className="absolute top-0 left-1/2 z-10 w-max -translate-x-1/2 rounded-b-md bg-primary px-3 py-1 text-[9px] font-bold tracking-widest text-primary-foreground uppercase">
                   Mais usado
                 </div>
               )}
@@ -99,7 +99,7 @@ export default function ModelosSection() {
                   quality={90}
                 />
                 <div className="absolute inset-0 z-20 flex items-center justify-center bg-background/74 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover:opacity-100">
-                  <span className="translate-y-4 transform rounded-xl bg-[image:var(--gradient-brand)] px-4 py-2 text-[10px] font-bold tracking-widest text-primary-foreground uppercase shadow-[var(--glow-brand)] transition-transform duration-300 group-hover:translate-y-0">
+                  <span className="translate-y-4 transform rounded-xl bg-primary px-4 py-2 text-[10px] font-bold tracking-widest text-primary-foreground uppercase transition-transform duration-300 group-hover:translate-y-0">
                     Usar este modelo
                   </span>
                 </div>
