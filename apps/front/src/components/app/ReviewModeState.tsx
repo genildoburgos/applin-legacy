@@ -7,7 +7,6 @@ import PaywallGuard from '@/components/curriculos/PaywallGuard';
 import EditResumePanel from '@/components/curriculos/EditResumePanel';
 import ExportResumeModal from '@/components/curriculos/ExportResumeModal';
 import { trackEvent } from '@/lib/analytics';
-import { cn } from '@/lib/utils';
 
 interface ReviewModeStateProps {
   resumeId: string | null;
@@ -70,26 +69,11 @@ export default function ReviewModeState({
     formRoot?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [openEditOnLoad]);
 
-  const atsScoreRaw = (previewData?.atsScore as number | undefined) ?? null;
-  const atsScore = typeof atsScoreRaw === 'number' && Number.isFinite(atsScoreRaw) ? Math.round(atsScoreRaw) : null;
-
   return (
     <div className="mx-auto max-w-[1700px] px-3 py-3 sm:px-4 md:px-5 lg:px-6">
       <div className="space-y-4">
         <div className="flex items-center justify-between border-b border-border/60 pb-3">
-          <div className="flex items-center gap-4">
-             <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground/50">Editor</span>
-             <div className="h-3 w-px bg-border" />
-             <div className="flex items-center gap-2">
-                <span className="text-xs font-medium text-muted-foreground">Otimização ATS</span>
-                <span className={cn(
-                  "text-xs font-bold font-mono",
-                  atsScore && atsScore > 80 ? "text-emerald-500" : "text-brand"
-                )}>
-                  {atsScore !== null ? `${atsScore}%` : '--%'}
-                </span>
-             </div>
-          </div>
+          <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground/50">Editor</span>
         </div>
 
         <main className="space-y-4">
