@@ -101,8 +101,8 @@ export default function ExportResumeModal({
               </div>
             ) : isExpired ? (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-background/90 p-6 text-center">
-                <div className="rounded-full bg-amber-500/10 p-3">
-                  <RefreshCw className="h-5 w-5 text-amber-500" />
+                <div className="rounded-full bg-brand/12 p-3">
+                  <RefreshCw className="h-5 w-5 text-brand" />
                 </div>
                 <div className="space-y-1">
                   <p className="text-sm font-semibold text-foreground">Link expirado</p>
@@ -201,9 +201,9 @@ export default function ExportResumeModal({
             </button>
           </div>
 
-          <div className="flex items-center gap-2 rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2.5">
-            <div className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
-            <p className="text-xs font-semibold text-amber-700">
+          <div className="flex items-center gap-2 rounded-lg border border-brand/25 bg-brand/10 px-3 py-2.5">
+            <div className="h-2 w-2 rounded-full bg-brand animate-pulse" />
+            <p className="text-xs font-semibold text-brand">
               Link de download válido por 15 minutos.
             </p>
           </div>

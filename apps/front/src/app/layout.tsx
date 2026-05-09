@@ -68,7 +68,7 @@ export default function RootLayout({
           {themeInitializationScript}
         </Script>
       </head>
-      <body className="min-h-full flex flex-col">
+      <body className="relative flex min-h-full flex-col selection:bg-primary/35 selection:text-foreground">
         <ThemeProvider>
           <TooltipProvider>
             {children}

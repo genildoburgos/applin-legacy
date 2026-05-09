@@ -4,10 +4,9 @@ import { Logo } from "@/components/brand/Logo";
 
 export default function Footer() {
     return (
-        <footer className="border-t border-border/60 bg-background pb-12 pt-16 text-muted-foreground">
+        <footer className="border-t border-border/80 bg-background/70 pb-12 pt-16 text-muted-foreground backdrop-blur-sm">
             <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-5 lg:gap-8">
-
                     <div className="flex flex-col space-y-6 lg:col-span-2">
                         <div className="flex items-center gap-2">
                             <Logo variant="applin" className="h-10 w-auto text-foreground" />
@@ -16,7 +15,7 @@ export default function Footer() {
                             O Applin transforma o currículo que você já tem em versões mais claras, organizadas e adaptadas para vagas específicas.
                         </p>
 
-                        <div className="pt-4 text-xs font-medium tracking-wide">
+                        <div className="pt-4 text-xs font-medium tracking-wide text-muted-foreground/80">
                             © 2026 Applin Intelligence. Todos os direitos reservados.
                         </div>
                     </div>
@@ -24,8 +23,8 @@ export default function Footer() {
                     <div className="flex flex-col space-y-5">
                         <h3 className="text-xs font-semibold uppercase tracking-widest text-foreground">Produto</h3>
                         <ul className="space-y-3.5 text-sm">
-                            <li><Link href="/login" className="transition-colors duration-300 hover:text-foreground">Login</Link></li>
-                            <li><Link href="/cadastro" className="transition-colors duration-300 hover:text-foreground">Criar Conta</Link></li>
+                            <li><Link href="/login" className="transition-colors duration-300 hover:text-primary">Login</Link></li>
+                            <li><Link href="/cadastro" className="transition-colors duration-300 hover:text-primary">Criar Conta</Link></li>
                         </ul>
                     </div>
 
@@ -33,12 +32,12 @@ export default function Footer() {
                         <h3 className="text-xs font-semibold uppercase tracking-widest text-foreground">Suporte</h3>
                         <ul className="space-y-3.5 text-sm">
                             <li>
-                                <a href="mailto:suporte@applin.com.br" className="transition-colors duration-300 hover:text-foreground">
+                                <a href="mailto:suporte@applin.com.br" className="transition-colors duration-300 hover:text-primary">
                                     E-mail de Suporte
                                 </a>
                             </li>
                             <li>
-                                <Link href="/ajuda" className="transition-colors duration-300 hover:text-foreground">
+                                <Link href="/ajuda" className="transition-colors duration-300 hover:text-primary">
                                     Central de Ajuda
                                 </Link>
                             </li>
@@ -48,11 +47,10 @@ export default function Footer() {
                     <div className="flex flex-col space-y-5">
                         <h3 className="text-xs font-semibold uppercase tracking-widest text-foreground">Legal</h3>
                         <ul className="space-y-3.5 text-sm">
-                            <li><Link href="/termos" className="transition-colors duration-300 hover:text-foreground">Termos de Uso</Link></li>
-                            <li><Link href="/privacidade" className="transition-colors duration-300 hover:text-foreground">Política de Privacidade</Link></li>
+                            <li><Link href="/termos" className="transition-colors duration-300 hover:text-primary">Termos de Uso</Link></li>
+                            <li><Link href="/privacidade" className="transition-colors duration-300 hover:text-primary">Política de Privacidade</Link></li>
                         </ul>
                     </div>
-
                 </div>
             </div>
         </footer>

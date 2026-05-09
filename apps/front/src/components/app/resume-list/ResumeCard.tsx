@@ -235,22 +235,11 @@ export function ResumeCard({
       </CardContent>
 
       <CardFooter className="border-t border-border bg-transparent pt-3 pb-3">
-        <div className="flex w-full items-center justify-between gap-2">
+        <div className="flex w-full items-center">
           <div className="flex items-center text-[10px] font-medium text-muted-foreground/60">
             <Clock size={12} className="mr-1.5 opacity-50" />
             {getRelativeTime(resume.updatedAt || resume.createdAt)}
           </div>
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            className="h-7 rounded-md px-3 text-[11px] font-bold uppercase tracking-wider hover:bg-brand/10 hover:text-brand" 
-            onClick={(event) => {
-              event.stopPropagation();
-              openResume();
-            }}
-          >
-            Abrir
-          </Button>
         </div>
       </CardFooter>
     </Card>

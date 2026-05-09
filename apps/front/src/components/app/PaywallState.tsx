@@ -248,12 +248,12 @@ export function PaywallState() {
       </div>
 
       {shouldShowProcessing && (
-        <div className="flex flex-col items-start justify-between gap-4 rounded-xl border border-yellow-500/20 bg-yellow-500/10 p-4 md:flex-row md:items-center">
+        <div className="flex flex-col items-start justify-between gap-4 rounded-xl border border-brand/20 bg-brand/10 p-4 md:flex-row md:items-center">
           <div className="flex items-start gap-3">
-            <Clock className="mt-0.5 h-5 w-5 shrink-0 text-yellow-600" />
+            <Clock className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
             <div>
-              <h4 className="font-semibold text-yellow-800 dark:text-yellow-500">Pagamento em processamento</h4>
-              <p className="mt-1 text-sm text-yellow-700/80 dark:text-yellow-500/80">
+              <h4 className="font-semibold text-foreground">Pagamento em processamento</h4>
+              <p className="mt-1 text-sm text-muted-foreground">
                 {hasTimeout
                   ? 'A confirmacao automatica excedeu o tempo esperado. Voce pode atualizar manualmente os creditos.'
                   : paymentStatus === 'success'
