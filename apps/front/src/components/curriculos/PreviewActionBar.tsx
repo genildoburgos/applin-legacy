@@ -95,7 +95,7 @@ export default function PreviewActionBar({
             </span>
           ) : (
             <span className="text-emerald-500/80">
-              Salvo {formattedLastSaved && `as ${formattedLastSaved}`}
+              {formattedLastSaved ? `Salvo às ${formattedLastSaved}` : 'Tudo salvo'}
             </span>
           )}
         </div>
