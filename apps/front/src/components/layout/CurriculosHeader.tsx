@@ -2,12 +2,21 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Menu, X } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/Logo";
+import { useTheme } from '@/components/providers/ThemeProvider';
+import { THEME_PRESET } from '@/lib/theme';
 
 export default function CurriculosHeader() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const { theme, setTheme } = useTheme();
+    const isDark = theme === THEME_PRESET.OBSIDIAN;
+    const ThemeIcon = isDark ? Moon : Sun;
+
+    const toggleTheme = () => {
+        setTheme(isDark ? THEME_PRESET.LIGHT : THEME_PRESET.OBSIDIAN);
+    };
 
     useEffect(() => {
         if (mobileMenuOpen) {
@@ -38,6 +47,16 @@ export default function CurriculosHeader() {
                     </div>
 
                     <div className="hidden md:flex items-center gap-3">
+                        <button
+                            type="button"
+                            onClick={toggleTheme}
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border/70 bg-surface/70 text-muted-foreground transition-colors hover:bg-surface-hover/55 hover:text-foreground"
+                            aria-label={isDark ? "Ativar tema claro" : "Ativar tema escuro"}
+                            title={isDark ? "Tema claro" : "Tema escuro"}
+                        >
+                            <ThemeIcon className="h-4 w-4" />
+                        </button>
+
                         {isMockAuth ? (
                             <div className="flex items-center gap-4 mr-2 pr-4 border-r border-border/45">
                                 <Link href="/app" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
@@ -85,6 +104,15 @@ export default function CurriculosHeader() {
             >
                 <div className="flex flex-col h-full">
                     <div className="mt-auto pb-10 flex flex-col gap-4">
+                        <button
+                            type="button"
+                            onClick={toggleTheme}
+                            className="inline-flex items-center gap-2 border-b border-border/60 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                        >
+                            <ThemeIcon className="h-4 w-4" />
+                            {isDark ? 'Tema claro' : 'Tema escuro'}
+                        </button>
+
                         <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-1">Minha Conta</p>
 
                         {isMockAuth ? (

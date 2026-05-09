@@ -45,34 +45,11 @@ function getInitialThemePreference(): ThemePreference {
   }
 }
 
-function getInitialSystemPreference(): boolean {
-  if (typeof window === "undefined") {
-    return true;
-  }
-
-  return window.matchMedia("(prefers-color-scheme: dark)").matches;
-}
-
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemePreference>(
     getInitialThemePreference
   );
-  const [prefersDark, setPrefersDark] = useState<boolean>(
-    getInitialSystemPreference
-  );
-  const resolvedTheme = useMemo(
-    () => resolveTheme(theme, prefersDark),
-    [prefersDark, theme]
-  );
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleChange = (event: MediaQueryListEvent) =>
-      setPrefersDark(event.matches);
-
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
-  }, []);
+  const resolvedTheme = useMemo(() => resolveTheme(theme), [theme]);
 
   useEffect(() => {
     applyResolvedTheme(resolvedTheme);

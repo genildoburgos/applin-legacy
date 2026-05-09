@@ -97,8 +97,9 @@ export default function DashboardLayout({
 
   return (
     <div className="relative flex min-h-dvh bg-background">
-      <div className="pointer-events-none fixed left-[-8rem] top-[20%] z-0 h-80 w-80 rounded-full bg-primary/14 blur-[120px]" />
-      <div className="pointer-events-none fixed right-[-7rem] top-[8%] z-0 h-80 w-80 rounded-full bg-accent-cyan/12 blur-[120px]" />
+      <div className="pointer-events-none fixed left-[-8rem] top-[18%] z-0 h-80 w-80 rounded-full bg-primary/10 blur-[120px] dark:bg-primary/22" />
+      <div className="pointer-events-none fixed right-[-7rem] top-[8%] z-0 h-80 w-80 rounded-full bg-accent-cyan/10 blur-[120px] dark:bg-accent-cyan/18" />
+      <div className="pointer-events-none fixed bottom-[-9rem] right-[22%] z-0 h-72 w-72 rounded-full bg-accent/8 blur-[130px] dark:bg-accent/14" />
       <Suspense fallback={null}>
         <CheckoutHandler />
       </Suspense>

@@ -25,27 +25,24 @@ const themeInitializationScript = `
 (() => {
   const STORAGE_KEY = '${THEME_STORAGE_KEY}';
   const DEFAULT_THEME = '${DEFAULT_THEME}';
+  const DARK_THEME = '${THEME_PRESET.OBSIDIAN}';
+  const LIGHT_THEME = '${THEME_PRESET.LIGHT}';
   const root = document.documentElement;
   const isValidTheme = (theme) =>
-    theme === '${THEME_PRESET.OBSIDIAN}' ||
-    theme === '${THEME_PRESET.LIGHT}' ||
-    theme === '${THEME_PRESET.SYSTEM}';
+    theme === DARK_THEME ||
+    theme === LIGHT_THEME;
 
   try {
     const savedTheme = window.localStorage.getItem(STORAGE_KEY);
-    const preference = isValidTheme(savedTheme) ? savedTheme : DEFAULT_THEME;
-    const resolvedTheme =
-      preference === '${THEME_PRESET.SYSTEM}'
-        ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? '${THEME_PRESET.OBSIDIAN}' : '${THEME_PRESET.LIGHT}')
-        : preference;
+    const resolvedTheme = isValidTheme(savedTheme) ? savedTheme : DEFAULT_THEME;
 
     root.setAttribute('data-theme', resolvedTheme);
-    root.classList.toggle('dark', resolvedTheme === '${THEME_PRESET.OBSIDIAN}');
-    root.style.colorScheme = resolvedTheme === '${THEME_PRESET.OBSIDIAN}' ? 'dark' : 'light';
+    root.classList.toggle('dark', resolvedTheme === DARK_THEME);
+    root.style.colorScheme = resolvedTheme === DARK_THEME ? 'dark' : 'light';
   } catch {
     root.setAttribute('data-theme', DEFAULT_THEME);
-    root.classList.add('dark');
-    root.style.colorScheme = 'dark';
+    root.classList.toggle('dark', DEFAULT_THEME === DARK_THEME);
+    root.style.colorScheme = DEFAULT_THEME === DARK_THEME ? 'dark' : 'light';
   }
 })();
 `;
@@ -60,7 +57,7 @@ export default function RootLayout({
       lang="pt-BR"
       suppressHydrationWarning
       data-theme={DEFAULT_THEME}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="relative flex min-h-full flex-col selection:bg-primary/35 selection:text-foreground">
         <script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LogOut, Monitor, Moon, Sun, Wallet } from 'lucide-react';
+import { LogOut, Moon, Sun, Wallet } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { usePolling } from '@/hooks/usePolling';
 import { Button } from '@/components/ui/button';
@@ -22,18 +22,13 @@ export function AppHeader() {
   const billingHref = isSettingsRoute
     ? '/app/account?tab=billing'
     : '/app/account?tab=billing&confirmPlans=1&plansSource=header_credits';
-  const ThemeIcon = theme === THEME_PRESET.OBSIDIAN ? Moon : theme === THEME_PRESET.LIGHT ? Sun : Monitor;
-  const themeLabel = theme === THEME_PRESET.OBSIDIAN ? 'Obsidian' : theme === THEME_PRESET.LIGHT ? 'Claro' : 'Sistema';
+  const ThemeIcon = theme === THEME_PRESET.OBSIDIAN ? Moon : Sun;
+  const themeLabel = theme === THEME_PRESET.OBSIDIAN ? 'Obsidian' : 'Claro';
 
   const cycleTheme = () => {
-    const sequence: ThemePreference[] = [
-      THEME_PRESET.OBSIDIAN,
-      THEME_PRESET.LIGHT,
-      THEME_PRESET.SYSTEM,
-    ];
-    const currentIndex = sequence.indexOf(theme);
-    const nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % sequence.length;
-    setTheme(sequence[nextIndex]);
+    const nextTheme: ThemePreference =
+      theme === THEME_PRESET.OBSIDIAN ? THEME_PRESET.LIGHT : THEME_PRESET.OBSIDIAN;
+    setTheme(nextTheme);
   };
 
   usePolling(

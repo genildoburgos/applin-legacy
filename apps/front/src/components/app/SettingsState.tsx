@@ -124,12 +124,6 @@ export function SettingsState() {
       description: 'Interface clara para ambientes com muita iluminação.',
       icon: Sun,
     },
-    {
-      id: THEME_PRESET.SYSTEM,
-      title: 'Sistema',
-      description: 'Segue automaticamente a preferência do sistema.',
-      icon: Monitor,
-    },
   ];
 
   return (
@@ -378,7 +372,7 @@ export function SettingsState() {
             </AccordionTrigger>
             <AccordionContent className="border-t border-border/40 px-5 pt-5 pb-5">
               <div className="space-y-4">
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {themeOptions.map((option) => {
                     const isSelected = theme === option.id;
                     const Icon = option.icon;
@@ -407,7 +401,6 @@ export function SettingsState() {
                 </div>
                 <p className="text-xs text-muted-foreground">
                   Tema ativo: <span className="font-medium text-text-primary">{resolvedTheme === THEME_PRESET.OBSIDIAN ? 'Obsidian (Escuro)' : 'Claro'}</span>
-                  {theme === THEME_PRESET.SYSTEM ? ' (seguindo o sistema)' : ''}
                 </p>
               </div>
             </AccordionContent>
