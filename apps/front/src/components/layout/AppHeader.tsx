@@ -96,10 +96,10 @@ export function AppHeader() {
           <Button asChild variant="ghost" size="sm" className="h-8 gap-2 rounded-md px-2 hover:bg-surface-hover/55">
             <Link href="/app/account">
               <div className="flex h-5 w-5 items-center justify-center rounded bg-primary/20 text-[9px] font-bold text-primary">
-                {getInitials(user?.name, user?.email)}
+                {getInitials(user?.nome, user?.email)}
               </div>
               <span className="hidden text-[11px] font-semibold text-muted-foreground sm:inline-block">
-                {user?.name ? user.name.split(' ')[0] : 'Conta'}
+                {user?.nome ? user.nome.split(' ')[0] : 'Conta'}
               </span>
             </Link>
           </Button>

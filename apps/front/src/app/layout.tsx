@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Script from "next/script";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ToastContainer } from "@/components/shared/ToastContainer";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
@@ -63,12 +62,8 @@ export default function RootLayout({
       data-theme={DEFAULT_THEME}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
     >
-      <head>
-        <Script id="theme-init" strategy="beforeInteractive">
-          {themeInitializationScript}
-        </Script>
-      </head>
       <body className="relative flex min-h-full flex-col selection:bg-primary/35 selection:text-foreground">
+        <script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
         <ThemeProvider>
           <TooltipProvider>
             {children}
