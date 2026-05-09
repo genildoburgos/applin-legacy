@@ -250,10 +250,9 @@ export function ResumeCard({
             {getRelativeTime(resume.updatedAt || resume.createdAt)}
           </div>
           {isExported && (
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              className="h-7 w-7 rounded-md text-muted-foreground transition-colors hover:text-brand"
+            <button
+              type="button"
+              className="flex items-center gap-1.5 rounded-md bg-brand/8 px-2.5 py-1 text-[10px] font-semibold text-brand transition-colors hover:bg-brand/15"
               onClick={(event) => {
                 event.stopPropagation();
                 onDownload(resume.id);
@@ -261,8 +260,9 @@ export function ResumeCard({
               aria-label="Baixar PDF"
               title="Baixar PDF"
             >
-              <Download size={14} />
-            </Button>
+              <Download size={12} />
+              Baixar PDF
+            </button>
           )}
         </div>
       </CardFooter>
