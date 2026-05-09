@@ -235,11 +235,26 @@ export function ResumeCard({
       </CardContent>
 
       <CardFooter className="border-t border-border bg-transparent pt-3 pb-3">
-        <div className="flex w-full items-center">
+        <div className="flex w-full items-center justify-between">
           <div className="flex items-center text-[10px] font-medium text-muted-foreground/60">
             <Clock size={12} className="mr-1.5 opacity-50" />
             {getRelativeTime(resume.updatedAt || resume.createdAt)}
           </div>
+          {isExported && (
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              className="h-7 w-7 rounded-md text-muted-foreground transition-colors hover:text-brand"
+              onClick={(event) => {
+                event.stopPropagation();
+                onDownload(resume.id);
+              }}
+              aria-label="Baixar PDF"
+              title="Baixar PDF"
+            >
+              <Download size={14} />
+            </Button>
+          )}
         </div>
       </CardFooter>
     </Card>
