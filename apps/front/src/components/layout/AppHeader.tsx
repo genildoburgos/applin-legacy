@@ -1,14 +1,12 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CircleUserRound, HelpCircle, LogOut, Monitor, Moon, Sun, Wallet } from 'lucide-react';
+import { CircleUserRound, LogOut, Monitor, Moon, Sun, Wallet } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { usePolling } from '@/hooks/usePolling';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/brand/Logo';
-import { HelpModal } from '@/components/app/HelpModal';
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { THEME_PRESET, type ThemePreference } from '@/lib/theme';
 
@@ -19,7 +17,6 @@ export function AppHeader() {
   const logout = useAuthStore((s) => s.logout);
   const { theme, setTheme } = useTheme();
   const pathname = usePathname();
-  const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
   const isFocusModeRoute = pathname.startsWith('/app/resumes/') && !pathname.endsWith('/new');
   const ThemeIcon = theme === THEME_PRESET.OBSIDIAN ? Moon : theme === THEME_PRESET.LIGHT ? Sun : Monitor;
   const themeLabel = theme === THEME_PRESET.OBSIDIAN ? 'Obsidian' : theme === THEME_PRESET.LIGHT ? 'Claro' : 'Sistema';
@@ -64,17 +61,7 @@ export function AppHeader() {
             <ThemeIcon size={14} className="mr-2" />
             Tema
           </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-8 rounded-md px-3 text-[11px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-surface-hover/55 hover:text-foreground"
-            onClick={() => setIsHelpModalOpen(true)}
-          >
-            <HelpCircle size={14} className="mr-2" />
-            Ajuda
-          </Button>
         </div>
-        <HelpModal open={isHelpModalOpen} onClose={() => setIsHelpModalOpen(false)} />
       </header>
     );
   }
@@ -96,33 +83,20 @@ export function AppHeader() {
             <span>{credits} {credits === 1 ? 'credito' : 'creditos'}</span>
           </Link>
 
-          <Button asChild variant="ghost" size="sm" className="h-8 rounded-md px-3 text-[11px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-surface-hover/55 hover:text-foreground">
+          <Button asChild variant="ghost" size="sm" className="h-8 rounded-md px-2.5 text-[11px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-surface-hover/55 hover:text-foreground">
             <Link href="/app/account">
-              <CircleUserRound size={15} className="mr-2 opacity-60" />
-              <span className="hidden md:inline">{user?.nome?.split(' ')[0] || 'Conta'}</span>
-              <span className="md:hidden">Conta</span>
+              <CircleUserRound size={15} className="opacity-70" />
             </Link>
-          </Button>
-
-          <Button
-            variant="ghost"
-            size="sm"
-            className="hidden h-8 rounded-md px-3 text-[11px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-surface-hover/55 hover:text-foreground md:inline-flex"
-            onClick={cycleTheme}
-            aria-label={`Alternar tema. Tema atual: ${themeLabel}`}
-          >
-            <ThemeIcon size={15} className="mr-2 opacity-60" />
-            Tema
           </Button>
 
           <Button
             variant="ghost"
             size="icon-sm"
             className="h-8 w-8 rounded-md text-muted-foreground hover:bg-surface-hover/55 hover:text-foreground"
-            onClick={() => setIsHelpModalOpen(true)}
-            aria-label="Ajuda"
+            onClick={cycleTheme}
+            aria-label={`Alternar tema. Tema atual: ${themeLabel}`}
           >
-            <HelpCircle size={15} className="opacity-60" />
+            <ThemeIcon size={15} className="opacity-70" />
           </Button>
 
           <Button
@@ -132,12 +106,10 @@ export function AppHeader() {
             onClick={() => logout()}
             aria-label="Sair"
           >
-            <LogOut size={15} className="opacity-60" />
+            <LogOut size={15} className="opacity-70" />
           </Button>
         </div>
       </div>
-
-      <HelpModal open={isHelpModalOpen} onClose={() => setIsHelpModalOpen(false)} />
     </header>
   );
 }
