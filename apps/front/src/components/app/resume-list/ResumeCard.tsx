@@ -243,7 +243,7 @@ export function ResumeCard({
         </div>
       </CardContent>
 
-      <CardFooter className="border-t border-border bg-transparent pt-3 pb-3">
+      <CardFooter className="border-t-0 bg-transparent pt-3 pb-3">
         <div className="flex w-full items-center justify-between">
           <div className="flex items-center text-[10px] font-medium text-muted-foreground/60">
             <Clock size={12} className="mr-1.5 opacity-50" />
