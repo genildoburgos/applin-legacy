@@ -60,7 +60,8 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
     handleExport,
     handleDownload,
     handleCopyLink,
-    handlePrepareExportLink
+    handlePrepareExportLink,
+    autoDownloadTriggered,
   } = useResumeExport(id);
 
   useEffect(() => {
@@ -146,6 +147,7 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
         shareUrl={shareUrl}
         exportExpiresAt={exportExpiresAt}
         isCopyingLink={isCopyingLink}
+        autoDownloadTriggered={autoDownloadTriggered}
         onDownload={handleDownload}
         onCopyLink={() => void handleCopyLink()}
         onRegenerate={() => void handlePrepareExportLink()}

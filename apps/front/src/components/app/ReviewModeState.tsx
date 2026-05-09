@@ -28,6 +28,7 @@ interface ReviewModeStateProps {
   shareUrl: string | null;
   exportExpiresAt: string | null;
   isCopyingLink: boolean;
+  autoDownloadTriggered?: boolean;
   onDownload: () => void;
   onCopyLink: () => void;
   onRegenerate: () => void;
@@ -53,6 +54,7 @@ export default function ReviewModeState({
   shareUrl,
   exportExpiresAt,
   isCopyingLink,
+  autoDownloadTriggered = false,
   onDownload,
   onCopyLink,
   onRegenerate,
@@ -120,6 +122,7 @@ export default function ReviewModeState({
         expiresAt={exportExpiresAt}
         isPreparing={isExporting}
         isCopying={isCopyingLink}
+        autoDownloadTriggered={autoDownloadTriggered}
         onCopyLink={onCopyLink}
         onDownload={onDownload}
         onRegenerate={onRegenerate}

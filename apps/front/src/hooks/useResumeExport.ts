@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { resumesService } from '@/services/resumes.service';
 import { trackEvent } from '@/lib/analytics';
@@ -13,6 +13,8 @@ export function useResumeExport(resumeId: string | null) {
   const [exportExpiresAt, setExportExpiresAt] = useState<string | null>(null);
   const [isPreparingExport, setIsPreparingExport] = useState(false);
   const [isCopyingLink, setIsCopyingLink] = useState(false);
+  const [autoDownloadTriggered, setAutoDownloadTriggered] = useState(false);
+  const shouldAutoDownloadRef = useRef(false);
 
   const fetchCredits = useAuthStore((s) => s.fetchCredits);
   const selectedTemplate = useCurriculosFlowStore((s) => s.selectedTemplate);
@@ -61,6 +63,26 @@ export function useResumeExport(resumeId: string | null) {
       });
       const expiresAt = new Date(Date.now() + 900000).toISOString();
       setExportExpiresAt(expiresAt);
+
+      // Auto-download: trigger download immediately when PDF is ready
+      if (shouldAutoDownloadRef.current && download.url) {
+        shouldAutoDownloadRef.current = false;
+        setAutoDownloadTriggered(true);
+        try {
+          const link = document.createElement('a');
+          link.href = download.url;
+          link.setAttribute('download', '');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          trackEvent('auto_download_concluido', {
+            resumeId,
+            stage: 'auto_download_pos_geracao',
+          });
+        } catch {
+          trackEvent('auto_download_falhou', { resumeId });
+        }
+      }
       
       void fetchCredits();
     } catch (error: unknown) {
@@ -79,14 +101,16 @@ export function useResumeExport(resumeId: string | null) {
 
   const handleExport = async () => {
     setExportModalOpen(true);
+    setAutoDownloadTriggered(false);
     
     const isUrlValid = downloadUrl && shareUrl && exportExpiresAt && new Date(exportExpiresAt).getTime() > Date.now();
     if (!isUrlValid) {
+      shouldAutoDownloadRef.current = true;
       await handlePrepareExportLink();
     }
   };
 
-  const handleDownload = () => {
+  const handleDownload = useCallback(() => {
     trackEvent('clicou_baixar_pdf', {
       resumeId,
       hasDownloadUrl: Boolean(downloadUrl),
@@ -118,7 +142,7 @@ export function useResumeExport(resumeId: string | null) {
         message: error instanceof Error ? error.message : 'unknown_error',
       });
     }
-  };
+  }, [downloadUrl, resumeId]);
 
   const handleCopyLink = async () => {
     if (!shareUrl) return;
@@ -142,6 +166,7 @@ export function useResumeExport(resumeId: string | null) {
     exportExpiresAt,
     isPreparingExport,
     isCopyingLink,
+    autoDownloadTriggered,
     handlePrepareExportLink,
     handleExport,
     handleDownload,
