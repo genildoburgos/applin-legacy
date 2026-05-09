@@ -75,10 +75,10 @@ export default function ReviewModeState({
 
   return (
     <div className="mx-auto max-w-[1700px] px-3 py-3 sm:px-4 md:px-5 lg:px-6">
-      <div className="space-y-6">
-        <div className="flex items-center justify-between border-b border-white/5 pb-4">
+      <div className="space-y-4">
+        <div className="flex items-center justify-between border-b border-border/60 pb-3">
           <div className="flex items-center gap-4">
-             <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/40">Workstation</span>
+             <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-muted-foreground/50">Editor</span>
              <div className="h-3 w-px bg-border" />
              <div className="flex items-center gap-2">
                 <span className="text-xs font-medium text-muted-foreground">Otimização ATS</span>
@@ -92,7 +92,7 @@ export default function ReviewModeState({
           </div>
         </div>
 
-        <main className="space-y-6">
+        <main className="space-y-4">
           <PreviewActionBar
             selectedTemplate={selectedTemplate}
             onTemplateChange={onTemplateChange}
@@ -105,7 +105,7 @@ export default function ReviewModeState({
             onBackToList={onBackToList}
           />
 
-          <section className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+          <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
             <div id="resume-editor-form" className="min-w-0 xl:sticky xl:top-4 xl:self-start">
               <EditResumePanel
                 initialData={previewData || {}}

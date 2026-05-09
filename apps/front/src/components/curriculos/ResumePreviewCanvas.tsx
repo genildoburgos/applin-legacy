@@ -95,9 +95,8 @@ export default function ResumePreviewCanvas({
   }
 
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-lg bg-white shadow-2xl ring-1 ring-white/5 transition-all">
-      {/* Zoom Controls - Silent UI */}
-      <div className="absolute right-4 top-4 z-30 flex items-center gap-1 rounded-full border border-black/5 bg-white/80 p-1 opacity-0 backdrop-blur-md transition-opacity group-hover:opacity-100">
+    <div className="relative flex flex-col overflow-hidden rounded-lg border border-border/60 bg-white shadow-sm transition-all">
+      <div className="absolute right-4 top-4 z-30 flex items-center gap-1 rounded-full border border-black/10 bg-white/90 p-1 backdrop-blur-md">
         <Button
           variant="ghost"
           size="icon-xs"
@@ -121,7 +120,7 @@ export default function ResumePreviewCanvas({
         </Button>
       </div>
 
-      <div className="relative flex min-h-[500px] w-full items-start justify-center overflow-auto bg-slate-50 p-4 py-8 md:p-8 lg:p-12">
+      <div className="relative flex min-h-[500px] w-full items-start justify-center overflow-auto bg-slate-100/80 p-3 py-6 md:p-6">
         {isPreviewLoading && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm">
             <Loader2 className="h-5 w-5 animate-spin text-slate-400" />

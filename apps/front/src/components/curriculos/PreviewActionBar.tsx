@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Layout, Download, CheckCircle2, RotateCw, ArrowLeft, RefreshCcw } from 'lucide-react';
+import { Download, RotateCw, ArrowLeft, RefreshCcw } from 'lucide-react';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { ALL_TEMPLATES } from './PaywallGuard';
 
@@ -53,7 +53,7 @@ export default function PreviewActionBar({
   };
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface/50 p-3 backdrop-blur-sm md:flex-row md:items-center md:justify-between">
+    <div className="flex flex-col gap-3 rounded-xl border border-border/70 bg-surface/30 p-3 md:flex-row md:items-center md:justify-between">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
         <Button 
           variant="ghost" 
@@ -62,18 +62,18 @@ export default function PreviewActionBar({
             setFsmState('RESUME_LIST');
             onBackToList();
           }}
-          className="h-8 rounded-md px-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground"
+          className="h-8 rounded-md px-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="mr-2 h-3.5 w-3.5 opacity-60" />
           Voltar
         </Button>
 
         <div className="flex items-center gap-3">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Template</span>
+          <span className="text-xs font-medium text-muted-foreground">Template</span>
           <select
             value={safeSelectedTemplate}
             onChange={(event) => void handleTemplateSelect(event.target.value)}
-            className="h-8 rounded-md border border-border bg-white/5 px-3 text-[11px] font-bold uppercase tracking-widest text-foreground outline-none transition-all focus:border-brand/40 focus:ring-1 focus:ring-brand/20"
+            className="h-8 rounded-md border border-border bg-white/5 px-3 text-xs font-semibold text-foreground outline-none transition-all focus:border-brand/40 focus:ring-1 focus:ring-brand/20"
           >
             <option value="harvard">Harvard</option>
             <option value="minimalist">Minimalist</option>
@@ -83,7 +83,7 @@ export default function PreviewActionBar({
           </select>
         </div>
 
-        <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest" aria-live="polite">
+        <div className="flex items-center gap-2 text-xs font-medium" aria-live="polite">
           {isSaving ? (
             <span className="flex items-center gap-2 text-brand">
               <RotateCw className="h-3 w-3 animate-spin" />
@@ -103,20 +103,20 @@ export default function PreviewActionBar({
 
       <div className="flex items-center gap-2">
         <Button 
-          variant="outline" 
+          variant="ghost" 
           size="sm" 
           onClick={onRegenerate} 
-          className="h-8 rounded-md px-4 text-[11px] font-bold uppercase tracking-widest opacity-60 hover:opacity-100"
+          className="h-8 rounded-md px-3 text-xs font-medium text-muted-foreground hover:text-foreground"
         >
           <RefreshCcw className="mr-2 h-3.5 w-3.5" />
-          Regenerar link
+          Atualizar link
         </Button>
 
         <Button
           variant="brand"
           size="sm"
           onClick={onExport}
-          className="h-8 rounded-md px-5 text-[11px] font-bold uppercase tracking-widest shadow-lg shadow-brand/10"
+          className="h-8 rounded-md px-4 text-xs font-semibold shadow-lg shadow-brand/10"
         >
           <Download className="mr-2 h-3.5 w-3.5" />
           Exportar PDF
