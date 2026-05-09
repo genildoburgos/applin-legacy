@@ -1,10 +1,7 @@
 "use client";
-
 import Image from "next/image";
 import Link from "next/link";
 import { motion, Variants } from "framer-motion";
-import { Check } from "lucide-react";
-
 const modelos = [
   {
     id: "minimalist",
@@ -12,7 +9,7 @@ const modelos = [
     image: "/modelos/minimalista_page-0001.jpg",
     badge: "Disponível",
     isElite: false,
-    description: "Para candidaturas rápidas"
+    description: "Para candidaturas rápidas",
   },
   {
     id: "harvard",
@@ -20,7 +17,7 @@ const modelos = [
     image: "/modelos/havard_page-0001.jpg",
     badge: "Disponível",
     isElite: false,
-    description: "Ideal para mundo corporativo"
+    description: "Ideal para mundo corporativo",
   },
   {
     id: "professional",
@@ -29,7 +26,7 @@ const modelos = [
     badge: "Disponível",
     isElite: false,
     description: "Para profissionais experientes",
-    isRecommended: true
+    isRecommended: true,
   },
   {
     id: "modern",
@@ -37,7 +34,7 @@ const modelos = [
     image: "/modelos/moderno_page-0001.jpg",
     badge: "Disponível",
     isElite: true,
-    description: "Para vagas criativas/tech"
+    description: "Para vagas criativas/tech",
   },
   {
     id: "linkedin",
@@ -45,41 +42,35 @@ const modelos = [
     image: "/modelos/linkedin_page-0001.jpg",
     badge: "Disponível",
     isElite: true,
-    description: "Maior aprovação em ATS"
-  }
+    description: "Maior aprovação em ATS",
+  },
 ];
-
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1
-    }
-  }
+  visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
 };
-
 const itemVariants: Variants = {
   hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
 };
-
 export default function ModelosSection() {
   return (
-    <section id="modelos" className="bg-muted/30 py-16 md:py-24 text-foreground border-t border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-12">
-          <h2 className="text-3xl md:text-5xl font-semibold text-foreground mb-6 tracking-tight">
+    <section
+      id="modelos"
+      className="py-16 text-foreground md:py-24"
+    >
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto mb-12 max-w-3xl text-center">
+          <h2 className="mb-6 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
             Escolha um modelo e adapte seu currículo.
           </h2>
-          <p className="text-muted-foreground text-lg">
-            Todos os modelos são otimizados para ATS. Escolha o estilo que melhor representa você.
+          <p className="text-lg text-muted-foreground">
+            Todos os modelos são otimizados para ATS. Escolha o estilo que
+            melhor representa você.
           </p>
         </div>
-
-
         <motion.div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-16"
+          className="mb-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -89,19 +80,17 @@ export default function ModelosSection() {
             <motion.div
               key={modelo.id}
               variants={itemVariants}
-              className={`group relative flex flex-col bg-card rounded-xl overflow-hidden transition-all duration-300 border ${modelo.isElite
-                ? 'border-brand/40 shadow-sm'
-                : 'border-border hover:border-brand/40'
-                }`}
+              className={`group relative flex flex-col overflow-hidden rounded-2xl border bg-card transition-all duration-300 ${modelo.isElite ? "border-primary/45 shadow-[var(--shadow-interactive)]" : "border-border hover:border-primary/45 hover:shadow-(--shadow-soft)"}`}
             >
-              {/* Recomended Badge */}
               {modelo.isRecommended && (
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 bg-foreground text-background text-[9px] font-bold uppercase tracking-widest px-3 py-1 rounded-b-md shadow-lg z-10 w-max">
+                <div className="absolute top-0 left-1/2 z-10 w-max -translate-x-1/2 rounded-b-md bg-primary px-3 py-1 text-[9px] font-bold tracking-[0.05em] text-primary-foreground uppercase">
                   Mais usado
                 </div>
               )}
-
-              <Link href="/cadastro" className="relative w-full aspect-[1/1.4] overflow-hidden bg-muted block cursor-pointer">
+              <Link
+                href="/cadastro"
+                className="relative block aspect-[1/1.4] w-full cursor-pointer overflow-hidden bg-muted"
+              >
                 <Image
                   src={modelo.image}
                   alt={`Modelo de currículo ${modelo.name}`}
@@ -109,32 +98,32 @@ export default function ModelosSection() {
                   className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
                   quality={90}
                 />
-
-                {/* Overlay CTA on Hover */}
-                <div className="absolute inset-0 bg-background/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px] z-20">
-                  <span className="px-4 py-2 bg-brand text-brand-foreground font-bold rounded-lg uppercase tracking-widest text-[10px] transition-transform duration-300 transform translate-y-4 group-hover:translate-y-0 shadow-lg shadow-brand/20">
+                <div className="absolute inset-0 z-20 flex items-center justify-center bg-background/74 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover:opacity-100">
+                  <span className="translate-y-4 transform rounded-xl bg-primary px-4 py-2 text-[10px] font-bold tracking-[0.05em] text-primary-foreground uppercase transition-transform duration-300 group-hover:translate-y-0">
                     Usar este modelo
                   </span>
                 </div>
               </Link>
-
-              {/* Info Bottom */}
-              <div className={`p-4 flex flex-col gap-2 border-t transition-colors ${modelo.isRecommended ? 'border-brand/30 bg-muted/20 group-hover:bg-muted/40' : 'border-border bg-card group-hover:bg-muted/20'}`}>
+              <div
+                className={`flex flex-col gap-2 border-t p-4 transition-colors ${modelo.isRecommended ? "border-primary/30 bg-primary/8 group-hover:bg-surface-hover" : "border-border bg-card group-hover:bg-muted/20"}`}
+              >
                 <div className="flex flex-row items-center justify-between gap-2">
-                  <h3 className="text-xs font-bold text-foreground tracking-tight truncate">{modelo.name}</h3>
-                  <span className={`px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] rounded-md whitespace-nowrap flex-shrink-0 ${modelo.isElite
-                    ? 'bg-brand text-brand-foreground'
-                    : 'bg-muted text-muted-foreground border border-border'
-                    }`}>
+                  <h3 className="truncate text-xs font-bold tracking-tight text-foreground">
+                    {modelo.name}
+                  </h3>
+                  <span
+                    className={`whitespace-nowrap rounded-md px-2 py-0.5 text-[8px] font-bold tracking-[0.1em] uppercase ${modelo.isElite ? "bg-primary/18 text-primary" : "border border-border bg-muted text-muted-foreground"}`}
+                  >
                     {modelo.badge}
                   </span>
                 </div>
-                <p className="text-[10px] text-muted-foreground font-medium truncate">{modelo.description}</p>
+                <p className="truncate text-[10px] font-medium text-muted-foreground">
+                  {modelo.description}
+                </p>
               </div>
             </motion.div>
           ))}
         </motion.div>
-
       </div>
     </section>
   );

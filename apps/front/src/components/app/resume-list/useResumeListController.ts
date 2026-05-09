@@ -5,10 +5,8 @@ import { resumesService } from '@/services/resumes.service';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 
 export type SortOption = 'latest' | 'oldest' | 'title';
-export type FilterStatus = 'all' | 'ready' | 'exported' | 'draft';
 
 const SORT_OPTIONS: SortOption[] = ['latest', 'oldest', 'title'];
-const FILTER_OPTIONS: FilterStatus[] = ['all', 'ready', 'exported', 'draft'];
 
 export function useResumeListController() {
   const router = useRouter();
@@ -22,20 +20,10 @@ export function useResumeListController() {
     const stored = localStorage.getItem('applin_resume_sort');
     return SORT_OPTIONS.includes(stored as SortOption) ? (stored as SortOption) : 'latest';
   });
-  const [filterBy, setFilterBy] = useState<FilterStatus>(() => {
-    if (typeof window === 'undefined') return 'all';
-
-    const stored = localStorage.getItem('applin_resume_filter');
-    return FILTER_OPTIONS.includes(stored as FilterStatus) ? (stored as FilterStatus) : 'all';
-  });
 
   useEffect(() => {
     localStorage.setItem('applin_resume_sort', sortBy);
   }, [sortBy]);
-
-  useEffect(() => {
-    localStorage.setItem('applin_resume_filter', filterBy);
-  }, [filterBy]);
 
   const [isDeleting, setIsDeleting] = useState(false);
   const [resumeToDelete, setResumeToDelete] = useState<Resume | null>(null);
@@ -149,18 +137,6 @@ export function useResumeListController() {
       });
     }
 
-    if (filterBy !== 'all') {
-      result = result.filter((r) => {
-        const isExported = r.pdfStatus === 'ready';
-        const hasData = !!(r.resumeData || r.data);
-
-        if (filterBy === 'exported') return isExported;
-        if (filterBy === 'ready') return hasData && !isExported;
-        if (filterBy === 'draft') return !hasData;
-        return true;
-      });
-    }
-
     result.sort((a, b) => {
       if (sortBy === 'latest') {
         return new Date(b.updatedAt || b.createdAt).getTime() - new Date(a.updatedAt || a.createdAt).getTime();
@@ -185,7 +161,7 @@ export function useResumeListController() {
     });
 
     return result;
-  }, [resumes, searchTerm, sortBy, filterBy]);
+  }, [resumes, searchTerm, sortBy]);
 
   return {
     resumes: filteredAndSortedResumes,
@@ -196,8 +172,6 @@ export function useResumeListController() {
     setSearchTerm,
     sortBy,
     setSortBy,
-    filterBy,
-    setFilterBy,
     handleView,
     handleEdit,
     prepareRegeneration,

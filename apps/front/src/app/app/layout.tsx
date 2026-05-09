@@ -22,7 +22,7 @@ export default function DashboardLayout({
   const isLoading = useAuthStore((s) => s.isLoading);
   const fetchMe = useAuthStore((s) => s.fetchMe);
   const fetchCredits = useAuthStore((s) => s.fetchCredits);
-  
+
   const router = useRouter();
   const [isMounted, setIsMounted] = useState(false);
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
@@ -30,11 +30,11 @@ export default function DashboardLayout({
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsMounted(true);
-    
+
     const init = async () => {
       const searchParams = new URLSearchParams(window.location.search);
       const authAction = searchParams.get('auth');
-      
+
       try {
         let currentUser = user;
         if (!user) {
@@ -48,7 +48,6 @@ export default function DashboardLayout({
           return;
         }
 
-        // Welcome modal logic
         if (currentUser && currentUser.isEmailConfirmed !== false) {
           const key = `applin_welcome_seen_${currentUser.id}`;
           const alreadySeen = window.localStorage.getItem(key) === '1';
@@ -57,7 +56,6 @@ export default function DashboardLayout({
           }
         }
 
-        // If user is authenticated but we have auth action, clean up the URL
         if (authAction) {
           const newParams = new URLSearchParams(window.location.search);
           newParams.delete('auth');
@@ -65,20 +63,18 @@ export default function DashboardLayout({
           router.replace(`/app${query ? `?${query}` : ''}`);
         }
       } catch {
-        // Not authenticated
         let target = '/';
         if (authAction === 'signup') {
           target = '/cadastro';
         }
-        
-        // Save return URL with all current params (like state=GENERATING)
+
         const returnTo = window.location.pathname + window.location.search;
         window.localStorage.setItem('applin_auth_return_to', returnTo);
-        
+
         router.push(target);
       }
     };
-    
+
     init();
   }, [user, fetchMe, fetchCredits, router]);
 
@@ -100,7 +96,10 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="flex min-h-dvh bg-background">
+    <div className="relative flex min-h-dvh bg-background">
+      <div className="pointer-events-none fixed left-[-8rem] top-[18%] z-0 h-80 w-80 rounded-full bg-primary/10 blur-[120px] dark:bg-primary/22" />
+      <div className="pointer-events-none fixed right-[-7rem] top-[8%] z-0 h-80 w-80 rounded-full bg-accent-cyan/10 blur-[120px] dark:bg-accent-cyan/18" />
+      <div className="pointer-events-none fixed bottom-[-9rem] right-[22%] z-0 h-72 w-72 rounded-full bg-accent/8 blur-[130px] dark:bg-accent/14" />
       <Suspense fallback={null}>
         <CheckoutHandler />
       </Suspense>
@@ -109,9 +108,9 @@ export default function DashboardLayout({
         nome={user?.nome}
         onContinue={handleWelcomeModalContinue}
       />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         <AppHeader />
-        <main className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-6 lg:px-8">
+        <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-7 lg:px-8 lg:py-8">
           <Suspense fallback={
             <div className="flex h-full items-center justify-center">
               <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand border-t-transparent" />

@@ -1,10 +1,5 @@
-import { Suspense } from 'react';
-import BillingContent from './BillingContent';
+import { redirect } from 'next/navigation';
 
 export default function BillingPage() {
-  return (
-    <Suspense fallback={null}>
-      <BillingContent />
-    </Suspense>
-  );
+  redirect('/app/account?tab=billing&confirmPlans=1&plansSource=legacy_billing_route');
 }

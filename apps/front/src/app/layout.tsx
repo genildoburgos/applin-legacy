@@ -1,12 +1,51 @@
 import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ToastContainer } from "@/components/shared/ToastContainer";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { DEFAULT_THEME, THEME_PRESET, THEME_STORAGE_KEY } from "@/lib/theme";
 import "./globals.css";
+
+const geistSans = Geist({
+  variable: "--font-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
 
 export const metadata: Metadata = {
   title: "Applin | Currículos Otimizados com IA",
   description: "Currículos adaptados para vagas específicas, com IA, ATS e preview fiel.",
 };
+
+const themeInitializationScript = `
+(() => {
+  const STORAGE_KEY = '${THEME_STORAGE_KEY}';
+  const DEFAULT_THEME = '${DEFAULT_THEME}';
+  const DARK_THEME = '${THEME_PRESET.OBSIDIAN}';
+  const LIGHT_THEME = '${THEME_PRESET.LIGHT}';
+  const root = document.documentElement;
+  const isValidTheme = (theme) =>
+    theme === DARK_THEME ||
+    theme === LIGHT_THEME;
+
+  try {
+    const savedTheme = window.localStorage.getItem(STORAGE_KEY);
+    const resolvedTheme = isValidTheme(savedTheme) ? savedTheme : DEFAULT_THEME;
+
+    root.setAttribute('data-theme', resolvedTheme);
+    root.classList.toggle('dark', resolvedTheme === DARK_THEME);
+    root.style.colorScheme = resolvedTheme === DARK_THEME ? 'dark' : 'light';
+  } catch {
+    root.setAttribute('data-theme', DEFAULT_THEME);
+    root.classList.toggle('dark', DEFAULT_THEME === DARK_THEME);
+    root.style.colorScheme = DEFAULT_THEME === DARK_THEME ? 'dark' : 'light';
+  }
+})();
+`;
 
 export default function RootLayout({
   children,
@@ -16,14 +55,18 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className="h-full antialiased"
-      style={{ ["--font-sans" as string]: "ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif" }}
+      suppressHydrationWarning
+      data-theme={DEFAULT_THEME}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <TooltipProvider>
-          {children}
-          <ToastContainer />
-        </TooltipProvider>
+      <body className="relative flex min-h-full flex-col selection:bg-primary/35 selection:text-foreground">
+        <script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
+        <ThemeProvider>
+          <TooltipProvider>
+            {children}
+            <ToastContainer />
+          </TooltipProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

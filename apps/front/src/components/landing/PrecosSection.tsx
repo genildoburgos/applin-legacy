@@ -1,141 +1,119 @@
-﻿"use client";
-
-import { CheckCircle } from "lucide-react";
+"use client";
+import { CheckCircle, Gift } from "lucide-react";
 import { motion, Variants } from "framer-motion";
 import Link from "next/link";
 
-const creditPackages = [
-  {
-    name: "Entrada",
-    price: "0",
-    description: "Para testar a adaptação com seu currículo real.",
-    features: [
-      "1 crédito de exportação",
-      "Validade de 7 dias (boas-vindas)",
-      "Todos os templates desbloqueados",
-      "Adaptação para uma vaga específica",
-      "Preview antes de exportar"
-    ],
-    cta: "Começar Grátis",
-    href: "/cadastro",
-  },
-  {
-    name: "Popular",
-    badge: "O MAIS POPULAR",
-    price: "29",
-    description: "Para quem quer se candidatar com mais consistência.",
-    features: [
-      "3 créditos de exportação",
-      "Créditos permanentes",
-      "Todos os templates desbloqueados",
-      "Versões para diferentes vagas",
-      "Preview e edição antes do PDF"
-    ],
-    cta: "Escolher pacote",
-    href: "/cadastro",
-  },
-];
-
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.2
-    }
-  }
+  visible: { opacity: 1, transition: { staggerChildren: 0.2 } },
 };
 
 const itemVariants: Variants = {
   hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
+  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
 };
 
 export default function PrecosSection() {
   return (
-    <section id="precos" className="bg-background py-16 md:py-24 text-foreground border-t border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-brand">
+    <section id="precos" className="py-16 text-foreground md:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto mb-16 max-w-3xl text-center">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.05em] text-text-secondary">
             CRÉDITOS E PREÇOS
           </p>
-          <h2 className="text-3xl md:text-5xl font-semibold mb-6 tracking-tight text-foreground">
-            Escolha como quer <span className="text-brand">evoluir</span> suas candidaturas.
+          <h2 className="mb-6 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
+            Sua carreira não precisa de assinaturas mensais.
           </h2>
-          <p className="text-muted-foreground text-lg">
-            Comece testando, revise o resultado e exporte quando estiver pronto.
+          <p className="text-lg text-muted-foreground">
+            Pague apenas pelos currículos que exportar. Sem mensalidade, sem pegadinhas.
           </p>
         </div>
 
         <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto"
+          className="mx-auto max-w-md"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-100px" }}
         >
-          {creditPackages.map((pkg) => (
-            <motion.div
-              key={pkg.name}
-              variants={itemVariants}
-              className={`relative flex flex-col rounded-xl p-8 transition-all duration-300 min-h-[520px] ${pkg.name === 'Popular'
-                ? 'border-2 border-brand md:scale-105 z-10 shadow-xl bg-card'
-                : 'border border-border bg-card shadow-sm'
-                }`}
-            >
-              {pkg.badge && (
-                <div className="absolute -top-3 left-0 right-0 flex justify-center">
-                  <span className="px-4 py-1 text-[10px] font-bold uppercase tracking-[0.2em] rounded-lg whitespace-nowrap bg-brand text-brand-foreground">
-                    {pkg.badge}
-                  </span>
-                </div>
-              )}
-
-              <div className="mb-6">
-                <h3 className="text-xl font-bold text-foreground mb-2 uppercase tracking-wide">{pkg.name}</h3>
-                <div className="flex items-baseline gap-1 mt-4">
-                  <span className="text-xl text-muted-foreground">R$</span>
-                  <span className="text-6xl font-bold text-foreground">{pkg.price}</span>
-                  <span className="text-muted-foreground text-sm ml-2">/único</span>
-                </div>
-                <p className="text-muted-foreground mt-6 text-sm leading-relaxed font-medium">{pkg.description}</p>
+          <motion.div
+            variants={itemVariants}
+            className="relative flex flex-col overflow-hidden rounded-2xl border border-primary/30 bg-card p-8 shadow-sm"
+          >
+            <div className="absolute -top-3 left-0 right-0 flex justify-center">
+              <span className="rounded-lg bg-primary px-4 py-1 text-[10px] font-bold uppercase tracking-[0.05em] whitespace-nowrap text-primary-foreground">
+                PACOTE AVULSO
+              </span>
+            </div>
+            
+            <div className="mb-6 text-center">
+              <h3 className="mb-2 text-xl font-bold tracking-wide text-foreground uppercase mt-4">
+                Starter Pack
+              </h3>
+              <div className="mt-4 flex items-baseline justify-center gap-1">
+                <span className="text-xl text-muted-foreground">R$</span>
+                <span className="text-7xl font-black tracking-tighter text-foreground">29</span>
+                <span className="ml-2 text-sm font-medium text-muted-foreground">/único</span>
               </div>
-
-              <div className="w-full h-[1px] bg-border my-6" />
-
-              <div className="flex-1 flex flex-col">
-                <ul className="flex-1 space-y-4 mb-10">
-                  {pkg.features.map((feature, i) => (
-                    <li key={i} className="flex items-start gap-3">
-                      <CheckCircle className="w-[18px] h-[18px] text-brand shrink-0 mt-[1px]" />
-                      <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <Link
-                  href={pkg.href}
-                  className={`mt-auto inline-flex w-full items-center justify-center rounded-lg py-4 text-center text-xs font-bold uppercase tracking-widest transition-all duration-300 ${pkg.name === 'Popular'
-                    ? 'bg-brand text-brand-foreground hover:opacity-90 shadow-md'
-                    : 'border border-border text-foreground hover:bg-muted'
-                    }`}
-                >
-                  {pkg.cta}
-                </Link>
-              </div>
-            </motion.div>
-          ))}
+              <p className="mt-6 text-sm leading-relaxed font-medium text-muted-foreground">
+                3 créditos permanentes para você adaptar seu currículo às vagas mais importantes.
+              </p>
+            </div>
+            
+            <div className="my-6 h-px w-full bg-border" />
+            
+            <div className="flex flex-1 flex-col">
+              <ul className="mb-10 flex-1 space-y-4">
+                {[
+                  "3 exportações em PDF de alta qualidade",
+                  "Créditos que nunca expiram",
+                  "Acesso completo a todos os templates",
+                  "Otimização AI focada em ATS",
+                  "Preview ilimitado antes de exportar",
+                ].map((feature, i) => (
+                  <li key={i} className="flex items-start gap-3">
+                    <CheckCircle className="mt-[1px] h-[18px] w-[18px] shrink-0 text-primary" />
+                    <span className="flex-1 text-sm leading-tight font-medium text-muted-foreground">
+                      {feature}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              
+              <Link
+                href="/cadastro"
+                className="mt-auto inline-flex w-full items-center justify-center rounded-xl py-4 text-center text-sm font-bold uppercase tracking-[0.05em] bg-primary text-primary-foreground hover:bg-primary/88 transition-colors"
+              >
+                Comprar Créditos
+              </Link>
+            </div>
+          </motion.div>
         </motion.div>
 
-        <div className="mt-20 pt-12 border-t border-border text-center max-w-2xl mx-auto">
-          <p className="text-muted-foreground mb-6 text-sm">
-            O crédito gratuito de boas-vindas vale por 7 dias. Créditos comprados são permanentes.
+        <motion.div 
+          className="mx-auto mt-12 max-w-md rounded-xl border border-border/50 bg-card/50 p-6 text-center shadow-sm"
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.4 }}
+        >
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <Gift className="h-5 w-5 text-accent-cyan" />
+            <h4 className="text-sm font-bold uppercase tracking-wider text-foreground">Ainda na dúvida?</h4>
+          </div>
+          <p className="mb-4 text-sm text-muted-foreground">
+            Crie sua conta agora e ganhe <strong>1 crédito gratuito</strong> (válido por 7 dias) para testar a plataforma.
           </p>
-          <Link href="/cadastro" className="group mx-auto inline-flex items-center justify-center text-xs font-bold uppercase tracking-widest text-foreground transition-colors duration-300 hover:text-brand">
-            Adaptar meu currículo agora
-            <span className="ml-2 transition-transform duration-300 group-hover:translate-x-1">→</span>
+          <Link
+            href="/cadastro"
+            className="group mx-auto inline-flex items-center justify-center text-xs font-bold tracking-[0.05em] text-primary uppercase transition-colors duration-300 hover:text-accent-cyan"
+          >
+            Resgatar crédito grátis
+            <span className="ml-2 transition-transform duration-300 group-hover:translate-x-1">
+              →
+            </span>
           </Link>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

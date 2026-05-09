@@ -4,16 +4,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Download,
-  Eye,
-  FileText,
-  Files,
-  Globe2,
+  Ellipsis,
   Pencil,
   RefreshCw,
   Trash2,
   Clock,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useEffect, useRef, useState } from 'react';
 
 interface ResumeCardProps {
   resume: Resume;
@@ -54,22 +52,11 @@ export function ResumeCard({
   onDelete,
   isHighlighted = false,
 }: ResumeCardProps) {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const cardRef = useRef<HTMLDivElement | null>(null);
   const isExported = resume.pdfStatus === 'ready';
   const hasData = !!(resume.resumeData || resume.data);
-  const statusLabel = isExported
-    ? 'Exportado'
-    : hasData
-      ? 'Pronto para revisao'
-      : 'Rascunho';
-
-  const statusColors = {
-    exported: 'bg-green-50 text-green-700 border-green-100',
-    ready: 'bg-blue-50 text-blue-700 border-blue-100',
-    draft: 'bg-amber-50 text-amber-700 border-amber-100',
-  };
-
-  const currentStatus = isExported ? 'exported' : hasData ? 'ready' : 'draft';
-  const statusColor = statusColors[currentStatus];
+  const openResume = () => onView(resume);
 
   const jobTitleRaw =
     resume.jobTitle ||
@@ -89,115 +76,169 @@ export function ResumeCard({
   const templateLabel = resume.pdfTemplate
     ? resume.pdfTemplate.charAt(0).toUpperCase() + resume.pdfTemplate.slice(1)
     : 'Padrao';
+  const rawAtsScore = (resume.data?.atsScore as number | undefined) ?? (resume.resumeData?.atsScore as number | undefined);
+  const atsScore = typeof rawAtsScore === 'number' && Number.isFinite(rawAtsScore) ? Math.round(rawAtsScore) : null;
+
+  useEffect(() => {
+    const onPointerDown = (event: MouseEvent) => {
+      if (!isMenuOpen) return;
+      if (cardRef.current?.contains(event.target as Node)) return;
+      setIsMenuOpen(false);
+    };
+
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsMenuOpen(false);
+      }
+    };
+
+    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onEscape);
+
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onEscape);
+    };
+  }, [isMenuOpen]);
 
   return (
     <Card
+      ref={cardRef}
       className={cn(
-        'relative flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-white transition-all hover:-translate-y-1 hover:border-brand/40 hover:shadow-xl',
-        isHighlighted && 'border-brand/70 ring-2 ring-brand/30'
+        'group relative flex h-full cursor-pointer flex-col overflow-visible rounded-xl border border-border bg-surface/50 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/20 hover:bg-surface hover:shadow-lg hover:shadow-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30',
+        isHighlighted && 'ring-1 ring-brand/20'
       )}
+      role="button"
+      tabIndex={0}
+      aria-label={`Abrir currículo ${displayTitle}`}
+      onClick={openResume}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openResume();
+        }
+      }}
     >
-      {isHighlighted ? (
-        <div className="absolute right-3 top-3 rounded-full bg-brand px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-brand-foreground">
-          Novo
+      <CardHeader className="flex-row items-start justify-between space-y-0 pb-3">
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-2">
+            {isExported ? (
+              <Badge variant="secondary" className="h-4 px-1.5 text-[9px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-500 border-none">
+                Exportado
+              </Badge>
+            ) : null}
+            {atsScore !== null && (
+              <span className="text-[10px] font-medium text-muted-foreground">
+                ATS {atsScore}%
+              </span>
+            )}
+          </div>
         </div>
-      ) : null}
 
-      <CardHeader className="flex-row items-start justify-between space-y-0 pb-2">
-        <div className={`rounded-lg p-2 ${isExported ? 'bg-green-50 text-green-600' : 'bg-brand/5 text-brand'}`}>
-          {isExported ? <FileText size={22} /> : <Files size={22} />}
+        <div className="relative">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className={cn(
+              'rounded-lg text-muted-foreground hover:text-foreground',
+              isMenuOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
+            )}
+            onClick={(event) => {
+              event.stopPropagation();
+              setIsMenuOpen((prev) => !prev);
+            }}
+            aria-haspopup="menu"
+            aria-expanded={isMenuOpen}
+          >
+            <Ellipsis size={16} />
+          </Button>
+          {isMenuOpen ? (
+            <div
+              className="absolute right-0 z-10 mt-1 w-44 rounded-lg border border-border bg-elevated p-1 shadow-2xl"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <button
+                type="button"
+                className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-white/5"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onEdit(resume);
+                }}
+              >
+                <Pencil size={14} className="opacity-60" />
+                Editar
+              </button>
+              <button
+                type="button"
+                className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-white/5 disabled:opacity-30"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onDownload(resume.id);
+                }}
+                disabled={!isExported}
+              >
+                <Download size={14} className="opacity-60" />
+                Baixar PDF
+              </button>
+              {hasData ? (
+                <button
+                  type="button"
+                  className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-white/5"
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    onRegenerate(resume);
+                  }}
+                >
+                  <RefreshCw size={14} className="opacity-60" />
+                  Nova versao
+                </button>
+              ) : null}
+              <div className="my-1 h-px bg-border" />
+              <button
+                type="button"
+                className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-destructive transition-colors hover:bg-destructive/10"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onDelete(resume);
+                }}
+              >
+                <Trash2 size={14} />
+                Excluir
+              </button>
+            </div>
+          ) : null}
         </div>
-
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-9 w-9 rounded-full hover:bg-red-50 hover:text-red-600"
-          onClick={() => onDelete(resume)}
-          title="Excluir"
-          aria-label="Excluir curriculo"
-        >
-          <Trash2 size={18} />
-        </Button>
       </CardHeader>
 
-      <CardContent className="flex-1 pb-4">
+      <CardContent className="flex-1 pb-3">
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge
-              variant="outline"
-              className={`border-none px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest ${statusColor}`}
-            >
-              {statusLabel}
-            </Badge>
-            <div className="flex items-center gap-1 rounded-full bg-muted/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-              <Globe2 size={10} />
-              {resume.targetLanguage?.toUpperCase() || 'PT'}
-            </div>
-            {resume.pdfTemplate ? (
-              <div className="flex items-center gap-1 rounded-full bg-muted/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                <FileText size={10} />
-                {templateLabel}
-              </div>
-            ) : null}
-          </div>
-
           <div>
-            <h3 className="line-clamp-1 text-lg font-bold leading-tight">
+            <h3 className="line-clamp-1 text-base font-semibold leading-tight text-foreground transition-colors group-hover:text-brand">
               {displayTitle}
             </h3>
             {displayCompany ? (
-              <p className="text-sm font-medium text-muted-foreground">
+              <p className="mt-0.5 text-xs font-medium text-muted-foreground">
                 {displayCompany}
               </p>
             ) : null}
           </div>
 
-          <p className="line-clamp-2 min-h-[2.5rem] text-xs leading-relaxed text-muted-foreground/80">
+          <p className="line-clamp-2 min-h-8 text-xs leading-relaxed text-muted-foreground/80">
             {resume.jobDescription || 'Personalizado para os requisitos da vaga.'}
           </p>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+             <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/40">{templateLabel}</span>
+             <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/40">{resume.targetLanguage?.toUpperCase() || 'PT'}</span>
+          </div>
         </div>
       </CardContent>
 
-      <CardFooter className="border-t border-border/40 bg-muted/[0.02] pt-3">
-        <div className="w-full space-y-3">
-          <div className="flex items-center text-[10px] font-medium text-muted-foreground">
-            <Clock size={12} className="mr-1.5 opacity-60" />
-            Atualizado {getRelativeTime(resume.updatedAt || resume.createdAt)}
-          </div>
-
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <Button variant="outline" size="sm" className="justify-start gap-2" onClick={() => onView(resume)}>
-              <Eye size={14} />
-              Visualizar
-            </Button>
-            <Button variant="outline" size="sm" className="justify-start gap-2" onClick={() => onEdit(resume)}>
-              <Pencil size={14} />
-              Editar
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="justify-start gap-2"
-              onClick={() => onDownload(resume.id)}
-              disabled={!isExported}
-              title={isExported ? 'Baixar PDF' : 'Finalize no modo de revisao para habilitar PDF'}
-            >
-              <Download size={14} />
-              Baixar PDF
-            </Button>
-            {hasData ? (
-              <Button
-                variant="outline"
-                size="sm"
-                className="justify-start gap-2"
-                onClick={() => onRegenerate(resume)}
-              >
-                <RefreshCw size={14} />
-                Nova versao
-              </Button>
-            ) : (
-              <div className="hidden sm:block" />
-            )}
+      <CardFooter className="border-t border-border bg-transparent pt-3 pb-3">
+        <div className="flex w-full items-center">
+          <div className="flex items-center text-[10px] font-medium text-muted-foreground/60">
+            <Clock size={12} className="mr-1.5 opacity-50" />
+            {getRelativeTime(resume.updatedAt || resume.createdAt)}
           </div>
         </div>
       </CardFooter>

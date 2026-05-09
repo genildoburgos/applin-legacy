@@ -27,7 +27,7 @@ export default function AppPage() {
     }
 
     if (state === 'PAYWALL') {
-      router.replace('/app/account/billing');
+      router.replace('/app/account?tab=billing&confirmPlans=1&plansSource=app_state_paywall');
       return;
     }
 

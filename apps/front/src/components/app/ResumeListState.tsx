@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Search, PlusCircle, Zap } from 'lucide-react';
+import { Search, PlusCircle, Zap, ArrowLeft } from 'lucide-react';
 import { EmptyState } from './EmptyState';
 import { useResumeListController } from './resume-list/useResumeListController';
 import { ResumeCard } from './resume-list/ResumeCard';
@@ -12,12 +12,17 @@ import { ResumeListToolbar } from './resume-list/ResumeListToolbar';
 import { DeleteConfirmationModal } from './resume-list/DeleteConfirmationModal';
 import { toast } from '@/store/toastStore';
 import { ErrorState } from './ErrorState';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { NewGenerationState } from './NewGenerationState';
 import { GeneratingState } from './GeneratingState';
 import { useResumeGeneration } from '@/hooks/useResumeGeneration';
 import { useAuthStore } from '@/store/authStore';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
+import { useBillingCatalog } from '@/hooks/useBillingCatalog';
+import { useIntegratedCheckout } from '@/hooks/useIntegratedCheckout';
+import { ContextualCreditPaywall } from '@/components/billing/ContextualCreditPaywall';
+import { IntegratedCheckoutSheet } from '@/components/billing/IntegratedCheckoutSheet';
 
 const GENERATION_STATES = new Set(['GENERATING', 'ANALYZING', 'RENDERING']);
 
@@ -34,8 +39,6 @@ export function ResumeListState() {
     setSearchTerm,
     sortBy,
     setSortBy,
-    filterBy,
-    setFilterBy,
     handleView,
     handleEdit,
     prepareRegeneration,
@@ -49,15 +52,46 @@ export function ResumeListState() {
   } = useResumeListController();
 
   const credits = useAuthStore((s) => s.credits);
+  const creditsExpiry = useAuthStore((s) => s.creditsExpiry);
   const fsmState = useCurriculosFlowStore((s) => s.fsmState);
   const jobDescription = useCurriculosFlowStore((s) => s.jobDescription);
   const setError = useCurriculosFlowStore((s) => s.setError);
   const setFsmState = useCurriculosFlowStore((s) => s.setFsmState);
 
   const { runGeneration, cancelGeneration } = useResumeGeneration();
+  const { offers, isLoading: isBillingLoading, error: billingError } = useBillingCatalog();
+  const {
+    isCheckoutOpen,
+    setIsCheckoutOpen,
+    checkoutUrl,
+    preferenceId,
+    isProcessingPackage,
+    startCheckout,
+  } = useIntegratedCheckout();
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [contextualPaywallOpen, setContextualPaywallOpen] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(max-width: 1023px)').matches;
+  });
+  const [modalViewportHeight, setModalViewportHeight] = useState<string>(() => {
+    if (typeof window === 'undefined') return '100dvh';
+    const height = window.visualViewport?.height ?? window.innerHeight;
+    return `${Math.round(height)}px`;
+  });
   const [recentResumeId, setRecentResumeId] = useState<string | null>(null);
+
+  const openContextualPaywall = useCallback(() => {
+    setContextualPaywallOpen(true);
+  }, []);
+
+  const handleBuyFromPaywall = useCallback((packageId: string) => {
+    void startCheckout(packageId, {
+      source: 'contextual_paywall_gemini',
+      returnUrl: '/app/resumes?compose=1',
+    });
+  }, [startCheckout]);
 
   useEffect(() => {
     if (searchParams.get('compose') !== '1') return;
@@ -78,6 +112,32 @@ export function ResumeListState() {
     const timer = window.setTimeout(() => setRecentResumeId(null), 12000);
     return () => window.clearTimeout(timer);
   }, [recentResumeId]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mediaQuery = window.matchMedia('(max-width: 1023px)');
+    const onChange = (event: MediaQueryListEvent) => setIsMobileViewport(event.matches);
+    mediaQuery.addEventListener('change', onChange);
+    return () => mediaQuery.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const updateViewportHeight = () => {
+      const height = window.visualViewport?.height ?? window.innerHeight;
+      setModalViewportHeight(`${Math.round(height)}px`);
+    };
+
+    updateViewportHeight();
+    window.addEventListener('resize', updateViewportHeight);
+    window.visualViewport?.addEventListener('resize', updateViewportHeight);
+
+    return () => {
+      window.removeEventListener('resize', updateViewportHeight);
+      window.visualViewport?.removeEventListener('resize', updateViewportHeight);
+    };
+  }, []);
 
   const onConfirmDelete = async () => {
     const result = await confirmDelete();
@@ -106,10 +166,10 @@ export function ResumeListState() {
     setIsCreateOpen(true);
   };
 
-  const handleRequestGeneration = async () => {
+  const handleRequestGeneration = useCallback(async () => {
     if (!credits || credits <= 0) {
       setIsCreateOpen(false);
-      router.push('/app/account/billing');
+      openContextualPaywall();
       return;
     }
 
@@ -122,47 +182,84 @@ export function ResumeListState() {
     await runGeneration(
       () => {
         setIsCreateOpen(false);
-        router.push('/app/account/billing');
+        openContextualPaywall();
       },
       undefined,
-      ({ resumeId }) => {
-        setIsCreateOpen(false);
-        setFsmState('RESUME_PREVIEW');
+      async ({ resumeId }) => {
+        await refresh();
+        setSearchTerm('');
+        setSortBy('latest');
+        setFsmState('RESUME_LIST');
         setRecentResumeId(resumeId);
-        toast.success('Curriculo gerado. Revise antes de exportar.');
-        router.push(`/app/resumes/${resumeId}`);
+        setIsCreateOpen(false);
+        toast.success('Curriculo gerado e adicionado a sua lista.');
       }
     );
-  };
+  }, [
+    credits,
+    jobDescription,
+    runGeneration,
+    refresh,
+    setSearchTerm,
+    setSortBy,
+    setFsmState,
+    setError,
+    openContextualPaywall,
+  ]);
 
   const isGenerating = GENERATION_STATES.has(fsmState);
+  const creationContent = useMemo(
+    () =>
+      isGenerating ? (
+        <div className="px-4 py-6 sm:px-6">
+          <GeneratingState fsmState={fsmState} onCancel={cancelGeneration} />
+        </div>
+      ) : (
+        <NewGenerationState onGenerate={() => void handleRequestGeneration()} />
+      ),
+    [cancelGeneration, fsmState, handleRequestGeneration, isGenerating]
+  );
+
+  const handleCreateContainerOpenChange = (open: boolean) => {
+    setIsCreateOpen(open);
+    if (!open && isGenerating) {
+      cancelGeneration();
+      setFsmState('RESUME_LIST');
+    }
+  };
 
   return (
     <>
-      <div className="mx-auto w-full max-w-7xl animate-in space-y-8 fade-in duration-500 pb-10">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Meus curriculos</h2>
-            <p className="text-sm text-muted-foreground">Crie, revise e exporte seus curriculos em um unico fluxo.</p>
+      <div className="mx-auto w-full max-w-7xl animate-in space-y-8 pb-12 fade-in duration-700">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-1.5">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              Seus currículos
+            </h1>
+            <p className="text-sm text-muted-foreground max-w-lg">
+              Gerencie suas versões otimizadas e adapte novas candidaturas com precisão.
+            </p>
           </div>
-          <div className="flex flex-col items-center gap-3 sm:flex-row">
+          <div className="flex items-center gap-3">
             <Button
-              asChild
               variant="outline"
-              className="w-full rounded-xl border-brand/30 bg-brand/10 px-4 py-2 text-sm font-semibold text-brand hover:bg-brand/15 sm:w-auto"
+              size="lg"
+              className="h-10 rounded-lg px-4 text-xs font-bold uppercase tracking-widest"
+              asChild
             >
-              <Link href="/app/account/billing">
-                <Zap size={14} />
-                Adquirir Creditos
+              <Link href="/app/account?tab=billing&confirmPlans=1&plansSource=resumes_credits_button">
+                <Zap size={14} className="mr-2 opacity-60" />
+                Creditos
               </Link>
             </Button>
             <Button
               variant="brand"
-              className="w-full rounded-xl px-4 py-2 text-sm font-semibold sm:w-auto"
+              size="lg"
+              className="h-10 rounded-lg px-5 text-xs font-bold uppercase tracking-widest shadow-xl shadow-brand/10"
               onClick={openCreateFlow}
             >
-              <PlusCircle className="h-4 w-4" />
-              <span>Criar novo curriculo</span>
+              <PlusCircle className="mr-2 h-4 w-4" />
+              <span>Novo currículo</span>
             </Button>
           </div>
         </div>
@@ -181,40 +278,37 @@ export function ResumeListState() {
             onSearchChange={setSearchTerm}
             sortBy={sortBy}
             onSortChange={setSortBy}
-            filterBy={filterBy}
-            onFilterChange={setFilterBy}
           />
         ) : null}
 
         {isLoading ? (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3, 4, 5, 6].map((item) => (
-              <div key={item} className="h-[240px] animate-pulse rounded-2xl border border-border/40 bg-muted/30" />
+              <div key={item} className="h-[240px] animate-pulse rounded-2xl border border-white/8 bg-muted/15" />
             ))}
           </div>
         ) : rawResumesCount === 0 ? (
           <EmptyState onCreateNew={openCreateFlow} />
         ) : resumes.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/60 bg-muted/5 py-24 text-center">
+          <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-border/50 bg-muted/5 py-20 text-center">
             <div className="mb-4 rounded-full bg-muted/10 p-4">
               <Search className="text-muted-foreground/40" size={32} />
             </div>
             <p className="font-semibold text-muted-foreground">Nenhum resultado encontrado</p>
-            <p className="mb-6 text-sm text-muted-foreground/60">Tente ajustar seus termos de busca ou filtros.</p>
+            <p className="mb-6 text-sm text-muted-foreground/60">Tente ajustar seus termos de busca.</p>
             <Button
               variant="outline"
               size="sm"
               onClick={() => {
                 setSearchTerm('');
-                setFilterBy('all');
               }}
               className="rounded-full"
             >
-              Limpar filtros
+              Limpar busca
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {resumes.map((resume) => (
               <ResumeCard
                 key={resume.id}
@@ -239,35 +333,81 @@ export function ResumeListState() {
         />
       </div>
 
-      <Sheet
-        open={isCreateOpen}
-        onOpenChange={(open) => {
-          setIsCreateOpen(open);
-          if (!open && isGenerating) {
-            cancelGeneration();
-            setFsmState('RESUME_LIST');
-          }
-        }}
-      >
-        <SheetContent side="right" className="w-full max-w-none overflow-y-auto border-l border-border p-0 sm:max-w-[980px]">
-          <SheetHeader className="border-b border-border px-5 py-4 sm:px-6">
-            <SheetTitle>Geracao de curriculo</SheetTitle>
-            <SheetDescription>
-              Preencha os dados da vaga e gere uma nova versao sem sair da area de Curriculos.
-            </SheetDescription>
-          </SheetHeader>
+      {isMobileViewport ? (
+        <Sheet open={isCreateOpen} onOpenChange={handleCreateContainerOpenChange}>
+          <SheetContent
+            side="bottom"
+            showCloseButton={false}
+            className="data-[side=bottom]:!h-dvh data-[side=bottom]:!max-h-dvh w-full max-w-none overflow-hidden border-t border-border p-0"
+            style={{ height: modalViewportHeight, maxHeight: modalViewportHeight }}
+          >
+            <div className="flex h-full min-h-0 flex-col">
+              <SheetHeader className="border-b border-border/50 px-4 py-3 sm:px-6">
+                <div className="flex items-center gap-2">
+                  <SheetClose asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-9 rounded-lg border-border/70 bg-background px-3 font-medium shadow-sm"
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                      Voltar
+                    </Button>
+                  </SheetClose>
+                  <SheetTitle className="text-lg font-semibold">Novo Currículo</SheetTitle>
+                </div>
+              </SheetHeader>
+              <div className="min-h-0 flex-1 overflow-y-auto">{creationContent}</div>
+            </div>
+          </SheetContent>
+        </Sheet>
+      ) : (
+        <Dialog open={isCreateOpen} onOpenChange={handleCreateContainerOpenChange}>
+          <DialogContent
+            showCloseButton={false}
+            className="inset-0 left-0 top-0 h-dvh max-h-dvh w-screen max-w-none translate-x-0 translate-y-0 overflow-hidden rounded-none border-0 p-0 ring-0 sm:max-w-none"
+            style={{ height: modalViewportHeight, maxHeight: modalViewportHeight }}
+          >
+            <div className="flex h-full min-h-0 flex-col">
+              <DialogHeader className="border-b border-border/50 px-4 py-3 sm:px-6">
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-9 rounded-lg border-border/70 bg-background px-3 font-medium shadow-sm"
+                    onClick={() => setIsCreateOpen(false)}
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    Voltar
+                  </Button>
+                  <DialogTitle className="text-lg font-semibold">Novo Currículo</DialogTitle>
+                </div>
+              </DialogHeader>
+              <div className="min-h-0 flex-1 overflow-y-auto">{creationContent}</div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
 
-          <div className="min-h-[calc(100dvh-78px)]">
-            {isGenerating ? (
-              <div className="px-4 py-6 sm:px-6">
-                <GeneratingState fsmState={fsmState} onCancel={cancelGeneration} />
-              </div>
-            ) : (
-              <NewGenerationState onGenerate={() => void handleRequestGeneration()} />
-            )}
-          </div>
-        </SheetContent>
-      </Sheet>
+      <ContextualCreditPaywall
+        open={contextualPaywallOpen}
+        onOpenChange={setContextualPaywallOpen}
+        reason="gemini"
+        credits={credits}
+        creditsExpiry={creditsExpiry}
+        offers={offers}
+        isLoadingOffers={isBillingLoading}
+        offersError={billingError}
+        isProcessingPackage={isProcessingPackage}
+        onBuyPackage={handleBuyFromPaywall}
+      />
+
+      <IntegratedCheckoutSheet
+        open={isCheckoutOpen}
+        onOpenChange={setIsCheckoutOpen}
+        checkoutUrl={checkoutUrl}
+        preferenceId={preferenceId}
+      />
     </>
   );
 }

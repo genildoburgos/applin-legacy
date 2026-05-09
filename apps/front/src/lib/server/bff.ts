@@ -21,10 +21,13 @@ const HOP_BY_HOP_HEADERS = new Set([
 ]);
 
 export function getBackendBaseUrl(): string {
-  return process.env.API_BASE_URL
-    || process.env.NEXT_PUBLIC_API_URL
+  const rawBaseUrl = process.env.EXT_PUBLIC_API_URL
+    || process.env.API_BASE_URL
     || FALLBACK_API_BASE_URL
     || FALLBACK_NEXT_PUBLIC_API_URL;
+
+  // Normalize to prevent duplicated slashes when concatenating endpoint paths.
+  return rawBaseUrl.replace(/\/+$/, '');
 }
 
 export function pickForwardHeaders(request: NextRequest): Headers {
