@@ -20,7 +20,7 @@ export default function RootHeader() {
     return (
         <>
             <header
-                className="fixed top-0 z-50 w-full border-b border-border/60 bg-background/95 backdrop-blur-md"
+                className="fixed top-0 z-50 w-full border-b border-border/40 bg-background/86 backdrop-blur-md"
             >
                 <div className="container mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
@@ -53,20 +53,20 @@ export default function RootHeader() {
             </header>
 
             <div
-                className={`fixed inset-0 z-40 bg-background/70 backdrop-blur-sm transition-opacity duration-300 md:hidden ${mobileMenuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+                className={`fixed inset-0 z-40 bg-background/62 backdrop-blur-sm transition-opacity duration-300 md:hidden ${mobileMenuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
                     }`}
                 aria-hidden="true"
                 onClick={() => setMobileMenuOpen(false)}
             />
 
             <div
-                className={`fixed right-0 top-0 z-50 flex h-full w-[80%] max-w-sm transform flex-col border-l border-border/60 bg-surface px-6 pt-24 shadow-soft transition-transform duration-300 ease-in-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
+                className={`fixed right-0 top-0 z-50 flex h-full w-[80%] max-w-sm transform flex-col border-l border-border/45 bg-surface px-6 pt-24 shadow-soft transition-transform duration-300 ease-in-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
                     }`}
             >
                 <div className="flex flex-col space-y-6">
                     <Link
                         href="/login"
-                        className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
+                        className="border-b border-border/45 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
                         onClick={() => setMobileMenuOpen(false)}
                     >
                         Entrar

@@ -27,7 +27,7 @@ export default function CurriculosHeader() {
     return (
         <>
             <header
-                className="fixed top-0 z-40 w-full border-b border-border/80 bg-background/95 backdrop-blur-md"
+                className="fixed top-0 z-40 w-full border-b border-border/45 bg-background/86 backdrop-blur-md"
             >
                 <div className="container mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
 
@@ -39,7 +39,7 @@ export default function CurriculosHeader() {
 
                     <div className="hidden md:flex items-center gap-3">
                         {isMockAuth ? (
-                            <div className="flex items-center gap-4 mr-2 pr-4 border-r border-border/60">
+                            <div className="flex items-center gap-4 mr-2 pr-4 border-r border-border/45">
                                 <Link href="/app" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
                                     Meus currículos
                                 </Link>
@@ -48,11 +48,11 @@ export default function CurriculosHeader() {
                                 </div>
                             </div>
                         ) : (
-                            <div className="flex items-center gap-4 mr-2 pr-4 border-r border-border/60">
+                            <div className="flex items-center gap-4 mr-2 pr-4 border-r border-border/45">
                                 <Link href="/" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
                                     Entrar
                                 </Link>
-                                <Button asChild variant="outline" size="sm" className="font-semibold border-border/80 shadow-sm">
+                                <Button asChild variant="outline" size="sm" className="font-semibold border-border/70 shadow-sm">
                                     <Link href="/cadastro">
                                         Criar conta
                                     </Link>
@@ -73,14 +73,14 @@ export default function CurriculosHeader() {
             </header>
 
             <div
-                className={`fixed inset-0 z-40 bg-slate-950/30 backdrop-blur-sm transition-opacity duration-300 md:hidden ${mobileMenuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+                className={`fixed inset-0 z-40 bg-background/62 backdrop-blur-sm transition-opacity duration-300 md:hidden ${mobileMenuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
                     }`}
                 aria-hidden="true"
                 onClick={() => setMobileMenuOpen(false)}
             />
 
             <div
-                className={`fixed right-0 top-0 z-50 flex h-full w-[85%] max-w-sm transform flex-col border-l border-border bg-background px-6 pt-24 shadow-2xl transition-transform duration-300 ease-in-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
+                className={`fixed right-0 top-0 z-50 flex h-full w-[85%] max-w-sm transform flex-col border-l border-border/45 bg-surface px-6 pt-24 shadow-soft transition-transform duration-300 ease-in-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
                     }`}
             >
                 <div className="flex flex-col h-full">

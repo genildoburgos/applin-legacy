@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Check, ChevronRight, CreditCard, Eye, EyeOff, Loader2, Lock, User, Wallet } from 'lucide-react';
+import { Check, ChevronRight, CreditCard, Eye, EyeOff, Loader2, Lock, Monitor, Moon, Sun, User, Wallet } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,19 +17,32 @@ import { useBillingCatalog } from '@/hooks/useBillingCatalog';
 import { useIntegratedCheckout } from '@/hooks/useIntegratedCheckout';
 import { BillingCreditsSection } from '@/components/billing/BillingCreditsSection';
 import { IntegratedCheckoutSheet } from '@/components/billing/IntegratedCheckoutSheet';
+import { useTheme } from '@/components/providers/ThemeProvider';
+import { THEME_PRESET, type ThemePreference } from '@/lib/theme';
 
-type SettingsSection = 'perfil' | 'seguranca' | 'conta' | 'billing';
+type SettingsSection = 'perfil' | 'seguranca' | 'aparencia' | 'conta' | 'billing';
 
 export function SettingsState() {
   const credits = useAuthStore((s) => s.credits);
   const creditsExpiry = useAuthStore((s) => s.creditsExpiry);
+  const { theme, resolvedTheme, setTheme } = useTheme();
 
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const [localSection, setLocalSection] = useState<SettingsSection>(
-    searchParams.get('tab') === 'billing' ? 'billing' : 'perfil',
-  );
+  const resolveSectionFromQuery = (tab: string | null): SettingsSection | null => {
+    if (tab === 'billing') return 'billing';
+    if (tab === 'perfil') return 'perfil';
+    if (tab === 'seguranca') return 'seguranca';
+    if (tab === 'aparencia') return 'aparencia';
+    if (tab === 'conta') return 'conta';
+    return null;
+  };
+
+  const [localSection, setLocalSection] = useState<SettingsSection>(() => {
+    const initialSection = resolveSectionFromQuery(searchParams.get('tab'));
+    return initialSection ?? 'perfil';
+  });
 
   const profile = useProfileForm();
   const security = usePasswordForm();
@@ -43,14 +56,7 @@ export function SettingsState() {
     startCheckout,
   } = useIntegratedCheckout();
 
-  const tabFromQuery = useMemo(() => {
-    const tab = searchParams.get('tab');
-    if (tab === 'billing') return 'billing' as const;
-    if (tab === 'perfil') return 'perfil' as const;
-    if (tab === 'seguranca') return 'seguranca' as const;
-    if (tab === 'conta') return 'conta' as const;
-    return null;
-  }, [searchParams]);
+  const tabFromQuery = useMemo(() => resolveSectionFromQuery(searchParams.get('tab')), [searchParams]);
   const activeSection = tabFromQuery ?? localSection;
 
   useEffect(() => {
@@ -71,7 +77,7 @@ export function SettingsState() {
     setLocalSection(sectionId);
     const next = new URLSearchParams(searchParams.toString());
 
-    if (sectionId === 'billing') next.set('tab', 'billing');
+    if (sectionId !== 'perfil') next.set('tab', sectionId);
     else next.delete('tab');
 
     const query = next.toString();
@@ -88,13 +94,39 @@ export function SettingsState() {
     });
   };
 
+  const themeOptions: Array<{
+    description: string;
+    icon: typeof Moon;
+    id: ThemePreference;
+    title: string;
+  }> = [
+    {
+      id: THEME_PRESET.OBSIDIAN,
+      title: 'Obsidian (Escuro)',
+      description: 'Tema premium escuro inspirado em Linear/Raycast.',
+      icon: Moon,
+    },
+    {
+      id: THEME_PRESET.LIGHT,
+      title: 'Claro',
+      description: 'Interface clara para ambientes com muita iluminação.',
+      icon: Sun,
+    },
+    {
+      id: THEME_PRESET.SYSTEM,
+      title: 'Sistema',
+      description: 'Segue automaticamente a preferência do sistema.',
+      icon: Monitor,
+    },
+  ];
+
   return (
     <>
       <div className="mx-auto max-w-6xl animate-in fade-in duration-500 pb-10">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
             <h2 className="text-2xl font-semibold tracking-tight">Configurações</h2>
-            <p className="text-sm text-muted-foreground">Gerencie perfil, segurança e créditos no mesmo fluxo.</p>
+            <p className="text-sm text-muted-foreground">Gerencie perfil, segurança, aparência e créditos no mesmo fluxo.</p>
           </div>
           <Button
             variant="brand"
@@ -128,6 +160,17 @@ export function SettingsState() {
                 <span className="flex items-center gap-2">
                   <Lock size={14} />
                   Segurança
+                </span>
+                <ChevronRight size={14} />
+              </Button>
+              <Button
+                variant="ghost"
+                className={`w-full justify-between rounded-lg px-2.5 text-sm ${activeSection === 'aparencia' ? 'bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand' : 'text-muted-foreground hover:text-foreground'}`}
+                onClick={() => goToSection('aparencia')}
+              >
+                <span className="flex items-center gap-2">
+                  <Monitor size={14} />
+                  Aparência
                 </span>
                 <ChevronRight size={14} />
               </Button>
@@ -350,6 +393,51 @@ export function SettingsState() {
                     )}
                   </Button>
                 </div>
+              </CardContent>
+            </Card>
+
+            <Card id="aparencia" className="border-border/60 shadow-none overflow-hidden">
+              <CardHeader className="pb-4 border-b border-border/40 bg-muted/2">
+                <div className="flex items-center gap-2">
+                  <Monitor size={18} className="text-brand" />
+                  <CardTitle className="text-lg">Aparência</CardTitle>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Escolha o tema visual da sua experiência no dashboard.
+                </p>
+              </CardHeader>
+              <CardContent className="pt-6 space-y-4">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                  {themeOptions.map((option) => {
+                    const isSelected = theme === option.id;
+                    const Icon = option.icon;
+
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        onClick={() => setTheme(option.id)}
+                        className={`group relative rounded-xl border p-4 text-left transition-all duration-(--duration-base) ease-(--ease-standard) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35 ${isSelected ? 'border-brand bg-brand/10' : 'border-border bg-card hover:border-brand/35 hover:bg-muted/40'}`}
+                      >
+                        <div className="mb-3 inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border/60 bg-background/80 text-text-secondary group-hover:text-text-primary">
+                          <Icon size={16} />
+                        </div>
+                        <p className={`text-sm font-semibold ${isSelected ? 'text-brand' : 'text-text-primary'}`}>{option.title}</p>
+                        <p className="mt-1 text-xs text-muted-foreground">{option.description}</p>
+                        <span
+                          className={`absolute right-3 top-3 inline-flex h-5 w-5 items-center justify-center rounded-full border transition-colors ${isSelected ? 'border-brand bg-brand text-brand-foreground' : 'border-border bg-transparent text-transparent'}`}
+                          aria-hidden="true"
+                        >
+                          <Check size={12} />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Tema ativo: <span className="font-medium text-text-primary">{resolvedTheme === THEME_PRESET.OBSIDIAN ? 'Obsidian (Escuro)' : 'Claro'}</span>
+                  {theme === THEME_PRESET.SYSTEM ? ' (seguindo o sistema)' : ''}
+                </p>
               </CardContent>
             </Card>
 
