@@ -1,13 +1,11 @@
 import { Search, SortAsc } from 'lucide-react';
-import { SortOption, FilterStatus } from './useResumeListController';
+import { SortOption } from './useResumeListController';
 
 interface ResumeListToolbarProps {
   searchTerm: string;
   onSearchChange: (value: string) => void;
   sortBy: SortOption;
   onSortChange: (value: SortOption) => void;
-  filterBy: FilterStatus;
-  onFilterChange: (value: FilterStatus) => void;
 }
 
 export function ResumeListToolbar({
@@ -15,8 +13,6 @@ export function ResumeListToolbar({
   onSearchChange,
   sortBy,
   onSortChange,
-  filterBy,
-  onFilterChange,
 }: ResumeListToolbarProps) {
   return (
     <div className="flex flex-col gap-4">
@@ -50,25 +46,6 @@ export function ResumeListToolbar({
             </label>
           </div>
         </div>
-      </div>
-
-      <div className="scrollbar-hide flex items-center gap-2 overflow-x-auto pb-2">
-        {(['all', 'ready', 'exported', 'draft'] as FilterStatus[]).map((status) => (
-          <button
-            key={status}
-            onClick={() => onFilterChange(status)}
-            className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-xs font-medium transition-all ${
-              filterBy === status
-                ? 'border-brand/60 bg-brand/15 text-foreground'
-                : 'border-white/10 bg-card/40 text-muted-foreground hover:border-white/20 hover:bg-card/80'
-            }`}
-          >
-            {status === 'all' && 'Todos'}
-            {status === 'ready' && 'Para revisão'}
-            {status === 'exported' && 'Exportados'}
-            {status === 'draft' && 'Rascunhos'}
-          </button>
-        ))}
       </div>
     </div>
   );

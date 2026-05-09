@@ -31,8 +31,6 @@ const RENDERING_MICRO_COPY = [
 ] as const;
 
 export function GeneratingState({ fsmState, onCancel }: GeneratingStateProps) {
-  const [microCopyIndex, setMicroCopyIndex] = useState(0);
-
   // Mapeamento seguro para os estados da animacao
   const getAnimationState = (): AnimationState => {
     switch (fsmState) {
@@ -44,54 +42,38 @@ export function GeneratingState({ fsmState, onCancel }: GeneratingStateProps) {
     }
   };
 
-  const microCopyPool = useMemo(() => {
-    if (fsmState === 'GENERATING') return GENERATING_MICRO_COPY;
-    if (fsmState === 'RENDERING') return RENDERING_MICRO_COPY;
-    return ANALYZING_MICRO_COPY;
-  }, [fsmState]);
-
-  useEffect(() => {
-    if (microCopyPool.length <= 1) return;
-    const interval = window.setInterval(() => {
-      setMicroCopyIndex((prev) => (prev + 1) % microCopyPool.length);
-    }, 2400);
-
-    return () => window.clearInterval(interval);
-  }, [microCopyPool]);
-
   const contextualLabel =
     fsmState === 'ANALYZING'
-      ? 'Analisando insumos'
+      ? 'Analisando dados'
       : fsmState === 'RENDERING'
-        ? 'Finalizando renderizacao'
-        : 'Gerando versao otimizada';
+        ? 'Finalizando'
+        : 'Otimizando currículo';
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex min-h-[70vh] flex-col items-center justify-center py-10"
+      className="flex min-h-[60vh] flex-col items-center justify-center py-12"
     >
-      <div className="mb-8 text-center space-y-2">
-        <p className="inline-flex rounded-full border border-brand/25 bg-brand/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-brand">
+      <div className="mb-10 text-center space-y-2">
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand/80">
           {contextualLabel}
         </p>
-        <h2 className="text-2xl font-black tracking-tight text-foreground uppercase italic">Otimizando seu curriculo</h2>
-        <p className="text-sm text-muted-foreground uppercase tracking-widest font-medium">
-          Nossa IA esta trabalhando com foco em aderencia ATS
-        </p>
-        <p className="text-xs text-muted-foreground/80">{microCopyPool[microCopyIndex % microCopyPool.length]}</p>
+        <h2 className="text-xl font-medium tracking-tight text-foreground">
+          Sua nova versão está sendo preparada
+        </h2>
       </div>
 
-      <ProcessLogAnimation state={getAnimationState()} />
+      <div className="w-full max-w-sm">
+        <ProcessLogAnimation state={getAnimationState()} />
+      </div>
 
-      <div className="mt-12 flex flex-col items-center gap-2">
+      <div className="mt-12 flex flex-col items-center gap-6">
         {onCancel ? (
-          <Button variant="outline" size="sm" onClick={onCancel}>
-            Cancelar geracao
+          <Button variant="ghost" size="sm" onClick={onCancel} className="text-xs text-muted-foreground hover:text-foreground">
+            Cancelar processo
           </Button>
         ) : null}
-        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/50">Powered by Applin Intelligence</p>
       </div>
     </motion.div>
   );

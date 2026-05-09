@@ -31,21 +31,21 @@ export function AppHeader() {
 
   if (isFocusModeRoute) {
     return (
-      <header className="sticky top-0 z-30 border-b border-border/70 bg-background/95 px-3 py-2 backdrop-blur-sm sm:px-4">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/80 px-3 py-2.5 backdrop-blur-xl sm:px-4">
         <div className="mx-auto flex w-full max-w-[1700px] items-center justify-between gap-2">
-          <Link href="/app/resumes" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground" aria-label="Voltar para curriculos">
-            <Logo className="h-6 w-auto" />
-            <span className="hidden sm:inline">Editor</span>
+          <Link href="/app/resumes" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground" aria-label="Voltar para curriculos">
+            <Logo className="h-6 w-auto opacity-90" />
+            <div className="h-4 w-px bg-border mx-1" />
+            <span className="text-xs font-medium uppercase tracking-widest opacity-60">Editor</span>
           </Link>
           <Button
             variant="ghost"
             size="sm"
-            className="gap-2 text-muted-foreground hover:bg-brand/5 hover:text-brand"
+            className="h-8 rounded-md px-3 text-[11px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-white/5 hover:text-foreground"
             onClick={() => setIsHelpModalOpen(true)}
-            aria-label="Ajuda"
           >
-            <HelpCircle size={16} />
-            <span className="hidden sm:inline">Ajuda</span>
+            <HelpCircle size={14} className="mr-2" />
+            Ajuda
           </Button>
         </div>
         <HelpModal open={isHelpModalOpen} onClose={() => setIsHelpModalOpen(false)} />
@@ -54,50 +54,48 @@ export function AppHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/95 px-4 py-2.5 backdrop-blur-sm sm:px-6">
-      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 sm:gap-3">
-        <Link href="/app/resumes" className="inline-flex items-center" aria-label="Ir para curriculos">
-          <Logo className="h-7 w-auto sm:h-8" />
+    <header className="sticky top-0 z-30 border-b border-border bg-background/80 px-4 py-3 backdrop-blur-xl sm:px-6">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4">
+        <Link href="/app/resumes" className="inline-flex items-center transition-opacity hover:opacity-80" aria-label="Ir para curriculos">
+          <Logo className="h-6 w-auto sm:h-7" />
         </Link>
 
-        <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           <Link
             href="/app/account/billing"
-            className="inline-flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-1.5"
-            aria-label={`${credits} ${credits === 1 ? 'credito disponivel' : 'creditos disponiveis'}`}
+            className="hidden sm:inline-flex h-8 items-center gap-2 rounded-md border border-border bg-white/5 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:border-brand/40 hover:bg-brand/5 hover:text-brand"
+            aria-label={`${credits} creditos`}
           >
-            <Wallet size={14} className="text-muted-foreground" />
-            <span className="text-[11px] font-medium text-muted-foreground">Creditos</span>
-            <span className="text-sm font-semibold text-foreground">{credits}</span>
+            <Wallet size={13} className="opacity-60" />
+            <span>{credits} {credits === 1 ? 'credito' : 'creditos'}</span>
           </Link>
 
-          <Button asChild variant="ghost" size="sm" className="gap-2">
-            <Link href="/app/account" aria-label="Abrir conta e configuracoes">
-              <CircleUserRound size={17} />
-              <span className="hidden sm:inline">{user?.nome?.split(' ')[0] || 'Conta'}</span>
-              <span className="sm:hidden">Conta</span>
+          <Button asChild variant="ghost" size="sm" className="h-8 rounded-md px-3 text-[11px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-white/5 hover:text-foreground">
+            <Link href="/app/account">
+              <CircleUserRound size={15} className="mr-2 opacity-60" />
+              <span className="hidden md:inline">{user?.nome?.split(' ')[0] || 'Conta'}</span>
+              <span className="md:hidden">Conta</span>
             </Link>
           </Button>
+
           <Button
             variant="ghost"
-            size="sm"
-            className="gap-2 text-muted-foreground hover:bg-brand/5 hover:text-brand"
+            size="icon-sm"
+            className="h-8 w-8 rounded-md text-muted-foreground hover:bg-white/5 hover:text-foreground"
             onClick={() => setIsHelpModalOpen(true)}
             aria-label="Ajuda"
           >
-            <HelpCircle size={16} />
-            <span className="hidden sm:inline">Ajuda</span>
+            <HelpCircle size={15} className="opacity-60" />
           </Button>
 
           <Button
             variant="ghost"
-            size="sm"
-            className="gap-2 text-muted-foreground hover:text-destructive"
+            size="icon-sm"
+            className="h-8 w-8 rounded-md text-muted-foreground hover:bg-white/5 hover:text-destructive"
             onClick={() => logout()}
             aria-label="Sair"
           >
-            <LogOut size={16} />
-            <span className="hidden sm:inline">Sair</span>
+            <LogOut size={15} className="opacity-60" />
           </Button>
         </div>
       </div>

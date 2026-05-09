@@ -49,26 +49,24 @@ export default function EditResumePanel({ initialData, onSave }: EditResumePanel
   };
 
   return (
-    <section className="flex min-h-[620px] flex-col overflow-hidden rounded-xl border border-border/70 bg-card">
-      <div className="border-b border-border/70 px-3 py-2.5 sm:px-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-medium text-foreground">Editor de conteudo</h2>
+    <section className="flex min-h-[640px] flex-col overflow-hidden rounded-xl border border-border bg-surface/30 backdrop-blur-sm">
+      <div className="border-b border-border px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">Conteúdo</h2>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={handleReset} className="gap-1.5">
-              <RotateCcw className="h-3.5 w-3.5" />
+            <Button variant="ghost" size="sm" onClick={handleReset} className="h-7 px-3 text-[10px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground">
               Reverter
             </Button>
-            <Button variant="brand" size="sm" onClick={handleSave} className="gap-1.5">
-              <Save className="h-3.5 w-3.5" />
+            <Button variant="outline" size="sm" onClick={handleSave} className="h-7 rounded-md border-brand/20 px-4 text-[10px] font-bold uppercase tracking-widest text-brand hover:bg-brand/5">
               Salvar
             </Button>
           </div>
         </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)]">
-        <nav className="overflow-x-auto border-b border-border/70 px-2 py-2 md:overflow-y-auto md:border-b-0 md:border-r md:px-2 md:py-3">
-          <div className="flex gap-1 md:flex-col md:gap-1.5">
+      <div className="grid min-h-0 flex-1 grid-cols-1 md:grid-cols-[180px_minmax(0,1fr)]">
+        <nav className="overflow-x-auto border-b border-border bg-white/[0.01] px-2 py-2 md:overflow-y-auto md:border-b-0 md:border-r md:px-2 md:py-4">
+          <div className="flex gap-1 md:flex-col md:gap-1">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -78,19 +76,21 @@ export default function EditResumePanel({ initialData, onSave }: EditResumePanel
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
                   className={cn(
-                    'inline-flex items-center gap-2 rounded-md px-2.5 py-2 text-sm transition-colors md:w-full md:justify-start',
-                    isActive ? 'bg-brand/10 text-brand' : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
+                    'inline-flex items-center gap-2.5 rounded-md px-3 py-2 text-left transition-all md:w-full',
+                    isActive 
+                      ? 'bg-white/5 text-brand shadow-sm' 
+                      : 'text-muted-foreground/50 hover:bg-white/[0.02] hover:text-muted-foreground'
                   )}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span className="whitespace-nowrap">{tab.label}</span>
+                  <Icon className={cn("h-3.5 w-3.5 shrink-0", isActive ? "opacity-100" : "opacity-40")} />
+                  <span className="text-[11px] font-bold uppercase tracking-widest whitespace-nowrap">{tab.label}</span>
                 </button>
               );
             })}
           </div>
         </nav>
 
-        <div className="min-w-0 overflow-y-auto px-3 py-3 sm:px-4 sm:py-4">
+        <div className="min-w-0 overflow-y-auto px-4 py-6 md:px-8">
           {activeTab === 'personal' && <PersonalTab data={formData} onChange={handleUpdate} />}
           {activeTab === 'summary' && <SummaryTab data={formData} onChange={handleUpdate} />}
           {activeTab === 'experience' && <ExperienceTab data={formData} onChange={handleUpdate} />}

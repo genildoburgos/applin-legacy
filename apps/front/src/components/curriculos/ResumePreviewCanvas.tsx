@@ -95,70 +95,37 @@ export default function ResumePreviewCanvas({
   }
 
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-xl border border-border bg-muted/20 shadow-lg transition-all hover:shadow-xl">
-      {/* Header do Preview com Controles */}
-      <div className="z-20 flex items-center justify-between border-b border-border bg-white/80 p-3 backdrop-blur-md">
-        <div className="flex items-center gap-2">
-          <div className="flex items-center rounded-lg border border-border bg-white p-1 shadow-sm">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 text-muted-foreground hover:text-brand"
-              onClick={() => handleZoom('out')}
-              disabled={zoom <= 75}
-              title="Reduzir"
-            >
-              <ZoomOut className="h-4 w-4" />
-            </Button>
-            <span className="min-w-[45px] text-center text-[10px] font-bold text-muted-foreground">
-              {zoom}%
-            </span>
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-8 w-8 text-muted-foreground hover:text-brand"
-              onClick={() => handleZoom('in')}
-              disabled={zoom >= 125}
-              title="Aumentar"
-            >
-              <ZoomIn className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-
-        {/* <Button
-          onClick={onEdit}
-          size="sm"
-          className="flex items-center gap-2 bg-brand text-brand-foreground hover:opacity-90"
+    <div className="group relative flex flex-col overflow-hidden rounded-lg bg-white shadow-2xl ring-1 ring-white/5 transition-all">
+      {/* Zoom Controls - Silent UI */}
+      <div className="absolute right-4 top-4 z-30 flex items-center gap-1 rounded-full border border-black/5 bg-white/80 p-1 opacity-0 backdrop-blur-md transition-opacity group-hover:opacity-100">
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          className="h-6 w-6 text-slate-400 hover:text-slate-900"
+          onClick={() => handleZoom('out')}
+          disabled={zoom <= 75}
         >
-          <Pencil className="h-4 w-4" />
-          Editar currículo
-        </Button> */}
+          <ZoomOut className="h-3 w-3" />
+        </Button>
+        <span className="min-w-[32px] text-center text-[9px] font-black text-slate-500">
+          {zoom}%
+        </span>
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          className="h-6 w-6 text-slate-400 hover:text-slate-900"
+          onClick={() => handleZoom('in')}
+          disabled={zoom >= 125}
+        >
+          <ZoomIn className="h-3 w-3" />
+        </Button>
       </div>
 
-      <div className="relative flex min-h-[500px] w-full items-start justify-center overflow-auto p-4 py-8 md:p-8 lg:p-12">
+      <div className="relative flex min-h-[500px] w-full items-start justify-center overflow-auto bg-slate-50 p-4 py-8 md:p-8 lg:p-12">
         {isPreviewLoading && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/80 px-6 backdrop-blur-sm">
-            <div className="w-full max-w-[850px] overflow-hidden rounded-lg border border-border/60 bg-card/70 p-4 shadow-sm">
-              <div className="mb-4 flex items-center justify-between">
-                <div className="h-4 w-28 animate-pulse rounded bg-muted/70" />
-                <div className="h-4 w-16 animate-pulse rounded bg-muted/60" />
-              </div>
-              <div className="space-y-3">
-                <div className="h-3 w-11/12 animate-pulse rounded bg-muted/70" />
-                <div className="h-3 w-10/12 animate-pulse rounded bg-muted/60" />
-                <div className="h-3 w-8/12 animate-pulse rounded bg-muted/50" />
-                <div className="mt-5 grid grid-cols-2 gap-3">
-                  <div className="h-16 animate-pulse rounded bg-muted/60" />
-                  <div className="h-16 animate-pulse rounded bg-muted/50" />
-                </div>
-                <div className="h-28 animate-pulse rounded bg-muted/55" />
-              </div>
-            </div>
-            <div className="mt-5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin text-brand" />
-              Preparando preview premium do PDF...
-            </div>
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm">
+            <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
+            <span className="mt-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">Renderizando</span>
           </div>
         )}
 
@@ -188,7 +155,7 @@ export default function ResumePreviewCanvas({
               title="Resume Preview"
               srcDoc={previewHtml}
               onLoad={handleIframeLoad}
-              className="w-full border-none bg-white shadow-2xl ring-1 ring-border/50"
+              className="w-full border-none bg-white shadow-sm"
               style={{ height: `${iframeHeight}px` }}
               sandbox="allow-same-origin"
             />

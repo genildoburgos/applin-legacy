@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Search, PlusCircle, Zap, ArrowRight } from 'lucide-react';
+import { Search, PlusCircle, Zap, ArrowRight, ArrowLeft } from 'lucide-react';
 import { EmptyState } from './EmptyState';
 import { useResumeListController } from './resume-list/useResumeListController';
 import { ResumeCard } from './resume-list/ResumeCard';
@@ -12,8 +12,8 @@ import { ResumeListToolbar } from './resume-list/ResumeListToolbar';
 import { DeleteConfirmationModal } from './resume-list/DeleteConfirmationModal';
 import { toast } from '@/store/toastStore';
 import { ErrorState } from './ErrorState';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { NewGenerationState } from './NewGenerationState';
 import { GeneratingState } from './GeneratingState';
 import { useResumeGeneration } from '@/hooks/useResumeGeneration';
@@ -35,8 +35,6 @@ export function ResumeListState() {
     setSearchTerm,
     sortBy,
     setSortBy,
-    filterBy,
-    setFilterBy,
     handleView,
     handleEdit,
     prepareRegeneration,
@@ -61,6 +59,11 @@ export function ResumeListState() {
   const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return window.matchMedia('(max-width: 1023px)').matches;
+  });
+  const [modalViewportHeight, setModalViewportHeight] = useState<string>(() => {
+    if (typeof window === 'undefined') return '100dvh';
+    const height = window.visualViewport?.height ?? window.innerHeight;
+    return `${Math.round(height)}px`;
   });
   const [recentResumeId, setRecentResumeId] = useState<string | null>(null);
 
@@ -90,6 +93,24 @@ export function ResumeListState() {
     const onChange = (event: MediaQueryListEvent) => setIsMobileViewport(event.matches);
     mediaQuery.addEventListener('change', onChange);
     return () => mediaQuery.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const updateViewportHeight = () => {
+      const height = window.visualViewport?.height ?? window.innerHeight;
+      setModalViewportHeight(`${Math.round(height)}px`);
+    };
+
+    updateViewportHeight();
+    window.addEventListener('resize', updateViewportHeight);
+    window.visualViewport?.addEventListener('resize', updateViewportHeight);
+
+    return () => {
+      window.removeEventListener('resize', updateViewportHeight);
+      window.visualViewport?.removeEventListener('resize', updateViewportHeight);
+    };
   }, []);
 
   const onConfirmDelete = async () => {
@@ -142,7 +163,6 @@ export function ResumeListState() {
         await refresh();
         setSearchTerm('');
         setSortBy('latest');
-        setFilterBy('all');
         setFsmState('RESUME_LIST');
         setRecentResumeId(resumeId);
         setIsCreateOpen(false);
@@ -156,7 +176,6 @@ export function ResumeListState() {
     refresh,
     setSearchTerm,
     setSortBy,
-    setFilterBy,
     setFsmState,
     setError,
     router,
@@ -185,42 +204,36 @@ export function ResumeListState() {
 
   return (
     <>
-      <div className="mx-auto w-full max-w-7xl animate-in space-y-7 pb-10 fade-in duration-500">
-        <div className="flex flex-col gap-6 border-b border-border/40 pb-7 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground/80">Dashboard</p>
-              <Button
-                asChild
-                variant="ghost"
-                size="sm"
-                className="rounded-lg text-muted-foreground hover:text-foreground"
-              >
-                <Link href="/app/account/billing">
-                  <Zap size={14} />
-                  Creditos e planos
-                </Link>
-              </Button>
-            </div>
-            <div className="max-w-2xl space-y-3">
-              <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-                Crie curriculos otimizados para ATS.
-              </h1>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                Organize suas versoes, refine cada candidatura e exporte com consistencia em um unico workspace.
-              </p>
-            </div>
+      <div className="mx-auto w-full max-w-7xl animate-in space-y-8 pb-12 fade-in duration-700">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-1.5">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              Seus currículos
+            </h1>
+            <p className="text-sm text-muted-foreground max-w-lg">
+              Gerencie suas versões otimizadas e adapte novas candidaturas com precisão.
+            </p>
           </div>
-          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+          <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              size="lg"
+              className="h-10 rounded-lg px-4 text-xs font-bold uppercase tracking-widest"
+              asChild
+            >
+              <Link href="/app/account/billing">
+                 <Zap size={14} className="mr-2 opacity-60" />
+                 Planos
+              </Link>
+            </Button>
             <Button
               variant="brand"
               size="lg"
-              className="w-full rounded-xl px-5 font-semibold sm:w-auto"
+              className="h-10 rounded-lg px-5 text-xs font-bold uppercase tracking-widest shadow-xl shadow-brand/10"
               onClick={openCreateFlow}
             >
-              <PlusCircle className="h-4 w-4" />
-              <span>Criar resume</span>
-              <ArrowRight className="h-4 w-4" />
+              <PlusCircle className="mr-2 h-4 w-4" />
+              <span>Novo currículo</span>
             </Button>
           </div>
         </div>
@@ -239,8 +252,6 @@ export function ResumeListState() {
             onSearchChange={setSearchTerm}
             sortBy={sortBy}
             onSortChange={setSortBy}
-            filterBy={filterBy}
-            onFilterChange={setFilterBy}
           />
         ) : null}
 
@@ -258,17 +269,16 @@ export function ResumeListState() {
               <Search className="text-muted-foreground/40" size={32} />
             </div>
             <p className="font-semibold text-muted-foreground">Nenhum resultado encontrado</p>
-            <p className="mb-6 text-sm text-muted-foreground/60">Tente ajustar seus termos de busca ou filtros.</p>
+            <p className="mb-6 text-sm text-muted-foreground/60">Tente ajustar seus termos de busca.</p>
             <Button
               variant="outline"
               size="sm"
               onClick={() => {
                 setSearchTerm('');
-                setFilterBy('all');
               }}
               className="rounded-full"
             >
-              Limpar filtros
+              Limpar busca
             </Button>
           </div>
         ) : (
@@ -301,27 +311,54 @@ export function ResumeListState() {
         <Sheet open={isCreateOpen} onOpenChange={handleCreateContainerOpenChange}>
           <SheetContent
             side="bottom"
-            className="h-dvh w-full max-w-none overflow-y-auto border-t border-border p-0 sm:h-[92dvh]"
+            showCloseButton={false}
+            className="data-[side=bottom]:!h-dvh data-[side=bottom]:!max-h-dvh w-full max-w-none overflow-hidden border-t border-border p-0"
+            style={{ height: modalViewportHeight, maxHeight: modalViewportHeight }}
           >
-            <SheetHeader className="border-b border-border px-5 py-4 sm:px-6">
-              <SheetTitle>Geracao de curriculo</SheetTitle>
-              <SheetDescription>
-                Preencha os dados da vaga e gere uma nova versao sem sair da area de Curriculos.
-              </SheetDescription>
-            </SheetHeader>
-            <div className="min-h-[calc(100dvh-78px)]">{creationContent}</div>
+            <div className="flex h-full min-h-0 flex-col">
+              <SheetHeader className="border-b border-border/50 px-4 py-3 sm:px-6">
+                <div className="flex items-center gap-2">
+                  <SheetClose asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="h-9 rounded-lg border-border/70 bg-background/90 px-3 font-medium shadow-sm"
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                      Voltar
+                    </Button>
+                  </SheetClose>
+                  <SheetTitle className="text-lg font-semibold">Novo Currículo</SheetTitle>
+                </div>
+              </SheetHeader>
+              <div className="min-h-0 flex-1 overflow-y-auto">{creationContent}</div>
+            </div>
           </SheetContent>
         </Sheet>
       ) : (
         <Dialog open={isCreateOpen} onOpenChange={handleCreateContainerOpenChange}>
-          <DialogContent className="h-[90dvh] max-w-[1120px] overflow-hidden p-0">
-            <DialogHeader className="border-b border-border px-5 py-4 sm:px-6">
-              <DialogTitle>Geracao de curriculo</DialogTitle>
-              <DialogDescription>
-                Preencha os dados da vaga e gere uma nova versao sem sair da area de Curriculos.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="h-[calc(90dvh-78px)] overflow-y-auto">{creationContent}</div>
+          <DialogContent
+            showCloseButton={false}
+            className="inset-0 left-0 top-0 h-dvh max-h-dvh w-screen max-w-none translate-x-0 translate-y-0 overflow-hidden rounded-none border-0 p-0 ring-0 sm:max-w-none"
+            style={{ height: modalViewportHeight, maxHeight: modalViewportHeight }}
+          >
+            <div className="flex h-full min-h-0 flex-col">
+              <DialogHeader className="border-b border-border/50 px-4 py-3 sm:px-6">
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-9 rounded-lg border-border/70 bg-background/90 px-3 font-medium shadow-sm"
+                    onClick={() => setIsCreateOpen(false)}
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    Voltar
+                  </Button>
+                  <DialogTitle className="text-lg font-semibold">Novo Currículo</DialogTitle>
+                </div>
+              </DialogHeader>
+              <div className="min-h-0 flex-1 overflow-y-auto">{creationContent}</div>
+            </div>
           </DialogContent>
         </Dialog>
       )}

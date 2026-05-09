@@ -43,8 +43,8 @@ export default function PreviewActionBar({
     : null;
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm md:flex-row md:items-center md:justify-between">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+    <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface/50 p-3 backdrop-blur-sm md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
         <Button 
           variant="ghost" 
           size="sm" 
@@ -52,18 +52,18 @@ export default function PreviewActionBar({
             setFsmState('RESUME_LIST');
             onBackToList();
           }}
-          className="mr-2 gap-2 text-muted-foreground hover:text-foreground"
+          className="h-8 rounded-md px-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Voltar para meus currículos
+          <ArrowLeft className="mr-2 h-3.5 w-3.5 opacity-60" />
+          Voltar
         </Button>
 
-        <div className="flex items-center gap-2">
-          <Layout className="h-4 w-4 text-muted-foreground" />
+        <div className="flex items-center gap-3">
+          <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Template</span>
           <select
             value={safeSelectedTemplate}
             onChange={(event) => onTemplateChange(event.target.value)}
-            className="h-9 min-w-0 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground outline-none focus:ring-1 focus:ring-brand"
+            className="h-8 rounded-md border border-border bg-white/5 px-3 text-[11px] font-bold uppercase tracking-widest text-foreground outline-none transition-all focus:border-brand/40 focus:ring-1 focus:ring-brand/20"
           >
             <option value="harvard">Harvard</option>
             <option value="minimalist">Minimalist</option>
@@ -73,29 +73,32 @@ export default function PreviewActionBar({
           </select>
         </div>
 
-        <div className="flex items-center gap-2 text-xs" aria-live="polite">
+        <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest" aria-live="polite">
           {isSaving ? (
-            <span className="flex items-center gap-1.5 font-medium text-brand">
+            <span className="flex items-center gap-2 text-brand">
               <RotateCw className="h-3 w-3 animate-spin" />
-              Salvando...
+              Salvando
             </span>
           ) : hasUnsavedEdits ? (
-            <span className="flex items-center gap-1.5 text-muted-foreground">
-              <CheckCircle2 className="h-3 w-3 opacity-50" />
-              Alteracoes pendentes
+            <span className="text-muted-foreground/40">
+              Alterações pendentes
             </span>
           ) : (
-            <span className="flex items-center gap-1.5 text-brand">
-              <CheckCircle2 className="h-3 w-3" />
-              Salvo {formattedLastSaved && `(as ${formattedLastSaved})`}
+            <span className="text-emerald-500/80">
+              Salvo {formattedLastSaved && `as ${formattedLastSaved}`}
             </span>
           )}
         </div>
       </div>
 
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-        <Button variant="outline" size="sm" onClick={onRegenerate} className="w-full gap-2 sm:w-auto">
-          <RefreshCcw className="h-4 w-4" />
+      <div className="flex items-center gap-2">
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={onRegenerate} 
+          className="h-8 rounded-md px-4 text-[11px] font-bold uppercase tracking-widest opacity-60 hover:opacity-100"
+        >
+          <RefreshCcw className="mr-2 h-3.5 w-3.5" />
           Regenerar link
         </Button>
 
@@ -103,12 +106,10 @@ export default function PreviewActionBar({
           variant="brand"
           size="sm"
           onClick={onExport}
-          className="w-full gap-2 sm:w-auto"
-          title="Baixar currículo em PDF"
-          aria-label="Abrir modal de exportacao em PDF"
+          className="h-8 rounded-md px-5 text-[11px] font-bold uppercase tracking-widest shadow-lg shadow-brand/10"
         >
-          <Download className="h-4 w-4" />
-          Baixar currículo em PDF
+          <Download className="mr-2 h-3.5 w-3.5" />
+          Exportar PDF
         </Button>
       </div>
     </div>

@@ -7,6 +7,7 @@ import PaywallGuard from '@/components/curriculos/PaywallGuard';
 import EditResumePanel from '@/components/curriculos/EditResumePanel';
 import ExportResumeModal from '@/components/curriculos/ExportResumeModal';
 import { trackEvent } from '@/lib/analytics';
+import { cn } from '@/lib/utils';
 
 interface ReviewModeStateProps {
   resumeId: string | null;
@@ -72,29 +73,36 @@ export default function ReviewModeState({
 
   return (
     <div className="mx-auto max-w-[1700px] px-3 py-3 sm:px-4 md:px-5 lg:px-6">
-      <div className="space-y-4">
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-card px-3 py-2">
-          <p className="text-xs font-medium uppercase tracking-[0.08em] text-muted-foreground">Modo foco</p>
-          <p className="font-mono text-xs text-muted-foreground">
-            ATS {atsScore !== null ? `${atsScore}/100` : '--/100'}
-          </p>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between border-b border-white/5 pb-4">
+          <div className="flex items-center gap-4">
+             <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/40">Workstation</span>
+             <div className="h-3 w-px bg-border" />
+             <div className="flex items-center gap-2">
+                <span className="text-xs font-medium text-muted-foreground">Otimização ATS</span>
+                <span className={cn(
+                  "text-xs font-bold font-mono",
+                  atsScore && atsScore > 80 ? "text-emerald-500" : "text-brand"
+                )}>
+                  {atsScore !== null ? `${atsScore}%` : '--%'}
+                </span>
+             </div>
+          </div>
         </div>
 
-        <main className="space-y-4">
-          <div>
-            <PreviewActionBar
-              selectedTemplate={selectedTemplate}
-              onTemplateChange={onTemplateChange}
-              onExport={onExport}
-              onRegenerate={onRegenerate}
-              isSaving={isSaving}
-              hasUnsavedEdits={hasUnsavedEdits}
-              lastSavedAt={lastSavedAt}
-              onBackToList={onBackToList}
-            />
-          </div>
+        <main className="space-y-6">
+          <PreviewActionBar
+            selectedTemplate={selectedTemplate}
+            onTemplateChange={onTemplateChange}
+            onExport={onExport}
+            onRegenerate={onRegenerate}
+            isSaving={isSaving}
+            hasUnsavedEdits={hasUnsavedEdits}
+            lastSavedAt={lastSavedAt}
+            onBackToList={onBackToList}
+          />
 
-          <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+          <section className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
             <div id="resume-editor-form" className="min-w-0 xl:sticky xl:top-4 xl:self-start">
               <EditResumePanel
                 initialData={previewData || {}}
@@ -103,7 +111,7 @@ export default function ReviewModeState({
             </div>
 
             <div className="min-w-0">
-              <div className="rounded-xl border border-border/70 bg-card p-2 sm:p-3">
+              <div className="rounded-xl border border-border bg-white/[0.01] p-1.5 sm:p-2">
                 <ResumePreviewCanvas
                   resumeId={resumeId}
                   resumeData={previewData}

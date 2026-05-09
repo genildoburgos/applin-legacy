@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Brain, Zap, CheckCircle2, Loader2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface ProcessLogAnimationProps {
   state: 'ANALYZING' | 'GENERATING' | 'RENDERING' | 'ERROR' | 'SUCCESS';
@@ -31,12 +32,6 @@ const STEPS = [
 
 export default function ProcessLogAnimation({ state }: ProcessLogAnimationProps) {
   const [currentStep, setCurrentStep] = useState(0);
-  const statusMessage =
-    state === 'ANALYZING'
-      ? 'Analisando contexto da vaga e dados do curriculo'
-      : state === 'RENDERING'
-        ? 'Consolidando versao final para revisao'
-        : 'Sua versao otimizada esta chegando';
 
   useEffect(() => {
     if (state === 'ERROR' || state === 'SUCCESS') return;
@@ -49,8 +44,8 @@ export default function ProcessLogAnimation({ state }: ProcessLogAnimationProps)
   }, [state]);
 
   return (
-    <div className="w-full max-w-md space-y-8 p-6">
-      <div className="space-y-6">
+    <div className="w-full space-y-4">
+      <div className="space-y-2">
         {STEPS.map((step, index) => {
           const Icon = step.icon;
           const isCompleted = index < currentStep;
@@ -59,76 +54,45 @@ export default function ProcessLogAnimation({ state }: ProcessLogAnimationProps)
           return (
             <motion.div
               key={step.id}
-              initial={{ opacity: 0, x: -20 }}
+              initial={{ opacity: 0 }}
               animate={{ 
-                opacity: index <= currentStep ? 1 : 0.3, 
-                x: 0,
-                scale: isActive ? 1.02 : 1
+                opacity: index <= currentStep ? 1 : 0.2, 
+                scale: isActive ? 1 : 0.98
               }}
-              className={`relative flex items-start gap-4 rounded-2xl border p-4 transition-all ${
-                isActive 
-                  ? 'border-brand/30 bg-brand/5 shadow-lg shadow-brand/5' 
-                  : isCompleted 
-                    ? 'border-emerald-500/20 bg-emerald-500/5' 
-                    : 'border-border bg-muted/20'
-              }`}
+              className={cn(
+                "relative flex items-center gap-4 rounded-lg border border-border bg-white/[0.02] p-3 transition-all",
+                isActive && "border-brand/20 bg-white/[0.04]"
+              )}
             >
-              <div className={`mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all ${
-                isCompleted 
-                  ? 'bg-emerald-500 text-white' 
-                  : isActive 
-                    ? 'bg-brand text-white shadow-lg shadow-brand/30' 
-                    : 'bg-muted text-muted-foreground'
-              }`}>
+              <div className={cn(
+                "flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-all",
+                isCompleted ? "bg-emerald-500/10 text-emerald-500" : 
+                isActive ? "bg-brand/10 text-brand" : "bg-white/5 text-muted-foreground"
+              )}>
                 {isCompleted ? (
-                  <CheckCircle2 size={18} />
+                  <CheckCircle2 size={14} />
                 ) : isActive ? (
-                  <Loader2 size={18} className="animate-spin" />
+                  <Loader2 size={14} className="animate-spin" />
                 ) : (
-                  <Icon size={18} />
+                  <Icon size={14} />
                 )}
               </div>
 
-              <div className="space-y-1">
-                <h4 className={`text-sm font-bold transition-colors ${
-                  isActive ? 'text-foreground' : isCompleted ? 'text-emerald-600' : 'text-muted-foreground'
-                }`}>
+              <div className="flex-1">
+                <h4 className={cn(
+                  "text-xs font-medium transition-colors",
+                  isActive ? "text-foreground" : "text-muted-foreground"
+                )}>
                   {step.label}
                 </h4>
-                <AnimatePresence>
-                  {isActive && (
-                    <motion.p
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="text-xs text-muted-foreground leading-relaxed"
-                    >
-                      {step.description}
-                    </motion.p>
-                  )}
-                </AnimatePresence>
               </div>
 
               {isActive && (
-                <motion.div
-                  layoutId="active-indicator"
-                  className="absolute inset-0 rounded-2xl border-2 border-brand/20 pointer-events-none"
-                />
+                <div className="h-1 w-1 rounded-full bg-brand animate-pulse" />
               )}
             </motion.div>
           );
         })}
-      </div>
-
-      <div className="flex flex-col items-center gap-3 text-center">
-        <div className="flex items-center gap-2">
-           <div className="h-1 w-1 rounded-full bg-brand animate-bounce [animation-delay:-0.3s]" />
-           <div className="h-1 w-1 rounded-full bg-brand animate-bounce [animation-delay:-0.15s]" />
-           <div className="h-1 w-1 rounded-full bg-brand animate-bounce" />
-        </div>
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
-          {statusMessage}
-        </p>
       </div>
     </div>
   );
