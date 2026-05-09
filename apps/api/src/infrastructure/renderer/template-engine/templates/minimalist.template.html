@@ -1,4 +1,4 @@
-<!-- template: minimalist | version: 2.1 | gotenberg-safe: true -->
+<!-- template: minimalist | version: 2.2 | gotenberg-safe: true -->
 <!DOCTYPE html>
 <html lang="{{htmlLang}}">
 
@@ -79,20 +79,36 @@
     .resume-root {
       width: 100%;
       max-width: 100%;
-      display: flex;
-      flex-direction: column;
-      padding: 0 4mm;
+      background: #fff;
+    }
+
+    .page-shell {
+      width: 100%;
+      background: #fff;
+    }
+
+    .page-content {
+      padding: 0 3mm;
     }
 
     @media screen {
       /* Screen-only page frame.
          Centers the document and prevents edge-to-edge PNG captures. */
-      .resume-root {
+      .page-shell {
         max-width: 820px;
         margin: 0 auto;
-        padding: 0 24px;
         background: #fff;
         box-shadow: 0 16px 44px rgba(15, 23, 42, 0.12);
+      }
+
+      .page-content {
+        padding: 7mm 8mm;
+      }
+    }
+
+    @media print {
+      .page-content {
+        padding: 0 3mm;
       }
     }
 
@@ -293,7 +309,9 @@
 
 <body>
   <div class="resume-root">
-    <header class="text-center mb-6">
+    <div class="page-shell">
+      <div class="page-content">
+        <header class="text-center mb-6">
       <h1 class="text-22 font-bold leading-tight tracking-tight text-neutral-800">{{name}}</h1>
       {{#if title}}
       <p class="text-13 font-normal text-neutral-600 leading-snug mt-1">{{title}}</p>
@@ -437,6 +455,8 @@
       {{/each}}
     </section>
     {{/if}}
+      </div>
+    </div>
   </div>
 </body>
 
