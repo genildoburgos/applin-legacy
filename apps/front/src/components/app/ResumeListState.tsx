@@ -348,7 +348,7 @@ export function ResumeListState() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="h-9 rounded-lg border-border/70 bg-background/90 px-3 font-medium shadow-sm"
+                      className="h-9 rounded-lg border-border/70 bg-background px-3 font-medium shadow-sm"
                     >
                       <ArrowLeft className="h-4 w-4" />
                       Voltar
@@ -374,7 +374,7 @@ export function ResumeListState() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-9 rounded-lg border-border/70 bg-background/90 px-3 font-medium shadow-sm"
+                    className="h-9 rounded-lg border-border/70 bg-background px-3 font-medium shadow-sm"
                     onClick={() => setIsCreateOpen(false)}
                   >
                     <ArrowLeft className="h-4 w-4" />

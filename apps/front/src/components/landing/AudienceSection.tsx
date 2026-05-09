@@ -54,7 +54,7 @@ export default function AudienceSection() {
     <section id="para-quem" className="py-16 md:py-24">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-brand">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.05em] text-brand">
             Público-alvo
           </p>
           <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">

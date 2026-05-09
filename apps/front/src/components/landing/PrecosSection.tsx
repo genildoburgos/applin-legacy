@@ -18,7 +18,7 @@ export default function PrecosSection() {
     <section id="precos" className="py-16 text-foreground md:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-16 max-w-3xl text-center">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.05em] text-text-secondary">
             CRÉDITOS E PREÇOS
           </p>
           <h2 className="mb-6 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
@@ -38,10 +38,10 @@ export default function PrecosSection() {
         >
           <motion.div
             variants={itemVariants}
-            className="relative flex flex-col overflow-hidden rounded-2xl border border-primary/50 bg-[image:var(--gradient-surface)] p-8 shadow-[var(--glow-brand)]"
+            className="relative flex flex-col overflow-hidden rounded-2xl border border-primary/30 bg-card p-8 shadow-sm"
           >
             <div className="absolute -top-3 left-0 right-0 flex justify-center">
-              <span className="rounded-lg bg-[image:var(--gradient-brand)] px-4 py-1 text-[10px] font-bold uppercase tracking-[0.2em] whitespace-nowrap text-primary-foreground shadow-[var(--glow-brand)]">
+              <span className="rounded-lg bg-primary px-4 py-1 text-[10px] font-bold uppercase tracking-[0.05em] whitespace-nowrap text-primary-foreground">
                 PACOTE AVULSO
               </span>
             </div>
@@ -82,7 +82,7 @@ export default function PrecosSection() {
               
               <Link
                 href="/cadastro"
-                className="mt-auto inline-flex w-full items-center justify-center rounded-xl py-4 text-center text-sm font-bold uppercase tracking-widest bg-[image:var(--gradient-brand)] text-primary-foreground shadow-[var(--glow-brand)] hover:brightness-110 transition-all duration-300"
+                className="mt-auto inline-flex w-full items-center justify-center rounded-xl py-4 text-center text-sm font-bold uppercase tracking-[0.05em] bg-primary text-primary-foreground hover:bg-primary/88 transition-colors"
               >
                 Comprar Créditos
               </Link>
@@ -106,7 +106,7 @@ export default function PrecosSection() {
           </p>
           <Link
             href="/cadastro"
-            className="group mx-auto inline-flex items-center justify-center text-xs font-bold tracking-widest text-primary uppercase transition-colors duration-300 hover:text-accent-cyan"
+            className="group mx-auto inline-flex items-center justify-center text-xs font-bold tracking-[0.05em] text-primary uppercase transition-colors duration-300 hover:text-accent-cyan"
           >
             Resgatar crédito grátis
             <span className="ml-2 transition-transform duration-300 group-hover:translate-x-1">

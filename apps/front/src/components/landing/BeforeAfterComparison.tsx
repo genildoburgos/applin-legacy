@@ -5,7 +5,7 @@ export default function BeforeAfterComparison() {
     <section className="py-16 md:py-24">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-16 max-w-3xl text-center">
-          <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-primary uppercase">
+          <p className="mb-3 text-xs font-semibold tracking-[0.05em] text-text-secondary uppercase">
             Comparação
           </p>
           <h2 className="mb-4 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
@@ -24,7 +24,7 @@ export default function BeforeAfterComparison() {
           className="mx-auto mb-12 grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2"
         >
           <div className="h-full rounded-2xl border border-border bg-card p-8 text-left shadow-(--shadow-soft)">
-            <div className="mb-8 text-xs font-bold tracking-widest text-muted-foreground/70 uppercase">
+            <div className="mb-8 text-xs font-bold tracking-[0.05em] text-muted-foreground/70 uppercase">
               ANTES - Genérico
             </div>
             <ul className="space-y-6">
@@ -44,7 +44,7 @@ export default function BeforeAfterComparison() {
           <div className="relative h-full overflow-hidden rounded-2xl border border-primary/30 bg-card p-8 text-left">
             <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-accent-cyan/10 blur-xl" />
             <div className="relative z-10">
-              <div className="mb-8 text-xs font-bold tracking-widest text-primary uppercase">
+              <div className="mb-8 text-xs font-bold tracking-[0.05em] text-primary uppercase">
                 DEPOIS - Adaptado para a vaga
               </div>
               <ul className="space-y-6">

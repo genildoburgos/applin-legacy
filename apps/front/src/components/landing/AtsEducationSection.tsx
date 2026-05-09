@@ -15,7 +15,7 @@ export default function AtsEducationSection() {
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
           <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-brand">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.05em] text-brand">
               Triagem Inteligente
             </p>
             <h2 className="mb-6 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">

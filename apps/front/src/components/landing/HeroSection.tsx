@@ -9,9 +9,7 @@ import { Button } from "@/components/ui/button";
 export default function HeroSection() {
   return (
     <section className="relative overflow-hidden pb-20 pt-28 md:pb-28 md:pt-36">
-      <div className="pointer-events-none absolute inset-0 hero-grid opacity-40" />
-      <div className="pointer-events-none absolute -left-40 top-16 h-96 w-96 rounded-full bg-primary/10 blur-[120px]" />
-      <div className="pointer-events-none absolute -right-24 top-8 h-[26rem] w-[26rem] rounded-full bg-accent-cyan/10 blur-[120px]" />
+      <div className="pointer-events-none absolute inset-0 hero-grid opacity-20" />
       <div className="container relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-14 lg:grid-cols-[1fr_1.08fr]">
           <div className="text-center lg:text-left">
@@ -33,7 +31,7 @@ export default function HeroSection() {
               <Button
                 asChild
                 size="lg"
-                className="h-12 px-6 text-sm font-semibold glow-brand"
+                className="h-12 px-6 text-sm font-semibold"
               >
                 <Link href="/login">
                   Gerar currículo grátis
@@ -46,12 +44,10 @@ export default function HeroSection() {
             </div>
           </div>
           <div className="relative mx-auto w-full max-w-2xl lg:max-w-none">
-            <div className="pointer-events-none absolute -inset-6 rounded-[2.25rem] bg-primary/10 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-16 left-1/2 h-40 w-80 -translate-x-1/2 rounded-full bg-accent-cyan/10 blur-3xl" />
-            <div className="surface-glass relative rounded-[2rem] border border-border/85 p-4 shadow-[var(--shadow-interactive)] sm:p-6">
+            <div className="bg-card border border-border shadow-sm relative rounded-[2rem] p-4 sm:p-6">
               <div className="mb-4 flex items-center justify-between rounded-xl border border-border/80 bg-elevated/45 px-4 py-3">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
+                  <p className="text-xs uppercase tracking-[0.05em] text-muted-foreground">
                     Pipeline
                   </p>
                   <p className="text-sm font-semibold text-foreground">
@@ -66,7 +62,7 @@ export default function HeroSection() {
                 <div className="flex flex-col justify-between rounded-xl border border-border/80 bg-surface/70 p-4">
                   <div className="mb-3 flex items-center gap-2">
                     <div className="h-2 w-2 rounded-full bg-primary" />
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.05em] text-muted-foreground">
                       Match ATS
                     </p>
                   </div>
@@ -83,7 +79,7 @@ export default function HeroSection() {
                 <div className="flex flex-col justify-between rounded-xl border border-border/80 bg-surface/70 p-4">
                   <div className="mb-3 flex items-center gap-2">
                     <div className="h-2 w-2 rounded-full bg-accent-cyan" />
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.05em] text-muted-foreground">
                       Palavras-chave
                     </p>
                   </div>
@@ -97,7 +93,7 @@ export default function HeroSection() {
                 <div className="flex flex-col justify-between rounded-xl border border-border/80 bg-surface/70 p-4">
                   <div className="mb-3 flex items-center gap-2">
                     <div className="h-2 w-2 rounded-full bg-primary" />
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.05em] text-muted-foreground">
                       Otimização
                     </p>
                   </div>
@@ -110,7 +106,7 @@ export default function HeroSection() {
                 </div>
               </div>
               <div className="mt-4 rounded-xl border border-border/80 bg-surface/76 p-4">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
                   Resumo adaptado
                 </p>
                 <p className="text-sm leading-relaxed text-text-primary/92">

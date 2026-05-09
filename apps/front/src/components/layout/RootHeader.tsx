@@ -52,7 +52,7 @@ export default function RootHeader() {
                             Entrar
                         </Link>
 
-                        <Button asChild variant="brand" className="ml-2 h-10 rounded-xl px-5 font-semibold glow-brand">
+                        <Button asChild variant="brand" className="ml-2 h-10 rounded-xl px-5 font-semibold">
                             <Link href="/cadastro">Criar conta</Link>
                         </Button>
                     </nav>

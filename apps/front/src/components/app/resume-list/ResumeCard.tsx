@@ -154,7 +154,7 @@ export function ResumeCard({
           </Button>
           {isMenuOpen ? (
             <div
-              className="absolute right-0 z-10 mt-1 w-44 rounded-lg border border-border bg-elevated p-1 shadow-2xl backdrop-blur-xl"
+              className="absolute right-0 z-10 mt-1 w-44 rounded-lg border border-border bg-elevated p-1 shadow-2xl"
               onClick={(event) => event.stopPropagation()}
             >
               <button

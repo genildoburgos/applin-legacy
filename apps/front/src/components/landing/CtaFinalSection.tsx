@@ -13,7 +13,7 @@ export default function CtaFinalSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          className="surface-glass relative overflow-hidden rounded-2xl border border-border p-8 md:px-12 md:py-16"
+          className="bg-card border border-border relative overflow-hidden rounded-2xl p-8 md:px-12 md:py-16"
         >
           <div className="absolute -right-12 -top-12 h-56 w-56 rounded-full bg-primary/5 blur-2xl" />
           <div className="absolute -bottom-16 left-16 h-56 w-56 rounded-full bg-accent-cyan/5 blur-2xl" />

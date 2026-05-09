@@ -48,7 +48,7 @@ export function IntegratedCheckoutSheet({
             </div>
           </SheetHeader>
 
-          <div className="min-h-0 flex-1 bg-muted/10 p-3">
+          <div className="min-h-0 flex-1 bg-muted p-3">
             {checkoutUrl ? (
               <iframe
                 title="Checkout Mercado Pago"

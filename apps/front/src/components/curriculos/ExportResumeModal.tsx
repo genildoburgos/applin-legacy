@@ -95,7 +95,7 @@ export default function ExportResumeModal({
           {/* Preview Container - Simplified */}
           <div className="relative aspect-[1/1.4] w-full max-w-[280px] overflow-hidden rounded-xl border border-border bg-muted/30 shadow-sm">
             {isPreparing ? (
-              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background/60 backdrop-blur-[2px]">
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background">
                 <Loader2 className="h-8 w-8 animate-spin text-brand" />
                 <p className="text-xs font-medium text-muted-foreground">Preparando PDF...</p>
               </div>

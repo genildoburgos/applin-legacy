@@ -47,7 +47,7 @@ export default function ComoFuncionaSection() {
     <section id="como-funciona" className="py-16 md:py-24">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.05em] text-text-secondary">
             RÁPIDO E DIRETO
           </p>
           <h2 className="mb-4 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
@@ -85,7 +85,7 @@ export default function ComoFuncionaSection() {
                 </div>
                 {step.extra && (
                   <div className="mt-6 pt-4 border-t border-border/40">
-                    <p className="text-[10px] font-bold uppercase tracking-widest text-primary/80">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.05em] text-primary/80">
                       {step.extra}
                     </p>
                   </div>

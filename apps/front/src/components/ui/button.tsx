@@ -10,15 +10,15 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-primary/90 hover:translate-y-[-1px]",
+          "bg-primary text-primary-foreground hover:bg-primary/90",
         brand:
-          "bg-primary text-primary-foreground hover:bg-primary/90 hover:translate-y-[-1px]",
+          "bg-primary text-primary-foreground hover:bg-primary/90",
         outline:
-          "border-border bg-card/70 text-text-primary shadow-(--shadow-soft) hover:border-primary/45 hover:bg-primary/12 hover:text-text-primary aria-expanded:bg-primary/12 aria-expanded:text-text-primary",
+          "border-border bg-transparent text-text-primary hover:bg-surface-hover hover:border-border hover:text-text-primary aria-expanded:bg-surface-hover aria-expanded:text-text-primary",
         secondary:
-          "border border-border/80 bg-secondary/85 text-secondary-foreground shadow-(--shadow-soft) hover:bg-secondary/70 hover:shadow-(--shadow-interactive) aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "border border-border bg-surface text-secondary-foreground hover:bg-surface-hover hover:border-border aria-expanded:bg-surface-hover aria-expanded:text-secondary-foreground",
         ghost:
-          "text-text-secondary hover:bg-primary/12 hover:text-text-primary aria-expanded:bg-primary/12 aria-expanded:text-text-primary",
+          "text-text-secondary hover:bg-surface-hover hover:text-text-primary aria-expanded:bg-surface-hover aria-expanded:text-text-primary",
         destructive:
           "bg-destructive/12 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20",
         link: "text-primary underline-offset-4 hover:underline",

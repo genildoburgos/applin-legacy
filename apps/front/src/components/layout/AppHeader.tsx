@@ -54,12 +54,12 @@ export function AppHeader() {
           <Link href="/app/resumes" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground" aria-label="Voltar para curriculos">
             <Logo className="h-6 w-auto opacity-90" />
             <div className="mx-1 h-4 w-px bg-border" />
-            <span className="text-xs font-medium uppercase tracking-widest opacity-70">Editor</span>
+            <span className="text-xs font-medium uppercase tracking-[0.05em] opacity-70">Editor</span>
           </Link>
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 rounded-md px-3 text-[11px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-surface-hover/55 hover:text-foreground"
+            className="h-8 rounded-md px-3 text-[11px] font-bold uppercase tracking-[0.05em] text-muted-foreground hover:bg-surface-hover/55 hover:text-foreground"
             onClick={cycleTheme}
             aria-label={`Alternar tema. Tema atual: ${themeLabel}`}
           >
@@ -81,7 +81,7 @@ export function AppHeader() {
         <div className="flex items-center gap-1 sm:gap-2">
           <Link
             href={billingHref}
-            className="hidden h-8 items-center gap-2 rounded-lg border border-border/80 bg-surface/70 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/12 hover:text-primary sm:inline-flex"
+            className="hidden h-8 items-center gap-2 rounded-lg border border-border/80 bg-surface/70 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.05em] text-muted-foreground transition-colors hover:border-border hover:bg-surface-hover hover:text-text-primary sm:inline-flex"
             aria-label={`${credits} creditos`}
           >
             <Wallet size={13} className="opacity-60" />
@@ -90,7 +90,7 @@ export function AppHeader() {
 
           <Button asChild variant="ghost" size="sm" className="h-8 gap-2 rounded-md px-2 hover:bg-surface-hover/55">
             <Link href="/app/account">
-              <div className="flex h-5 w-5 items-center justify-center rounded bg-primary/20 text-[9px] font-bold text-primary">
+              <div className="flex h-5 w-5 items-center justify-center rounded bg-muted text-[9px] font-bold text-text-secondary">
                 {getInitials(user?.nome, user?.email)}
               </div>
               <span className="hidden text-[11px] font-semibold text-muted-foreground sm:inline-block">
