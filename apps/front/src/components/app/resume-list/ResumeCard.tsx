@@ -1,6 +1,5 @@
 import { Resume } from '@/types';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Download,
@@ -123,9 +122,19 @@ export function ResumeCard({
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
             {isExported ? (
-              <Badge variant="secondary" className="h-4 px-1.5 text-[9px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-500 border-none">
-                Exportado
-              </Badge>
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onDownload(resume.id);
+                }}
+                className="flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-500 transition-colors hover:bg-emerald-500/20"
+                aria-label="Baixar PDF exportado"
+                title="Clique para baixar PDF"
+              >
+                <Download size={10} />
+                PDF
+              </button>
             ) : null}
             {atsScore !== null && (
               <span className="text-[10px] font-medium text-muted-foreground">
