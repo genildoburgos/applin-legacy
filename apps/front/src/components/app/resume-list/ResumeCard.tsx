@@ -5,8 +5,6 @@ import { Button } from '@/components/ui/button';
 import {
   Download,
   Ellipsis,
-  FileText,
-  Globe2,
   Pencil,
   RefreshCw,
   Trash2,
@@ -58,6 +56,7 @@ export function ResumeCard({
   const cardRef = useRef<HTMLDivElement | null>(null);
   const isExported = resume.pdfStatus === 'ready';
   const hasData = !!(resume.resumeData || resume.data);
+  const openResume = () => onView(resume);
 
   const jobTitleRaw =
     resume.jobTitle ||
@@ -106,9 +105,19 @@ export function ResumeCard({
     <Card
       ref={cardRef}
       className={cn(
-        'group relative flex h-full flex-col overflow-visible rounded-xl border border-border bg-surface/50 transition-all duration-300 hover:border-brand/20 hover:bg-surface',
+        'group relative flex h-full cursor-pointer flex-col overflow-visible rounded-xl border border-border bg-surface/50 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/20 hover:bg-surface hover:shadow-lg hover:shadow-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30',
         isHighlighted && 'ring-1 ring-brand/20'
       )}
+      role="button"
+      tabIndex={0}
+      aria-label={`Abrir currículo ${displayTitle}`}
+      onClick={openResume}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openResume();
+        }
+      }}
     >
       <CardHeader className="flex-row items-start justify-between space-y-0 pb-3">
         <div className="space-y-1.5">
@@ -134,14 +143,20 @@ export function ResumeCard({
               'rounded-lg text-muted-foreground hover:text-foreground',
               isMenuOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
             )}
-            onClick={() => setIsMenuOpen((prev) => !prev)}
+            onClick={(event) => {
+              event.stopPropagation();
+              setIsMenuOpen((prev) => !prev);
+            }}
             aria-haspopup="menu"
             aria-expanded={isMenuOpen}
           >
             <Ellipsis size={16} />
           </Button>
           {isMenuOpen ? (
-            <div className="absolute right-0 z-10 mt-1 w-44 rounded-lg border border-border bg-elevated p-1 shadow-2xl backdrop-blur-xl">
+            <div
+              className="absolute right-0 z-10 mt-1 w-44 rounded-lg border border-border bg-elevated p-1 shadow-2xl backdrop-blur-xl"
+              onClick={(event) => event.stopPropagation()}
+            >
               <button
                 type="button"
                 className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-white/5"
@@ -229,7 +244,10 @@ export function ResumeCard({
             variant="ghost" 
             size="sm" 
             className="h-7 rounded-md px-3 text-[11px] font-bold uppercase tracking-wider hover:bg-brand/10 hover:text-brand" 
-            onClick={() => onView(resume)}
+            onClick={(event) => {
+              event.stopPropagation();
+              openResume();
+            }}
           >
             Abrir
           </Button>
