@@ -59,6 +59,8 @@ export function ResumeCard({
 
   const jobTitleRaw =
     resume.jobTitle ||
+    (resume.data?.title as string | undefined) ||
+    (resume.resumeData?.title as string | undefined) ||
     (((resume.resumeData as Record<string, unknown>)?.basics as Record<string, unknown> | undefined)
       ?.label as string) ||
     'Curriculo otimizado';
