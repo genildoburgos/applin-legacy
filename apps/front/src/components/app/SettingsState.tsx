@@ -2,12 +2,11 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Check, ChevronRight, CreditCard, Eye, EyeOff, Loader2, Lock, Monitor, Moon, Sun, User, Wallet } from 'lucide-react';
+import { Check, CreditCard, Eye, EyeOff, Loader2, Lock, Monitor, Moon, Sun, User, Wallet } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useProfileForm } from '@/hooks/useProfileForm';
 import { usePasswordForm } from '@/hooks/usePasswordForm';
@@ -63,17 +62,7 @@ export function SettingsState() {
     trackEvent('settings_view');
   }, []);
 
-  useEffect(() => {
-    if (!tabFromQuery) return;
-    const section = document.getElementById(tabFromQuery);
-    if (!section) return;
-    const timer = window.setTimeout(() => {
-      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 40);
-    return () => window.clearTimeout(timer);
-  }, [tabFromQuery]);
-
-  const goToSection = (sectionId: SettingsSection) => {
+  const setActiveSection = (sectionId: SettingsSection) => {
     setLocalSection(sectionId);
     const next = new URLSearchParams(searchParams.toString());
 
@@ -82,9 +71,6 @@ export function SettingsState() {
 
     const query = next.toString();
     router.replace(`/app/account${query ? `?${query}` : ''}`, { scroll: false });
-
-    const section = document.getElementById(sectionId);
-    section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const handleBuyPackage = (packageId: string) => {
@@ -122,8 +108,8 @@ export function SettingsState() {
 
   return (
     <>
-      <div className="mx-auto max-w-6xl animate-in fade-in duration-500 pb-10">
-        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mx-auto max-w-5xl animate-in pb-10 fade-in duration-500">
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
             <h2 className="text-2xl font-semibold tracking-tight">Configurações</h2>
             <p className="text-sm text-muted-foreground">Gerencie perfil, segurança, aparência e créditos no mesmo fluxo.</p>
@@ -131,84 +117,33 @@ export function SettingsState() {
           <Button
             variant="brand"
             className="h-9 rounded-md px-4 text-xs font-semibold uppercase tracking-wide"
-            onClick={() => goToSection('billing')}
+            onClick={() => setActiveSection('billing')}
           >
             Comprar Créditos
           </Button>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
-          <aside className="h-fit rounded-2xl border border-border/50 bg-muted/4 p-3 lg:sticky lg:top-6">
-            <p className="px-2 pb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Navegação</p>
-            <nav className="space-y-1" aria-label="Configurações da conta">
-              <Button
-                variant="ghost"
-                className={`w-full justify-between rounded-lg px-2.5 text-sm ${activeSection === 'perfil' ? 'bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand' : 'text-muted-foreground hover:text-foreground'}`}
-                onClick={() => goToSection('perfil')}
-              >
-                <span className="flex items-center gap-2">
-                  <User size={14} />
-                  Perfil
-                </span>
-                <ChevronRight size={14} />
-              </Button>
-              <Button
-                variant="ghost"
-                className={`w-full justify-between rounded-lg px-2.5 text-sm ${activeSection === 'seguranca' ? 'bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand' : 'text-muted-foreground hover:text-foreground'}`}
-                onClick={() => goToSection('seguranca')}
-              >
-                <span className="flex items-center gap-2">
-                  <Lock size={14} />
-                  Segurança
-                </span>
-                <ChevronRight size={14} />
-              </Button>
-              <Button
-                variant="ghost"
-                className={`w-full justify-between rounded-lg px-2.5 text-sm ${activeSection === 'aparencia' ? 'bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand' : 'text-muted-foreground hover:text-foreground'}`}
-                onClick={() => goToSection('aparencia')}
-              >
-                <span className="flex items-center gap-2">
-                  <Monitor size={14} />
-                  Aparência
-                </span>
-                <ChevronRight size={14} />
-              </Button>
-              <Button
-                variant="ghost"
-                className={`w-full justify-between rounded-lg px-2.5 text-sm ${activeSection === 'conta' ? 'bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand' : 'text-muted-foreground hover:text-foreground'}`}
-                onClick={() => goToSection('conta')}
-              >
-                <span className="flex items-center gap-2">
-                  <Wallet size={14} />
-                  Conta
-                </span>
-                <ChevronRight size={14} />
-              </Button>
-              <Button
-                variant="ghost"
-                className={`w-full justify-between rounded-lg px-2.5 text-sm ${activeSection === 'billing' ? 'bg-brand/10 text-brand hover:bg-brand/15 hover:text-brand' : 'text-muted-foreground hover:text-foreground'}`}
-                onClick={() => goToSection('billing')}
-              >
-                <span className="flex items-center gap-2">
-                  <CreditCard size={14} />
-                  Faturamento e Créditos
-                </span>
-                <ChevronRight size={14} />
-              </Button>
-            </nav>
-          </aside>
-
-          <div className="space-y-6">
-            <Card id="perfil" className="border-border/60 shadow-none overflow-hidden">
-              <CardHeader className="pb-4 border-b border-border/40 bg-muted/2">
-                <div className="flex items-center gap-2">
-                  <User size={18} className="text-brand" />
-                  <CardTitle className="text-lg">Perfil</CardTitle>
+        <Accordion
+          type="single"
+          value={activeSection}
+          onValueChange={(value) => {
+            if (!value) return;
+            setActiveSection(value as SettingsSection);
+          }}
+          className="space-y-4"
+        >
+          <AccordionItem value="perfil" className="overflow-hidden rounded-2xl border border-border/60 bg-muted/5">
+            <AccordionTrigger className="px-5 py-4 hover:no-underline">
+              <div className="flex items-center gap-3 text-left">
+                <User size={18} className="text-brand" />
+                <div>
+                  <p className="text-base font-semibold text-foreground">Perfil</p>
+                  <p className="text-xs text-muted-foreground">Seu nome e e-mail principal de acesso.</p>
                 </div>
-                <p className="text-xs text-muted-foreground">Seu nome e e-mail principal de acesso.</p>
-              </CardHeader>
-              <CardContent className="pt-6 space-y-5">
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="border-t border-border/40 px-5 pt-5 pb-5">
+              <div className="space-y-5">
                 <FormFeedback error={profile.error} success={profile.success} />
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -264,18 +199,22 @@ export function SettingsState() {
                     )}
                   </Button>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
 
-            <Card id="seguranca" className="border-border/60 shadow-none overflow-hidden">
-              <CardHeader className="pb-4 border-b border-border/40 bg-muted/2">
-                <div className="flex items-center gap-2">
-                  <Lock size={18} className="text-brand" />
-                  <CardTitle className="text-lg">Segurança</CardTitle>
+          <AccordionItem value="seguranca" className="overflow-hidden rounded-2xl border border-border/60 bg-muted/5">
+            <AccordionTrigger className="px-5 py-4 hover:no-underline">
+              <div className="flex items-center gap-3 text-left">
+                <Lock size={18} className="text-brand" />
+                <div>
+                  <p className="text-base font-semibold text-foreground">Segurança</p>
+                  <p className="text-xs text-muted-foreground">Mantenha sua conta protegida com uma senha forte.</p>
                 </div>
-                <p className="text-xs text-muted-foreground">Mantenha sua conta protegida com uma senha forte.</p>
-              </CardHeader>
-              <CardContent className="pt-6 space-y-5">
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="border-t border-border/40 px-5 pt-5 pb-5">
+              <div className="space-y-5">
                 <FormFeedback error={security.error} success={security.success} />
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -393,20 +332,22 @@ export function SettingsState() {
                     )}
                   </Button>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
 
-            <Card id="aparencia" className="border-border/60 shadow-none overflow-hidden">
-              <CardHeader className="pb-4 border-b border-border/40 bg-muted/2">
-                <div className="flex items-center gap-2">
-                  <Monitor size={18} className="text-brand" />
-                  <CardTitle className="text-lg">Aparência</CardTitle>
+          <AccordionItem value="aparencia" className="overflow-hidden rounded-2xl border border-border/60 bg-muted/5">
+            <AccordionTrigger className="px-5 py-4 hover:no-underline">
+              <div className="flex items-center gap-3 text-left">
+                <Monitor size={18} className="text-brand" />
+                <div>
+                  <p className="text-base font-semibold text-foreground">Aparência</p>
+                  <p className="text-xs text-muted-foreground">Escolha o tema visual da sua experiência no dashboard.</p>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  Escolha o tema visual da sua experiência no dashboard.
-                </p>
-              </CardHeader>
-              <CardContent className="pt-6 space-y-4">
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="border-t border-border/40 px-5 pt-5 pb-5">
+              <div className="space-y-4">
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                   {themeOptions.map((option) => {
                     const isSelected = theme === option.id;
@@ -438,58 +379,62 @@ export function SettingsState() {
                   Tema ativo: <span className="font-medium text-text-primary">{resolvedTheme === THEME_PRESET.OBSIDIAN ? 'Obsidian (Escuro)' : 'Claro'}</span>
                   {theme === THEME_PRESET.SYSTEM ? ' (seguindo o sistema)' : ''}
                 </p>
-              </CardContent>
-            </Card>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
 
-            <Card id="conta" className="border-border/60 shadow-none overflow-hidden">
-              <CardHeader className="pb-4 border-b border-border/40 bg-muted/2">
-                <div className="flex items-center gap-2">
-                  <Wallet size={18} className="text-brand" />
-                  <CardTitle className="text-lg">Conta</CardTitle>
+          <AccordionItem value="conta" className="overflow-hidden rounded-2xl border border-border/60 bg-muted/5">
+            <AccordionTrigger className="px-5 py-4 hover:no-underline">
+              <div className="flex items-center gap-3 text-left">
+                <Wallet size={18} className="text-brand" />
+                <div>
+                  <p className="text-base font-semibold text-foreground">Conta</p>
+                  <p className="text-xs text-muted-foreground">Resumo da sua conta e uso atual.</p>
                 </div>
-                <p className="text-xs text-muted-foreground">Resumo da sua conta e uso atual.</p>
-              </CardHeader>
-              <CardContent className="pt-6">
-                <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-                  <div className="space-y-1">
-                    <p className="text-sm text-muted-foreground">Você possui {credits} créditos disponíveis.</p>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    className="text-xs font-semibold text-brand hover:bg-brand/5 hover:text-brand"
-                    onClick={() => {
-                      trackEvent('go_to_plans_click', { source: 'settings' });
-                      goToSection('billing');
-                    }}
-                  >
-                    Ir para Faturamento e Créditos
-                  </Button>
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="border-t border-border/40 px-5 pt-5 pb-5">
+              <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+                <div className="space-y-1">
+                  <p className="text-sm text-muted-foreground">Você possui {credits} créditos disponíveis.</p>
                 </div>
-              </CardContent>
-            </Card>
+                <Button
+                  variant="ghost"
+                  className="text-xs font-semibold text-brand hover:bg-brand/5 hover:text-brand"
+                  onClick={() => {
+                    trackEvent('go_to_plans_click', { source: 'settings' });
+                    setActiveSection('billing');
+                  }}
+                >
+                  Ir para Faturamento e Créditos
+                </Button>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
 
-            <Card id="billing" className="border-border/60 shadow-none overflow-hidden">
-              <CardHeader className="pb-4 border-b border-border/40 bg-muted/2">
-                <div className="flex items-center gap-2">
-                  <CreditCard size={18} className="text-foreground" />
-                  <CardTitle className="text-lg">Faturamento e Créditos</CardTitle>
+          <AccordionItem value="billing" className="overflow-hidden rounded-2xl border border-border/60 bg-muted/5">
+            <AccordionTrigger className="px-5 py-4 hover:no-underline">
+              <div className="flex items-center gap-3 text-left">
+                <CreditCard size={18} className="text-foreground" />
+                <div>
+                  <p className="text-base font-semibold text-foreground">Faturamento e Créditos</p>
+                  <p className="text-xs text-muted-foreground">Faça recargas sem sair da plataforma.</p>
                 </div>
-                <p className="text-xs text-muted-foreground">Faça recargas sem sair da plataforma.</p>
-              </CardHeader>
-              <CardContent className="pt-6">
-                <BillingCreditsSection
-                  credits={credits}
-                  creditsExpiry={creditsExpiry}
-                  offers={offers}
-                  isLoadingOffers={isLoading}
-                  offersError={error}
-                  isProcessingPackage={isProcessingPackage}
-                  onBuyPackage={handleBuyPackage}
-                />
-              </CardContent>
-            </Card>
-          </div>
-        </div>
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="border-t border-border/40 px-5 pt-5 pb-5">
+              <BillingCreditsSection
+                credits={credits}
+                creditsExpiry={creditsExpiry}
+                offers={offers}
+                isLoadingOffers={isLoading}
+                offersError={error}
+                isProcessingPackage={isProcessingPackage}
+                onBuyPackage={handleBuyPackage}
+              />
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
       </div>
 
       <IntegratedCheckoutSheet
