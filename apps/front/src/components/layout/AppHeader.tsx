@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CircleUserRound, LogOut, Monitor, Moon, Sun, Wallet } from 'lucide-react';
+import { LogOut, Monitor, Moon, Sun, Wallet } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { usePolling } from '@/hooks/usePolling';
 import { Button } from '@/components/ui/button';
@@ -46,6 +46,12 @@ export function AppHeader() {
     }
   );
 
+  const getInitials = (name?: string, email?: string) => {
+    if (name) return name.substring(0, 2).toUpperCase();
+    if (email) return email.substring(0, 2).toUpperCase();
+    return 'US';
+  };
+
   if (isFocusModeRoute) {
     return (
       <header className="sticky top-0 z-30 bg-background/72 px-3 py-2.5 backdrop-blur-xl sm:px-4">
@@ -87,9 +93,14 @@ export function AppHeader() {
             <span>{credits} {credits === 1 ? 'credito' : 'creditos'}</span>
           </Link>
 
-          <Button asChild variant="ghost" size="sm" className="h-8 rounded-md px-2.5 text-[11px] font-bold uppercase tracking-widest text-muted-foreground hover:bg-surface-hover/55 hover:text-foreground">
+          <Button asChild variant="ghost" size="sm" className="h-8 gap-2 rounded-md px-2 hover:bg-surface-hover/55">
             <Link href="/app/account">
-              <CircleUserRound size={15} className="opacity-70" />
+              <div className="flex h-5 w-5 items-center justify-center rounded bg-primary/20 text-[9px] font-bold text-primary">
+                {getInitials(user?.name, user?.email)}
+              </div>
+              <span className="hidden text-[11px] font-semibold text-muted-foreground sm:inline-block">
+                {user?.name ? user.name.split(' ')[0] : 'Conta'}
+              </span>
             </Link>
           </Button>
 

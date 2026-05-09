@@ -11,10 +11,8 @@ interface EmptyStateProps {
 export function EmptyState({ onCreateNew }: EmptyStateProps) {
   return (
     <div className="animate-in fade-in duration-500 flex min-h-[500px] flex-col items-center justify-center px-4 py-10 text-center sm:py-12">
-      <div className="mb-7 sm:mb-8">
-        <div className="rounded-2xl border border-border bg-muted/20 p-8 text-brand sm:p-10">
-          <Files size={72} className="opacity-80" />
-        </div>
+      <div className="mb-6 rounded-full bg-brand/10 p-4 text-brand">
+        <PlusCircle size={32} />
       </div>
 
       <h2 className="mb-3 text-2xl font-bold tracking-tight sm:text-3xl">Voce ainda nao tem curriculos otimizados</h2>
