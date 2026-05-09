@@ -50,26 +50,11 @@ export default function ExportResumeModal({
     setTimeout(() => setIsCopied(false), 2000);
   };
 
-  const handleDismissAttempt = () => {
-    const confirmed = window.confirm('Deseja sair sem concluir o download?');
-    if (confirmed) {
-      onClose();
-    }
-  };
-
   return (
-    <Dialog open={open} onOpenChange={(value) => !value && handleDismissAttempt()}>
+    <Dialog open={open} onOpenChange={(value) => !value && onClose()}>
       <DialogContent
         showCloseButton={false}
         className="max-w-[95vw] overflow-hidden rounded-2xl border-border bg-background p-0 shadow-2xl sm:max-w-[620px]"
-        onInteractOutside={(event) => {
-          event.preventDefault();
-          handleDismissAttempt();
-        }}
-        onEscapeKeyDown={(event) => {
-          event.preventDefault();
-          handleDismissAttempt();
-        }}
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b px-6 py-4">
