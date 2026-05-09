@@ -150,10 +150,7 @@ export function ResumeCard({
           <Button
             variant="ghost"
             size="icon-sm"
-            className={cn(
-              'rounded-lg text-muted-foreground hover:text-foreground',
-              isMenuOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
-            )}
+            className="rounded-lg text-muted-foreground hover:text-foreground"
             onClick={(event) => {
               event.stopPropagation();
               setIsMenuOpen((prev) => !prev);
