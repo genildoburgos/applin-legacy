@@ -2,12 +2,13 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Check, CreditCard, Eye, EyeOff, Loader2, Lock, Monitor, Moon, Sun, User, Wallet } from 'lucide-react';
+import { AlertTriangle, Check, CreditCard, Eye, EyeOff, Loader2, Lock, Monitor, Moon, Sun, User } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useProfileForm } from '@/hooks/useProfileForm';
 import { usePasswordForm } from '@/hooks/usePasswordForm';
 import { FormFeedback } from '@/components/shared/FormFeedback';
@@ -19,7 +20,7 @@ import { IntegratedCheckoutSheet } from '@/components/billing/IntegratedCheckout
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { THEME_PRESET, type ThemePreference } from '@/lib/theme';
 
-type SettingsSection = 'perfil' | 'seguranca' | 'aparencia' | 'conta' | 'billing';
+type SettingsSection = 'perfil' | 'seguranca' | 'aparencia' | 'billing';
 
 export function SettingsState() {
   const credits = useAuthStore((s) => s.credits);
@@ -34,14 +35,17 @@ export function SettingsState() {
     if (tab === 'perfil') return 'perfil';
     if (tab === 'seguranca') return 'seguranca';
     if (tab === 'aparencia') return 'aparencia';
-    if (tab === 'conta') return 'conta';
     return null;
   };
 
-  const [localSection, setLocalSection] = useState<SettingsSection>(() => {
-    const initialSection = resolveSectionFromQuery(searchParams.get('tab'));
-    return initialSection ?? 'perfil';
+  const shouldConfirmPlansRedirect =
+    searchParams.get('confirmPlans') === '1' && searchParams.get('tab') === 'billing';
+
+  const [localSection, setLocalSection] = useState<SettingsSection | null>(() => {
+    if (shouldConfirmPlansRedirect) return null;
+    return resolveSectionFromQuery(searchParams.get('tab'));
   });
+  const plansConfirmationSource = searchParams.get('plansSource') ?? 'settings';
 
   const profile = useProfileForm();
   const security = usePasswordForm();
@@ -55,21 +59,43 @@ export function SettingsState() {
     startCheckout,
   } = useIntegratedCheckout();
 
-  const tabFromQuery = useMemo(() => resolveSectionFromQuery(searchParams.get('tab')), [searchParams]);
+  const tabFromQuery = useMemo(() => {
+    if (shouldConfirmPlansRedirect) return null;
+    return resolveSectionFromQuery(searchParams.get('tab'));
+  }, [searchParams, shouldConfirmPlansRedirect]);
   const activeSection = tabFromQuery ?? localSection;
 
   useEffect(() => {
     trackEvent('settings_view');
   }, []);
 
-  const setActiveSection = (sectionId: SettingsSection) => {
+  const setActiveSection = (sectionId: SettingsSection | null) => {
     setLocalSection(sectionId);
     const next = new URLSearchParams(searchParams.toString());
 
-    if (sectionId !== 'perfil') next.set('tab', sectionId);
+    if (sectionId) next.set('tab', sectionId);
     else next.delete('tab');
 
+    next.delete('confirmPlans');
+    next.delete('plansSource');
+
     const query = next.toString();
+    router.replace(`/app/account${query ? `?${query}` : ''}`, { scroll: false });
+  };
+
+  const confirmPlansRedirect = () => {
+    trackEvent('plans_redirect_confirmed', { source: plansConfirmationSource });
+    setActiveSection('billing');
+  };
+
+  const cancelPlansRedirect = () => {
+    trackEvent('plans_redirect_cancelled', { source: plansConfirmationSource });
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete('confirmPlans');
+    next.delete('plansSource');
+    if (next.get('tab') === 'billing') next.delete('tab');
+    const query = next.toString();
+    setLocalSection(null);
     router.replace(`/app/account${query ? `?${query}` : ''}`, { scroll: false });
   };
 
@@ -125,9 +151,13 @@ export function SettingsState() {
 
         <Accordion
           type="single"
-          value={activeSection}
+          collapsible
+          value={activeSection ?? ''}
           onValueChange={(value) => {
-            if (!value) return;
+            if (!value) {
+              setActiveSection(null);
+              return;
+            }
             setActiveSection(value as SettingsSection);
           }}
           className="space-y-4"
@@ -383,35 +413,6 @@ export function SettingsState() {
             </AccordionContent>
           </AccordionItem>
 
-          <AccordionItem value="conta" className="overflow-hidden rounded-2xl border border-border/60 bg-muted/5">
-            <AccordionTrigger className="px-5 py-4 hover:no-underline">
-              <div className="flex items-center gap-3 text-left">
-                <Wallet size={18} className="text-brand" />
-                <div>
-                  <p className="text-base font-semibold text-foreground">Conta</p>
-                  <p className="text-xs text-muted-foreground">Resumo da sua conta e uso atual.</p>
-                </div>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent className="border-t border-border/40 px-5 pt-5 pb-5">
-              <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-                <div className="space-y-1">
-                  <p className="text-sm text-muted-foreground">Você possui {credits} créditos disponíveis.</p>
-                </div>
-                <Button
-                  variant="ghost"
-                  className="text-xs font-semibold text-brand hover:bg-brand/5 hover:text-brand"
-                  onClick={() => {
-                    trackEvent('go_to_plans_click', { source: 'settings' });
-                    setActiveSection('billing');
-                  }}
-                >
-                  Ir para Faturamento e Créditos
-                </Button>
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-
           <AccordionItem value="billing" className="overflow-hidden rounded-2xl border border-border/60 bg-muted/5">
             <AccordionTrigger className="px-5 py-4 hover:no-underline">
               <div className="flex items-center gap-3 text-left">
@@ -443,6 +444,28 @@ export function SettingsState() {
         checkoutUrl={checkoutUrl}
         preferenceId={preferenceId}
       />
+
+      <Dialog open={shouldConfirmPlansRedirect} onOpenChange={(open) => !open && cancelPlansRedirect()}>
+        <DialogContent className="max-w-md border-border bg-card">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-brand" />
+              Confirmar redirecionamento
+            </DialogTitle>
+            <DialogDescription>
+              Você será levado para a seção de Planos e Faturamento para gerenciar seus créditos.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:justify-end">
+            <Button variant="outline" onClick={cancelPlansRedirect}>
+              Cancelar
+            </Button>
+            <Button variant="brand" onClick={confirmPlansRedirect}>
+              Ir para Planos
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

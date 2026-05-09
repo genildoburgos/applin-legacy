@@ -18,6 +18,10 @@ export function AppHeader() {
   const { theme, setTheme } = useTheme();
   const pathname = usePathname();
   const isFocusModeRoute = pathname.startsWith('/app/resumes/') && !pathname.endsWith('/new');
+  const isSettingsRoute = pathname.startsWith('/app/account');
+  const billingHref = isSettingsRoute
+    ? '/app/account?tab=billing'
+    : '/app/account?tab=billing&confirmPlans=1&plansSource=header_credits';
   const ThemeIcon = theme === THEME_PRESET.OBSIDIAN ? Moon : theme === THEME_PRESET.LIGHT ? Sun : Monitor;
   const themeLabel = theme === THEME_PRESET.OBSIDIAN ? 'Obsidian' : theme === THEME_PRESET.LIGHT ? 'Claro' : 'Sistema';
 
@@ -44,12 +48,12 @@ export function AppHeader() {
 
   if (isFocusModeRoute) {
     return (
-      <header className="sticky top-0 z-30 border-b border-border/45 bg-background/72 px-3 py-2.5 backdrop-blur-lg sm:px-4">
+      <header className="sticky top-0 z-30 bg-background/72 px-3 py-2.5 backdrop-blur-xl sm:px-4">
         <div className="mx-auto flex w-full max-w-[1700px] items-center justify-between gap-2">
           <Link href="/app/resumes" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground" aria-label="Voltar para curriculos">
             <Logo className="h-6 w-auto opacity-90" />
-            <div className="h-4 w-px bg-border mx-1" />
-            <span className="text-xs font-medium uppercase tracking-widest opacity-60">Editor</span>
+            <div className="mx-1 h-4 w-px bg-border" />
+            <span className="text-xs font-medium uppercase tracking-widest opacity-70">Editor</span>
           </Link>
           <Button
             variant="ghost"
@@ -67,7 +71,7 @@ export function AppHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/45 bg-background/72 px-4 py-3 backdrop-blur-lg sm:px-6">
+    <header className="sticky top-0 z-30 bg-background/72 px-4 py-3 backdrop-blur-xl sm:px-6">
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4">
         <Link href="/app/resumes" className="inline-flex items-center transition-opacity hover:opacity-80" aria-label="Ir para curriculos">
           <Logo className="h-6 w-auto sm:h-7" />
@@ -75,8 +79,8 @@ export function AppHeader() {
 
         <div className="flex items-center gap-1 sm:gap-2">
           <Link
-            href="/app/account?tab=billing"
-            className="hidden sm:inline-flex h-8 items-center gap-2 rounded-md border border-border/70 bg-surface/70 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:border-brand/30 hover:bg-brand/10 hover:text-brand"
+            href={billingHref}
+            className="hidden h-8 items-center gap-2 rounded-lg border border-border/80 bg-surface/70 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/12 hover:text-primary sm:inline-flex"
             aria-label={`${credits} creditos`}
           >
             <Wallet size={13} className="opacity-60" />

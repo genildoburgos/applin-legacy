@@ -247,7 +247,7 @@ export function ResumeListState() {
               className="h-10 rounded-lg px-4 text-xs font-bold uppercase tracking-widest"
               asChild
             >
-              <Link href="/app/account?tab=billing">
+              <Link href="/app/account?tab=billing&confirmPlans=1&plansSource=resumes_credits_button">
                 <Zap size={14} className="mr-2 opacity-60" />
                 Creditos
               </Link>
