@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Search, PlusCircle, Zap, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Search, PlusCircle, Zap, ArrowLeft } from 'lucide-react';
 import { EmptyState } from './EmptyState';
 import { useResumeListController } from './resume-list/useResumeListController';
 import { ResumeCard } from './resume-list/ResumeCard';
@@ -19,6 +19,10 @@ import { GeneratingState } from './GeneratingState';
 import { useResumeGeneration } from '@/hooks/useResumeGeneration';
 import { useAuthStore } from '@/store/authStore';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
+import { useBillingCatalog } from '@/hooks/useBillingCatalog';
+import { useIntegratedCheckout } from '@/hooks/useIntegratedCheckout';
+import { ContextualCreditPaywall } from '@/components/billing/ContextualCreditPaywall';
+import { IntegratedCheckoutSheet } from '@/components/billing/IntegratedCheckoutSheet';
 
 const GENERATION_STATES = new Set(['GENERATING', 'ANALYZING', 'RENDERING']);
 
@@ -48,14 +52,25 @@ export function ResumeListState() {
   } = useResumeListController();
 
   const credits = useAuthStore((s) => s.credits);
+  const creditsExpiry = useAuthStore((s) => s.creditsExpiry);
   const fsmState = useCurriculosFlowStore((s) => s.fsmState);
   const jobDescription = useCurriculosFlowStore((s) => s.jobDescription);
   const setError = useCurriculosFlowStore((s) => s.setError);
   const setFsmState = useCurriculosFlowStore((s) => s.setFsmState);
 
   const { runGeneration, cancelGeneration } = useResumeGeneration();
+  const { offers, isLoading: isBillingLoading, error: billingError } = useBillingCatalog();
+  const {
+    isCheckoutOpen,
+    setIsCheckoutOpen,
+    checkoutUrl,
+    preferenceId,
+    isProcessingPackage,
+    startCheckout,
+  } = useIntegratedCheckout();
 
   const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [contextualPaywallOpen, setContextualPaywallOpen] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return window.matchMedia('(max-width: 1023px)').matches;
@@ -66,6 +81,17 @@ export function ResumeListState() {
     return `${Math.round(height)}px`;
   });
   const [recentResumeId, setRecentResumeId] = useState<string | null>(null);
+
+  const openContextualPaywall = useCallback(() => {
+    setContextualPaywallOpen(true);
+  }, []);
+
+  const handleBuyFromPaywall = useCallback((packageId: string) => {
+    void startCheckout(packageId, {
+      source: 'contextual_paywall_gemini',
+      returnUrl: '/app/resumes?compose=1',
+    });
+  }, [startCheckout]);
 
   useEffect(() => {
     if (searchParams.get('compose') !== '1') return;
@@ -143,7 +169,7 @@ export function ResumeListState() {
   const handleRequestGeneration = useCallback(async () => {
     if (!credits || credits <= 0) {
       setIsCreateOpen(false);
-      router.push('/app/account/billing');
+      openContextualPaywall();
       return;
     }
 
@@ -156,7 +182,7 @@ export function ResumeListState() {
     await runGeneration(
       () => {
         setIsCreateOpen(false);
-        router.push('/app/account/billing');
+        openContextualPaywall();
       },
       undefined,
       async ({ resumeId }) => {
@@ -178,7 +204,7 @@ export function ResumeListState() {
     setSortBy,
     setFsmState,
     setError,
-    router,
+    openContextualPaywall,
   ]);
 
   const isGenerating = GENERATION_STATES.has(fsmState);
@@ -221,9 +247,9 @@ export function ResumeListState() {
               className="h-10 rounded-lg px-4 text-xs font-bold uppercase tracking-widest"
               asChild
             >
-              <Link href="/app/account/billing">
-                 <Zap size={14} className="mr-2 opacity-60" />
-                 Planos
+              <Link href="/app/account?tab=billing">
+                <Zap size={14} className="mr-2 opacity-60" />
+                Creditos
               </Link>
             </Button>
             <Button
@@ -362,6 +388,26 @@ export function ResumeListState() {
           </DialogContent>
         </Dialog>
       )}
+
+      <ContextualCreditPaywall
+        open={contextualPaywallOpen}
+        onOpenChange={setContextualPaywallOpen}
+        reason="gemini"
+        credits={credits}
+        creditsExpiry={creditsExpiry}
+        offers={offers}
+        isLoadingOffers={isBillingLoading}
+        offersError={billingError}
+        isProcessingPackage={isProcessingPackage}
+        onBuyPackage={handleBuyFromPaywall}
+      />
+
+      <IntegratedCheckoutSheet
+        open={isCheckoutOpen}
+        onOpenChange={setIsCheckoutOpen}
+        checkoutUrl={checkoutUrl}
+        preferenceId={preferenceId}
+      />
     </>
   );
 }

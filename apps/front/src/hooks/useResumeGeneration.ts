@@ -153,7 +153,7 @@ export function useResumeGeneration() {
       if (isRequestCanceled(error)) return;
       if (isPaymentRequiredError(error)) {
         if (onPaywall) onPaywall();
-        else router.push('/app/account/billing');
+        else router.push('/app/account?tab=billing');
         return;
       }
       console.error('[GenerationFlow] Error:', error);

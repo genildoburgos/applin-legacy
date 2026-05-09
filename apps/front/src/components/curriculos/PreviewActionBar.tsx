@@ -9,6 +9,7 @@ import { ALL_TEMPLATES } from './PaywallGuard';
 interface PreviewActionBarProps {
   selectedTemplate: string;
   onTemplateChange: (template: string) => void;
+  onTemplateAttempt?: (template: string) => Promise<boolean> | boolean;
   onExport: () => void;
   onRegenerate: () => void;
   isSaving: boolean;
@@ -20,6 +21,7 @@ interface PreviewActionBarProps {
 export default function PreviewActionBar({
   selectedTemplate,
   onTemplateChange,
+  onTemplateAttempt,
   onExport,
   onRegenerate,
   isSaving,
@@ -42,6 +44,14 @@ export default function PreviewActionBar({
     ? new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(lastSavedAt))
     : null;
 
+  const handleTemplateSelect = async (template: string) => {
+    if (onTemplateAttempt) {
+      const isAllowed = await onTemplateAttempt(template);
+      if (!isAllowed) return;
+    }
+    onTemplateChange(template);
+  };
+
   return (
     <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface/50 p-3 backdrop-blur-sm md:flex-row md:items-center md:justify-between">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
@@ -62,7 +72,7 @@ export default function PreviewActionBar({
           <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Template</span>
           <select
             value={safeSelectedTemplate}
-            onChange={(event) => onTemplateChange(event.target.value)}
+            onChange={(event) => void handleTemplateSelect(event.target.value)}
             className="h-8 rounded-md border border-border bg-white/5 px-3 text-[11px] font-bold uppercase tracking-widest text-foreground outline-none transition-all focus:border-brand/40 focus:ring-1 focus:ring-brand/20"
           >
             <option value="harvard">Harvard</option>

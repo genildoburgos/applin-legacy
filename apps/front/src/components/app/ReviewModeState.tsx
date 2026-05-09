@@ -14,6 +14,7 @@ interface ReviewModeStateProps {
   previewData: Record<string, unknown> | null;
   selectedTemplate: string;
   onTemplateChange: (template: string) => void;
+  onTemplateAttempt?: (template: string) => Promise<boolean> | boolean;
   onApplyEdits: (updates: Record<string, unknown>) => void;
   isSaving: boolean;
   hasUnsavedEdits: boolean;
@@ -39,6 +40,7 @@ export default function ReviewModeState({
   previewData,
   selectedTemplate,
   onTemplateChange,
+  onTemplateAttempt,
   onApplyEdits,
   isSaving,
   hasUnsavedEdits,
@@ -94,6 +96,7 @@ export default function ReviewModeState({
           <PreviewActionBar
             selectedTemplate={selectedTemplate}
             onTemplateChange={onTemplateChange}
+            onTemplateAttempt={onTemplateAttempt}
             onExport={onExport}
             onRegenerate={onRegenerate}
             isSaving={isSaving}

@@ -24,7 +24,7 @@ export function AppHeader() {
       await fetchCredits();
     },
     {
-      enabled: !!user && !pathname.includes('/billing'),
+      enabled: !!user,
       strategy: 60000,
     }
   );
@@ -62,7 +62,7 @@ export function AppHeader() {
 
         <div className="flex items-center gap-1 sm:gap-2">
           <Link
-            href="/app/account/billing"
+            href="/app/account?tab=billing"
             className="hidden sm:inline-flex h-8 items-center gap-2 rounded-md border border-border bg-white/5 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-muted-foreground transition-colors hover:border-brand/40 hover:bg-brand/5 hover:text-brand"
             aria-label={`${credits} creditos`}
           >
