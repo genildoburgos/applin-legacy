@@ -24,33 +24,27 @@ export default function ManualVsApplinSection() {
               <li className="flex gap-4">
                 <Timer className="size-5 shrink-0 text-muted-foreground/40" />
                 <div>
-                  <p className="font-medium text-foreground">
-                    Horas de trabalho
-                  </p>
+                  <p className="font-medium text-foreground">Interpretação manual</p>
                   <p className="text-sm text-muted-foreground">
-                    Lutar com o Word e reescrever cada parágrafo do zero.
+                    Você precisa interpretar cada vaga e adaptar tudo sozinho.
                   </p>
                 </div>
               </li>
               <li className="flex gap-4">
                 <Brain className="size-5 shrink-0 text-muted-foreground/40" />
                 <div>
-                  <p className="font-medium text-foreground">
-                    Dúvida constante
-                  </p>
+                  <p className="font-medium text-foreground">Risco de esquecer termos importantes</p>
                   <p className="text-sm text-muted-foreground">
-                    Não saber se as palavras-chave certas estão lá.
+                    Palavras-chave relevantes podem ficar fora do currículo.
                   </p>
                 </div>
               </li>
               <li className="flex gap-4">
                 <FileEdit className="size-5 shrink-0 text-muted-foreground/40" />
                 <div>
-                  <p className="font-medium text-foreground">
-                    Erros de formatação
-                  </p>
+                  <p className="font-medium text-foreground">Mais tempo por candidatura</p>
                   <p className="text-sm text-muted-foreground">
-                    Qualquer pequena mudança quebra todo o layout do arquivo.
+                    Cada nova vaga exige ajustes repetitivos e lentos.
                   </p>
                 </div>
               </li>
@@ -67,33 +61,27 @@ export default function ManualVsApplinSection() {
               <li className="flex gap-4">
                 <Timer className="size-5 shrink-0 text-brand" />
                 <div>
-                  <p className="font-medium text-foreground">
-                    Segundos para gerar
-                  </p>
+                  <p className="font-medium text-foreground">Leitura guiada da vaga</p>
                   <p className="text-sm text-muted-foreground">
-                    A IA faz a leitura e reestruturação pesada instantaneamente.
+                    O Applin identifica os pontos mais importantes da descrição.
                   </p>
                 </div>
               </li>
               <li className="flex gap-4">
                 <Brain className="size-5 shrink-0 text-brand" />
                 <div>
-                  <p className="font-medium text-foreground">
-                    Foco estratégico
-                  </p>
+                  <p className="font-medium text-foreground">Texto mais alinhado</p>
                   <p className="text-sm text-muted-foreground">
-                    Alinhamento técnico preciso com os requisitos da vaga.
+                    O currículo recebe linguagem mais específica para a oportunidade.
                   </p>
                 </div>
               </li>
               <li className="flex gap-4">
                 <Layout className="size-5 shrink-0 text-brand" />
                 <div>
-                  <p className="font-medium text-foreground">
-                    Design impecável
-                  </p>
+                  <p className="font-medium text-foreground">Versão final em minutos</p>
                   <p className="text-sm text-muted-foreground">
-                    Modelos testados que nunca quebram, não importa o conteúdo.
+                    Você revisa, edita e baixa em PDF sem retrabalho.
                   </p>
                 </div>
               </li>
@@ -107,9 +95,7 @@ export default function ManualVsApplinSection() {
             size="lg"
             className="h-12 px-8 font-semibold"
           >
-            <Link href="/cadastro">
-              Economizar tempo na próxima candidatura
-            </Link>
+            <Link href="/cadastro">Gerar meu currículo grátis</Link>
           </Button>
         </div>
       </div>

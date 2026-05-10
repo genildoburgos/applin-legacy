@@ -1,5 +1,7 @@
 "use client";
 import { motion } from "framer-motion";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 export default function BeforeAfterComparison() {
   return (
     <section className="py-16 md:py-24">
@@ -9,11 +11,11 @@ export default function BeforeAfterComparison() {
             Comparação
           </p>
           <h2 className="mb-4 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            De texto genérico a texto direcionado
+            De currículo genérico a currículo direcionado
           </h2>
           <p className="text-lg text-muted-foreground">
-            Tangibilize o valor da sua trajetória com uma linguagem alinhada à
-            oportunidade.
+            Cada vaga pede uma ênfase diferente. O Applin ajuda a reorganizar
+            seu conteúdo para ficar mais alinhado com a oportunidade.
           </p>
         </div>
         <motion.div
@@ -70,6 +72,11 @@ export default function BeforeAfterComparison() {
             reorganiza e valoriza as informações que você fornece, usando a
             linguagem da vaga como referência.
           </p>
+        </div>
+        <div className="mt-10 flex justify-center">
+          <Button asChild variant="brand" size="lg" className="h-12 px-8 font-semibold">
+            <Link href="/cadastro">Gerar meu currículo grátis</Link>
+          </Button>
         </div>
       </div>
     </section>
