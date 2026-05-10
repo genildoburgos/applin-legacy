@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Download, RotateCw, ArrowLeft, RefreshCcw } from 'lucide-react';
+import { Download, RotateCw, ArrowLeft, Link2, Loader2 } from 'lucide-react';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { ALL_TEMPLATES } from './PaywallGuard';
 
@@ -10,8 +10,10 @@ interface PreviewActionBarProps {
   selectedTemplate: string;
   onTemplateChange: (template: string) => void;
   onTemplateAttempt?: (template: string) => Promise<boolean> | boolean;
-  onExport: () => void;
-  onRegenerate: () => void;
+  onDownloadPdf: () => void;
+  onCopyLink: () => void;
+  isExporting: boolean;
+  isCopyingLink: boolean;
   isSaving: boolean;
   hasUnsavedEdits: boolean;
   lastSavedAt?: string | null;
@@ -22,8 +24,10 @@ export default function PreviewActionBar({
   selectedTemplate,
   onTemplateChange,
   onTemplateAttempt,
-  onExport,
-  onRegenerate,
+  onDownloadPdf,
+  onCopyLink,
+  isExporting,
+  isCopyingLink,
   isSaving,
   hasUnsavedEdits,
   lastSavedAt,
@@ -73,7 +77,7 @@ export default function PreviewActionBar({
           <select
             value={safeSelectedTemplate}
             onChange={(event) => void handleTemplateSelect(event.target.value)}
-            className="h-8 rounded-md border border-border bg-white/5 px-3 text-xs font-semibold text-foreground outline-none transition-all focus:border-brand/40 focus:ring-1 focus:ring-brand/20"
+            className="h-8 rounded-md border border-border bg-white/5 px-3 text-xs font-semibold text-foreground outline-none transition-colors focus:border-brand/40 focus:ring-1 focus:ring-brand/20"
           >
             <option value="harvard">Harvard</option>
             <option value="minimalist">Minimalist</option>
@@ -105,21 +109,31 @@ export default function PreviewActionBar({
         <Button 
           variant="ghost" 
           size="sm" 
-          onClick={onRegenerate} 
+          onClick={onCopyLink}
+          disabled={isCopyingLink || isExporting}
           className="h-8 rounded-md px-3 text-xs font-medium text-muted-foreground hover:text-foreground"
         >
-          <RefreshCcw className="mr-2 h-3.5 w-3.5" />
-          Atualizar link
+          {isCopyingLink ? (
+            <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Link2 className="mr-2 h-3.5 w-3.5" />
+          )}
+          Copiar link
         </Button>
 
         <Button
           variant="brand"
           size="sm"
-          onClick={onExport}
-          className="h-8 rounded-md px-4 text-xs font-semibold shadow-lg shadow-brand/10"
+          onClick={onDownloadPdf}
+          disabled={isExporting}
+          className="h-8 rounded-md px-4 text-xs font-semibold"
         >
-          <Download className="mr-2 h-3.5 w-3.5" />
-          Exportar PDF
+          {isExporting ? (
+            <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Download className="mr-2 h-3.5 w-3.5" />
+          )}
+          Baixar PDF
         </Button>
       </div>
     </div>

@@ -1,13 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { resumesService } from '@/services/resumes.service';
 import { trackEvent } from '@/lib/analytics';
 import { mapApiErrorToUi } from '@/lib/apiError';
 import { resolveExportTemplate } from '@/components/curriculos/PaywallGuard';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
+import { toast } from '@/store/toastStore';
 
 export function useResumeExport(resumeId: string | null) {
-  const [exportModalOpen, setExportModalOpen] = useState(false);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [exportExpiresAt, setExportExpiresAt] = useState<string | null>(null);
@@ -26,6 +26,27 @@ export function useResumeExport(resumeId: string | null) {
     setDownloadUrl(null);
     setShareUrl(null);
     setExportExpiresAt(null);
+  }, [resumeId]);
+
+  const triggerBrowserDownload = useCallback((url: string) => {
+    try {
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', '');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      trackEvent('download_concluido', {
+        stage: 'download_disparado_no_navegador',
+        resumeId,
+      });
+    } catch (error: unknown) {
+      trackEvent('download_falhou', {
+        stage: 'download_click_exception',
+        resumeId,
+        message: error instanceof Error ? error.message : 'unknown_error',
+      });
+    }
   }, [resumeId]);
 
   const handlePrepareExportLink = async () => {
@@ -61,8 +82,10 @@ export function useResumeExport(resumeId: string | null) {
       });
       const expiresAt = new Date(Date.now() + 900000).toISOString();
       setExportExpiresAt(expiresAt);
-      
+
       void fetchCredits();
+
+      return { downloadUrl: download.url, shareUrl: share.url };
     } catch (error: unknown) {
       console.error('[ExportError]', error);
       const uiError = mapApiErrorToUi(error, 'export');
@@ -72,60 +95,53 @@ export function useResumeExport(resumeId: string | null) {
         message: uiError.message,
       });
       setError(uiError.message);
+      return null;
     } finally {
       setIsPreparingExport(false);
     }
   };
 
-  const handleExport = async () => {
-    setExportModalOpen(true);
-    
-    const isUrlValid = downloadUrl && shareUrl && exportExpiresAt && new Date(exportExpiresAt).getTime() > Date.now();
-    if (!isUrlValid) {
-      await handlePrepareExportLink();
-    }
-  };
-
-  const handleDownload = () => {
+  const handleDirectDownload = async () => {
     trackEvent('clicou_baixar_pdf', {
       resumeId,
       hasDownloadUrl: Boolean(downloadUrl),
     });
 
-    if (!downloadUrl) {
-      trackEvent('download_falhou', {
-        stage: 'download_click_sem_url',
-        resumeId,
-      });
+    // If we already have a valid URL, use it directly
+    const isUrlValid = downloadUrl && exportExpiresAt && new Date(exportExpiresAt).getTime() > Date.now();
+    if (isUrlValid) {
+      triggerBrowserDownload(downloadUrl);
+      toast.success('Download iniciado.');
       return;
     }
 
-    try {
-      const link = document.createElement('a');
-      link.href = downloadUrl;
-      link.setAttribute('download', '');
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      trackEvent('download_concluido', {
-        stage: 'download_disparado_no_navegador',
-        resumeId,
-      });
-    } catch (error: unknown) {
-      trackEvent('download_falhou', {
-        stage: 'download_click_exception',
-        resumeId,
-        message: error instanceof Error ? error.message : 'unknown_error',
-      });
+    // Otherwise, generate and auto-download
+    const result = await handlePrepareExportLink();
+    if (result?.downloadUrl) {
+      triggerBrowserDownload(result.downloadUrl);
+      toast.success('PDF gerado e download iniciado.');
     }
   };
 
   const handleCopyLink = async () => {
-    if (!shareUrl) return;
+    // If we don't have a valid share URL, generate one first
+    const isUrlValid = shareUrl && exportExpiresAt && new Date(exportExpiresAt).getTime() > Date.now();
+
+    let urlToCopy = shareUrl;
+
+    if (!isUrlValid) {
+      const result = await handlePrepareExportLink();
+      if (!result?.shareUrl) return;
+      urlToCopy = result.shareUrl;
+    }
+
+    if (!urlToCopy) return;
 
     try {
       setIsCopyingLink(true);
-      await navigator.clipboard.writeText(shareUrl);
+      await navigator.clipboard.writeText(urlToCopy);
+      toast.success('Link copiado para a área de transferência.');
+      trackEvent('link_copiado', { resumeId });
     } catch (error: unknown) {
       const uiError = mapApiErrorToUi(error, 'export');
       setError(uiError.message);
@@ -135,16 +151,13 @@ export function useResumeExport(resumeId: string | null) {
   };
 
   return {
-    exportModalOpen,
-    setExportModalOpen,
     downloadUrl,
     shareUrl,
     exportExpiresAt,
     isPreparingExport,
     isCopyingLink,
     handlePrepareExportLink,
-    handleExport,
-    handleDownload,
+    handleDirectDownload,
     handleCopyLink,
   };
 }

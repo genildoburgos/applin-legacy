@@ -51,21 +51,14 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
 
   const { isAutoSaving, lastSavedAt, handleApplyEdits } = useAutoSave();
   const {
-    exportModalOpen,
-    setExportModalOpen,
-    shareUrl,
-    exportExpiresAt,
     isPreparingExport,
     isCopyingLink,
-    handleExport,
-    handleDownload,
+    handleDirectDownload,
     handleCopyLink,
-    handlePrepareExportLink
   } = useResumeExport(id);
 
   useEffect(() => {
     const fetchResume = async () => {
-      // Se já temos o currículo na store e o ID bate, não precisamos buscar de novo (otimização)
       if (resumeId === id && previewData) {
         setIsLoading(false);
         return;
@@ -138,17 +131,11 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
         isSaving={isAutoSaving}
         hasUnsavedEdits={hasUnsavedEdits}
         isExporting={isPreparingExport}
-        onExport={() => void handleExport()}
+        isCopyingLink={isCopyingLink}
+        onDownloadPdf={() => void handleDirectDownload()}
+        onCopyLink={() => void handleCopyLink()}
         lastSavedAt={lastSavedAt}
         onBackToList={() => router.push('/app/resumes')}
-        exportModalOpen={exportModalOpen}
-        setExportModalOpen={setExportModalOpen}
-        shareUrl={shareUrl}
-        exportExpiresAt={exportExpiresAt}
-        isCopyingLink={isCopyingLink}
-        onDownload={handleDownload}
-        onCopyLink={() => void handleCopyLink()}
-        onRegenerate={() => void handlePrepareExportLink()}
         openEditOnLoad={openEditOnLoad}
       />
 

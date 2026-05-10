@@ -1,6 +1,5 @@
 import { Resume } from '@/types';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Download,
@@ -54,12 +53,13 @@ export function ResumeCard({
 }: ResumeCardProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const isExported = resume.pdfStatus === 'ready';
   const hasData = !!(resume.resumeData || resume.data);
   const openResume = () => onView(resume);
 
   const jobTitleRaw =
     resume.jobTitle ||
+    (resume.data?.title as string | undefined) ||
+    (resume.resumeData?.title as string | undefined) ||
     (((resume.resumeData as Record<string, unknown>)?.basics as Record<string, unknown> | undefined)
       ?.label as string) ||
     'Curriculo otimizado';
@@ -76,8 +76,6 @@ export function ResumeCard({
   const templateLabel = resume.pdfTemplate
     ? resume.pdfTemplate.charAt(0).toUpperCase() + resume.pdfTemplate.slice(1)
     : 'Padrao';
-  const rawAtsScore = (resume.data?.atsScore as number | undefined) ?? (resume.resumeData?.atsScore as number | undefined);
-  const atsScore = typeof rawAtsScore === 'number' && Number.isFinite(rawAtsScore) ? Math.round(rawAtsScore) : null;
 
   useEffect(() => {
     const onPointerDown = (event: MouseEvent) => {
@@ -119,30 +117,12 @@ export function ResumeCard({
         }
       }}
     >
-      <CardHeader className="flex-row items-start justify-between space-y-0 pb-3">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
-            {isExported ? (
-              <Badge variant="secondary" className="h-4 px-1.5 text-[9px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-500 border-none">
-                Exportado
-              </Badge>
-            ) : null}
-            {atsScore !== null && (
-              <span className="text-[10px] font-medium text-muted-foreground">
-                ATS {atsScore}%
-              </span>
-            )}
-          </div>
-        </div>
-
+      <CardHeader className="flex-row items-center justify-end space-y-0 pb-3">
         <div className="relative">
           <Button
             variant="ghost"
             size="icon-sm"
-            className={cn(
-              'rounded-lg text-muted-foreground hover:text-foreground',
-              isMenuOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100'
-            )}
+            className="rounded-lg text-muted-foreground hover:text-foreground"
             onClick={(event) => {
               event.stopPropagation();
               setIsMenuOpen((prev) => !prev);
@@ -170,12 +150,11 @@ export function ResumeCard({
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-white/5 disabled:opacity-30"
+                className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-white/5"
                 onClick={() => {
                   setIsMenuOpen(false);
                   onDownload(resume.id);
                 }}
-                disabled={!isExported}
               >
                 <Download size={14} className="opacity-60" />
                 Baixar PDF
@@ -234,12 +213,25 @@ export function ResumeCard({
         </div>
       </CardContent>
 
-      <CardFooter className="border-t border-border bg-transparent pt-3 pb-3">
-        <div className="flex w-full items-center">
+      <CardFooter className="border-t-0 bg-transparent pt-3 pb-3">
+        <div className="flex w-full items-center justify-between">
           <div className="flex items-center text-[10px] font-medium text-muted-foreground/60">
             <Clock size={12} className="mr-1.5 opacity-50" />
             {getRelativeTime(resume.updatedAt || resume.createdAt)}
           </div>
+          <button
+            type="button"
+            className="flex items-center gap-1.5 rounded-md bg-brand/8 px-2.5 py-1 text-[10px] font-semibold text-brand transition-colors hover:bg-brand/15"
+            onClick={(event) => {
+              event.stopPropagation();
+              onDownload(resume.id);
+            }}
+            aria-label="Baixar PDF"
+            title="Baixar PDF"
+          >
+            <Download size={12} />
+            Baixar PDF
+          </button>
         </div>
       </CardFooter>
     </Card>

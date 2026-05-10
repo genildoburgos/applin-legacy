@@ -15,6 +15,7 @@ interface ExportResumeModalProps {
   expiresAt: string | null;
   isPreparing: boolean;
   isCopying: boolean;
+  autoDownloadTriggered?: boolean;
   onCopyLink: () => void;
   onDownload: () => void;
   onRegenerate: () => void;
@@ -29,6 +30,7 @@ export default function ExportResumeModal({
   expiresAt,
   isPreparing,
   isCopying,
+  autoDownloadTriggered = false,
   onCopyLink,
   onDownload,
   onRegenerate,
@@ -50,26 +52,11 @@ export default function ExportResumeModal({
     setTimeout(() => setIsCopied(false), 2000);
   };
 
-  const handleDismissAttempt = () => {
-    const confirmed = window.confirm('Deseja sair sem concluir o download?');
-    if (confirmed) {
-      onClose();
-    }
-  };
-
   return (
-    <Dialog open={open} onOpenChange={(value) => !value && handleDismissAttempt()}>
+    <Dialog open={open} onOpenChange={(value) => !value && onClose()}>
       <DialogContent
         showCloseButton={false}
         className="max-w-[95vw] overflow-hidden rounded-2xl border-border bg-background p-0 shadow-2xl sm:max-w-[620px]"
-        onInteractOutside={(event) => {
-          event.preventDefault();
-          handleDismissAttempt();
-        }}
-        onEscapeKeyDown={(event) => {
-          event.preventDefault();
-          handleDismissAttempt();
-        }}
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b px-6 py-4">
@@ -204,7 +191,9 @@ export default function ExportResumeModal({
           <div className="flex items-center gap-2 rounded-lg border border-brand/25 bg-brand/10 px-3 py-2.5">
             <div className="h-2 w-2 rounded-full bg-brand animate-pulse" />
             <p className="text-xs font-semibold text-brand">
-              Link de download válido por 15 minutos.
+              {autoDownloadTriggered
+                ? 'Download iniciado automaticamente ✓'
+                : 'Link de download válido por 15 minutos.'}
             </p>
           </div>
         </div>

@@ -125,14 +125,17 @@ export function useResumeListController() {
     if (searchTerm) {
       const lowerSearch = searchTerm.toLowerCase();
       result = result.filter((r) => {
-        const label =
+        const title =
+          r.jobTitle ||
+          (r.data?.title as string | undefined) ||
+          (r.resumeData?.title as string | undefined) ||
           (((r.resumeData as Record<string, unknown>)?.basics as Record<string, unknown> | undefined)
             ?.label as string) || '';
 
         return (
           (r.jobTitle || '').toLowerCase().includes(lowerSearch) ||
-          (r.jobDescription || '').toLowerCase().includes(lowerSearch) ||
-          label.toLowerCase().includes(lowerSearch)
+          title.toLowerCase().includes(lowerSearch) ||
+          (r.jobDescription || '').toLowerCase().includes(lowerSearch)
         );
       });
     }
@@ -147,11 +150,15 @@ export function useResumeListController() {
       if (sortBy === 'title') {
         const titleA =
           a.jobTitle ||
+          (a.data?.title as string | undefined) ||
+          (a.resumeData?.title as string | undefined) ||
           (((a.resumeData as Record<string, unknown>)?.basics as Record<string, unknown> | undefined)
             ?.label as string) ||
           '';
         const titleB =
           b.jobTitle ||
+          (b.data?.title as string | undefined) ||
+          (b.resumeData?.title as string | undefined) ||
           (((b.resumeData as Record<string, unknown>)?.basics as Record<string, unknown> | undefined)
             ?.label as string) ||
           '';

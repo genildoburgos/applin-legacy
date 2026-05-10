@@ -5,7 +5,6 @@ import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
 import PreviewActionBar from '@/components/curriculos/PreviewActionBar';
 import PaywallGuard from '@/components/curriculos/PaywallGuard';
 import EditResumePanel from '@/components/curriculos/EditResumePanel';
-import ExportResumeModal from '@/components/curriculos/ExportResumeModal';
 import { trackEvent } from '@/lib/analytics';
 
 interface ReviewModeStateProps {
@@ -18,19 +17,11 @@ interface ReviewModeStateProps {
   isSaving: boolean;
   hasUnsavedEdits: boolean;
   isExporting: boolean;
-  onExport: () => void;
+  isCopyingLink: boolean;
+  onDownloadPdf: () => void;
+  onCopyLink: () => void;
   lastSavedAt?: string | null;
   onBackToList: () => void;
-  
-  // New export props
-  exportModalOpen: boolean;
-  setExportModalOpen: (open: boolean) => void;
-  shareUrl: string | null;
-  exportExpiresAt: string | null;
-  isCopyingLink: boolean;
-  onDownload: () => void;
-  onCopyLink: () => void;
-  onRegenerate: () => void;
   openEditOnLoad?: boolean;
 }
 
@@ -44,18 +35,11 @@ export default function ReviewModeState({
   isSaving,
   hasUnsavedEdits,
   isExporting,
-  onExport,
+  isCopyingLink,
+  onDownloadPdf,
+  onCopyLink,
   lastSavedAt,
   onBackToList,
-  
-  exportModalOpen,
-  setExportModalOpen,
-  shareUrl,
-  exportExpiresAt,
-  isCopyingLink,
-  onDownload,
-  onCopyLink,
-  onRegenerate,
   openEditOnLoad = false,
 }: ReviewModeStateProps) {
   useEffect(() => {
@@ -81,8 +65,10 @@ export default function ReviewModeState({
             selectedTemplate={selectedTemplate}
             onTemplateChange={onTemplateChange}
             onTemplateAttempt={onTemplateAttempt}
-            onExport={onExport}
-            onRegenerate={onRegenerate}
+            onDownloadPdf={onDownloadPdf}
+            onCopyLink={onCopyLink}
+            isExporting={isExporting}
+            isCopyingLink={isCopyingLink}
             isSaving={isSaving}
             hasUnsavedEdits={hasUnsavedEdits}
             lastSavedAt={lastSavedAt}
@@ -110,20 +96,6 @@ export default function ReviewModeState({
           <PaywallGuard />
         </main>
       </div>
-
-      <ExportResumeModal
-        open={exportModalOpen}
-        onClose={() => setExportModalOpen(false)}
-        resumeId={resumeId}
-        previewData={previewData}
-        shareUrl={shareUrl}
-        expiresAt={exportExpiresAt}
-        isPreparing={isExporting}
-        isCopying={isCopyingLink}
-        onCopyLink={onCopyLink}
-        onDownload={onDownload}
-        onRegenerate={onRegenerate}
-      />
     </div>
   );
 }
