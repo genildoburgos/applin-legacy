@@ -18,7 +18,7 @@ export function useBillingCatalog() {
       setConfig(data);
     } catch (loadError) {
       console.error('Failed to load billing config', loadError);
-      setError('Nao foi possivel carregar os pacotes de creditos.');
+      setError('Nao foi possivel carregar os pacotes de curriculos.');
     } finally {
       setIsLoading(false);
     }

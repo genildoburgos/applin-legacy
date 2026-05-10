@@ -132,14 +132,14 @@ export function SettingsState() {
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
             <h2 className="text-2xl font-semibold tracking-tight">Configurações</h2>
-            <p className="text-sm text-muted-foreground">Gerencie perfil, segurança, aparência e créditos no mesmo fluxo.</p>
+            <p className="text-sm text-muted-foreground">Gerencie perfil, segurança, aparência e seus pacotes de currículos no mesmo fluxo.</p>
           </div>
           <Button
             variant="brand"
             className="h-9 rounded-md px-4 text-xs font-semibold uppercase tracking-wide"
             onClick={() => setActiveSection('billing')}
           >
-            Comprar Créditos
+            Ver planos
           </Button>
         </div>
 
@@ -412,7 +412,7 @@ export function SettingsState() {
                 <CreditCard size={18} className="text-foreground" />
                 <div>
                   <p className="text-base font-semibold text-foreground">Faturamento e Créditos</p>
-                  <p className="text-xs text-muted-foreground">Faça recargas sem sair da plataforma.</p>
+                  <p className="text-xs text-muted-foreground">Compre pacotes e continue adaptando para novas vagas.</p>
                 </div>
               </div>
             </AccordionTrigger>

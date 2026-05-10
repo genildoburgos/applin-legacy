@@ -49,14 +49,14 @@ describe('BillingService', () => {
     delete process.env.MERCADO_PAGO_TEST_PAYER_EMAIL;
     process.env.BILLING_PACKAGES_JSON = JSON.stringify({
       pack_popular: {
-        title: '3 Currículos Otimizados',
+        title: 'Mais Escolhido (3 Currículos Adaptados)',
         credits: 3,
-        price: 19,
+        price: 19.9,
       },
       pack_elite: {
-        title: '10 Currículos Otimizados Premium',
-        credits: 10,
-        price: 49,
+        title: 'Melhor para Candidaturas (5 Currículos Adaptados)',
+        credits: 5,
+        price: 29.9,
       },
     });
     const module: TestingModule = await Test.createTestingModule({
@@ -147,7 +147,7 @@ describe('BillingService', () => {
     });
   });
 
-  it('pack_elite envia 10 créditos e preço 49 na preference', async () => {
+  it('pack_elite envia 5 créditos e preço 29.9 na preference', async () => {
     preferenceCreateMock.mockResolvedValue({
       id: 'pref-single',
       init_point: 'https://mp.test/checkout-single',
@@ -165,12 +165,12 @@ describe('BillingService', () => {
           pending: 'http://localhost:3001/app?payment_status=pending',
         },
         notification_url: undefined,
-        metadata: { packageId: 'pack_elite', credits: 10 },
+        metadata: { packageId: 'pack_elite', credits: 5 },
         items: [
           {
             id: 'pack_elite',
-            title: '10 Currículos Otimizados Premium',
-            unit_price: 49,
+            title: 'Melhor para Candidaturas (5 Currículos Adaptados)',
+            unit_price: 29.9,
             quantity: 1,
           },
         ],
@@ -436,7 +436,7 @@ describe('BillingService', () => {
       id: 'pay-elite-upgrade',
       status: 'approved',
       external_reference: 'user-1',
-      metadata: { packageId: 'pack_elite', credits: 10 },
+      metadata: { packageId: 'pack_elite', credits: 5 },
     });
     const result = await service.handleWebhookNotification({
       type: 'payment',
@@ -456,7 +456,7 @@ describe('BillingService', () => {
       command.input.TransactItems?.[0]?.Update?.ExpressionAttributeValues ?? {};
     expect(values).toMatchObject({
       ':zero': 0,
-      ':credits': 10,
+      ':credits': 5,
     });
     expect(typeof values[':creditsExpiry']).toBe('string');
   });
@@ -478,7 +478,7 @@ describe('BillingService', () => {
     expect(putCommand.input.Item).toEqual(
       expect.objectContaining({
         packageId: 'pack_popular',
-        packageTitle: '3 Currículos Otimizados',
+        packageTitle: 'Mais Escolhido (3 Currículos Adaptados)',
       }),
     );
   });
@@ -501,9 +501,9 @@ describe('BillingService', () => {
           paymentId: 'pay-2',
           provider: 'mercado_pago',
           userId: 'user-1',
-          credits: 10,
+          credits: 5,
           packageId: 'pack_elite',
-          packageTitle: '10 Currículos Otimizados Premium',
+          packageTitle: 'Melhor para Candidaturas (5 Currículos Adaptados)',
           status: 'APPROVED_CREDITED',
           createdAt: 20,
           updatedAt: 21,
@@ -575,4 +575,3 @@ describe('BillingService', () => {
     expect(isValid).toBe(false);
   });
 });
-

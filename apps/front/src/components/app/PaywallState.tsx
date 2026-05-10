@@ -13,11 +13,13 @@ import { AppConfigResponse } from '@/types';
 import { toast } from '@/store/toastStore';
 import { BillingHistory } from './BillingHistory';
 import { trackEvent } from '@/lib/analytics';
+import { formatCreditsExpiry } from '@/lib/billing';
 
 const POLLING_MAX_ATTEMPTS = 12;
 
 export function PaywallState() {
   const credits = useAuthStore((s) => s.credits);
+  const creditsExpiry = useAuthStore((s) => s.creditsExpiry);
   const userId = useAuthStore((s) => s.user?.id);
   const fetchCredits = useAuthStore((s) => s.fetchCredits);
   const checkoutReturn = useAuthStore((s) => s.checkoutReturn);
@@ -43,6 +45,7 @@ export function PaywallState() {
 
   useEffect(() => {
     trackEvent('paywall_view');
+    trackEvent('visualizou_planos', { source: 'paywall' });
   }, []);
 
   const { hasTimeout, reset: forceRetry } = usePolling(
@@ -156,6 +159,11 @@ export function PaywallState() {
   useEffect(() => {
     if (shouldShowProcessing && credits > previousCreditsRef.current) {
       toast.success('Pagamento aprovado! Seus creditos foram atualizados.');
+      trackEvent('compra_concluida', {
+        source: 'paywall',
+        creditsBefore: previousCreditsRef.current,
+        creditsAfter: credits,
+      });
       setShowSuccessBanner(true);
       clearCheckoutReturn();
 
@@ -189,6 +197,8 @@ export function PaywallState() {
 
   const handleCheckout = async (packageId: string) => {
     trackEvent('checkout_started', { packageId });
+    trackEvent('checkout_iniciado', { packageId, source: 'paywall' });
+    trackEvent('clicou_comprar', { packageId, source: 'paywall' });
     setIsProcessing(packageId);
     try {
       const returnUrl = `${window.location.pathname}${window.location.search}`;
@@ -233,8 +243,9 @@ export function PaywallState() {
             </h2>
             <p className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
               <Zap size={14} className="text-brand" />
-              Use seus creditos para gerar novos curriculos otimizados.
+              Use seus creditos para gerar novos curriculos adaptados.
             </p>
+            <p className="text-xs text-muted-foreground">{formatCreditsExpiry(creditsExpiry)}</p>
           </div>
         </div>
         <div>
@@ -282,10 +293,10 @@ export function PaywallState() {
 
       <div className="space-y-2 border-b border-border/40 pb-7 text-center md:text-left">
         <h3 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-          {hasResumeReady ? 'Adquira creditos para continuar' : 'Adquira creditos para gerar seu curriculo'}
+          {hasResumeReady ? 'Escolha um pacote para continuar' : 'Escolha um pacote para gerar seu curriculo'}
         </h3>
         <p className="max-w-2xl text-base text-muted-foreground">
-          Escolha um pacote. Cada credito gera 1 curriculo otimizado.
+          Cada credito gera 1 curriculo adaptado para uma vaga especifica. Creditos pagos sao validos por 30 dias.
         </p>
       </div>
 
@@ -301,7 +312,7 @@ export function PaywallState() {
               {isPopular && (
                 <div className="absolute left-0 right-0 -top-3 flex justify-center">
                   <span className="rounded-full bg-brand px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-brand-foreground shadow-sm">
-                    Mais popular
+                    Mais escolhido
                   </span>
                 </div>
               )}
@@ -314,10 +325,14 @@ export function PaywallState() {
                   <span className="text-5xl font-black tracking-tight text-foreground">{pkg.price}</span>
                 </div>
                 <Badge variant="secondary" className="mt-3 border-none bg-brand/10 text-brand">
-                  {pkg.credits} {pkg.credits === 1 ? 'credito' : 'creditos'} inclusos
+                  {pkg.credits} {pkg.credits === 1 ? 'curriculo adaptado' : 'curriculos adaptados'}
                 </Badge>
                 <p className="mt-4 text-sm font-medium text-muted-foreground">
-                  Rende ate {pkg.credits} {pkg.credits === 1 ? 'curriculo' : 'curriculos'}.
+                  {pkg.credits === 1
+                    ? 'Para adaptar seu curriculo para uma vaga especifica.'
+                    : pkg.credits === 3
+                      ? 'Plano mais escolhido para candidaturas da semana.'
+                      : 'Indicado para busca ativa com varias candidaturas.'}
                 </p>
               </div>
 
@@ -329,7 +344,7 @@ export function PaywallState() {
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle className="mt-[2px] h-4 w-4 shrink-0 text-brand" />
-                    <span className="text-sm leading-tight text-muted-foreground">Sem expiracao</span>
+                    <span className="text-sm leading-tight text-muted-foreground">Validade de 30 dias para creditos pagos</span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <CheckCircle className="mt-[2px] h-4 w-4 shrink-0 text-brand" />
@@ -356,7 +371,9 @@ export function PaywallState() {
                     <Loader2 className="h-3 w-3 animate-spin" />
                   ) : (
                     <>
-                      Adquirir creditos
+                      {pkg.credits === 1
+                        ? 'Gerar 1 curriculo'
+                        : `Comprar ${pkg.credits} curriculos`}
                       {isPopular ? <ArrowRight size={14} className="ml-1" /> : null}
                     </>
                   )}

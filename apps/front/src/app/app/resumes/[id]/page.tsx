@@ -71,6 +71,10 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
           resumeId: resume.id,
           previewData: (resume.data ?? resume.resumeData ?? {}) as Record<string, unknown>,
         });
+        trackEvent('geracao_concluida', {
+          source: 'resume_detail_load',
+          resumeId: resume.id,
+        });
       } catch (error) {
         console.error('Failed to fetch resume', error);
         router.push('/app/resumes');
