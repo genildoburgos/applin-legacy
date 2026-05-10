@@ -10,6 +10,7 @@ import {
 } from "react";
 import {
   DEFAULT_THEME,
+  THEME_EXPLICIT_STORAGE_KEY,
   isThemePreference,
   resolveTheme,
   THEME_PRESET,
@@ -39,6 +40,11 @@ function getInitialThemePreference(): ThemePreference {
 
   try {
     const storedTheme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    const hasExplicitPreference =
+      window.localStorage.getItem(THEME_EXPLICIT_STORAGE_KEY) === "1";
+    if (!hasExplicitPreference) {
+      return DEFAULT_THEME;
+    }
     return isThemePreference(storedTheme) ? storedTheme : DEFAULT_THEME;
   } catch {
     return DEFAULT_THEME;
@@ -59,6 +65,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setThemeState(nextTheme);
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+      window.localStorage.setItem(THEME_EXPLICIT_STORAGE_KEY, "1");
     } catch {
       // Ignore storage persistence errors.
     }

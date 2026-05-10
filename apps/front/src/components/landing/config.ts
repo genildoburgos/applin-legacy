@@ -5,98 +5,53 @@ export interface FAQItem {
 
 export const faqQuestions: FAQItem[] = [
   {
-    question: "O que eu preciso enviar para gerar meu currículo?",
+    question: "O primeiro currículo é grátis?",
     answer:
-      "Você precisa enviar um currículo em PDF, DOCX ou texto e colar a descrição da vaga que deseja disputar.",
+      "Sim. Durante a fase beta, você pode gerar 1 currículo grátis por conta. O crédito grátis é válido por 7 dias.",
   },
   {
-    question: "A IA inventa informações?",
+    question: "O que está incluso no currículo grátis?",
     answer:
-      "Não. A proposta é reorganizar, reescrever e destacar informações reais fornecidas por você.",
+      "A geração do currículo adaptado, revisão, edição e download em PDF.",
+  },
+  {
+    question: "Como funcionam os créditos?",
+    answer:
+      "Cada crédito gera 1 currículo adaptado para uma vaga específica. Na interface principal, mostramos como currículos adaptados para facilitar o entendimento.",
+  },
+  {
+    question: "Qual é a validade dos créditos pagos?",
+    answer:
+      "Créditos pagos são válidos por 30 dias. Cada nova compra renova a validade dos créditos ativos por mais 30 dias.",
+  },
+  {
+    question: "O Applin garante que vou conseguir entrevista?",
+    answer:
+      "Não. O Applin ajuda a adaptar seu currículo para cada vaga, mas a decisão depende da empresa, da concorrência e da compatibilidade do seu perfil.",
+  },
+  {
+    question: "O Applin inventa experiências no meu currículo?",
+    answer:
+      "Não. Ele usa as informações reais do seu currículo e ajuda a apresentá-las de forma mais clara, objetiva e direcionada.",
+  },
+  {
+    question: "O que é ATS?",
+    answer:
+      "ATS é um sistema usado por empresas para organizar e filtrar candidaturas. Ele pode analisar palavras-chave, experiências e estrutura do currículo.",
+  },
+  {
+    question: "Posso editar o currículo antes de baixar?",
+    answer:
+      "Sim. Você pode revisar e editar o currículo antes de baixar em PDF.",
   },
   {
     question: "Posso usar o mesmo currículo para várias vagas?",
     answer:
-      "Pode, mas o ideal é adaptar uma versão para cada vaga importante. Essa é justamente a proposta do Applin.",
+      "Pode, mas o ideal é adaptar uma versão para cada vaga importante. Cada descrição pode ter requisitos e termos diferentes.",
   },
   {
-    question: "Posso adaptar o currículo para vagas diferentes?",
+    question: "O pagamento é assinatura?",
     answer:
-      "Sim. A lógica do produto é adaptar o currículo para oportunidades específicas.",
-  },
-  {
-    question: "Quais idiomas são suportados?",
-    answer: "Português, inglês e espanhol.",
-  },
-  {
-    question: "Posso editar antes de baixar?",
-    answer:
-      "Sim. O sistema exibe um preview fiel e permite revisar o conteúdo antes da exportação.",
-  },
-  {
-    question: "O preview é igual ao PDF final?",
-    answer:
-      "A experiência foi desenhada para manter alta fidelidade entre o preview HTML e o PDF exportado, usando o mesmo pipeline visual.",
-  },
-  {
-    question: "Como recebo o arquivo final?",
-    answer:
-      "O PDF é gerado no backend e liberado por link privado de download.",
-  },
-  {
-    question: "Preciso pagar antes de ver o resultado?",
-    answer:
-      "Não para avaliar a adaptação. Você pode gerar e revisar antes de decidir exportar conforme os créditos disponíveis.",
-  },
-  {
-    question: "Todos os modelos estão disponíveis?",
-    answer:
-      "Sim. Todos os modelos ficam disponíveis para seleção e exportação, desde que você tenha créditos.",
-  },
-  {
-    question: "Os créditos expiram?",
-    answer:
-      "O credito gratuito de boas-vindas expira em 7 dias. Creditos comprados sao permanentes.",
-  },
-  {
-    question: "Posso comprar créditos avulsos?",
-    answer:
-      "Sim. Os creditos comprados ficam vinculados a sua conta e podem ser usados sem prazo de expiracao.",
-  },
-  {
-    question: "Como funciona o pagamento?",
-    answer:
-      "Os pagamentos são processados pelo Mercado Pago. Após escolher um pacote de créditos, você será direcionado para concluir a compra com segurança.",
-  },
-  {
-    question: "Quais formas de pagamento são aceitas?",
-    answer:
-      "As formas de pagamento disponíveis podem variar conforme as opções liberadas pelo Mercado Pago no momento da compra, como cartão, Pix ou outros métodos suportados pela plataforma.",
-  },
-  {
-    question: "O pagamento é seguro?",
-    answer:
-      "Sim. O pagamento é realizado em ambiente seguro do Mercado Pago, que processa os dados da transação. O Applin apenas recebe a confirmação necessária para liberar os créditos.",
-  },
-  {
-    question: "Quando meus créditos são liberados após o pagamento?",
-    answer:
-      "Após a confirmação do pagamento pelo Mercado Pago, os créditos são vinculados à sua conta automaticamente.",
-  },
-  {
-    question: "Recebo confirmação da compra?",
-    answer:
-      "Sim. Após a confirmação do pagamento, o Mercado Pago pode enviar um comprovante da transação, e o Applin atualiza sua conta com os créditos adquiridos.",
-  },
-  {
-    question: "O que acontece se o pagamento não for aprovado?",
-    answer:
-      "Se o pagamento não for aprovado, os créditos não são liberados. Você pode tentar novamente usando outra forma de pagamento disponível no Mercado Pago.",
-  },
-  {
-    question: "O Applin garante que vou ser chamado para entrevista?",
-    answer:
-      "Não. O Applin melhora apresentação, clareza e aderência do currículo à vaga, mas a decisão depende do processo seletivo, mercado e critérios da empresa.",
+      "Não neste momento. O Applin trabalha com pacotes de currículos adaptados, sem assinatura recorrente.",
   },
 ];
-

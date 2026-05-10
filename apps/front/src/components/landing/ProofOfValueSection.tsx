@@ -6,27 +6,27 @@ import Link from "next/link";
 const proofPoints = [
   {
     icon: Eye,
-    title: "Preview fiel antes de exportar",
+    title: "Prévia do currículo adaptado",
     description:
-      "Veja exatamente como seu currículo ficará antes de decidir baixar o arquivo final.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Privacidade e Segurança",
-    description:
-      "Seus dados são usados apenas para a geração do currículo e não são compartilhados com terceiros.",
+      "Visualize com clareza como seu currículo fica depois da adaptação para a vaga.",
   },
   {
     icon: Edit3,
-    title: "Edição manual disponível",
+    title: "Revisão e edição antes do envio",
     description:
-      "A IA dá o ponto de partida, mas você tem controle total para ajustar qualquer detalhe.",
+      "A IA acelera o trabalho, mas você continua no controle de cada ajuste.",
   },
   {
     icon: Layout,
-    title: "Templates profissionais",
+    title: "Pronto para baixar em PDF",
     description:
-      "Modelos desenhados para serem limpos, legíveis e focados no que realmente importa.",
+      "Finalize com um modelo profissional e exporte em PDF para candidatura.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Uso responsável de IA",
+    description:
+      "O Applin reorganiza suas informações reais, sem inventar experiências.",
   },
 ];
 export default function ProofOfValueSection() {
@@ -35,14 +35,14 @@ export default function ProofOfValueSection() {
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.05em] text-brand">
-            Por que confiar?
+            RESULTADO NA PRÁTICA
           </p>
           <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            Qualidade e transparência operacional
+            Veja como fica um currículo adaptado
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-            Focamos em entregar valor real através de ferramentas que colocam
-            você no controle da sua candidatura.
+            O Applin transforma seu currículo atual em uma versão mais alinhada
+            à vaga, pronta para revisar, editar e baixar.
           </p>
         </div>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -70,7 +70,7 @@ export default function ProofOfValueSection() {
             size="lg"
             className="h-12 px-8 font-semibold"
           >
-            <Link href="/cadastro">Gerar e revisar antes de exportar</Link>
+            <Link href="/cadastro">Gerar meu currículo grátis</Link>
           </Button>
         </div>
       </div>

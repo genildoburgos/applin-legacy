@@ -18,10 +18,10 @@ export function formatCurrency(value: number): string {
 }
 
 export function formatCreditsExpiry(creditsExpiry: string | null): string {
-  if (!creditsExpiry) return 'Sem expiracao';
+  if (!creditsExpiry) return 'Validade nao informada';
 
   const expiryDate = new Date(creditsExpiry);
-  if (Number.isNaN(expiryDate.getTime())) return 'Sem expiracao';
+  if (Number.isNaN(expiryDate.getTime())) return 'Validade nao informada';
 
   const diffMs = expiryDate.getTime() - Date.now();
   if (diffMs <= 0) return 'Expirado';

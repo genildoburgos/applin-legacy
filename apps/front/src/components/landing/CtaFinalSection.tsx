@@ -27,15 +27,15 @@ export default function CtaFinalSection() {
             </div>
             <div className="max-w-xl grow">
               <h2 className="mb-4 text-3xl font-semibold leading-tight tracking-tight text-foreground md:text-4xl">
-                Seu próximo envio pode ser mais estratégico que o último.
+                Seu currículo já pode sair adaptado para a próxima vaga.
               </h2>
               <p className="mb-4 text-lg font-medium text-muted-foreground md:text-xl">
                 Use o currículo que você já tem, cole a vaga desejada e gere uma
                 versão mais clara, organizada e alinhada à oportunidade.
               </p>
               <p className="text-sm text-muted-foreground/85">
-                Crie sua conta e receba 1 crédito gratuito de boas-vindas
-                (válido por 7 dias).
+                Beta gratuito: gere 1 currículo grátis, revise, edite e baixe
+                em PDF (válido por 7 dias).
               </p>
             </div>
             <div className="w-full shrink-0 md:w-auto">
@@ -45,7 +45,7 @@ export default function CtaFinalSection() {
                 size="lg"
                 className="h-12 w-full rounded-xl px-8 text-base font-semibold md:w-auto"
               >
-                <Link href="/cadastro">Adaptar meu currículo agora</Link>
+                <Link href="/cadastro">Gerar meu currículo grátis</Link>
               </Button>
             </div>
           </div>

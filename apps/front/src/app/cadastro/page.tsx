@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Loader2, AlertCircle, MailCheck } from 'lucide-react';
 import CurriculosHeader from '@/components/layout/CurriculosHeader';
 import Footer from '@/components/layout/Footer';
+import { trackEvent } from '@/lib/analytics';
 
 type SignupStep = 'FORM' | 'CONFIRM_EMAIL';
 
@@ -43,6 +44,7 @@ export default function CadastroPage() {
 
     try {
       await register({ nome, email, senha });
+      trackEvent('criou_conta', { source: 'cadastro_email' });
       setStep('CONFIRM_EMAIL');
     } catch {
       // Erro é tratado pelo store
@@ -61,6 +63,7 @@ export default function CadastroPage() {
         code: confirmationCode,
       });
       await login({ email, senha });
+      trackEvent('criou_conta', { source: 'cadastro_confirmado' });
       setConfirmationSuccess('E-mail confirmado. Estamos entrando na sua conta...');
       router.push('/app');
     } catch (err: unknown) {
@@ -388,4 +391,3 @@ export default function CadastroPage() {
     </div>
   );
 }
-

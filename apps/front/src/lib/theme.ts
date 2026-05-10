@@ -1,4 +1,5 @@
 export const THEME_STORAGE_KEY = "applin-theme";
+export const THEME_EXPLICIT_STORAGE_KEY = "applin-theme-explicit";
 
 export const THEME_PRESET = {
   OBSIDIAN: "obsidian",

@@ -2,11 +2,32 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  ChevronDown,
   Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { trackEvent } from "@/lib/analytics";
 
-export default function HeroSection() {
+interface HeroSectionProps {
+  variant: "A" | "B";
+  flowVariant: "A" | "B";
+}
+
+export default function HeroSection({ variant, flowVariant }: HeroSectionProps) {
+  const headline =
+    variant === "B"
+      ? "Pare de enviar o mesmo currículo para todas as vagas."
+      : "Crie um currículo adaptado para a vaga em minutos.";
+  const ctaLabel = variant === "B" ? "Adaptar currículo grátis" : "Gerar meu currículo grátis";
+
+  const handlePrimaryCtaClick = () => {
+    trackEvent("clicou_cta_gratis", {
+      source: "landing_hero",
+      heroVariant: variant,
+      flowVariant,
+    });
+  };
+
   return (
     <section className="relative overflow-hidden pb-20 pt-28 md:pb-28 md:pt-36">
       <div className="pointer-events-none absolute inset-0 hero-grid opacity-20" />
@@ -15,17 +36,14 @@ export default function HeroSection() {
           <div className="text-center lg:text-left">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border/90 bg-surface/70 px-3 py-1 text-xs font-semibold text-muted-foreground backdrop-blur">
               <Sparkles size={15} className="text-primary" />
-              <span>AI-first para candidaturas estratégicas</span>
+              <span>Beta gratuito por tempo limitado</span>
             </div>
             <h1 className="mb-6 text-4xl font-semibold tracking-tight text-foreground sm:text-6xl lg:text-7xl lg:leading-[1.02]">
-              Adapte seu currículo para <br />
-              <span className="text-gradient-brand">qualquer vaga</span> em
-              segundos.
+              {headline}
             </h1>
             <p className="mb-10 max-w-xl text-base text-muted-foreground sm:text-lg md:text-xl lg:mx-0">
-              Pare de ser ignorado pelos robôs de RH. Use nossa inteligência
-              artificial para destacar suas experiências certas e conseguir mais
-              entrevistas.
+              Envie seu currículo atual, cole a descrição da vaga e receba uma
+              versão moderna, editável e otimizada para ATS.
             </p>
             <div className="flex flex-col items-center gap-4 sm:flex-row lg:items-start">
               <Button
@@ -33,14 +51,22 @@ export default function HeroSection() {
                 size="lg"
                 className="h-12 px-6 text-sm font-semibold"
               >
-                <Link href="/login">
-                  Gerar currículo grátis
+                <Link href="/cadastro" onClick={handlePrimaryCtaClick}>
+                  {ctaLabel}
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
               <p className="pt-1 text-sm font-medium text-muted-foreground">
-                Sem cartão de crédito necessário
+                1 currículo grátis por conta, válido por 7 dias
               </p>
+            </div>
+            <div className="mt-4">
+              <Button asChild variant="outline" className="h-10 px-4 text-sm font-semibold">
+                <Link href="#como-funciona">
+                  Ver como funciona
+                  <ChevronDown className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
             </div>
           </div>
           <div className="relative mx-auto w-full max-w-2xl lg:max-w-none">

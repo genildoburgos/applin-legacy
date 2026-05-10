@@ -7,29 +7,18 @@ import Link from "next/link";
 const steps = [
   {
     number: "01",
-    title: "Cole a vaga",
-    description: "Link ou descrição da vaga",
+    title: "Envie seu currículo atual",
+    description: "Use o currículo que você já tem em PDF, DOCX ou texto.",
   },
   {
     number: "02",
-    title: "Seu currículo",
-    description: "PDF, DOCX ou texto atual",
+    title: "Cole a descrição da vaga",
+    description: "O Applin analisa o que a empresa está buscando.",
   },
   {
     number: "03",
-    title: "IA adapta tudo",
-    description: "Otimização automática para a vaga",
-    extra: "Saída em: PT · EN · ES",
-  },
-  {
-    number: "04",
-    title: "Revise a prévia",
-    description: "Edição e ajustes em tempo real",
-  },
-  {
-    number: "05",
-    title: "Baixe seu PDF",
-    description: "Versão final pronta para aplicar",
+    title: "Receba uma versão adaptada",
+    description: "Revise, edite e baixe seu currículo em PDF.",
   },
 ];
 
@@ -51,15 +40,15 @@ export default function ComoFuncionaSection() {
             RÁPIDO E DIRETO
           </p>
           <h2 className="mb-4 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            O currículo perfeito em segundos.
+            Como funciona
           </h2>
           <p className="text-lg text-muted-foreground">
-            Esqueça horas reescrevendo tudo do zero. Apenas copie, cole e
-            exporte sua versão campeã.
+            Sem reescrever tudo do zero. Você envia, adapta e finaliza em poucos
+            passos.
           </p>
         </div>
         <motion.div
-          className="grid gap-4 md:grid-cols-2 lg:grid-cols-5"
+          className="grid gap-4 md:grid-cols-3"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -83,13 +72,6 @@ export default function ComoFuncionaSection() {
                     {step.description}
                   </p>
                 </div>
-                {step.extra && (
-                  <div className="mt-6 pt-4 border-t border-border/40">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.05em] text-primary/80">
-                      {step.extra}
-                    </p>
-                  </div>
-                )}
               </motion.div>
             );
           })}
@@ -102,10 +84,10 @@ export default function ComoFuncionaSection() {
             className="h-12 px-8 text-base"
           >
             <Link
-              href="#formulario-geracao"
+              href="/cadastro"
               className="flex items-center gap-2"
             >
-              Criar meu currículo agora <ArrowRight className="h-4 w-4" />
+              Gerar meu currículo grátis <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
         </div>
