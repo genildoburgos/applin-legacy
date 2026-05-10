@@ -53,7 +53,6 @@ export function ResumeCard({
 }: ResumeCardProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const cardRef = useRef<HTMLDivElement | null>(null);
-  const isExported = resume.pdfStatus === 'ready';
   const hasData = !!(resume.resumeData || resume.data);
   const openResume = () => onView(resume);
 
@@ -77,8 +76,6 @@ export function ResumeCard({
   const templateLabel = resume.pdfTemplate
     ? resume.pdfTemplate.charAt(0).toUpperCase() + resume.pdfTemplate.slice(1)
     : 'Padrao';
-  const rawAtsScore = (resume.data?.atsScore as number | undefined) ?? (resume.resumeData?.atsScore as number | undefined);
-  const atsScore = typeof rawAtsScore === 'number' && Number.isFinite(rawAtsScore) ? Math.round(rawAtsScore) : null;
 
   useEffect(() => {
     const onPointerDown = (event: MouseEvent) => {
@@ -120,30 +117,7 @@ export function ResumeCard({
         }
       }}
     >
-      <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
-        <div className="flex items-center gap-2">
-          {isExported ? (
-            <button
-              type="button"
-              onClick={(event) => {
-                event.stopPropagation();
-                onDownload(resume.id);
-              }}
-              className="flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-500 transition-colors hover:bg-emerald-500/20"
-              aria-label="Baixar PDF exportado"
-              title="Clique para baixar PDF"
-            >
-              <Download size={10} />
-              PDF
-            </button>
-          ) : null}
-          {atsScore !== null && (
-            <span className="text-[10px] font-medium text-muted-foreground">
-              ATS {atsScore}%
-            </span>
-          )}
-        </div>
-
+      <CardHeader className="flex-row items-center justify-end space-y-0 pb-3">
         <div className="relative">
           <Button
             variant="ghost"
@@ -176,12 +150,11 @@ export function ResumeCard({
               </button>
               <button
                 type="button"
-                className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-white/5 disabled:opacity-30"
+                className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-white/5"
                 onClick={() => {
                   setIsMenuOpen(false);
                   onDownload(resume.id);
                 }}
-                disabled={!isExported}
               >
                 <Download size={14} className="opacity-60" />
                 Baixar PDF
@@ -246,21 +219,19 @@ export function ResumeCard({
             <Clock size={12} className="mr-1.5 opacity-50" />
             {getRelativeTime(resume.updatedAt || resume.createdAt)}
           </div>
-          {isExported && (
-            <button
-              type="button"
-              className="flex items-center gap-1.5 rounded-md bg-brand/8 px-2.5 py-1 text-[10px] font-semibold text-brand transition-colors hover:bg-brand/15"
-              onClick={(event) => {
-                event.stopPropagation();
-                onDownload(resume.id);
-              }}
-              aria-label="Baixar PDF"
-              title="Baixar PDF"
-            >
-              <Download size={12} />
-              Baixar PDF
-            </button>
-          )}
+          <button
+            type="button"
+            className="flex items-center gap-1.5 rounded-md bg-brand/8 px-2.5 py-1 text-[10px] font-semibold text-brand transition-colors hover:bg-brand/15"
+            onClick={(event) => {
+              event.stopPropagation();
+              onDownload(resume.id);
+            }}
+            aria-label="Baixar PDF"
+            title="Baixar PDF"
+          >
+            <Download size={12} />
+            Baixar PDF
+          </button>
         </div>
       </CardFooter>
     </Card>
