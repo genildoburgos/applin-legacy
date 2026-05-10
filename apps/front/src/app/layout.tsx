@@ -3,7 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ToastContainer } from "@/components/shared/ToastContainer";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
-import { DEFAULT_THEME, THEME_PRESET, THEME_STORAGE_KEY } from "@/lib/theme";
+import { DEFAULT_THEME, THEME_EXPLICIT_STORAGE_KEY, THEME_PRESET, THEME_STORAGE_KEY } from "@/lib/theme";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -24,6 +24,7 @@ export const metadata: Metadata = {
 const themeInitializationScript = `
 (() => {
   const STORAGE_KEY = '${THEME_STORAGE_KEY}';
+  const EXPLICIT_STORAGE_KEY = '${THEME_EXPLICIT_STORAGE_KEY}';
   const DEFAULT_THEME = '${DEFAULT_THEME}';
   const DARK_THEME = '${THEME_PRESET.OBSIDIAN}';
   const LIGHT_THEME = '${THEME_PRESET.LIGHT}';
@@ -34,7 +35,9 @@ const themeInitializationScript = `
 
   try {
     const savedTheme = window.localStorage.getItem(STORAGE_KEY);
-    const resolvedTheme = isValidTheme(savedTheme) ? savedTheme : DEFAULT_THEME;
+    const hasExplicitPreference = window.localStorage.getItem(EXPLICIT_STORAGE_KEY) === '1';
+    const resolvedTheme =
+      hasExplicitPreference && isValidTheme(savedTheme) ? savedTheme : DEFAULT_THEME;
 
     root.setAttribute('data-theme', resolvedTheme);
     root.classList.toggle('dark', resolvedTheme === DARK_THEME);
