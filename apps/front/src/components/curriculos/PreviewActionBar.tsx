@@ -126,14 +126,14 @@ export default function PreviewActionBar({
           size="sm"
           onClick={onDownloadPdf}
           disabled={isExporting}
-          className="h-8 rounded-md px-4 text-xs font-semibold"
+          className="h-8 rounded-md px-4 text-xs font-bold shadow-sm shadow-brand/20"
         >
           {isExporting ? (
             <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
           ) : (
             <Download className="mr-2 h-3.5 w-3.5" />
           )}
-          Baixar PDF
+          Baixar curriculo em PDF
         </Button>
       </div>
     </div>

@@ -251,7 +251,14 @@ export function ResumeListState() {
               Seus currículos
             </h1>
             <p className="text-sm text-muted-foreground max-w-lg">
-              Gerencie suas versões otimizadas e adapte novas candidaturas com precisão.
+              Baixe o PDF final, compare com seu currículo antigo e use os{' '}
+              <Link
+                href="/app/account?tab=billing&confirmPlans=1&plansSource=resumes_header_copy"
+                className="font-semibold text-brand underline-offset-4 hover:underline"
+              >
+                planos
+              </Link>{' '}
+              para adaptar novas vagas com créditos.
             </p>
           </div>
           <div className="flex items-center gap-3">
