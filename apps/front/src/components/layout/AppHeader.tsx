@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, LogOut, Moon, Settings, Sun, User, Wallet } from 'lucide-react';
+import { ChevronDown, LogOut, Moon, Settings, Sun, Wallet } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/brand/Logo';
@@ -12,6 +12,7 @@ import { THEME_PRESET, type ThemePreference } from '@/lib/theme';
 
 export function AppHeader() {
   const user = useAuthStore((s) => s.user);
+  const credits = useAuthStore((s) => s.credits);
   const logout = useAuthStore((s) => s.logout);
   const { theme, setTheme } = useTheme();
   const pathname = usePathname();
@@ -34,6 +35,7 @@ export function AppHeader() {
     return 'US';
   };
   const firstName = user?.nome ? user.nome.split(' ')[0] : 'Conta';
+  const creditsLabel = `${credits} ${credits === 1 ? 'crédito disponível' : 'créditos disponíveis'}`;
 
   useEffect(() => {
     if (!isAccountMenuOpen) return;
@@ -125,21 +127,12 @@ export function AppHeader() {
               <div
                 role="menu"
                 aria-label="Menu da conta"
-                className="absolute right-0 top-11 z-50 w-56 rounded-xl border border-border/75 bg-background/95 p-1.5 shadow-xl backdrop-blur-sm"
+                className="absolute right-0 top-11 z-50 w-56 rounded-xl border border-border/75 bg-background p-1.5 shadow-sm"
               >
                 <div className="mb-1 px-2 py-1.5">
                   <p className="text-xs font-semibold text-foreground">{firstName}</p>
-                  <p className="text-[11px] text-muted-foreground">Gerencie sua conta</p>
+                  <p className="text-[11px] text-muted-foreground">{creditsLabel}</p>
                 </div>
-                <Link
-                  href="/app/account"
-                  role="menuitem"
-                  className="flex h-9 items-center gap-2 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-hover/60 hover:text-foreground"
-                  onClick={() => setIsAccountMenuOpen(false)}
-                >
-                  <User size={14} />
-                  Meu perfil
-                </Link>
                 <Link
                   href="/app/account?tab=perfil"
                   role="menuitem"
@@ -147,16 +140,16 @@ export function AppHeader() {
                   onClick={() => setIsAccountMenuOpen(false)}
                 >
                   <Settings size={14} />
-                  Configurações
+                  Perfil e configurações
                 </Link>
                 <Link
                   href="/app/account?tab=billing&confirmPlans=1&plansSource=header_account_menu"
                   role="menuitem"
-                  className="flex h-9 items-center gap-2 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-hover/60 hover:text-foreground"
+                  className="flex h-9 items-center gap-2 rounded-lg px-2 text-xs font-medium text-primary transition-colors hover:bg-surface-hover/60"
                   onClick={() => setIsAccountMenuOpen(false)}
                 >
                   <Wallet size={14} />
-                  Faturamento
+                  Planos e créditos
                 </Link>
                 <button
                   type="button"
