@@ -61,17 +61,17 @@ export function AppHeader() {
 
   if (isFocusModeRoute) {
     return (
-      <header className="sticky top-0 z-30 bg-background/72 px-3 py-2.5 backdrop-blur-xl sm:px-4">
-        <div className="mx-auto flex w-full max-w-[1700px] items-center justify-between gap-2">
+      <header className="sticky top-0 z-30 bg-background/72 px-3 py-3 backdrop-blur-xl sm:px-4">
+        <div className="mx-auto flex w-full max-w-[1700px] items-center justify-between gap-3">
           <Link href="/app/resumes" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground" aria-label="Voltar para curriculos">
-            <Logo className="h-6 w-auto opacity-90" />
+            <Logo className="h-7 w-auto opacity-90" />
             <div className="mx-1 h-4 w-px bg-border" />
             <span className="text-xs font-medium uppercase tracking-[0.05em] opacity-70">Editor</span>
           </Link>
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 rounded-md px-3 text-[11px] font-bold uppercase tracking-[0.05em] text-muted-foreground hover:bg-surface-hover/55 hover:text-foreground"
+            className="h-9 rounded-md px-3.5 text-xs font-bold uppercase tracking-[0.05em] text-muted-foreground hover:bg-surface-hover/55 hover:text-foreground"
             onClick={cycleTheme}
             aria-label={`Alternar tema. Tema atual: ${themeLabel}`}
           >
@@ -84,38 +84,48 @@ export function AppHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-30 bg-background/72 px-4 py-3 backdrop-blur-xl sm:px-6">
+    <header className="sticky top-0 z-30 bg-background/72 px-4 py-4 backdrop-blur-xl sm:px-6">
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4">
         <Link href="/app/resumes" className="inline-flex items-center transition-opacity hover:opacity-80" aria-label="Ir para curriculos">
-          <Logo className="h-6 w-auto sm:h-7" />
+          <Logo className="h-7 w-auto sm:h-8" />
         </Link>
 
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="h-9 w-9 rounded-md text-muted-foreground hover:bg-surface-hover/55 hover:text-foreground"
+            onClick={cycleTheme}
+            aria-label={`Alternar tema. Tema atual: ${themeLabel}`}
+          >
+            <ThemeIcon size={16} className="opacity-80" />
+          </Button>
+
           <div className="relative" ref={accountMenuRef}>
             <Button
               type="button"
               variant="ghost"
               size="sm"
-              className={`h-8 gap-2 rounded-md px-2 hover:bg-surface-hover/55 ${isAccountRoute ? 'bg-surface-hover/45 text-foreground' : ''}`}
+              className={`h-9 gap-2 rounded-lg px-3 hover:bg-surface-hover/55 ${isAccountRoute ? 'bg-surface-hover/45 text-foreground' : ''}`}
               onClick={() => setIsAccountMenuOpen((open) => !open)}
               aria-haspopup="menu"
               aria-expanded={isAccountMenuOpen}
               aria-label="Abrir menu da conta"
             >
-              <div className="flex h-5 w-5 items-center justify-center rounded bg-muted text-[9px] font-bold text-text-secondary">
+              <div className="flex h-6 w-6 items-center justify-center rounded bg-muted text-[10px] font-bold text-text-secondary">
                 {getInitials(user?.nome, user?.email)}
               </div>
-              <span className="text-[11px] font-semibold text-muted-foreground">
+              <span className="text-xs font-semibold text-muted-foreground">
                 Conta
               </span>
-              <ChevronDown size={14} className={`text-muted-foreground transition-transform ${isAccountMenuOpen ? 'rotate-180' : ''}`} />
+              <ChevronDown size={15} className={`text-muted-foreground transition-transform ${isAccountMenuOpen ? 'rotate-180' : ''}`} />
             </Button>
 
             {isAccountMenuOpen ? (
               <div
                 role="menu"
                 aria-label="Menu da conta"
-                className="absolute right-0 top-10 z-50 w-56 rounded-xl border border-border/75 bg-background/95 p-1.5 shadow-xl backdrop-blur-sm"
+                className="absolute right-0 top-11 z-50 w-56 rounded-xl border border-border/75 bg-background/95 p-1.5 shadow-xl backdrop-blur-sm"
               >
                 <div className="mb-1 px-2 py-1.5">
                   <p className="text-xs font-semibold text-foreground">{firstName}</p>
@@ -163,17 +173,6 @@ export function AppHeader() {
               </div>
             ) : null}
           </div>
-
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            className="h-8 w-8 rounded-md text-muted-foreground hover:bg-surface-hover/55 hover:text-foreground"
-            onClick={cycleTheme}
-            aria-label={`Alternar tema. Tema atual: ${themeLabel}`}
-          >
-            <ThemeIcon size={15} className="opacity-70" />
-          </Button>
-
         </div>
       </div>
     </header>

@@ -221,7 +221,7 @@ export function ResumeCard({
           </div>
           <button
             type="button"
-            className="flex items-center gap-1.5 rounded-md bg-brand/8 px-2.5 py-1 text-[10px] font-semibold text-brand transition-colors hover:bg-brand/15"
+            className="flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-bold shadow-sm transition-colors [background:var(--download-chip-bg)] [border-color:var(--download-chip-border)] [color:var(--download-chip-fg)] hover:[background:var(--download-chip-bg-hover)] hover:[border-color:var(--download-chip-border-hover)] hover:[color:var(--download-chip-fg-hover)]"
             onClick={(event) => {
               event.stopPropagation();
               onDownload(resume.id);
@@ -229,7 +229,7 @@ export function ResumeCard({
             aria-label="Baixar PDF"
             title="Baixar PDF"
           >
-            <Download size={12} />
+            <Download size={13} />
             Baixar PDF
           </button>
         </div>
