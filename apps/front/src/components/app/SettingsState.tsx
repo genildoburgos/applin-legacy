@@ -2,13 +2,12 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { AlertTriangle, Check, CreditCard, Eye, EyeOff, Loader2, Lock, Monitor, Moon, Sun, User } from 'lucide-react';
+import { Check, CreditCard, Eye, EyeOff, Loader2, Lock, Monitor, Moon, Sun, User } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useProfileForm } from '@/hooks/useProfileForm';
 import { usePasswordForm } from '@/hooks/usePasswordForm';
 import { FormFeedback } from '@/components/shared/FormFeedback';
@@ -38,14 +37,9 @@ export function SettingsState() {
     return null;
   };
 
-  const shouldConfirmPlansRedirect =
-    searchParams.get('confirmPlans') === '1' && searchParams.get('tab') === 'billing';
-
-  const [localSection, setLocalSection] = useState<SettingsSection | null>(() => {
-    if (shouldConfirmPlansRedirect) return null;
-    return resolveSectionFromQuery(searchParams.get('tab'));
-  });
-  const plansConfirmationSource = searchParams.get('plansSource') ?? 'settings';
+  const [localSection, setLocalSection] = useState<SettingsSection | null>(() =>
+    resolveSectionFromQuery(searchParams.get('tab'))
+  );
 
   const profile = useProfileForm();
   const security = usePasswordForm();
@@ -59,15 +53,25 @@ export function SettingsState() {
     startCheckout,
   } = useIntegratedCheckout();
 
-  const tabFromQuery = useMemo(() => {
-    if (shouldConfirmPlansRedirect) return null;
-    return resolveSectionFromQuery(searchParams.get('tab'));
-  }, [searchParams, shouldConfirmPlansRedirect]);
+  const tabFromQuery = useMemo(() => resolveSectionFromQuery(searchParams.get('tab')), [searchParams]);
   const activeSection = tabFromQuery ?? localSection;
 
   useEffect(() => {
     trackEvent('settings_view');
   }, []);
+
+  useEffect(() => {
+    const hasLegacyRedirectFlags =
+      searchParams.get('confirmPlans') === '1' || searchParams.has('plansSource');
+
+    if (!hasLegacyRedirectFlags) return;
+
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete('confirmPlans');
+    next.delete('plansSource');
+    const query = next.toString();
+    router.replace(`/app/account${query ? `?${query}` : ''}`, { scroll: false });
+  }, [router, searchParams]);
 
   const setActiveSection = (sectionId: SettingsSection | null) => {
     setLocalSection(sectionId);
@@ -80,22 +84,6 @@ export function SettingsState() {
     next.delete('plansSource');
 
     const query = next.toString();
-    router.replace(`/app/account${query ? `?${query}` : ''}`, { scroll: false });
-  };
-
-  const confirmPlansRedirect = () => {
-    trackEvent('plans_redirect_confirmed', { source: plansConfirmationSource });
-    setActiveSection('billing');
-  };
-
-  const cancelPlansRedirect = () => {
-    trackEvent('plans_redirect_cancelled', { source: plansConfirmationSource });
-    const next = new URLSearchParams(searchParams.toString());
-    next.delete('confirmPlans');
-    next.delete('plansSource');
-    if (next.get('tab') === 'billing') next.delete('tab');
-    const query = next.toString();
-    setLocalSection(null);
     router.replace(`/app/account${query ? `?${query}` : ''}`, { scroll: false });
   };
 
@@ -437,28 +425,6 @@ export function SettingsState() {
         checkoutUrl={checkoutUrl}
         preferenceId={preferenceId}
       />
-
-      <Dialog open={shouldConfirmPlansRedirect} onOpenChange={(open) => !open && cancelPlansRedirect()}>
-        <DialogContent className="max-w-md border-border bg-card">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-brand" />
-              Confirmar redirecionamento
-            </DialogTitle>
-            <DialogDescription>
-              Você será levado para a seção de Planos e Faturamento para gerenciar seus créditos.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="gap-2 sm:justify-end">
-            <Button variant="outline" onClick={cancelPlansRedirect}>
-              Cancelar
-            </Button>
-            <Button variant="brand" onClick={confirmPlansRedirect}>
-              Ir para Planos
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </>
   );
 }

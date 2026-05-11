@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Search, PlusCircle, Zap, ArrowLeft } from 'lucide-react';
+import { Search, PlusCircle, Plus, ArrowLeft } from 'lucide-react';
 import { EmptyState } from './EmptyState';
 import { useResumeListController } from './resume-list/useResumeListController';
 import { ResumeCard } from './resume-list/ResumeCard';
@@ -23,6 +23,7 @@ import { useBillingCatalog } from '@/hooks/useBillingCatalog';
 import { useIntegratedCheckout } from '@/hooks/useIntegratedCheckout';
 import { ContextualCreditPaywall } from '@/components/billing/ContextualCreditPaywall';
 import { IntegratedCheckoutSheet } from '@/components/billing/IntegratedCheckoutSheet';
+import { usePolling } from '@/hooks/usePolling';
 
 const GENERATION_STATES = new Set(['GENERATING', 'ANALYZING', 'RENDERING']);
 
@@ -51,8 +52,10 @@ export function ResumeListState() {
     refresh,
   } = useResumeListController();
 
+  const user = useAuthStore((s) => s.user);
   const credits = useAuthStore((s) => s.credits);
   const creditsExpiry = useAuthStore((s) => s.creditsExpiry);
+  const fetchCredits = useAuthStore((s) => s.fetchCredits);
   const fsmState = useCurriculosFlowStore((s) => s.fsmState);
   const jobDescription = useCurriculosFlowStore((s) => s.jobDescription);
   const setError = useCurriculosFlowStore((s) => s.setError);
@@ -81,6 +84,16 @@ export function ResumeListState() {
     return `${Math.round(height)}px`;
   });
   const [recentResumeId, setRecentResumeId] = useState<string | null>(null);
+
+  usePolling(
+    async () => {
+      await fetchCredits();
+    },
+    {
+      enabled: !!user,
+      strategy: 60000,
+    }
+  );
 
   const openContextualPaywall = useCallback(() => {
     setContextualPaywallOpen(true);
@@ -208,6 +221,7 @@ export function ResumeListState() {
   ]);
 
   const isGenerating = GENERATION_STATES.has(fsmState);
+  const creditsCtaLabel = `${credits} ${credits === 1 ? 'crédito' : 'créditos'}`;
   const creationContent = useMemo(
     () =>
       isGenerating ? (
@@ -247,9 +261,12 @@ export function ResumeListState() {
               className="h-10 rounded-lg px-4 text-xs font-bold uppercase tracking-widest"
               asChild
             >
-              <Link href="/app/account?tab=billing&confirmPlans=1&plansSource=resumes_credits_button">
-                <Zap size={14} className="mr-2 opacity-60" />
-                Creditos
+              <Link
+                href="/app/account?tab=billing&confirmPlans=1&plansSource=resumes_credits_button"
+                aria-label={`${creditsCtaLabel}. Comprar mais créditos`}
+              >
+                <Plus size={14} className="mr-2 opacity-70" />
+                {creditsCtaLabel}
               </Link>
             </Button>
             <Button
