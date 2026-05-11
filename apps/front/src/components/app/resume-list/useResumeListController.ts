@@ -7,6 +7,7 @@ import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 export type SortOption = 'latest' | 'oldest' | 'title';
 
 const SORT_OPTIONS: SortOption[] = ['latest', 'oldest', 'title'];
+const PDF_TEMPLATES = new Set(['harvard', 'minimalist', 'professional', 'linkedin', 'modern']);
 
 export function useResumeListController() {
   const router = useRouter();
@@ -85,7 +86,12 @@ export function useResumeListController() {
 
   const handleDownload = async (id: string) => {
     try {
-      const download = await resumesService.getDownloadUrl(id);
+      const resume = resumes.find((item) => item.id === id);
+      const normalizedTemplate = resume?.pdfTemplate?.trim().toLowerCase() ?? '';
+      const templateId = PDF_TEMPLATES.has(normalizedTemplate) ? normalizedTemplate : 'harvard';
+
+      await resumesService.generatePdf(id, { templateId });
+      const download = await resumesService.getDownloadUrl(id, { disposition: 'attachment' });
       window.open(download.url, '_blank', 'noopener,noreferrer');
       return { success: true as const };
     } catch (downloadError) {
