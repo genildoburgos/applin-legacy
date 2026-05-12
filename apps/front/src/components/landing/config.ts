@@ -5,6 +5,11 @@ export interface FAQItem {
 
 export const faqQuestions: FAQItem[] = [
   {
+    question: "O que é o Applin Currículos?",
+    answer:
+      "O Applin Currículos é uma ferramenta para adaptar seu currículo para vagas específicas. Você envia seu currículo, cola a descrição da vaga, revisa a versão gerada e baixa em PDF.",
+  },
+  {
     question: "O primeiro currículo é grátis?",
     answer:
       "Sim. Durante a fase beta, você pode gerar 1 currículo grátis por conta. O crédito grátis é válido por 7 dias.",

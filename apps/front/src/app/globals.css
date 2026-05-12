@@ -110,7 +110,7 @@
   --chart-3: oklch(0.61 0.09 222);
   --chart-4: oklch(0.54 0.08 191);
   --chart-5: oklch(0.47 0.07 229);
-  --radius: 0.9rem;
+  --radius: 0.55rem;
   --shadow-soft: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
   --shadow-interactive: 0 2px 8px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);

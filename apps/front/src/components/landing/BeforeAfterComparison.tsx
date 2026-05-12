@@ -6,17 +6,10 @@ export default function BeforeAfterComparison() {
   return (
     <section className="py-16 md:py-24">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto mb-16 max-w-3xl text-center">
-          <p className="mb-3 text-xs font-semibold tracking-[0.05em] text-text-secondary uppercase">
-            Comparação
-          </p>
-          <h2 className="mb-4 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            De currículo genérico a currículo direcionado
+        <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
+          <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
+            Antes e depois
           </h2>
-          <p className="text-lg text-muted-foreground">
-            Cada vaga pede uma ênfase diferente. O Applin ajuda a reorganizar
-            seu conteúdo para ficar mais alinhado com a oportunidade.
-          </p>
         </div>
         <motion.div
           initial={{ opacity: 0, y: 30 }}
