@@ -1,14 +1,25 @@
-﻿import { Resume } from '@/types';
+import { Resume } from '@/types';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Files, Trash2, ChevronRight, Download, Clock, Globe2, FileText } from 'lucide-react';
+import {
+  Download,
+  Ellipsis,
+  Pencil,
+  RefreshCw,
+  Trash2,
+  Clock,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { useEffect, useRef, useState } from 'react';
 
 interface ResumeCardProps {
   resume: Resume;
-  onOpen: (resume: Resume) => void;
+  onView: (resume: Resume) => void;
+  onEdit: (resume: Resume) => void;
   onDownload: (id: string) => void;
+  onRegenerate: (resume: Resume) => void;
   onDelete: (resume: Resume) => void;
+  isHighlighted?: boolean;
 }
 
 function getRelativeTime(date: string | number | Date) {
@@ -31,130 +42,196 @@ function getRelativeTime(date: string | number | Date) {
   }
 }
 
-export function ResumeCard({ resume, onOpen, onDownload, onDelete }: ResumeCardProps) {
-  const isExported = resume.pdfStatus === 'ready';
+export function ResumeCard({
+  resume,
+  onView,
+  onEdit,
+  onDownload,
+  onRegenerate,
+  onDelete,
+  isHighlighted = false,
+}: ResumeCardProps) {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const cardRef = useRef<HTMLDivElement | null>(null);
   const hasData = !!(resume.resumeData || resume.data);
-  const statusLabel = isExported
-    ? 'Exportado'
-    : hasData
-      ? 'Pronto para revisão'
-      : 'Rascunho';
+  const openResume = () => onView(resume);
 
-  const statusColors = {
-    exported: 'bg-green-50 text-green-700 border-green-100',
-    ready: 'bg-blue-50 text-blue-700 border-blue-100',
-    draft: 'bg-amber-50 text-amber-700 border-amber-100',
-  };
+  const jobTitleRaw =
+    resume.jobTitle ||
+    (resume.data?.title as string | undefined) ||
+    (resume.resumeData?.title as string | undefined) ||
+    (((resume.resumeData as Record<string, unknown>)?.basics as Record<string, unknown> | undefined)
+      ?.label as string) ||
+    'Curriculo otimizado';
 
-  const currentStatus = isExported ? 'exported' : hasData ? 'ready' : 'draft';
-  const statusColor = statusColors[currentStatus];
-
-  // Logic for Title and Company
-  // Sometimes jobTitle is "Cargo @ Empresa" or just "Cargo"
-  const jobTitleRaw = resume.jobTitle || 
-    (((resume.resumeData as Record<string, unknown>)?.basics as Record<string, unknown> | undefined)?.label as string) || 
-    'Currículo otimizado';
-  
   let displayTitle = jobTitleRaw;
   let displayCompany = '';
 
   if (jobTitleRaw.includes('@')) {
-    const [title, company] = jobTitleRaw.split('@').map(s => s.trim());
+    const [title, company] = jobTitleRaw.split('@').map((value) => value.trim());
     displayTitle = title;
     displayCompany = company;
   }
 
-  const templateLabel = resume.pdfTemplate 
+  const templateLabel = resume.pdfTemplate
     ? resume.pdfTemplate.charAt(0).toUpperCase() + resume.pdfTemplate.slice(1)
-    : 'Padrão';
+    : 'Padrao';
+
+  useEffect(() => {
+    const onPointerDown = (event: MouseEvent) => {
+      if (!isMenuOpen) return;
+      if (cardRef.current?.contains(event.target as Node)) return;
+      setIsMenuOpen(false);
+    };
+
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsMenuOpen(false);
+      }
+    };
+
+    window.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onEscape);
+
+    return () => {
+      window.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onEscape);
+    };
+  }, [isMenuOpen]);
 
   return (
     <Card
-      onClick={() => onOpen(resume)}
-      className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border/60 bg-white transition-all hover:-translate-y-1 hover:border-brand/40 hover:shadow-xl"
+      ref={cardRef}
+      className={cn(
+        'group relative flex h-full cursor-pointer flex-col overflow-visible rounded-xl border border-border bg-surface/50 transition-all duration-300 hover:-translate-y-0.5 hover:border-brand/20 hover:bg-surface hover:shadow-lg hover:shadow-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30',
+        isHighlighted && 'ring-1 ring-brand/20'
+      )}
+      role="button"
+      tabIndex={0}
+      aria-label={`Abrir currículo ${displayTitle}`}
+      onClick={openResume}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openResume();
+        }
+      }}
     >
-      <CardHeader className="flex-row items-start justify-between space-y-0 pb-2">
-        <div className={`rounded-lg p-2 ${isExported ? 'bg-green-50 text-green-600' : 'bg-brand/5 text-brand'}`}>
-          {isExported ? <FileText size={22} /> : <Files size={22} />}
-        </div>
-
-        <div className="flex items-center gap-1 transition-opacity sm:opacity-0 group-hover:opacity-100">
-          {isExported && (
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-9 w-9 rounded-full hover:bg-green-50 hover:text-green-600"
-              onClick={(e) => {
-                e.stopPropagation();
-                onDownload(resume.id);
-              }}
-              title="Baixar PDF"
-            >
-              <Download size={18} />
-            </Button>
-          )}
+      <CardHeader className="flex-row items-center justify-end space-y-0 pb-3">
+        <div className="relative">
           <Button
             variant="ghost"
-            size="icon"
-            className="h-9 w-9 rounded-full hover:bg-red-50 hover:text-red-600"
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete(resume);
+            size="icon-sm"
+            className="rounded-lg text-muted-foreground hover:text-foreground"
+            onClick={(event) => {
+              event.stopPropagation();
+              setIsMenuOpen((prev) => !prev);
             }}
-            title="Excluir"
+            aria-haspopup="menu"
+            aria-expanded={isMenuOpen}
           >
-            <Trash2 size={18} />
+            <Ellipsis size={16} />
           </Button>
+          {isMenuOpen ? (
+            <div
+              className="absolute right-0 z-10 mt-1 w-44 rounded-lg border border-border bg-elevated p-1 shadow-2xl"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <button
+                type="button"
+                className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-white/5"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onEdit(resume);
+                }}
+              >
+                <Pencil size={14} className="opacity-60" />
+                Editar
+              </button>
+              <button
+                type="button"
+                className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-white/5"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onDownload(resume.id);
+                }}
+              >
+                <Download size={14} className="opacity-60" />
+                Baixar PDF
+              </button>
+              {hasData ? (
+                <button
+                  type="button"
+                  className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-white/5"
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    onRegenerate(resume);
+                  }}
+                >
+                  <RefreshCw size={14} className="opacity-60" />
+                  Nova versao
+                </button>
+              ) : null}
+              <div className="my-1 h-px bg-border" />
+              <button
+                type="button"
+                className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-destructive transition-colors hover:bg-destructive/10"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onDelete(resume);
+                }}
+              >
+                <Trash2 size={14} />
+                Excluir
+              </button>
+            </div>
+          ) : null}
         </div>
       </CardHeader>
 
-      <CardContent className="flex-1 pb-4">
+      <CardContent className="flex-1 pb-3">
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge
-              variant="outline"
-              className={`border-none px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest ${statusColor}`}
-            >
-              {statusLabel}
-            </Badge>
-            <div className="flex items-center gap-1 rounded-full bg-muted/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-              <Globe2 size={10} />
-              {resume.targetLanguage?.toUpperCase() || 'PT'}
-            </div>
-            {resume.pdfTemplate && (
-              <div className="flex items-center gap-1 rounded-full bg-muted/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                <FileText size={10} />
-                {templateLabel}
-              </div>
-            )}
-          </div>
-
           <div>
-            <h3 className="line-clamp-1 text-lg font-bold leading-tight transition-colors group-hover:text-brand">
+            <h3 className="line-clamp-1 text-base font-semibold leading-tight text-foreground transition-colors group-hover:text-brand">
               {displayTitle}
             </h3>
-            {displayCompany && (
-              <p className="text-sm font-medium text-muted-foreground">
+            {displayCompany ? (
+              <p className="mt-0.5 text-xs font-medium text-muted-foreground">
                 {displayCompany}
               </p>
-            )}
+            ) : null}
           </div>
 
-          <p className="line-clamp-2 min-h-[2.5rem] text-xs leading-relaxed text-muted-foreground/80">
+          <p className="line-clamp-2 min-h-8 text-xs leading-relaxed text-muted-foreground/80">
             {resume.jobDescription || 'Personalizado para os requisitos da vaga.'}
           </p>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+             <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/40">{templateLabel}</span>
+             <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/40">{resume.targetLanguage?.toUpperCase() || 'PT'}</span>
+          </div>
         </div>
       </CardContent>
 
-      <CardFooter className="border-t border-border/40 bg-muted/[0.02] pt-3">
+      <CardFooter className="border-t-0 bg-transparent pt-3 pb-3">
         <div className="flex w-full items-center justify-between">
-          <div className="flex items-center text-[10px] font-medium text-muted-foreground">
-            <Clock size={12} className="mr-1.5 opacity-60" />
-            Atualizado {getRelativeTime(resume.updatedAt || resume.createdAt)}
+          <div className="flex items-center text-[10px] font-medium text-muted-foreground/60">
+            <Clock size={12} className="mr-1.5 opacity-50" />
+            {getRelativeTime(resume.updatedAt || resume.createdAt)}
           </div>
-          <div className="flex items-center gap-1 text-xs font-bold text-brand transition-transform group-hover:translate-x-1">
-            Abrir <ChevronRight size={14} />
-          </div>
+          <button
+            type="button"
+            className="flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-bold shadow-sm transition-colors [background:var(--download-chip-bg)] [border-color:var(--download-chip-border)] [color:var(--download-chip-fg)] hover:[background:var(--download-chip-bg-hover)] hover:[border-color:var(--download-chip-border-hover)] hover:[color:var(--download-chip-fg-hover)]"
+            onClick={(event) => {
+              event.stopPropagation();
+              onDownload(resume.id);
+            }}
+            aria-label="Baixar PDF"
+            title="Baixar PDF"
+          >
+            <Download size={13} />
+            Baixar PDF
+          </button>
         </div>
       </CardFooter>
     </Card>

@@ -1,110 +1,173 @@
-﻿'use client';
+'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ChevronDown, LogOut, Moon, Settings, Sun, Wallet } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
-import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
-import { usePolling } from '@/hooks/usePolling';
-import { LogOut, Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Logo } from '@/components/brand/Logo';
-import { AppNavigationLinks } from '@/components/layout/AppSidebar';
+import { useTheme } from '@/components/providers/ThemeProvider';
+import { THEME_PRESET, type ThemePreference } from '@/lib/theme';
 
 export function AppHeader() {
   const user = useAuthStore((s) => s.user);
   const credits = useAuthStore((s) => s.credits);
-  const fetchCredits = useAuthStore((s) => s.fetchCredits);
-  const fsmState = useCurriculosFlowStore((s) => s.fsmState);
   const logout = useAuthStore((s) => s.logout);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { theme, setTheme } = useTheme();
+  const pathname = usePathname();
+  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
+  const isFocusModeRoute = pathname.startsWith('/app/resumes/') && !pathname.endsWith('/new');
+  const isAccountRoute = pathname.startsWith('/app/account');
+  const ThemeIcon = theme === THEME_PRESET.OBSIDIAN ? Moon : Sun;
+  const themeLabel = theme === THEME_PRESET.OBSIDIAN ? 'Obsidian' : 'Claro';
 
-  // Polling global de créditos para manter o Header sempre atualizado
-  // Se 'user' for nulo/inválido ou na paywall, passamos null/enabled: false.
-  usePolling(
-    async () => {
-      await fetchCredits();
-    },
-    {
-      enabled: !!user && fsmState !== 'PAYWALL',
-      strategy: 60000,
-    }
-  );
+  const cycleTheme = () => {
+    const nextTheme: ThemePreference =
+      theme === THEME_PRESET.OBSIDIAN ? THEME_PRESET.LIGHT : THEME_PRESET.OBSIDIAN;
+    setTheme(nextTheme);
+  };
+
+  const getInitials = (name?: string, email?: string) => {
+    if (name) return name.substring(0, 2).toUpperCase();
+    if (email) return email.substring(0, 2).toUpperCase();
+    return 'US';
+  };
+  const firstName = user?.nome ? user.nome.split(' ')[0] : 'Conta';
+  const creditsLabel = `${credits} ${credits === 1 ? 'crédito disponível' : 'créditos disponíveis'}`;
+
+  useEffect(() => {
+    if (!isAccountMenuOpen) return;
+
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!accountMenuRef.current?.contains(event.target as Node)) {
+        setIsAccountMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsAccountMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isAccountMenuOpen]);
+
+  if (isFocusModeRoute) {
+    return (
+      <header className="sticky top-0 z-30 bg-background/72 px-3 py-3 backdrop-blur-xl sm:px-4">
+        <div className="mx-auto flex w-full max-w-[1700px] items-center justify-between gap-3">
+          <Link href="/app/resumes" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground" aria-label="Voltar para curriculos">
+            <Logo className="h-7 w-auto opacity-90" />
+            <div className="mx-1 h-4 w-px bg-border" />
+            <span className="text-xs font-medium uppercase tracking-[0.05em] opacity-70">Editor</span>
+          </Link>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-9 rounded-md px-3.5 text-xs font-bold uppercase tracking-[0.05em] text-muted-foreground hover:bg-surface-hover/55 hover:text-foreground"
+            onClick={cycleTheme}
+            aria-label={`Alternar tema. Tema atual: ${themeLabel}`}
+          >
+            <ThemeIcon size={14} className="mr-2" />
+            Tema
+          </Button>
+        </div>
+      </header>
+    );
+  }
 
   return (
-    <header className="flex h-16 items-center justify-between gap-3 border-b border-border bg-background px-4 sm:px-6">
-      <div className="flex min-w-0 items-center gap-3">
-        <div className="flex items-center gap-2">
-          <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-            <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="md:hidden"
-                aria-label="Abrir menu de navegacao"
-              >
-                <Menu size={18} />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-[84vw] max-w-[320px] p-0" showCloseButton={false}>
-              <SheetHeader className="border-b border-border px-4 py-4">
-                <SheetTitle className="sr-only">Menu</SheetTitle>
-                <Link href="/app" onClick={() => setIsMobileMenuOpen(false)} className="inline-flex">
-                  <Logo className="h-8 w-auto" />
-                </Link>
-              </SheetHeader>
+    <header className="sticky top-0 z-30 bg-background/72 px-4 py-4 backdrop-blur-xl sm:px-6">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4">
+        <Link href="/app/resumes" className="inline-flex items-center transition-opacity hover:opacity-80" aria-label="Ir para curriculos">
+          <Logo className="h-7 w-auto sm:h-8" />
+        </Link>
 
-              <div className="flex min-h-0 flex-1 flex-col pb-3">
-                <AppNavigationLinks onNavigate={() => setIsMobileMenuOpen(false)} className="mt-5" />
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            className="h-9 w-9 rounded-md text-muted-foreground hover:bg-surface-hover/55 hover:text-foreground"
+            onClick={cycleTheme}
+            aria-label={`Alternar tema. Tema atual: ${themeLabel}`}
+          >
+            <ThemeIcon size={16} className="opacity-80" />
+          </Button>
 
-                <div className="mt-auto border-t border-border px-4 pt-3">
-                  <Button
-                    variant="ghost"
-                    className="w-full justify-start gap-3 px-3 text-muted-foreground hover:text-destructive"
-                    onClick={() => {
-                      setIsMobileMenuOpen(false);
-                      logout();
-                    }}
-                  >
-                    <LogOut size={18} />
-                    <span>Sair</span>
-                  </Button>
-                </div>
+          <div className="relative" ref={accountMenuRef}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className={`h-9 gap-2 rounded-lg px-3 hover:bg-surface-hover/55 ${isAccountRoute ? 'bg-surface-hover/45 text-foreground' : ''}`}
+              onClick={() => setIsAccountMenuOpen((open) => !open)}
+              aria-haspopup="menu"
+              aria-expanded={isAccountMenuOpen}
+              aria-label="Abrir menu da conta"
+            >
+              <div className="flex h-6 w-6 items-center justify-center rounded bg-muted text-[10px] font-bold text-text-secondary">
+                {getInitials(user?.nome, user?.email)}
               </div>
-            </SheetContent>
-          </Sheet>
+              <span className="text-xs font-semibold text-muted-foreground">
+                Conta
+              </span>
+              <ChevronDown size={15} className={`text-muted-foreground transition-transform ${isAccountMenuOpen ? 'rotate-180' : ''}`} />
+            </Button>
 
-          <Link href="/app" className="md:hidden">
-            <Logo className="h-6 w-auto" />
-          </Link>
-        </div>
-
-        <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
-          <h1 className="truncate text-sm font-medium text-muted-foreground">
-            Olá, <span className="text-foreground">{user?.nome ?? 'Usuário'}</span>
-          </h1>
-          <span className="hidden w-fit rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-bold text-brand uppercase tracking-wider border border-brand/20 sm:inline-flex">
-            Beta
-          </span>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-2 sm:gap-4">
-        <div
-          className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-1.5"
-          aria-label={`${credits} ${credits === 1 ? 'crédito disponível' : 'créditos disponíveis'}`}
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-brand/80" />
-          <span className="text-[11px] font-medium text-muted-foreground">
-            Créditos
-          </span>
-          <span className="text-sm font-semibold text-foreground sm:text-base">
-            {credits}
-          </span>
+            {isAccountMenuOpen ? (
+              <div
+                role="menu"
+                aria-label="Menu da conta"
+                className="absolute right-0 top-11 z-50 w-56 rounded-xl border border-border/75 bg-background p-1.5 shadow-sm"
+              >
+                <div className="mb-1 px-2 py-1.5">
+                  <p className="text-xs font-semibold text-foreground">{firstName}</p>
+                  <p className="text-[11px] text-muted-foreground">{creditsLabel}</p>
+                </div>
+                <Link
+                  href="/app/account?tab=perfil"
+                  role="menuitem"
+                  className="flex h-9 items-center gap-2 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-hover/60 hover:text-foreground"
+                  onClick={() => setIsAccountMenuOpen(false)}
+                >
+                  <Settings size={14} />
+                  Perfil e configurações
+                </Link>
+                <Link
+                  href="/app/account?tab=billing&confirmPlans=1&plansSource=header_account_menu"
+                  role="menuitem"
+                  className="flex h-9 items-center gap-2 rounded-lg px-2 text-xs font-medium text-primary transition-colors hover:bg-surface-hover/60"
+                  onClick={() => setIsAccountMenuOpen(false)}
+                >
+                  <Wallet size={14} />
+                  Planos e créditos
+                </Link>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="mt-1 flex h-9 w-full items-center gap-2 rounded-lg px-2 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                  onClick={() => {
+                    setIsAccountMenuOpen(false);
+                    logout();
+                  }}
+                >
+                  <LogOut size={14} />
+                  Sair
+                </button>
+              </div>
+            ) : null}
+          </div>
         </div>
       </div>
     </header>
   );
 }
-
-

@@ -370,3 +370,19 @@ Critérios de aceite:
 3. Pós-checkout atualiza créditos com previsibilidade.
 4. Webhook é resiliente a atraso do provedor.
 5. Funil instrumentado permite decisão de produto para próxima rodada.
+
+---
+
+## Atualizacao de status consolidado (2026-05-07)
+
+### Feito
+- Etapas 0 a 6 executadas para estabilizar funil, UX e observabilidade.
+- Etapa 9 concluida com consolidacao de metricas e checklist operacional.
+
+### Pendente residual
+- Etapa 7 (landing/FAQ/ajuda) segue como melhoria incremental de aquisicao.
+- Dashboard automatico semanal do funil ainda nao foi formalizado.
+
+### Descartado (por decisao)
+- Etapa 8 (Docker/GHCR/VPS) removida do escopo desta rodada.
+- Decisao: manter foco em CI, qualidade de produto e validacao de fluxo.

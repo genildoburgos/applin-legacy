@@ -1,4 +1,4 @@
-/* eslint-disable */
+ 
 import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -97,7 +97,6 @@ describe('AuthService', () => {
       mockUsersService.findOneById.mockResolvedValue(mockUser);
       mockUsersService.getCredits.mockResolvedValue({
         credits: 3,
-        accountPlan: 'FREE',
       });
       (bcrypt.compare as jest.Mock).mockResolvedValue(true);
       mockJwtService.sign.mockReturnValue('mock_jwt_token');
@@ -124,7 +123,7 @@ describe('AuthService', () => {
           isEmailConfirmed: true,
         },
         credits: 3,
-        accountPlan: 'FREE',
+        accountPlan: 'ELITE',
       });
     });
 

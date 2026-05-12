@@ -173,17 +173,17 @@ Retorna configuracoes publicas para frontend.
     "pack_trial": {
       "title": "Aplicacao Unica",
       "credits": 1,
-      "price": 9
+      "price": 9.9
     },
     "pack_popular": {
-      "title": "3 Curriculos Otimizados",
+      "title": "Mais Escolhido (3 Curriculos Adaptados)",
       "credits": 3,
-      "price": 19
+      "price": 19.9
     },
     "pack_elite": {
-      "title": "10 Curriculos Otimizados Premium",
-      "credits": 10,
-      "price": 49
+      "title": "Melhor para Candidaturas (5 Curriculos Adaptados)",
+      "credits": 5,
+      "price": 29.9
     }
   }
 }

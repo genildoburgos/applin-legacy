@@ -1,141 +1,165 @@
-﻿"use client";
+"use client";
 
-import { CheckCircle } from "lucide-react";
-import { motion, Variants } from "framer-motion";
 import Link from "next/link";
-
-const creditPackages = [
-  {
-    name: "Entrada",
-    price: "0",
-    description: "Para testar a adaptação com seu currículo real.",
-    features: [
-      "1 crédito de exportação",
-      "Validade de 7 dias (boas-vindas)",
-      "Todos os templates desbloqueados",
-      "Adaptação para uma vaga específica",
-      "Preview antes de exportar"
-    ],
-    cta: "Começar Grátis",
-    href: "/cadastro",
-  },
-  {
-    name: "Popular",
-    badge: "O MAIS POPULAR",
-    price: "29",
-    description: "Para quem quer se candidatar com mais consistência.",
-    features: [
-      "3 créditos de exportação",
-      "Créditos permanentes",
-      "Todos os templates desbloqueados",
-      "Versões para diferentes vagas",
-      "Preview e edição antes do PDF"
-    ],
-    cta: "Escolher pacote",
-    href: "/cadastro",
-  },
-];
+import { CheckCircle, Loader2 } from "lucide-react";
+import { motion, Variants } from "framer-motion";
+import { useEffect } from "react";
+import { useBillingCatalog } from "@/hooks/useBillingCatalog";
+import { formatCurrency } from "@/lib/billing";
+import { trackEvent } from "@/lib/analytics";
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.2
-    }
-  }
+  visible: { opacity: 1, transition: { staggerChildren: 0.12 } },
 };
 
 const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
+  hidden: { opacity: 0, y: 18 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" } },
 };
 
+function getPlanCta(credits: number): string {
+  if (credits === 1) return "Gerar 1 currículo";
+  if (credits === 3) return "Comprar 3 currículos";
+  if (credits === 5) return "Comprar 5 currículos";
+  return `Comprar ${credits} currículos`;
+}
+
+function getPlanDescription(credits: number): string {
+  if (credits === 1) return "Para quem quer adaptar o currículo para uma vaga específica.";
+  if (credits === 3) return "Para quem vai se candidatar para mais de uma vaga.";
+  if (credits === 5) return "Para quem está se candidatando para várias vagas na semana.";
+  return "Pacote para candidaturas direcionadas.";
+}
+
+function formatPriceDisplay(value: number): string {
+  return formatCurrency(value).replace(",00", "");
+}
+
 export default function PrecosSection() {
+  const { offers, isLoading, error } = useBillingCatalog();
+  const sortedOffers = [...offers].sort((a, b) => a.credits - b.credits);
+
+  useEffect(() => {
+    trackEvent("visualizou_planos", { source: "landing" });
+  }, []);
+
   return (
-    <section id="precos" className="bg-background py-16 md:py-24 text-foreground border-t border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-brand">
-            CRÉDITOS E PREÇOS
+    <section id="precos" className="py-16 text-foreground md:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.05em] text-text-secondary">
+            PLANOS E PREÇOS
           </p>
-          <h2 className="text-3xl md:text-5xl font-semibold mb-6 tracking-tight text-foreground">
-            Escolha como quer <span className="text-brand">evoluir</span> suas candidaturas.
+          <h2 className="mb-5 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
+            Escolha quantos currículos quer adaptar
           </h2>
-          <p className="text-muted-foreground text-lg">
-            Comece testando, revise o resultado e exporte quando estiver pronto.
+          {/* <p className="text-lg text-muted-foreground">
+            Pare de enviar o mesmo currículo para vagas diferentes. Cada crédito transforma seu currículo em uma versão
+            mais alinhada com a oportunidade, pronta para revisar, editar e baixar em PDF.
+          </p> */}
+          <p className="mt-3 text-sm text-muted-foreground">
+           Pare de enviar o mesmo currículo para vagas diferentes. Cada crédito transforma seu currículo em uma versão
+            mais alinhada com a oportunidade, pronta para revisar, editar e baixar em PDF.
           </p>
         </div>
 
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-        >
-          {creditPackages.map((pkg) => (
-            <motion.div
-              key={pkg.name}
-              variants={itemVariants}
-              className={`relative flex flex-col rounded-xl p-8 transition-all duration-300 min-h-[520px] ${pkg.name === 'Popular'
-                ? 'border-2 border-brand md:scale-105 z-10 shadow-xl bg-card'
-                : 'border border-border bg-card shadow-sm'
-                }`}
-            >
-              {pkg.badge && (
-                <div className="absolute -top-3 left-0 right-0 flex justify-center">
-                  <span className="px-4 py-1 text-[10px] font-bold uppercase tracking-[0.2em] rounded-lg whitespace-nowrap bg-brand text-brand-foreground">
-                    {pkg.badge}
-                  </span>
-                </div>
-              )}
+        {isLoading ? (
+          <div className="flex h-48 items-center justify-center rounded-2xl border border-border/70 bg-card/50">
+            <Loader2 className="mr-2 h-5 w-5 animate-spin text-primary" />
+            <span className="text-sm text-muted-foreground">Carregando planos...</span>
+          </div>
+        ) : error ? (
+          <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-5 text-sm text-destructive">
+            {error}
+          </div>
+        ) : (
+          <motion.div
+            className="grid gap-5 md:grid-cols-3"
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-80px" }}
+          >
+            {sortedOffers.map((offer) => {
+              const isPopular = offer.id === "pack_popular";
+              const regularPrice = isPopular ? formatCurrency(39.9) : null;
 
-              <div className="mb-6">
-                <h3 className="text-xl font-bold text-foreground mb-2 uppercase tracking-wide">{pkg.name}</h3>
-                <div className="flex items-baseline gap-1 mt-4">
-                  <span className="text-xl text-muted-foreground">R$</span>
-                  <span className="text-6xl font-bold text-foreground">{pkg.price}</span>
-                  <span className="text-muted-foreground text-sm ml-2">/único</span>
-                </div>
-                <p className="text-muted-foreground mt-6 text-sm leading-relaxed font-medium">{pkg.description}</p>
-              </div>
-
-              <div className="w-full h-[1px] bg-border my-6" />
-
-              <div className="flex-1 flex flex-col">
-                <ul className="flex-1 space-y-4 mb-10">
-                  {pkg.features.map((feature, i) => (
-                    <li key={i} className="flex items-start gap-3">
-                      <CheckCircle className="w-[18px] h-[18px] text-brand shrink-0 mt-[1px]" />
-                      <span className="text-muted-foreground text-sm leading-tight flex-1 font-medium">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <Link
-                  href={pkg.href}
-                  className={`mt-auto inline-flex w-full items-center justify-center rounded-lg py-4 text-center text-xs font-bold uppercase tracking-widest transition-all duration-300 ${pkg.name === 'Popular'
-                    ? 'bg-brand text-brand-foreground hover:opacity-90 shadow-md'
-                    : 'border border-border text-foreground hover:bg-muted'
-                    }`}
+              return (
+                <motion.article
+                  key={offer.id}
+                  variants={itemVariants}
+                  className={`relative flex min-h-[560px] flex-col rounded-2xl border p-9 md:min-h-[590px] md:p-10 ${isPopular ? "border-primary/35 bg-card ring-1 ring-primary/30" : "border-border/70 bg-card/80"}`}
                 >
-                  {pkg.cta}
-                </Link>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
+                  {isPopular ? (
+                    <div className="absolute left-0 right-0 top-0 flex -translate-y-1/2 justify-center">
+                      <span className="rounded-full bg-primary px-3 py-1 text-[10px] font-bold uppercase tracking-[0.05em] text-primary-foreground">
+                        Mais escolhido
+                      </span>
+                    </div>
+                  ) : null}
 
-        <div className="mt-20 pt-12 border-t border-border text-center max-w-2xl mx-auto">
-          <p className="text-muted-foreground mb-6 text-sm">
-            O crédito gratuito de boas-vindas vale por 7 dias. Créditos comprados são permanentes.
-          </p>
-          <Link href="/cadastro" className="group mx-auto inline-flex items-center justify-center text-xs font-bold uppercase tracking-widest text-foreground transition-colors duration-300 hover:text-brand">
-            Adaptar meu currículo agora
-            <span className="ml-2 transition-transform duration-300 group-hover:translate-x-1">→</span>
-          </Link>
-        </div>
+                  <div className="mb-10">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
+                      {offer.title}
+                    </p>
+                    <h3 className="mt-3 text-2xl font-semibold tracking-tight text-foreground">
+                      {offer.credits} {offer.credits === 1 ? "currículo adaptado" : "currículos adaptados"}
+                    </h3>
+                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{getPlanDescription(offer.credits)}</p>
+                    <p className="mt-5 text-xs font-semibold uppercase tracking-[0.05em] text-primary">
+                      Preço beta
+                    </p>
+                    <p className="mt-2 text-4xl font-black tracking-tight text-foreground">
+                      {formatPriceDisplay(offer.price)}
+                    </p>
+                    {regularPrice ? (
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        Preço regular previsto: {regularPrice}
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <ul className="mb-12 flex-1 space-y-5">
+                    <li className="flex items-start gap-3">
+                      <CheckCircle className="mt-[1px] h-[18px] w-[18px] shrink-0 text-primary" />
+                      <span className="text-sm text-muted-foreground">
+                        {offer.credits} {offer.credits === 1 ? "currículo focado na vaga certa" : "currículos focados em vagas certas"}
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <CheckCircle className="mt-[1px] h-[18px] w-[18px] shrink-0 text-primary" />
+                      <span className="text-sm text-muted-foreground">Controle total antes de enviar</span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <CheckCircle className="mt-[1px] h-[18px] w-[18px] shrink-0 text-primary" />
+                      <span className="text-sm text-muted-foreground">PDF pronto para candidatura</span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <CheckCircle className="mt-[1px] h-[18px] w-[18px] shrink-0 text-primary" />
+                      <span className="text-sm text-muted-foreground">30 dias para usar sem pressa</span>
+                    </li>
+                  </ul>
+
+                  <Link
+                    href="/cadastro"
+                    onClick={() =>
+                      trackEvent("clicou_comprar", {
+                        source: "landing",
+                        packageId: offer.id,
+                        credits: offer.credits,
+                        price: offer.price,
+                      })
+                    }
+                    className={`mt-auto inline-flex h-11 w-full items-center justify-center rounded-xl px-4 text-center text-xs font-bold uppercase tracking-[0.05em] transition-colors ${isPopular ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border border-border bg-background text-foreground hover:bg-muted/40"}`}
+                  >
+                    {getPlanCta(offer.credits)}
+                  </Link>
+                </motion.article>
+              );
+            })}
+          </motion.div>
+        )}
       </div>
     </section>
   );

@@ -1,4 +1,4 @@
-/* eslint-disable */
+ 
 import {
   BadRequestException,
   ConflictException,
@@ -342,13 +342,12 @@ export class UsersService {
           TableName: this.tableName,
           Key: { id: userId },
           ConditionExpression:
-            'attribute_exists(id) AND attribute_exists(credits) AND credits > :zero AND (isPaidUser = :true OR (attribute_exists(creditsExpiry) AND creditsExpiry >= :now))',
+            'attribute_exists(id) AND attribute_exists(credits) AND credits > :zero AND attribute_exists(creditsExpiry) AND creditsExpiry >= :now',
           UpdateExpression: 'SET credits = credits - :one, lastResumeAt = :now, followUpEmailSent = :false',
           ExpressionAttributeValues: {
             ':zero': 0,
             ':one': 1,
             ':now': now,
-            ':true': true,
             ':false': false,
           },
           ReturnValues: 'UPDATED_NEW',
@@ -441,17 +440,20 @@ export class UsersService {
     if (!user) {
       throw new NotFoundException('Usuário não encontrado.');
     }
+    const topUpExpiry = this.buildTopUpCreditsExpiryDate(
+      user.creditsExpiry,
+    ).toISOString();
 
     const result = await this.dynamoClient.send(
       new UpdateCommand({
         TableName: this.tableName,
         Key: { id: userId },
         ConditionExpression: 'attribute_exists(id)',
-        UpdateExpression: 'SET credits = if_not_exists(credits, :zero) + :amount, isPaidUser = :true',
+        UpdateExpression: 'SET credits = if_not_exists(credits, :zero) + :amount, creditsExpiry = :creditsExpiry',
         ExpressionAttributeValues: {
           ':zero': 0,
           ':amount': amount,
-          ':true': true,
+          ':creditsExpiry': topUpExpiry,
         },
         ReturnValues: 'UPDATED_NEW',
       }),
@@ -643,12 +645,12 @@ export class UsersService {
 
   async getCredits(
     userId: string,
-  ): Promise<{ credits: number; creditsExpiry?: string; isPaidUser?: boolean }> {
+  ): Promise<{ credits: number; creditsExpiry?: string }> {
     const result = await this.dynamoClient.send(
       new GetCommand({
         TableName: this.tableName,
         Key: { id: userId },
-        ProjectionExpression: 'credits, creditsExpiry, isPaidUser',
+        ProjectionExpression: 'credits, creditsExpiry',
       }),
     );
 
@@ -659,7 +661,6 @@ export class UsersService {
     return {
       credits: typeof result.Item.credits === 'number' ? result.Item.credits : 0,
       creditsExpiry: result.Item.creditsExpiry as string | undefined,
-      isPaidUser: result.Item.isPaidUser as boolean | undefined,
     };
   }
 
@@ -800,6 +801,22 @@ export class UsersService {
     return expiry;
   }
 
+  private buildTopUpCreditsExpiryDate(
+    existingExpiry?: string,
+    baseDate: Date = new Date(),
+  ): Date {
+    const parsedExisting =
+      typeof existingExpiry === 'string' ? new Date(existingExpiry) : undefined;
+    const hasValidExisting =
+      parsedExisting instanceof Date &&
+      !Number.isNaN(parsedExisting.getTime());
+    const startingPoint =
+      hasValidExisting && parsedExisting > baseDate ? parsedExisting : baseDate;
+    const expiry = new Date(startingPoint);
+    expiry.setDate(expiry.getDate() + UsersService.PAID_CREDITS_EXPIRY_DAYS);
+    return expiry;
+  }
+
   private async sendWelcomeEmail(input: {
     id: string;
     nome?: string;
@@ -823,3 +840,6 @@ export class UsersService {
   }
 
 }
+
+
+

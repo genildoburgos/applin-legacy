@@ -20,7 +20,7 @@ export function WelcomeModal({ open, nome, onContinue }: WelcomeModalProps) {
         className="max-h-[90dvh] max-w-[95vw] gap-0 overflow-hidden p-0 sm:max-w-xl"
       >
         <div className="overflow-y-auto">
-          <div className="bg-gradient-to-br from-brand/20 via-background to-amber-100/50 px-4 py-5 sm:px-6 sm:py-6">
+          <div className="bg-gradient-to-br from-brand/20 via-background to-accent-cyan/20 px-4 py-5 sm:px-6 sm:py-6">
             <DialogHeader>
               <DialogTitle className="text-xl font-bold text-foreground sm:text-2xl">
                 Bem-vindo{nome ? `, ${nome}` : ''}!

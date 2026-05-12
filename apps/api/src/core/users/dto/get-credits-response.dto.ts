@@ -2,22 +2,15 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class GetCreditsResponseDto {
   @ApiProperty({
-    description: 'Quantidade de cr√©ditos (Applin Coins) dispon√≠veis do usu√°rio',
+    description: 'Quantidade de crÈditos (Applin Coins) disponÌveis do usu·rio',
     example: 5,
   })
   credits: number;
 
   @ApiProperty({
-    description: 'Data de expira√ß√£o dos cr√©ditos no formato ISO 8601',
+    description: 'Data de expiraÁ„o dos crÈditos no formato ISO 8601',
     example: '2024-05-30T12:00:00Z',
     required: false,
   })
   creditsExpiry?: string;
-
-  @ApiProperty({
-    description: 'Indica se o usu√°rio j√° realizou compras (isento de expira√ß√£o)',
-    example: true,
-    required: false,
-  })
-  isPaidUser?: boolean;
 }

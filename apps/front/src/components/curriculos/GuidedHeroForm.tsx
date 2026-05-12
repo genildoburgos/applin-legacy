@@ -4,9 +4,10 @@ import { ChangeEvent, DragEvent, useRef, useState } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Target, FileUp, Sparkles, ChevronRight, FileText, AlertCircle } from 'lucide-react';
+import { Target, FileUp, Sparkles, ChevronRight, FileText, AlertCircle, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { trackEvent } from '@/lib/analytics';
+import { cn } from '@/lib/utils';
 import {
   MAX_JOB_DESCRIPTION_LENGTH,
   MIN_JOB_DESCRIPTION_LENGTH,
@@ -18,7 +19,6 @@ interface GuidedHeroFormProps {
   sourceMode: 'file' | 'rawText' | null;
   fileName: string | null;
   targetLanguage: 'pt' | 'en' | 'es';
-  isPaidUser: boolean | null;
   isSubmitting: boolean;
   onJobDescriptionChange: (value: string) => void;
   onRawTextChange: (value: string) => void;
@@ -35,7 +35,6 @@ export default function GuidedHeroForm({
   sourceMode,
   fileName,
   targetLanguage,
-  isPaidUser,
   isSubmitting,
   onJobDescriptionChange,
   onRawTextChange,
@@ -58,10 +57,6 @@ export default function GuidedHeroForm({
   const isStep2Complete = sourceMode === 'rawText' ? rawTextLength >= 50 : !!fileName;
 
   const canSubmit = isStep1Complete && isStep2Complete;
-
-  let buttonDisabledReason = '';
-  if (!isStep1Complete) buttonDisabledReason = `Falta a descrição da vaga (mín. ${MIN_JOB_DESCRIPTION_LENGTH} caracteres).`;
-  else if (!isStep2Complete) buttonDisabledReason = 'Falta enviar o currículo base (arquivo ou texto).';
 
   const handleJobDescriptionChange = (value: string) => {
     if (value.length > MAX_JOB_DESCRIPTION_LENGTH && !hasTrackedExceededLimitRef.current) {
@@ -100,241 +95,160 @@ export default function GuidedHeroForm({
 
   const containerClasses = isFlat
     ? "w-full"
-    : "mx-auto w-full max-w-[560px] overflow-hidden rounded-2xl border border-border bg-card shadow-2xl shadow-brand/5";
+    : "mx-auto w-full max-w-[600px] rounded-2xl border border-border bg-surface/40 p-6 md:p-10 shadow-2xl backdrop-blur-sm";
 
   return (
     <div className={containerClasses}>
-      <div className={isFlat ? "" : "p-6 md:p-8"}>
-        <div className="space-y-7">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-                <Target size={14} className={isStep1Complete ? 'text-emerald-500' : 'text-brand'} />
-                1. Cole a descrição da vaga
-              </label>
-            </div>
-
-            <AnimatePresence mode="wait">
-              {jobMode === 'link' ? (
-                <motion.div key="link" initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }}>
-                  <Input
-                    id="formulario-geracao"
-                    value={jobDescription}
-                    maxLength={MAX_JOB_DESCRIPTION_LENGTH}
-                    onPaste={(e) => handleJobDescriptionPaste(e.clipboardData.getData('text'))}
-                    onChange={(e) => handleJobDescriptionChange(e.target.value)}
-                    placeholder="Cole o link da vaga"
-                    className={`scroll-mt-32 h-12 border-border bg-background transition-all focus:ring-brand/10 target:ring-2 target:ring-brand ${
-                      isJobShort ? 'border-red-500 focus:border-red-500' : 'target:border-brand'
-                    }`}
-                  />
-                </motion.div>
-              ) : (
-                <motion.div key="text" initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }}>
-                  <Textarea
-                    id="formulario-geracao"
-                    value={jobDescription}
-                    maxLength={MAX_JOB_DESCRIPTION_LENGTH}
-                    onPaste={(e) => handleJobDescriptionPaste(e.clipboardData.getData('text'))}
-                    onChange={(e) => handleJobDescriptionChange(e.target.value)}
-                    placeholder="Cole a descrição da vaga (recomendado copiar tudo)"
-                    className={`scroll-mt-32 h-44 max-h-72 overflow-y-auto [field-sizing:fixed] resize-none border-border bg-background transition-all focus:ring-brand/10 target:ring-2 target:ring-brand ${
-                      isJobShort ? 'border-red-500 ring-red-500/20 focus:border-red-500' : 'target:border-brand'
-                    }`}
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
-            <div className="mt-1 flex items-start justify-between text-[10px] font-medium">
-              <span className={isJobShort ? 'flex items-center gap-1 text-red-500' : 'text-transparent'}>
-                {isJobShort && (
-                  <>
-                    <AlertCircle size={10} /> Descrição muito curta
-                  </>
-                )}
-              </span>
-              <span className={jobLength >= MIN_JOB_DESCRIPTION_LENGTH ? 'text-emerald-500' : 'text-muted-foreground'}>
-                {jobLength}/{MAX_JOB_DESCRIPTION_LENGTH} caracteres {jobLength < MIN_JOB_DESCRIPTION_LENGTH && `(min. ${MIN_JOB_DESCRIPTION_LENGTH})`}
-              </span>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-                <FileUp size={14} className={isStep2Complete ? 'text-emerald-500' : 'text-brand'} />
-                2. Envie seu currículo
-              </label>
-
-              <div className="flex gap-4 text-[10px] font-bold uppercase tracking-tight">
-                <button
-                  type="button"
-                  onClick={() => onSourceModeChange?.('file')}
-                  className={
-                    sourceMode === 'file' || !sourceMode
-                      ? 'text-brand underline underline-offset-4'
-                      : 'text-muted-foreground'
-                  }
-                >
-                  Arquivo
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSourceModeChange?.('rawText')}
-                  className={sourceMode === 'rawText' ? 'text-brand underline underline-offset-4' : 'text-muted-foreground'}
-                >
-                  Texto
-                </button>
-              </div>
-            </div>
-
-            <AnimatePresence mode="wait">
-              {sourceMode === 'rawText' ? (
-                <motion.div key="cv-text" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                  <Textarea
-                    value={rawText}
-                    onChange={(e) => onRawTextChange(e.target.value)}
-                    placeholder="Cole o texto do seu currículo atual"
-                    className={`h-44 max-h-72 overflow-y-auto [field-sizing:fixed] resize-none border-border bg-background transition-all focus:ring-brand/10 ${
-                      isRawTextShort ? 'border-red-500 ring-red-500/20 focus:border-red-500' : ''
-                    }`}
-                  />
-                  <div className="mt-1 flex items-start justify-between text-[10px] font-medium">
-                    <span className={isRawTextShort ? 'flex items-center gap-1 text-red-500' : 'text-transparent'}>
-                      {isRawTextShort && (
-                        <>
-                          <AlertCircle size={10} /> Texto muito curto
-                        </>
-                      )}
-                    </span>
-                    <span className={rawTextLength >= 50 ? 'text-emerald-500' : 'text-muted-foreground'}>
-                      {rawTextLength} caracteres {rawTextLength < 50 && '(min. 50)'}
-                    </span>
-                  </div>
-                </motion.div>
-              ) : (
-                <motion.label
-                  key="cv-file"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className={`flex min-h-[110px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed transition-all ${
-                    isDragging ? 'border-brand bg-brand/5' : 'border-border bg-muted/20 hover:border-brand/40'
-                  }`}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setIsDragging(true);
-                  }}
-                  onDragLeave={() => setIsDragging(false)}
-                  onDrop={handleDrop}
-                >
-                  <input type="file" accept=".pdf,.doc,.docx" onChange={handleFileInput} className="hidden" />
-                  <div className="p-4 text-center">
-                    {fileName ? (
-                      <div className="flex flex-col items-center gap-2">
-                        <FileText className="text-brand" size={24} />
-                        <p className="max-w-[220px] truncate text-sm font-bold text-foreground">{fileName}</p>
-                        <p className="text-[10px] font-bold uppercase text-emerald-500">Arquivo pronto</p>
-                      </div>
-                    ) : (
-                      <>
-                        <p className="text-sm font-bold text-foreground">Arraste ou clique para adicionar</p>
-                        <p className="mt-1 text-[10px] font-bold uppercase text-muted-foreground">PDF ou DOCX</p>
-                      </>
-                    )}
-                  </div>
-                </motion.label>
-              )}
-            </AnimatePresence>
-          </div>
-
-          <div className="space-y-3">
-            <label className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-              <Sparkles size={14} className="text-brand" />
-              3. Idioma do currículo final
+      <div className="space-y-10">
+        {/* Step 1: Job Context */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <label className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">
+              Contexto da vaga
             </label>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => onTargetLanguageChange('pt')}
-                className={`h-10 rounded-lg border text-xs font-bold uppercase tracking-wider transition ${
-                  targetLanguage === 'pt'
-                    ? 'border-brand bg-brand/10 text-brand'
-                    : 'border-border bg-background text-foreground hover:border-brand/40'
-                }`}
-              >
-                Português
-              </button>
-              <button
-                type="button"
-                disabled={isPaidUser === false}
-                title={isPaidUser === false ? 'Disponível para usuários pagantes.' : undefined}
-                onClick={() => onTargetLanguageChange('en')}
-                className={`h-10 rounded-lg border text-xs font-bold uppercase tracking-wider transition ${
-                  targetLanguage === 'en'
-                    ? 'border-brand bg-brand/10 text-brand'
-                    : 'border-border bg-background text-foreground hover:border-brand/40'
-                } disabled:cursor-not-allowed disabled:opacity-50`}
-              >
-                English
-              </button>
-              <button
-                type="button"
-                disabled={isPaidUser === false}
-                title={isPaidUser === false ? 'Disponível para usuários pagantes.' : undefined}
-                onClick={() => onTargetLanguageChange('es')}
-                className={`h-10 rounded-lg border text-xs font-bold uppercase tracking-wider transition ${
-                  targetLanguage === 'es'
-                    ? 'border-brand bg-brand/10 text-brand'
-                    : 'border-border bg-background text-foreground hover:border-brand/40'
-                } disabled:cursor-not-allowed disabled:opacity-50`}
-              >
-                Español
-              </button>
-            </div>
-            {isPaidUser === false ? (
-              <p className="text-[11px] font-medium text-muted-foreground">
-                EN e ES são recursos premium. Desbloqueie ao comprar créditos.
-              </p>
-            ) : null}
+            <span className="text-[10px] font-medium text-muted-foreground/50">
+              {jobLength}/{MAX_JOB_DESCRIPTION_LENGTH}
+            </span>
           </div>
 
-          <div className="pt-2">
-            <Button
-              onClick={onSubmit}
-              disabled={!canSubmit || isSubmitting}
-              className="h-14 w-full rounded-xl border border-brand/40 px-4 text-[11px] font-black leading-tight tracking-wide whitespace-normal text-center shadow-xl transition-all sm:h-16 sm:text-sm sm:tracking-widest disabled:cursor-not-allowed disabled:opacity-100 disabled:bg-brand/35 disabled:text-foreground"
-              variant="brand"
-            >
-              {isSubmitting ? (
-                <div className="flex w-full items-center justify-center gap-2">
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                  <span>Processando...</span>
-                </div>
-              ) : (
-                <div className="flex w-full items-center justify-center gap-1.5 sm:gap-2">
-                  <span className="break-words text-center">Adaptar meu currículo para essa vaga</span>
-                  <ChevronRight size={18} className="shrink-0" />
-                </div>
-              )}
-            </Button>
-
-            {!canSubmit && !isSubmitting && (
-              <div className="mt-3 flex items-center justify-center px-2 text-center text-[11px] font-medium text-red-500/80">
-                <AlertCircle size={12} className="mr-1 shrink-0" />
-                <span className="break-words">{buttonDisabledReason}</span>
-              </div>
+          <Textarea
+            id="formulario-geracao"
+            value={jobDescription}
+            maxLength={MAX_JOB_DESCRIPTION_LENGTH}
+            onPaste={(e) => handleJobDescriptionPaste(e.clipboardData.getData('text'))}
+            onChange={(e) => handleJobDescriptionChange(e.target.value)}
+            placeholder="Cole a descrição da vaga..."
+            className={cn(
+              "h-48 min-h-48 max-h-80 w-full resize-none border-border bg-white/[0.02] p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/30 focus:border-brand/40 focus:bg-white/[0.04]",
+              isJobShort && "border-red-500/50"
             )}
+          />
+        </div>
 
-            <div className="mt-3 flex items-center justify-center gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">
-              <Sparkles size={12} className="text-brand" />
-              <span>Você verá uma prévia antes de exportar</span>
+        {/* Step 2: Source Content */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <label className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">
+              Seu currículo base
+            </label>
+            <div className="flex gap-4">
+              {(['file', 'rawText'] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => onSourceModeChange?.(mode)}
+                  className={cn(
+                    "text-[10px] font-bold uppercase tracking-widest transition-colors",
+                    (sourceMode === mode || (!sourceMode && mode === 'file'))
+                      ? "text-brand border-b border-brand"
+                      : "text-muted-foreground/40 hover:text-muted-foreground"
+                  )}
+                >
+                  {mode === 'file' ? 'Arquivo' : 'Texto'}
+                </button>
+              ))}
             </div>
           </div>
+
+          <AnimatePresence mode="wait">
+            {sourceMode === 'rawText' ? (
+              <motion.div key="cv-text" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <Textarea
+                  value={rawText}
+                  onChange={(e) => onRawTextChange(e.target.value)}
+                  placeholder="Cole o texto do seu currículo atual..."
+                  className={cn(
+                    "h-48 min-h-48 max-h-80 w-full resize-none border-border bg-white/[0.02] p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/30 focus:border-brand/40 focus:bg-white/[0.04]",
+                    isRawTextShort && "border-red-500/50"
+                  )}
+                />
+              </motion.div>
+            ) : (
+              <motion.label
+                key="cv-file"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className={cn(
+                  "flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-border bg-white/[0.02] transition-all hover:bg-white/[0.04]",
+                  isDragging && "border-brand bg-brand/5",
+                  fileName && "border-emerald-500/30 bg-emerald-500/[0.02]"
+                )}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={() => setIsDragging(false)}
+                onDrop={handleDrop}
+              >
+                <input type="file" accept=".pdf,.doc,.docx" onChange={handleFileInput} className="hidden" />
+                <div className="flex flex-col items-center gap-3 p-6 text-center">
+                  {fileName ? (
+                    <>
+                      <FileText className="text-brand opacity-80" size={24} />
+                      <span className="max-w-[240px] truncate text-sm font-medium text-foreground">{fileName}</span>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-500">Pronto</span>
+                    </>
+                  ) : (
+                    <>
+                      <FileUp className="text-muted-foreground/30" size={24} />
+                      <div className="space-y-1">
+                        <p className="text-sm font-medium text-muted-foreground">Arraste ou clique para adicionar</p>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">PDF ou DOCX</p>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </motion.label>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Step 3: Target Settings */}
+        <div className="space-y-4">
+          <label className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">
+            Idioma final
+          </label>
+          <div className="flex gap-2">
+            {(['pt', 'en', 'es'] as const).map((lang) => (
+              <button
+                key={lang}
+                type="button"
+                onClick={() => onTargetLanguageChange(lang)}
+                className={cn(
+                  "flex-1 h-10 rounded-md border text-[10px] font-bold uppercase tracking-widest transition-all",
+                  targetLanguage === lang
+                    ? "border-brand bg-brand/10 text-brand shadow-lg shadow-brand/5"
+                    : "border-border bg-transparent text-muted-foreground/60 hover:border-muted-foreground/30 hover:text-muted-foreground"
+                )}
+              >
+                {lang === 'pt' ? 'Português' : lang === 'en' ? 'English' : 'Español'}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="pt-6">
+          <Button
+            onClick={onSubmit}
+            disabled={!canSubmit || isSubmitting}
+            className="h-14 w-full rounded-xl text-xs font-bold uppercase tracking-[0.2em] transition-all disabled:opacity-50"
+            variant="brand"
+          >
+            {isSubmitting ? (
+              <div className="flex items-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>Processando</span>
+              </div>
+            ) : (
+              <span>Gerar currículo otimizado</span>
+            )}
+          </Button>
         </div>
       </div>
     </div>
   );
 }
+
 
 

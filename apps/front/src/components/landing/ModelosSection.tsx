@@ -1,140 +1,160 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, Variants } from "framer-motion";
-import { Check } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-const modelos = [
+const models = [
   {
     id: "minimalist",
     name: "Minimalist",
     image: "/modelos/minimalista_page-0001.jpg",
-    badge: "Disponível",
-    isElite: false,
-    description: "Para candidaturas rápidas"
+    description: "Visual limpo e objetivo para candidaturas rápidas.",
   },
   {
     id: "harvard",
     name: "Harvard",
     image: "/modelos/havard_page-0001.jpg",
-    badge: "Disponível",
-    isElite: false,
-    description: "Ideal para mundo corporativo"
+    description: "Estrutura tradicional com foco em clareza profissional.",
   },
   {
     id: "professional",
     name: "Professional",
     image: "/modelos/profissional_page-0001.jpg",
-    badge: "Disponível",
-    isElite: false,
-    description: "Para profissionais experientes",
-    isRecommended: true
+    description: "Modelo equilibrado para destacar experiências e resultados.",
   },
   {
     id: "modern",
     name: "Modern",
     image: "/modelos/moderno_page-0001.jpg",
-    badge: "Disponível",
-    isElite: true,
-    description: "Para vagas criativas/tech"
+    description: "Aparência atual para perfis tech e criativos.",
   },
   {
     id: "linkedin",
     name: "LinkedIn",
     image: "/modelos/linkedin_page-0001.jpg",
-    badge: "Disponível",
-    isElite: true,
-    description: "Maior aprovação em ATS"
-  }
+    description: "Layout direto com ótima leitura para triagem.",
+  },
 ];
 
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1
-    }
-  }
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
-};
+const VISIBLE_COUNT = 3;
 
 export default function ModelosSection() {
+  const [startIndex, setStartIndex] = useState(0);
+
+  const visibleModels = useMemo(() => {
+    return Array.from({ length: VISIBLE_COUNT }).map((_, offset) => {
+      const index = (startIndex + offset) % models.length;
+      return models[index];
+    });
+  }, [startIndex]);
+
+  const goPrev = () => {
+    setStartIndex((prev) => (prev - 1 + models.length) % models.length);
+  };
+
+  const goNext = () => {
+    setStartIndex((prev) => (prev + 1) % models.length);
+  };
+
   return (
-    <section id="modelos" className="bg-muted/30 py-16 md:py-24 text-foreground border-t border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-12">
-          <h2 className="text-3xl md:text-5xl font-semibold text-foreground mb-6 tracking-tight">
-            Escolha um modelo e adapte seu currículo.
+    <section id="modelos" className="py-16 text-foreground md:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto mb-10 max-w-3xl text-center">
+          <h2 className="mb-4 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
+            Escolha um modelo e baixe seu currículo em PDF
           </h2>
-          <p className="text-muted-foreground text-lg">
-            Todos os modelos são otimizados para ATS. Escolha o estilo que melhor representa você.
+          <p className="text-base text-muted-foreground md:text-lg">
+            Veja os modelos disponíveis e escolha o que melhor combina com sua
+            experiência.
           </p>
         </div>
 
+        <div className="relative mx-auto max-w-[1320px]">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={goPrev}
+            aria-label="Modelo anterior"
+            className="absolute top-1/2 left-0 z-20 hidden h-14 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full md:inline-flex"
+          >
+            <ArrowLeft className="h-6 w-6" />
+          </Button>
 
-        <motion.div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-16"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-        >
-          {modelos.map((modelo) => (
-            <motion.div
-              key={modelo.id}
-              variants={itemVariants}
-              className={`group relative flex flex-col bg-card rounded-xl overflow-hidden transition-all duration-300 border ${modelo.isElite
-                ? 'border-brand/40 shadow-sm'
-                : 'border-border hover:border-brand/40'
-                }`}
-            >
-              {/* Recomended Badge */}
-              {modelo.isRecommended && (
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 bg-foreground text-background text-[9px] font-bold uppercase tracking-widest px-3 py-1 rounded-b-md shadow-lg z-10 w-max">
-                  Mais usado
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={goNext}
+            aria-label="Próximo modelo"
+            className="absolute top-1/2 right-0 z-20 hidden h-14 w-14 translate-x-1/2 -translate-y-1/2 rounded-full md:inline-flex"
+          >
+            <ArrowRight className="h-6 w-6" />
+          </Button>
+
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {visibleModels.map((model) => (
+              <article
+                key={`${model.id}-${startIndex}`}
+                className="overflow-hidden rounded-xl border border-border/70 bg-card"
+              >
+                <div className="relative aspect-[4/5] w-full bg-muted/30">
+                  <Image
+                    src={model.image}
+                    alt={`Modelo de currículo ${model.name}`}
+                    fill
+                    className="object-cover object-top"
+                    quality={90}
+                  />
                 </div>
-              )}
-
-              <Link href="/cadastro" className="relative w-full aspect-[1/1.4] overflow-hidden bg-muted block cursor-pointer">
-                <Image
-                  src={modelo.image}
-                  alt={`Modelo de currículo ${modelo.name}`}
-                  fill
-                  className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                  quality={90}
-                />
-
-                {/* Overlay CTA on Hover */}
-                <div className="absolute inset-0 bg-background/80 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-[2px] z-20">
-                  <span className="px-4 py-2 bg-brand text-brand-foreground font-bold rounded-lg uppercase tracking-widest text-[10px] transition-transform duration-300 transform translate-y-4 group-hover:translate-y-0 shadow-lg shadow-brand/20">
-                    Usar este modelo
-                  </span>
+                <div className="p-5">
+                  <h3 className="text-base font-semibold text-foreground md:text-lg">
+                    {model.name}
+                  </h3>
+                  <p className="mt-2 text-sm text-muted-foreground md:text-base">
+                    {model.description}
+                  </p>
                 </div>
-              </Link>
+              </article>
+            ))}
+          </div>
 
-              {/* Info Bottom */}
-              <div className={`p-4 flex flex-col gap-2 border-t transition-colors ${modelo.isRecommended ? 'border-brand/30 bg-muted/20 group-hover:bg-muted/40' : 'border-border bg-card group-hover:bg-muted/20'}`}>
-                <div className="flex flex-row items-center justify-between gap-2">
-                  <h3 className="text-xs font-bold text-foreground tracking-tight truncate">{modelo.name}</h3>
-                  <span className={`px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.1em] rounded-md whitespace-nowrap flex-shrink-0 ${modelo.isElite
-                    ? 'bg-brand text-brand-foreground'
-                    : 'bg-muted text-muted-foreground border border-border'
-                    }`}>
-                    {modelo.badge}
-                  </span>
-                </div>
-                <p className="text-[10px] text-muted-foreground font-medium truncate">{modelo.description}</p>
-              </div>
-            </motion.div>
+          <div className="mt-6 flex items-center justify-center gap-3 md:hidden">
+            <Button type="button" variant="outline" size="sm" onClick={goPrev}>
+              <ArrowLeft className="mr-1 h-4 w-4" />
+              Anterior
+            </Button>
+            <Button type="button" variant="outline" size="sm" onClick={goNext}>
+              Próximo
+              <ArrowRight className="ml-1 h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+
+        <div className="mt-8 flex justify-center gap-2">
+          {models.map((model, index) => (
+            <button
+              key={model.id}
+              type="button"
+              onClick={() => setStartIndex(index)}
+              aria-label={`Ir para ${model.name}`}
+              className={`h-2.5 rounded-full transition-all ${
+                index === startIndex
+                  ? "w-6 bg-primary"
+                  : "w-2.5 bg-border hover:bg-muted-foreground/50"
+              }`}
+            />
           ))}
-        </motion.div>
+        </div>
 
+        <div className="mt-8 flex justify-center">
+          <Button asChild variant="brand" size="lg" className="h-12 px-10 text-base font-semibold">
+            <Link href="/cadastro">Ver modelos</Link>
+          </Button>
+        </div>
       </div>
     </section>
   );

@@ -1,15 +1,16 @@
-﻿import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Resume } from '@/types';
 import { resumesService } from '@/services/resumes.service';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 
 export type SortOption = 'latest' | 'oldest' | 'title';
-export type FilterStatus = 'all' | 'ready' | 'exported' | 'draft';
 
 const SORT_OPTIONS: SortOption[] = ['latest', 'oldest', 'title'];
-const FILTER_OPTIONS: FilterStatus[] = ['all', 'ready', 'exported', 'draft'];
+const PDF_TEMPLATES = new Set(['harvard', 'minimalist', 'professional', 'linkedin', 'modern']);
 
 export function useResumeListController() {
+  const router = useRouter();
   const [resumes, setResumes] = useState<Resume[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -20,20 +21,10 @@ export function useResumeListController() {
     const stored = localStorage.getItem('applin_resume_sort');
     return SORT_OPTIONS.includes(stored as SortOption) ? (stored as SortOption) : 'latest';
   });
-  const [filterBy, setFilterBy] = useState<FilterStatus>(() => {
-    if (typeof window === 'undefined') return 'all';
-
-    const stored = localStorage.getItem('applin_resume_filter');
-    return FILTER_OPTIONS.includes(stored as FilterStatus) ? (stored as FilterStatus) : 'all';
-  });
 
   useEffect(() => {
     localStorage.setItem('applin_resume_sort', sortBy);
   }, [sortBy]);
-
-  useEffect(() => {
-    localStorage.setItem('applin_resume_filter', filterBy);
-  }, [filterBy]);
 
   const [isDeleting, setIsDeleting] = useState(false);
   const [resumeToDelete, setResumeToDelete] = useState<Resume | null>(null);
@@ -49,7 +40,7 @@ export function useResumeListController() {
       setResumes(list);
     } catch (err) {
       console.error('Failed to fetch resumes', err);
-      setError('Não foi possível carregar seus currículos. Tente novamente.');
+      setError('Nao foi possivel carregar seus curriculos. Tente novamente.');
     } finally {
       setIsLoading(false);
     }
@@ -59,18 +50,48 @@ export function useResumeListController() {
     fetchResumes();
   }, [fetchResumes]);
 
-  const handleOpenEditor = (resume: Resume) => {
+  const openResume = (resume: Resume, mode: 'view' | 'edit') => {
     setGenerationResult({
       candidateId: resume.candidateId,
       resumeId: resume.id,
       previewData: (resume.data ?? resume.resumeData ?? {}) as Record<string, unknown>,
     });
     setFsmState('RESUME_PREVIEW');
+    const suffix = mode === 'edit' ? '?mode=edit' : '';
+    router.push(`/app/resumes/${resume.id}${suffix}`);
+  };
+
+  const handleView = (resume: Resume) => {
+    openResume(resume, 'view');
+  };
+
+  const handleEdit = (resume: Resume) => {
+    openResume(resume, 'edit');
+  };
+
+  const prepareRegeneration = (resume: Resume) => {
+    useCurriculosFlowStore.setState({
+      candidateId: resume.candidateId,
+      resumeId: resume.id,
+      file: null,
+      sourceFileMeta: null,
+      sourceMode: null,
+      rawText: '',
+      jobDescription: resume.jobDescription ?? '',
+      error: null,
+      fsmState: 'NEW_GENERATION',
+    });
+    useCurriculosFlowStore.getState().persistDraft();
   };
 
   const handleDownload = async (id: string) => {
     try {
-      const download = await resumesService.getDownloadUrl(id);
+      const resume = resumes.find((item) => item.id === id);
+      const normalizedTemplate = resume?.pdfTemplate?.trim().toLowerCase() ?? '';
+      const templateId = PDF_TEMPLATES.has(normalizedTemplate) ? normalizedTemplate : 'harvard';
+
+      await resumesService.generatePdf(id, { templateId });
+      const download = await resumesService.getDownloadUrl(id, { disposition: 'attachment' });
       window.open(download.url, '_blank', 'noopener,noreferrer');
       return { success: true as const };
     } catch (downloadError) {
@@ -110,27 +131,18 @@ export function useResumeListController() {
     if (searchTerm) {
       const lowerSearch = searchTerm.toLowerCase();
       result = result.filter((r) => {
-        const label =
+        const title =
+          r.jobTitle ||
+          (r.data?.title as string | undefined) ||
+          (r.resumeData?.title as string | undefined) ||
           (((r.resumeData as Record<string, unknown>)?.basics as Record<string, unknown> | undefined)
             ?.label as string) || '';
 
         return (
           (r.jobTitle || '').toLowerCase().includes(lowerSearch) ||
-          (r.jobDescription || '').toLowerCase().includes(lowerSearch) ||
-          label.toLowerCase().includes(lowerSearch)
+          title.toLowerCase().includes(lowerSearch) ||
+          (r.jobDescription || '').toLowerCase().includes(lowerSearch)
         );
-      });
-    }
-
-    if (filterBy !== 'all') {
-      result = result.filter((r) => {
-        const isExported = r.pdfStatus === 'ready';
-        const hasData = !!(r.resumeData || r.data);
-
-        if (filterBy === 'exported') return isExported;
-        if (filterBy === 'ready') return hasData && !isExported;
-        if (filterBy === 'draft') return !hasData;
-        return true;
       });
     }
 
@@ -144,11 +156,15 @@ export function useResumeListController() {
       if (sortBy === 'title') {
         const titleA =
           a.jobTitle ||
+          (a.data?.title as string | undefined) ||
+          (a.resumeData?.title as string | undefined) ||
           (((a.resumeData as Record<string, unknown>)?.basics as Record<string, unknown> | undefined)
             ?.label as string) ||
           '';
         const titleB =
           b.jobTitle ||
+          (b.data?.title as string | undefined) ||
+          (b.resumeData?.title as string | undefined) ||
           (((b.resumeData as Record<string, unknown>)?.basics as Record<string, unknown> | undefined)
             ?.label as string) ||
           '';
@@ -158,7 +174,7 @@ export function useResumeListController() {
     });
 
     return result;
-  }, [resumes, searchTerm, sortBy, filterBy]);
+  }, [resumes, searchTerm, sortBy]);
 
   return {
     resumes: filteredAndSortedResumes,
@@ -169,9 +185,9 @@ export function useResumeListController() {
     setSearchTerm,
     sortBy,
     setSortBy,
-    filterBy,
-    setFilterBy,
-    handleOpenEditor,
+    handleView,
+    handleEdit,
+    prepareRegeneration,
     handleDownload,
     initiateDelete,
     confirmDelete,

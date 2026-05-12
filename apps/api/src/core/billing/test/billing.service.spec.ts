@@ -5,7 +5,7 @@ import {
   QueryCommand,
   TransactWriteCommand,
 } from '@aws-sdk/lib-dynamodb';
-import { InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { InternalServerErrorException, Logger, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as crypto from 'crypto';
 import { BillingService } from '../billing.service';
@@ -49,14 +49,14 @@ describe('BillingService', () => {
     delete process.env.MERCADO_PAGO_TEST_PAYER_EMAIL;
     process.env.BILLING_PACKAGES_JSON = JSON.stringify({
       pack_popular: {
-        title: '3 Currículos Otimizados',
+        title: 'Mais Escolhido (3 Currículos Adaptados)',
         credits: 3,
-        price: 19,
+        price: 19.9,
       },
       pack_elite: {
-        title: '10 Currículos Otimizados Premium',
-        credits: 10,
-        price: 49,
+        title: 'Melhor para Candidaturas (5 Currículos Adaptados)',
+        credits: 5,
+        price: 29.9,
       },
     });
     const module: TestingModule = await Test.createTestingModule({
@@ -97,6 +97,38 @@ describe('BillingService', () => {
     });
   });
 
+  it('trace gera log estruturado com payload minimo e contexto', () => {
+    const loggerSpy = jest
+      .spyOn(Logger.prototype, 'log')
+      .mockImplementation(() => undefined);
+
+    (service as any).trace('BILLING_TRACE_TEST', {
+      requestId: 'req-trace-1',
+      userId: 'user-trace-1',
+      paymentId: 'pay-trace-1',
+      resumeId: 'resume-trace-1',
+      extra: 'value',
+    });
+
+    expect(loggerSpy).toHaveBeenCalledTimes(1);
+    const logMessage = loggerSpy.mock.calls[0][0];
+    expect(typeof logMessage).toBe('string');
+
+    const parsed = JSON.parse(logMessage as string) as Record<string, unknown>;
+    expect(parsed).toMatchObject({
+      event: 'BILLING_TRACE_TEST',
+      requestId: 'req-trace-1',
+      userId: 'user-trace-1',
+      paymentId: 'pay-trace-1',
+      resumeId: 'resume-trace-1',
+      extra: 'value',
+    });
+    expect(typeof parsed.timestamp).toBe('string');
+    expect(Number.isNaN(Date.parse(String(parsed.timestamp)))).toBe(false);
+
+    loggerSpy.mockRestore();
+  });
+
   it('envia payer.email quando MERCADO_PAGO_TEST_PAYER_EMAIL está definido', async () => {
     process.env.MERCADO_PAGO_TEST_PAYER_EMAIL = 'comprador.teste@example.com';
     preferenceCreateMock.mockResolvedValue({
@@ -115,7 +147,7 @@ describe('BillingService', () => {
     });
   });
 
-  it('pack_elite envia 10 créditos e preço 49 na preference', async () => {
+  it('pack_elite envia 5 créditos e preço 29.9 na preference', async () => {
     preferenceCreateMock.mockResolvedValue({
       id: 'pref-single',
       init_point: 'https://mp.test/checkout-single',
@@ -133,12 +165,12 @@ describe('BillingService', () => {
           pending: 'http://localhost:3001/app?payment_status=pending',
         },
         notification_url: undefined,
-        metadata: { packageId: 'pack_elite', credits: 10 },
+        metadata: { packageId: 'pack_elite', credits: 5 },
         items: [
           {
             id: 'pack_elite',
-            title: '10 Currículos Otimizados Premium',
-            unit_price: 49,
+            title: 'Melhor para Candidaturas (5 Currículos Adaptados)',
+            unit_price: 29.9,
             quantity: 1,
           },
         ],
@@ -399,12 +431,12 @@ describe('BillingService', () => {
     ).toBeTruthy();
   });
 
-  it('atualiza credits e marca isPaidUser sem accountPlan durante crédito aprovado', async () => {
+  it('atualiza credits e renova creditsExpiry durante crédito aprovado', async () => {
     paymentGetMock.mockResolvedValue({
       id: 'pay-elite-upgrade',
       status: 'approved',
       external_reference: 'user-1',
-      metadata: { packageId: 'pack_elite', credits: 10 },
+      metadata: { packageId: 'pack_elite', credits: 5 },
     });
     const result = await service.handleWebhookNotification({
       type: 'payment',
@@ -416,7 +448,7 @@ describe('BillingService', () => {
     const command = dynamoClientMock.send.mock.calls[2][0] as TransactWriteCommand;
     expect(
       command.input.TransactItems?.[0]?.Update?.UpdateExpression,
-    ).toContain('isPaidUser = :true');
+    ).toContain('creditsExpiry = :creditsExpiry');
     expect(command.input.TransactItems?.[0]?.Update?.UpdateExpression).not.toContain(
       'accountPlan',
     );
@@ -424,10 +456,9 @@ describe('BillingService', () => {
       command.input.TransactItems?.[0]?.Update?.ExpressionAttributeValues ?? {};
     expect(values).toMatchObject({
       ':zero': 0,
-      ':credits': 10,
-      ':true': true,
+      ':credits': 5,
     });
-    expect(values[':newExpiry']).toBeUndefined();
+    expect(typeof values[':creditsExpiry']).toBe('string');
   });
 
   it('persiste packageId e packageTitle na transação de webhook', async () => {
@@ -447,7 +478,7 @@ describe('BillingService', () => {
     expect(putCommand.input.Item).toEqual(
       expect.objectContaining({
         packageId: 'pack_popular',
-        packageTitle: '3 Currículos Otimizados',
+        packageTitle: 'Mais Escolhido (3 Currículos Adaptados)',
       }),
     );
   });
@@ -470,9 +501,9 @@ describe('BillingService', () => {
           paymentId: 'pay-2',
           provider: 'mercado_pago',
           userId: 'user-1',
-          credits: 10,
+          credits: 5,
           packageId: 'pack_elite',
-          packageTitle: '10 Currículos Otimizados Premium',
+          packageTitle: 'Melhor para Candidaturas (5 Currículos Adaptados)',
           status: 'APPROVED_CREDITED',
           createdAt: 20,
           updatedAt: 21,

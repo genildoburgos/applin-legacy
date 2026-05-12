@@ -3,7 +3,6 @@ import {
   Injectable,
   Logger,
   NotFoundException,
-  BadRequestException,
 } from '@nestjs/common';
 import { createHash } from 'crypto';
 import {
@@ -13,7 +12,6 @@ import { S3Service } from '../../aws/s3/s3.service';
 import { CandidateProfilesService } from '../../../core/candidate-profiles/candidate-profiles.service';
 import { ResumeEntity } from '../../../core/resumes/entities/resume.entity';
 import { ResumesService } from '../../../core/resumes/resumes.service';
-import { UsersService } from '../../../core/users/users.service';
 import { GotenbergPdfService } from './gotenberg-pdf.service';
 import { TemplateRendererService } from './template-renderer.service';
 import {
@@ -38,7 +36,6 @@ export class PdfRendererService {
   constructor(
     private readonly resumesService: ResumesService,
     private readonly candidateProfilesService: CandidateProfilesService,
-    private readonly usersService: UsersService,
     private readonly rendererService: TemplateRendererService,
     private readonly gotenbergPdfService: GotenbergPdfService,
     private readonly s3Service: S3Service,
@@ -59,14 +56,7 @@ export class PdfRendererService {
     if (profile.userId !== userId) {
       throw new ForbiddenException('Você não tem permissão para gerar o PDF deste currículo.');
     }
-
-    const user = await this.usersService.findOneById(userId);
-    const accountPlan = user?.accountPlan || 'FREE';
-
-    const templateToRender = this.resolveTemplateForAccountPlan(
-      accountPlan,
-      templateId,
-    );
+    const templateToRender = this.resolveTemplate(templateId);
     const pdfVersion = this.resolvePdfVersion(resume);
 
     const resumeData = this.mapResumeData(resume);
@@ -140,13 +130,7 @@ export class PdfRendererService {
     if (profile.userId !== userId) {
       throw new ForbiddenException('Você não tem permissão para visualizar este currículo.');
     }
-
-    const user = await this.usersService.findOneById(userId);
-    const accountPlan = user?.accountPlan || 'FREE';
-    const templateToRender = this.resolveTemplateForAccountPlan(
-      accountPlan,
-      templateId,
-    );
+    const templateToRender = this.resolveTemplate(templateId);
 
     const snapshot = resumeDataOverride
       ? normalizeAtsResumeData(resumeDataOverride)
@@ -205,30 +189,8 @@ export class PdfRendererService {
     };
   }
 
-  private resolveTemplateForAccountPlan(
-    accountPlan: string,
-    requestedTemplate?: ResumeTemplateId,
-  ): ResumeTemplateId {
-    const template = requestedTemplate || 'minimalist';
-
-    if (accountPlan === 'FREE') {
-      if (template !== 'minimalist') {
-        throw new BadRequestException(
-          "Plano FREE só pode renderizar os templates: 'minimalist'.",
-        );
-      }
-    }
-
-    if (accountPlan === 'CLASSIC') {
-      const allowedForClassic = ['minimalist', 'harvard', 'professional'];
-      if (!allowedForClassic.includes(template)) {
-        throw new BadRequestException(
-          `Plano ${accountPlan} só pode renderizar os templates: 'minimalist', 'harvard', 'professional'.`,
-        );
-      }
-    }
-
-    return template;
+  private resolveTemplate(requestedTemplate?: ResumeTemplateId): ResumeTemplateId {
+    return requestedTemplate || 'minimalist';
   }
 
   private resolvePdfVersion(resume: ResumeEntity): string {
@@ -301,7 +263,7 @@ export class PdfRendererService {
 
     try {
       await this.s3Service.deleteFile(previousKey);
-    } catch (error) {
+    } catch {
       this.logger.warn(
         `Falha ao remover PDF antigo do S3 (key=${previousKey})`,
       );
@@ -591,3 +553,4 @@ export class PdfRendererService {
     return value as Record<string, unknown>;
   }
 }
+

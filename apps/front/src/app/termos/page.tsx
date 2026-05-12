@@ -56,7 +56,10 @@ export default function TermosPage() {
             <h2 className="mb-2 text-lg font-semibold text-foreground">5. Contato</h2>
             <p>
               Para questões sobre estes termos, envie e-mail para{" "}
-              <a href="mailto:suporte@applin.com.br" className="font-medium text-foreground underline">
+              <a
+                href="mailto:suporte@applin.com.br"
+                className="font-medium text-foreground underline transition-colors hover:text-brand"
+              >
                 suporte@applin.com.br
               </a>
               .

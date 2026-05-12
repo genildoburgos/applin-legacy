@@ -4,11 +4,18 @@ import { authService } from '../services/auth.service';
 import { usersService } from '../services/users.service';
 import logger from '../lib/logger';
 
+interface CheckoutReturnState {
+  paymentStatus: string | null;
+  requestId: string | null;
+  path: string | null;
+  detectedAt: string | null;
+}
+
 interface AuthState {
   user: PublicUser | null;
   credits: number;
   creditsExpiry: string | null;
-  isPaidUser: boolean | null;
+  checkoutReturn: CheckoutReturnState;
   isLoading: boolean;
   error: string | null;
 
@@ -17,10 +24,23 @@ interface AuthState {
   logout: () => Promise<void>;
   fetchMe: () => Promise<void>;
   fetchCredits: () => Promise<void>;
+  setCheckoutReturn: (payload: {
+    paymentStatus: string | null;
+    requestId?: string | null;
+    path?: string | null;
+  }) => void;
+  clearCheckoutReturn: () => void;
   applySession: (session: SessionEstablishedResponse) => void;
   clearSession: () => void;
   clearError: () => void;
 }
+
+const EMPTY_CHECKOUT_RETURN: CheckoutReturnState = {
+  paymentStatus: null,
+  requestId: null,
+  path: null,
+  detectedAt: null,
+};
 
 function readErrorMessage(error: unknown, fallback: string): string {
   if (typeof error === 'object' && error !== null && 'response' in error) {
@@ -35,7 +55,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   credits: 0,
   creditsExpiry: null,
-  isPaidUser: null,
+  checkoutReturn: EMPTY_CHECKOUT_RETURN,
   isLoading: false,
   error: null,
 
@@ -94,11 +114,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   fetchCredits: async () => {
     set({ error: null });
     try {
-      const { credits, creditsExpiry, isPaidUser } = await usersService.getCredits();
+      const { credits, creditsExpiry } = await usersService.getCredits();
       set({
         credits,
         creditsExpiry: creditsExpiry ?? null,
-        isPaidUser: typeof isPaidUser === 'boolean' ? isPaidUser : null,
       });
     } catch (error: unknown) {
       logger.error('Failed to fetch user credits', error);
@@ -106,21 +125,41 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
+  setCheckoutReturn: ({ paymentStatus, requestId, path }) => {
+    set({
+      checkoutReturn: {
+        paymentStatus,
+        requestId: requestId ?? null,
+        path: path ?? null,
+        detectedAt: paymentStatus ? new Date().toISOString() : null,
+      },
+    });
+  },
+
+  clearCheckoutReturn: () => {
+    set({ checkoutReturn: EMPTY_CHECKOUT_RETURN });
+  },
+
   applySession: (session: SessionEstablishedResponse) => {
-    logger.log('Sessão aplicada', { userId: session.user?.id });
+    logger.log('Sessao aplicada', { userId: session.user?.id });
     set({
       user: session.user,
       credits: session.credits,
       creditsExpiry: session.creditsExpiry ?? null,
-      isPaidUser: typeof session.isPaidUser === 'boolean' ? session.isPaidUser : null,
       error: null,
     });
   },
 
   clearSession: () => {
-    logger.log('Sessão limpa');
-    set({ user: null, credits: 0, creditsExpiry: null, isPaidUser: null, error: null });
+    logger.log('Sessao limpa');
+    set({
+      user: null,
+      credits: 0,
+      creditsExpiry: null,
+      checkoutReturn: EMPTY_CHECKOUT_RETURN,
+      error: null,
+    });
   },
-  
+
   clearError: () => set({ error: null }),
 }));

@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useMemo, useState } from 'react';
 import ProcessLogAnimation from '@/components/curriculos/ProcessLogAnimation';
 import { CurriculosFlowState } from '@/store/curriculosFlowStore';
 import { motion } from 'framer-motion';
@@ -11,6 +12,23 @@ interface GeneratingStateProps {
 }
 
 type AnimationState = 'ANALYZING' | 'GENERATING' | 'RENDERING' | 'ERROR' | 'SUCCESS';
+
+const GENERATING_MICRO_COPY = [
+  'Lendo descricao da vaga...',
+  'Extraindo palavras-chave para ATS...',
+  'Alinhando experiencias com os requisitos...',
+  'Ajustando formatacao para ATS...',
+] as const;
+
+const ANALYZING_MICRO_COPY = [
+  'Conferindo dados enviados...',
+  'Validando estrutura do curriculo base...',
+] as const;
+
+const RENDERING_MICRO_COPY = [
+  'Montando a versao final para revisao...',
+  'Preparando preview em alta fidelidade...',
+] as const;
 
 export function GeneratingState({ fsmState, onCancel }: GeneratingStateProps) {
   // Mapeamento seguro para os estados da animacao
@@ -24,27 +42,38 @@ export function GeneratingState({ fsmState, onCancel }: GeneratingStateProps) {
     }
   };
 
+  const contextualLabel =
+    fsmState === 'ANALYZING'
+      ? 'Analisando dados'
+      : fsmState === 'RENDERING'
+        ? 'Finalizando'
+        : 'Otimizando currículo';
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="flex min-h-[70vh] flex-col items-center justify-center py-10"
+      className="flex min-h-[60vh] flex-col items-center justify-center py-12"
     >
-      <div className="mb-8 text-center space-y-2">
-        <h2 className="text-2xl font-black tracking-tight text-foreground uppercase italic">Otimizando sua Carreira</h2>
-        <p className="text-sm text-muted-foreground uppercase tracking-widest font-medium">Nossa IA esta trabalhando na sua aprovacao</p>
-        <p className="text-xs text-muted-foreground/80">A geracao do curriculo dura em media 30 segundos.</p>
+      <div className="mb-10 text-center space-y-2">
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand/80">
+          {contextualLabel}
+        </p>
+        <h2 className="text-xl font-medium tracking-tight text-foreground">
+          Sua nova versão está sendo preparada
+        </h2>
       </div>
 
-      <ProcessLogAnimation state={getAnimationState()} />
+      <div className="w-full max-w-sm">
+        <ProcessLogAnimation state={getAnimationState()} />
+      </div>
 
-      <div className="mt-12 flex flex-col items-center gap-2">
+      <div className="mt-12 flex flex-col items-center gap-6">
         {onCancel ? (
-          <Button variant="outline" size="sm" onClick={onCancel}>
-            Cancelar geracao
+          <Button variant="ghost" size="sm" onClick={onCancel} className="text-xs text-muted-foreground hover:text-foreground">
+            Cancelar processo
           </Button>
         ) : null}
-        <p className="text-[10px] font-bold uppercase tracking-[0.3em] text-muted-foreground/50">Powered by Applin Intelligence</p>
       </div>
     </motion.div>
   );
