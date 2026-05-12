@@ -23,15 +23,15 @@ export default function BeforeAfterComparison() {
               ANTES - Genérico
             </div>
             <ul className="space-y-6">
-              <li className="text-sm leading-relaxed text-muted-foreground italic md:text-base">
+              <li className="text-sm leading-relaxed text-foreground/80 md:text-base">
                 &quot;Responsável por gerenciar campanhas digitais e criação de
                 relatórios de marketing.&quot;
               </li>
-              <li className="text-sm leading-relaxed text-muted-foreground italic md:text-base">
+              <li className="text-sm leading-relaxed text-foreground/80 md:text-base">
                 &quot;Apoio ao time comercial no fechamento de novos negócios e
                 prospecção.&quot;
               </li>
-              <li className="text-sm leading-relaxed text-muted-foreground italic md:text-base">
+              <li className="text-sm leading-relaxed text-foreground/80 md:text-base">
                 &quot;Execução de tarefas administrativas do departamento.&quot;
               </li>
             </ul>
@@ -43,15 +43,15 @@ export default function BeforeAfterComparison() {
                 DEPOIS - Adaptado para a vaga
               </div>
               <ul className="space-y-6">
-                <li className="text-sm font-medium leading-relaxed text-foreground md:text-base">
+                <li className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
                   &quot;Liderou campanhas digitais focadas em ROI, otimizando
                   investimentos em busca das metas de conversão da vaga.&quot;
                 </li>
-                <li className="text-sm font-medium leading-relaxed text-foreground md:text-base">
+                <li className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
                   &quot;Atuou em parceria direta com o time comercial,
                   estruturando dados para acelerar o ciclo de vendas.&quot;
                 </li>
-                <li className="text-sm font-medium leading-relaxed text-foreground md:text-base">
+                <li className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
                   &quot;Monitorou KPIs críticos de marketing e vendas para
                   identificar oportunidades reais de crescimento.&quot;
                 </li>

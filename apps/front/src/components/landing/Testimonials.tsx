@@ -107,16 +107,12 @@ const testimonials: Testimonial[] = [
 function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
   return (
     <article className="group relative flex h-[280px] w-[320px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-border/50 bg-card/50 p-6 shadow-sm transition-all hover:border-primary/30 hover:bg-card hover:shadow-md sm:w-[380px]">
-      <div className="absolute right-4 top-4 text-primary/10 transition-colors group-hover:text-primary/20">
-        <Quote className="h-12 w-12 rotate-180" />
-      </div>
-      
       <div className="relative z-10">
         <div className="mb-4 flex gap-1" aria-label="Avaliação de 5 estrelas">
           {Array.from({ length: 5 }).map((_, index) => (
             <Star
               key={index}
-              className="h-4 w-4 fill-primary text-primary"
+              className="h-4 w-4 fill-amber-400/70 text-amber-400/70"
               aria-hidden="true"
             />
           ))}
@@ -128,14 +124,14 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
       </div>
 
       <div className="relative z-10 mt-6 flex items-center gap-3 border-t border-border/50 pt-5">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary/20 to-primary/5 text-sm font-bold text-primary ring-1 ring-primary/20">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted/80 text-sm font-bold text-foreground ring-1 ring-border shadow-sm">
           {testimonial.initials}
         </div>
         <div className="min-w-0">
           <h3 className="text-sm font-bold text-foreground">
             {testimonial.name}
           </h3>
-          <p className="truncate text-xs font-medium text-primary">
+          <p className="truncate text-xs font-medium text-foreground/80">
             {testimonial.role}
           </p>
           <p className="truncate text-xs text-muted-foreground">
@@ -228,15 +224,13 @@ function TestimonialMarquee({
 
 export default function TestimonialsSection() {
   const shouldReduceMotion = useReducedMotion();
-  const firstRow = testimonials.slice(0, 6);
-  const secondRow = testimonials.slice(6);
 
   return (
     <section id="depoimentos" className="py-20 md:py-32 bg-slate-50/50 dark:bg-slate-900/10">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-16 max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-            Quem usa, <span className="text-primary">recomenda</span>
+            Quem usa, recomenda
           </h2>
         </div>
 
@@ -250,11 +244,10 @@ export default function TestimonialsSection() {
             ))}
           </div>
         ) : (
-          <div className="relative -mx-4 space-y-8 overflow-hidden px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+          <div className="relative -mx-4 overflow-hidden px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
             <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-background to-transparent md:w-40" />
             <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-background to-transparent md:w-40" />
-            <TestimonialMarquee items={firstRow} speed={30} />
-            <TestimonialMarquee items={secondRow} reverse speed={25} />
+            <TestimonialMarquee items={testimonials} speed={30} />
           </div>
         )}
       </div>
