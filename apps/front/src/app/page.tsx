@@ -7,6 +7,7 @@ import ComoFuncionaSection from '@/components/landing/ComoFuncionaSection';
 import CtaFinalSection from '@/components/landing/CtaFinalSection';
 import FaqSection from '@/components/landing/FaqSection';
 import HeroSection from '@/components/landing/HeroSection';
+import SocialProofBar from '@/components/landing/SocialProofBar';
 import BeforeAfterComparison from '@/components/landing/BeforeAfterComparison';
 import PrecosSection from '@/components/landing/PrecosSection';
 import TestimonialsSection from '@/components/landing/Testimonials';
@@ -51,6 +52,7 @@ export default function LandingPage() {
 
       <main>
         <HeroSection variant={variants.heroVariant} flowVariant={variants.flowVariant} />
+        <SocialProofBar />
         {variants.flowVariant === 'B' ? (
           <>
             <BeforeAfterComparison />
