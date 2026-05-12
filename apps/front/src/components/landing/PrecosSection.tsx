@@ -32,6 +32,10 @@ function getPlanDescription(credits: number): string {
   return "Pacote para candidaturas direcionadas.";
 }
 
+function formatPriceDisplay(value: number): string {
+  return formatCurrency(value).replace(",00", "");
+}
+
 export default function PrecosSection() {
   const { offers, isLoading, error } = useBillingCatalog();
   const sortedOffers = [...offers].sort((a, b) => a.credits - b.credits);
@@ -50,11 +54,13 @@ export default function PrecosSection() {
           <h2 className="mb-5 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
             Escolha quantos currículos quer adaptar
           </h2>
-          <p className="text-lg text-muted-foreground">
-            Cada crédito gera 1 currículo otimizado para uma vaga específica. Você pode revisar, editar e baixar em PDF.
-          </p>
+          {/* <p className="text-lg text-muted-foreground">
+            Pare de enviar o mesmo currículo para vagas diferentes. Cada crédito transforma seu currículo em uma versão
+            mais alinhada com a oportunidade, pronta para revisar, editar e baixar em PDF.
+          </p> */}
           <p className="mt-3 text-sm text-muted-foreground">
-            Créditos pagos são válidos por 30 dias. Cada nova compra renova a validade dos créditos ativos por mais 30 dias.
+           Pare de enviar o mesmo currículo para vagas diferentes. Cada crédito transforma seu currículo em uma versão
+            mais alinhada com a oportunidade, pronta para revisar, editar e baixar em PDF.
           </p>
         </div>
 
@@ -83,7 +89,7 @@ export default function PrecosSection() {
                 <motion.article
                   key={offer.id}
                   variants={itemVariants}
-                  className={`relative flex min-h-[440px] flex-col rounded-2xl border p-7 ${isPopular ? "border-primary/35 bg-card ring-1 ring-primary/30" : "border-border/70 bg-card/80"}`}
+                  className={`relative flex min-h-[560px] flex-col rounded-2xl border p-9 md:min-h-[590px] md:p-10 ${isPopular ? "border-primary/35 bg-card ring-1 ring-primary/30" : "border-border/70 bg-card/80"}`}
                 >
                   {isPopular ? (
                     <div className="absolute left-0 right-0 top-0 flex -translate-y-1/2 justify-center">
@@ -93,45 +99,45 @@ export default function PrecosSection() {
                     </div>
                   ) : null}
 
-                  <div className="mb-6">
+                  <div className="mb-10">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
                       {offer.title}
                     </p>
-                    <h3 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">
+                    <h3 className="mt-3 text-2xl font-semibold tracking-tight text-foreground">
                       {offer.credits} {offer.credits === 1 ? "currículo adaptado" : "currículos adaptados"}
                     </h3>
-                    <p className="mt-2 text-sm text-muted-foreground">{getPlanDescription(offer.credits)}</p>
-                    <p className="mt-4 text-xs font-semibold uppercase tracking-[0.05em] text-primary">
+                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{getPlanDescription(offer.credits)}</p>
+                    <p className="mt-5 text-xs font-semibold uppercase tracking-[0.05em] text-primary">
                       Preço beta
                     </p>
-                    <p className="mt-1 text-4xl font-black tracking-tight text-foreground">
-                      {formatCurrency(offer.price)}
+                    <p className="mt-2 text-4xl font-black tracking-tight text-foreground">
+                      {formatPriceDisplay(offer.price)}
                     </p>
                     {regularPrice ? (
-                      <p className="mt-1 text-xs text-muted-foreground">
+                      <p className="mt-2 text-xs text-muted-foreground">
                         Preço regular previsto: {regularPrice}
                       </p>
                     ) : null}
                   </div>
 
-                  <ul className="mb-8 flex-1 space-y-3.5">
+                  <ul className="mb-12 flex-1 space-y-5">
                     <li className="flex items-start gap-3">
                       <CheckCircle className="mt-[1px] h-[18px] w-[18px] shrink-0 text-primary" />
                       <span className="text-sm text-muted-foreground">
-                        {offer.credits} {offer.credits === 1 ? "currículo para uma vaga" : "currículos para vagas diferentes"}
+                        {offer.credits} {offer.credits === 1 ? "currículo focado na vaga certa" : "currículos focados em vagas certas"}
                       </span>
                     </li>
                     <li className="flex items-start gap-3">
                       <CheckCircle className="mt-[1px] h-[18px] w-[18px] shrink-0 text-primary" />
-                      <span className="text-sm text-muted-foreground">Revisão e edição antes do download</span>
+                      <span className="text-sm text-muted-foreground">Controle total antes de enviar</span>
                     </li>
                     <li className="flex items-start gap-3">
                       <CheckCircle className="mt-[1px] h-[18px] w-[18px] shrink-0 text-primary" />
-                      <span className="text-sm text-muted-foreground">Download em PDF incluído</span>
+                      <span className="text-sm text-muted-foreground">PDF pronto para candidatura</span>
                     </li>
                     <li className="flex items-start gap-3">
                       <CheckCircle className="mt-[1px] h-[18px] w-[18px] shrink-0 text-primary" />
-                      <span className="text-sm text-muted-foreground">Validade de 30 dias para créditos pagos</span>
+                      <span className="text-sm text-muted-foreground">30 dias para usar sem pressa</span>
                     </li>
                   </ul>
 

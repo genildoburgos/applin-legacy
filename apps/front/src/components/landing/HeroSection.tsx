@@ -32,8 +32,8 @@ export default function HeroSection({ variant, flowVariant }: HeroSectionProps) 
     <section className="relative overflow-hidden pb-20 pt-28 md:pb-28 md:pt-36">
       <div className="pointer-events-none absolute inset-0 hero-grid opacity-20" />
       <div className="container relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-14 lg:grid-cols-[1fr_1.08fr]">
-          <div className="text-center lg:text-left">
+        <div className="grid items-center gap-14">
+          <div className="mx-auto max-w-4xl text-center">
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border/90 bg-surface/70 px-3 py-1 text-xs font-semibold text-muted-foreground backdrop-blur">
               <Sparkles size={15} className="text-primary" />
               <span>Beta gratuito por tempo limitado</span>
@@ -41,11 +41,11 @@ export default function HeroSection({ variant, flowVariant }: HeroSectionProps) 
             <h1 className="mb-6 text-4xl font-semibold tracking-tight text-foreground sm:text-6xl lg:text-7xl lg:leading-[1.02]">
               {headline}
             </h1>
-            <p className="mb-10 max-w-xl text-base text-muted-foreground sm:text-lg md:text-xl lg:mx-0">
+            <p className="mx-auto mb-10 max-w-2xl text-base text-muted-foreground sm:text-lg md:text-xl">
               Envie seu currículo atual, cole a descrição da vaga e receba uma
               versão moderna, editável e otimizada para ATS.
             </p>
-            <div className="flex flex-col items-center gap-4 sm:flex-row lg:items-start">
+            <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Button
                 asChild
                 size="lg"
@@ -69,7 +69,7 @@ export default function HeroSection({ variant, flowVariant }: HeroSectionProps) 
               </Button>
             </div>
           </div>
-          <div className="relative mx-auto w-full max-w-2xl lg:max-w-none">
+          {/* <div className="relative mx-auto w-full max-w-2xl lg:max-w-none">
             <div className="bg-card border border-border shadow-sm relative rounded-[2rem] p-4 sm:p-6">
               <div className="mb-4 flex items-center justify-between rounded-xl border border-border/80 bg-elevated/45 px-4 py-3">
                 <div>
@@ -142,7 +142,7 @@ export default function HeroSection({ variant, flowVariant }: HeroSectionProps) 
                 </p>
               </div>
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
     </section>

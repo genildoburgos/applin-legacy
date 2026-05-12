@@ -67,10 +67,10 @@ export default function LandingPage() {
           </>
         )}
         <BeforeAfterComparison />
-        <ImprovementsSection />
+        {/* <ImprovementsSection /> */}
         <AtsEducationSection />
         <ManualVsApplinSection />
-        <ModelosSection />
+        {/* <ModelosSection /> */}
         <PrecosSection />
         <FaqSection />
         <CtaFinalSection />
