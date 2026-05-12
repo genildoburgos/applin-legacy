@@ -31,7 +31,7 @@ export default function RootHeader() {
             <header className="fixed top-0 z-50 w-full bg-background/72 backdrop-blur-xl">
                 <div className="container mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
                     <Link href="/" className="group flex items-center gap-2" aria-label="Página inicial Applin">
-                        <Logo variant="applin" className="h-10 w-32 text-foreground transition-opacity group-hover:opacity-90" />
+                        <Logo variant="curriculos" className="h-10 w-48 text-foreground transition-opacity group-hover:opacity-90" />
                     </Link>
 
                     <nav className="hidden items-center gap-8 md:flex" aria-label="Navegação principal">

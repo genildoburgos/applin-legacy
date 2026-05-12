@@ -27,6 +27,7 @@ interface GuidedHeroFormProps {
   onFileChange: (file: File | null) => void;
   onSubmit: () => void;
   isFlat?: boolean;
+  widthVariant?: 'default' | 'wide';
 }
 
 export default function GuidedHeroForm({
@@ -43,6 +44,7 @@ export default function GuidedHeroForm({
   onFileChange,
   onSubmit,
   isFlat = false,
+  widthVariant = 'default',
 }: GuidedHeroFormProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [jobMode] = useState<'link' | 'text'>('text');
@@ -93,9 +95,13 @@ export default function GuidedHeroForm({
     onFileChange(file);
   };
 
+  const maxWidthClass = widthVariant === 'wide' ? 'max-w-[980px]' : 'max-w-[600px]';
   const containerClasses = isFlat
-    ? "w-full"
-    : "mx-auto w-full max-w-[600px] rounded-2xl border border-border bg-surface/40 p-6 md:p-10 shadow-2xl backdrop-blur-sm";
+    ? 'w-full'
+    : cn(
+        'mx-auto w-full rounded-2xl border border-border bg-surface/40 p-6 shadow-2xl backdrop-blur-sm md:p-10',
+        maxWidthClass
+      );
 
   return (
     <div className={containerClasses}>

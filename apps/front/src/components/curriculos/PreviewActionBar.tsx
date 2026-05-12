@@ -77,13 +77,13 @@ export default function PreviewActionBar({
           <select
             value={safeSelectedTemplate}
             onChange={(event) => void handleTemplateSelect(event.target.value)}
-            className="h-8 rounded-md border border-border bg-white/5 px-3 text-xs font-semibold text-foreground outline-none transition-colors focus:border-brand/40 focus:ring-1 focus:ring-brand/20"
+            className="h-8 rounded-md border border-border/80 bg-background px-3 text-xs font-semibold text-foreground outline-none transition-colors focus:border-brand/40 focus:ring-1 focus:ring-brand/20 dark:bg-elevated"
           >
-            <option value="harvard">Harvard</option>
-            <option value="minimalist">Minimalist</option>
-            <option value="professional">Professional</option>
-            <option value="linkedin">LinkedIn</option>
-            <option value="modern">Modern</option>
+            <option value="harvard" className="bg-background text-foreground dark:bg-elevated dark:text-foreground">Harvard</option>
+            <option value="minimalist" className="bg-background text-foreground dark:bg-elevated dark:text-foreground">Minimalist</option>
+            <option value="professional" className="bg-background text-foreground dark:bg-elevated dark:text-foreground">Professional</option>
+            <option value="linkedin" className="bg-background text-foreground dark:bg-elevated dark:text-foreground">LinkedIn</option>
+            <option value="modern" className="bg-background text-foreground dark:bg-elevated dark:text-foreground">Modern</option>
           </select>
         </div>
 

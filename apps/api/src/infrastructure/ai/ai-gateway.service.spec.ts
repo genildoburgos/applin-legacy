@@ -33,7 +33,7 @@ describe('AiGatewayService', () => {
     delete process.env.AI_MAX_LATENCY_MS;
   });
 
-  it('should fallback to next model on the same key before rotating key', async () => {
+  it('should fallback to next key on the same model before rotating model', async () => {
     process.env.GEMINI_API_KEYS = 'key1,key2';
     process.env.AI_MODEL_PRIMARY = 'primary';
     process.env.AI_MODEL_MEDIUM = 'medium';
@@ -56,10 +56,11 @@ describe('AiGatewayService', () => {
     const result = await service.generateJsonFromPrompt('sys', 'user', { operation: 'optimize' });
 
     expect(result.parsed).toEqual({ success: true, model: 'medium' });
-    expect(primaryModel.generateContent).toHaveBeenCalledTimes(1);
+    expect(primaryModel.generateContent).toHaveBeenCalledTimes(2);
     expect(mediumModel.generateContent).toHaveBeenCalledTimes(1);
-    // key2 should not be used because key1 succeeded in model fallback.
-    expect((GoogleGenerativeAI as unknown as jest.Mock).mock.calls).not.toContainEqual(['key2']);
+    expect((GoogleGenerativeAI as unknown as jest.Mock).mock.calls).toEqual(
+      expect.arrayContaining([['key1'], ['key2']])
+    );
   });
 
   it('should rotate to next key on 403 forbidden', async () => {

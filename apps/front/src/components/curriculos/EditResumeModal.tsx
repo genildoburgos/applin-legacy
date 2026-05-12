@@ -19,7 +19,7 @@ import ProjectsTab from './edit-tabs/ProjectsTab';
 import LanguagesTab from './edit-tabs/LanguagesTab';
 import CertificationsTab from './edit-tabs/CertificationsTab';
 import { User, FileText, Briefcase, GraduationCap, Code, FolderGit2, Languages, Award, Save, X, type LucideIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import ResumeEditorTabs from './ResumeEditorTabs';
 
 interface EditResumeModalProps {
   isOpen: boolean;
@@ -33,12 +33,12 @@ type TabType = 'personal' | 'summary' | 'experience' | 'education' | 'skills' | 
 const TABS: { id: TabType; label: string; icon: LucideIcon }[] = [
   { id: 'personal', label: 'Pessoal', icon: User },
   { id: 'summary', label: 'Resumo', icon: FileText },
-  { id: 'experience', label: 'Experiência', icon: Briefcase },
-  { id: 'education', label: 'Formação', icon: GraduationCap },
-  { id: 'skills', label: 'Competências', icon: Code },
+  { id: 'experience', label: 'Experiencia', icon: Briefcase },
+  { id: 'education', label: 'Formacao', icon: GraduationCap },
+  { id: 'skills', label: 'Competencias', icon: Code },
   { id: 'projects', label: 'Projetos', icon: FolderGit2 },
   { id: 'languages', label: 'Idiomas', icon: Languages },
-  { id: 'certifications', label: 'Certificações', icon: Award },
+  { id: 'certifications', label: 'Certificacoes', icon: Award },
 ];
 
 export default function EditResumeModal({
@@ -72,9 +72,32 @@ export default function EditResumeModal({
   };
 
   const handleDismissAttempt = () => {
-    const confirmed = window.confirm('Deseja sair do editor sem salvar as alterações?');
+    const confirmed = window.confirm('Deseja sair do editor sem salvar as alteracoes?');
     if (confirmed) {
       onClose();
+    }
+  };
+
+  const renderActiveTab = () => {
+    switch (activeTab) {
+      case 'personal':
+        return <PersonalTab data={formData} onChange={handleUpdate} />;
+      case 'summary':
+        return <SummaryTab data={formData} onChange={handleUpdate} />;
+      case 'experience':
+        return <ExperienceTab data={formData} onChange={handleUpdate} />;
+      case 'education':
+        return <EducationTab data={formData} onChange={handleUpdate} />;
+      case 'skills':
+        return <SkillsTab data={formData} onChange={handleUpdate} />;
+      case 'projects':
+        return <ProjectsTab data={formData} onChange={handleUpdate} />;
+      case 'languages':
+        return <LanguagesTab data={formData} onChange={handleUpdate} />;
+      case 'certifications':
+        return <CertificationsTab data={formData} onChange={handleUpdate} />;
+      default:
+        return <PersonalTab data={formData} onChange={handleUpdate} />;
     }
   };
 
@@ -96,7 +119,7 @@ export default function EditResumeModal({
           <div className="flex items-center justify-between gap-4">
             <DialogTitle className="text-xl font-bold uppercase tracking-tight flex items-center gap-2">
               <div className="h-8 w-1 bg-brand rounded-full" />
-              Editor de Currículo
+              Editor de Curriculo
             </DialogTitle>
             <div className="flex items-center gap-2">
               <Button variant="outline" size="sm" onClick={onClose} className="flex items-center gap-2">
@@ -111,57 +134,32 @@ export default function EditResumeModal({
           </div>
         </DialogHeader>
 
-        <div className="flex min-h-0 flex-1 overflow-hidden">
-          {/* Sidebar Tabs */}
-          <div className="w-64 shrink-0 overflow-y-auto border-r border-border bg-muted/10 px-4 py-5">
-            <div className="flex flex-col gap-2">
-            {TABS.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={cn(
-                    "flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium transition-all",
-                    isActive
-                      ? "bg-brand/10 text-brand ring-1 ring-brand/20 shadow-sm"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  )}
-                >
-                  <Icon className={cn("h-4 w-4 shrink-0", isActive ? "text-brand" : "text-muted-foreground")} />
-                  <span className="truncate">{tab.label}</span>
-                </button>
-              );
-            })}
-            </div>
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div className="border-b border-border/70 bg-muted/10 px-4 py-3 dark:bg-muted/20">
+            <ResumeEditorTabs
+              sections={TABS}
+              activeSection={activeTab}
+              onSectionChange={setActiveTab}
+            />
           </div>
 
-          {/* Tab Content */}
           <div className="min-w-0 flex-1 overflow-y-auto bg-background">
-            <div className="mx-auto w-full max-w-4xl px-7 py-8">
-              {activeTab === 'personal' && <PersonalTab data={formData} onChange={handleUpdate} />}
-              {activeTab === 'summary' && <SummaryTab data={formData} onChange={handleUpdate} />}
-              {activeTab === 'experience' && <ExperienceTab data={formData} onChange={handleUpdate} />}
-              {activeTab === 'education' && <EducationTab data={formData} onChange={handleUpdate} />}
-              {activeTab === 'skills' && <SkillsTab data={formData} onChange={handleUpdate} />}
-              {activeTab === 'projects' && <ProjectsTab data={formData} onChange={handleUpdate} />}
-              {activeTab === 'languages' && <LanguagesTab data={formData} onChange={handleUpdate} />}
-              {activeTab === 'certifications' && <CertificationsTab data={formData} onChange={handleUpdate} />}
+            <div className="mx-auto w-full max-w-4xl px-7 py-8" role="tabpanel">
+              {renderActiveTab()}
             </div>
           </div>
         </div>
 
         <DialogFooter className="mx-0 mb-0 mt-auto flex items-center justify-end gap-3 rounded-none border-t border-border bg-muted/20 px-6 py-3 sm:flex-row">
           <p className="text-xs text-muted-foreground sm:mr-auto text-left">
-            Suas alterações serão refletidas no preview ao salvar.
+            Suas alteracoes serao refletidas no preview ao salvar.
           </p>
           <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
             <Button variant="ghost" size="sm" onClick={onClose} className="w-full sm:w-auto">
               Cancelar
             </Button>
             <Button variant="brand" size="sm" onClick={handleSave} className="w-full sm:w-auto">
-              Confirmar Edição
+              Confirmar Edicao
             </Button>
           </div>
         </DialogFooter>
