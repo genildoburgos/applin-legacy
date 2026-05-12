@@ -66,7 +66,7 @@ export function AppHeader() {
       <header className="sticky top-0 z-30 bg-background/72 px-3 py-3 backdrop-blur-xl sm:px-4">
         <div className="mx-auto flex w-full max-w-[1700px] items-center justify-between gap-3">
           <Link href="/app/resumes" className="inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground" aria-label="Voltar para curriculos">
-            <Logo className="h-7 w-auto opacity-90" />
+            <Logo variant="curriculos" className="h-7 w-auto opacity-90" />
             <div className="mx-1 h-4 w-px bg-border" />
             <span className="text-xs font-medium uppercase tracking-[0.05em] opacity-70">Editor</span>
           </Link>
@@ -89,7 +89,7 @@ export function AppHeader() {
     <header className="sticky top-0 z-30 bg-background/72 px-4 py-4 backdrop-blur-xl sm:px-6">
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4">
         <Link href="/app/resumes" className="inline-flex items-center transition-opacity hover:opacity-80" aria-label="Ir para curriculos">
-          <Logo className="h-7 w-auto sm:h-8" />
+          <Logo variant="curriculos" className="h-7 w-auto sm:h-8" />
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-2.5">
