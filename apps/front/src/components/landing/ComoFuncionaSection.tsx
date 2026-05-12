@@ -1,26 +1,29 @@
 "use client";
 import { motion, Variants } from "framer-motion";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 const steps = [
   {
     number: "01",
     title: "Envie seu currículo atual",
-    description: "Use o currículo que você já tem em PDF, DOCX ou texto.",
+    description: "Use o arquivo que você já tem.",
   },
   {
     number: "02",
     title: "Cole a descrição da vaga",
-    description: "O Applin analisa o que a empresa está buscando.",
+    description: "O Applin entende o que a empresa está procurando.",
   },
   {
     number: "03",
     title: "Receba uma versão adaptada",
-    description: "Revise, edite e baixe seu currículo em PDF.",
+    description: "Revise, edite e baixe em PDF.",
   },
   {
     number: "04",
-    title: "Adapte mais vagas",
-    description: "Gostou do resultado? Compre créditos e gere novas versões.",
+    title: "Candidate-se com mais confiança",
+    description: "Use uma versão mais alinhada à oportunidade.",
   },
 ];
 
@@ -43,7 +46,7 @@ export default function ComoFuncionaSection() {
           </h2>
         </div>
         <motion.div
-          className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"
+          className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-12 md:mb-16"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -70,6 +73,21 @@ export default function ComoFuncionaSection() {
               </motion.div>
             );
           })}
+        </motion.div>
+
+        <motion.div
+          className="flex justify-center"
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.4, delay: 0.4, ease: "easeOut" }}
+        >
+          <Button asChild size="lg" className="h-12 px-8 text-base font-semibold group">
+            <Link href="/cadastro">
+              Gerar meu currículo grátis
+              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </Button>
         </motion.div>
       </div>
     </section>
