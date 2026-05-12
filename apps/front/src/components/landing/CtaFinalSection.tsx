@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { LogoIcon } from "@/components/brand/Logo";
+
 export default function CtaFinalSection() {
   return (
     <section className="px-4 py-24 sm:px-6 lg:px-8">
@@ -27,15 +28,14 @@ export default function CtaFinalSection() {
             </div>
             <div className="max-w-xl grow">
               <h2 className="mb-4 text-3xl font-semibold leading-tight tracking-tight text-foreground md:text-4xl">
-                Seu currículo já pode sair adaptado para a próxima vaga.
+                Seu currículo já pode sair adaptado para a próxima vaga
               </h2>
               <p className="mb-4 text-lg font-medium text-muted-foreground md:text-xl">
                 Use o currículo que você já tem, cole a vaga desejada e gere uma
-                versão mais clara, organizada e alinhada à oportunidade.
+                versão mais clara, organizada e pronta para baixar em PDF.
               </p>
               <p className="text-sm text-muted-foreground/85">
-                Beta gratuito: gere 1 currículo grátis, revise, edite e baixe
-                em PDF (válido por 7 dias).
+                1 currículo grátis por conta. Sem assinatura obrigatória.
               </p>
             </div>
             <div className="w-full shrink-0 md:w-auto">

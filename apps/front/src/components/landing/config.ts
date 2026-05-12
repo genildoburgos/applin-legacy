@@ -17,41 +17,36 @@ export const faqQuestions: FAQItem[] = [
   {
     question: "Como funcionam os créditos?",
     answer:
-      "Cada crédito gera 1 currículo adaptado para uma vaga específica. Na interface principal, mostramos como currículos adaptados para facilitar o entendimento.",
-  },
-  {
-    question: "Qual é a validade dos créditos pagos?",
-    answer:
-      "Créditos pagos são válidos por 30 dias. Cada nova compra renova a validade dos créditos ativos por mais 30 dias.",
-  },
-  {
-    question: "O Applin garante que vou conseguir entrevista?",
-    answer:
-      "Não. O Applin ajuda a adaptar seu currículo para cada vaga, mas a decisão depende da empresa, da concorrência e da compatibilidade do seu perfil.",
-  },
-  {
-    question: "O Applin inventa experiências no meu currículo?",
-    answer:
-      "Não. Ele usa as informações reais do seu currículo e ajuda a apresentá-las de forma mais clara, objetiva e direcionada.",
-  },
-  {
-    question: "O que é ATS?",
-    answer:
-      "ATS é um sistema usado por empresas para organizar e filtrar candidaturas. Ele pode analisar palavras-chave, experiências e estrutura do currículo.",
-  },
-  {
-    question: "Posso editar o currículo antes de baixar?",
-    answer:
-      "Sim. Você pode revisar e editar o currículo antes de baixar em PDF.",
-  },
-  {
-    question: "Posso usar o mesmo currículo para várias vagas?",
-    answer:
-      "Pode, mas o ideal é adaptar uma versão para cada vaga importante. Cada descrição pode ter requisitos e termos diferentes.",
+      "Cada crédito gera 1 currículo adaptado para uma vaga específica.",
   },
   {
     question: "O pagamento é assinatura?",
     answer:
-      "Não neste momento. O Applin trabalha com pacotes de currículos adaptados, sem assinatura recorrente.",
+      "Não. O Applin trabalha com pacotes de currículos, sem assinatura recorrente.",
+  },
+  {
+    question: "Posso editar o currículo antes de baixar?",
+    answer:
+      "Sim. Você pode revisar e editar o currículo gerado antes de fazer o download em PDF.",
+  },
+  {
+    question: "O Applin garante que vou conseguir entrevista?",
+    answer:
+      "Não. O Applin ajuda a adaptar seu currículo para cada vaga para aumentar suas chances, mas a decisão final depende da empresa.",
+  },
+  {
+    question: "O Applin inventa experiências no meu currículo?",
+    answer:
+      "Não. Ele usa apenas as informações reais do seu currículo original e as reescreve de forma mais clara, objetiva e direcionada à vaga.",
+  },
+  {
+    question: "O que é ATS?",
+    answer:
+      "ATS é um sistema usado por empresas para organizar e filtrar candidaturas. Ele analisa palavras-chave, experiências e a estrutura do currículo.",
+  },
+  {
+    question: "Meus dados ficam seguros?",
+    answer:
+      "Sim. Seus dados são usados exclusivamente para gerar e armazenar os seus currículos, de acordo com nossa política de privacidade, e não são vendidos a terceiros.",
   },
 ];

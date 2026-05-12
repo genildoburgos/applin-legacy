@@ -3,17 +3,14 @@
 import { useEffect, useState } from 'react';
 import RootHeader from '@/components/layout/RootHeader';
 import Footer from '@/components/layout/Footer';
-import AtsEducationSection from '@/components/landing/AtsEducationSection';
-import BeforeAfterComparison from '@/components/landing/BeforeAfterComparison';
 import ComoFuncionaSection from '@/components/landing/ComoFuncionaSection';
 import CtaFinalSection from '@/components/landing/CtaFinalSection';
 import FaqSection from '@/components/landing/FaqSection';
 import HeroSection from '@/components/landing/HeroSection';
-import ImprovementsSection from '@/components/landing/ImprovementsSection';
-import ManualVsApplinSection from '@/components/landing/ManualVsApplinSection';
-import ModelosSection from '@/components/landing/ModelosSection';
+import SocialProofBar from '@/components/landing/SocialProofBar';
+import BeforeAfterComparison from '@/components/landing/BeforeAfterComparison';
 import PrecosSection from '@/components/landing/PrecosSection';
-import ProofOfValueSection from '@/components/landing/ProofOfValueSection';
+import TestimonialsSection from '@/components/landing/Testimonials';
 import { trackEvent } from '@/lib/analytics';
 
 const HERO_VARIANT_KEY = 'lp_hero_copy_v1';
@@ -55,23 +52,20 @@ export default function LandingPage() {
 
       <main>
         <HeroSection variant={variants.heroVariant} flowVariant={variants.flowVariant} />
+        <SocialProofBar />
         {variants.flowVariant === 'B' ? (
           <>
-            <ProofOfValueSection />
+            <BeforeAfterComparison />
             <ComoFuncionaSection />
           </>
         ) : (
           <>
             <ComoFuncionaSection />
-            <ProofOfValueSection />
+            <BeforeAfterComparison />
           </>
         )}
-        <BeforeAfterComparison />
-        {/* <ImprovementsSection /> */}
-        <AtsEducationSection />
-        <ManualVsApplinSection />
-        {/* <ModelosSection /> */}
         <PrecosSection />
+        <TestimonialsSection />
         <FaqSection />
         <CtaFinalSection />
       </main>

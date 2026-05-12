@@ -34,10 +34,7 @@ export default function HeroSection({ variant, flowVariant }: HeroSectionProps) 
       <div className="container relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid items-center gap-14">
           <div className="mx-auto max-w-4xl text-center">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border/90 bg-surface/70 px-3 py-1 text-xs font-semibold text-muted-foreground backdrop-blur">
-              <Sparkles size={15} className="text-primary" />
-              <span>Beta gratuito por tempo limitado</span>
-            </div>
+            
             <h1 className="mb-6 text-4xl font-semibold tracking-tight text-foreground sm:text-6xl lg:text-7xl lg:leading-[1.02]">
               {headline}
             </h1>
@@ -56,11 +53,6 @@ export default function HeroSection({ variant, flowVariant }: HeroSectionProps) 
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
-              <p className="pt-1 text-sm font-medium text-muted-foreground">
-                1 currículo grátis por conta, válido por 7 dias
-              </p>
-            </div>
-            <div className="mt-4">
               <Button asChild variant="outline" className="h-10 px-4 text-sm font-semibold">
                 <Link href="#como-funciona">
                   Ver como funciona

@@ -1,24 +1,29 @@
 "use client";
 import { motion, Variants } from "framer-motion";
-import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 const steps = [
   {
     number: "01",
     title: "Envie seu currículo atual",
-    description: "Use o currículo que você já tem em PDF, DOCX ou texto.",
+    description: "Use o arquivo que você já tem.",
   },
   {
     number: "02",
     title: "Cole a descrição da vaga",
-    description: "O Applin analisa o que a empresa está buscando.",
+    description: "O Applin entende o que a empresa está procurando.",
   },
   {
     number: "03",
     title: "Receba uma versão adaptada",
-    description: "Revise, edite e baixe seu currículo em PDF.",
+    description: "Revise, edite e baixe em PDF.",
+  },
+  {
+    number: "04",
+    title: "Candidate-se com mais confiança",
+    description: "Use uma versão mais alinhada à oportunidade.",
   },
 ];
 
@@ -35,20 +40,13 @@ export default function ComoFuncionaSection() {
   return (
     <section id="como-funciona" className="py-16 md:py-24">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.05em] text-text-secondary">
-            RÁPIDO E DIRETO
-          </p>
-          <h2 className="mb-4 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
+        <div className="text-center max-w-3xl mx-auto mb-12 md:mb-16">
+          <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
             Como funciona
           </h2>
-          <p className="text-lg text-muted-foreground">
-            Sem reescrever tudo do zero. Você envia, adapta e finaliza em poucos
-            passos.
-          </p>
         </div>
         <motion.div
-          className="grid gap-4 md:grid-cols-3"
+          className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-12 md:mb-16"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -59,7 +57,7 @@ export default function ComoFuncionaSection() {
               <motion.div
                 key={step.number}
                 variants={itemVariants}
-                className="relative flex w-full flex-col justify-between rounded-xl border p-6 transition-all duration-300 border-border bg-card hover:border-primary/30"
+                className="relative flex w-full flex-col justify-between rounded-lg border p-6 transition-all duration-300 border-border bg-card hover:border-primary/30"
               >
                 <div>
                   <span className="mb-4 inline-block text-3xl font-black tracking-tighter text-primary/20">
@@ -76,21 +74,21 @@ export default function ComoFuncionaSection() {
             );
           })}
         </motion.div>
-        <div className="mt-16 flex justify-center">
-          <Button
-            asChild
-            variant="brand"
-            size="lg"
-            className="h-12 px-8 text-base"
-          >
-            <Link
-              href="/cadastro"
-              className="flex items-center gap-2"
-            >
-              Gerar meu currículo grátis <ArrowRight className="h-4 w-4" />
+
+        <motion.div
+          className="flex justify-center"
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: 0.4, delay: 0.4, ease: "easeOut" }}
+        >
+          <Button asChild size="lg" className="h-12 px-8 text-base font-semibold group">
+            <Link href="/cadastro">
+              Gerar meu currículo grátis
+              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </Button>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

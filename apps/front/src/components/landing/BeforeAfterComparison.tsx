@@ -6,17 +6,10 @@ export default function BeforeAfterComparison() {
   return (
     <section className="py-16 md:py-24">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto mb-16 max-w-3xl text-center">
-          <p className="mb-3 text-xs font-semibold tracking-[0.05em] text-text-secondary uppercase">
-            Comparação
-          </p>
-          <h2 className="mb-4 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            De currículo genérico a currículo direcionado
+        <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
+          <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
+            Antes e depois
           </h2>
-          <p className="text-lg text-muted-foreground">
-            Cada vaga pede uma ênfase diferente. O Applin ajuda a reorganizar
-            seu conteúdo para ficar mais alinhado com a oportunidade.
-          </p>
         </div>
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -30,15 +23,15 @@ export default function BeforeAfterComparison() {
               ANTES - Genérico
             </div>
             <ul className="space-y-6">
-              <li className="text-sm leading-relaxed text-muted-foreground italic md:text-base">
+              <li className="text-sm leading-relaxed text-foreground/80 md:text-base">
                 &quot;Responsável por gerenciar campanhas digitais e criação de
                 relatórios de marketing.&quot;
               </li>
-              <li className="text-sm leading-relaxed text-muted-foreground italic md:text-base">
+              <li className="text-sm leading-relaxed text-foreground/80 md:text-base">
                 &quot;Apoio ao time comercial no fechamento de novos negócios e
                 prospecção.&quot;
               </li>
-              <li className="text-sm leading-relaxed text-muted-foreground italic md:text-base">
+              <li className="text-sm leading-relaxed text-foreground/80 md:text-base">
                 &quot;Execução de tarefas administrativas do departamento.&quot;
               </li>
             </ul>
@@ -50,15 +43,15 @@ export default function BeforeAfterComparison() {
                 DEPOIS - Adaptado para a vaga
               </div>
               <ul className="space-y-6">
-                <li className="text-sm font-medium leading-relaxed text-foreground md:text-base">
+                <li className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
                   &quot;Liderou campanhas digitais focadas em ROI, otimizando
                   investimentos em busca das metas de conversão da vaga.&quot;
                 </li>
-                <li className="text-sm font-medium leading-relaxed text-foreground md:text-base">
+                <li className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
                   &quot;Atuou em parceria direta com o time comercial,
                   estruturando dados para acelerar o ciclo de vendas.&quot;
                 </li>
-                <li className="text-sm font-medium leading-relaxed text-foreground md:text-base">
+                <li className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
                   &quot;Monitorou KPIs críticos de marketing e vendas para
                   identificar oportunidades reais de crescimento.&quot;
                 </li>
