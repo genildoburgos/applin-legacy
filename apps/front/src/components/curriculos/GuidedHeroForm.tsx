@@ -55,8 +55,8 @@ export default function GuidedHeroForm({
   const isStep1Complete = jobLength >= MIN_JOB_DESCRIPTION_LENGTH;
 
   const rawTextLength = rawText.trim().length;
-  const isRawTextShort = sourceMode === 'rawText' && rawTextLength > 0 && rawTextLength < 50;
-  const isStep2Complete = sourceMode === 'rawText' ? rawTextLength >= 50 : !!fileName;
+  const isRawTextShort = false;
+  const isStep2Complete = sourceMode === 'rawText' ? rawTextLength > 0 : !!fileName;
 
   const canSubmit = isStep1Complete && isStep2Complete;
 
