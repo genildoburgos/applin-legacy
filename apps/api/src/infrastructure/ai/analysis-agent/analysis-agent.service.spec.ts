@@ -106,7 +106,7 @@ describe('AnalysisAgentService', () => {
     expect(result.alignmentScore).toBe(73);
   });
 
-  it('should trim strengths array to max 5 items', async () => {
+  it('should keep strengths array length when valid items are provided', async () => {
     const sixStrengths = [
       'Ponto 1',
       'Ponto 2',
@@ -122,11 +122,11 @@ describe('AnalysisAgentService', () => {
 
     const result = await service.analyzeAlignment(validInput);
 
-    expect(result.strengths).toHaveLength(5);
-    expect(result.strengths).toEqual(sixStrengths.slice(0, 5));
+    expect(result.strengths).toHaveLength(6);
+    expect(result.strengths).toEqual(sixStrengths);
   });
 
-  it('should trim attentionPoints array to max 4 items', async () => {
+  it('should keep attentionPoints array length when valid items are provided', async () => {
     const fiveItems = ['A', 'B', 'C', 'D', 'E'];
     aiGatewayMock.generateJsonFromPrompt.mockResolvedValue({
       parsed: { ...validAiResponse, attentionPoints: fiveItems },
@@ -135,10 +135,11 @@ describe('AnalysisAgentService', () => {
 
     const result = await service.analyzeAlignment(validInput);
 
-    expect(result.attentionPoints).toHaveLength(4);
+    expect(result.attentionPoints).toHaveLength(5);
+    expect(result.attentionPoints).toEqual(fiveItems);
   });
 
-  it('should trim recommendations array to max 4 items', async () => {
+  it('should keep recommendations array length when valid items are provided', async () => {
     const fiveItems = ['R1', 'R2', 'R3', 'R4', 'R5'];
     aiGatewayMock.generateJsonFromPrompt.mockResolvedValue({
       parsed: { ...validAiResponse, recommendations: fiveItems },
@@ -147,7 +148,8 @@ describe('AnalysisAgentService', () => {
 
     const result = await service.analyzeAlignment(validInput);
 
-    expect(result.recommendations).toHaveLength(4);
+    expect(result.recommendations).toHaveLength(5);
+    expect(result.recommendations).toEqual(fiveItems);
   });
 
   it('should throw when AI returns null', async () => {
@@ -173,7 +175,7 @@ describe('AnalysisAgentService', () => {
   });
 
   it('should throw when alignmentScore is missing', async () => {
-    const { alignmentScore, ...noScore } = validAiResponse;
+    const { alignmentScore: _alignmentScore, ...noScore } = validAiResponse;
     aiGatewayMock.generateJsonFromPrompt.mockResolvedValue({
       parsed: noScore,
       rawText: '',
@@ -195,26 +197,28 @@ describe('AnalysisAgentService', () => {
     );
   });
 
-  it('should throw when strengths is not an array', async () => {
+  it('should fallback when strengths is not an array', async () => {
     aiGatewayMock.generateJsonFromPrompt.mockResolvedValue({
       parsed: { ...validAiResponse, strengths: 'not an array' },
       rawText: '',
     });
 
-    await expect(service.analyzeAlignment(validInput)).rejects.toThrow(
-      'strengths',
-    );
+    const result = await service.analyzeAlignment(validInput);
+
+    expect(result.strengths).toHaveLength(1);
+    expect(result.strengths[0]).toContain('Curr');
   });
 
-  it('should throw when strengths is an empty array', async () => {
+  it('should fallback when strengths is an empty array', async () => {
     aiGatewayMock.generateJsonFromPrompt.mockResolvedValue({
       parsed: { ...validAiResponse, strengths: [] },
       rawText: '',
     });
 
-    await expect(service.analyzeAlignment(validInput)).rejects.toThrow(
-      'strengths',
-    );
+    const result = await service.analyzeAlignment(validInput);
+
+    expect(result.strengths).toHaveLength(1);
+    expect(result.strengths[0]).toContain('Curr');
   });
 
   it('should filter out non-string and empty items from arrays', async () => {
@@ -231,7 +235,7 @@ describe('AnalysisAgentService', () => {
     expect(result.strengths).toEqual(['Valid', 'Also valid']);
   });
 
-  it('should throw when all items in an array are invalid', async () => {
+  it('should fallback when all items in an array are invalid', async () => {
     aiGatewayMock.generateJsonFromPrompt.mockResolvedValue({
       parsed: {
         ...validAiResponse,
@@ -240,9 +244,9 @@ describe('AnalysisAgentService', () => {
       rawText: '',
     });
 
-    await expect(service.analyzeAlignment(validInput)).rejects.toThrow(
-      'recommendations',
-    );
+    const result = await service.analyzeAlignment(validInput);
+
+    expect(result.recommendations).toEqual(['Revise o alinhamento com a vaga']);
   });
 
   it('should include the system prompt with analysis rules', async () => {

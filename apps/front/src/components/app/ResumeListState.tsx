@@ -87,9 +87,9 @@ export function ResumeListState() {
 
   // Use generatedResumeId from post-generation flow to highlight the card
   useEffect(() => {
-    if (generatedResumeId) {
-      setRecentResumeId(generatedResumeId);
-    }
+    if (!generatedResumeId) return;
+    const syncTimer = window.setTimeout(() => setRecentResumeId(generatedResumeId), 0);
+    return () => window.clearTimeout(syncTimer);
   }, [generatedResumeId]);
 
   // Handle backward compatibility: ?compose=1 redirects to /app/resumes/new
@@ -125,12 +125,12 @@ export function ResumeListState() {
     }
   };
 
-  const onDownload = async (id: string) => {
+  const onDownload = useCallback(async (id: string) => {
     const result = await handleDownload(id);
     if (!result.success && result.error) {
       toast.error(result.error);
     }
-  };
+  }, [handleDownload]);
 
   const openCreateFlow = () => {
     router.push('/app/resumes/new');
@@ -151,7 +151,7 @@ export function ResumeListState() {
     trackEvent('clicou_baixar_pdf', { resumeId: analysisResumeId, source: 'analysis_modal' });
     setAnalysisModalOpen(false);
     await onDownload(analysisResumeId);
-  }, [analysisResumeId, setAnalysisModalOpen]);
+  }, [analysisResumeId, setAnalysisModalOpen, onDownload]);
 
   const handleAnalysisReviewInEditor = useCallback(() => {
     if (!analysisResumeId) return;
