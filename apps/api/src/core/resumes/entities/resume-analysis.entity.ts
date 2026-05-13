@@ -1,0 +1,13 @@
+export interface ResumeAnalysisEntity {
+  id: string;              // partition key (UUID)
+  resumeId: string;        // GSI key for lookup by resume
+  candidateId: string;
+  alignmentScore: number;  // 0-100
+  strengths: string[];
+  attentionPoints: string[];
+  recommendations: string[];
+  language: 'pt' | 'en' | 'es';
+  template: string;
+  creditsUsed: number;
+  createdAt: number;       // epoch ms
+}

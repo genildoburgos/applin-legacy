@@ -7,9 +7,11 @@ import {
   ResumeParserService,
 } from '../../../infrastructure/renderer/services/resume-parser.service';
 import { ExtractionAgentService } from '../../../infrastructure/ai/extraction-agent/extraction-agent.service';
+import { AnalysisAgentService } from '../../../infrastructure/ai/analysis-agent/analysis-agent.service';
 import { CandidateProfilesService } from '../../candidate-profiles/candidate-profiles.service';
 import { UsersService } from '../../users/users.service';
 import { ResumesService } from '../resumes.service';
+import { AnalysisService } from '../analysis.service';
 import { RESUME_PARSE_USER_ACTIONABLE_MESSAGE } from '../resume-validation.constants';
 
 interface ResumeRecord {
@@ -52,6 +54,15 @@ describe('ResumesService - generateResumeFromFileOrText', () => {
 
   const extractionAgentMock = {
     extractFromDocumentText: jest.fn(),
+  };
+
+  const analysisAgentMock = {
+    analyzeAlignment: jest.fn(),
+  };
+
+  const analysisServiceMock = {
+    create: jest.fn(),
+    getByResumeId: jest.fn(),
   };
 
   const dynamoClientMock = {
@@ -108,6 +119,14 @@ describe('ResumesService - generateResumeFromFileOrText', () => {
       accountPlan: 'FREE',
     });
 
+    analysisAgentMock.analyzeAlignment.mockResolvedValue({
+      alignmentScore: 75,
+      strengths: ['Good match'],
+      attentionPoints: ['Missing skill'],
+      recommendations: ['Add certification'],
+    });
+    analysisServiceMock.create.mockImplementation(async (entity: unknown) => entity);
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ResumesService,
@@ -134,6 +153,14 @@ describe('ResumesService - generateResumeFromFileOrText', () => {
         {
           provide: ExtractionAgentService,
           useValue: extractionAgentMock,
+        },
+        {
+          provide: AnalysisAgentService,
+          useValue: analysisAgentMock,
+        },
+        {
+          provide: AnalysisService,
+          useValue: analysisServiceMock,
         },
       ],
     }).compile();

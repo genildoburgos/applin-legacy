@@ -8,6 +8,7 @@ import {
   RefreshCw,
   Trash2,
   Clock,
+  BarChart3,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useEffect, useRef, useState } from 'react';
@@ -19,6 +20,8 @@ interface ResumeCardProps {
   onDownload: (id: string) => void;
   onRegenerate: (resume: Resume) => void;
   onDelete: (resume: Resume) => void;
+  onViewAnalysis?: (resumeId: string) => void;
+  hasAnalysis?: boolean;
   isHighlighted?: boolean;
 }
 
@@ -49,6 +52,8 @@ export function ResumeCard({
   onDownload,
   onRegenerate,
   onDelete,
+  onViewAnalysis,
+  hasAnalysis = true,
   isHighlighted = false,
 }: ResumeCardProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -170,6 +175,19 @@ export function ResumeCard({
                 >
                   <RefreshCw size={14} className="opacity-60" />
                   Nova versao
+                </button>
+              ) : null}
+              {hasAnalysis && onViewAnalysis ? (
+                <button
+                  type="button"
+                  className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-white/5"
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    onViewAnalysis(resume.id);
+                  }}
+                >
+                  <BarChart3 size={14} className="opacity-60" />
+                  Ver análise
                 </button>
               ) : null}
               <div className="my-1 h-px bg-border" />

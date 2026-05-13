@@ -1,14 +1,21 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { NewResumePageContent } from '@/components/app/NewResumePageContent';
+import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
+import { trackEvent } from '@/lib/analytics';
 
 export default function NewResumePage() {
-  const router = useRouter();
+  const fsmState = useCurriculosFlowStore((s) => s.fsmState);
+  const setFsmState = useCurriculosFlowStore((s) => s.setFsmState);
 
   useEffect(() => {
-    router.replace('/app/resumes?compose=1');
-  }, [router]);
+    trackEvent('novo_curriculo_aberto');
+    // Ensure we're in the correct state for new generation
+    if (fsmState !== 'GENERATING' && fsmState !== 'ANALYZING' && fsmState !== 'RENDERING') {
+      setFsmState('NEW_GENERATION');
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return null;
+  return <NewResumePageContent />;
 }

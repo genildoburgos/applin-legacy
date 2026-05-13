@@ -10,12 +10,14 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { OptimizationAgentService } from '../../../infrastructure/ai/optimization-agent/optimization-agent.service';
 import { ResumeParserService } from '../../../infrastructure/renderer/services/resume-parser.service';
 import { ExtractionAgentService } from '../../../infrastructure/ai/extraction-agent/extraction-agent.service';
+import { AnalysisAgentService } from '../../../infrastructure/ai/analysis-agent/analysis-agent.service';
 import { S3Service } from '../../../infrastructure/aws/s3/s3.service';
 import { CandidateProfilesService } from '../../candidate-profiles/candidate-profiles.service';
 import {
   GenerateAtsResumeResult,
   ResumesService,
 } from '../resumes.service';
+import { AnalysisService } from '../analysis.service';
 import { UsersService, UserRecord } from '../../users/users.service';
 import { UserRole } from '../../users/entities/user-role.enum';
 import { MailService } from '../../../infrastructure/mail/mail.service';
@@ -202,6 +204,14 @@ describe('Credits Integration', () => {
         {
           provide: ExtractionAgentService,
           useValue: extractionAgentServiceMock,
+        },
+        {
+          provide: AnalysisAgentService,
+          useValue: { analyzeAlignment: jest.fn().mockResolvedValue({ alignmentScore: 75, strengths: ['Good'], attentionPoints: ['Gap'], recommendations: ['Improve'] }) },
+        },
+        {
+          provide: AnalysisService,
+          useValue: { create: jest.fn().mockImplementation(async (e: unknown) => e), getByResumeId: jest.fn() },
         },
         {
           provide: S3Service,

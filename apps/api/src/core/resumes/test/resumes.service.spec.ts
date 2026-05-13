@@ -4,8 +4,10 @@ import { CandidateProfilesService } from '../../candidate-profiles/candidate-pro
 import { OptimizationAgentService } from '../../../infrastructure/ai/optimization-agent/optimization-agent.service';
 import { ResumeParserService } from '../../../infrastructure/renderer/services/resume-parser.service';
 import { ExtractionAgentService } from '../../../infrastructure/ai/extraction-agent/extraction-agent.service';
+import { AnalysisAgentService } from '../../../infrastructure/ai/analysis-agent/analysis-agent.service';
 import { UsersService } from '../../users/users.service';
 import { ResumesService } from '../resumes.service';
+import { AnalysisService } from '../analysis.service';
 
 describe('ResumesService - listing', () => {
   let service: ResumesService;
@@ -54,6 +56,8 @@ describe('ResumesService - listing', () => {
         { provide: UsersService, useValue: { consumeCreditAtomic: jest.fn(), refundCredit: jest.fn(), checkAndMarkFreeCredit: jest.fn() } },
         { provide: ResumeParserService, useValue: { parseFromBuffer: jest.fn(), parseFromText: jest.fn() } },
         { provide: ExtractionAgentService, useValue: { extractFromDocumentText: jest.fn() } },
+        { provide: AnalysisAgentService, useValue: { analyzeAlignment: jest.fn() } },
+        { provide: AnalysisService, useValue: { create: jest.fn(), getByResumeId: jest.fn() } },
       ],
     }).compile();
 

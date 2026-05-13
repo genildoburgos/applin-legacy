@@ -180,6 +180,21 @@ export interface GenerateResumeFromFileResponse {
   candidateId: string;
   resumeId: string;
   warnings?: string[];
+  analysis?: ResumeAnalysis | null;
+}
+
+export interface ResumeAnalysis {
+  id: string;
+  resumeId: string;
+  candidateId: string;
+  alignmentScore: number;
+  strengths: string[];
+  attentionPoints: string[];
+  recommendations: string[];
+  language: 'pt' | 'en' | 'es';
+  template: string;
+  creditsUsed: number;
+  createdAt: number;
 }
 
 export interface GeneratePdfDto {
