@@ -21,6 +21,7 @@ import {
   normalizeAtsResumeData,
 } from '../../common/shared/resume-data-normalize';
 import { OptimizationAgentService } from '../../infrastructure/ai/optimization-agent/optimization-agent.service';
+import { AnalysisAgentService } from '../../infrastructure/ai/analysis-agent/analysis-agent.service';
 import { S3Service } from '../../infrastructure/aws/s3/s3.service';
 import {
   ResumeParseException,
@@ -35,6 +36,8 @@ import { CreateResumeDto } from './dto/create-resume.dto';
 import { GenerateResumeDto } from './dto/generate-resume.dto';
 import { UpdateResumeDto } from './dto/update-resume.dto';
 import { ResumeEntity, ResumePlan } from './entities/resume.entity';
+import { ResumeAnalysisEntity } from './entities/resume-analysis.entity';
+import { AnalysisService } from './analysis.service';
 import { RESUME_PARSE_USER_ACTIONABLE_MESSAGE } from './resume-validation.constants';
 
 interface CreateResumeInput extends CreateResumeDto {
@@ -54,6 +57,7 @@ export interface GenerateAtsResumeResult {
   resumeId: string;
   warnings: string[];
   legacyResumeDataUsed?: true;
+  analysis?: ResumeAnalysisEntity | null;
 }
 
 @Injectable()
@@ -71,6 +75,8 @@ export class ResumesService {
     private readonly usersService: UsersService,
     private readonly resumeParserService: ResumeParserService,
     private readonly extractionAgent: ExtractionAgentService,
+    private readonly analysisAgent: AnalysisAgentService,
+    private readonly analysisService: AnalysisService,
     @Optional() private readonly s3Service?: S3Service,
   ) { }
 
@@ -250,6 +256,38 @@ export class ResumesService {
         );
       }
 
+      // Generate analysis (non-fatal)
+      let analysis: ResumeAnalysisEntity | null = null;
+      try {
+        const analysisResult = await this.analysisAgent.analyzeAlignment({
+          jobDescription: normalizedJobDescription,
+          resumeData: optimized.resumeData as Record<string, unknown>,
+          targetLanguage: enforcedLanguage,
+          candidateId: profile.id,
+        });
+
+        analysis = await this.analysisService.create({
+          id: uuidv4(),
+          resumeId: resume.id,
+          candidateId: profile.id,
+          alignmentScore: analysisResult.alignmentScore,
+          strengths: analysisResult.strengths,
+          attentionPoints: analysisResult.attentionPoints,
+          recommendations: analysisResult.recommendations,
+          language: enforcedLanguage,
+          template: currentTemplate,
+          creditsUsed: 1,
+          createdAt: Date.now(),
+        });
+      } catch (analysisError) {
+        this.logger.error(JSON.stringify({
+          event: 'ANALYSIS_GENERATION_FAILED',
+          resumeId: resume.id,
+          candidateId: profile.id,
+          reason: analysisError instanceof Error ? analysisError.message : 'unknown',
+        }));
+      }
+
       return {
         candidateId: profile.id,
         resumeId: resume.id,
@@ -257,6 +295,7 @@ export class ResumesService {
         ...(dto.resumeData !== undefined
           ? { legacyResumeDataUsed: true as const }
           : {}),
+        analysis,
       };
     } catch (error: unknown) {
       try {
@@ -734,10 +773,43 @@ export class ResumesService {
         warnings.push('Candidate profile masterData sync failed after generation.');
       }
 
+      // Generate analysis (non-fatal)
+      let analysis: ResumeAnalysisEntity | null = null;
+      try {
+        const analysisResult = await this.analysisAgent.analyzeAlignment({
+          jobDescription: jobDescription.trim(),
+          resumeData: optimized.resumeData as Record<string, unknown>,
+          targetLanguage: enforcedLanguage,
+          candidateId: profile.id,
+        });
+
+        analysis = await this.analysisService.create({
+          id: uuidv4(),
+          resumeId: resume.id,
+          candidateId: profile.id,
+          alignmentScore: analysisResult.alignmentScore,
+          strengths: analysisResult.strengths,
+          attentionPoints: analysisResult.attentionPoints,
+          recommendations: analysisResult.recommendations,
+          language: enforcedLanguage,
+          template: currentTemplate,
+          creditsUsed: 1,
+          createdAt: Date.now(),
+        });
+      } catch (analysisError) {
+        this.logger.error(JSON.stringify({
+          event: 'ANALYSIS_GENERATION_FAILED',
+          resumeId: resume.id,
+          candidateId: profile.id,
+          reason: analysisError instanceof Error ? analysisError.message : 'unknown',
+        }));
+      }
+
       return {
         candidateId: profile.id,
         resumeId: resume.id,
         warnings,
+        analysis,
       };
     } catch (error: unknown) {
       try {
