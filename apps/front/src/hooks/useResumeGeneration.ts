@@ -6,6 +6,7 @@ import { useAuthStore } from '@/store/authStore';
 import { resumesService } from '@/services/resumes.service';
 import { trackEvent } from '@/lib/analytics';
 import { mapApiErrorToUi } from '@/lib/apiError';
+import { ResumeAnalysis } from '@/types';
 import {
   MAX_JOB_DESCRIPTION_LENGTH,
   normalizeJobDescription,
@@ -58,6 +59,7 @@ export function useResumeGeneration() {
       candidateId: string;
       resumeId: string;
       previewData: Record<string, unknown>;
+      analysis?: ResumeAnalysis | null;
     }) => void
   ) => {
     if (fsmState === 'GENERATING' || fsmState === 'ANALYZING') return;
@@ -78,6 +80,7 @@ export function useResumeGeneration() {
 
       let currentResumeId = resumeId;
       let currentCandidateId = candidateId;
+      let analysisData: ResumeAnalysis | null = null;
 
       const trimmedJob = jobDescription.trim();
       if (!trimmedJob) {
@@ -111,6 +114,7 @@ export function useResumeGeneration() {
         }, { signal: controller.signal });
         currentCandidateId = generated.candidateId;
         currentResumeId = generated.resumeId;
+        analysisData = generated.analysis ?? null;
       } else if (candidateId) {
         const generated = await resumesService.generateResume({
           candidateId: candidateId,
@@ -119,6 +123,7 @@ export function useResumeGeneration() {
         }, { signal: controller.signal });
         currentCandidateId = generated.candidateId;
         currentResumeId = generated.id;
+        analysisData = (generated as unknown as { analysis?: ResumeAnalysis | null }).analysis ?? null;
       }
 
       if (!currentResumeId || !currentCandidateId) {
@@ -143,11 +148,16 @@ export function useResumeGeneration() {
           candidateId: currentCandidateId,
           resumeId: currentResumeId,
           previewData: (resume.data ?? resume.resumeData ?? {}) as Record<string, unknown>,
+          analysis: analysisData,
         });
         return;
       }
 
-      router.replace(`/app/resumes/${currentResumeId}`);
+      // Default redirect: store analysis and go to list with params
+      if (analysisData) {
+        sessionStorage.setItem(`analysis_${currentResumeId}`, JSON.stringify(analysisData));
+      }
+      router.replace(`/app/resumes?generatedResumeId=${currentResumeId}&showAnalysis=true`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error: unknown) {
       if (isRequestCanceled(error)) return;
