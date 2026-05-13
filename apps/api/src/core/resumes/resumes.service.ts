@@ -261,7 +261,7 @@ export class ResumesService {
       try {
         const analysisResult = await this.analysisAgent.analyzeAlignment({
           jobDescription: normalizedJobDescription,
-          resumeData: optimized.resumeData as Record<string, unknown>,
+          resumeData: optimized.resumeData as unknown as Record<string, unknown>,
           targetLanguage: enforcedLanguage,
           candidateId: profile.id,
         });
@@ -778,7 +778,7 @@ export class ResumesService {
       try {
         const analysisResult = await this.analysisAgent.analyzeAlignment({
           jobDescription: jobDescription.trim(),
-          resumeData: optimized.resumeData as Record<string, unknown>,
+          resumeData: optimized.resumeData as unknown as Record<string, unknown>,
           targetLanguage: enforcedLanguage,
           candidateId: profile.id,
         });
