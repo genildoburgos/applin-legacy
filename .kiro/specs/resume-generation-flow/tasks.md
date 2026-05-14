@@ -7,7 +7,7 @@
 - [x] 1.3 Create `apps/api/src/infrastructure/ai/analysis-agent/analysis-agent.module.ts` exporting the service
 - [x] 1.4 Add `GEMINI_MODEL_ANALYSIS` env var support (defaults to `gemini-2.5-flash`) in the service
 - [x] 1.5 Add validation/normalization for AI response: clamp alignmentScore to 0-100, ensure arrays have at least 1 item, handle malformed responses gracefully
-- [~] 1.6 Write unit tests for AnalysisAgentService with mocked AiGatewayService
+- [ ] 1.6 Write unit tests for AnalysisAgentService with mocked AiGatewayService
 
 ## Task 2: Backend — Create ResumeAnalysis persistence layer
 
@@ -15,7 +15,7 @@
 - [x] 2.2 Create `apps/api/src/core/resumes/analysis.service.ts` with `create`, `getByResumeId`, and `existsForResume` methods using DynamoDB
 - [x] 2.3 Add DynamoDB table configuration for `applin-resume-analyses` (partition key: `id`, GSI `ResumeIndex` on `resumeId`)
 - [x] 2.4 Add `TABLE_RESUME_ANALYSES` env var support (defaults to `applin-resume-analyses`)
-- [~] 2.5 Write unit tests for analysis.service.ts with mocked DynamoDB client
+- [ ] 2.5 Write unit tests for analysis.service.ts with mocked DynamoDB client
 
 ## Task 3: Backend — Integrate analysis into generation flow
 
@@ -24,7 +24,7 @@
 - [x] 3.3 Persist analysis via `AnalysisService.create` when analysis generation succeeds
 - [x] 3.4 Update `GenerateAtsResumeResult` interface to include optional `analysis` field
 - [x] 3.5 Update `GenerateResumeFromFileResponse` type in frontend types to include optional `analysis` field
-- [~] 3.6 Write integration tests verifying: analysis is returned on success, resume is still returned when analysis fails
+- [ ] 3.6 Write integration tests verifying: analysis is returned on success, resume is still returned when analysis fails
 
 ## Task 4: Backend — Add GET /resumes/:id/analysis endpoint
 
@@ -33,11 +33,11 @@
 - [x] 4.3 Return 404 if no analysis exists for the resume
 - [x] 4.4 Return 403 if user doesn't own the resume
 - [x] 4.5 Add Swagger/OpenAPI decorators for the new endpoint
-- [~] 4.6 Write controller tests for the new endpoint (success, 404, 403 cases)
+- [ ] 4.6 Write controller tests for the new endpoint (success, 404, 403 cases)
 
 ## Task 5: Frontend — Create standalone /app/resumes/new page
 
-- [~] 5.1 Replace the current redirect in `apps/front/src/app/app/resumes/new/page.tsx` with a full page component that renders the generation form (you can see de edit resume page to get insights and padronizen my app)
+- [ ] 5.1 Replace the current redirect in `apps/front/src/app/app/resumes/new/page.tsx` with a full page component that renders the generation form (you can see de edit resume page to get insights and padronizen my app)
 - [x] 5.2 Create `NewResumePageContent` component with wide card layout containing the form and side panel
 - [x] 5.3 Implement the "Como funciona" side panel with the 4-step explanation and credit info
 - [x] 5.4 Integrate existing `GuidedHeroForm` component (or refactor it) within the new page layout using `widthVariant="wide"`
@@ -101,9 +101,9 @@
 
 ## Task 12: Testing and validation
 
-- [~] 12.1 Write E2E or integration test: full generation flow from `/app/resumes/new` → redirect → modal opens
-- [~] 12.2 Write test: analysis modal displays correct data from API response
-- [~] 12.3 Write test: URL params are cleaned after modal opens (no replay on refresh)
-- [~] 12.4 Write test: "Ver análise" fetches and displays persisted analysis
-- [~] 12.5 Verify existing tests still pass (editor, download, delete, autosave flows)
-- [~] 12.6 Manual testing: responsive layout on mobile and desktop viewports
+- [ ] 12.1 Write E2E or integration test: full generation flow from `/app/resumes/new` → redirect → modal opens
+- [ ] 12.2 Write test: analysis modal displays correct data from API response
+- [ ] 12.3 Write test: URL params are cleaned after modal opens (no replay on refresh)
+- [ ] 12.4 Write test: "Ver análise" fetches and displays persisted analysis
+- [ ] 12.5 Verify existing tests still pass (editor, download, delete, autosave flows)
+- [ ] 12.6 Manual testing: responsive layout on mobile and desktop viewports
