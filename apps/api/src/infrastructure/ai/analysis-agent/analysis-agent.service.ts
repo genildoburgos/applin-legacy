@@ -42,13 +42,6 @@ export class AnalysisAgentService {
     const model =
       process.env.GEMINI_MODEL_ANALYSIS ?? 'gemini-2.5-flash';
 
-    const languageLabel =
-      input.targetLanguage === 'pt'
-        ? 'português'
-        : input.targetLanguage === 'en'
-          ? 'inglês'
-          : 'espanhol';
-
     const userPrompt = `TAREFA:
 Analise o alinhamento entre o currículo e a vaga.
 
@@ -58,7 +51,7 @@ ${input.jobDescription}
 CURRÍCULO OTIMIZADO:
 ${JSON.stringify(input.resumeData, null, 2)}
 
-Responda em ${languageLabel}.`;
+Responda sempre em português brasileiro.`;
 
     this.logger.log(
       JSON.stringify({
