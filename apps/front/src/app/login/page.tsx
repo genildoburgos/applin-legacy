@@ -17,10 +17,18 @@ export default function HomeLoginPage() {
   const { login, isLoading, error, clearError } = useAuthStore();
   const router = useRouter();
 
-  const handleEmailLogin = async (e: React.FormEvent) => {
+  const handleEmailLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const submittedEmail = String(formData.get('email') ?? '').trim();
+    const submittedSenha = String(formData.get('password') ?? '');
+
+    setEmail(submittedEmail);
+    setSenha(submittedSenha);
+    if (error) clearError();
+
     try {
-      await login({ email, senha });
+      await login({ email: submittedEmail, senha: submittedSenha });
       router.push('/app');
     } catch {
       // Erro é tratado pelo store
@@ -101,7 +109,9 @@ export default function HomeLoginPage() {
                   </Label>
                   <Input
                     id="email"
+                    name="email"
                     type="email"
+                    autoComplete="email"
                     placeholder="seu@email.com"
                     required
                     value={email}
@@ -124,7 +134,9 @@ export default function HomeLoginPage() {
                   </div>
                   <Input
                     id="senha"
+                    name="password"
                     type="password"
+                    autoComplete="current-password"
                     placeholder="••••••••"
                     required
                     value={senha}
