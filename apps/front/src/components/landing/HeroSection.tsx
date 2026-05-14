@@ -52,7 +52,7 @@ export default function HeroSection({ variant, flowVariant }: HeroSectionProps) 
                   </Link>
                 </Button>
                 <Link
-                  href="#antes-depois"
+                  href="#como-funciona"
                   className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline transition-colors"
                 >
                   Ver como funciona
