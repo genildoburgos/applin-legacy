@@ -28,13 +28,27 @@ export default function RootHeader() {
 
     return (
         <>
-            <header className="fixed top-0 z-50 w-full bg-background/72 backdrop-blur-xl">
-                <div className="container mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+            <header className="w-full bg-background">
+                <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
                     <Link href="/" className="group flex items-center gap-2" aria-label="Página inicial Applin">
                         <Logo variant="curriculos" className="h-10 w-48 text-foreground transition-opacity group-hover:opacity-90" />
                     </Link>
 
                     <nav className="hidden items-center gap-8 md:flex" aria-label="Navegação principal">
+                        <Link
+                            href="/modelos"
+                            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground"
+                        >
+                            Modelos
+                        </Link>
+
+                        <Link
+                            href="/precos"
+                            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground"
+                        >
+                            Preços
+                        </Link>
+
                         <button
                             type="button"
                             onClick={toggleTheme}
@@ -69,17 +83,31 @@ export default function RootHeader() {
             </header>
 
             <div
-                className={`fixed inset-0 z-40 bg-background/70 backdrop-blur-sm transition-opacity duration-300 md:hidden ${mobileMenuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
-                    }`}
+                className={`fixed inset-0 z-40 bg-background/70 backdrop-blur-sm transition-opacity duration-200 md:hidden ${mobileMenuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}
                 aria-hidden="true"
                 onClick={() => setMobileMenuOpen(false)}
             />
 
             <div
-                className={`fixed right-0 top-0 z-50 flex h-full w-[82%] max-w-sm transform flex-col border-l border-border/80 bg-surface px-6 pt-24 shadow-(--shadow-interactive) transition-transform duration-300 ease-in-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
-                    }`}
+                className={`fixed right-0 top-0 z-50 flex h-full w-[82%] max-w-sm transform flex-col border-l border-border/80 bg-surface px-6 pt-24 shadow-sm transition-transform duration-200 ease-in-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
             >
                 <div className="flex flex-col space-y-6">
+                    <Link
+                        href="/modelos"
+                        className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
+                        onClick={() => setMobileMenuOpen(false)}
+                    >
+                        Modelos
+                    </Link>
+
+                    <Link
+                        href="/precos"
+                        className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
+                        onClick={() => setMobileMenuOpen(false)}
+                    >
+                        Preços
+                    </Link>
+
                     <button
                         type="button"
                         onClick={toggleTheme}

@@ -4,11 +4,12 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 export default function BeforeAfterComparison() {
   return (
-    <section className="py-16 md:py-24">
+    <section id="antes-depois" className="py-16 md:py-24">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
           <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            Antes e depois
+            Veja a diferença entre um currículo genérico e um currículo adaptado
+            para a vaga.
           </h2>
         </div>
         <motion.div
@@ -61,14 +62,14 @@ export default function BeforeAfterComparison() {
         </motion.div>
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm italic text-muted-foreground">
-            <strong>Nota:</strong> O Applin não inventa experiências. Ele
-            reorganiza e valoriza as informações que você fornece, usando a
-            linguagem da vaga como referência.
+            <strong>Nota:</strong> A Applin não inventa experiências. Ela
+            melhora a escrita, organiza suas informações e destaca o que é mais
+            relevante para cada vaga.
           </p>
         </div>
         <div className="mt-10 flex justify-center">
           <Button asChild variant="brand" size="lg" className="h-12 px-8 font-semibold">
-            <Link href="/cadastro">Gerar meu currículo grátis</Link>
+            <Link href="/cadastro">Adaptar meu currículo antes de aplicar</Link>
           </Button>
         </div>
       </div>

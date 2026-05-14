@@ -1,10 +1,7 @@
 "use client";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ChevronDown,
-  Sparkles,
-} from "lucide-react";
+import { motion } from "framer-motion";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
 
@@ -14,12 +11,6 @@ interface HeroSectionProps {
 }
 
 export default function HeroSection({ variant, flowVariant }: HeroSectionProps) {
-  const headline =
-    variant === "B"
-      ? "Pare de enviar o mesmo currículo para todas as vagas."
-      : "Crie um currículo adaptado para a vaga em minutos.";
-  const ctaLabel = variant === "B" ? "Adaptar currículo grátis" : "Gerar meu currículo grátis";
-
   const handlePrimaryCtaClick = () => {
     trackEvent("clicou_cta_gratis", {
       source: "landing_hero",
@@ -29,112 +20,261 @@ export default function HeroSection({ variant, flowVariant }: HeroSectionProps) 
   };
 
   return (
-    <section className="relative overflow-hidden pb-20 pt-28 md:pb-28 md:pt-36">
-      <div className="pointer-events-none absolute inset-0 hero-grid opacity-20" />
+    <section className="relative overflow-hidden pb-8 pt-2 md:pb-10 md:pt-4">
+      {/* Background sutil */}
+      <div className="pointer-events-none absolute inset-0 hero-grid opacity-[0.04]" />
+
       <div className="container relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-14">
-          <div className="mx-auto max-w-4xl text-center">
-            
-            <h1 className="mb-6 text-4xl font-semibold tracking-tight text-foreground sm:text-6xl lg:text-7xl lg:leading-[1.02]">
-              {headline}
-            </h1>
-            <p className="mx-auto mb-10 max-w-2xl text-base text-muted-foreground sm:text-lg md:text-xl">
-              Envie seu currículo atual, cole a descrição da vaga e receba uma
-              versão moderna, editável e otimizada para ATS.
-            </p>
-            <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <Button
-                asChild
-                size="lg"
-                className="h-12 px-6 text-sm font-semibold"
-              >
-                <Link href="/cadastro" onClick={handlePrimaryCtaClick}>
-                  {ctaLabel}
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Link>
-              </Button>
-              <Button asChild variant="outline" className="h-10 px-4 text-sm font-semibold">
-                <Link href="#como-funciona">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-10">
+          {/* Coluna esquerda — Conteúdo em texto */}
+          <div className="text-center lg:text-left">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <h1 className="mb-4 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-[3rem] lg:leading-[1.05]">
+                Não envie o mesmo currículo para todas as vagas.
+              </h1>
+              <p className="mb-6 max-w-md text-base leading-relaxed text-foreground/70 sm:text-lg lg:max-w-lg">
+                Cada vaga pede algo diferente. A Applin usa inteligência artificial (IA) para adaptar seu currículo à descrição da vaga, destacar o que mais importa e criar uma versão mais alinhada para o robô do rh e recrutadores.
+              </p>
+
+              <div className="flex flex-col items-center gap-3 sm:flex-row lg:justify-start sm:justify-center">
+                <Button
+                  asChild
+                  size="lg"
+                  className="h-12 px-6 text-sm font-semibold hover:brightness-90 transition-all"
+                >
+                  <Link href="/cadastro" onClick={handlePrimaryCtaClick}>
+                    Adaptar meu currículo antes de aplicar
+                    <ArrowRight className="ml-2 h-5 w-5" />
+                  </Link>
+                </Button>
+                <Link
+                  href="#antes-depois"
+                  className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline transition-colors"
+                >
                   Ver como funciona
-                  <ChevronDown className="ml-2 h-4 w-4" />
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
-              </Button>
-            </div>
-          </div>
-          {/* <div className="relative mx-auto w-full max-w-2xl lg:max-w-none">
-            <div className="bg-card border border-border shadow-sm relative rounded-[2rem] p-4 sm:p-6">
-              <div className="mb-4 flex items-center justify-between rounded-xl border border-border/80 bg-elevated/45 px-4 py-3">
-                <div>
-                  <p className="text-xs uppercase tracking-[0.05em] text-muted-foreground">
-                    Pipeline
-                  </p>
-                  <p className="text-sm font-semibold text-foreground">
-                    Vaga: Product Designer AI
-                  </p>
-                </div>
-                <span className="rounded-full border border-primary/40 bg-primary/16 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
-                  Processando
+              </div>
+
+              <div className="mt-4 flex items-center justify-center gap-2 lg:justify-start">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground">
+                  <span className="inline-block h-2 w-2 rounded-full bg-primary animate-pulse" />
+                  1970+ currículos adaptados para vagas específicas
                 </span>
               </div>
-              <div className="grid gap-3 sm:grid-cols-3">
-                <div className="flex flex-col justify-between rounded-xl border border-border/80 bg-surface/70 p-4">
-                  <div className="mb-3 flex items-center gap-2">
-                    <div className="h-2 w-2 rounded-full bg-primary" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.05em] text-muted-foreground">
-                      Match ATS
-                    </p>
-                  </div>
-                  <div>
-                    <div className="flex items-baseline gap-1">
-                      <p className="text-2xl font-semibold text-foreground">92</p>
-                      <p className="text-xs font-medium text-muted-foreground">/100</p>
+
+              <p className="mt-4 text-sm text-muted-foreground">
+                Primeiro currículo grátis. Cole a vaga, envie seu currículo e receba
+                uma versão adaptada em minutos.
+              </p>
+            </motion.div>
+          </div>
+
+          {/* Coluna direita — Visual de Produto */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.9, ease: "easeOut" }}
+            className="relative w-full aspect-4/5 md:aspect-square lg:aspect-4/5 flex items-start justify-center pt-1"
+          >
+            {/* Aura */}
+            <motion.div
+              animate={{
+                rotate: 360,
+                scale: [1, 1.05, 1],
+              }}
+              transition={{
+                rotate: { duration: 20, repeat: Infinity, ease: "linear" },
+                scale: { duration: 8, repeat: Infinity, ease: "easeInOut" },
+              }}
+              className="absolute inset-0 w-[82%] h-[82%] m-auto bg-linear-to-tr from-[#EAB308]/25 to-transparent blur-[80px] rounded-full pointer-events-none"
+            />
+
+            {/* Currículo HTML */}
+            <motion.div
+              animate={{ y: [-10, 10, -10] }}
+              transition={{
+                duration: 6,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+              className="relative z-10 w-[80%] max-w-[380px] aspect-[1/1.414] overflow-hidden rounded-sm border border-slate-300 dark:border-slate-600 bg-white shadow-[0_20px_40px_-12px_rgba(0,0,0,0.4)] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)]"
+            >
+              <div className="h-full w-full bg-white px-8 py-7 text-slate-900 font-serif">
+                {/* Header */}
+                <header className="text-center border-b border-slate-200 pb-3 mb-4">
+                  <h3 className="text-[22px] leading-none font-bold tracking-[-0.04em] text-slate-900">
+                    Ana Martins
+                  </h3>
+                  <p className="mt-1 text-[12px] text-slate-700">
+                    Assistente Administrativo
+                  </p>
+                  <p className="mt-2 text-[8px] text-slate-500">
+                    São Paulo, SP | ana@email.com | linkedin.com/in/anamartins
+                  </p>
+                </header>
+
+                {/* Resumo */}
+                <section className="mb-4">
+                  <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
+                    Resumo Profissional
+                  </h4>
+                  <p className="mt-2 text-[8.5px] leading-[1.45] text-justify text-slate-700">
+                    Profissional com experiência em atendimento, organização de
+                    documentos e apoio a rotinas administrativas. Perfil adaptado
+                    para vaga com foco em comunicação, controle de processos e
+                    suporte a equipes.
+                  </p>
+                </section>
+
+                {/* Experiência */}
+                <section className="mb-4">
+                  <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
+                    Experiência
+                  </h4>
+                  <div className="mt-2">
+                    <div className="flex justify-between gap-3">
+                      <strong className="text-[9px] text-slate-900">Auxiliar Administrativo</strong>
+                      <span className="text-[8px] whitespace-nowrap text-slate-600">
+                        2022 – Atual
+                      </span>
                     </div>
-                    <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-border/50">
-                      <div className="h-full w-[92%] rounded-full bg-primary" />
-                    </div>
-                  </div>
-                </div>
-                <div className="flex flex-col justify-between rounded-xl border border-border/80 bg-surface/70 p-4">
-                  <div className="mb-3 flex items-center gap-2">
-                    <div className="h-2 w-2 rounded-full bg-accent-cyan" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.05em] text-muted-foreground">
-                      Palavras-chave
+                    <p className="mt-0.5 text-[8px] text-slate-500">
+                      Empresa Exemplo · São Paulo
                     </p>
+                    <ul className="mt-1.5 list-disc pl-4 text-[8.5px] leading-[1.45] space-y-1 text-slate-700">
+                      <li>
+                        Organizou documentos e informações internas, facilitando o
+                        acompanhamento das demandas da equipe.
+                      </li>
+                      <li>
+                        Prestou suporte ao atendimento de clientes, mantendo clareza
+                        e agilidade na comunicação.
+                      </li>
+                      <li>
+                        Apoiou o controle de planilhas, prazos e processos
+                        administrativos da área.
+                      </li>
+                    </ul>
+                  </div>
+                </section>
+
+                {/* Formação */}
+                <section className="mb-4">
+                  <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
+                    Formação
+                  </h4>
+                  <div className="mt-2 flex justify-between gap-3">
+                    <strong className="text-[9px] text-slate-900">Administração</strong>
+                    <span className="text-[8px] whitespace-nowrap text-slate-600">
+                      2021 – 2025
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-[8px] text-slate-500">
+                    Universidade Exemplo
+                  </p>
+                </section>
+
+                {/* Competências */}
+                <section>
+                  <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
+                    Competências
+                  </h4>
+                  <ul className="mt-2 grid grid-cols-2 gap-x-5 gap-y-1 list-disc pl-4 text-[8.5px] leading-[1.35] text-slate-700">
+                    <li>Organização</li>
+                    <li>Atendimento</li>
+                    <li>Comunicação</li>
+                    <li>Controle de prazos</li>
+                    <li>Planilhas</li>
+                    <li>Trabalho em equipe</li>
+                  </ul>
+                </section>
+              </div>
+
+              {/* Degradê leve no final */}
+              <div className="absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-[#0A0F14]/20 to-transparent pointer-events-none" />
+
+              {/* Barra inferior */}
+              <div className="absolute bottom-0 left-0 w-full border-t border-slate-800 bg-[#0A0F14]/90 backdrop-blur-md px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-[#EAB308]/20">
+                    <CheckCircle2 className="h-4 w-4 text-[#EAB308]" />
                   </div>
                   <div>
-                    <p className="text-2xl font-semibold text-foreground">+14</p>
-                    <p className="mt-1 text-xs font-medium text-muted-foreground">
-                      Termos adequados
+                    <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#EAB308]">
+                      Currículo adaptado
                     </p>
-                  </div>
-                </div>
-                <div className="flex flex-col justify-between rounded-xl border border-border/80 bg-surface/70 p-4">
-                  <div className="mb-3 flex items-center gap-2">
-                    <div className="h-2 w-2 rounded-full bg-primary" />
-                    <p className="text-[10px] font-bold uppercase tracking-[0.05em] text-muted-foreground">
-                      Otimização
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-2xl font-semibold text-foreground">1.2s</p>
-                    <p className="mt-1 text-xs font-medium text-muted-foreground">
-                      Tempo de resposta
+                    <p className="text-xs font-medium leading-tight text-slate-200">
+                      Pronto para revisar e enviar
                     </p>
                   </div>
                 </div>
               </div>
-              <div className="mt-4 rounded-xl border border-border/80 bg-surface/76 p-4">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.05em] text-muted-foreground">
-                  Resumo adaptado
-                </p>
-                <p className="text-sm leading-relaxed text-text-primary/92">
-                  Designer de produto com foco em experiências AI-native,
-                  elevando ativação e retenção em fluxos complexos com decisões
-                  orientadas por dados.
-                </p>
+            </motion.div>
+
+            {/* Card persuasivo */}
+            <motion.div
+              animate={{ y: [8, -8, 8] }}
+              transition={{
+                duration: 5,
+                repeat: Infinity,
+                ease: "easeInOut",
+                delay: 1,
+              }}
+              className="absolute top-20 right-[-24px] z-20 w-[210px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3.5 py-3 text-slate-900 dark:text-slate-100 shadow-2xl backdrop-blur-md"
+            >
+              <div className="mb-2 flex items-start gap-2">
+                <div className="mt-1 h-2 w-2 rounded-full bg-emerald-500" />
+                <div>
+                  <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-emerald-700">
+                    Vaga analisada
+                  </p>
+                  <p className="text-xs font-semibold leading-snug text-slate-900 dark:text-slate-100">
+                    Compatibilidade aumentada para esta oportunidade
+                  </p>
+                </div>
               </div>
-            </div>
-          </div> */}
+              <div className="space-y-1">
+                {[
+                  "Palavras-chave da vaga identificadas",
+                  "Experiências mais relevantes priorizadas",
+                  "Resumo profissional ajustado",
+                  "Pronto para revisar e baixar",
+                ].map((item) => (
+                  <div
+                    key={item}
+                    className="flex items-center gap-1.5 text-[11px] text-slate-700 dark:text-slate-300"
+                  >
+                    <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-500" />
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Badge de compatibilidade */}
+            <motion.div
+              animate={{ y: [-6, 6, -6] }}
+              transition={{
+                duration: 7,
+                repeat: Infinity,
+                ease: "easeInOut",
+                delay: 0.5,
+              }}
+              className="absolute bottom-75 left-6 md:left-4 z-20 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md"
+            >
+              <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                Compatibilidade com a vaga
+              </p>
+              <p className="text-lg font-bold text-emerald-600 leading-none mt-0.5">
+                84%
+              </p>
+            </motion.div>
+          </motion.div>
         </div>
       </div>
     </section>

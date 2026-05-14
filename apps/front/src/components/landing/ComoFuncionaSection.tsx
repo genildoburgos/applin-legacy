@@ -8,22 +8,22 @@ const steps = [
   {
     number: "01",
     title: "Envie seu currículo atual",
-    description: "Use o arquivo que você já tem.",
+    description: "Use o currículo que você já tem, mesmo que esteja simples, genérico ou desatualizado.",
   },
   {
     number: "02",
     title: "Cole a descrição da vaga",
-    description: "O Applin entende o que a empresa está procurando.",
+    description: "A Applin analisa requisitos, responsabilidades, habilidades e palavras-chave importantes.",
   },
   {
     number: "03",
     title: "Receba uma versão adaptada",
-    description: "Revise, edite e baixe em PDF.",
+    description: "A IA reorganiza suas experiências, melhora a escrita e destaca o que mais combina com aquela vaga.",
   },
   {
     number: "04",
     title: "Candidate-se com mais confiança",
-    description: "Use uma versão mais alinhada à oportunidade.",
+    description: "Baixe o currículo e aplique com uma versão feita para aquela oportunidade específica.",
   },
 ];
 
@@ -42,7 +42,7 @@ export default function ComoFuncionaSection() {
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-12 md:mb-16">
           <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            Como funciona
+            Como a Applin adapta seu currículo para cada vaga
           </h2>
         </div>
         <motion.div
@@ -57,7 +57,7 @@ export default function ComoFuncionaSection() {
               <motion.div
                 key={step.number}
                 variants={itemVariants}
-                className="relative flex w-full flex-col justify-between rounded-lg border p-6 transition-all duration-300 border-border bg-card hover:border-primary/30"
+                className="relative flex w-full flex-col justify-between rounded-lg border p-6 transition-colors border-border bg-card hover:border-border"
               >
                 <div>
                   <span className="mb-4 inline-block text-3xl font-black tracking-tighter text-primary/20">
@@ -84,7 +84,7 @@ export default function ComoFuncionaSection() {
         >
           <Button asChild size="lg" className="h-12 px-8 text-base font-semibold group">
             <Link href="/cadastro">
-              Gerar meu currículo grátis
+              Testar com uma vaga agora
               <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </Button>

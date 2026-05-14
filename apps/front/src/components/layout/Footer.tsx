@@ -25,6 +25,8 @@ export default function Footer() {
                         <ul className="space-y-3.5 text-sm">
                             <li><Link href="/login" className="transition-colors duration-300 hover:text-primary">Login</Link></li>
                             <li><Link href="/cadastro" className="transition-colors duration-300 hover:text-primary">Criar Conta</Link></li>
+                            <li><Link href="/modelos" className="transition-colors duration-300 hover:text-primary">Modelos</Link></li>
+                            <li><Link href="/precos" className="transition-colors duration-300 hover:text-primary">Preços</Link></li>
                         </ul>
                     </div>
 
