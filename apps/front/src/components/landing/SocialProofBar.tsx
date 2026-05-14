@@ -1,38 +1,39 @@
 "use client";
 
-import Image from "next/image";
+import { socialProofContent } from "./config";
+
+const companyStyles: Record<string, string> = {
+  Google: "text-lg font-normal tracking-tight",
+  LinkedIn: "text-lg font-bold tracking-tight",
+  Nubank: "text-lg font-extrabold tracking-tighter",
+  iFood: "text-lg font-bold tracking-tight",
+  "Mercado Livre": "text-base font-bold tracking-tight",
+  Itaú: "text-xl font-extrabold tracking-tighter italic",
+  Ambev: "text-lg font-black tracking-tight uppercase",
+  Accenture: "text-base font-semibold tracking-tight",
+};
 
 export default function SocialProofBar() {
   return (
-    <div className="bg-background py-8 relative z-10 border-y border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16">
-        <p className="text-xs font-bold text-muted-foreground uppercase tracking-[0.2em] whitespace-nowrap text-center">
-          Profissionais contratados por
+    <div className="bg-amber-400 py-10 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center gap-5">
+        <p className="text-lg font-bold text-amber-950 md:text-xl">
+          Cada vaga pede um currículo específico.
         </p>
-        <div className="flex flex-wrap justify-center items-center gap-8 md:gap-14 grayscale opacity-75 hover:grayscale-0 hover:opacity-100 transition-all duration-500 dark:opacity-90">
-          {/* Gupy */}
-          <div className="relative h-6 w-20 flex-shrink-0">
-            <Image src="/Empresas/logo-novo-gupy.svg" alt="Gupy" fill className="object-contain" />
-          </div>
-          {/* Indeed */}
-          <div className="relative h-6 w-24 flex-shrink-0">
-            <Image src="/Empresas/Indeed_logo.svg.png" alt="Indeed" fill className="object-contain" />
-          </div>
-          {/* LinkedIn */}
-          <span className="text-lg font-bold text-muted-foreground tracking-tighter flex items-center gap-1.5">
-            in <span className="font-semibold text-base text-foreground/70">LinkedIn</span>
-          </span>
-          {/* GitHub */}
-          <span className="text-lg font-bold text-muted-foreground tracking-tighter flex items-center gap-1.5">
-            <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current">
-              <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-            </svg>
-            <span className="text-foreground/70">GitHub</span>
-          </span>
-          {/* Glassdoor */}
-          <span className="text-lg font-bold text-muted-foreground tracking-tighter flex items-center gap-1.5">
-            <span className="font-extrabold text-foreground/70">glassdoor</span>
-          </span>
+
+        <p className="text-xs font-semibold text-amber-950/60 uppercase tracking-[0.05em] text-center">
+          {socialProofContent.label}
+        </p>
+
+        <div className="flex flex-wrap justify-center items-center gap-8 md:gap-12">
+          {socialProofContent.companies.map((company) => (
+            <span
+              key={company}
+              className={`text-amber-950/80 select-none ${companyStyles[company] ?? "text-base font-bold tracking-tight"}`}
+            >
+              {company}
+            </span>
+          ))}
         </div>
       </div>
     </div>

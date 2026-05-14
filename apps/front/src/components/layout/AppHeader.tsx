@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, LogOut, Moon, Settings, Sun, Wallet } from 'lucide-react';
+import { ChevronDown, HelpCircle, LogOut, Moon, Settings, Sun, Wallet } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/brand/Logo';
@@ -178,6 +178,15 @@ export function AppHeader() {
                 >
                   <Wallet size={14} />
                   Planos e créditos
+                </Link>
+                <Link
+                  href="/app/account?tab=faq"
+                  role="menuitem"
+                  className="flex h-9 items-center gap-2.5 rounded-lg px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-hover/60 hover:text-foreground"
+                  onClick={() => setIsAccountMenuOpen(false)}
+                >
+                  <HelpCircle size={14} />
+                  Ajuda e dúvidas
                 </Link>
                 <div className="my-1 h-px bg-border/50" />
                 <button

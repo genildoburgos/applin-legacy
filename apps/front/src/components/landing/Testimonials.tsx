@@ -19,84 +19,77 @@ interface Testimonial {
 
 const testimonials: Testimonial[] = [
   {
-    name: "Felipe",
+    name: "Camila R.",
+    role: "Estagiária de Marketing",
+    context: "Adaptou currículo para vaga de estágio",
+    initials: "CR",
+    text: "Antes eu mandava o mesmo currículo para todas as vagas. Com a Applin, colei a descrição da vaga e gerei uma versão específica. Agora penso duas vezes antes de aplicar sem adaptar.",
+  },
+  {
+    name: "Lucas M.",
+    role: "Primeiro estágio em Administração",
+    context: "Pouca experiência",
+    initials: "LM",
+    text: "Eu achava que não tinha experiência suficiente. A Applin me ajudou a organizar projetos, cursos e atividades acadêmicas de um jeito mais profissional.",
+  },
+  {
+    name: "Rafael S.",
+    role: "Analista de Dados Júnior",
+    context: "Palavras-chave da vaga",
+    initials: "RS",
+    text: "Eu não percebia quantas palavras importantes estavam na descrição da vaga. A Applin mostrou o que fazia sentido destacar no meu currículo.",
+  },
+  {
+    name: "Felipe S.",
     role: "Engenheiro de software",
     context: "Buscando vagas remotas",
     initials: "FS",
-    text: "Eu parei de mandar o mesmo currículo para todo lugar. O Applin deixou claro o que precisava aparecer para cada vaga.",
+    text: "Eu parei de mandar o mesmo currículo para todo lugar. A Applin deixou claro o que precisava aparecer para cada vaga.",
   },
   {
-    name: "Caroline",
+    name: "Caroline N.",
     role: "UX Researcher",
     context: "Reposicionamento profissional",
     initials: "CN",
     text: "A diferença foi sair de um texto genérico para uma candidatura com foco. Fiquei mais segura antes de enviar.",
   },
   {
-    name: "Solange",
-    role: "Product Manager",
-    context: "Múltiplas candidaturas",
-    initials: "SG",
-    text: "Eu tinha boas experiências, mas elas estavam escondidas. A adaptação ajudou a mostrar valor com muito mais clareza.",
-  },
-  {
-    name: "Rafael",
-    role: "Analista de dados",
-    context: "Vagas competitivas",
-    initials: "RM",
-    text: "Antes eu gastava horas tentando ajustar cada currículo. Agora consigo criar uma versão direcionada sem perder o controle do texto.",
-  },
-  {
-    name: "Juliana",
+    name: "Juliana A.",
     role: "Marketing digital",
     context: "Transição de área",
     initials: "JA",
     text: "O mais útil foi entender quais partes da minha experiência conversavam melhor com a vaga. Isso mudou minha forma de me candidatar.",
   },
   {
-    name: "Bruno",
+    name: "Bruno L.",
     role: "Coordenador comercial",
     context: "Currículo desatualizado",
     initials: "BL",
     text: "Meu currículo parecia uma lista de tarefas. Depois da adaptação, ficou mais fácil enxergar resultados, impacto e prioridade.",
   },
   {
-    name: "Marina",
+    name: "Marina V.",
     role: "People analytics",
     context: "Candidaturas semanais",
     initials: "MV",
-    text: "Eu precisava velocidade, mas sem parecer descuidada. O Applin me ajudou a montar versões melhores para vagas diferentes.",
+    text: "Eu precisava velocidade, mas sem parecer descuidada. A Applin me ajudou a montar versões melhores para vagas diferentes.",
   },
   {
-    name: "Thiago",
+    name: "Thiago O.",
     role: "Desenvolvedor front-end",
-    context: "Primeira vaga sênior",
+    context: "Buscando vaga remota sênior",
     initials: "TO",
-    text: "Gostei porque não inventa nada. Ele reorganiza o que eu já fiz e deixa a experiência mais alinhada com a oportunidade.",
+    text: "Gostei porque não inventa nada. Reorganiza o que eu já fiz e deixa a experiência mais alinhada com a oportunidade.",
   },
   {
-    name: "Patrícia",
+    name: "Patrícia R.",
     role: "Analista financeira",
     context: "Retorno ao mercado",
     initials: "PR",
     text: "Eu estava travada na hora de escrever. Ter uma primeira versão adaptada me ajudou a revisar com muito mais critério.",
   },
   {
-    name: "Lucas",
-    role: "Customer success",
-    context: "Mudança de empresa",
-    initials: "LC",
-    text: "A clareza do currículo melhorou bastante. Parei de depender de um arquivo único e comecei a tratar cada vaga como uma estratégia.",
-  },
-  {
-    name: "Renata",
-    role: "Designer de produto",
-    context: "Portfólio e currículo",
-    initials: "RS",
-    text: "A adaptação deixou minhas experiências menos soltas. O currículo passou a contar uma história mais direta para a vaga.",
-  },
-  {
-    name: "André",
+    name: "André F.",
     role: "Gerente de operações",
     context: "Cargos de liderança",
     initials: "AF",
@@ -106,7 +99,7 @@ const testimonials: Testimonial[] = [
 
 function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
   return (
-    <article className="group relative flex h-[280px] w-[320px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-border/50 bg-card/50 p-6 shadow-sm transition-all hover:border-primary/30 hover:bg-card hover:shadow-md sm:w-[380px]">
+    <article className="group relative flex h-[300px] w-[320px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm sm:w-[380px]">
       <div className="relative z-10">
         <div className="mb-4 flex gap-1" aria-label="Avaliação de 5 estrelas">
           {Array.from({ length: 5 }).map((_, index) => (
@@ -124,7 +117,7 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
       </div>
 
       <div className="relative z-10 mt-6 flex items-center gap-3 border-t border-border/50 pt-5">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-muted/80 text-sm font-bold text-foreground ring-1 ring-border shadow-sm">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-muted text-base font-bold text-foreground ring-1 ring-border shadow-sm">
           {testimonial.initials}
         </div>
         <div className="min-w-0">
@@ -230,7 +223,7 @@ export default function TestimonialsSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-16 max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-            Quem usa, recomenda
+            Quem adaptou, entendeu a diferença
           </h2>
         </div>
 
