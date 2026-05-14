@@ -4,13 +4,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Search, PlusCircle, Plus } from 'lucide-react';
+import { Search, PlusCircle } from 'lucide-react';
 import { EmptyState } from './EmptyState';
 import { useResumeListController } from './resume-list/useResumeListController';
 import { ResumeCard } from './resume-list/ResumeCard';
 import { ResumeListToolbar } from './resume-list/ResumeListToolbar';
 import { DeleteConfirmationModal } from './resume-list/DeleteConfirmationModal';
-import { AnalysisModal } from './AnalysisModal';
 import { toast } from '@/store/toastStore';
 import { ErrorState } from './ErrorState';
 import { useAuthStore } from '@/store/authStore';
@@ -62,18 +61,9 @@ export function ResumeListState() {
     startCheckout,
   } = useIntegratedCheckout();
 
-  const {
-    analysisModalOpen,
-    setAnalysisModalOpen,
-    analysis,
-    analysisResumeId,
-    isLoadingAnalysis,
-    generatedResumeId,
-    openAnalysisForResume,
-  } = usePostGenerationAnalysis();
+  usePostGenerationAnalysis();
 
   const [contextualPaywallOpen, setContextualPaywallOpen] = useState(false);
-  const [recentResumeId, setRecentResumeId] = useState<string | null>(null);
 
   usePolling(
     async () => {
@@ -85,13 +75,6 @@ export function ResumeListState() {
     }
   );
 
-  // Use generatedResumeId from post-generation flow to highlight the card
-  useEffect(() => {
-    if (!generatedResumeId) return;
-    const syncTimer = window.setTimeout(() => setRecentResumeId(generatedResumeId), 0);
-    return () => window.clearTimeout(syncTimer);
-  }, [generatedResumeId]);
-
   // Handle backward compatibility: ?compose=1 redirects to /app/resumes/new
   useEffect(() => {
     if (searchParams.get('compose') !== '1') return;
@@ -102,12 +85,6 @@ export function ResumeListState() {
     const query = next.toString();
     router.replace(query ? `/app/resumes/new?${query}` : '/app/resumes/new');
   }, [router, searchParams]);
-
-  useEffect(() => {
-    if (!recentResumeId) return;
-    const timer = window.setTimeout(() => setRecentResumeId(null), 12000);
-    return () => window.clearTimeout(timer);
-  }, [recentResumeId]);
 
   const handleBuyFromPaywall = useCallback((packageId: string) => {
     void startCheckout(packageId, {
@@ -143,69 +120,51 @@ export function ResumeListState() {
 
   const handleViewAnalysis = useCallback(async (resumeId: string) => {
     trackEvent('ver_analise_clicado', { resumeId });
-    await openAnalysisForResume(resumeId);
-  }, [openAnalysisForResume]);
-
-  const handleAnalysisDownloadPdf = useCallback(async () => {
-    if (!analysisResumeId) return;
-    trackEvent('clicou_baixar_pdf', { resumeId: analysisResumeId, source: 'analysis_modal' });
-    setAnalysisModalOpen(false);
-    await onDownload(analysisResumeId);
-  }, [analysisResumeId, setAnalysisModalOpen, onDownload]);
-
-  const handleAnalysisReviewInEditor = useCallback(() => {
-    if (!analysisResumeId) return;
-    trackEvent('clicou_revisar_no_editor', { resumeId: analysisResumeId });
-    setAnalysisModalOpen(false);
-    router.push(`/app/resumes/${analysisResumeId}?mode=edit`);
-  }, [analysisResumeId, setAnalysisModalOpen, router]);
+    router.push(`/app/resumes/${resumeId}?analysis=1`);
+  }, [router]);
 
   const creditsCtaLabel = `${credits} ${credits === 1 ? 'crédito' : 'créditos'}`;
 
   return (
     <>
       <div className="mx-auto w-full max-w-7xl animate-in space-y-8 pb-12 fade-in duration-700">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-1.5">
+        <div className="space-y-3">
+          {/* Row 1: Title + credits + CTA */}
+          <div className="flex items-center justify-between gap-4">
             <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               Seus currículos
             </h1>
-            <p className="text-sm text-muted-foreground max-w-lg">
-              Baixe o PDF final, compare com seu currículo antigo e use os{' '}
-              <Link
-                href="/app/account?tab=billing&confirmPlans=1&plansSource=resumes_header_copy"
-                className="font-semibold text-brand underline-offset-4 hover:underline"
-              >
-                planos
-              </Link>{' '}
-              para adaptar novas vagas com créditos.
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <Button
-              variant="outline"
-              size="lg"
-              className="h-10 rounded-lg px-4 text-xs font-bold uppercase tracking-widest"
-              asChild
-            >
+            <div className="flex items-center gap-3">
               <Link
                 href="/app/account?tab=billing&confirmPlans=1&plansSource=resumes_credits_button"
                 aria-label={`${creditsCtaLabel}. Comprar mais créditos`}
+                className="flex items-center gap-1.5 rounded-full border border-border bg-surface/50 px-3 py-1.5 text-[10px] font-medium text-muted-foreground transition-colors hover:border-brand/30 hover:text-foreground"
               >
-                <Plus size={14} className="mr-2 opacity-70" />
+                <span className="inline-block h-1.5 w-1.5 rounded-full bg-brand" />
                 {creditsCtaLabel}
               </Link>
-            </Button>
-            <Button
-              variant="brand"
-              size="lg"
-              className="h-10 rounded-lg px-5 text-xs font-bold uppercase tracking-widest shadow-xl shadow-brand/10"
-              onClick={openCreateFlow}
-            >
-              <PlusCircle className="mr-2 h-4 w-4" />
-              <span>Novo currículo</span>
-            </Button>
+              <Button
+                variant="brand"
+                size="lg"
+                className="h-10 rounded-lg px-5 text-xs font-bold uppercase tracking-widest shadow-xl shadow-brand/10"
+                onClick={openCreateFlow}
+              >
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Novo currículo
+              </Button>
+            </div>
           </div>
+          {/* Row 2: Description */}
+          <p className="text-sm text-muted-foreground max-w-lg">
+            Baixe o PDF final, compare com seu currículo antigo e use seus{' '}
+            <Link
+              href="/app/account?tab=billing&confirmPlans=1&plansSource=resumes_header_copy"
+              className="font-semibold text-brand underline-offset-4 hover:underline"
+            >
+              créditos
+            </Link>{' '}
+            para adaptar novas vagas.
+          </p>
         </div>
 
         {error && rawResumesCount === 0 && !isLoading ? (
@@ -264,7 +223,7 @@ export function ResumeListState() {
                 onRegenerate={openRegeneration}
                 onViewAnalysis={handleViewAnalysis}
                 hasAnalysis={true}
-                isHighlighted={recentResumeId === resume.id}
+                isHighlighted={false}
               />
             ))}
           </div>
@@ -278,17 +237,6 @@ export function ResumeListState() {
           isLoading={isDeleting}
         />
       </div>
-
-      {/* Analysis Modal */}
-      <AnalysisModal
-        open={analysisModalOpen}
-        onOpenChange={setAnalysisModalOpen}
-        analysis={analysis}
-        resumeId={analysisResumeId ?? ''}
-        isLoading={isLoadingAnalysis}
-        onReviewInEditor={handleAnalysisReviewInEditor}
-        onDownloadPdf={() => void handleAnalysisDownloadPdf()}
-      />
 
       {/* Paywall & Checkout (still needed for credits flow) */}
       <ContextualCreditPaywall

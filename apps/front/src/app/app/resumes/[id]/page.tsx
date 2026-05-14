@@ -6,6 +6,7 @@ import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { useAuthStore } from '@/store/authStore';
 import { resumesService } from '@/services/resumes.service';
 import ReviewModeState from '@/components/app/ReviewModeState';
+import { AnalysisModal } from '@/components/app/AnalysisModal';
 import { useAutoSave } from '@/hooks/useAutoSave';
 import { useResumeExport } from '@/hooks/useResumeExport';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
@@ -14,12 +15,14 @@ import { useBillingCatalog } from '@/hooks/useBillingCatalog';
 import { useIntegratedCheckout } from '@/hooks/useIntegratedCheckout';
 import { ContextualCreditPaywall } from '@/components/billing/ContextualCreditPaywall';
 import { IntegratedCheckoutSheet } from '@/components/billing/IntegratedCheckoutSheet';
+import { ResumeAnalysis } from '@/types';
 
 export default function ResumeDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { id } = use(params);
   const openEditOnLoad = searchParams.get('mode') === 'edit';
+  const openAnalysisOnLoad = searchParams.get('analysis') === '1';
   
   useEffect(() => {
     trackEvent('resume_detail_view', { resumeId: id });
@@ -27,6 +30,12 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
 
   const [isLoading, setIsLoading] = useState(true);
   const [isHarvardPaywallOpen, setIsHarvardPaywallOpen] = useState(false);
+
+  // Analysis modal state
+  const [analysisModalOpen, setAnalysisModalOpen] = useState(false);
+  const [analysis, setAnalysis] = useState<ResumeAnalysis | null>(null);
+  const [isLoadingAnalysis, setIsLoadingAnalysis] = useState(false);
+  const [analysisVariant, setAnalysisVariant] = useState<'full' | 'readonly'>('readonly');
   
   const resumeId = useCurriculosFlowStore((s) => s.resumeId);
   const previewData = useCurriculosFlowStore((s) => s.previewData);
@@ -49,7 +58,7 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
     startCheckout,
   } = useIntegratedCheckout();
 
-  const { isAutoSaving, lastSavedAt, handleApplyEdits } = useAutoSave();
+  const { isAutoSaving, lastSavedAt, handleApplyEdits, flushInlineEdits } = useAutoSave();
   const {
     isPreparingExport,
     isCopyingLink,
@@ -112,6 +121,52 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
     });
   }, [id, startCheckout]);
 
+  const handleBackToList = useCallback(() => {
+    router.push('/app/resumes');
+  }, [router]);
+
+  const handleOpenAnalysis = useCallback(async (openVariant: 'full' | 'readonly' = 'readonly') => {
+    setAnalysisVariant(openVariant);
+    setAnalysisModalOpen(true);
+    setIsLoadingAnalysis(true);
+
+    // Try sessionStorage fast path (from post-generation redirect)
+    const cached = sessionStorage.getItem(`analysis_${id}`);
+    if (cached) {
+      sessionStorage.removeItem(`analysis_${id}`);
+      try {
+        const parsed = JSON.parse(cached) as ResumeAnalysis;
+        setAnalysis(parsed);
+        setIsLoadingAnalysis(false);
+        trackEvent('ver_analise_clicado', { resumeId: id, source: 'editor' });
+        return;
+      } catch { /* fall through */ }
+    }
+
+    try {
+      const data = await resumesService.getAnalysis(id);
+      setAnalysis(data);
+      trackEvent('ver_analise_clicado', { resumeId: id, source: 'editor' });
+    } catch {
+      setAnalysis(null);
+    } finally {
+      setIsLoadingAnalysis(false);
+    }
+  }, [id]);
+
+  // Auto-open analysis modal if coming from generation or list action.
+  useEffect(() => {
+    const cached = sessionStorage.getItem(`analysis_${id}`);
+    if (cached) {
+      void handleOpenAnalysis('full');
+      return;
+    }
+
+    if (openAnalysisOnLoad) {
+      void handleOpenAnalysis('readonly');
+    }
+  }, [id, handleOpenAnalysis, openAnalysisOnLoad]);
+
   if (isLoading) {
     return (
       <div className="flex h-[50vh] items-center justify-center">
@@ -132,6 +187,7 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
           persistDraft();
         }}
         onApplyEdits={handleApplyEdits}
+        onFlushSave={flushInlineEdits}
         isSaving={isAutoSaving}
         hasUnsavedEdits={hasUnsavedEdits}
         isExporting={isPreparingExport}
@@ -139,8 +195,24 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
         onDownloadPdf={() => void handleDirectDownload()}
         onCopyLink={() => void handleCopyLink()}
         lastSavedAt={lastSavedAt}
-        onBackToList={() => router.push('/app/resumes')}
+        onBackToList={handleBackToList}
+        onViewAnalysis={() => void handleOpenAnalysis('readonly')}
         openEditOnLoad={openEditOnLoad}
+      />
+
+      {/* Analysis Modal */}
+      <AnalysisModal
+        open={analysisModalOpen}
+        onOpenChange={setAnalysisModalOpen}
+        analysis={analysis}
+        resumeId={id}
+        isLoading={isLoadingAnalysis}
+        variant={analysisVariant}
+        templateName={selectedTemplate}
+        onReviewInEditor={() => setAnalysisModalOpen(false)}
+        onDownloadPdf={() => {
+          void handleDirectDownload();
+        }}
       />
 
       <ContextualCreditPaywall

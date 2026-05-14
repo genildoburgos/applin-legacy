@@ -136,6 +136,7 @@ export interface Resume {
   targetLanguage: string;
   jobTitle?: string;
   jobDescription?: string;
+  alignmentScore?: number;
   data?: ResumeData;
   resumeData?: ResumeData;
   contentVersion?: number;

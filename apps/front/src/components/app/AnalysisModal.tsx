@@ -28,8 +28,12 @@ interface AnalysisModalProps {
   analysis: ResumeAnalysis | null;
   resumeId: string;
   isLoading: boolean;
-  onReviewInEditor: () => void;
-  onDownloadPdf: () => void;
+  onReviewInEditor?: () => void;
+  onDownloadPdf?: () => void;
+  /** "full" shows all action buttons; "readonly" shows only the X to close */
+  variant?: 'full' | 'readonly';
+  /** Template name to display in metadata (overrides analysis.template) */
+  templateName?: string;
 }
 
 function ScoreIndicator({ score }: { score: number }) {
@@ -114,6 +118,8 @@ export function AnalysisModal({
   isLoading,
   onReviewInEditor,
   onDownloadPdf,
+  variant = 'full',
+  templateName,
 }: AnalysisModalProps) {
   const getLanguageLabel = (lang: string) => {
     switch (lang) {
@@ -154,39 +160,37 @@ export function AnalysisModal({
             <div className="flex items-center justify-between border-b border-border px-6 py-4">
               <DialogHeader className="space-y-0.5">
                 <DialogTitle className="text-base font-semibold tracking-tight">
-                  Currículo gerado com sucesso
+                  {variant === 'readonly' ? 'Análise do currículo' : 'Currículo gerado com sucesso'}
                 </DialogTitle>
                 <DialogDescription className="text-xs text-muted-foreground">
-                  Veja o alinhamento com a vaga antes de revisar ou baixar seu currículo.
+                  {variant === 'readonly'
+                    ? 'Alinhamento entre seu currículo e a vaga.'
+                    : 'Veja o alinhamento com a vaga antes de revisar ou baixar seu currículo.'}
                 </DialogDescription>
               </DialogHeader>
               <div className="flex items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleOpenChange(false)}
-                  className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground"
-                >
-                  Fechar
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={onReviewInEditor}
-                  className="text-[10px] font-bold uppercase tracking-widest"
-                >
-                  <Pencil className="mr-1.5 h-3 w-3" />
-                  Revisar
-                </Button>
-                <Button
-                  variant="brand"
-                  size="sm"
-                  onClick={onDownloadPdf}
-                  className="text-[10px] font-bold uppercase tracking-widest shadow-lg shadow-brand/10"
-                >
-                  <Download className="mr-1.5 h-3 w-3" />
-                  Baixar PDF
-                </Button>
+                {variant === 'full' && (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={onReviewInEditor}
+                      className="text-[10px] font-bold uppercase tracking-widest"
+                    >
+                      <Pencil className="mr-1.5 h-3 w-3" />
+                      Revisar
+                    </Button>
+                    <Button
+                      variant="brand"
+                      size="sm"
+                      onClick={onDownloadPdf}
+                      className="text-[10px] font-bold uppercase tracking-widest shadow-lg shadow-brand/10"
+                    >
+                      <Download className="mr-1.5 h-3 w-3" />
+                      Baixar PDF
+                    </Button>
+                  </>
+                )}
                 <Button
                   variant="ghost"
                   size="icon-sm"
@@ -212,8 +216,12 @@ export function AnalysisModal({
                 <div className="hidden items-center gap-4 text-[10px] text-muted-foreground sm:flex">
                   <span><strong className="text-foreground">{getLanguageLabel(analysis.language)}</strong></span>
                   <span className="text-border">|</span>
-                  <span>Template: <strong className="capitalize text-foreground">{analysis.template}</strong></span>
-                  <span className="text-border">|</span>
+                  {templateName && (
+                    <>
+                      <span>Modelo: <strong className="capitalize text-foreground">{templateName}</strong></span>
+                      <span className="text-border">|</span>
+                    </>
+                  )}
                   <span>{analysis.creditsUsed} crédito usado</span>
                 </div>
               </div>
