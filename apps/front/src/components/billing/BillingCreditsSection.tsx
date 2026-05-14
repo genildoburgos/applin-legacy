@@ -53,20 +53,12 @@ export function BillingCreditsSection({
                 return (
                   <article
                     key={offer.id}
-                    className={`rounded-lg border p-4 ${isPopular ? 'border-brand/40 bg-background' : 'border-border/70 bg-muted/10'}`}
+                    className={`rounded-lg border p-5 ${isPopular ? 'border-brand/40 bg-background' : 'border-border/70 bg-muted/10'}`}
                   >
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
-                        {offer.title}
-                      </p>
-                      <p className={`mt-2 font-semibold tracking-tight text-foreground ${isPopular ? 'text-3xl' : 'text-2xl'}`}>
-                        {formatCurrency(offer.price)}
-                      </p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {offer.credits} {offer.credits === 1 ? 'currículo adaptado' : 'currículos adaptados'}
-                      </p>
-                    </div>
+                    <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                      {offer.title}
+                    </p>
                     {isPopular ? (
                       <span className="inline-flex items-center gap-1 rounded-full border border-brand/30 bg-brand/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-brand">
                         <Sparkles className="h-3 w-3" />
@@ -75,12 +67,27 @@ export function BillingCreditsSection({
                     ) : null}
                   </div>
 
+                  {/* Credits - primary focus */}
+                  <div className="mt-3 flex items-baseline gap-2">
+                    <span className={`font-bold tracking-tight text-foreground ${isPopular ? 'text-4xl' : 'text-3xl'}`}>
+                      {offer.credits}
+                    </span>
+                    <span className="text-sm font-medium text-muted-foreground">
+                      {offer.credits === 1 ? 'crédito' : 'créditos'}
+                    </span>
+                  </div>
+
+                  {/* Price - secondary */}
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    por <span className="font-semibold text-foreground">{formatCurrency(offer.price)}</span>
+                  </p>
+
                   {offer.discountPercent > 0 ? (
-                    <p className="mt-3 text-xs font-medium text-emerald-500">
+                    <p className="mt-2 text-xs font-medium text-emerald-500">
                       {offer.discountPercent}% de economia vs plano de entrada
                     </p>
                   ) : (
-                    <p className="mt-3 text-xs text-muted-foreground">Preço beta ativo</p>
+                    <p className="mt-2 text-xs text-muted-foreground">Preço beta ativo</p>
                   )}
 
                   <Button
@@ -98,7 +105,7 @@ export function BillingCreditsSection({
                     ) : (
                       <>
                         <Coins className="mr-2 h-4 w-4" />
-                        {offer.credits === 1 ? 'Gerar 1 currículo' : `Comprar ${offer.credits} currículos`}
+                        {offer.credits === 1 ? 'Gerar 1 currículo' : `Comprar ${offer.credits} créditos`}
                       </>
                     )}
                   </Button>
