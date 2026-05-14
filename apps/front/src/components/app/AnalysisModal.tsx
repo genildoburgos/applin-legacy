@@ -13,9 +13,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   Lightbulb,
-  Download,
-  Pencil,
-  X,
   Loader2,
   AlertCircle,
 } from 'lucide-react';
@@ -141,7 +138,7 @@ export function AnalysisModal({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="flex max-h-[90vh] w-[calc(100%-2rem)] max-w-4xl flex-col overflow-hidden rounded-xl border-border bg-elevated p-0 shadow-2xl"
+        className="flex max-h-[92vh] w-[calc(100%-2rem)] max-w-5xl flex-col overflow-hidden rounded-xl border-border bg-elevated p-0 shadow-2xl"
       >
         {isLoading ? (
           <LoadingState />
@@ -157,63 +154,31 @@ export function AnalysisModal({
         ) : (
           <>
             {/* Header with actions — always visible */}
-            <div className="flex items-center justify-between border-b border-border px-6 py-4">
-              <DialogHeader className="space-y-0.5">
-                <DialogTitle className="text-base font-semibold tracking-tight">
+            <div className="flex items-center justify-between border-b border-border px-8 py-5">
+              <DialogHeader className="space-y-1">
+                <DialogTitle className="text-lg font-semibold tracking-tight">
                   {variant === 'readonly' ? 'Análise do currículo' : 'Currículo gerado com sucesso'}
                 </DialogTitle>
-                <DialogDescription className="text-xs text-muted-foreground">
+                <DialogDescription className="text-sm text-muted-foreground">
                   {variant === 'readonly'
                     ? 'Alinhamento entre seu currículo e a vaga.'
                     : 'Veja o alinhamento com a vaga antes de revisar ou baixar seu currículo.'}
                 </DialogDescription>
               </DialogHeader>
-              <div className="flex items-center gap-2">
-                {variant === 'full' && (
-                  <>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={onReviewInEditor}
-                      className="text-[10px] font-bold uppercase tracking-widest"
-                    >
-                      <Pencil className="mr-1.5 h-3 w-3" />
-                      Revisar
-                    </Button>
-                    <Button
-                      variant="brand"
-                      size="sm"
-                      onClick={onDownloadPdf}
-                      className="text-[10px] font-bold uppercase tracking-widest shadow-lg shadow-brand/10"
-                    >
-                      <Download className="mr-1.5 h-3 w-3" />
-                      Baixar PDF
-                    </Button>
-                  </>
-                )}
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  className="ml-1 text-muted-foreground hover:text-foreground"
-                  onClick={() => handleOpenChange(false)}
-                >
-                  <X size={16} />
-                </Button>
-              </div>
             </div>
 
             {/* Scrollable body */}
-            <div className="flex-1 overflow-y-auto px-6 py-5">
+            <div className="flex-1 overflow-y-auto px-8 py-6">
               {/* Score row + metadata */}
-              <div className="mb-6 flex items-center gap-6">
+              <div className="mb-8 flex items-center gap-8">
                 <ScoreIndicator score={analysis.alignmentScore} />
-                <div className="flex-1 space-y-1">
-                  <p className="text-sm font-medium text-foreground">Alinhamento com a vaga</p>
-                  <p className="text-xs leading-relaxed text-muted-foreground">
+                <div className="flex-1 space-y-1.5">
+                  <p className="text-base font-medium text-foreground">Alinhamento com a vaga</p>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
                     Baseado nos requisitos identificados na descrição da vaga e nas experiências do seu currículo.
                   </p>
                 </div>
-                <div className="hidden items-center gap-4 text-[10px] text-muted-foreground sm:flex">
+                <div className="hidden items-center gap-4 text-xs text-muted-foreground sm:flex">
                   <span><strong className="text-foreground">{getLanguageLabel(analysis.language)}</strong></span>
                   <span className="text-border">|</span>
                   {templateName && (
@@ -227,18 +192,18 @@ export function AnalysisModal({
               </div>
 
               {/* Content grid — 2 columns on desktop */}
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 {/* Strengths */}
                 {analysis.strengths.length > 0 && (
-                  <div className="space-y-2.5">
-                    <h4 className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-emerald-500">
-                      <CheckCircle2 size={13} />
+                  <div className="space-y-3">
+                    <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-500">
+                      <CheckCircle2 size={14} />
                       Pontos fortes
                     </h4>
-                    <ul className="space-y-1.5">
+                    <ul className="space-y-2">
                       {analysis.strengths.map((item, i) => (
-                        <li key={i} className="flex items-start gap-2 text-xs leading-relaxed text-foreground/90">
-                          <CheckCircle2 size={11} className="mt-0.5 shrink-0 text-emerald-500/60" />
+                        <li key={i} className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground/90">
+                          <CheckCircle2 size={13} className="mt-0.5 shrink-0 text-emerald-500/60" />
                           {item}
                         </li>
                       ))}
@@ -248,15 +213,15 @@ export function AnalysisModal({
 
                 {/* Attention Points */}
                 {analysis.attentionPoints.length > 0 && (
-                  <div className="space-y-2.5">
-                    <h4 className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-amber-500">
-                      <AlertTriangle size={13} />
+                  <div className="space-y-3">
+                    <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-500">
+                      <AlertTriangle size={14} />
                       Pontos de atenção
                     </h4>
-                    <ul className="space-y-1.5">
+                    <ul className="space-y-2">
                       {analysis.attentionPoints.map((item, i) => (
-                        <li key={i} className="flex items-start gap-2 text-xs leading-relaxed text-foreground/90">
-                          <AlertTriangle size={11} className="mt-0.5 shrink-0 text-amber-500/60" />
+                        <li key={i} className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground/90">
+                          <AlertTriangle size={13} className="mt-0.5 shrink-0 text-amber-500/60" />
                           {item}
                         </li>
                       ))}
@@ -266,15 +231,15 @@ export function AnalysisModal({
 
                 {/* Recommendations — full width */}
                 {analysis.recommendations.length > 0 && (
-                  <div className="space-y-2.5 md:col-span-2">
-                    <h4 className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-blue-500">
-                      <Lightbulb size={13} />
+                  <div className="space-y-3 md:col-span-2">
+                    <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-500">
+                      <Lightbulb size={14} />
                       Recomendações
                     </h4>
-                    <ul className="grid grid-cols-1 gap-1.5 md:grid-cols-2">
+                    <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
                       {analysis.recommendations.map((item, i) => (
-                        <li key={i} className="flex items-start gap-2 text-xs leading-relaxed text-foreground/90">
-                          <Lightbulb size={11} className="mt-0.5 shrink-0 text-blue-500/60" />
+                        <li key={i} className="flex items-start gap-2.5 text-sm leading-relaxed text-foreground/90">
+                          <Lightbulb size={13} className="mt-0.5 shrink-0 text-blue-500/60" />
                           {item}
                         </li>
                       ))}
