@@ -8,6 +8,8 @@ import {
   RefreshCw,
   Trash2,
   Clock,
+  BarChart3,
+  TrendingUp,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useEffect, useRef, useState } from 'react';
@@ -19,6 +21,8 @@ interface ResumeCardProps {
   onDownload: (id: string) => void;
   onRegenerate: (resume: Resume) => void;
   onDelete: (resume: Resume) => void;
+  onViewAnalysis?: (resumeId: string) => void;
+  hasAnalysis?: boolean;
   isHighlighted?: boolean;
 }
 
@@ -33,13 +37,33 @@ function getRelativeTime(date: string | number | Date) {
     const hours = Math.floor(minutes / 60);
     const days = Math.floor(hours / 24);
 
-    if (days > 0) return `ha ${days} ${days === 1 ? 'dia' : 'dias'}`;
-    if (hours > 0) return `ha ${hours} ${hours === 1 ? 'hora' : 'horas'}`;
-    if (minutes > 0) return `ha ${minutes} ${minutes === 1 ? 'minuto' : 'minutos'}`;
+    if (days > 0) return `há ${days} ${days === 1 ? 'dia' : 'dias'}`;
+    if (hours > 0) return `há ${hours} ${hours === 1 ? 'hora' : 'horas'}`;
+    if (minutes > 0) return `há ${minutes} ${minutes === 1 ? 'minuto' : 'minutos'}`;
     return 'agora mesmo';
   } catch {
     return 'recentemente';
   }
+}
+
+function getScoreColor(score: number) {
+  if (score >= 75) return 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20';
+  if (score >= 50) return 'text-amber-400 bg-amber-500/10 border-amber-500/20';
+  return 'text-red-400 bg-red-500/10 border-red-500/20';
+}
+
+function extractSkills(resume: Resume): string[] {
+  const data = (resume.data ?? resume.resumeData ?? {}) as Record<string, unknown>;
+  const skills = data.skills as Array<{ group?: string; items?: string[] }> | undefined;
+  if (!Array.isArray(skills)) return [];
+
+  const allItems: string[] = [];
+  for (const group of skills) {
+    if (Array.isArray(group.items)) {
+      allItems.push(...group.items);
+    }
+  }
+  return allItems.slice(0, 3);
 }
 
 export function ResumeCard({
@@ -49,6 +73,8 @@ export function ResumeCard({
   onDownload,
   onRegenerate,
   onDelete,
+  onViewAnalysis,
+  hasAnalysis = true,
   isHighlighted = false,
 }: ResumeCardProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -62,7 +88,7 @@ export function ResumeCard({
     (resume.resumeData?.title as string | undefined) ||
     (((resume.resumeData as Record<string, unknown>)?.basics as Record<string, unknown> | undefined)
       ?.label as string) ||
-    'Curriculo otimizado';
+    'Currículo otimizado';
 
   let displayTitle = jobTitleRaw;
   let displayCompany = '';
@@ -75,7 +101,10 @@ export function ResumeCard({
 
   const templateLabel = resume.pdfTemplate
     ? resume.pdfTemplate.charAt(0).toUpperCase() + resume.pdfTemplate.slice(1)
-    : 'Padrao';
+    : 'Padrão';
+
+  const skills = extractSkills(resume);
+  const score = resume.alignmentScore;
 
   useEffect(() => {
     const onPointerDown = (event: MouseEvent) => {
@@ -117,7 +146,21 @@ export function ResumeCard({
         }
       }}
     >
-      <CardHeader className="flex-row items-center justify-end space-y-0 pb-3">
+      <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
+        {/* ATS Score badge */}
+        {score != null && score > 0 ? (
+          <div className={cn(
+            'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold',
+            getScoreColor(score)
+          )}>
+            <TrendingUp size={11} />
+            ATS {score}%
+          </div>
+        ) : (
+          <div />
+        )}
+
+        {/* Menu */}
         <div className="relative">
           <Button
             variant="ghost"
@@ -169,7 +212,20 @@ export function ResumeCard({
                   }}
                 >
                   <RefreshCw size={14} className="opacity-60" />
-                  Nova versao
+                  Nova versão
+                </button>
+              ) : null}
+              {hasAnalysis && onViewAnalysis ? (
+                <button
+                  type="button"
+                  className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-white/5"
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    onViewAnalysis(resume.id);
+                  }}
+                >
+                  <BarChart3 size={14} className="opacity-60" />
+                  Ver análise
                 </button>
               ) : null}
               <div className="my-1 h-px bg-border" />
@@ -190,7 +246,8 @@ export function ResumeCard({
       </CardHeader>
 
       <CardContent className="flex-1 pb-3">
-        <div className="space-y-3">
+        <div className="space-y-2.5">
+          {/* Title */}
           <div>
             <h3 className="line-clamp-1 text-base font-semibold leading-tight text-foreground transition-colors group-hover:text-brand">
               {displayTitle}
@@ -202,18 +259,31 @@ export function ResumeCard({
             ) : null}
           </div>
 
-          <p className="line-clamp-2 min-h-8 text-xs leading-relaxed text-muted-foreground/80">
+          {/* Skills */}
+          {skills.length > 0 && (
+            <p className="line-clamp-1 text-xs font-medium text-muted-foreground/80">
+              {skills.join(' • ')}
+            </p>
+          )}
+
+          {/* Job description excerpt */}
+          <p className="line-clamp-2 min-h-8 text-[11px] leading-relaxed text-muted-foreground/70">
             {resume.jobDescription || 'Personalizado para os requisitos da vaga.'}
           </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-             <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/40">{templateLabel}</span>
-             <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/40">{resume.targetLanguage?.toUpperCase() || 'PT'}</span>
+          {/* Tags */}
+          <div className="flex flex-wrap items-center gap-2 pt-0.5">
+            <span className="rounded border border-border bg-white/[0.03] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60">
+              {templateLabel}
+            </span>
+            <span className="rounded border border-border bg-white/[0.03] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60">
+              {resume.targetLanguage?.toUpperCase() || 'PT'}
+            </span>
           </div>
         </div>
       </CardContent>
 
-      <CardFooter className="border-t-0 bg-transparent pt-3 pb-3">
+      <CardFooter className="border-t border-border/30 bg-transparent pt-3 pb-3">
         <div className="flex w-full items-center justify-between">
           <div className="flex items-center text-[10px] font-medium text-muted-foreground/60">
             <Clock size={12} className="mr-1.5 opacity-50" />
@@ -221,7 +291,7 @@ export function ResumeCard({
           </div>
           <button
             type="button"
-            className="flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-bold shadow-sm transition-colors [background:var(--download-chip-bg)] [border-color:var(--download-chip-border)] [color:var(--download-chip-fg)] hover:[background:var(--download-chip-bg-hover)] hover:[border-color:var(--download-chip-border-hover)] hover:[color:var(--download-chip-fg-hover)]"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground/60 transition-colors hover:bg-white/5 hover:text-foreground"
             onClick={(event) => {
               event.stopPropagation();
               onDownload(resume.id);
@@ -229,8 +299,7 @@ export function ResumeCard({
             aria-label="Baixar PDF"
             title="Baixar PDF"
           >
-            <Download size={13} />
-            Baixar PDF
+            <Download size={14} />
           </button>
         </div>
       </CardFooter>

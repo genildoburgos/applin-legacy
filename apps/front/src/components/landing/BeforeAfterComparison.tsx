@@ -4,19 +4,13 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 export default function BeforeAfterComparison() {
   return (
-    <section className="py-16 md:py-24">
+    <section id="antes-depois" className="py-16 md:py-24">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto mb-16 max-w-3xl text-center">
-          <p className="mb-3 text-xs font-semibold tracking-[0.05em] text-text-secondary uppercase">
-            Comparação
-          </p>
-          <h2 className="mb-4 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            De currículo genérico a currículo direcionado
+        <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
+          <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
+            Veja a diferença entre um currículo genérico e um currículo adaptado
+            para a vaga.
           </h2>
-          <p className="text-lg text-muted-foreground">
-            Cada vaga pede uma ênfase diferente. O Applin ajuda a reorganizar
-            seu conteúdo para ficar mais alinhado com a oportunidade.
-          </p>
         </div>
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -30,15 +24,15 @@ export default function BeforeAfterComparison() {
               ANTES - Genérico
             </div>
             <ul className="space-y-6">
-              <li className="text-sm leading-relaxed text-muted-foreground italic md:text-base">
+              <li className="text-sm leading-relaxed text-foreground/80 md:text-base">
                 &quot;Responsável por gerenciar campanhas digitais e criação de
                 relatórios de marketing.&quot;
               </li>
-              <li className="text-sm leading-relaxed text-muted-foreground italic md:text-base">
+              <li className="text-sm leading-relaxed text-foreground/80 md:text-base">
                 &quot;Apoio ao time comercial no fechamento de novos negócios e
                 prospecção.&quot;
               </li>
-              <li className="text-sm leading-relaxed text-muted-foreground italic md:text-base">
+              <li className="text-sm leading-relaxed text-foreground/80 md:text-base">
                 &quot;Execução de tarefas administrativas do departamento.&quot;
               </li>
             </ul>
@@ -50,15 +44,15 @@ export default function BeforeAfterComparison() {
                 DEPOIS - Adaptado para a vaga
               </div>
               <ul className="space-y-6">
-                <li className="text-sm font-medium leading-relaxed text-foreground md:text-base">
+                <li className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
                   &quot;Liderou campanhas digitais focadas em ROI, otimizando
                   investimentos em busca das metas de conversão da vaga.&quot;
                 </li>
-                <li className="text-sm font-medium leading-relaxed text-foreground md:text-base">
+                <li className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
                   &quot;Atuou em parceria direta com o time comercial,
                   estruturando dados para acelerar o ciclo de vendas.&quot;
                 </li>
-                <li className="text-sm font-medium leading-relaxed text-foreground md:text-base">
+                <li className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
                   &quot;Monitorou KPIs críticos de marketing e vendas para
                   identificar oportunidades reais de crescimento.&quot;
                 </li>
@@ -68,14 +62,14 @@ export default function BeforeAfterComparison() {
         </motion.div>
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm italic text-muted-foreground">
-            <strong>Nota:</strong> O Applin não inventa experiências. Ele
-            reorganiza e valoriza as informações que você fornece, usando a
-            linguagem da vaga como referência.
+            <strong>Nota:</strong> A Applin não inventa experiências. Ela
+            melhora a escrita, organiza suas informações e destaca o que é mais
+            relevante para cada vaga.
           </p>
         </div>
         <div className="mt-10 flex justify-center">
           <Button asChild variant="brand" size="lg" className="h-12 px-8 font-semibold">
-            <Link href="/cadastro">Gerar meu currículo grátis</Link>
+            <Link href="/cadastro">Adaptar meu currículo antes de aplicar</Link>
           </Button>
         </div>
       </div>

@@ -6,6 +6,7 @@ import { CandidateProfilesService } from '../../candidate-profiles/candidate-pro
 import { PdfRendererService } from '../../../infrastructure/renderer/services/pdf-renderer.service';
 import { ResumesController } from '../resumes.controller';
 import { ResumesService } from '../resumes.service';
+import { AnalysisService } from '../analysis.service';
 
 describe('ResumesController', () => {
   const resumesServiceMock = {
@@ -26,10 +27,15 @@ describe('ResumesController', () => {
     getById: jest.fn(),
   };
 
+  const analysisServiceMock = {
+    getByResumeId: jest.fn(),
+  };
+
   const controller = new ResumesController(
     resumesServiceMock as unknown as ResumesService,
     candidateProfilesServiceMock as unknown as CandidateProfilesService,
     pdfRendererServiceMock as unknown as PdfRendererService,
+    analysisServiceMock as unknown as AnalysisService,
   );
 
   beforeEach(() => {

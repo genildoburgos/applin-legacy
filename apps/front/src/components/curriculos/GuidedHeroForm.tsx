@@ -2,9 +2,8 @@
 
 import { ChangeEvent, DragEvent, useRef, useState } from 'react';
 import { Textarea } from '@/components/ui/textarea';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Target, FileUp, Sparkles, ChevronRight, FileText, AlertCircle, Loader2 } from 'lucide-react';
+import { FileUp, ChevronRight, FileText, Loader2, Layout, Globe } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -12,6 +11,8 @@ import {
   MAX_JOB_DESCRIPTION_LENGTH,
   MIN_JOB_DESCRIPTION_LENGTH,
 } from '@/lib/jobDescription';
+import { TemplatePickerModal } from './TemplatePickerModal';
+import { LanguagePickerModal, getLanguageLabel, getLanguageFlag } from './LanguagePickerModal';
 
 interface GuidedHeroFormProps {
   jobDescription: string;
@@ -19,14 +20,17 @@ interface GuidedHeroFormProps {
   sourceMode: 'file' | 'rawText' | null;
   fileName: string | null;
   targetLanguage: 'pt' | 'en' | 'es';
+  selectedTemplate: string;
   isSubmitting: boolean;
   onJobDescriptionChange: (value: string) => void;
   onRawTextChange: (value: string) => void;
   onTargetLanguageChange: (value: 'pt' | 'en' | 'es') => void;
+  onTemplateChange: (value: string) => void;
   onSourceModeChange?: (mode: 'file' | 'rawText') => void;
   onFileChange: (file: File | null) => void;
   onSubmit: () => void;
   isFlat?: boolean;
+  widthVariant?: 'default' | 'wide';
 }
 
 export default function GuidedHeroForm({
@@ -35,17 +39,21 @@ export default function GuidedHeroForm({
   sourceMode,
   fileName,
   targetLanguage,
+  selectedTemplate,
   isSubmitting,
   onJobDescriptionChange,
   onRawTextChange,
   onTargetLanguageChange,
+  onTemplateChange,
   onSourceModeChange,
   onFileChange,
   onSubmit,
   isFlat = false,
+  widthVariant = 'default',
 }: GuidedHeroFormProps) {
   const [isDragging, setIsDragging] = useState(false);
-  const [jobMode] = useState<'link' | 'text'>('text');
+  const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
+  const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
   const hasTrackedExceededLimitRef = useRef(false);
 
   const jobLength = jobDescription.trim().length;
@@ -53,8 +61,8 @@ export default function GuidedHeroForm({
   const isStep1Complete = jobLength >= MIN_JOB_DESCRIPTION_LENGTH;
 
   const rawTextLength = rawText.trim().length;
-  const isRawTextShort = sourceMode === 'rawText' && rawTextLength > 0 && rawTextLength < 50;
-  const isStep2Complete = sourceMode === 'rawText' ? rawTextLength >= 50 : !!fileName;
+  const isRawTextShort = false;
+  const isStep2Complete = sourceMode === 'rawText' ? rawTextLength > 0 : !!fileName;
 
   const canSubmit = isStep1Complete && isStep2Complete;
 
@@ -93,20 +101,24 @@ export default function GuidedHeroForm({
     onFileChange(file);
   };
 
+  const maxWidthClass = widthVariant === 'wide' ? 'max-w-[980px]' : 'max-w-[600px]';
   const containerClasses = isFlat
-    ? "w-full"
-    : "mx-auto w-full max-w-[600px] rounded-2xl border border-border bg-surface/40 p-6 md:p-10 shadow-2xl backdrop-blur-sm";
+    ? 'w-full'
+    : cn(
+        'mx-auto w-full rounded-2xl border border-border bg-surface/40 p-6 shadow-2xl backdrop-blur-sm md:p-10',
+        maxWidthClass
+      );
 
   return (
     <div className={containerClasses}>
-      <div className="space-y-10">
+      <div className="space-y-8">
         {/* Step 1: Job Context */}
-        <div className="space-y-4">
+        <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <label className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">
+            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Contexto da vaga
             </label>
-            <span className="text-[10px] font-medium text-muted-foreground/50">
+            <span className="text-[11px] tabular-nums text-muted-foreground/60">
               {jobLength}/{MAX_JOB_DESCRIPTION_LENGTH}
             </span>
           </div>
@@ -119,29 +131,34 @@ export default function GuidedHeroForm({
             onChange={(e) => handleJobDescriptionChange(e.target.value)}
             placeholder="Cole a descrição da vaga..."
             className={cn(
-              "h-48 min-h-48 max-h-80 w-full resize-none border-border bg-white/[0.02] p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/30 focus:border-brand/40 focus:bg-white/[0.04]",
+              "h-36 min-h-36 max-h-80 w-full resize-none border-border bg-white/[0.03] p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/50 focus:border-brand/40 focus:bg-white/[0.05]",
               isJobShort && "border-red-500/50"
             )}
           />
+          {isJobShort && (
+            <p className="text-[11px] text-red-400">
+              Mínimo de {MIN_JOB_DESCRIPTION_LENGTH} caracteres para uma boa otimização.
+            </p>
+          )}
         </div>
 
         {/* Step 2: Source Content */}
-        <div className="space-y-4">
+        <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <label className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">
+            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Seu currículo base
             </label>
-            <div className="flex gap-4">
+            <div className="flex gap-1 rounded-md border border-border p-0.5">
               {(['file', 'rawText'] as const).map((mode) => (
                 <button
                   key={mode}
                   type="button"
                   onClick={() => onSourceModeChange?.(mode)}
                   className={cn(
-                    "text-[10px] font-bold uppercase tracking-widest transition-colors",
+                    "rounded px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition-all",
                     (sourceMode === mode || (!sourceMode && mode === 'file'))
-                      ? "text-brand border-b border-brand"
-                      : "text-muted-foreground/40 hover:text-muted-foreground"
+                      ? "bg-brand/10 text-brand"
+                      : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {mode === 'file' ? 'Arquivo' : 'Texto'}
@@ -158,7 +175,7 @@ export default function GuidedHeroForm({
                   onChange={(e) => onRawTextChange(e.target.value)}
                   placeholder="Cole o texto do seu currículo atual..."
                   className={cn(
-                    "h-48 min-h-48 max-h-80 w-full resize-none border-border bg-white/[0.02] p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/30 focus:border-brand/40 focus:bg-white/[0.04]",
+                    "h-48 min-h-48 max-h-80 w-full resize-none border-border bg-white/[0.03] p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/50 focus:border-brand/40 focus:bg-white/[0.05]",
                     isRawTextShort && "border-red-500/50"
                   )}
                 />
@@ -170,9 +187,9 @@ export default function GuidedHeroForm({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 className={cn(
-                  "flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-border bg-white/[0.02] transition-all hover:bg-white/[0.04]",
+                  "flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-border bg-white/[0.03] transition-all hover:border-muted-foreground/40 hover:bg-white/[0.05]",
                   isDragging && "border-brand bg-brand/5",
-                  fileName && "border-emerald-500/30 bg-emerald-500/[0.02]"
+                  fileName && "border-emerald-500/30 bg-emerald-500/[0.03]"
                 )}
                 onDragOver={(e) => {
                   e.preventDefault();
@@ -182,19 +199,19 @@ export default function GuidedHeroForm({
                 onDrop={handleDrop}
               >
                 <input type="file" accept=".pdf,.doc,.docx" onChange={handleFileInput} className="hidden" />
-                <div className="flex flex-col items-center gap-3 p-6 text-center">
+                <div className="flex flex-col items-center gap-2.5 p-6 text-center">
                   {fileName ? (
                     <>
-                      <FileText className="text-brand opacity-80" size={24} />
-                      <span className="max-w-[240px] truncate text-sm font-medium text-foreground">{fileName}</span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-500">Pronto</span>
+                      <FileText className="text-brand" size={22} />
+                      <span className="max-w-[260px] truncate text-sm font-medium text-foreground">{fileName}</span>
+                      <span className="text-[11px] font-semibold uppercase tracking-wide text-emerald-400">Pronto</span>
                     </>
                   ) : (
                     <>
-                      <FileUp className="text-muted-foreground/30" size={24} />
-                      <div className="space-y-1">
-                        <p className="text-sm font-medium text-muted-foreground">Arraste ou clique para adicionar</p>
-                        <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">PDF ou DOCX</p>
+                      <FileUp className="text-muted-foreground/50" size={22} />
+                      <div className="space-y-0.5">
+                        <p className="text-sm text-muted-foreground">Arraste ou clique para adicionar</p>
+                        <p className="text-[11px] text-muted-foreground/60">PDF ou DOCX</p>
                       </div>
                     </>
                   )}
@@ -204,35 +221,68 @@ export default function GuidedHeroForm({
           </AnimatePresence>
         </div>
 
-        {/* Step 3: Target Settings */}
-        <div className="space-y-4">
-          <label className="text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground/80">
-            Idioma final
-          </label>
-          <div className="flex gap-2">
-            {(['pt', 'en', 'es'] as const).map((lang) => (
-              <button
-                key={lang}
-                type="button"
-                onClick={() => onTargetLanguageChange(lang)}
-                className={cn(
-                  "flex-1 h-10 rounded-md border text-[10px] font-bold uppercase tracking-widest transition-all",
-                  targetLanguage === lang
-                    ? "border-brand bg-brand/10 text-brand shadow-lg shadow-brand/5"
-                    : "border-border bg-transparent text-muted-foreground/60 hover:border-muted-foreground/30 hover:text-muted-foreground"
-                )}
-              >
-                {lang === 'pt' ? 'Português' : lang === 'en' ? 'English' : 'Español'}
-              </button>
-            ))}
+        {/* Step 3 & 4: Language + Template (two columns) */}
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          {/* Language */}
+          <div className="space-y-3">
+            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Idioma final
+            </label>
+            <button
+              type="button"
+              onClick={() => setLanguagePickerOpen(true)}
+              className={cn(
+                "flex h-10 w-full items-center gap-3 rounded-md border px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5",
+                "border-border bg-white/[0.02]"
+              )}
+            >
+              <Globe className="h-4 w-4 shrink-0 text-brand/80" />
+              <span className="flex-1 truncate text-sm font-medium text-foreground">
+                {getLanguageLabel(targetLanguage)}
+              </span>
+              <ChevronRight className="h-4 w-4 text-muted-foreground/50" />
+            </button>
+          </div>
+
+          {/* Template */}
+          <div className="space-y-3">
+            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Modelo do currículo
+            </label>
+            <button
+              type="button"
+              onClick={() => setTemplatePickerOpen(true)}
+              className={cn(
+                "flex h-10 w-full items-center gap-3 rounded-md border px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5",
+                "border-border bg-white/[0.02]"
+              )}
+            >
+              <Layout className="h-4 w-4 shrink-0 text-brand/80" />
+              <span className="flex-1 truncate text-sm font-medium capitalize text-foreground">{selectedTemplate}</span>
+              <ChevronRight className="h-4 w-4 text-muted-foreground/50" />
+            </button>
           </div>
         </div>
 
-        <div className="pt-6">
+        <TemplatePickerModal
+          open={templatePickerOpen}
+          onOpenChange={setTemplatePickerOpen}
+          selectedTemplate={selectedTemplate}
+          onSelect={onTemplateChange}
+        />
+
+        <LanguagePickerModal
+          open={languagePickerOpen}
+          onOpenChange={setLanguagePickerOpen}
+          selectedLanguage={targetLanguage}
+          onSelect={onTargetLanguageChange}
+        />
+
+        <div className="pt-4">
           <Button
             onClick={onSubmit}
             disabled={!canSubmit || isSubmitting}
-            className="h-14 w-full rounded-xl text-xs font-bold uppercase tracking-[0.2em] transition-all disabled:opacity-50"
+            className="h-12 w-full rounded-xl text-xs font-bold uppercase tracking-[0.2em] transition-all disabled:opacity-50"
             variant="brand"
           >
             {isSubmitting ? (
@@ -249,6 +299,5 @@ export default function GuidedHeroForm({
     </div>
   );
 }
-
 
 

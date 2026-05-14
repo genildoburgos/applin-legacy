@@ -1,73 +1,70 @@
 "use client";
-import { motion } from "framer-motion";
-import { XCircle, AlertCircle, Search } from "lucide-react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-const pains = [
+
+import { Briefcase, ScanSearch, Timer } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { dorContent } from "./config";
+import type { PainCard } from "./config";
+
+const pains: PainCard[] = [
   {
-    icon: XCircle,
-    title: "Currículo genérico",
+    icon: Briefcase,
+    title: "Cada vaga procura coisas diferentes",
     description:
-      "Você usa o mesmo arquivo para todas as vagas, sem destacar o que realmente importa para cada recrutador.",
+      "Duas vagas com o mesmo cargo podem pedir ferramentas, habilidades e responsabilidades completamente diferentes.",
   },
   {
-    icon: AlertCircle,
-    title: "Conquistas escondidas",
+    icon: ScanSearch,
+    title: "O ATS procura sinais de compatibilidade",
     description:
-      "Suas experiências reais ficam perdidas em blocos de texto que não comunicam seu valor estratégico.",
+      "Sistemas de triagem podem analisar palavras-chave, estrutura e aderência entre seu currículo e a descrição da vaga.",
   },
   {
-    icon: Search,
-    title: "Falha na triagem",
+    icon: Timer,
+    title: "O recrutador decide rápido",
     description:
-      "Os sistemas ATS e recrutadores não encontram as palavras-chave certas e descartam seu perfil em segundos.",
+      "Um currículo adaptado ajuda o recrutador a entender em poucos segundos por que você combina com aquela oportunidade.",
   },
 ];
+
 export default function DorSection() {
   return (
-    <section className="py-16 md:py-20">
+    <section className="py-16 md:py-24">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="mb-4 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            Enviando currículos e recebendo silêncio?
+        <div className="text-center max-w-3xl mx-auto mb-12 md:mb-16">
+          <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
+            {dorContent.headline}
           </h2>
-          <p className="text-lg text-muted-foreground">
-            O problema pode estar na forma como sua experiência aparece para as
-            empresas.
+          <p className="mt-6 text-base leading-relaxed text-muted-foreground md:text-lg">
+            {dorContent.description}
           </p>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {pains.map((pain, index) => (
-            <motion.div
+            <Card
               key={index}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.1 }}
-              className="flex flex-col p-8 rounded-xl border border-border bg-card shadow-sm hover:shadow-md transition-shadow"
+              className="rounded-2xl border-border bg-card p-6 shadow-sm"
             >
-              <div className="mb-6 h-12 w-12 flex items-center justify-center rounded-lg bg-destructive/10 text-destructive">
-                <pain.icon size={24} />
+              <div className="mb-5 flex size-11 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground">
+                <pain.icon className="size-5" />
               </div>
-              <h3 className="mb-3 text-xl font-semibold text-foreground">
+              <h3 className="text-lg font-semibold tracking-tight text-foreground">
                 {pain.title}
               </h3>
-              <p className="text-muted-foreground leading-relaxed">
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 {pain.description}
               </p>
-            </motion.div>
+            </Card>
           ))}
         </div>
-        <div className="flex justify-center">
-          <Button
-            asChild
-            variant="brand"
-            size="lg"
-            className="h-12 rounded-lg px-8 font-semibold"
-          >
-            <Link href="/cadastro">Adaptar meu currículo para uma vaga</Link>
-          </Button>
-        </div>
+
+        <p className="mt-12 text-center text-base font-medium text-foreground md:text-lg">
+          {dorContent.closingPhrase}
+        </p>
+
+        <p className="mt-4 text-center text-sm font-semibold text-muted-foreground">
+          Cada vaga pede um currículo específico.
+        </p>
       </div>
     </section>
   );

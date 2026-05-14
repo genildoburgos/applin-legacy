@@ -1,77 +1,53 @@
 "use client";
+
 import { Card } from "@/components/ui/card";
-import {
-  RefreshCw,
-  ArrowRightLeft,
-  FileStack,
-  Compass,
-  GraduationCap,
-  Award,
-  ArrowRight,
-} from "lucide-react";
+import { GraduationCap, Rocket, ArrowRightLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-const profiles = [
+import { audienceContent } from "./config";
+import type { AudienceCard } from "./config";
+
+const profiles: AudienceCard[] = [
   {
-    title: "Em recolocação",
-    description:
-      "Atualize seu currículo antigo com as tendências atuais do mercado.",
-    icon: RefreshCw,
-  },
-  {
-    title: "Transição de carreira",
-    description:
-      "Destaque suas competências transferíveis para sua nova área de atuação.",
-    icon: ArrowRightLeft,
-  },
-  {
-    title: "Múltiplas aplicações",
-    description:
-      "Gere versões específicas para cada vaga sem gastar horas reescrevendo.",
-    icon: FileStack,
-  },
-  {
-    title: "Áreas estratégicas",
-    description:
-      "Ideal para Tecnologia, Marketing, Vendas, Operações e Negócios.",
-    icon: Compass,
-  },
-  {
-    title: "Início de carreira",
-    description:
-      "Valorize estágios e projetos acadêmicos com uma estrutura profissional.",
     icon: GraduationCap,
+    title: "Para estagiários",
+    description:
+      "Mostre projetos, cursos, habilidades e experiências acadêmicas de forma mais alinhada à vaga.",
   },
   {
-    title: "Profissionais experientes",
+    icon: Rocket,
+    title: "Para primeiro emprego",
     description:
-      "Reorganize conquistas, resultados e experiências para destacar seu valor em cargos mais competitivos.",
-    icon: Award,
+      "Organize experiências simples para comunicar potencial, responsabilidade e vontade de aprender.",
+  },
+  {
+    icon: ArrowRightLeft,
+    title: "Para transição de carreira",
+    description:
+      "Destaque habilidades transferíveis e adapte sua trajetória para a área desejada.",
   },
 ];
+
 export default function AudienceSection() {
   return (
-    <section id="para-quem" className="py-16 md:py-24">
+    <section id="para-quem" className="py-16 md:py-24 bg-elevated">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.05em] text-brand">
-            Público-alvo
-          </p>
           <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            Para quem é o Applin?
+            {audienceContent.headline}
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-            O Applin foi desenhado para profissionais que valorizam seu tempo e
-            querem uma candidatura mais estratégica.
+            {audienceContent.description}
           </p>
         </div>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+
+        <div className="grid gap-6 md:grid-cols-3">
           {profiles.map((profile, index) => (
             <Card
               key={index}
-              className="rounded-xl border-border bg-card p-6 shadow-sm"
+              className="rounded-2xl border-border bg-card p-6 shadow-sm"
             >
-              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-brand/10 text-brand">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground">
                 <profile.icon className="h-5 w-5" />
               </div>
               <h3 className="text-lg font-semibold tracking-tight text-foreground">
@@ -83,19 +59,19 @@ export default function AudienceSection() {
             </Card>
           ))}
         </div>
-        <div className="mt-16 flex justify-center">
+
+        <p className="mt-12 text-center text-base font-medium text-foreground md:text-lg">
+          {audienceContent.closingPhrase}
+        </p>
+
+        <div className="mt-8 flex justify-center">
           <Button
             asChild
             variant="brand"
             size="lg"
-            className="h-12 px-8 text-base"
+            className="h-12 px-8 font-semibold"
           >
-            <Link
-              href="#formulario-geracao"
-              className="flex items-center gap-2"
-            >
-              Começar minha adaptação <ArrowRight className="h-4 w-4" />
-            </Link>
+            <Link href="/cadastro">Adaptar meu currículo antes de aplicar</Link>
           </Button>
         </div>
       </div>

@@ -8,6 +8,7 @@ import { AwsModule } from '../../infrastructure/aws/s3/aws.module';
 import { UsersModule } from '../users/users.module';
 import { ResumesController } from './resumes.controller';
 import { ResumesService } from './resumes.service';
+import { AnalysisService } from './analysis.service';
 
 @Module({
   imports: [
@@ -22,7 +23,8 @@ import { ResumesService } from './resumes.service';
   controllers: [ResumesController],
   providers: [
     ResumesService,
+    AnalysisService,
   ],
-  exports: [ResumesService],
+  exports: [ResumesService, AnalysisService],
 })
 export class ResumesModule { }

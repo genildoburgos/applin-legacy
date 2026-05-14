@@ -3,17 +3,20 @@
 import { useEffect, useState } from 'react';
 import RootHeader from '@/components/layout/RootHeader';
 import Footer from '@/components/layout/Footer';
-import AtsEducationSection from '@/components/landing/AtsEducationSection';
-import BeforeAfterComparison from '@/components/landing/BeforeAfterComparison';
-import ComoFuncionaSection from '@/components/landing/ComoFuncionaSection';
-import CtaFinalSection from '@/components/landing/CtaFinalSection';
-import FaqSection from '@/components/landing/FaqSection';
 import HeroSection from '@/components/landing/HeroSection';
-import ImprovementsSection from '@/components/landing/ImprovementsSection';
-import ManualVsApplinSection from '@/components/landing/ManualVsApplinSection';
-import ModelosSection from '@/components/landing/ModelosSection';
-import PrecosSection from '@/components/landing/PrecosSection';
+import SocialProofBar from '@/components/landing/SocialProofBar';
+import DorSection from '@/components/landing/DorSection';
+import BeforeAfterComparison from '@/components/landing/BeforeAfterComparison';
 import ProofOfValueSection from '@/components/landing/ProofOfValueSection';
+import CtaBannerSection from '@/components/landing/CtaBannerSection';
+import ComoFuncionaSection from '@/components/landing/ComoFuncionaSection';
+import ModelosSection from '@/components/landing/ModelosSection';
+import AudienceSection from '@/components/landing/AudienceSection';
+import TipsSection from '@/components/landing/TipsSection';
+import TestimonialsSection from '@/components/landing/Testimonials';
+import MessageReinforcementSection from '@/components/landing/MessageReinforcementSection';
+import FaqSection from '@/components/landing/FaqSection';
+import CtaFinalSection from '@/components/landing/CtaFinalSection';
 import { trackEvent } from '@/lib/analytics';
 
 const HERO_VARIANT_KEY = 'lp_hero_copy_v1';
@@ -54,25 +57,33 @@ export default function LandingPage() {
       <RootHeader />
 
       <main>
+        {/* 1 — Hero com social proof numérico */}
         <HeroSection variant={variants.heroVariant} flowVariant={variants.flowVariant} />
-        {variants.flowVariant === 'B' ? (
-          <>
-            <ProofOfValueSection />
-            <ComoFuncionaSection />
-          </>
-        ) : (
-          <>
-            <ComoFuncionaSection />
-            <ProofOfValueSection />
-          </>
-        )}
+        {/* 2 — Frase memorável + logos */}
+        <SocialProofBar />
+        {/* 3 — Problema: currículo genérico elimina */}
+        <DorSection />
+        {/* 4 — Antes e depois */}
         <BeforeAfterComparison />
-        {/* <ImprovementsSection /> */}
-        <AtsEducationSection />
-        <ManualVsApplinSection />
-        {/* <ModelosSection /> */}
-        <PrecosSection />
+        {/* 5 — Métricas de impacto */}
+        <ProofOfValueSection />
+        {/* Banner CTA intermediário */}
+        <CtaBannerSection />
+        {/* 6 — Como funciona */}
+        <ComoFuncionaSection />
+        {/* 7 — Modelos de currículo */}
+        <ModelosSection />
+        {/* 8 — Iniciantes e estagiários */}
+        <AudienceSection />
+        {/* 9 — Dicas rápidas educativas */}
+        <TipsSection />
+        {/* 10 — Depoimentos */}
+        <TestimonialsSection />
+        {/* 11 — Checklist antes de aplicar */}
+        <MessageReinforcementSection />
+        {/* 12 — FAQ */}
         <FaqSection />
+        {/* 13 — CTA final */}
         <CtaFinalSection />
       </main>
 

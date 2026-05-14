@@ -84,6 +84,7 @@ export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) 
           sourceMode={flow.sourceMode}
           fileName={flow.sourceFileMeta?.name ?? null}
           targetLanguage={flow.targetLanguage}
+          selectedTemplate={flow.selectedTemplate}
           isSubmitting={flow.fsmState === 'ANALYZING' || flow.fsmState === 'GENERATING'}
           onJobDescriptionChange={(value) => {
             flow.setDraftFields({ jobDescription: value });
@@ -92,6 +93,10 @@ export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) 
           onRawTextChange={handleRawTextChange}
           onTargetLanguageChange={(value) => {
             flow.setDraftFields({ targetLanguage: value });
+            flow.persistDraft();
+          }}
+          onTemplateChange={(value) => {
+            flow.setDraftFields({ selectedTemplate: value });
             flow.persistDraft();
           }}
           onSourceModeChange={handleSourceModeChange}

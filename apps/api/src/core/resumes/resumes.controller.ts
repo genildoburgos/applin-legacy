@@ -48,6 +48,7 @@ import { GetResumeDownloadUrlQueryDto } from './dto/get-resume-download-url-quer
 import { ListResumesQueryDto } from './dto/list-resumes-query.dto';
 import { UpdateResumeDto } from './dto/update-resume.dto';
 import { ResumesService } from './resumes.service';
+import { AnalysisService } from './analysis.service';
 import { ResumeEntity } from './entities/resume.entity';
 import { RenderResumePdfDto } from './dto/render-resume-pdf.dto';
 import { RenderResumePdfResponseDto } from './dto/render-resume-pdf-response.dto';
@@ -64,6 +65,7 @@ export class ResumesController {
     private readonly resumesService: ResumesService,
     private readonly candidateProfilesService: CandidateProfilesService,
     private readonly pdfRendererService: PdfRendererService,
+    private readonly analysisService: AnalysisService,
   ) { }
 
   @Post()
@@ -106,6 +108,39 @@ export class ResumesController {
     }
 
     return this.sanitizeResume(resume);
+  }
+
+  @Get(':id/analysis')
+  @ApiOperation({
+    summary: 'Get analysis for a resume',
+    description: 'Returns the alignment analysis generated during resume creation.',
+  })
+  @ApiParam({ name: 'id', description: 'Resume id' })
+  @ApiResponse({ status: 200, description: 'Analysis loaded' })
+  @ApiNotFoundResponse({ description: 'Resume or analysis not found' })
+  @ApiForbiddenResponse({ description: 'Not allowed to access this analysis' })
+  async getAnalysis(@Req() req: Request, @Param('id') id: string) {
+    const authUser = req.user as { id: string };
+
+    // Ownership validation
+    const resume = await this.resumesService.findOne(id);
+    const profile = await this.candidateProfilesService.getById(resume.candidateId);
+
+    if (!profile) {
+      throw new NotFoundException('Candidate profile not found');
+    }
+
+    if (profile.userId !== authUser.id) {
+      throw new ForbiddenException('Not allowed to access this analysis');
+    }
+
+    // Fetch analysis
+    const analysis = await this.analysisService.getByResumeId(id);
+    if (!analysis) {
+      throw new NotFoundException('Analysis not found for this resume');
+    }
+
+    return analysis;
   }
 
   @Post(':id/pdf')

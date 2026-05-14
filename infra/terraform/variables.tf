@@ -51,6 +51,12 @@ variable "table_transactions" {
   default     = "applin-transactions-dev"
 }
 
+variable "table_resume_analyses" {
+  description = "Nome da tabela de análises de alinhamento dos currículos"
+  type        = string
+  default     = "applin-resume-analyses-dev"
+}
+
 variable "enable_dynamodb_pitr" {
   description = "Habilita Point-in-Time Recovery nas tabelas DynamoDB (aumenta custo)"
   type        = bool

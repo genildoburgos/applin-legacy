@@ -6,6 +6,7 @@ import {
   GenerateResumeDto,
   GenerateResumeFromFileDto,
   GenerateResumeFromFileResponse,
+  ResumeAnalysis,
   ResumeData,
   ResumePreviewHtmlResponse,
   Resume,
@@ -101,5 +102,10 @@ export const resumesService = {
 
   deleteResume: async (id: string): Promise<void> => {
     await api.delete(`/resumes/${id}`);
+  },
+
+  getAnalysis: async (resumeId: string): Promise<ResumeAnalysis> => {
+    const { data } = await api.get<ResumeAnalysis>(`/resumes/${resumeId}/analysis`);
+    return data;
   },
 };

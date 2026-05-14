@@ -219,11 +219,15 @@ export class AiGatewayService implements OnModuleInit {
       lastError = new Error(lastClassification.message);
     }
 
-    for (let keyOrderIndex = 0; keyOrderIndex < maxKeysToTry; keyOrderIndex++) {
-      const selectedKey = keyOrder[keyOrderIndex];
-      keysTried.add(selectedKey.keyIndex);
+    let shouldAbort = false;
 
-      for (const modelName of models) {
+    for (const modelName of models) {
+      if (shouldAbort) break;
+
+      for (let keyOrderIndex = 0; keyOrderIndex < maxKeysToTry; keyOrderIndex++) {
+        const selectedKey = keyOrder[keyOrderIndex];
+        keysTried.add(selectedKey.keyIndex);
+
         const durationMsNow = Date.now() - started;
         if (durationMsNow >= this.maxLatencyMs) {
           lastClassification = {
@@ -235,6 +239,7 @@ export class AiGatewayService implements OnModuleInit {
           };
           failureCounts[lastClassification.category]++;
           lastError = new Error(lastClassification.message);
+          shouldAbort = true;
           break;
         }
         if (attemptsTotal >= this.maxAttemptsTotal) {
@@ -247,10 +252,11 @@ export class AiGatewayService implements OnModuleInit {
           };
           failureCounts[lastClassification.category]++;
           lastError = new Error(lastClassification.message);
+          shouldAbort = true;
           break;
         }
         if (this.isKeyOnCooldown(selectedKey.keyIndex)) {
-          break;
+          continue;
         }
         if (this.isKeyModelOnCooldown(selectedKey.keyIndex, modelName)) {
           continue;
@@ -309,18 +315,15 @@ export class AiGatewayService implements OnModuleInit {
             }),
           );
 
-          // 403 invalida a chave atual; troca para próxima chave.
+          // 403 invalida a chave atual; tenta a próxima chave.
           if (classification.isApiKeyForbidden) {
-            break;
+            continue;
           }
           // Model inexistente/incompatível não melhora com retry no mesmo modelo.
           if (classification.isModelNotFound) {
-            continue;
+            break;
           }
         }
-      }
-      if ((Date.now() - started) >= this.maxLatencyMs || attemptsTotal >= this.maxAttemptsTotal) {
-        break;
       }
     }
 

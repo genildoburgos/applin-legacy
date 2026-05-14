@@ -9,7 +9,7 @@ export default function Footer() {
                 <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-5 lg:gap-8">
                     <div className="flex flex-col space-y-6 lg:col-span-2">
                         <div className="flex items-center gap-2">
-                            <Logo variant="applin" className="h-10 w-auto text-foreground" />
+                            <Logo variant="curriculos" className="h-10 w-auto text-foreground" />
                         </div>
                         <p className="max-w-xs text-sm leading-relaxed">
                             O Applin transforma o currículo que você já tem em versões mais claras, organizadas e adaptadas para vagas específicas.
@@ -25,6 +25,8 @@ export default function Footer() {
                         <ul className="space-y-3.5 text-sm">
                             <li><Link href="/login" className="transition-colors duration-300 hover:text-primary">Login</Link></li>
                             <li><Link href="/cadastro" className="transition-colors duration-300 hover:text-primary">Criar Conta</Link></li>
+                            <li><Link href="/modelos" className="transition-colors duration-300 hover:text-primary">Modelos</Link></li>
+                            <li><Link href="/precos" className="transition-colors duration-300 hover:text-primary">Preços</Link></li>
                         </ul>
                     </div>
 

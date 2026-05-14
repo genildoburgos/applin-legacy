@@ -19,6 +19,8 @@ export interface ResumeEntity {
   jobDescription?: string;
   /** Idioma do conteúdo/labels ao gerar otimização e PDF. */
   targetLanguage?: 'pt' | 'en' | 'es';
+  /** Score de alinhamento ATS (0-100) denormalizado da análise. */
+  alignmentScore?: number;
   /**
    * Versão canônica do conteúdo do currículo.
    * Incrementa a cada update e invalida o artefato PDF anterior.

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Check, CreditCard, Eye, EyeOff, Loader2, Lock, Monitor, Moon, Sun, User } from 'lucide-react';
+import { Check, CreditCard, Eye, EyeOff, HelpCircle, Loader2, Lock, Monitor, Moon, Sun, User } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,8 +18,9 @@ import { BillingCreditsSection } from '@/components/billing/BillingCreditsSectio
 import { IntegratedCheckoutSheet } from '@/components/billing/IntegratedCheckoutSheet';
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { THEME_PRESET, type ThemePreference } from '@/lib/theme';
+import { SettingsFaq } from '@/components/app/SettingsFaq';
 
-type SettingsSection = 'perfil' | 'seguranca' | 'aparencia' | 'billing';
+type SettingsSection = 'perfil' | 'seguranca' | 'aparencia' | 'billing' | 'faq';
 
 export function SettingsState() {
   const credits = useAuthStore((s) => s.credits);
@@ -34,6 +35,7 @@ export function SettingsState() {
     if (tab === 'perfil') return 'perfil';
     if (tab === 'seguranca') return 'seguranca';
     if (tab === 'aparencia') return 'aparencia';
+    if (tab === 'faq') return 'faq';
     return null;
   };
 
@@ -414,6 +416,21 @@ export function SettingsState() {
                 isProcessingPackage={isProcessingPackage}
                 onBuyPackage={handleBuyPackage}
               />
+            </AccordionContent>
+          </AccordionItem>
+
+          <AccordionItem value="faq" className="overflow-hidden rounded-2xl border border-border/60 bg-muted/5">
+            <AccordionTrigger className="px-5 py-4 hover:no-underline">
+              <div className="flex items-center gap-3 text-left">
+                <HelpCircle size={18} className="text-brand" />
+                <div>
+                  <p className="text-base font-semibold text-foreground">Ajuda e Dúvidas</p>
+                  <p className="text-xs text-muted-foreground">Respostas rápidas sobre créditos, geração e uso da plataforma.</p>
+                </div>
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="border-t border-border/40 px-5 pt-5 pb-5">
+              <SettingsFaq />
             </AccordionContent>
           </AccordionItem>
         </Accordion>
