@@ -3,7 +3,7 @@
 import { ChangeEvent, DragEvent, useRef, useState } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { FileUp, ChevronRight, FileText, Loader2, Layout } from 'lucide-react';
+import { FileUp, ChevronRight, FileText, Loader2, Layout, Globe } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -12,6 +12,7 @@ import {
   MIN_JOB_DESCRIPTION_LENGTH,
 } from '@/lib/jobDescription';
 import { TemplatePickerModal } from './TemplatePickerModal';
+import { LanguagePickerModal, getLanguageLabel, getLanguageFlag } from './LanguagePickerModal';
 
 interface GuidedHeroFormProps {
   jobDescription: string;
@@ -52,6 +53,7 @@ export default function GuidedHeroForm({
 }: GuidedHeroFormProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
+  const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
   const hasTrackedExceededLimitRef = useRef(false);
 
   const jobLength = jobDescription.trim().length;
@@ -226,23 +228,20 @@ export default function GuidedHeroForm({
             <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Idioma final
             </label>
-            <div className="flex gap-2">
-              {(['pt', 'en', 'es'] as const).map((lang) => (
-                <button
-                  key={lang}
-                  type="button"
-                  onClick={() => onTargetLanguageChange(lang)}
-                  className={cn(
-                    "flex-1 h-10 rounded-md border text-[11px] font-semibold uppercase tracking-wide transition-all",
-                    targetLanguage === lang
-                      ? "border-brand bg-brand/10 text-brand shadow-sm"
-                      : "border-border bg-white/[0.02] text-muted-foreground hover:border-muted-foreground/40 hover:text-foreground"
-                  )}
-                >
-                  {lang === 'pt' ? 'Português' : lang === 'en' ? 'English' : 'Español'}
-                </button>
-              ))}
-            </div>
+            <button
+              type="button"
+              onClick={() => setLanguagePickerOpen(true)}
+              className={cn(
+                "flex h-10 w-full items-center gap-3 rounded-md border px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5",
+                "border-border bg-white/[0.02]"
+              )}
+            >
+              <Globe className="h-4 w-4 shrink-0 text-brand/80" />
+              <span className="flex-1 truncate text-sm font-medium text-foreground">
+                {getLanguageLabel(targetLanguage)}
+              </span>
+              <ChevronRight className="h-4 w-4 text-muted-foreground/50" />
+            </button>
           </div>
 
           {/* Template */}
@@ -270,6 +269,13 @@ export default function GuidedHeroForm({
           onOpenChange={setTemplatePickerOpen}
           selectedTemplate={selectedTemplate}
           onSelect={onTemplateChange}
+        />
+
+        <LanguagePickerModal
+          open={languagePickerOpen}
+          onOpenChange={setLanguagePickerOpen}
+          selectedLanguage={targetLanguage}
+          onSelect={onTargetLanguageChange}
         />
 
         <div className="pt-4">
