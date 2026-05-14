@@ -48,8 +48,12 @@ api.interceptors.response.use(
     }
 
     if (typeof window !== 'undefined' && error.response?.status === 401) {
+      if (isAuthLoginEndpoint) {
+        return Promise.reject(error);
+      }
+
       // Evitar loop de deslogue se já estivermos na home ou login
-      const publicPaths = ['/', '/cadastro', '/esqueci-senha', '/resetar-senha', '/termos', '/privacidade', '/ajuda'];
+      const publicPaths = ['/', '/login', '/cadastro', '/esqueci-senha', '/resetar-senha', '/termos', '/privacidade', '/ajuda'];
       const isPublicPage =
         publicPaths.includes(window.location.pathname) ||
         window.location.pathname.includes('/auth');
