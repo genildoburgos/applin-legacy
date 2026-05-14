@@ -28,8 +28,12 @@ interface AnalysisModalProps {
   analysis: ResumeAnalysis | null;
   resumeId: string;
   isLoading: boolean;
-  onReviewInEditor: () => void;
-  onDownloadPdf: () => void;
+  onReviewInEditor?: () => void;
+  onDownloadPdf?: () => void;
+  /** "full" shows all action buttons; "readonly" shows only the X to close */
+  variant?: 'full' | 'readonly';
+  /** Template name to display in metadata (overrides analysis.template) */
+  templateName?: string;
 }
 
 function ScoreIndicator({ score }: { score: number }) {
@@ -49,8 +53,8 @@ function ScoreIndicator({ score }: { score: number }) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-3">
-      <div className="relative h-28 w-28">
+    <div className="flex flex-col items-center gap-2">
+      <div className="relative h-24 w-24">
         <svg className="h-full w-full -rotate-90" viewBox="0 0 100 100">
           <circle
             cx="50"
@@ -78,7 +82,7 @@ function ScoreIndicator({ score }: { score: number }) {
           <span className={cn('text-2xl font-bold', getScoreColor(score))}>{score}%</span>
         </div>
       </div>
-      <p className="text-xs font-medium text-muted-foreground">{getScoreLabel(score)}</p>
+      <p className="text-[10px] font-medium text-muted-foreground">{getScoreLabel(score)}</p>
     </div>
   );
 }
@@ -114,6 +118,8 @@ export function AnalysisModal({
   isLoading,
   onReviewInEditor,
   onDownloadPdf,
+  variant = 'full',
+  templateName,
 }: AnalysisModalProps) {
   const getLanguageLabel = (lang: string) => {
     switch (lang) {
@@ -135,7 +141,7 @@ export function AnalysisModal({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-xl border-border bg-elevated p-0 shadow-2xl sm:max-w-3xl"
+        className="flex max-h-[90vh] w-[calc(100%-2rem)] max-w-4xl flex-col overflow-hidden rounded-xl border-border bg-elevated p-0 shadow-2xl"
       >
         {isLoading ? (
           <LoadingState />
@@ -150,54 +156,89 @@ export function AnalysisModal({
           </>
         ) : (
           <>
-            {/* Header */}
-            <div className="border-b border-border p-6 pb-4">
-              <DialogHeader className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <DialogTitle className="text-lg font-semibold tracking-tight">
-                    Currículo gerado com sucesso
-                  </DialogTitle>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    className="text-muted-foreground hover:text-foreground"
-                    onClick={() => handleOpenChange(false)}
-                  >
-                    <X size={16} />
-                  </Button>
-                </div>
-                <DialogDescription className="text-sm text-muted-foreground">
-                  Veja o alinhamento com a vaga antes de revisar ou baixar seu currículo.
+            {/* Header with actions — always visible */}
+            <div className="flex items-center justify-between border-b border-border px-6 py-4">
+              <DialogHeader className="space-y-0.5">
+                <DialogTitle className="text-base font-semibold tracking-tight">
+                  {variant === 'readonly' ? 'Análise do currículo' : 'Currículo gerado com sucesso'}
+                </DialogTitle>
+                <DialogDescription className="text-xs text-muted-foreground">
+                  {variant === 'readonly'
+                    ? 'Alinhamento entre seu currículo e a vaga.'
+                    : 'Veja o alinhamento com a vaga antes de revisar ou baixar seu currículo.'}
                 </DialogDescription>
               </DialogHeader>
+              <div className="flex items-center gap-2">
+                {variant === 'full' && (
+                  <>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={onReviewInEditor}
+                      className="text-[10px] font-bold uppercase tracking-widest"
+                    >
+                      <Pencil className="mr-1.5 h-3 w-3" />
+                      Revisar
+                    </Button>
+                    <Button
+                      variant="brand"
+                      size="sm"
+                      onClick={onDownloadPdf}
+                      className="text-[10px] font-bold uppercase tracking-widest shadow-lg shadow-brand/10"
+                    >
+                      <Download className="mr-1.5 h-3 w-3" />
+                      Baixar PDF
+                    </Button>
+                  </>
+                )}
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  className="ml-1 text-muted-foreground hover:text-foreground"
+                  onClick={() => handleOpenChange(false)}
+                >
+                  <X size={16} />
+                </Button>
+              </div>
             </div>
 
-            {/* Body */}
-            <div className="grid grid-cols-1 gap-6 p-6 md:grid-cols-[1fr_220px]">
-              {/* Left: Score + Lists */}
-              <div className="space-y-6">
-                {/* Score */}
-                <div className="flex items-center gap-6">
-                  <ScoreIndicator score={analysis.alignmentScore} />
-                  <div className="space-y-1">
-                    <p className="text-sm font-medium text-foreground">Alinhamento com a vaga</p>
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      Baseado nos requisitos identificados na descrição da vaga e nas experiências do seu currículo.
-                    </p>
-                  </div>
+            {/* Scrollable body */}
+            <div className="flex-1 overflow-y-auto px-6 py-5">
+              {/* Score row + metadata */}
+              <div className="mb-6 flex items-center gap-6">
+                <ScoreIndicator score={analysis.alignmentScore} />
+                <div className="flex-1 space-y-1">
+                  <p className="text-sm font-medium text-foreground">Alinhamento com a vaga</p>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Baseado nos requisitos identificados na descrição da vaga e nas experiências do seu currículo.
+                  </p>
                 </div>
+                <div className="hidden items-center gap-4 text-[10px] text-muted-foreground sm:flex">
+                  <span><strong className="text-foreground">{getLanguageLabel(analysis.language)}</strong></span>
+                  <span className="text-border">|</span>
+                  {templateName && (
+                    <>
+                      <span>Modelo: <strong className="capitalize text-foreground">{templateName}</strong></span>
+                      <span className="text-border">|</span>
+                    </>
+                  )}
+                  <span>{analysis.creditsUsed} crédito usado</span>
+                </div>
+              </div>
 
+              {/* Content grid — 2 columns on desktop */}
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                 {/* Strengths */}
                 {analysis.strengths.length > 0 && (
-                  <div className="space-y-3">
-                    <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-500">
-                      <CheckCircle2 size={14} />
+                  <div className="space-y-2.5">
+                    <h4 className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-emerald-500">
+                      <CheckCircle2 size={13} />
                       Pontos fortes
                     </h4>
-                    <ul className="space-y-2">
+                    <ul className="space-y-1.5">
                       {analysis.strengths.map((item, i) => (
                         <li key={i} className="flex items-start gap-2 text-xs leading-relaxed text-foreground/90">
-                          <CheckCircle2 size={12} className="mt-0.5 shrink-0 text-emerald-500/60" />
+                          <CheckCircle2 size={11} className="mt-0.5 shrink-0 text-emerald-500/60" />
                           {item}
                         </li>
                       ))}
@@ -207,15 +248,15 @@ export function AnalysisModal({
 
                 {/* Attention Points */}
                 {analysis.attentionPoints.length > 0 && (
-                  <div className="space-y-3">
-                    <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-500">
-                      <AlertTriangle size={14} />
+                  <div className="space-y-2.5">
+                    <h4 className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-amber-500">
+                      <AlertTriangle size={13} />
                       Pontos de atenção
                     </h4>
-                    <ul className="space-y-2">
+                    <ul className="space-y-1.5">
                       {analysis.attentionPoints.map((item, i) => (
                         <li key={i} className="flex items-start gap-2 text-xs leading-relaxed text-foreground/90">
-                          <AlertTriangle size={12} className="mt-0.5 shrink-0 text-amber-500/60" />
+                          <AlertTriangle size={11} className="mt-0.5 shrink-0 text-amber-500/60" />
                           {item}
                         </li>
                       ))}
@@ -223,86 +264,31 @@ export function AnalysisModal({
                   </div>
                 )}
 
-                {/* Recommendations */}
+                {/* Recommendations — full width */}
                 {analysis.recommendations.length > 0 && (
-                  <div className="space-y-3">
-                    <h4 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-500">
-                      <Lightbulb size={14} />
+                  <div className="space-y-2.5 md:col-span-2">
+                    <h4 className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-blue-500">
+                      <Lightbulb size={13} />
                       Recomendações
                     </h4>
-                    <ul className="space-y-2">
+                    <ul className="grid grid-cols-1 gap-1.5 md:grid-cols-2">
                       {analysis.recommendations.map((item, i) => (
                         <li key={i} className="flex items-start gap-2 text-xs leading-relaxed text-foreground/90">
-                          <Lightbulb size={12} className="mt-0.5 shrink-0 text-blue-500/60" />
+                          <Lightbulb size={11} className="mt-0.5 shrink-0 text-blue-500/60" />
                           {item}
                         </li>
                       ))}
                     </ul>
                   </div>
                 )}
-              </div>
-
-              {/* Right: Metadata */}
-              <div className="space-y-4 rounded-lg border border-border bg-surface/30 p-4">
-                <h4 className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Detalhes
-                </h4>
-                <dl className="space-y-3">
-                  <div>
-                    <dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/70">Idioma</dt>
-                    <dd className="text-xs font-medium text-foreground">{getLanguageLabel(analysis.language)}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/70">Template</dt>
-                    <dd className="text-xs font-medium capitalize text-foreground">{analysis.template}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/70">Crédito utilizado</dt>
-                    <dd className="text-xs font-medium text-foreground">{analysis.creditsUsed}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground/70">Próximo passo</dt>
-                    <dd className="text-xs font-medium text-brand">Revisar e baixar PDF</dd>
-                  </div>
-                </dl>
               </div>
             </div>
 
-            {/* Ethical disclaimer */}
-            <div className="border-t border-border bg-surface/20 px-6 py-3">
+            {/* Footer disclaimer */}
+            <div className="border-t border-border bg-surface/20 px-6 py-2.5">
               <p className="text-[10px] leading-relaxed text-muted-foreground/70">
                 A IA reorganiza e destaca suas experiências reais — nunca inventa informações. Revise o resultado antes de enviar.
               </p>
-            </div>
-
-            {/* Actions */}
-            <div className="flex flex-col-reverse gap-2 border-t border-border p-4 sm:flex-row sm:justify-end">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => handleOpenChange(false)}
-                className="text-xs font-bold uppercase tracking-widest text-muted-foreground"
-              >
-                Fechar
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={onReviewInEditor}
-                className="text-xs font-bold uppercase tracking-widest"
-              >
-                <Pencil className="mr-1.5 h-3.5 w-3.5" />
-                Revisar no editor
-              </Button>
-              <Button
-                variant="brand"
-                size="sm"
-                onClick={onDownloadPdf}
-                className="text-xs font-bold uppercase tracking-widest shadow-lg shadow-brand/10"
-              >
-                <Download className="mr-1.5 h-3.5 w-3.5" />
-                Baixar PDF
-              </Button>
             </div>
           </>
         )}

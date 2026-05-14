@@ -19,12 +19,13 @@ FORMATO:
 
 REGRAS:
 - alignmentScore: porcentagem de alinhamento baseada em requisitos atendidos vs total.
-- strengths: 3-5 pontos fortes do currículo em relação à vaga.
-- attentionPoints: 2-4 lacunas ou divergências entre currículo e vaga.
-- recommendations: 2-4 sugestões práticas para o candidato.
-- Seja específico: cite tecnologias, habilidades e requisitos concretos.
+- strengths: 3-4 pontos fortes. Máximo 15 palavras por item.
+- attentionPoints: 2-3 lacunas. Máximo 15 palavras por item.
+- recommendations: 2-3 sugestões práticas. Máximo 15 palavras por item.
+- Seja direto e objetivo: cite tecnologias ou habilidades específicas sem explicações longas.
 - Não invente requisitos que não estão na vaga.
-- Não invente experiências que não estão no currículo.`;
+- Não invente experiências que não estão no currículo.
+- Cada item deve ser uma frase curta e acionável, sem introduções ou contexto desnecessário.`;
 
 /** Fallback values when AI returns empty/invalid arrays. */
 const FALLBACK_STRENGTHS = ['Currículo enviado com sucesso'];
@@ -41,13 +42,6 @@ export class AnalysisAgentService {
     const model =
       process.env.GEMINI_MODEL_ANALYSIS ?? 'gemini-2.5-flash';
 
-    const languageLabel =
-      input.targetLanguage === 'pt'
-        ? 'português'
-        : input.targetLanguage === 'en'
-          ? 'inglês'
-          : 'espanhol';
-
     const userPrompt = `TAREFA:
 Analise o alinhamento entre o currículo e a vaga.
 
@@ -57,7 +51,7 @@ ${input.jobDescription}
 CURRÍCULO OTIMIZADO:
 ${JSON.stringify(input.resumeData, null, 2)}
 
-Responda em ${languageLabel}.`;
+Responda sempre em português brasileiro.`;
 
     this.logger.log(
       JSON.stringify({

@@ -22,7 +22,6 @@ import { useBillingCatalog } from '@/hooks/useBillingCatalog';
 import { useIntegratedCheckout } from '@/hooks/useIntegratedCheckout';
 import { ContextualCreditPaywall } from '@/components/billing/ContextualCreditPaywall';
 import { IntegratedCheckoutSheet } from '@/components/billing/IntegratedCheckoutSheet';
-import { trackEvent } from '@/lib/analytics';
 import { motion } from 'framer-motion';
 
 const GENERATION_STATES = new Set(['GENERATING', 'ANALYZING', 'RENDERING']);
@@ -55,7 +54,6 @@ export function NewResumePageContent() {
   const flow = useCurriculosFlowStore();
   const credits = useAuthStore((s) => s.credits);
   const creditsExpiry = useAuthStore((s) => s.creditsExpiry);
-  const fetchCredits = useAuthStore((s) => s.fetchCredits);
 
   const { runGeneration, cancelGeneration } = useResumeGeneration();
   const { offers, isLoading: isBillingLoading, error: billingError } = useBillingCatalog();
@@ -108,11 +106,11 @@ export function NewResumePageContent() {
       },
       undefined,
       async ({ resumeId, analysis }) => {
-        // Store analysis in sessionStorage for immediate modal display
+        // Store analysis in sessionStorage for immediate display on detail page
         if (analysis) {
           sessionStorage.setItem(`analysis_${resumeId}`, JSON.stringify(analysis));
         }
-        router.replace(`/app/resumes?generatedResumeId=${resumeId}&showAnalysis=true`);
+        router.replace(`/app/resumes/${resumeId}`);
       }
     );
   }, [credits, flow, runGeneration, router]);
@@ -187,6 +185,7 @@ export function NewResumePageContent() {
               sourceMode={flow.sourceMode}
               fileName={flow.sourceFileMeta?.name ?? null}
               targetLanguage={flow.targetLanguage}
+              selectedTemplate={flow.selectedTemplate}
               isSubmitting={isGenerating}
               onJobDescriptionChange={(value) => {
                 flow.setDraftFields({ jobDescription: value });
@@ -195,6 +194,10 @@ export function NewResumePageContent() {
               onRawTextChange={handleRawTextChange}
               onTargetLanguageChange={(value) => {
                 flow.setDraftFields({ targetLanguage: value });
+                flow.persistDraft();
+              }}
+              onTemplateChange={(value) => {
+                flow.setDraftFields({ selectedTemplate: value });
                 flow.persistDraft();
               }}
               onSourceModeChange={handleSourceModeChange}

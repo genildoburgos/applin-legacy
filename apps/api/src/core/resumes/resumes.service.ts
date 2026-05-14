@@ -14,6 +14,7 @@ import {
   GetCommand,
   PutCommand,
   QueryCommand,
+  UpdateCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
 import {
@@ -279,6 +280,16 @@ export class ResumesService {
           creditsUsed: 1,
           createdAt: Date.now(),
         });
+
+        // Denormalize alignmentScore into resume entity for list display
+        await this.dynamoClient.send(
+          new UpdateCommand({
+            TableName: this.tableName,
+            Key: { id: resume.id },
+            UpdateExpression: 'SET alignmentScore = :score',
+            ExpressionAttributeValues: { ':score': analysisResult.alignmentScore },
+          }),
+        );
       } catch (analysisError) {
         this.logger.error(JSON.stringify({
           event: 'ANALYSIS_GENERATION_FAILED',
@@ -796,6 +807,16 @@ export class ResumesService {
           creditsUsed: 1,
           createdAt: Date.now(),
         });
+
+        // Denormalize alignmentScore into resume entity for list display
+        await this.dynamoClient.send(
+          new UpdateCommand({
+            TableName: this.tableName,
+            Key: { id: resume.id },
+            UpdateExpression: 'SET alignmentScore = :score',
+            ExpressionAttributeValues: { ':score': analysisResult.alignmentScore },
+          }),
+        );
       } catch (analysisError) {
         this.logger.error(JSON.stringify({
           event: 'ANALYSIS_GENERATION_FAILED',

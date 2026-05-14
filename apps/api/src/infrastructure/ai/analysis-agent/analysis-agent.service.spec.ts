@@ -280,7 +280,7 @@ describe('AnalysisAgentService', () => {
     expect(userPrompt).toContain('português');
   });
 
-  it('should use "inglês" for en language', async () => {
+  it('should always request Brazilian Portuguese analysis for en language', async () => {
     aiGatewayMock.generateJsonFromPrompt.mockResolvedValue({
       parsed: validAiResponse,
       rawText: '',
@@ -289,10 +289,11 @@ describe('AnalysisAgentService', () => {
     await service.analyzeAlignment({ ...validInput, targetLanguage: 'en' });
 
     const userPrompt = aiGatewayMock.generateJsonFromPrompt.mock.calls[0][1];
-    expect(userPrompt).toContain('inglês');
+    expect(userPrompt).toContain('português brasileiro');
+    expect(userPrompt).not.toContain('inglês');
   });
 
-  it('should use "espanhol" for es language', async () => {
+  it('should always request Brazilian Portuguese analysis for es language', async () => {
     aiGatewayMock.generateJsonFromPrompt.mockResolvedValue({
       parsed: validAiResponse,
       rawText: '',
@@ -301,6 +302,7 @@ describe('AnalysisAgentService', () => {
     await service.analyzeAlignment({ ...validInput, targetLanguage: 'es' });
 
     const userPrompt = aiGatewayMock.generateJsonFromPrompt.mock.calls[0][1];
-    expect(userPrompt).toContain('espanhol');
+    expect(userPrompt).toContain('português brasileiro');
+    expect(userPrompt).not.toContain('espanhol');
   });
 });
