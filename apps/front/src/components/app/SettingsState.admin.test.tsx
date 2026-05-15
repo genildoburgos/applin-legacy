@@ -10,6 +10,7 @@ const {
   getHealthMock,
   getTelegramStatusMock,
   sendTelegramTestMock,
+  getRecentOperationalEventsMock,
 } = vi.hoisted(() => ({
   replaceMock: vi.fn(),
   listUsersMock: vi.fn(),
@@ -17,6 +18,7 @@ const {
   getHealthMock: vi.fn(),
   getTelegramStatusMock: vi.fn(),
   sendTelegramTestMock: vi.fn(),
+  getRecentOperationalEventsMock: vi.fn(),
 }));
 
 const authState = {
@@ -138,6 +140,7 @@ vi.mock('@/services/admin-notifications.service', () => ({
   adminNotificationsService: {
     getTelegramStatus: getTelegramStatusMock,
     sendTelegramTest: sendTelegramTestMock,
+    getRecentOperationalEvents: getRecentOperationalEventsMock,
   },
 }));
 
@@ -184,6 +187,7 @@ describe('SettingsState admin section', () => {
     expect(getConfigMock).not.toHaveBeenCalled();
     expect(getHealthMock).not.toHaveBeenCalled();
     expect(getTelegramStatusMock).not.toHaveBeenCalled();
+    expect(getRecentOperationalEventsMock).not.toHaveBeenCalled();
   });
 
   it('loads users on demand and sends telegram test with success feedback', async () => {
@@ -242,14 +246,41 @@ describe('SettingsState admin section', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders placeholder cards marked as em breve', () => {
+  it('renders recent operational events list in admin section', async () => {
     authState.user.role = 'admin';
+    getRecentOperationalEventsMock.mockResolvedValue([
+      {
+        timestamp: '2026-05-15T10:00:00.000Z',
+        event: 'HTTP_EXCEPTION',
+        level: 'error',
+        message: 'INTERNAL_ERROR: Internal server error',
+        requestId: 'req-ops-1',
+        statusCode: 500,
+      },
+    ]);
+
     render(<SettingsState />);
     openAdminSection();
 
     expect(screen.getByText('Creditos e Faturamento')).toBeInTheDocument();
-    expect(screen.getByText('Auditoria de Logs')).toBeInTheDocument();
-    expect(screen.getAllByText('em breve')).toHaveLength(2);
+    expect(screen.getByText('Eventos Recentes')).toBeInTheDocument();
+    expect(screen.getAllByText('em breve')).toHaveLength(1);
+
+    const eventsCard = screen
+      .getByText('Eventos Recentes')
+      .closest('[data-slot="card"]');
+    if (!eventsCard) {
+      throw new Error('Events card not found');
+    }
+
+    fireEvent.click(within(eventsCard).getByRole('button', { name: 'Atualizar' }));
+
+    await waitFor(() => {
+      expect(getRecentOperationalEventsMock).toHaveBeenCalledTimes(1);
+    });
+
+    expect(screen.getByText('HTTP_EXCEPTION | ERROR')).toBeInTheDocument();
+    expect(screen.getByText('requestId: req-ops-1')).toBeInTheDocument();
   });
 
   it('toggles Configuracoes Gerais subsection visibility', () => {

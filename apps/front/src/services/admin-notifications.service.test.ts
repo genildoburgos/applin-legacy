@@ -49,5 +49,34 @@ describe('adminNotificationsService', () => {
       messageId: 123,
     });
   });
+
+  it('fetches recent operational events from admin endpoint', async () => {
+    vi.mocked(api.get).mockResolvedValueOnce({
+      data: [
+        {
+          timestamp: '2026-05-15T10:00:00.000Z',
+          event: 'HTTP_EXCEPTION',
+          level: 'error',
+          message: 'INTERNAL_ERROR: Internal server error',
+          requestId: 'req-1',
+          statusCode: 500,
+        },
+      ],
+    });
+
+    const result = await adminNotificationsService.getRecentOperationalEvents();
+
+    expect(api.get).toHaveBeenCalledWith('/admin/notifications/events/recent');
+    expect(result).toEqual([
+      {
+        timestamp: '2026-05-15T10:00:00.000Z',
+        event: 'HTTP_EXCEPTION',
+        level: 'error',
+        message: 'INTERNAL_ERROR: Internal server error',
+        requestId: 'req-1',
+        statusCode: 500,
+      },
+    ]);
+  });
 });
 

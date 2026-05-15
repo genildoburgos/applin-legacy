@@ -7,6 +7,7 @@ import type {
   AppConfigResponse,
   HealthResponse,
   ListUsersResponse,
+  RecentOperationalEvent,
   TelegramStatusResponse,
   TelegramTestResponse,
 } from '@/types';
@@ -68,6 +69,9 @@ export function useAdminSettingsData() {
     success: null,
     data: null,
   });
+  const [recentEventsState, setRecentEventsState] = useState<
+    AsyncCardState<RecentOperationalEvent[]>
+  >(createInitialCardState());
 
   const loadUsers = async (cursor?: string) => {
     setUsersState((prev) => ({ ...prev, loading: true, error: null }));
@@ -200,17 +204,39 @@ export function useAdminSettingsData() {
     }
   };
 
+  const loadRecentOperationalEvents = async () => {
+    setRecentEventsState((prev) => ({ ...prev, loading: true, error: null }));
+    try {
+      const data = await adminNotificationsService.getRecentOperationalEvents();
+      setRecentEventsState({
+        loading: false,
+        loaded: true,
+        error: null,
+        data,
+      });
+    } catch (error: unknown) {
+      setRecentEventsState((prev) => ({
+        ...prev,
+        loading: false,
+        loaded: true,
+        error: getErrorMessage(error, 'Nao foi possivel carregar eventos recentes.'),
+      }));
+    }
+  };
+
   return {
     usersState,
     appConfigState,
     healthState,
     telegramStatusState,
     telegramTestState,
+    recentEventsState,
     loadUsers,
     loadAppConfig,
     loadHealth,
     loadTelegramStatus,
     sendTelegramTest,
+    loadRecentOperationalEvents,
     usersCanGoNext: Boolean(usersState.data?.nextCursor),
     usersCanGoPrevious: usersCursorHistory.length > 0,
     refreshUsers,

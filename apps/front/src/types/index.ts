@@ -249,3 +249,12 @@ export interface TelegramTestResponse {
   sent: boolean;
   messageId: number | null;
 }
+
+export interface RecentOperationalEvent {
+  timestamp: string;
+  event: string;
+  level: 'info' | 'warn' | 'error';
+  message: string;
+  requestId?: string;
+  statusCode?: number;
+}

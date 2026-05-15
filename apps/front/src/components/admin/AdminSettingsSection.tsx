@@ -26,6 +26,17 @@ function formatDateTime(timestamp?: number): string {
   return new Date(timestamp).toLocaleString('pt-BR');
 }
 
+function formatIsoDateTime(timestamp?: string): string {
+  if (!timestamp) {
+    return 'n/d';
+  }
+  const parsed = new Date(timestamp);
+  if (Number.isNaN(parsed.getTime())) {
+    return 'n/d';
+  }
+  return parsed.toLocaleString('pt-BR');
+}
+
 function formatCreditsValue(credits: unknown): string {
   if (typeof credits === 'number' && Number.isFinite(credits)) {
     return String(credits);
@@ -50,12 +61,14 @@ export function AdminSettingsSection() {
     healthState,
     telegramStatusState,
     telegramTestState,
+    recentEventsState,
     loadUsers,
     refreshUsers,
     loadAppConfig,
     loadHealth,
     loadTelegramStatus,
     sendTelegramTest,
+    loadRecentOperationalEvents,
     usersCanGoNext,
     usersCanGoPrevious,
     loadNextUsersPage,
@@ -412,33 +425,76 @@ export function AdminSettingsSection() {
               <div className="flex items-center justify-between gap-2">
                 <CardTitle className="flex items-center gap-2 text-sm">
                   <Activity size={15} />
-                  Auditoria de Logs
+                  Eventos Recentes
                 </CardTitle>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="h-7 w-7"
-                    onClick={() => setIsAuditExpanded((prev) => !prev)}
-                    aria-label={
-                      isAuditExpanded
-                        ? 'Ocultar secao de auditoria de logs'
-                        : 'Mostrar secao de auditoria de logs'
-                    }
-                  >
-                    {isAuditExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                  </Button>
-                  <Badge variant="outline">em breve</Badge>
-                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={() => setIsAuditExpanded((prev) => !prev)}
+                  aria-label={
+                    isAuditExpanded
+                      ? 'Ocultar secao de eventos recentes'
+                      : 'Mostrar secao de eventos recentes'
+                  }
+                >
+                  {isAuditExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                </Button>
               </div>
               {isAuditExpanded ? (
                 <CardDescription>
-                  Historico administrativo de transacoes e eventos sera disponibilizado em endpoint
-                  dedicado.
+                  Ultimos eventos operacionais capturados pela API.
                 </CardDescription>
               ) : null}
             </CardHeader>
+            {isAuditExpanded ? (
+              <CardContent className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void loadRecentOperationalEvents()}
+                    disabled={recentEventsState.loading}
+                  >
+                    {recentEventsState.loading ? (
+                      <Loader2 size={14} className="animate-spin" />
+                    ) : (
+                      'Atualizar'
+                    )}
+                  </Button>
+                </div>
+                {recentEventsState.error ? (
+                  <FormFeedback error={recentEventsState.error} />
+                ) : null}
+                {recentEventsState.data ? (
+                  recentEventsState.data.length > 0 ? (
+                    <div className="space-y-2 text-xs text-muted-foreground">
+                      {recentEventsState.data.map((eventItem, index) => (
+                        <div
+                          key={`${eventItem.timestamp}-${eventItem.event}-${index}`}
+                          className="rounded-md border border-border/60 px-2 py-2"
+                        >
+                          <p className="font-medium text-foreground">
+                            {eventItem.event} | {eventItem.level.toUpperCase()}
+                          </p>
+                          <p>{eventItem.message}</p>
+                          <p>timestamp: {formatIsoDateTime(eventItem.timestamp)}</p>
+                          {eventItem.requestId ? <p>requestId: {eventItem.requestId}</p> : null}
+                          {typeof eventItem.statusCode === 'number' ? (
+                            <p>statusCode: {eventItem.statusCode}</p>
+                          ) : null}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">
+                      Nenhum evento recente disponivel.
+                    </p>
+                  )
+                ) : null}
+              </CardContent>
+            ) : null}
           </Card>
         </div>
       </AccordionContent>
