@@ -52,6 +52,13 @@ export interface PublicUser {
   email: string;
   role: UserRole;
   isEmailConfirmed: boolean;
+  createdAt?: number;
+  credits?: number;
+  creditsExpiry?: string;
+  accountPlan?: string;
+  freeCreditsUsed?: boolean;
+  avatarUrl?: string;
+  isGoogleLinked?: boolean;
 }
 
 interface EmailConfirmationRecord {
@@ -67,6 +74,7 @@ interface EmailConfirmationRecord {
 
 export interface PaginatedUsersResult {
   items: PublicUser[];
+  totalUsers: number;
   nextCursor: string | null;
 }
 
@@ -604,6 +612,7 @@ export class UsersService {
 
     return {
       items,
+      totalUsers: users.length,
       nextCursor:
         endOffset < users.length ? this.encodeUsersCursor(endOffset) : null,
     };
@@ -682,6 +691,13 @@ export class UsersService {
       email: user.email,
       role: user.role ?? UserRole.USER,
       isEmailConfirmed: user.isEmailConfirmed !== false,
+      createdAt: user.createdAt,
+      credits: user.credits,
+      creditsExpiry: user.creditsExpiry,
+      accountPlan: user.accountPlan,
+      freeCreditsUsed: user.freeCreditsUsed,
+      avatarUrl: user.avatarUrl,
+      isGoogleLinked: typeof user.googleId === 'string' && user.googleId.length > 0,
     };
   }
 

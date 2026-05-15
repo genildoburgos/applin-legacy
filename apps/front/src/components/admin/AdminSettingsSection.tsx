@@ -1,6 +1,7 @@
 'use client';
 
-import { Activity, Bell, CreditCard, Loader2, Settings2, Shield, Users } from 'lucide-react';
+import { useState } from 'react';
+import { Activity, Bell, CreditCard, Eye, EyeOff, Loader2, Settings2, Shield, Users } from 'lucide-react';
 import { AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -8,7 +9,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { FormFeedback } from '@/components/shared/FormFeedback';
 import { useAdminSettingsData } from '@/hooks/useAdminSettingsData';
 
+function formatDateTime(timestamp?: number): string {
+  if (typeof timestamp !== 'number' || Number.isNaN(timestamp)) {
+    return 'n/d';
+  }
+  return new Date(timestamp).toLocaleString('pt-BR');
+}
+
 export function AdminSettingsSection() {
+  const [showAuditDetails, setShowAuditDetails] = useState(true);
   const {
     usersState,
     appConfigState,
@@ -106,7 +115,13 @@ export function AdminSettingsSection() {
               {usersState.data ? (
                 <div className="space-y-2 text-xs text-muted-foreground">
                   <p>
-                    Total carregado:{' '}
+                    Total na base:{' '}
+                    <span className="font-semibold text-foreground">
+                      {usersState.data.totalUsers}
+                    </span>
+                  </p>
+                  <p>
+                    Usuarios nesta pagina:{' '}
                     <span className="font-semibold text-foreground">
                       {usersState.data.items.length}
                     </span>
@@ -122,6 +137,21 @@ export function AdminSettingsSection() {
                         <p>
                           Role: {listedUser.role} | Confirmado:{' '}
                           {listedUser.isEmailConfirmed ? 'sim' : 'nao'}
+                        </p>
+                        <p>ID: {listedUser.id}</p>
+                        <p>
+                          Cadastro: {formatDateTime(listedUser.createdAt)} | Login:{' '}
+                          {listedUser.isGoogleLinked ? 'google' : 'senha'}
+                        </p>
+                        <p>
+                          Creditos: {listedUser.credits ?? 0} | Expira:{' '}
+                          {listedUser.creditsExpiry
+                            ? new Date(listedUser.creditsExpiry).toLocaleDateString('pt-BR')
+                            : 'n/d'}
+                        </p>
+                        <p>
+                          Plano: {listedUser.accountPlan ?? 'n/d'} | Free usado:{' '}
+                          {listedUser.freeCreditsUsed ? 'sim' : 'nao'}
                         </p>
                       </div>
                     ))}
@@ -347,12 +377,26 @@ export function AdminSettingsSection() {
                   <Activity size={15} />
                   Auditoria de Logs
                 </CardTitle>
-                <Badge variant="outline">em breve</Badge>
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7"
+                    onClick={() => setShowAuditDetails((prev) => !prev)}
+                    aria-label={showAuditDetails ? 'Ocultar auditoria' : 'Mostrar auditoria'}
+                  >
+                    {showAuditDetails ? <EyeOff size={14} /> : <Eye size={14} />}
+                  </Button>
+                  <Badge variant="outline">em breve</Badge>
+                </div>
               </div>
-              <CardDescription>
-                Historico administrativo de transacoes e eventos sera disponibilizado em endpoint
-                dedicado.
-              </CardDescription>
+              {showAuditDetails ? (
+                <CardDescription>
+                  Historico administrativo de transacoes e eventos sera disponibilizado em endpoint
+                  dedicado.
+                </CardDescription>
+              ) : null}
             </CardHeader>
           </Card>
         </div>

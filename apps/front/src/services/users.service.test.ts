@@ -19,6 +19,7 @@ describe('usersService.listUsers', () => {
     vi.mocked(api.get).mockResolvedValueOnce({
       data: {
         items: [],
+        totalUsers: 0,
         nextCursor: null,
       },
     });

@@ -350,8 +350,16 @@ describe('UsersService', () => {
         email: 'two@test.com',
         role: UserRole.ADMIN,
         isEmailConfirmed: true,
+        createdAt: 2000,
+        credits: undefined,
+        creditsExpiry: undefined,
+        accountPlan: undefined,
+        freeCreditsUsed: undefined,
+        avatarUrl: undefined,
+        isGoogleLinked: false,
       });
       expect(result.items[0]).not.toHaveProperty('senha');
+      expect(result.totalUsers).toBe(2);
       expect(result.nextCursor).toEqual(expect.any(String));
     });
 
@@ -363,7 +371,7 @@ describe('UsersService', () => {
       const result = await service.findAll();
 
       // Assert
-      expect(result).toEqual({ items: [], nextCursor: null });
+      expect(result).toEqual({ items: [], totalUsers: 0, nextCursor: null });
     });
   });
 

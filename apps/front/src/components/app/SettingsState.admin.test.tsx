@@ -198,6 +198,7 @@ describe('SettingsState admin section', () => {
           isEmailConfirmed: true,
         },
       ],
+      totalUsers: 1,
       nextCursor: null,
     });
     sendTelegramTestMock.mockResolvedValue({
@@ -222,7 +223,7 @@ describe('SettingsState admin section', () => {
     await waitFor(() => {
       expect(listUsersMock).toHaveBeenCalled();
     });
-    expect(screen.getByText(/Total carregado:/)).toBeInTheDocument();
+    expect(screen.getByText(/Total na base:/)).toBeInTheDocument();
 
     const telegramCard = screen
       .getByText('Notificacoes Telegram')

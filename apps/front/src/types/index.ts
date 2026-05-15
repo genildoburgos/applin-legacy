@@ -70,11 +70,18 @@ export interface PublicUser {
   email: string;
   role: string;
   isEmailConfirmed: boolean;
+  createdAt?: number;
   credits?: number;
+  creditsExpiry?: string;
+  accountPlan?: string;
+  freeCreditsUsed?: boolean;
+  avatarUrl?: string;
+  isGoogleLinked?: boolean;
 }
 
 export interface ListUsersResponse {
   items: PublicUser[];
+  totalUsers: number;
   nextCursor: string | null;
 }
 
