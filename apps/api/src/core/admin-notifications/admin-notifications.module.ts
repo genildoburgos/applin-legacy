@@ -1,11 +1,12 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
+import { UsersModule } from '../users/users.module';
 import { TelegramModule } from '../../infrastructure/telegram/telegram.module';
 import { AdminNotificationsController } from './admin-notifications.controller';
 import { AdminNotificationsService } from './admin-notifications.service';
 
 @Module({
-  imports: [AuthModule, TelegramModule],
+  imports: [AuthModule, UsersModule, TelegramModule],
   controllers: [AdminNotificationsController],
   providers: [AdminNotificationsService],
 })
