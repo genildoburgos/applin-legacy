@@ -9,6 +9,14 @@ export class AppConfigResponseDto {
   supportUrl: string | null;
 
   @ApiProperty({
+    description:
+      'Mensagem informativa exibida quando o link de suporte nao estiver disponivel (ex.: usuario nao autenticado).',
+    example: 'Faça login para acessar o link de suporte.',
+    nullable: true,
+  })
+  supportMessage: string | null;
+
+  @ApiProperty({
     description: 'Pacotes de cobranca expostos para o frontend.',
     example: {
       pack_trial: { title: 'Aplicacao Unica', credits: 1, price: 9.9 },
