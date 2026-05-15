@@ -1,6 +1,8 @@
 services:
   api:
-    image: ${APPLIN_API_IMAGE:-genildodocker/applin-api:latest}
+    build:
+      context: ../../apps/api
+      dockerfile: Dockerfile
     container_name: applin-api
     init: true
     restart: always
