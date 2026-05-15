@@ -169,15 +169,15 @@ describe('SettingsState admin section', () => {
     expect(screen.queryByText('Administracao')).not.toBeInTheDocument();
   });
 
-  it('shows Administracao section for ADMIN users', () => {
-    authState.user.role = 'ADMIN';
+  it('shows Administracao section for admin users', () => {
+    authState.user.role = 'admin';
     render(<SettingsState />);
 
     expect(screen.getByText('Administracao')).toBeInTheDocument();
   });
 
   it('does not fetch admin data before explicit user action', () => {
-    authState.user.role = 'ADMIN';
+    authState.user.role = 'admin';
     render(<SettingsState />);
 
     expect(listUsersMock).not.toHaveBeenCalled();
@@ -187,7 +187,7 @@ describe('SettingsState admin section', () => {
   });
 
   it('loads users on demand and sends telegram test with success feedback', async () => {
-    authState.user.role = 'ADMIN';
+    authState.user.role = 'admin';
     listUsersMock.mockResolvedValue({
       items: [
         {
@@ -242,7 +242,7 @@ describe('SettingsState admin section', () => {
   });
 
   it('renders placeholder cards marked as em breve', () => {
-    authState.user.role = 'ADMIN';
+    authState.user.role = 'admin';
     render(<SettingsState />);
     openAdminSection();
 

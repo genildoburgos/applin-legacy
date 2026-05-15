@@ -39,7 +39,7 @@ export function SettingsState() {
   const user = useAuthStore((s) => s.user);
   const credits = useAuthStore((s) => s.credits);
   const creditsExpiry = useAuthStore((s) => s.creditsExpiry);
-  const isAdmin = user?.role === 'ADMIN';
+  const isAdmin = user?.role === 'admin';
   const { theme, resolvedTheme, setTheme } = useTheme();
 
   const router = useRouter();

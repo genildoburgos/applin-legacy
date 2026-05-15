@@ -39,9 +39,16 @@ function getErrorMessage(error: unknown, fallback: string): string {
 }
 
 export function useAdminSettingsData() {
+  const USERS_PAGE_SIZE = 10;
   const [usersState, setUsersState] = useState<AsyncCardState<ListUsersResponse>>(
     createInitialCardState(),
   );
+  const [usersCurrentCursor, setUsersCurrentCursor] = useState<string | undefined>(
+    undefined,
+  );
+  const [usersCursorHistory, setUsersCursorHistory] = useState<
+    Array<string | undefined>
+  >([]);
   const [appConfigState, setAppConfigState] = useState<AsyncCardState<AppConfigResponse>>(
     createInitialCardState(),
   );
@@ -62,16 +69,17 @@ export function useAdminSettingsData() {
     data: null,
   });
 
-  const loadUsers = async () => {
+  const loadUsers = async (cursor?: string) => {
     setUsersState((prev) => ({ ...prev, loading: true, error: null }));
     try {
-      const data = await usersService.listUsers(10);
+      const data = await usersService.listUsers(USERS_PAGE_SIZE, cursor);
       setUsersState({
         loading: false,
         loaded: true,
         error: null,
         data,
       });
+      setUsersCurrentCursor(cursor);
     } catch (error: unknown) {
       setUsersState((prev) => ({
         ...prev,
@@ -80,6 +88,28 @@ export function useAdminSettingsData() {
         error: getErrorMessage(error, 'Nao foi possivel carregar usuarios.'),
       }));
     }
+  };
+
+  const refreshUsers = async () => {
+    await loadUsers(usersCurrentCursor);
+  };
+
+  const loadNextUsersPage = async () => {
+    const nextCursor = usersState.data?.nextCursor;
+    if (!nextCursor || usersState.loading) {
+      return;
+    }
+    setUsersCursorHistory((prev) => [...prev, usersCurrentCursor]);
+    await loadUsers(nextCursor);
+  };
+
+  const loadPreviousUsersPage = async () => {
+    if (usersCursorHistory.length === 0 || usersState.loading) {
+      return;
+    }
+    const previousCursor = usersCursorHistory[usersCursorHistory.length - 1];
+    setUsersCursorHistory((prev) => prev.slice(0, -1));
+    await loadUsers(previousCursor);
   };
 
   const loadAppConfig = async () => {
@@ -181,6 +211,11 @@ export function useAdminSettingsData() {
     loadHealth,
     loadTelegramStatus,
     sendTelegramTest,
+    usersCanGoNext: Boolean(usersState.data?.nextCursor),
+    usersCanGoPrevious: usersCursorHistory.length > 0,
+    refreshUsers,
+    loadNextUsersPage,
+    loadPreviousUsersPage,
   };
 }
 
