@@ -182,6 +182,13 @@ export class ResumesService {
     // TODO(post-MVP): reativar gerar_melhoria/gerar_ats_score com policy por plano.
     const enforcedResumePlan: ResumePlan = 'PREMIUM';
 
+    this.emitOperationalEvent({
+      event: 'RESUME_GENERATION_STARTED',
+      level: 'info',
+      message: 'Resume generation started',
+      requestId,
+    });
+
     const resumeData = normalizeAtsResumeData(
       resumeDataRaw as Record<string, unknown>,
       { preferredLang: enforcedLanguage },
@@ -308,6 +315,13 @@ export class ResumesService {
           reason: analysisError instanceof Error ? analysisError.message : 'unknown',
         }));
       }
+
+      this.emitOperationalEvent({
+        event: 'RESUME_GENERATION_SUCCEEDED',
+        level: 'info',
+        message: 'Resume generation succeeded',
+        requestId,
+      });
 
       return {
         candidateId: profile.id,
@@ -609,6 +623,13 @@ export class ResumesService {
       throw new NotFoundException('Não foi possível criar perfil do candidato.');
     }
 
+
+    this.emitOperationalEvent({
+      event: 'RESUME_GENERATION_STARTED',
+      level: 'info',
+      message: 'Resume generation started',
+      requestId,
+    });
     await this.usersService.consumeCreditAtomic(authUserId, {
       requestId,
       candidateId: profile.id,
@@ -863,6 +884,13 @@ export class ResumesService {
           reason: analysisError instanceof Error ? analysisError.message : 'unknown',
         }));
       }
+
+      this.emitOperationalEvent({
+        event: 'RESUME_GENERATION_SUCCEEDED',
+        level: 'info',
+        message: 'Resume generation succeeded',
+        requestId,
+      });
 
       return {
         candidateId: profile.id,

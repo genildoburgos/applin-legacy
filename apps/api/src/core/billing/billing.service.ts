@@ -624,6 +624,12 @@ export class BillingService {
       paymentId,
       credited: true,
     });
+    this.operationalEventsService?.emit({
+      event: 'PAYMENT_APPROVED_CREDITED',
+      level: 'info',
+      message: 'Payment approved and credits applied',
+      requestId: payload.requestId,
+    });
 
     return { received: true, credited: true };
   }
