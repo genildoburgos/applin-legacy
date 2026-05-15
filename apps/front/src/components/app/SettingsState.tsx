@@ -2,7 +2,19 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Check, CreditCard, Eye, EyeOff, HelpCircle, Loader2, Lock, Monitor, Moon, Sun, User } from 'lucide-react';
+import {
+  Check,
+  CreditCard,
+  Eye,
+  EyeOff,
+  HelpCircle,
+  Loader2,
+  Lock,
+  Monitor,
+  Moon,
+  Sun,
+  User,
+} from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,12 +31,15 @@ import { IntegratedCheckoutSheet } from '@/components/billing/IntegratedCheckout
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { THEME_PRESET, type ThemePreference } from '@/lib/theme';
 import { SettingsFaq } from '@/components/app/SettingsFaq';
+import { AdminSettingsSection } from '@/components/admin/AdminSettingsSection';
 
-type SettingsSection = 'perfil' | 'seguranca' | 'aparencia' | 'billing' | 'faq';
+type SettingsSection = 'perfil' | 'seguranca' | 'aparencia' | 'billing' | 'admin' | 'faq';
 
 export function SettingsState() {
+  const user = useAuthStore((s) => s.user);
   const credits = useAuthStore((s) => s.credits);
   const creditsExpiry = useAuthStore((s) => s.creditsExpiry);
+  const isAdmin = user?.role === 'ADMIN';
   const { theme, resolvedTheme, setTheme } = useTheme();
 
   const router = useRouter();
@@ -36,6 +51,7 @@ export function SettingsState() {
     if (tab === 'seguranca') return 'seguranca';
     if (tab === 'aparencia') return 'aparencia';
     if (tab === 'faq') return 'faq';
+    if (tab === 'admin') return 'admin';
     return null;
   };
 
@@ -56,7 +72,9 @@ export function SettingsState() {
   } = useIntegratedCheckout();
 
   const tabFromQuery = useMemo(() => resolveSectionFromQuery(searchParams.get('tab')), [searchParams]);
-  const activeSection = tabFromQuery ?? localSection;
+  const sectionFromState = tabFromQuery ?? localSection;
+  const activeSection = !isAdmin && sectionFromState === 'admin' ? null : sectionFromState;
+  const accordionValue = activeSection ?? '';
 
   useEffect(() => {
     trackEvent('settings_view');
@@ -136,7 +154,7 @@ export function SettingsState() {
         <Accordion
           type="single"
           collapsible
-          value={activeSection ?? ''}
+          value={accordionValue}
           onValueChange={(value) => {
             if (!value) {
               setActiveSection(null);
@@ -418,6 +436,8 @@ export function SettingsState() {
               />
             </AccordionContent>
           </AccordionItem>
+
+          {isAdmin ? <AdminSettingsSection /> : null}
 
           <AccordionItem value="faq" className="overflow-hidden rounded-2xl border border-border/60 bg-muted/5">
             <AccordionTrigger className="px-5 py-4 hover:no-underline">

@@ -73,6 +73,11 @@ export interface PublicUser {
   credits?: number;
 }
 
+export interface ListUsersResponse {
+  items: PublicUser[];
+  nextCursor: string | null;
+}
+
 export interface CreditsResponse {
   credits: number;
   creditsExpiry?: string;
@@ -224,4 +229,16 @@ export interface ResumeDownloadUrlResponse {
 export interface DashboardResponse {
   candidateProfile: CandidateProfile | null;
   resumes: Resume[];
+}
+
+// --- Admin Notifications ---
+export interface TelegramStatusResponse {
+  enabled: boolean;
+  tokenConfigured: boolean;
+  chatIdConfigured: boolean;
+}
+
+export interface TelegramTestResponse {
+  sent: boolean;
+  messageId: number | null;
 }

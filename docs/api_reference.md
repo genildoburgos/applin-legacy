@@ -2,7 +2,7 @@
 
 > Base URL (dev): `http://localhost:3000`  
 > Swagger UI (dev): `http://localhost:3000/api`  
-> Versao de referencia desta documentacao: `2026-04-29`  
+> Versao de referencia desta documentacao: `2026-05-15`  
 > Auth padrao: Bearer JWT nos endpoints protegidos (`Authorization: Bearer <token>`)
 
 Este documento descreve os contratos atuais da API do Applin no modelo de creditos com TTL.
@@ -21,7 +21,8 @@ Este documento descreve os contratos atuais da API do Applin no modelo de credit
 | Candidate Profile | 2 |
 | Resumes | 10 |
 | Dashboard | 1 |
-| **Total** | **32** |
+| Admin Notifications | 2 |
+| **Total** | **34** |
 
 ---
 
@@ -376,6 +377,31 @@ Regras atuais:
 
 ### `GET /dashboard`
 Retorna dados agregados (perfil + curriculos) para o usuario autenticado.
+
+---
+
+## Admin Notifications
+
+### `GET /admin/notifications/telegram/status`
+Retorna diagnostico seguro da integracao Telegram (admin only).
+
+Campos de resposta:
+- `enabled`
+- `tokenConfigured`
+- `chatIdConfigured`
+
+Regras:
+- JWT obrigatorio.
+- Usuario com role `ADMIN`.
+
+### `POST /admin/notifications/telegram/test`
+Dispara uma mensagem de teste no Telegram usando `TELEGRAM_AUDIT_CHAT_ID` (admin only).
+
+Regras:
+- JWT obrigatorio.
+- Usuario com role `ADMIN`.
+- Rate limit reduzido para evitar ruido.
+- Se `TELEGRAM_BOT_TOKEN` ou `TELEGRAM_AUDIT_CHAT_ID` nao estiver configurado, retorna erro de configuracao controlado.
 
 ---
 
