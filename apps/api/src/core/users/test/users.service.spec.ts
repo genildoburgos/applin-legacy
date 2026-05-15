@@ -350,8 +350,16 @@ describe('UsersService', () => {
         email: 'two@test.com',
         role: UserRole.ADMIN,
         isEmailConfirmed: true,
+        createdAt: 2000,
+        credits: undefined,
+        creditsExpiry: undefined,
+        accountPlan: undefined,
+        freeCreditsUsed: undefined,
+        avatarUrl: undefined,
+        isGoogleLinked: false,
       });
       expect(result.items[0]).not.toHaveProperty('senha');
+      expect(result.totalUsers).toBe(2);
       expect(result.nextCursor).toEqual(expect.any(String));
     });
 
@@ -363,7 +371,28 @@ describe('UsersService', () => {
       const result = await service.findAll();
 
       // Assert
-      expect(result).toEqual({ items: [], nextCursor: null });
+      expect(result).toEqual({ items: [], totalUsers: 0, nextCursor: null });
+    });
+
+    it('normalizes credits from string when listing users', async () => {
+      mockDynamoClient.send.mockResolvedValue({
+        Items: [
+          {
+            id: '1',
+            nome: 'User One',
+            email: 'one@test.com',
+            role: UserRole.USER,
+            credits: '3',
+            createdAt: 1000,
+          },
+        ],
+        LastEvaluatedKey: undefined,
+      });
+
+      const result = await service.findAll(10);
+
+      expect(result.items).toHaveLength(1);
+      expect(result.items[0].credits).toBe(3);
     });
   });
 

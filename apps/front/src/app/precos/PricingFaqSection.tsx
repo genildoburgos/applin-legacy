@@ -51,6 +51,11 @@ const pricingFaqQuestions: FAQItem[] = [
       "Aceitamos cartão de crédito, débito, Pix e boleto via Mercado Pago. O processamento é seguro e os créditos são liberados assim que o pagamento é confirmado.",
   },
   {
+    question: "Posso pedir reembolso?",
+    answer:
+      "Sim. Oferecemos garantia de 7 dias. Se o serviço não funcionar como esperado, você pode solicitar o reembolso total dos créditos não utilizados via WhatsApp. Consulte nossa Política de Reembolso para mais detalhes.",
+  },
+  {
     question: "E se eu não gostar do currículo gerado?",
     answer:
       "Você pode editar o resultado antes de baixar. A Applin gera uma versão otimizada com base nas suas informações e na vaga, mas a revisão final é sempre sua.",

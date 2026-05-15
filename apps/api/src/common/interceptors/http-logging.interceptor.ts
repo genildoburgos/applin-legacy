@@ -8,6 +8,7 @@ import {
 import { Request, Response } from 'express';
 import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
+import { OperationalEventsService } from '../operational-events/operational-events.service';
 
 type HttpLogEvent = {
   level: 'info' | 'warn' | 'error';
@@ -25,6 +26,10 @@ export class HttpLoggingInterceptor implements NestInterceptor {
   private readonly logger = new Logger(HttpLoggingInterceptor.name);
   private readonly nodeEnv = (process.env.NODE_ENV ?? 'development').toLowerCase();
   private readonly isProduction = this.nodeEnv === 'production';
+
+  constructor(
+    private readonly operationalEventsService: OperationalEventsService,
+  ) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const httpContext = context.switchToHttp();
@@ -47,6 +52,15 @@ export class HttpLoggingInterceptor implements NestInterceptor {
           durationMs: Date.now() - startedAt,
         });
         this.write(event);
+        if (statusCode >= 400) {
+          this.operationalEventsService.emit({
+            event: statusCode >= 500 ? 'HTTP_5XX' : 'HTTP_4XX',
+            level: event.level,
+            message: `${request.method} ${route} returned ${statusCode}`,
+            requestId,
+            statusCode,
+          });
+        }
       }),
       catchError((error: unknown) => {
         // Errors are logged by GlobalExceptionFilter to avoid duplicated output.

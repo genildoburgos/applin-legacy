@@ -1,11 +1,15 @@
 import { Test } from '@nestjs/testing';
 import { TelegramService } from '../../../infrastructure/telegram/telegram.service';
+import { OperationalEventsService } from '../../../common/operational-events/operational-events.service';
 import { AdminNotificationsService } from '../admin-notifications.service';
 
 describe('AdminNotificationsService', () => {
   const telegramServiceMock = {
     getStatus: jest.fn(),
     sendTestMessage: jest.fn(),
+  };
+  const operationalEventsServiceMock = {
+    getRecent: jest.fn(),
   };
 
   let service: AdminNotificationsService;
@@ -18,6 +22,10 @@ describe('AdminNotificationsService', () => {
         {
           provide: TelegramService,
           useValue: telegramServiceMock,
+        },
+        {
+          provide: OperationalEventsService,
+          useValue: operationalEventsServiceMock,
         },
       ],
     }).compile();
@@ -55,6 +63,29 @@ describe('AdminNotificationsService', () => {
       sent: true,
       messageId: 101,
     });
+  });
+
+  it('returns recent operational events from operational events service', () => {
+    operationalEventsServiceMock.getRecent.mockReturnValue([
+      {
+        timestamp: '2026-05-15T10:00:00.000Z',
+        event: 'HTTP_5XX',
+        level: 'error',
+        message: 'GET /x returned 500',
+      },
+    ]);
+
+    const result = service.getRecentOperationalEvents();
+
+    expect(operationalEventsServiceMock.getRecent).toHaveBeenCalledTimes(1);
+    expect(result).toEqual([
+      {
+        timestamp: '2026-05-15T10:00:00.000Z',
+        event: 'HTTP_5XX',
+        level: 'error',
+        message: 'GET /x returned 500',
+      },
+    ]);
   });
 });
 

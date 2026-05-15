@@ -4,6 +4,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { RecentOperationalEvent } from '../../common/operational-events/operational-event.types';
 
 interface TelegramSendMessageResult {
   message_id?: number;
@@ -66,6 +67,41 @@ export class TelegramService {
       chat_id: this.defaultChatId,
       text: `APPLIN telegram test message | ${new Date().toISOString()}`,
       disable_notification: true,
+    };
+
+    const responseBody = await this.send(payload);
+    return {
+      sent: true,
+      messageId: responseBody?.result?.message_id ?? null,
+    };
+  }
+
+  async sendOperationalEvent(
+    event: RecentOperationalEvent,
+  ): Promise<{ sent: true; messageId: number | null }> {
+    const status = this.getStatus();
+    if (!status.enabled || !this.defaultChatId) {
+      throw new ServiceUnavailableException('Telegram is not fully configured');
+    }
+
+    const levelTag = event.level.toUpperCase();
+    const lines = [
+      `[APPLIN][${levelTag}] ${event.event}`,
+      event.message,
+      `at: ${event.timestamp}`,
+    ];
+
+    if (typeof event.statusCode === 'number') {
+      lines.push(`statusCode: ${event.statusCode}`);
+    }
+    if (event.requestId) {
+      lines.push(`requestId: ${event.requestId}`);
+    }
+
+    const payload = {
+      chat_id: this.defaultChatId,
+      text: lines.join('\n'),
+      disable_web_page_preview: true,
     };
 
     const responseBody = await this.send(payload);

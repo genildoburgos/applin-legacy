@@ -70,11 +70,18 @@ export interface PublicUser {
   email: string;
   role: string;
   isEmailConfirmed: boolean;
+  createdAt?: number;
   credits?: number;
+  creditsExpiry?: string;
+  accountPlan?: string;
+  freeCreditsUsed?: boolean;
+  avatarUrl?: string;
+  isGoogleLinked?: boolean;
 }
 
 export interface ListUsersResponse {
   items: PublicUser[];
+  totalUsers: number;
   nextCursor: string | null;
 }
 
@@ -241,4 +248,13 @@ export interface TelegramStatusResponse {
 export interface TelegramTestResponse {
   sent: boolean;
   messageId: number | null;
+}
+
+export interface RecentOperationalEvent {
+  timestamp: string;
+  event: string;
+  level: 'info' | 'warn' | 'error';
+  message: string;
+  requestId?: string;
+  statusCode?: number;
 }

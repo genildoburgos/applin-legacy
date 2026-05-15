@@ -22,7 +22,7 @@ const settingsFaqItems: FAQItem[] = [
     category: 'Créditos e Pagamento',
     question: 'Os créditos expiram?',
     answer:
-      'Sim. Os créditos têm validade de 30 dias a partir da data da compra. Você pode verificar a data de expiração na seção de Faturamento e Créditos.',
+      'Sim. Os créditos têm validade de 30 dias a partir da data da compra. Você pode verificar a data de expiração na seção de Pacotes e créditos.',
   },
   {
     category: 'Créditos e Pagamento',

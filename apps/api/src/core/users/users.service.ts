@@ -9,6 +9,7 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
+  Optional,
   ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -29,6 +30,7 @@ import * as bcrypt from 'bcryptjs';
 import { randomInt } from 'crypto';
 import { UserRole } from './entities/user-role.enum';
 import { MailService } from '../../infrastructure/mail/mail.service';
+import { OperationalEventsService } from '../../common/operational-events/operational-events.service';
 
 export interface UserRecord {
   id: string;
@@ -52,6 +54,13 @@ export interface PublicUser {
   email: string;
   role: UserRole;
   isEmailConfirmed: boolean;
+  createdAt?: number;
+  credits?: number | string;
+  creditsExpiry?: string;
+  accountPlan?: string;
+  freeCreditsUsed?: boolean;
+  avatarUrl?: string;
+  isGoogleLinked?: boolean;
 }
 
 interface EmailConfirmationRecord {
@@ -67,6 +76,7 @@ interface EmailConfirmationRecord {
 
 export interface PaginatedUsersResult {
   items: PublicUser[];
+  totalUsers: number;
   nextCursor: string | null;
 }
 
@@ -89,6 +99,8 @@ export class UsersService {
     @Inject('DYNAMO_CLIENT')
     private readonly dynamoClient: DynamoDBDocumentClient,
     private readonly mailService: MailService,
+    @Optional()
+    private readonly operationalEventsService?: OperationalEventsService,
   ) { }
 
   async create(createUserDto: CreateUserDto): Promise<PublicUser> {
@@ -371,6 +383,12 @@ export class UsersService {
           credits,
         }),
       );
+      this.emitOperationalEvent({
+        event: 'CREDIT_CONSUMED',
+        level: 'info',
+        message: 'Credit consumed',
+        requestId: context?.requestId,
+      });
       return credits;
     } catch (error: unknown) {
       if (this.isConditionalCheckFailed(error)) {
@@ -382,6 +400,14 @@ export class UsersService {
             candidateId: context?.candidateId,
           }),
         );
+        this.emitOperationalEvent({
+          event: 'CREDIT_DENIED_NO_BALANCE',
+          level: 'warn',
+          message: 'Credit denied due to insufficient balance',
+          requestId: context?.requestId,
+          statusCode: HttpStatus.PAYMENT_REQUIRED,
+          critical: true,
+        });
         throw new HttpException(
           {
             errorCode: 'INSUFFICIENT_CREDITS',
@@ -428,6 +454,12 @@ export class UsersService {
         credits,
       }),
     );
+    this.emitOperationalEvent({
+      event: 'CREDIT_REFUNDED',
+      level: 'info',
+      message: 'Credit refunded',
+      requestId: context?.requestId,
+    });
     return credits;
   }
 
@@ -478,6 +510,12 @@ export class UsersService {
         reason: context?.reason,
       }),
     );
+    this.emitOperationalEvent({
+      event: 'CREDIT_ADDED',
+      level: 'info',
+      message: 'Credits added',
+      requestId: context?.requestId,
+    });
     return credits;
   }
 
@@ -604,6 +642,7 @@ export class UsersService {
 
     return {
       items,
+      totalUsers: users.length,
       nextCursor:
         endOffset < users.length ? this.encodeUsersCursor(endOffset) : null,
     };
@@ -669,19 +708,30 @@ export class UsersService {
       throw new NotFoundException('Usuário não encontrado.');
     }
 
+    const normalizedCredits = this.normalizeCreditsValue(result.Item.credits);
+
     return {
-      credits: typeof result.Item.credits === 'number' ? result.Item.credits : 0,
+      credits: normalizedCredits ?? 0,
       creditsExpiry: result.Item.creditsExpiry as string | undefined,
     };
   }
 
   private toPublicUser(user: UserRecord): PublicUser {
+    const normalizedCredits = this.normalizeCreditsValue(user.credits);
+
     return {
       id: user.id,
       nome: user.nome,
       email: user.email,
       role: user.role ?? UserRole.USER,
       isEmailConfirmed: user.isEmailConfirmed !== false,
+      createdAt: user.createdAt,
+      credits: normalizedCredits,
+      creditsExpiry: user.creditsExpiry,
+      accountPlan: user.accountPlan,
+      freeCreditsUsed: user.freeCreditsUsed,
+      avatarUrl: user.avatarUrl,
+      isGoogleLinked: typeof user.googleId === 'string' && user.googleId.length > 0,
     };
   }
 
@@ -863,6 +913,12 @@ export class UsersService {
           creditsExpiry: legacyExpiry.toISOString(),
         }),
       );
+      this.emitOperationalEvent({
+        event: 'CREDITS_EXPIRY_BACKFILLED',
+        level: 'info',
+        message: 'Legacy credits expiry backfilled',
+        requestId: context?.requestId,
+      });
     } catch (error: unknown) {
       if (this.isConditionalCheckFailed(error)) {
         return;
@@ -879,6 +935,21 @@ export class UsersService {
         'name' in error &&
         (error as { name: string }).name === 'ConditionalCheckFailedException')
     );
+  }
+
+  private normalizeCreditsValue(value: unknown): number | undefined {
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      return value;
+    }
+
+    if (typeof value === 'string' && value.trim().length > 0) {
+      const parsed = Number(value);
+      if (Number.isFinite(parsed)) {
+        return parsed;
+      }
+    }
+
+    return undefined;
   }
 
   private buildFreeCreditsExpiryDate(baseDate: Date = new Date()): Date {
@@ -923,6 +994,17 @@ export class UsersService {
         }),
       );
     }
+  }
+
+  private emitOperationalEvent(input: {
+    event: string;
+    level: 'info' | 'warn' | 'error';
+    message: string;
+    requestId?: string;
+    statusCode?: number;
+    critical?: boolean;
+  }): void {
+    this.operationalEventsService?.emit(input);
   }
 
 }

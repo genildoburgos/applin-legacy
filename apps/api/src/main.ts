@@ -41,8 +41,8 @@ async function bootstrap() {
   });
 
   app.use(new RequestIdMiddleware().use);
-  app.useGlobalInterceptors(new HttpLoggingInterceptor());
-  app.useGlobalFilters(new GlobalExceptionFilter());
+  app.useGlobalInterceptors(app.get(HttpLoggingInterceptor));
+  app.useGlobalFilters(app.get(GlobalExceptionFilter));
   
   app.useGlobalPipes(
     new ValidationPipe({
