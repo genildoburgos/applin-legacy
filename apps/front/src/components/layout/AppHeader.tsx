@@ -173,11 +173,11 @@ export function AppHeader() {
                 <Link
                   href="/app/account?tab=billing&confirmPlans=1&plansSource=header_account_menu"
                   role="menuitem"
-                  className="flex h-9 items-center gap-2.5 rounded-lg px-3 text-xs font-medium text-brand transition-colors hover:bg-brand/5"
+                  className="flex h-9 items-center gap-2.5 rounded-lg px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-hover/60 hover:text-foreground"
                   onClick={() => setIsAccountMenuOpen(false)}
                 >
                   <Wallet size={14} />
-                  Planos e créditos
+                  Pacotes e créditos
                 </Link>
                 <Link
                   href="/app/account?tab=faq"

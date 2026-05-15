@@ -16,8 +16,22 @@ function formatDateTime(timestamp?: number): string {
   return new Date(timestamp).toLocaleString('pt-BR');
 }
 
+function formatCreditsValue(credits: unknown): string {
+  if (typeof credits === 'number' && Number.isFinite(credits)) {
+    return String(credits);
+  }
+  if (typeof credits === 'string') {
+    const parsed = Number(credits);
+    if (Number.isFinite(parsed)) {
+      return String(parsed);
+    }
+  }
+  return 'n/d';
+}
+
 export function AdminSettingsSection() {
   const [showAuditDetails, setShowAuditDetails] = useState(true);
+  const [showGeneralConfigCard, setShowGeneralConfigCard] = useState(true);
   const {
     usersState,
     appConfigState,
@@ -61,11 +75,27 @@ export function AdminSettingsSection() {
                   <Users size={15} />
                   Gestao de Usuarios
                 </CardTitle>
-                <Badge
-                  variant={usersState.error ? 'destructive' : usersState.loaded ? 'secondary' : 'outline'}
-                >
-                  {usersState.error ? 'erro' : usersState.loaded ? 'ok' : 'nao carregado'}
-                </Badge>
+                <div className="flex items-center gap-2">
+                  {showGeneralConfigCard ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="h-6 rounded-full px-2 text-[11px]"
+                      onClick={() => setShowGeneralConfigCard(false)}
+                      aria-label="Ocultar card de configuracoes gerais"
+                    >
+                      ok
+                    </Button>
+                  ) : null}
+                  <Badge
+                    variant={
+                      usersState.error ? 'destructive' : usersState.loaded ? 'secondary' : 'outline'
+                    }
+                  >
+                    {usersState.error ? 'erro' : usersState.loaded ? 'ok' : 'nao carregado'}
+                  </Badge>
+                </div>
               </div>
               <CardDescription>
                 Lista administrativa de usuarios e estado de cadastro.
@@ -144,7 +174,7 @@ export function AdminSettingsSection() {
                           {listedUser.isGoogleLinked ? 'google' : 'senha'}
                         </p>
                         <p>
-                          Creditos: {listedUser.credits ?? 0} | Expira:{' '}
+                          Creditos: {formatCreditsValue(listedUser.credits)} | Expira:{' '}
                           {listedUser.creditsExpiry
                             ? new Date(listedUser.creditsExpiry).toLocaleDateString('pt-BR')
                             : 'n/d'}
@@ -161,55 +191,57 @@ export function AdminSettingsSection() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <CardTitle className="flex items-center gap-2 text-sm">
-                  <Settings2 size={15} />
-                  Configuracoes Gerais
-                </CardTitle>
-                <Badge
-                  variant={
-                    appConfigState.error ? 'destructive' : appConfigState.loaded ? 'secondary' : 'outline'
-                  }
-                >
-                  {appConfigState.error ? 'erro' : appConfigState.loaded ? 'ok' : 'nao carregado'}
-                </Badge>
-              </div>
-              <CardDescription>Verifica configuracoes publicas ativas da aplicacao.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => void loadAppConfig()}
-                disabled={appConfigState.loading}
-              >
-                {appConfigState.loading ? (
-                  <Loader2 size={14} className="animate-spin" />
-                ) : (
-                  'Atualizar'
-                )}
-              </Button>
-              {appConfigState.error ? <FormFeedback error={appConfigState.error} /> : null}
-              {appConfigState.data ? (
-                <div className="space-y-1 text-xs text-muted-foreground">
-                  <p>
-                    supportUrl:{' '}
-                    <span className="font-medium text-foreground">
-                      {appConfigState.data.supportUrl ?? 'nao definido'}
-                    </span>
-                  </p>
-                  <p>
-                    Pacotes ativos:{' '}
-                    <span className="font-medium text-foreground">
-                      {Object.keys(appConfigState.data.billingPackages).length}
-                    </span>
-                  </p>
+          {showGeneralConfigCard ? (
+            <Card>
+              <CardHeader className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="flex items-center gap-2 text-sm">
+                    <Settings2 size={15} />
+                    Configuracoes Gerais
+                  </CardTitle>
+                  <Badge
+                    variant={
+                      appConfigState.error ? 'destructive' : appConfigState.loaded ? 'secondary' : 'outline'
+                    }
+                  >
+                    {appConfigState.error ? 'erro' : appConfigState.loaded ? 'ok' : 'nao carregado'}
+                  </Badge>
                 </div>
-              ) : null}
-            </CardContent>
-          </Card>
+                <CardDescription>Verifica configuracoes publicas ativas da aplicacao.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void loadAppConfig()}
+                  disabled={appConfigState.loading}
+                >
+                  {appConfigState.loading ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    'Atualizar'
+                  )}
+                </Button>
+                {appConfigState.error ? <FormFeedback error={appConfigState.error} /> : null}
+                {appConfigState.data ? (
+                  <div className="space-y-1 text-xs text-muted-foreground">
+                    <p>
+                      supportUrl:{' '}
+                      <span className="font-medium text-foreground">
+                        {appConfigState.data.supportUrl ?? 'nao definido'}
+                      </span>
+                    </p>
+                    <p>
+                      Pacotes ativos:{' '}
+                      <span className="font-medium text-foreground">
+                        {Object.keys(appConfigState.data.billingPackages).length}
+                      </span>
+                    </p>
+                  </div>
+                ) : null}
+              </CardContent>
+            </Card>
+          ) : null}
 
           <Card>
             <CardHeader className="space-y-2">

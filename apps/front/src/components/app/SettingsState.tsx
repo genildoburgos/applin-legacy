@@ -147,7 +147,7 @@ export function SettingsState() {
             className="h-9 rounded-md px-4 text-xs font-semibold uppercase tracking-wide"
             onClick={() => setActiveSection('billing')}
           >
-            Ver planos
+            Ver pacotes
           </Button>
         </div>
 
@@ -419,8 +419,8 @@ export function SettingsState() {
               <div className="flex items-center gap-3 text-left">
                 <CreditCard size={18} className="text-foreground" />
                 <div>
-                  <p className="text-base font-semibold text-foreground">Faturamento e Créditos</p>
-                  <p className="text-xs text-muted-foreground">Compre pacotes e continue adaptando para novas vagas.</p>
+                  <p className="text-base font-semibold text-foreground">Pacotes e créditos</p>
+                  <p className="text-xs text-muted-foreground">Compre pacotes de créditos e continue adaptando para novas vagas.</p>
                 </div>
               </div>
             </AccordionTrigger>

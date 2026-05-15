@@ -53,7 +53,7 @@ export interface PublicUser {
   role: UserRole;
   isEmailConfirmed: boolean;
   createdAt?: number;
-  credits?: number;
+  credits?: number | string;
   creditsExpiry?: string;
   accountPlan?: string;
   freeCreditsUsed?: boolean;
@@ -678,13 +678,17 @@ export class UsersService {
       throw new NotFoundException('Usuário não encontrado.');
     }
 
+    const normalizedCredits = this.normalizeCreditsValue(result.Item.credits);
+
     return {
-      credits: typeof result.Item.credits === 'number' ? result.Item.credits : 0,
+      credits: normalizedCredits ?? 0,
       creditsExpiry: result.Item.creditsExpiry as string | undefined,
     };
   }
 
   private toPublicUser(user: UserRecord): PublicUser {
+    const normalizedCredits = this.normalizeCreditsValue(user.credits);
+
     return {
       id: user.id,
       nome: user.nome,
@@ -692,7 +696,7 @@ export class UsersService {
       role: user.role ?? UserRole.USER,
       isEmailConfirmed: user.isEmailConfirmed !== false,
       createdAt: user.createdAt,
-      credits: user.credits,
+      credits: normalizedCredits,
       creditsExpiry: user.creditsExpiry,
       accountPlan: user.accountPlan,
       freeCreditsUsed: user.freeCreditsUsed,
@@ -895,6 +899,21 @@ export class UsersService {
         'name' in error &&
         (error as { name: string }).name === 'ConditionalCheckFailedException')
     );
+  }
+
+  private normalizeCreditsValue(value: unknown): number | undefined {
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      return value;
+    }
+
+    if (typeof value === 'string' && value.trim().length > 0) {
+      const parsed = Number(value);
+      if (Number.isFinite(parsed)) {
+        return parsed;
+      }
+    }
+
+    return undefined;
   }
 
   private buildFreeCreditsExpiryDate(baseDate: Date = new Date()): Date {
