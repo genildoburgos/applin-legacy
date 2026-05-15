@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
+import { OperationalEventsService } from '../operational-events/operational-events.service';
 
 interface ErrorResponseBody {
   timestamp: string;
@@ -36,6 +37,10 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   private readonly nodeEnv = (process.env.NODE_ENV ?? 'development').toLowerCase();
   private readonly isProduction = this.nodeEnv === 'production';
   private readonly maxStackLines = Number(process.env.LOG_STACK_MAX_LINES ?? 12);
+
+  constructor(
+    private readonly operationalEventsService: OperationalEventsService,
+  ) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const context = host.switchToHttp();
@@ -69,6 +74,13 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     };
 
     this.write(logEvent);
+    this.operationalEventsService.emit({
+      event: 'HTTP_EXCEPTION',
+      level: logEvent.level,
+      message: `${errorCode}: ${message}`,
+      requestId,
+      statusCode,
+    });
 
     response.setHeader('x-request-id', requestId);
     response.status(statusCode).json(payload);

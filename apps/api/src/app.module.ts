@@ -17,6 +17,9 @@ import { HealthModule } from './core/health/health.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TelegramModule } from './infrastructure/telegram/telegram.module';
 import { AdminNotificationsModule } from './core/admin-notifications/admin-notifications.module';
+import { OperationalEventsModule } from './common/operational-events/operational-events.module';
+import { HttpLoggingInterceptor } from './common/interceptors/http-logging.interceptor';
+import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 
 @Module({
   imports: [
@@ -43,9 +46,12 @@ import { AdminNotificationsModule } from './core/admin-notifications/admin-notif
     AppConfigModule,
     HealthModule,
     TelegramModule,
+    OperationalEventsModule,
     AdminNotificationsModule,
   ],
   providers: [
+    HttpLoggingInterceptor,
+    GlobalExceptionFilter,
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
