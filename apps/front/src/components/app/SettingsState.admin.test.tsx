@@ -252,13 +252,14 @@ describe('SettingsState admin section', () => {
     expect(screen.getAllByText('em breve')).toHaveLength(2);
   });
 
-  it('hides Configuracoes Gerais card when clicking ok button in Gestao de Usuarios', () => {
+  it('toggles Configuracoes Gerais subsection visibility', () => {
     authState.user.role = 'admin';
     render(<SettingsState />);
     openAdminSection();
 
     expect(screen.getByText('Configuracoes Gerais')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Ocultar card de configuracoes gerais' }));
-    expect(screen.queryByText('Configuracoes Gerais')).not.toBeInTheDocument();
+    expect(screen.getByText('Verifica configuracoes publicas ativas da aplicacao.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Ocultar secao de configuracoes gerais' }));
+    expect(screen.queryByText('Verifica configuracoes publicas ativas da aplicacao.')).not.toBeInTheDocument();
   });
 });
