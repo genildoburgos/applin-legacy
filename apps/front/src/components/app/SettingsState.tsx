@@ -10,8 +10,10 @@ import {
   HelpCircle,
   Loader2,
   Lock,
+  MessageCircle,
   Monitor,
   Moon,
+  ShieldCheck,
   Sun,
   User,
 } from 'lucide-react';
@@ -24,6 +26,7 @@ import { useProfileForm } from '@/hooks/useProfileForm';
 import { usePasswordForm } from '@/hooks/usePasswordForm';
 import { FormFeedback } from '@/components/shared/FormFeedback';
 import { trackEvent } from '@/lib/analytics';
+import { SUPPORT_WHATSAPP_URL } from '@/lib/constants';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
 import { useIntegratedCheckout } from '@/hooks/useIntegratedCheckout';
 import { BillingCreditsSection } from '@/components/billing/BillingCreditsSection';
@@ -434,6 +437,27 @@ export function SettingsState() {
                 isProcessingPackage={isProcessingPackage}
                 onBuyPackage={handleBuyPackage}
               />
+
+              {/* Trust note */}
+              <div className="mt-5 flex flex-col items-start gap-3 rounded-lg border border-border/40 bg-muted/10 px-4 py-3 sm:flex-row sm:items-center sm:gap-5">
+                <a
+                  href="/reembolso"
+                  className="flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <ShieldCheck className="h-4 w-4 text-primary" />
+                  Garantia de 7 dias
+                </a>
+                <span className="hidden h-3 w-px bg-border sm:block" aria-hidden />
+                <a
+                  href={SUPPORT_WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <MessageCircle className="h-4 w-4 text-[#25D366]" />
+                  Precisa de ajuda?
+                </a>
+              </div>
             </AccordionContent>
           </AccordionItem>
 
