@@ -16,10 +16,15 @@ export function AdminSettingsSection() {
     telegramStatusState,
     telegramTestState,
     loadUsers,
+    refreshUsers,
     loadAppConfig,
     loadHealth,
     loadTelegramStatus,
     sendTelegramTest,
+    usersCanGoNext,
+    usersCanGoPrevious,
+    loadNextUsersPage,
+    loadPreviousUsersPage,
   } = useAdminSettingsData();
 
   return (
@@ -62,7 +67,7 @@ export function AdminSettingsSection() {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => void loadUsers()}
+                  onClick={() => void refreshUsers()}
                   disabled={usersState.loading}
                 >
                   {usersState.loading ? (
@@ -71,6 +76,31 @@ export function AdminSettingsSection() {
                     'Atualizar'
                   )}
                 </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void loadPreviousUsersPage()}
+                  disabled={!usersCanGoPrevious || usersState.loading}
+                >
+                  Anterior
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void loadNextUsersPage()}
+                  disabled={!usersCanGoNext || usersState.loading}
+                >
+                  Proxima
+                </Button>
+                {!usersState.loaded ? (
+                  <Button
+                    size="sm"
+                    onClick={() => void loadUsers(undefined)}
+                    disabled={usersState.loading}
+                  >
+                    Carregar
+                  </Button>
+                ) : null}
               </div>
               {usersState.error ? <FormFeedback error={usersState.error} /> : null}
               {usersState.data ? (
@@ -82,7 +112,7 @@ export function AdminSettingsSection() {
                     </span>
                   </p>
                   <div className="space-y-1">
-                    {usersState.data.items.slice(0, 5).map((listedUser) => (
+                    {usersState.data.items.map((listedUser) => (
                       <div
                         key={listedUser.id}
                         className="rounded-md border border-border/60 px-2 py-1"

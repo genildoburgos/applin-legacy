@@ -34,6 +34,7 @@ export interface UserRecord {
   id: string;
   nome: string;
   email: string;
+  createdAt?: number;
   senha?: string;
   googleId?: string;
   avatarUrl?: string;
@@ -111,6 +112,7 @@ export class UsersService {
         id: userId,
         nome: createUserDto.nome,
         email: emailNormalized,
+        createdAt: Date.now(),
         senha: hashedPassword,
         role: UserRole.USER,
         credits: UsersService.FREE_WELCOME_CREDITS,
@@ -149,6 +151,7 @@ export class UsersService {
     if (existingUser) {
       const mergedUser: UserRecord = {
         ...existingUser,
+        createdAt: existingUser.createdAt ?? Date.now(),
         googleId: existingUser.googleId ?? params.googleId,
         avatarUrl: params.avatarUrl ?? existingUser.avatarUrl,
         isEmailConfirmed: true,
@@ -171,6 +174,7 @@ export class UsersService {
       id: userId,
       nome: params.nome,
       email: emailNormalized,
+      createdAt: Date.now(),
       googleId: params.googleId,
       avatarUrl: params.avatarUrl,
       role: UserRole.USER,
@@ -583,18 +587,25 @@ export class UsersService {
 
   async findAll(limit = 25, cursor?: string): Promise<PaginatedUsersResult> {
     const safeLimit = Math.min(Math.max(limit, 1), 50);
-    const params = {
-      TableName: this.tableName,
-      Limit: safeLimit,
-      ExclusiveStartKey: cursor ? { id: cursor } : undefined,
-    };
-    const result = await this.dynamoClient.send(new ScanCommand(params));
-    const items = (result.Items ?? []).map((item) =>
-      this.toPublicUser(item as UserRecord),
-    );
+    const startOffset = this.decodeUsersCursor(cursor);
+    const users = await this.scanAllUsers();
+    users.sort((left, right) => {
+      const createdAtDiff = (right.createdAt ?? 0) - (left.createdAt ?? 0);
+      if (createdAtDiff !== 0) {
+        return createdAtDiff;
+      }
+      return right.id.localeCompare(left.id);
+    });
+
+    const endOffset = startOffset + safeLimit;
+    const items = users
+      .slice(startOffset, endOffset)
+      .map((user) => this.toPublicUser(user));
+
     return {
       items,
-      nextCursor: (result.LastEvaluatedKey?.id as string | undefined) ?? null,
+      nextCursor:
+        endOffset < users.length ? this.encodeUsersCursor(endOffset) : null,
     };
   }
 
@@ -672,6 +683,81 @@ export class UsersService {
       role: user.role ?? UserRole.USER,
       isEmailConfirmed: user.isEmailConfirmed !== false,
     };
+  }
+
+  private async scanAllUsers(): Promise<UserRecord[]> {
+    const users: UserRecord[] = [];
+    let exclusiveStartKey: Record<string, unknown> | undefined;
+
+    do {
+      const result = await this.dynamoClient.send(
+        new ScanCommand({
+          TableName: this.tableName,
+          ExclusiveStartKey: exclusiveStartKey,
+        }),
+      );
+      const pageItems = (result.Items ?? []) as unknown[];
+      for (const item of pageItems) {
+        if (this.isPrimaryUserRecord(item)) {
+          users.push(item);
+        }
+      }
+      exclusiveStartKey = result.LastEvaluatedKey as
+        | Record<string, unknown>
+        | undefined;
+    } while (exclusiveStartKey);
+
+    return users;
+  }
+
+  private isPrimaryUserRecord(item: unknown): item is UserRecord {
+    if (typeof item !== 'object' || item === null || Array.isArray(item)) {
+      return false;
+    }
+    const candidate = item as Record<string, unknown>;
+    if (candidate.type === 'EMAIL_CONFIRMATION_CODE') {
+      return false;
+    }
+
+    const id = candidate.id;
+    const email = candidate.email;
+    const nome = candidate.nome;
+
+    if (typeof id !== 'string' || id.startsWith(this.emailConfirmationPrefix)) {
+      return false;
+    }
+
+    return (
+      typeof email === 'string' &&
+      email.length > 0 &&
+      typeof nome === 'string' &&
+      nome.length > 0
+    );
+  }
+
+  private encodeUsersCursor(offset: number): string {
+    return Buffer.from(JSON.stringify({ offset }), 'utf8').toString('base64url');
+  }
+
+  private decodeUsersCursor(cursor: string | undefined): number {
+    if (!cursor || cursor.trim().length === 0) {
+      return 0;
+    }
+
+    try {
+      const decoded = Buffer.from(cursor, 'base64url').toString('utf8');
+      const parsed = JSON.parse(decoded) as { offset?: unknown };
+      if (
+        typeof parsed.offset === 'number' &&
+        Number.isInteger(parsed.offset) &&
+        parsed.offset >= 0
+      ) {
+        return parsed.offset;
+      }
+      return 0;
+    } catch {
+      return 0;
+    }
   }
 
   private async issueEmailConfirmationCode(input: {

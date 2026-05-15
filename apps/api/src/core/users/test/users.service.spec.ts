@@ -98,6 +98,7 @@ describe('UsersService', () => {
         id: mockUserId,
         nome: createUserDto.nome,
         email: createUserDto.email,
+        createdAt: expect.any(Number),
         senha: mockHashedPassword,
         role: UserRole.USER,
         credits: 1,
@@ -315,29 +316,43 @@ describe('UsersService', () => {
     it('should return an array of users without their passwords', async () => {
       // Arrange
       const mockUsersFromDb = [
-        { id: '1', nome: 'User One', email: 'one@test.com', senha: 'hash1', role: UserRole.USER },
-        { id: '2', nome: 'User Two', email: 'two@test.com', senha: 'hash2', role: UserRole.ADMIN },
+        {
+          id: '1',
+          nome: 'User One',
+          email: 'one@test.com',
+          senha: 'hash1',
+          role: UserRole.USER,
+          createdAt: 1000,
+        },
+        {
+          id: '2',
+          nome: 'User Two',
+          email: 'two@test.com',
+          senha: 'hash2',
+          role: UserRole.ADMIN,
+          createdAt: 2000,
+        },
       ];
       mockDynamoClient.send.mockResolvedValue({
         Items: mockUsersFromDb,
-        LastEvaluatedKey: { id: '2' },
+        LastEvaluatedKey: undefined,
       });
 
       // Act
-      const result = await service.findAll();
+      const result = await service.findAll(1);
 
       // Assert
       expect(mockDynamoClient.send).toHaveBeenCalled();
-      expect(result.items).toHaveLength(2);
+      expect(result.items).toHaveLength(1);
       expect(result.items[0]).toEqual({
-        id: '1',
-        nome: 'User One',
-        email: 'one@test.com',
-        role: UserRole.USER,
+        id: '2',
+        nome: 'User Two',
+        email: 'two@test.com',
+        role: UserRole.ADMIN,
         isEmailConfirmed: true,
       });
       expect(result.items[0]).not.toHaveProperty('senha');
-      expect(result.nextCursor).toBe('2');
+      expect(result.nextCursor).toEqual(expect.any(String));
     });
 
     it('should return an empty array if no users are found', async () => {
