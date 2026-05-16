@@ -13,6 +13,7 @@ import {
   MessageCircle,
   Monitor,
   Moon,
+  FileBadge2,
   ShieldCheck,
   Sun,
   User,
@@ -35,8 +36,9 @@ import { useTheme } from '@/components/providers/ThemeProvider';
 import { THEME_PRESET, type ThemePreference } from '@/lib/theme';
 import { SettingsFaq } from '@/components/app/SettingsFaq';
 import { AdminSettingsSection } from '@/components/admin/AdminSettingsSection';
+import { CandidateProfileSettingsSection } from '@/components/app/profile/CandidateProfileSettingsSection';
 
-type SettingsSection = 'perfil' | 'seguranca' | 'aparencia' | 'billing' | 'admin' | 'faq';
+type SettingsSection = 'perfil' | 'perfil-base' | 'seguranca' | 'aparencia' | 'billing' | 'admin' | 'faq';
 
 export function SettingsState() {
   const user = useAuthStore((s) => s.user);
@@ -51,6 +53,7 @@ export function SettingsState() {
   const resolveSectionFromQuery = (tab: string | null): SettingsSection | null => {
     if (tab === 'billing') return 'billing';
     if (tab === 'perfil') return 'perfil';
+    if (tab === 'perfil-base') return 'perfil-base';
     if (tab === 'seguranca') return 'seguranca';
     if (tab === 'aparencia') return 'aparencia';
     if (tab === 'faq') return 'faq';
@@ -235,6 +238,21 @@ export function SettingsState() {
                   </Button>
                 </div>
               </div>
+            </AccordionContent>
+          </AccordionItem>
+
+          <AccordionItem value="perfil-base" className="overflow-hidden rounded-2xl border border-border/60 bg-muted/5">
+            <AccordionTrigger className="px-5 py-4 hover:no-underline">
+              <div className="flex items-center gap-3 text-left">
+                <FileBadge2 size={18} className="text-brand" />
+                <div>
+                  <p className="text-base font-semibold text-foreground">Perfil Base</p>
+                  <p className="text-xs text-muted-foreground">Configure o currículo base usado em todas as novas gerações.</p>
+                </div>
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="border-t border-border/40 px-5 pt-5 pb-5">
+              <CandidateProfileSettingsSection />
             </AccordionContent>
           </AccordionItem>
 
