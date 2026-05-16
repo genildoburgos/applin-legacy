@@ -118,7 +118,12 @@ export class AuthService {
 
     const accessToken = this.jwtService.sign(payload);
     const me = await this.me(matchedUser.id);
-    this.emitOperationalEvent('USER_LOGIN_SUCCESS', 'User login succeeded (local)');
+    this.emitOperationalEvent({
+      event: 'USER_LOGIN_SUCCESS',
+      message: 'User login succeeded (local)',
+      userId: matchedUser.id,
+      userEmailMasked: matchedUser.email,
+    });
 
     return {
       access_token: accessToken,
@@ -225,7 +230,12 @@ export class AuthService {
       nome: profile.nome,
       avatarUrl: profile.avatarUrl,
     });
-    this.emitOperationalEvent('USER_LOGIN_SUCCESS', 'User login succeeded (google)');
+    this.emitOperationalEvent({
+      event: 'USER_LOGIN_SUCCESS',
+      message: 'User login succeeded (google)',
+      userId: user.id,
+      userEmailMasked: user.email,
+    });
 
     const accessToken = this.signAccessToken(user);
     const frontendBaseUrl =
@@ -364,11 +374,18 @@ export class AuthService {
     });
   }
 
-  private emitOperationalEvent(event: string, message: string): void {
+  private emitOperationalEvent(input: {
+    event: string;
+    message: string;
+    userId?: string;
+    userEmailMasked?: string;
+  }): void {
     this.operationalEventsService?.emit({
-      event,
+      event: input.event,
       level: 'info',
-      message,
+      message: input.message,
+      userId: input.userId,
+      userEmailMasked: input.userEmailMasked,
     });
   }
 }

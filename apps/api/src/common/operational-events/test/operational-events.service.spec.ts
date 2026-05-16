@@ -1,5 +1,6 @@
 import { Test } from '@nestjs/testing';
 import { TelegramService } from '../../../infrastructure/telegram/telegram.service';
+import { RequestContext } from '../../request-context/request-context';
 import { OperationalEventsService } from '../operational-events.service';
 
 describe('OperationalEventsService', () => {
@@ -70,5 +71,80 @@ describe('OperationalEventsService', () => {
       requestId: 'req-1',
       statusCode: 500,
     });
+  });
+
+  it('persists explicit actor identity and masks email', async () => {
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        OperationalEventsService,
+        {
+          provide: TelegramService,
+          useValue: telegramServiceMock,
+        },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(OperationalEventsService);
+
+    const event = service.emit({
+      event: 'USER_REGISTERED',
+      level: 'info',
+      message: 'User created',
+      userId: 'usr_123',
+      userEmailMasked: 'john.doe@example.com',
+    });
+
+    expect(event.userId).toBe('usr_123');
+    expect(event.userEmailMasked).toBe('jo***@ex***.com');
+  });
+
+  it('fills actor identity from request context when emit input has no identity', async () => {
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        OperationalEventsService,
+        {
+          provide: TelegramService,
+          useValue: telegramServiceMock,
+        },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(OperationalEventsService);
+    const event = RequestContext.run('req-ctx-1', () => {
+      RequestContext.setActor({
+        userId: 'usr_ctx',
+        userEmail: 'context.user@sample.com',
+      });
+      return service.emit({
+        event: 'HTTP_4XX',
+        level: 'warn',
+        message: 'Request failed',
+      });
+    });
+
+    expect(event.userId).toBe('usr_ctx');
+    expect(event.userEmailMasked).toBe('co***@sa***.com');
+  });
+
+  it('does not include identity when there is no explicit or contextual actor', async () => {
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        OperationalEventsService,
+        {
+          provide: TelegramService,
+          useValue: telegramServiceMock,
+        },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(OperationalEventsService);
+    const event = service.emit({
+      event: 'GENERIC_EVENT',
+      level: 'info',
+      message: 'No actor',
+    });
+
+    expect(event.userId).toBeUndefined();
+    expect(event.userEmailMasked).toBeUndefined();
   });
 });

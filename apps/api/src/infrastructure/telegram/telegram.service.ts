@@ -97,6 +97,12 @@ export class TelegramService {
     if (event.requestId) {
       lines.push(`requestId: ${event.requestId}`);
     }
+    if (event.userId) {
+      lines.push(`userId: ${event.userId}`);
+    }
+    if (event.userEmailMasked) {
+      lines.push(`userEmail: ${event.userEmailMasked}`);
+    }
 
     const payload = {
       chat_id: this.defaultChatId,
@@ -172,4 +178,3 @@ export class TelegramService {
     }
   }
 }
-
