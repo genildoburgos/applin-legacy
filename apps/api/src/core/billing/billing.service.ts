@@ -629,6 +629,7 @@ export class BillingService {
       level: 'info',
       message: 'Payment approved and credits applied',
       requestId: payload.requestId,
+      userId,
     });
 
     return { received: true, credited: true };
@@ -1003,6 +1004,7 @@ export class BillingService {
         level: 'info' | 'warn' | 'error';
         message: string;
         requestId?: string;
+        userId?: string;
         statusCode?: number;
         critical?: boolean;
       }
@@ -1031,6 +1033,7 @@ export class BillingService {
       level,
       message: reason ? `Billing event ${event}: ${reason}` : `Billing event ${event}`,
       requestId: this.pickTraceString(data.requestId),
+      userId: this.pickTraceString(data.userId),
       statusCode,
       critical: level !== 'info',
     };

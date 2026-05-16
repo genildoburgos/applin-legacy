@@ -145,6 +145,8 @@ export class UsersService {
       event: 'USER_REGISTERED',
       level: 'info',
       message: 'User account created (local)',
+      userId,
+      userEmailMasked: emailNormalized,
     });
 
     return {
@@ -211,6 +213,8 @@ export class UsersService {
       event: 'USER_REGISTERED',
       level: 'info',
       message: 'User account created (google)',
+      userId: newGoogleUser.id,
+      userEmailMasked: newGoogleUser.email,
     });
 
     await this.sendWelcomeEmail(newGoogleUser);
@@ -398,6 +402,7 @@ export class UsersService {
         level: 'info',
         message: 'Credit consumed',
         requestId: context?.requestId,
+        userId,
       });
       return credits;
     } catch (error: unknown) {
@@ -415,6 +420,7 @@ export class UsersService {
           level: 'warn',
           message: 'Credit denied due to insufficient balance',
           requestId: context?.requestId,
+          userId,
           statusCode: HttpStatus.PAYMENT_REQUIRED,
           critical: true,
         });
@@ -469,6 +475,7 @@ export class UsersService {
       level: 'info',
       message: 'Credit refunded',
       requestId: context?.requestId,
+      userId,
     });
     return credits;
   }
@@ -525,6 +532,8 @@ export class UsersService {
       level: 'info',
       message: 'Credits added',
       requestId: context?.requestId,
+      userId,
+      userEmailMasked: user.email,
     });
     return credits;
   }
@@ -928,6 +937,7 @@ export class UsersService {
         level: 'info',
         message: 'Legacy credits expiry backfilled',
         requestId: context?.requestId,
+        userId,
       });
     } catch (error: unknown) {
       if (this.isConditionalCheckFailed(error)) {
@@ -1011,6 +1021,8 @@ export class UsersService {
     level: 'info' | 'warn' | 'error';
     message: string;
     requestId?: string;
+    userId?: string;
+    userEmailMasked?: string;
     statusCode?: number;
     critical?: boolean;
   }): void {
@@ -1018,6 +1030,5 @@ export class UsersService {
   }
 
 }
-
 
 

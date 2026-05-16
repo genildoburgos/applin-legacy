@@ -112,5 +112,58 @@ describe('TelegramService', () => {
       ServiceUnavailableException,
     );
   });
-});
 
+  it('includes user identity lines for operational events when present', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: jest.fn().mockResolvedValue({
+        ok: true,
+        result: { message_id: 77 },
+      }),
+    });
+
+    await service.sendOperationalEvent({
+      timestamp: '2026-05-15T10:00:00.000Z',
+      event: 'HTTP_EXCEPTION',
+      level: 'error',
+      message: 'INTERNAL_ERROR: Internal server error',
+      requestId: 'req-abc',
+      userId: 'usr-123',
+      userEmailMasked: 'jo***@ex***.com',
+      statusCode: 500,
+    });
+
+    const payload = JSON.parse(fetchMock.mock.calls[0][1].body as string) as {
+      text: string;
+    };
+    expect(payload.text).toContain('userId: usr-123');
+    expect(payload.text).toContain('userEmail: jo***@ex***.com');
+  });
+
+  it('does not include user identity lines for operational events when absent', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: jest.fn().mockResolvedValue({
+        ok: true,
+        result: { message_id: 78 },
+      }),
+    });
+
+    await service.sendOperationalEvent({
+      timestamp: '2026-05-15T10:00:00.000Z',
+      event: 'HTTP_4XX',
+      level: 'warn',
+      message: 'NOT_FOUND: Resource not found',
+      requestId: 'req-def',
+      statusCode: 404,
+    });
+
+    const payload = JSON.parse(fetchMock.mock.calls[0][1].body as string) as {
+      text: string;
+    };
+    expect(payload.text).not.toContain('userId:');
+    expect(payload.text).not.toContain('userEmail:');
+  });
+});

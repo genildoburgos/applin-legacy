@@ -5,6 +5,7 @@ import {
   OperationalEventLevel,
   RecentOperationalEvent,
 } from './operational-event.types';
+import { RequestContext } from '../request-context/request-context';
 
 @Injectable()
 export class OperationalEventsService {
@@ -12,6 +13,8 @@ export class OperationalEventsService {
   private static readonly DEFAULT_RECENT_LIMIT = 30;
   private static readonly MAX_EVENT_LENGTH = 80;
   private static readonly MAX_MESSAGE_LENGTH = 220;
+  private static readonly MAX_USER_ID_LENGTH = 120;
+  private static readonly MAX_EMAIL_LENGTH = 180;
 
   private readonly logger = new Logger(OperationalEventsService.name);
   private readonly capacity = this.resolveCapacity();
@@ -62,7 +65,8 @@ export class OperationalEventsService {
   }
 
   private normalize(input: OperationalEventInput): RecentOperationalEvent {
-    return {
+    const actor = this.resolveActor(input);
+    const normalized: RecentOperationalEvent = {
       timestamp: this.normalizeTimestamp(input.timestamp),
       event: this.limitText(
         input.event,
@@ -77,6 +81,43 @@ export class OperationalEventsService {
       ),
       requestId: this.normalizeOptionalText(input.requestId, 120),
       statusCode: this.normalizeStatusCode(input.statusCode),
+    };
+
+    if (actor.userId) {
+      normalized.userId = actor.userId;
+    }
+    if (actor.userEmailMasked) {
+      normalized.userEmailMasked = actor.userEmailMasked;
+    }
+
+    return normalized;
+  }
+
+  private resolveActor(input: OperationalEventInput): {
+    userId?: string;
+    userEmailMasked?: string;
+  } {
+    const explicitUserId = this.normalizeOptionalText(
+      input.userId,
+      OperationalEventsService.MAX_USER_ID_LENGTH,
+    );
+    const contextUserId = this.normalizeOptionalText(
+      RequestContext.getUserId(),
+      OperationalEventsService.MAX_USER_ID_LENGTH,
+    );
+
+    const explicitEmail = this.normalizeOptionalText(
+      input.userEmailMasked,
+      OperationalEventsService.MAX_EMAIL_LENGTH,
+    );
+    const contextEmail = this.normalizeOptionalText(
+      RequestContext.getUserEmail(),
+      OperationalEventsService.MAX_EMAIL_LENGTH,
+    );
+
+    return {
+      userId: explicitUserId ?? contextUserId,
+      userEmailMasked: this.maskEmail(explicitEmail ?? contextEmail),
     };
   }
 
@@ -130,6 +171,41 @@ export class OperationalEventsService {
       return undefined;
     }
     return statusCode;
+  }
+
+  private maskEmail(email: string | undefined): string | undefined {
+    if (!email) {
+      return undefined;
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const separatorIndex = normalizedEmail.indexOf('@');
+    if (separatorIndex <= 0 || separatorIndex === normalizedEmail.length - 1) {
+      return undefined;
+    }
+
+    const localPart = normalizedEmail.slice(0, separatorIndex);
+    const domainPart = normalizedEmail.slice(separatorIndex + 1);
+    const domainLabels = domainPart
+      .split('.')
+      .map((label) => label.trim())
+      .filter((label) => label.length > 0);
+
+    if (domainLabels.length === 0) {
+      return undefined;
+    }
+
+    const localMasked = `${localPart.slice(0, Math.min(2, localPart.length))}***`;
+    const firstDomain = domainLabels[0];
+    const firstDomainMasked = `${firstDomain.slice(0, Math.min(2, firstDomain.length))}***`;
+
+    if (domainLabels.length === 1) {
+      return `${localMasked}@${firstDomainMasked}`;
+    }
+
+    return `${localMasked}@${firstDomainMasked}.${domainLabels
+      .slice(1)
+      .join('.')}`;
   }
 
   private shouldSendToTelegram(

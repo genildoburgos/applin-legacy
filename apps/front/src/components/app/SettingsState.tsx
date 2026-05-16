@@ -420,9 +420,9 @@ export function SettingsState() {
           <AccordionItem value="billing" className="overflow-hidden rounded-2xl border border-border/60 bg-muted/5">
             <AccordionTrigger className="px-5 py-4 hover:no-underline">
               <div className="flex items-center gap-3 text-left">
-                <CreditCard size={18} className="text-foreground" />
+                <CreditCard size={18} className="text-brand" />
                 <div>
-                  <p className="text-base font-semibold text-foreground">Pacotes e créditos</p>
+                  <p className="text-base font-semibold text-brand">Pacotes e créditos</p>
                   <p className="text-xs text-muted-foreground">Compre pacotes de créditos e continue adaptando para novas vagas.</p>
                 </div>
               </div>

@@ -16,6 +16,12 @@ export class RecentOperationalEventResponseDto {
   @ApiPropertyOptional({ example: 'req_abc123' })
   requestId?: string;
 
+  @ApiPropertyOptional({ example: 'usr_12345' })
+  userId?: string;
+
+  @ApiPropertyOptional({ example: 'jo***@ex***.com' })
+  userEmailMasked?: string;
+
   @ApiPropertyOptional({ example: 500 })
   statusCode?: number;
 }
