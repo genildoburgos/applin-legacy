@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Download, Link2, Loader2, RotateCw } from 'lucide-react';
+import { Download, Link2, Loader2 } from 'lucide-react';
 import { ALL_TEMPLATES } from './PaywallGuard';
 import { TemplatePickerModal } from './TemplatePickerModal';
 
@@ -15,9 +15,6 @@ interface CompactToolbarProps {
   onCopyLink: () => void;
   isExporting: boolean;
   isCopyingLink: boolean;
-  isSaving: boolean;
-  hasUnsavedEdits: boolean;
-  lastSavedAt?: string | null;
   onViewAnalysis?: () => void;
 }
 
@@ -30,9 +27,6 @@ export default function CompactToolbar({
   onCopyLink,
   isExporting,
   isCopyingLink,
-  isSaving,
-  hasUnsavedEdits,
-  lastSavedAt,
   onViewAnalysis,
 }: CompactToolbarProps) {
   const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
@@ -56,13 +50,6 @@ export default function CompactToolbar({
     }
     onTemplateChange(template);
   };
-
-  const formattedLastSaved = lastSavedAt
-    ? new Intl.DateTimeFormat('pt-BR', {
-        hour: '2-digit',
-        minute: '2-digit',
-      }).format(new Date(lastSavedAt))
-    : null;
 
   const handleCopyLink = async () => {
     await onFlushSave?.();
@@ -98,20 +85,6 @@ export default function CompactToolbar({
             </Button>
           )}
 
-          <div className="hidden items-center gap-1.5 text-xs font-medium sm:flex" aria-live="polite">
-            {isSaving ? (
-              <span className="flex items-center gap-1.5 text-brand">
-                <RotateCw className="h-3 w-3 animate-spin" />
-                Salvando
-              </span>
-            ) : hasUnsavedEdits ? (
-              <span className="text-muted-foreground/50">Alterações pendentes</span>
-            ) : (
-              <span className="text-emerald-500/80">
-                {formattedLastSaved ? `Salvo às ${formattedLastSaved}` : 'Tudo salvo'}
-              </span>
-            )}
-          </div>
         </div>
 
         <div className="flex items-center gap-1.5">

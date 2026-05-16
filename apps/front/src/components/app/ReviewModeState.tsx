@@ -18,13 +18,10 @@ interface ReviewModeStateProps {
   onTemplateAttempt?: (template: string) => Promise<boolean> | boolean;
   onApplyEdits: (updates: Record<string, unknown>) => void;
   onFlushSave?: () => Promise<void> | void;
-  isSaving: boolean;
-  hasUnsavedEdits: boolean;
   isExporting: boolean;
   isCopyingLink: boolean;
   onDownloadPdf: () => void;
   onCopyLink: () => void;
-  lastSavedAt?: string | null;
   onBackToList: () => void;
   onViewAnalysis?: () => void;
   openEditOnLoad?: boolean;
@@ -38,13 +35,10 @@ export default function ReviewModeState({
   onTemplateAttempt,
   onApplyEdits,
   onFlushSave,
-  isSaving,
-  hasUnsavedEdits,
   isExporting,
   isCopyingLink,
   onDownloadPdf,
   onCopyLink,
-  lastSavedAt,
   onBackToList,
   onViewAnalysis,
   openEditOnLoad = false,
@@ -78,7 +72,7 @@ export default function ReviewModeState({
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_3fr]">
         {/* Editor Column */}
         <div id="resume-editor-form" className="min-w-0">
-          <div className="sticky top-0 z-20 bg-background/95 backdrop-blur-sm pb-3">
+          <div className="sticky top-0 z-20 pb-3">
             <CompactToolbar
               selectedTemplate={selectedTemplate}
               onTemplateChange={onTemplateChange}
@@ -87,9 +81,6 @@ export default function ReviewModeState({
               onCopyLink={onCopyLink}
               isExporting={isExporting}
               isCopyingLink={isCopyingLink}
-              isSaving={isSaving}
-              hasUnsavedEdits={hasUnsavedEdits}
-              lastSavedAt={lastSavedAt}
               onFlushSave={onFlushSave}
               onViewAnalysis={onViewAnalysis}
             />

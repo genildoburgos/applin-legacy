@@ -43,7 +43,6 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
   const selectedTemplate = useCurriculosFlowStore((s) => s.selectedTemplate);
   const setDraftFields = useCurriculosFlowStore((s) => s.setDraftFields);
   const persistDraft = useCurriculosFlowStore((s) => s.persistDraft);
-  const hasUnsavedEdits = useCurriculosFlowStore((s) => Object.keys(s.inlineEdits).length > 0);
   const credits = useAuthStore((s) => s.credits);
   const creditsExpiry = useAuthStore((s) => s.creditsExpiry);
   const fetchCredits = useAuthStore((s) => s.fetchCredits);
@@ -58,7 +57,7 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
     startCheckout,
   } = useIntegratedCheckout();
 
-  const { isAutoSaving, lastSavedAt, handleApplyEdits, flushInlineEdits } = useAutoSave();
+  const { handleApplyEdits, flushInlineEdits } = useAutoSave();
   const {
     isPreparingExport,
     isCopyingLink,
@@ -188,13 +187,10 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
         }}
         onApplyEdits={handleApplyEdits}
         onFlushSave={flushInlineEdits}
-        isSaving={isAutoSaving}
-        hasUnsavedEdits={hasUnsavedEdits}
         isExporting={isPreparingExport}
         isCopyingLink={isCopyingLink}
         onDownloadPdf={() => void handleDirectDownload()}
         onCopyLink={() => void handleCopyLink()}
-        lastSavedAt={lastSavedAt}
         onBackToList={handleBackToList}
         onViewAnalysis={() => void handleOpenAnalysis('readonly')}
         openEditOnLoad={openEditOnLoad}
