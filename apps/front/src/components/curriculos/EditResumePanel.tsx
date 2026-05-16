@@ -67,8 +67,8 @@ export default function EditResumePanel({ initialData, onSave }: EditResumePanel
   };
 
   return (
-    <section className="flex min-h-[640px] flex-col overflow-hidden rounded-xl border border-border/70 bg-surface/20 dark:border-border/90 dark:bg-surface/35">
-      <div className="border-b border-border/70 bg-muted/10 px-2 py-2 dark:bg-muted/20">
+    <section className="flex min-h-[640px] flex-col overflow-hidden rounded-xl border border-border/70 bg-background dark:border-border/90">
+      <div className="border-b border-border/70 bg-background px-2 py-2">
         <ResumeEditorTabs
           sections={TABS}
           activeSection={activeTab}

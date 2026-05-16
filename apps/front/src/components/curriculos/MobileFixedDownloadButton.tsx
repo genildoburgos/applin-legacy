@@ -20,20 +20,20 @@ export default function MobileFixedDownloadButton({
   };
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 z-50 lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border/70 bg-background/95 px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 backdrop-blur lg:hidden">
       <Button
         variant="brand"
         size="default"
         onClick={() => void handleDownloadPdf()}
         disabled={isExporting}
-        className="w-full rounded-xl py-3 text-sm font-bold shadow-lg shadow-brand/25"
+        className="h-11 w-full rounded-xl text-sm font-semibold shadow-md shadow-brand/20"
       >
         {isExporting ? (
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
         ) : (
           <Download className="mr-2 h-4 w-4" />
         )}
-        Baixar PDF
+        Baixar currículo em PDF
       </Button>
     </div>
   );

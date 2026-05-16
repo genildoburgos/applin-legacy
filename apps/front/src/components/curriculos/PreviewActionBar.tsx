@@ -8,7 +8,7 @@
 
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Download, RotateCw, ArrowLeft, Link2, Loader2 } from 'lucide-react';
+import { Download, ArrowLeft, Link2, Loader2 } from 'lucide-react';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { ALL_TEMPLATES } from './PaywallGuard';
 import { TemplatePickerModal } from './TemplatePickerModal';
@@ -36,9 +36,6 @@ export default function PreviewActionBar({
   onCopyLink,
   isExporting,
   isCopyingLink,
-  isSaving,
-  hasUnsavedEdits,
-  lastSavedAt,
   onBackToList,
   onViewAnalysis,
 }: PreviewActionBarProps) {
@@ -54,10 +51,6 @@ export default function PreviewActionBar({
       onTemplateChange(safeSelectedTemplate);
     }
   }, [onTemplateChange, safeSelectedTemplate, selectedTemplate]);
-
-  const formattedLastSaved = lastSavedAt
-    ? new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(lastSavedAt))
-    : null;
 
   const handleTemplateSelect = async (template: string) => {
     if (onTemplateAttempt) {
@@ -103,22 +96,6 @@ export default function PreviewActionBar({
             </Button>
           )}
 
-          <div className="flex items-center gap-2 text-xs font-medium" aria-live="polite">
-            {isSaving ? (
-              <span className="flex items-center gap-2 text-brand">
-                <RotateCw className="h-3 w-3 animate-spin" />
-                Salvando
-              </span>
-            ) : hasUnsavedEdits ? (
-              <span className="text-muted-foreground/40">
-                Alterações pendentes
-              </span>
-            ) : (
-              <span className="text-emerald-500/80">
-                {formattedLastSaved ? `Salvo às ${formattedLastSaved}` : 'Tudo salvo'}
-              </span>
-            )}
-          </div>
         </div>
 
         <div className="flex items-center gap-2">

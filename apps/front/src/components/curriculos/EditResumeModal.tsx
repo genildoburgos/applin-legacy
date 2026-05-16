@@ -115,7 +115,7 @@ export default function EditResumeModal({
           handleDismissAttempt();
         }}
       >
-        <DialogHeader className="border-b border-border bg-muted/20 px-6 py-5">
+        <DialogHeader className="border-b border-border bg-background px-6 py-5">
           <div className="flex items-center justify-between gap-4">
             <DialogTitle className="text-xl font-bold uppercase tracking-tight flex items-center gap-2">
               <div className="h-8 w-1 bg-brand rounded-full" />
@@ -135,7 +135,7 @@ export default function EditResumeModal({
         </DialogHeader>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="border-b border-border/70 bg-muted/10 px-4 py-3 dark:bg-muted/20">
+          <div className="border-b border-border/70 bg-background px-4 py-3">
             <ResumeEditorTabs
               sections={TABS}
               activeSection={activeTab}
@@ -150,7 +150,7 @@ export default function EditResumeModal({
           </div>
         </div>
 
-        <DialogFooter className="mx-0 mb-0 mt-auto flex items-center justify-end gap-3 rounded-none border-t border-border bg-muted/20 px-6 py-3 sm:flex-row">
+        <DialogFooter className="mx-0 mb-0 mt-auto flex items-center justify-end gap-3 rounded-none border-t border-border bg-background px-6 py-3 sm:flex-row">
           <p className="text-xs text-muted-foreground sm:mr-auto text-left">
             Suas alteracoes serao refletidas no preview ao salvar.
           </p>
