@@ -25,7 +25,13 @@ interface EditResumeModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialData: Record<string, unknown>;
-  onSave: (data: Record<string, unknown>) => void;
+  onSave: (data: Record<string, unknown>) => Promise<void> | void;
+  isSaving?: boolean;
+  title?: string;
+  footerHint?: string;
+  cancelLabel?: string;
+  saveLabel?: string;
+  confirmDiscardMessage?: string;
 }
 
 type TabType = 'personal' | 'summary' | 'experience' | 'education' | 'skills' | 'projects' | 'languages' | 'certifications';
@@ -46,6 +52,12 @@ export default function EditResumeModal({
   onClose,
   initialData,
   onSave,
+  isSaving = false,
+  title = 'Editor de Curriculo',
+  footerHint = 'Suas alteracoes serao refletidas no preview ao salvar.',
+  cancelLabel = 'Cancelar',
+  saveLabel = 'Salvar e Fechar',
+  confirmDiscardMessage = 'Deseja sair do editor sem salvar as alteracoes?',
 }: EditResumeModalProps) {
   const [formData, setFormData] = useState<ResumeFormData>(initialData as unknown as ResumeFormData);
   const [activeTab, setActiveTab] = useState<TabType>('personal');
@@ -66,13 +78,13 @@ export default function EditResumeModal({
     setFormData((prev) => ({ ...prev, ...updates }));
   };
 
-  const handleSave = () => {
-    onSave(formData as unknown as Record<string, unknown>);
+  const handleSave = async () => {
+    await onSave(formData as unknown as Record<string, unknown>);
     onClose();
   };
 
   const handleDismissAttempt = () => {
-    const confirmed = window.confirm('Deseja sair do editor sem salvar as alteracoes?');
+    const confirmed = window.confirm(confirmDiscardMessage);
     if (confirmed) {
       onClose();
     }
@@ -119,16 +131,16 @@ export default function EditResumeModal({
           <div className="flex items-center justify-between gap-4">
             <DialogTitle className="text-xl font-bold uppercase tracking-tight flex items-center gap-2">
               <div className="h-8 w-1 bg-brand rounded-full" />
-              Editor de Curriculo
+              {title}
             </DialogTitle>
             <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={onClose} className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={onClose} className="flex items-center gap-2" disabled={isSaving}>
                 <X className="h-4 w-4" />
-                Cancelar
+                {cancelLabel}
               </Button>
-              <Button size="sm" onClick={handleSave} className="bg-brand text-brand-foreground hover:opacity-90 flex items-center gap-2">
+              <Button size="sm" onClick={() => void handleSave()} className="bg-brand text-brand-foreground hover:opacity-90 flex items-center gap-2" disabled={isSaving}>
                 <Save className="h-4 w-4" />
-                Salvar e Fechar
+                {isSaving ? 'Salvando...' : saveLabel}
               </Button>
             </div>
           </div>
@@ -152,14 +164,14 @@ export default function EditResumeModal({
 
         <DialogFooter className="mx-0 mb-0 mt-auto flex items-center justify-end gap-3 rounded-none border-t border-border bg-background px-6 py-3 sm:flex-row">
           <p className="text-xs text-muted-foreground sm:mr-auto text-left">
-            Suas alteracoes serao refletidas no preview ao salvar.
+            {footerHint}
           </p>
           <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
-            <Button variant="ghost" size="sm" onClick={onClose} className="w-full sm:w-auto">
-              Cancelar
+            <Button variant="ghost" size="sm" onClick={onClose} className="w-full sm:w-auto" disabled={isSaving}>
+              {cancelLabel}
             </Button>
-            <Button variant="brand" size="sm" onClick={handleSave} className="w-full sm:w-auto">
-              Confirmar Edicao
+            <Button variant="brand" size="sm" onClick={() => void handleSave()} className="w-full sm:w-auto" disabled={isSaving}>
+              {isSaving ? 'Salvando...' : saveLabel}
             </Button>
           </div>
         </DialogFooter>
