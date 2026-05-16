@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Download, Link2, Loader2 } from 'lucide-react';
 import { ALL_TEMPLATES } from './PaywallGuard';
 import { TemplatePickerModal } from './TemplatePickerModal';
 
@@ -10,24 +9,18 @@ interface CompactToolbarProps {
   selectedTemplate: string;
   onTemplateChange: (template: string) => void;
   onTemplateAttempt?: (template: string) => Promise<boolean> | boolean;
-  onFlushSave?: () => Promise<void> | void;
-  onDownloadPdf: () => void;
-  onCopyLink: () => void;
-  isExporting: boolean;
-  isCopyingLink: boolean;
   onViewAnalysis?: () => void;
+  onViewJobDescription?: () => void;
+  onCreateNewVersion?: () => void;
 }
 
 export default function CompactToolbar({
   selectedTemplate,
   onTemplateChange,
   onTemplateAttempt,
-  onFlushSave,
-  onDownloadPdf,
-  onCopyLink,
-  isExporting,
-  isCopyingLink,
   onViewAnalysis,
+  onViewJobDescription,
+  onCreateNewVersion,
 }: CompactToolbarProps) {
   const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
 
@@ -51,72 +44,50 @@ export default function CompactToolbar({
     onTemplateChange(template);
   };
 
-  const handleCopyLink = async () => {
-    await onFlushSave?.();
-    onCopyLink();
-  };
-
-  const handleDownloadPdf = async () => {
-    await onFlushSave?.();
-    onDownloadPdf();
-  };
-
   return (
     <>
       {/* Action card - single row with clear separation */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/70 bg-surface/30 p-2.5">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
+      <div className="rounded-xl border border-border/70 bg-surface/30 p-2.5">
+        <div className="grid grid-cols-2 gap-1.5 md:grid-cols-4">
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => setTemplatePickerOpen(true)}
-            className="flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-brand"
+            className="h-auto min-h-8 w-full min-w-0 shrink whitespace-normal break-words px-2 py-1.5 text-center text-xs font-medium leading-tight text-muted-foreground hover:text-brand"
           >
             Trocar Template
-          </button>
+          </Button>
 
           {onViewAnalysis && (
             <Button
               variant="ghost"
               size="sm"
               onClick={onViewAnalysis}
-              className="h-7 rounded-md px-2.5 text-xs font-medium text-muted-foreground hover:text-brand"
+              className="h-auto min-h-8 w-full min-w-0 shrink whitespace-normal break-words px-2 py-1.5 text-center text-xs font-medium leading-tight text-muted-foreground hover:text-brand"
             >
               Ver análise
             </Button>
           )}
-
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => void handleCopyLink()}
-            disabled={isCopyingLink || isExporting}
-            className="h-7 rounded-md px-2.5 text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
-            {isCopyingLink ? (
-              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Link2 className="mr-1.5 h-3.5 w-3.5" />
-            )}
-            Copiar link
-          </Button>
-
-          <Button
-            variant="brand"
-            size="sm"
-            onClick={() => void handleDownloadPdf()}
-            disabled={isExporting}
-            className="h-7 rounded-md px-3 text-xs font-bold shadow-sm shadow-brand/20"
-          >
-            {isExporting ? (
-              <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Download className="mr-1.5 h-3.5 w-3.5" />
-            )}
-            Baixar PDF
-          </Button>
+          {onViewJobDescription && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onViewJobDescription}
+              className="h-auto min-h-8 w-full min-w-0 shrink whitespace-normal break-words px-2 py-1.5 text-center text-xs font-medium leading-tight text-muted-foreground hover:text-brand"
+            >
+              Ver vaga
+            </Button>
+          )}
+          {onCreateNewVersion && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onCreateNewVersion}
+              className="h-auto min-h-8 w-full min-w-0 shrink whitespace-normal break-words px-2 py-1.5 text-center text-xs font-medium leading-tight text-muted-foreground hover:text-brand"
+            >
+              Gerar nova versão
+            </Button>
+          )}
         </div>
       </div>
 

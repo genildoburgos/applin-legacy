@@ -15,6 +15,8 @@ import {
   Lightbulb,
   Loader2,
   AlertCircle,
+  Download,
+  Pencil,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { trackEvent } from '@/lib/analytics';
@@ -27,6 +29,7 @@ interface AnalysisModalProps {
   isLoading: boolean;
   onReviewInEditor?: () => void;
   onDownloadPdf?: () => void;
+  isExporting?: boolean;
   /** "full" shows all action buttons; "readonly" shows only the X to close */
   variant?: 'full' | 'readonly';
   /** Template name to display in metadata (overrides analysis.template) */
@@ -115,6 +118,7 @@ export function AnalysisModal({
   isLoading,
   onReviewInEditor,
   onDownloadPdf,
+  isExporting = false,
   variant = 'full',
   templateName,
 }: AnalysisModalProps) {
@@ -134,6 +138,49 @@ export function AnalysisModal({
     onOpenChange(nextOpen);
   };
 
+  const handleReviewInEditor = () => {
+    if (onReviewInEditor) {
+      onReviewInEditor();
+      return;
+    }
+    handleOpenChange(false);
+  };
+
+  const renderFooterActions = ({ showDisclaimer = false }: { showDisclaimer?: boolean } = {}) => (
+    <div className="border-t border-border bg-surface/20 px-6 py-3">
+      {showDisclaimer ? (
+        <p className="mb-3 text-[10px] leading-relaxed text-muted-foreground/70">
+          A IA reorganiza e destaca suas experiências reais — nunca inventa informações. Revise o resultado antes de enviar.
+        </p>
+      ) : null}
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleReviewInEditor}
+          className="h-9 px-4 font-medium"
+        >
+          <Pencil className="mr-2 h-4 w-4" />
+          Revisar no editor
+        </Button>
+        <Button
+          variant="brand"
+          size="sm"
+          onClick={onDownloadPdf}
+          disabled={!onDownloadPdf || isExporting}
+          className="h-9 px-4 font-semibold shadow-sm shadow-brand/20"
+        >
+          {isExporting ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <Download className="mr-2 h-4 w-4" />
+          )}
+          Baixar currículo em PDF
+        </Button>
+      </div>
+    </div>
+  );
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
@@ -145,11 +192,7 @@ export function AnalysisModal({
         ) : !analysis ? (
           <>
             <ErrorState />
-            <div className="flex justify-end border-t border-border p-4">
-              <Button variant="ghost" size="sm" onClick={() => handleOpenChange(false)}>
-                Fechar
-              </Button>
-            </div>
+            {renderFooterActions()}
           </>
         ) : (
           <>
@@ -259,12 +302,7 @@ export function AnalysisModal({
               </div>
             </div>
 
-            {/* Footer disclaimer */}
-            <div className="border-t border-border bg-surface/20 px-6 py-2.5">
-              <p className="text-[10px] leading-relaxed text-muted-foreground/70">
-                A IA reorganiza e destaca suas experiências reais — nunca inventa informações. Revise o resultado antes de enviar.
-              </p>
-            </div>
+            {renderFooterActions({ showDisclaimer: true })}
           </>
         )}
       </DialogContent>

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { resumesService } from '@/services/resumes.service';
 import { trackEvent } from '@/lib/analytics';
@@ -6,6 +6,13 @@ import { mapApiErrorToUi } from '@/lib/apiError';
 import { resolveExportTemplate } from '@/components/curriculos/PaywallGuard';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { toast } from '@/store/toastStore';
+
+export type ResumeDownloadOrigin =
+  | 'toolbar'
+  | 'preview_sticky'
+  | 'mobile_sticky'
+  | 'analysis_modal'
+  | 'job_modal';
 
 export function useResumeExport(resumeId: string | null) {
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
@@ -101,10 +108,11 @@ export function useResumeExport(resumeId: string | null) {
     }
   };
 
-  const handleDirectDownload = async () => {
+  const handleDirectDownload = async (origin: ResumeDownloadOrigin = 'toolbar') => {
     trackEvent('clicou_baixar_pdf', {
       resumeId,
       hasDownloadUrl: Boolean(downloadUrl),
+      origin,
     });
 
     // If we already have a valid URL, use it directly

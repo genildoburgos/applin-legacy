@@ -7,6 +7,7 @@ import { useAuthStore } from '@/store/authStore';
 import { resumesService } from '@/services/resumes.service';
 import ReviewModeState from '@/components/app/ReviewModeState';
 import { AnalysisModal } from '@/components/app/AnalysisModal';
+import { JobDescriptionModal } from '@/components/app/JobDescriptionModal';
 import { useAutoSave } from '@/hooks/useAutoSave';
 import { useResumeExport } from '@/hooks/useResumeExport';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
@@ -30,6 +31,8 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
 
   const [isLoading, setIsLoading] = useState(true);
   const [isHarvardPaywallOpen, setIsHarvardPaywallOpen] = useState(false);
+  const [jobDescription, setJobDescription] = useState('');
+  const [jobDescriptionModalOpen, setJobDescriptionModalOpen] = useState(false);
 
   // Analysis modal state
   const [analysisModalOpen, setAnalysisModalOpen] = useState(false);
@@ -66,14 +69,28 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
   } = useResumeExport(id);
 
   useEffect(() => {
+    const hasHydratedPreview = resumeId === id && Boolean(previewData);
+    let active = true;
+
+    if (hasHydratedPreview) {
+      setIsLoading(false);
+    }
+
     const fetchResume = async () => {
-      if (resumeId === id && previewData) {
-        setIsLoading(false);
-        return;
+      if (!hasHydratedPreview) {
+        setIsLoading(true);
       }
 
       try {
         const resume = await resumesService.getById(id);
+        if (!active) return;
+
+        setJobDescription(resume.jobDescription ?? '');
+
+        if (hasHydratedPreview) {
+          return;
+        }
+
         setGenerationResult({
           candidateId: resume.candidateId,
           resumeId: resume.id,
@@ -85,13 +102,24 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
         });
       } catch (error) {
         console.error('Failed to fetch resume', error);
-        router.push('/app/resumes');
+        if (!active) return;
+
+        if (!hasHydratedPreview) {
+          router.push('/app/resumes');
+        }
       } finally {
-        setIsLoading(false);
+        if (!active) return;
+        if (!hasHydratedPreview) {
+          setIsLoading(false);
+        }
       }
     };
 
-    fetchResume();
+    void fetchResume();
+
+    return () => {
+      active = false;
+    };
   }, [id, resumeId, previewData, setGenerationResult, router]);
 
   const handleTemplateAttempt = useCallback(async (template: string) => {
@@ -124,6 +152,23 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
     router.push('/app/resumes');
   }, [router]);
 
+  const handleCreateNewVersion = useCallback(() => {
+    useCurriculosFlowStore.setState({
+      candidateId: useCurriculosFlowStore.getState().candidateId,
+      resumeId: id,
+      file: null,
+      sourceFileMeta: null,
+      sourceMode: null,
+      rawText: '',
+      jobDescription: jobDescription ?? '',
+      error: null,
+      fsmState: 'NEW_GENERATION',
+    });
+    useCurriculosFlowStore.getState().persistDraft();
+    trackEvent('nova_versao_clicado', { resumeId: id, source: 'review_mode_toolbar' });
+    router.push('/app/resumes/new');
+  }, [id, jobDescription, router]);
+
   const handleOpenAnalysis = useCallback(async (openVariant: 'full' | 'readonly' = 'readonly') => {
     setAnalysisVariant(openVariant);
     setAnalysisModalOpen(true);
@@ -151,6 +196,11 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
     } finally {
       setIsLoadingAnalysis(false);
     }
+  }, [id]);
+
+  const handleOpenJobDescription = useCallback(() => {
+    setJobDescriptionModalOpen(true);
+    trackEvent('ver_vaga_clicado', { resumeId: id, source: 'editor' });
   }, [id]);
 
   // Auto-open analysis modal if coming from generation or list action.
@@ -189,10 +239,12 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
         onFlushSave={flushInlineEdits}
         isExporting={isPreparingExport}
         isCopyingLink={isCopyingLink}
-        onDownloadPdf={() => void handleDirectDownload()}
+        onDownloadPdf={(origin) => void handleDirectDownload(origin)}
         onCopyLink={() => void handleCopyLink()}
         onBackToList={handleBackToList}
         onViewAnalysis={() => void handleOpenAnalysis('readonly')}
+        onViewJobDescription={handleOpenJobDescription}
+        onCreateNewVersion={handleCreateNewVersion}
         openEditOnLoad={openEditOnLoad}
       />
 
@@ -203,11 +255,23 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
         analysis={analysis}
         resumeId={id}
         isLoading={isLoadingAnalysis}
+        isExporting={isPreparingExport}
         variant={analysisVariant}
         templateName={selectedTemplate}
         onReviewInEditor={() => setAnalysisModalOpen(false)}
         onDownloadPdf={() => {
-          void handleDirectDownload();
+          void handleDirectDownload('analysis_modal');
+        }}
+      />
+
+      <JobDescriptionModal
+        open={jobDescriptionModalOpen}
+        onOpenChange={setJobDescriptionModalOpen}
+        jobDescription={jobDescription}
+        isExporting={isPreparingExport}
+        onReviewInEditor={() => setJobDescriptionModalOpen(false)}
+        onDownloadPdf={() => {
+          void handleDirectDownload('job_modal');
         }}
       />
 
