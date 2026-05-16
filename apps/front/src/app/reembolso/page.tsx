@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ShieldCheck, MessageCircle, Clock, AlertTriangle } from "lucide-react";
 import RootHeader from "@/components/layout/RootHeader";
 import Footer from "@/components/layout/Footer";
 import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
@@ -29,19 +28,14 @@ export default function ReembolsoPage() {
         </p>
 
         {/* Guarantee Banner */}
-        <div className="mb-10 flex flex-col items-start gap-4 rounded-xl border border-primary/30 bg-primary/5 p-6 sm:flex-row sm:items-center">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10">
-            <ShieldCheck className="h-6 w-6 text-primary" />
-          </div>
-          <div>
-            <p className="text-base font-semibold text-foreground">
-              Garantia de 7 dias
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Se o serviço não funcionar como esperado, você pode solicitar o reembolso total dentro de 7 dias
-              corridos após a compra. Sem burocracia, sem complicação.
-            </p>
-          </div>
+        <div className="mb-10 rounded-xl border border-primary/20 bg-primary/5 px-6 py-5">
+          <p className="text-base font-semibold text-foreground">
+            Garantia de 7 dias
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Se o serviço não funcionar como esperado, você pode solicitar o reembolso total dentro de 7 dias
+            corridos após a compra. Sem burocracia, sem complicação.
+          </p>
         </div>
 
         {/* Content */}
@@ -62,28 +56,15 @@ export default function ReembolsoPage() {
             <h2 className="mb-2 text-lg font-semibold text-foreground">
               2. Condições para reembolso
             </h2>
-            <ul className="mt-3 space-y-3">
-              <li className="flex items-start gap-3">
-                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                <span>
-                  <strong className="text-foreground">Prazo:</strong> a solicitação deve ser feita dentro de 7 dias corridos após
-                  a data da compra do pacote.
-                </span>
+            <ul className="mt-3 list-disc space-y-2 pl-5">
+              <li>
+                <strong className="text-foreground">Prazo:</strong> a solicitação deve ser feita dentro de 7 dias corridos após
+                a data da compra do pacote.
               </li>
-              <li className="flex items-start gap-3">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-                <span>
-                  <strong className="text-foreground">Créditos utilizados:</strong> créditos já consumidos para gerar currículos
-                  não são elegíveis para reembolso. O reembolso se aplica ao valor correspondente aos créditos
-                  não utilizados do pacote.
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                <span>
-                  <strong className="text-foreground">Frequência:</strong> cada conta tem direito a 1 (um) reembolso. Isso garante
-                  o uso justo do benefício para todos os usuários.
-                </span>
+              <li>
+                <strong className="text-foreground">Créditos utilizados:</strong> créditos já consumidos para gerar currículos
+                não são elegíveis para reembolso. O reembolso se aplica ao valor correspondente aos créditos
+                não utilizados do pacote.
               </li>
             </ul>
           </section>
@@ -102,9 +83,8 @@ export default function ReembolsoPage() {
               href={whatsappRefundUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-12 items-center justify-center gap-2.5 rounded-lg bg-[#25D366] px-6 text-sm font-bold uppercase tracking-wide text-white shadow-sm transition-all hover:bg-[#20BD5A] hover:shadow-md"
+              className="font-medium text-foreground underline transition-colors hover:text-primary"
             >
-              <MessageCircle className="h-5 w-5" />
               Solicitar reembolso via WhatsApp
             </a>
           </section>

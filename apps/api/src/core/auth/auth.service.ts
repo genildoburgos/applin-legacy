@@ -3,6 +3,7 @@ import {
   Injectable,
   InternalServerErrorException,
   Logger,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -16,6 +17,7 @@ import { LoginDto } from './dto/login.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { UserRole } from '../users/entities/user-role.enum';
 import { AuthPayload } from './guard/auth-payload.interface';
+import { OperationalEventsService } from '../../common/operational-events/operational-events.service';
 
 interface AuthUserRecord {
   id: string;
@@ -50,6 +52,8 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly mailService: MailService,
+    @Optional()
+    private readonly operationalEventsService?: OperationalEventsService,
   ) { }
 
   async login(loginDto: LoginDto): Promise<{
@@ -114,6 +118,7 @@ export class AuthService {
 
     const accessToken = this.jwtService.sign(payload);
     const me = await this.me(matchedUser.id);
+    this.emitOperationalEvent('USER_LOGIN_SUCCESS', 'User login succeeded (local)');
 
     return {
       access_token: accessToken,
@@ -220,6 +225,7 @@ export class AuthService {
       nome: profile.nome,
       avatarUrl: profile.avatarUrl,
     });
+    this.emitOperationalEvent('USER_LOGIN_SUCCESS', 'User login succeeded (google)');
 
     const accessToken = this.signAccessToken(user);
     const frontendBaseUrl =
@@ -355,6 +361,14 @@ export class AuthService {
       `,
       text:
         'A sua conta está vinculada ao login com Google e não possui senha local para recuperação.',
+    });
+  }
+
+  private emitOperationalEvent(event: string, message: string): void {
+    this.operationalEventsService?.emit({
+      event,
+      level: 'info',
+      message,
     });
   }
 }

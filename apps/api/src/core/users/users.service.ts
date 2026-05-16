@@ -141,6 +141,11 @@ export class UsersService {
       nome: createUserDto.nome,
       email: emailNormalized,
     });
+    this.emitOperationalEvent({
+      event: 'USER_REGISTERED',
+      level: 'info',
+      message: 'User account created (local)',
+    });
 
     return {
       id: userId,
@@ -202,6 +207,11 @@ export class UsersService {
         ConditionExpression: 'attribute_not_exists(id)',
       }),
     );
+    this.emitOperationalEvent({
+      event: 'USER_REGISTERED',
+      level: 'info',
+      message: 'User account created (google)',
+    });
 
     await this.sendWelcomeEmail(newGoogleUser);
 
