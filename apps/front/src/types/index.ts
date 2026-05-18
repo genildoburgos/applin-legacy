@@ -204,6 +204,15 @@ export interface GenerateResumeFromFileResponse {
   analysis?: ResumeAnalysis | null;
 }
 
+export interface GenerateResumeResponse {
+  candidateId: string;
+  resumeId?: string;
+  id?: string;
+  warnings?: string[];
+  analysis?: ResumeAnalysis | null;
+  legacyResumeDataUsed?: true;
+}
+
 export interface ResumeAnalysis {
   id: string;
   resumeId: string;

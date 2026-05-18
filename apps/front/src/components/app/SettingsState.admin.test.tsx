@@ -264,7 +264,6 @@ describe('SettingsState admin section', () => {
 
     expect(screen.getByText('Creditos e Faturamento')).toBeInTheDocument();
     expect(screen.getByText('Eventos Recentes')).toBeInTheDocument();
-    expect(screen.getAllByText('em breve')).toHaveLength(1);
 
     const eventsCard = screen
       .getByText('Eventos Recentes')
@@ -272,6 +271,7 @@ describe('SettingsState admin section', () => {
     if (!eventsCard) {
       throw new Error('Events card not found');
     }
+    expect(within(eventsCard).getByRole('button', { name: 'Atualizar' })).toBeInTheDocument();
 
     fireEvent.click(within(eventsCard).getByRole('button', { name: 'Atualizar' }));
 

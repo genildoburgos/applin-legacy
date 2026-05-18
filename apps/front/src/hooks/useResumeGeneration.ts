@@ -122,8 +122,8 @@ export function useResumeGeneration() {
           targetLanguage: targetLanguage,
         }, { signal: controller.signal });
         currentCandidateId = generated.candidateId;
-        currentResumeId = generated.id;
-        analysisData = (generated as unknown as { analysis?: ResumeAnalysis | null }).analysis ?? null;
+        currentResumeId = generated.resumeId ?? generated.id ?? null;
+        analysisData = generated.analysis ?? null;
       }
 
       if (!currentResumeId || !currentCandidateId) {
