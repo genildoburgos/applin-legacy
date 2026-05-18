@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { dashboardService } from '../services/dashboard.service';
 import { resumesService } from '../services/resumes.service';
-import { CandidateProfile, Resume, GenerateResumeDto } from '../types';
+import { CandidateProfile, Resume, GenerateResumeDto, GenerateResumeResponse } from '../types';
 
 interface DashboardState {
   candidateProfile: CandidateProfile | null;
@@ -12,7 +12,7 @@ interface DashboardState {
   error: string | null;
 
   fetchDashboard: () => Promise<void>;
-  generateResume: (dto: GenerateResumeDto) => Promise<Resume>;
+  generateResume: (dto: GenerateResumeDto) => Promise<GenerateResumeResponse>;
   clearError: () => void;
 }
 
@@ -51,9 +51,17 @@ export const useDashboardStore = create<DashboardState>((set) => ({
   generateResume: async (dto: GenerateResumeDto) => {
     set({ isGenerating: true, error: null });
     try {
-      const newResume = await resumesService.generateResume(dto);
-      set((state) => ({ resumes: [...state.resumes, newResume] }));
-      return newResume;
+      const generated = await resumesService.generateResume(dto);
+      const generatedResumeId = generated.resumeId ?? generated.id;
+      if (generatedResumeId) {
+        try {
+          const newResume = await resumesService.getById(generatedResumeId);
+          set((state) => ({ resumes: [...state.resumes, newResume] }));
+        } catch {
+          // Non-fatal: generation succeeded, but refreshing list can still happen elsewhere.
+        }
+      }
+      return generated;
     } catch (error: unknown) {
       set({ error: readErrorMessage(error, 'Falha ao otimizar curriculo') });
       throw error;
