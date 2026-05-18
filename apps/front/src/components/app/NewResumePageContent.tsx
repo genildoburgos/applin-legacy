@@ -88,6 +88,9 @@ export function NewResumePageContent() {
 
   const hasProfile = Boolean(profile?.id);
   const isGenerating = GENERATION_STATES.has(flow.fsmState);
+  const profileUpdatedAtLabel = profile?.updatedAt
+    ? new Date(profile.updatedAt).toLocaleString('pt-BR')
+    : 'não informado';
   const profileIncomplete = isCandidateProfileIncomplete(
     (profile?.masterData as Record<string, unknown> | undefined) ?? undefined,
   );
@@ -256,7 +259,7 @@ export function NewResumePageContent() {
                       Você pode revisar ou atualizar antes de gerar.
                     </p>
                     <p className="mt-1 text-[11px] text-muted-foreground">
-                      Última atualização: {new Date(profile?.updatedAt ?? Date.now()).toLocaleString('pt-BR')}
+                      Última atualização: {profileUpdatedAtLabel}
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
