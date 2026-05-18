@@ -17,6 +17,8 @@ import {
   AlertCircle,
   Download,
   Pencil,
+  Sparkles,
+  ShieldCheck,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { trackEvent } from '@/lib/analytics';
@@ -243,6 +245,39 @@ export function AnalysisModal({
                   <span>{analysis.creditsUsed} crédito usado</span>
                 </div>
               </div>
+
+              {/* Improvements section - High prominence */}
+              {analysis.improvements && analysis.improvements.length > 0 && (
+                <div className="mb-8 rounded-xl border border-brand/20 bg-brand/5 p-6">
+                  <div className="mb-4 flex items-center justify-between">
+                    <h3 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-brand">
+                      <Sparkles className="h-4 w-4" />
+                      Como o Applin melhorou seu currículo
+                    </h3>
+                    <div className="flex items-center gap-1.5 rounded-full bg-brand/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-tight text-brand">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      Estratégia Validada
+                    </div>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {analysis.improvements.map((improvement, i) => (
+                      <div key={i} className="flex flex-col gap-1.5">
+                        <p className="text-sm font-bold text-foreground">
+                          {improvement.title}
+                        </p>
+                        <p className="text-xs leading-relaxed text-muted-foreground">
+                          {improvement.description}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <p className="mt-5 border-t border-brand/10 pt-4 text-[11px] font-medium text-brand/70">
+                    Nossa tecnologia estratégica destaca seu perfil para sistemas ATS e recrutadores, aumentando drasticamente suas chances de ser chamado para entrevistas.
+                  </p>
+                </div>
+              )}
 
               {/* Content grid — 2 columns on desktop */}
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">

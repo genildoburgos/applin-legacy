@@ -3,7 +3,7 @@ import { AiGatewayService } from '../ai-gateway.service';
 import type { AnalyzeAlignmentInput, AnalyzeAlignmentOutput } from './analysis-agent.types';
 
 /** Prompt do agente de análise de alinhamento currículo × vaga. */
-const ANALYSIS_SYSTEM_PROMPT = `Você analisa o alinhamento entre um currículo otimizado e uma descrição de vaga.
+const ANALYSIS_SYSTEM_PROMPT = `Você analisa o alinhamento entre um currículo otimizado e uma descrição de vaga, identificando também o que foi melhorado em relação ao currículo original.
 
 SAÍDA OBRIGATÓRIA:
 - Retorne somente JSON válido no nível raiz.
@@ -12,6 +12,9 @@ SAÍDA OBRIGATÓRIA:
 FORMATO:
 {
   "alignmentScore": number (0-100),
+  "improvements": [
+    { "title": "string", "description": "string" }
+  ],
   "strengths": ["string"],
   "attentionPoints": ["string"],
   "recommendations": ["string"]
@@ -19,15 +22,19 @@ FORMATO:
 
 REGRAS:
 - alignmentScore: porcentagem de alinhamento baseada em requisitos atendidos vs total.
+- improvements: Identifique 2-3 melhorias estratégicas feitas do original para o otimizado (ex: inclusão de palavras-chave, foco em resultados, organização). Títulos curtos e descrições explicando o benefício para o recrutador.
 - strengths: 3-4 pontos fortes. Máximo 15 palavras por item.
 - attentionPoints: 2-3 lacunas. Máximo 15 palavras por item.
 - recommendations: 2-3 sugestões práticas. Máximo 15 palavras por item.
-- Seja direto e objetivo: cite tecnologias ou habilidades específicas sem explicações longas.
+- Seja direto e objetivo: cite tecnologias ou habilidades específicas.
 - Não invente requisitos que não estão na vaga.
 - Não invente experiências que não estão no currículo.
-- Cada item deve ser uma frase curta e acionável, sem introduções ou contexto desnecessário.`;
+- Cada item deve ser uma frase curta e acionável.`;
 
 /** Fallback values when AI returns empty/invalid arrays. */
+const FALLBACK_IMPROVEMENTS = [
+  { title: 'Otimização Estratégica', description: 'Adaptamos seu currículo com foco nos requisitos principais da vaga.' }
+];
 const FALLBACK_STRENGTHS = ['Currículo enviado com sucesso'];
 const FALLBACK_ATTENTION_POINTS = ['Revise o currículo antes de enviar'];
 const FALLBACK_RECOMMENDATIONS = ['Revise o alinhamento com a vaga'];
@@ -42,14 +49,18 @@ export class AnalysisAgentService {
     const model =
       process.env.GEMINI_MODEL_ANALYSIS ?? 'gemini-2.5-flash';
 
+    const baseDataPrompt = input.baseResumeData
+      ? `\nCURRÍCULO ORIGINAL (BASE):\n${JSON.stringify(input.baseResumeData, null, 2)}\n`
+      : '';
+
     const userPrompt = `TAREFA:
-Analise o alinhamento entre o currículo e a vaga.
+Analise o alinhamento entre o currículo e a vaga.${baseDataPrompt}
+
+CURRÍCULO OTIMIZADO (RESULTADO):
+${JSON.stringify(input.resumeData, null, 2)}
 
 DESCRIÇÃO DA VAGA:
 ${input.jobDescription}
-
-CURRÍCULO OTIMIZADO:
-${JSON.stringify(input.resumeData, null, 2)}
 
 Responda sempre em português brasileiro.`;
 
@@ -107,6 +118,7 @@ Responda sempre em português brasileiro.`;
     const alignmentScore = Math.min(100, Math.max(0, Math.round(rawScore)));
 
     // Validate arrays with graceful fallbacks
+    const improvements = this.normalizeImprovements(raw['improvements']);
     const strengths = this.normalizeStringArray(
       raw['strengths'],
       FALLBACK_STRENGTHS,
@@ -120,7 +132,36 @@ Responda sempre em português brasileiro.`;
       FALLBACK_RECOMMENDATIONS,
     );
 
-    return { alignmentScore, strengths, attentionPoints, recommendations };
+    return { alignmentScore, improvements, strengths, attentionPoints, recommendations };
+  }
+
+  /**
+   * Normalizes improvements array.
+   */
+  private normalizeImprovements(value: unknown): { title: string; description: string }[] {
+    if (!Array.isArray(value)) {
+      return [...FALLBACK_IMPROVEMENTS];
+    }
+
+    const filtered = value
+      .filter((item): item is { title: string; description: string } =>
+        item &&
+        typeof item === 'object' &&
+        typeof item.title === 'string' &&
+        item.title.trim().length > 0 &&
+        typeof item.description === 'string' &&
+        item.description.trim().length > 0
+      )
+      .map((item) => ({
+        title: item.title.trim(),
+        description: item.description.trim(),
+      }));
+
+    if (filtered.length === 0) {
+      return [...FALLBACK_IMPROVEMENTS];
+    }
+
+    return filtered;
   }
 
   /**

@@ -3,6 +3,7 @@ export interface ResumeAnalysisEntity {
   resumeId: string;        // GSI key for lookup by resume
   candidateId: string;
   alignmentScore: number;  // 0-100
+  improvements: { title: string; description: string }[];
   strengths: string[];
   attentionPoints: string[];
   recommendations: string[];
