@@ -188,7 +188,7 @@ export function NewResumePageContent() {
         if (analysis) {
           sessionStorage.setItem(`analysis_${resumeId}`, JSON.stringify(analysis));
         }
-        router.replace(`/app/resumes/${resumeId}`);
+        router.replace(`/app/resumes/${resumeId}?analysis=1`);
       }
     );
   };
