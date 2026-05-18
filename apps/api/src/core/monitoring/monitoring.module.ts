@@ -1,11 +1,11 @@
 import { Global, Module } from '@nestjs/common';
 import { MonitoringController } from './monitoring.controller';
 import { MonitoringService } from './monitoring.service';
-import { UsersModule } from '../users/users.module';
+import { AuthModule } from '../auth/auth.module';
 
 @Global()
 @Module({
-  imports: [UsersModule],
+  imports: [AuthModule],
   controllers: [MonitoringController],
   providers: [MonitoringService],
   exports: [MonitoringService],
