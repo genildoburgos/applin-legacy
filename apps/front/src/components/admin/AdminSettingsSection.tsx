@@ -15,7 +15,6 @@ import {
   Users,
 } from 'lucide-react';
 import { AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { FormFeedback } from '@/components/shared/FormFeedback';
@@ -414,30 +413,103 @@ export function AdminSettingsSection() {
                   <CreditCard size={15} />
                   Creditos e Faturamento
                 </CardTitle>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className="h-7 w-7"
-                    onClick={() => setIsBillingExpanded((prev) => !prev)}
-                    aria-label={
-                      isBillingExpanded
-                        ? 'Ocultar secao de creditos e faturamento'
-                        : 'Mostrar secao de creditos e faturamento'
-                    }
-                  >
-                    {isBillingExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                  </Button>
-                  <Badge variant="outline">em breve</Badge>
-                </div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={() => setIsBillingExpanded((prev) => !prev)}
+                  aria-label={
+                    isBillingExpanded
+                      ? 'Ocultar secao de creditos e faturamento'
+                      : 'Mostrar secao de creditos e faturamento'
+                  }
+                >
+                  {isBillingExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                </Button>
               </div>
               {isBillingExpanded ? (
                 <CardDescription>
-                  Acoes administrativas de suporte para ajuste de creditos ainda pendentes de endpoint.
+                  Pacotes de creditos configurados e visao geral do faturamento.
                 </CardDescription>
               ) : null}
             </CardHeader>
+            {isBillingExpanded ? (
+              <CardContent className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void loadAppConfig()}
+                    disabled={appConfigState.loading}
+                  >
+                    {appConfigState.loading ? (
+                      <Loader2 size={14} className="animate-spin" />
+                    ) : (
+                      'Atualizar'
+                    )}
+                  </Button>
+                </div>
+                {appConfigState.error ? <FormFeedback error={appConfigState.error} /> : null}
+                {appConfigState.data ? (
+                  <div className="space-y-2">
+                    <p className="text-xs text-muted-foreground">
+                      Pacotes ativos:{' '}
+                      <span className="font-semibold text-foreground">
+                        {Object.keys(appConfigState.data.billingPackages).length}
+                      </span>
+                    </p>
+                    {Object.keys(appConfigState.data.billingPackages).length > 0 ? (
+                      <div className="space-y-1">
+                        {Object.entries(appConfigState.data.billingPackages).map(([pkgId, pkg]) => {
+                          const billingPkg = pkg as { title?: string; credits?: number; price?: number };
+                          return (
+                            <div
+                              key={pkgId}
+                              className="rounded-md border border-border/60 px-2 py-1.5 text-xs text-muted-foreground"
+                            >
+                              <p className="font-medium text-foreground">
+                                {billingPkg.title ?? pkgId}
+                              </p>
+                              <p>
+                                ID: {pkgId} | Creditos:{' '}
+                                <span className="font-medium text-foreground">
+                                  {billingPkg.credits ?? 'n/d'}
+                                </span>{' '}
+                                | Preco:{' '}
+                                <span className="font-medium text-foreground">
+                                  {typeof billingPkg.price === 'number'
+                                    ? `R$ ${billingPkg.price.toFixed(2)}`
+                                    : 'n/d'}
+                                </span>
+                              </p>
+                              {typeof billingPkg.price === 'number' &&
+                              typeof billingPkg.credits === 'number' &&
+                              billingPkg.credits > 0 ? (
+                                <p>
+                                  Preco/credito:{' '}
+                                  <span className="font-medium text-foreground">
+                                    R$ {(billingPkg.price / billingPkg.credits).toFixed(2)}
+                                  </span>
+                                </p>
+                              ) : null}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">
+                        Nenhum pacote configurado (BILLING_PACKAGES_JSON).
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    Clique em Atualizar para carregar os pacotes configurados.
+                  </p>
+                )}
+              </CardContent>
+            ) : null}
           </Card>
 
           <Card>
