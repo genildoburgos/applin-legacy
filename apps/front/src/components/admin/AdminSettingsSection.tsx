@@ -6,7 +6,9 @@ import {
   Bell,
   ChevronDown,
   ChevronUp,
+  Cpu,
   CreditCard,
+  HardDrive,
   Loader2,
   Settings2,
   Shield,
@@ -50,11 +52,27 @@ function formatCreditsValue(credits: unknown): string {
   return 'n/d';
 }
 
+function formatBytes(bytes: number): string {
+  if (bytes === 0) return '0 B';
+  const k = 1024;
+  const sizes = ['B', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i]}`;
+}
+
+function formatUptime(seconds: number): string {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+  return `${h}h ${m}m ${s}s`;
+}
+
 export function AdminSettingsSection() {
   const [isUsersExpanded, setIsUsersExpanded] = useState(true);
   const [isGeneralExpanded, setIsGeneralExpanded] = useState(true);
   const [isBillingExpanded, setIsBillingExpanded] = useState(true);
   const [isAuditExpanded, setIsAuditExpanded] = useState(true);
+  const [isMonitoringExpanded, setIsMonitoringExpanded] = useState(true);
   const {
     usersState,
     appConfigState,
@@ -62,6 +80,7 @@ export function AdminSettingsSection() {
     telegramStatusState,
     telegramTestState,
     recentEventsState,
+    monitoringState,
     loadUsers,
     refreshUsers,
     loadAppConfig,
@@ -69,6 +88,7 @@ export function AdminSettingsSection() {
     loadTelegramStatus,
     sendTelegramTest,
     loadRecentOperationalEvents,
+    loadMonitoring,
     usersCanGoNext,
     usersCanGoPrevious,
     loadNextUsersPage,
@@ -418,6 +438,163 @@ export function AdminSettingsSection() {
                 </CardDescription>
               ) : null}
             </CardHeader>
+          </Card>
+
+          <Card>
+            <CardHeader className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="flex items-center gap-2 text-sm">
+                  <Cpu size={15} />
+                  Monitoramento do Servidor
+                </CardTitle>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={() => setIsMonitoringExpanded((prev) => !prev)}
+                  aria-label={
+                    isMonitoringExpanded
+                      ? 'Ocultar secao de monitoramento'
+                      : 'Mostrar secao de monitoramento'
+                  }
+                >
+                  {isMonitoringExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                </Button>
+              </div>
+              {isMonitoringExpanded ? (
+                <CardDescription>
+                  Metricas de sistema (CPU, RAM, heap) e requisicoes HTTP em tempo real.
+                </CardDescription>
+              ) : null}
+            </CardHeader>
+            {isMonitoringExpanded ? (
+              <CardContent className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void loadMonitoring()}
+                    disabled={monitoringState.loading}
+                  >
+                    {monitoringState.loading ? (
+                      <Loader2 size={14} className="animate-spin" />
+                    ) : (
+                      'Atualizar'
+                    )}
+                  </Button>
+                </div>
+                {monitoringState.error ? (
+                  <FormFeedback error={monitoringState.error} />
+                ) : null}
+                {monitoringState.data ? (
+                  <div className="space-y-3">
+                    <div className="rounded-md border border-border/60 p-3">
+                      <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
+                        <Cpu size={14} />
+                        Sistema
+                      </p>
+                      <div className="space-y-1 text-xs text-muted-foreground">
+                        <p>
+                          Uptime:{' '}
+                          <span className="font-medium text-foreground">
+                            {formatUptime(monitoringState.data.system.uptime)}
+                          </span>
+                        </p>
+                        <p>
+                          CPU:{' '}
+                          <span className="font-medium text-foreground">
+                            {monitoringState.data.system.cpuUsage}% ({monitoringState.data.system.cpuCores} cores)
+                          </span>
+                        </p>
+                        <p>
+                          Plataforma:{' '}
+                          <span className="font-medium text-foreground">
+                            {monitoringState.data.system.platform} / {monitoringState.data.system.arch}
+                          </span>
+                        </p>
+                        <p>
+                          Node.js:{' '}
+                          <span className="font-medium text-foreground">
+                            {monitoringState.data.system.nodeVersion}
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="rounded-md border border-border/60 p-3">
+                      <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
+                        <HardDrive size={14} />
+                        Memoria
+                      </p>
+                      <div className="space-y-1 text-xs text-muted-foreground">
+                        <p>
+                          RAM do sistema:{' '}
+                          <span className="font-medium text-foreground">
+                            {formatBytes(monitoringState.data.system.memoryUsed)} / {formatBytes(monitoringState.data.system.memoryTotal)} ({monitoringState.data.system.memoryUsedPercent}%)
+                          </span>
+                        </p>
+                        <p>
+                          Node.js Heap:{' '}
+                          <span className="font-medium text-foreground">
+                            {formatBytes(monitoringState.data.system.processMemory.heapUsed)} / {formatBytes(monitoringState.data.system.processMemory.heapTotal)} ({monitoringState.data.system.processMemory.heapUsedPercent}%)
+                          </span>
+                        </p>
+                        <p>
+                          RSS:{' '}
+                          <span className="font-medium text-foreground">
+                            {formatBytes(monitoringState.data.system.processMemory.rss)}
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="rounded-md border border-border/60 p-3">
+                      <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-foreground">
+                        <Activity size={14} />
+                        Requisicoes HTTP
+                      </p>
+                      <div className="space-y-1 text-xs text-muted-foreground">
+                        <p>
+                          Total:{' '}
+                          <span className="font-medium text-foreground">
+                            {monitoringState.data.requests.totalRequests}
+                          </span>
+                        </p>
+                        <p>
+                          Tempo medio:{' '}
+                          <span className="font-medium text-foreground">
+                            {monitoringState.data.requests.avgResponseTime}ms
+                          </span>
+                        </p>
+                        {Object.keys(monitoringState.data.requests.statusCodes).length > 0 ? (
+                          <p>
+                            Status codes:{' '}
+                            <span className="font-medium text-foreground">
+                              {Object.entries(monitoringState.data.requests.statusCodes)
+                                .sort((a, b) => b[1] - a[1])
+                                .map(([code, count]) => `${code}: ${count}`)
+                                .join(' | ')}
+                            </span>
+                          </p>
+                        ) : null}
+                        {monitoringState.data.requests.topEndpoints.length > 0 ? (
+                          <div className="mt-2">
+                            <p className="mb-1 font-medium text-foreground">Top endpoints:</p>
+                            {monitoringState.data.requests.topEndpoints.slice(0, 8).map((ep) => (
+                              <p key={ep.path}>
+                                {ep.path}:{' '}
+                                <span className="font-medium text-foreground">{ep.count}</span>
+                              </p>
+                            ))}
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
+                ) : null}
+              </CardContent>
+            ) : null}
           </Card>
 
           <Card>

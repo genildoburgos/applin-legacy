@@ -267,3 +267,46 @@ export interface RecentOperationalEvent {
   requestId?: string;
   statusCode?: number;
 }
+
+// --- Monitoring ---
+export interface MonitoringProcessMemory {
+  rss: number;
+  heapTotal: number;
+  heapUsed: number;
+  heapUsedPercent: number;
+  external: number;
+}
+
+export interface MonitoringSystem {
+  uptime: number;
+  cpuUsage: number;
+  cpuCores: number;
+  loadAvg: number[];
+  memoryTotal: number;
+  memoryFree: number;
+  memoryUsed: number;
+  memoryUsedPercent: number;
+  processMemory: MonitoringProcessMemory;
+  platform: string;
+  arch: string;
+  nodeVersion: string;
+}
+
+export interface MonitoringEndpoint {
+  path: string;
+  count: number;
+}
+
+export interface MonitoringRequests {
+  totalRequests: number;
+  statusCodes: Record<string, number>;
+  avgResponseTime: number;
+  topEndpoints: MonitoringEndpoint[];
+  requestsPerMinute: number[];
+  minuteTimestamps: number[];
+}
+
+export interface MonitoringResponse {
+  system: MonitoringSystem;
+  requests: MonitoringRequests;
+}

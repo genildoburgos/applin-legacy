@@ -1,0 +1,92 @@
+import { ApiProperty } from '@nestjs/swagger';
+
+class ProcessMemoryDto {
+  @ApiProperty({ description: 'Resident Set Size em bytes' })
+  rss: number;
+
+  @ApiProperty({ description: 'Heap total alocado em bytes' })
+  heapTotal: number;
+
+  @ApiProperty({ description: 'Heap em uso em bytes' })
+  heapUsed: number;
+
+  @ApiProperty({ description: 'Percentual do heap em uso' })
+  heapUsedPercent: number;
+
+  @ApiProperty({ description: 'Memória externa (C++ objects) em bytes' })
+  external: number;
+}
+
+class SystemMetricsDto {
+  @ApiProperty({ description: 'Uptime do processo em segundos' })
+  uptime: number;
+
+  @ApiProperty({ description: 'Uso médio de CPU (%)' })
+  cpuUsage: number;
+
+  @ApiProperty({ description: 'Número de cores de CPU' })
+  cpuCores: number;
+
+  @ApiProperty({ description: 'Load average [1min, 5min, 15min]', type: [Number] })
+  loadAvg: number[];
+
+  @ApiProperty({ description: 'Memória total do sistema em bytes' })
+  memoryTotal: number;
+
+  @ApiProperty({ description: 'Memória livre do sistema em bytes' })
+  memoryFree: number;
+
+  @ApiProperty({ description: 'Memória em uso do sistema em bytes' })
+  memoryUsed: number;
+
+  @ApiProperty({ description: 'Percentual de memória em uso' })
+  memoryUsedPercent: number;
+
+  @ApiProperty({ description: 'Métricas de memória do processo Node.js' })
+  processMemory: ProcessMemoryDto;
+
+  @ApiProperty({ description: 'Plataforma do SO' })
+  platform: string;
+
+  @ApiProperty({ description: 'Arquitetura do processador' })
+  arch: string;
+
+  @ApiProperty({ description: 'Versão do Node.js' })
+  nodeVersion: string;
+}
+
+class EndpointCountDto {
+  @ApiProperty({ description: 'Caminho do endpoint' })
+  path: string;
+
+  @ApiProperty({ description: 'Número de requisições' })
+  count: number;
+}
+
+class RequestMetricsDto {
+  @ApiProperty({ description: 'Total de requisições desde o boot' })
+  totalRequests: number;
+
+  @ApiProperty({ description: 'Contagem por código de status HTTP' })
+  statusCodes: Record<string, number>;
+
+  @ApiProperty({ description: 'Tempo médio de resposta em ms' })
+  avgResponseTime: number;
+
+  @ApiProperty({ description: 'Top endpoints mais acessados', type: [EndpointCountDto] })
+  topEndpoints: EndpointCountDto[];
+
+  @ApiProperty({ description: 'Requisições por minuto (últimos 60 min)', type: [Number] })
+  requestsPerMinute: number[];
+
+  @ApiProperty({ description: 'Timestamps correspondentes ao RPM', type: [Number] })
+  minuteTimestamps: number[];
+}
+
+export class MonitoringResponseDto {
+  @ApiProperty({ description: 'Métricas do sistema' })
+  system: SystemMetricsDto;
+
+  @ApiProperty({ description: 'Métricas de requisições HTTP' })
+  requests: RequestMetricsDto;
+}

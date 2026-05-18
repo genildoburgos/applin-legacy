@@ -9,6 +9,7 @@ import { Request, Response } from 'express';
 import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { OperationalEventsService } from '../operational-events/operational-events.service';
+import { MonitoringService } from '../../core/monitoring/monitoring.service';
 
 type HttpLogEvent = {
   level: 'info' | 'warn' | 'error';
@@ -29,6 +30,7 @@ export class HttpLoggingInterceptor implements NestInterceptor {
 
   constructor(
     private readonly operationalEventsService: OperationalEventsService,
+    private readonly monitoringService: MonitoringService,
   ) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
@@ -43,13 +45,15 @@ export class HttpLoggingInterceptor implements NestInterceptor {
     return next.handle().pipe(
       tap(() => {
         const statusCode = response.statusCode;
+        const durationMs = Date.now() - startedAt;
+        this.monitoringService.trackRequest(route, statusCode, durationMs);
         const event = this.buildLogEvent({
           message: 'Request completed',
           requestId,
           method: request.method,
           route,
           statusCode,
-          durationMs: Date.now() - startedAt,
+          durationMs,
         });
         this.write(event);
         if (statusCode >= 400) {

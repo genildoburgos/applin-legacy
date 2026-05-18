@@ -3,10 +3,12 @@ import { usersService } from '@/services/users.service';
 import { appService } from '@/services/app.service';
 import { healthService } from '@/services/health.service';
 import { adminNotificationsService } from '@/services/admin-notifications.service';
+import { monitoringService } from '@/services/monitoring.service';
 import type {
   AppConfigResponse,
   HealthResponse,
   ListUsersResponse,
+  MonitoringResponse,
   RecentOperationalEvent,
   TelegramStatusResponse,
   TelegramTestResponse,
@@ -72,6 +74,9 @@ export function useAdminSettingsData() {
   const [recentEventsState, setRecentEventsState] = useState<
     AsyncCardState<RecentOperationalEvent[]>
   >(createInitialCardState());
+  const [monitoringState, setMonitoringState] = useState<AsyncCardState<MonitoringResponse>>(
+    createInitialCardState(),
+  );
 
   const loadUsers = async (cursor?: string) => {
     setUsersState((prev) => ({ ...prev, loading: true, error: null }));
@@ -224,6 +229,26 @@ export function useAdminSettingsData() {
     }
   };
 
+  const loadMonitoring = async () => {
+    setMonitoringState((prev) => ({ ...prev, loading: true, error: null }));
+    try {
+      const data = await monitoringService.getMetrics();
+      setMonitoringState({
+        loading: false,
+        loaded: true,
+        error: null,
+        data,
+      });
+    } catch (error: unknown) {
+      setMonitoringState((prev) => ({
+        ...prev,
+        loading: false,
+        loaded: true,
+        error: getErrorMessage(error, 'Nao foi possivel carregar metricas do servidor.'),
+      }));
+    }
+  };
+
   return {
     usersState,
     appConfigState,
@@ -231,12 +256,14 @@ export function useAdminSettingsData() {
     telegramStatusState,
     telegramTestState,
     recentEventsState,
+    monitoringState,
     loadUsers,
     loadAppConfig,
     loadHealth,
     loadTelegramStatus,
     sendTelegramTest,
     loadRecentOperationalEvents,
+    loadMonitoring,
     usersCanGoNext: Boolean(usersState.data?.nextCursor),
     usersCanGoPrevious: usersCursorHistory.length > 0,
     refreshUsers,
