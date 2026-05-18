@@ -272,6 +272,7 @@ export class ResumesService {
       try {
         const analysisResult = await this.analysisAgent.analyzeAlignment({
           jobDescription: normalizedJobDescription,
+          baseResumeData: resumeDataRaw as Record<string, unknown>,
           resumeData: optimized.resumeData as unknown as Record<string, unknown>,
           targetLanguage: enforcedLanguage,
           candidateId: profile.id,
@@ -282,6 +283,7 @@ export class ResumesService {
           resumeId: resume.id,
           candidateId: profile.id,
           alignmentScore: analysisResult.alignmentScore,
+          improvements: analysisResult.improvements,
           strengths: analysisResult.strengths,
           attentionPoints: analysisResult.attentionPoints,
           recommendations: analysisResult.recommendations,
@@ -841,6 +843,7 @@ export class ResumesService {
       try {
         const analysisResult = await this.analysisAgent.analyzeAlignment({
           jobDescription: jobDescription.trim(),
+          baseResumeData: resumeData as Record<string, unknown>,
           resumeData: optimized.resumeData as unknown as Record<string, unknown>,
           targetLanguage: enforcedLanguage,
           candidateId: profile.id,
@@ -851,6 +854,7 @@ export class ResumesService {
           resumeId: resume.id,
           candidateId: profile.id,
           alignmentScore: analysisResult.alignmentScore,
+          improvements: analysisResult.improvements,
           strengths: analysisResult.strengths,
           attentionPoints: analysisResult.attentionPoints,
           recommendations: analysisResult.recommendations,

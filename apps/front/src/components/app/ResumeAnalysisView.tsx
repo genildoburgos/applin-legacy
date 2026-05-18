@@ -12,6 +12,7 @@ import {
   ArrowLeft,
   Loader2,
   AlertCircle,
+  Sparkles,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { trackEvent } from '@/lib/analytics';
@@ -199,6 +200,28 @@ export default function ResumeAnalysisView({
                   Baseado nos requisitos da vaga e suas experiências.
                 </p>
               </div>
+
+              {/* Improvements */}
+              {analysis.improvements && analysis.improvements.length > 0 && (
+                <div className="rounded-lg border border-brand/20 bg-brand/5 p-3">
+                  <h4 className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-brand">
+                    <Sparkles size={12} />
+                    O que melhoramos
+                  </h4>
+                  <ul className="space-y-2">
+                    {analysis.improvements.map((item, i) => (
+                      <li key={i} className="flex flex-col gap-0.5">
+                        <span className="text-[11px] font-bold text-foreground leading-tight">
+                          {item.title}
+                        </span>
+                        <span className="text-[10px] leading-snug text-muted-foreground">
+                          {item.description}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               {/* Strengths */}
               {analysis.strengths.length > 0 && (

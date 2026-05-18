@@ -7,6 +7,8 @@ export interface AnalyzeAlignmentInput {
   candidateId: string;
   /** Descrição da vaga alvo. */
   jobDescription: string;
+  /** Dados do currículo original (opcional para comparação de melhorias). */
+  baseResumeData?: Record<string, unknown>;
   /** Dados do currículo já otimizado (JSON ATS). */
   resumeData: Record<string, unknown>;
   /** Idioma de saída da análise. */
@@ -16,6 +18,8 @@ export interface AnalyzeAlignmentInput {
 export interface AnalyzeAlignmentOutput {
   /** Porcentagem de alinhamento (0-100). */
   alignmentScore: number;
+  /** Melhorias realizadas em relação ao original (2-3 itens). */
+  improvements: { title: string; description: string }[];
   /** Pontos fortes do currículo em relação à vaga (1-5 itens). */
   strengths: string[];
   /** Lacunas ou divergências entre currículo e vaga (1-4 itens). */

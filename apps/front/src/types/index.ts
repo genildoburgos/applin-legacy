@@ -209,6 +209,7 @@ export interface ResumeAnalysis {
   resumeId: string;
   candidateId: string;
   alignmentScore: number;
+  improvements: { title: string; description: string }[];
   strengths: string[];
   attentionPoints: string[];
   recommendations: string[];
