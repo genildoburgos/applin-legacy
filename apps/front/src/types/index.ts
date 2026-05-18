@@ -130,13 +130,21 @@ export interface BillingHistoryResponse {
 export interface CandidateProfile {
   id: string;
   userId: string;
-  masterData: ResumeData;
-  createdAt: string;
-  updatedAt: string;
+  name?: string;
+  email?: string;
+  phoneE164?: string;
+  location?: string;
+  masterData?: ResumeData;
+  createdAt: number;
+  updatedAt: number;
 }
 
 export interface UpsertCandidateProfileDto {
-  masterData: ResumeData;
+  name?: string;
+  email?: string;
+  phoneE164?: string;
+  location?: string;
+  masterData?: ResumeData;
 }
 
 // --- Resumes ---
