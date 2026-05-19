@@ -9,6 +9,7 @@ Transformar o produto em um SaaS:
 - orientado a percepção de valor
 - focado em retenção
 - centrado na confiança entre usuário e IA
+- design clean
 
 ---
 
