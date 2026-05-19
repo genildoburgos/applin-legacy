@@ -3,10 +3,10 @@ import { useRouter } from 'next/navigation';
 import { Resume } from '@/types';
 import { resumesService } from '@/services/resumes.service';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
+import { useResumeListUiStore, type ResumeListSortOption } from '@/store/resumeListUiStore';
 
-export type SortOption = 'latest' | 'oldest' | 'title';
+export type SortOption = ResumeListSortOption;
 
-const SORT_OPTIONS: SortOption[] = ['latest', 'oldest', 'title'];
 const PDF_TEMPLATES = new Set(['harvard', 'minimalist', 'professional', 'linkedin', 'modern']);
 
 export function useResumeListController() {
@@ -14,17 +14,10 @@ export function useResumeListController() {
   const [resumes, setResumes] = useState<Resume[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [sortBy, setSortBy] = useState<SortOption>(() => {
-    if (typeof window === 'undefined') return 'latest';
-
-    const stored = localStorage.getItem('applin_resume_sort');
-    return SORT_OPTIONS.includes(stored as SortOption) ? (stored as SortOption) : 'latest';
-  });
-
-  useEffect(() => {
-    localStorage.setItem('applin_resume_sort', sortBy);
-  }, [sortBy]);
+  const searchTerm = useResumeListUiStore((s) => s.searchTerm);
+  const setSearchTerm = useResumeListUiStore((s) => s.setSearchTerm);
+  const sortBy = useResumeListUiStore((s) => s.sortBy);
+  const setSortBy = useResumeListUiStore((s) => s.setSortBy);
 
   const [isDeleting, setIsDeleting] = useState(false);
   const [resumeToDelete, setResumeToDelete] = useState<Resume | null>(null);

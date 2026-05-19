@@ -11,8 +11,9 @@ export type ResumeDownloadOrigin =
   | 'toolbar'
   | 'preview_sticky'
   | 'mobile_sticky'
-  | 'analysis_modal'
-  | 'job_modal';
+  | 'analysis_view'
+  | 'job_modal'
+  | 'success_modal';
 
 export function useResumeExport(resumeId: string | null) {
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);

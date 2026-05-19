@@ -3,17 +3,16 @@
 import { useEffect } from 'react';
 import { ArrowLeft, Download, Link2, Loader2 } from 'lucide-react';
 import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
-import CompactToolbar from '@/components/curriculos/CompactToolbar';
 import EditResumePanel from '@/components/curriculos/EditResumePanel';
 import MobileFixedDownloadButton from '@/components/curriculos/MobileFixedDownloadButton';
 import { Button } from '@/components/ui/button';
-import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { trackEvent } from '@/lib/analytics';
 import type { ResumeDownloadOrigin } from '@/hooks/useResumeExport';
 
 interface ReviewModeStateProps {
   resumeId: string | null;
   previewData: Record<string, unknown> | null;
+  baseProfileData?: Record<string, unknown>;
   selectedTemplate: string;
   onTemplateChange: (template: string) => void;
   onTemplateAttempt?: (template: string) => Promise<boolean> | boolean;
@@ -33,9 +32,8 @@ interface ReviewModeStateProps {
 export default function ReviewModeState({
   resumeId,
   previewData,
+  baseProfileData,
   selectedTemplate,
-  onTemplateChange,
-  onTemplateAttempt,
   onApplyEdits,
   onFlushSave,
   isExporting,
@@ -43,9 +41,6 @@ export default function ReviewModeState({
   onDownloadPdf,
   onCopyLink,
   onBackToList,
-  onViewAnalysis,
-  onViewJobDescription,
-  onCreateNewVersion,
   openEditOnLoad = false,
 }: ReviewModeStateProps) {
   useEffect(() => {
@@ -74,35 +69,21 @@ export default function ReviewModeState({
       <Button
         variant="ghost"
         size="sm"
-        onClick={() => {
-          useCurriculosFlowStore.getState().setFsmState('RESUME_LIST');
-          onBackToList();
-        }}
-        className="mb-3 h-7 rounded-md px-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
+        className="mb-3 -ml-2 text-xs text-muted-foreground hover:text-foreground"
+        onClick={onBackToList}
       >
-        <ArrowLeft className="mr-1.5 h-3.5 w-3.5 opacity-60" />
+        <ArrowLeft className="mr-1.5 h-4 w-4" />
         Voltar
       </Button>
 
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_3fr]">
         {/* Editor Column */}
         <div id="resume-editor-form" className="min-w-0">
-          <div className="sticky top-0 z-20 pb-3">
-            <CompactToolbar
-              selectedTemplate={selectedTemplate}
-              onTemplateChange={onTemplateChange}
-              onTemplateAttempt={onTemplateAttempt}
-              onViewAnalysis={onViewAnalysis}
-              onViewJobDescription={onViewJobDescription}
-              onCreateNewVersion={onCreateNewVersion}
-            />
-          </div>
-          <div className="mt-3">
-            <EditResumePanel
-              initialData={previewData || {}}
-              onSave={onApplyEdits}
-            />
-          </div>
+          <EditResumePanel
+            initialData={previewData || {}}
+            baseProfileData={baseProfileData}
+            onSave={onApplyEdits}
+          />
         </div>
 
         {/* Preview Column */}
@@ -141,7 +122,7 @@ export default function ReviewModeState({
               </Button>
             </div>
           </div>
-          <div className="rounded-xl border border-border bg-white/[0.01] p-1.5 sm:p-2">
+          <div className="rounded-xl border border-border bg-white/[0.01] p-0.5 sm:p-2">
             <ResumePreviewCanvas
               resumeId={resumeId}
               resumeData={previewData}

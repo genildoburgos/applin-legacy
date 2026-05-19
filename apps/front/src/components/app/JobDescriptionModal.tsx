@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import {
   Dialog,
@@ -7,25 +7,18 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { AlertCircle, Download, Loader2, Pencil } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 
 interface JobDescriptionModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   jobDescription?: string;
-  onDownloadPdf?: () => void;
-  onReviewInEditor?: () => void;
-  isExporting?: boolean;
 }
 
 export function JobDescriptionModal({
   open,
   onOpenChange,
   jobDescription,
-  onDownloadPdf,
-  onReviewInEditor,
-  isExporting = false,
 }: JobDescriptionModalProps) {
   const normalizedJobDescription = jobDescription?.trim() ?? '';
   const hasJobDescription = normalizedJobDescription.length > 0;
@@ -42,10 +35,11 @@ export function JobDescriptionModal({
               Vaga utilizada
             </DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground">
-              Confira a descrição da vaga usada para gerar este currículo.
+              Confira a descricao da vaga usada para gerar este curriculo.
             </DialogDescription>
           </DialogHeader>
           <button
+            type="button"
             onClick={() => onOpenChange(false)}
             className="ml-4 shrink-0 rounded-sm p-1 text-muted-foreground/70 transition-colors hover:text-foreground"
             aria-label="Fechar"
@@ -66,47 +60,13 @@ export function JobDescriptionModal({
             <div className="flex min-h-[180px] flex-col items-center justify-center gap-3 text-center">
               <AlertCircle className="h-8 w-8 text-muted-foreground/50" />
               <p className="text-sm font-medium text-foreground">
-                Vaga indisponível
+                Vaga indisponivel
               </p>
               <p className="max-w-md text-xs text-muted-foreground">
-                Não encontramos a descrição da vaga para este currículo.
+                Nao encontramos a descricao da vaga para este curriculo.
               </p>
             </div>
           )}
-        </div>
-
-        <div className="border-t border-border bg-surface/20 px-6 py-3">
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                if (onReviewInEditor) {
-                  onReviewInEditor();
-                  return;
-                }
-                onOpenChange(false);
-              }}
-              className="h-9 px-4 font-medium"
-            >
-              <Pencil className="mr-2 h-4 w-4" />
-              Revisar no editor
-            </Button>
-            <Button
-              variant="brand"
-              size="sm"
-              onClick={onDownloadPdf}
-              disabled={!onDownloadPdf || isExporting}
-              className="h-9 px-4 font-semibold shadow-sm shadow-brand/20"
-            >
-              {isExporting ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Download className="mr-2 h-4 w-4" />
-              )}
-              Baixar currículo em PDF
-            </Button>
-          </div>
         </div>
       </DialogContent>
     </Dialog>
