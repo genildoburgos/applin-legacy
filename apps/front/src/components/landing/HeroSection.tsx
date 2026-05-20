@@ -37,7 +37,7 @@ export default function HeroSection({ variant, flowVariant }: HeroSectionProps) 
                 Não envie o mesmo currículo para todas as vagas.
               </h1>
               <p className="mb-6 max-w-md text-base leading-relaxed text-foreground/70 sm:text-lg lg:max-w-lg">
-                Cada vaga pede algo diferente. A Applin usa inteligência artificial (IA) para adaptar seu currículo à descrição da vaga, destacar o que mais importa e cria uma versão mais alinhada para o robô do rh e recrutadores.
+                Cada vaga pede algo diferente. A Applin analisa os requisitos da vaga, adapta seu currículo às palavras-chave e entrega uma análise completa de compatibilidade (ATS Score).
               </p>
 
               <div className="flex flex-col items-center gap-3 sm:flex-row lg:justify-start sm:justify-center">
@@ -61,8 +61,7 @@ export default function HeroSection({ variant, flowVariant }: HeroSectionProps) 
               </div>
 
               <p className="mt-4 text-sm text-muted-foreground">
-                Primeiro currículo grátis. Cole a vaga, envie seu currículo e receba
-                uma versão adaptada em minutos.
+                Primeiro currículo + análise completa grátis. Cole a vaga, envie seu currículo e receba a versão ideal em minutos.
               </p>
             </motion.div>
           </div>

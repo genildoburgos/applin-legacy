@@ -32,9 +32,9 @@ const improvements = [
   },
   {
     icon: AlignLeft,
-    title: "Estrutura mais legível",
+    title: "Relatório de Compatibilidade (ATS)",
     description:
-      "Organizamos a hierarquia de informações para uma leitura rápida e eficiente.",
+      "Veja a nota de aderência do seu currículo aos requisitos e o que falta para chegar a 100%.",
   },
   {
     icon: Sparkles,
@@ -44,9 +44,9 @@ const improvements = [
   },
   {
     icon: MousePointerClick,
-    title: "Controle antes de baixar",
+    title: "Recomendações e Pontos Fortes",
     description:
-      "Você revisa cada sugestão da IA e edita o que quiser antes de gerar o PDF final.",
+      "Receba insights claros sobre os seus destaques e respostas prontas para falar nas entrevistas.",
   },
 ];
 export default function ImprovementsSection() {

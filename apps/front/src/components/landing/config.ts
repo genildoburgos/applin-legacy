@@ -57,12 +57,12 @@ export const metricItems: MetricItem[] = [
       "pare de enviar a mesma versão para todas as oportunidades.",
   },
   {
-    value: "Palavras-chave da vaga",
-    description: "identificadas automaticamente a partir da descrição.",
+    value: "Relatório de Compatibilidade",
+    description: "veja instantaneamente quais requisitos da vaga você já preenche.",
   },
   {
-    value: "ATS + recrutadores",
-    description: "versão mais clara, estruturada e alinhada para triagem.",
+    value: "Dicas de Pontos Fortes",
+    description: "recomendações práticas do que destacar no currículo ou entrevista.",
   },
 ];
 
@@ -116,10 +116,10 @@ export const socialProofContent = {
 export const ctaFinalContent = {
   headline: "Não aplique no automático.",
   description:
-    "Antes de enviar seu currículo, adapte-o para a vaga. A Applin ajuda você a destacar palavras-chave, organizar experiências e criar uma versão mais alinhada para ATS e recrutadores.",
+    "Antes de enviar seu currículo, adapte-o para a vaga. A Applin analisa os requisitos, gera a versão ideal e fornece um relatório completo de compatibilidade.",
   ctaLabel: "Adaptar meu currículo antes de aplicar",
   supportingText:
-    "Primeiro currículo grátis. Leva poucos minutos e ajuda você a aplicar com mais confiança.",
+    "Primeiro currículo + análise completa grátis. Leva poucos minutos.",
 };
 
 // ─── FAQ Content (Seção 10) ────────────────────────────────────────────────────
