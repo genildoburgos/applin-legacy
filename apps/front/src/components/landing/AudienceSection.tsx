@@ -1,5 +1,3 @@
-"use client";
-
 import { Card } from "@/components/ui/card";
 import { GraduationCap, Rocket, ArrowRightLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";

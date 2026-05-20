@@ -1,36 +1,53 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import RootHeader from '@/components/layout/RootHeader';
 import Footer from '@/components/layout/Footer';
 import HeroSection from '@/components/landing/HeroSection';
 import SocialProofBar from '@/components/landing/SocialProofBar';
 import DorSection from '@/components/landing/DorSection';
 import BeforeAfterComparison from '@/components/landing/BeforeAfterComparison';
-import ProofOfValueSection from '@/components/landing/ProofOfValueSection';
+import AnalysisPreviewSection from '@/components/landing/AnalysisPreviewSection';
+import InterviewConversionSection from '@/components/landing/InterviewConversionSection';
+import ThreeOptionsSection from '@/components/landing/ThreeOptionsSection';
 import CtaBannerSection from '@/components/landing/CtaBannerSection';
 import ComoFuncionaSection from '@/components/landing/ComoFuncionaSection';
-import ModelosSection from '@/components/landing/ModelosSection';
 import AudienceSection from '@/components/landing/AudienceSection';
-import TipsSection from '@/components/landing/TipsSection';
-import TestimonialsSection from '@/components/landing/Testimonials';
 import MessageReinforcementSection from '@/components/landing/MessageReinforcementSection';
 import FaqSection from '@/components/landing/FaqSection';
 import CtaFinalSection from '@/components/landing/CtaFinalSection';
 import { trackEvent } from '@/lib/analytics';
 
 const HERO_VARIANT_KEY = 'lp_hero_copy_v1';
-const FLOW_VARIANT_KEY = 'lp_flow_order_v1';
+const LANDING_VERSION = 'B_official';
+
+const ModelosSection = dynamic(() => import('@/components/landing/ModelosSection'), {
+  ssr: false,
+  loading: () => (
+    <section className="py-16 md:py-24">
+      <div className="mx-auto h-64 max-w-7xl animate-pulse rounded-xl bg-muted/35 px-4 sm:px-6 lg:px-8" />
+    </section>
+  ),
+});
+
+const TestimonialsSection = dynamic(() => import('@/components/landing/Testimonials'), {
+  ssr: false,
+  loading: () => (
+    <section className="py-20 md:py-32">
+      <div className="mx-auto h-56 max-w-7xl animate-pulse rounded-xl bg-muted/35 px-4 sm:px-6 lg:px-8" />
+    </section>
+  ),
+});
 
 type HeroVariant = 'A' | 'B';
-type FlowVariant = 'A' | 'B';
 
 export default function LandingPage() {
-  const [variants] = useState<{ heroVariant: HeroVariant; flowVariant: FlowVariant }>(() => {
-    if (typeof window === 'undefined') {
-      return { heroVariant: 'A', flowVariant: 'A' };
-    }
+  const [heroVariant, setHeroVariant] = useState<HeroVariant>('A');
+  const hasTrackedVisitRef = useRef(false);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
     const readOrCreateVariant = (key: string): 'A' | 'B' => {
       const stored = window.localStorage.getItem(key);
       if (stored === 'A' || stored === 'B') return stored;
@@ -39,51 +56,39 @@ export default function LandingPage() {
       return assigned;
     };
 
-    return {
-      heroVariant: readOrCreateVariant(HERO_VARIANT_KEY),
-      flowVariant: readOrCreateVariant(FLOW_VARIANT_KEY),
-    };
-  });
+    const assignedVariant = readOrCreateVariant(HERO_VARIANT_KEY);
+    setHeroVariant((current) =>
+      current === assignedVariant ? current : assignedVariant,
+    );
 
-  useEffect(() => {
-    trackEvent('visitou_landing', {
-      heroVariant: variants.heroVariant,
-      flowVariant: variants.flowVariant,
-    });
-  }, [variants.flowVariant, variants.heroVariant]);
+    if (!hasTrackedVisitRef.current) {
+      trackEvent('visitou_landing', {
+        heroVariant: assignedVariant,
+        landingVersion: LANDING_VERSION,
+      });
+      hasTrackedVisitRef.current = true;
+    }
+  }, []);
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
       <RootHeader />
 
       <main>
-        {/* 1 — Hero com social proof numérico */}
-        <HeroSection variant={variants.heroVariant} flowVariant={variants.flowVariant} />
-        {/* 2 — Frase memorável + logos */}
+        <HeroSection variant={heroVariant} landingVersion={LANDING_VERSION} />
         <SocialProofBar />
-        {/* 3 — Problema: currículo genérico elimina */}
         <DorSection />
-        {/* 4 — Antes e depois */}
         <BeforeAfterComparison />
-        {/* 5 — Métricas de impacto */}
-        <ProofOfValueSection />
-        {/* Banner CTA intermediário */}
-        <CtaBannerSection />
-        {/* 6 — Como funciona */}
         <ComoFuncionaSection />
-        {/* 7 — Modelos de currículo */}
-        <ModelosSection />
-        {/* 8 — Iniciantes e estagiários */}
-        <AudienceSection />
-        {/* 9 — Dicas rápidas educativas */}
-        <TipsSection />
-        {/* 10 — Depoimentos */}
+        <AnalysisPreviewSection />
+        <ThreeOptionsSection />
+        <InterviewConversionSection />
         <TestimonialsSection />
-        {/* 11 — Checklist antes de aplicar */}
-        <MessageReinforcementSection />
-        {/* 12 — FAQ */}
+        <ModelosSection />
+        <AudienceSection />
+        <CtaBannerSection />
         <FaqSection />
-        {/* 13 — CTA final */}
+        <MessageReinforcementSection />
         <CtaFinalSection />
       </main>
 

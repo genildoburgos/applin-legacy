@@ -80,10 +80,10 @@ export const audienceContent = {
 // ─── MessageReinforcementSection Content (Seção 9) ─────────────────────────────
 
 export const reinforcementContent = {
-  headline: "Antes de aplicar para a próxima vaga, adapte seu currículo.",
+  headline: "Checklist rápido antes de enviar sua candidatura",
   description:
-    "Antes de enviar o mesmo currículo de sempre, cole a descrição da vaga na Applin e gere uma versão específica para essa oportunidade.",
-  ctaLabel: "Adaptar meu currículo antes de aplicar",
+    "Use estes pontos para validar se sua versão está realmente alinhada com a vaga e com a triagem automática (ATS).",
+  ctaLabel: "Adaptar meu currículo grátis",
   ctaHref: "/cadastro",
 };
 
@@ -114,10 +114,10 @@ export const socialProofContent = {
 // ─── CtaFinalSection Content (Seção 11) ────────────────────────────────────────
 
 export const ctaFinalContent = {
-  headline: "Não aplique no automático.",
+  headline: "Envie sua próxima candidatura com mais confiança.",
   description:
-    "Antes de enviar seu currículo, adapte-o para a vaga. A Applin analisa os requisitos, gera a versão ideal e fornece um relatório completo de compatibilidade.",
-  ctaLabel: "Adaptar meu currículo antes de aplicar",
+    "Cole a vaga, adapte seu currículo com IA e receba um relatório objetivo para revisar antes de aplicar.",
+  ctaLabel: "Adaptar meu currículo grátis",
   supportingText:
     "Primeiro currículo + análise completa grátis. Leva poucos minutos.",
 };
