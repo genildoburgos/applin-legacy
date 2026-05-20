@@ -69,7 +69,7 @@ describe('AppHeader', () => {
   it('shows highlighted header CTA and opens new resume flow', () => {
     render(<AppHeader />);
 
-    const ctaText = screen.getByText('Novo currículo');
+    const ctaText = screen.getByText('Criar');
     const ctaButton = ctaText.closest('button');
     expect(ctaButton).toBeInTheDocument();
 
