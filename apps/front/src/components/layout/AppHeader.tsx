@@ -116,10 +116,16 @@ export function AppHeader() {
       }
     };
 
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
+    // Defer listener attachment by one animation frame so the synthetic
+    // mousedown event from the same mobile tap (which fires after onClick)
+    // does not immediately close the dropdown that was just opened.
+    const rafId = requestAnimationFrame(() => {
+      document.addEventListener('mousedown', handlePointerDown);
+      document.addEventListener('keydown', handleKeyDown);
+    });
 
     return () => {
+      cancelAnimationFrame(rafId);
       document.removeEventListener('mousedown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
