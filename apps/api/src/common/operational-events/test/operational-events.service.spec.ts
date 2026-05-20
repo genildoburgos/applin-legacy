@@ -147,4 +147,48 @@ describe('OperationalEventsService', () => {
     expect(event.userId).toBeUndefined();
     expect(event.userEmailMasked).toBeUndefined();
   });
+
+  it('does not send 404 events to telegram but keeps them in the buffer', async () => {
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        OperationalEventsService,
+        {
+          provide: TelegramService,
+          useValue: telegramServiceMock,
+        },
+      ],
+    }).compile();
+
+    const service = moduleRef.get(OperationalEventsService);
+
+    // 404 should NOT be sent to Telegram
+    service.emit({
+      event: 'HTTP_4XX',
+      level: 'warn',
+      message: 'GET /unknown returned 404',
+      statusCode: 404,
+      requestId: 'req-404',
+    });
+
+    expect(telegramServiceMock.sendOperationalEvent).not.toHaveBeenCalled();
+
+    // But it should still be stored in the buffer
+    const recent = service.getRecent(1);
+    expect(recent).toHaveLength(1);
+    expect(recent[0]).toMatchObject({
+      event: 'HTTP_4XX',
+      statusCode: 404,
+    });
+
+    // A 403 with the same level should still be sent
+    service.emit({
+      event: 'HTTP_4XX',
+      level: 'warn',
+      message: 'GET /admin returned 403',
+      statusCode: 403,
+      requestId: 'req-403',
+    });
+
+    expect(telegramServiceMock.sendOperationalEvent).toHaveBeenCalledTimes(1);
+  });
 });
