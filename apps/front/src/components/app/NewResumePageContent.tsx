@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Info, Sparkles } from 'lucide-react';
+import { ArrowLeft, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -32,28 +32,6 @@ import { trackEvent } from '@/lib/analytics';
 
 const GENERATION_STATES = new Set(['GENERATING', 'ANALYZING', 'RENDERING']);
 
-const STEPS = [
-  {
-    number: 1,
-    title: 'Entendemos a vaga',
-    description: 'Identificamos requisitos, responsabilidades e palavras-chave importantes.',
-  },
-  {
-    number: 2,
-    title: 'Usamos seu Perfil Base',
-    description: 'Aplicamos seu perfil salvo para gerar uma versão adaptada sem reenviar currículo.',
-  },
-  {
-    number: 3,
-    title: 'Adaptamos sem inventar',
-    description: 'Reorganizamos e destacamos suas experiências reais para a vaga.',
-  },
-  {
-    number: 4,
-    title: 'Você revisa e decide',
-    description: 'Confira tudo, ajuste se quiser e baixe o PDF final.',
-  },
-] as const;
 
 export function NewResumePageContent() {
   const router = useRouter();
@@ -85,6 +63,9 @@ export function NewResumePageContent() {
   const [editProfileOpen, setEditProfileOpen] = useState(false);
   const [contextualPaywallOpen, setContextualPaywallOpen] = useState(false);
   const [profileSuccessMessage, setProfileSuccessMessage] = useState<string | null>(null);
+  const [hideIncompleteWarning, setHideIncompleteWarning] = useState(false);
+  const [dismissedProfileError, setDismissedProfileError] = useState<string | null>(null);
+  const [dismissedFlowError, setDismissedFlowError] = useState<string | null>(null);
 
   const hasProfile = Boolean(profile?.id);
   const isGenerating = GENERATION_STATES.has(flow.fsmState);
@@ -94,6 +75,11 @@ export function NewResumePageContent() {
   const profileIncomplete = isCandidateProfileIncomplete(
     (profile?.masterData as Record<string, unknown> | undefined) ?? undefined,
   );
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHideIncompleteWarning(false);
+  }, [profile?.updatedAt]);
 
   useEffect(() => {
     const syncProfile = async () => {
@@ -188,7 +174,7 @@ export function NewResumePageContent() {
         if (analysis) {
           sessionStorage.setItem(`analysis_${resumeId}`, JSON.stringify(analysis));
         }
-        router.replace(`/app/resumes/${resumeId}?analysis=1`);
+        router.replace(`/app/resumes/${resumeId}?generated=1`);
       }
     );
   };
@@ -246,26 +232,26 @@ export function NewResumePageContent() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_340px]">
-          <div className="space-y-6">
+        <div className="space-y-6">
             <div className="rounded-2xl border border-border/70 bg-surface/40 p-4">
               {isLoadingProfile ? (
                 <p className="text-sm text-muted-foreground">Carregando seu Perfil Base...</p>
               ) : hasProfile ? (
-                <div className="space-y-3">
-                  <div>
+                <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                  <div className="space-y-1.5">
                     <p className="text-sm font-semibold text-foreground">Usaremos seu Perfil Base para esta geração.</p>
                     <p className="text-xs text-muted-foreground">
                       Você pode revisar ou atualizar antes de gerar.
                     </p>
-                    <p className="mt-1 text-[11px] text-muted-foreground">
+                    <div className="inline-flex items-center rounded-full border border-border/60 bg-background/70 px-2.5 py-1 text-[11px] text-muted-foreground">
                       Última atualização: {profileUpdatedAtLabel}
-                    </p>
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex w-full flex-col gap-2 sm:flex-row md:w-auto md:justify-end">
                     <Button
                       variant="outline"
                       size="sm"
+                      className="w-full sm:w-auto"
                       onClick={() => {
                         setProfileSuccessMessage(null);
                         setEditProfileOpen(true);
@@ -279,6 +265,7 @@ export function NewResumePageContent() {
                     <Button
                       variant="ghost"
                       size="sm"
+                      className="w-full sm:w-auto"
                       onClick={() => router.push('/app/account?tab=perfil-base')}
                     >
                       Gerenciar em Conta
@@ -286,16 +273,19 @@ export function NewResumePageContent() {
                   </div>
                 </div>
               ) : (
-                <div className="space-y-3">
-                  <p className="text-sm font-semibold text-foreground">
-                    Crie seu Perfil Base para gerar sem reenviar currículo toda vez.
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Depois de salvar seu Perfil Base, você volta aqui e gera apenas colando a vaga.
-                  </p>
+                <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+                  <div className="space-y-1.5">
+                    <p className="text-sm font-semibold text-foreground">
+                      Crie seu Perfil Base para gerar sem reenviar currículo toda vez.
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Depois de salvar seu Perfil Base, você volta aqui e gera apenas colando a vaga.
+                    </p>
+                  </div>
                   <Button
                     variant="brand"
                     size="sm"
+                    className="w-full sm:w-auto md:shrink-0"
                     onClick={() => router.push('/app/account?tab=perfil-base')}
                   >
                     Criar Perfil Base agora
@@ -304,23 +294,47 @@ export function NewResumePageContent() {
               )}
             </div>
 
-            {hasProfile && profileIncomplete ? (
-              <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3">
+            {hasProfile && profileIncomplete && !hideIncompleteWarning ? (
+              <div className="flex items-start justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3">
                 <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
                   Seu Perfil Base parece incompleto. Recomendamos revisar antes de gerar para melhorar o resultado.
                 </p>
+                <button
+                  type="button"
+                  className="shrink-0 rounded-sm text-amber-700/70 transition hover:text-amber-700 dark:text-amber-300/80 dark:hover:text-amber-300"
+                  onClick={() => setHideIncompleteWarning(true)}
+                  aria-label="Fechar aviso de perfil incompleto"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
             ) : null}
 
-            {profileError ? (
-              <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3">
+            {profileError && dismissedProfileError !== profileError ? (
+              <div className="flex items-start justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-3">
                 <p className="text-xs font-medium text-destructive">{profileError}</p>
+                <button
+                  type="button"
+                  className="shrink-0 rounded-sm text-destructive/70 transition hover:text-destructive"
+                  onClick={() => setDismissedProfileError(profileError)}
+                  aria-label="Fechar aviso de erro do perfil"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
             ) : null}
 
             {profileSuccessMessage ? (
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3">
+              <div className="flex items-start justify-between gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3">
                 <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">{profileSuccessMessage}</p>
+                <button
+                  type="button"
+                  className="shrink-0 rounded-sm text-emerald-700/70 transition hover:text-emerald-700 dark:text-emerald-300/80 dark:hover:text-emerald-300"
+                  onClick={() => setProfileSuccessMessage(null)}
+                  aria-label="Fechar aviso de sucesso"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
             ) : null}
 
@@ -354,63 +368,29 @@ export function NewResumePageContent() {
               submitDisabled={!hasProfile || isLoadingProfile}
             />
 
-            {flow.error ? (
+            {flow.error && dismissedFlowError !== flow.error ? (
               <motion.div
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                className="flex items-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-4"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-4"
               >
-                <div className="h-2 w-2 animate-pulse rounded-full bg-destructive" />
-                <p className="text-sm font-bold text-destructive">{flow.error}</p>
+                <div className="flex items-center gap-3">
+                  <div className="h-2 w-2 animate-pulse rounded-full bg-destructive" />
+                  <p className="text-sm font-bold text-destructive">{flow.error}</p>
+                </div>
+                <button
+                  type="button"
+                  className="shrink-0 rounded-sm text-destructive/70 transition hover:text-destructive"
+                  onClick={() => {
+                    setDismissedFlowError(flow.error);
+                    flow.setError(null);
+                  }}
+                  aria-label="Fechar aviso de erro"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </motion.div>
             ) : null}
-          </div>
-
-          <aside className="hidden lg:block">
-            <div className="sticky top-8 space-y-6">
-              <div className="rounded-xl border border-border bg-surface/50 p-6">
-                <h3 className="mb-5 text-xs font-bold uppercase tracking-[0.15em] text-muted-foreground">
-                  Como funciona
-                </h3>
-                <ol className="space-y-5">
-                  {STEPS.map((step) => (
-                    <li key={step.number} className="flex gap-3">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand/10 text-[10px] font-bold text-brand">
-                        {step.number}
-                      </span>
-                      <div className="space-y-0.5">
-                        <p className="text-sm font-semibold text-foreground">{step.title}</p>
-                        <p className="text-xs leading-relaxed text-muted-foreground">{step.description}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-
-              <div className="rounded-xl border border-border bg-surface/50 p-5">
-                <div className="flex items-start gap-3">
-                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-                  <div className="space-y-1.5">
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      Esta geração usará <strong className="text-foreground">1 crédito</strong> apenas se for concluída com sucesso.
-                    </p>
-                    <p className="text-xs font-semibold text-brand">
-                      Você tem {credits} {credits === 1 ? 'crédito' : 'créditos'} disponíveis.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-brand/10 bg-brand/5 p-5">
-                <div className="flex items-start gap-3">
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-                  <p className="text-xs leading-relaxed text-muted-foreground">
-                    Após gerar, você verá uma análise da vaga e poderá revisar ou baixar o PDF.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </aside>
         </div>
       </div>
 
@@ -481,3 +461,4 @@ export function NewResumePageContent() {
     </>
   );
 }
+

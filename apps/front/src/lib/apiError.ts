@@ -19,6 +19,39 @@ function withRequestId(message: string, requestId?: string): string {
   return `${message} (protocolo: ${requestId})`;
 }
 
+function extractRequestIdFromHeaders(headers: unknown): string {
+  if (!headers || typeof headers !== 'object') return '';
+
+  const source = headers as {
+    get?: (name: string) => unknown;
+    [key: string]: unknown;
+  };
+
+  const fromGetter =
+    typeof source.get === 'function'
+      ? source.get('x-request-id') ?? source.get('X-Request-Id')
+      : undefined;
+
+  if (typeof fromGetter === 'string' && fromGetter.trim().length > 0) {
+    return fromGetter;
+  }
+
+  const fromRecord =
+    source['x-request-id'] ??
+    source['X-Request-Id'] ??
+    source['x-requestid'];
+
+  if (typeof fromRecord === 'string' && fromRecord.trim().length > 0) {
+    return fromRecord;
+  }
+
+  if (Array.isArray(fromRecord) && typeof fromRecord[0] === 'string') {
+    return fromRecord[0];
+  }
+
+  return '';
+}
+
 function fallbackByContext(context: 'generation' | 'export' | 'list'): UiError {
   if (context === 'generation') {
     return { message: 'Nao foi possivel gerar o curriculo. Tente novamente.', retryAction: 'generation' };
@@ -43,7 +76,10 @@ export function mapApiErrorToUi(
   const data = (error.response?.data ?? {}) as ApiErrorPayload;
   const message = typeof data.message === 'string' ? data.message : '';
   const errorCode = typeof data.errorCode === 'string' ? data.errorCode : '';
-  const requestId = typeof data.requestId === 'string' ? data.requestId : '';
+  const requestId =
+    typeof data.requestId === 'string' && data.requestId.trim().length > 0
+      ? data.requestId
+      : extractRequestIdFromHeaders(error.response?.headers);
 
   if (status === 402 || errorCode === 'PAYMENT_REQUIRED') {
     return {
@@ -87,6 +123,16 @@ export function mapApiErrorToUi(
     return {
       message: withRequestId('Sua sessao expirou. Entre novamente para continuar.', requestId),
       retryAction: 'none',
+    };
+  }
+
+  if (status === 503) {
+    return {
+      message: withRequestId(
+        'Servico de IA temporariamente indisponivel. Tente novamente em instantes.',
+        requestId,
+      ),
+      retryAction: context,
     };
   }
 

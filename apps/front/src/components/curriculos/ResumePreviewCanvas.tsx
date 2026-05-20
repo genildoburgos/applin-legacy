@@ -18,6 +18,8 @@ export default function ResumePreviewCanvas({
   resumeData,
   selectedTemplate,
 }: ResumePreviewCanvasProps) {
+  const PREVIEW_MIN_WIDTH = 680;
+  const PREVIEW_MAX_WIDTH = 850;
   const [previewHtml, setPreviewHtml] = useState('');
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
@@ -120,7 +122,7 @@ export default function ResumePreviewCanvas({
         </Button>
       </div>
 
-      <div className="relative flex min-h-[500px] w-full items-start justify-center overflow-auto bg-slate-100/80 p-3 py-6 md:p-6">
+      <div className="relative flex min-h-[500px] w-full items-start justify-center overflow-auto bg-slate-100/80 p-2 py-6 sm:p-3 md:p-6">
         {isPreviewLoading && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm">
             <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
@@ -142,11 +144,12 @@ export default function ResumePreviewCanvas({
             </Button>
           </div>
         ) : previewHtml ? (
-          <div 
-            className="w-full max-w-[850px] origin-top transition-transform duration-200 ease-out"
-            style={{ 
+          <div
+            className="origin-top transition-transform duration-200 ease-out"
+            style={{
+              width: `clamp(${PREVIEW_MIN_WIDTH}px, 92vw, ${PREVIEW_MAX_WIDTH}px)`,
               transform: `scale(${zoom / 100})`,
-              marginBottom: `${(iframeHeight * (zoom / 100)) - iframeHeight}px` 
+              marginBottom: `${(iframeHeight * (zoom / 100)) - iframeHeight}px`,
             }}
           >
             <iframe

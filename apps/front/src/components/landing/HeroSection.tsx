@@ -60,13 +60,6 @@ export default function HeroSection({ variant, flowVariant }: HeroSectionProps) 
                 </Link>
               </div>
 
-              <div className="mt-4 flex items-center justify-center gap-2 lg:justify-start">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground">
-                  <span className="inline-block h-2 w-2 rounded-full bg-primary animate-pulse" />
-                  1970+ currículos adaptados para vagas específicas
-                </span>
-              </div>
-
               <p className="mt-4 text-sm text-muted-foreground">
                 Primeiro currículo grátis. Cole a vaga, envie seu currículo e receba
                 uma versão adaptada em minutos.

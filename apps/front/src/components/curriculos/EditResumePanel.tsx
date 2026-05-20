@@ -28,10 +28,11 @@ const TABS: { id: TabType; label: string; icon: LucideIcon }[] = [
 
 interface EditResumePanelProps {
   initialData: Record<string, unknown>;
+  baseProfileData?: Record<string, unknown>;
   onSave: (data: Record<string, unknown>) => void;
 }
 
-export default function EditResumePanel({ initialData, onSave }: EditResumePanelProps) {
+export default function EditResumePanel({ initialData, baseProfileData, onSave }: EditResumePanelProps) {
   const [formData, setFormData] = useState<ResumeFormData>(initialData as unknown as ResumeFormData);
   const [activeTab, setActiveTab] = useState<TabType>('personal');
 
@@ -48,9 +49,9 @@ export default function EditResumePanel({ initialData, onSave }: EditResumePanel
       case 'personal':
         return <PersonalTab data={formData} onChange={handleUpdate} />;
       case 'summary':
-        return <SummaryTab data={formData} onChange={handleUpdate} />;
+        return <SummaryTab data={formData} baseData={baseProfileData} onChange={handleUpdate} />;
       case 'experience':
-        return <ExperienceTab data={formData} onChange={handleUpdate} />;
+        return <ExperienceTab data={formData} baseData={baseProfileData} onChange={handleUpdate} />;
       case 'education':
         return <EducationTab data={formData} onChange={handleUpdate} />;
       case 'skills':

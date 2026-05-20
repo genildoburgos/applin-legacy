@@ -2,9 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Search, PlusCircle } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { EmptyState } from './EmptyState';
 import { useResumeListController } from './resume-list/useResumeListController';
 import { ResumeCard } from './resume-list/ResumeCard';
@@ -15,7 +14,6 @@ import { ErrorState } from './ErrorState';
 import { useAuthStore } from '@/store/authStore';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
 import { useIntegratedCheckout } from '@/hooks/useIntegratedCheckout';
-import { usePostGenerationAnalysis } from '@/hooks/usePostGenerationAnalysis';
 import { ContextualCreditPaywall } from '@/components/billing/ContextualCreditPaywall';
 import { IntegratedCheckoutSheet } from '@/components/billing/IntegratedCheckoutSheet';
 import { usePolling } from '@/hooks/usePolling';
@@ -30,7 +28,6 @@ export function ResumeListState() {
     rawResumesCount,
     isLoading,
     error,
-    searchTerm,
     setSearchTerm,
     sortBy,
     setSortBy,
@@ -61,8 +58,6 @@ export function ResumeListState() {
     startCheckout,
   } = useIntegratedCheckout();
 
-  usePostGenerationAnalysis();
-
   const [contextualPaywallOpen, setContextualPaywallOpen] = useState(false);
 
   usePolling(
@@ -75,7 +70,6 @@ export function ResumeListState() {
     }
   );
 
-  // Handle backward compatibility: ?compose=1 redirects to /app/resumes/new
   useEffect(() => {
     if (searchParams.get('compose') !== '1') return;
 
@@ -123,47 +117,25 @@ export function ResumeListState() {
     router.push(`/app/resumes/${resumeId}?analysis=1`);
   }, [router]);
 
-  const creditsCtaLabel = `${credits} ${credits === 1 ? 'crédito' : 'créditos'}`;
-
   return (
     <>
       <div className="mx-auto w-full max-w-7xl animate-in space-y-8 pb-12 fade-in duration-700">
         <div className="space-y-3">
-          {/* Row 1: Title + credits + CTA */}
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               Seus currículos
             </h1>
-            <div className="flex items-center gap-3">
-              <Link
-                href="/app/account?tab=billing&confirmPlans=1&plansSource=resumes_credits_button"
-                aria-label={`${creditsCtaLabel}. Comprar mais créditos`}
-                className="flex items-center gap-1.5 rounded-full border border-border bg-surface/50 px-3 py-1.5 text-[10px] font-medium text-muted-foreground transition-colors hover:border-brand/30 hover:text-foreground"
-              >
-                <span className="inline-block h-1.5 w-1.5 rounded-full bg-brand" />
-                {creditsCtaLabel}
-              </Link>
-              <Button
-                variant="brand"
-                size="lg"
-                className="h-10 rounded-lg px-5 text-xs font-bold uppercase tracking-widest shadow-xl shadow-brand/10"
-                onClick={openCreateFlow}
-              >
-                <PlusCircle className="mr-2 h-4 w-4" />
-                Novo currículo
-              </Button>
-            </div>
-          </div>
-          {/* Row 2: Description */}
-          <p className="text-sm text-muted-foreground max-w-lg">
-            Baixe o PDF final, compare com seu currículo antigo e use seus{' '}
-            <Link
-              href="/app/account?tab=billing&confirmPlans=1&plansSource=resumes_header_copy"
-              className="font-semibold text-brand underline-offset-4 hover:underline"
+            <Button
+              variant="brand"
+              onClick={openCreateFlow}
+              className="h-10 w-full px-4 text-xs font-semibold uppercase tracking-[0.06em] sm:w-auto"
             >
-              créditos
-            </Link>{' '}
-            para adaptar novas vagas.
+              <Plus className="mr-1.5 h-4 w-4" />
+              Novo currículo
+            </Button>
+          </div>
+          <p className="max-w-lg text-sm text-muted-foreground">
+            Baixe o PDF final, compare versões e acompanhe sua evolução para cada vaga.
           </p>
         </div>
 
@@ -177,8 +149,6 @@ export function ResumeListState() {
 
         {rawResumesCount > 0 ? (
           <ResumeListToolbar
-            searchTerm={searchTerm}
-            onSearchChange={setSearchTerm}
             sortBy={sortBy}
             onSortChange={setSortBy}
           />
@@ -238,7 +208,6 @@ export function ResumeListState() {
         />
       </div>
 
-      {/* Paywall & Checkout (still needed for credits flow) */}
       <ContextualCreditPaywall
         open={contextualPaywallOpen}
         onOpenChange={setContextualPaywallOpen}

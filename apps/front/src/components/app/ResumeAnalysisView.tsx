@@ -25,7 +25,6 @@ interface ResumeAnalysisViewProps {
   selectedTemplate: string;
   onEditMode: () => void;
   onDownloadPdf: () => void;
-  onBackToList: () => void;
   isExporting: boolean;
 }
 
@@ -39,19 +38,13 @@ function ScoreRing({ score }: { score: number }) {
     return 'text-red-500';
   };
 
-  const getScoreLabel = (s: number) => {
-    if (s >= 75) return 'Excelente';
-    if (s >= 50) return 'Bom';
-    return 'Parcial';
-  };
-
   return (
-    <div className="flex items-center gap-3">
-      <div className="relative h-14 w-14 shrink-0">
+    <div className="flex items-center justify-center">
+      <div className="relative h-16 w-16 shrink-0">
         <svg className="h-full w-full -rotate-90" viewBox="0 0 80 80">
-          <circle cx="40" cy="40" r="32" fill="none" stroke="currentColor" strokeWidth="5" className="text-border" />
+          <circle cx="40" cy="40" r="32" fill="none" stroke="currentColor" strokeWidth="6" className="text-border" />
           <circle
-            cx="40" cy="40" r="32" fill="none" stroke="currentColor" strokeWidth="5"
+            cx="40" cy="40" r="32" fill="none" stroke="currentColor" strokeWidth="6"
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={strokeDashoffset}
@@ -59,12 +52,8 @@ function ScoreRing({ score }: { score: number }) {
           />
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className={cn('text-base font-bold', getScoreColor(score))}>{score}%</span>
+          <span className={cn('text-lg font-bold', getScoreColor(score))}>{score}%</span>
         </div>
-      </div>
-      <div>
-        <p className="text-xs font-semibold text-foreground">Alinhamento</p>
-        <p className="text-[10px] font-medium text-muted-foreground">{getScoreLabel(score)}</p>
       </div>
     </div>
   );
@@ -76,7 +65,6 @@ export default function ResumeAnalysisView({
   selectedTemplate,
   onEditMode,
   onDownloadPdf,
-  onBackToList,
   isExporting,
 }: ResumeAnalysisViewProps) {
   const [analysis, setAnalysis] = useState<ResumeAnalysis | null>(null);
@@ -92,7 +80,6 @@ export default function ResumeAnalysisView({
       setIsLoading(true);
       setError(false);
 
-      // Try sessionStorage fast path (from post-generation redirect)
       const cached = sessionStorage.getItem(`analysis_${resumeId}`);
       if (cached) {
         sessionStorage.removeItem(`analysis_${resumeId}`);
@@ -107,7 +94,6 @@ export default function ResumeAnalysisView({
         } catch { /* fall through */ }
       }
 
-      // Fetch from API
       try {
         const data = await resumesService.getAnalysis(resumeId);
         if (!cancelled) {
@@ -130,91 +116,110 @@ export default function ResumeAnalysisView({
   }, [resumeId]);
 
   return (
-    <div className="mx-auto max-w-[1700px] px-2 py-2 sm:px-3 md:px-4 lg:px-5">
-      {/* Top bar — compact */}
-      <div className="mb-2 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="h-7 px-2 text-[10px] text-muted-foreground hover:text-foreground"
-            onClick={onBackToList}
-          >
-            <ArrowLeft className="mr-1 h-3 w-3" />
-            Voltar
-          </Button>
-          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground/40">
-            Análise do currículo
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onEditMode}
-            className="h-7 px-3 text-[10px] font-bold uppercase tracking-widest"
-          >
-            <Pencil className="mr-1.5 h-3 w-3" />
-            Editar
-          </Button>
-          <Button
-            variant="brand"
-            size="sm"
-            onClick={onDownloadPdf}
-            disabled={isExporting}
-            className="h-7 px-3 text-[10px] font-bold uppercase tracking-widest shadow-lg shadow-brand/10"
-          >
-            {isExporting ? (
-              <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
-            ) : (
-              <Download className="mr-1.5 h-3 w-3" />
-            )}
-            Baixar PDF
-          </Button>
-        </div>
+    <div className="mx-auto max-w-[1700px] px-3 py-3 sm:px-4 md:px-5 lg:px-6">
+      {/* Header Navigation */}
+      <div className="mb-4 flex items-center justify-between">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-8 px-2 text-xs font-semibold text-muted-foreground hover:text-foreground"
+          onClick={onEditMode}
+        >
+          <ArrowLeft className="mr-1.5 h-4 w-4 opacity-60" />
+          Voltar
+        </Button>
       </div>
 
-      {/* Main content: Analysis panel + Preview — tighter gap */}
-      <div className="grid grid-cols-1 gap-3 xl:grid-cols-[280px_minmax(0,1fr)]">
-        {/* Left: Analysis panel — narrower, denser */}
-        <div className="min-w-0 space-y-2 xl:sticky xl:top-2 xl:max-h-[calc(100vh-4rem)] xl:self-start xl:overflow-y-auto xl:pr-1">
+      {/* Main content */}
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[380px_minmax(0,1fr)]">
+        {/* Left: Premium Analysis Hero & Details */}
+        <div className="min-w-0 space-y-4 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:self-start xl:overflow-y-auto xl:pr-2">
           {isLoading ? (
-            <div className="flex h-48 flex-col items-center justify-center rounded-lg border border-border bg-surface/30">
-              <Loader2 className="h-5 w-5 animate-spin text-brand" />
-              <p className="mt-2 text-[10px] text-muted-foreground">Carregando análise...</p>
+            <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-border bg-surface/30">
+              <Loader2 className="h-6 w-6 animate-spin text-brand" />
+              <p className="mt-3 text-xs text-muted-foreground">Carregando inteligência da IA...</p>
             </div>
           ) : error || !analysis ? (
-            <div className="flex h-48 flex-col items-center justify-center rounded-lg border border-border bg-surface/30 p-4 text-center">
-              <AlertCircle className="h-5 w-5 text-muted-foreground/50" />
-              <p className="mt-2 text-xs font-medium text-foreground">Análise indisponível</p>
-              <p className="mt-1 text-[10px] text-muted-foreground">
-                Você ainda pode editar e baixar o PDF.
+            <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-border bg-surface/30 p-6 text-center">
+              <AlertCircle className="h-6 w-6 text-muted-foreground/50" />
+              <p className="mt-3 text-sm font-medium text-foreground">Análise indisponível</p>
+              <p className="mt-1.5 text-xs text-muted-foreground">
+                Você ainda pode editar seu currículo e baixar o PDF.
               </p>
+              <Button variant="outline" size="sm" className="mt-4" onClick={onEditMode}>
+                Acessar Editor
+              </Button>
             </div>
           ) : (
             <>
-              {/* Score */}
-              <div className="rounded-lg border border-border bg-surface/30 p-3">
-                <ScoreRing score={analysis.alignmentScore} />
-                <p className="mt-1.5 text-[10px] leading-relaxed text-muted-foreground">
-                  Baseado nos requisitos da vaga e suas experiências.
-                </p>
+              {/* Premium Hero Section */}
+              <div className="rounded-2xl border border-brand/20 bg-gradient-to-b from-brand/10 to-surface/50 p-5 sm:p-6 shadow-sm">
+                <div className="flex items-center gap-5">
+                  <ScoreRing score={analysis.alignmentScore} />
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground tracking-tight">
+                      {analysis.alignmentScore >= 75 ? 'Excelente alinhamento' : analysis.alignmentScore >= 50 ? 'Bom alinhamento' : 'Alinhamento parcial'}
+                    </h2>
+                    <p className="text-sm font-medium text-muted-foreground mt-0.5">
+                      Pronto para análise ATS
+                    </p>
+                  </div>
+                </div>
+                
+                <div className="mt-5 space-y-2">
+                  {analysis.improvements && analysis.improvements.length > 0 && (
+                    <div className="flex items-center gap-2 text-sm font-medium text-brand">
+                      <Sparkles size={16} className="shrink-0" />
+                      <span>+{analysis.improvements.length} melhorias estratégicas aplicadas</span>
+                    </div>
+                  )}
+                  {analysis.strengths && analysis.strengths.length > 0 && (
+                    <div className="flex items-center gap-2 text-sm font-medium text-emerald-600 dark:text-emerald-500">
+                      <CheckCircle2 size={16} className="shrink-0" />
+                      <span>+{analysis.strengths.length} keywords ATS identificadas</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+                  <Button 
+                    variant="brand" 
+                    className="w-full font-bold shadow-md shadow-brand/20 sm:flex-1"
+                    onClick={onEditMode}
+                  >
+                    <Pencil className="mr-2 h-4 w-4" />
+                    Revisar alterações
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    className="w-full bg-background sm:flex-1"
+                    onClick={onDownloadPdf}
+                    disabled={isExporting}
+                  >
+                    {isExporting ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Download className="mr-2 h-4 w-4" />
+                    )}
+                    Baixar PDF
+                  </Button>
+                </div>
               </div>
 
               {/* Improvements */}
               {analysis.improvements && analysis.improvements.length > 0 && (
-                <div className="rounded-lg border border-brand/20 bg-brand/5 p-3">
-                  <h4 className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-brand">
-                    <Sparkles size={12} />
-                    O que melhoramos
+                <div className="rounded-xl border border-border bg-surface/30 p-4">
+                  <h4 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand">
+                    <Sparkles size={14} />
+                    O que a IA melhorou
                   </h4>
-                  <ul className="space-y-2">
+                  <ul className="space-y-3">
                     {analysis.improvements.map((item, i) => (
-                      <li key={i} className="flex flex-col gap-0.5">
-                        <span className="text-[11px] font-bold text-foreground leading-tight">
+                      <li key={i} className="flex flex-col gap-1">
+                        <span className="text-xs font-bold text-foreground">
                           {item.title}
                         </span>
-                        <span className="text-[10px] leading-snug text-muted-foreground">
+                        <span className="text-xs leading-relaxed text-muted-foreground">
                           {item.description}
                         </span>
                       </li>
@@ -225,15 +230,15 @@ export default function ResumeAnalysisView({
 
               {/* Strengths */}
               {analysis.strengths.length > 0 && (
-                <div className="rounded-lg border border-border bg-surface/30 p-3">
-                  <h4 className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-500">
-                    <CheckCircle2 size={12} />
-                    Pontos fortes
+                <div className="rounded-xl border border-border bg-surface/30 p-4">
+                  <h4 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-500">
+                    <CheckCircle2 size={14} />
+                    Pontos fortes (ATS)
                   </h4>
-                  <ul className="space-y-1.5">
+                  <ul className="space-y-2">
                     {analysis.strengths.map((item, i) => (
-                      <li key={i} className="flex items-start gap-1.5 text-[11px] leading-snug text-foreground/90">
-                        <CheckCircle2 size={10} className="mt-0.5 shrink-0 text-emerald-500/60" />
+                      <li key={i} className="flex items-start gap-2 text-xs leading-relaxed text-foreground/90">
+                        <CheckCircle2 size={12} className="mt-0.5 shrink-0 text-emerald-500/60" />
                         {item}
                       </li>
                     ))}
@@ -243,15 +248,15 @@ export default function ResumeAnalysisView({
 
               {/* Attention Points */}
               {analysis.attentionPoints.length > 0 && (
-                <div className="rounded-lg border border-border bg-surface/30 p-3">
-                  <h4 className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-amber-500">
-                    <AlertTriangle size={12} />
+                <div className="rounded-xl border border-border bg-surface/30 p-4">
+                  <h4 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-500">
+                    <AlertTriangle size={14} />
                     Pontos de atenção
                   </h4>
-                  <ul className="space-y-1.5">
+                  <ul className="space-y-2">
                     {analysis.attentionPoints.map((item, i) => (
-                      <li key={i} className="flex items-start gap-1.5 text-[11px] leading-snug text-foreground/90">
-                        <AlertTriangle size={10} className="mt-0.5 shrink-0 text-amber-500/60" />
+                      <li key={i} className="flex items-start gap-2 text-xs leading-relaxed text-foreground/90">
+                        <AlertTriangle size={12} className="mt-0.5 shrink-0 text-amber-500/60" />
                         {item}
                       </li>
                     ))}
@@ -261,15 +266,15 @@ export default function ResumeAnalysisView({
 
               {/* Recommendations */}
               {analysis.recommendations.length > 0 && (
-                <div className="rounded-lg border border-border bg-surface/30 p-3">
-                  <h4 className="mb-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-blue-500">
-                    <Lightbulb size={12} />
+                <div className="rounded-xl border border-border bg-surface/30 p-4">
+                  <h4 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-500">
+                    <Lightbulb size={14} />
                     Recomendações
                   </h4>
-                  <ul className="space-y-1.5">
+                  <ul className="space-y-2">
                     {analysis.recommendations.map((item, i) => (
-                      <li key={i} className="flex items-start gap-1.5 text-[11px] leading-snug text-foreground/90">
-                        <Lightbulb size={10} className="mt-0.5 shrink-0 text-blue-500/60" />
+                      <li key={i} className="flex items-start gap-2 text-xs leading-relaxed text-foreground/90">
+                        <Lightbulb size={12} className="mt-0.5 shrink-0 text-blue-500/60" />
                         {item}
                       </li>
                     ))}
@@ -277,26 +282,24 @@ export default function ResumeAnalysisView({
                 </div>
               )}
 
-              {/* Metadata + Disclaimer — combined */}
-              <div className="rounded-lg border border-border bg-surface/30 p-3">
-                <div className="flex flex-wrap items-center gap-2 text-[10px] text-muted-foreground">
-                  <span>{analysis.language === 'pt' ? 'PT' : analysis.language === 'en' ? 'EN' : 'ES'}</span>
+              {/* Metadata + Disclaimer */}
+              <div className="rounded-xl border border-border bg-surface/30 p-4 text-center sm:text-left">
+                <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-muted-foreground sm:justify-start">
+                  <span>Idioma: {analysis.language === 'pt' ? 'PT' : analysis.language === 'en' ? 'EN' : 'ES'}</span>
                   <span className="text-border">•</span>
-                  <span className="capitalize">{analysis.template}</span>
-                  <span className="text-border">•</span>
-                  <span>{analysis.creditsUsed} crédito</span>
+                  <span className="capitalize">Modelo: {analysis.template}</span>
                 </div>
-                <p className="mt-1.5 text-[10px] leading-relaxed text-muted-foreground/50">
-                  A IA destaca suas experiências reais — nunca inventa informações.
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground/60">
+                  A IA otimiza o conteúdo com base em suas experiências reais, maximizando o alinhamento com sistemas ATS sem inventar informações.
                 </p>
               </div>
             </>
           )}
         </div>
 
-        {/* Right: Preview — takes more space */}
-        <div className="min-w-0">
-          <div className="rounded-lg border border-border bg-white/[0.01] p-1">
+        {/* Right: Preview */}
+        <div className="min-w-0 xl:pl-4">
+          <div className="rounded-2xl border border-border bg-white/[0.02] p-0.5 sm:p-2 shadow-inner">
             <ResumePreviewCanvas
               resumeId={resumeId}
               resumeData={previewData as ResumeData | null}

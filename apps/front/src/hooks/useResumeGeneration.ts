@@ -153,11 +153,11 @@ export function useResumeGeneration() {
         return;
       }
 
-      // Default redirect: store analysis and go to list with params
+      // Default redirect: store analysis and go to detail page with success param
       if (analysisData) {
         sessionStorage.setItem(`analysis_${currentResumeId}`, JSON.stringify(analysisData));
       }
-      router.replace(`/app/resumes?generatedResumeId=${currentResumeId}&showAnalysis=true`);
+      router.replace(`/app/resumes/${currentResumeId}?generated=1`);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error: unknown) {
       if (isRequestCanceled(error)) return;

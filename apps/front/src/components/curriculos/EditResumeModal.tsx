@@ -18,7 +18,7 @@ import SkillsTab from './edit-tabs/SkillsTab';
 import ProjectsTab from './edit-tabs/ProjectsTab';
 import LanguagesTab from './edit-tabs/LanguagesTab';
 import CertificationsTab from './edit-tabs/CertificationsTab';
-import { User, FileText, Briefcase, GraduationCap, Code, FolderGit2, Languages, Award, Save, X, type LucideIcon } from 'lucide-react';
+import { User, FileText, Briefcase, GraduationCap, Code, FolderGit2, Languages, Award, type LucideIcon } from 'lucide-react';
 import ResumeEditorTabs from './ResumeEditorTabs';
 
 interface EditResumeModalProps {
@@ -116,7 +116,6 @@ export default function EditResumeModal({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleDismissAttempt()}>
       <DialogContent
-        showCloseButton={false}
         className="flex h-[90vh] w-[95vw] max-h-[90vh] flex-col overflow-hidden border-border bg-background p-0 sm:max-w-[95vw] md:max-w-[1200px]"
         onInteractOutside={(event) => {
           event.preventDefault();
@@ -128,22 +127,10 @@ export default function EditResumeModal({
         }}
       >
         <DialogHeader className="border-b border-border bg-background px-6 py-5">
-          <div className="flex items-center justify-between gap-4">
-            <DialogTitle className="text-xl font-bold uppercase tracking-tight flex items-center gap-2">
-              <div className="h-8 w-1 bg-brand rounded-full" />
-              {title}
-            </DialogTitle>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={onClose} className="flex items-center gap-2" disabled={isSaving}>
-                <X className="h-4 w-4" />
-                {cancelLabel}
-              </Button>
-              <Button size="sm" onClick={() => void handleSave()} className="bg-brand text-brand-foreground hover:opacity-90 flex items-center gap-2" disabled={isSaving}>
-                <Save className="h-4 w-4" />
-                {isSaving ? 'Salvando...' : saveLabel}
-              </Button>
-            </div>
-          </div>
+          <DialogTitle className="text-xl font-bold uppercase tracking-tight flex items-center gap-2">
+            <div className="h-8 w-1 bg-brand rounded-full" />
+            {title}
+          </DialogTitle>
         </DialogHeader>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
