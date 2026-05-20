@@ -94,6 +94,7 @@ export default function ModelosSection() {
                       alt={`Modelo de currículo ${model.displayName}`}
                       width={800}
                       height={1131}
+                      sizes="(min-width: 1024px) 480px, (min-width: 768px) 50vw, 100vw"
                       className="h-auto w-full"
                       quality={90}
                     />

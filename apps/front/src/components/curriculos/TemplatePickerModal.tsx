@@ -34,9 +34,9 @@ export function TemplatePickerModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={true}
-        className="w-[calc(100%-2rem)] max-w-2xl rounded-xl border-border bg-elevated p-0 shadow-2xl"
+        className="flex w-[calc(100%-2rem)] max-w-2xl max-h-[85dvh] flex-col rounded-xl border-border bg-elevated p-0 shadow-2xl"
       >
-        <div className="px-6 pt-6 pb-2">
+        <div className="shrink-0 px-6 pt-6 pb-2">
           <DialogHeader className="space-y-1">
             <DialogTitle className="text-base font-semibold tracking-tight">
               Escolha o modelo
@@ -47,7 +47,7 @@ export function TemplatePickerModal({
           </DialogHeader>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 px-6 pb-6 sm:grid-cols-[1fr_1fr]">
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 overflow-y-auto px-6 pb-6 sm:grid-cols-[1fr_1fr]">
           {/* Left: Template list */}
           <div className="space-y-2">
             {TEMPLATE_REGISTRY.map((template) => {
@@ -101,8 +101,8 @@ export function TemplatePickerModal({
             })}
           </div>
 
-          {/* Right: Large preview */}
-          <div className="flex flex-col items-center justify-center">
+          {/* Right: Large preview — hidden on mobile to prevent overflow */}
+          <div className="hidden flex-col items-center justify-center sm:flex">
             <div className="aspect-210/297 w-full max-w-[240px] overflow-hidden rounded-lg border border-slate-200/50 bg-white shadow-lg">
               {largeError ? (
                 <div className="h-full w-full bg-slate-100" />
@@ -125,8 +125,8 @@ export function TemplatePickerModal({
           </div>
         </div>
 
-        {/* Confirm button */}
-        <div className="border-t border-border px-6 py-4">
+        {/* Confirm button — sticky at bottom */}
+        <div className="shrink-0 border-t border-border px-6 py-4">
           <button
             type="button"
             onClick={() => onOpenChange(false)}
@@ -139,3 +139,4 @@ export function TemplatePickerModal({
     </Dialog>
   );
 }
+

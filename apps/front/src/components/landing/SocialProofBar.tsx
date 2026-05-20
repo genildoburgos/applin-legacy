@@ -1,5 +1,3 @@
-"use client";
-
 import { socialProofContent } from "./config";
 
 const companyStyles: Record<string, string> = {

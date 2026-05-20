@@ -715,6 +715,9 @@ export class UsersService {
   async getCredits(
     userId: string,
   ): Promise<{ credits: number; creditsExpiry?: string }> {
+    const nowDate = new Date();
+    await this.backfillLegacyCreditsExpiry(userId, nowDate, undefined);
+
     const result = await this.dynamoClient.send(
       new GetCommand({
         TableName: this.tableName,
@@ -728,15 +731,26 @@ export class UsersService {
     }
 
     const normalizedCredits = this.normalizeCreditsValue(result.Item.credits);
+    const creditsExpiry = result.Item.creditsExpiry as string | undefined;
+    const availableCredits = this.computeAvailableCredits(
+      normalizedCredits ?? 0,
+      creditsExpiry,
+      nowDate,
+    );
 
     return {
-      credits: normalizedCredits ?? 0,
-      creditsExpiry: result.Item.creditsExpiry as string | undefined,
+      credits: availableCredits,
+      creditsExpiry,
     };
   }
 
   private toPublicUser(user: UserRecord): PublicUser {
     const normalizedCredits = this.normalizeCreditsValue(user.credits);
+    const creditsExpiry = user.creditsExpiry;
+    const availableCredits =
+      typeof normalizedCredits === 'number'
+        ? this.computeAvailableCredits(normalizedCredits, creditsExpiry)
+        : undefined;
 
     return {
       id: user.id,
@@ -745,8 +759,8 @@ export class UsersService {
       role: user.role ?? UserRole.USER,
       isEmailConfirmed: user.isEmailConfirmed !== false,
       createdAt: user.createdAt,
-      credits: normalizedCredits,
-      creditsExpiry: user.creditsExpiry,
+      credits: availableCredits,
+      creditsExpiry,
       accountPlan: user.accountPlan,
       freeCreditsUsed: user.freeCreditsUsed,
       avatarUrl: user.avatarUrl,
@@ -992,6 +1006,27 @@ export class UsersService {
     const expiry = new Date(startingPoint);
     expiry.setDate(expiry.getDate() + UsersService.PAID_CREDITS_EXPIRY_DAYS);
     return expiry;
+  }
+
+  private computeAvailableCredits(
+    credits: number,
+    creditsExpiry?: string,
+    baseDate: Date = new Date(),
+  ): number {
+    if (!Number.isFinite(credits) || credits <= 0) {
+      return 0;
+    }
+
+    if (typeof creditsExpiry !== 'string' || creditsExpiry.trim().length === 0) {
+      return credits;
+    }
+
+    const expiry = new Date(creditsExpiry);
+    if (Number.isNaN(expiry.getTime())) {
+      return credits;
+    }
+
+    return expiry >= baseDate ? credits : 0;
   }
 
   private async sendWelcomeEmail(input: {

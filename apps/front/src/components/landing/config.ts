@@ -57,12 +57,12 @@ export const metricItems: MetricItem[] = [
       "pare de enviar a mesma versão para todas as oportunidades.",
   },
   {
-    value: "Palavras-chave da vaga",
-    description: "identificadas automaticamente a partir da descrição.",
+    value: "Relatório de Compatibilidade",
+    description: "veja instantaneamente quais requisitos da vaga você já preenche.",
   },
   {
-    value: "ATS + recrutadores",
-    description: "versão mais clara, estruturada e alinhada para triagem.",
+    value: "Dicas de Pontos Fortes",
+    description: "recomendações práticas do que destacar no currículo ou entrevista.",
   },
 ];
 
@@ -80,10 +80,10 @@ export const audienceContent = {
 // ─── MessageReinforcementSection Content (Seção 9) ─────────────────────────────
 
 export const reinforcementContent = {
-  headline: "Antes de aplicar para a próxima vaga, adapte seu currículo.",
+  headline: "Checklist rápido antes de enviar sua candidatura",
   description:
-    "Antes de enviar o mesmo currículo de sempre, cole a descrição da vaga na Applin e gere uma versão específica para essa oportunidade.",
-  ctaLabel: "Adaptar meu currículo antes de aplicar",
+    "Use estes pontos para validar se sua versão está realmente alinhada com a vaga e com a triagem automática (ATS).",
+  ctaLabel: "Adaptar meu currículo grátis",
   ctaHref: "/cadastro",
 };
 
@@ -114,12 +114,12 @@ export const socialProofContent = {
 // ─── CtaFinalSection Content (Seção 11) ────────────────────────────────────────
 
 export const ctaFinalContent = {
-  headline: "Não aplique no automático.",
+  headline: "Envie sua próxima candidatura com mais confiança.",
   description:
-    "Antes de enviar seu currículo, adapte-o para a vaga. A Applin ajuda você a destacar palavras-chave, organizar experiências e criar uma versão mais alinhada para ATS e recrutadores.",
-  ctaLabel: "Adaptar meu currículo antes de aplicar",
+    "Cole a vaga, adapte seu currículo com IA e receba um relatório objetivo para revisar antes de aplicar.",
+  ctaLabel: "Adaptar meu currículo grátis",
   supportingText:
-    "Primeiro currículo grátis. Leva poucos minutos e ajuda você a aplicar com mais confiança.",
+    "Primeiro currículo + análise completa grátis. Leva poucos minutos.",
 };
 
 // ─── FAQ Content (Seção 10) ────────────────────────────────────────────────────

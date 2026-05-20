@@ -7,7 +7,7 @@ import {
   useMotionValue,
   useReducedMotion,
 } from "framer-motion";
-import { Star, Quote } from "lucide-react";
+import { Star } from "lucide-react";
 
 interface Testimonial {
   name: string;
@@ -23,77 +23,77 @@ const testimonials: Testimonial[] = [
     role: "Estagiária de Marketing",
     context: "Adaptou currículo para vaga de estágio",
     initials: "CR",
-    text: "Antes eu mandava o mesmo currículo para todas as vagas. Com a Applin, colei a descrição da vaga e gerei uma versão específica. Agora penso duas vezes antes de aplicar sem adaptar.",
+    text: "Usei a Applin para adaptar meu currículo para uma vaga de estágio em marketing. O texto ficou mais alinhado com as responsabilidades da vaga e eu apliquei com mais segurança.",
   },
   {
     name: "Lucas M.",
     role: "Primeiro estágio em Administração",
     context: "Pouca experiência",
     initials: "LM",
-    text: "Eu achava que não tinha experiência suficiente. A Applin me ajudou a organizar projetos, cursos e atividades acadêmicas de um jeito mais profissional.",
+    text: "Para meu primeiro estágio, eu não sabia o que destacar. A Applin organizou cursos, projetos e atividades acadêmicas em um currículo mais claro e profissional.",
   },
   {
     name: "Rafael S.",
     role: "Analista de Dados Júnior",
     context: "Palavras-chave da vaga",
     initials: "RS",
-    text: "Eu não percebia quantas palavras importantes estavam na descrição da vaga. A Applin mostrou o que fazia sentido destacar no meu currículo.",
+    text: "Adaptei para uma vaga de dados júnior e percebi que eu ignorava termos importantes da descrição. A Applin mostrou o que priorizar no resumo e nas experiências.",
   },
   {
     name: "Felipe S.",
     role: "Engenheiro de software",
     context: "Buscando vagas remotas",
     initials: "FS",
-    text: "Eu parei de mandar o mesmo currículo para todo lugar. A Applin deixou claro o que precisava aparecer para cada vaga.",
+    text: "Em vagas remotas de engenharia, cada descrição pedia um foco diferente. Com a Applin, passei a ajustar o currículo por vaga sem reescrever tudo do zero.",
   },
   {
     name: "Caroline N.",
     role: "UX Researcher",
     context: "Reposicionamento profissional",
     initials: "CN",
-    text: "A diferença foi sair de um texto genérico para uma candidatura com foco. Fiquei mais segura antes de enviar.",
+    text: "Eu estava em reposicionamento e meu currículo ficava genérico. A Applin me ajudou a conectar minha trajetória com a vaga e a enviar versões mais direcionadas.",
   },
   {
     name: "Juliana A.",
     role: "Marketing digital",
     context: "Transição de área",
     initials: "JA",
-    text: "O mais útil foi entender quais partes da minha experiência conversavam melhor com a vaga. Isso mudou minha forma de me candidatar.",
+    text: "Na transição de área, eu tinha dificuldade para escolher o que mostrar. A Applin destacou experiências transferíveis e deixou meu currículo mais coerente com a vaga.",
   },
   {
     name: "Bruno L.",
     role: "Coordenador comercial",
     context: "Currículo desatualizado",
     initials: "BL",
-    text: "Meu currículo parecia uma lista de tarefas. Depois da adaptação, ficou mais fácil enxergar resultados, impacto e prioridade.",
+    text: "Meu currículo estava desatualizado e muito descritivo. Depois da adaptação, ficou mais focado em resultados e no que era relevante para o cargo.",
   },
   {
     name: "Marina V.",
     role: "People analytics",
     context: "Candidaturas semanais",
     initials: "MV",
-    text: "Eu precisava velocidade, mas sem parecer descuidada. A Applin me ajudou a montar versões melhores para vagas diferentes.",
+    text: "Eu me candidatava para vagas de People Analytics toda semana. A Applin acelerou a adaptação sem perder clareza e me ajudou a manter um padrão profissional.",
   },
   {
     name: "Thiago O.",
     role: "Desenvolvedor front-end",
     context: "Buscando vaga remota sênior",
     initials: "TO",
-    text: "Gostei porque não inventa nada. Reorganiza o que eu já fiz e deixa a experiência mais alinhada com a oportunidade.",
+    text: "Para vagas remotas sênior de front-end, eu precisava ajustar o foco técnico. A Applin reorganizou o que eu já tinha feito sem inventar experiência.",
   },
   {
     name: "Patrícia R.",
     role: "Analista financeira",
     context: "Retorno ao mercado",
     initials: "PR",
-    text: "Eu estava travada na hora de escrever. Ter uma primeira versão adaptada me ajudou a revisar com muito mais critério.",
+    text: "No retorno ao mercado, eu travava para começar o texto. Ter uma versão inicial adaptada me deu base para revisar com mais critério antes de enviar.",
   },
   {
     name: "André F.",
     role: "Gerente de operações",
     context: "Cargos de liderança",
     initials: "AF",
-    text: "Eu precisava destacar resultados sem reescrever tudo do zero. O fluxo economizou tempo e melhorou a apresentação final.",
+    text: "Em candidaturas para liderança, eu precisava destacar impacto e priorização. A Applin me ajudou a evidenciar resultados sem refazer todo o currículo.",
   },
 ];
 
@@ -146,10 +146,27 @@ function TestimonialMarquee({
   speed: number;
 }) {
   const x = useMotionValue(0);
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const isPausedRef = useRef(false);
+  const [isVisible, setIsVisible] = useState(true);
   const [loopWidth, setLoopWidth] = useState(0);
   const duplicatedItems = [...items, ...items];
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsVisible(entry.isIntersecting);
+      },
+      { threshold: 0.15 },
+    );
+
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -170,7 +187,7 @@ function TestimonialMarquee({
   }, [reverse, x]);
 
   useAnimationFrame((_, delta) => {
-    if (isPausedRef.current || loopWidth === 0) return;
+    if (!isVisible || isPausedRef.current || loopWidth === 0) return;
 
     const distance = (speed * delta) / 1000;
     const current = x.get();
@@ -197,6 +214,7 @@ function TestimonialMarquee({
 
   return (
     <div
+      ref={containerRef}
       className="relative overflow-hidden py-2"
       onMouseEnter={pause}
       onMouseLeave={resume}
@@ -240,7 +258,7 @@ export default function TestimonialsSection() {
           <div className="relative -mx-4 overflow-hidden px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
             <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-background to-transparent md:w-40" />
             <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-background to-transparent md:w-40" />
-            <TestimonialMarquee items={testimonials} speed={30} />
+            <TestimonialMarquee items={testimonials} speed={24} />
           </div>
         )}
       </div>

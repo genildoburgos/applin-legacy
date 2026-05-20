@@ -212,6 +212,12 @@ export class OperationalEventsService {
     event: RecentOperationalEvent,
     critical?: boolean,
   ): boolean {
+    // 404s are expected noise (favicon, crawlers, user typos).
+    // They stay in the in-memory buffer but should not flood Telegram.
+    if (event.statusCode === 404) {
+      return false;
+    }
+
     return critical === true || event.level === 'warn' || event.level === 'error';
   }
 

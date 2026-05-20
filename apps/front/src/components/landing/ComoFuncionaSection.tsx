@@ -1,186 +1,120 @@
 "use client";
+
 import { motion, Variants } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { useState, useCallback } from "react";
+import { ArrowRight, CheckCircle2, ChevronRight } from "lucide-react";
 
 const steps = [
   {
     number: "01",
     title: "Envie seu currículo",
-    description: "Use o que você já tem, mesmo desatualizado.",
+    description: "Faça upload do seu currículo atual, mesmo que esteja desatualizado ou incompleto.",
   },
   {
     number: "02",
-    title: "Cole a vaga",
-    description: "A IA analisa requisitos e palavras-chave.",
+    title: "Cole a vaga de interesse",
+    description: "Insira a descrição da vaga desejada. A IA analisa os requisitos e palavras-chave críticos.",
   },
   {
     number: "03",
-    title: "Receba adaptado",
-    description: "Experiências reorganizadas para aquela vaga.",
+    title: "Receba o currículo adaptado",
+    description: "Suas experiências e conquistas são reordenadas e otimizadas especificamente para aquela vaga.",
   },
   {
     number: "04",
-    title: "Candidate-se",
-    description: "Baixe e aplique com mais confiança.",
-  },
-];
-
-const screenshots = [
-  {
-    src: "/images/produto/app.png",
-    title: "Painel principal",
-  },
-  {
-    src: "/images/produto/analise.png",
-    title: "Análise da vaga",
-  },
-  {
-    src: "/images/produto/gerar.png",
-    title: "Configurar geração",
-  },
-  {
-    src: "/images/produto/edicao.png",
-    title: "Editar currículo",
+    title: "Aplique com vantagem",
+    description: "Baixe o PDF diagramado profissionalmente e envie com a certeza de compatibilidade ATS.",
   },
 ];
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.08 } },
+  visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
 };
+
 const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 10 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: "easeOut" } },
+  hidden: { opacity: 0, y: 15 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" } },
 };
 
 export default function ComoFuncionaSection() {
-  const [current, setCurrent] = useState(0);
-
-  const prev = useCallback(() => {
-    setCurrent((c) => (c === 0 ? screenshots.length - 1 : c - 1));
-  }, []);
-
-  const next = useCallback(() => {
-    setCurrent((c) => (c === screenshots.length - 1 ? 0 : c + 1));
-  }, []);
-
   return (
-    <section id="como-funciona" className="py-16 md:py-24">
+    <section id="como-funciona" className="py-16 md:py-24 bg-background">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-12 md:mb-16">
+        {/* Cabeçalho */}
+        <div className="text-center max-w-3xl mx-auto mb-16">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.05em] text-brand">
+            PASSO A PASSO
+          </p>
           <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            Como a Applin adapta seu currículo para cada vaga
+            Como o Applin adapta seu currículo
           </h2>
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
+            Um processo direto, rápido e transparente para você concorrer às vagas com a melhor versão do seu perfil profissional.
+          </p>
         </div>
 
-        {/* Layout duas colunas */}
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-12">
-          {/* Coluna esquerda — Cards em grid 2x2 */}
-          <motion.div
-            className="grid grid-cols-2 gap-3"
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-          >
-            {steps.map((step) => (
+        {/* Linha de Passos Horizontal no Desktop, Vertical no Mobile */}
+        <motion.div
+          className="grid grid-cols-1 gap-8 md:grid-cols-4 relative"
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-80px" }}
+        >
+          {steps.map((step, idx) => {
+            const isLast = idx === steps.length - 1;
+
+            return (
               <motion.div
                 key={step.number}
                 variants={itemVariants}
-                className="flex flex-col rounded-lg border border-border bg-card p-5 transition-colors hover:border-primary/30"
+                className="relative flex flex-col rounded-2xl border border-border/80 bg-card/60 p-6 shadow-sm hover:border-brand/30 transition-all group"
               >
-                <span className="mb-2 text-2xl font-black tracking-tighter text-primary/20">
-                  {step.number}
-                </span>
-                <h3 className="mb-1 text-sm font-semibold tracking-tight text-foreground">
+                {/* Indicador Numérico / Badge */}
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="text-3xl font-black tracking-tight text-brand/20 group-hover:text-brand/40 transition-colors">
+                    {step.number}
+                  </span>
+                  {isLast ? (
+                    <div className="flex size-7 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                      <CheckCircle2 className="size-4" />
+                    </div>
+                  ) : null}
+                </div>
+
+                <h3 className="mb-2 text-base font-bold tracking-tight text-foreground">
                   {step.title}
                 </h3>
-                <p className="text-xs leading-relaxed text-muted-foreground">
+                
+                <p className="text-xs sm:text-sm leading-relaxed text-muted-foreground">
                   {step.description}
                 </p>
-              </motion.div>
-            ))}
-          </motion.div>
 
-          {/* Coluna direita — Carrossel */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.97 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-          >
-            <div className="relative">
-              {/* Imagem */}
-              <div className="relative aspect-video overflow-hidden rounded-xl border border-border bg-muted shadow-lg">
-                <Image
-                  src={screenshots[current].src}
-                  alt={screenshots[current].title}
-                  fill
-                  className="object-cover object-top scale-110"
-                  sizes="(max-width: 768px) 100vw, 560px"
-                  priority
-                />
-              </div>
-
-              {/* Título + controles */}
-              <div className="mt-4 flex items-center justify-between">
-                <p className="text-sm font-medium text-muted-foreground">
-                  {screenshots[current].title}
-                </p>
-
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={prev}
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                    aria-label="Slide anterior"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </button>
-
-                  <div className="flex items-center gap-1">
-                    {screenshots.map((_, idx) => (
-                      <button
-                        key={idx}
-                        onClick={() => setCurrent(idx)}
-                        className={`h-1.5 rounded-full transition-all duration-300 ${
-                          idx === current
-                            ? "w-4 bg-primary"
-                            : "w-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/50"
-                        }`}
-                        aria-label={`Ver ${screenshots[idx].title}`}
-                      />
-                    ))}
+                {/* Seta conetora para Desktop */}
+                {!isLast ? (
+                  <div className="hidden md:flex absolute top-1/2 -right-4 -translate-y-1/2 z-10 size-8 items-center justify-center rounded-full bg-background border border-border text-muted-foreground/60 shadow-sm">
+                    <ChevronRight className="size-4" />
                   </div>
+                ) : null}
+              </motion.div>
+            );
+          })}
+        </motion.div>
 
-                  <button
-                    onClick={next}
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                    aria-label="Próximo slide"
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* CTA */}
+        {/* CTA inferior */}
         <motion.div
-          className="mt-12 flex justify-center"
+          className="mt-16 flex justify-center"
           initial={{ opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.4, delay: 0.3, ease: "easeOut" }}
+          transition={{ duration: 0.4, delay: 0.25, ease: "easeOut" }}
         >
           <Button asChild size="lg" className="h-12 px-8 text-base font-semibold group">
             <Link href="/cadastro">
-              Testar com uma vaga agora
-              <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+              Começar adaptação grátis
+              <ArrowRight className="ml-2 h-4.5 w-4.5 transition-transform group-hover:translate-x-1" />
             </Link>
           </Button>
         </motion.div>
