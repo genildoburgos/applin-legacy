@@ -194,6 +194,16 @@ export const faqQuestions: FAQItem[] = [
     answer:
       "Sim. A Applin gera currículos em português e em inglês. Se a descrição da vaga estiver em inglês, o currículo será gerado no mesmo idioma.",
   },
+  {
+    question: "Como funciona o suporte?",
+    answer:
+      "Oferecemos suporte direto via WhatsApp para ajudar com qualquer dúvida, dificuldade de acesso ou dúvidas sobre os currículos gerados.",
+  },
+  {
+    question: "Posso pedir reembolso?",
+    answer:
+      "Sim. Oferecemos garantia de 7 dias. Se o serviço não funcionar como esperado, você pode solicitar o reembolso total dos créditos não utilizados entrando em contato com nosso suporte.",
+  },
 ];
 
 export const testimonials: TestimonialItem[] = [

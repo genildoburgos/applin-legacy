@@ -40,6 +40,15 @@ const TestimonialsSection = dynamic(() => import('@/components/landing/Testimoni
   ),
 });
 
+const PricingSection = dynamic(() => import('@/components/landing/PricingSection'), {
+  ssr: false,
+  loading: () => (
+    <section className="py-24 md:py-32">
+      <div className="mx-auto h-[400px] max-w-7xl animate-pulse rounded-xl bg-muted/35 px-4 sm:px-6 lg:px-8" />
+    </section>
+  ),
+});
+
 type HeroVariant = 'A' | 'B';
 
 function readOrCreateVariant(key: string): HeroVariant {
@@ -86,6 +95,7 @@ export default function LandingPage() {
         <TestimonialsSection />
         <ModelosSection />
         <AudienceSection />
+        <PricingSection />
         <CtaBannerSection />
         <FaqSection />
         <MessageReinforcementSection />
