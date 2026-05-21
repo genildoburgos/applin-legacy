@@ -38,16 +38,34 @@ const LogoPaths = () => (
   </g>
 );
 
+const LogoBadge = () => (
+  <g>
+    <defs>
+      <linearGradient id="applinLogoBadgeGradient" x1="3" y1="3" x2="37" y2="37" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stopColor="#f2b705" />
+        <stop offset="1" stopColor="#d99a00" />
+      </linearGradient>
+    </defs>
+    <rect x="2.5" y="2.5" width="35" height="35" rx="9" fill="url(#applinLogoBadgeGradient)" />
+    <rect x="2.5" y="2.5" width="35" height="35" rx="9" fill="none" stroke="rgba(17, 38, 64, 0.18)" strokeWidth="1" />
+    <g style={{ color: '#112640' }}>
+      <g transform="translate(5.6, 5.6) scale(0.72)">
+        <LogoPaths />
+      </g>
+    </g>
+  </g>
+);
+
 export function LogoIcon({ className, style, ...props }: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
       viewBox="0 0 40 40"
       xmlns="http://www.w3.org/2000/svg"
       className={cn('size-10', className)}
-      style={{ ...style, color: 'var(--logo-mark)' }}
+      style={style}
       {...props}
     >
-      <LogoPaths />
+      <LogoBadge />
     </svg>
   );
 }
@@ -55,9 +73,9 @@ export function LogoIcon({ className, style, ...props }: React.SVGProps<SVGSVGEl
 export function Logo({ variant = 'applin', className, ...props }: LogoProps) {
   const isCurriculos = variant === 'curriculos';
 
-  // applin: icon(40) + gap(8) + text(~80) = ~128
-  // curriculos: icon(40) + gap(8) + applin(~80) + gap(4) + curriculos(~80) = ~212
-  const viewBoxWidth = isCurriculos ? 212 : 128;
+  // applin: icon(40) + gap(12) + text(~80) = ~132
+  // curriculos: icon(40) + gap(12) + applin(~80) + gap(4) + "currículos com IA" (~150) = ~266
+  const viewBoxWidth = isCurriculos ? 266 : 132;
 
   return (
     <svg
@@ -67,13 +85,13 @@ export function Logo({ variant = 'applin', className, ...props }: LogoProps) {
       {...props}
     >
       {/* Icon group */}
-      <g transform="translate(0, 0)" style={{ color: 'var(--logo-mark)' }}>
-        <LogoPaths />
+      <g transform="translate(1, 1) scale(0.95)">
+        <LogoBadge />
       </g>
-      
+
       {/* Main brand text */}
       <text
-        x="48"
+        x="52"
         y="28"
         fill="currentColor"
         fontSize="24"
@@ -82,11 +100,11 @@ export function Logo({ variant = 'applin', className, ...props }: LogoProps) {
       >
         applin
       </text>
-      
+
       {/* Optional sub-brand text */}
       {isCurriculos && (
         <text
-          x="124"
+          x="128"
           y="28"
           fill="currentColor"
           fontSize="18"
@@ -94,7 +112,7 @@ export function Logo({ variant = 'applin', className, ...props }: LogoProps) {
           style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}
           className="opacity-70"
         >
-          currículos
+          currículos com IA
         </text>
       )}
     </svg>
