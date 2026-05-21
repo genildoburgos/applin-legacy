@@ -94,7 +94,7 @@ export default function SocialProofBar() {
   return (
     <div className="relative z-10 bg-amber-400 py-10">
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-5 px-4 sm:px-6 lg:px-8">
-        <p className="text-lg font-bold text-amber-950 md:text-xl">
+        <p className="text-center text-lg font-bold text-amber-950 md:text-xl">
           Cada vaga pede um currículo específico.
         </p>
 

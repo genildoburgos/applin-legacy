@@ -280,7 +280,7 @@ export function AppHeader() {
     if (isGenerationRoute) {
       return (
         <div className="border-t border-border/40 px-3 py-2 sm:px-4">
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x">
+          <div className="flex items-center gap-2">
             <div className="inline-flex shrink-0 snap-start items-center gap-2 whitespace-nowrap rounded-full border border-border/40 bg-surface/40 px-3 py-1 text-[11px] font-semibold text-muted-foreground">
               Etapa 1/4
             </div>

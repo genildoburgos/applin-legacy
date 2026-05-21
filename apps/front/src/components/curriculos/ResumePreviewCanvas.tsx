@@ -122,7 +122,7 @@ export default function ResumePreviewCanvas({
         </Button>
       </div>
 
-      <div className="relative flex min-h-[500px] w-full items-start justify-center overflow-auto bg-slate-100/80 p-2 py-6 sm:p-3 md:p-6">
+      <div className="relative flex min-h-[500px] w-full items-start justify-center overflow-x-auto overflow-y-auto bg-slate-100/80 p-2 py-6 sm:p-3 md:p-6">
         {isPreviewLoading && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm">
             <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
@@ -145,7 +145,7 @@ export default function ResumePreviewCanvas({
           </div>
         ) : previewHtml ? (
           <div
-            className="origin-top transition-transform duration-200 ease-out"
+            className="origin-top shrink-0 transition-transform duration-200 ease-out"
             style={{
               width: `clamp(${PREVIEW_MIN_WIDTH}px, 92vw, ${PREVIEW_MAX_WIDTH}px)`,
               transform: `scale(${zoom / 100})`,
