@@ -176,7 +176,7 @@ export default function HomeLoginPage() {
                 <p className="text-sm text-muted-foreground">
                   Ainda não tem conta?{' '}
                   <Link href="/cadastro" className="font-bold text-foreground transition-colors hover:text-brand">
-                    Criar conta
+                    Criar currículo grátis
                   </Link>
                 </p>
               </div>

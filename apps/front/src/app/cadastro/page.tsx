@@ -282,7 +282,7 @@ export default function CadastroPage() {
                 <div className="text-center">
                   <p className="text-sm text-muted-foreground">
                     Já possui uma conta?{' '}
-                    <Link href="/" className="font-bold text-foreground transition-colors hover:text-brand">
+                    <Link href="/login" className="font-bold text-foreground transition-colors hover:text-brand">
                       Fazer login
                     </Link>
                   </p>
