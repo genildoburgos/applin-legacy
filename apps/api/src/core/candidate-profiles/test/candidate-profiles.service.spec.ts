@@ -1,6 +1,15 @@
 import { GetCommand, PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
-import { NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
+import { ExtractionAgentService } from '../../../infrastructure/ai/extraction-agent/extraction-agent.service';
+import {
+  ResumeParseException,
+  ResumeParserService,
+} from '../../../infrastructure/renderer/services/resume-parser.service';
 import { CandidateProfilesService } from '../candidate-profiles.service';
 
 interface CandidateProfileRecord {
@@ -45,9 +54,23 @@ describe('CandidateProfilesService', () => {
     }),
   };
 
+  const resumeParserServiceMock = {
+    parseFromBuffer: jest.fn(),
+  };
+
+  const extractionAgentServiceMock = {
+    extractFromDocumentText: jest.fn(),
+  };
+
   beforeEach(async () => {
     jest.clearAllMocks();
     profilesTable.clear();
+    resumeParserServiceMock.parseFromBuffer.mockResolvedValue('parsed document');
+    extractionAgentServiceMock.extractFromDocumentText.mockResolvedValue({
+      resumeData: { summary: 'Extracted summary', skills: [] },
+      warnings: [],
+      model: 'test-model',
+    });
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -55,6 +78,14 @@ describe('CandidateProfilesService', () => {
         {
           provide: 'DYNAMO_CLIENT',
           useValue: dynamoClientMock,
+        },
+        {
+          provide: ResumeParserService,
+          useValue: resumeParserServiceMock,
+        },
+        {
+          provide: ExtractionAgentService,
+          useValue: extractionAgentServiceMock,
         },
       ],
     }).compile();
@@ -134,5 +165,95 @@ describe('CandidateProfilesService', () => {
       }),
     );
     expect(result.updatedAt).toBeGreaterThan(20);
+  });
+
+  it('creates base profile from pdf when missing and saves extracted masterData', async () => {
+    const result = await service.extractBaseProfileFromPdf(
+      'user-new',
+      Buffer.from('pdf-bytes'),
+      'application/pdf',
+    );
+
+    expect(resumeParserServiceMock.parseFromBuffer).toHaveBeenCalledWith(
+      expect.any(Buffer),
+      'application/pdf',
+    );
+    expect(extractionAgentServiceMock.extractFromDocumentText).toHaveBeenCalledWith(
+      expect.objectContaining({
+        candidateId: result.id,
+        sourcePdfKey: '',
+        documentText: 'parsed document',
+      }),
+    );
+    expect(result.userId).toBe('user-new');
+    expect(result.masterData).toEqual(
+      expect.objectContaining({
+        summary: 'Extracted summary',
+      }),
+    );
+  });
+
+  it('blocks extraction when profile base is already configured', async () => {
+    profilesTable.set('candidate-configured', {
+      id: 'candidate-configured',
+      userId: 'user-locked',
+      createdAt: 10,
+      updatedAt: 20,
+      masterData: { summary: 'already configured' },
+    });
+
+    await expect(
+      service.extractBaseProfileFromPdf(
+        'user-locked',
+        Buffer.from('pdf-bytes'),
+        'application/pdf',
+      ),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(resumeParserServiceMock.parseFromBuffer).not.toHaveBeenCalled();
+    expect(extractionAgentServiceMock.extractFromDocumentText).not.toHaveBeenCalled();
+  });
+
+  it('rejects non-pdf uploads for base extraction', async () => {
+    await expect(
+      service.extractBaseProfileFromPdf(
+        'user-non-pdf',
+        Buffer.from('doc-bytes'),
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      ),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(resumeParserServiceMock.parseFromBuffer).not.toHaveBeenCalled();
+    expect(extractionAgentServiceMock.extractFromDocumentText).not.toHaveBeenCalled();
+  });
+
+  it('propagates parser bad request (invalid/corrupted pdf)', async () => {
+    resumeParserServiceMock.parseFromBuffer.mockRejectedValueOnce(
+      new ResumeParseException('pdf_corrupted', 'PDF corrompido ou incompleto.'),
+    );
+
+    await expect(
+      service.extractBaseProfileFromPdf(
+        'user-parser-fail',
+        Buffer.from('pdf-bytes'),
+        'application/pdf',
+      ),
+    ).rejects.toThrow('PDF corrompido ou incompleto.');
+
+    expect(extractionAgentServiceMock.extractFromDocumentText).not.toHaveBeenCalled();
+  });
+
+  it('throws internal server error when extraction agent fails', async () => {
+    extractionAgentServiceMock.extractFromDocumentText.mockRejectedValueOnce(
+      new Error('extract failed'),
+    );
+
+    await expect(
+      service.extractBaseProfileFromPdf(
+        'user-extract-fail',
+        Buffer.from('pdf-bytes'),
+        'application/pdf',
+      ),
+    ).rejects.toThrow(InternalServerErrorException);
   });
 });

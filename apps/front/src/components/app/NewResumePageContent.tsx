@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, X } from 'lucide-react';
+import { ArrowLeft, FileUp, Loader2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -32,6 +32,14 @@ import { trackEvent } from '@/lib/analytics';
 
 const GENERATION_STATES = new Set(['GENERATING', 'ANALYZING', 'RENDERING']);
 
+function hasConfiguredProfileBase(masterData: Record<string, unknown> | undefined): boolean {
+  if (!masterData || typeof masterData !== 'object' || Array.isArray(masterData)) {
+    return false;
+  }
+
+  return Object.keys(masterData).length > 0;
+}
+
 
 export function NewResumePageContent() {
   const router = useRouter();
@@ -54,9 +62,11 @@ export function NewResumePageContent() {
     profile,
     isLoading: isLoadingProfile,
     isSaving: isSavingProfile,
+    isExtractingProfileBase,
     error: profileError,
     loadProfile,
     saveProfile,
+    extractBaseProfileFromPdf,
   } = useCandidateProfile();
 
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -66,8 +76,12 @@ export function NewResumePageContent() {
   const [hideIncompleteWarning, setHideIncompleteWarning] = useState(false);
   const [dismissedProfileError, setDismissedProfileError] = useState<string | null>(null);
   const [dismissedFlowError, setDismissedFlowError] = useState<string | null>(null);
+  const uploadInputRef = useRef<HTMLInputElement | null>(null);
 
   const hasProfile = Boolean(profile?.id);
+  const hasConfiguredBase = hasConfiguredProfileBase(
+    profile?.masterData as Record<string, unknown> | undefined,
+  );
   const isGenerating = GENERATION_STATES.has(flow.fsmState);
   const profileUpdatedAtLabel = profile?.updatedAt
     ? new Date(profile.updatedAt).toLocaleString('pt-BR')
@@ -108,15 +122,15 @@ export function NewResumePageContent() {
   }, [loadProfile]);
 
   const canSubmit = useMemo(() => {
-    return Boolean(flow.jobDescription.trim()) && hasProfile;
-  }, [flow.jobDescription, hasProfile]);
+    return Boolean(flow.jobDescription.trim()) && hasConfiguredBase;
+  }, [flow.jobDescription, hasConfiguredBase]);
 
   const startFlow = async () => {
-    if (!hasProfile) {
+    if (!hasConfiguredBase) {
       const message = 'Crie seu Perfil Base antes de gerar um novo currículo.';
       flow.setError(message);
       trackEvent('generation_blocked_missing_candidate_profile', {
-        hasCandidateProfile: false,
+        hasCandidateProfile: hasProfile,
       });
       return;
     }
@@ -145,7 +159,7 @@ export function NewResumePageContent() {
       return;
     }
 
-    if (!profile?.id) {
+    if (!profile?.id || !hasConfiguredBase) {
       flow.setError('Crie seu Perfil Base antes de gerar um novo currículo.');
       return;
     }
@@ -196,6 +210,49 @@ export function NewResumePageContent() {
     });
   };
 
+  const handleExtractProfilePdf = useCallback(async (file: File | null) => {
+    if (!file) return;
+
+    if (hasConfiguredBase) {
+      flow.setError('Seu Perfil Base já foi configurado. A extração por PDF é permitida apenas na primeira configuração.');
+      return;
+    }
+
+    const looksLikePdf =
+      file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (!looksLikePdf) {
+      flow.setError('Formato de arquivo não suportado. Envie apenas PDF.');
+      return;
+    }
+
+    setProfileSuccessMessage(null);
+    flow.setError(null);
+    try {
+      const saved = await extractBaseProfileFromPdf(file);
+      useCurriculosFlowStore.setState({
+        candidateId: saved.id,
+        file: null,
+        sourceFileMeta: null,
+        sourceMode: null,
+        rawText: '',
+      });
+      setProfileSuccessMessage('Perfil Base criado com sucesso a partir do PDF.');
+      trackEvent('candidate_profile_created', {
+        source: 'new_resume_pdf_upload',
+        candidateId: saved.id,
+        hasCandidateProfile: true,
+      });
+    } catch {
+      // O erro de interface é tratado no hook useCandidateProfile.
+    }
+  }, [extractBaseProfileFromPdf, flow, hasConfiguredBase]);
+
+  const onPdfInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+    event.target.value = '';
+    void handleExtractProfilePdf(file);
+  };
+
   const handleBuyFromPaywall = useCallback((packageId: string) => {
     void startCheckout(packageId, {
       source: 'contextual_paywall_new_resume',
@@ -236,7 +293,7 @@ export function NewResumePageContent() {
             <div className="rounded-2xl border border-border/70 bg-surface/40 p-4">
               {isLoadingProfile ? (
                 <p className="text-sm text-muted-foreground">Carregando seu Perfil Base...</p>
-              ) : hasProfile ? (
+              ) : hasConfiguredBase ? (
                 <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                   <div className="space-y-1.5">
                     <p className="text-sm font-semibold text-foreground">Usaremos seu Perfil Base para esta geração.</p>
@@ -276,25 +333,53 @@ export function NewResumePageContent() {
                 <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                   <div className="space-y-1.5">
                     <p className="text-sm font-semibold text-foreground">
-                      Crie seu Perfil Base para gerar sem reenviar currículo toda vez.
+                      Envie seu currículo em PDF para criar seu Perfil Base automaticamente.
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      Depois de salvar seu Perfil Base, você volta aqui e gera apenas colando a vaga.
+                      Esta extração por PDF está disponível apenas na primeira configuração do Perfil Base.
                     </p>
                   </div>
-                  <Button
-                    variant="brand"
-                    size="sm"
-                    className="w-full sm:w-auto md:shrink-0"
-                    onClick={() => router.push('/app/account?tab=perfil-base')}
-                  >
-                    Criar Perfil Base agora
-                  </Button>
+                  <div className="flex w-full flex-col gap-2 sm:w-auto md:items-end">
+                    <input
+                      ref={uploadInputRef}
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      className="hidden"
+                      onChange={onPdfInputChange}
+                    />
+                    <Button
+                      variant="brand"
+                      size="sm"
+                      className="w-full sm:w-auto md:shrink-0"
+                      onClick={() => uploadInputRef.current?.click()}
+                      disabled={isExtractingProfileBase}
+                    >
+                      {isExtractingProfileBase ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Extraindo perfil...
+                        </>
+                      ) : (
+                        <>
+                          <FileUp className="mr-2 h-4 w-4" />
+                          Enviar PDF e criar Perfil Base
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="w-full sm:w-auto"
+                      onClick={() => router.push('/app/account?tab=perfil-base')}
+                    >
+                      Prefiro preencher manualmente
+                    </Button>
+                  </div>
                 </div>
               )}
             </div>
 
-            {hasProfile && profileIncomplete && !hideIncompleteWarning ? (
+            {hasConfiguredBase && profileIncomplete && !hideIncompleteWarning ? (
               <div className="flex items-start justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3">
                 <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
                   Seu Perfil Base parece incompleto. Recomendamos revisar antes de gerar para melhorar o resultado.
@@ -365,7 +450,7 @@ export function NewResumePageContent() {
               widthVariant="wide"
               isFlat
               profileMode
-              submitDisabled={!hasProfile || isLoadingProfile}
+              submitDisabled={!hasConfiguredBase || isLoadingProfile || isExtractingProfileBase}
             />
 
             {flow.error && dismissedFlowError !== flow.error ? (

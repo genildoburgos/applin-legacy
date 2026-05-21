@@ -157,7 +157,7 @@ export function AppHeader() {
               <Input
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
-                placeholder="Busque um curriculo gerado por vaga, empresa ou titulo..."
+                placeholder="Busque um currículo gerado por vaga, empresa ou título..."
                 className="h-9 border-border/60 bg-surface/50 pl-9 text-sm text-foreground placeholder:text-muted-foreground/60 focus:bg-surface"
               />
           </div>
@@ -256,7 +256,7 @@ export function AppHeader() {
               <Input
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
-                placeholder="Buscar curriculo gerado..."
+                placeholder="Buscar currículo gerado..."
                 className="h-9 border-border/60 bg-surface/50 pl-9 text-sm text-foreground placeholder:text-muted-foreground/60 focus:bg-surface"
               />
             </div>
