@@ -6,6 +6,7 @@ import {
   GenerateResumeDto,
   GenerateResumeFromFileDto,
   GenerateResumeFromFileResponse,
+  GenerateResumeResponse,
   ResumeAnalysis,
   ResumeData,
   ResumePreviewHtmlResponse,
@@ -23,8 +24,8 @@ export const resumesService = {
   generateResume: async (
     dto: GenerateResumeDto,
     options?: { signal?: AbortSignal },
-  ): Promise<Resume> => {
-    const { data } = await api.post<Resume>('/resumes/generate', dto, {
+  ): Promise<GenerateResumeResponse> => {
+    const { data } = await api.post<GenerateResumeResponse>('/resumes/generate', dto, {
       signal: options?.signal,
     });
     return data;

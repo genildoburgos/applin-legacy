@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Files, PlusCircle } from 'lucide-react';
+import { PlusCircle } from 'lucide-react';
 import Link from 'next/link';
 
 interface EmptyStateProps {
@@ -15,9 +15,9 @@ export function EmptyState({ onCreateNew }: EmptyStateProps) {
         <PlusCircle size={32} />
       </div>
 
-      <h2 className="mb-3 text-2xl font-bold tracking-tight sm:text-3xl">Voce ainda nao tem curriculos otimizados</h2>
+      <h2 className="mb-3 text-2xl font-bold tracking-tight sm:text-3xl">Você ainda não tem currículos otimizados</h2>
       <p className="mb-8 max-w-md text-base leading-relaxed text-muted-foreground sm:mb-10">
-        Crie seu primeiro curriculo adaptado para uma vaga usando IA em segundos e aumente suas chances de ser chamado para entrevistas.
+        Crie seu primeiro currículo adaptado para uma vaga usando IA em segundos e aumente suas chances de ser chamado para entrevistas.
       </p>
 
       <div className="flex w-full max-w-md flex-col gap-4">
@@ -29,7 +29,7 @@ export function EmptyState({ onCreateNew }: EmptyStateProps) {
             onClick={onCreateNew}
           >
             <PlusCircle className="mr-2 h-5 w-5" />
-            Criar meu primeiro curriculo
+            Criar meu primeiro currículo
           </Button>
         ) : (
           <Button
@@ -40,7 +40,7 @@ export function EmptyState({ onCreateNew }: EmptyStateProps) {
           >
             <Link href="/app/resumes?compose=1">
               <PlusCircle className="mr-2 h-5 w-5" />
-              Criar meu primeiro curriculo
+              Criar meu primeiro currículo
             </Link>
           </Button>
         )}

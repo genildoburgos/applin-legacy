@@ -18,14 +18,20 @@ import SkillsTab from './edit-tabs/SkillsTab';
 import ProjectsTab from './edit-tabs/ProjectsTab';
 import LanguagesTab from './edit-tabs/LanguagesTab';
 import CertificationsTab from './edit-tabs/CertificationsTab';
-import { User, FileText, Briefcase, GraduationCap, Code, FolderGit2, Languages, Award, Save, X, type LucideIcon } from 'lucide-react';
+import { User, FileText, Briefcase, GraduationCap, Code, FolderGit2, Languages, Award, type LucideIcon } from 'lucide-react';
 import ResumeEditorTabs from './ResumeEditorTabs';
 
 interface EditResumeModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialData: Record<string, unknown>;
-  onSave: (data: Record<string, unknown>) => void;
+  onSave: (data: Record<string, unknown>) => Promise<void> | void;
+  isSaving?: boolean;
+  title?: string;
+  footerHint?: string;
+  cancelLabel?: string;
+  saveLabel?: string;
+  confirmDiscardMessage?: string;
 }
 
 type TabType = 'personal' | 'summary' | 'experience' | 'education' | 'skills' | 'projects' | 'languages' | 'certifications';
@@ -46,6 +52,12 @@ export default function EditResumeModal({
   onClose,
   initialData,
   onSave,
+  isSaving = false,
+  title = 'Editor de Curriculo',
+  footerHint = 'Suas alteracoes serao refletidas no preview ao salvar.',
+  cancelLabel = 'Cancelar',
+  saveLabel = 'Salvar e Fechar',
+  confirmDiscardMessage = 'Deseja sair do editor sem salvar as alteracoes?',
 }: EditResumeModalProps) {
   const [formData, setFormData] = useState<ResumeFormData>(initialData as unknown as ResumeFormData);
   const [activeTab, setActiveTab] = useState<TabType>('personal');
@@ -66,13 +78,13 @@ export default function EditResumeModal({
     setFormData((prev) => ({ ...prev, ...updates }));
   };
 
-  const handleSave = () => {
-    onSave(formData as unknown as Record<string, unknown>);
+  const handleSave = async () => {
+    await onSave(formData as unknown as Record<string, unknown>);
     onClose();
   };
 
   const handleDismissAttempt = () => {
-    const confirmed = window.confirm('Deseja sair do editor sem salvar as alteracoes?');
+    const confirmed = window.confirm(confirmDiscardMessage);
     if (confirmed) {
       onClose();
     }
@@ -104,7 +116,6 @@ export default function EditResumeModal({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleDismissAttempt()}>
       <DialogContent
-        showCloseButton={false}
         className="flex h-[90vh] w-[95vw] max-h-[90vh] flex-col overflow-hidden border-border bg-background p-0 sm:max-w-[95vw] md:max-w-[1200px]"
         onInteractOutside={(event) => {
           event.preventDefault();
@@ -115,27 +126,15 @@ export default function EditResumeModal({
           handleDismissAttempt();
         }}
       >
-        <DialogHeader className="border-b border-border bg-muted/20 px-6 py-5">
-          <div className="flex items-center justify-between gap-4">
-            <DialogTitle className="text-xl font-bold uppercase tracking-tight flex items-center gap-2">
-              <div className="h-8 w-1 bg-brand rounded-full" />
-              Editor de Curriculo
-            </DialogTitle>
-            <div className="flex items-center gap-2">
-              <Button variant="outline" size="sm" onClick={onClose} className="flex items-center gap-2">
-                <X className="h-4 w-4" />
-                Cancelar
-              </Button>
-              <Button size="sm" onClick={handleSave} className="bg-brand text-brand-foreground hover:opacity-90 flex items-center gap-2">
-                <Save className="h-4 w-4" />
-                Salvar e Fechar
-              </Button>
-            </div>
-          </div>
+        <DialogHeader className="border-b border-border bg-background px-6 py-5">
+          <DialogTitle className="text-xl font-bold uppercase tracking-tight flex items-center gap-2">
+            <div className="h-8 w-1 bg-brand rounded-full" />
+            {title}
+          </DialogTitle>
         </DialogHeader>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="border-b border-border/70 bg-muted/10 px-4 py-3 dark:bg-muted/20">
+          <div className="border-b border-border/70 bg-background px-4 py-3">
             <ResumeEditorTabs
               sections={TABS}
               activeSection={activeTab}
@@ -150,16 +149,16 @@ export default function EditResumeModal({
           </div>
         </div>
 
-        <DialogFooter className="mx-0 mb-0 mt-auto flex items-center justify-end gap-3 rounded-none border-t border-border bg-muted/20 px-6 py-3 sm:flex-row">
+        <DialogFooter className="mx-0 mb-0 mt-auto flex items-center justify-end gap-3 rounded-none border-t border-border bg-background px-6 py-3 sm:flex-row">
           <p className="text-xs text-muted-foreground sm:mr-auto text-left">
-            Suas alteracoes serao refletidas no preview ao salvar.
+            {footerHint}
           </p>
           <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
-            <Button variant="ghost" size="sm" onClick={onClose} className="w-full sm:w-auto">
-              Cancelar
+            <Button variant="ghost" size="sm" onClick={onClose} className="w-full sm:w-auto" disabled={isSaving}>
+              {cancelLabel}
             </Button>
-            <Button variant="brand" size="sm" onClick={handleSave} className="w-full sm:w-auto">
-              Confirmar Edicao
+            <Button variant="brand" size="sm" onClick={() => void handleSave()} className="w-full sm:w-auto" disabled={isSaving}>
+              {isSaving ? 'Salvando...' : saveLabel}
             </Button>
           </div>
         </DialogFooter>

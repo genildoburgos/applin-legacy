@@ -117,13 +117,13 @@ export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) 
       </div>
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent className="max-w-sm border-border bg-elevated p-6 shadow-2xl">
+        <DialogContent className="max-w-md border-border bg-elevated p-6 shadow-2xl">
           <DialogHeader className="space-y-3">
             <DialogTitle className="text-lg font-semibold tracking-tight">
-              Gerar versão otimizada?
+              Gerar Relatório de Aderência e Currículo Final?
             </DialogTitle>
             <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
-              Esta ação consome <strong>1 crédito</strong>. Nossa IA adaptará seu conteúdo especificamente para os requisitos desta vaga.
+              ✨ <strong>Seu primeiro mapeamento completo é por nossa conta.</strong> Nossa IA adaptará seu conteúdo especificamente para os requisitos desta vaga.
             </DialogDescription>
           </DialogHeader>
           
@@ -136,8 +136,8 @@ export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) 
             <Button variant="ghost" onClick={() => setConfirmOpen(false)} className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
               Voltar
             </Button>
-            <Button variant="brand" onClick={confirmAndStartFlow} className="h-10 rounded-md px-6 text-xs font-bold uppercase tracking-widest shadow-lg shadow-brand/10">
-              Confirmar
+            <Button variant="brand" onClick={confirmAndStartFlow} className="h-10 rounded-md px-6 text-xs font-bold uppercase tracking-wider shadow-lg shadow-brand/10">
+              Desbloquear Análise
             </Button>
           </DialogFooter>
         </DialogContent>

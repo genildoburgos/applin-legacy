@@ -51,6 +51,7 @@ export default function Footer() {
                         <ul className="space-y-3.5 text-sm">
                             <li><Link href="/termos" className="transition-colors duration-300 hover:text-primary">Termos de Uso</Link></li>
                             <li><Link href="/privacidade" className="transition-colors duration-300 hover:text-primary">Política de Privacidade</Link></li>
+                            <li><Link href="/reembolso" className="transition-colors duration-300 hover:text-primary">Política de Reembolso</Link></li>
                         </ul>
                     </div>
                 </div>

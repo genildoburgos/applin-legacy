@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/Logo";
 import { useTheme } from '@/components/providers/ThemeProvider';
@@ -10,13 +10,10 @@ import { THEME_PRESET } from '@/lib/theme';
 
 export default function RootHeader() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-    const { theme, setTheme } = useTheme();
-    const isDark = theme === THEME_PRESET.OBSIDIAN;
-    const ThemeIcon = isDark ? Moon : Sun;
-
-    const toggleTheme = () => {
-        setTheme(isDark ? THEME_PRESET.LIGHT : THEME_PRESET.OBSIDIAN);
-    };
+    const { setTheme } = useTheme();
+    useEffect(() => {
+        setTheme(THEME_PRESET.LIGHT);
+    }, [setTheme]);
 
     useEffect(() => {
         if (mobileMenuOpen) {
@@ -28,46 +25,29 @@ export default function RootHeader() {
 
     return (
         <>
-            <header className="w-full bg-background">
+            <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                 <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-                    <Link href="/" className="group flex items-center gap-2" aria-label="Página inicial Applin">
-                        <Logo variant="curriculos" className="h-10 w-48 text-foreground transition-opacity group-hover:opacity-90" />
-                    </Link>
-
-                    <nav className="hidden items-center gap-8 md:flex" aria-label="Navegação principal">
-                        <Link
-                            href="/modelos"
-                            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground"
-                        >
-                            Modelos
+                    <div className="flex items-center gap-8">
+                        <Link href="/" className="group flex items-center gap-2" aria-label="Página inicial Applin">
+                            <Logo variant="curriculos" className="h-11 w-52 text-foreground transition-opacity group-hover:opacity-90" />
                         </Link>
 
-                        <Link
-                            href="/precos"
-                            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground"
-                        >
-                            Preços
+                        <nav className="hidden items-center gap-6 md:flex" aria-label="Navegação de links">
+                            <Link href="/modelos" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground">
+                                Modelos
+                            </Link>
+                            <Link href="/precos" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground">
+                                Preços
+                            </Link>
+                        </nav>
+                    </div>
+
+                    <nav className="hidden items-center gap-6 md:flex" aria-label="Ações da conta">
+                        <Link href="/login" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground">
+                            Login
                         </Link>
-
-                        <button
-                            type="button"
-                            onClick={toggleTheme}
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border/70 bg-surface/70 text-muted-foreground transition-colors hover:bg-surface-hover/55 hover:text-foreground"
-                            aria-label={isDark ? "Ativar tema claro" : "Ativar tema escuro"}
-                            title={isDark ? "Tema claro" : "Tema escuro"}
-                        >
-                            <ThemeIcon className="h-4 w-4" />
-                        </button>
-
-                        <Link
-                            href="/login"
-                            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground"
-                        >
-                            Entrar
-                        </Link>
-
-                        <Button asChild variant="brand" className="ml-2 h-10 rounded-xl px-5 font-semibold">
-                            <Link href="/cadastro">Criar conta</Link>
+                        <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
+                            <Link href="/cadastro">Criar currículo grátis</Link>
                         </Button>
                     </nav>
 
@@ -108,25 +88,16 @@ export default function RootHeader() {
                         Preços
                     </Link>
 
-                    <button
-                        type="button"
-                        onClick={toggleTheme}
-                        className="inline-flex items-center gap-2 border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                        <ThemeIcon className="h-4 w-4" />
-                        {isDark ? 'Tema claro' : 'Tema escuro'}
-                    </button>
-
-                    <Link
+                  <Link
                         href="/login"
                         className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
                         onClick={() => setMobileMenuOpen(false)}
                     >
-                        Entrar
+                        Login
                     </Link>
 
                     <Button asChild variant="brand" className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                        <Link href="/cadastro">Criar conta</Link>
+                        <Link href="/cadastro">Criar currículo grátis</Link>
                     </Button>
                 </div>
             </div>

@@ -31,6 +31,8 @@ interface GuidedHeroFormProps {
   onSubmit: () => void;
   isFlat?: boolean;
   widthVariant?: 'default' | 'wide';
+  profileMode?: boolean;
+  submitDisabled?: boolean;
 }
 
 export default function GuidedHeroForm({
@@ -50,6 +52,8 @@ export default function GuidedHeroForm({
   onSubmit,
   isFlat = false,
   widthVariant = 'default',
+  profileMode = false,
+  submitDisabled = false,
 }: GuidedHeroFormProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
@@ -62,7 +66,11 @@ export default function GuidedHeroForm({
 
   const rawTextLength = rawText.trim().length;
   const isRawTextShort = false;
-  const isStep2Complete = sourceMode === 'rawText' ? rawTextLength > 0 : !!fileName;
+  const isStep2Complete = profileMode
+    ? true
+    : sourceMode === 'rawText'
+      ? rawTextLength > 0
+      : !!fileName;
 
   const canSubmit = isStep1Complete && isStep2Complete;
 
@@ -142,84 +150,85 @@ export default function GuidedHeroForm({
           )}
         </div>
 
-        {/* Step 2: Source Content */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Seu currículo base
-            </label>
-            <div className="flex gap-1 rounded-md border border-border p-0.5">
-              {(['file', 'rawText'] as const).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => onSourceModeChange?.(mode)}
-                  className={cn(
-                    "rounded px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition-all",
-                    (sourceMode === mode || (!sourceMode && mode === 'file'))
-                      ? "bg-brand/10 text-brand"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {mode === 'file' ? 'Arquivo' : 'Texto'}
-                </button>
-              ))}
+        {!profileMode ? (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Seu currículo base
+              </label>
+              <div className="flex gap-1 rounded-md border border-border p-0.5">
+                {(['file', 'rawText'] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => onSourceModeChange?.(mode)}
+                    className={cn(
+                      "rounded px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition-all",
+                      (sourceMode === mode || (!sourceMode && mode === 'file'))
+                        ? "bg-brand/10 text-brand"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                  >
+                    {mode === 'file' ? 'Arquivo' : 'Texto'}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
 
-          <AnimatePresence mode="wait">
-            {sourceMode === 'rawText' ? (
-              <motion.div key="cv-text" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                <Textarea
-                  value={rawText}
-                  onChange={(e) => onRawTextChange(e.target.value)}
-                  placeholder="Cole o texto do seu currículo atual..."
+            <AnimatePresence mode="wait">
+              {sourceMode === 'rawText' ? (
+                <motion.div key="cv-text" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                  <Textarea
+                    value={rawText}
+                    onChange={(e) => onRawTextChange(e.target.value)}
+                    placeholder="Cole o texto do seu currículo atual..."
+                    className={cn(
+                      "h-48 min-h-48 max-h-80 w-full resize-none border-border bg-white/[0.03] p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/50 focus:border-brand/40 focus:bg-white/[0.05]",
+                      isRawTextShort && "border-red-500/50"
+                    )}
+                  />
+                </motion.div>
+              ) : (
+                <motion.label
+                  key="cv-file"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
                   className={cn(
-                    "h-48 min-h-48 max-h-80 w-full resize-none border-border bg-white/[0.03] p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/50 focus:border-brand/40 focus:bg-white/[0.05]",
-                    isRawTextShort && "border-red-500/50"
+                    "flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-border bg-white/[0.03] transition-all hover:border-muted-foreground/40 hover:bg-white/[0.05]",
+                    isDragging && "border-brand bg-brand/5",
+                    fileName && "border-emerald-500/30 bg-emerald-500/[0.03]"
                   )}
-                />
-              </motion.div>
-            ) : (
-              <motion.label
-                key="cv-file"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className={cn(
-                  "flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-border bg-white/[0.03] transition-all hover:border-muted-foreground/40 hover:bg-white/[0.05]",
-                  isDragging && "border-brand bg-brand/5",
-                  fileName && "border-emerald-500/30 bg-emerald-500/[0.03]"
-                )}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDragging(true);
-                }}
-                onDragLeave={() => setIsDragging(false)}
-                onDrop={handleDrop}
-              >
-                <input type="file" accept=".pdf,.doc,.docx" onChange={handleFileInput} className="hidden" />
-                <div className="flex flex-col items-center gap-2.5 p-6 text-center">
-                  {fileName ? (
-                    <>
-                      <FileText className="text-brand" size={22} />
-                      <span className="max-w-[260px] truncate text-sm font-medium text-foreground">{fileName}</span>
-                      <span className="text-[11px] font-semibold uppercase tracking-wide text-emerald-400">Pronto</span>
-                    </>
-                  ) : (
-                    <>
-                      <FileUp className="text-muted-foreground/50" size={22} />
-                      <div className="space-y-0.5">
-                        <p className="text-sm text-muted-foreground">Arraste ou clique para adicionar</p>
-                        <p className="text-[11px] text-muted-foreground/60">PDF ou DOCX</p>
-                      </div>
-                    </>
-                  )}
-                </div>
-              </motion.label>
-            )}
-          </AnimatePresence>
-        </div>
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={handleDrop}
+                >
+                  <input type="file" accept=".pdf,.doc,.docx" onChange={handleFileInput} className="hidden" />
+                  <div className="flex flex-col items-center gap-2.5 p-6 text-center">
+                    {fileName ? (
+                      <>
+                        <FileText className="text-brand" size={22} />
+                        <span className="max-w-[260px] truncate text-sm font-medium text-foreground">{fileName}</span>
+                        <span className="text-[11px] font-semibold uppercase tracking-wide text-emerald-400">Pronto</span>
+                      </>
+                    ) : (
+                      <>
+                        <FileUp className="text-muted-foreground/50" size={22} />
+                        <div className="space-y-0.5">
+                          <p className="text-sm text-muted-foreground">Arraste ou clique para adicionar</p>
+                          <p className="text-[11px] text-muted-foreground/60">PDF ou DOCX</p>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </motion.label>
+              )}
+            </AnimatePresence>
+          </div>
+        ) : null}
 
         {/* Step 3 & 4: Language + Template (two columns) */}
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -281,7 +290,7 @@ export default function GuidedHeroForm({
         <div className="pt-4">
           <Button
             onClick={onSubmit}
-            disabled={!canSubmit || isSubmitting}
+            disabled={!canSubmit || isSubmitting || submitDisabled}
             className="h-12 w-full rounded-xl text-xs font-bold uppercase tracking-[0.2em] transition-all disabled:opacity-50"
             variant="brand"
           >
@@ -291,7 +300,7 @@ export default function GuidedHeroForm({
                 <span>Processando</span>
               </div>
             ) : (
-              <span>Gerar currículo otimizado</span>
+              <span>Desbloquear Minha Análise Grátis</span>
             )}
           </Button>
         </div>
@@ -299,5 +308,3 @@ export default function GuidedHeroForm({
     </div>
   );
 }
-
-

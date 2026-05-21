@@ -40,6 +40,7 @@ import { ResumeEntity, ResumePlan } from './entities/resume.entity';
 import { ResumeAnalysisEntity } from './entities/resume-analysis.entity';
 import { AnalysisService } from './analysis.service';
 import { RESUME_PARSE_USER_ACTIONABLE_MESSAGE } from './resume-validation.constants';
+import { OperationalEventsService } from '../../common/operational-events/operational-events.service';
 
 interface CreateResumeInput extends CreateResumeDto {
   candidateId: string;
@@ -78,6 +79,8 @@ export class ResumesService {
     private readonly extractionAgent: ExtractionAgentService,
     private readonly analysisAgent: AnalysisAgentService,
     private readonly analysisService: AnalysisService,
+    @Optional()
+    private readonly operationalEventsService?: OperationalEventsService,
     @Optional() private readonly s3Service?: S3Service,
   ) { }
 
@@ -179,6 +182,13 @@ export class ResumesService {
     // TODO(post-MVP): reativar gerar_melhoria/gerar_ats_score com policy por plano.
     const enforcedResumePlan: ResumePlan = 'PREMIUM';
 
+    this.emitOperationalEvent({
+      event: 'RESUME_GENERATION_STARTED',
+      level: 'info',
+      message: 'Resume generation started',
+      requestId,
+    });
+
     const resumeData = normalizeAtsResumeData(
       resumeDataRaw as Record<string, unknown>,
       { preferredLang: enforcedLanguage },
@@ -262,6 +272,7 @@ export class ResumesService {
       try {
         const analysisResult = await this.analysisAgent.analyzeAlignment({
           jobDescription: normalizedJobDescription,
+          baseResumeData: resumeDataRaw as Record<string, unknown>,
           resumeData: optimized.resumeData as unknown as Record<string, unknown>,
           targetLanguage: enforcedLanguage,
           candidateId: profile.id,
@@ -272,6 +283,7 @@ export class ResumesService {
           resumeId: resume.id,
           candidateId: profile.id,
           alignmentScore: analysisResult.alignmentScore,
+          improvements: analysisResult.improvements,
           strengths: analysisResult.strengths,
           attentionPoints: analysisResult.attentionPoints,
           recommendations: analysisResult.recommendations,
@@ -291,6 +303,13 @@ export class ResumesService {
           }),
         );
       } catch (analysisError) {
+        this.emitOperationalEvent({
+          event: 'ANALYSIS_GENERATION_FAILED',
+          level: 'error',
+          message: 'Analysis generation failed',
+          requestId,
+          critical: true,
+        });
         this.logger.error(JSON.stringify({
           event: 'ANALYSIS_GENERATION_FAILED',
           resumeId: resume.id,
@@ -298,6 +317,13 @@ export class ResumesService {
           reason: analysisError instanceof Error ? analysisError.message : 'unknown',
         }));
       }
+
+      this.emitOperationalEvent({
+        event: 'RESUME_GENERATION_SUCCEEDED',
+        level: 'info',
+        message: 'Resume generation succeeded',
+        requestId,
+      });
 
       return {
         candidateId: profile.id,
@@ -316,6 +342,13 @@ export class ResumesService {
           resumeId,
         });
       } catch (refundError: unknown) {
+        this.emitOperationalEvent({
+          event: 'CREDIT_REFUND_FAILED',
+          level: 'error',
+          message: 'Credit refund failed after resume generation error',
+          requestId,
+          critical: true,
+        });
         this.logger.error(
           JSON.stringify({
             event: 'CREDIT_REFUND_FAILED',
@@ -592,6 +625,13 @@ export class ResumesService {
       throw new NotFoundException('Não foi possível criar perfil do candidato.');
     }
 
+
+    this.emitOperationalEvent({
+      event: 'RESUME_GENERATION_STARTED',
+      level: 'info',
+      message: 'Resume generation started',
+      requestId,
+    });
     await this.usersService.consumeCreditAtomic(authUserId, {
       requestId,
       candidateId: profile.id,
@@ -614,6 +654,13 @@ export class ResumesService {
       } catch (error) {
         const msg = error instanceof Error ? error.message : 'Erro ao processar documento';
         const parseFailureType = this.resolveParseFailureType(error);
+        this.emitOperationalEvent({
+          event: 'arquivo_curriculo_parse_falhou',
+          level: 'error',
+          message: `Resume parse failed: ${msg}`,
+          requestId,
+          critical: true,
+        });
         this.logger.error(
           JSON.stringify({
             event: 'arquivo_curriculo_parse_falhou',
@@ -679,6 +726,13 @@ export class ResumesService {
         );
       } catch (error) {
         const msg = error instanceof Error ? error.message : 'Erro na extração IA';
+        this.emitOperationalEvent({
+          event: 'arquivo_curriculo_parse_falhou',
+          level: 'error',
+          message: `AI extraction failed after parse: ${msg}`,
+          requestId,
+          critical: true,
+        });
         this.logger.error(
           JSON.stringify({
             event: 'arquivo_curriculo_parse_falhou',
@@ -789,6 +843,7 @@ export class ResumesService {
       try {
         const analysisResult = await this.analysisAgent.analyzeAlignment({
           jobDescription: jobDescription.trim(),
+          baseResumeData: resumeData as Record<string, unknown>,
           resumeData: optimized.resumeData as unknown as Record<string, unknown>,
           targetLanguage: enforcedLanguage,
           candidateId: profile.id,
@@ -799,6 +854,7 @@ export class ResumesService {
           resumeId: resume.id,
           candidateId: profile.id,
           alignmentScore: analysisResult.alignmentScore,
+          improvements: analysisResult.improvements,
           strengths: analysisResult.strengths,
           attentionPoints: analysisResult.attentionPoints,
           recommendations: analysisResult.recommendations,
@@ -818,6 +874,13 @@ export class ResumesService {
           }),
         );
       } catch (analysisError) {
+        this.emitOperationalEvent({
+          event: 'ANALYSIS_GENERATION_FAILED',
+          level: 'error',
+          message: 'Analysis generation failed',
+          requestId,
+          critical: true,
+        });
         this.logger.error(JSON.stringify({
           event: 'ANALYSIS_GENERATION_FAILED',
           resumeId: resume.id,
@@ -825,6 +888,13 @@ export class ResumesService {
           reason: analysisError instanceof Error ? analysisError.message : 'unknown',
         }));
       }
+
+      this.emitOperationalEvent({
+        event: 'RESUME_GENERATION_SUCCEEDED',
+        level: 'info',
+        message: 'Resume generation succeeded',
+        requestId,
+      });
 
       return {
         candidateId: profile.id,
@@ -840,6 +910,13 @@ export class ResumesService {
           resumeId,
         });
       } catch (refundError: unknown) {
+        this.emitOperationalEvent({
+          event: 'CREDIT_REFUND_FAILED_IN_FILE_GENERATION',
+          level: 'error',
+          message: 'Credit refund failed after file generation error',
+          requestId,
+          critical: true,
+        });
         this.logger.error(
           JSON.stringify({
             event: 'CREDIT_REFUND_FAILED_IN_FILE_GENERATION',
@@ -1162,5 +1239,17 @@ export class ResumesService {
 
     return texts;
   }
+
+  private emitOperationalEvent(input: {
+    event: string;
+    level: 'info' | 'warn' | 'error';
+    message: string;
+    requestId?: string;
+    statusCode?: number;
+    critical?: boolean;
+  }): void {
+    this.operationalEventsService?.emit(input);
+  }
 }
+
 

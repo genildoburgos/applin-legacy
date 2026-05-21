@@ -1,26 +1,28 @@
 "use client";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
 
 interface HeroSectionProps {
   variant: "A" | "B";
-  flowVariant: "A" | "B";
+  landingVersion: string;
 }
 
-export default function HeroSection({ variant, flowVariant }: HeroSectionProps) {
+export default function HeroSection({ variant, landingVersion }: HeroSectionProps) {
+  const shouldReduceMotion = useReducedMotion();
+
   const handlePrimaryCtaClick = () => {
     trackEvent("clicou_cta_gratis", {
       source: "landing_hero",
       heroVariant: variant,
-      flowVariant,
+      landingVersion,
     });
   };
 
   return (
-    <section className="relative overflow-hidden pb-8 pt-2 md:pb-10 md:pt-4">
+    <section className="relative overflow-hidden pb-8 pt-6 md:pb-10 md:pt-4">
       {/* Background sutil */}
       <div className="pointer-events-none absolute inset-0 hero-grid opacity-[0.04]" />
 
@@ -37,17 +39,17 @@ export default function HeroSection({ variant, flowVariant }: HeroSectionProps) 
                 Não envie o mesmo currículo para todas as vagas.
               </h1>
               <p className="mb-6 max-w-md text-base leading-relaxed text-foreground/70 sm:text-lg lg:max-w-lg">
-                Cada vaga pede algo diferente. A Applin usa inteligência artificial (IA) para adaptar seu currículo à descrição da vaga, destacar o que mais importa e cria uma versão mais alinhada para o robô do rh e recrutadores.
+                Cada vaga pede algo diferente. A Applin analisa os requisitos da vaga, adapta seu currículo às palavras-chave e entrega uma análise completa de compatibilidade (ATS Score).
               </p>
 
               <div className="flex flex-col items-center gap-3 sm:flex-row lg:justify-start sm:justify-center">
                 <Button
                   asChild
                   size="lg"
-                  className="h-12 px-6 text-sm font-semibold hover:brightness-90 transition-all"
+                  className="h-10 px-4 text-xs sm:h-12 sm:px-6 sm:text-sm font-semibold hover:brightness-90 transition-all"
                 >
                   <Link href="/cadastro" onClick={handlePrimaryCtaClick}>
-                    Adaptar meu currículo antes de aplicar
+                    Ver meu Score ATS grátis
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>
                 </Button>
@@ -60,16 +62,8 @@ export default function HeroSection({ variant, flowVariant }: HeroSectionProps) 
                 </Link>
               </div>
 
-              <div className="mt-4 flex items-center justify-center gap-2 lg:justify-start">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground">
-                  <span className="inline-block h-2 w-2 rounded-full bg-primary animate-pulse" />
-                  1970+ currículos adaptados para vagas específicas
-                </span>
-              </div>
-
               <p className="mt-4 text-sm text-muted-foreground">
-                Primeiro currículo grátis. Cole a vaga, envie seu currículo e receba
-                uma versão adaptada em minutos.
+                Primeiro currículo + análise completa grátis. Cole a vaga, envie seu currículo e receba a versão ideal em minutos.
               </p>
             </motion.div>
           </div>
@@ -79,29 +73,31 @@ export default function HeroSection({ variant, flowVariant }: HeroSectionProps) 
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.9, ease: "easeOut" }}
-            className="relative w-full aspect-4/5 md:aspect-square lg:aspect-4/5 flex items-start justify-center pt-1"
+            className="relative w-full aspect-[4/5] md:aspect-square lg:aspect-[4/5] flex items-start justify-center pt-1"
           >
             {/* Aura */}
             <motion.div
-              animate={{
-                rotate: 360,
-                scale: [1, 1.05, 1],
-              }}
-              transition={{
-                rotate: { duration: 20, repeat: Infinity, ease: "linear" },
-                scale: { duration: 8, repeat: Infinity, ease: "easeInOut" },
-              }}
+              animate={
+                shouldReduceMotion
+                  ? undefined
+                  : { scale: [1, 1.04, 1], opacity: [0.65, 0.85, 0.65] }
+              }
+              transition={
+                shouldReduceMotion
+                  ? undefined
+                  : { duration: 10, repeat: Infinity, ease: "easeInOut" }
+              }
               className="absolute inset-0 w-[82%] h-[82%] m-auto bg-linear-to-tr from-[#EAB308]/25 to-transparent blur-[80px] rounded-full pointer-events-none"
             />
 
             {/* Currículo HTML */}
             <motion.div
-              animate={{ y: [-10, 10, -10] }}
-              transition={{
-                duration: 6,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
+              animate={shouldReduceMotion ? undefined : { y: [-8, 8, -8] }}
+              transition={
+                shouldReduceMotion
+                  ? undefined
+                  : { duration: 8, repeat: Infinity, ease: "easeInOut" }
+              }
               className="relative z-10 w-[80%] max-w-[380px] aspect-[1/1.414] overflow-hidden rounded-sm border border-slate-300 dark:border-slate-600 bg-white shadow-[0_20px_40px_-12px_rgba(0,0,0,0.4)] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)]"
             >
               <div className="h-full w-full bg-white px-8 py-7 text-slate-900 font-serif">
@@ -217,16 +213,7 @@ export default function HeroSection({ variant, flowVariant }: HeroSectionProps) 
             </motion.div>
 
             {/* Card persuasivo */}
-            <motion.div
-              animate={{ y: [8, -8, 8] }}
-              transition={{
-                duration: 5,
-                repeat: Infinity,
-                ease: "easeInOut",
-                delay: 1,
-              }}
-              className="absolute top-20 right-[-24px] z-20 w-[210px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3.5 py-3 text-slate-900 dark:text-slate-100 shadow-2xl backdrop-blur-md"
-            >
+            <div className="hidden sm:block absolute top-16 right-[-12px] lg:right-[-24px] z-20 w-[180px] sm:w-[210px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3.5 py-3 text-slate-900 dark:text-slate-100 shadow-2xl backdrop-blur-md">
               <div className="mb-2 flex items-start gap-2">
                 <div className="mt-1 h-2 w-2 rounded-full bg-emerald-500" />
                 <div>
@@ -254,26 +241,16 @@ export default function HeroSection({ variant, flowVariant }: HeroSectionProps) 
                   </div>
                 ))}
               </div>
-            </motion.div>
+            </div>
 
             {/* Badge de compatibilidade */}
-            <motion.div
-              animate={{ y: [-6, 6, -6] }}
-              transition={{
-                duration: 7,
-                repeat: Infinity,
-                ease: "easeInOut",
-                delay: 0.5,
-              }}
-              className="absolute bottom-75 left-6 md:left-4 z-20 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md"
-            >
-              <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+            <div className="absolute bottom-75 left-6 md:left-4 z-20 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md">              <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                 Compatibilidade com a vaga
               </p>
               <p className="text-lg font-bold text-emerald-600 leading-none mt-0.5">
                 84%
               </p>
-            </motion.div>
+            </div>
           </motion.div>
         </div>
       </div>

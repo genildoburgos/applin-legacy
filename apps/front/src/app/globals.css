@@ -69,13 +69,13 @@
 }
 
 :root {
-  --background: #f4f8f9;
-  --foreground: #0e2038;
+  --background: #fdf9ef;
+  --foreground: #112640;
   --surface: #ffffff;
-  --elevated: #edf4f6;
-  --surface-hover: #e5eef2;
-  --text-primary: #10233f;
-  --text-secondary: #5c7087;
+  --elevated: #fff6e6;
+  --surface-hover: #f9efd9;
+  --text-primary: #112640;
+  --text-secondary: #51657e;
   --card: var(--surface);
   --card-foreground: var(--text-primary);
   --popover: var(--surface);
@@ -84,10 +84,10 @@
   --primary-foreground: #111827;
   --brand: var(--primary);
   --brand-foreground: var(--primary-foreground);
-  --secondary: #dceef1;
+  --secondary: #f3ebd7;
   --secondary-foreground: var(--text-primary);
-  --muted: #edf5f7;
-  --muted-foreground: #6f8297;
+  --muted: #f8f1df;
+  --muted-foreground: #5f728a;
   --accent: #b77900;
   --accent-cyan: #0f9ea6;
   --accent-foreground: #111827;
@@ -98,8 +98,8 @@
   --warning-bg: #fef3c7;
   --info: #0f9ea6;
   --info-bg: #dceef1;
-  --border: rgba(16, 53, 77, 0.08);
-  --input: rgba(15, 112, 136, 0.16);
+  --border: rgba(29, 53, 84, 0.16);
+  --input: rgba(141, 110, 38, 0.25);
   --ring: #d99a00;
   --gradient-brand: linear-gradient(135deg, #f2b705, #d99a00);
   --gradient-surface: linear-gradient(150deg, rgba(242, 183, 5, 0.1), rgba(217, 154, 0, 0.05));
@@ -117,9 +117,9 @@
   --duration-fast: 150ms;
   --duration-base: 180ms;
   --duration-slow: 200ms;
-  --bg-glow-1: rgba(242, 183, 5, 0.13);
-  --bg-glow-2: rgba(217, 154, 0, 0.09);
-  --bg-glow-3: rgba(15, 158, 166, 0.06);
+  --bg-glow-1: rgba(242, 183, 5, 0.17);
+  --bg-glow-2: rgba(217, 154, 0, 0.12);
+  --bg-glow-3: rgba(15, 158, 166, 0.05);
   --download-chip-bg: #fff7d6;
   --download-chip-fg: #8f6100;
   --download-chip-border: rgba(217, 154, 0, 0.2);
@@ -150,14 +150,14 @@
 
 [data-theme="obsidian"],
 .dark {
-  --background: #031126;
+  --background: #071427;
   --foreground: #ebf5ff;
-  --surface: #081b34;
-  --elevated: #0b2543;
-  --surface-hover: #0f2f52;
+  --surface: #0f233c;
+  --elevated: #122947;
+  --surface-hover: #173456;
   --text-primary: #ebf5ff;
-  --text-secondary: #a3bdd6;
-  --card: #081b34;
+  --text-secondary: #b7c8dd;
+  --card: #0f233c;
   --card-foreground: var(--text-primary);
   --popover: #0a203d;
   --popover-foreground: var(--text-primary);
@@ -165,10 +165,10 @@
   --primary-foreground: #111827;
   --brand: var(--primary);
   --brand-foreground: var(--primary-foreground);
-  --secondary: #0c2746;
+  --secondary: #162e4c;
   --secondary-foreground: var(--text-primary);
-  --muted: #09213d;
-  --muted-foreground: #8ea5bf;
+  --muted: #11263f;
+  --muted-foreground: #a8b9cc;
   --accent: #facc15;
   --accent-cyan: #33d0d6;
   --accent-foreground: #111827;
@@ -179,8 +179,8 @@
   --warning-bg: rgba(242, 183, 5, 0.12);
   --info: #33d0d6;
   --info-bg: rgba(51, 208, 214, 0.12);
-  --border: rgba(150, 201, 235, 0.12);
-  --input: rgba(150, 201, 235, 0.28);
+  --border: rgba(196, 172, 96, 0.24);
+  --input: rgba(215, 186, 97, 0.34);
   --ring: #f2b705;
   --gradient-brand: linear-gradient(135deg, #facc15, #d99a00);
   --gradient-surface: linear-gradient(150deg, rgba(250, 204, 21, 0.16), rgba(217, 154, 0, 0.1));
@@ -196,8 +196,8 @@
   --sidebar-accent-foreground: var(--text-primary);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
-  --bg-glow-1: rgba(250, 204, 21, 0.18);
-  --bg-glow-2: rgba(217, 154, 0, 0.14);
+  --bg-glow-1: rgba(250, 204, 21, 0.2);
+  --bg-glow-2: rgba(217, 154, 0, 0.16);
   --bg-glow-3: rgba(51, 208, 214, 0.08);
   --download-chip-bg: #f4c227;
   --download-chip-fg: #0b1628;
@@ -315,5 +315,20 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+
+  .app-shell-wah {
+    background:
+      radial-gradient(1100px 700px at 8% -10%, rgba(242, 183, 5, 0.1), transparent 52%),
+      radial-gradient(950px 640px at 92% -8%, rgba(217, 154, 0, 0.08), transparent 55%),
+      var(--background);
+  }
+
+  .dark .app-shell-wah,
+  [data-theme="obsidian"] .app-shell-wah {
+    background:
+      radial-gradient(1100px 700px at 8% -10%, rgba(250, 204, 21, 0.14), transparent 54%),
+      radial-gradient(950px 640px at 92% -8%, rgba(217, 154, 0, 0.1), transparent 58%),
+      var(--background);
   }
 }

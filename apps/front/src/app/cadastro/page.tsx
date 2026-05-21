@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Loader2, AlertCircle, MailCheck } from 'lucide-react';
-import CurriculosHeader from '@/components/layout/CurriculosHeader';
+import RootHeader from '@/components/layout/RootHeader';
 import Footer from '@/components/layout/Footer';
 import { trackEvent } from '@/lib/analytics';
 
@@ -141,7 +141,7 @@ export default function CadastroPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <CurriculosHeader />
+      <RootHeader />
 
       <main className="flex grow items-center justify-center px-4 py-12 md:py-24">
         <div className="mx-auto w-full max-w-xl space-y-8 rounded-2xl border border-border/60 bg-card p-8 shadow-soft md:p-10">
@@ -282,7 +282,7 @@ export default function CadastroPage() {
                 <div className="text-center">
                   <p className="text-sm text-muted-foreground">
                     Já possui uma conta?{' '}
-                    <Link href="/" className="font-bold text-foreground transition-colors hover:text-brand">
+                    <Link href="/login" className="font-bold text-foreground transition-colors hover:text-brand">
                       Fazer login
                     </Link>
                   </p>

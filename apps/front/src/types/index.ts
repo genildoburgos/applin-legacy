@@ -70,7 +70,19 @@ export interface PublicUser {
   email: string;
   role: string;
   isEmailConfirmed: boolean;
+  createdAt?: number;
   credits?: number;
+  creditsExpiry?: string;
+  accountPlan?: string;
+  freeCreditsUsed?: boolean;
+  avatarUrl?: string;
+  isGoogleLinked?: boolean;
+}
+
+export interface ListUsersResponse {
+  items: PublicUser[];
+  totalUsers: number;
+  nextCursor: string | null;
 }
 
 export interface CreditsResponse {
@@ -118,14 +130,28 @@ export interface BillingHistoryResponse {
 export interface CandidateProfile {
   id: string;
   userId: string;
-  masterData: ResumeData;
-  createdAt: string;
-  updatedAt: string;
+  name?: string;
+  email?: string;
+  phoneE164?: string;
+  location?: string;
+  masterData?: ResumeData;
+  createdAt: number;
+  updatedAt: number;
 }
 
 export interface UpsertCandidateProfileDto {
-  masterData: ResumeData;
+  name?: string;
+  email?: string;
+  phoneE164?: string;
+  location?: string;
+  masterData?: ResumeData;
 }
+
+export interface ExtractCandidateProfileFromPdfDto {
+  file: File;
+}
+
+export type ExtractCandidateProfileFromPdfResponse = CandidateProfile;
 
 // --- Resumes ---
 export type PdfStatus = 'not_generated' | 'ready' | 'stale' | 'failed';
@@ -184,11 +210,21 @@ export interface GenerateResumeFromFileResponse {
   analysis?: ResumeAnalysis | null;
 }
 
+export interface GenerateResumeResponse {
+  candidateId: string;
+  resumeId?: string;
+  id?: string;
+  warnings?: string[];
+  analysis?: ResumeAnalysis | null;
+  legacyResumeDataUsed?: true;
+}
+
 export interface ResumeAnalysis {
   id: string;
   resumeId: string;
   candidateId: string;
   alignmentScore: number;
+  improvements: { title: string; description: string }[];
   strengths: string[];
   attentionPoints: string[];
   recommendations: string[];
@@ -224,4 +260,68 @@ export interface ResumeDownloadUrlResponse {
 export interface DashboardResponse {
   candidateProfile: CandidateProfile | null;
   resumes: Resume[];
+}
+
+// --- Admin Notifications ---
+export interface TelegramStatusResponse {
+  enabled: boolean;
+  tokenConfigured: boolean;
+  chatIdConfigured: boolean;
+}
+
+export interface TelegramTestResponse {
+  sent: boolean;
+  messageId: number | null;
+}
+
+export interface RecentOperationalEvent {
+  timestamp: string;
+  event: string;
+  level: 'info' | 'warn' | 'error';
+  message: string;
+  requestId?: string;
+  statusCode?: number;
+}
+
+// --- Monitoring ---
+export interface MonitoringProcessMemory {
+  rss: number;
+  heapTotal: number;
+  heapUsed: number;
+  heapUsedPercent: number;
+  external: number;
+}
+
+export interface MonitoringSystem {
+  uptime: number;
+  cpuUsage: number;
+  cpuCores: number;
+  loadAvg: number[];
+  memoryTotal: number;
+  memoryFree: number;
+  memoryUsed: number;
+  memoryUsedPercent: number;
+  processMemory: MonitoringProcessMemory;
+  platform: string;
+  arch: string;
+  nodeVersion: string;
+}
+
+export interface MonitoringEndpoint {
+  path: string;
+  count: number;
+}
+
+export interface MonitoringRequests {
+  totalRequests: number;
+  statusCodes: Record<string, number>;
+  avgResponseTime: number;
+  topEndpoints: MonitoringEndpoint[];
+  requestsPerMinute: number[];
+  minuteTimestamps: number[];
+}
+
+export interface MonitoringResponse {
+  system: MonitoringSystem;
+  requests: MonitoringRequests;
 }

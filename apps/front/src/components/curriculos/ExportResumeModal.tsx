@@ -56,10 +56,10 @@ export default function ExportResumeModal({
     <Dialog open={open} onOpenChange={(value) => !value && onClose()}>
       <DialogContent
         showCloseButton={false}
-        className="max-w-[95vw] overflow-hidden rounded-2xl border-border bg-background p-0 shadow-2xl sm:max-w-[620px]"
+        className="flex max-w-[95vw] max-h-[90dvh] flex-col overflow-hidden rounded-2xl border-border bg-background p-0 shadow-2xl sm:max-w-[620px]"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b px-6 py-4">
+        <div className="flex shrink-0 items-center justify-between border-b px-6 py-4">
           <div className="flex items-center gap-2">
             <div className="rounded-full bg-brand/10 p-2 text-brand">
               <FileText className="h-5 w-5" />
@@ -78,9 +78,9 @@ export default function ExportResumeModal({
           </Button>
         </div>
 
-        <div className="flex flex-col items-center gap-6 p-6">
+        <div className="flex min-h-0 flex-1 flex-col items-center gap-6 overflow-y-auto p-6">
           {/* Preview Container - Simplified */}
-          <div className="relative aspect-[1/1.4] w-full max-w-[280px] overflow-hidden rounded-xl border border-border bg-muted/30 shadow-sm">
+          <div className="relative aspect-[1/1.4] w-full max-w-[200px] shrink-0 overflow-hidden rounded-xl border border-border bg-muted/30 shadow-sm sm:max-w-[280px]">
             {isPreparing ? (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background">
                 <Loader2 className="h-8 w-8 animate-spin text-brand" />

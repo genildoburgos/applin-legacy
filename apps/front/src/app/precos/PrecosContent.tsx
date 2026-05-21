@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { CheckCircle, Loader2, Sparkles } from "lucide-react";
+import { CheckCircle, Loader2, Lock, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
+import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
 import { useBillingCatalog } from "@/hooks/useBillingCatalog";
 import { useIntegratedCheckout } from "@/hooks/useIntegratedCheckout";
 import { IntegratedCheckoutSheet } from "@/components/billing/IntegratedCheckoutSheet";
@@ -174,6 +175,36 @@ export default function PrecosContent() {
           ))}
         </div>
       )}
+
+      {/* Trust Bar */}
+      <div className="mt-10 flex flex-col items-center justify-center gap-6 rounded-xl border border-border/60 bg-card/60 px-6 py-6 sm:flex-row sm:gap-10">
+        <Link
+          href="/reembolso"
+          className="flex items-center gap-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ShieldCheck className="h-5 w-5 text-primary" />
+          <span>Garantia de <strong className="font-semibold text-foreground">7 dias</strong></span>
+        </Link>
+
+        <span className="hidden h-4 w-px bg-border sm:block" aria-hidden />
+
+        <a
+          href={SUPPORT_WHATSAPP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <MessageCircle className="h-5 w-5 text-[#25D366]" />
+          <span>Suporte via <strong className="font-semibold text-foreground">WhatsApp</strong></span>
+        </a>
+
+        <span className="hidden h-4 w-px bg-border sm:block" aria-hidden />
+
+        <span className="flex items-center gap-2.5 text-sm text-muted-foreground">
+          <Lock className="h-5 w-5 text-muted-foreground" />
+          <span>Pagamento <strong className="font-semibold text-foreground">seguro</strong></span>
+        </span>
+      </div>
 
       {/* FAQ */}
       <PricingFaqSection />

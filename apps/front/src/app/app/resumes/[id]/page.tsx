@@ -3,19 +3,18 @@
 import { useCallback, useEffect, useState, use } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
-import { useAuthStore } from '@/store/authStore';
 import { resumesService } from '@/services/resumes.service';
 import ReviewModeState from '@/components/app/ReviewModeState';
-import { AnalysisModal } from '@/components/app/AnalysisModal';
+import ResumeAnalysisView from '@/components/app/ResumeAnalysisView';
+import { JobDescriptionModal } from '@/components/app/JobDescriptionModal';
 import { useAutoSave } from '@/hooks/useAutoSave';
 import { useResumeExport } from '@/hooks/useResumeExport';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
 import { trackEvent } from '@/lib/analytics';
-import { useBillingCatalog } from '@/hooks/useBillingCatalog';
-import { useIntegratedCheckout } from '@/hooks/useIntegratedCheckout';
-import { ContextualCreditPaywall } from '@/components/billing/ContextualCreditPaywall';
-import { IntegratedCheckoutSheet } from '@/components/billing/IntegratedCheckoutSheet';
-import { ResumeAnalysis } from '@/types';
+import { useEditorHeaderStore } from '@/store/editorHeaderStore';
+import { PostGenerationSuccessModal } from '@/components/app/PostGenerationSuccessModal';
+import { ResumeAnalysis, CandidateProfile } from '@/types';
+import { candidateProfileService } from '@/services/candidate-profile.service';
 
 export default function ResumeDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
@@ -23,19 +22,23 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
   const { id } = use(params);
   const openEditOnLoad = searchParams.get('mode') === 'edit';
   const openAnalysisOnLoad = searchParams.get('analysis') === '1';
+  const isGeneratedSuccess = searchParams.get('generated') === '1';
   
   useEffect(() => {
     trackEvent('resume_detail_view', { resumeId: id });
   }, [id]);
 
   const [isLoading, setIsLoading] = useState(true);
-  const [isHarvardPaywallOpen, setIsHarvardPaywallOpen] = useState(false);
+  const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
+  const [successAnalysis, setSuccessAnalysis] = useState<ResumeAnalysis | null>(null);
+  const [baseProfile, setBaseProfile] = useState<CandidateProfile | null>(null);
+  const [jobDescription, setJobDescription] = useState('');
+  const [jobDescriptionModalOpen, setJobDescriptionModalOpen] = useState(false);
 
-  // Analysis modal state
-  const [analysisModalOpen, setAnalysisModalOpen] = useState(false);
-  const [analysis, setAnalysis] = useState<ResumeAnalysis | null>(null);
-  const [isLoadingAnalysis, setIsLoadingAnalysis] = useState(false);
-  const [analysisVariant, setAnalysisVariant] = useState<'full' | 'readonly'>('readonly');
+  // View state
+  const [activeView, setActiveView] = useState<'editor' | 'analysis'>('editor');
+  const setEditorHeaderActions = useEditorHeaderStore((s) => s.setActions);
+  const clearEditorHeaderActions = useEditorHeaderStore((s) => s.clearActions);
   
   const resumeId = useCurriculosFlowStore((s) => s.resumeId);
   const previewData = useCurriculosFlowStore((s) => s.previewData);
@@ -43,22 +46,8 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
   const selectedTemplate = useCurriculosFlowStore((s) => s.selectedTemplate);
   const setDraftFields = useCurriculosFlowStore((s) => s.setDraftFields);
   const persistDraft = useCurriculosFlowStore((s) => s.persistDraft);
-  const hasUnsavedEdits = useCurriculosFlowStore((s) => Object.keys(s.inlineEdits).length > 0);
-  const credits = useAuthStore((s) => s.credits);
-  const creditsExpiry = useAuthStore((s) => s.creditsExpiry);
-  const fetchCredits = useAuthStore((s) => s.fetchCredits);
 
-  const { offers, isLoading: isBillingLoading, error: billingError } = useBillingCatalog();
-  const {
-    isCheckoutOpen,
-    setIsCheckoutOpen,
-    checkoutUrl,
-    preferenceId,
-    isProcessingPackage,
-    startCheckout,
-  } = useIntegratedCheckout();
-
-  const { isAutoSaving, lastSavedAt, handleApplyEdits, flushInlineEdits } = useAutoSave();
+  const { handleApplyEdits, flushInlineEdits } = useAutoSave();
   const {
     isPreparingExport,
     isCopyingLink,
@@ -67,14 +56,28 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
   } = useResumeExport(id);
 
   useEffect(() => {
+    const hasHydratedPreview = resumeId === id && Boolean(previewData);
+    let active = true;
+
+    if (hasHydratedPreview) {
+      setIsLoading(false);
+    }
+
     const fetchResume = async () => {
-      if (resumeId === id && previewData) {
-        setIsLoading(false);
-        return;
+      if (!hasHydratedPreview) {
+        setIsLoading(true);
       }
 
       try {
         const resume = await resumesService.getById(id);
+        if (!active) return;
+
+        setJobDescription(resume.jobDescription ?? '');
+
+        if (hasHydratedPreview) {
+          return;
+        }
+
         setGenerationResult({
           candidateId: resume.candidateId,
           resumeId: resume.id,
@@ -86,86 +89,129 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
         });
       } catch (error) {
         console.error('Failed to fetch resume', error);
-        router.push('/app/resumes');
+        if (!active) return;
+
+        if (!hasHydratedPreview) {
+          router.push('/app/resumes');
+        }
       } finally {
-        setIsLoading(false);
+        if (!active) return;
+        if (!hasHydratedPreview) {
+          setIsLoading(false);
+        }
       }
     };
 
-    fetchResume();
+    void fetchResume();
+
+    return () => {
+      active = false;
+    };
   }, [id, resumeId, previewData, setGenerationResult, router]);
 
-  const handleTemplateAttempt = useCallback(async (template: string) => {
-    if (template !== 'harvard') return true;
-
-    try {
-      await fetchCredits();
-    } catch {
-      return true;
-    }
-
-    if (useAuthStore.getState().credits > 0) return true;
-
-    setIsHarvardPaywallOpen(true);
-    trackEvent('contextual_paywall_opened', {
-      context: 'harvard_template_render',
-      resumeId: id,
-    });
-    return false;
-  }, [fetchCredits, id]);
-
-  const handleBuyFromHarvardPaywall = useCallback((packageId: string) => {
-    void startCheckout(packageId, {
-      source: 'contextual_paywall_harvard',
-      returnUrl: `/app/resumes/${id}`,
-    });
-  }, [id, startCheckout]);
+  useEffect(() => {
+    let active = true;
+    const fetchProfile = async () => {
+      try {
+        const profile = await candidateProfileService.getOwnProfile();
+        if (active && profile) {
+          setBaseProfile(profile);
+        }
+      } catch (error) {
+        console.error('Failed to fetch candidate profile', error);
+      }
+    };
+    void fetchProfile();
+    return () => { active = false; };
+  }, []);
 
   const handleBackToList = useCallback(() => {
     router.push('/app/resumes');
   }, [router]);
 
-  const handleOpenAnalysis = useCallback(async (openVariant: 'full' | 'readonly' = 'readonly') => {
-    setAnalysisVariant(openVariant);
-    setAnalysisModalOpen(true);
-    setIsLoadingAnalysis(true);
+  const handleCreateNewVersion = useCallback(() => {
+    useCurriculosFlowStore.setState({
+      candidateId: useCurriculosFlowStore.getState().candidateId,
+      resumeId: id,
+      file: null,
+      sourceFileMeta: null,
+      sourceMode: null,
+      rawText: '',
+      jobDescription: jobDescription ?? '',
+      error: null,
+      fsmState: 'NEW_GENERATION',
+    });
+    useCurriculosFlowStore.getState().persistDraft();
+    trackEvent('nova_versao_clicado', { resumeId: id, source: 'review_mode_toolbar' });
+    router.push('/app/resumes/new');
+  }, [id, jobDescription, router]);
 
-    // Try sessionStorage fast path (from post-generation redirect)
-    const cached = sessionStorage.getItem(`analysis_${id}`);
-    if (cached) {
-      sessionStorage.removeItem(`analysis_${id}`);
-      try {
-        const parsed = JSON.parse(cached) as ResumeAnalysis;
-        setAnalysis(parsed);
-        setIsLoadingAnalysis(false);
-        trackEvent('ver_analise_clicado', { resumeId: id, source: 'editor' });
-        return;
-      } catch { /* fall through */ }
-    }
-
-    try {
-      const data = await resumesService.getAnalysis(id);
-      setAnalysis(data);
-      trackEvent('ver_analise_clicado', { resumeId: id, source: 'editor' });
-    } catch {
-      setAnalysis(null);
-    } finally {
-      setIsLoadingAnalysis(false);
-    }
+  const handleOpenAnalysis = useCallback(() => {
+    setActiveView('analysis');
+    trackEvent('ver_analise_clicado', { resumeId: id, source: 'editor' });
   }, [id]);
 
-  // Auto-open analysis modal if coming from generation or list action.
+  const handleOpenJobDescription = useCallback(() => {
+    setJobDescriptionModalOpen(true);
+    trackEvent('ver_vaga_clicado', { resumeId: id, source: 'editor' });
+  }, [id]);
+
+  useEffect(() => {
+    setEditorHeaderActions({
+      selectedTemplate,
+      onTemplateChange: (template) => {
+        setDraftFields({ selectedTemplate: template });
+        persistDraft();
+      },
+      onViewAnalysis: handleOpenAnalysis,
+      onEditMode: () => setActiveView('editor'),
+      onViewJobDescription: handleOpenJobDescription,
+      onCreateNewVersion: handleCreateNewVersion,
+      isAnalysisView: activeView === 'analysis',
+    });
+  }, [
+    activeView,
+    handleCreateNewVersion,
+    handleOpenAnalysis,
+    handleOpenJobDescription,
+    persistDraft,
+    selectedTemplate,
+    setDraftFields,
+    setEditorHeaderActions,
+  ]);
+
+  useEffect(() => {
+    return () => {
+      clearEditorHeaderActions();
+    };
+  }, [clearEditorHeaderActions]);
+
+  // Auto-open analysis view if coming from generation or list action.
   useEffect(() => {
     const cached = sessionStorage.getItem(`analysis_${id}`);
     if (cached) {
-      void handleOpenAnalysis('full');
+      if (isGeneratedSuccess) {
+        try {
+          setSuccessAnalysis(JSON.parse(cached));
+          setIsSuccessModalOpen(true);
+        } catch {
+          setSuccessAnalysis(null);
+        } finally {
+          // Clean URL without refresh
+          const url = new URL(window.location.href);
+          url.searchParams.delete('generated');
+          window.history.replaceState({}, '', url.pathname + url.search);
+        }
+      } else if (openAnalysisOnLoad) {
+        setActiveView('analysis');
+      }
       return;
     }
 
     if (openAnalysisOnLoad) {
-      void handleOpenAnalysis('readonly');
+      setActiveView('analysis');
     }
-  }, [id, handleOpenAnalysis, openAnalysisOnLoad]);
+  }, [id, openAnalysisOnLoad, isGeneratedSuccess]);
 
   if (isLoading) {
     return (
@@ -177,62 +223,58 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
 
   return (
     <>
-      <ReviewModeState
-        resumeId={id}
-        previewData={previewData}
-        selectedTemplate={selectedTemplate}
-        onTemplateAttempt={handleTemplateAttempt}
-        onTemplateChange={(template) => {
-          setDraftFields({ selectedTemplate: template });
-          persistDraft();
+      {activeView === 'editor' ? (
+        <ReviewModeState
+          resumeId={id}
+          previewData={previewData}
+          baseProfileData={baseProfile?.masterData as Record<string, unknown> | undefined}
+          selectedTemplate={selectedTemplate}
+          onTemplateChange={(template) => {
+            setDraftFields({ selectedTemplate: template });
+            persistDraft();
+          }}
+          onApplyEdits={handleApplyEdits}
+          onFlushSave={flushInlineEdits}
+          isExporting={isPreparingExport}
+          isCopyingLink={isCopyingLink}
+          onDownloadPdf={(origin) => void handleDirectDownload(origin)}
+          onCopyLink={() => void handleCopyLink()}
+          onBackToList={handleBackToList}
+          onViewAnalysis={handleOpenAnalysis}
+          onViewJobDescription={handleOpenJobDescription}
+          onCreateNewVersion={handleCreateNewVersion}
+          openEditOnLoad={openEditOnLoad}
+        />
+      ) : (
+        <ResumeAnalysisView
+          resumeId={id}
+          previewData={previewData}
+          selectedTemplate={selectedTemplate}
+          onEditMode={() => setActiveView('editor')}
+          onDownloadPdf={() => void handleDirectDownload('analysis_view')}
+          isExporting={isPreparingExport}
+        />
+      )}
+
+      <JobDescriptionModal
+        open={jobDescriptionModalOpen}
+        onOpenChange={setJobDescriptionModalOpen}
+        jobDescription={jobDescription}
+      />
+
+      <PostGenerationSuccessModal
+        open={isSuccessModalOpen}
+        onOpenChange={setIsSuccessModalOpen}
+        analysis={successAnalysis}
+        onReview={() => setIsSuccessModalOpen(false)}
+        onViewAnalysis={() => {
+          setIsSuccessModalOpen(false);
+          setActiveView('analysis');
         }}
-        onApplyEdits={handleApplyEdits}
-        onFlushSave={flushInlineEdits}
-        isSaving={isAutoSaving}
-        hasUnsavedEdits={hasUnsavedEdits}
+        onDownload={() => {
+          void handleDirectDownload('success_modal');
+        }}
         isExporting={isPreparingExport}
-        isCopyingLink={isCopyingLink}
-        onDownloadPdf={() => void handleDirectDownload()}
-        onCopyLink={() => void handleCopyLink()}
-        lastSavedAt={lastSavedAt}
-        onBackToList={handleBackToList}
-        onViewAnalysis={() => void handleOpenAnalysis('readonly')}
-        openEditOnLoad={openEditOnLoad}
-      />
-
-      {/* Analysis Modal */}
-      <AnalysisModal
-        open={analysisModalOpen}
-        onOpenChange={setAnalysisModalOpen}
-        analysis={analysis}
-        resumeId={id}
-        isLoading={isLoadingAnalysis}
-        variant={analysisVariant}
-        templateName={selectedTemplate}
-        onReviewInEditor={() => setAnalysisModalOpen(false)}
-        onDownloadPdf={() => {
-          void handleDirectDownload();
-        }}
-      />
-
-      <ContextualCreditPaywall
-        open={isHarvardPaywallOpen}
-        onOpenChange={setIsHarvardPaywallOpen}
-        reason="harvard"
-        credits={credits}
-        creditsExpiry={creditsExpiry}
-        offers={offers}
-        isLoadingOffers={isBillingLoading}
-        offersError={billingError}
-        isProcessingPackage={isProcessingPackage}
-        onBuyPackage={handleBuyFromHarvardPaywall}
-      />
-
-      <IntegratedCheckoutSheet
-        open={isCheckoutOpen}
-        onOpenChange={setIsCheckoutOpen}
-        checkoutUrl={checkoutUrl}
-        preferenceId={preferenceId}
       />
     </>
   );

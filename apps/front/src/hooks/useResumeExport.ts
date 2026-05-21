@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { resumesService } from '@/services/resumes.service';
 import { trackEvent } from '@/lib/analytics';
@@ -7,10 +7,19 @@ import { resolveExportTemplate } from '@/components/curriculos/PaywallGuard';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
 import { toast } from '@/store/toastStore';
 
+export type ResumeDownloadOrigin =
+  | 'toolbar'
+  | 'preview_sticky'
+  | 'mobile_sticky'
+  | 'analysis_view'
+  | 'job_modal'
+  | 'success_modal';
+
 export function useResumeExport(resumeId: string | null) {
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [exportExpiresAt, setExportExpiresAt] = useState<string | null>(null);
+  const [preparedTemplate, setPreparedTemplate] = useState<string | null>(null);
   const [isPreparingExport, setIsPreparingExport] = useState(false);
   const [isCopyingLink, setIsCopyingLink] = useState(false);
 
@@ -21,12 +30,27 @@ export function useResumeExport(resumeId: string | null) {
   const setDraftFields = useCurriculosFlowStore((s) => s.setDraftFields);
   const persistDraft = useCurriculosFlowStore((s) => s.persistDraft);
   const setError = useCurriculosFlowStore((s) => s.setError);
+  const hasInlineEdits = Object.keys(inlineEdits).length > 0;
 
-  useEffect(() => {
+  const clearPreparedExport = useCallback(() => {
     setDownloadUrl(null);
     setShareUrl(null);
     setExportExpiresAt(null);
-  }, [resumeId]);
+    setPreparedTemplate(null);
+  }, []);
+
+  useEffect(() => {
+    clearPreparedExport();
+  }, [clearPreparedExport, resumeId]);
+
+  useEffect(() => {
+    clearPreparedExport();
+  }, [clearPreparedExport, selectedTemplate]);
+
+  useEffect(() => {
+    if (!hasInlineEdits) return;
+    clearPreparedExport();
+  }, [clearPreparedExport, hasInlineEdits]);
 
   const triggerBrowserDownload = useCallback((url: string) => {
     try {
@@ -56,7 +80,7 @@ export function useResumeExport(resumeId: string | null) {
       setIsPreparingExport(true);
       await fetchCredits();
       const exportTemplate = resolveExportTemplate(selectedTemplate);
-      if (Object.keys(inlineEdits).length > 0) {
+      if (hasInlineEdits) {
         const updated = await resumesService.updateResume(resumeId, {
           data: previewData,
         });
@@ -75,6 +99,7 @@ export function useResumeExport(resumeId: string | null) {
 
       setDownloadUrl(download.url);
       setShareUrl(share.url);
+      setPreparedTemplate(exportTemplate);
       trackEvent('download_url_gerada', {
         resumeId,
         hasDownloadUrl: Boolean(download.url),
@@ -101,16 +126,26 @@ export function useResumeExport(resumeId: string | null) {
     }
   };
 
-  const handleDirectDownload = async () => {
+  const handleDirectDownload = async (origin: ResumeDownloadOrigin = 'toolbar') => {
+    const exportTemplate = resolveExportTemplate(selectedTemplate);
+    const isPreparedTemplateCurrent = preparedTemplate === exportTemplate;
+
     trackEvent('clicou_baixar_pdf', {
       resumeId,
       hasDownloadUrl: Boolean(downloadUrl),
+      origin,
     });
 
-    // If we already have a valid URL, use it directly
-    const isUrlValid = downloadUrl && exportExpiresAt && new Date(exportExpiresAt).getTime() > Date.now();
+    // If we already have a valid URL generated for this template and no pending edits, use it directly.
+    const isUrlValid = Boolean(
+      downloadUrl &&
+      exportExpiresAt &&
+      new Date(exportExpiresAt).getTime() > Date.now() &&
+      isPreparedTemplateCurrent &&
+      !hasInlineEdits,
+    );
     if (isUrlValid) {
-      triggerBrowserDownload(downloadUrl);
+      triggerBrowserDownload(downloadUrl as string);
       toast.success('Download iniciado.');
       return;
     }
@@ -124,8 +159,17 @@ export function useResumeExport(resumeId: string | null) {
   };
 
   const handleCopyLink = async () => {
-    // If we don't have a valid share URL, generate one first
-    const isUrlValid = shareUrl && exportExpiresAt && new Date(exportExpiresAt).getTime() > Date.now();
+    const exportTemplate = resolveExportTemplate(selectedTemplate);
+    const isPreparedTemplateCurrent = preparedTemplate === exportTemplate;
+
+    // If we don't have a valid share URL for current template and current data, generate one first.
+    const isUrlValid = Boolean(
+      shareUrl &&
+      exportExpiresAt &&
+      new Date(exportExpiresAt).getTime() > Date.now() &&
+      isPreparedTemplateCurrent &&
+      !hasInlineEdits,
+    );
 
     let urlToCopy = shareUrl;
 

@@ -4,6 +4,10 @@ import { AppConfigResponseDto } from './dto/app-config-response.dto';
 import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
 
+const SUPPORT_WHATSAPP_URL_FALLBACK = 'https://wa.me/558796561296';
+const SUPPORT_AUTH_REQUIRED_MESSAGE =
+  'Faça login para acessar o link de suporte.';
+
 @Injectable()
 export class AppConfigService {
   constructor(
@@ -29,10 +33,12 @@ export class AppConfigService {
     }
 
     const supportUrl = isElite ? this.readSupportUrl() : null;
+    const supportMessage = isElite ? null : SUPPORT_AUTH_REQUIRED_MESSAGE;
     const billingPackages = this.readBillingPackages();
 
     return {
       supportUrl,
+      supportMessage,
       billingPackages,
     };
   }
@@ -40,7 +46,7 @@ export class AppConfigService {
   private readSupportUrl(): string | null {
     const value = this.configService.get<string>('SUPPORT_WHATSAPP_URL');
     const normalized = value?.trim();
-    return normalized ? normalized : null;
+    return normalized || SUPPORT_WHATSAPP_URL_FALLBACK;
   }
 
   private readBillingPackages(): Record<string, unknown> {

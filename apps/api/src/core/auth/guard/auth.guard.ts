@@ -10,6 +10,7 @@ import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import { AuthPayload } from './auth-payload.interface';
 import { IS_PUBLIC_KEY } from '../public.decorator';
+import { RequestContext } from '../../../common/request-context/request-context';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -48,6 +49,10 @@ export class AuthGuard implements CanActivate {
         nome: payload.nome,
         role: payload.role,
       };
+      RequestContext.setActor({
+        userId: payload.sub,
+        userEmail: payload.username,
+      });
     } catch {
       throw new UnauthorizedException();
     }

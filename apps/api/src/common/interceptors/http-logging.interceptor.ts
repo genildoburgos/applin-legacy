@@ -8,6 +8,8 @@ import {
 import { Request, Response } from 'express';
 import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
+import { OperationalEventsService } from '../operational-events/operational-events.service';
+import { MonitoringService } from '../../core/monitoring/monitoring.service';
 
 type HttpLogEvent = {
   level: 'info' | 'warn' | 'error';
@@ -26,6 +28,11 @@ export class HttpLoggingInterceptor implements NestInterceptor {
   private readonly nodeEnv = (process.env.NODE_ENV ?? 'development').toLowerCase();
   private readonly isProduction = this.nodeEnv === 'production';
 
+  constructor(
+    private readonly operationalEventsService: OperationalEventsService,
+    private readonly monitoringService: MonitoringService,
+  ) {}
+
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const httpContext = context.switchToHttp();
     const request = httpContext.getRequest<Request>();
@@ -38,15 +45,26 @@ export class HttpLoggingInterceptor implements NestInterceptor {
     return next.handle().pipe(
       tap(() => {
         const statusCode = response.statusCode;
+        const durationMs = Date.now() - startedAt;
+        this.monitoringService.trackRequest(route, statusCode, durationMs);
         const event = this.buildLogEvent({
           message: 'Request completed',
           requestId,
           method: request.method,
           route,
           statusCode,
-          durationMs: Date.now() - startedAt,
+          durationMs,
         });
         this.write(event);
+        if (statusCode >= 400) {
+          this.operationalEventsService.emit({
+            event: statusCode >= 500 ? 'HTTP_5XX' : 'HTTP_4XX',
+            level: event.level,
+            message: `${request.method} ${route} returned ${statusCode}`,
+            requestId,
+            statusCode,
+          });
+        }
       }),
       catchError((error: unknown) => {
         // Errors are logged by GlobalExceptionFilter to avoid duplicated output.

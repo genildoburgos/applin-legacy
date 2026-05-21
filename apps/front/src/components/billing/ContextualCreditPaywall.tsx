@@ -1,11 +1,11 @@
 'use client';
 
-import { AlertTriangle, Bot, LayoutTemplate } from 'lucide-react';
+import { AlertTriangle, Bot } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { BillingCreditsSection } from '@/components/billing/BillingCreditsSection';
 import { BillingOffer } from '@/lib/billing';
 
-type PaywallReason = 'gemini' | 'harvard';
+type PaywallReason = 'gemini';
 
 interface ContextualCreditPaywallProps {
   open: boolean;
@@ -25,11 +25,6 @@ const reasonMap: Record<PaywallReason, { title: string; description: string; ico
     title: 'Créditos insuficientes para otimização com IA',
     description: 'A chamada da API Gemini requer créditos ativos. Faça uma recarga rápida para continuar do ponto onde você parou.',
     icon: Bot,
-  },
-  harvard: {
-    title: 'Créditos insuficientes para renderizar o modelo Harvard',
-    description: 'Para gerar o preview no template Harvard, faça uma recarga agora sem sair do editor.',
-    icon: LayoutTemplate,
   },
 };
 

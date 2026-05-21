@@ -18,13 +18,23 @@ export default function ResumePreviewCanvas({
   resumeData,
   selectedTemplate,
 }: ResumePreviewCanvasProps) {
+  const PREVIEW_MIN_WIDTH = 680;
+  const PREVIEW_MAX_WIDTH = 850;
+  const MOBILE_BREAKPOINT = 768;
+  const DEFAULT_MIN_ZOOM = 75;
+  const ABSOLUTE_MIN_ZOOM = 45;
+  const MAX_ZOOM = 125;
+  const ZOOM_STEP = 5;
   const [previewHtml, setPreviewHtml] = useState('');
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const [iframeHeight, setIframeHeight] = useState(900);
   const [zoom, setZoom] = useState(100);
+  const [minZoom, setMinZoom] = useState(DEFAULT_MIN_ZOOM);
+  const [hasManualZoom, setHasManualZoom] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const previewViewportRef = useRef<HTMLDivElement | null>(null);
 
   const handleRetry = useCallback(() => {
     setRetryCount((prev) => prev + 1);
@@ -79,10 +89,74 @@ export default function ResumePreviewCanvas({
     }
   }, []);
 
+  const calculateMobileFitZoom = useCallback(() => {
+    if (!previewViewportRef.current) return DEFAULT_MIN_ZOOM;
+    const availableWidth = Math.max(previewViewportRef.current.clientWidth - 12, 280);
+    const fitZoom = Math.floor((availableWidth / PREVIEW_MIN_WIDTH) * 100);
+    return Math.max(ABSOLUTE_MIN_ZOOM, Math.min(fitZoom, 100));
+  }, [PREVIEW_MIN_WIDTH]);
+
+  useEffect(() => {
+    const syncResponsiveZoom = () => {
+      if (typeof window === 'undefined') return;
+      const isMobileViewport = window.innerWidth < MOBILE_BREAKPOINT;
+
+      if (!isMobileViewport) {
+        setMinZoom(DEFAULT_MIN_ZOOM);
+        if (!hasManualZoom) {
+          setZoom(100);
+        }
+        return;
+      }
+
+      const fitZoom = calculateMobileFitZoom();
+      const nextMinZoom = Math.max(
+        ABSOLUTE_MIN_ZOOM,
+        Math.min(fitZoom, DEFAULT_MIN_ZOOM),
+      );
+
+      setMinZoom(nextMinZoom);
+      setZoom((prev) => {
+        if (!hasManualZoom) return fitZoom;
+        return Math.max(prev, nextMinZoom);
+      });
+    };
+
+    syncResponsiveZoom();
+
+    const resizeObserver = previewViewportRef.current
+      ? new ResizeObserver(syncResponsiveZoom)
+      : null;
+
+    if (previewViewportRef.current && resizeObserver) {
+      resizeObserver.observe(previewViewportRef.current);
+    }
+
+    window.addEventListener('resize', syncResponsiveZoom);
+    return () => {
+      window.removeEventListener('resize', syncResponsiveZoom);
+      resizeObserver?.disconnect();
+    };
+  }, [calculateMobileFitZoom, hasManualZoom]);
+
+  useEffect(() => {
+    setHasManualZoom(false);
+  }, [resumeId, selectedTemplate]);
+
   const handleZoom = (direction: 'in' | 'out' | 'reset') => {
-    if (direction === 'in') setZoom(prev => Math.min(prev + 25, 125));
-    else if (direction === 'out') setZoom(prev => Math.max(prev - 25, 75));
-    else setZoom(100);
+    if (direction === 'reset') {
+      setHasManualZoom(false);
+      if (typeof window !== 'undefined' && window.innerWidth < MOBILE_BREAKPOINT) {
+        setZoom(calculateMobileFitZoom());
+        return;
+      }
+      setZoom(100);
+      return;
+    }
+
+    setHasManualZoom(true);
+    if (direction === 'in') setZoom((prev) => Math.min(prev + ZOOM_STEP, MAX_ZOOM));
+    else if (direction === 'out') setZoom((prev) => Math.max(prev - ZOOM_STEP, minZoom));
   };
 
   if (!resumeData) {
@@ -102,7 +176,7 @@ export default function ResumePreviewCanvas({
           size="icon-xs"
           className="h-6 w-6 text-slate-400 hover:text-slate-900"
           onClick={() => handleZoom('out')}
-          disabled={zoom <= 75}
+          disabled={zoom <= minZoom}
         >
           <ZoomOut className="h-3 w-3" />
         </Button>
@@ -114,13 +188,16 @@ export default function ResumePreviewCanvas({
           size="icon-xs"
           className="h-6 w-6 text-slate-400 hover:text-slate-900"
           onClick={() => handleZoom('in')}
-          disabled={zoom >= 125}
+          disabled={zoom >= MAX_ZOOM}
         >
           <ZoomIn className="h-3 w-3" />
         </Button>
       </div>
 
-      <div className="relative flex min-h-[500px] w-full items-start justify-center overflow-auto bg-slate-100/80 p-3 py-6 md:p-6">
+      <div
+        ref={previewViewportRef}
+        className="relative flex min-h-[500px] w-full items-start justify-center overflow-x-auto overflow-y-auto bg-slate-100/80 p-2 py-6 sm:p-3 md:p-6"
+      >
         {isPreviewLoading && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm">
             <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
@@ -142,11 +219,12 @@ export default function ResumePreviewCanvas({
             </Button>
           </div>
         ) : previewHtml ? (
-          <div 
-            className="w-full max-w-[850px] origin-top transition-transform duration-200 ease-out"
-            style={{ 
+          <div
+            className="origin-top shrink-0 transition-transform duration-200 ease-out"
+            style={{
+              width: `clamp(${PREVIEW_MIN_WIDTH}px, 92vw, ${PREVIEW_MAX_WIDTH}px)`,
               transform: `scale(${zoom / 100})`,
-              marginBottom: `${(iframeHeight * (zoom / 100)) - iframeHeight}px` 
+              marginBottom: `${(iframeHeight * (zoom / 100)) - iframeHeight}px`,
             }}
           >
             <iframe

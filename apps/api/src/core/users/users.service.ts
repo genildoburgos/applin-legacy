@@ -9,6 +9,7 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
+  Optional,
   ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -29,11 +30,13 @@ import * as bcrypt from 'bcryptjs';
 import { randomInt } from 'crypto';
 import { UserRole } from './entities/user-role.enum';
 import { MailService } from '../../infrastructure/mail/mail.service';
+import { OperationalEventsService } from '../../common/operational-events/operational-events.service';
 
 export interface UserRecord {
   id: string;
   nome: string;
   email: string;
+  createdAt?: number;
   senha?: string;
   googleId?: string;
   avatarUrl?: string;
@@ -51,6 +54,13 @@ export interface PublicUser {
   email: string;
   role: UserRole;
   isEmailConfirmed: boolean;
+  createdAt?: number;
+  credits?: number | string;
+  creditsExpiry?: string;
+  accountPlan?: string;
+  freeCreditsUsed?: boolean;
+  avatarUrl?: string;
+  isGoogleLinked?: boolean;
 }
 
 interface EmailConfirmationRecord {
@@ -66,6 +76,7 @@ interface EmailConfirmationRecord {
 
 export interface PaginatedUsersResult {
   items: PublicUser[];
+  totalUsers: number;
   nextCursor: string | null;
 }
 
@@ -88,6 +99,8 @@ export class UsersService {
     @Inject('DYNAMO_CLIENT')
     private readonly dynamoClient: DynamoDBDocumentClient,
     private readonly mailService: MailService,
+    @Optional()
+    private readonly operationalEventsService?: OperationalEventsService,
   ) { }
 
   async create(createUserDto: CreateUserDto): Promise<PublicUser> {
@@ -111,6 +124,7 @@ export class UsersService {
         id: userId,
         nome: createUserDto.nome,
         email: emailNormalized,
+        createdAt: Date.now(),
         senha: hashedPassword,
         role: UserRole.USER,
         credits: UsersService.FREE_WELCOME_CREDITS,
@@ -126,6 +140,13 @@ export class UsersService {
       userId,
       nome: createUserDto.nome,
       email: emailNormalized,
+    });
+    this.emitOperationalEvent({
+      event: 'USER_REGISTERED',
+      level: 'info',
+      message: 'User account created (local)',
+      userId,
+      userEmailMasked: emailNormalized,
     });
 
     return {
@@ -149,6 +170,7 @@ export class UsersService {
     if (existingUser) {
       const mergedUser: UserRecord = {
         ...existingUser,
+        createdAt: existingUser.createdAt ?? Date.now(),
         googleId: existingUser.googleId ?? params.googleId,
         avatarUrl: params.avatarUrl ?? existingUser.avatarUrl,
         isEmailConfirmed: true,
@@ -171,6 +193,7 @@ export class UsersService {
       id: userId,
       nome: params.nome,
       email: emailNormalized,
+      createdAt: Date.now(),
       googleId: params.googleId,
       avatarUrl: params.avatarUrl,
       role: UserRole.USER,
@@ -186,6 +209,13 @@ export class UsersService {
         ConditionExpression: 'attribute_not_exists(id)',
       }),
     );
+    this.emitOperationalEvent({
+      event: 'USER_REGISTERED',
+      level: 'info',
+      message: 'User account created (google)',
+      userId: newGoogleUser.id,
+      userEmailMasked: newGoogleUser.email,
+    });
 
     await this.sendWelcomeEmail(newGoogleUser);
 
@@ -367,6 +397,13 @@ export class UsersService {
           credits,
         }),
       );
+      this.emitOperationalEvent({
+        event: 'CREDIT_CONSUMED',
+        level: 'info',
+        message: 'Credit consumed',
+        requestId: context?.requestId,
+        userId,
+      });
       return credits;
     } catch (error: unknown) {
       if (this.isConditionalCheckFailed(error)) {
@@ -378,6 +415,15 @@ export class UsersService {
             candidateId: context?.candidateId,
           }),
         );
+        this.emitOperationalEvent({
+          event: 'CREDIT_DENIED_NO_BALANCE',
+          level: 'warn',
+          message: 'Credit denied due to insufficient balance',
+          requestId: context?.requestId,
+          userId,
+          statusCode: HttpStatus.PAYMENT_REQUIRED,
+          critical: true,
+        });
         throw new HttpException(
           {
             errorCode: 'INSUFFICIENT_CREDITS',
@@ -424,6 +470,13 @@ export class UsersService {
         credits,
       }),
     );
+    this.emitOperationalEvent({
+      event: 'CREDIT_REFUNDED',
+      level: 'info',
+      message: 'Credit refunded',
+      requestId: context?.requestId,
+      userId,
+    });
     return credits;
   }
 
@@ -474,6 +527,14 @@ export class UsersService {
         reason: context?.reason,
       }),
     );
+    this.emitOperationalEvent({
+      event: 'CREDIT_ADDED',
+      level: 'info',
+      message: 'Credits added',
+      requestId: context?.requestId,
+      userId,
+      userEmailMasked: user.email,
+    });
     return credits;
   }
 
@@ -583,18 +644,26 @@ export class UsersService {
 
   async findAll(limit = 25, cursor?: string): Promise<PaginatedUsersResult> {
     const safeLimit = Math.min(Math.max(limit, 1), 50);
-    const params = {
-      TableName: this.tableName,
-      Limit: safeLimit,
-      ExclusiveStartKey: cursor ? { id: cursor } : undefined,
-    };
-    const result = await this.dynamoClient.send(new ScanCommand(params));
-    const items = (result.Items ?? []).map((item) =>
-      this.toPublicUser(item as UserRecord),
-    );
+    const startOffset = this.decodeUsersCursor(cursor);
+    const users = await this.scanAllUsers();
+    users.sort((left, right) => {
+      const createdAtDiff = (right.createdAt ?? 0) - (left.createdAt ?? 0);
+      if (createdAtDiff !== 0) {
+        return createdAtDiff;
+      }
+      return right.id.localeCompare(left.id);
+    });
+
+    const endOffset = startOffset + safeLimit;
+    const items = users
+      .slice(startOffset, endOffset)
+      .map((user) => this.toPublicUser(user));
+
     return {
       items,
-      nextCursor: (result.LastEvaluatedKey?.id as string | undefined) ?? null,
+      totalUsers: users.length,
+      nextCursor:
+        endOffset < users.length ? this.encodeUsersCursor(endOffset) : null,
     };
   }
 
@@ -646,6 +715,9 @@ export class UsersService {
   async getCredits(
     userId: string,
   ): Promise<{ credits: number; creditsExpiry?: string }> {
+    const nowDate = new Date();
+    await this.backfillLegacyCreditsExpiry(userId, nowDate, undefined);
+
     const result = await this.dynamoClient.send(
       new GetCommand({
         TableName: this.tableName,
@@ -658,20 +730,117 @@ export class UsersService {
       throw new NotFoundException('Usuário não encontrado.');
     }
 
+    const normalizedCredits = this.normalizeCreditsValue(result.Item.credits);
+    const creditsExpiry = result.Item.creditsExpiry as string | undefined;
+    const availableCredits = this.computeAvailableCredits(
+      normalizedCredits ?? 0,
+      creditsExpiry,
+      nowDate,
+    );
+
     return {
-      credits: typeof result.Item.credits === 'number' ? result.Item.credits : 0,
-      creditsExpiry: result.Item.creditsExpiry as string | undefined,
+      credits: availableCredits,
+      creditsExpiry,
     };
   }
 
   private toPublicUser(user: UserRecord): PublicUser {
+    const normalizedCredits = this.normalizeCreditsValue(user.credits);
+    const creditsExpiry = user.creditsExpiry;
+    const availableCredits =
+      typeof normalizedCredits === 'number'
+        ? this.computeAvailableCredits(normalizedCredits, creditsExpiry)
+        : undefined;
+
     return {
       id: user.id,
       nome: user.nome,
       email: user.email,
       role: user.role ?? UserRole.USER,
       isEmailConfirmed: user.isEmailConfirmed !== false,
+      createdAt: user.createdAt,
+      credits: availableCredits,
+      creditsExpiry,
+      accountPlan: user.accountPlan,
+      freeCreditsUsed: user.freeCreditsUsed,
+      avatarUrl: user.avatarUrl,
+      isGoogleLinked: typeof user.googleId === 'string' && user.googleId.length > 0,
     };
+  }
+
+  private async scanAllUsers(): Promise<UserRecord[]> {
+    const users: UserRecord[] = [];
+    let exclusiveStartKey: Record<string, unknown> | undefined;
+
+    do {
+      const result = await this.dynamoClient.send(
+        new ScanCommand({
+          TableName: this.tableName,
+          ExclusiveStartKey: exclusiveStartKey,
+        }),
+      );
+      const pageItems = (result.Items ?? []) as unknown[];
+      for (const item of pageItems) {
+        if (this.isPrimaryUserRecord(item)) {
+          users.push(item);
+        }
+      }
+      exclusiveStartKey = result.LastEvaluatedKey as
+        | Record<string, unknown>
+        | undefined;
+    } while (exclusiveStartKey);
+
+    return users;
+  }
+
+  private isPrimaryUserRecord(item: unknown): item is UserRecord {
+    if (typeof item !== 'object' || item === null || Array.isArray(item)) {
+      return false;
+    }
+    const candidate = item as Record<string, unknown>;
+    if (candidate.type === 'EMAIL_CONFIRMATION_CODE') {
+      return false;
+    }
+
+    const id = candidate.id;
+    const email = candidate.email;
+    const nome = candidate.nome;
+
+    if (typeof id !== 'string' || id.startsWith(this.emailConfirmationPrefix)) {
+      return false;
+    }
+
+    return (
+      typeof email === 'string' &&
+      email.length > 0 &&
+      typeof nome === 'string' &&
+      nome.length > 0
+    );
+  }
+
+  private encodeUsersCursor(offset: number): string {
+    return Buffer.from(JSON.stringify({ offset }), 'utf8').toString('base64url');
+  }
+
+  private decodeUsersCursor(cursor: string | undefined): number {
+    if (!cursor || cursor.trim().length === 0) {
+      return 0;
+    }
+
+    try {
+      const decoded = Buffer.from(cursor, 'base64url').toString('utf8');
+      const parsed = JSON.parse(decoded) as { offset?: unknown };
+      if (
+        typeof parsed.offset === 'number' &&
+        Number.isInteger(parsed.offset) &&
+        parsed.offset >= 0
+      ) {
+        return parsed.offset;
+      }
+      return 0;
+    } catch {
+      return 0;
+    }
   }
 
   private async issueEmailConfirmationCode(input: {
@@ -777,6 +946,13 @@ export class UsersService {
           creditsExpiry: legacyExpiry.toISOString(),
         }),
       );
+      this.emitOperationalEvent({
+        event: 'CREDITS_EXPIRY_BACKFILLED',
+        level: 'info',
+        message: 'Legacy credits expiry backfilled',
+        requestId: context?.requestId,
+        userId,
+      });
     } catch (error: unknown) {
       if (this.isConditionalCheckFailed(error)) {
         return;
@@ -793,6 +969,21 @@ export class UsersService {
         'name' in error &&
         (error as { name: string }).name === 'ConditionalCheckFailedException')
     );
+  }
+
+  private normalizeCreditsValue(value: unknown): number | undefined {
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      return value;
+    }
+
+    if (typeof value === 'string' && value.trim().length > 0) {
+      const parsed = Number(value);
+      if (Number.isFinite(parsed)) {
+        return parsed;
+      }
+    }
+
+    return undefined;
   }
 
   private buildFreeCreditsExpiryDate(baseDate: Date = new Date()): Date {
@@ -817,6 +1008,27 @@ export class UsersService {
     return expiry;
   }
 
+  private computeAvailableCredits(
+    credits: number,
+    creditsExpiry?: string,
+    baseDate: Date = new Date(),
+  ): number {
+    if (!Number.isFinite(credits) || credits <= 0) {
+      return 0;
+    }
+
+    if (typeof creditsExpiry !== 'string' || creditsExpiry.trim().length === 0) {
+      return credits;
+    }
+
+    const expiry = new Date(creditsExpiry);
+    if (Number.isNaN(expiry.getTime())) {
+      return credits;
+    }
+
+    return expiry >= baseDate ? credits : 0;
+  }
+
   private async sendWelcomeEmail(input: {
     id: string;
     nome?: string;
@@ -839,7 +1051,19 @@ export class UsersService {
     }
   }
 
-}
+  private emitOperationalEvent(input: {
+    event: string;
+    level: 'info' | 'warn' | 'error';
+    message: string;
+    requestId?: string;
+    userId?: string;
+    userEmailMasked?: string;
+    statusCode?: number;
+    critical?: boolean;
+  }): void {
+    this.operationalEventsService?.emit(input);
+  }
 
+}
 
 

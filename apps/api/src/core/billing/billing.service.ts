@@ -14,9 +14,11 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import * as crypto from 'crypto';
 import { MercadoPagoConfig, Payment, Preference } from 'mercadopago';
+import { OperationalEventsService } from '../../common/operational-events/operational-events.service';
 
 interface BillingPackageConfig {
   title: string;
@@ -103,6 +105,8 @@ export class BillingService {
   constructor(
     @Inject('DYNAMO_CLIENT')
     private readonly dynamoClient: DynamoDBDocumentClient,
+    @Optional()
+    private readonly operationalEventsService?: OperationalEventsService,
   ) {
     const accessToken = process.env.MERCADO_PAGO_ACCESS_TOKEN;
     if (!accessToken) {
@@ -620,6 +624,13 @@ export class BillingService {
       paymentId,
       credited: true,
     });
+    this.operationalEventsService?.emit({
+      event: 'PAYMENT_APPROVED_CREDITED',
+      level: 'info',
+      message: 'Payment approved and credits applied',
+      requestId: payload.requestId,
+      userId,
+    });
 
     return { received: true, credited: true };
   }
@@ -959,6 +970,10 @@ export class BillingService {
 
     try {
       this.logger.log(JSON.stringify(payload));
+      const operationalEvent = this.toOperationalEvent(event, data);
+      if (operationalEvent) {
+        this.operationalEventsService?.emit(operationalEvent);
+      }
     } catch (error: unknown) {
       this.logger.warn(
         JSON.stringify({
@@ -978,6 +993,72 @@ export class BillingService {
     if (typeof value === 'number' && Number.isFinite(value)) {
       return String(value);
     }
+  }
+
+  private toOperationalEvent(
+    event: string,
+    data: Record<string, unknown>,
+  ):
+    | {
+        event: string;
+        level: 'info' | 'warn' | 'error';
+        message: string;
+        requestId?: string;
+        userId?: string;
+        statusCode?: number;
+        critical?: boolean;
+      }
+    | null {
+    if (
+      !event.startsWith('BILLING_WEBHOOK_') &&
+      !event.startsWith('CHECKOUT_PREFERENCE_')
+    ) {
+      return null;
+    }
+
+    const level = this.resolveOperationalLevel(event);
+    const statusCode =
+      typeof data.statusCode === 'number' && Number.isInteger(data.statusCode)
+        ? data.statusCode
+        : undefined;
+    const reason =
+      typeof data.reason === 'string'
+        ? data.reason
+        : typeof data.paymentStatus === 'string'
+          ? data.paymentStatus
+          : null;
+
+    return {
+      event,
+      level,
+      message: reason ? `Billing event ${event}: ${reason}` : `Billing event ${event}`,
+      requestId: this.pickTraceString(data.requestId),
+      userId: this.pickTraceString(data.userId),
+      statusCode,
+      critical: level !== 'info',
+    };
+  }
+
+  private resolveOperationalLevel(event: string): 'info' | 'warn' | 'error' {
+    if (
+      event.includes('FAILED') ||
+      event.includes('ERROR') ||
+      event.includes('CREDIT_FAILED')
+    ) {
+      return 'error';
+    }
+
+    if (
+      event.includes('INVALID') ||
+      event.includes('IGNORED') ||
+      event.includes('NOT_FOUND') ||
+      event.includes('NOT_APPROVED') ||
+      event.includes('MISSING')
+    ) {
+      return 'warn';
+    }
+
+    return 'info';
   }
 
   private buildTopUpCreditsExpiryDate(

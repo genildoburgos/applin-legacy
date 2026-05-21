@@ -28,10 +28,11 @@ const TABS: { id: TabType; label: string; icon: LucideIcon }[] = [
 
 interface EditResumePanelProps {
   initialData: Record<string, unknown>;
+  baseProfileData?: Record<string, unknown>;
   onSave: (data: Record<string, unknown>) => void;
 }
 
-export default function EditResumePanel({ initialData, onSave }: EditResumePanelProps) {
+export default function EditResumePanel({ initialData, baseProfileData, onSave }: EditResumePanelProps) {
   const [formData, setFormData] = useState<ResumeFormData>(initialData as unknown as ResumeFormData);
   const [activeTab, setActiveTab] = useState<TabType>('personal');
 
@@ -48,9 +49,9 @@ export default function EditResumePanel({ initialData, onSave }: EditResumePanel
       case 'personal':
         return <PersonalTab data={formData} onChange={handleUpdate} />;
       case 'summary':
-        return <SummaryTab data={formData} onChange={handleUpdate} />;
+        return <SummaryTab data={formData} baseData={baseProfileData} onChange={handleUpdate} />;
       case 'experience':
-        return <ExperienceTab data={formData} onChange={handleUpdate} />;
+        return <ExperienceTab data={formData} baseData={baseProfileData} onChange={handleUpdate} />;
       case 'education':
         return <EducationTab data={formData} onChange={handleUpdate} />;
       case 'skills':
@@ -67,8 +68,8 @@ export default function EditResumePanel({ initialData, onSave }: EditResumePanel
   };
 
   return (
-    <section className="flex min-h-[640px] flex-col overflow-hidden rounded-xl border border-border/70 bg-surface/20 dark:border-border/90 dark:bg-surface/35">
-      <div className="border-b border-border/70 bg-muted/10 px-2 py-2 dark:bg-muted/20">
+    <section className="flex min-h-[640px] flex-col overflow-hidden rounded-xl border border-border/70 bg-background dark:border-border/90">
+      <div className="border-b border-border/70 bg-background px-2 py-2">
         <ResumeEditorTabs
           sections={TABS}
           activeSection={activeTab}

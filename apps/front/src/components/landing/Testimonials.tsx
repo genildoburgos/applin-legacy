@@ -7,101 +7,20 @@ import {
   useMotionValue,
   useReducedMotion,
 } from "framer-motion";
-import { Star, Quote } from "lucide-react";
+import { Star } from "lucide-react";
+import { testimonials, type TestimonialItem } from "./config";
 
-interface Testimonial {
-  name: string;
-  role: string;
-  context: string;
-  initials: string;
-  text: string;
-}
+function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
+  const [imageLoadFailed, setImageLoadFailed] = useState(false);
+  const shouldShowImage = Boolean(testimonial.imageSrc) && !imageLoadFailed;
 
-const testimonials: Testimonial[] = [
-  {
-    name: "Camila R.",
-    role: "Estagiária de Marketing",
-    context: "Adaptou currículo para vaga de estágio",
-    initials: "CR",
-    text: "Antes eu mandava o mesmo currículo para todas as vagas. Com a Applin, colei a descrição da vaga e gerei uma versão específica. Agora penso duas vezes antes de aplicar sem adaptar.",
-  },
-  {
-    name: "Lucas M.",
-    role: "Primeiro estágio em Administração",
-    context: "Pouca experiência",
-    initials: "LM",
-    text: "Eu achava que não tinha experiência suficiente. A Applin me ajudou a organizar projetos, cursos e atividades acadêmicas de um jeito mais profissional.",
-  },
-  {
-    name: "Rafael S.",
-    role: "Analista de Dados Júnior",
-    context: "Palavras-chave da vaga",
-    initials: "RS",
-    text: "Eu não percebia quantas palavras importantes estavam na descrição da vaga. A Applin mostrou o que fazia sentido destacar no meu currículo.",
-  },
-  {
-    name: "Felipe S.",
-    role: "Engenheiro de software",
-    context: "Buscando vagas remotas",
-    initials: "FS",
-    text: "Eu parei de mandar o mesmo currículo para todo lugar. A Applin deixou claro o que precisava aparecer para cada vaga.",
-  },
-  {
-    name: "Caroline N.",
-    role: "UX Researcher",
-    context: "Reposicionamento profissional",
-    initials: "CN",
-    text: "A diferença foi sair de um texto genérico para uma candidatura com foco. Fiquei mais segura antes de enviar.",
-  },
-  {
-    name: "Juliana A.",
-    role: "Marketing digital",
-    context: "Transição de área",
-    initials: "JA",
-    text: "O mais útil foi entender quais partes da minha experiência conversavam melhor com a vaga. Isso mudou minha forma de me candidatar.",
-  },
-  {
-    name: "Bruno L.",
-    role: "Coordenador comercial",
-    context: "Currículo desatualizado",
-    initials: "BL",
-    text: "Meu currículo parecia uma lista de tarefas. Depois da adaptação, ficou mais fácil enxergar resultados, impacto e prioridade.",
-  },
-  {
-    name: "Marina V.",
-    role: "People analytics",
-    context: "Candidaturas semanais",
-    initials: "MV",
-    text: "Eu precisava velocidade, mas sem parecer descuidada. A Applin me ajudou a montar versões melhores para vagas diferentes.",
-  },
-  {
-    name: "Thiago O.",
-    role: "Desenvolvedor front-end",
-    context: "Buscando vaga remota sênior",
-    initials: "TO",
-    text: "Gostei porque não inventa nada. Reorganiza o que eu já fiz e deixa a experiência mais alinhada com a oportunidade.",
-  },
-  {
-    name: "Patrícia R.",
-    role: "Analista financeira",
-    context: "Retorno ao mercado",
-    initials: "PR",
-    text: "Eu estava travada na hora de escrever. Ter uma primeira versão adaptada me ajudou a revisar com muito mais critério.",
-  },
-  {
-    name: "André F.",
-    role: "Gerente de operações",
-    context: "Cargos de liderança",
-    initials: "AF",
-    text: "Eu precisava destacar resultados sem reescrever tudo do zero. O fluxo economizou tempo e melhorou a apresentação final.",
-  },
-];
-
-function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
   return (
-    <article className="group relative flex h-[300px] w-[320px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm sm:w-[380px]">
+    <article
+      className="group relative flex h-[300px] w-[320px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm sm:w-[380px]"
+      aria-label={`Depoimento de ${testimonial.name}`}
+    >
       <div className="relative z-10">
-        <div className="mb-4 flex gap-1" aria-label="Avaliação de 5 estrelas">
+        <div className="mb-4 flex gap-1" aria-label="Avaliacao de 5 estrelas">
           {Array.from({ length: 5 }).map((_, index) => (
             <Star
               key={index}
@@ -117,13 +36,23 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
       </div>
 
       <div className="relative z-10 mt-6 flex items-center gap-3 border-t border-border/50 pt-5">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-muted text-base font-bold text-foreground ring-1 ring-border shadow-sm">
-          {testimonial.initials}
-        </div>
+        {shouldShowImage ? (
+          <img
+            src={testimonial.imageSrc}
+            alt={testimonial.imageAlt ?? `Foto de ${testimonial.name}`}
+            className="h-14 w-14 shrink-0 rounded-full object-cover ring-1 ring-border shadow-sm grayscale-[0.22] sepia-[0.2] saturate-[0.62] brightness-[1.02] contrast-[0.96]"
+            loading="lazy"
+            decoding="async"
+            onError={() => setImageLoadFailed(true)}
+          />
+        ) : (
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-muted text-base font-bold text-foreground ring-1 ring-border shadow-sm">
+            {testimonial.initials}
+          </div>
+        )}
+
         <div className="min-w-0">
-          <h3 className="text-sm font-bold text-foreground">
-            {testimonial.name}
-          </h3>
+          <h3 className="text-sm font-bold text-foreground">{testimonial.name}</h3>
           <p className="truncate text-xs font-medium text-foreground/80">
             {testimonial.role}
           </p>
@@ -138,18 +67,33 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
 
 function TestimonialMarquee({
   items,
-  reverse = false,
   speed,
 }: {
-  items: Testimonial[];
-  reverse?: boolean;
+  items: TestimonialItem[];
   speed: number;
 }) {
   const x = useMotionValue(0);
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const isPausedRef = useRef(false);
+  const isVisibleRef = useRef(true);
   const [loopWidth, setLoopWidth] = useState(0);
   const duplicatedItems = [...items, ...items];
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isVisibleRef.current = entry.isIntersecting;
+      },
+      { threshold: 0.1 },
+    );
+
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -158,7 +102,7 @@ function TestimonialMarquee({
     const updateWidth = () => {
       const nextWidth = track.scrollWidth / 2;
       setLoopWidth(nextWidth);
-      x.set(reverse ? -nextWidth : 0);
+      x.set(0);
     };
 
     updateWidth();
@@ -167,20 +111,17 @@ function TestimonialMarquee({
     resizeObserver.observe(track);
 
     return () => resizeObserver.disconnect();
-  }, [reverse, x]);
+  }, [x]);
 
   useAnimationFrame((_, delta) => {
-    if (isPausedRef.current || loopWidth === 0) return;
+    if (!isVisibleRef.current || isPausedRef.current || loopWidth === 0) return;
 
-    const distance = (speed * delta) / 1000;
+    const safeDelta = Math.min(delta, 40);
+    const distance = (speed * safeDelta) / 1000;
     const current = x.get();
-    let next = reverse ? current + distance : current - distance;
+    let next = current - distance;
 
-    if (reverse && next >= 0) {
-      next -= loopWidth;
-    }
-
-    if (!reverse && Math.abs(next) >= loopWidth) {
+    if (Math.abs(next) >= loopWidth) {
       next += loopWidth;
     }
 
@@ -197,6 +138,7 @@ function TestimonialMarquee({
 
   return (
     <div
+      ref={containerRef}
       className="relative overflow-hidden py-2"
       onMouseEnter={pause}
       onMouseLeave={resume}
@@ -206,7 +148,7 @@ function TestimonialMarquee({
       <motion.div ref={trackRef} className="flex w-max gap-6 px-3" style={{ x }}>
         {duplicatedItems.map((testimonial, index) => (
           <TestimonialCard
-            key={`${testimonial.initials}-${index}`}
+            key={`${testimonial.id}-${index}`}
             testimonial={testimonial}
           />
         ))}
@@ -219,11 +161,11 @@ export default function TestimonialsSection() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <section id="depoimentos" className="py-20 md:py-32 bg-slate-50/50 dark:bg-slate-900/10">
+    <section id="depoimentos" className="bg-slate-50/50 py-20 dark:bg-slate-900/10 md:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-16 max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-            Quem adaptou, entendeu a diferença
+            Quem adaptou, entendeu a diferenca
           </h2>
         </div>
 
@@ -231,7 +173,7 @@ export default function TestimonialsSection() {
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {testimonials.map((testimonial) => (
               <TestimonialCard
-                key={testimonial.initials}
+                key={testimonial.id}
                 testimonial={testimonial}
               />
             ))}
@@ -240,7 +182,7 @@ export default function TestimonialsSection() {
           <div className="relative -mx-4 overflow-hidden px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
             <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-background to-transparent md:w-40" />
             <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-background to-transparent md:w-40" />
-            <TestimonialMarquee items={testimonials} speed={30} />
+            <TestimonialMarquee items={testimonials} speed={36} />
           </div>
         )}
       </div>

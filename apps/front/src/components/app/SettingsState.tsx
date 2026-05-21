@@ -2,7 +2,22 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Check, CreditCard, Eye, EyeOff, HelpCircle, Loader2, Lock, Monitor, Moon, Sun, User } from 'lucide-react';
+import {
+  Check,
+  CreditCard,
+  Eye,
+  EyeOff,
+  HelpCircle,
+  Loader2,
+  Lock,
+  MessageCircle,
+  Monitor,
+  Moon,
+  FileBadge2,
+  ShieldCheck,
+  Sun,
+  User,
+} from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,6 +27,7 @@ import { useProfileForm } from '@/hooks/useProfileForm';
 import { usePasswordForm } from '@/hooks/usePasswordForm';
 import { FormFeedback } from '@/components/shared/FormFeedback';
 import { trackEvent } from '@/lib/analytics';
+import { SUPPORT_WHATSAPP_URL } from '@/lib/constants';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
 import { useIntegratedCheckout } from '@/hooks/useIntegratedCheckout';
 import { BillingCreditsSection } from '@/components/billing/BillingCreditsSection';
@@ -19,12 +35,16 @@ import { IntegratedCheckoutSheet } from '@/components/billing/IntegratedCheckout
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { THEME_PRESET, type ThemePreference } from '@/lib/theme';
 import { SettingsFaq } from '@/components/app/SettingsFaq';
+import { AdminSettingsSection } from '@/components/admin/AdminSettingsSection';
+import { CandidateProfileSettingsSection } from '@/components/app/profile/CandidateProfileSettingsSection';
 
-type SettingsSection = 'perfil' | 'seguranca' | 'aparencia' | 'billing' | 'faq';
+type SettingsSection = 'perfil' | 'perfil-base' | 'seguranca' | 'aparencia' | 'billing' | 'admin' | 'faq';
 
 export function SettingsState() {
+  const user = useAuthStore((s) => s.user);
   const credits = useAuthStore((s) => s.credits);
   const creditsExpiry = useAuthStore((s) => s.creditsExpiry);
+  const isAdmin = user?.role === 'admin';
   const { theme, resolvedTheme, setTheme } = useTheme();
 
   const router = useRouter();
@@ -33,9 +53,11 @@ export function SettingsState() {
   const resolveSectionFromQuery = (tab: string | null): SettingsSection | null => {
     if (tab === 'billing') return 'billing';
     if (tab === 'perfil') return 'perfil';
+    if (tab === 'perfil-base') return 'perfil-base';
     if (tab === 'seguranca') return 'seguranca';
     if (tab === 'aparencia') return 'aparencia';
     if (tab === 'faq') return 'faq';
+    if (tab === 'admin') return 'admin';
     return null;
   };
 
@@ -56,7 +78,9 @@ export function SettingsState() {
   } = useIntegratedCheckout();
 
   const tabFromQuery = useMemo(() => resolveSectionFromQuery(searchParams.get('tab')), [searchParams]);
-  const activeSection = tabFromQuery ?? localSection;
+  const sectionFromState = tabFromQuery ?? localSection;
+  const activeSection = !isAdmin && sectionFromState === 'admin' ? null : sectionFromState;
+  const accordionValue = activeSection ?? '';
 
   useEffect(() => {
     trackEvent('settings_view');
@@ -129,14 +153,14 @@ export function SettingsState() {
             className="h-9 rounded-md px-4 text-xs font-semibold uppercase tracking-wide"
             onClick={() => setActiveSection('billing')}
           >
-            Ver planos
+            Ver pacotes
           </Button>
         </div>
 
         <Accordion
           type="single"
           collapsible
-          value={activeSection ?? ''}
+          value={accordionValue}
           onValueChange={(value) => {
             if (!value) {
               setActiveSection(null);
@@ -214,6 +238,21 @@ export function SettingsState() {
                   </Button>
                 </div>
               </div>
+            </AccordionContent>
+          </AccordionItem>
+
+          <AccordionItem value="perfil-base" className="overflow-hidden rounded-2xl border border-border/60 bg-muted/5">
+            <AccordionTrigger className="px-5 py-4 hover:no-underline">
+              <div className="flex items-center gap-3 text-left">
+                <FileBadge2 size={18} className="text-brand" />
+                <div>
+                  <p className="text-base font-semibold text-foreground">Perfil Base</p>
+                  <p className="text-xs text-muted-foreground">Configure o currículo base usado em todas as novas gerações.</p>
+                </div>
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="border-t border-border/40 px-5 pt-5 pb-5">
+              <CandidateProfileSettingsSection />
             </AccordionContent>
           </AccordionItem>
 
@@ -399,10 +438,10 @@ export function SettingsState() {
           <AccordionItem value="billing" className="overflow-hidden rounded-2xl border border-border/60 bg-muted/5">
             <AccordionTrigger className="px-5 py-4 hover:no-underline">
               <div className="flex items-center gap-3 text-left">
-                <CreditCard size={18} className="text-foreground" />
+                <CreditCard size={18} className="text-brand" />
                 <div>
-                  <p className="text-base font-semibold text-foreground">Faturamento e Créditos</p>
-                  <p className="text-xs text-muted-foreground">Compre pacotes e continue adaptando para novas vagas.</p>
+                  <p className="text-base font-semibold text-foreground">Pacotes e créditos</p>
+                  <p className="text-xs text-muted-foreground">Compre pacotes de créditos e continue adaptando para novas vagas.</p>
                 </div>
               </div>
             </AccordionTrigger>
@@ -416,8 +455,31 @@ export function SettingsState() {
                 isProcessingPackage={isProcessingPackage}
                 onBuyPackage={handleBuyPackage}
               />
+
+              {/* Trust note */}
+              <div className="mt-5 flex flex-col items-start gap-3 rounded-lg border border-border/40 bg-muted/10 px-4 py-3 sm:flex-row sm:items-center sm:gap-5">
+                <a
+                  href="/reembolso"
+                  className="flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <ShieldCheck className="h-4 w-4 text-primary" />
+                  Garantia de 7 dias
+                </a>
+                <span className="hidden h-3 w-px bg-border sm:block" aria-hidden />
+                <a
+                  href={SUPPORT_WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <MessageCircle className="h-4 w-4 text-[#25D366]" />
+                  Precisa de ajuda?
+                </a>
+              </div>
             </AccordionContent>
           </AccordionItem>
+
+          {isAdmin ? <AdminSettingsSection /> : null}
 
           <AccordionItem value="faq" className="overflow-hidden rounded-2xl border border-border/60 bg-muted/5">
             <AccordionTrigger className="px-5 py-4 hover:no-underline">

@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Check, Sparkles, Loader2, AlertCircle } from 'lucide-react';
 import Link from 'next/link';
-import CurriculosHeader from '@/components/layout/CurriculosHeader';
+import RootHeader from '@/components/layout/RootHeader';
 import Footer from '@/components/layout/Footer';
 
 export default function HomeLoginPage() {
@@ -40,8 +40,8 @@ export default function HomeLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background pt-20">
-      <CurriculosHeader />
+    <div className="flex min-h-screen flex-col bg-background">
+      <RootHeader />
 
       <main className="flex grow items-start justify-center px-4 py-8 md:items-center md:py-24">
         <div className="grid w-full max-w-5xl items-center gap-12 md:grid-cols-2">
@@ -176,7 +176,7 @@ export default function HomeLoginPage() {
                 <p className="text-sm text-muted-foreground">
                   Ainda não tem conta?{' '}
                   <Link href="/cadastro" className="font-bold text-foreground transition-colors hover:text-brand">
-                    Criar conta
+                    Criar currículo grátis
                   </Link>
                 </p>
               </div>
