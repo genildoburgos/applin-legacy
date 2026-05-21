@@ -5,6 +5,7 @@ describe('CandidateProfilesController', () => {
   const candidateProfilesServiceMock = {
     getByUserId: jest.fn(),
     upsertByUserId: jest.fn(),
+    extractBaseProfileFromPdf: jest.fn(),
   };
 
   const controller = new CandidateProfilesController(
@@ -66,6 +67,38 @@ describe('CandidateProfilesController', () => {
     expect(candidateProfilesServiceMock.upsertByUserId).toHaveBeenCalledWith(
       'user-1',
       dto,
+    );
+    expect(result).toEqual(
+      expect.objectContaining({
+        id: 'candidate-1',
+        userId: 'user-1',
+      }),
+    );
+  });
+
+  it('extracts and saves base profile from uploaded pdf', async () => {
+    const file = {
+      buffer: Buffer.from('pdf-bytes'),
+      mimetype: 'application/pdf',
+    } as Express.Multer.File;
+
+    candidateProfilesServiceMock.extractBaseProfileFromPdf.mockResolvedValue({
+      id: 'candidate-1',
+      userId: 'user-1',
+      masterData: { summary: 'Extracted summary' },
+      createdAt: 1,
+      updatedAt: 2,
+    });
+
+    const result = await controller.extractBaseFromPdf(
+      { user: { id: 'user-1' } } as never,
+      file,
+    );
+
+    expect(candidateProfilesServiceMock.extractBaseProfileFromPdf).toHaveBeenCalledWith(
+      'user-1',
+      file.buffer,
+      file.mimetype,
     );
     expect(result).toEqual(
       expect.objectContaining({

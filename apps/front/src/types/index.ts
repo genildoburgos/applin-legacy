@@ -147,6 +147,12 @@ export interface UpsertCandidateProfileDto {
   masterData?: ResumeData;
 }
 
+export interface ExtractCandidateProfileFromPdfDto {
+  file: File;
+}
+
+export type ExtractCandidateProfileFromPdfResponse = CandidateProfile;
+
 // --- Resumes ---
 export type PdfStatus = 'not_generated' | 'ready' | 'stale' | 'failed';
 
