@@ -52,11 +52,11 @@ export default function CurriculosHeader() {
             ) : (
               <div className="mr-2 flex items-center gap-4 border-r border-border/50 pr-4">
                 <Link href="/" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-                  Entrar
+                  Login
                 </Link>
                 <Button asChild size="sm" className="bg-brand px-4 font-bold text-brand-foreground hover:bg-brand/90">
                   <Link href="/cadastro">
-                    Criar conta
+                    Criar currículo grátis
                   </Link>
                 </Button>
               </div>
@@ -97,11 +97,11 @@ export default function CurriculosHeader() {
             ) : (
               <>
                 <Link href="/" className="px-1 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>
-                  Entrar na minha conta
+                  Fazer Login
                 </Link>
                 <Button asChild className="h-11 bg-brand font-bold text-brand-foreground hover:bg-brand/90 shadow-sm" onClick={() => setMobileMenuOpen(false)}>
                   <Link href="/cadastro">
-                    Criar conta grátis
+                    Criar currículo grátis
                   </Link>
                 </Button>
               </>

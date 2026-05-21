@@ -27,34 +27,27 @@ export default function RootHeader() {
         <>
             <header className="w-full bg-background">
                 <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-                    <Link href="/" className="group flex items-center gap-2" aria-label="Página inicial Applin">
-	                        <Logo variant="curriculos" className="h-11 w-52 text-foreground transition-opacity group-hover:opacity-90" />
-                    </Link>
-
-                    <nav className="hidden items-center gap-8 md:flex" aria-label="Navegação principal">
-                        <Link
-                            href="/modelos"
-                            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground"
-                        >
-                            Modelos
+                    <div className="flex items-center gap-8">
+                        <Link href="/" className="group flex items-center gap-2" aria-label="Página inicial Applin">
+                            <Logo variant="curriculos" className="h-11 w-52 text-foreground transition-opacity group-hover:opacity-90" />
                         </Link>
 
-                        <Link
-                            href="/precos"
-                            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground"
-                        >
-                            Preços
-                        </Link>
+                        <nav className="hidden items-center gap-6 md:flex" aria-label="Navegação de links">
+                            <Link href="/modelos" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground">
+                                Modelos
+                            </Link>
+                            <Link href="/precos" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground">
+                                Preços
+                            </Link>
+                        </nav>
+                    </div>
 
-                      <Link
-                            href="/login"
-                            className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground"
-                        >
-                            Entrar
+                    <nav className="hidden items-center gap-6 md:flex" aria-label="Ações da conta">
+                        <Link href="/login" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground">
+                            Login
                         </Link>
-
-                        <Button asChild variant="brand" className="ml-2 h-10 rounded-xl px-5 font-semibold">
-                            <Link href="/cadastro">Criar conta</Link>
+                        <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
+                            <Link href="/cadastro">Criar currículo grátis</Link>
                         </Button>
                     </nav>
 
@@ -100,11 +93,11 @@ export default function RootHeader() {
                         className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
                         onClick={() => setMobileMenuOpen(false)}
                     >
-                        Entrar
+                        Login
                     </Link>
 
                     <Button asChild variant="brand" className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                        <Link href="/cadastro">Criar conta</Link>
+                        <Link href="/cadastro">Criar currículo grátis</Link>
                     </Button>
                 </div>
             </div>

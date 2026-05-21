@@ -49,7 +49,7 @@ export default function HeroSection({ variant, landingVersion }: HeroSectionProp
                   className="h-12 px-6 text-sm font-semibold hover:brightness-90 transition-all"
                 >
                   <Link href="/cadastro" onClick={handlePrimaryCtaClick}>
-                    Adaptar meu currículo grátis
+                    Ver meu Score ATS grátis
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>
                 </Button>

@@ -483,10 +483,10 @@ export function NewResumePageContent() {
         <DialogContent className="max-w-sm border-border bg-elevated p-6 shadow-2xl">
           <DialogHeader className="space-y-3">
             <DialogTitle className="text-lg font-semibold tracking-tight">
-              Gerar versão otimizada?
+              Gerar Relatório de Aderência e Currículo Final?
             </DialogTitle>
             <DialogDescription className="text-sm leading-relaxed text-muted-foreground">
-              Esta ação consome <strong>1 crédito</strong> e usará seu Perfil Base salvo para adaptar o currículo aos requisitos da vaga.
+              ✨ <strong>Seu primeiro mapeamento completo é por nossa conta.</strong> Usaremos seu Perfil Base salvo para adaptar o currículo aos requisitos da vaga.
             </DialogDescription>
           </DialogHeader>
 
@@ -500,7 +500,7 @@ export function NewResumePageContent() {
               Voltar
             </Button>
             <Button variant="brand" onClick={() => void confirmAndGenerate()} className="h-10 rounded-md px-6 text-xs font-bold uppercase tracking-widest shadow-lg shadow-brand/10">
-              Confirmar
+              Desbloquear Minha Análise Grátis
             </Button>
           </DialogFooter>
         </DialogContent>

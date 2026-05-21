@@ -94,7 +94,7 @@ export const reinforcementContent = {
   headline: "Checklist rápido antes de enviar sua candidatura",
   description:
     "Use estes pontos para validar se sua versão está realmente alinhada com a vaga e com a triagem automática (ATS).",
-  ctaLabel: "Adaptar meu currículo grátis",
+  ctaLabel: "Ver meu Score ATS grátis",
   ctaHref: "/cadastro",
 };
 
@@ -136,7 +136,7 @@ export const ctaFinalContent = {
   headline: "Envie sua próxima candidatura com mais confiança.",
   description:
     "Cole a vaga, adapte seu currículo com IA e receba um relatório objetivo para revisar antes de aplicar.",
-  ctaLabel: "Adaptar meu currículo grátis",
+  ctaLabel: "Ver meu Score ATS grátis",
   supportingText:
     "Primeiro currículo + análise completa grátis. Leva poucos minutos.",
 };

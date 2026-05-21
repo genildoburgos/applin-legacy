@@ -300,7 +300,7 @@ export default function GuidedHeroForm({
                 <span>Processando</span>
               </div>
             ) : (
-              <span>Gerar currículo otimizado</span>
+              <span>Desbloquear Minha Análise Grátis</span>
             )}
           </Button>
         </div>

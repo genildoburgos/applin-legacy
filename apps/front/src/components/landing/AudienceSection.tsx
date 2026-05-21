@@ -92,7 +92,7 @@ export default function AudienceSection() {
             size="lg"
             className="h-12 px-8 font-semibold"
           >
-            <Link href="/cadastro">Adaptar meu currículo antes de aplicar</Link>
+            <Link href="/cadastro">Ver meu Score ATS grátis</Link>
           </Button>
         </div>
       </div>
