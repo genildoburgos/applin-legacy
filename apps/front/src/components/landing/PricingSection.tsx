@@ -185,7 +185,7 @@ export default function PricingSection() {
             Planos simples e transparentes
           </h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Acelere sua recolocação com currículos perfeitamente adaptados para as vagas que você deseja.
+            Escolha créditos para adaptar currículos por vaga, quando precisar.
           </p>
         </div>
 

@@ -43,11 +43,11 @@ export interface TestimonialItem {
 
 export const dorContent = {
   headline:
-    "Seu currículo pode estar te eliminando antes da entrevista.",
+    "Seu currículo pode estar travando entrevistas.",
   description:
-    "Mesmo com experiência, enviar o mesmo currículo para várias vagas pode esconder o que aquela oportunidade procura: palavras-chave, responsabilidades e resultados relevantes.",
+    "Se ele não fala a linguagem da vaga, palavras-chave e resultados importantes ficam escondidos.",
   closingPhrase:
-    "Antes de aplicar, pergunte: meu currículo foi escrito para esta vaga ou é só uma versão genérica?",
+    "Ele foi escrito para esta vaga ou só reaproveitado?",
 };
 
 // ProofOfValueSection Content (Seção 4)
@@ -81,19 +81,19 @@ export const metricItems: MetricItem[] = [
 
 export const audienceContent = {
   headline:
-    "Mesmo com pouca experiência",
+    "Funciona mesmo com pouca experiência.",
   description:
-    "Você não precisa ter anos de carreira para ter um currículo bem escrito. A Applin ajuda a transformar cursos, projetos, estágios, trabalhos acadêmicos e experiências simples em frases mais claras e profissionais.",
+    "Transforme cursos, projetos e estágios em frases claras e profissionais, sem inventar nada.",
   closingPhrase:
-    "Não é sobre inventar experiência. É sobre apresentar melhor o que você já fez para a vaga certa.",
+    "Você só apresenta melhor o que já fez.",
 };
 
 // MessageReinforcementSection Content (Seção 9)
 
 export const reinforcementContent = {
-  headline: "Checklist rápido antes de enviar sua candidatura",
+  headline: "Checklist antes de enviar",
   description:
-    "Use estes pontos para validar se sua versão está realmente alinhada com a vaga e com a triagem automática (ATS).",
+    "Confirme se seu currículo está alinhado à vaga e legível para o robô do RH (ATS).",
   ctaLabel: "Ver meu Score ATS grátis",
   ctaHref: "/cadastro",
 };
@@ -109,7 +109,7 @@ export const reinforcementChecklist: ChecklistItem[] = [
 
 export const socialProofContent = {
   label:
-    "Currículos criados para candidaturas em empresas como:",
+    "Candidaturas preparadas para vagas em empresas como:",
   companies: [
     "Google",
     "LinkedIn",
@@ -133,12 +133,12 @@ export const socialProofContent = {
 // CtaFinalSection Content (Seção 11)
 
 export const ctaFinalContent = {
-  headline: "Envie sua próxima candidatura com mais confiança.",
+  headline: "Aplique com mais confiança.",
   description:
-    "Cole a vaga, adapte seu currículo com IA e receba um relatório objetivo para revisar antes de aplicar.",
+    "Cole a vaga, adapte o currículo e revise seu Score ATS antes de enviar.",
   ctaLabel: "Ver meu Score ATS grátis",
   supportingText:
-    "Primeiro currículo + análise completa grátis. Leva poucos minutos.",
+    "Primeiro currículo grátis. Pronto em minutos.",
 };
 
 // FAQ Content (Seção 10)

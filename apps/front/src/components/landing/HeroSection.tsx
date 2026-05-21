@@ -36,10 +36,10 @@ export default function HeroSection({ variant, landingVersion }: HeroSectionProp
               transition={{ duration: 0.5 }}
             >
               <h1 className="mb-4 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-[3rem] lg:leading-[1.05]">
-                Não envie o mesmo currículo para todas as vagas.
+                Adapte seu currículo para cada vaga.
               </h1>
               <p className="mb-6 max-w-md text-base leading-relaxed text-foreground/70 sm:text-lg lg:max-w-lg">
-                Cada vaga pede algo diferente. A Applin analisa os requisitos da vaga, adapta seu currículo às palavras-chave e entrega uma análise completa de compatibilidade (ATS Score).
+                Cole a vaga, envie seu currículo e receba uma versão alinhada às palavras-chave, com score do robô do RH (ATS).
               </p>
 
               <div className="flex flex-col items-center gap-3 sm:flex-row lg:justify-start sm:justify-center">
@@ -63,7 +63,7 @@ export default function HeroSection({ variant, landingVersion }: HeroSectionProp
               </div>
 
               <p className="mt-4 text-sm text-muted-foreground">
-                Primeiro currículo + análise completa grátis. Cole a vaga, envie seu currículo e receba a versão ideal em minutos.
+                Primeiro currículo grátis. Pronto em minutos.
               </p>
             </motion.div>
           </div>

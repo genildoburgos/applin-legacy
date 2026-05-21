@@ -53,12 +53,11 @@ export default function AnalysisPreviewSection() {
             MAIS QUE UMA ADAPTAÇÃO
           </p>
           <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            Relatório de compatibilidade da vaga
+            Veja seu Score ATS
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-            Você não recebe apenas um PDF novo. O Applin gera um diagnóstico detalhado
-            mostrando o que melhorou, o score de aderência ao robô do RH (ATS) e dicas
-            para a entrevista.
+            Receba o currículo adaptado, o score de aderência e os ajustes que importam
+            antes de enviar.
           </p>
         </div>
 

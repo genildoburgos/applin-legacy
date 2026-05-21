@@ -8,7 +8,7 @@ export default function BeforeAfterComparison() {
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
           <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            Currículo genérico vs adaptado
+            Genérico vs. adaptado
           </h2>
         </div>
         <motion.div
@@ -62,8 +62,7 @@ export default function BeforeAfterComparison() {
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm italic text-muted-foreground">
             <strong>Nota:</strong> A Applin não inventa experiências. Ela
-            melhora a escrita, organiza suas informações e destaca o que é mais
-            relevante para cada vaga.
+            organiza, melhora e destaca o que você já fez.
           </p>
         </div>
         <div className="mt-10 flex justify-center">

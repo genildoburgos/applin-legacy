@@ -43,11 +43,10 @@ export default function ModelosSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-10 max-w-3xl text-center">
           <h2 className="mb-4 text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            Seu currículo adaptado em modelo profissional
+            Currículo adaptado. Visual profissional.
           </h2>
           <p className="text-base text-muted-foreground md:text-lg">
-            A Applin combina adaptação estratégica com uma apresentação clara,
-            organizada e pronta para envio.
+            Estratégia e apresentação clara, prontas para envio.
           </p>
         </div>
 

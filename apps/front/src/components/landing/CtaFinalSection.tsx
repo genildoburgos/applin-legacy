@@ -7,7 +7,7 @@ export default function CtaFinalSection() {
     <section className="py-16 md:py-24">
       <div className="container mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center">
         <p className="mb-4 text-sm font-semibold text-muted-foreground">
-          Cada vaga pede um currículo específico.
+          Ajuste seu currículo ao foco da vaga.
         </p>
         <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
           {ctaFinalContent.headline}

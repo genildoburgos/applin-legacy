@@ -165,7 +165,7 @@ export default function TestimonialsSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-16 max-w-2xl text-center">
           <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-            Quem adaptou, entendeu a diferenca
+            Quem adaptou, aplicou melhor.
           </h2>
         </div>
 
