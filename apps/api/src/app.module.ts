@@ -21,6 +21,7 @@ import { AdminNotificationsModule } from './core/admin-notifications/admin-notif
 import { OperationalEventsModule } from './common/operational-events/operational-events.module';
 import { HttpLoggingInterceptor } from './common/interceptors/http-logging.interceptor';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
+import { FeedbackModule } from './core/feedback/feedback.module';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { GlobalExceptionFilter } from './common/filters/global-exception.filter'
     TelegramModule,
     OperationalEventsModule,
     AdminNotificationsModule,
+    FeedbackModule,
   ],
   providers: [
     HttpLoggingInterceptor,

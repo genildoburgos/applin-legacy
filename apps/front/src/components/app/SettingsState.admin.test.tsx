@@ -218,7 +218,7 @@ describe('SettingsState admin section', () => {
     render(<SettingsState />);
     openAdminSection();
 
-    const userCard = screen.getByText('Gestao de Usuarios').closest('[data-slot="card"]');
+    const userCard = screen.getByText('Gestao de Usuarios').closest('[data-slot="card"]') as HTMLElement;
     if (!userCard) {
       throw new Error('User card not found');
     }
@@ -231,7 +231,7 @@ describe('SettingsState admin section', () => {
 
     const telegramCard = screen
       .getByText('Notificacoes Telegram')
-      .closest('[data-slot="card"]');
+      .closest('[data-slot="card"]') as HTMLElement;
     if (!telegramCard) {
       throw new Error('Telegram card not found');
     }
@@ -267,7 +267,7 @@ describe('SettingsState admin section', () => {
 
     const eventsCard = screen
       .getByText('Eventos Recentes')
-      .closest('[data-slot="card"]');
+      .closest('[data-slot="card"]') as HTMLElement;
     if (!eventsCard) {
       throw new Error('Events card not found');
     }

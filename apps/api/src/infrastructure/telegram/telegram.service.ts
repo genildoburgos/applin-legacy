@@ -117,6 +117,45 @@ export class TelegramService {
     };
   }
 
+  async sendUserFeedback(
+    data: { type: string; message: string; userId?: string; userEmail?: string }
+  ): Promise<{ sent: true; messageId: number | null }> {
+    const status = this.getStatus();
+    if (!status.enabled || !this.defaultChatId) {
+      this.logger.warn('Telegram is not fully configured to send user feedback');
+      throw new ServiceUnavailableException('Telegram is not fully configured');
+    }
+
+    const lines = [
+      `📢 <b>NOVO FEEDBACK DE USUÁRIO</b>`,
+      ``,
+      `<b>Tipo:</b> ${data.type}`,
+      `<b>Mensagem:</b>`,
+      `<i>${data.message}</i>`,
+      ``,
+    ];
+
+    if (data.userId) {
+      lines.push(`<b>UserID:</b> <code>${data.userId}</code>`);
+    }
+    if (data.userEmail) {
+      lines.push(`<b>E-mail:</b> ${data.userEmail}`);
+    }
+
+    const payload = {
+      chat_id: this.defaultChatId,
+      text: lines.join('\n'),
+      parse_mode: 'HTML',
+      disable_web_page_preview: true,
+    };
+
+    const responseBody = await this.send(payload);
+    return {
+      sent: true,
+      messageId: responseBody?.result?.message_id ?? null,
+    };
+  }
+
   private async send(
     payload: Record<string, string | boolean | number>,
   ): Promise<TelegramSendMessageResponse> {

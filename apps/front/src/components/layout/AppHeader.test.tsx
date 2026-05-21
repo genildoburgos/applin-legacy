@@ -13,7 +13,7 @@ const authState = {
     email: 'genildo@example.com',
     role: 'USER',
     isEmailConfirmed: true,
-    avatarUrl: 'https://example.com/avatar.png',
+    avatarUrl: 'https://example.com/avatar.png' as string | undefined,
   },
   credits: 13,
   logout: vi.fn(),
