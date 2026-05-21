@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState, use } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCurriculosFlowStore } from '@/store/curriculosFlowStore';
-import { useAuthStore } from '@/store/authStore';
 import { resumesService } from '@/services/resumes.service';
 import ReviewModeState from '@/components/app/ReviewModeState';
 import ResumeAnalysisView from '@/components/app/ResumeAnalysisView';
@@ -12,10 +11,6 @@ import { useAutoSave } from '@/hooks/useAutoSave';
 import { useResumeExport } from '@/hooks/useResumeExport';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
 import { trackEvent } from '@/lib/analytics';
-import { useBillingCatalog } from '@/hooks/useBillingCatalog';
-import { useIntegratedCheckout } from '@/hooks/useIntegratedCheckout';
-import { ContextualCreditPaywall } from '@/components/billing/ContextualCreditPaywall';
-import { IntegratedCheckoutSheet } from '@/components/billing/IntegratedCheckoutSheet';
 import { useEditorHeaderStore } from '@/store/editorHeaderStore';
 import { PostGenerationSuccessModal } from '@/components/app/PostGenerationSuccessModal';
 import { ResumeAnalysis, CandidateProfile } from '@/types';
@@ -34,7 +29,6 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
   }, [id]);
 
   const [isLoading, setIsLoading] = useState(true);
-  const [isHarvardPaywallOpen, setIsHarvardPaywallOpen] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [successAnalysis, setSuccessAnalysis] = useState<ResumeAnalysis | null>(null);
   const [baseProfile, setBaseProfile] = useState<CandidateProfile | null>(null);
@@ -52,19 +46,6 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
   const selectedTemplate = useCurriculosFlowStore((s) => s.selectedTemplate);
   const setDraftFields = useCurriculosFlowStore((s) => s.setDraftFields);
   const persistDraft = useCurriculosFlowStore((s) => s.persistDraft);
-  const credits = useAuthStore((s) => s.credits);
-  const creditsExpiry = useAuthStore((s) => s.creditsExpiry);
-  const fetchCredits = useAuthStore((s) => s.fetchCredits);
-
-  const { offers, isLoading: isBillingLoading, error: billingError } = useBillingCatalog();
-  const {
-    isCheckoutOpen,
-    setIsCheckoutOpen,
-    checkoutUrl,
-    preferenceId,
-    isProcessingPackage,
-    startCheckout,
-  } = useIntegratedCheckout();
 
   const { handleApplyEdits, flushInlineEdits } = useAutoSave();
   const {
@@ -144,32 +125,6 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
     return () => { active = false; };
   }, []);
 
-  const handleTemplateAttempt = useCallback(async (template: string) => {
-    if (template !== 'harvard') return true;
-
-    try {
-      await fetchCredits();
-    } catch {
-      return true;
-    }
-
-    if (useAuthStore.getState().credits > 0) return true;
-
-    setIsHarvardPaywallOpen(true);
-    trackEvent('contextual_paywall_opened', {
-      context: 'harvard_template_render',
-      resumeId: id,
-    });
-    return false;
-  }, [fetchCredits, id]);
-
-  const handleBuyFromHarvardPaywall = useCallback((packageId: string) => {
-    void startCheckout(packageId, {
-      source: 'contextual_paywall_harvard',
-      returnUrl: `/app/resumes/${id}`,
-    });
-  }, [id, startCheckout]);
-
   const handleBackToList = useCallback(() => {
     router.push('/app/resumes');
   }, [router]);
@@ -208,7 +163,6 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
         setDraftFields({ selectedTemplate: template });
         persistDraft();
       },
-      onTemplateAttempt: handleTemplateAttempt,
       onViewAnalysis: handleOpenAnalysis,
       onEditMode: () => setActiveView('editor'),
       onViewJobDescription: handleOpenJobDescription,
@@ -220,7 +174,6 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
     handleCreateNewVersion,
     handleOpenAnalysis,
     handleOpenJobDescription,
-    handleTemplateAttempt,
     persistDraft,
     selectedTemplate,
     setDraftFields,
@@ -276,7 +229,6 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
           previewData={previewData}
           baseProfileData={baseProfile?.masterData as Record<string, unknown> | undefined}
           selectedTemplate={selectedTemplate}
-          onTemplateAttempt={handleTemplateAttempt}
           onTemplateChange={(template) => {
             setDraftFields({ selectedTemplate: template });
             persistDraft();
@@ -308,26 +260,6 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
         open={jobDescriptionModalOpen}
         onOpenChange={setJobDescriptionModalOpen}
         jobDescription={jobDescription}
-      />
-
-      <ContextualCreditPaywall
-        open={isHarvardPaywallOpen}
-        onOpenChange={setIsHarvardPaywallOpen}
-        reason="harvard"
-        credits={credits}
-        creditsExpiry={creditsExpiry}
-        offers={offers}
-        isLoadingOffers={isBillingLoading}
-        offersError={billingError}
-        isProcessingPackage={isProcessingPackage}
-        onBuyPackage={handleBuyFromHarvardPaywall}
-      />
-
-      <IntegratedCheckoutSheet
-        open={isCheckoutOpen}
-        onOpenChange={setIsCheckoutOpen}
-        checkoutUrl={checkoutUrl}
-        preferenceId={preferenceId}
       />
 
       <PostGenerationSuccessModal
