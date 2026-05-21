@@ -38,9 +38,9 @@ function ToastItem({ toast, onRemove }: { toast: ToastData; onRemove: () => void
   } as const;
 
   const toneClasses = {
-    success: 'bg-green-50 border-green-200 text-green-900 dark:bg-green-500/16 dark:border-green-300/35 dark:text-green-100',
-    error: 'bg-red-50 border-red-200 text-red-900 dark:bg-red-500/16 dark:border-red-300/35 dark:text-red-100',
-    info: 'bg-cyan-50 border-cyan-200 text-cyan-900 dark:bg-cyan-500/16 dark:border-cyan-300/35 dark:text-cyan-100',
+    success: 'bg-green-50 border-green-200 text-green-900 dark:bg-emerald-950 dark:border-emerald-700 dark:text-emerald-100',
+    error: 'bg-red-50 border-red-200 text-red-900 dark:bg-rose-950 dark:border-rose-700 dark:text-rose-100',
+    info: 'bg-cyan-50 border-cyan-200 text-cyan-900 dark:bg-cyan-950 dark:border-cyan-700 dark:text-cyan-100',
   } as const;
 
   return (
