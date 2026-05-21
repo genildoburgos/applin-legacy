@@ -117,27 +117,31 @@ export function ResumeListState() {
     router.push(`/app/resumes/${resumeId}?analysis=1`);
   }, [router]);
 
+  const shouldShowListHeader = isLoading || rawResumesCount > 0;
+
   return (
     <>
       <div className="mx-auto w-full max-w-7xl animate-in space-y-8 pb-12 fade-in duration-700">
-        <div className="space-y-3">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-              Seus currículos
-            </h1>
-            <Button
-              variant="brand"
-              onClick={openCreateFlow}
-              className="h-10 w-full px-4 text-xs font-semibold uppercase tracking-[0.06em] sm:w-auto"
-            >
-              <Plus className="mr-1.5 h-4 w-4" />
-              Novo currículo
-            </Button>
+        {shouldShowListHeader ? (
+          <div className="space-y-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                Seus currículos
+              </h1>
+              <Button
+                variant="brand"
+                onClick={openCreateFlow}
+                className="h-10 w-full px-4 text-xs font-semibold uppercase tracking-[0.06em] sm:w-auto"
+              >
+                <Plus className="mr-1.5 h-4 w-4" />
+                Novo currículo
+              </Button>
+            </div>
+            <p className="max-w-lg text-sm text-muted-foreground">
+              Baixe o PDF final, compare versões e acompanhe sua evolução para cada vaga.
+            </p>
           </div>
-          <p className="max-w-lg text-sm text-muted-foreground">
-            Baixe o PDF final, compare versões e acompanhe sua evolução para cada vaga.
-          </p>
-        </div>
+        ) : null}
 
         {error && rawResumesCount === 0 && !isLoading ? (
           <ErrorState error={error} onRetry={refresh} />

@@ -117,6 +117,15 @@ vi.mock('@/components/billing/IntegratedCheckoutSheet', () => ({
 describe('ResumeListState', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    controllerState.resumes = [
+      {
+        id: 'resume-1',
+        jobTitle: 'Frontend Engineer',
+      },
+    ];
+    controllerState.rawResumesCount = 1;
+    controllerState.isLoading = false;
+    controllerState.error = null;
   });
 
   it('renders the page CTA and navigates to new resume flow', () => {
@@ -126,5 +135,23 @@ describe('ResumeListState', () => {
     fireEvent.click(ctaButton);
 
     expect(pushMock).toHaveBeenCalledWith('/app/resumes/new');
+  });
+
+  it('renders only empty state for users without resumes', () => {
+    controllerState.resumes = [];
+    controllerState.rawResumesCount = 0;
+
+    render(<ResumeListState />);
+
+    expect(screen.getByText('EmptyState')).toBeInTheDocument();
+    expect(screen.queryByText('Seus currículos')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Novo currículo' })).not.toBeInTheDocument();
+  });
+
+  it('keeps list header and internal CTA when user has resumes', () => {
+    render(<ResumeListState />);
+
+    expect(screen.getByText('Seus currículos')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Novo currículo' })).toBeInTheDocument();
   });
 });
