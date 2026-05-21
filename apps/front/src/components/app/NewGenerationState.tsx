@@ -117,7 +117,7 @@ export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) 
       </div>
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-        <DialogContent className="max-w-sm border-border bg-elevated p-6 shadow-2xl">
+        <DialogContent className="max-w-md border-border bg-elevated p-6 shadow-2xl">
           <DialogHeader className="space-y-3">
             <DialogTitle className="text-lg font-semibold tracking-tight">
               Gerar Relatório de Aderência e Currículo Final?
@@ -136,8 +136,8 @@ export function NewGenerationState({ onGenerate }: { onGenerate?: () => void }) 
             <Button variant="ghost" onClick={() => setConfirmOpen(false)} className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
               Voltar
             </Button>
-            <Button variant="brand" onClick={confirmAndStartFlow} className="h-10 rounded-md px-6 text-xs font-bold uppercase tracking-widest shadow-lg shadow-brand/10">
-              Desbloquear Minha Análise Grátis
+            <Button variant="brand" onClick={confirmAndStartFlow} className="h-10 rounded-md px-6 text-xs font-bold uppercase tracking-wider shadow-lg shadow-brand/10">
+              Desbloquear Análise
             </Button>
           </DialogFooter>
         </DialogContent>
