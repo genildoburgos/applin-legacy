@@ -42,24 +42,24 @@ const TestimonialsSection = dynamic(() => import('@/components/landing/Testimoni
 
 type HeroVariant = 'A' | 'B';
 
+function readOrCreateVariant(key: string): HeroVariant {
+  if (typeof window === 'undefined') return 'A';
+  const stored = window.localStorage.getItem(key);
+  if (stored === 'A' || stored === 'B') return stored;
+  const assigned: HeroVariant = Math.random() < 0.5 ? 'A' : 'B';
+  window.localStorage.setItem(key, assigned);
+  return assigned;
+}
+
 export default function LandingPage() {
-  const [heroVariant, setHeroVariant] = useState<HeroVariant>('A');
+  const [heroVariant] = useState<HeroVariant>(() =>
+    readOrCreateVariant(HERO_VARIANT_KEY),
+  );
   const hasTrackedVisitRef = useRef(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const readOrCreateVariant = (key: string): 'A' | 'B' => {
-      const stored = window.localStorage.getItem(key);
-      if (stored === 'A' || stored === 'B') return stored;
-      const assigned = Math.random() < 0.5 ? 'A' : 'B';
-      window.localStorage.setItem(key, assigned);
-      return assigned;
-    };
-
     const assignedVariant = readOrCreateVariant(HERO_VARIANT_KEY);
-    setHeroVariant((current) =>
-      current === assignedVariant ? current : assignedVariant,
-    );
 
     if (!hasTrackedVisitRef.current) {
       trackEvent('visitou_landing', {

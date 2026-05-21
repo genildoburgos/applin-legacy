@@ -1,4 +1,4 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+﻿This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
 
@@ -22,27 +22,27 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Debugging e Logs
 
-Este projeto possui um sistema de logging centralizado (`src/lib/logger.ts`) que monitora requisições HTTP e processos internos.
+Este projeto possui um sistema de logging centralizado (`src/lib/logger.ts`) que monitora requisiÃ§Ãµes HTTP e processos internos.
 
-### Como ativar em Produção
+### Como ativar em ProduÃ§Ã£o
 
-Para debugar o ambiente de produção sem afetar os usuários comuns, você pode ativar o modo debug localmente no seu navegador:
+Para debugar o ambiente de produÃ§Ã£o sem afetar os usuÃ¡rios comuns, vocÃª pode ativar o modo debug localmente no seu navegador:
 
 1. Abra o console do navegador (F12).
 2. Execute o comando:
    ```javascript
    localStorage.setItem('APP_DEBUG', 'true'); window.location.reload();
    ```
-3. O console passará a exibir detalhadamente todas as requisições (Payloads) e respostas (Data) da API, além de logs de fluxo.
+3. O console passarÃ¡ a exibir detalhadamente todas as requisiÃ§Ãµes (Payloads) e respostas (Data) da API, alÃ©m de logs de fluxo.
 
 Para desativar:
 ```javascript
 localStorage.removeItem('APP_DEBUG'); window.location.reload();
 ```
 
-### Configuração via Env
+### ConfiguraÃ§Ã£o via Env
 
-Você também pode ativar o modo debug globalmente (para todos os usuários) definindo a seguinte variável no seu `.env`:
+VocÃª tambÃ©m pode ativar o modo debug globalmente (para todos os usuÃ¡rios) definindo a seguinte variÃ¡vel no seu `.env`:
 
 ```env
 NEXT_PUBLIC_DEBUG_MODE=true
@@ -58,3 +58,4 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
