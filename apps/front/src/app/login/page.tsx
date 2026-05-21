@@ -40,7 +40,7 @@ export default function HomeLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background pt-20">
+    <div className="flex min-h-screen flex-col bg-background">
       <RootHeader />
 
       <main className="flex grow items-start justify-center px-4 py-8 md:items-center md:py-24">
