@@ -19,8 +19,10 @@ function selectAllPaidOffers(offers: BillingOffer[]): BillingOffer[] {
 
 function getPlanHighlights(credits: number): string[] {
   return [
-    `${credits} currículos adaptados`,
-    "Revisão e edição antes do PDF",
+    `${credits} currículos adaptados por vaga`,
+    "Revisão e edição antes de exportar o PDF",
+    "Análise de compatibilidade com ATS Score",
+    "Relatório com palavras-chave e pontos para entrevista",
     credits >= 10 ? "Melhor custo por candidatura" : "Válido por 30 dias",
   ];
 }
@@ -127,7 +129,7 @@ export default function PrecosContent() {
           Preços
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-base text-muted-foreground">
-          Escolha o pacote ideal para suas candidaturas. Sem assinatura, sem compromisso.
+          Cada crédito inclui currículo adaptado, revisão final e análise ATS para você aplicar com mais segurança.
         </p>
       </div>
 
@@ -140,7 +142,7 @@ export default function PrecosContent() {
               Primeiro currículo grátis
             </p>
             <p className="text-sm text-muted-foreground">
-              Crie sua conta e gere 1 currículo adaptado sem pagar nada.
+              Crie sua conta e gere 1 currículo + análise completa sem pagar nada.
             </p>
           </div>
         </div>
@@ -219,3 +221,4 @@ export default function PrecosContent() {
     </>
   );
 }
+
