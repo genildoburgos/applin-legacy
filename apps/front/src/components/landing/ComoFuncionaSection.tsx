@@ -48,10 +48,10 @@ export default function ComoFuncionaSection() {
             PASSO A PASSO
           </p>
           <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            Como o Applin adapta seu currículo
+            Adapte em poucos minutos
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-            Um processo direto, rápido e transparente para você concorrer às vagas com a melhor versão do seu perfil profissional.
+            Envie o currículo, cole a vaga e receba uma versão pronta para revisar.
           </p>
         </div>
 

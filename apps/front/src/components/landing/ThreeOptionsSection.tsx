@@ -15,10 +15,10 @@ export default function ThreeOptionsSection() {
             COMO OTIMIZAR SEU CURRÍCULO?
           </p>
           <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            3 opções · Você escolhe
+            Três caminhos para adaptar
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-            Compare as alternativas disponíveis no mercado para adaptar seu currículo por vaga e veja por que o Applin é a escolha inteligente.
+            Compare tempo, custo e esforço antes de escolher.
           </p>
         </div>
 

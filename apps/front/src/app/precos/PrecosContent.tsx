@@ -11,39 +11,92 @@ import { BillingOffer, formatCurrency } from "@/lib/billing";
 import { trackEvent } from "@/lib/analytics";
 import PricingFaqSection from "./PricingFaqSection";
 
-function selectAllPaidOffers(offers: BillingOffer[]): BillingOffer[] {
-  return offers
+function selectDisplayedOffers(offers: BillingOffer[]): BillingOffer[] {
+  const paidOffers = offers
     .filter((offer) => offer.credits >= 1)
     .sort((a, b) => a.credits - b.credits);
+
+  const preferredCredits = [1, 3, 10, 20];
+  const preferredOffers = preferredCredits
+    .map((credits) => paidOffers.find((offer) => offer.credits === credits))
+    .filter((offer): offer is BillingOffer => Boolean(offer));
+
+  if (preferredOffers.length >= 4) {
+    return preferredOffers.slice(0, 4);
+  }
+
+  const remainingOffers = paidOffers.filter(
+    (offer) => !preferredCredits.includes(offer.credits),
+  );
+
+  return [...preferredOffers, ...remainingOffers].slice(0, 4);
 }
 
 function getPlanHighlights(credits: number): string[] {
+  const firstLine =
+    credits === 1
+      ? "1 currículo adaptado para uma vaga"
+      : `${credits} currículos adaptados para vagas`;
+
   return [
-    `${credits} currículos adaptados`,
-    "Revisão e edição antes do PDF",
+    firstLine,
+    "Revisão e edição antes de exportar o PDF",
+    "Análise de compatibilidade com ATS Score",
+    "Relatório com palavras-chave e pontos para entrevista",
     credits >= 10 ? "Melhor custo por candidatura" : "Válido por 30 dias",
   ];
 }
 
+type CardEmphasis = "primary" | "secondary" | "neutral";
+
+function getCardEmphasis(credits: number): CardEmphasis {
+  if (credits === 3) return "primary";
+  if (credits === 10) return "secondary";
+  return "neutral";
+}
+
+function getCardBadge(credits: number): string | null {
+  if (credits === 3) return "Mais escolhido";
+  if (credits === 10) return "Melhor custo-benefício";
+  if (credits === 20) return "Busca intensiva";
+  return null;
+}
+
 interface PackageCardProps {
   offer: BillingOffer;
-  isHighlighted: boolean;
+  emphasis: CardEmphasis;
+  badge: string | null;
   isProcessing: boolean;
   onBuy: (packageId: string) => void;
 }
 
-function PackageCard({ offer, isHighlighted, isProcessing, onBuy }: PackageCardProps) {
+function PackageCard({ offer, emphasis, badge, isProcessing, onBuy }: PackageCardProps) {
+  const isPrimary = emphasis === "primary";
+  const isSecondary = emphasis === "secondary";
+
   return (
     <article
       className={`relative flex flex-col rounded-lg border p-7 ${
-        isHighlighted
-          ? "border-primary/50 bg-card shadow-sm ring-1 ring-primary/35"
-          : "border-border/70 bg-card/80"
+        isPrimary
+          ? "border-amber-400 bg-card shadow-md ring-2 ring-amber-300/60"
+          : isSecondary
+            ? "border-primary/45 bg-card shadow-sm ring-1 ring-primary/25"
+            : "border-border/70 bg-card/80"
       }`}
     >
-      {isHighlighted && (
-        <span className="absolute -top-3 left-4 rounded-full bg-primary px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-primary-foreground">
-          Melhor valor
+      {badge && (
+        <span
+          className={`absolute -top-3 left-4 z-10 overflow-hidden text-ellipsis whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide shadow-sm ${
+            offer.discountPercent > 0 ? "max-w-[calc(100%-5rem)]" : "max-w-[calc(100%-2rem)]"
+          } ${
+            isPrimary
+              ? "bg-amber-400 text-amber-950"
+              : isSecondary
+                ? "border border-primary/35 bg-background text-foreground"
+                : "border border-border bg-background text-foreground"
+          }`}
+        >
+          {badge}
         </span>
       )}
 
@@ -70,7 +123,7 @@ function PackageCard({ offer, isHighlighted, isProcessing, onBuy }: PackageCardP
       <ul className="mb-6 flex-1 space-y-3">
         {getPlanHighlights(offer.credits).map((h) => (
           <li key={h} className="flex items-start gap-2.5">
-            <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+            <CheckCircle className={`mt-0.5 h-4 w-4 shrink-0 ${isPrimary ? "text-amber-500" : "text-primary"}`} />
             <span className="text-sm text-muted-foreground">{h}</span>
           </li>
         ))}
@@ -81,15 +134,17 @@ function PackageCard({ offer, isHighlighted, isProcessing, onBuy }: PackageCardP
         onClick={() => onBuy(offer.id)}
         disabled={isProcessing}
         className={`mt-auto inline-flex h-11 w-full items-center justify-center rounded-md px-4 text-xs font-bold uppercase tracking-wide transition-colors disabled:opacity-60 ${
-          isHighlighted
+          isPrimary
             ? "bg-primary text-primary-foreground hover:bg-primary/90"
-            : "border border-border bg-background text-foreground hover:bg-muted/40"
+            : isSecondary
+              ? "border border-primary/40 bg-primary/5 text-primary hover:bg-primary/10"
+              : "border border-border bg-background text-foreground hover:bg-muted/40"
         }`}
       >
         {isProcessing ? (
           <Loader2 className="h-4 w-4 animate-spin" />
         ) : (
-          `Comprar ${offer.credits} créditos`
+          `Comprar ${offer.credits} ${offer.credits === 1 ? "crédito" : "créditos"}`
         )}
       </button>
     </article>
@@ -107,8 +162,7 @@ export default function PrecosContent() {
     startCheckout,
   } = useIntegratedCheckout();
 
-  const paidOffers = selectAllPaidOffers(offers);
-  const bestValueId = paidOffers.find((o) => o.isBestValue)?.id ?? null;
+  const paidOffers = selectDisplayedOffers(offers);
 
   const handleBuyClick = (packageId: string) => {
     trackEvent("clicou_comprar", { source: "pricing-page", packageId });
@@ -127,7 +181,8 @@ export default function PrecosContent() {
           Preços
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-base text-muted-foreground">
-          Escolha o pacote ideal para suas candidaturas. Sem assinatura, sem compromisso.
+          Cada crédito inclui currículo adaptado, revisão final e análise ATS para você
+          aplicar com mais segurança.
         </p>
       </div>
 
@@ -140,7 +195,7 @@ export default function PrecosContent() {
               Primeiro currículo grátis
             </p>
             <p className="text-sm text-muted-foreground">
-              Crie sua conta e gere 1 currículo adaptado sem pagar nada.
+              Crie sua conta e gere 1 currículo + análise completa sem pagar nada.
             </p>
           </div>
         </div>
@@ -163,12 +218,13 @@ export default function PrecosContent() {
           {error}
         </div>
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {paidOffers.map((offer) => (
             <PackageCard
               key={offer.id}
               offer={offer}
-              isHighlighted={offer.id === bestValueId}
+              emphasis={getCardEmphasis(offer.credits)}
+              badge={getCardBadge(offer.credits)}
               isProcessing={isProcessingPackage === offer.id}
               onBuy={handleBuyClick}
             />

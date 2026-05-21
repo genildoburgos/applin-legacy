@@ -18,11 +18,11 @@ export default function InterviewConversionSection() {
             </div>
 
             <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-              Antes: 30 currículos enviados. Zero retornos.
+              Menos envio genérico. Mais chance de retorno.
             </h2>
 
             <p className="text-base text-muted-foreground leading-relaxed md:text-lg">
-              Enviar currículos genéricos que os robôs (ATS) descartam só gera frustração. A adaptação cirúrgica com o Applin muda as regras do jogo.
+              O Applin mostra o que ajustar para seu currículo passar melhor por sistemas de triagem e recrutadores.
             </p>
 
             <div className="h-px bg-border/60 my-2" />
@@ -34,16 +34,16 @@ export default function InterviewConversionSection() {
             <ul className="space-y-4">
               {[
                 {
-                  bold: "+1.950% visualizações",
-                  text: " de currículo por recrutadores nas plataformas de vagas."
+                  bold: "Mais aderência à vaga",
+                  text: " com palavras-chave e resultados melhor distribuídos."
                 },
                 {
-                  bold: "Primeiro retorno em até 48 horas",
-                  text: " mesmo para vagas concorridas de grandes empresas."
+                  bold: "Leitura mais rápida",
+                  text: " para recrutadores entenderem seu fit em poucos segundos."
                 },
                 {
-                  bold: "+300% convites para entrevista",
-                  text: " devido ao correto alinhamento das palavras-chave da vaga."
+                  bold: "Mais confiança para aplicar",
+                  text: " com currículo revisado e pronto para envio."
                 },
                 {
                   bold: "Sem mentiras",
@@ -61,7 +61,7 @@ export default function InterviewConversionSection() {
             </ul>
 
             <p className="text-xs text-muted-foreground italic">
-              Os resultados reais variam por perfil, mas as otimizações são fundamentadas no que os recrutadores utilizam para classificar os candidatos.
+              Resultados variam por perfil e vaga, mas as otimizações seguem critérios usados em triagem e recrutamento.
             </p>
 
             <div className="pt-4">
@@ -90,12 +90,12 @@ export default function InterviewConversionSection() {
                     Visualizações por Recrutadores
                   </span>
                   <h4 className="mt-1 text-2xl font-black text-foreground">
-                    184
+                    Maior alcance
                   </h4>
                   <span className="inline-flex items-center gap-0.5 text-xs font-bold text-emerald-500 mt-1">
-                    ▲ +1.950%
+                    ▲ Tendência de alta
                     <span className="text-[10px] font-normal text-muted-foreground ml-1">
-                      vs semana anterior
+                      após adaptar o currículo
                     </span>
                   </span>
                 </div>
@@ -143,12 +143,12 @@ export default function InterviewConversionSection() {
                     Entrevistas Agendadas
                   </span>
                   <h4 className="mt-1 text-2xl font-black text-foreground">
-                    12
+                    Mais convites
                   </h4>
                   <span className="inline-flex items-center gap-0.5 text-xs font-bold text-emerald-500 mt-1">
-                    ▲ +200%
+                    ▲ Tendência de alta
                     <span className="text-[10px] font-normal text-muted-foreground ml-1">
-                      vs semana anterior
+                      com melhor aderência
                     </span>
                   </span>
                 </div>

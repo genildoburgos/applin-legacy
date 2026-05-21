@@ -14,7 +14,7 @@ export default function FaqSection() {
     <section id="faq" className="pb-10 pt-16 md:pb-12 md:pt-24">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <h2 className="mb-12 text-center text-3xl font-semibold text-foreground md:text-5xl">
-          Dúvidas
+          Dúvidas frequentes
         </h2>
         <div className="w-full">
           <Accordion.Root
