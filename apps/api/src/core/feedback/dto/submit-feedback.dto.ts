@@ -1,5 +1,5 @@
-import { IsString, IsNotEmpty, MaxLength } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { IsString, IsNotEmpty, MaxLength, IsOptional } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class SubmitFeedbackDto {
   @ApiProperty({ example: 'Sugestão' })
@@ -12,4 +12,14 @@ export class SubmitFeedbackDto {
   @IsNotEmpty()
   @MaxLength(2000)
   message: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  userId?: string;
+
+  @ApiPropertyOptional()
+  @IsString()
+  @IsOptional()
+  userEmail?: string;
 }

@@ -40,9 +40,6 @@ export function FloatingFeedbackButton() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [isOpen]);
 
-  // Apenas renderiza se o usuário estiver autenticado, pois o endpoint é protegido.
-  if (!user) return null;
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!message.trim()) {
@@ -52,7 +49,12 @@ export function FloatingFeedbackButton() {
 
     setIsSubmitting(true);
     try {
-      await api.post('/feedback', { type, message });
+      await api.post('/feedback', { 
+        type, 
+        message,
+        userId: user?.id,
+        userEmail: user?.email,
+      });
       addToast('Feedback enviado com sucesso! Muito obrigado.', 'success');
       setIsOpen(false);
       setMessage('');
