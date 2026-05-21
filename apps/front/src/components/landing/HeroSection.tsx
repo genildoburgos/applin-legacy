@@ -46,7 +46,7 @@ export default function HeroSection({ variant, landingVersion }: HeroSectionProp
                 <Button
                   asChild
                   size="lg"
-                  className="h-12 px-6 text-sm font-semibold hover:brightness-90 transition-all"
+                  className="h-10 px-4 text-xs sm:h-12 sm:px-6 sm:text-sm font-semibold hover:brightness-90 transition-all"
                 >
                   <Link href="/cadastro" onClick={handlePrimaryCtaClick}>
                     Ver meu Score ATS grátis
