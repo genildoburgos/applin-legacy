@@ -1,4 +1,4 @@
-# Brand Assets — Applin
+ Brand Assets — Applin
 
 Pasta centralizada com todos os assets de marca, identidade visual e materiais de apresentacao.
 
