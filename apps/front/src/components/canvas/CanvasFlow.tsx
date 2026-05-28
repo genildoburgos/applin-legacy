@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { billingService } from '@/services/billing.service';
 import { IntegratedCheckoutSheet } from '@/components/billing/IntegratedCheckoutSheet';
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
@@ -283,12 +284,12 @@ export default function CanvasFlow() {
     if (!email || !resumeId || !publicEditToken) return;
     setIsCheckoutProcessing(true);
     try {
-      const { data } = await api.post<PublicCheckoutResponse>('/billing/public-checkout', {
+      const data = await billingService.createPublicCheckout(
         email,
         resumeId,
         publicEditToken,
-        returnUrl: '/canvas',
-      });
+        '/canvas',
+      );
 
       // Save state to sessionStorage before redirecting to prevent losing it on page reload
       if (typeof window !== 'undefined') {
