@@ -95,7 +95,7 @@ export const reinforcementContent = {
   description:
     "Confirme se seu currículo está alinhado à vaga e legível para o robô do RH (ATS).",
   ctaLabel: "Ver meu Score ATS grátis",
-  ctaHref: "/cadastro",
+  ctaHref: "/canvas",
 };
 
 export const reinforcementChecklist: ChecklistItem[] = [
@@ -138,7 +138,7 @@ export const ctaFinalContent = {
     "Cole a vaga, adapte o currículo e revise seu Score ATS antes de enviar.",
   ctaLabel: "Ver meu Score ATS grátis",
   supportingText:
-    "Primeiro currículo grátis. Pronto em minutos.",
+    "Preview e análise gratuitos. R$ 9,90 para liberar todos os downloads.",
 };
 
 // FAQ Content (Seção 10)
@@ -150,9 +150,9 @@ export const faqQuestions: FAQItem[] = [
       "Porque cada vaga valoriza habilidades, palavras-chave e experiências diferentes. Um currículo adaptado deixa mais claro por que você combina com aquela oportunidade.",
   },
   {
-    question: "O primeiro currículo é grátis?",
+    question: "Como funciona a otimização grátis?",
     answer:
-      "Sim. Durante a fase atual, você pode gerar um currículo grátis por conta. Créditos adicionais podem estar disponíveis para compra.",
+      "Você pode carregar seu currículo atual, informar a vaga desejada e ver toda a otimização da IA e o preview visual de forma 100% gratuita. Você só paga se gostar do resultado e quiser baixar os arquivos prontos.",
   },
   {
     question: "A Applin inventa experiências no meu currículo?",
@@ -172,17 +172,17 @@ export const faqQuestions: FAQItem[] = [
   {
     question: "Posso editar antes de baixar?",
     answer:
-      "Sim. O ideal é revisar a versão gerada, ajustar detalhes pessoais e garantir que tudo esteja correto antes de enviar.",
+      "Sim. Você pode ajustar e editar os textos livremente na tela e ver as atualizações em tempo real no preview antes de realizar o pagamento.",
   },
   {
-    question: "Em que formato recebo o currículo?",
+    question: "Em que formato recebo os arquivos?",
     answer:
-      "O currículo é exportado em PDF, pronto para enviar. O formato é profissional, com layout limpo e compatível com sistemas de triagem (ATS).",
+      "Ao desbloquear o download por R$ 9,90, você recebe em seu e-mail o currículo em PDF profissional de alta resolução (compatível com ATS), uma versão totalmente editável em Word (DOCX) e o relatório de compatibilidade detalhado.",
   },
   {
     question: "Meus dados ficam seguros?",
     answer:
-      "Sim. Suas informações são usadas exclusivamente para gerar seus currículos e ficam vinculadas à sua conta. Não compartilhamos dados com terceiros nem usamos seu conteúdo para treinar modelos.",
+      "Sim. Suas informações são usadas exclusivamente para gerar seus currículos. Por não exigir a criação de conta ou senhas, seus dados ficam vinculados de forma segura apenas ao e-mail informado por você durante o processo.",
   },
   {
     question: "Por que não adaptar o currículo manualmente?",
@@ -202,7 +202,7 @@ export const faqQuestions: FAQItem[] = [
   {
     question: "Posso pedir reembolso?",
     answer:
-      "Sim. Oferecemos garantia de 7 dias. Se o serviço não funcionar como esperado, você pode solicitar o reembolso total dos créditos não utilizados entrando em contato com nosso suporte.",
+      "Sim. Oferecemos garantia incondicional de 7 dias. Se por qualquer motivo técnico ou de qualidade você não ficar satisfeito com os arquivos recebidos no e-mail, basta acionar nosso suporte via WhatsApp que faremos o estorno integral dos R$ 9,90 pagos.",
   },
 ];
 

@@ -48,7 +48,7 @@ export default function HeroSection({ variant, landingVersion }: HeroSectionProp
                   size="lg"
                   className="h-10 px-4 text-xs sm:h-12 sm:px-6 sm:text-sm font-semibold hover:brightness-90 transition-all"
                 >
-                  <Link href="/cadastro" onClick={handlePrimaryCtaClick}>
+                  <Link href="/canvas" onClick={handlePrimaryCtaClick}>
                     Ver meu Score ATS grátis
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>

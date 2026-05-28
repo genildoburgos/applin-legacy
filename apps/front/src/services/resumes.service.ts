@@ -96,6 +96,14 @@ export const resumesService = {
     return data;
   },
 
+  async previewHtmlPublic(
+    resumeId: string,
+    dto: { templateId?: string; resumeData?: Record<string, unknown> | null },
+  ): Promise<ResumePreviewHtmlResponse> {
+    const { data } = await api.post<ResumePreviewHtmlResponse>(`/resumes/public/${resumeId}/preview-html`, dto);
+    return data;
+  },
+
   updateResume: async (id: string, updates: UpdateResumeDto): Promise<Resume> => {
     const { data } = await api.patch<Resume>(`/resumes/${id}`, updates);
     return data;

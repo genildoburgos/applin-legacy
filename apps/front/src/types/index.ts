@@ -15,6 +15,7 @@ export interface BillingPackage {
 export interface AppConfigResponse {
   supportUrl: string | null;
   billingPackages: Record<string, BillingPackage>;
+  microSaasPrice?: number;
 }
 
 export interface HealthResponse {

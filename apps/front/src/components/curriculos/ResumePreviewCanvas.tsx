@@ -8,15 +8,17 @@ import { resumesService } from '@/services/resumes.service';
 
 interface ResumePreviewCanvasProps {
   resumeId: string | null;
-  resumeData: ResumeData | null;
+  resumeData: Record<string, unknown> | null;
   selectedTemplate: string;
   hideEditOverlay?: boolean;
+  isPublic?: boolean;
 }
 
 export default function ResumePreviewCanvas({
   resumeId,
   resumeData,
   selectedTemplate,
+  isPublic = false,
 }: ResumePreviewCanvasProps) {
   const PREVIEW_MIN_WIDTH = 680;
   const PREVIEW_MAX_WIDTH = 850;
@@ -49,10 +51,11 @@ export default function ResumePreviewCanvas({
 
     const timer = window.setTimeout(async () => {
       try {
-        const response = await resumesService.previewHtml(resumeId, {
-          templateId: selectedTemplate,
-          resumeData,
-        });
+        const payload = { templateId: selectedTemplate, resumeData };
+        const response = isPublic
+          ? await resumesService.previewHtmlPublic(resumeId, payload)
+          : await resumesService.previewHtml(resumeId, payload);
+          
         if (!cancelled) {
           setPreviewHtml(response.html);
         }
