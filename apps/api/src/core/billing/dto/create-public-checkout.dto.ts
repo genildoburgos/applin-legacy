@@ -1,0 +1,37 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { IsString, IsEmail, MinLength, IsOptional } from 'class-validator';
+
+export class CreatePublicCheckoutDto {
+  @ApiProperty({
+    example: 'user@email.com',
+    description: 'E-mail do candidato para o micro-saas',
+  })
+  @IsEmail()
+  email: string;
+
+  @ApiProperty({
+    example: 'uuid-do-curriculo',
+    description: 'ID do currículo a ser baixado',
+  })
+  @IsString()
+  @MinLength(1)
+  resumeId: string;
+
+  @ApiProperty({
+    example: 'token-publico-de-edicao',
+    description: 'Token de posse do curriculo publico.',
+  })
+  @IsString()
+  @MinLength(1)
+  publicEditToken: string;
+
+  @ApiProperty({
+    example: '/canvas?status=success',
+    description: 'Caminho interno opcional para retorno',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  returnUrl?: string;
+}

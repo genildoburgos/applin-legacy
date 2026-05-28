@@ -5,10 +5,20 @@ import {
   QueryCommand,
   TransactWriteCommand,
 } from '@aws-sdk/lib-dynamodb';
-import { InternalServerErrorException, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  InternalServerErrorException,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import * as crypto from 'crypto';
+import { MailService } from '../../../infrastructure/mail/mail.service';
+import { PdfRendererService } from '../../../infrastructure/renderer/services/pdf-renderer.service';
+import { ResumesService } from '../../resumes/resumes.service';
 import { BillingService } from '../billing.service';
+import { DocxGeneratorService } from '../../../infrastructure/renderer/services/docx-generator.service';
+import { AnalysisService } from '../../resumes/analysis.service';
 
 const preferenceCreateMock = jest.fn();
 const paymentGetMock = jest.fn();
@@ -28,6 +38,24 @@ describe('BillingService', () => {
 
   const dynamoClientMock = {
     send: jest.fn(),
+  };
+  const mailServiceMock = {
+    sendMicroSaasDeliveryEmail: jest.fn(),
+  };
+  const pdfRendererServiceMock = {
+    generateFromResume: jest.fn(),
+  };
+  const resumesServiceMock = {
+    assertPublicResumeAccess: jest.fn(),
+    getPublicResumeCheckoutContext: jest.fn(),
+    getGeneratedPdfDownloadUrl: jest.fn(),
+    getGeneratedDocxDownloadUrl: jest.fn(),
+  };
+  const docxGeneratorServiceMock = {
+    generateFromResume: jest.fn(),
+  };
+  const analysisServiceMock = {
+    getByResumeId: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -59,14 +87,80 @@ describe('BillingService', () => {
         price: 29.9,
       },
     });
+    resumesServiceMock.getPublicResumeCheckoutContext.mockResolvedValue({
+      resumeId: 'resume-1',
+      candidateId: 'candidate-1',
+      publicUserId: 'anon_foo@bar.com',
+      email: 'foo@bar.com',
+    });
+    resumesServiceMock.getGeneratedDocxDownloadUrl.mockResolvedValue({
+      url: 'https://storage.applin.com.br/download-signed-docx-url',
+    });
+    analysisServiceMock.getByResumeId.mockResolvedValue({
+      alignmentScore: 85,
+      strengths: ['Strength 1'],
+      attentionPoints: ['Attention 1'],
+      improvements: ['Improvement 1'],
+      recommendations: ['Recommendation 1'],
+    });
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         BillingService,
         { provide: 'DYNAMO_CLIENT', useValue: dynamoClientMock },
+        { provide: MailService, useValue: mailServiceMock },
+        { provide: PdfRendererService, useValue: pdfRendererServiceMock },
+        { provide: ResumesService, useValue: resumesServiceMock },
+        { provide: DocxGeneratorService, useValue: docxGeneratorServiceMock },
+        { provide: AnalysisService, useValue: analysisServiceMock },
       ],
     }).compile();
 
     service = module.get<BillingService>(BillingService);
+  });
+
+  it('cria preference publica usando email canonico do dono do resume', async () => {
+    preferenceCreateMock.mockResolvedValue({
+      id: 'pref-public-1',
+      init_point: 'https://mp.test/public-checkout',
+    });
+
+    const result = await service.createMicroSaasPreference(
+      'Foo@Bar.com',
+      'resume-1',
+      'token-1',
+      '/canvas',
+    );
+
+    expect(resumesServiceMock.getPublicResumeCheckoutContext).toHaveBeenCalledWith(
+      'resume-1',
+      'token-1',
+    );
+    expect(preferenceCreateMock).toHaveBeenCalledWith({
+      body: expect.objectContaining({
+        external_reference: 'anon_foo@bar.com',
+        payer: { email: 'foo@bar.com' },
+        metadata: expect.objectContaining({
+          email: 'foo@bar.com',
+          resumeId: 'resume-1',
+        }),
+      }),
+    });
+    expect(result).toEqual({
+      initPoint: 'https://mp.test/public-checkout',
+      preferenceId: 'pref-public-1',
+    });
+  });
+
+  it('rejeita checkout publico quando email enviado nao bate com dono do resume', async () => {
+    await expect(
+      service.createMicroSaasPreference(
+        'other@bar.com',
+        'resume-1',
+        'token-1',
+      ),
+    ).rejects.toBeInstanceOf(BadRequestException);
+
+    expect(preferenceCreateMock).not.toHaveBeenCalled();
   });
 
   it('cria checkout preference com pacote válido', async () => {
@@ -263,6 +357,7 @@ describe('BillingService', () => {
 
   it('permite forçar auto_return aprovado por env', async () => {
     process.env.BILLING_AUTO_RETURN = 'approved';
+    process.env.FRONTEND_URL = 'https://app.applin.com.br';
     preferenceCreateMock.mockResolvedValue({
       id: 'pref-force-auto-return',
       init_point: 'https://mp.test/checkout-force',
@@ -276,6 +371,7 @@ describe('BillingService', () => {
       }),
     });
     delete process.env.BILLING_AUTO_RETURN;
+    process.env.FRONTEND_URL = 'http://localhost:3001';
   });
 
   it('permite ignorar validação de assinatura em ambiente não produção por env', () => {
@@ -409,7 +505,7 @@ describe('BillingService', () => {
     expect(dynamoClientMock.send).toHaveBeenCalledTimes(4);
   });
 
-  it('webhook aprovado credita com fallback de additional_info.items[0].id', async () => {
+  it('webhook approved credita com fallback de additional_info.items[0].id', async () => {
     paymentGetMock.mockResolvedValue({
       id: 'pay-item-fallback',
       status: 'approved',
@@ -573,5 +669,129 @@ describe('BillingService', () => {
     });
 
     expect(isValid).toBe(false);
+  });
+
+  it('webhook approved processa pagamento do micro-saas com sucesso (caso ideal)', async () => {
+    paymentGetMock.mockResolvedValue({
+      id: 'pay-ms-1',
+      status: 'approved',
+      external_reference: 'anon_foo@bar.com',
+      metadata: {
+        isMicroSaas: true,
+        resumeId: 'resume-ms-123',
+        email: 'foo@bar.com',
+      },
+    });
+
+    resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({
+      url: 'https://storage.applin.com.br/download-signed-pdf-url',
+    });
+
+    const result = await service.handleWebhookNotification({
+      type: 'payment',
+      data: { id: 'pay-ms-1' },
+      requestId: 'req-ms-1',
+    });
+
+    expect(result).toEqual({ received: true, credited: true });
+    expect(pdfRendererServiceMock.generateFromResume).toHaveBeenCalledWith('resume-ms-123', 'anon_foo@bar.com');
+    expect(mailServiceMock.sendMicroSaasDeliveryEmail).toHaveBeenCalledWith({
+      to: 'foo@bar.com',
+      resumeDownloadUrl: 'https://storage.applin.com.br/download-signed-pdf-url',
+      docxDownloadUrl: 'https://storage.applin.com.br/download-signed-docx-url',
+      atsReport: {
+        alignmentScore: 85,
+        strengths: ['Strength 1'],
+        attentionPoints: ['Attention 1'],
+        improvements: ['Improvement 1'],
+        recommendations: ['Recommendation 1'],
+      },
+    });
+    expect(dynamoClientMock.send).toHaveBeenCalled();
+  });
+
+  it('webhook approved processa pagamento do micro-saas com chaves em caixa baixa e stringificadas', async () => {
+    paymentGetMock.mockResolvedValue({
+      id: 'pay-ms-2',
+      status: 'approved',
+      external_reference: 'anon_foo@bar.com',
+      metadata: {
+        ismicrosaas: 'true',
+        resumeid: 'resume-ms-456',
+        email: 'foo@bar.com',
+      },
+    });
+
+    resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({
+      url: 'https://storage.applin.com.br/download-signed-pdf-url-2',
+    });
+
+    const result = await service.handleWebhookNotification({
+      type: 'payment',
+      data: { id: 'pay-ms-2' },
+      requestId: 'req-ms-2',
+    });
+
+    expect(result).toEqual({ received: true, credited: true });
+    expect(pdfRendererServiceMock.generateFromResume).toHaveBeenCalledWith('resume-ms-456', 'anon_foo@bar.com');
+    expect(mailServiceMock.sendMicroSaasDeliveryEmail).toHaveBeenCalledWith({
+      to: 'foo@bar.com',
+      resumeDownloadUrl: 'https://storage.applin.com.br/download-signed-pdf-url-2',
+      docxDownloadUrl: 'https://storage.applin.com.br/download-signed-docx-url',
+      atsReport: {
+        alignmentScore: 85,
+        strengths: ['Strength 1'],
+        attentionPoints: ['Attention 1'],
+        improvements: ['Improvement 1'],
+        recommendations: ['Recommendation 1'],
+      },
+    });
+  });
+
+  it('webhook approved processa pagamento do micro-saas com fallback de item ID', async () => {
+    paymentGetMock.mockResolvedValue({
+      id: 'pay-ms-3',
+      status: 'approved',
+      external_reference: 'anon_foo@bar.com',
+      metadata: {
+        resumeid: 'resume-ms-789',
+        email: 'foo@bar.com',
+      },
+      additional_info: {
+        items: [{ id: 'micro_saas_resume' }],
+      },
+    });
+
+    resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({
+      url: 'https://storage.applin.com.br/download-signed-pdf-url-3',
+    });
+
+    const result = await service.handleWebhookNotification({
+      type: 'payment',
+      data: { id: 'pay-ms-3' },
+      requestId: 'req-ms-3',
+    });
+
+    expect(result).toEqual({ received: true, credited: true });
+    expect(pdfRendererServiceMock.generateFromResume).toHaveBeenCalledWith('resume-ms-789', 'anon_foo@bar.com');
+  });
+
+  it('webhook approved do micro-saas lanca erro se faltar metadados email/resumeId', async () => {
+    paymentGetMock.mockResolvedValue({
+      id: 'pay-ms-err',
+      status: 'approved',
+      external_reference: 'anon_foo@bar.com',
+      metadata: {
+        isMicroSaas: true,
+      },
+    });
+
+    await expect(
+      service.handleWebhookNotification({
+        type: 'payment',
+        data: { id: 'pay-ms-err' },
+        requestId: 'req-ms-err',
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException);
   });
 });

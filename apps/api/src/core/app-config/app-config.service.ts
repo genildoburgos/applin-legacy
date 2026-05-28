@@ -35,11 +35,13 @@ export class AppConfigService {
     const supportUrl = isElite ? this.readSupportUrl() : null;
     const supportMessage = isElite ? null : SUPPORT_AUTH_REQUIRED_MESSAGE;
     const billingPackages = this.readBillingPackages();
+    const microSaasPrice = this.readMicroSaasPrice();
 
     return {
       supportUrl,
       supportMessage,
       billingPackages,
+      microSaasPrice,
     };
   }
 
@@ -73,5 +75,16 @@ export class AppConfigService {
     }
 
     return parsed as Record<string, unknown>;
+  }
+
+  private readMicroSaasPrice(): number {
+    const rawPrice = this.configService.get<string>('BILLING_MICRO_SAAS_PRICE');
+    if (rawPrice) {
+      const parsed = parseFloat(rawPrice);
+      if (!isNaN(parsed) && parsed > 0) {
+        return parsed;
+      }
+    }
+    return 9.90;
   }
 }

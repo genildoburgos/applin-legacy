@@ -47,7 +47,6 @@ services:
       - "--api-port=3000"
       - "--libreoffice-disable-routes"
       - "--pdfengines-disable-routes"
-      - "--chromium-max-concurrency=3"
       - "--chromium-clear-cache"
       - "--chromium-clear-cookies"
       - "--chromium-disable-javascript=false"

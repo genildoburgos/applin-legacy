@@ -9,6 +9,8 @@ import {
   Req,
   UnauthorizedException,
   UseGuards,
+  Param,
+  BadRequestException,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -22,6 +24,7 @@ import { AuthGuard } from '../auth/guard/auth.guard';
 import { BillingService } from './billing.service';
 import { BillingHistoryResponseDto } from './dto/billing-history-response.dto';
 import { CreateCheckoutDto } from './dto/create-checkout.dto';
+import { CreatePublicCheckoutDto } from './dto/create-public-checkout.dto';
 import { GetBillingHistoryQueryDto } from './dto/get-billing-history-query.dto';
 
 @ApiTags('billing')
@@ -30,6 +33,36 @@ import { GetBillingHistoryQueryDto } from './dto/get-billing-history-query.dto';
 @Controller('billing')
 export class BillingController {
   constructor(private readonly billingService: BillingService) {}
+
+  @Public()
+  @Post('public-checkout')
+  @ApiOperation({ summary: 'Criar preferência de pagamento no Mercado Pago para o micro-saas' })
+  @ApiResponse({ status: 201, description: 'Checkout preference criada' })
+  async publicCheckout(@Body() dto: CreatePublicCheckoutDto) {
+    this.trace('BILLING_PUBLIC_CHECKOUT_REQUEST', {
+      email: dto.email,
+      resumeId: dto.resumeId,
+      hasPublicEditToken: Boolean(dto.publicEditToken),
+      returnUrl: dto.returnUrl ?? null,
+    });
+    return this.billingService.createMicroSaasPreference(
+      dto.email,
+      dto.resumeId,
+      dto.publicEditToken,
+      dto.returnUrl,
+    );
+  }
+
+  @Public()
+  @Get('public-status/:paymentId')
+  @ApiOperation({ summary: 'Obter status da transação de pagamento pública' })
+  @ApiResponse({ status: 200, description: 'Status retornado com sucesso' })
+  async publicStatus(@Param('paymentId') paymentId: string) {
+    if (!paymentId) {
+      throw new BadRequestException('paymentId is required');
+    }
+    return this.billingService.getTransactionStatus(paymentId);
+  }
 
   @Get('history')
   @ApiOperation({ summary: 'Listar histórico de compras de créditos do usuário' })

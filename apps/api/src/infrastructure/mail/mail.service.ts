@@ -33,6 +33,19 @@ export interface FollowUpTemplateInput {
   link: string;
 }
 
+export interface MicroSaasDeliveryInput {
+  to: string;
+  resumeDownloadUrl: string;
+  docxDownloadUrl?: string;
+  atsReport?: {
+    alignmentScore: number;
+    strengths: string[];
+    attentionPoints: string[];
+    improvements: { title: string; description: string }[];
+    recommendations: string[];
+  };
+}
+
 interface ResendErrorShape {
   message?: string;
   name?: string;
@@ -193,4 +206,100 @@ export class MailService {
         'Qualquer dúvida, responda a este e-mail ou entre em contato em (+55 87 9656-1296 - Genildo Burgos) que eu te ajudo pessoalmente.',
     });
   }
+
+  async sendMicroSaasDeliveryEmail(input: MicroSaasDeliveryInput): Promise<void> {
+    const textParts = [
+      'Olá! Seu pagamento foi confirmado.',
+      `Baixe seu currículo em PDF: ${input.resumeDownloadUrl}`,
+    ];
+    if (input.docxDownloadUrl) {
+      textParts.push(`Baixe seu currículo em Word (DOCX): ${input.docxDownloadUrl}`);
+    }
+    if (input.atsReport) {
+      textParts.push(`Score ATS de alinhamento: ${input.atsReport.alignmentScore}%`);
+    }
+    
+    await this.sendEmail({
+      to: input.to,
+      subject: 'Seu currículo otimizado chegou! 🚀 - Applin',
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #2d3748; line-height: 1.6;">
+          <h2 style="color: #d99a00; border-bottom: 2px solid #edf2f7; padding-bottom: 10px; font-size: 22px;">Seu currículo otimizado chegou! 🚀</h2>
+          <p style="font-size: 16px;">Olá!</p>
+          <p style="font-size: 15px;">Seu pagamento foi confirmado com sucesso. Seus arquivos de alta performance estão prontos para download:</p>
+          
+          <div style="margin: 24px 0;">
+            <a href="${input.resumeDownloadUrl}" style="display: inline-block; text-align: center; padding: 12px 24px; background-color: #d99a00; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 15px; margin-right: 10px; margin-bottom: 10px;">
+              Baixar Currículo em PDF
+            </a>
+            ${input.docxDownloadUrl ? `
+            <a href="${input.docxDownloadUrl}" style="display: inline-block; text-align: center; padding: 12px 24px; background-color: #4a5568; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 15px; margin-bottom: 10px;">
+              Baixar Versão DOCX (Word)
+            </a>
+            ` : ''}
+          </div>
+          
+          <p style="font-size: 12px; color: #718096; margin-bottom: 24px;">Os links acima expiram em 7 dias por motivos de segurança.</p>
+          
+          ${input.atsReport ? `
+          <div style="background-color: #f7fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin: 24px 0;">
+            <h3 style="margin-top: 0; color: #2d3748; font-size: 18px; border-bottom: 1px solid #edf2f7; padding-bottom: 8px;">
+              Relatório de Compatibilidade (ATS Score)
+            </h3>
+            
+            <div style="margin: 16px 0;">
+              <div style="font-size: 32px; font-weight: bold; color: ${input.atsReport.alignmentScore >= 70 ? '#48bb78' : input.atsReport.alignmentScore >= 50 ? '#ecc94b' : '#f56565'}; margin-right: 12px; display: inline-block;">
+                ${input.atsReport.alignmentScore}%
+              </div>
+              <div style="font-weight: bold; color: #4a5568; display: inline-block; vertical-align: middle; margin-left: 8px;">
+                Score de Alinhamento
+              </div>
+            </div>
+            
+            ${input.atsReport.strengths && input.atsReport.strengths.length > 0 ? `
+            <div style="margin-bottom: 16px;">
+              <h4 style="margin: 0 0 6px 0; color: #2f855a; font-size: 14px;">✓ Pontos Fortes:</h4>
+              <ul style="margin: 0; padding-left: 20px; font-size: 14px; color: #4a5568;">
+                ${input.atsReport.strengths.map(s => `<li style="margin-bottom: 4px;">${s}</li>`).join('')}
+              </ul>
+            </div>
+            ` : ''}
+            
+            ${input.atsReport.attentionPoints && input.atsReport.attentionPoints.length > 0 ? `
+            <div style="margin-bottom: 16px;">
+              <h4 style="margin: 0 0 6px 0; color: #c05621; font-size: 14px;">⚠ Pontos de Atenção:</h4>
+              <ul style="margin: 0; padding-left: 20px; font-size: 14px; color: #4a5568;">
+                ${input.atsReport.attentionPoints.map(p => `<li style="margin-bottom: 4px;">${p}</li>`).join('')}
+              </ul>
+            </div>
+            ` : ''}
+            
+            ${input.atsReport.improvements && input.atsReport.improvements.length > 0 ? `
+            <div style="margin-bottom: 16px;">
+              <h4 style="margin: 0 0 6px 0; color: #2b6cb0; font-size: 14px;">⚙ Melhorias Recomendadas:</h4>
+              <ul style="margin: 0; padding-left: 20px; font-size: 14px; color: #4a5568;">
+                ${input.atsReport.improvements.map(imp => `<li style="margin-bottom: 6px;"><strong>${imp.title}:</strong> ${imp.description}</li>`).join('')}
+              </ul>
+            </div>
+            ` : ''}
+            
+            ${input.atsReport.recommendations && input.atsReport.recommendations.length > 0 ? `
+            <div>
+              <h4 style="margin: 0 0 6px 0; color: #4a5568; font-size: 14px;">💡 Recomendações:</h4>
+              <ul style="margin: 0; padding-left: 20px; font-size: 14px; color: #4a5568;">
+                ${input.atsReport.recommendations.map(r => `<li style="margin-bottom: 4px;">${r}</li>`).join('')}
+              </ul>
+            </div>
+            ` : ''}
+          </div>
+          ` : ''}
+          
+          <hr style="border: 0; border-top: 1px solid #edf2f7; margin: 24px 0;">
+          <p style="font-size: 13px; color: #718096;">Se precisar de ajuda ou de um reembolso (garantia de 7 dias), responda a este e-mail.</p>
+        </div>
+      `,
+      text: textParts.join('\n'),
+    });
+  }
 }
+

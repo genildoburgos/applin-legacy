@@ -19,6 +19,11 @@ import {
 import * as crypto from 'crypto';
 import { MercadoPagoConfig, Payment, Preference } from 'mercadopago';
 import { OperationalEventsService } from '../../common/operational-events/operational-events.service';
+import { MailService } from '../../infrastructure/mail/mail.service';
+import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-renderer.service';
+import { ResumesService } from '../resumes/resumes.service';
+import { DocxGeneratorService } from '../../infrastructure/renderer/services/docx-generator.service';
+import { AnalysisService } from '../resumes/analysis.service';
 
 interface BillingPackageConfig {
   title: string;
@@ -34,6 +39,14 @@ interface PaymentMetadata {
   credits?: unknown;
   packageId?: unknown;
   package_id?: unknown;
+  isMicroSaas?: unknown;
+  ismicrosaas?: unknown;
+  is_micro_saas?: unknown;
+  email?: unknown;
+  owneremail?: unknown;
+  resumeId?: unknown;
+  resumeid?: unknown;
+  resume_id?: unknown;
 }
 
 interface PaymentItem {
@@ -105,6 +118,11 @@ export class BillingService {
   constructor(
     @Inject('DYNAMO_CLIENT')
     private readonly dynamoClient: DynamoDBDocumentClient,
+    private readonly mailService: MailService,
+    private readonly pdfRendererService: PdfRendererService,
+    private readonly resumesService: ResumesService,
+    private readonly docxGeneratorService: DocxGeneratorService,
+    private readonly analysisService: AnalysisService,
     @Optional()
     private readonly operationalEventsService?: OperationalEventsService,
   ) {
@@ -115,6 +133,107 @@ export class BillingService {
       );
     }
     this.mpClient = new MercadoPagoConfig({ accessToken });
+  }
+
+  private getMicroSaasPrice(): number {
+    const rawPrice = process.env.BILLING_MICRO_SAAS_PRICE;
+    if (rawPrice) {
+      const parsed = parseFloat(rawPrice);
+      if (!isNaN(parsed) && parsed > 0) {
+        return parsed;
+      }
+    }
+    return 9.90;
+  }
+
+  private normalizeEmail(email: string | undefined): string | undefined {
+    const normalized = email?.trim().toLowerCase();
+    if (!normalized || normalized.length === 0) {
+      return undefined;
+    }
+    return normalized;
+  }
+
+  async createMicroSaasPreference(
+    email: string,
+    resumeId: string,
+    publicEditToken: string,
+    returnUrl?: string,
+  ): Promise<{
+    initPoint: string;
+    preferenceId: string;
+  }> {
+    this.trace('CHECKOUT_PREFERENCE_START_MICRO_SAAS', {
+      email,
+      resumeId,
+      hasPublicEditToken: Boolean(publicEditToken),
+      returnUrl: returnUrl ?? null,
+    });
+    const requestedEmail = this.normalizeEmail(email);
+    const checkoutContext = await this.resumesService.getPublicResumeCheckoutContext(
+      resumeId,
+      publicEditToken,
+    );
+    const ownerEmail = this.normalizeEmail(checkoutContext.email);
+    if (!requestedEmail || requestedEmail !== ownerEmail) {
+      throw new BadRequestException('Email does not match resume owner');
+    }
+
+    const preference = new Preference(this.mpClient);
+    const returnUrls = this.resolveCheckoutReturnUrls(returnUrl);
+    const autoReturn = this.resolveAutoReturn(returnUrls.success);
+    const notificationUrl = this.resolveNotificationUrl();
+    const testPayerEmail = process.env.MERCADO_PAGO_TEST_PAYER_EMAIL?.trim();
+    const preferenceBody = {
+      external_reference: checkoutContext.publicUserId,
+      auto_return: autoReturn,
+      back_urls: {
+        success: returnUrls.success,
+        failure: returnUrls.failure,
+        pending: returnUrls.pending,
+      },
+      notification_url: notificationUrl,
+      payer: {
+        email: testPayerEmail || ownerEmail,
+      },
+      metadata: {
+        isMicroSaas: true,
+        resumeId,
+        email: ownerEmail,
+      },
+      items: [
+        {
+          id: 'micro_saas_resume',
+          title: 'Currículo Otimizado (PDF + DOCX + Relatório ATS)',
+          unit_price: this.getMicroSaasPrice(),
+          quantity: 1,
+        },
+      ],
+    };
+
+    let created: Awaited<ReturnType<typeof preference.create>>;
+    try {
+      created = await preference.create({ body: preferenceBody });
+    } catch (error: unknown) {
+      this.logger.error(
+        JSON.stringify({
+          event: 'MERCADO_PAGO_PREFERENCE_ERROR',
+          userId: checkoutContext.publicUserId,
+          resumeId,
+          error: this.serializeUnknownError(error),
+        }),
+      );
+      throw new InternalServerErrorException('Failed to create payment preference');
+    }
+
+    if (!created.init_point || !created.id) {
+      throw new InternalServerErrorException('Invalid response from Mercado Pago');
+    }
+
+    return {
+      initPoint: created.init_point,
+      preferenceId: created.id,
+    };
   }
 
   async createCheckoutPreference(
@@ -279,19 +398,23 @@ export class BillingService {
     if (mode === 'disabled' || mode === 'off' || mode === 'false') {
       return undefined;
     }
-    if (mode === 'approved' || mode === 'force') {
-      return 'approved';
-    }
 
     try {
       const parsed = new URL(successUrl);
       const host = parsed.hostname.toLowerCase();
+      const protocol = parsed.protocol.toLowerCase();
       const isLocalhost =
         host === 'localhost' ||
         host === '127.0.0.1' ||
         host === '::1';
 
-      return isLocalhost ? undefined : 'approved';
+      // Mercado Pago exige HTTPS e domínio público para permitir auto_return="approved".
+      // Se for HTTP local (como localhost), não podemos enviar, senão o Mercado Pago retorna erro 400.
+      if (isLocalhost || protocol !== 'https:') {
+        return undefined;
+      }
+
+      return 'approved';
     } catch {
       return undefined;
     }
@@ -510,6 +633,140 @@ export class BillingService {
         paymentId,
       });
       return { received: true, credited: false };
+    }
+
+    const isMicroSaas =
+      paymentDataRaw.metadata?.ismicrosaas === true ||
+      paymentDataRaw.metadata?.ismicrosaas === 'true' ||
+      paymentDataRaw.metadata?.isMicroSaas === true ||
+      paymentDataRaw.metadata?.isMicroSaas === 'true' ||
+      paymentDataRaw.metadata?.is_micro_saas === true ||
+      paymentDataRaw.metadata?.is_micro_saas === 'true' ||
+      paymentDataRaw.additional_info?.items?.[0]?.id === 'micro_saas_resume';
+
+    if (isMicroSaas) {
+      const emailRaw = paymentDataRaw.metadata?.email ?? paymentDataRaw.metadata?.owneremail;
+      const email = typeof emailRaw === 'string' ? emailRaw : undefined;
+      const resumeIdRaw = paymentDataRaw.metadata?.resumeid ?? paymentDataRaw.metadata?.resumeId ?? paymentDataRaw.metadata?.resume_id;
+      const resumeId = typeof resumeIdRaw === 'string' ? resumeIdRaw : undefined;
+
+      this.logger.log(
+        JSON.stringify({
+          event: 'MICRO_SAAS_PAYMENT_APPROVED',
+          paymentId,
+          email,
+          resumeId,
+        }),
+      );
+
+      if (!email || !resumeId) {
+        this.logger.error(
+          JSON.stringify({
+            event: 'MICRO_SAAS_DELIVERY_MISSING_METADATA',
+            paymentId,
+            email,
+            resumeId,
+            metadata: paymentDataRaw.metadata,
+          }),
+        );
+        throw new BadRequestException('Micro SaaS payment missing email or resumeId metadata');
+      }
+
+      const inserted = await this.tryCreateTransactionRecord({
+        paymentId,
+        userId,
+        credits: 0,
+        packageId: 'micro_saas',
+        packageTitle: 'Micro SaaS Resume',
+        requestId: payload.requestId,
+        status: 'PROCESSING',
+      });
+
+      if (!inserted) {
+        return { received: true, credited: false, duplicate: true };
+      }
+
+      try {
+        // Gera o PDF
+        await this.pdfRendererService.generateFromResume(resumeId, userId);
+
+        // Gera o DOCX
+        let docxDownloadUrl: string | undefined;
+        try {
+          await this.docxGeneratorService.generateFromResume(resumeId, userId);
+          const docxSigned = await this.resumesService.getGeneratedDocxDownloadUrl(
+            userId,
+            resumeId,
+            604800,
+          );
+          docxDownloadUrl = docxSigned.url;
+        } catch (docxErr) {
+          this.logger.error(`Falha ao gerar ou assinar download do DOCX (resumeId=${resumeId}): ${docxErr instanceof Error ? docxErr.message : docxErr}`);
+        }
+        
+        // Pega URL de download assinada (7 dias)
+        const { url: resumeDownloadUrl } = await this.resumesService.getGeneratedPdfDownloadUrl(
+          userId,
+          resumeId,
+          604800,
+          'attachment',
+        );
+
+        // Busca o relatório ATS (se houver)
+        let atsReport: any = undefined;
+        try {
+          const analysis = await this.analysisService.getByResumeId(resumeId);
+          if (analysis) {
+            atsReport = {
+              alignmentScore: analysis.alignmentScore,
+              strengths: analysis.strengths || [],
+              attentionPoints: analysis.attentionPoints || [],
+              improvements: analysis.improvements || [],
+              recommendations: analysis.recommendations || [],
+            };
+          }
+        } catch (analysisErr) {
+          this.logger.error(`Falha ao carregar relatorio ATS para o e-mail (resumeId=${resumeId}): ${analysisErr instanceof Error ? analysisErr.message : analysisErr}`);
+        }
+
+        // Envia E-mail
+        await this.mailService.sendMicroSaasDeliveryEmail({
+          to: email,
+          resumeDownloadUrl,
+          docxDownloadUrl,
+          atsReport,
+        });
+
+        await this.markTransactionStatus(paymentId, 'APPROVED_CREDITED', {
+          requestId: payload.requestId,
+        });
+        
+        this.logger.log(
+          JSON.stringify({
+            event: 'MICRO_SAAS_DELIVERY_SUCCESS',
+            paymentId,
+            email,
+            resumeId,
+          }),
+        );
+      } catch (error: unknown) {
+        this.logger.error(
+          JSON.stringify({
+            event: 'MICRO_SAAS_DELIVERY_ERROR',
+            paymentId,
+            email,
+            resumeId,
+            error: this.serializeUnknownError(error),
+          }),
+        );
+        await this.markTransactionStatus(paymentId, 'CREDIT_FAILED', {
+          requestId: payload.requestId,
+          error: this.serializeUnknownError(error),
+        });
+        throw new InternalServerErrorException('Failed to deliver Micro SaaS product');
+      }
+
+      return { received: true, credited: true };
     }
 
     const packageIdRaw =
@@ -831,6 +1088,21 @@ export class BillingService {
         }
       }
     }
+  }
+
+  async getTransactionStatus(paymentId: string): Promise<{ status: string }> {
+    const result = await this.dynamoClient.send(
+      new GetCommand({
+        TableName: this.transactionsTable,
+        Key: { paymentId },
+      }),
+    );
+
+    if (!result.Item) {
+      return { status: 'NOT_FOUND' };
+    }
+
+    return { status: result.Item.status || 'PROCESSING' };
   }
 
   private async markTransactionStatus(

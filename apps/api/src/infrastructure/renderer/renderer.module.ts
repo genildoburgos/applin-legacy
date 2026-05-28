@@ -14,6 +14,7 @@ import { MinimalistStrategy } from './template-engine/strategies/minimalist.stra
 import { ModernStrategy } from './template-engine/strategies/modern.strategy';
 import { ProfessionalStrategy } from './template-engine/strategies/professional.strategy';
 import { ResumeParserService } from './services/resume-parser.service';
+import { DocxGeneratorService } from './services/docx-generator.service';
 
 @Module({
     imports: [
@@ -34,7 +35,8 @@ import { ResumeParserService } from './services/resume-parser.service';
         ModernStrategy,
         ProfessionalStrategy,
         ResumeParserService,
+        DocxGeneratorService,
     ],
-    exports: [PdfRendererService, ResumeParserService, GotenbergPdfService, TemplateRendererService],
+    exports: [PdfRendererService, ResumeParserService, GotenbergPdfService, TemplateRendererService, DocxGeneratorService],
 })
 export class RendererModule { }

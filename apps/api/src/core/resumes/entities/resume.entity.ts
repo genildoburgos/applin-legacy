@@ -33,8 +33,13 @@ export interface ResumeEntity {
   pdfVersion?: string;
   pdfHash?: string;
   pdfGeneratedAt?: number;
+  docxKey?: string;
+  docxUrl?: string;
+  docxStatus?: 'not_generated' | 'ready' | 'failed';
+  docxGeneratedAt?: number;
+  publicEditTokenHash?: string;
+  publicEditTokenIssuedAt?: number;
   createdAt: number;
   updatedAt: number;
 }
-
 export type ResumePlan = 'FREE' | 'PREMIUM';

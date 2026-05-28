@@ -114,6 +114,32 @@ export class PdfRendererService {
     };
   }
 
+  async previewPublicHtmlFromResume(
+    resumeId: string,
+    templateId?: ResumeTemplateId,
+    resumeDataOverride?: Record<string, unknown>,
+  ): Promise<{ resumeId: string; templateId: ResumeTemplateId; html: string }> {
+    const resume = await this.resumesService.findOne(resumeId);
+    
+    // Bypass candidate profile ownership check for public preview.
+    const templateToRender = this.resolveTemplate(templateId);
+
+    const snapshot = resumeDataOverride
+      ? normalizeAtsResumeData(resumeDataOverride)
+      : normalizeAtsResumeData(resume.data as Record<string, unknown>);
+
+    const rendered = this.rendererService.render(
+      this.mapResumeDataFromSnapshot(snapshot, resume.targetLanguage),
+      templateToRender,
+    );
+
+    return {
+      resumeId: resume.id,
+      templateId: templateToRender,
+      html: rendered,
+    };
+  }
+
   async previewHtmlFromResume(
     resumeId: string,
     userId: string,
