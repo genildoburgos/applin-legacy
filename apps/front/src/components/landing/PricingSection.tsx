@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { CheckCircle, Lock, MessageCircle, ShieldCheck, Sparkles, ArrowRight } from "lucide-react";
+import { CheckCircle, Lock, MessageCircle, ShieldCheck, ArrowRight } from "lucide-react";
 import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
 import { trackEvent } from "@/lib/analytics";
 

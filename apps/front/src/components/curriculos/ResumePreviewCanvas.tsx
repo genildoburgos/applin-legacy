@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { ResumeData } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Loader2, AlertCircle, ZoomIn, ZoomOut } from 'lucide-react';
 import { resumesService } from '@/services/resumes.service';
@@ -76,7 +75,7 @@ export default function ResumePreviewCanvas({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [resumeId, resumeData, selectedTemplate, retryCount]);
+  }, [isPublic, resumeId, resumeData, selectedTemplate, retryCount]);
 
   const handleIframeLoad = useCallback(() => {
     if (!iframeRef.current) return;

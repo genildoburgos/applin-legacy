@@ -457,6 +457,7 @@ export function AppHeader() {
                 aria-label="Abrir menu da conta"
               >
                 {user?.avatarUrl && !avatarLoadFailed ? (
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={user.avatarUrl}
                     alt={avatarAlt}
@@ -482,6 +483,7 @@ export function AppHeader() {
                   <div className="mb-1.5 rounded-lg bg-surface-hover/40 px-3 py-2.5">
                     <div className="flex items-center gap-2.5">
                       {user?.avatarUrl && !avatarLoadFailed ? (
+                        // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={user.avatarUrl}
                           alt={avatarAlt}

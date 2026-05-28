@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
-import ResumeAnalysisView from '@/components/app/ResumeAnalysisView';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,9 +13,52 @@ import { IntegratedCheckoutSheet } from '@/components/billing/IntegratedCheckout
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
 import { formatCurrency } from '@/lib/billing';
+import type { ResumeAnalysis } from '@/types';
+
+interface CheckoutCanvasState {
+  email?: string;
+  resumeId?: string;
+  publicEditToken?: string;
+  previewData?: Record<string, unknown>;
+  analysisData?: ResumeAnalysis | null;
+}
+
+interface PublicPaymentStatusResponse {
+  status: string;
+}
+
+interface PublicGenerateResponse {
+  resumeId: string;
+  previewData: Record<string, unknown>;
+  analysis?: ResumeAnalysis | null;
+  publicEditToken?: string | null;
+}
+
+interface PublicCheckoutResponse {
+  initPoint: string;
+}
+
+interface ApiErrorShape {
+  response?: {
+    status?: number;
+    data?: {
+      message?: string;
+    };
+  };
+  message?: string;
+}
+
+declare global {
+  interface Window {
+    __onPaymentSuccess?: () => void;
+    __onPaymentFailure?: () => void;
+  }
+}
 
 export default function CanvasFlow() {
   const router = useRouter();
+  const toApiError = (error: unknown): ApiErrorShape =>
+    typeof error === 'object' && error !== null ? (error as ApiErrorShape) : {};
   
   // Form State
   const [email, setEmail] = useState('');
@@ -33,15 +75,15 @@ export default function CanvasFlow() {
   const [error, setError] = useState<string | null>(null);
   const [resumeId, setResumeId] = useState<string | null>(null);
   const [previewData, setPreviewData] = useState<Record<string, unknown> | null>(null);
-  const [analysisData, setAnalysisData] = useState<any | null>(null);
+  const [analysisData, setAnalysisData] = useState<ResumeAnalysis | null>(null);
   const [publicEditToken, setPublicEditToken] = useState<string | null>(null);
 
   // Edit / Payment State
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isPaywallOpen, setIsPaywallOpen] = useState(false);
   const [isCheckoutProcessing, setIsCheckoutProcessing] = useState(false);
-  const [checkoutUrl, setCheckoutUrl] = useState<string | null>(null);
-  const [preferenceId, setPreferenceId] = useState<string | null>(null);
+  const [checkoutUrl] = useState<string | null>(null);
+  const [preferenceId] = useState<string | null>(null);
   const [isCheckoutSheetOpen, setIsCheckoutSheetOpen] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [isValidatingPayment, setIsValidatingPayment] = useState(false);
@@ -59,16 +101,16 @@ export default function CanvasFlow() {
       const status = params.get('payment_status');
       if (status === 'success') {
         try {
-          if (window.parent && (window.parent as any).__onPaymentSuccess) {
-            (window.parent as any).__onPaymentSuccess();
+          if (window.parent && typeof window.parent.__onPaymentSuccess === 'function') {
+            window.parent.__onPaymentSuccess();
           }
         } catch (e) {
           console.error('Failed to notify parent window', e);
         }
       } else if (status === 'failure') {
         try {
-          if (window.parent && (window.parent as any).__onPaymentFailure) {
-            (window.parent as any).__onPaymentFailure();
+          if (window.parent && typeof window.parent.__onPaymentFailure === 'function') {
+            window.parent.__onPaymentFailure();
           }
         } catch (e) {
           console.error('Failed to notify parent window', e);
@@ -82,12 +124,12 @@ export default function CanvasFlow() {
     if (typeof window === 'undefined') return;
 
     // Handler inside parent window when notified by iframe
-    (window as any).__onPaymentSuccess = () => {
+    window.__onPaymentSuccess = () => {
       setIsCheckoutSheetOpen(false);
       setIsSuccessModalOpen(true);
     };
 
-    (window as any).__onPaymentFailure = () => {
+    window.__onPaymentFailure = () => {
       setIsCheckoutSheetOpen(false);
       alert('O pagamento não pôde ser processado. Por favor, tente novamente.');
     };
@@ -103,12 +145,15 @@ export default function CanvasFlow() {
       const savedStateRaw = sessionStorage.getItem('applin_checkout_canvas_state');
       if (savedStateRaw) {
         try {
-          const savedState = JSON.parse(savedStateRaw);
-          if (savedState.email) setEmail(savedState.email);
-          if (savedState.resumeId) setResumeId(savedState.resumeId);
-          if (savedState.publicEditToken) setPublicEditToken(savedState.publicEditToken);
-          if (savedState.previewData) setPreviewData(savedState.previewData);
-          if (savedState.analysisData) setAnalysisData(savedState.analysisData);
+          const parsedState = JSON.parse(savedStateRaw) as unknown;
+          if (parsedState && typeof parsedState === 'object') {
+            const savedState = parsedState as CheckoutCanvasState;
+            if (savedState.email) setEmail(savedState.email);
+            if (savedState.resumeId) setResumeId(savedState.resumeId);
+            if (savedState.publicEditToken) setPublicEditToken(savedState.publicEditToken);
+            if (savedState.previewData) setPreviewData(savedState.previewData);
+            if (savedState.analysisData) setAnalysisData(savedState.analysisData);
+          }
         } catch (e) {
           console.error('Failed to restore checkout state', e);
         }
@@ -121,7 +166,7 @@ export default function CanvasFlow() {
         const interval = setInterval(async () => {
           attempts++;
           try {
-            const { data } = await api.get(`/billing/public-status/${paymentId}`);
+            const { data } = await api.get<PublicPaymentStatusResponse>(`/billing/public-status/${paymentId}`);
             if (data.status === 'APPROVED_CREDITED') {
               clearInterval(interval);
               setIsValidatingPayment(false);
@@ -175,8 +220,8 @@ export default function CanvasFlow() {
     }
 
     return () => {
-      delete (window as any).__onPaymentSuccess;
-      delete (window as any).__onPaymentFailure;
+      delete window.__onPaymentSuccess;
+      delete window.__onPaymentFailure;
     };
   }, [router]);
 
@@ -201,19 +246,20 @@ export default function CanvasFlow() {
       formData.append('targetLanguage', targetLanguage);
 
       // Chamada para o novo endpoint público
-      const { data } = await api.post('/resumes/public/generate', formData);
+      const { data } = await api.post<PublicGenerateResponse>('/resumes/public/generate', formData);
       
       setResumeId(data.resumeId);
       setPreviewData(data.previewData);
-      setAnalysisData(data.analysis);
+      setAnalysisData(data.analysis ?? null);
       setPublicEditToken(data.publicEditToken ?? null);
       
-    } catch (err: any) {
-      const originalMessage = err.response?.data?.message || err.message || '';
+    } catch (err: unknown) {
+      const apiError = toApiError(err);
+      const originalMessage = apiError.response?.data?.message || apiError.message || '';
       let friendlyMessage = 'Falha ao gerar currículo otimizado. Tente novamente.';
       
       if (
-        err.response?.status === 429 ||
+        apiError.response?.status === 429 ||
         originalMessage.includes('ThrottlerException') ||
         originalMessage.toLowerCase().includes('too many requests')
       ) {
@@ -237,7 +283,7 @@ export default function CanvasFlow() {
     if (!email || !resumeId || !publicEditToken) return;
     setIsCheckoutProcessing(true);
     try {
-      const { data } = await api.post('/billing/public-checkout', {
+      const { data } = await api.post<PublicCheckoutResponse>('/billing/public-checkout', {
         email,
         resumeId,
         publicEditToken,
@@ -258,8 +304,9 @@ export default function CanvasFlow() {
         // Redirect directly
         window.location.href = data.initPoint;
       }
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Erro ao abrir pagamento.');
+    } catch (err: unknown) {
+      const apiError = toApiError(err);
+      alert(apiError.response?.data?.message || 'Erro ao abrir pagamento.');
     } finally {
       setIsCheckoutProcessing(false);
     }
