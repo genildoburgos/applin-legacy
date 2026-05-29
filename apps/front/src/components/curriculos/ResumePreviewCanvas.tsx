@@ -93,7 +93,7 @@ export default function ResumePreviewCanvas({
 
   const calculateMobileFitZoom = useCallback(() => {
     if (!previewViewportRef.current) return DEFAULT_MIN_ZOOM;
-    const availableWidth = Math.max(previewViewportRef.current.clientWidth - 12, 280);
+    const availableWidth = Math.max(previewViewportRef.current.clientWidth - 24, 280);
     const fitZoom = Math.floor((availableWidth / PREVIEW_MIN_WIDTH) * 100);
     return Math.max(ABSOLUTE_MIN_ZOOM, Math.min(fitZoom, 100));
   }, [PREVIEW_MIN_WIDTH]);
@@ -102,16 +102,16 @@ export default function ResumePreviewCanvas({
     const syncResponsiveZoom = () => {
       if (typeof window === 'undefined') return;
       const isMobileViewport = window.innerWidth < MOBILE_BREAKPOINT;
+      const fitZoom = calculateMobileFitZoom();
 
       if (!isMobileViewport) {
         setMinZoom(DEFAULT_MIN_ZOOM);
         if (!hasManualZoom) {
-          setZoom(100);
+          setZoom(fitZoom < 100 ? fitZoom : 100);
         }
         return;
       }
 
-      const fitZoom = calculateMobileFitZoom();
       const nextMinZoom = Math.max(
         ABSOLUTE_MIN_ZOOM,
         Math.min(fitZoom, DEFAULT_MIN_ZOOM),
@@ -170,6 +170,16 @@ export default function ResumePreviewCanvas({
     );
   }
 
+  // Calculate layout parameters
+  const clientWidth = typeof window !== 'undefined' ? window.innerWidth : 1200;
+  const baseWidth = Math.max(
+    PREVIEW_MIN_WIDTH,
+    Math.min(Math.floor(clientWidth * 0.92), PREVIEW_MAX_WIDTH)
+  );
+  const scale = zoom / 100;
+  const scaledWidth = baseWidth * scale;
+  const scaledHeight = iframeHeight * scale;
+
   return (
     <div className="relative flex flex-col overflow-hidden rounded-lg border border-border/60 bg-white shadow-sm transition-all">
       <div className="absolute right-4 top-4 z-30 flex items-center gap-1 rounded-full border border-black/10 bg-white/90 p-1 backdrop-blur-md">
@@ -222,22 +232,35 @@ export default function ResumePreviewCanvas({
           </div>
         ) : previewHtml ? (
           <div
-            className="origin-top shrink-0 transition-transform duration-200 ease-out"
+            className="shrink-0 transition-all duration-200 ease-out"
             style={{
-              width: `clamp(${PREVIEW_MIN_WIDTH}px, 92vw, ${PREVIEW_MAX_WIDTH}px)`,
-              transform: `scale(${zoom / 100})`,
-              marginBottom: `${(iframeHeight * (zoom / 100)) - iframeHeight}px`,
+              width: `${scaledWidth}px`,
+              height: `${scaledHeight}px`,
+              position: 'relative',
+              overflow: 'hidden',
             }}
           >
-            <iframe
-              ref={iframeRef}
-              title="Resume Preview"
-              srcDoc={previewHtml}
-              onLoad={handleIframeLoad}
-              className="w-full border-none bg-white shadow-sm"
-              style={{ height: `${iframeHeight}px` }}
-              sandbox="allow-same-origin"
-            />
+            <div
+              className="origin-top-left transition-transform duration-200 ease-out"
+              style={{
+                width: `${baseWidth}px`,
+                height: `${iframeHeight}px`,
+                transform: `scale(${scale})`,
+                position: 'absolute',
+                top: 0,
+                left: 0,
+              }}
+            >
+              <iframe
+                ref={iframeRef}
+                title="Resume Preview"
+                srcDoc={previewHtml}
+                onLoad={handleIframeLoad}
+                className="w-full border-none bg-white shadow-sm"
+                style={{ height: `${iframeHeight}px` }}
+                sandbox="allow-same-origin"
+              />
+            </div>
           </div>
         ) : (
           <div className="flex h-[400px] items-center justify-center text-sm text-muted-foreground">

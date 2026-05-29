@@ -10,6 +10,9 @@ import Link from 'next/link';
 import RootHeader from '@/components/layout/RootHeader';
 import Footer from '@/components/layout/Footer';
 
+const PENDING_ORDER_KEY = 'applin_pending_order_id';
+const CANVAS_STATE_KEY = 'applin_canvas_resume_state';
+
 function OrderStatusContent() {
   const params = useParams();
   const orderId = params?.orderId as string;
@@ -23,19 +26,32 @@ function OrderStatusContent() {
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [docxUrl, setDocxUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [attempts, setAttempts] = useState(0);
 
-  const fetchStatus = useCallback(async () => {
+  const fetchStatus = useCallback(async (currentAttempts: number) => {
     if (!orderId) return false;
     
     try {
-      const data = await billingService.getPublicStatus(orderId);
+      const data = await billingService.getOrderStatus(orderId);
       setStatus(data.status);
       setProductStatus(data.productStatus || 'PENDING');
       setIsMicroSaas(data.isMicroSaas ?? true);
       setDownloadUrl(data.downloadUrl || null);
       setDocxUrl(data.docxUrl || null);
       
+      const isTerminal =
+        data.status === 'CREDIT_FAILED' ||
+        data.status === 'failure' ||
+        (data.status === 'APPROVED_CREDITED' && (!data.isMicroSaas || data.productStatus === 'READY'));
+
+      // Limpa os dados do canvas e o banner de pedido pendente quando o pedido termina
+      if (isTerminal) {
+        localStorage.removeItem(PENDING_ORDER_KEY);
+        // Só limpa o currículo quando aprovado (não em falha, para o usuário poder tentar pagar de novo)
+        if (data.status === 'APPROVED_CREDITED') {
+          localStorage.removeItem(CANVAS_STATE_KEY);
+        }
+      }
+
       // Stop polling if failed
       if (data.status === 'CREDIT_FAILED' || data.status === 'failure') {
         return true;
@@ -49,26 +65,29 @@ function OrderStatusContent() {
         if (data.productStatus === 'READY') return true; 
       }
       
-      if (data.status === 'NOT_FOUND' && attempts > 5) {
+      // Aguarda até ~2 min (30 tentativas × 4s) antes de desistir,
+      // para dar tempo ao webhook do Mercado Pago de processar o pagamento.
+      if (data.status === 'NOT_FOUND' && currentAttempts > 30) {
         return true;
       }
     } catch (err) {
       console.error('Failed to fetch order status', err);
     }
     return false;
-  }, [orderId, attempts]);
+  }, [orderId]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
     
     const poll = async () => {
-      const shouldStop = await fetchStatus();
+      const shouldStop = await fetchStatus(0);
       setLoading(false);
       
       if (!shouldStop) {
+        let localAttempts = 0;
         interval = setInterval(async () => {
-          setAttempts(prev => prev + 1);
-          const stop = await fetchStatus();
+          localAttempts++;
+          const stop = await fetchStatus(localAttempts);
           if (stop) clearInterval(interval);
         }, 4000);
       }
@@ -82,7 +101,7 @@ function OrderStatusContent() {
   }, [fetchStatus]);
 
   const isApproved = status === 'APPROVED_CREDITED';
-  const isFailed = status === 'CREDIT_FAILED' || urlStatus === 'failure';
+  const isFailed = status === 'CREDIT_FAILED' || status === 'failure' || urlStatus === 'failure';
   const isPending = !isApproved && !isFailed;
   const isProductReady = productStatus === 'READY';
 
@@ -132,6 +151,12 @@ function OrderStatusContent() {
                 <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground bg-muted/30 p-2 rounded-lg">
                   <RefreshCw className="h-3 w-3 animate-spin" />
                   <span>Atualizando status automaticamente...</span>
+                </div>
+                <div className="p-3 bg-blue-500/5 border border-blue-500/10 rounded-xl flex items-start gap-3 text-left">
+                  <Mail className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
+                  <p className="text-xs text-blue-700 dark:text-blue-300">
+                    Assim que o pagamento for confirmado, enviaremos o link de download também para o seu e-mail — mesmo que você feche esta página.
+                  </p>
                 </div>
               </div>
             )}

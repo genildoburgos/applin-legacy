@@ -104,10 +104,11 @@ api.interceptors.response.use(
         return Promise.reject(error);
       }
 
-      // Evitar loop de deslogue se já estivermos na home ou login
-      const publicPaths = ['/', '/login', '/cadastro', '/esqueci-senha', '/resetar-senha', '/termos', '/privacidade', '/ajuda'];
+      // Evitar loop de deslogue se já estivermos na home ou login ou páginas do micro-saas
+      const publicPaths = ['/', '/login', '/cadastro', '/esqueci-senha', '/resetar-senha', '/termos', '/privacidade', '/ajuda', '/canvas'];
       const isPublicPage =
         publicPaths.includes(window.location.pathname) ||
+        window.location.pathname.startsWith('/pedido') ||
         window.location.pathname.includes('/auth');
 
       if (!isPublicPage) {

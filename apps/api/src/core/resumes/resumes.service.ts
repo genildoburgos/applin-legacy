@@ -761,6 +761,7 @@ export class ResumesService {
     rawText: string | undefined,
     jobDescription: string,
     targetLanguage: 'pt' | 'en' | 'es',
+    selectedTemplate?: string,
     requestId?: string,
   ): Promise<any> {
     const normalizedRawText = rawText?.trim();
@@ -788,22 +789,21 @@ export class ResumesService {
     }
 
     let documentText: string;
-    let resumeId: string | undefined;
+
     try {
-      try {
-        if (fileBuffer && mimeType) {
-          documentText = await this.resumeParserService.parseFromBuffer(
-            fileBuffer,
-            mimeType,
-          );
-        } else if (normalizedRawText) {
-          documentText = this.resumeParserService.parseFromText(normalizedRawText);
-        } else {
-          throw new BadRequestException('Nenhum arquivo ou texto fornecido.');
-        }
-      } catch (error) {
-        throw new BadRequestException(RESUME_PARSE_USER_ACTIONABLE_MESSAGE);
+      if (fileBuffer && mimeType) {
+        documentText = await this.resumeParserService.parseFromBuffer(
+          fileBuffer,
+          mimeType,
+        );
+      } else if (normalizedRawText) {
+        documentText = this.resumeParserService.parseFromText(normalizedRawText);
+      } else {
+        throw new BadRequestException('Nenhum arquivo ou texto fornecido.');
       }
+    } catch (error) {
+      throw new BadRequestException(RESUME_PARSE_USER_ACTIONABLE_MESSAGE);
+    }
 
       const normalizedDocumentText = documentText.trim();
       if (!normalizedDocumentText) {
@@ -824,9 +824,10 @@ export class ResumesService {
       );
 
       const currentTemplate =
-        typeof (resumeData as Record<string, unknown>)['template_key'] === 'string'
+        selectedTemplate ||
+        (typeof (resumeData as Record<string, unknown>)['template_key'] === 'string'
           ? String((resumeData as Record<string, unknown>)['template_key'])
-          : 'modern';
+          : 'modern');
       (resumeData as Record<string, unknown>).template_key = currentTemplate;
 
       const optimized = await this.optimizationAgent.optimize({
@@ -855,7 +856,6 @@ export class ResumesService {
         publicEditTokenHash,
         publicEditTokenIssuedAt,
       });
-      resumeId = resume.id;
       const warnings = [...optimized.warnings, ...factualWarnings];
 
       // Generate analysis (non-fatal)
@@ -905,9 +905,6 @@ export class ResumesService {
         publicEditToken,
         previewData: resume.data,
       };
-    } catch (error) {
-      throw error;
-    }
   }
 
   async generateResumeFromFileOrText(

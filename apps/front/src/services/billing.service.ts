@@ -39,6 +39,17 @@ export const billingService = {
     return data;
   },
 
+  getOrderStatus: async (orderId: string): Promise<{ 
+    status: string; 
+    downloadUrl?: string; 
+    docxUrl?: string;
+    productStatus?: string;
+    isMicroSaas?: boolean;
+  }> => {
+    const { data } = await api.get(`/billing/public-order/${orderId}`);
+    return data;
+  },
+
   getHistory: async (limit?: number, cursor?: string): Promise<BillingHistoryResponse> => {
     const params = { limit, cursor };
     const { data } = await api.get<BillingHistoryResponse>('/billing/history', { params });

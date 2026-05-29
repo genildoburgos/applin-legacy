@@ -101,7 +101,7 @@ export class S3Service{
         expiresInSeconds: number = 900,
         disposition: 'inline' | 'attachment' = 'attachment',
     ): Promise<string> {
-        const safeExpires = Math.min(Math.max(expiresInSeconds, 60), 3600);
+        const safeExpires = Math.min(Math.max(expiresInSeconds, 60), 604800);
         
         // Extrair nome do arquivo da chave se possível, caso contrário usar padrão
         const filename = key.split('/').pop() || 'curriculo.pdf';

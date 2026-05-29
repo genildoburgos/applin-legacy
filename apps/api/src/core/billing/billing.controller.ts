@@ -55,13 +55,24 @@ export class BillingController {
 
   @Public()
   @Get('public-status/:paymentId')
-  @ApiOperation({ summary: 'Obter status da transação de pagamento pública' })
+  @ApiOperation({ summary: 'Obter status da transação de pagamento pública (legado)' })
   @ApiResponse({ status: 200, description: 'Status retornado com sucesso' })
   async publicStatus(@Param('paymentId') paymentId: string) {
     if (!paymentId) {
       throw new BadRequestException('paymentId is required');
     }
     return this.billingService.getTransactionStatus(paymentId);
+  }
+
+  @Public()
+  @Get('public-order/:orderId')
+  @ApiOperation({ summary: 'Obter status do pedido pelo orderId interno (ord_xxx)' })
+  @ApiResponse({ status: 200, description: 'Status do pedido retornado com sucesso' })
+  async publicOrder(@Param('orderId') orderId: string) {
+    if (!orderId) {
+      throw new BadRequestException('orderId is required');
+    }
+    return this.billingService.getTransactionStatus(orderId);
   }
 
   @Get('history')

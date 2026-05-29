@@ -137,7 +137,7 @@ describe('BillingService', () => {
     );
     expect(preferenceCreateMock).toHaveBeenCalledWith({
       body: expect.objectContaining({
-        external_reference: 'anon_foo@bar.com',
+        external_reference: expect.stringMatching(/^ord_/),
         payer: { email: 'foo@bar.com' },
         metadata: expect.objectContaining({
           email: 'foo@bar.com',
@@ -148,6 +148,7 @@ describe('BillingService', () => {
     expect(result).toEqual({
       initPoint: 'https://mp.test/public-checkout',
       preferenceId: 'pref-public-1',
+      orderId: expect.stringMatching(/^ord_/),
     });
   });
 
@@ -174,12 +175,12 @@ describe('BillingService', () => {
 
     expect(preferenceCreateMock).toHaveBeenCalledWith({
       body: expect.objectContaining({
-        external_reference: 'user-1',
+        external_reference: expect.stringMatching(/^ord_/),
         auto_return: undefined,
         back_urls: {
-          success: 'http://localhost:3001/app?payment_status=success',
-          failure: 'http://localhost:3001/app?payment_status=failure',
-          pending: 'http://localhost:3001/app?payment_status=pending',
+          success: expect.stringMatching(/\/pedido\/ord_/),
+          failure: expect.stringMatching(/\/pedido\/ord_.*status=failure/),
+          pending: expect.stringMatching(/\/pedido\/ord_/),
         },
         notification_url: undefined,
         metadata: { packageId: 'pack_popular', credits: 3 },
@@ -188,6 +189,7 @@ describe('BillingService', () => {
     expect(result).toEqual({
       initPoint: 'https://mp.test/checkout',
       preferenceId: 'pref-123',
+      orderId: expect.stringMatching(/^ord_/),
     });
   });
 
@@ -251,12 +253,12 @@ describe('BillingService', () => {
 
     expect(preferenceCreateMock).toHaveBeenCalledWith({
       body: expect.objectContaining({
-        external_reference: 'user-1',
+        external_reference: expect.stringMatching(/^ord_/),
         auto_return: undefined,
         back_urls: {
-          success: 'http://localhost:3001/app?payment_status=success',
-          failure: 'http://localhost:3001/app?payment_status=failure',
-          pending: 'http://localhost:3001/app?payment_status=pending',
+          success: expect.stringMatching(/\/pedido\/ord_/),
+          failure: expect.stringMatching(/\/pedido\/ord_.*status=failure/),
+          pending: expect.stringMatching(/\/pedido\/ord_/),
         },
         notification_url: undefined,
         metadata: { packageId: 'pack_elite', credits: 5 },
@@ -308,9 +310,9 @@ describe('BillingService', () => {
     expect(preferenceCreateMock).toHaveBeenCalledWith({
       body: expect.objectContaining({
         back_urls: {
-          success: 'http://localhost:3001/app?state=PAYWALL&payment_status=success',
-          failure: 'http://localhost:3001/app?state=PAYWALL&payment_status=failure',
-          pending: 'http://localhost:3001/app?state=PAYWALL&payment_status=pending',
+          success: expect.stringMatching(/\/pedido\/ord_/),
+          failure: expect.stringMatching(/\/pedido\/ord_.*status=failure/),
+          pending: expect.stringMatching(/\/pedido\/ord_/),
         },
       }),
     });
@@ -327,9 +329,9 @@ describe('BillingService', () => {
     expect(preferenceCreateMock).toHaveBeenCalledWith({
       body: expect.objectContaining({
         back_urls: {
-          success: 'http://localhost:3001/app?payment_status=success',
-          failure: 'http://localhost:3001/app?payment_status=failure',
-          pending: 'http://localhost:3001/app?payment_status=pending',
+          success: expect.stringMatching(/\/pedido\/ord_/),
+          failure: expect.stringMatching(/\/pedido\/ord_.*status=failure/),
+          pending: expect.stringMatching(/\/pedido\/ord_/),
         },
       }),
     });
@@ -347,9 +349,9 @@ describe('BillingService', () => {
     expect(preferenceCreateMock).toHaveBeenCalledWith({
       body: expect.objectContaining({
         back_urls: {
-          success: 'https://app.applin.com.br/app?payment_status=success',
-          failure: 'https://app.applin.com.br/app?payment_status=failure',
-          pending: 'https://app.applin.com.br/app?payment_status=pending',
+          success: expect.stringMatching(/\/pedido\/ord_/),
+          failure: expect.stringMatching(/\/pedido\/ord_.*status=failure/),
+          pending: expect.stringMatching(/\/pedido\/ord_/),
         },
       }),
     });
@@ -406,10 +408,10 @@ describe('BillingService', () => {
 
     expect(result).toEqual({ received: true, credited: true });
     expect(
-      dynamoClientMock.send.mock.calls[0][0] instanceof GetCommand,
+      dynamoClientMock.send.mock.calls[0][0] instanceof PutCommand,
     ).toBeTruthy();
     expect(
-      dynamoClientMock.send.mock.calls[1][0] instanceof PutCommand,
+      dynamoClientMock.send.mock.calls[1][0] instanceof GetCommand,
     ).toBeTruthy();
     expect(
       dynamoClientMock.send.mock.calls[2][0] instanceof TransactWriteCommand,
@@ -424,7 +426,6 @@ describe('BillingService', () => {
       metadata: { credits: 10 },
     });
     dynamoClientMock.send
-      .mockResolvedValueOnce({ Item: { id: 'user-1' } })
       .mockRejectedValueOnce(
         new ConditionalCheckFailedException({
           $metadata: {},
@@ -487,12 +488,12 @@ describe('BillingService', () => {
       metadata: { credits: 3, packageId: 'pack_popular' },
     });
     dynamoClientMock.send
+      .mockResolvedValueOnce({}) // PutCommand (Transactions)
       .mockResolvedValueOnce({
         Item: { id: 'user-1', creditsExpiry: '2026-04-01T00:00:00.000Z' },
-      })
-      .mockResolvedValueOnce({})
-      .mockRejectedValueOnce(new Error('dynamo unavailable'))
-      .mockResolvedValueOnce({});
+      }) // GetCommand (Users)
+      .mockRejectedValueOnce(new Error('dynamo unavailable')) // TransactWriteCommand
+      .mockResolvedValueOnce({}); // UpdateCommand (Transactions - CREDIT_FAILED)
 
     await expect(
       service.handleWebhookNotification({
@@ -570,7 +571,7 @@ describe('BillingService', () => {
       data: { id: 'pay-meta' },
     });
 
-    const putCommand = dynamoClientMock.send.mock.calls[1][0] as PutCommand;
+    const putCommand = dynamoClientMock.send.mock.calls[0][0] as PutCommand;
     expect(putCommand.input.Item).toEqual(
       expect.objectContaining({
         packageId: 'pack_popular',
