@@ -253,6 +253,54 @@ export class BillingService {
       throw new InternalServerErrorException('Invalid response from Mercado Pago');
     }
 
+    // Persist the payment URL in the transaction record for the order confirmation email
+    try {
+      await this.dynamoClient.send(
+        new UpdateCommand({
+          TableName: this.transactionsTable,
+          Key: { paymentId: orderId },
+          UpdateExpression: 'SET paymentUrl = :paymentUrl, updatedAt = :updatedAt',
+          ExpressionAttributeValues: {
+            ':paymentUrl': created.init_point,
+            ':updatedAt': Date.now(),
+          },
+        }),
+      );
+    } catch (error: unknown) {
+      this.logger.warn(
+        JSON.stringify({
+          event: 'ORDER_PAYMENT_URL_PERSIST_FAILED',
+          orderId,
+          error: this.serializeUnknownError(error),
+        }),
+      );
+    }
+
+    // Send order confirmation email (non-blocking)
+    const frontendBaseUrl =
+      process.env.FRONTEND_URL ??
+      process.env.GOOGLE_AUTH_SUCCESS_REDIRECT_URL ??
+      'http://localhost:3001';
+    const orderPageUrl = new URL(`/pedido/${orderId}`, frontendBaseUrl).toString();
+
+    this.mailService
+      .sendOrderCreatedEmail({
+        to: ownerEmail!,
+        orderId,
+        orderPageUrl,
+        paymentUrl: created.init_point,
+      })
+      .catch((err: unknown) => {
+        this.logger.error(
+          JSON.stringify({
+            event: 'ORDER_CREATED_EMAIL_FAILED',
+            orderId,
+            email: ownerEmail,
+            error: this.serializeUnknownError(err),
+          }),
+        );
+      });
+
     return {
       initPoint: created.init_point,
       preferenceId: created.id,

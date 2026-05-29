@@ -47,6 +47,13 @@ export interface MicroSaasDeliveryInput {
   };
 }
 
+export interface OrderCreatedEmailInput {
+  to: string;
+  orderId: string;
+  orderPageUrl: string;
+  paymentUrl: string;
+}
+
 interface ResendErrorShape {
   message?: string;
   name?: string;
@@ -309,6 +316,46 @@ export class MailService {
         </div>
       `,
       text: textParts.join('\n'),
+    });
+  }
+
+  async sendOrderCreatedEmail(input: OrderCreatedEmailInput): Promise<void> {
+    await this.sendEmail({
+      to: input.to,
+      subject: 'Seu pedido foi criado — acesse aqui para baixar',
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #2d3748; line-height: 1.6;">
+          <h2 style="color: #2d3748; font-size: 20px; margin-bottom: 16px;">Seu pedido foi criado</h2>
+          <p style="font-size: 15px; margin-bottom: 24px;">
+            Seu currículo otimizado está quase pronto. Após o pagamento, seus arquivos serão liberados automaticamente na página abaixo.
+          </p>
+
+          <div style="margin: 24px 0; text-align: center;">
+            <a href="${input.orderPageUrl}" style="display: inline-block; text-align: center; padding: 14px 28px; background-color: #d99a00; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 15px; margin-bottom: 12px;">
+              Acessar minha página de download
+            </a>
+          </div>
+
+          <div style="margin: 16px 0; text-align: center;">
+            <a href="${input.paymentUrl}" style="display: inline-block; text-align: center; padding: 12px 24px; background-color: #4a5568; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 14px;">
+              Ir para o pagamento
+            </a>
+          </div>
+
+          <hr style="border: 0; border-top: 1px solid #edf2f7; margin: 28px 0;">
+          <p style="font-size: 14px; color: #718096;">
+            Após pagar, volte à sua página de download — seus arquivos serão liberados automaticamente. Não é necessário entrar em contato.
+          </p>
+          <p style="font-size: 12px; color: #a0aec0; margin-top: 16px;">
+            Pedido: ${input.orderId}
+          </p>
+        </div>
+      `,
+      text:
+        'Seu pedido foi criado.\n\n' +
+        `Acesse sua página de download: ${input.orderPageUrl}\n\n` +
+        `Ir para o pagamento: ${input.paymentUrl}\n\n` +
+        'Após pagar, volte à sua página de download — seus arquivos serão liberados automaticamente. Não é necessário entrar em contato.',
     });
   }
 }

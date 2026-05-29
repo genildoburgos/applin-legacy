@@ -778,7 +778,7 @@ export default function CanvasFlow() {
       {/* Tela intermediária — Passo 2: pedido criado, aguardando ir ao MP */}
       {readyCheckout && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/90 backdrop-blur-sm p-4">
-          <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-md w-full shadow-2xl animate-in zoom-in-95 space-y-6">
+          <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-md w-full shadow-sm animate-in zoom-in-95 space-y-6">
             {/* Header */}
             <div className="text-center space-y-2">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand/10 mb-3">
@@ -786,17 +786,14 @@ export default function CanvasFlow() {
               </div>
               <h2 className="text-xl font-bold">Pedido criado!</h2>
               <p className="text-sm text-muted-foreground">
-                Você será redirecionado para o Mercado Pago para finalizar o pagamento.
+                Após pagar, volte a esta página — seus arquivos serão liberados automaticamente.
               </p>
             </div>
 
-            {/* Caixa de destaque: link do pedido */}
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                ⚠️ Importante — Pix
-              </p>
-              <p className="text-sm text-foreground/80">
-                Após pagar o Pix, o Mercado Pago <strong>pode não redirecionar automaticamente</strong>. Use este link para ver seu currículo:
+            {/* Link do pedido com botão de salvar */}
+            <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
+              <p className="text-xs font-semibold text-muted-foreground">
+                Sua página de download:
               </p>
               <div className="flex items-center gap-2 rounded-lg bg-background border border-border px-3 py-2">
                 <a
@@ -820,19 +817,29 @@ export default function CanvasFlow() {
                 </button>
               </div>
               <p className="text-xs text-muted-foreground">
-                Salve ou copie este link. Também enviaremos os arquivos para <strong>{email}</strong>.
+                Também enviamos este link para <strong>{email}</strong>.
               </p>
             </div>
 
-            {/* Botão principal */}
-            <Button
-              variant="brand"
-              className="w-full h-12 font-bold text-sm gap-2"
-              onClick={handleGoToMP}
-            >
-              Ir para o Mercado Pago
-              <ArrowRight size={16} />
-            </Button>
+            {/* Botões */}
+            <div className="space-y-3">
+              <Button
+                variant="outline"
+                className="w-full h-11 font-semibold text-sm gap-2"
+                onClick={handleCopyOrderLink}
+              >
+                <Copy size={14} />
+                {copiedOrderLink ? 'Link copiado!' : 'Salvar link da minha página'}
+              </Button>
+              <Button
+                variant="brand"
+                className="w-full h-12 font-bold text-sm gap-2"
+                onClick={handleGoToMP}
+              >
+                Ir para o Mercado Pago
+                <ArrowRight size={16} />
+              </Button>
+            </div>
           </div>
         </div>
       )}
