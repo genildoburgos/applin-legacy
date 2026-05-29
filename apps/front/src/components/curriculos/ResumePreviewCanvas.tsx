@@ -80,6 +80,28 @@ export default function ResumePreviewCanvas({
   const [isJobDescModalOpen, setIsJobDescModalOpen] = useState(false);
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const topScrollRef = useRef<HTMLDivElement | null>(null);
+  const previewScrollRef = useRef<HTMLDivElement | null>(null);
+  const isSyncingScroll = useRef(false);
+
+  // Sincroniza scroll horizontal entre a barra do topo e a área de preview
+  const handleTopScroll = useCallback(() => {
+    if (isSyncingScroll.current) return;
+    isSyncingScroll.current = true;
+    if (topScrollRef.current && previewScrollRef.current) {
+      previewScrollRef.current.scrollLeft = topScrollRef.current.scrollLeft;
+    }
+    isSyncingScroll.current = false;
+  }, []);
+
+  const handlePreviewScroll = useCallback(() => {
+    if (isSyncingScroll.current) return;
+    isSyncingScroll.current = true;
+    if (topScrollRef.current && previewScrollRef.current) {
+      topScrollRef.current.scrollLeft = previewScrollRef.current.scrollLeft;
+    }
+    isSyncingScroll.current = false;
+  }, []);
 
   // Garante template válido
   const safeTemplate = ALL_TEMPLATES.includes(
@@ -286,8 +308,22 @@ export default function ResumePreviewCanvas({
           </div>
         )}
 
+        {/* ── Scrollbar horizontal espelho (topo) ── */}
+        <div
+          ref={topScrollRef}
+          onScroll={handleTopScroll}
+          className="w-full overflow-x-auto overflow-y-hidden"
+          style={{ height: '12px' }}
+        >
+          <div style={{ width: `${scaledWidth + 48}px`, height: '1px' }} />
+        </div>
+
         {/* ── Área de scroll do preview ── */}
-        <div className="relative w-full flex-1 overflow-x-auto overflow-y-auto bg-slate-50">
+        <div
+          ref={previewScrollRef}
+          onScroll={handlePreviewScroll}
+          className="relative w-full flex-1 overflow-x-auto overflow-y-auto bg-slate-50"
+        >
           {/* Overlay de loading */}
           {isPreviewLoading && (
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm">
