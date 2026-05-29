@@ -13,17 +13,6 @@ import Footer from '@/components/layout/Footer';
 const PENDING_ORDER_KEY = 'applin_pending_order_id';
 const CANVAS_STATE_KEY = 'applin_canvas_resume_state';
 
-function getStoredPublicEditToken(): string | undefined {
-  try {
-    const raw = localStorage.getItem(CANVAS_STATE_KEY);
-    if (!raw) return undefined;
-    const parsed = JSON.parse(raw);
-    return parsed?.publicEditToken || undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 function OrderStatusContent() {
   const params = useParams();
   const orderId = params?.orderId as string;
@@ -42,8 +31,7 @@ function OrderStatusContent() {
     if (!orderId) return false;
     
     try {
-      const token = getStoredPublicEditToken();
-      const data = await billingService.getOrderStatus(orderId, token);
+      const data = await billingService.getOrderStatus(orderId);
       setStatus(data.status);
       setProductStatus(data.productStatus || 'PENDING');
       setIsMicroSaas(data.isMicroSaas ?? true);

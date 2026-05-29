@@ -28,33 +28,25 @@ export const billingService = {
     return data;
   },
 
-  getPublicStatus: async (paymentId: string, publicEditToken?: string): Promise<{ 
+  getPublicStatus: async (paymentId: string): Promise<{ 
     status: string; 
     downloadUrl?: string; 
     docxUrl?: string;
     productStatus?: string;
     isMicroSaas?: boolean;
   }> => {
-    const headers: Record<string, string> = {};
-    if (publicEditToken) {
-      headers['x-resume-edit-token'] = publicEditToken;
-    }
-    const { data } = await api.get(`/billing/public-status/${paymentId}`, { headers });
+    const { data } = await api.get(`/billing/public-status/${paymentId}`);
     return data;
   },
 
-  getOrderStatus: async (orderId: string, publicEditToken?: string): Promise<{ 
+  getOrderStatus: async (orderId: string): Promise<{ 
     status: string; 
     downloadUrl?: string; 
     docxUrl?: string;
     productStatus?: string;
     isMicroSaas?: boolean;
   }> => {
-    const headers: Record<string, string> = {};
-    if (publicEditToken) {
-      headers['x-resume-edit-token'] = publicEditToken;
-    }
-    const { data } = await api.get(`/billing/public-order/${orderId}`, { headers });
+    const { data } = await api.get(`/billing/public-order/${orderId}`);
     return data;
   },
 
