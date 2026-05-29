@@ -37,6 +37,7 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
 
       <div className="relative z-10 mt-6 flex items-center gap-3 border-t border-border/50 pt-5">
         {shouldShowImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={testimonial.imageSrc}
             alt={testimonial.imageAlt ?? `Foto de ${testimonial.name}`}

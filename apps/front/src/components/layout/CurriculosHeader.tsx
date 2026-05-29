@@ -55,7 +55,7 @@ export default function CurriculosHeader() {
                   Login
                 </Link>
                 <Button asChild size="sm" className="bg-brand px-4 font-bold text-brand-foreground hover:bg-brand/90">
-                  <Link href="/cadastro">
+                  <Link href="/canvas">
                     Criar currículo grátis
                   </Link>
                 </Button>
@@ -100,7 +100,7 @@ export default function CurriculosHeader() {
                   Fazer Login
                 </Link>
                 <Button asChild className="h-11 bg-brand font-bold text-brand-foreground hover:bg-brand/90 shadow-sm" onClick={() => setMobileMenuOpen(false)}>
-                  <Link href="/cadastro">
+                  <Link href="/canvas">
                     Criar currículo grátis
                   </Link>
                 </Button>

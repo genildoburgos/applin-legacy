@@ -35,7 +35,7 @@ export function pickForwardHeaders(request: NextRequest): Headers {
   const contentType = request.headers.get('content-type') || '';
   
   // Headers que queremos copiar da requisição original
-  const incoming = ['accept', 'x-request-id'];
+  const incoming = ['accept', 'x-request-id', 'x-resume-edit-token'];
   
   // Só copiamos o content-type se NÃO for multipart.
   // Em multipart, o fetch reconstruirá o header com o boundary correto.

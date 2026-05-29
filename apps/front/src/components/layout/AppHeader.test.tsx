@@ -97,13 +97,4 @@ describe('AppHeader', () => {
     expect(screen.getByText('GE')).toBeInTheDocument();
   });
 
-  it('keeps credits chip linking to billing tab', () => {
-    render(<AppHeader />);
-
-    const billingLink = screen.getByRole('link', { name: /13/i });
-    expect(billingLink).toHaveAttribute(
-      'href',
-      '/app/account?tab=billing&confirmPlans=1&plansSource=resumes_header_credits'
-    );
-  });
 });

@@ -1,7 +1,9 @@
+import { Public } from '../auth/public.decorator';
 import {
   Body,
   Controller,
   Delete,
+  Headers,
   ForbiddenException,
   Get,
   HttpCode,
@@ -44,6 +46,7 @@ import { CandidateProfilesService } from '../candidate-profiles/candidate-profil
 import { CreateResumeDto } from './dto/create-resume.dto';
 import { GenerateResumeDto } from './dto/generate-resume.dto';
 import { GenerateResumeFromFileDto } from './dto/generate-resume-from-file.dto';
+import { GeneratePublicResumeDto } from './dto/generate-public-resume.dto';
 import { GetResumeDownloadUrlQueryDto } from './dto/get-resume-download-url-query.dto';
 import { ListResumesQueryDto } from './dto/list-resumes-query.dto';
 import { UpdateResumeDto } from './dto/update-resume.dto';
@@ -402,10 +405,97 @@ export class ResumesController {
     );
   }
 
+  @Public()
+  @Post('public/generate')
+  @Throttle({
+    default: {
+      limit: 3,
+      ttl: 3600000, // 3 por hora por IP para o micro-saas
+      getTracker: (req: Request) => req.ip ?? 'unknown',
+    },
+  })
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiOperation({
+    summary: 'Gerar resumo completo sem autenticação (micro-saas)',
+  })
+  async generatePublic(
+    @UploadedFile(
+      new ParseFilePipe({
+        validators: [new MaxFileSizeValidator({ maxSize: 1024 * 1024 * 5 })],
+        fileIsRequired: false,
+      }),
+    )
+    file: Express.Multer.File | undefined,
+    @Body(
+      new ValidationPipe({
+        transform: true,
+        whitelist: true,
+        forbidNonWhitelisted: true,
+      }),
+    )
+    body: GeneratePublicResumeDto,
+  ) {
+    const { jobDescription, targetLanguage, rawText, email, selectedTemplate } = body;
+
+    return this.resumesService.generatePublicResumeFromFileOrText(
+      email,
+      file?.buffer,
+      file?.mimetype,
+      rawText,
+      jobDescription,
+      targetLanguage,
+      selectedTemplate,
+    );
+  }
+
+  @Public()
+  @Post('public/:id/preview-html')
+  @ApiOperation({
+    summary: 'Gerar HTML de preview para currículos públicos',
+  })
+  @ApiParam({ name: 'id', description: 'Resume id' })
+  @ApiResponse({ status: 201, description: 'HTML de preview gerado.' })
+  async previewPublicHtml(
+    @Param('id') resumeId: string,
+    @Body() dto: PreviewResumeHtmlDto,
+  ) {
+    return this.pdfRendererService.previewPublicHtmlFromResume(
+      resumeId,
+      dto.templateId,
+      dto.resumeData,
+    );
+  }
+
+  @Public()
+  @Patch('public/:id')
+  @ApiOperation({ summary: 'Update public resume data' })
+  @ApiParam({ name: 'id' })
+  async updatePublic(
+    @Param('id') id: string,
+    @Body() dto: UpdateResumeDto,
+    @Headers('x-resume-edit-token') publicEditToken?: string,
+  ) {
+    const updatedResume = await this.resumesService.updatePublicWithToken(
+      id,
+      dto,
+      publicEditToken,
+    );
+    return this.sanitizeResume(updatedResume);
+  }
+
   private sanitizeResume(
     resume: ResumeEntity,
-  ): Omit<ResumeEntity, 'pdfKey' | 'pdfUrl'> {
-    const { pdfKey: _pdfKey, pdfUrl: _pdfUrl, ...safeResume } = resume;
+  ): Omit<
+    ResumeEntity,
+    'pdfKey' | 'pdfUrl' | 'publicEditTokenHash' | 'publicEditTokenIssuedAt'
+  > {
+    const {
+      pdfKey: _pdfKey,
+      pdfUrl: _pdfUrl,
+      publicEditTokenHash: _publicEditTokenHash,
+      publicEditTokenIssuedAt: _publicEditTokenIssuedAt,
+      ...safeResume
+    } = resume;
     return safeResume;
   }
 }

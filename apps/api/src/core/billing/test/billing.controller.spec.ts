@@ -4,6 +4,7 @@ import { BillingService } from '../billing.service';
 describe('BillingController', () => {
   const billingServiceMock = {
     createCheckoutPreference: jest.fn(),
+    createMicroSaasPreference: jest.fn(),
     handleWebhookNotification: jest.fn(),
     getHistory: jest.fn(),
     validateMercadoPagoWebhookSignature: jest.fn(),

@@ -66,7 +66,7 @@ export default function InterviewConversionSection() {
 
             <div className="pt-4">
               <Button asChild size="lg" className="h-12 font-semibold">
-                <Link href="/cadastro">
+                <Link href="/canvas">
                   Acelerar minha recolocação
                   <ArrowRight className="ml-2 h-4.5 w-4.5" />
                 </Link>

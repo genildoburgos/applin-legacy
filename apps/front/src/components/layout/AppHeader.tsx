@@ -13,7 +13,6 @@ import {
   Search,
   Settings,
   Sun,
-  Wallet,
 } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 import { useResumeListUiStore } from '@/store/resumeListUiStore';
@@ -38,7 +37,6 @@ export function AppHeader() {
   const pathname = usePathname();
 
   const user = useAuthStore((s) => s.user);
-  const credits = useAuthStore((s) => s.credits);
   const logout = useAuthStore((s) => s.logout);
   const searchTerm = useResumeListUiStore((s) => s.searchTerm);
   const setSearchTerm = useResumeListUiStore((s) => s.setSearchTerm);
@@ -64,7 +62,6 @@ export function AppHeader() {
   const ThemeIcon = theme === THEME_PRESET.OBSIDIAN ? Moon : Sun;
   const themeLabel = theme === THEME_PRESET.OBSIDIAN ? 'Obsidian' : 'Claro';
   const firstName = user?.nome ? user.nome.split(' ')[0] : 'Conta';
-  const creditsLabel = `${credits} ${credits === 1 ? 'credito' : 'creditos'}`;
 
   const cycleTheme = () => {
     const nextTheme: ThemePreference =
@@ -141,12 +138,6 @@ export function AppHeader() {
   )
     ? (editorActions?.selectedTemplate ?? 'harvard')
     : 'harvard';
-
-  const creditsSource = isResumeListRoute
-    ? 'resumes_header_credits'
-    : isGenerationRoute
-      ? 'generation_header_credits'
-      : 'app_header_credits';
 
   const renderDesktopCenterContent = () => {
     if (isResumeListRoute) {
@@ -444,15 +435,6 @@ export function AppHeader() {
           </div>
 
           <div className="ml-auto flex shrink-0 items-center gap-1 lg:gap-2">
-            <Link
-              href={`/app/account?tab=billing&confirmPlans=1&plansSource=${creditsSource}`}
-              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border border-border/60 bg-surface/45 px-2 text-[11px] font-medium text-muted-foreground transition-colors hover:border-border hover:bg-surface-hover/60 hover:text-foreground sm:px-2.5 lg:h-8"
-            >
-              <Wallet className="h-3.5 w-3.5 text-brand/85" />
-              <span className="font-semibold text-brand">{credits}</span>
-              <span className="hidden lg:inline">{credits === 1 ? 'credito' : 'creditos'}</span>
-            </Link>
-
             <Button
               variant="ghost"
               size="icon-sm"
@@ -475,6 +457,7 @@ export function AppHeader() {
                 aria-label="Abrir menu da conta"
               >
                 {user?.avatarUrl && !avatarLoadFailed ? (
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={user.avatarUrl}
                     alt={avatarAlt}
@@ -500,6 +483,7 @@ export function AppHeader() {
                   <div className="mb-1.5 rounded-lg bg-surface-hover/40 px-3 py-2.5">
                     <div className="flex items-center gap-2.5">
                       {user?.avatarUrl && !avatarLoadFailed ? (
+                        // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={user.avatarUrl}
                           alt={avatarAlt}
@@ -515,7 +499,6 @@ export function AppHeader() {
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-foreground">{firstName}</p>
                         <p className="truncate text-[11px] text-muted-foreground">{user?.email}</p>
-                        <p className="mt-1 text-[11px] font-medium text-brand">{creditsLabel}</p>
                       </div>
                     </div>
                   </div>
@@ -527,15 +510,6 @@ export function AppHeader() {
                   >
                     <Settings size={14} />
                     Perfil e configuracoes
-                  </Link>
-                  <Link
-                    href="/app/account?tab=billing&confirmPlans=1&plansSource=header_account_menu"
-                    role="menuitem"
-                    className="flex h-9 items-center gap-2.5 rounded-lg px-3 text-xs font-medium text-muted-foreground transition-colors hover:bg-surface-hover/60 hover:text-foreground"
-                    onClick={() => setIsAccountMenuOpen(false)}
-                  >
-                    <Wallet size={14} />
-                    Pacotes e creditos
                   </Link>
                   <Link
                     href="/app/account?tab=faq"

@@ -43,11 +43,8 @@ export default function RootHeader() {
                     </div>
 
                     <nav className="hidden items-center gap-6 md:flex" aria-label="Ações da conta">
-                        <Link href="/login" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground">
-                            Login
-                        </Link>
                         <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
-                            <Link href="/cadastro">Criar currículo grátis</Link>
+                            <Link href="/canvas">Criar currículo grátis</Link>
                         </Button>
                     </nav>
 
@@ -88,16 +85,8 @@ export default function RootHeader() {
                         Preços
                     </Link>
 
-                  <Link
-                        href="/login"
-                        className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
-                        onClick={() => setMobileMenuOpen(false)}
-                    >
-                        Login
-                    </Link>
-
                     <Button asChild variant="brand" className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                        <Link href="/cadastro">Criar currículo grátis</Link>
+                        <Link href="/canvas">Criar currículo grátis</Link>
                     </Button>
                 </div>
             </div>

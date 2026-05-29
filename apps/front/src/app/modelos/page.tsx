@@ -71,7 +71,7 @@ export default function ModelosPage() {
 
         <div className="mt-12 flex justify-center">
           <Button asChild variant="brand" size="lg" className="h-12 px-10 text-base font-semibold">
-            <Link href="/cadastro">Criar meu currículo com um desses modelos</Link>
+            <Link href="/canvas">Criar meu currículo com um desses modelos</Link>
           </Button>
         </div>
 

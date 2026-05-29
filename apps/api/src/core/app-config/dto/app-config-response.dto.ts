@@ -25,4 +25,10 @@ export class AppConfigResponseDto {
     },
   })
   billingPackages: Record<string, unknown>;
+
+  @ApiProperty({
+    description: 'Preço da geração avulsa do currículo Micro-SaaS.',
+    example: 9.90,
+  })
+  microSaasPrice: number;
 }

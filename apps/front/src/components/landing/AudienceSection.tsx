@@ -92,7 +92,7 @@ export default function AudienceSection() {
             size="lg"
             className="h-12 px-8 font-semibold"
           >
-            <Link href="/cadastro">Ver meu Score ATS grátis</Link>
+            <Link href="/canvas">Ver meu Score ATS grátis</Link>
           </Button>
         </div>
       </div>

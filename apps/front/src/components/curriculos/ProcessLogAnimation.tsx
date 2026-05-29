@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Sparkles, Brain, Zap, CheckCircle2, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 

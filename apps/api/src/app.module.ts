@@ -8,6 +8,7 @@ import { DynamoDBModule } from './infrastructure/database/dynamodb.module';
 import { AuthModule } from './core/auth/auth.module';
 import { AwsModule } from './infrastructure/aws/s3/aws.module';
 import { RendererModule } from './infrastructure/renderer/renderer.module';
+import { MarketingImagesModule } from './core/marketing-images/marketing-images.module';
 import { CandidateProfilesModule } from './core/candidate-profiles/candidate-profiles.module';
 import { ResumesModule } from './core/resumes/resumes.module';
 import { DashboardModule } from './core/dashboard/dashboard.module';
@@ -41,6 +42,7 @@ import { FeedbackModule } from './core/feedback/feedback.module';
     AuthModule,
     AwsModule,
     RendererModule,
+    MarketingImagesModule,
     CandidateProfilesModule,
     ResumesModule,
     DashboardModule,

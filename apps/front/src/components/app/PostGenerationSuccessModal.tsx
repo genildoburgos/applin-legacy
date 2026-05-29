@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ResumeAnalysis } from '@/types';
-import { 
+import {
   CheckCircle2, 
   Sparkles, 
   ArrowRight, 
@@ -17,7 +17,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 interface PostGenerationSuccessModalProps {
   open: boolean;

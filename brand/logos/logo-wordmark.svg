@@ -1,0 +1,28 @@
+<svg viewBox="0 0 132 40" xmlns="http://www.w3.org/2000/svg">
+  <!-- Applin Logo: Icon + "applin" (sem subtitulo) -->
+  <defs>
+    <linearGradient id="badgeGradient" x1="3" y1="3" x2="37" y2="37" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f2b705"/>
+      <stop offset="1" stop-color="#d99a00"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Badge background -->
+  <g transform="translate(1, 1) scale(0.95)">
+    <rect x="2.5" y="2.5" width="35" height="35" rx="9" fill="url(#badgeGradient)"/>
+    <rect x="2.5" y="2.5" width="35" height="35" rx="9" fill="none" stroke="rgba(17,38,64,0.18)" stroke-width="1"/>
+
+    <!-- Document icon -->
+    <g transform="translate(5.6, 5.6) scale(0.72)" stroke="#112640" stroke-width="2.5" fill="none">
+      <path d="M24 2H8C6.89543 2 6 2.89543 6 4V36C6 37.1046 6.89543 38 8 38H32C33.1046 38 34 37.1046 34 36V12L24 2Z" stroke-linejoin="round"/>
+      <path d="M24 2V12H34" stroke-linejoin="round"/>
+      <path d="M14 18H26" stroke-linecap="round"/>
+      <path d="M14 24H26" stroke-linecap="round"/>
+      <path d="M14 30H20" stroke-linecap="round"/>
+      <path d="M28 30L30 32L34 28" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <!-- Wordmark "applin" -->
+  <text x="52" y="28" fill="#112640" font-size="24" font-weight="700" font-family="system-ui, -apple-system, sans-serif">applin</text>
+</svg>

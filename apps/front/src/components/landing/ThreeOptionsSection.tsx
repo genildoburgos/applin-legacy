@@ -144,7 +144,7 @@ export default function ThreeOptionsSection() {
             </ul>
 
             <Button asChild variant="brand" className="w-full font-bold shadow-md shadow-brand/20">
-              <Link href="/cadastro">Adaptar Currículo Grátis</Link>
+              <Link href="/canvas">Adaptar Currículo Grátis</Link>
             </Button>
           </motion.div>
         </div>

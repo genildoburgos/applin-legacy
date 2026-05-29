@@ -128,7 +128,7 @@ export default function PrecosSection() {
                   </ul>
 
                   <Link
-                    href="/cadastro"
+                    href="/canvas"
                     onClick={() =>
                       trackEvent("clicou_comprar", {
                         source: "landing",
@@ -160,7 +160,7 @@ export default function PrecosSection() {
             </p>
           </div>
           <Link
-            href="/cadastro"
+            href="/canvas"
             className="inline-flex h-10 shrink-0 items-center justify-center rounded-md border border-border bg-background px-4 text-xs font-bold uppercase tracking-[0.05em] text-foreground transition-colors hover:bg-muted/50"
           >
             Testar gratis

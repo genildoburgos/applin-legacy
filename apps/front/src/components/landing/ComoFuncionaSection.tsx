@@ -112,7 +112,7 @@ export default function ComoFuncionaSection() {
           transition={{ duration: 0.4, delay: 0.25, ease: "easeOut" }}
         >
           <Button asChild size="lg" className="h-12 px-8 text-base font-semibold group">
-            <Link href="/cadastro">
+            <Link href="/canvas">
               Começar adaptação grátis
               <ArrowRight className="ml-2 h-4.5 w-4.5 transition-transform group-hover:translate-x-1" />
             </Link>

@@ -23,7 +23,7 @@ export default function CtaFinalSection() {
             size="lg"
             className="h-12 px-8 font-semibold"
           >
-            <Link href="/cadastro">{ctaFinalContent.ctaLabel}</Link>
+            <Link href="/canvas">{ctaFinalContent.ctaLabel}</Link>
           </Button>
         </div>
 

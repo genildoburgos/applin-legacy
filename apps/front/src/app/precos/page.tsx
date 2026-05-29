@@ -6,7 +6,7 @@ import PrecosContent from "./PrecosContent";
 export const metadata: Metadata = {
   title: "Preços | Applin",
   description:
-    "Veja os pacotes de créditos para gerar currículos adaptados com IA. Primeiro currículo grátis.",
+    "Otimize seu currículo por apenas R$ 9,90. Veja como funciona nosso modelo de pagamento único por currículo adaptado com IA.",
 };
 
 export default function PrecosPage() {

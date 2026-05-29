@@ -26,6 +26,7 @@ import {
   ResumeSkillGroup,
   ResumeTargetLanguage,
   type ResumeTemplateId,
+  SUPPORTED_RESUME_TEMPLATE_IDS,
   pdfLabelsForLanguage,
 } from '../types/pdf-renderer.types';
 
@@ -56,7 +57,7 @@ export class PdfRendererService {
     if (profile.userId !== userId) {
       throw new ForbiddenException('Você não tem permissão para gerar o PDF deste currículo.');
     }
-    const templateToRender = this.resolveTemplate(templateId);
+    const templateToRender = this.resolveTemplate(resume, templateId);
     const pdfVersion = this.resolvePdfVersion(resume);
 
     const resumeData = this.mapResumeData(resume);
@@ -114,6 +115,32 @@ export class PdfRendererService {
     };
   }
 
+  async previewPublicHtmlFromResume(
+    resumeId: string,
+    templateId?: ResumeTemplateId,
+    resumeDataOverride?: Record<string, unknown>,
+  ): Promise<{ resumeId: string; templateId: ResumeTemplateId; html: string }> {
+    const resume = await this.resumesService.findOne(resumeId);
+    
+    // Bypass candidate profile ownership check for public preview.
+    const templateToRender = this.resolveTemplate(resume, templateId);
+
+    const snapshot = resumeDataOverride
+      ? normalizeAtsResumeData(resumeDataOverride)
+      : normalizeAtsResumeData(resume.data as Record<string, unknown>);
+
+    const rendered = this.rendererService.render(
+      this.mapResumeDataFromSnapshot(snapshot, resume.targetLanguage),
+      templateToRender,
+    );
+
+    return {
+      resumeId: resume.id,
+      templateId: templateToRender,
+      html: rendered,
+    };
+  }
+
   async previewHtmlFromResume(
     resumeId: string,
     userId: string,
@@ -130,7 +157,7 @@ export class PdfRendererService {
     if (profile.userId !== userId) {
       throw new ForbiddenException('Você não tem permissão para visualizar este currículo.');
     }
-    const templateToRender = this.resolveTemplate(templateId);
+    const templateToRender = this.resolveTemplate(resume, templateId);
 
     const snapshot = resumeDataOverride
       ? normalizeAtsResumeData(resumeDataOverride)
@@ -189,8 +216,21 @@ export class PdfRendererService {
     };
   }
 
-  private resolveTemplate(requestedTemplate?: ResumeTemplateId): ResumeTemplateId {
-    return requestedTemplate || 'minimalist';
+  private resolveTemplate(
+    resume: ResumeEntity,
+    requestedTemplate?: ResumeTemplateId,
+  ): ResumeTemplateId {
+    if (requestedTemplate) {
+      return requestedTemplate;
+    }
+    const templateFromData = resume.data?.template_key as ResumeTemplateId | undefined;
+    if (
+      templateFromData &&
+      (SUPPORTED_RESUME_TEMPLATE_IDS as readonly string[]).includes(templateFromData)
+    ) {
+      return templateFromData;
+    }
+    return 'minimalist';
   }
 
   private resolvePdfVersion(resume: ResumeEntity): string {

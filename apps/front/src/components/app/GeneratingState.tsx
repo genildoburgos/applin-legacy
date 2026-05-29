@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
 import ProcessLogAnimation from '@/components/curriculos/ProcessLogAnimation';
 import { CurriculosFlowState } from '@/store/curriculosFlowStore';
 import { motion } from 'framer-motion';
@@ -12,23 +11,6 @@ interface GeneratingStateProps {
 }
 
 type AnimationState = 'ANALYZING' | 'GENERATING' | 'RENDERING' | 'ERROR' | 'SUCCESS';
-
-const GENERATING_MICRO_COPY = [
-  'Lendo descricao da vaga...',
-  'Extraindo palavras-chave para ATS...',
-  'Alinhando experiencias com os requisitos...',
-  'Ajustando formatacao para ATS...',
-] as const;
-
-const ANALYZING_MICRO_COPY = [
-  'Conferindo dados enviados...',
-  'Validando estrutura do curriculo base...',
-] as const;
-
-const RENDERING_MICRO_COPY = [
-  'Montando a versao final para revisao...',
-  'Preparando preview em alta fidelidade...',
-] as const;
 
 export function GeneratingState({ fsmState, onCancel }: GeneratingStateProps) {
   // Mapeamento seguro para os estados da animacao

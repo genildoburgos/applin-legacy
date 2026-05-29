@@ -275,7 +275,7 @@ export default function AnalysisPreviewSection() {
             <div className="h-px bg-border/60" />
 
             <Button asChild size="lg" className="h-12 w-full bg-brand text-brand-foreground shadow-md shadow-brand/20 hover:bg-brand/90 font-semibold">
-              <Link href="/cadastro">
+              <Link href="/canvas">
                 Testar análise grátis
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
