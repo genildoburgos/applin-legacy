@@ -16,29 +16,11 @@ import { useBillingCatalog } from '@/hooks/useBillingCatalog';
 import { formatCurrency } from '@/lib/billing';
 import type { ResumeAnalysis } from '@/types';
 
-interface CheckoutCanvasState {
-  email?: string;
-  resumeId?: string;
-  publicEditToken?: string;
-  previewData?: Record<string, unknown>;
-  analysisData?: ResumeAnalysis | null;
-}
-
-interface PublicPaymentStatusResponse {
-  status: string;
-}
-
 interface PublicGenerateResponse {
   resumeId: string;
   previewData: Record<string, unknown>;
   analysis?: ResumeAnalysis | null;
   publicEditToken?: string | null;
-}
-
-interface PublicCheckoutResponse {
-  initPoint: string;
-  preferenceId?: string;
-  orderId?: string;
 }
 
 interface ApiErrorShape {
@@ -105,7 +87,7 @@ export default function CanvasFlow() {
   const [preferenceId] = useState<string | null>(null);
   const [isCheckoutSheetOpen, setIsCheckoutSheetOpen] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
-  const [isValidatingPayment, setIsValidatingPayment] = useState(false);
+  const [isValidatingPayment] = useState(false);
   const [pendingOrderId, setPendingOrderId] = useState<string | null>(null);
   // Tela intermediária: pedido criado, aguardando usuário ir ao MP
   const [readyCheckout, setReadyCheckout] = useState<{ initPoint: string; orderId: string } | null>(null);
@@ -197,7 +179,6 @@ export default function CanvasFlow() {
     // Check if the parent window itself has payment_status in URL (fullscreen redirect case)
     const params = new URLSearchParams(window.location.search);
     const status = params.get('payment_status');
-    const paymentId = params.get('payment_id') || params.get('collection_id');
     const isIframe = window.self !== window.top;
     
     if (!isIframe && (status === 'success' || status === 'pending' || status === 'failure')) {

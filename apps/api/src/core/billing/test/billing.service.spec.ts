@@ -41,6 +41,7 @@ describe('BillingService', () => {
   };
   const mailServiceMock = {
     sendMicroSaasDeliveryEmail: jest.fn(),
+    sendOrderCreatedEmail: jest.fn().mockResolvedValue(undefined),
   };
   const pdfRendererServiceMock = {
     generateFromResume: jest.fn(),
@@ -50,6 +51,7 @@ describe('BillingService', () => {
     getPublicResumeCheckoutContext: jest.fn(),
     getGeneratedPdfDownloadUrl: jest.fn(),
     getGeneratedDocxDownloadUrl: jest.fn(),
+    findOne: jest.fn(),
   };
   const docxGeneratorServiceMock = {
     generateFromResume: jest.fn(),
@@ -102,6 +104,10 @@ describe('BillingService', () => {
       attentionPoints: ['Attention 1'],
       improvements: ['Improvement 1'],
       recommendations: ['Recommendation 1'],
+    });
+    resumesServiceMock.findOne.mockResolvedValue({
+      id: 'resume-1',
+      jobDescription: 'Vaga de exemplo',
     });
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -700,6 +706,7 @@ describe('BillingService', () => {
       to: 'foo@bar.com',
       resumeDownloadUrl: 'https://storage.applin.com.br/download-signed-pdf-url',
       docxDownloadUrl: 'https://storage.applin.com.br/download-signed-docx-url',
+      jobDescription: 'Vaga de exemplo',
       atsReport: {
         alignmentScore: 85,
         strengths: ['Strength 1'],
@@ -739,6 +746,7 @@ describe('BillingService', () => {
       to: 'foo@bar.com',
       resumeDownloadUrl: 'https://storage.applin.com.br/download-signed-pdf-url-2',
       docxDownloadUrl: 'https://storage.applin.com.br/download-signed-docx-url',
+      jobDescription: 'Vaga de exemplo',
       atsReport: {
         alignmentScore: 85,
         strengths: ['Strength 1'],

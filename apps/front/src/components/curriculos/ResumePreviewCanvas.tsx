@@ -32,6 +32,10 @@ const MIN_ZOOM = 50;
 const MAX_ZOOM = 125;
 const ZOOM_STEP = 10;
 
+interface IframeWithResizeObserver extends HTMLIFrameElement {
+  _resizeObserver?: ResizeObserver;
+}
+
 interface ResumePreviewCanvasProps {
   resumeId: string | null;
   resumeData: Record<string, unknown> | null;
@@ -125,13 +129,11 @@ export default function ResumePreviewCanvas({
 
   // Garante a desmontagem correta do ResizeObserver
   useEffect(() => {
+    const iframe = iframeRef.current as IframeWithResizeObserver | null;
     return () => {
-      if (iframeRef.current) {
-        const anyIframe = iframeRef.current as any;
-        if (anyIframe._resizeObserver) {
-          anyIframe._resizeObserver.disconnect();
-          delete anyIframe._resizeObserver;
-        }
+      if (iframe?._resizeObserver) {
+        iframe._resizeObserver.disconnect();
+        delete iframe._resizeObserver;
       }
     };
   }, []);
@@ -158,15 +160,16 @@ export default function ResumePreviewCanvas({
       // Configura ResizeObserver para detectar mudanças dinâmicas (ex: fontes carregando)
       const target = doc.body;
       if (target && typeof window !== 'undefined' && 'ResizeObserver' in window) {
-        const anyIframe = iframeRef.current as any;
-        if (anyIframe._resizeObserver) {
-          anyIframe._resizeObserver.disconnect();
+        const iframe = iframeRef.current as IframeWithResizeObserver | null;
+        if (!iframe) return;
+        if (iframe._resizeObserver) {
+          iframe._resizeObserver.disconnect();
         }
         const observer = new ResizeObserver(() => {
           updateHeight();
         });
         observer.observe(target);
-        anyIframe._resizeObserver = observer;
+        iframe._resizeObserver = observer;
       }
     } catch (e) {
       console.error('Erro ao ajustar iframe:', e);
