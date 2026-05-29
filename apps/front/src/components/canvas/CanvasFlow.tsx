@@ -7,7 +7,7 @@ import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, ArrowRight, Copy } from 'lucide-react';
+import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, ArrowRight, Copy, Target, TrendingUp, Lock, FileText, Eye } from 'lucide-react';
 import { api } from '@/lib/api';
 import { billingService } from '@/services/billing.service';
 import { IntegratedCheckoutSheet } from '@/components/billing/IntegratedCheckoutSheet';
@@ -70,6 +70,7 @@ interface CanvasPersistedState {
   analysisData: import('@/types').ResumeAnalysis | null;
   selectedTemplate: string;
   targetLanguage: 'pt' | 'en' | 'es';
+  jobDescription?: string;
   savedAt: number;
 }
 
@@ -111,6 +112,8 @@ export default function CanvasFlow() {
   const [copiedOrderLink, setCopiedOrderLink] = useState(false);
   // Indica que o estado foi restaurado do cache (mostra aviso ao usuário)
   const [restoredFromCache, setRestoredFromCache] = useState(false);
+  // Modal para ver a vaga usada na otimização
+  const [isJobDescriptionModalOpen, setIsJobDescriptionModalOpen] = useState(false);
 
   const { config } = useBillingCatalog();
   const microSaasPrice = config?.microSaasPrice ?? 9.90;
@@ -141,6 +144,7 @@ export default function CanvasFlow() {
       if (parsed.analysisData) setAnalysisData(parsed.analysisData);
       if (parsed.selectedTemplate) setSelectedTemplate(parsed.selectedTemplate);
       if (parsed.targetLanguage) setTargetLanguage(parsed.targetLanguage);
+      if (parsed.jobDescription) setJobDescription(parsed.jobDescription);
       setRestoredFromCache(true);
     } catch {
       localStorage.removeItem(CANVAS_STATE_KEY);
@@ -269,6 +273,7 @@ export default function CanvasFlow() {
           analysisData: data.analysis ?? null,
           selectedTemplate,
           targetLanguage,
+          jobDescription,
           savedAt: Date.now(),
         };
         localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(stateToSave));
@@ -441,50 +446,157 @@ export default function CanvasFlow() {
             )}
 
             {analysisData ? (
-              <div className="rounded-2xl border border-brand/20 bg-gradient-to-b from-brand/10 to-surface/50 p-6 shadow-sm relative overflow-hidden">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
-                    <Sparkles className="text-brand" size={20} />
-                    Resultado da Otimização
-                  </h2>
-                </div>
-                
-                <div className="space-y-4">
-                  <p className="text-sm text-muted-foreground">
-                    Sua análise ATS completa e as palavras-chave identificadas estão prontas.
-                    Seu currículo foi reescrito destacando seus pontos fortes para esta vaga.
-                  </p>
-                  
-                  <div className="h-32 relative bg-surface/40 rounded-xl border border-border p-4 overflow-hidden blur-[2px] opacity-60">
-                    <div className="h-4 bg-muted/50 rounded w-3/4 mb-3" />
-                    <div className="h-4 bg-muted/50 rounded w-1/2 mb-3" />
-                    <div className="h-4 bg-muted/50 rounded w-5/6 mb-3" />
-                    <div className="h-4 bg-muted/50 rounded w-2/3" />
+              <div className="space-y-4">
+                {/* Bloco 1: Compatibilidade com a vaga */}
+                <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Target size={16} className="text-brand" />
+                    <h3 className="text-sm font-semibold text-foreground">Compatibilidade com a vaga</h3>
                   </div>
-                  
-                  <div className="absolute inset-0 top-24 flex items-center justify-center pointer-events-none">
-                    <span className="bg-background/80 backdrop-blur-md px-4 py-2 rounded-full border border-border text-sm font-semibold shadow-xl">
-                      Relatório completo bloqueado
-                    </span>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-2xl font-bold text-foreground">{analysisData.alignmentScore}%</span>
+                      <span className="text-xs font-medium text-muted-foreground">
+                        {analysisData.alignmentScore >= 75
+                          ? 'Alta compatibilidade'
+                          : analysisData.alignmentScore >= 50
+                            ? 'Boa aderência'
+                            : 'Aderência moderada'}
+                      </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-muted/50 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-primary transition-[width] duration-200"
+                        style={{ width: `${analysisData.alignmentScore}%` }}
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Score calculado pela IA comparando seu currículo com os requisitos da vaga.
+                    </p>
                   </div>
                 </div>
 
-                <div className="mt-8 space-y-3">
+                {/* Bloco 2: O que foi melhorado */}
+                <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                  <div className="flex items-center gap-2 mb-3">
+                    <TrendingUp size={16} className="text-brand" />
+                    <h3 className="text-sm font-semibold text-foreground">O que foi melhorado</h3>
+                  </div>
+                  <ul className="space-y-2.5">
+                    {analysisData.improvements.map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
+                        <div>
+                          <p className="text-sm font-medium text-foreground">{item.title}</p>
+                          <p className="text-xs text-muted-foreground">{item.description}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Bloco 3: Palavras-chave incorporadas */}
+                {(() => {
+                  const skills = Array.isArray((previewData as Record<string, unknown>)?.skills)
+                    ? ((previewData as Record<string, unknown>).skills as { group: string; items: string[] }[])
+                    : [];
+                  const allKeywords = skills.flatMap((g) => g.items ?? []);
+                  const visibleKeywords = allKeywords.slice(0, 8);
+                  const remainingCount = Math.max(0, allKeywords.length - 8);
+
+                  if (visibleKeywords.length === 0) return null;
+
+                  return (
+                    <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                      <div className="flex items-center gap-2 mb-3">
+                        <Sparkles size={16} className="text-brand" />
+                        <h3 className="text-sm font-semibold text-foreground">Palavras-chave incorporadas</h3>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {visibleKeywords.map((kw, idx) => (
+                          <span
+                            key={idx}
+                            className="inline-flex items-center rounded-md border border-border bg-muted/50 px-2 py-0.5 text-xs text-foreground"
+                          >
+                            {kw}
+                          </span>
+                        ))}
+                      </div>
+                      {remainingCount > 0 && (
+                        <p className="mt-2 text-xs text-muted-foreground flex items-center gap-1">
+                          <Lock size={10} className="shrink-0" />
+                          + {remainingCount} palavras-chave no relatório completo
+                        </p>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                {/* Bloco 4: Relatório completo bloqueado */}
+                <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Lock size={16} className="text-muted-foreground" />
+                    <h3 className="text-sm font-semibold text-foreground">Relatório completo</h3>
+                  </div>
+                  {/* Mostra 1 ponto forte visível como teaser */}
+                  {analysisData.strengths.length > 0 && (
+                    <div className="mb-3 flex items-start gap-2 rounded-lg border border-green-500/10 bg-green-500/5 px-3 py-2">
+                      <CheckCircle2 size={12} className="text-green-500 shrink-0 mt-0.5" />
+                      <span className="text-xs text-foreground">{analysisData.strengths[0]}</span>
+                    </div>
+                  )}
+                  {/* Itens bloqueados */}
+                  <ul className="space-y-1.5 opacity-60">
+                    <li className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Lock size={10} className="shrink-0" />
+                      Pontos fortes detalhados
+                    </li>
+                    <li className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Lock size={10} className="shrink-0" />
+                      Lacunas em relação à vaga
+                    </li>
+                    <li className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Lock size={10} className="shrink-0" />
+                      Recomendações de melhoria
+                    </li>
+                    <li className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Lock size={10} className="shrink-0" />
+                      Palavras-chave ausentes
+                    </li>
+                  </ul>
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    Liberado junto com o PDF e DOCX após o pagamento.
+                  </p>
+                </div>
+
+                {/* CTA + Ações secundárias */}
+                <div className="space-y-3 pt-1">
                   <Button
                     variant="brand"
                     size="lg"
-                    className="w-full h-12 text-sm font-bold shadow-lg"
+                    className="w-full h-12 text-sm font-bold"
                     onClick={() => setIsPaywallOpen(true)}
                   >
-                    Pagar e Receber no E-mail
+                    <FileText size={16} className="mr-2" />
+                    Desbloquear PDF, DOCX e Relatório
                   </Button>
-                  <Button
-                    variant="outline"
-                    className="w-full h-11"
-                    onClick={() => setIsEditModalOpen(true)}
-                  >
-                    Editar Informações
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      className="flex-1 h-10 text-xs"
+                      onClick={() => setIsEditModalOpen(true)}
+                    >
+                      Editar Informações
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      className="h-10 text-xs px-3"
+                      onClick={() => setIsJobDescriptionModalOpen(true)}
+                    >
+                      <Eye size={14} className="mr-1.5" />
+                      Ver vaga
+                    </Button>
+                  </div>
                   <button
                     type="button"
                     onClick={handleStartOver}
@@ -526,6 +638,7 @@ export default function CanvasFlow() {
             resumeId={resumeId}
             resumeData={previewData}
             selectedTemplate={selectedTemplate}
+            jobDescription={jobDescription}
             isPublic
             onTemplateChange={(template) => {
               setSelectedTemplate(template);
@@ -594,6 +707,37 @@ export default function CanvasFlow() {
           title="Revisar Currículo"
           saveLabel="Aplicar Alterações"
         />
+      )}
+
+      {/* Modal: Ver vaga usada */}
+      {isJobDescriptionModalOpen && jobDescription && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
+          <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-lg w-full shadow-sm animate-in zoom-in-95 max-h-[80vh] flex flex-col">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-bold text-foreground">Vaga usada na otimização</h2>
+              <button
+                type="button"
+                onClick={() => setIsJobDescriptionModalOpen(false)}
+                className="rounded-lg p-1.5 hover:bg-surface-hover transition-colors"
+                aria-label="Fechar"
+              >
+                <X size={18} className="text-muted-foreground" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto rounded-xl border border-border bg-surface p-4">
+              <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">{jobDescription}</p>
+            </div>
+            <div className="mt-4">
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => setIsJobDescriptionModalOpen(false)}
+              >
+                Fechar
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Paywall Modal — Passo 1: oferta */}

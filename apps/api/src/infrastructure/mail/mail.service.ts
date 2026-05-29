@@ -37,6 +37,7 @@ export interface MicroSaasDeliveryInput {
   to: string;
   resumeDownloadUrl: string;
   docxDownloadUrl?: string;
+  jobDescription?: string;
   atsReport?: {
     alignmentScore: number;
     strengths: string[];
@@ -240,6 +241,15 @@ export class MailService {
           </div>
           
           <p style="font-size: 12px; color: #718096; margin-bottom: 24px;">Os links acima expiram em 7 dias por motivos de segurança.</p>
+
+          ${input.jobDescription ? `
+          <div style="background-color: #fffaf0; border: 1px solid #feebc8; border-radius: 8px; padding: 16px; margin: 24px 0;">
+            <p style="font-size: 14px; margin-top: 0; margin-bottom: 8px;"><strong>Este currículo foi otimizado com base na vaga enviada por você:</strong></p>
+            <p style="font-size: 13px; color: #4a5568; font-style: italic; margin: 0;">
+              "${input.jobDescription.length > 500 ? input.jobDescription.substring(0, 500) + '...' : input.jobDescription}"
+            </p>
+          </div>
+          ` : ''}
           
           ${input.atsReport ? `
           <div style="background-color: #f7fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; margin: 24px 0;">

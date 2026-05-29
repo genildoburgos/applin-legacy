@@ -9,11 +9,13 @@ import {
   ZoomOut,
   Pencil,
   ChevronDown,
+  FileText,
 } from 'lucide-react';
 import { resumesService } from '@/services/resumes.service';
 import { ALL_TEMPLATES } from './PaywallGuard';
 import { TemplatePickerModal } from './TemplatePickerModal';
 import EditResumeModal from './EditResumeModal';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 // Mapa de nomes legíveis para os templates
 const TEMPLATE_LABELS: Record<string, string> = {
@@ -34,6 +36,7 @@ interface ResumePreviewCanvasProps {
   resumeId: string | null;
   resumeData: Record<string, unknown> | null;
   selectedTemplate: string;
+  jobDescription?: string | null;
   /** Callback quando o usuário troca de template pelo header */
   onTemplateChange?: (template: string) => void;
   /** Guard de paywall ao tentar trocar template */
@@ -51,6 +54,7 @@ export default function ResumePreviewCanvas({
   resumeId,
   resumeData,
   selectedTemplate,
+  jobDescription,
   onTemplateChange,
   onTemplateAttempt,
   onSaveEdit,
@@ -67,6 +71,7 @@ export default function ResumePreviewCanvas({
   // Modais
   const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
+  const [isJobDescModalOpen, setIsJobDescModalOpen] = useState(false);
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
@@ -248,18 +253,31 @@ export default function ResumePreviewCanvas({
               </Button>
             </div>
 
-            {/* Direita: botão Editar (somente se onSaveEdit for fornecido) */}
-            {onSaveEdit && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setEditModalOpen(true)}
-                className="h-7 gap-1.5 rounded-lg border-border/70 px-2.5 text-xs font-semibold text-foreground hover:border-brand/50 hover:text-brand"
-              >
-                <Pencil className="h-3 w-3" />
-                <span className="hidden sm:inline">Editar</span>
-              </Button>
-            )}
+            {/* Direita: ações */}
+            <div className="flex items-center gap-2">
+              {jobDescription && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setIsJobDescModalOpen(true)}
+                  className="h-7 gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
+                >
+                  <FileText className="h-3 w-3" />
+                  <span className="hidden sm:inline">Ver vaga usada</span>
+                </Button>
+              )}
+              {onSaveEdit && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setEditModalOpen(true)}
+                  className="h-7 gap-1.5 rounded-lg border-border/70 px-2.5 text-xs font-semibold text-foreground hover:border-brand/50 hover:text-brand"
+                >
+                  <Pencil className="h-3 w-3" />
+                  <span className="hidden sm:inline">Editar</span>
+                </Button>
+              )}
+            </div>
           </div>
         )}
 
@@ -354,6 +372,29 @@ export default function ResumePreviewCanvas({
           footerHint="As alterações serão refletidas no preview após salvar."
         />
       )}
+
+      {/* Modal de Vaga */}
+      <Dialog open={isJobDescModalOpen} onOpenChange={setIsJobDescModalOpen}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="h-5 w-5 text-brand" />
+              Contexto da vaga
+            </DialogTitle>
+            <DialogDescription>
+              Esta foi a descrição da vaga usada para otimizar seu currículo.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-4 p-4 rounded-xl bg-muted/30 border border-border/50 text-sm whitespace-pre-wrap text-foreground/90">
+            {jobDescription}
+          </div>
+          <div className="mt-6 flex justify-end">
+            <Button onClick={() => setIsJobDescModalOpen(false)} variant="outline">
+              Fechar
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

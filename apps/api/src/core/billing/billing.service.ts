@@ -906,6 +906,9 @@ export class BillingService {
         'attachment',
       );
 
+      // Busca dados do currículo
+      const resume = await this.resumesService.findOne(resumeId);
+
       // Busca o relatório ATS (se houver)
       let atsReport: any = undefined;
       try {
@@ -928,6 +931,7 @@ export class BillingService {
         to: email,
         resumeDownloadUrl,
         docxDownloadUrl,
+        jobDescription: resume.jobDescription,
         atsReport,
       });
 
