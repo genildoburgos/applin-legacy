@@ -30,6 +30,45 @@ export class DocxGeneratorService {
     }
 
     const data = normalizeAtsResumeData(resume.data as Record<string, unknown>);
+    const lang = (data.lang as 'pt' | 'en' | 'es') || resume.targetLanguage || 'pt';
+
+    const labelsMap = {
+      en: {
+        summary: 'Professional Summary',
+        experience: 'Professional Experience',
+        skills: 'Skills',
+        projects: 'Projects',
+        education: 'Education',
+        certifications: 'Certifications',
+        languages: 'Languages',
+        general: 'General',
+        technologies: 'Technologies',
+      },
+      pt: {
+        summary: 'Resumo Profissional',
+        experience: 'Experiência Profissional',
+        skills: 'Habilidades',
+        projects: 'Projetos',
+        education: 'Formação Acadêmica',
+        certifications: 'Certificações',
+        languages: 'Idiomas',
+        general: 'Geral',
+        technologies: 'Tecnologias',
+      },
+      es: {
+        summary: 'Resumen Profesional',
+        experience: 'Experiencia Profesional',
+        skills: 'Habilidades',
+        projects: 'Proyectos',
+        education: 'Formación Académica',
+        certifications: 'Certificaciones',
+        languages: 'Idiomas',
+        general: 'General',
+        technologies: 'Tecnologías',
+      },
+    };
+
+    const labels = labelsMap[lang] || labelsMap.pt;
     
     // Extract fields
     const name = (data.name as string) || '';
@@ -138,7 +177,7 @@ export class DocxGeneratorService {
 
     // 3. Summary / Objective
     if (summary) {
-      addSectionHeader('Resumo Profissional');
+      addSectionHeader(labels.summary);
       children.push(
         new Paragraph({
           spacing: { after: 120 },
@@ -156,7 +195,7 @@ export class DocxGeneratorService {
 
     // 4. Professional Experience
     if (experiences.length > 0) {
-      addSectionHeader('Experiência Profissional');
+      addSectionHeader(labels.experience);
       for (const exp of experiences) {
         const expRole = exp.role || exp.title || '';
         const expComp = exp.company || '';
@@ -224,9 +263,9 @@ export class DocxGeneratorService {
 
     // 5. Skills
     if (skills.length > 0) {
-      addSectionHeader('Habilidades');
+      addSectionHeader(labels.skills);
       for (const skillGroup of skills) {
-        const groupName = skillGroup.group || 'Geral';
+        const groupName = skillGroup.group || labels.general;
         const items = Array.isArray(skillGroup.items) ? skillGroup.items : [];
         if (items.length === 0) continue;
 
@@ -253,7 +292,7 @@ export class DocxGeneratorService {
 
     // 6. Projects
     if (projects.length > 0) {
-      addSectionHeader('Projetos');
+      addSectionHeader(labels.projects);
       for (const proj of projects) {
         const titleText = proj.title || '';
         const stack = Array.isArray(proj.stack) ? proj.stack : [];
@@ -270,7 +309,7 @@ export class DocxGeneratorService {
                 font: 'Calibri',
               }),
               new TextRun({
-                text: stack.length > 0 ? ` (Tecnologias: ${stack.join(', ')})` : '',
+                text: stack.length > 0 ? ` (${labels.technologies}: ${stack.join(', ')})` : '',
                 italics: true,
                 size: 19, // 9.5pt
                 font: 'Calibri',
@@ -301,7 +340,7 @@ export class DocxGeneratorService {
 
     // 7. Education
     if (educations.length > 0) {
-      addSectionHeader('Formação Acadêmica');
+      addSectionHeader(labels.education);
       for (const edu of educations) {
         const degree = edu.title || edu.degree || '';
         const inst = edu.institution || '';
@@ -365,7 +404,7 @@ export class DocxGeneratorService {
 
     // 8. Certifications
     if (certifications.length > 0) {
-      addSectionHeader('Certificações');
+      addSectionHeader(labels.certifications);
       for (const cert of certifications) {
         const certName = cert.name || '';
         const issuer = cert.issuer || '';
@@ -401,7 +440,7 @@ export class DocxGeneratorService {
 
     // 9. Languages
     if (languages.length > 0) {
-      addSectionHeader('Idiomas');
+      addSectionHeader(labels.languages);
       for (const lang of languages) {
         const langName = lang.name || '';
         const level = lang.level || '';

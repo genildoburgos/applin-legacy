@@ -7,8 +7,9 @@ import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2 } from 'lucide-react';
+import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, ArrowRight, Copy, Target, TrendingUp, Lock, FileText, Eye } from 'lucide-react';
 import { api } from '@/lib/api';
+import { billingService } from '@/services/billing.service';
 import { IntegratedCheckoutSheet } from '@/components/billing/IntegratedCheckoutSheet';
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
@@ -36,6 +37,8 @@ interface PublicGenerateResponse {
 
 interface PublicCheckoutResponse {
   initPoint: string;
+  preferenceId?: string;
+  orderId?: string;
 }
 
 interface ApiErrorShape {
@@ -53,6 +56,22 @@ declare global {
     __onPaymentSuccess?: () => void;
     __onPaymentFailure?: () => void;
   }
+}
+
+const PENDING_ORDER_KEY = 'applin_pending_order_id';
+const CANVAS_STATE_KEY = 'applin_canvas_resume_state';
+const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 horas
+
+interface CanvasPersistedState {
+  email: string;
+  resumeId: string;
+  publicEditToken: string;
+  previewData: Record<string, unknown>;
+  analysisData: import('@/types').ResumeAnalysis | null;
+  selectedTemplate: string;
+  targetLanguage: 'pt' | 'en' | 'es';
+  jobDescription?: string;
+  savedAt: number;
 }
 
 export default function CanvasFlow() {
@@ -87,9 +106,50 @@ export default function CanvasFlow() {
   const [isCheckoutSheetOpen, setIsCheckoutSheetOpen] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [isValidatingPayment, setIsValidatingPayment] = useState(false);
+  const [pendingOrderId, setPendingOrderId] = useState<string | null>(null);
+  // Tela intermediária: pedido criado, aguardando usuário ir ao MP
+  const [readyCheckout, setReadyCheckout] = useState<{ initPoint: string; orderId: string } | null>(null);
+  const [copiedOrderLink, setCopiedOrderLink] = useState(false);
+  // Indica que o estado foi restaurado do cache (mostra aviso ao usuário)
+  const [restoredFromCache, setRestoredFromCache] = useState(false);
+  // Modal para ver a vaga usada na otimização
+  const [isJobDescriptionModalOpen, setIsJobDescriptionModalOpen] = useState(false);
 
   const { config } = useBillingCatalog();
   const microSaasPrice = config?.microSaasPrice ?? 9.90;
+
+  // Restaura currículo gerado do localStorage ao montar (persiste entre F5 e navegações)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    // Restaura orderId pendente
+    const savedOrderId = localStorage.getItem(PENDING_ORDER_KEY);
+    if (savedOrderId) setPendingOrderId(savedOrderId);
+
+    // Restaura estado do currículo gerado
+    try {
+      const raw = localStorage.getItem(CANVAS_STATE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as CanvasPersistedState;
+      // Verifica expiração de 24h
+      if (!parsed.savedAt || Date.now() - parsed.savedAt > CANVAS_STATE_TTL_MS) {
+        localStorage.removeItem(CANVAS_STATE_KEY);
+        return;
+      }
+      // Restaura todos os campos
+      if (parsed.email) setEmail(parsed.email);
+      if (parsed.resumeId) setResumeId(parsed.resumeId);
+      if (parsed.publicEditToken) setPublicEditToken(parsed.publicEditToken);
+      if (parsed.previewData) setPreviewData(parsed.previewData);
+      if (parsed.analysisData) setAnalysisData(parsed.analysisData);
+      if (parsed.selectedTemplate) setSelectedTemplate(parsed.selectedTemplate);
+      if (parsed.targetLanguage) setTargetLanguage(parsed.targetLanguage);
+      if (parsed.jobDescription) setJobDescription(parsed.jobDescription);
+      setRestoredFromCache(true);
+    } catch {
+      localStorage.removeItem(CANVAS_STATE_KEY);
+    }
+  }, []);
 
   // Iframe breakout and notification handler
   useEffect(() => {
@@ -140,83 +200,31 @@ export default function CanvasFlow() {
     const paymentId = params.get('payment_id') || params.get('collection_id');
     const isIframe = window.self !== window.top;
     
-    if (!isIframe && (status === 'success' || status === 'pending')) {
-      // Restore state from sessionStorage to reconstruct UI context
-      const savedStateRaw = sessionStorage.getItem('applin_checkout_canvas_state');
-      if (savedStateRaw) {
-        try {
-          const parsedState = JSON.parse(savedStateRaw) as unknown;
-          if (parsedState && typeof parsedState === 'object') {
-            const savedState = parsedState as CheckoutCanvasState;
-            if (savedState.email) setEmail(savedState.email);
-            if (savedState.resumeId) setResumeId(savedState.resumeId);
-            if (savedState.publicEditToken) setPublicEditToken(savedState.publicEditToken);
-            if (savedState.previewData) setPreviewData(savedState.previewData);
-            if (savedState.analysisData) setAnalysisData(savedState.analysisData);
-          }
-        } catch (e) {
-          console.error('Failed to restore checkout state', e);
-        }
+    if (!isIframe && (status === 'success' || status === 'pending' || status === 'failure')) {
+      const savedOrderId = localStorage.getItem(PENDING_ORDER_KEY);
+
+      // Redireciona para a tela oficial de pedido com status se tiver o ID salvo
+      if (savedOrderId) {
+        const suffix = status === 'failure' ? '?status=failure' : '';
+        router.replace(`/pedido/${savedOrderId}${suffix}`);
+        return;
+      }
+
+      // Limpa query params do MP da barra de endereços (caso de fallback)
+      const newParams = new URLSearchParams(window.location.search);
+      ['payment_status','payment_id','collection_id','collection_status','status',
+       'external_reference','payment_type','merchant_order_id','preference_id'].forEach(p => newParams.delete(p));
+      const queryStr = newParams.toString();
+      router.replace(`/canvas${queryStr ? `?${queryStr}` : ''}`, { scroll: false });
+
+      // Fallback: se não tiver orderId (edge case), mostra success modal
+      if (status === 'success') {
         sessionStorage.removeItem('applin_checkout_canvas_state');
-      }
-
-      if (paymentId) {
-        setIsValidatingPayment(true);
-        let attempts = 0;
-        const interval = setInterval(async () => {
-          attempts++;
-          try {
-            const { data } = await api.get<PublicPaymentStatusResponse>(`/billing/public-status/${paymentId}`);
-            if (data.status === 'APPROVED_CREDITED') {
-              clearInterval(interval);
-              setIsValidatingPayment(false);
-              setIsSuccessModalOpen(true);
-            } else if (data.status === 'CREDIT_FAILED') {
-              clearInterval(interval);
-              setIsValidatingPayment(false);
-              alert('Ocorreu um erro no processamento da entrega. Fale com o suporte.');
-            }
-          } catch (e) {
-            console.error('Erro ao verificar status do pagamento:', e);
-          }
-          if (attempts > 30) {
-            clearInterval(interval);
-            setIsValidatingPayment(false);
-            alert('A validação está demorando. Se já pagou, verifique seu e-mail ou fale com o suporte.');
-          }
-        }, 2000);
-      } else if (status === 'success') {
         setIsSuccessModalOpen(true);
+      } else if (status === 'failure') {
+        sessionStorage.removeItem('applin_checkout_canvas_state');
+        alert('O pagamento não pôde ser processado. Por favor, tente novamente.');
       }
-
-      // Clean up query parameters from the browser address bar
-      const newParams = new URLSearchParams(window.location.search);
-      newParams.delete('payment_status');
-      newParams.delete('payment_id');
-      newParams.delete('collection_id');
-      newParams.delete('collection_status');
-      newParams.delete('status');
-      newParams.delete('external_reference');
-      newParams.delete('payment_type');
-      newParams.delete('merchant_order_id');
-      newParams.delete('preference_id');
-      const queryStr = newParams.toString();
-      router.replace(`/canvas${queryStr ? `?${queryStr}` : ''}`, { scroll: false });
-    } else if (!isIframe && status === 'failure') {
-      sessionStorage.removeItem('applin_checkout_canvas_state');
-      alert('O pagamento não pôde ser processado. Por favor, tente novamente.');
-      const newParams = new URLSearchParams(window.location.search);
-      newParams.delete('payment_status');
-      newParams.delete('payment_id');
-      newParams.delete('collection_id');
-      newParams.delete('collection_status');
-      newParams.delete('status');
-      newParams.delete('external_reference');
-      newParams.delete('payment_type');
-      newParams.delete('merchant_order_id');
-      newParams.delete('preference_id');
-      const queryStr = newParams.toString();
-      router.replace(`/canvas${queryStr ? `?${queryStr}` : ''}`, { scroll: false });
     }
 
     return () => {
@@ -244,6 +252,7 @@ export default function CanvasFlow() {
       formData.append('email', email);
       formData.append('jobDescription', jobDescription);
       formData.append('targetLanguage', targetLanguage);
+      formData.append('selectedTemplate', selectedTemplate);
 
       // Chamada para o novo endpoint público
       const { data } = await api.post<PublicGenerateResponse>('/resumes/public/generate', formData);
@@ -252,6 +261,25 @@ export default function CanvasFlow() {
       setPreviewData(data.previewData);
       setAnalysisData(data.analysis ?? null);
       setPublicEditToken(data.publicEditToken ?? null);
+
+      // Persiste o estado gerado no localStorage (24h)
+      // Impede que o usuário perca o currículo ao trocar de página, dar F5 ou ir ao MP
+      try {
+        const stateToSave: CanvasPersistedState = {
+          email,
+          resumeId: data.resumeId,
+          publicEditToken: data.publicEditToken ?? '',
+          previewData: data.previewData,
+          analysisData: data.analysis ?? null,
+          selectedTemplate,
+          targetLanguage,
+          jobDescription,
+          savedAt: Date.now(),
+        };
+        localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(stateToSave));
+      } catch {
+        // localStorage cheio ou indisponível: ignora silenciosamente
+      }
       
     } catch (err: unknown) {
       const apiError = toApiError(err);
@@ -283,25 +311,22 @@ export default function CanvasFlow() {
     if (!email || !resumeId || !publicEditToken) return;
     setIsCheckoutProcessing(true);
     try {
-      const { data } = await api.post<PublicCheckoutResponse>('/billing/public-checkout', {
+      const data = await billingService.createPublicCheckout(
         email,
         resumeId,
         publicEditToken,
-        returnUrl: '/canvas',
-      });
+        '/canvas',
+      );
 
-      // Save state to sessionStorage before redirecting to prevent losing it on page reload
-      if (typeof window !== 'undefined') {
-        const stateToSave = {
-          email,
-          resumeId,
-          publicEditToken,
-          previewData,
-          analysisData,
-        };
-        sessionStorage.setItem('applin_checkout_canvas_state', JSON.stringify(stateToSave));
-        
-        // Redirect directly
+      if (data.orderId && data.initPoint) {
+        // Persiste o orderId no localStorage ANTES de qualquer redirect
+        localStorage.setItem(PENDING_ORDER_KEY, data.orderId);
+        setPendingOrderId(data.orderId);
+        // Fecha o paywall e mostra a tela intermediária com o link do pedido
+        setIsPaywallOpen(false);
+        setReadyCheckout({ initPoint: data.initPoint, orderId: data.orderId });
+      } else {
+        // Fallback: redireciona direto se a resposta não tiver orderId
         window.location.href = data.initPoint;
       }
     } catch (err: unknown) {
@@ -310,6 +335,43 @@ export default function CanvasFlow() {
     } finally {
       setIsCheckoutProcessing(false);
     }
+  };
+
+  const handleGoToMP = () => {
+    if (!readyCheckout) return;
+    window.location.href = readyCheckout.initPoint;
+  };
+
+  const handleCopyOrderLink = async () => {
+    if (!readyCheckout) return;
+    const link = `${window.location.origin}/pedido/${readyCheckout.orderId}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopiedOrderLink(true);
+      setTimeout(() => setCopiedOrderLink(false), 2000);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleDismissPendingOrder = () => {
+    localStorage.removeItem(PENDING_ORDER_KEY);
+    setPendingOrderId(null);
+  };
+
+  // Descarta o currículo gerado e volta para o formulário inicial
+  const handleStartOver = () => {
+    localStorage.removeItem(CANVAS_STATE_KEY);
+    localStorage.removeItem(PENDING_ORDER_KEY);
+    setResumeId(null);
+    setPreviewData(null);
+    setAnalysisData(null);
+    setPublicEditToken(null);
+    setRestoredFromCache(false);
+    setPendingOrderId(null);
+    setReadyCheckout(null);
+    setIsPaywallOpen(false);
+    setEmail('');
   };
 
   return (
@@ -364,51 +426,184 @@ export default function CanvasFlow() {
           </div>
         ) : (
           <div className="animate-in fade-in zoom-in-95 duration-500 w-full space-y-6">
-            {analysisData ? (
-              <div className="rounded-2xl border border-brand/20 bg-gradient-to-b from-brand/10 to-surface/50 p-6 shadow-sm relative overflow-hidden">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
-                    <Sparkles className="text-brand" size={20} />
-                    Resultado da Otimização
-                  </h2>
+            {/* Badge de estado restaurado do cache */}
+            {restoredFromCache && (
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-green-500/20 bg-green-500/5 px-4 py-2.5">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 size={14} className="text-green-500 shrink-0" />
+                  <span className="text-xs text-green-700 dark:text-green-400">
+                    Currículo recuperado · <span className="font-medium">Seus dados foram salvos automaticamente</span>
+                  </span>
                 </div>
-                
-                <div className="space-y-4">
-                  <p className="text-sm text-muted-foreground">
-                    Sua análise ATS completa e as palavras-chave identificadas estão prontas.
-                    Seu currículo foi reescrito destacando seus pontos fortes para esta vaga.
-                  </p>
-                  
-                  <div className="h-32 relative bg-surface/40 rounded-xl border border-border p-4 overflow-hidden blur-[2px] opacity-60">
-                    <div className="h-4 bg-muted/50 rounded w-3/4 mb-3" />
-                    <div className="h-4 bg-muted/50 rounded w-1/2 mb-3" />
-                    <div className="h-4 bg-muted/50 rounded w-5/6 mb-3" />
-                    <div className="h-4 bg-muted/50 rounded w-2/3" />
+                <button
+                  type="button"
+                  onClick={handleStartOver}
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors shrink-0 underline underline-offset-2"
+                >
+                  Gerar novo
+                </button>
+              </div>
+            )}
+
+            {analysisData ? (
+              <div className="space-y-4">
+                {/* Bloco 1: Compatibilidade com a vaga */}
+                <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Target size={16} className="text-brand" />
+                    <h3 className="text-sm font-semibold text-foreground">Compatibilidade com a vaga</h3>
                   </div>
-                  
-                  <div className="absolute inset-0 top-24 flex items-center justify-center pointer-events-none">
-                    <span className="bg-background/80 backdrop-blur-md px-4 py-2 rounded-full border border-border text-sm font-semibold shadow-xl">
-                      Relatório completo bloqueado
-                    </span>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-2xl font-bold text-foreground">{analysisData.alignmentScore}%</span>
+                      <span className="text-xs font-medium text-muted-foreground">
+                        {analysisData.alignmentScore >= 75
+                          ? 'Alta compatibilidade'
+                          : analysisData.alignmentScore >= 50
+                            ? 'Boa aderência'
+                            : 'Aderência moderada'}
+                      </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-muted/50 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-primary transition-[width] duration-200"
+                        style={{ width: `${analysisData.alignmentScore}%` }}
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Score calculado pela IA comparando seu currículo com os requisitos da vaga.
+                    </p>
                   </div>
                 </div>
 
-                <div className="mt-8 space-y-3">
+                {/* Bloco 2: O que foi melhorado */}
+                <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                  <div className="flex items-center gap-2 mb-3">
+                    <TrendingUp size={16} className="text-brand" />
+                    <h3 className="text-sm font-semibold text-foreground">O que foi melhorado</h3>
+                  </div>
+                  <ul className="space-y-2.5">
+                    {analysisData.improvements.map((item, idx) => (
+                      <li key={idx} className="flex items-start gap-2">
+                        <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
+                        <div>
+                          <p className="text-sm font-medium text-foreground">{item.title}</p>
+                          <p className="text-xs text-muted-foreground">{item.description}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Bloco 3: Palavras-chave incorporadas */}
+                {(() => {
+                  const skills = Array.isArray((previewData as Record<string, unknown>)?.skills)
+                    ? ((previewData as Record<string, unknown>).skills as { group: string; items: string[] }[])
+                    : [];
+                  const allKeywords = skills.flatMap((g) => g.items ?? []);
+                  const visibleKeywords = allKeywords.slice(0, 8);
+                  const remainingCount = Math.max(0, allKeywords.length - 8);
+
+                  if (visibleKeywords.length === 0) return null;
+
+                  return (
+                    <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                      <div className="flex items-center gap-2 mb-3">
+                        <Sparkles size={16} className="text-brand" />
+                        <h3 className="text-sm font-semibold text-foreground">Palavras-chave incorporadas</h3>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {visibleKeywords.map((kw, idx) => (
+                          <span
+                            key={idx}
+                            className="inline-flex items-center rounded-md border border-border bg-muted/50 px-2 py-0.5 text-xs text-foreground"
+                          >
+                            {kw}
+                          </span>
+                        ))}
+                      </div>
+                      {remainingCount > 0 && (
+                        <p className="mt-2 text-xs text-muted-foreground flex items-center gap-1">
+                          <Lock size={10} className="shrink-0" />
+                          + {remainingCount} palavras-chave no relatório completo
+                        </p>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                {/* Bloco 4: Relatório completo bloqueado */}
+                <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Lock size={16} className="text-muted-foreground" />
+                    <h3 className="text-sm font-semibold text-foreground">Relatório completo</h3>
+                  </div>
+                  {/* Mostra 1 ponto forte visível como teaser */}
+                  {analysisData.strengths.length > 0 && (
+                    <div className="mb-3 flex items-start gap-2 rounded-lg border border-green-500/10 bg-green-500/5 px-3 py-2">
+                      <CheckCircle2 size={12} className="text-green-500 shrink-0 mt-0.5" />
+                      <span className="text-xs text-foreground">{analysisData.strengths[0]}</span>
+                    </div>
+                  )}
+                  {/* Itens bloqueados */}
+                  <ul className="space-y-1.5 opacity-60">
+                    <li className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Lock size={10} className="shrink-0" />
+                      Pontos fortes detalhados
+                    </li>
+                    <li className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Lock size={10} className="shrink-0" />
+                      Lacunas em relação à vaga
+                    </li>
+                    <li className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Lock size={10} className="shrink-0" />
+                      Recomendações de melhoria
+                    </li>
+                    <li className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Lock size={10} className="shrink-0" />
+                      Palavras-chave ausentes
+                    </li>
+                  </ul>
+                  <p className="mt-3 text-xs text-muted-foreground">
+                    Liberado junto com o PDF e DOCX após o pagamento.
+                  </p>
+                </div>
+
+                {/* CTA + Ações secundárias */}
+                <div className="space-y-3 pt-1">
                   <Button
                     variant="brand"
                     size="lg"
-                    className="w-full h-12 text-sm font-bold shadow-lg"
+                    className="w-full h-12 text-sm font-bold"
                     onClick={() => setIsPaywallOpen(true)}
                   >
-                    Pagar e Receber no E-mail
+                    <FileText size={16} className="mr-2" />
+                    Desbloquear PDF, DOCX e Relatório
                   </Button>
-                  <Button
-                    variant="outline"
-                    className="w-full h-11"
-                    onClick={() => setIsEditModalOpen(true)}
+                  <div className="flex gap-2">
+                    <Button
+                      variant="outline"
+                      className="flex-1 h-10 text-xs"
+                      onClick={() => setIsEditModalOpen(true)}
+                    >
+                      Editar Informações
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      className="h-10 text-xs px-3"
+                      onClick={() => setIsJobDescriptionModalOpen(true)}
+                    >
+                      <Eye size={14} className="mr-1.5" />
+                      Ver vaga
+                    </Button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleStartOver}
+                    className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors py-1 underline underline-offset-2"
                   >
-                    Editar Informações
-                  </Button>
+                    Descartar e gerar novo currículo
+                  </button>
                 </div>
               </div>
             ) : (
@@ -421,7 +616,7 @@ export default function CanvasFlow() {
       </div>
 
       {/* Right Column: Preview */}
-      <div className="rounded-xl border border-border bg-white/[0.01] p-0.5 sm:p-2 sticky top-24 max-h-[calc(100vh-6rem)] overflow-y-auto">
+      <div className="sticky top-24 max-h-[calc(100vh-6rem)] overflow-y-auto">
         {!previewData && !isGenerating ? (
           <div className="flex aspect-[1/1.414] w-full flex-col items-center justify-center rounded-lg border-2 border-dashed border-border/50 bg-muted/10 p-8 text-center text-muted-foreground">
             <Sparkles size={48} className="mb-4 opacity-20" />
@@ -443,7 +638,42 @@ export default function CanvasFlow() {
             resumeId={resumeId}
             resumeData={previewData}
             selectedTemplate={selectedTemplate}
+            jobDescription={jobDescription}
             isPublic
+            onTemplateChange={(template) => {
+              setSelectedTemplate(template);
+              try {
+                const saved = localStorage.getItem(CANVAS_STATE_KEY);
+                if (saved) {
+                  const parsed = JSON.parse(saved);
+                  parsed.selectedTemplate = template;
+                  localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
+                }
+              } catch (e) {
+                console.error(e);
+              }
+            }}
+            onSaveEdit={async (updatedData) => {
+              setPreviewData(updatedData);
+              if (resumeId && publicEditToken) {
+                try {
+                  await api.patch(
+                    `/resumes/public/${resumeId}`,
+                    { data: updatedData },
+                    { headers: { 'x-resume-edit-token': publicEditToken } },
+                  );
+                  const saved = localStorage.getItem(CANVAS_STATE_KEY);
+                  if (saved) {
+                    const parsed = JSON.parse(saved);
+                    parsed.previewData = updatedData;
+                    localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
+                  }
+                } catch (err: unknown) {
+                  console.error('Failed to save edited resume publicly:', err);
+                  alert('Erro ao salvar as alterações no servidor. Suas alterações foram aplicadas apenas localmente.');
+                }
+              }
+            }}
           />
         )}
       </div>
@@ -455,13 +685,23 @@ export default function CanvasFlow() {
           initialData={previewData}
           onSave={async (updatedData) => {
             setPreviewData(updatedData);
-            // Salvar no backend também, se necessário, ou apenas local para a sessão atual
             if (resumeId && publicEditToken) {
-              await api.patch(
-                `/resumes/public/${resumeId}`,
-                { data: updatedData },
-                { headers: { 'x-resume-edit-token': publicEditToken } },
-              );
+              try {
+                await api.patch(
+                  `/resumes/public/${resumeId}`,
+                  { data: updatedData },
+                  { headers: { 'x-resume-edit-token': publicEditToken } },
+                );
+                const saved = localStorage.getItem(CANVAS_STATE_KEY);
+                if (saved) {
+                  const parsed = JSON.parse(saved);
+                  parsed.previewData = updatedData;
+                  localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
+                }
+              } catch (err: unknown) {
+                console.error('Failed to save edited resume publicly:', err);
+                alert('Erro ao salvar as alterações no servidor. Suas alterações foram aplicadas apenas localmente.');
+              }
             }
           }}
           title="Revisar Currículo"
@@ -469,7 +709,38 @@ export default function CanvasFlow() {
         />
       )}
 
-      {/* Simples Paywall Modal */}
+      {/* Modal: Ver vaga usada */}
+      {isJobDescriptionModalOpen && jobDescription && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
+          <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-lg w-full shadow-sm animate-in zoom-in-95 max-h-[80vh] flex flex-col">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-bold text-foreground">Vaga usada na otimização</h2>
+              <button
+                type="button"
+                onClick={() => setIsJobDescriptionModalOpen(false)}
+                className="rounded-lg p-1.5 hover:bg-surface-hover transition-colors"
+                aria-label="Fechar"
+              >
+                <X size={18} className="text-muted-foreground" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto rounded-xl border border-border bg-surface p-4">
+              <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">{jobDescription}</p>
+            </div>
+            <div className="mt-4">
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => setIsJobDescriptionModalOpen(false)}
+              >
+                Fechar
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Paywall Modal — Passo 1: oferta */}
       {isPaywallOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
           <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-md w-full shadow-2xl animate-in zoom-in-95">
@@ -494,10 +765,79 @@ export default function CanvasFlow() {
             <div className="space-y-3">
               <Button variant="brand" disabled={isCheckoutProcessing} className="w-full h-12 font-bold text-sm" onClick={handleStartCheckout}>
                 {isCheckoutProcessing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                Pagar com Pix ou Cartão
+                {isCheckoutProcessing ? 'Preparando pagamento...' : 'Pagar com Pix ou Cartão'}
               </Button>
-              <Button variant="ghost" className="w-full" onClick={() => setIsPaywallOpen(false)}>
+              <Button variant="ghost" className="w-full" onClick={() => setIsPaywallOpen(false)} disabled={isCheckoutProcessing}>
                 Voltar para edição
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tela intermediária — Passo 2: pedido criado, aguardando ir ao MP */}
+      {readyCheckout && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/90 backdrop-blur-sm p-4">
+          <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-md w-full shadow-sm animate-in zoom-in-95 space-y-6">
+            {/* Header */}
+            <div className="text-center space-y-2">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand/10 mb-3">
+                <CheckCircle2 className="h-7 w-7 text-brand" />
+              </div>
+              <h2 className="text-xl font-bold">Pedido criado!</h2>
+              <p className="text-sm text-muted-foreground">
+                Após pagar, volte a esta página — seus arquivos serão liberados automaticamente.
+              </p>
+            </div>
+
+            {/* Link do pedido com botão de salvar */}
+            <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
+              <p className="text-xs font-semibold text-muted-foreground">
+                Sua página de download:
+              </p>
+              <div className="flex items-center gap-2 rounded-lg bg-background border border-border px-3 py-2">
+                <a
+                  href={`/pedido/${readyCheckout.orderId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 text-xs font-mono text-brand truncate hover:underline"
+                >
+                  {typeof window !== 'undefined' ? `${window.location.origin}/pedido/${readyCheckout.orderId}` : `/pedido/${readyCheckout.orderId}`}
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyOrderLink}
+                  className="shrink-0 rounded-md p-1.5 hover:bg-muted transition-colors"
+                  title="Copiar link"
+                >
+                  {copiedOrderLink
+                    ? <CheckCircle2 size={14} className="text-green-500" />
+                    : <Copy size={14} className="text-muted-foreground" />
+                  }
+                </button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Também enviamos este link para <strong>{email}</strong>.
+              </p>
+            </div>
+
+            {/* Botões */}
+            <div className="space-y-3">
+              <Button
+                variant="outline"
+                className="w-full h-11 font-semibold text-sm gap-2"
+                onClick={handleCopyOrderLink}
+              >
+                <Copy size={14} />
+                {copiedOrderLink ? 'Link copiado!' : 'Salvar link da minha página'}
+              </Button>
+              <Button
+                variant="brand"
+                className="w-full h-12 font-bold text-sm gap-2"
+                onClick={handleGoToMP}
+              >
+                Ir para o Mercado Pago
+                <ArrowRight size={16} />
               </Button>
             </div>
           </div>
@@ -511,6 +851,38 @@ export default function CanvasFlow() {
         checkoutUrl={checkoutUrl}
         preferenceId={preferenceId}
       />
+
+      {/* Banner de pedido pendente — aparece se o usuário retornar ao canvas sem ter visitado /pedido */}
+      {pendingOrderId && (
+        <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 w-[calc(100%-2rem)] max-w-lg">
+          <div className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 backdrop-blur-md px-4 py-3 shadow-xl">
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">
+                Você tem um pagamento em andamento
+              </p>
+              <p className="text-xs text-amber-600/80 dark:text-amber-400/80 mt-0.5">
+                Clique para ver o status e baixar seu currículo.
+              </p>
+            </div>
+            <a
+              href={`/pedido/${pendingOrderId}`}
+              onClick={handleDismissPendingOrder}
+              className="flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3 py-2 text-xs font-bold text-white transition-colors shrink-0"
+            >
+              Ver pedido
+              <ExternalLink size={12} />
+            </a>
+            <button
+              type="button"
+              onClick={handleDismissPendingOrder}
+              className="rounded-lg p-1 text-amber-600/60 hover:text-amber-700 transition-colors shrink-0"
+              aria-label="Dispensar"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Validating Payment Overlay */}
       {isValidatingPayment && (

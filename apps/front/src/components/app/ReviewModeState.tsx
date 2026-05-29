@@ -3,7 +3,6 @@
 import { useEffect } from 'react';
 import { ArrowLeft, Download, Link2, Loader2 } from 'lucide-react';
 import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
-import EditResumePanel from '@/components/curriculos/EditResumePanel';
 import MobileFixedDownloadButton from '@/components/curriculos/MobileFixedDownloadButton';
 import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/lib/analytics';
@@ -32,8 +31,9 @@ interface ReviewModeStateProps {
 export default function ReviewModeState({
   resumeId,
   previewData,
-  baseProfileData,
   selectedTemplate,
+  onTemplateChange,
+  onTemplateAttempt,
   onApplyEdits,
   onFlushSave,
   isExporting,
@@ -41,18 +41,11 @@ export default function ReviewModeState({
   onDownloadPdf,
   onCopyLink,
   onBackToList,
-  openEditOnLoad = false,
 }: ReviewModeStateProps) {
   useEffect(() => {
     if (!resumeId) return;
     trackEvent('botao_download_visualizado', { resumeId, origin: 'review_mode' });
   }, [resumeId]);
-
-  useEffect(() => {
-    if (!openEditOnLoad) return;
-    const formRoot = document.getElementById('resume-editor-form');
-    formRoot?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, [openEditOnLoad]);
 
   const handlePreviewStickyDownload = async () => {
     await onFlushSave?.();
@@ -66,6 +59,7 @@ export default function ReviewModeState({
 
   return (
     <div className="mx-auto max-w-[1700px] px-3 py-3 sm:px-4 md:px-5 lg:px-6">
+      {/* Botão voltar */}
       <Button
         variant="ghost"
         size="sm"
@@ -76,18 +70,11 @@ export default function ReviewModeState({
         Voltar
       </Button>
 
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_3fr]">
-        {/* Editor Column */}
-        <div id="resume-editor-form" className="min-w-0">
-          <EditResumePanel
-            initialData={previewData || {}}
-            baseProfileData={baseProfileData}
-            onSave={onApplyEdits}
-          />
-        </div>
-
-        {/* Preview Column */}
+      {/* Layout de duas colunas */}
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-[3fr_4fr]">
+        {/* Coluna esquerda: Preview com header integrado */}
         <div className="min-w-0 lg:sticky lg:top-4 lg:self-start lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+          {/* Barra de ações desktop (download e copiar link) */}
           <div className="sticky top-0 z-20 mb-3 hidden lg:block">
             <div className="grid w-full grid-cols-[2.5rem_minmax(0,1fr)] items-stretch gap-2">
               <Button
@@ -122,17 +109,26 @@ export default function ReviewModeState({
               </Button>
             </div>
           </div>
-          <div className="rounded-xl border border-border bg-white/[0.01] p-0.5 sm:p-2">
-            <ResumePreviewCanvas
-              resumeId={resumeId}
-              resumeData={previewData}
-              selectedTemplate={selectedTemplate}
-            />
-          </div>
+
+          {/* Preview canvas — sem wrapper externo redundante */}
+          <ResumePreviewCanvas
+            resumeId={resumeId}
+            resumeData={previewData}
+            selectedTemplate={selectedTemplate}
+            onTemplateChange={onTemplateChange}
+            onTemplateAttempt={onTemplateAttempt}
+            onSaveEdit={async (data) => {
+              await onFlushSave?.();
+              onApplyEdits(data);
+            }}
+          />
         </div>
+
+        {/* Coluna direita: vazia — preview ocupa toda a largura relativa */}
+        {/* O editor foi movido para o modal de edição acionado pelo header do canvas */}
       </section>
 
-      {/* Mobile fixed download button */}
+      {/* Botão fixo de download mobile */}
       <MobileFixedDownloadButton
         onDownloadPdf={() => onDownloadPdf('mobile_sticky')}
         onFlushSave={onFlushSave}

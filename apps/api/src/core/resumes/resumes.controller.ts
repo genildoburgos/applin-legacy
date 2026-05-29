@@ -435,7 +435,7 @@ export class ResumesController {
     )
     body: GeneratePublicResumeDto,
   ) {
-    const { jobDescription, targetLanguage, rawText, email } = body;
+    const { jobDescription, targetLanguage, rawText, email, selectedTemplate } = body;
 
     return this.resumesService.generatePublicResumeFromFileOrText(
       email,
@@ -444,6 +444,7 @@ export class ResumesController {
       rawText,
       jobDescription,
       targetLanguage,
+      selectedTemplate,
     );
   }
 

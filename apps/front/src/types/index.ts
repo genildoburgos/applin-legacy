@@ -109,6 +109,7 @@ export interface UpdateMeDto {
 export interface CheckoutResponse {
   initPoint: string;
   preferenceId: string;
+  orderId: string;
 }
 
 export interface BillingHistoryItem {
