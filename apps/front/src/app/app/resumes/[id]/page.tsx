@@ -253,6 +253,11 @@ export default function ResumeDetailPage({ params }: { params: Promise<{ id: str
           onEditMode={() => setActiveView('editor')}
           onDownloadPdf={() => void handleDirectDownload('analysis_view')}
           isExporting={isPreparingExport}
+          onTemplateChange={(template) => {
+            setDraftFields({ selectedTemplate: template });
+            persistDraft();
+          }}
+          onSaveEdit={handleApplyEdits}
         />
       )}
 

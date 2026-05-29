@@ -26,6 +26,8 @@ interface ResumeAnalysisViewProps {
   onEditMode: () => void;
   onDownloadPdf: () => void;
   isExporting: boolean;
+  onTemplateChange?: (template: string) => void;
+  onSaveEdit?: (data: Record<string, unknown>) => Promise<void> | void;
 }
 
 function ScoreRing({ score }: { score: number }) {
@@ -66,6 +68,8 @@ export default function ResumeAnalysisView({
   onEditMode,
   onDownloadPdf,
   isExporting,
+  onTemplateChange,
+  onSaveEdit,
 }: ResumeAnalysisViewProps) {
   const [analysis, setAnalysis] = useState<ResumeAnalysis | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -299,13 +303,13 @@ export default function ResumeAnalysisView({
 
         {/* Right: Preview */}
         <div className="min-w-0 xl:pl-4">
-          <div className="rounded-2xl border border-border bg-white/[0.02] p-0.5 sm:p-2 shadow-inner">
-            <ResumePreviewCanvas
-              resumeId={resumeId}
-              resumeData={previewData as ResumeData | null}
-              selectedTemplate={selectedTemplate}
-            />
-          </div>
+          <ResumePreviewCanvas
+            resumeId={resumeId}
+            resumeData={previewData as ResumeData | null}
+            selectedTemplate={selectedTemplate}
+            onTemplateChange={onTemplateChange}
+            onSaveEdit={onSaveEdit}
+          />
         </div>
       </div>
     </div>

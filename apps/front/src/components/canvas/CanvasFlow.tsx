@@ -504,7 +504,7 @@ export default function CanvasFlow() {
       </div>
 
       {/* Right Column: Preview */}
-      <div className="rounded-xl border border-border bg-white/[0.01] p-0.5 sm:p-2 sticky top-24 max-h-[calc(100vh-6rem)] overflow-y-auto">
+      <div className="sticky top-24 max-h-[calc(100vh-6rem)] overflow-y-auto">
         {!previewData && !isGenerating ? (
           <div className="flex aspect-[1/1.414] w-full flex-col items-center justify-center rounded-lg border-2 border-dashed border-border/50 bg-muted/10 p-8 text-center text-muted-foreground">
             <Sparkles size={48} className="mb-4 opacity-20" />
@@ -527,6 +527,40 @@ export default function CanvasFlow() {
             resumeData={previewData}
             selectedTemplate={selectedTemplate}
             isPublic
+            onTemplateChange={(template) => {
+              setSelectedTemplate(template);
+              try {
+                const saved = localStorage.getItem(CANVAS_STATE_KEY);
+                if (saved) {
+                  const parsed = JSON.parse(saved);
+                  parsed.selectedTemplate = template;
+                  localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
+                }
+              } catch (e) {
+                console.error(e);
+              }
+            }}
+            onSaveEdit={async (updatedData) => {
+              setPreviewData(updatedData);
+              if (resumeId && publicEditToken) {
+                try {
+                  await api.patch(
+                    `/resumes/public/${resumeId}`,
+                    { data: updatedData },
+                    { headers: { 'x-resume-edit-token': publicEditToken } },
+                  );
+                  const saved = localStorage.getItem(CANVAS_STATE_KEY);
+                  if (saved) {
+                    const parsed = JSON.parse(saved);
+                    parsed.previewData = updatedData;
+                    localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
+                  }
+                } catch (err: unknown) {
+                  console.error('Failed to save edited resume publicly:', err);
+                  alert('Erro ao salvar as alterações no servidor. Suas alterações foram aplicadas apenas localmente.');
+                }
+              }
+            }}
           />
         )}
       </div>
@@ -538,7 +572,6 @@ export default function CanvasFlow() {
           initialData={previewData}
           onSave={async (updatedData) => {
             setPreviewData(updatedData);
-            // Salvar no backend também, se necessário, ou apenas local para a sessão atual
             if (resumeId && publicEditToken) {
               try {
                 await api.patch(
@@ -546,8 +579,6 @@ export default function CanvasFlow() {
                   { data: updatedData },
                   { headers: { 'x-resume-edit-token': publicEditToken } },
                 );
-                
-                // Atualiza o cache local para manter as edições salvas entre recarregamentos
                 const saved = localStorage.getItem(CANVAS_STATE_KEY);
                 if (saved) {
                   const parsed = JSON.parse(saved);
