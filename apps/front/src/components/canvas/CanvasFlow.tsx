@@ -621,6 +621,7 @@ export default function CanvasFlow() {
             selectedTemplate={selectedTemplate}
             jobDescription={jobDescription}
             isPublic
+            publicEditToken={publicEditToken}
             onTemplateChange={(template) => {
               setSelectedTemplate(template);
               try {

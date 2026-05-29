@@ -57,22 +57,36 @@ export class BillingController {
   @Get('public-status/:paymentId')
   @ApiOperation({ summary: 'Obter status da transação de pagamento pública (legado)' })
   @ApiResponse({ status: 200, description: 'Status retornado com sucesso' })
-  async publicStatus(@Param('paymentId') paymentId: string) {
+  @ApiResponse({ status: 403, description: 'Token inválido ou ausente' })
+  async publicStatus(
+    @Param('paymentId') paymentId: string,
+    @Headers('x-resume-edit-token') publicEditToken?: string,
+  ) {
     if (!paymentId) {
       throw new BadRequestException('paymentId is required');
     }
-    return this.billingService.getTransactionStatus(paymentId);
+    return this.billingService.getTransactionStatusWithTokenValidation(
+      paymentId,
+      publicEditToken,
+    );
   }
 
   @Public()
   @Get('public-order/:orderId')
   @ApiOperation({ summary: 'Obter status do pedido pelo orderId interno (ord_xxx)' })
   @ApiResponse({ status: 200, description: 'Status do pedido retornado com sucesso' })
-  async publicOrder(@Param('orderId') orderId: string) {
+  @ApiResponse({ status: 403, description: 'Token inválido ou ausente' })
+  async publicOrder(
+    @Param('orderId') orderId: string,
+    @Headers('x-resume-edit-token') publicEditToken?: string,
+  ) {
     if (!orderId) {
       throw new BadRequestException('orderId is required');
     }
-    return this.billingService.getTransactionStatus(orderId);
+    return this.billingService.getTransactionStatusWithTokenValidation(
+      orderId,
+      publicEditToken,
+    );
   }
 
   @Get('history')
