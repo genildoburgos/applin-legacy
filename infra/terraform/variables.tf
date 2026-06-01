@@ -1,5 +1,5 @@
-variable "aws_region" {
-  description = "Região AWS onde os recursos serão criados"
+﻿variable "aws_region" {
+  description = "RegiÃ£o AWS onde os recursos serÃ£o criados"
   type        = string
   default     = "us-east-2"
 }
@@ -22,37 +22,25 @@ variable "environment" {
 }
 
 variable "cv_bucket_name" {
-  description = "Nome globalmente único do bucket privado para CVs enviados/gerados"
+  description = "Nome globalmente Ãºnico do bucket privado para CVs enviados/gerados"
   type        = string
   default     = "applin-cvs-private-dev-genildoburgos"
 }
 
-variable "table_users" {
-  description = "Nome da tabela de usuários"
-  type        = string
-  default     = "applin-users-dev"
-}
-
-variable "table_candidate_profiles" {
-  description = "Nome da tabela de perfis base do candidato"
-  type        = string
-  default     = "applin-candidate-profiles-dev"
-}
-
 variable "table_resumes" {
-  description = "Nome da tabela de currículos gerados/editados"
+  description = "Nome da tabela de currÃ­culos gerados/editados"
   type        = string
   default     = "applin-resumes-dev"
 }
 
 variable "table_transactions" {
-  description = "Nome da tabela de transações de billing/webhook"
+  description = "Nome da tabela de transaÃ§Ãµes de billing/webhook"
   type        = string
   default     = "applin-transactions-dev"
 }
 
 variable "table_resume_analyses" {
-  description = "Nome da tabela de análises de alinhamento dos currículos"
+  description = "Nome da tabela de anÃ¡lises de alinhamento dos currÃ­culos"
   type        = string
   default     = "applin-resume-analyses-dev"
 }
@@ -70,8 +58,9 @@ variable "enable_s3_versioning" {
 }
 
 variable "s3_noncurrent_version_expiration_days" {
-  description = "Dias para expirar versões antigas de objetos quando versionamento estiver habilitado"
+  description = "Dias para expirar versÃµes antigas de objetos quando versionamento estiver habilitado"
   type        = number
   default     = 90
 }
+
 
