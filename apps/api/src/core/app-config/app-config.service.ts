@@ -2,7 +2,6 @@ import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AppConfigResponseDto } from './dto/app-config-response.dto';
 import { JwtService } from '@nestjs/jwt';
-import { UsersService } from '../users/users.service';
 
 const SUPPORT_WHATSAPP_URL_FALLBACK = 'https://wa.me/558796561296';
 const SUPPORT_AUTH_REQUIRED_MESSAGE =
@@ -13,7 +12,6 @@ export class AppConfigService {
   constructor(
     private readonly configService: ConfigService,
     private readonly jwtService: JwtService,
-    private readonly usersService: UsersService,
   ) { }
 
   async getPublicConfig(token?: string): Promise<AppConfigResponseDto> {

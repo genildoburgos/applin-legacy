@@ -1,15 +1,12 @@
 import {
-  ForbiddenException,
   Injectable,
   Logger,
-  NotFoundException,
 } from '@nestjs/common';
 import { createHash } from 'crypto';
 import {
   normalizeAtsResumeData,
 } from '../../../common/shared/resume-data-normalize';
 import { S3Service } from '../../aws/s3/s3.service';
-import { CandidateProfilesService } from '../../../core/candidate-profiles/candidate-profiles.service';
 import { ResumeEntity } from '../../../core/resumes/entities/resume.entity';
 import { ResumesService } from '../../../core/resumes/resumes.service';
 import { GotenbergPdfService } from './gotenberg-pdf.service';
@@ -36,7 +33,6 @@ export class PdfRendererService {
 
   constructor(
     private readonly resumesService: ResumesService,
-    private readonly candidateProfilesService: CandidateProfilesService,
     private readonly rendererService: TemplateRendererService,
     private readonly gotenbergPdfService: GotenbergPdfService,
     private readonly s3Service: S3Service,
@@ -48,15 +44,7 @@ export class PdfRendererService {
     templateId?: ResumeTemplateId,
   ): Promise<GeneratedResumePdfRenderResult> {
     const resume = await this.resumesService.findOne(resumeId);
-    const profile = await this.candidateProfilesService.getById(resume.candidateId);
 
-    if (!profile) {
-      throw new NotFoundException('Perfil de candidato não encontrado.');
-    }
-
-    if (profile.userId !== userId) {
-      throw new ForbiddenException('Você não tem permissão para gerar o PDF deste currículo.');
-    }
     const templateToRender = this.resolveTemplate(resume, templateId);
     const pdfVersion = this.resolvePdfVersion(resume);
 
@@ -148,15 +136,7 @@ export class PdfRendererService {
     resumeDataOverride?: Record<string, unknown>,
   ): Promise<{ resumeId: string; templateId: ResumeTemplateId; html: string }> {
     const resume = await this.resumesService.findOne(resumeId);
-    const profile = await this.candidateProfilesService.getById(resume.candidateId);
 
-    if (!profile) {
-      throw new NotFoundException('Perfil de candidato não encontrado.');
-    }
-
-    if (profile.userId !== userId) {
-      throw new ForbiddenException('Você não tem permissão para visualizar este currículo.');
-    }
     const templateToRender = this.resolveTemplate(resume, templateId);
 
     const snapshot = resumeDataOverride

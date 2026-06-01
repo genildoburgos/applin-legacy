@@ -23,9 +23,7 @@ Data de referencia deste documento: `2026-04-24`
 - `DynamoDBModule`
 - `AuthModule`
 - `AwsModule`
-- `CandidateProfilesModule`
 - `ResumesModule`
-- `DashboardModule`
 - `RendererModule`
 
 Observacao:
@@ -38,7 +36,6 @@ Observacao:
 |---|---|
 | Auth | `POST /auth/login`, `GET /auth/me`, `POST /auth/logout` |
 | Users | `POST /users`, `GET /users/me/credits`, `PATCH /users/me`, `GET /users` |
-| Candidate Profile | `GET /candidate-profile`, `PATCH /candidate-profile` |
 | Resumes | `POST /resumes`, `GET /resumes`, `GET /resumes/:id`, `PATCH /resumes/:id`, `POST /resumes/generate`, `POST /resumes/generate-from-file`, `POST /resumes/:id/preview-html`, `POST /resumes/:id/pdf`, `GET /resumes/:id/download-url`, `DELETE /resumes/:id` |
 | Billing | `GET /billing/history`, `POST /billing/checkout`, `POST /billing/webhook` |
 | Dashboard | `GET /dashboard` |

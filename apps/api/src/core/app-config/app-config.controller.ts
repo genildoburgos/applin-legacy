@@ -1,6 +1,5 @@
 import { Controller, Get, Req } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Public } from '../auth/public.decorator';
 import { AppConfigResponseDto } from './dto/app-config-response.dto';
 import { AppConfigService } from './app-config.service';
 import type { Request } from 'express';
@@ -10,7 +9,6 @@ import type { Request } from 'express';
 export class AppConfigController {
   constructor(private readonly appConfigService: AppConfigService) { }
 
-  @Public()
   @Get('config')
   @ApiOperation({
     summary: 'Retorna configuracoes publicas remotas para frontend',

@@ -3,7 +3,6 @@ import {
   DynamoDBDocumentClient,
   GetCommand,
   PutCommand,
-  QueryCommand,
   UpdateCommand,
   TransactWriteCommand,
 } from '@aws-sdk/lib-dynamodb';
@@ -87,36 +86,12 @@ interface TransactionRecord {
   mpPaymentId?: string;
 }
 
-export interface BillingHistoryInput {
-  limit?: number;
-  cursor?: string;
-}
-
-export interface BillingHistoryItem {
-  paymentId: string;
-  provider: string;
-  status: string;
-  credits: number;
-  packageId: string | null;
-  packageTitle: string | null;
-  createdAt: number;
-  updatedAt: number;
-}
-
-export interface BillingHistoryResult {
-  items: BillingHistoryItem[];
-  nextCursor: string | null;
-}
-
 @Injectable()
 export class BillingService {
   private static readonly TOP_UP_CREDITS_EXPIRY_DAYS = 30;
   private readonly logger = new Logger(BillingService.name);
   private readonly transactionsTable =
     process.env.TABLE_TRANSACTIONS ?? 'Transactions';
-  private readonly transactionsByUserCreatedAtIndex =
-    process.env.TABLE_TRANSACTIONS_USER_CREATED_AT_INDEX ??
-    'UserIdCreatedAtIndex';
   private readonly mpClient: MercadoPagoConfig;
 
   constructor(
@@ -305,165 +280,6 @@ export class BillingService {
       initPoint: created.init_point,
       preferenceId: created.id,
       orderId,
-    };
-  }
-
-  async createCheckoutPreference(
-    userId: string,
-    packageId: string,
-    returnUrl?: string,
-  ): Promise<{
-    initPoint: string;
-    preferenceId: string;
-    orderId: string;
-  }> {
-    this.trace('CHECKOUT_PREFERENCE_START', { userId, packageId, returnUrl: returnUrl ?? null });
-    const pkg = this.resolvePackage(packageId);
-    
-    const orderId = this.generateOrderId();
-    const preference = new Preference(this.mpClient);
-    const returnUrls = this.resolveCheckoutReturnUrls(orderId, returnUrl);
-    const autoReturn = this.resolveAutoReturn(returnUrls.success);
-    const notificationUrl = this.resolveNotificationUrl();
-    const testPayerEmail = process.env.MERCADO_PAGO_TEST_PAYER_EMAIL?.trim();
-    const preferenceBody = {
-      external_reference: orderId,
-      auto_return: autoReturn,
-      back_urls: {
-        success: returnUrls.success,
-        failure: returnUrls.failure,
-        pending: returnUrls.pending,
-      },
-      notification_url: notificationUrl,
-      payer: testPayerEmail
-        ? {
-            email: testPayerEmail,
-          }
-        : undefined,
-      metadata: {
-        packageId,
-        credits: pkg.credits,
-      },
-      items: [
-        {
-          id: packageId,
-          title: pkg.title,
-          unit_price: pkg.price,
-          quantity: 1,
-        },
-      ],
-    };
-
-    // Pre-create the transaction record as PENDING
-    await this.tryCreateTransactionRecord({
-      paymentId: orderId,
-      userId,
-      credits: pkg.credits,
-      packageId,
-      packageTitle: pkg.title,
-      status: 'PENDING',
-    });
-
-    this.logger.log(
-      JSON.stringify({
-        event: 'MERCADO_PAGO_PREFERENCE_BODY_DEBUG',
-        preferenceBody,
-      }),
-    );
-
-    let created: Awaited<ReturnType<typeof preference.create>>;
-    try {
-      created = await preference.create({
-        body: preferenceBody,
-      });
-      this.logger.log(
-        JSON.stringify({
-          event: 'MERCADO_PAGO_PREFERENCE_CREATED_DEBUG',
-          preferenceId: created.id,
-          initPoint: created.init_point,
-          sandboxInitPoint: created.sandbox_init_point,
-        }),
-      );
-      this.trace('CHECKOUT_PREFERENCE_CREATED', {
-        userId,
-        packageId,
-        preferenceId: created.id,
-      });
-    } catch (err: any) {
-      const message = err?.message || String(err);
-      this.logger.error(
-        JSON.stringify({
-          event: 'MERCADO_PAGO_PREFERENCE_ERROR',
-          message,
-          details: this.serializeUnknownError(err),
-        }),
-      );
-      this.trace('CHECKOUT_PREFERENCE_FAILED', {
-        userId,
-        packageId,
-        reason: this.serializeUnknownError(err),
-      });
-      throw new InternalServerErrorException(
-        'Failed to create checkout preference',
-      );
-    }
-
-    const initPoint = created.init_point;
-    const preferenceId = created.id;
-
-    if (!initPoint || !preferenceId) {
-      this.trace('CHECKOUT_PREFERENCE_INVALID_PROVIDER_RESPONSE', {
-        userId,
-        packageId,
-        hasInitPoint: Boolean(initPoint),
-        hasPreferenceId: Boolean(preferenceId),
-      });
-      throw new InternalServerErrorException(
-        'Failed to create Mercado Pago checkout preference',
-      );
-    }
-
-    this.trace('CHECKOUT_PREFERENCE_SUCCESS', {
-      userId,
-      packageId,
-      preferenceId,
-    });
-
-    return {
-      initPoint,
-      preferenceId,
-      orderId,
-    };
-  }
-
-  async getHistory(
-    userId: string,
-    input?: BillingHistoryInput,
-  ): Promise<BillingHistoryResult> {
-    this.trace('BILLING_HISTORY_START', {
-      userId,
-      limit: input?.limit ?? null,
-      cursor: input?.cursor ?? null,
-    });
-    const safeLimit = Math.min(Math.max(input?.limit ?? 20, 1), 50);
-    const startKey = this.decodeHistoryCursor(input?.cursor);
-    const result = await this.dynamoClient.send(
-      new QueryCommand({
-        TableName: this.transactionsTable,
-        IndexName: this.transactionsByUserCreatedAtIndex,
-        KeyConditionExpression: 'userId = :userId',
-        ExpressionAttributeValues: {
-          ':userId': userId,
-        },
-        ScanIndexForward: false,
-        Limit: safeLimit,
-        ExclusiveStartKey: startKey,
-      }),
-    );
-    const items = (result.Items ?? []) as TransactionRecord[];
-    return {
-      items: items.map((item) => this.toHistoryItem(item)),
-      nextCursor: this.encodeHistoryCursor(result.LastEvaluatedKey),
     };
   }
 
@@ -1409,54 +1225,6 @@ export class BillingService {
     } catch {
       return undefined;
     }
-  }
-
-  private encodeHistoryCursor(
-    lastEvaluatedKey: Record<string, unknown> | undefined,
-  ): string | null {
-    if (!lastEvaluatedKey) {
-      return null;
-    }
-    return Buffer.from(JSON.stringify(lastEvaluatedKey), 'utf8').toString(
-      'base64url',
-    );
-  }
-
-  private decodeHistoryCursor(
-    cursor: string | undefined,
-  ): Record<string, unknown> | undefined {
-    if (!cursor || cursor.trim().length === 0) {
-      return undefined;
-    }
-    try {
-      const decoded = Buffer.from(cursor, 'base64url').toString('utf8');
-      const parsed = JSON.parse(decoded);
-      if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
-        return parsed as Record<string, unknown>;
-      }
-      return undefined;
-    } catch {
-      return undefined;
-    }
-  }
-
-  private toHistoryItem(record: TransactionRecord): BillingHistoryItem {
-    return {
-      paymentId: record.paymentId,
-      provider: typeof record.provider === 'string' ? record.provider : 'mercado_pago',
-      status: typeof record.status === 'string' ? record.status : 'PROCESSING',
-      credits: typeof record.credits === 'number' ? record.credits : 0,
-      packageId:
-        typeof record.packageId === 'string' && record.packageId.length > 0
-          ? record.packageId
-          : null,
-      packageTitle:
-        typeof record.packageTitle === 'string' && record.packageTitle.length > 0
-          ? record.packageTitle
-          : null,
-      createdAt: typeof record.createdAt === 'number' ? record.createdAt : 0,
-      updatedAt: typeof record.updatedAt === 'number' ? record.updatedAt : 0,
-    };
   }
 
   private trace(event: string, data: Record<string, unknown>): void {

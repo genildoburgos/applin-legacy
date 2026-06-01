@@ -4,6 +4,7 @@ import { S3Service } from '../s3.service';
 import { ConfigService } from '@nestjs/config';
 import { S3Client, PutObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { InternalServerErrorException } from '@nestjs/common';
+import { Readable } from 'stream';
 
 const mockSend = jest.fn();
 jest.mock('@aws-sdk/client-s3', () => {
@@ -30,8 +31,8 @@ describe('S3Service', () => {
 
   beforeEach(async () => {
     mockSend.mockClear();
-    (PutObjectCommand as jest.Mock).mockClear();
-    (DeleteObjectCommand as jest.Mock).mockClear();
+    (PutObjectCommand as unknown as jest.Mock).mockClear();
+    (DeleteObjectCommand as unknown as jest.Mock).mockClear();
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -61,10 +62,10 @@ describe('S3Service', () => {
       mimetype: 'image/jpeg',
       size: 12345,
       buffer: Buffer.from('mock file content'),
-      stream: null,
-      destination: null,
-      filename: null,
-      path: null,
+      stream: Readable.from([]),
+      destination: '',
+      filename: '',
+      path: '',
     };
     const pathPrefix = 'images/user-123';
 

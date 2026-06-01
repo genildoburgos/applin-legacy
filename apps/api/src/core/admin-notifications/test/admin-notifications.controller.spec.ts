@@ -1,8 +1,5 @@
 import { GUARDS_METADATA } from '@nestjs/common/constants';
-import { RolesGuard } from '../../auth/guard/roles.guard';
-import { AuthGuard } from '../../auth/guard/auth.guard';
-import { ROLES_KEY } from '../../auth/roles.decorator';
-import { UserRole } from '../../users/entities/user-role.enum';
+import { AdminAuthGuard } from '../../auth/guard/admin-auth.guard';
 import { AdminNotificationsController } from '../admin-notifications.controller';
 import { AdminNotificationsService } from '../admin-notifications.service';
 
@@ -52,13 +49,8 @@ describe('AdminNotificationsController', () => {
     });
   });
 
-  it('enforces admin role metadata in controller', () => {
-    const roles = Reflect.getMetadata(ROLES_KEY, AdminNotificationsController);
-    expect(roles).toEqual([UserRole.ADMIN]);
-  });
-
-  it('applies auth and role guards in controller', () => {
+  it('applies admin auth guard in controller', () => {
     const guards = Reflect.getMetadata(GUARDS_METADATA, AdminNotificationsController);
-    expect(guards).toEqual([AuthGuard, RolesGuard]);
+    expect(guards).toEqual([AdminAuthGuard]);
   });
 });
