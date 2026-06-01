@@ -18,12 +18,18 @@ export const billingService = {
     resumeId: string,
     publicEditToken?: string,
     returnUrl?: string,
+    utmSource?: string,
+    utmMedium?: string,
+    utmCampaign?: string,
   ): Promise<CheckoutResponse> => {
     const { data } = await api.post<CheckoutResponse>('/billing/public-checkout', {
       email,
       resumeId,
       publicEditToken,
       returnUrl,
+      utmSource,
+      utmMedium,
+      utmCampaign,
     });
     return data;
   },

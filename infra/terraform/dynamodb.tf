@@ -82,3 +82,39 @@ resource "aws_dynamodb_table" "transactions" {
     enabled = true
   }
 }
+
+resource "aws_dynamodb_table" "candidate_profiles" {
+  name         = var.table_candidate_profiles
+  hash_key     = "id"
+  billing_mode = "PAY_PER_REQUEST"
+
+  attribute {
+    name = "id"
+    type = "S"
+  }
+
+  attribute {
+    name = "userId"
+    type = "S"
+  }
+
+  attribute {
+    name = "createdAt"
+    type = "N"
+  }
+
+  global_secondary_index {
+    name            = "UserIndex"
+    hash_key        = "userId"
+    range_key       = "createdAt"
+    projection_type = "ALL"
+  }
+
+  point_in_time_recovery {
+    enabled = var.enable_dynamodb_pitr
+  }
+
+  server_side_encryption {
+    enabled = true
+  }
+}

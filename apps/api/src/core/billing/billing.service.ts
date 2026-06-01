@@ -5,6 +5,7 @@ import {
   PutCommand,
   UpdateCommand,
   TransactWriteCommand,
+  ScanCommand,
 } from '@aws-sdk/lib-dynamodb';
 import {
   BadRequestException,
@@ -70,7 +71,7 @@ interface CheckoutReturnUrls {
   pending: string;
 }
 
-interface TransactionRecord {
+export interface TransactionRecord {
   paymentId: string;
   provider?: string;
   userId?: string;
@@ -84,6 +85,10 @@ interface TransactionRecord {
   isMicroSaas?: boolean;
   email?: string;
   mpPaymentId?: string;
+  amount?: number;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
 }
 
 @Injectable()
@@ -114,7 +119,7 @@ export class BillingService {
     this.mpClient = new MercadoPagoConfig({ accessToken });
   }
 
-  private getMicroSaasPrice(): number {
+  public getMicroSaasPrice(): number {
     const rawPrice = process.env.BILLING_MICRO_SAAS_PRICE;
     if (rawPrice) {
       const parsed = parseFloat(rawPrice);
@@ -142,6 +147,9 @@ export class BillingService {
     resumeId: string,
     publicEditToken: string,
     returnUrl?: string,
+    utmSource?: string,
+    utmMedium?: string,
+    utmCampaign?: string,
   ): Promise<{
     initPoint: string;
     preferenceId: string;
@@ -207,6 +215,10 @@ export class BillingService {
       resumeId,
       isMicroSaas: true,
       email: ownerEmail,
+      amount: this.getMicroSaasPrice(),
+      utmSource,
+      utmMedium,
+      utmCampaign,
     });
 
     let created: Awaited<ReturnType<typeof preference.create>>;
@@ -672,6 +684,7 @@ export class BillingService {
           packageTitle: 'Micro SaaS Resume',
           requestId: payload.requestId,
           status: 'PROCESSING',
+          amount: this.getMicroSaasPrice(),
         });
 
         if (!inserted) {
@@ -709,6 +722,13 @@ export class BillingService {
           return { received: true, credited: false };
         }
 
+        let price: number | undefined = undefined;
+        if (packageId) {
+          try {
+            price = this.resolvePackage(packageId).price;
+          } catch {}
+        }
+
         const inserted = await this.tryCreateTransactionRecord({
           paymentId,
           userId,
@@ -717,6 +737,7 @@ export class BillingService {
           packageTitle: this.resolvePackageTitleSafe(packageId),
           requestId: payload.requestId,
           status: 'PROCESSING',
+          amount: price,
         });
 
         if (!inserted) {
@@ -914,7 +935,7 @@ export class BillingService {
     return { received: true, credited: true };
   }
 
-  private resolvePackage(packageId: string): BillingPackageConfig {
+  public resolvePackage(packageId: string): BillingPackageConfig {
     const raw = process.env.BILLING_PACKAGES_JSON;
     if (!raw) {
       throw new InternalServerErrorException(
@@ -1012,6 +1033,10 @@ export class BillingService {
     resumeId?: string;
     isMicroSaas?: boolean;
     email?: string;
+    amount?: number;
+    utmSource?: string;
+    utmMedium?: string;
+    utmCampaign?: string;
   }): Promise<boolean> {
     try {
       await this.dynamoClient.send(
@@ -1029,6 +1054,10 @@ export class BillingService {
             resumeId: input.resumeId ?? null,
             isMicroSaas: input.isMicroSaas ?? false,
             email: input.email ?? null,
+            amount: input.amount ?? null,
+            utmSource: input.utmSource ?? null,
+            utmMedium: input.utmMedium ?? null,
+            utmCampaign: input.utmCampaign ?? null,
             createdAt: Date.now(),
             updatedAt: Date.now(),
           },
@@ -1365,5 +1394,34 @@ export class BillingService {
     const expiry = new Date(startingPoint);
     expiry.setDate(expiry.getDate() + BillingService.TOP_UP_CREDITS_EXPIRY_DAYS);
     return expiry;
+  }
+
+  async listTransactionsPaginated(
+    limit: number,
+    cursor?: string,
+  ): Promise<{ items: TransactionRecord[]; lastEvaluatedKey?: Record<string, any> }> {
+    let exclusiveStartKey: Record<string, any> | undefined = undefined;
+    if (cursor) {
+      try {
+        exclusiveStartKey = JSON.parse(
+          Buffer.from(cursor, 'base64').toString('utf8'),
+        );
+      } catch (e) {
+        this.logger.warn(`Failed to parse transactions pagination cursor: ${cursor}`, e);
+      }
+    }
+
+    const result = await this.dynamoClient.send(
+      new ScanCommand({
+        TableName: this.transactionsTable,
+        Limit: limit,
+        ExclusiveStartKey: exclusiveStartKey,
+      }),
+    );
+
+    return {
+      items: (result.Items as TransactionRecord[]) || [],
+      lastEvaluatedKey: result.LastEvaluatedKey,
+    };
   }
 }

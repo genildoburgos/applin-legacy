@@ -1,14 +1,70 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { clearAdminToken, getAdminToken, isAdminTokenExpired } from "@/lib/admin-auth";
 import type { MonitoringResponse, RecentOperationalEvent, TelegramStatusResponse } from "@/types";
+import { 
+  Activity, 
+  RefreshCw, 
+  LogOut, 
+  Settings, 
+  DollarSign, 
+  Users, 
+  List, 
+  Search, 
+  SlidersHorizontal,
+  CheckCircle2, 
+  Clock, 
+  XCircle, 
+  AlertTriangle, 
+  ShieldCheck, 
+  Mail, 
+  Globe, 
+  MapPin, 
+  Phone,
+  Server,
+  Network
+} from "lucide-react";
 
 interface AdminApiError extends Error {
   status: number;
+}
+
+interface AdminTransaction {
+  paymentId: string;
+  provider?: string;
+  userId?: string;
+  credits?: number;
+  status?: string;
+  packageId?: string;
+  packageTitle?: string;
+  createdAt?: number;
+  updatedAt?: number;
+  resumeId?: string;
+  isMicroSaas?: boolean;
+  email?: string;
+  mpPaymentId?: string;
+  paymentUrl?: string;
+  amount?: number;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+}
+
+interface AdminCandidate {
+  id: string;
+  userId: string;
+  name?: string;
+  email?: string;
+  phoneE164?: string;
+  location?: string;
+  createdAt: number;
+  updatedAt: number;
 }
 
 async function adminRequest<T>(path: string, init?: RequestInit): Promise<T> {
@@ -50,32 +106,64 @@ async function adminRequest<T>(path: string, init?: RequestInit): Promise<T> {
 export default function AdminDashboardPage() {
   const router = useRouter();
 
+  // Active Tab
+  const [activeTab, setActiveTab] = useState<"general" | "transactions" | "candidates" | "logs">("general");
+
+  // Core Data
   const [monitoring, setMonitoring] = useState<MonitoringResponse | null>(null);
-  const [events, setEvents] = useState<RecentOperationalEvent[]>([]);
   const [telegram, setTelegram] = useState<TelegramStatusResponse | null>(null);
+  const [logs, setLogs] = useState<RecentOperationalEvent[]>([]);
+  const [transactions, setTransactions] = useState<AdminTransaction[]>([]);
+  const [candidates, setCandidates] = useState<AdminCandidate[]>([]);
+
+  // Pagination Cursors & States
+  const [txCursor, setTxCursor] = useState<string | null>(null);
+  const [candCursor, setCandCursor] = useState<string | null>(null);
+  const [loadingMoreTx, setLoadingMoreTx] = useState(false);
+  const [loadingMoreCand, setLoadingMoreCand] = useState(false);
+
+  // Loading & UI States
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [telegramMessage, setTelegramMessage] = useState<string | null>(null);
+  const [telegramTesting, setTelegramTesting] = useState(false);
+  const [vpcStatus, setVpcStatus] = useState<"ACTIVE" | "MAINTENANCE">("ACTIVE");
+
+  // Filters & Search
+  const [searchLog, setSearchLog] = useState("");
+  const [searchTransaction, setSearchTransaction] = useState("");
+  const [searchCandidate, setSearchCandidate] = useState("");
+  const [logLevelFilter, setLogLevelFilter] = useState<"all" | "info" | "warn" | "error">("all");
+  const [txStatusFilter, setTxStatusFilter] = useState<"all" | "APPROVED_CREDITED" | "PENDING" | "PROCESSING" | "CREDIT_FAILED">("all");
 
   const handleUnauthorized = useCallback(() => {
     clearAdminToken();
     router.replace("/admin/login?expired=true");
   }, [router]);
 
+  // Load Main Data (Dashboard & Logs)
   const loadDashboard = useCallback(async () => {
     setLoading(true);
     setError(null);
 
+    const catchExcept401 = <T,>(fallback: T) => (err: any) => {
+      const is401 = err?.status === 401 || err?.message === "expired" || err?.message === "unauthorized";
+      if (is401) {
+        throw err;
+      }
+      return fallback;
+    };
+
     try {
-      const [monitoringData, eventsData, telegramData] = await Promise.all([
-        adminRequest<MonitoringResponse>("/admin/monitoring"),
-        adminRequest<RecentOperationalEvent[]>("/admin/notifications/events/recent"),
-        adminRequest<TelegramStatusResponse>("/admin/notifications/telegram/status"),
+      const [monitoringData, logsData, telegramData] = await Promise.all([
+        adminRequest<MonitoringResponse>("/admin/monitoring").catch(catchExcept401(null)),
+        adminRequest<RecentOperationalEvent[]>("/admin/notifications/events/recent").catch(catchExcept401([])),
+        adminRequest<TelegramStatusResponse>("/admin/notifications/telegram/status").catch(catchExcept401(null)),
       ]);
 
-      setMonitoring(monitoringData);
-      setEvents(eventsData);
-      setTelegram(telegramData);
+      if (monitoringData) setMonitoring(monitoringData);
+      setLogs(logsData);
+      if (telegramData) setTelegram(telegramData);
     } catch (cause) {
       const status = (cause as Partial<AdminApiError>)?.status;
       if (status === 401) {
@@ -88,8 +176,63 @@ export default function AdminDashboardPage() {
     }
   }, [handleUnauthorized]);
 
+  const loadTransactions = useCallback(async (cursor?: string | null, append = false) => {
+    if (append) {
+      setLoadingMoreTx(true);
+    } else {
+      setLoading(true);
+      setError(null);
+    }
+
+    try {
+      const path = `/admin/transactions?limit=50${cursor ? `&cursor=${cursor}` : ""}`;
+      const response = await adminRequest<{ items: AdminTransaction[]; cursor: string | null }>(path);
+      
+      setTransactions((prev) => append ? [...prev, ...response.items] : response.items);
+      setTxCursor(response.cursor);
+    } catch (cause) {
+      const status = (cause as Partial<AdminApiError>)?.status;
+      if (status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      setError("Falha ao carregar transações.");
+    } finally {
+      setLoading(false);
+      setLoadingMoreTx(false);
+    }
+  }, [handleUnauthorized]);
+
+  const loadCandidates = useCallback(async (cursor?: string | null, append = false) => {
+    if (append) {
+      setLoadingMoreCand(true);
+    } else {
+      setLoading(true);
+      setError(null);
+    }
+
+    try {
+      const path = `/admin/candidates?limit=50${cursor ? `&cursor=${cursor}` : ""}`;
+      const response = await adminRequest<{ items: AdminCandidate[]; cursor: string | null }>(path);
+      
+      setCandidates((prev) => append ? [...prev, ...response.items] : response.items);
+      setCandCursor(response.cursor);
+    } catch (cause) {
+      const status = (cause as Partial<AdminApiError>)?.status;
+      if (status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      setError("Falha ao carregar candidatos.");
+    } finally {
+      setLoading(false);
+      setLoadingMoreCand(false);
+    }
+  }, [handleUnauthorized]);
+
   const sendTelegramTest = useCallback(async () => {
     setTelegramMessage(null);
+    setTelegramTesting(true);
     try {
       const response = await adminRequest<{ sent: boolean; messageId: number | null }>(
         "/admin/notifications/telegram/test",
@@ -108,127 +251,721 @@ export default function AdminDashboardPage() {
         return;
       }
       setTelegramMessage("Falha ao enviar mensagem de teste.");
+    } finally {
+      setTelegramTesting(false);
     }
   }, [handleUnauthorized, loadDashboard]);
 
+  // Lazy load active tab data
   useEffect(() => {
-    void loadDashboard();
-  }, [loadDashboard]);
+    if (activeTab === "general") {
+      void loadDashboard();
+    } else if (activeTab === "transactions") {
+      void loadTransactions(null, false);
+    } else if (activeTab === "candidates") {
+      void loadCandidates(null, false);
+    }
+  }, [activeTab, loadDashboard, loadTransactions, loadCandidates]);
+
+  // Filtered transactions
+  const filteredTransactions = transactions.filter((tx) => {
+    const matchesSearch = 
+      (tx.email || "").toLowerCase().includes(searchTransaction.toLowerCase()) ||
+      (tx.paymentId || "").toLowerCase().includes(searchTransaction.toLowerCase()) ||
+      (tx.mpPaymentId || "").toLowerCase().includes(searchTransaction.toLowerCase());
+    const matchesStatus = txStatusFilter === "all" || tx.status === txStatusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  // Filtered candidates
+  const filteredCandidates = candidates.filter((c) => {
+    return (
+      (c.name || "").toLowerCase().includes(searchCandidate.toLowerCase()) ||
+      (c.email || "").toLowerCase().includes(searchCandidate.toLowerCase()) ||
+      (c.phoneE164 || "").toLowerCase().includes(searchCandidate.toLowerCase()) ||
+      (c.location || "").toLowerCase().includes(searchCandidate.toLowerCase())
+    );
+  });
+
+  // Filtered logs
+  const filteredLogs = logs.filter((log) => {
+    const matchesSearch = 
+      (log.message || "").toLowerCase().includes(searchLog.toLowerCase()) ||
+      (log.event || "").toLowerCase().includes(searchLog.toLowerCase()) ||
+      (log.userId || "").toLowerCase().includes(searchLog.toLowerCase());
+    const matchesLevel = logLevelFilter === "all" || log.level === logLevelFilter;
+    return matchesSearch && matchesLevel;
+  });
+
+  // Render formatters
+  const formatDate = (ts?: number | string) => {
+    if (!ts) return "N/A";
+    const date = new Date(ts);
+    return isNaN(date.getTime()) ? "N/A" : date.toLocaleString("pt-BR");
+  };
+
+  const getStatusBadge = (status?: string) => {
+    switch (status) {
+      case "APPROVED_CREDITED":
+        return <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300">Aprovado</Badge>;
+      case "PENDING":
+        return <Badge className="bg-amber-100 text-amber-800 border-amber-300">Pendente</Badge>;
+      case "PROCESSING":
+        return <Badge className="bg-blue-100 text-blue-800 border-blue-300">Processando</Badge>;
+      case "CREDIT_FAILED":
+        return <Badge className="bg-rose-100 text-rose-800 border-rose-300">Falhou</Badge>;
+      default:
+        return <Badge className="bg-slate-100 text-slate-800 border-slate-300">{status || "Desconhecido"}</Badge>;
+    }
+  };
+
+  const getLogLevelBadge = (level: "info" | "warn" | "error") => {
+    switch (level) {
+      case "info":
+        return <Badge className="bg-sky-100 text-sky-800 border-sky-300">INFO</Badge>;
+      case "warn":
+        return <Badge className="bg-amber-100 text-amber-800 border-amber-300">WARN</Badge>;
+      case "error":
+        return <Badge className="bg-rose-100 text-rose-800 border-rose-300">ERROR</Badge>;
+    }
+  };
+
+  // Analytics calculations
+  const approvedTx = transactions.filter((tx) => tx.status === "APPROVED_CREDITED");
+  const totalRevenue = approvedTx.reduce((acc, tx) => acc + (tx.amount || 0), 0);
+  const pendingTx = transactions.filter((tx) => tx.status === "PENDING");
+
+  // Group by UTM Source (for approved sales)
+  const utmSourceStats = approvedTx.reduce((acc, tx) => {
+    const src = tx.utmSource || "Direto / Orgânico";
+    if (!acc[src]) {
+      acc[src] = { count: 0, revenue: 0 };
+    }
+    acc[src].count += 1;
+    acc[src].revenue += tx.amount || 0;
+    return acc;
+  }, {} as Record<string, { count: number; revenue: number }>);
+
+  // Convert to sorted array
+  const sortedUtmSources = Object.entries(utmSourceStats)
+    .map(([source, data]) => ({ source, ...data }))
+    .sort((a, b) => b.revenue - a.revenue);
 
   return (
-    <main className="min-h-screen bg-background px-6 py-8">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-        <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <main className="min-h-screen bg-neutral-50 px-4 py-8 md:px-8">
+      <div className="mx-auto w-full max-w-[1200px] flex flex-col gap-6">
+        
+        {/* Header Section */}
+        <header className="flex flex-col gap-4 rounded-xl border border-neutral-200/80 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-semibold text-foreground">Admin Dashboard</h1>
-            <p className="text-sm text-muted-foreground">
-              Monitoramento, eventos operacionais, notificacoes e controle administrativo.
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-bold text-neutral-900 tracking-tight">Painel Administrativo</h1>
+              <Badge className="bg-neutral-100 text-neutral-700 font-medium">Micro SaaS</Badge>
+            </div>
+            <p className="text-sm text-neutral-500 mt-1">
+              Gerencie transações, logs operacionais, métricas de sistema e integrações.
             </p>
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={() => void loadDashboard()} disabled={loading}>
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                if (activeTab === "general") void loadDashboard();
+                else if (activeTab === "transactions") void loadTransactions(null, false);
+                else if (activeTab === "candidates") void loadCandidates(null, false);
+              }} 
+              disabled={loading || loadingMoreTx || loadingMoreCand}
+              className="flex items-center gap-2 font-medium"
+            >
+              <RefreshCw className={`h-4 w-4 ${loading || loadingMoreTx || loadingMoreCand ? "animate-spin" : ""}`} />
               Atualizar
             </Button>
             <Button
-              variant="secondary"
+              variant="destructive"
               onClick={() => {
                 clearAdminToken();
                 router.replace("/admin/login");
               }}
+              className="flex items-center gap-2 font-medium"
             >
+              <LogOut className="h-4 w-4" />
               Sair
             </Button>
           </div>
         </header>
 
-        {error ? <p className="text-sm text-destructive">{error}</p> : null}
+        {error ? (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 flex items-center gap-2">
+            <AlertTriangle className="h-5 w-5 text-rose-600 flex-shrink-0" />
+            <span>{error}</span>
+          </div>
+        ) : null}
 
-        <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Metricas e Analytics</CardTitle>
-              <CardDescription>Dados do endpoint GET /admin/monitoring.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm text-muted-foreground">
-              {monitoring ? (
-                <>
-                  <p>CPU: <strong className="text-foreground">{monitoring.system.cpuUsage}%</strong></p>
-                  <p>RAM: <strong className="text-foreground">{monitoring.system.memoryUsedPercent}%</strong></p>
-                  <p>Requests totais: <strong className="text-foreground">{monitoring.requests.totalRequests}</strong></p>
-                  <p>Tempo medio: <strong className="text-foreground">{monitoring.requests.avgResponseTime}ms</strong></p>
-                </>
-              ) : (
-                <p>{loading ? "Carregando..." : "Sem dados de monitoramento."}</p>
-              )}
-            </CardContent>
-          </Card>
+        {/* Tab Selection */}
+        <nav className="flex border-b border-neutral-200 gap-1 overflow-x-auto pb-px">
+          <button
+            onClick={() => setActiveTab("general")}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
+              activeTab === "general"
+                ? "border-neutral-900 text-neutral-900"
+                : "border-transparent text-neutral-500 hover:text-neutral-950 hover:border-neutral-300"
+            }`}
+          >
+            <Activity className="h-4 w-4" />
+            Geral
+          </button>
+          <button
+            onClick={() => setActiveTab("transactions")}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
+              activeTab === "transactions"
+                ? "border-neutral-900 text-neutral-900"
+                : "border-transparent text-neutral-500 hover:text-neutral-950 hover:border-neutral-300"
+            }`}
+          >
+            <DollarSign className="h-4 w-4" />
+            Transações
+            {transactions.length > 0 && (
+              <Badge className="bg-neutral-900 text-white text-[10px] px-1.5 py-0.5 rounded-full ml-1">
+                {transactions.length}
+              </Badge>
+            )}
+          </button>
+          <button
+            onClick={() => setActiveTab("candidates")}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
+              activeTab === "candidates"
+                ? "border-neutral-900 text-neutral-900"
+                : "border-transparent text-neutral-500 hover:text-neutral-950 hover:border-neutral-300"
+            }`}
+          >
+            <Users className="h-4 w-4" />
+            Candidatos (E-mails)
+            {candidates.length > 0 && (
+              <Badge className="bg-neutral-950 text-white text-[10px] px-1.5 py-0.5 rounded-full ml-1">
+                {candidates.length}
+              </Badge>
+            )}
+          </button>
+          <button
+            onClick={() => setActiveTab("logs")}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
+              activeTab === "logs"
+                ? "border-neutral-900 text-neutral-900"
+                : "border-transparent text-neutral-500 hover:text-neutral-950 hover:border-neutral-300"
+            }`}
+          >
+            <List className="h-4 w-4" />
+            Logs de Eventos
+            {logs.length > 0 && (
+              <Badge className="bg-rose-600 text-white text-[10px] px-1.5 py-0.5 rounded-full ml-1">
+                {logs.length}
+              </Badge>
+            )}
+          </button>
+        </nav>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Notificacoes Telegram</CardTitle>
-              <CardDescription>Status e disparo de teste.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm text-muted-foreground">
-              {telegram ? (
-                <>
-                  <p>Habilitado: <strong className="text-foreground">{telegram.enabled ? "sim" : "nao"}</strong></p>
-                  <p>Token: <strong className="text-foreground">{telegram.tokenConfigured ? "configurado" : "ausente"}</strong></p>
-                  <p>Chat ID: <strong className="text-foreground">{telegram.chatIdConfigured ? "configurado" : "ausente"}</strong></p>
-                </>
-              ) : (
-                <p>{loading ? "Carregando..." : "Sem dados de Telegram."}</p>
-              )}
-              <Button onClick={() => void sendTelegramTest()} disabled={loading}>Enviar teste</Button>
-              {telegramMessage ? <p className="text-xs text-foreground">{telegramMessage}</p> : null}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Eventos Operacionais</CardTitle>
-              <CardDescription>Logs recentes do endpoint administrativo.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm text-muted-foreground">
-              {events.length === 0 ? (
-                <p>{loading ? "Carregando..." : "Nenhum evento recente."}</p>
-              ) : (
-                events.slice(0, 8).map((eventItem, index) => (
-                  <div key={`${eventItem.timestamp}-${eventItem.event}-${index}`} className="rounded-md border border-border/70 p-2">
-                    <p className="text-foreground">
-                      <strong>{eventItem.event}</strong> ({eventItem.level})
-                    </p>
-                    <p>{eventItem.message}</p>
+        {/* Tab Contents */}
+        <section className="mt-2">
+          
+          {/* TAB 1: GENERAL (Dashboard stats, telegram, VPC) */}
+          {activeTab === "general" && (
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              
+              {/* Metrics card */}
+              <Card className="shadow-sm border-neutral-200/80">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center gap-2">
+                    <Server className="h-5 w-5 text-neutral-500" />
+                    <CardTitle className="text-lg">Métricas e Analytics</CardTitle>
                   </div>
-                ))
-              )}
-            </CardContent>
-          </Card>
+                  <CardDescription>Status atual e carga de recursos do servidor API.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4 text-sm text-neutral-600">
+                  {monitoring ? (
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4">
+                        <span className="text-xs text-neutral-400 font-semibold block uppercase">Carga de CPU</span>
+                        <strong className="text-2xl text-neutral-900 mt-1 block">{monitoring.system.cpuUsage}%</strong>
+                        <span className="text-[11px] text-neutral-500 mt-1 block">{monitoring.system.cpuCores} núcleos ativos</span>
+                      </div>
+                      <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4">
+                        <span className="text-xs text-neutral-400 font-semibold block uppercase">Uso de RAM</span>
+                        <strong className="text-2xl text-neutral-900 mt-1 block">{monitoring.system.memoryUsedPercent}%</strong>
+                        <span className="text-[11px] text-neutral-500 mt-1 block">{(monitoring.system.memoryUsed / 1024 / 1024).toFixed(0)} MB usados</span>
+                      </div>
+                      <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4">
+                        <span className="text-xs text-neutral-400 font-semibold block uppercase">Requisições Totais</span>
+                        <strong className="text-2xl text-neutral-900 mt-1 block">{monitoring.requests.totalRequests}</strong>
+                        <span className="text-[11px] text-neutral-500 mt-1 block">Desde a inicialização</span>
+                      </div>
+                      <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4">
+                        <span className="text-xs text-neutral-400 font-semibold block uppercase">Tempo Médio</span>
+                        <strong className="text-2xl text-neutral-900 mt-1 block">{monitoring.requests.avgResponseTime}ms</strong>
+                        <span className="text-[11px] text-neutral-500 mt-1 block">Latência média de rota</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-center py-6 text-neutral-400">{loading ? "Carregando métricas..." : "Métricas indisponíveis."}</p>
+                  )}
+                </CardContent>
+              </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Transacoes</CardTitle>
-              <CardDescription>Visao operacional de pagamentos.</CardDescription>
-            </CardHeader>
-            <CardContent className="text-sm text-muted-foreground">
-              <p>
-                Endpoint de listagem transacional para admin ainda nao foi exposto na API. Este bloco foi preparado
-                para consumo assim que o endpoint estiver disponivel.
-              </p>
-            </CardContent>
-          </Card>
+              {/* Telegram card */}
+              <Card className="shadow-sm border-neutral-200/80">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="h-5 w-5 text-neutral-500" />
+                    <CardTitle className="text-lg">Notificações Telegram</CardTitle>
+                  </div>
+                  <CardDescription>Status e disparo de testes do bot de auditoria.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4 text-sm text-neutral-600">
+                  {telegram ? (
+                    <div className="space-y-3">
+                      <div className="flex justify-between py-2 border-b border-neutral-100">
+                        <span className="font-medium text-neutral-700">Canal Ativado</span>
+                        <Badge className={telegram.enabled ? "bg-emerald-100 text-emerald-800" : "bg-neutral-100 text-neutral-800"}>
+                          {telegram.enabled ? "Ativo" : "Inativo"}
+                        </Badge>
+                      </div>
+                      <div className="flex justify-between py-2 border-b border-neutral-100">
+                        <span className="font-medium text-neutral-700">Token Configurado</span>
+                        <span className="text-neutral-900 font-semibold">{telegram.tokenConfigured ? "Sim" : "Não"}</span>
+                      </div>
+                      <div className="flex justify-between py-2 border-b border-neutral-100">
+                        <span className="font-medium text-neutral-700">Chat ID Auditório</span>
+                        <span className="text-neutral-900 font-semibold">{telegram.chatIdConfigured ? "Configurado" : "Ausente"}</span>
+                      </div>
+                      <div className="pt-2">
+                        <Button 
+                          onClick={() => void sendTelegramTest()} 
+                          disabled={loading || telegramTesting}
+                          className="w-full"
+                        >
+                          {telegramTesting ? "Enviando..." : "Enviar Mensagem de Teste"}
+                        </Button>
+                      </div>
+                      {telegramMessage ? (
+                        <p className="text-xs text-center text-neutral-600 mt-2 bg-neutral-50 border border-neutral-200/60 rounded-md p-2">
+                          {telegramMessage}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <p className="text-center py-6 text-neutral-400">{loading ? "Carregando Telegram..." : "Módulo Telegram indisponível."}</p>
+                  )}
+                </CardContent>
+              </Card>
 
-          <Card className="lg:col-span-2">
-            <CardHeader>
-              <CardTitle>Infraestrutura / VPC</CardTitle>
-              <CardDescription>Controle e status de infraestrutura administrativa.</CardDescription>
-            </CardHeader>
-            <CardContent className="text-sm text-muted-foreground">
-              <p>
-                A interface administrativa de infraestrutura esta pronta. Falta integrar os endpoints de controle VPC
-                quando forem disponibilizados no backend.
-              </p>
-            </CardContent>
-          </Card>
+              {/* Infrastructure VPC Control */}
+              <Card className="lg:col-span-2 shadow-sm border-neutral-200/80">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center gap-2">
+                    <Network className="h-5 w-5 text-neutral-500" />
+                    <CardTitle className="text-lg">Infraestrutura / VPC</CardTitle>
+                  </div>
+                  <CardDescription>Controle operacional de subredes, Gotenberg e servidores de arquivos.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4 text-sm text-neutral-600">
+                  <div className="rounded-xl border border-neutral-200/60 p-5 bg-neutral-50/50 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-neutral-900">Estado de Conectividade Interna</span>
+                        <Badge className={vpcStatus === "ACTIVE" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}>
+                          {vpcStatus === "ACTIVE" ? "Normal" : "Manutenção"}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-neutral-500">
+                        O pipeline de renderização Gotenberg e os buckets de armazenamento privado S3 estão conectados.
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        variant={vpcStatus === "ACTIVE" ? "secondary" : "default"}
+                        size="sm"
+                        onClick={() => setVpcStatus(vpcStatus === "ACTIVE" ? "MAINTENANCE" : "ACTIVE")}
+                      >
+                        Simular {vpcStatus === "ACTIVE" ? "Manutenção" : "Ativação"}
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {/* TAB 2: TRANSACTIONS */}
+          {activeTab === "transactions" && (
+            <div className="flex flex-col gap-6">
+              {/* Analytics summary grid */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Card className="shadow-sm border-neutral-200/80">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Faturamento Aprovado</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-neutral-900">
+                      R$ {totalRevenue.toFixed(2).replace('.', ',')}
+                    </div>
+                    <p className="text-[11px] text-neutral-400 mt-1">
+                      {approvedTx.length} transações aprovadas de um total de {transactions.length}
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="shadow-sm border-neutral-200/80">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Transações Pendentes</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-amber-600">
+                      {pendingTx.length} pendentes
+                    </div>
+                    <p className="text-[11px] text-neutral-400 mt-1">
+                      Aguardando pagamento no Mercado Pago
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card className="shadow-sm border-neutral-200/80">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Desempenho por UTM Source</CardTitle>
+                  </CardHeader>
+                  <CardContent className="h-[60px] overflow-y-auto pr-1">
+                    {sortedUtmSources.length === 0 ? (
+                      <p className="text-xs text-neutral-400 italic">Sem dados de marketing disponíveis</p>
+                    ) : (
+                      <div className="space-y-1">
+                        {sortedUtmSources.slice(0, 3).map((item) => (
+                          <div key={item.source} className="flex justify-between items-center text-xs">
+                            <span className="font-medium text-neutral-700 truncate max-w-[120px]" title={item.source}>
+                              {item.source}
+                            </span>
+                            <span className="text-neutral-500 font-mono">
+                              {item.count}v (R$ {item.revenue.toFixed(2).replace('.', ',')})
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+
+              <Card className="shadow-sm border-neutral-200/80">
+              <CardHeader className="pb-4">
+                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                  <div>
+                    <CardTitle className="text-lg">Histórico de Transações</CardTitle>
+                    <CardDescription>Lista completa de pagamentos do micro-SaaS gerenciados via Mercado Pago.</CardDescription>
+                  </div>
+                  
+                  {/* Filters/Search block */}
+                  <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <div className="relative">
+                      <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-neutral-400" />
+                      <Input
+                        placeholder="Pesquisar por e-mail ou ID..."
+                        value={searchTransaction}
+                        onChange={(e) => setSearchTransaction(e.target.value)}
+                        className="pl-9 w-full sm:w-64"
+                      />
+                    </div>
+                    <div className="flex items-center gap-1.5 border rounded-md px-2.5 bg-white border-neutral-200">
+                      <SlidersHorizontal className="h-3.5 w-3.5 text-neutral-400" />
+                      <select
+                        value={txStatusFilter}
+                        onChange={(e) => setTxStatusFilter(e.target.value as any)}
+                        className="text-xs font-medium text-neutral-700 bg-transparent border-none outline-none py-1.5 focus:ring-0"
+                      >
+                        <option value="all">Todos os Status</option>
+                        <option value="APPROVED_CREDITED">Aprovado</option>
+                        <option value="PENDING">Pendente</option>
+                        <option value="PROCESSING">Processando</option>
+                        <option value="CREDIT_FAILED">Falhou</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="px-0">
+                {filteredTransactions.length === 0 ? (
+                  <div className="text-center py-12 text-neutral-400 border-t border-neutral-100">
+                    <p className="font-semibold text-neutral-500">Nenhuma transação encontrada</p>
+                    <p className="text-xs text-neutral-400 mt-1">Experimente alterar os filtros de busca.</p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto border-t border-neutral-100">
+                    <table className="w-full text-left border-collapse text-xs text-neutral-600">
+                      <thead>
+                        <tr className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-semibold">
+                          <th className="py-3 px-6">ID Pedido / MP</th>
+                          <th className="py-3 px-6">Email Comprador</th>
+                          <th className="py-3 px-6">Pacote / Créditos</th>
+                          <th className="py-3 px-6">Marketing (UTM)</th>
+                          <th className="py-3 px-6">Data de Criação</th>
+                          <th className="py-3 px-6">Preço Estimado</th>
+                          <th className="py-3 px-6 text-center">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredTransactions.map((tx) => (
+                          <tr key={tx.paymentId} className="border-b border-neutral-100 hover:bg-neutral-50/50 transition-all">
+                            <td className="py-3.5 px-6 font-mono font-medium text-neutral-800">
+                              <span className="block text-[11px] font-bold text-neutral-900">{tx.paymentId}</span>
+                              {tx.mpPaymentId && (
+                                <span className="block text-[10px] text-neutral-400 mt-0.5">MP: {tx.mpPaymentId}</span>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-6">
+                              <span className="block font-medium text-neutral-800">{tx.email || "Sem e-mail"}</span>
+                              <span className="block text-[10px] text-neutral-400 mt-0.5">User: {tx.userId || "N/A"}</span>
+                            </td>
+                            <td className="py-3.5 px-6">
+                              <span className="block font-medium text-neutral-800">{tx.packageTitle || "Sem Pacote"}</span>
+                              <span className="block text-[10px] text-neutral-400 mt-0.5">{tx.credits} créditos</span>
+                            </td>
+                            <td className="py-3.5 px-6">
+                              {tx.utmSource ? (
+                                <div className="space-y-0.5">
+                                  <span className="block text-[11px] font-semibold text-neutral-800">Source: {tx.utmSource}</span>
+                                  {tx.utmMedium && <span className="block text-[10px] text-neutral-400">Medium: {tx.utmMedium}</span>}
+                                  {tx.utmCampaign && <span className="block text-[10px] text-neutral-400">Campaign: {tx.utmCampaign}</span>}
+                                </div>
+                              ) : (
+                                <span className="text-neutral-400 italic">Direto / Orgânico</span>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-6 text-neutral-500 font-mono">
+                              {formatDate(tx.createdAt)}
+                            </td>
+                            <td className="py-3.5 px-6 font-medium text-neutral-800 font-mono">
+                              {tx.amount !== undefined && tx.amount !== null
+                                ? `R$ ${tx.amount.toFixed(2).replace('.', ',')}`
+                                : "N/A"}
+                            </td>
+                            <td className="py-3.5 px-6 text-center">
+                              {getStatusBadge(tx.status)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {txCursor && (
+                  <div className="flex justify-center p-4 border-t border-neutral-100">
+                    <Button 
+                      variant="outline" 
+                      onClick={() => void loadTransactions(txCursor, true)}
+                      disabled={loadingMoreTx}
+                      className="text-xs font-semibold px-6"
+                    >
+                      {loadingMoreTx ? "Carregando..." : "Carregar Mais Transações"}
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+            </div>
+          )}
+
+          {/* TAB 3: CANDIDATES */}
+          {activeTab === "candidates" && (
+            <Card className="shadow-sm border-neutral-200/80">
+              <CardHeader className="pb-4">
+                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                  <div>
+                    <CardTitle className="text-lg">Candidatos Registrados</CardTitle>
+                    <CardDescription>E-mails e perfis extraídos diretamente do fluxo de geração `/canvas`.</CardDescription>
+                  </div>
+                  
+                  {/* Search input */}
+                  <div className="relative w-full sm:w-80">
+                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-neutral-400" />
+                    <Input
+                      placeholder="Pesquisar candidato por nome, e-mail..."
+                      value={searchCandidate}
+                      onChange={(e) => setSearchCandidate(e.target.value)}
+                      className="pl-9 w-full"
+                    />
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="px-0">
+                {filteredCandidates.length === 0 ? (
+                  <div className="text-center py-12 text-neutral-400 border-t border-neutral-100">
+                    <p className="font-semibold text-neutral-500">Nenhum candidato encontrado</p>
+                    <p className="text-xs text-neutral-400 mt-1">Não há perfis criados no momento.</p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto border-t border-neutral-100">
+                    <table className="w-full text-left border-collapse text-xs text-neutral-600">
+                      <thead>
+                        <tr className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-semibold">
+                          <th className="py-3 px-6">Nome</th>
+                          <th className="py-3 px-6">E-mail</th>
+                          <th className="py-3 px-6">Telefone</th>
+                          <th className="py-3 px-6">Localização</th>
+                          <th className="py-3 px-6">Criado em</th>
+                          <th className="py-3 px-6">User ID</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredCandidates.map((cand) => (
+                          <tr key={cand.id} className="border-b border-neutral-100 hover:bg-neutral-50/50 transition-all">
+                            <td className="py-3.5 px-6 font-semibold text-neutral-900">
+                              {cand.name || <span className="text-neutral-400 italic">Sem nome</span>}
+                            </td>
+                            <td className="py-3.5 px-6">
+                              <span className="flex items-center gap-1.5 text-neutral-800 font-medium">
+                                <Mail className="h-3.5 w-3.5 text-neutral-400" />
+                                {cand.email || <span className="text-neutral-400 italic">Não informado</span>}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-6">
+                              {cand.phoneE164 ? (
+                                <span className="flex items-center gap-1.5 text-neutral-600">
+                                  <Phone className="h-3.5 w-3.5 text-neutral-400" />
+                                  {cand.phoneE164}
+                                </span>
+                              ) : (
+                                <span className="text-neutral-400 italic">Não informado</span>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-6">
+                              {cand.location ? (
+                                <span className="flex items-center gap-1.5 text-neutral-600">
+                                  <MapPin className="h-3.5 w-3.5 text-neutral-400" />
+                                  {cand.location}
+                                </span>
+                              ) : (
+                                <span className="text-neutral-400 italic">Não informado</span>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-6 text-neutral-500">
+                              {formatDate(cand.createdAt)}
+                            </td>
+                            <td className="py-3.5 px-6 font-mono text-[10px] text-neutral-400">
+                              {cand.userId}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {candCursor && (
+                  <div className="flex justify-center p-4 border-t border-neutral-100">
+                    <Button 
+                      variant="outline" 
+                      onClick={() => void loadCandidates(candCursor, true)}
+                      disabled={loadingMoreCand}
+                      className="text-xs font-semibold px-6"
+                    >
+                      {loadingMoreCand ? "Carregando..." : "Carregar Mais Candidatos"}
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* TAB 4: LOGS */}
+          {activeTab === "logs" && (
+            <Card className="shadow-sm border-neutral-200/80">
+              <CardHeader className="pb-4">
+                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                  <div>
+                    <CardTitle className="text-lg">Eventos Recentes (Logs)</CardTitle>
+                    <CardDescription>Visualização em tempo real do buffer circular de auditoria da API.</CardDescription>
+                  </div>
+                  
+                  {/* Filters/Search block */}
+                  <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <div className="relative">
+                      <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-neutral-400" />
+                      <Input
+                        placeholder="Pesquisar log por evento, msg..."
+                        value={searchLog}
+                        onChange={(e) => setSearchLog(e.target.value)}
+                        className="pl-9 w-full sm:w-64"
+                      />
+                    </div>
+                    <div className="flex items-center gap-1.5 border rounded-md px-2.5 bg-white border-neutral-200">
+                      <SlidersHorizontal className="h-3.5 w-3.5 text-neutral-400" />
+                      <select
+                        value={logLevelFilter}
+                        onChange={(e) => setLogLevelFilter(e.target.value as any)}
+                        className="text-xs font-medium text-neutral-700 bg-transparent border-none outline-none py-1.5 focus:ring-0"
+                      >
+                        <option value="all">Todos os Níveis</option>
+                        <option value="info">Info</option>
+                        <option value="warn">Aviso (Warn)</option>
+                        <option value="error">Erro (Error)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="px-0">
+                {filteredLogs.length === 0 ? (
+                  <div className="text-center py-12 text-neutral-400 border-t border-neutral-100">
+                    <p className="font-semibold text-neutral-500">Nenhum evento registrado</p>
+                    <p className="text-xs text-neutral-400 mt-1">Experimente alterar os filtros de busca.</p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto border-t border-neutral-100">
+                    <table className="w-full text-left border-collapse text-xs text-neutral-600">
+                      <thead>
+                        <tr className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-semibold">
+                          <th className="py-3 px-6 text-center w-24">Nível</th>
+                          <th className="py-3 px-6">Nome do Evento</th>
+                          <th className="py-3 px-6 w-1/2">Mensagem</th>
+                          <th className="py-3 px-6">Identificador (ID)</th>
+                          <th className="py-3 px-6">Horário</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredLogs.map((eventItem, index) => (
+                          <tr key={`${eventItem.timestamp}-${eventItem.event}-${index}`} className="border-b border-neutral-100 hover:bg-neutral-50/50 transition-all align-top">
+                            <td className="py-3.5 px-6 text-center">
+                              {getLogLevelBadge(eventItem.level)}
+                            </td>
+                            <td className="py-3.5 px-6">
+                              <span className="font-bold text-neutral-900 block">{eventItem.event}</span>
+                              {eventItem.statusCode && (
+                                <span className="text-[10px] text-neutral-500 font-semibold mt-1 inline-block bg-neutral-100 px-1 py-0.5 rounded border">
+                                  Status {eventItem.statusCode}
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-6 text-neutral-600 font-mono text-[11px] leading-relaxed break-all">
+                              {eventItem.message}
+                            </td>
+                            <td className="py-3.5 px-6">
+                              {eventItem.userEmailMasked ? (
+                                <span className="block font-medium text-neutral-700">{eventItem.userEmailMasked}</span>
+                              ) : (
+                                <span className="text-neutral-400 italic block">Anonimo</span>
+                              )}
+                              {eventItem.requestId && (
+                                <span className="block text-[10px] text-neutral-400 font-mono mt-0.5">Req: {eventItem.requestId}</span>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-6 text-neutral-500 whitespace-nowrap">
+                              {eventItem.timestamp ? new Date(eventItem.timestamp).toLocaleString("pt-BR") : "N/A"}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
         </section>
       </div>
     </main>

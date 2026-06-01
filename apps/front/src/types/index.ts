@@ -283,6 +283,8 @@ export interface RecentOperationalEvent {
   message: string;
   requestId?: string;
   statusCode?: number;
+  userId?: string;
+  userEmailMasked?: string;
 }
 
 // --- Monitoring ---

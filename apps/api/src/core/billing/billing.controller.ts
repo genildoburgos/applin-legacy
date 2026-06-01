@@ -40,6 +40,9 @@ export class BillingController {
       dto.resumeId,
       dto.publicEditToken,
       dto.returnUrl,
+      dto.utmSource,
+      dto.utmMedium,
+      dto.utmCampaign,
     );
   }
 

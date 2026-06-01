@@ -1,4 +1,4 @@
-﻿variable "aws_region" {
+variable "aws_region" {
   description = "RegiÃ£o AWS onde os recursos serÃ£o criados"
   type        = string
   default     = "us-east-2"
@@ -43,6 +43,12 @@ variable "table_resume_analyses" {
   description = "Nome da tabela de anÃ¡lises de alinhamento dos currÃ­culos"
   type        = string
   default     = "applin-resume-analyses-dev"
+}
+
+variable "table_candidate_profiles" {
+  description = "Nome da tabela de perfis de candidatos"
+  type        = string
+  default     = "applin-candidate-profiles-dev"
 }
 
 variable "enable_dynamodb_pitr" {

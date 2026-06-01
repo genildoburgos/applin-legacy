@@ -9,6 +9,7 @@ import {
   GetCommand,
   PutCommand,
   QueryCommand,
+  ScanCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
 import { normalizeAtsResumeData } from '../../common/shared/resume-data-normalize';
@@ -128,5 +129,34 @@ export class CandidateProfilesService {
     );
 
     return item;
+  }
+
+  async listCandidatesPaginated(
+    limit: number,
+    cursor?: string,
+  ): Promise<{ items: CandidateProfileRecord[]; lastEvaluatedKey?: Record<string, any> }> {
+    let exclusiveStartKey: Record<string, any> | undefined = undefined;
+    if (cursor) {
+      try {
+        exclusiveStartKey = JSON.parse(
+          Buffer.from(cursor, 'base64').toString('utf8'),
+        );
+      } catch (e) {
+        this.logger.warn(`Failed to parse candidates pagination cursor: ${cursor}`, e);
+      }
+    }
+
+    const result = await this.dynamoClient.send(
+      new ScanCommand({
+        TableName: this.tableName,
+        Limit: limit,
+        ExclusiveStartKey: exclusiveStartKey,
+      }),
+    );
+
+    return {
+      items: (result.Items as CandidateProfileRecord[]) || [],
+      lastEvaluatedKey: result.LastEvaluatedKey,
+    };
   }
 }
