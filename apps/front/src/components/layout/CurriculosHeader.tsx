@@ -1,72 +1,52 @@
-"use client";
+﻿"use client";
 
-import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
-import { Menu, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Logo } from '@/components/brand/Logo';
-import { useTheme } from '@/components/providers/ThemeProvider';
-import { THEME_PRESET } from '@/lib/theme';
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { Menu, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/brand/Logo";
+import { useTheme } from "@/components/providers/ThemeProvider";
+import { THEME_PRESET } from "@/lib/theme";
 
 export default function CurriculosHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { setTheme } = useTheme();
+
   useEffect(() => {
     setTheme(THEME_PRESET.LIGHT);
   }, [setTheme]);
 
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-
+    document.body.style.overflow = mobileMenuOpen ? "hidden" : "unset";
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = "unset";
     };
   }, [mobileMenuOpen]);
-
-  const isMockAuth = false;
 
   return (
     <>
       <header className="fixed top-0 z-40 w-full border-b border-border/40 bg-background/80 backdrop-blur-md">
         <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-[68px] sm:px-6 lg:px-8">
-          <div className="flex items-center gap-10">
-            <Link href="/" className="flex items-center gap-2 group" aria-label="Applin">
-              <Logo variant="curriculos" className="h-8 w-auto" />
-            </Link>
-          </div>
+          <Link href="/" className="group flex items-center gap-2" aria-label="Applin">
+            <Logo variant="curriculos" className="h-8 w-auto" />
+          </Link>
 
-          <div className="hidden md:flex items-center gap-3">
-          {isMockAuth ? (
-              <div className="mr-2 flex items-center gap-4 border-r border-border/50 pr-4">
-                <Link href="/app" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-                  Meus currículos
-                </Link>
-                <div className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-brand/10 text-sm font-bold text-brand">
-                  U
-                </div>
-              </div>
-            ) : (
-              <div className="mr-2 flex items-center gap-4 border-r border-border/50 pr-4">
-                <Link href="/" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-                  Login
-                </Link>
-                <Button asChild size="sm" className="bg-brand px-4 font-bold text-brand-foreground hover:bg-brand/90">
-                  <Link href="/canvas">
-                    Criar currículo grátis
-                  </Link>
-                </Button>
-              </div>
-            )}
-          </div>
+          <nav className="hidden items-center gap-6 md:flex">
+            <Link href="/modelos" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+              Modelos
+            </Link>
+            <Link href="/precos" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+              Precos
+            </Link>
+            <Button asChild size="sm" className="bg-brand px-4 font-bold text-brand-foreground hover:bg-brand/90">
+              <Link href="/canvas">Criar curriculo gratis</Link>
+            </Button>
+          </nav>
 
           <button
             className="relative z-50 p-2 text-muted-foreground transition-colors hover:text-foreground md:hidden"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
             aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -75,38 +55,24 @@ export default function CurriculosHeader() {
       </header>
 
       <div
-        className={`fixed inset-0 z-40 bg-background/60 backdrop-blur-sm transition-opacity duration-300 md:hidden ${mobileMenuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}
+        className={`fixed inset-0 z-40 bg-background/60 backdrop-blur-sm transition-opacity duration-300 md:hidden ${mobileMenuOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"}`}
         aria-hidden="true"
         onClick={() => setMobileMenuOpen(false)}
       />
 
       <div
-        className={`fixed right-0 top-0 z-50 flex h-full w-[85%] max-w-sm transform flex-col border-l border-border/40 bg-surface px-6 pt-24 shadow-soft transition-transform duration-300 ease-in-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
+        className={`fixed right-0 top-0 z-50 flex h-full w-[85%] max-w-sm transform flex-col border-l border-border/40 bg-surface px-6 pt-24 shadow-soft transition-transform duration-300 ease-in-out md:hidden ${mobileMenuOpen ? "translate-x-0" : "translate-x-full"}`}
       >
-        <div className="flex h-full flex-col">
-          <div className="mt-auto flex flex-col gap-4 pb-10">
-          <p className="mb-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/50">Minha Conta</p>
-
-            {isMockAuth ? (
-              <Button asChild variant="outline" className="h-11 font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                <Link href="/app" className="flex items-center gap-2">
-                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-brand/10 text-[10px] font-bold text-brand">U</div>
-                  Meus currículos
-                </Link>
-              </Button>
-            ) : (
-              <>
-                <Link href="/" className="px-1 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" onClick={() => setMobileMenuOpen(false)}>
-                  Fazer Login
-                </Link>
-                <Button asChild className="h-11 bg-brand font-bold text-brand-foreground hover:bg-brand/90 shadow-sm" onClick={() => setMobileMenuOpen(false)}>
-                  <Link href="/canvas">
-                    Criar currículo grátis
-                  </Link>
-                </Button>
-              </>
-            )}
-          </div>
+        <div className="flex flex-col space-y-4">
+          <Link href="/modelos" className="text-sm font-medium text-muted-foreground" onClick={() => setMobileMenuOpen(false)}>
+            Modelos
+          </Link>
+          <Link href="/precos" className="text-sm font-medium text-muted-foreground" onClick={() => setMobileMenuOpen(false)}>
+            Precos
+          </Link>
+          <Button asChild className="h-11 bg-brand font-bold text-brand-foreground hover:bg-brand/90 shadow-sm" onClick={() => setMobileMenuOpen(false)}>
+            <Link href="/canvas">Criar curriculo gratis</Link>
+          </Button>
         </div>
       </div>
     </>

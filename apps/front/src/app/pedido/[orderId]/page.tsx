@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState, useCallback, Suspense } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
@@ -46,7 +46,7 @@ function OrderStatusContent() {
       // Limpa os dados do canvas e o banner de pedido pendente quando o pedido termina
       if (isTerminal) {
         localStorage.removeItem(PENDING_ORDER_KEY);
-        // Só limpa o currículo quando aprovado (não em falha, para o usuário poder tentar pagar de novo)
+        // SÃ³ limpa o currÃ­culo quando aprovado (nÃ£o em falha, para o usuÃ¡rio poder tentar pagar de novo)
         if (data.status === 'APPROVED_CREDITED') {
           localStorage.removeItem(CANVAS_STATE_KEY);
         }
@@ -59,13 +59,13 @@ function OrderStatusContent() {
       
       // Stop polling if approved
       if (data.status === 'APPROVED_CREDITED') {
-        // Se NÃO for MicroSaas (ex: top-up de creditos), para de fazer polling imediatamente
+        // Se NÃƒO for MicroSaas (ex: top-up de creditos), para de fazer polling imediatamente
         if (!data.isMicroSaas) return true;
-        // Se for MicroSaas, só para quando o produto estiver READY
+        // Se for MicroSaas, sÃ³ para quando o produto estiver READY
         if (data.productStatus === 'READY') return true; 
       }
       
-      // Aguarda até ~2 min (30 tentativas × 4s) antes de desistir,
+      // Aguarda atÃ© ~2 min (30 tentativas Ã— 4s) antes de desistir,
       // para dar tempo ao webhook do Mercado Pago de processar o pagamento.
       if (data.status === 'NOT_FOUND' && currentAttempts > 30) {
         return true;
@@ -146,7 +146,7 @@ function OrderStatusContent() {
             {isPending && (
               <div className="space-y-4">
                 <p className="text-muted-foreground">
-                  Estamos processando seu pagamento Pix ou Cartão. Isso geralmente leva alguns segundos.
+                  Estamos processando seu pagamento Pix ou CartÃ£o. Isso geralmente leva alguns segundos.
                 </p>
                 <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground bg-muted/30 p-2 rounded-lg">
                   <RefreshCw className="h-3 w-3 animate-spin" />
@@ -155,7 +155,7 @@ function OrderStatusContent() {
                 <div className="p-3 bg-blue-500/5 border border-blue-500/10 rounded-xl flex items-start gap-3 text-left">
                   <Mail className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
                   <p className="text-xs text-blue-700 dark:text-blue-300">
-                    Assim que o pagamento for confirmado, enviaremos o link de download também para o seu e-mail — mesmo que você feche esta página.
+                    Assim que o pagamento for confirmado, enviaremos o link de download tambÃ©m para o seu e-mail â€” mesmo que vocÃª feche esta pÃ¡gina.
                   </p>
                 </div>
               </div>
@@ -166,10 +166,10 @@ function OrderStatusContent() {
                 {!isMicroSaas ? (
                   <div className="space-y-4">
                     <p className="text-muted-foreground">
-                      Seus créditos foram adicionados com sucesso à sua conta.
+                      Seus crÃ©ditos foram adicionados com sucesso Ã  sua conta.
                     </p>
                     <Button asChild className="w-full h-12 gap-2 text-base font-semibold">
-                      <Link href={returnUrl || "/app"}>
+                      <Link href={returnUrl || "/canvas"}>
                         Acessar o Aplicativo
                       </Link>
                     </Button>
@@ -177,14 +177,14 @@ function OrderStatusContent() {
                 ) : isProductReady ? (
                   <div className="space-y-4">
                     <p className="text-muted-foreground">
-                      Seu currículo otimizado já está pronto para download!
+                      Seu currÃ­culo otimizado jÃ¡ estÃ¡ pronto para download!
                     </p>
                     <div className="grid grid-cols-1 gap-3">
                       {downloadUrl && (
                         <Button asChild className="w-full h-12 gap-2 text-base font-semibold shadow-lg shadow-primary/20">
                           <a href={downloadUrl} target="_blank" rel="noopener noreferrer">
                             <Download size={18} />
-                            Baixar Currículo (PDF)
+                            Baixar CurrÃ­culo (PDF)
                           </a>
                         </Button>
                       )}
@@ -192,7 +192,7 @@ function OrderStatusContent() {
                         <Button asChild variant="outline" className="w-full h-12 gap-2 text-base font-medium border-primary/20 hover:bg-primary/5">
                           <a href={docxUrl} target="_blank" rel="noopener noreferrer">
                             <FileText size={18} />
-                            Baixar Currículo (DOCX)
+                            Baixar CurrÃ­culo (DOCX)
                           </a>
                         </Button>
                       )}
@@ -200,14 +200,14 @@ function OrderStatusContent() {
                     <div className="p-4 bg-green-500/5 border border-green-500/10 rounded-xl flex items-start gap-3 text-left mt-4">
                       <Mail className="h-5 w-5 text-green-600 mt-0.5 shrink-0" />
                       <p className="text-xs text-green-800 dark:text-green-300">
-                        Enviamos também uma cópia dos arquivos e o seu Relatório de Análise ATS para o seu e-mail.
+                        Enviamos tambÃ©m uma cÃ³pia dos arquivos e o seu RelatÃ³rio de AnÃ¡lise ATS para o seu e-mail.
                       </p>
                     </div>
                   </div>
                 ) : (
                   <div className="space-y-4">
                     <p className="text-muted-foreground">
-                      Pagamento confirmado! Estamos gerando seu currículo agora mesmo...
+                      Pagamento confirmado! Estamos gerando seu currÃ­culo agora mesmo...
                     </p>
                     <div className="flex flex-col items-center gap-2">
                        <Loader2 className="h-8 w-8 text-primary animate-spin" />
@@ -221,7 +221,7 @@ function OrderStatusContent() {
             {isFailed && (
               <div className="space-y-4">
                 <p className="text-muted-foreground">
-                  Não conseguimos confirmar seu pagamento. Se você já pagou, por favor aguarde alguns minutos ou entre em contato com nosso suporte.
+                  NÃ£o conseguimos confirmar seu pagamento. Se vocÃª jÃ¡ pagou, por favor aguarde alguns minutos ou entre em contato com nosso suporte.
                 </p>
                 <Button asChild variant="default" className="w-full">
                   <Link href={returnUrl || "/curriculo-com-ia"}>
@@ -235,7 +235,7 @@ function OrderStatusContent() {
           <CardFooter className="flex justify-center border-t border-border/40 pt-6">
             <Link href={returnUrl || "/"} className="text-sm text-muted-foreground hover:text-primary flex items-center gap-1 transition-colors">
               <ArrowLeft size={14} />
-              {returnUrl ? "Voltar para onde estava" : "Voltar para a página inicial"}
+              {returnUrl ? "Voltar para onde estava" : "Voltar para a pÃ¡gina inicial"}
             </Link>
           </CardFooter>
         </Card>
