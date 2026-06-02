@@ -118,3 +118,22 @@ resource "aws_dynamodb_table" "candidate_profiles" {
     enabled = true
   }
 }
+
+resource "aws_dynamodb_table" "global_metrics" {
+  name         = var.table_global_metrics
+  hash_key     = "id"
+  billing_mode = "PAY_PER_REQUEST"
+
+  attribute {
+    name = "id"
+    type = "S"
+  }
+
+  point_in_time_recovery {
+    enabled = var.enable_dynamodb_pitr
+  }
+
+  server_side_encryption {
+    enabled = true
+  }
+}
