@@ -1,3 +1,4 @@
+import posthog from 'posthog-js';
 import logger from './logger';
 
 type AnalyticsPayload = Record<string, unknown>;
@@ -47,6 +48,25 @@ export function trackEvent(event: string, payload: AnalyticsPayload = {}): void 
   logger.log(`[analytics] ${event}`, normalizedPayload);
 
   if (typeof window !== 'undefined') {
+    // PostHog tracking
+    try {
+      if (process.env.NEXT_PUBLIC_POSTHOG_KEY) {
+        posthog.capture(event, normalizedPayload);
+      }
+    } catch (err) {
+      logger.log(`[analytics] Falha ao enviar para o PostHog`, err);
+    }
+
+    // Google Analytics 4 tracking
+    try {
+      const gtag = (window as any).gtag;
+      if (typeof gtag === 'function') {
+        gtag('event', event, normalizedPayload);
+      }
+    } catch (err) {
+      logger.log(`[analytics] Falha ao enviar para o GA4`, err);
+    }
+
     window.dispatchEvent(
       new CustomEvent('applin:analytics', {
         detail,
