@@ -325,7 +325,38 @@ export interface MonitoringRequests {
   minuteTimestamps: number[];
 }
 
+export interface EmailMetrics {
+  sent: Record<string, number>;
+  failed: Record<string, number>;
+  totalSent: number;
+  totalFailed: number;
+}
+
+export interface ResumeMetrics {
+  totalGenerated: number;
+  totalFailed: number;
+  byLanguage: Record<string, number>;
+  byTemplate: Record<string, number>;
+  lastGeneratedAt: number | null;
+}
+
+export interface BillingMetrics {
+  checkoutsCreated: number;
+  paymentsApproved: number;
+  paymentsFailed: number;
+  totalRevenue: number;
+}
+
 export interface MonitoringResponse {
   system: MonitoringSystem;
   requests: MonitoringRequests;
+  emails: EmailMetrics;
+  resumes: ResumeMetrics;
+  billing: BillingMetrics;
+}
+
+export interface CandidateStatsResponse {
+  geoDistribution: Record<string, number>;
+  registrationsOverTime: Array<{ date: string; count: number }>;
+  totalCandidates: number;
 }
