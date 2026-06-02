@@ -83,10 +83,28 @@ class RequestMetricsDto {
   minuteTimestamps: number[];
 }
 
+class EmailMetricsDto {
+  @ApiProperty({ description: 'Contagem de e-mails enviados com sucesso por tipo' })
+  sent: Record<string, number>;
+
+  @ApiProperty({ description: 'Contagem de falhas de envio por tipo' })
+  failed: Record<string, number>;
+
+  @ApiProperty({ description: 'Total de e-mails enviados com sucesso' })
+  totalSent: number;
+
+  @ApiProperty({ description: 'Total de falhas no envio de e-mails' })
+  totalFailed: number;
+}
+
 export class MonitoringResponseDto {
   @ApiProperty({ description: 'Métricas do sistema' })
   system: SystemMetricsDto;
 
   @ApiProperty({ description: 'Métricas de requisições HTTP' })
   requests: RequestMetricsDto;
+
+  @ApiProperty({ description: 'Métricas de envio de e-mails transacionais (Micro SaaS)' })
+  emails: EmailMetricsDto;
 }
+

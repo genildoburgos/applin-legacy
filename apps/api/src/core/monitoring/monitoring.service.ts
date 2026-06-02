@@ -11,6 +11,13 @@ interface RequestMetricsData {
   minuteTimestamps: number[];
 }
 
+interface EmailMetricsData {
+  sent: Record<string, number>;
+  failed: Record<string, number>;
+  totalSent: number;
+  totalFailed: number;
+}
+
 export interface MonitoringSnapshot {
   system: {
     uptime: number;
@@ -40,6 +47,12 @@ export interface MonitoringSnapshot {
     requestsPerMinute: number[];
     minuteTimestamps: number[];
   };
+  emails: {
+    sent: Record<string, number>;
+    failed: Record<string, number>;
+    totalSent: number;
+    totalFailed: number;
+  };
 }
 
 @Injectable()
@@ -56,6 +69,13 @@ export class MonitoringService {
     responseTimes: [],
     requestsPerMinute: [],
     minuteTimestamps: [],
+  };
+
+  private readonly emailMetrics: EmailMetricsData = {
+    sent: {},
+    failed: {},
+    totalSent: 0,
+    totalFailed: 0,
   };
 
   private currentMinuteCount = 0;
@@ -97,6 +117,24 @@ export class MonitoringService {
       this.currentMinuteStart = nowMinute;
     }
     this.currentMinuteCount++;
+  }
+
+  /**
+   * Registra um e-mail enviado com sucesso por tipo.
+   */
+  trackEmailSent(type: string): void {
+    const key = type || 'unknown';
+    this.emailMetrics.sent[key] = (this.emailMetrics.sent[key] || 0) + 1;
+    this.emailMetrics.totalSent += 1;
+  }
+
+  /**
+   * Registra uma falha no envio de e-mail por tipo.
+   */
+  trackEmailFailed(type: string): void {
+    const key = type || 'unknown';
+    this.emailMetrics.failed[key] = (this.emailMetrics.failed[key] || 0) + 1;
+    this.emailMetrics.totalFailed += 1;
   }
 
   /**
@@ -152,6 +190,12 @@ export class MonitoringService {
         topEndpoints,
         requestsPerMinute: [...this.metrics.requestsPerMinute],
         minuteTimestamps: [...this.metrics.minuteTimestamps],
+      },
+      emails: {
+        sent: { ...this.emailMetrics.sent },
+        failed: { ...this.emailMetrics.failed },
+        totalSent: this.emailMetrics.totalSent,
+        totalFailed: this.emailMetrics.totalFailed,
       },
     };
   }
