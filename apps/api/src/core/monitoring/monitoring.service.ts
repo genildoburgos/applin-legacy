@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { DynamoDBDocumentClient, GetCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import * as os from 'os';
 
 interface RequestMetricsData {
@@ -85,6 +86,14 @@ export interface MonitoringSnapshot {
 
 @Injectable()
 export class MonitoringService {
+  private readonly logger = new Logger(MonitoringService.name);
+  private readonly tableName = process.env.TABLE_GLOBAL_METRICS ?? 'applin-global-metrics-dev';
+
+  constructor(
+    @Inject('DYNAMO_CLIENT')
+    private readonly dynamoClient: DynamoDBDocumentClient,
+  ) {}
+
   private static readonly MAX_RESPONSE_TIMES = 1000;
   private static readonly MAX_RPM_ENTRIES = 60;
   private static readonly TOP_ENDPOINTS_LIMIT = 15;
@@ -123,6 +132,47 @@ export class MonitoringService {
 
   private currentMinuteCount = 0;
   private currentMinuteStart = Math.floor(Date.now() / 60_000);
+
+  /**
+   * Incrementa atonicamente uma métrica no DynamoDB
+   */
+  async incrementMetric(metricName: string, amount = 1): Promise<void> {
+    try {
+      await this.dynamoClient.send(
+        new UpdateCommand({
+          TableName: this.tableName,
+          Key: { id: 'global_metrics' },
+          UpdateExpression: 'ADD #attr :amount',
+          ExpressionAttributeNames: {
+            '#attr': metricName,
+          },
+          ExpressionAttributeValues: {
+            ':amount': amount,
+          },
+        }),
+      );
+    } catch (error) {
+      this.logger.error(`Falha ao incrementar métrica ${metricName} no DynamoDB:`, error);
+    }
+  }
+
+  /**
+   * Obtém todas as métricas persistidas no DynamoDB
+   */
+  async getPersistedMetrics(): Promise<Record<string, number>> {
+    try {
+      const result = await this.dynamoClient.send(
+        new GetCommand({
+          TableName: this.tableName,
+          Key: { id: 'global_metrics' },
+        }),
+      );
+      return (result.Item as Record<string, number>) || {};
+    } catch (error) {
+      this.logger.error('Falha ao ler métricas do DynamoDB:', error);
+      return {};
+    }
+  }
 
   /**
    * Registra uma requisição HTTP completada.
@@ -169,6 +219,7 @@ export class MonitoringService {
     const key = type || 'unknown';
     this.emailMetrics.sent[key] = (this.emailMetrics.sent[key] || 0) + 1;
     this.emailMetrics.totalSent += 1;
+    void this.incrementMetric(`emails_sent_${key}`);
   }
 
   /**
@@ -178,6 +229,7 @@ export class MonitoringService {
     const key = type || 'unknown';
     this.emailMetrics.failed[key] = (this.emailMetrics.failed[key] || 0) + 1;
     this.emailMetrics.totalFailed += 1;
+    void this.incrementMetric(`emails_failed_${key}`);
   }
 
   /**
@@ -190,6 +242,10 @@ export class MonitoringService {
     this.resumeMetrics.byLanguage[langKey] = (this.resumeMetrics.byLanguage[langKey] || 0) + 1;
     const tempKey = template || 'unknown';
     this.resumeMetrics.byTemplate[tempKey] = (this.resumeMetrics.byTemplate[tempKey] || 0) + 1;
+
+    void this.incrementMetric('resumes_totalGenerated');
+    void this.incrementMetric(`resumes_lang_${langKey}`);
+    void this.incrementMetric(`resumes_template_${tempKey}`);
   }
 
   /**
@@ -197,6 +253,7 @@ export class MonitoringService {
    */
   trackResumeFailed(): void {
     this.resumeMetrics.totalFailed++;
+    void this.incrementMetric('resumes_totalFailed');
   }
 
   /**
@@ -204,6 +261,7 @@ export class MonitoringService {
    */
   trackCheckoutCreated(): void {
     this.billingMetrics.checkoutsCreated++;
+    void this.incrementMetric('billing_checkoutsCreated');
   }
 
   /**
@@ -212,6 +270,8 @@ export class MonitoringService {
   trackPaymentApproved(amountInCents: number): void {
     this.billingMetrics.paymentsApproved++;
     this.billingMetrics.totalRevenue += amountInCents;
+    void this.incrementMetric('billing_paymentsApproved');
+    void this.incrementMetric('billing_totalRevenue', amountInCents);
   }
 
   /**
@@ -219,12 +279,13 @@ export class MonitoringService {
    */
   trackPaymentFailed(): void {
     this.billingMetrics.paymentsFailed++;
+    void this.incrementMetric('billing_paymentsFailed');
   }
 
   /**
    * Retorna o snapshot completo de métricas do servidor.
    */
-  getSnapshot(): MonitoringSnapshot {
+  async getSnapshot(): Promise<MonitoringSnapshot> {
     const memUsage = process.memoryUsage();
     const cpus = os.cpus();
     const loadAvg = os.loadavg();
@@ -243,6 +304,29 @@ export class MonitoringService {
       .sort((a, b) => b[1] - a[1])
       .slice(0, MonitoringService.TOP_ENDPOINTS_LIMIT)
       .map(([path, count]) => ({ path, count }));
+
+    // Buscando métricas persistidas do DynamoDB
+    const dbMetrics = await this.getPersistedMetrics();
+
+    // Auxiliares para mapear chaves com prefixo
+    const extractPrefixKeys = (prefix: string): Record<string, number> => {
+      const result: Record<string, number> = {};
+      for (const [key, value] of Object.entries(dbMetrics)) {
+        if (key.startsWith(prefix)) {
+          const name = key.slice(prefix.length);
+          result[name] = typeof value === 'number' ? value : 0;
+        }
+      }
+      return result;
+    };
+
+    const emailsSent = extractPrefixKeys('emails_sent_');
+    const emailsFailed = extractPrefixKeys('emails_failed_');
+    const totalEmailsSent = Object.values(emailsSent).reduce((a, b) => a + b, 0);
+    const totalEmailsFailed = Object.values(emailsFailed).reduce((a, b) => a + b, 0);
+
+    const resumesByLang = extractPrefixKeys('resumes_lang_');
+    const resumesByTemplate = extractPrefixKeys('resumes_template_');
 
     return {
       system: {
@@ -276,23 +360,23 @@ export class MonitoringService {
         minuteTimestamps: [...this.metrics.minuteTimestamps],
       },
       emails: {
-        sent: { ...this.emailMetrics.sent },
-        failed: { ...this.emailMetrics.failed },
-        totalSent: this.emailMetrics.totalSent,
-        totalFailed: this.emailMetrics.totalFailed,
+        sent: emailsSent,
+        failed: emailsFailed,
+        totalSent: totalEmailsSent,
+        totalFailed: totalEmailsFailed,
       },
       resumes: {
-        totalGenerated: this.resumeMetrics.totalGenerated,
-        totalFailed: this.resumeMetrics.totalFailed,
-        byLanguage: { ...this.resumeMetrics.byLanguage },
-        byTemplate: { ...this.resumeMetrics.byTemplate },
+        totalGenerated: dbMetrics['resumes_totalGenerated'] ?? 0,
+        totalFailed: dbMetrics['resumes_totalFailed'] ?? 0,
+        byLanguage: resumesByLang,
+        byTemplate: resumesByTemplate,
         lastGeneratedAt: this.resumeMetrics.lastGeneratedAt,
       },
       billing: {
-        checkoutsCreated: this.billingMetrics.checkoutsCreated,
-        paymentsApproved: this.billingMetrics.paymentsApproved,
-        paymentsFailed: this.billingMetrics.paymentsFailed,
-        totalRevenue: this.billingMetrics.totalRevenue,
+        checkoutsCreated: dbMetrics['billing_checkoutsCreated'] ?? 0,
+        paymentsApproved: dbMetrics['billing_paymentsApproved'] ?? 0,
+        paymentsFailed: dbMetrics['billing_paymentsFailed'] ?? 0,
+        totalRevenue: dbMetrics['billing_totalRevenue'] ?? 0,
       },
     };
   }

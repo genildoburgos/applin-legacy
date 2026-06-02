@@ -24,7 +24,7 @@ export class MonitoringController {
   })
   @ApiResponse({ status: 401, description: 'Não autenticado' })
   @ApiResponse({ status: 403, description: 'Acesso negado: role insuficiente' })
-  getMetrics(): MonitoringResponseDto {
+  async getMetrics(): Promise<MonitoringResponseDto> {
     return this.monitoringService.getSnapshot();
   }
 }
