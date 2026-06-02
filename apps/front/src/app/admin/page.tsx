@@ -985,10 +985,10 @@ export default function AdminDashboardPage() {
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-neutral-900">
-                      R$ {totalRevenue.toFixed(2).replace('.', ',')}
+                      R$ {(monitoring?.billing?.totalRevenue !== undefined ? monitoring.billing.totalRevenue / 100 : totalRevenue).toFixed(2).replace('.', ',')}
                     </div>
                     <p className="text-[11px] text-neutral-400 mt-1">
-                      {approvedTx.length} aprovadas · {transactions.length} total
+                      {monitoring?.billing?.paymentsApproved ?? approvedTx.length} aprovadas · {monitoring?.billing?.checkoutsCreated ?? transactions.length} total
                     </p>
                   </CardContent>
                 </Card>
@@ -999,25 +999,28 @@ export default function AdminDashboardPage() {
                     <CardTitle className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Taxa de Conversão</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    {transactions.length > 0 ? (
-                      <>
-                        <div className={`text-2xl font-bold ${
-                          approvedTx.length / transactions.length >= 0.5
-                            ? "text-emerald-600"
-                            : "text-amber-600"
-                        }`}>
-                          {((approvedTx.length / transactions.length) * 100).toFixed(1)}%
-                        </div>
-                        <p className="text-[11px] text-neutral-400 mt-1 flex items-center gap-1">
-                          {approvedTx.length / transactions.length >= 0.5
-                            ? <TrendingUp className="h-3 w-3 text-emerald-500" />
-                            : <TrendingDown className="h-3 w-3 text-amber-500" />}
-                          pedidos pagos / criados
-                        </p>
-                      </>
-                    ) : (
-                      <p className="text-[11px] text-neutral-400 pt-1">Sem dados</p>
-                    )}
+                    {(() => {
+                      const approved = monitoring?.billing?.paymentsApproved ?? approvedTx.length;
+                      const total = monitoring?.billing?.checkoutsCreated ?? transactions.length;
+                      const rate = total > 0 ? (approved / total) : 0;
+                      return total > 0 ? (
+                        <>
+                          <div className={`text-2xl font-bold ${
+                            rate >= 0.5 ? "text-emerald-600" : "text-amber-600"
+                          }`}>
+                            {(rate * 100).toFixed(1)}%
+                          </div>
+                          <p className="text-[11px] text-neutral-400 mt-1 flex items-center gap-1">
+                            {rate >= 0.5
+                              ? <TrendingUp className="h-3 w-3 text-emerald-500" />
+                              : <TrendingDown className="h-3 w-3 text-amber-500" />}
+                            pedidos pagos / criados
+                          </p>
+                        </>
+                      ) : (
+                        <p className="text-[11px] text-neutral-400 pt-1">Sem dados</p>
+                      );
+                    })()}
                   </CardContent>
                 </Card>
 
