@@ -82,6 +82,11 @@ export interface MonitoringSnapshot {
     paymentsFailed: number;
     totalRevenue: number;
   };
+  ai: {
+    successCount: number;
+    errorsCount: number;
+    avgDurationMs: number;
+  };
 }
 
 @Injectable()
@@ -283,6 +288,21 @@ export class MonitoringService {
   }
 
   /**
+   * Registra uma chamada de IA bem-sucedida.
+   */
+  trackAiGeneration(durationMs: number): void {
+    void this.incrementMetric('ai_generation_success_count', 1);
+    void this.incrementMetric('ai_generation_time_sum', durationMs);
+  }
+
+  /**
+   * Registra uma falha de chamada de IA.
+   */
+  trackAiError(): void {
+    void this.incrementMetric('ai_errors_count', 1);
+  }
+
+  /**
    * Retorna o snapshot completo de métricas do servidor.
    */
   async getSnapshot(): Promise<MonitoringSnapshot> {
@@ -377,6 +397,18 @@ export class MonitoringService {
         paymentsApproved: dbMetrics['billing_paymentsApproved'] ?? 0,
         paymentsFailed: dbMetrics['billing_paymentsFailed'] ?? 0,
         totalRevenue: dbMetrics['billing_totalRevenue'] ?? 0,
+      },
+      ai: {
+        successCount: dbMetrics['ai_generation_success_count'] ?? 0,
+        errorsCount: dbMetrics['ai_errors_count'] ?? 0,
+        avgDurationMs:
+          (dbMetrics['ai_generation_success_count'] ?? 0) > 0
+            ? Math.round(
+                ((dbMetrics['ai_generation_time_sum'] ?? 0) /
+                  (dbMetrics['ai_generation_success_count'] ?? 1)) *
+                  100,
+              ) / 100
+            : 0,
       },
     };
   }

@@ -347,12 +347,19 @@ export interface BillingMetrics {
   totalRevenue: number;
 }
 
+export interface AiMetrics {
+  successCount: number;
+  errorsCount: number;
+  avgDurationMs: number;
+}
+
 export interface MonitoringResponse {
   system: MonitoringSystem;
   requests: MonitoringRequests;
   emails: EmailMetrics;
   resumes: ResumeMetrics;
   billing: BillingMetrics;
+  ai: AiMetrics;
 }
 
 export interface CandidateStatsResponse {

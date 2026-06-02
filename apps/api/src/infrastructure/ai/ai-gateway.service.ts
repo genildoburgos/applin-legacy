@@ -1,5 +1,6 @@
-import { Injectable, Logger, OnModuleInit, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, ServiceUnavailableException, Optional } from '@nestjs/common';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { MonitoringService } from '../../core/monitoring/monitoring.service';
 
 const DEFAULT_EXTRACT_MODEL = 'gemini-2.5-flash';
 const DEFAULT_OPTIMIZE_MODEL = 'gemini-2.5-flash';
@@ -68,6 +69,11 @@ export interface AiAccessDiagnosticsReport {
 @Injectable()
 export class AiGatewayService implements OnModuleInit {
   private readonly logger = new Logger(AiGatewayService.name);
+
+  constructor(
+    @Optional()
+    private readonly monitoringService?: MonitoringService,
+  ) {}
   private lastUsedKeyIndex = 0;
   private readonly forbiddenKeyCooldownMs = this.resolveForbiddenKeyCooldownMs();
   private readonly rateLimitCooldownMs = this.resolveRateLimitCooldownMs();
@@ -284,9 +290,11 @@ export class AiGatewayService implements OnModuleInit {
               userPromptChars: userPrompt.length,
             }),
           );
+          this.monitoringService?.trackAiGeneration(durationMs);
           return { parsed, rawText };
         } catch (err) {
           lastError = err;
+          this.monitoringService?.trackAiError();
           const classification = this.classifyError(err);
           lastClassification = classification;
           failureCounts[classification.category]++;

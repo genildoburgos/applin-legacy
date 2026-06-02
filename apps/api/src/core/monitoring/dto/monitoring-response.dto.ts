@@ -125,6 +125,17 @@ class BillingMetricsDto {
   totalRevenue: number;
 }
 
+class AiMetricsDto {
+  @ApiProperty({ description: 'Total de requisições de IA bem-sucedidas' })
+  successCount: number;
+
+  @ApiProperty({ description: 'Total de falhas de requisições de IA' })
+  errorsCount: number;
+
+  @ApiProperty({ description: 'Tempo médio de resposta da IA em ms' })
+  avgDurationMs: number;
+}
+
 export class MonitoringResponseDto {
   @ApiProperty({ description: 'Métricas do sistema' })
   system: SystemMetricsDto;
@@ -140,5 +151,8 @@ export class MonitoringResponseDto {
 
   @ApiProperty({ description: 'Métricas de billing/pagamentos' })
   billing: BillingMetricsDto;
+
+  @ApiProperty({ description: 'Métricas de consumo de inteligência artificial' })
+  ai: AiMetricsDto;
 }
 

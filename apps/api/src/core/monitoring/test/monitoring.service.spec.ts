@@ -134,6 +134,18 @@ describe('MonitoringService', () => {
       service.trackPaymentFailed();
       expect(dynamoClientMock.send).toHaveBeenCalledTimes(1);
     });
+
+    it('should call incrementMetric when AI generation is tracked', () => {
+      dynamoClientMock.send.mockResolvedValue({ });
+      service.trackAiGeneration(1200);
+      expect(dynamoClientMock.send).toHaveBeenCalledTimes(2);
+    });
+
+    it('should call incrementMetric when AI error is tracked', () => {
+      dynamoClientMock.send.mockResolvedValue({ });
+      service.trackAiError();
+      expect(dynamoClientMock.send).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('getSnapshot', () => {
@@ -151,6 +163,9 @@ describe('MonitoringService', () => {
           billing_paymentsApproved: 7,
           billing_paymentsFailed: 3,
           billing_totalRevenue: 7500,
+          ai_generation_success_count: 5,
+          ai_generation_time_sum: 10000,
+          ai_errors_count: 3,
         },
       });
 
@@ -176,6 +191,11 @@ describe('MonitoringService', () => {
         paymentsApproved: 7,
         paymentsFailed: 3,
         totalRevenue: 7500,
+      });
+      expect(snapshot.ai).toEqual({
+        successCount: 5,
+        errorsCount: 3,
+        avgDurationMs: 2000,
       });
     });
   });

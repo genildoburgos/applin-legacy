@@ -29,7 +29,8 @@ import {
   TrendingDown,
   Zap,
   Timer,
-  BarChart2
+  BarChart2,
+  Brain
 } from "lucide-react";
 
 interface AdminApiError extends Error {
@@ -359,15 +360,15 @@ export default function AdminDashboardPage() {
     .sort((a, b) => b.revenue - a.revenue);
 
   return (
-    <main className="min-h-screen bg-neutral-50 px-4 py-8 md:px-8">
+    <main className="min-h-screen app-shell-wah px-4 py-8 md:px-8">
       <div className="mx-auto w-full max-w-[1200px] flex flex-col gap-6">
         
         {/* Header Section */}
         <header className="flex flex-col gap-4 rounded-xl border border-neutral-200/80 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-neutral-900 tracking-tight">Painel Administrativo</h1>
-              <Badge className="bg-neutral-100 text-neutral-700 font-medium">Micro SaaS</Badge>
+              <h1 className="text-2xl font-bold text-text-primary tracking-tight">Painel Administrativo</h1>
+              <Badge className="bg-secondary text-secondary-foreground font-medium">Micro SaaS</Badge>
             </div>
             <p className="text-sm text-neutral-500 mt-1">
               Gerencie transações, logs operacionais, métricas de sistema e integrações.
@@ -409,13 +410,13 @@ export default function AdminDashboardPage() {
         ) : null}
 
         {/* Tab Selection */}
-        <nav className="flex border-b border-neutral-200 gap-1 overflow-x-auto pb-px">
+        <nav className="flex border-b border-border gap-1 overflow-x-auto pb-px">
           <button
             onClick={() => setActiveTab("general")}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
               activeTab === "general"
-                ? "border-neutral-900 text-neutral-900"
-                : "border-transparent text-neutral-500 hover:text-neutral-950 hover:border-neutral-300"
+                ? "border-brand text-brand font-bold"
+                : "border-transparent text-text-secondary hover:text-text-primary hover:border-surface-hover"
             }`}
           >
             <Activity className="h-4 w-4" />
@@ -425,14 +426,14 @@ export default function AdminDashboardPage() {
             onClick={() => setActiveTab("transactions")}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
               activeTab === "transactions"
-                ? "border-neutral-900 text-neutral-900"
-                : "border-transparent text-neutral-500 hover:text-neutral-950 hover:border-neutral-300"
+                ? "border-brand text-brand font-bold"
+                : "border-transparent text-text-secondary hover:text-text-primary hover:border-surface-hover"
             }`}
           >
             <DollarSign className="h-4 w-4" />
             Transações
             {transactions.length > 0 && (
-              <Badge className="bg-neutral-900 text-white text-[10px] px-1.5 py-0.5 rounded-full ml-1">
+              <Badge className="bg-brand text-brand-foreground text-[10px] px-1.5 py-0.5 rounded-full ml-1">
                 {transactions.length}
               </Badge>
             )}
@@ -441,14 +442,14 @@ export default function AdminDashboardPage() {
             onClick={() => setActiveTab("candidates")}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
               activeTab === "candidates"
-                ? "border-neutral-900 text-neutral-900"
-                : "border-transparent text-neutral-500 hover:text-neutral-950 hover:border-neutral-300"
+                ? "border-brand text-brand font-bold"
+                : "border-transparent text-text-secondary hover:text-text-primary hover:border-surface-hover"
             }`}
           >
             <Users className="h-4 w-4" />
             Gerações Anônimas
             {candidates.length > 0 && (
-              <Badge className="bg-neutral-950 text-white text-[10px] px-1.5 py-0.5 rounded-full ml-1">
+              <Badge className="bg-brand text-brand-foreground text-[10px] px-1.5 py-0.5 rounded-full ml-1">
                 {candidates.length}
               </Badge>
             )}
@@ -457,8 +458,8 @@ export default function AdminDashboardPage() {
             onClick={() => setActiveTab("logs")}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
               activeTab === "logs"
-                ? "border-neutral-900 text-neutral-900"
-                : "border-transparent text-neutral-500 hover:text-neutral-950 hover:border-neutral-300"
+                ? "border-brand text-brand font-bold"
+                : "border-transparent text-text-secondary hover:text-text-primary hover:border-surface-hover"
             }`}
           >
             <List className="h-4 w-4" />
@@ -742,6 +743,64 @@ export default function AdminDashboardPage() {
                 </CardContent>
               </Card>
 
+              {/* IA (Gemini) Performance Card */}
+              <Card className="shadow-sm border-neutral-200/80">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center gap-2">
+                    <Brain className="h-5 w-5 text-neutral-500" />
+                    <CardTitle className="text-lg">Desempenho da IA (Gemini)</CardTitle>
+                  </div>
+                  <CardDescription>Latência e saúde das chamadas de inteligência artificial (persistidos no DynamoDB).</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4 text-sm text-neutral-600">
+                  {monitoring?.ai ? (
+                    <>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4">
+                          <span className="text-xs text-neutral-400 font-semibold block uppercase">Requisições OK</span>
+                          <strong className="text-2xl text-neutral-900 mt-1 block">
+                            {monitoring.ai.successCount ?? 0}
+                          </strong>
+                          <span className="text-[11px] text-emerald-600 font-medium mt-1 block">
+                            com sucesso
+                          </span>
+                        </div>
+                        <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4">
+                          <span className="text-xs text-neutral-400 font-semibold block uppercase">Falhas / Cooldowns</span>
+                          <strong className="text-2xl text-neutral-900 mt-1 block">
+                            {monitoring.ai.errorsCount ?? 0}
+                          </strong>
+                          {monitoring.ai.errorsCount > 0 ? (
+                            <span className="text-[11px] text-rose-600 font-medium mt-1 block">
+                              erros de quota ou API
+                            </span>
+                          ) : (
+                            <span className="text-[11px] text-emerald-600 font-medium mt-1 block">
+                              sem erros
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4 flex items-center justify-between">
+                        <div>
+                          <span className="text-xs text-neutral-400 font-semibold block uppercase">Tempo Médio da IA</span>
+                          <strong className="text-2xl text-neutral-900 mt-1 block">
+                            {monitoring.ai.avgDurationMs > 0 ? `${(monitoring.ai.avgDurationMs / 1000).toFixed(2)}s` : "0s"}
+                          </strong>
+                        </div>
+                        <div className="text-right">
+                          <Timer className="h-6 w-6 text-neutral-400 ml-auto" />
+                          <span className="text-[10px] text-neutral-500 block mt-1">médio por currículo</span>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <p className="text-center py-6 text-neutral-400">{loading ? "Carregando..." : "Dados de IA indisponíveis."}</p>
+                  )}
+                </CardContent>
+              </Card>
+
               {/* Funil de Conversão Card */}
               <Card className="lg:col-span-2 shadow-sm border-neutral-200/80">
                 <CardHeader className="pb-4">
@@ -878,7 +937,7 @@ export default function AdminDashboardPage() {
               </Card>
 
               {/* Infrastructure VPC Control */}
-              <Card className="lg:col-span-2 shadow-sm border-neutral-200/80">
+              <Card className="shadow-sm border-neutral-200/80">
                 <CardHeader className="pb-4">
                   <div className="flex items-center gap-2">
                     <Network className="h-5 w-5 text-neutral-500" />
