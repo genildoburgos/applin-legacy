@@ -896,25 +896,49 @@ export default function AdminDashboardPage() {
                     <ShieldCheck className="h-5 w-5 text-neutral-500" />
                     <CardTitle className="text-lg">Notificações Telegram</CardTitle>
                   </div>
-                  <CardDescription>Status e disparo de testes do bot de auditoria.</CardDescription>
+                  <CardDescription>Status e disparo de testes dos bots de auditoria e alertas.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4 text-sm text-neutral-600">
                   {telegram ? (
-                    <div className="space-y-3">
-                      <div className="flex justify-between py-2 border-b border-neutral-100">
-                        <span className="font-medium text-neutral-700">Canal Ativado</span>
-                        <Badge className={telegram.enabled ? "bg-emerald-100 text-emerald-800" : "bg-neutral-100 text-neutral-800"}>
-                          {telegram.enabled ? "Ativo" : "Inativo"}
-                        </Badge>
+                    <div className="space-y-4">
+                      {/* Bot 1: Audit */}
+                      <div className="space-y-2">
+                        <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">Bot 1: Logs & Auditoria</span>
+                        <div className="flex justify-between py-1.5 border-b border-neutral-100">
+                          <span className="font-medium text-neutral-700 text-xs">Canal Logs</span>
+                          <Badge className={telegram.enabled ? "bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0" : "bg-neutral-100 text-neutral-800 text-[10px] px-1.5 py-0"}>
+                            {telegram.enabled ? "Ativo" : "Inativo"}
+                          </Badge>
+                        </div>
+                        <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
+                          <span className="font-medium text-neutral-700">Token Logs</span>
+                          <span className="text-neutral-900 font-semibold">{telegram.tokenConfigured ? "Sim" : "Não"}</span>
+                        </div>
+                        <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
+                          <span className="font-medium text-neutral-700">Chat ID Auditório</span>
+                          <span className="text-neutral-900 font-semibold">{telegram.chatIdConfigured ? "Configurado" : "Ausente"}</span>
+                        </div>
                       </div>
-                      <div className="flex justify-between py-2 border-b border-neutral-100">
-                        <span className="font-medium text-neutral-700">Token Configurado</span>
-                        <span className="text-neutral-900 font-semibold">{telegram.tokenConfigured ? "Sim" : "Não"}</span>
+
+                      {/* Bot 2: Alerts */}
+                      <div className="space-y-2 pt-2">
+                        <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">Bot 2: Vendas & Feedbacks</span>
+                        <div className="flex justify-between py-1.5 border-b border-neutral-100">
+                          <span className="font-medium text-neutral-700 text-xs">Canal Alertas</span>
+                          <Badge className={telegram.alertBotEnabled ? "bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0" : "bg-neutral-100 text-neutral-800 text-[10px] px-1.5 py-0"}>
+                            {telegram.alertBotEnabled ? "Ativo" : "Inativo"}
+                          </Badge>
+                        </div>
+                        <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
+                          <span className="font-medium text-neutral-700">Token Alertas</span>
+                          <span className="text-neutral-900 font-semibold">{telegram.alertBotTokenConfigured ? "Sim" : "Não"}</span>
+                        </div>
+                        <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
+                          <span className="font-medium text-neutral-700">Chat ID Alertas</span>
+                          <span className="text-neutral-900 font-semibold">{telegram.alertBotChatIdConfigured ? "Configurado" : "Ausente"}</span>
+                        </div>
                       </div>
-                      <div className="flex justify-between py-2 border-b border-neutral-100">
-                        <span className="font-medium text-neutral-700">Chat ID Auditório</span>
-                        <span className="text-neutral-900 font-semibold">{telegram.chatIdConfigured ? "Configurado" : "Ausente"}</span>
-                      </div>
+
                       <div className="pt-2">
                         <Button 
                           onClick={() => void sendTelegramTest()} 

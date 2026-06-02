@@ -20,6 +20,9 @@ export interface TelegramStatus {
   enabled: boolean;
   tokenConfigured: boolean;
   chatIdConfigured: boolean;
+  alertBotEnabled: boolean;
+  alertBotTokenConfigured: boolean;
+  alertBotChatIdConfigured: boolean;
 }
 
 @Injectable()
@@ -29,6 +32,8 @@ export class TelegramService {
   private readonly logger = new Logger(TelegramService.name);
   private readonly botToken?: string;
   private readonly defaultChatId?: string;
+  private readonly alertBotToken?: string;
+  private readonly alertChatId?: string;
   private readonly timeoutMs: number;
 
   constructor(private readonly configService: ConfigService) {
@@ -36,6 +41,9 @@ export class TelegramService {
     this.defaultChatId = this.configService
       .get<string>('TELEGRAM_AUDIT_CHAT_ID')
       ?.trim();
+    this.alertBotToken = this.configService.get<string>('TELEGRAM_ALERT_BOT_TOKEN')?.trim();
+    this.alertChatId = this.configService.get<string>('TELEGRAM_ALERT_CHAT_ID')?.trim();
+
     const configuredTimeout = Number.parseInt(
       this.configService.get<string>('TELEGRAM_TIMEOUT_MS') ??
         `${TelegramService.DEFAULT_TIMEOUT_MS}`,
@@ -50,43 +58,67 @@ export class TelegramService {
   getStatus(): TelegramStatus {
     const tokenConfigured = Boolean(this.botToken);
     const chatIdConfigured = Boolean(this.defaultChatId);
+    const alertBotTokenConfigured = Boolean(this.alertBotToken);
+    const alertBotChatIdConfigured = Boolean(this.alertChatId);
+
     return {
       enabled: tokenConfigured && chatIdConfigured,
       tokenConfigured,
       chatIdConfigured,
+      alertBotEnabled: alertBotTokenConfigured && alertBotChatIdConfigured,
+      alertBotTokenConfigured,
+      alertBotChatIdConfigured,
     };
   }
 
   async sendTestMessage(): Promise<{ sent: true; messageId: number | null }> {
-    const status = this.getStatus();
-    if (!status.enabled || !this.defaultChatId) {
+    let auditMsgId: number | null = null;
+    if (this.getStatus().enabled && this.defaultChatId) {
+      const payload = {
+        chat_id: this.defaultChatId,
+        text: `APPLIN [AUDIT BOT] test message | ${new Date().toISOString()}`,
+        disable_notification: true,
+      };
+      const responseBody = await this.send(payload, this.botToken);
+      auditMsgId = responseBody?.result?.message_id ?? null;
+    }
+
+    let alertMsgId: number | null = null;
+    if (this.getStatus().alertBotEnabled && this.alertChatId) {
+      const payload = {
+        chat_id: this.alertChatId,
+        text: `APPLIN [ALERT BOT] test message | ${new Date().toISOString()}`,
+        disable_notification: false,
+      };
+      const responseBody = await this.send(payload, this.alertBotToken);
+      alertMsgId = responseBody?.result?.message_id ?? null;
+    }
+
+    if (auditMsgId === null && alertMsgId === null) {
       throw new ServiceUnavailableException('Telegram is not fully configured');
     }
 
-    const payload = {
-      chat_id: this.defaultChatId,
-      text: `APPLIN telegram test message | ${new Date().toISOString()}`,
-      disable_notification: true,
-    };
-
-    const responseBody = await this.send(payload);
     return {
       sent: true,
-      messageId: responseBody?.result?.message_id ?? null,
+      messageId: alertMsgId ?? auditMsgId,
     };
   }
 
   async sendOperationalEvent(
     event: RecentOperationalEvent,
   ): Promise<{ sent: true; messageId: number | null }> {
-    const status = this.getStatus();
-    if (!status.enabled || !this.defaultChatId) {
-      throw new ServiceUnavailableException('Telegram is not fully configured');
+    const isAlertEvent = event.event?.startsWith('BILLING_');
+    const token = isAlertEvent ? (this.alertBotToken ?? this.botToken) : this.botToken;
+    const chatId = isAlertEvent ? (this.alertChatId ?? this.defaultChatId) : this.defaultChatId;
+
+    if (!token || !chatId) {
+      throw new ServiceUnavailableException('Telegram is not configured for this destination');
     }
 
     const levelTag = event.level.toUpperCase();
+    const prefix = isAlertEvent ? '🔔 [ALERTA] ' : '';
     const lines = [
-      `[APPLIN][${levelTag}] ${event.event}`,
+      `${prefix}[APPLIN][${levelTag}] ${event.event}`,
       event.message,
       `at: ${event.timestamp}`,
     ];
@@ -105,12 +137,12 @@ export class TelegramService {
     }
 
     const payload = {
-      chat_id: this.defaultChatId,
+      chat_id: chatId,
       text: lines.join('\n'),
       disable_web_page_preview: true,
     };
 
-    const responseBody = await this.send(payload);
+    const responseBody = await this.send(payload, token);
     return {
       sent: true,
       messageId: responseBody?.result?.message_id ?? null,
@@ -120,8 +152,10 @@ export class TelegramService {
   async sendUserFeedback(
     data: { type: string; message: string; userId?: string; userEmail?: string }
   ): Promise<{ sent: true; messageId: number | null }> {
-    const status = this.getStatus();
-    if (!status.enabled || !this.defaultChatId) {
+    const token = this.alertBotToken ?? this.botToken;
+    const chatId = this.alertChatId ?? this.defaultChatId;
+
+    if (!token || !chatId) {
       this.logger.warn('Telegram is not fully configured to send user feedback');
       throw new ServiceUnavailableException('Telegram is not fully configured');
     }
@@ -143,13 +177,13 @@ export class TelegramService {
     }
 
     const payload = {
-      chat_id: this.defaultChatId,
+      chat_id: chatId,
       text: lines.join('\n'),
       parse_mode: 'HTML',
       disable_web_page_preview: true,
     };
 
-    const responseBody = await this.send(payload);
+    const responseBody = await this.send(payload, token);
     return {
       sent: true,
       messageId: responseBody?.result?.message_id ?? null,
@@ -158,8 +192,10 @@ export class TelegramService {
 
   private async send(
     payload: Record<string, string | boolean | number>,
+    token?: string,
   ): Promise<TelegramSendMessageResponse> {
-    if (!this.botToken) {
+    const resolvedToken = token ?? this.botToken;
+    if (!resolvedToken) {
       throw new ServiceUnavailableException('Telegram is not fully configured');
     }
 
@@ -168,7 +204,7 @@ export class TelegramService {
 
     let response: Response;
     try {
-      response = await fetch(`https://api.telegram.org/bot${this.botToken}/sendMessage`, {
+      response = await fetch(`https://api.telegram.org/bot${resolvedToken}/sendMessage`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

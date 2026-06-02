@@ -218,6 +218,10 @@ export class OperationalEventsService {
       return false;
     }
 
+    if (event.event?.startsWith('BILLING_')) {
+      return true;
+    }
+
     return critical === true || event.level === 'warn' || event.level === 'error';
   }
 

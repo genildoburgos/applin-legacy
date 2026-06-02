@@ -269,6 +269,9 @@ export interface TelegramStatusResponse {
   enabled: boolean;
   tokenConfigured: boolean;
   chatIdConfigured: boolean;
+  alertBotEnabled?: boolean;
+  alertBotTokenConfigured?: boolean;
+  alertBotChatIdConfigured?: boolean;
 }
 
 export interface TelegramTestResponse {

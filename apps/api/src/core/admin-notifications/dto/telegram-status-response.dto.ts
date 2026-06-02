@@ -9,5 +9,14 @@ export class TelegramStatusResponseDto {
 
   @ApiProperty({ example: true })
   chatIdConfigured: boolean;
+
+  @ApiProperty({ example: true })
+  alertBotEnabled: boolean;
+
+  @ApiProperty({ example: true })
+  alertBotTokenConfigured: boolean;
+
+  @ApiProperty({ example: true })
+  alertBotChatIdConfigured: boolean;
 }
 

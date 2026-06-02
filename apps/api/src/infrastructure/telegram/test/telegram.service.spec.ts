@@ -37,6 +37,36 @@ describe('TelegramService', () => {
       enabled: true,
       tokenConfigured: true,
       chatIdConfigured: true,
+      alertBotEnabled: false,
+      alertBotTokenConfigured: false,
+      alertBotChatIdConfigured: false,
+    });
+  });
+
+  it('returns enabled status for both bots when alert bot config is also provided', async () => {
+    config.TELEGRAM_ALERT_BOT_TOKEN = 'alert-token-value';
+    config.TELEGRAM_ALERT_CHAT_ID = '-100987654321';
+    
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        TelegramService,
+        {
+          provide: ConfigService,
+          useValue: {
+            get: jest.fn((key: string) => config[key]),
+          },
+        },
+      ],
+    }).compile();
+    const dualService = moduleRef.get(TelegramService);
+
+    expect(dualService.getStatus()).toEqual({
+      enabled: true,
+      tokenConfigured: true,
+      chatIdConfigured: true,
+      alertBotEnabled: true,
+      alertBotTokenConfigured: true,
+      alertBotChatIdConfigured: true,
     });
   });
 
@@ -165,5 +195,108 @@ describe('TelegramService', () => {
     };
     expect(payload.text).not.toContain('userId:');
     expect(payload.text).not.toContain('userEmail:');
+  });
+
+  it('routes BILLING_ events to alert bot if configured', async () => {
+    config.TELEGRAM_ALERT_BOT_TOKEN = 'alert-token';
+    config.TELEGRAM_ALERT_CHAT_ID = 'alert-chat';
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        TelegramService,
+        {
+          provide: ConfigService,
+          useValue: {
+            get: jest.fn((key: string) => config[key]),
+          },
+        },
+      ],
+    }).compile();
+    const dualService = moduleRef.get(TelegramService);
+
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: jest.fn().mockResolvedValue({
+        ok: true,
+        result: { message_id: 99 },
+      }),
+    });
+
+    await dualService.sendOperationalEvent({
+      timestamp: '2026-05-15T10:00:00.000Z',
+      event: 'BILLING_PAYMENT_RECEIVED',
+      level: 'info',
+      message: 'Payment of $10.00 confirmed',
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toContain('https://api.telegram.org/botalert-token/sendMessage');
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+    expect(body.chat_id).toBe('alert-chat');
+    expect(body.text).toContain('🔔 [ALERTA]');
+  });
+
+  it('falls back to default bot/chat for BILLING_ events if alert bot is not configured', async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: jest.fn().mockResolvedValue({
+        ok: true,
+        result: { message_id: 100 },
+      }),
+    });
+
+    await service.sendOperationalEvent({
+      timestamp: '2026-05-15T10:00:00.000Z',
+      event: 'BILLING_PAYMENT_RECEIVED',
+      level: 'info',
+      message: 'Payment of $10.00 confirmed',
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toContain('https://api.telegram.org/bottoken-value/sendMessage');
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+    expect(body.chat_id).toBe('-100123456789');
+    expect(body.text).toContain('🔔 [ALERTA]');
+  });
+
+  it('routes sendUserFeedback to alert bot if configured', async () => {
+    config.TELEGRAM_ALERT_BOT_TOKEN = 'alert-token';
+    config.TELEGRAM_ALERT_CHAT_ID = 'alert-chat';
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        TelegramService,
+        {
+          provide: ConfigService,
+          useValue: {
+            get: jest.fn((key: string) => config[key]),
+          },
+        },
+      ],
+    }).compile();
+    const dualService = moduleRef.get(TelegramService);
+
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: jest.fn().mockResolvedValue({
+        ok: true,
+        result: { message_id: 101 },
+      }),
+    });
+
+    await dualService.sendUserFeedback({
+      type: 'feedback',
+      message: 'Excellent platform!',
+      userId: 'usr-1',
+      userEmail: 'user@example.com',
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toContain('https://api.telegram.org/botalert-token/sendMessage');
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body as string);
+    expect(body.chat_id).toBe('alert-chat');
   });
 });
