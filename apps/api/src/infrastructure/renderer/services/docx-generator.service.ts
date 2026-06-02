@@ -1,7 +1,6 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { Document, Packer, Paragraph, TextRun, AlignmentType, HeadingLevel, BorderStyle } from 'docx';
 import { ResumesService } from '../../../core/resumes/resumes.service';
-import { CandidateProfilesService } from '../../../core/candidate-profiles/candidate-profiles.service';
 import { S3Service } from '../../aws/s3/s3.service';
 import { normalizeAtsResumeData } from '../../../common/shared/resume-data-normalize';
 
@@ -11,23 +10,11 @@ export class DocxGeneratorService {
 
   constructor(
     private readonly resumesService: ResumesService,
-    private readonly candidateProfilesService: CandidateProfilesService,
     private readonly s3Service: S3Service,
   ) {}
 
   async generateFromResume(resumeId: string, userId: string): Promise<string> {
     const resume = await this.resumesService.findOne(resumeId);
-    const profile = await this.candidateProfilesService.getById(resume.candidateId);
-
-    if (!profile) {
-      throw new NotFoundException('Perfil de candidato não encontrado.');
-    }
-
-    // Bypass candidate check for anonymous users in micro-saas
-    const isAnon = resume.candidateId.startsWith('anon_');
-    if (!isAnon && profile.userId !== userId) {
-      throw new NotFoundException('Sem permissão para gerar o Word deste currículo.');
-    }
 
     const data = normalizeAtsResumeData(resume.data as Record<string, unknown>);
     const lang = (data.lang as 'pt' | 'en' | 'es') || resume.targetLanguage || 'pt';

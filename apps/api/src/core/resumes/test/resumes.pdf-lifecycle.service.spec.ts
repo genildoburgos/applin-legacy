@@ -1,5 +1,4 @@
 import {
-  DeleteCommand,
   GetCommand,
   PutCommand,
 } from '@aws-sdk/lib-dynamodb';
@@ -9,8 +8,7 @@ import { ResumeParserService } from '../../../infrastructure/renderer/services/r
 import { ExtractionAgentService } from '../../../infrastructure/ai/extraction-agent/extraction-agent.service';
 import { AnalysisAgentService } from '../../../infrastructure/ai/analysis-agent/analysis-agent.service';
 import { S3Service } from '../../../infrastructure/aws/s3/s3.service';
-import { CandidateProfilesService } from '../../candidate-profiles/candidate-profiles.service';
-import { UsersService } from '../../users/users.service';
+import { CandidateProfilesService } from '../candidate-profiles.service';
 import { ResumesService } from '../resumes.service';
 import { AnalysisService } from '../analysis.service';
 
@@ -47,12 +45,6 @@ describe('ResumesService - PDF lifecycle', () => {
         return {};
       }
 
-      if (command instanceof DeleteCommand) {
-        const id = String(command.input.Key?.id);
-        resumesTable.delete(id);
-        return {};
-      }
-
       return {};
     }),
   };
@@ -79,15 +71,6 @@ describe('ResumesService - PDF lifecycle', () => {
           },
         },
         { provide: OptimizationAgentService, useValue: { optimize: jest.fn() } },
-        {
-          provide: UsersService,
-          useValue: {
-            consumeCreditAtomic: jest.fn(),
-            refundCredit: jest.fn(),
-            checkAndMarkFreeCredit: jest.fn(),
-            findOneById: jest.fn(),
-          },
-        },
         {
           provide: ResumeParserService,
           useValue: { parseFromBuffer: jest.fn(), parseFromText: jest.fn() },
@@ -132,24 +115,5 @@ describe('ResumesService - PDF lifecycle', () => {
     expect(result.pdfTemplate).toBeUndefined();
     expect(result.pdfVersion).toBeUndefined();
     expect(result.pdfGeneratedAt).toBeUndefined();
-  });
-
-  it('deletes persisted PDF from S3 during resume deletion', async () => {
-    resumesTable.set('resume-1', {
-      id: 'resume-1',
-      candidateId: 'candidate-1',
-      plan: 'PREMIUM',
-      data: { summary: 'x' },
-      pdfKey: 'resumes/generated/candidate-1/resume-1/harvard/v1.pdf',
-      createdAt: 1,
-      updatedAt: 1,
-    });
-
-    await service.remove('resume-1');
-
-    expect(s3ServiceMock.deleteFile).toHaveBeenCalledWith(
-      'resumes/generated/candidate-1/resume-1/harvard/v1.pdf',
-    );
-    expect(resumesTable.has('resume-1')).toBe(false);
   });
 });

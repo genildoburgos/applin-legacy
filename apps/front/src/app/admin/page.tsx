@@ -1,0 +1,1530 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { clearAdminToken, getAdminToken, isAdminTokenExpired } from "@/lib/admin-auth";
+import type { MonitoringResponse, RecentOperationalEvent, TelegramStatusResponse, CandidateStatsResponse } from "@/types";
+import { 
+  Activity, 
+  RefreshCw, 
+  LogOut, 
+  DollarSign, 
+  Users, 
+  List, 
+  Search, 
+  SlidersHorizontal,
+  AlertTriangle, 
+  ShieldCheck, 
+  Mail, 
+  MapPin, 
+  Phone,
+  Server,
+  Network,
+  TrendingUp,
+  TrendingDown,
+  Zap,
+  Timer,
+  BarChart2,
+  Brain
+} from "lucide-react";
+
+interface AdminApiError extends Error {
+  status: number;
+}
+
+interface AdminTransaction {
+  paymentId: string;
+  provider?: string;
+  userId?: string;
+  credits?: number;
+  status?: string;
+  packageId?: string;
+  packageTitle?: string;
+  createdAt?: number;
+  updatedAt?: number;
+  resumeId?: string;
+  isMicroSaas?: boolean;
+  email?: string;
+  mpPaymentId?: string;
+  paymentUrl?: string;
+  amount?: number;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+}
+
+interface AdminCandidate {
+  id: string;
+  userId: string;
+  name?: string;
+  email?: string;
+  phoneE164?: string;
+  location?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+async function adminRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getAdminToken();
+  if (!token || isAdminTokenExpired(token)) {
+    const error = new Error("expired") as AdminApiError;
+    error.status = 401;
+    throw error;
+  }
+
+  const headers = new Headers(init?.headers ?? {});
+  headers.set("Authorization", `Bearer ${token}`);
+
+  if (init?.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const response = await fetch(`/api${path}`, {
+    ...init,
+    headers,
+    cache: "no-store",
+  });
+
+  if (response.status === 401) {
+    const error = new Error("unauthorized") as AdminApiError;
+    error.status = 401;
+    throw error;
+  }
+
+  if (!response.ok) {
+    const error = new Error("request_failed") as AdminApiError;
+    error.status = response.status;
+    throw error;
+  }
+
+  return (await response.json()) as T;
+}
+
+export default function AdminDashboardPage() {
+  const router = useRouter();
+
+  // Active Tab
+  const [activeTab, setActiveTab] = useState<"general" | "transactions" | "candidates" | "logs">("general");
+
+  // Core Data
+  const [monitoring, setMonitoring] = useState<MonitoringResponse | null>(null);
+  const [telegram, setTelegram] = useState<TelegramStatusResponse | null>(null);
+  const [logs, setLogs] = useState<RecentOperationalEvent[]>([]);
+  const [transactions, setTransactions] = useState<AdminTransaction[]>([]);
+  const [candidates, setCandidates] = useState<AdminCandidate[]>([]);
+  const [candidateStats, setCandidateStats] = useState<CandidateStatsResponse | null>(null);
+
+  // Pagination Cursors & States
+  const [txCursor, setTxCursor] = useState<string | null>(null);
+  const [candCursor, setCandCursor] = useState<string | null>(null);
+  const [loadingMoreTx, setLoadingMoreTx] = useState(false);
+  const [loadingMoreCand, setLoadingMoreCand] = useState(false);
+
+  // Loading & UI States
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [telegramMessage, setTelegramMessage] = useState<string | null>(null);
+  const [telegramTesting, setTelegramTesting] = useState(false);
+  const [vpcStatus, setVpcStatus] = useState<"ACTIVE" | "MAINTENANCE">("ACTIVE");
+
+  // Filters & Search
+  const [searchLog, setSearchLog] = useState("");
+  const [searchTransaction, setSearchTransaction] = useState("");
+  const [searchCandidate, setSearchCandidate] = useState("");
+  const [logLevelFilter, setLogLevelFilter] = useState<"all" | "info" | "warn" | "error">("all");
+  const [txStatusFilter, setTxStatusFilter] = useState<"all" | "APPROVED_CREDITED" | "PENDING" | "PROCESSING" | "CREDIT_FAILED">("all");
+
+  const handleUnauthorized = useCallback(() => {
+    clearAdminToken();
+    router.replace("/admin/login?expired=true");
+  }, [router]);
+
+  // Load Main Data (Dashboard & Logs)
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+
+    const catchExcept401 = <T,>(fallback: T) => (err: { status?: number; message?: string } | null | undefined) => {
+      const is401 = err?.status === 401 || err?.message === "expired" || err?.message === "unauthorized";
+      if (is401) {
+        throw err;
+      }
+      return fallback;
+    };
+
+    try {
+      const [monitoringData, logsData, telegramData, statsData] = await Promise.all([
+        adminRequest<MonitoringResponse>("/admin/monitoring").catch(catchExcept401(null)),
+        adminRequest<RecentOperationalEvent[]>("/admin/notifications/events/recent").catch(catchExcept401([])),
+        adminRequest<TelegramStatusResponse>("/admin/notifications/telegram/status").catch(catchExcept401(null)),
+        adminRequest<CandidateStatsResponse>("/admin/candidates/stats").catch(catchExcept401(null)),
+      ]);
+
+      if (monitoringData) setMonitoring(monitoringData);
+      setLogs(logsData);
+      if (telegramData) setTelegram(telegramData);
+      if (statsData) setCandidateStats(statsData);
+    } catch (cause) {
+      const status = (cause as Partial<AdminApiError>)?.status;
+      if (status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      setError("Falha ao carregar dados administrativos.");
+    } finally {
+      setLoading(false);
+    }
+  }, [handleUnauthorized]);
+
+  const loadTransactions = useCallback(async (cursor?: string | null, append = false) => {
+    if (append) {
+      setLoadingMoreTx(true);
+    } else {
+      setLoading(true);
+      setError(null);
+    }
+
+    try {
+      const path = `/admin/transactions?limit=50${cursor ? `&cursor=${cursor}` : ""}`;
+      const response = await adminRequest<{ items: AdminTransaction[]; cursor: string | null }>(path);
+      
+      setTransactions((prev) => append ? [...prev, ...response.items] : response.items);
+      setTxCursor(response.cursor);
+    } catch (cause) {
+      const status = (cause as Partial<AdminApiError>)?.status;
+      if (status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      setError("Falha ao carregar transações.");
+    } finally {
+      setLoading(false);
+      setLoadingMoreTx(false);
+    }
+  }, [handleUnauthorized]);
+
+  const loadCandidates = useCallback(async (cursor?: string | null, append = false) => {
+    if (append) {
+      setLoadingMoreCand(true);
+    } else {
+      setLoading(true);
+      setError(null);
+    }
+
+    try {
+      const path = `/admin/candidates?limit=50${cursor ? `&cursor=${cursor}` : ""}`;
+      const response = await adminRequest<{ items: AdminCandidate[]; cursor: string | null }>(path);
+      
+      setCandidates((prev) => append ? [...prev, ...response.items] : response.items);
+      setCandCursor(response.cursor);
+    } catch (cause) {
+      const status = (cause as Partial<AdminApiError>)?.status;
+      if (status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      setError("Falha ao carregar candidatos.");
+    } finally {
+      setLoading(false);
+      setLoadingMoreCand(false);
+    }
+  }, [handleUnauthorized]);
+
+  const sendTelegramTest = useCallback(async () => {
+    setTelegramMessage(null);
+    setTelegramTesting(true);
+    try {
+      const response = await adminRequest<{ sent: boolean; messageId: number | null }>(
+        "/admin/notifications/telegram/test",
+        { method: "POST" },
+      );
+      setTelegramMessage(
+        response.sent
+          ? `Teste enviado com sucesso${response.messageId != null ? ` (ID ${response.messageId})` : ""}.`
+          : "Servico respondeu sem confirmar envio.",
+      );
+      await loadDashboard();
+    } catch (cause) {
+      const status = (cause as Partial<AdminApiError>)?.status;
+      if (status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      setTelegramMessage("Falha ao enviar mensagem de teste.");
+    } finally {
+      setTelegramTesting(false);
+    }
+  }, [handleUnauthorized, loadDashboard]);
+
+  // Lazy load active tab data
+  useEffect(() => {
+    if (activeTab === "general") {
+      void loadDashboard();
+    } else if (activeTab === "transactions") {
+      void loadTransactions(null, false);
+    } else if (activeTab === "candidates") {
+      void loadCandidates(null, false);
+      void adminRequest<CandidateStatsResponse>("/admin/candidates/stats")
+        .then((data) => setCandidateStats(data))
+        .catch(() => {});
+    }
+  }, [activeTab, loadDashboard, loadTransactions, loadCandidates]);
+
+  // Filtered transactions
+  const filteredTransactions = transactions.filter((tx) => {
+    const matchesSearch = 
+      (tx.email || "").toLowerCase().includes(searchTransaction.toLowerCase()) ||
+      (tx.paymentId || "").toLowerCase().includes(searchTransaction.toLowerCase()) ||
+      (tx.mpPaymentId || "").toLowerCase().includes(searchTransaction.toLowerCase());
+    const matchesStatus = txStatusFilter === "all" || tx.status === txStatusFilter;
+    return matchesSearch && matchesStatus;
+  });
+
+  // Filtered candidates
+  const filteredCandidates = candidates.filter((c) => {
+    return (
+      (c.name || "").toLowerCase().includes(searchCandidate.toLowerCase()) ||
+      (c.email || "").toLowerCase().includes(searchCandidate.toLowerCase()) ||
+      (c.phoneE164 || "").toLowerCase().includes(searchCandidate.toLowerCase()) ||
+      (c.location || "").toLowerCase().includes(searchCandidate.toLowerCase())
+    );
+  });
+
+  // Filtered logs
+  const filteredLogs = logs.filter((log) => {
+    const matchesSearch = 
+      (log.message || "").toLowerCase().includes(searchLog.toLowerCase()) ||
+      (log.event || "").toLowerCase().includes(searchLog.toLowerCase()) ||
+      (log.userId || "").toLowerCase().includes(searchLog.toLowerCase());
+    const matchesLevel = logLevelFilter === "all" || log.level === logLevelFilter;
+    return matchesSearch && matchesLevel;
+  });
+
+  // Render formatters
+  const formatDate = (ts?: number | string) => {
+    if (!ts) return "N/A";
+    const date = new Date(ts);
+    return isNaN(date.getTime()) ? "N/A" : date.toLocaleString("pt-BR");
+  };
+
+  const getStatusBadge = (status?: string) => {
+    switch (status) {
+      case "APPROVED_CREDITED":
+        return <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300">Aprovado</Badge>;
+      case "PENDING":
+        return <Badge className="bg-amber-100 text-amber-800 border-amber-300">Pendente</Badge>;
+      case "PROCESSING":
+        return <Badge className="bg-blue-100 text-blue-800 border-blue-300">Processando</Badge>;
+      case "CREDIT_FAILED":
+        return <Badge className="bg-rose-100 text-rose-800 border-rose-300">Falhou</Badge>;
+      default:
+        return <Badge className="bg-slate-100 text-slate-800 border-slate-300">{status || "Desconhecido"}</Badge>;
+    }
+  };
+
+  const getLogLevelBadge = (level: "info" | "warn" | "error") => {
+    switch (level) {
+      case "info":
+        return <Badge className="bg-sky-100 text-sky-800 border-sky-300">INFO</Badge>;
+      case "warn":
+        return <Badge className="bg-amber-100 text-amber-800 border-amber-300">WARN</Badge>;
+      case "error":
+        return <Badge className="bg-rose-100 text-rose-800 border-rose-300">ERROR</Badge>;
+    }
+  };
+
+  // Analytics calculations
+  const approvedTx = transactions.filter((tx) => tx.status === "APPROVED_CREDITED");
+  const totalRevenue = approvedTx.reduce((acc, tx) => acc + (tx.amount || 0), 0);
+  const pendingTx = transactions.filter((tx) => tx.status === "PENDING");
+
+  // Group by UTM Source (for approved sales)
+  const utmSourceStats = approvedTx.reduce((acc, tx) => {
+    const src = tx.utmSource || "Direto / Orgânico";
+    if (!acc[src]) {
+      acc[src] = { count: 0, revenue: 0 };
+    }
+    acc[src].count += 1;
+    acc[src].revenue += tx.amount || 0;
+    return acc;
+  }, {} as Record<string, { count: number; revenue: number }>);
+
+  // Convert to sorted array
+  const sortedUtmSources = Object.entries(utmSourceStats)
+    .map(([source, data]) => ({ source, ...data }))
+    .sort((a, b) => b.revenue - a.revenue);
+
+  return (
+    <main className="min-h-screen app-shell-wah px-4 py-8 md:px-8">
+      <div className="mx-auto w-full max-w-[1200px] flex flex-col gap-6">
+        
+        {/* Header Section */}
+        <header className="flex flex-col gap-4 rounded-xl border border-neutral-200/80 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-bold text-text-primary tracking-tight">Painel Administrativo</h1>
+              <Badge className="bg-secondary text-secondary-foreground font-medium">Micro SaaS</Badge>
+            </div>
+            <p className="text-sm text-neutral-500 mt-1">
+              Gerencie transações, logs operacionais, métricas de sistema e integrações.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 self-start sm:self-auto">
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                if (activeTab === "general") void loadDashboard();
+                else if (activeTab === "transactions") void loadTransactions(null, false);
+                else if (activeTab === "candidates") void loadCandidates(null, false);
+              }} 
+              disabled={loading || loadingMoreTx || loadingMoreCand}
+              className="flex items-center gap-2 font-medium"
+            >
+              <RefreshCw className={`h-4 w-4 ${loading || loadingMoreTx || loadingMoreCand ? "animate-spin" : ""}`} />
+              Atualizar
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                clearAdminToken();
+                router.replace("/admin/login");
+              }}
+              className="flex items-center gap-2 font-medium"
+            >
+              <LogOut className="h-4 w-4" />
+              Sair
+            </Button>
+          </div>
+        </header>
+
+        {error ? (
+          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 flex items-center gap-2">
+            <AlertTriangle className="h-5 w-5 text-rose-600 flex-shrink-0" />
+            <span>{error}</span>
+          </div>
+        ) : null}
+
+        {/* Tab Selection */}
+        <nav className="flex border-b border-border gap-1 overflow-x-auto pb-px">
+          <button
+            onClick={() => setActiveTab("general")}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
+              activeTab === "general"
+                ? "border-brand text-brand font-bold"
+                : "border-transparent text-text-secondary hover:text-text-primary hover:border-surface-hover"
+            }`}
+          >
+            <Activity className="h-4 w-4" />
+            Geral
+          </button>
+          <button
+            onClick={() => setActiveTab("transactions")}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
+              activeTab === "transactions"
+                ? "border-brand text-brand font-bold"
+                : "border-transparent text-text-secondary hover:text-text-primary hover:border-surface-hover"
+            }`}
+          >
+            <DollarSign className="h-4 w-4" />
+            Transações
+            {transactions.length > 0 && (
+              <Badge className="bg-brand text-brand-foreground text-[10px] px-1.5 py-0.5 rounded-full ml-1">
+                {transactions.length}
+              </Badge>
+            )}
+          </button>
+          <button
+            onClick={() => setActiveTab("candidates")}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
+              activeTab === "candidates"
+                ? "border-brand text-brand font-bold"
+                : "border-transparent text-text-secondary hover:text-text-primary hover:border-surface-hover"
+            }`}
+          >
+            <Users className="h-4 w-4" />
+            Gerações Anônimas
+            {candidates.length > 0 && (
+              <Badge className="bg-brand text-brand-foreground text-[10px] px-1.5 py-0.5 rounded-full ml-1">
+                {candidates.length}
+              </Badge>
+            )}
+          </button>
+          <button
+            onClick={() => setActiveTab("logs")}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
+              activeTab === "logs"
+                ? "border-brand text-brand font-bold"
+                : "border-transparent text-text-secondary hover:text-text-primary hover:border-surface-hover"
+            }`}
+          >
+            <List className="h-4 w-4" />
+            Logs de Eventos
+            {logs.length > 0 && (
+              <Badge className="bg-rose-600 text-white text-[10px] px-1.5 py-0.5 rounded-full ml-1">
+                {logs.length}
+              </Badge>
+            )}
+          </button>
+        </nav>
+
+        {/* Tab Contents */}
+        <section className="mt-2">
+          
+          {/* TAB 1: GENERAL (Dashboard stats, telegram, VPC) */}
+          {activeTab === "general" && (
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              
+              {/* Metrics card */}
+              <Card className="shadow-sm border-neutral-200/80">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center gap-2">
+                    <Server className="h-5 w-5 text-neutral-500" />
+                    <CardTitle className="text-lg">Métricas e Analytics</CardTitle>
+                  </div>
+                  <CardDescription>Status atual e carga de recursos do servidor API.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-5 text-sm text-neutral-600">
+                  {monitoring ? (
+                    <>
+                      {/* Row 1: CPU, RAM, Uptime, Latência */}
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4">
+                          <span className="text-xs text-neutral-400 font-semibold block uppercase">Carga de CPU</span>
+                          <strong className="text-2xl text-neutral-900 mt-1 block">{monitoring.system.cpuUsage}%</strong>
+                          <span className="text-[11px] text-neutral-500 mt-1 block">{monitoring.system.cpuCores} núcleos · load {monitoring.system.loadAvg[0]?.toFixed(2)}</span>
+                        </div>
+                        <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4">
+                          <span className="text-xs text-neutral-400 font-semibold block uppercase">Uso de RAM</span>
+                          <strong className="text-2xl text-neutral-900 mt-1 block">{monitoring.system.memoryUsedPercent}%</strong>
+                          <span className="text-[11px] text-neutral-500 mt-1 block">{(monitoring.system.memoryUsed / 1024 / 1024).toFixed(0)} MB usados</span>
+                        </div>
+                        <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4">
+                          <span className="text-xs text-neutral-400 font-semibold block uppercase">Uptime</span>
+                          <strong className="text-2xl text-neutral-900 mt-1 block">
+                            {Math.floor(monitoring.system.uptime / 3600)}h {Math.floor((monitoring.system.uptime % 3600) / 60)}min
+                          </strong>
+                          <span className="text-[11px] text-neutral-500 mt-1 block">desde a inicialização</span>
+                        </div>
+                        <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4">
+                          <span className="text-xs text-neutral-400 font-semibold block uppercase">Heap Node.js</span>
+                          <strong className="text-2xl text-neutral-900 mt-1 block">
+                            {(monitoring.system.processMemory.heapUsed / 1024 / 1024).toFixed(0)} MB
+                          </strong>
+                          <span className="text-[11px] text-neutral-500 mt-1 block">
+                            de {(monitoring.system.processMemory.heapTotal / 1024 / 1024).toFixed(0)} MB alocados ({monitoring.system.processMemory.heapUsedPercent}%)
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Row 2: Requisições + Status Codes */}
+                      <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs text-neutral-400 font-semibold uppercase flex items-center gap-1.5">
+                            <BarChart2 className="h-3.5 w-3.5" /> Requisições HTTP
+                          </span>
+                          <span className="text-xs text-neutral-500 font-mono">
+                            {monitoring.requests.totalRequests} req · avg: {monitoring.requests.avgResponseTime}ms · P95: {monitoring.requests.p95ResponseTime ?? 0}ms · P99: {monitoring.requests.p99ResponseTime ?? 0}ms
+                          </span>
+                        </div>
+                        {/* Status Codes Bar */}
+                        {(() => {
+                          const codes = monitoring.requests.statusCodes;
+                          const total = Object.values(codes).reduce((a, b) => a + b, 0);
+                          if (total === 0) return <p className="text-xs text-neutral-400">Nenhuma requisição registrada ainda.</p>;
+                          const s2xx = Object.entries(codes).filter(([k]) => k.startsWith('2')).reduce((a, [,v]) => a + v, 0);
+                          const s4xx = Object.entries(codes).filter(([k]) => k.startsWith('4')).reduce((a, [,v]) => a + v, 0);
+                          const s5xx = Object.entries(codes).filter(([k]) => k.startsWith('5')).reduce((a, [,v]) => a + v, 0);
+                          return (
+                            <div className="space-y-2">
+                              <div className="flex h-2.5 w-full overflow-hidden rounded-full gap-0.5">
+                                {s2xx > 0 && <div className="bg-emerald-400 rounded-full" style={{ width: `${(s2xx / total) * 100}%` }} title={`2xx: ${s2xx}`} />}
+                                {s4xx > 0 && <div className="bg-amber-400 rounded-full" style={{ width: `${(s4xx / total) * 100}%` }} title={`4xx: ${s4xx}`} />}
+                                {s5xx > 0 && <div className="bg-rose-500 rounded-full" style={{ width: `${(s5xx / total) * 100}%` }} title={`5xx: ${s5xx}`} />}
+                              </div>
+                              <div className="flex gap-4 text-[11px]">
+                                <span className="flex items-center gap-1 text-emerald-700"><span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />2xx {s2xx}</span>
+                                <span className="flex items-center gap-1 text-amber-700"><span className="w-2 h-2 rounded-full bg-amber-400 inline-block" />4xx {s4xx}</span>
+                                <span className="flex items-center gap-1 text-rose-700"><span className="w-2 h-2 rounded-full bg-rose-500 inline-block" />5xx {s5xx}</span>
+                              </div>
+                            </div>
+                          );
+                        })()}
+                      </div>
+
+                      {/* Row 3: RPM Sparkline */}
+                      {monitoring.requests.requestsPerMinute.length > 1 && (
+                        <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4">
+                          <span className="text-xs text-neutral-400 font-semibold block uppercase mb-3 flex items-center gap-1.5">
+                            <Zap className="h-3.5 w-3.5" /> Requisições / Minuto (últimos {monitoring.requests.requestsPerMinute.length} min)
+                          </span>
+                          {(() => {
+                            const rpm = monitoring.requests.requestsPerMinute;
+                            const maxVal = Math.max(...rpm, 1);
+                            const W = 360, H = 40, pts = rpm.length;
+                            const xs = rpm.map((_, i) => (i / (pts - 1)) * W);
+                            const ys = rpm.map(v => H - (v / maxVal) * (H - 4));
+                            const d = xs.map((x, i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${ys[i].toFixed(1)}`).join(' ');
+                            const fill = `${d} L${W},${H} L0,${H} Z`;
+                            return (
+                              <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height: 40 }}>
+                                <defs>
+                                  <linearGradient id="rpmGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stopColor="#64748b" stopOpacity="0.3" />
+                                    <stop offset="100%" stopColor="#64748b" stopOpacity="0" />
+                                  </linearGradient>
+                                </defs>
+                                <path d={fill} fill="url(#rpmGrad)" />
+                                <path d={d} fill="none" stroke="#64748b" strokeWidth="1.5" strokeLinejoin="round" />
+                              </svg>
+                            );
+                          })()}
+                        </div>
+                      )}
+
+                      {/* Row 4: Top Endpoints */}
+                      {monitoring.requests.topEndpoints.length > 0 && (
+                        <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4">
+                          <span className="text-xs text-neutral-400 font-semibold block uppercase mb-3">Top Rotas</span>
+                          <div className="space-y-1.5">
+                            {monitoring.requests.topEndpoints.slice(0, 5).map((ep) => (
+                              <div key={ep.path} className="flex items-center gap-2">
+                                <span className="font-mono text-[11px] text-neutral-700 truncate flex-1" title={ep.path}>{ep.path}</span>
+                                <span className="text-[11px] text-neutral-500 font-semibold shrink-0">{ep.count}x</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <p className="text-center py-6 text-neutral-400">{loading ? "Carregando métricas..." : "Métricas indisponíveis."}</p>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Email Metrics Card */}
+              <Card className="shadow-sm border-neutral-200/80">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center gap-2">
+                    <Mail className="h-5 w-5 text-neutral-500" />
+                    <CardTitle className="text-lg">E-mails Transacionais</CardTitle>
+                  </div>
+                  <CardDescription>Contadores de envio em memória do fluxo Micro SaaS (reiniciam com o servidor).</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3 text-sm text-neutral-600">
+                  {monitoring?.emails ? (
+                    <>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4">
+                          <span className="text-xs text-neutral-400 font-semibold block uppercase">Pedidos Criados</span>
+                          <strong className="text-2xl text-neutral-900 mt-1 block">
+                            {monitoring.emails.sent['order_created'] ?? 0}
+                          </strong>
+                          <span className="text-[11px] mt-1 block">
+                            {monitoring.emails.failed['order_created'] ? (
+                              <span className="text-rose-600 font-medium">{monitoring.emails.failed['order_created']} falha(s)</span>
+                            ) : (
+                              <span className="text-emerald-600">sem falhas</span>
+                            )}
+                          </span>
+                        </div>
+                        <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4">
+                          <span className="text-xs text-neutral-400 font-semibold block uppercase">Entregas Micro SaaS</span>
+                          <strong className="text-2xl text-neutral-900 mt-1 block">
+                            {monitoring.emails.sent['micro_saas_delivery'] ?? 0}
+                          </strong>
+                          <span className="text-[11px] mt-1 block">
+                            {monitoring.emails.failed['micro_saas_delivery'] ? (
+                              <span className="text-rose-600 font-medium">{monitoring.emails.failed['micro_saas_delivery']} falha(s)</span>
+                            ) : (
+                              <span className="text-emerald-600">sem falhas</span>
+                            )}
+                          </span>
+                        </div>
+                      </div>
+                      {monitoring.emails.totalFailed > 0 && (
+                        <div className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2">
+                          <AlertTriangle className="h-4 w-4 text-rose-500 shrink-0" />
+                          <span className="text-xs text-rose-700 font-medium">
+                            {monitoring.emails.totalFailed} falha(s) de e-mail detectada(s) desde o último restart.
+                          </span>
+                        </div>
+                      )}
+                      <p className="text-[11px] text-neutral-400 text-center pt-1">
+                        Total enviados: <strong className="text-neutral-600">{monitoring.emails.totalSent}</strong> · Total falhas: <strong className="text-rose-600">{monitoring.emails.totalFailed}</strong>
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-center py-6 text-neutral-400">{loading ? "Carregando..." : "Dados de e-mail indisponíveis."}</p>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Currículos Otimizados Card */}
+              <Card className="shadow-sm border-neutral-200/80">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center gap-2">
+                    <Zap className="h-5 w-5 text-neutral-500" />
+                    <CardTitle className="text-lg">Currículos Otimizados</CardTitle>
+                  </div>
+                  <CardDescription>Métricas de geração de currículos por IA (reiniciam com o servidor).</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4 text-sm text-neutral-600">
+                  {monitoring?.resumes ? (
+                    <>
+                      <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center">
+                        <span className="text-xs text-neutral-400 font-semibold block uppercase">Total de Currículos Otimizados</span>
+                        <strong className="text-3xl text-neutral-900 mt-1 block">
+                          {monitoring.resumes.totalGenerated ?? 0}
+                        </strong>
+                        {(monitoring.resumes.totalFailed ?? 0) > 0 && (
+                          <span className="text-[11px] text-rose-600 font-medium mt-1 block">
+                            {monitoring.resumes.totalFailed} falha(s) de geração
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Languages breakdown */}
+                      <div className="space-y-2">
+                        <span className="text-xs text-neutral-400 font-semibold uppercase block">Distribuição por Idioma</span>
+                        <div className="space-y-1.5">
+                          {['pt', 'en', 'es'].map(lang => {
+                            const count = monitoring.resumes.byLanguage[lang] ?? 0;
+                            const total = monitoring.resumes.totalGenerated || 1;
+                            const percent = ((count / total) * 100).toFixed(0);
+                            return (
+                              <div key={lang} className="flex items-center justify-between gap-4">
+                                <span className="font-semibold text-xs text-neutral-700 uppercase w-6">{lang}</span>
+                                <div className="flex-1 h-2 bg-neutral-100 rounded-full overflow-hidden">
+                                  <div className="h-full bg-neutral-600 rounded-full" style={{ width: `${percent}%` }} />
+                                </div>
+                                <span className="text-xs font-mono text-neutral-500 w-12 text-right">{count} ({percent}%)</span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Templates breakdown */}
+                      <div className="space-y-2 pt-1">
+                        <span className="text-xs text-neutral-400 font-semibold uppercase block">Templates Mais Utilizados</span>
+                        <div className="space-y-1.5">
+                          {Object.keys(monitoring.resumes.byTemplate).length === 0 ? (
+                            <p className="text-xs text-neutral-400 italic">Nenhum template registrado.</p>
+                          ) : (
+                            Object.entries(monitoring.resumes.byTemplate)
+                              .sort((a, b) => b[1] - a[1])
+                              .slice(0, 3)
+                              .map(([temp, count]) => {
+                                const total = monitoring.resumes.totalGenerated || 1;
+                                const percent = ((count / total) * 100).toFixed(0);
+                                return (
+                                  <div key={temp} className="flex items-center justify-between gap-4">
+                                    <span className="text-xs text-neutral-700 capitalize truncate flex-1">{temp}</span>
+                                    <div className="w-24 h-2 bg-neutral-100 rounded-full overflow-hidden">
+                                      <div className="h-full bg-neutral-500 rounded-full" style={{ width: `${percent}%` }} />
+                                    </div>
+                                    <span className="text-xs font-mono text-neutral-500 w-12 text-right">{count}x</span>
+                                  </div>
+                                );
+                              })
+                          )}
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <p className="text-center py-6 text-neutral-400">{loading ? "Carregando..." : "Métricas de currículos indisponíveis."}</p>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* IA (Gemini) Performance Card */}
+              <Card className="shadow-sm border-neutral-200/80">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center gap-2">
+                    <Brain className="h-5 w-5 text-neutral-500" />
+                    <CardTitle className="text-lg">Desempenho da IA (Gemini)</CardTitle>
+                  </div>
+                  <CardDescription>Latência e saúde das chamadas de inteligência artificial (persistidos no DynamoDB).</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4 text-sm text-neutral-600">
+                  {monitoring?.ai ? (
+                    <>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4">
+                          <span className="text-xs text-neutral-400 font-semibold block uppercase">Requisições OK</span>
+                          <strong className="text-2xl text-neutral-900 mt-1 block">
+                            {monitoring.ai.successCount ?? 0}
+                          </strong>
+                          <span className="text-[11px] text-emerald-600 font-medium mt-1 block">
+                            com sucesso
+                          </span>
+                        </div>
+                        <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4">
+                          <span className="text-xs text-neutral-400 font-semibold block uppercase">Falhas / Cooldowns</span>
+                          <strong className="text-2xl text-neutral-900 mt-1 block">
+                            {monitoring.ai.errorsCount ?? 0}
+                          </strong>
+                          {monitoring.ai.errorsCount > 0 ? (
+                            <span className="text-[11px] text-rose-600 font-medium mt-1 block">
+                              erros de quota ou API
+                            </span>
+                          ) : (
+                            <span className="text-[11px] text-emerald-600 font-medium mt-1 block">
+                              sem erros
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl border border-neutral-100 bg-neutral-50 p-4 flex items-center justify-between">
+                        <div>
+                          <span className="text-xs text-neutral-400 font-semibold block uppercase">Tempo Médio da IA</span>
+                          <strong className="text-2xl text-neutral-900 mt-1 block">
+                            {monitoring.ai.avgDurationMs > 0 ? `${(monitoring.ai.avgDurationMs / 1000).toFixed(2)}s` : "0s"}
+                          </strong>
+                        </div>
+                        <div className="text-right">
+                          <Timer className="h-6 w-6 text-neutral-400 ml-auto" />
+                          <span className="text-[10px] text-neutral-500 block mt-1">médio por currículo</span>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <p className="text-center py-6 text-neutral-400">{loading ? "Carregando..." : "Dados de IA indisponíveis."}</p>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Funil de Conversão Card */}
+              <Card className="lg:col-span-2 shadow-sm border-neutral-200/80">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center gap-2">
+                    <BarChart2 className="h-5 w-5 text-neutral-500" />
+                    <CardTitle className="text-lg">Funil de Conversão (Micro SaaS)</CardTitle>
+                  </div>
+                  <CardDescription>Taxa de avanço operacional dos candidatos até o pagamento aprovado. Dados de currículos reiniciam com o servidor.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {(() => {
+                    const step1 = candidateStats?.totalCandidates ?? 0;
+                    const step2 = monitoring?.resumes?.totalGenerated ?? 0;
+                    // Use billing metrics from monitoring when available (in-memory, same window as resumes)
+                    const step3 = monitoring?.billing?.checkoutsCreated ?? transactions.length;
+                    const step4 = monitoring?.billing?.paymentsApproved ?? transactions.filter((tx) => tx.status === "APPROVED_CREDITED").length;
+
+                    const p2 = step1 > 0 ? ((step2 / step1) * 100).toFixed(0) : "0";
+                    const p3 = step2 > 0 ? ((step3 / step2) * 100).toFixed(0) : "0";
+                    const p4 = step3 > 0 ? ((step4 / step3) * 100).toFixed(0) : "0";
+                    const conversionRate = step1 > 0 ? ((step4 / step1) * 100).toFixed(1) : "0.0";
+
+                    return (
+                      <div className="space-y-6">
+                        {/* Funnel visualization */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                          {/* Step 1: Candidates */}
+                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
+                            <div>
+                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">1. Visitantes (Emails)</span>
+                              <strong className="text-2xl text-neutral-900 mt-2 block">{step1}</strong>
+                            </div>
+                            <span className="text-[10px] text-neutral-500 block mt-2">Novos Perfis</span>
+                          </div>
+
+                          {/* Step 2: Resumes */}
+                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
+                            <div>
+                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">2. Currículos Otimizados</span>
+                              <strong className="text-2xl text-neutral-900 mt-2 block">{step2}</strong>
+                            </div>
+                            <div className="mt-2 flex items-center justify-center gap-1">
+                              <span className="text-[11px] font-semibold text-neutral-600 bg-neutral-200/50 rounded-full px-2 py-0.5">{p2}% avanço</span>
+                            </div>
+                          </div>
+
+                          {/* Step 3: Checkouts */}
+                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
+                            <div>
+                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">3. Checkout Iniciado</span>
+                              <strong className="text-2xl text-neutral-900 mt-2 block">{step3}</strong>
+                            </div>
+                            <div className="mt-2 flex items-center justify-center gap-1">
+                              <span className="text-[11px] font-semibold text-neutral-600 bg-neutral-200/50 rounded-full px-2 py-0.5">{p3}% avanço</span>
+                            </div>
+                          </div>
+
+                          {/* Step 4: Approved */}
+                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
+                            <div>
+                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">4. Vendas Aprovadas</span>
+                              <strong className="text-2xl text-emerald-600 mt-2 block">{step4}</strong>
+                            </div>
+                            <div className="mt-2 flex items-center justify-center gap-1">
+                              <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-100 rounded-full px-2 py-0.5">{p4}% conversão</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Conversion message */}
+                        <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                          <div className="space-y-1">
+                            <span className="text-xs text-neutral-500 block">Taxa de Conversão Global (Perfis ➔ Vendas)</span>
+                            <span className="text-xs sm:text-sm text-neutral-800 font-semibold">
+                              De cada 100 e-mails que iniciam, <strong className="text-emerald-700 font-bold">{conversionRate}%</strong> realizam o pagamento.
+                            </span>
+                          </div>
+                          <div className="text-right shrink-0">
+                            <span className="text-xs text-neutral-400 block uppercase font-bold">Conversão Real</span>
+                            <strong className="text-2xl text-emerald-700 block">{conversionRate}%</strong>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </CardContent>
+              </Card>
+
+              {/* Telegram card */}
+              <Card className="shadow-sm border-neutral-200/80">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="h-5 w-5 text-neutral-500" />
+                    <CardTitle className="text-lg">Notificações Telegram</CardTitle>
+                  </div>
+                  <CardDescription>Status e disparo de testes dos bots de auditoria e alertas.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4 text-sm text-neutral-600">
+                  {telegram ? (
+                    <div className="space-y-4">
+                      {/* Bot 1: Audit */}
+                      <div className="space-y-2">
+                        <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">Bot 1: Logs & Auditoria</span>
+                        <div className="flex justify-between py-1.5 border-b border-neutral-100">
+                          <span className="font-medium text-neutral-700 text-xs">Canal Logs</span>
+                          <Badge className={telegram.enabled ? "bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0" : "bg-neutral-100 text-neutral-800 text-[10px] px-1.5 py-0"}>
+                            {telegram.enabled ? "Ativo" : "Inativo"}
+                          </Badge>
+                        </div>
+                        <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
+                          <span className="font-medium text-neutral-700">Token Logs</span>
+                          <span className="text-neutral-900 font-semibold">{telegram.tokenConfigured ? "Sim" : "Não"}</span>
+                        </div>
+                        <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
+                          <span className="font-medium text-neutral-700">Chat ID Auditório</span>
+                          <span className="text-neutral-900 font-semibold">{telegram.chatIdConfigured ? "Configurado" : "Ausente"}</span>
+                        </div>
+                      </div>
+
+                      {/* Bot 2: Alerts */}
+                      <div className="space-y-2 pt-2">
+                        <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">Bot 2: Vendas & Feedbacks</span>
+                        <div className="flex justify-between py-1.5 border-b border-neutral-100">
+                          <span className="font-medium text-neutral-700 text-xs">Canal Alertas</span>
+                          <Badge className={telegram.alertBotEnabled ? "bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0" : "bg-neutral-100 text-neutral-800 text-[10px] px-1.5 py-0"}>
+                            {telegram.alertBotEnabled ? "Ativo" : "Inativo"}
+                          </Badge>
+                        </div>
+                        <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
+                          <span className="font-medium text-neutral-700">Token Alertas</span>
+                          <span className="text-neutral-900 font-semibold">{telegram.alertBotTokenConfigured ? "Sim" : "Não"}</span>
+                        </div>
+                        <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
+                          <span className="font-medium text-neutral-700">Chat ID Alertas</span>
+                          <span className="text-neutral-900 font-semibold">{telegram.alertBotChatIdConfigured ? "Configurado" : "Ausente"}</span>
+                        </div>
+                      </div>
+
+                      <div className="pt-2">
+                        <Button 
+                          onClick={() => void sendTelegramTest()} 
+                          disabled={loading || telegramTesting}
+                          className="w-full"
+                        >
+                          {telegramTesting ? "Enviando..." : "Enviar Mensagem de Teste"}
+                        </Button>
+                      </div>
+                      {telegramMessage ? (
+                        <p className="text-xs text-center text-neutral-600 mt-2 bg-neutral-50 border border-neutral-200/60 rounded-md p-2">
+                          {telegramMessage}
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <p className="text-center py-6 text-neutral-400">{loading ? "Carregando Telegram..." : "Módulo Telegram indisponível."}</p>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Infrastructure VPC Control */}
+              <Card className="shadow-sm border-neutral-200/80">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center gap-2">
+                    <Network className="h-5 w-5 text-neutral-500" />
+                    <CardTitle className="text-lg">Infraestrutura / VPC</CardTitle>
+                  </div>
+                  <CardDescription>Controle operacional de subredes, Gotenberg e servidores de arquivos.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4 text-sm text-neutral-600">
+                  <div className="rounded-xl border border-neutral-200/60 p-5 bg-neutral-50/50 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-neutral-900">Estado de Conectividade Interna</span>
+                        <Badge className={vpcStatus === "ACTIVE" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}>
+                          {vpcStatus === "ACTIVE" ? "Normal" : "Manutenção"}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-neutral-500">
+                        O pipeline de renderização Gotenberg e os buckets de armazenamento privado S3 estão conectados.
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        variant={vpcStatus === "ACTIVE" ? "secondary" : "default"}
+                        size="sm"
+                        onClick={() => setVpcStatus(vpcStatus === "ACTIVE" ? "MAINTENANCE" : "ACTIVE")}
+                      >
+                        Simular {vpcStatus === "ACTIVE" ? "Manutenção" : "Ativação"}
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {/* TAB 2: TRANSACTIONS */}
+          {activeTab === "transactions" && (
+            <div className="flex flex-col gap-6">
+              {/* Analytics summary grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                {/* Card 1: Faturamento */}
+                <Card className="shadow-sm border-neutral-200/80 lg:col-span-1">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Faturamento Aprovado</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-neutral-900">
+                      R$ {(monitoring?.billing?.totalRevenue !== undefined ? monitoring.billing.totalRevenue / 100 : totalRevenue).toFixed(2).replace('.', ',')}
+                    </div>
+                    <p className="text-[11px] text-neutral-400 mt-1">
+                      {monitoring?.billing?.paymentsApproved ?? approvedTx.length} aprovadas · {monitoring?.billing?.checkoutsCreated ?? transactions.length} total
+                    </p>
+                  </CardContent>
+                </Card>
+
+                {/* Card 2: Taxa de Conversão */}
+                <Card className="shadow-sm border-neutral-200/80 lg:col-span-1">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Taxa de Conversão</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {(() => {
+                      const approved = monitoring?.billing?.paymentsApproved ?? approvedTx.length;
+                      const total = monitoring?.billing?.checkoutsCreated ?? transactions.length;
+                      const rate = total > 0 ? (approved / total) : 0;
+                      return total > 0 ? (
+                        <>
+                          <div className={`text-2xl font-bold ${
+                            rate >= 0.5 ? "text-emerald-600" : "text-amber-600"
+                          }`}>
+                            {(rate * 100).toFixed(1)}%
+                          </div>
+                          <p className="text-[11px] text-neutral-400 mt-1 flex items-center gap-1">
+                            {rate >= 0.5
+                              ? <TrendingUp className="h-3 w-3 text-emerald-500" />
+                              : <TrendingDown className="h-3 w-3 text-amber-500" />}
+                            pedidos pagos / criados
+                          </p>
+                        </>
+                      ) : (
+                        <p className="text-[11px] text-neutral-400 pt-1">Sem dados</p>
+                      );
+                    })()}
+                  </CardContent>
+                </Card>
+
+                {/* Card 3: Pendentes */}
+                <Card className="shadow-sm border-neutral-200/80 lg:col-span-1">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Pendentes</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-amber-600">
+                      {pendingTx.length}
+                    </div>
+                    <p className="text-[11px] text-neutral-400 mt-1">
+                      aguardando Mercado Pago
+                    </p>
+                  </CardContent>
+                </Card>
+
+                {/* Card 4: Abandonados > 24h */}
+                {(() => {
+                  const abandonedTx = transactions.filter(
+                    (tx) => tx.status === "PENDING" && tx.createdAt != null && Date.now() - tx.createdAt > 86_400_000
+                  );
+                  const abandonedRevenue = abandonedTx.reduce((acc, tx) => acc + (tx.amount || 0), 0);
+                  return (
+                    <Card className="shadow-sm border-neutral-200/80 lg:col-span-1">
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Abandono &gt;24h</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className={`text-2xl font-bold ${abandonedTx.length > 0 ? "text-rose-600" : "text-neutral-900"}`}>
+                          {abandonedTx.length}
+                        </div>
+                        <p className="text-[11px] text-neutral-400 mt-1">
+                          {abandonedTx.length > 0
+                            ? `R$ ${abandonedRevenue.toFixed(2).replace('.', ',')} potencial perdido`
+                            : "nenhum pedido abandonado"}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  );
+                })()}
+
+                {/* Card 5: UTM Source */}
+                <Card className="shadow-sm border-neutral-200/80 lg:col-span-1">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">UTM Source</CardTitle>
+                  </CardHeader>
+                  <CardContent className="h-[60px] overflow-y-auto pr-1">
+                    {sortedUtmSources.length === 0 ? (
+                      <p className="text-xs text-neutral-400 italic">Sem dados UTM</p>
+                    ) : (
+                      <div className="space-y-1">
+                        {sortedUtmSources.slice(0, 3).map((item) => (
+                          <div key={item.source} className="flex justify-between items-center text-xs">
+                            <span className="font-medium text-neutral-700 truncate max-w-[100px]" title={item.source}>
+                              {item.source}
+                            </span>
+                            <span className="text-neutral-500 font-mono">
+                              {item.count}v (R$ {item.revenue.toFixed(2).replace('.', ',')})
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+
+              <Card className="shadow-sm border-neutral-200/80">
+              <CardHeader className="pb-4">
+                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                  <div>
+                    <CardTitle className="text-lg">Histórico de Transações</CardTitle>
+                    <CardDescription>Lista completa de pagamentos do micro-SaaS gerenciados via Mercado Pago.</CardDescription>
+                  </div>
+                  
+                  {/* Filters/Search block */}
+                  <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <div className="relative">
+                      <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-neutral-400" />
+                      <Input
+                        placeholder="Pesquisar por e-mail ou ID..."
+                        value={searchTransaction}
+                        onChange={(e) => setSearchTransaction(e.target.value)}
+                        className="pl-9 w-full sm:w-64"
+                      />
+                    </div>
+                    <div className="flex items-center gap-1.5 border rounded-md px-2.5 bg-white border-neutral-200">
+                      <SlidersHorizontal className="h-3.5 w-3.5 text-neutral-400" />
+                      <select
+                        value={txStatusFilter}
+                        onChange={(e) => setTxStatusFilter(e.target.value as "all" | "APPROVED_CREDITED" | "PENDING" | "PROCESSING" | "CREDIT_FAILED")}
+                        className="text-xs font-medium text-neutral-700 bg-transparent border-none outline-none py-1.5 focus:ring-0"
+                      >
+                        <option value="all">Todos os Status</option>
+                        <option value="APPROVED_CREDITED">Aprovado</option>
+                        <option value="PENDING">Pendente</option>
+                        <option value="PROCESSING">Processando</option>
+                        <option value="CREDIT_FAILED">Falhou</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="px-0">
+                {filteredTransactions.length === 0 ? (
+                  <div className="text-center py-12 text-neutral-400 border-t border-neutral-100">
+                    <p className="font-semibold text-neutral-500">Nenhuma transação encontrada</p>
+                    <p className="text-xs text-neutral-400 mt-1">Experimente alterar os filtros de busca.</p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto border-t border-neutral-100">
+                    <table className="w-full text-left border-collapse text-xs text-neutral-600">
+                      <thead>
+                        <tr className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-semibold">
+                          <th className="py-3 px-6">ID Pedido / MP</th>
+                          <th className="py-3 px-6">Email Comprador</th>
+                          <th className="py-3 px-6">Pacote / Créditos</th>
+                          <th className="py-3 px-6">Marketing (UTM)</th>
+                          <th className="py-3 px-6">Data de Criação</th>
+                          <th className="py-3 px-6">Preço Estimado</th>
+                          <th className="py-3 px-6 text-center">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredTransactions.map((tx) => (
+                          <tr key={tx.paymentId} className="border-b border-neutral-100 hover:bg-neutral-50/50 transition-all">
+                            <td className="py-3.5 px-6 font-mono font-medium text-neutral-800">
+                              <span className="block text-[11px] font-bold text-neutral-900">{tx.paymentId}</span>
+                              {tx.mpPaymentId && (
+                                <span className="block text-[10px] text-neutral-400 mt-0.5">MP: {tx.mpPaymentId}</span>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-6">
+                              <span className="block font-medium text-neutral-800">{tx.email || "Sem e-mail"}</span>
+                              <span className="block text-[10px] text-neutral-400 mt-0.5">User: {tx.userId || "N/A"}</span>
+                            </td>
+                            <td className="py-3.5 px-6">
+                              <span className="block font-medium text-neutral-800">{tx.packageTitle || "Sem Pacote"}</span>
+                              <span className="block text-[10px] text-neutral-400 mt-0.5">{tx.credits} créditos</span>
+                            </td>
+                            <td className="py-3.5 px-6">
+                              {tx.utmSource ? (
+                                <div className="space-y-0.5">
+                                  <span className="block text-[11px] font-semibold text-neutral-800">Source: {tx.utmSource}</span>
+                                  {tx.utmMedium && <span className="block text-[10px] text-neutral-400">Medium: {tx.utmMedium}</span>}
+                                  {tx.utmCampaign && <span className="block text-[10px] text-neutral-400">Campaign: {tx.utmCampaign}</span>}
+                                </div>
+                              ) : (
+                                <span className="text-neutral-400 italic">Direto / Orgânico</span>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-6 text-neutral-500 font-mono">
+                              {formatDate(tx.createdAt)}
+                            </td>
+                            <td className="py-3.5 px-6 font-medium text-neutral-800 font-mono">
+                              {tx.amount !== undefined && tx.amount !== null
+                                ? `R$ ${tx.amount.toFixed(2).replace('.', ',')}`
+                                : "N/A"}
+                            </td>
+                            <td className="py-3.5 px-6 text-center">
+                              {getStatusBadge(tx.status)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {txCursor && (
+                  <div className="flex justify-center p-4 border-t border-neutral-100">
+                    <Button 
+                      variant="outline" 
+                      onClick={() => void loadTransactions(txCursor, true)}
+                      disabled={loadingMoreTx}
+                      className="text-xs font-semibold px-6"
+                    >
+                      {loadingMoreTx ? "Carregando..." : "Carregar Mais Transações"}
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+            </div>
+          )}
+
+          {/* TAB 3: CANDIDATES */}
+          {activeTab === "candidates" && (
+            <div className="flex flex-col gap-6">
+              
+              {/* Analytics section for Candidates */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                {/* Geographic Distribution Card */}
+                <Card className="shadow-sm border-neutral-200/80">
+                  <CardHeader className="pb-4">
+                    <div className="flex items-center gap-2">
+                      <MapPin className="h-5 w-5 text-neutral-500" />
+                      <CardTitle className="text-lg">Distribuição Geográfica</CardTitle>
+                    </div>
+                    <CardDescription>Principais regiões dos candidatos extraídas via IA.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="h-[280px] overflow-y-auto space-y-3 pr-1 text-sm text-neutral-600">
+                    {candidateStats?.geoDistribution && Object.keys(candidateStats.geoDistribution).length > 0 ? (
+                      (() => {
+                        const entries = Object.entries(candidateStats.geoDistribution)
+                          .sort((a, b) => b[1] - a[1])
+                          .slice(0, 10);
+                        const total = entries.reduce((acc, [, val]) => acc + val, 0) || 1;
+                        return entries.map(([loc, count]) => {
+                          const percent = ((count / total) * 100).toFixed(0);
+                          return (
+                            <div key={loc} className="space-y-1">
+                              <div className="flex justify-between items-center text-xs">
+                                <span className="font-semibold text-neutral-700 truncate max-w-[200px]">{loc}</span>
+                                <span className="text-neutral-500 font-mono">{count} ({percent}%)</span>
+                              </div>
+                              <div className="w-full h-1.5 bg-neutral-100 rounded-full overflow-hidden">
+                                <div className="h-full bg-neutral-500 rounded-full" style={{ width: `${percent}%` }} />
+                              </div>
+                            </div>
+                          );
+                        });
+                      })()
+                    ) : (
+                      <p className="text-center py-12 text-neutral-400">Nenhum dado geográfico disponível.</p>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Registrations Over Time Card */}
+                <Card className="shadow-sm border-neutral-200/80">
+                  <CardHeader className="pb-4">
+                    <div className="flex items-center gap-2">
+                      <Timer className="h-5 w-5 text-neutral-500" />
+                      <CardTitle className="text-lg">Registros ao Longo do Tempo</CardTitle>
+                    </div>
+                    <CardDescription>Crescimento diário de novas gerações de currículo.</CardDescription>
+                  </CardHeader>
+                  <CardContent className="h-[280px] flex flex-col justify-between text-sm text-neutral-600">
+                    {candidateStats?.registrationsOverTime && candidateStats.registrationsOverTime.length > 0 ? (
+                      (() => {
+                        const history = candidateStats.registrationsOverTime.slice(-15); // Last 15 days
+                        const counts = history.map(h => h.count);
+                        const maxVal = Math.max(...counts, 1);
+                        const W = 400, H = 150, pts = history.length;
+                        const xs = history.map((_, i) => (i / (pts - 1 || 1)) * W);
+                        const ys = counts.map(v => H - (v / maxVal) * (H - 20));
+                        const d = xs.map((x, i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${ys[i].toFixed(1)}`).join(' ');
+                        const fill = `${d} L${W},${H} L0,${H} Z`;
+                        return (
+                          <div className="space-y-4 flex-1 flex flex-col justify-between">
+                            <div className="flex-1 flex items-center justify-center">
+                              <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height: 160 }}>
+                                <defs>
+                                  <linearGradient id="regGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stopColor="#94a3b8" stopOpacity="0.4" />
+                                    <stop offset="100%" stopColor="#94a3b8" stopOpacity="0" />
+                                  </linearGradient>
+                                </defs>
+                                <path d={fill} fill="url(#regGrad)" />
+                                <path d={d} fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinejoin="round" />
+                                {xs.map((x, i) => (
+                                  <circle key={i} cx={x} cy={ys[i]} r="3" fill="#64748b" />
+                                ))}
+                              </svg>
+                            </div>
+                            <div className="flex justify-between text-[10px] text-neutral-400 font-mono px-1">
+                              <span>{history[0].date.split('-').slice(1).join('/')}</span>
+                              <span>{history[Math.floor(pts / 2)]?.date.split('-').slice(1).join('/')}</span>
+                              <span>{history[pts - 1].date.split('-').slice(1).join('/')}</span>
+                            </div>
+                          </div>
+                        );
+                      })()
+                    ) : (
+                      <p className="text-center py-12 text-neutral-400">Sem dados temporais disponíveis.</p>
+                    )}
+                  </CardContent>
+                </Card>
+
+              </div>
+
+              <Card className="shadow-sm border-neutral-200/80">
+                <CardHeader className="pb-4">
+                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                  <div>
+                    <CardTitle className="text-lg">Gerações Anônimas</CardTitle>
+                    <CardDescription>Perfis anônimos criados pelo fluxo público `/canvas` (formato <code>anon_email</code>).</CardDescription>
+                  </div>
+                  
+                  {/* Search input */}
+                  <div className="relative w-full sm:w-80">
+                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-neutral-400" />
+                    <Input
+                      placeholder="Pesquisar candidato por nome, e-mail..."
+                      value={searchCandidate}
+                      onChange={(e) => setSearchCandidate(e.target.value)}
+                      className="pl-9 w-full"
+                    />
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="px-0">
+                {filteredCandidates.length === 0 ? (
+                  <div className="text-center py-12 text-neutral-400 border-t border-neutral-100">
+                    <p className="font-semibold text-neutral-500">Nenhum candidato encontrado</p>
+                    <p className="text-xs text-neutral-400 mt-1">Não há perfis criados no momento.</p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto border-t border-neutral-100">
+                    <table className="w-full text-left border-collapse text-xs text-neutral-600">
+                      <thead>
+                        <tr className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-semibold">
+                          <th className="py-3 px-6">Nome</th>
+                          <th className="py-3 px-6">E-mail</th>
+                          <th className="py-3 px-6">Telefone</th>
+                          <th className="py-3 px-6">Localização</th>
+                          <th className="py-3 px-6">Criado em</th>
+                          <th className="py-3 px-6">User ID</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredCandidates.map((cand) => (
+                          <tr key={cand.id} className="border-b border-neutral-100 hover:bg-neutral-50/50 transition-all">
+                            <td className="py-3.5 px-6 font-semibold text-neutral-900">
+                              {cand.name || <span className="text-neutral-400 italic">Sem nome</span>}
+                            </td>
+                            <td className="py-3.5 px-6">
+                              <span className="flex items-center gap-1.5 text-neutral-800 font-medium">
+                                <Mail className="h-3.5 w-3.5 text-neutral-400" />
+                                {cand.email || <span className="text-neutral-400 italic">Não informado</span>}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-6">
+                              {cand.phoneE164 ? (
+                                <span className="flex items-center gap-1.5 text-neutral-600">
+                                  <Phone className="h-3.5 w-3.5 text-neutral-400" />
+                                  {cand.phoneE164}
+                                </span>
+                              ) : (
+                                <span className="text-neutral-400 italic">Não informado</span>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-6">
+                              {cand.location ? (
+                                <span className="flex items-center gap-1.5 text-neutral-600">
+                                  <MapPin className="h-3.5 w-3.5 text-neutral-400" />
+                                  {cand.location}
+                                </span>
+                              ) : (
+                                <span className="text-neutral-400 italic">Não informado</span>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-6 text-neutral-500">
+                              {formatDate(cand.createdAt)}
+                            </td>
+                            <td className="py-3.5 px-6 font-mono text-[10px] text-neutral-400">
+                              {cand.userId}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {candCursor && (
+                  <div className="flex justify-center p-4 border-t border-neutral-100">
+                    <Button 
+                      variant="outline" 
+                      onClick={() => void loadCandidates(candCursor, true)}
+                      disabled={loadingMoreCand}
+                      className="text-xs font-semibold px-6"
+                    >
+                      {loadingMoreCand ? "Carregando..." : "Carregar Mais Candidatos"}
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+            </div>
+          )}
+
+          {/* TAB 4: LOGS */}
+          {activeTab === "logs" && (
+            <Card className="shadow-sm border-neutral-200/80">
+              <CardHeader className="pb-4">
+                <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                  <div>
+                    <CardTitle className="text-lg">Eventos Recentes (Logs)</CardTitle>
+                    <CardDescription>Visualização em tempo real do buffer circular de auditoria da API.</CardDescription>
+                  </div>
+                  
+                  {/* Filters/Search block */}
+                  <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <div className="relative">
+                      <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-neutral-400" />
+                      <Input
+                        placeholder="Pesquisar log por evento, msg..."
+                        value={searchLog}
+                        onChange={(e) => setSearchLog(e.target.value)}
+                        className="pl-9 w-full sm:w-64"
+                      />
+                    </div>
+                    <div className="flex items-center gap-1.5 border rounded-md px-2.5 bg-white border-neutral-200">
+                      <SlidersHorizontal className="h-3.5 w-3.5 text-neutral-400" />
+                      <select
+                        value={logLevelFilter}
+                        onChange={(e) => setLogLevelFilter(e.target.value as "all" | "info" | "warn" | "error")}
+                        className="text-xs font-medium text-neutral-700 bg-transparent border-none outline-none py-1.5 focus:ring-0"
+                      >
+                        <option value="all">Todos os Níveis</option>
+                        <option value="info">Info</option>
+                        <option value="warn">Aviso (Warn)</option>
+                        <option value="error">Erro (Error)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="px-0">
+                {filteredLogs.length === 0 ? (
+                  <div className="text-center py-12 text-neutral-400 border-t border-neutral-100">
+                    <p className="font-semibold text-neutral-500">Nenhum evento registrado</p>
+                    <p className="text-xs text-neutral-400 mt-1">Experimente alterar os filtros de busca.</p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto border-t border-neutral-100">
+                    <table className="w-full text-left border-collapse text-xs text-neutral-600">
+                      <thead>
+                        <tr className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-semibold">
+                          <th className="py-3 px-6 text-center w-24">Nível</th>
+                          <th className="py-3 px-6">Nome do Evento</th>
+                          <th className="py-3 px-6 w-1/2">Mensagem</th>
+                          <th className="py-3 px-6">Identificador (ID)</th>
+                          <th className="py-3 px-6">Horário</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredLogs.map((eventItem, index) => (
+                          <tr key={`${eventItem.timestamp}-${eventItem.event}-${index}`} className="border-b border-neutral-100 hover:bg-neutral-50/50 transition-all align-top">
+                            <td className="py-3.5 px-6 text-center">
+                              {getLogLevelBadge(eventItem.level)}
+                            </td>
+                            <td className="py-3.5 px-6">
+                              <span className="font-bold text-neutral-900 block">{eventItem.event}</span>
+                              {eventItem.statusCode && (
+                                <span className="text-[10px] text-neutral-500 font-semibold mt-1 inline-block bg-neutral-100 px-1 py-0.5 rounded border">
+                                  Status {eventItem.statusCode}
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-6 text-neutral-600 font-mono text-[11px] leading-relaxed break-all">
+                              {eventItem.message}
+                            </td>
+                            <td className="py-3.5 px-6">
+                              {eventItem.userEmailMasked ? (
+                                <span className="block font-medium text-neutral-700">{eventItem.userEmailMasked}</span>
+                              ) : (
+                                <span className="text-neutral-400 italic block">Anonimo</span>
+                              )}
+                              {eventItem.requestId && (
+                                <span className="block text-[10px] text-neutral-400 font-mono mt-0.5">Req: {eventItem.requestId}</span>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-6 text-neutral-500 whitespace-nowrap">
+                              {eventItem.timestamp ? new Date(eventItem.timestamp).toLocaleString("pt-BR") : "N/A"}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+        </section>
+      </div>
+    </main>
+  );
+}

@@ -133,6 +133,29 @@ export default function CanvasFlow() {
     }
   }, []);
 
+  // Capture UTM parameters from URL search query on mount
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const utmSource = params.get('utm_source');
+      const utmMedium = params.get('utm_medium');
+      const utmCampaign = params.get('utm_campaign');
+
+      if (utmSource) {
+        sessionStorage.setItem('utm_source', utmSource);
+      }
+      if (utmMedium) {
+        sessionStorage.setItem('utm_medium', utmMedium);
+      }
+      if (utmCampaign) {
+        sessionStorage.setItem('utm_campaign', utmCampaign);
+      }
+    } catch (e) {
+      console.error('Failed to capture UTM params', e);
+    }
+  }, []);
+
   // Iframe breakout and notification handler
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -291,12 +314,20 @@ export default function CanvasFlow() {
   const handleStartCheckout = async () => {
     if (!email || !resumeId || !publicEditToken) return;
     setIsCheckoutProcessing(true);
+
+    const utmSource = (typeof window !== 'undefined' ? sessionStorage.getItem('utm_source') : null) || undefined;
+    const utmMedium = (typeof window !== 'undefined' ? sessionStorage.getItem('utm_medium') : null) || undefined;
+    const utmCampaign = (typeof window !== 'undefined' ? sessionStorage.getItem('utm_campaign') : null) || undefined;
+
     try {
       const data = await billingService.createPublicCheckout(
         email,
         resumeId,
         publicEditToken,
         '/canvas',
+        utmSource,
+        utmMedium,
+        utmCampaign,
       );
 
       if (data.orderId && data.initPoint) {

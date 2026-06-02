@@ -1,50 +1,29 @@
-import { CanActivate, ExecutionContext, INestApplication } from '@nestjs/common';
+﻿import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { BillingController } from '../src/core/billing/billing.controller';
 import { BillingService } from '../src/core/billing/billing.service';
-import { AuthGuard } from '../src/core/auth/guard/auth.guard';
-
-class TestAuthGuard implements CanActivate {
-  canActivate(context: ExecutionContext): boolean {
-    const request = context.switchToHttp().getRequest<{
-      path: string;
-      headers: { authorization?: string };
-      user?: { id: string };
-    }>();
-
-    if (request.path === '/billing/webhook') {
-      return true;
-    }
-    if (!request.headers.authorization) {
-      return false;
-    }
-
-    request.user = { id: 'user-e2e-billing' };
-    return true;
-  }
-}
 
 describe('BillingController (e2e)', () => {
   let app: INestApplication<App>;
 
   const billingServiceMock = {
-    createCheckoutPreference: jest.fn(),
+    createMicroSaasPreference: jest.fn(),
     handleWebhookNotification: jest.fn(),
     validateMercadoPagoWebhookSignature: jest.fn(),
+    shouldSkipWebhookSignatureValidation: jest.fn(),
   };
 
   beforeEach(async () => {
     jest.clearAllMocks();
     billingServiceMock.validateMercadoPagoWebhookSignature.mockReturnValue(true);
+    billingServiceMock.shouldSkipWebhookSignatureValidation.mockReturnValue(false);
 
     const moduleBuilder = Test.createTestingModule({
       controllers: [BillingController],
-      providers: [
-        { provide: BillingService, useValue: billingServiceMock },
-      ],
-    }).overrideGuard(AuthGuard).useClass(TestAuthGuard);
+      providers: [{ provide: BillingService, useValue: billingServiceMock }],
+    });
 
     const moduleFixture: TestingModule = await moduleBuilder.compile();
 
@@ -58,30 +37,33 @@ describe('BillingController (e2e)', () => {
     }
   });
 
-  it('POST /billing/checkout autenticado retorna initPoint', async () => {
-    billingServiceMock.createCheckoutPreference.mockResolvedValue({
+  it('POST /billing/public-checkout returns initPoint', async () => {
+    billingServiceMock.createMicroSaasPreference.mockResolvedValue({
       initPoint: 'https://mp.test/init',
       preferenceId: 'pref-e2e-1',
     });
 
     const response = await request(app.getHttpServer())
-      .post('/billing/checkout')
-      .set('authorization', 'Bearer fake-token')
-      .send({ packageId: 'pack_essential' })
+      .post('/billing/public-checkout')
+      .send({
+        email: 'user-e2e-billing@example.com',
+        resumeId: 'resume-e2e-1',
+      })
       .expect(201);
 
     expect(response.body).toEqual({
       initPoint: 'https://mp.test/init',
       preferenceId: 'pref-e2e-1',
     });
-    expect(billingServiceMock.createCheckoutPreference).toHaveBeenCalledWith(
-      'user-e2e-billing',
-      'pack_essential',
+    expect(billingServiceMock.createMicroSaasPreference).toHaveBeenCalledWith(
+      'user-e2e-billing@example.com',
+      'resume-e2e-1',
+      undefined,
       undefined,
     );
   });
 
-  it('POST /billing/webhook público responde sem JWT', async () => {
+  it('POST /billing/webhook public responds without JWT', async () => {
     billingServiceMock.handleWebhookNotification.mockResolvedValue({
       received: true,
       credited: false,
@@ -106,7 +88,7 @@ describe('BillingController (e2e)', () => {
     );
   });
 
-  it('POST /billing/webhook aceita type/id via query params', async () => {
+  it('POST /billing/webhook accepts type/id via query params', async () => {
     billingServiceMock.handleWebhookNotification.mockResolvedValue({
       received: true,
       credited: false,
@@ -131,7 +113,7 @@ describe('BillingController (e2e)', () => {
     );
   });
 
-  it('POST /billing/webhook com query-only sem body não quebra', async () => {
+  it('POST /billing/webhook with query-only and no body works', async () => {
     billingServiceMock.handleWebhookNotification.mockResolvedValue({
       received: true,
       credited: false,
@@ -155,7 +137,7 @@ describe('BillingController (e2e)', () => {
     );
   });
 
-  it('POST /billing/webhook aceita data.id via query params', async () => {
+  it('POST /billing/webhook accepts data.id via query params', async () => {
     billingServiceMock.handleWebhookNotification.mockResolvedValue({
       received: true,
       credited: false,
@@ -179,7 +161,7 @@ describe('BillingController (e2e)', () => {
     );
   });
 
-  it('POST /billing/webhook retorna 401 com assinatura inválida', async () => {
+  it('POST /billing/webhook returns 401 with invalid signature', async () => {
     billingServiceMock.validateMercadoPagoWebhookSignature.mockReturnValue(false);
 
     await request(app.getHttpServer())

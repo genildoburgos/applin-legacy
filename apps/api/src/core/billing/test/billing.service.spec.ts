@@ -2,7 +2,6 @@ import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 import {
   GetCommand,
   PutCommand,
-  QueryCommand,
   TransactWriteCommand,
 } from '@aws-sdk/lib-dynamodb';
 import {
@@ -70,7 +69,6 @@ describe('BillingService', () => {
     });
     process.env.MERCADO_PAGO_ACCESS_TOKEN = 'test-token';
     process.env.TABLE_TRANSACTIONS = 'Transactions';
-    process.env.TABLE_TRANSACTIONS_USER_CREATED_AT_INDEX = 'UserIdCreatedAtIndex';
     process.env.FRONTEND_URL = 'http://localhost:3001';
     process.env.BILLING_WEBHOOK_SECRET = 'test-webhook-secret';
     process.env.NODE_ENV = 'test';
@@ -170,35 +168,6 @@ describe('BillingService', () => {
     expect(preferenceCreateMock).not.toHaveBeenCalled();
   });
 
-  it('cria checkout preference com pacote válido', async () => {
-    preferenceCreateMock.mockResolvedValue({
-      id: 'pref-123',
-      init_point: 'https://mp.test/checkout',
-      sandbox_init_point: 'https://sandbox.mp.test/checkout',
-    });
-
-    const result = await service.createCheckoutPreference('user-1', 'pack_popular');
-
-    expect(preferenceCreateMock).toHaveBeenCalledWith({
-      body: expect.objectContaining({
-        external_reference: expect.stringMatching(/^ord_/),
-        auto_return: undefined,
-        back_urls: {
-          success: expect.stringMatching(/\/pedido\/ord_/),
-          failure: expect.stringMatching(/\/pedido\/ord_.*status=failure/),
-          pending: expect.stringMatching(/\/pedido\/ord_/),
-        },
-        notification_url: undefined,
-        metadata: { packageId: 'pack_popular', credits: 3 },
-      }),
-    });
-    expect(result).toEqual({
-      initPoint: 'https://mp.test/checkout',
-      preferenceId: 'pref-123',
-      orderId: expect.stringMatching(/^ord_/),
-    });
-  });
-
   it('trace gera log estruturado com payload minimo e contexto', () => {
     const loggerSpy = jest
       .spyOn(Logger.prototype, 'log')
@@ -229,157 +198,6 @@ describe('BillingService', () => {
     expect(Number.isNaN(Date.parse(String(parsed.timestamp)))).toBe(false);
 
     loggerSpy.mockRestore();
-  });
-
-  it('envia payer.email quando MERCADO_PAGO_TEST_PAYER_EMAIL está definido', async () => {
-    process.env.MERCADO_PAGO_TEST_PAYER_EMAIL = 'comprador.teste@example.com';
-    preferenceCreateMock.mockResolvedValue({
-      id: 'pref-test-payer',
-      init_point: 'https://mp.test/checkout-test-payer',
-    });
-
-    await service.createCheckoutPreference('user-1', 'pack_popular');
-
-    expect(preferenceCreateMock).toHaveBeenCalledWith({
-      body: expect.objectContaining({
-        payer: {
-          email: 'comprador.teste@example.com',
-        },
-      }),
-    });
-  });
-
-  it('pack_elite envia 5 créditos e preço 29.9 na preference', async () => {
-    preferenceCreateMock.mockResolvedValue({
-      id: 'pref-single',
-      init_point: 'https://mp.test/checkout-single',
-    });
-
-    await service.createCheckoutPreference('user-1', 'pack_elite');
-
-    expect(preferenceCreateMock).toHaveBeenCalledWith({
-      body: expect.objectContaining({
-        external_reference: expect.stringMatching(/^ord_/),
-        auto_return: undefined,
-        back_urls: {
-          success: expect.stringMatching(/\/pedido\/ord_/),
-          failure: expect.stringMatching(/\/pedido\/ord_.*status=failure/),
-          pending: expect.stringMatching(/\/pedido\/ord_/),
-        },
-        notification_url: undefined,
-        metadata: { packageId: 'pack_elite', credits: 5 },
-        items: [
-          {
-            id: 'pack_elite',
-            title: 'Melhor para Candidaturas (5 Currículos Adaptados)',
-            unit_price: 29.9,
-            quantity: 1,
-          },
-        ],
-      }),
-    });
-  });
-
-  it('usa notification_url base quando API_URL está configurada', async () => {
-    process.env.API_URL = 'https://api.applin.com.br';
-    preferenceCreateMock.mockResolvedValue({
-      id: 'pref-with-webhook-url',
-      init_point: 'https://mp.test/checkout-webhook-url',
-    });
-
-    await service.createCheckoutPreference('user-1', 'pack_popular');
-
-    expect(preferenceCreateMock).toHaveBeenCalledWith({
-      body: expect.objectContaining({
-        notification_url:
-          'https://api.applin.com.br/billing/webhook',
-      }),
-    });
-
-    delete process.env.API_URL;
-  });
-
-  it('rejeita packageId inválido no checkout', async () => {
-    await expect(
-      service.createCheckoutPreference('user-1', 'invalid_pkg'),
-    ).rejects.toThrow('packageId inválido');
-  });
-
-  it('usa returnUrl interno como destino de sucesso', async () => {
-    preferenceCreateMock.mockResolvedValue({
-      id: 'pref-return-url',
-      init_point: 'https://mp.test/checkout-return-url',
-    });
-
-    await service.createCheckoutPreference('user-1', 'pack_popular', '/app?state=PAYWALL');
-
-    expect(preferenceCreateMock).toHaveBeenCalledWith({
-      body: expect.objectContaining({
-        back_urls: {
-          success: expect.stringMatching(/\/pedido\/ord_/),
-          failure: expect.stringMatching(/\/pedido\/ord_.*status=failure/),
-          pending: expect.stringMatching(/\/pedido\/ord_/),
-        },
-      }),
-    });
-  });
-
-  it('ignora returnUrl absoluto e usa fallback seguro', async () => {
-    preferenceCreateMock.mockResolvedValue({
-      id: 'pref-return-url-fallback',
-      init_point: 'https://mp.test/checkout-return-url-fallback',
-    });
-
-    await service.createCheckoutPreference('user-1', 'pack_popular', 'https://evil.com/phish');
-
-    expect(preferenceCreateMock).toHaveBeenCalledWith({
-      body: expect.objectContaining({
-        back_urls: {
-          success: expect.stringMatching(/\/pedido\/ord_/),
-          failure: expect.stringMatching(/\/pedido\/ord_.*status=failure/),
-          pending: expect.stringMatching(/\/pedido\/ord_/),
-        },
-      }),
-    });
-  });
-
-  it('mantém auto_return aprovado fora de localhost', async () => {
-    process.env.FRONTEND_URL = 'https://app.applin.com.br';
-    preferenceCreateMock.mockResolvedValue({
-      id: 'pref-prod-auto-return',
-      init_point: 'https://mp.test/checkout-prod',
-    });
-
-    await service.createCheckoutPreference('user-1', 'pack_popular', '/app');
-
-    expect(preferenceCreateMock).toHaveBeenCalledWith({
-      body: expect.objectContaining({
-        back_urls: {
-          success: expect.stringMatching(/\/pedido\/ord_/),
-          failure: expect.stringMatching(/\/pedido\/ord_.*status=failure/),
-          pending: expect.stringMatching(/\/pedido\/ord_/),
-        },
-      }),
-    });
-  });
-
-  it('permite forçar auto_return aprovado por env', async () => {
-    process.env.BILLING_AUTO_RETURN = 'approved';
-    process.env.FRONTEND_URL = 'https://app.applin.com.br';
-    preferenceCreateMock.mockResolvedValue({
-      id: 'pref-force-auto-return',
-      init_point: 'https://mp.test/checkout-force',
-    });
-
-    await service.createCheckoutPreference('user-1', 'pack_popular');
-
-    expect(preferenceCreateMock).toHaveBeenCalledWith({
-      body: expect.objectContaining({
-        auto_return: 'approved',
-      }),
-    });
-    delete process.env.BILLING_AUTO_RETURN;
-    process.env.FRONTEND_URL = 'http://localhost:3001';
   });
 
   it('permite ignorar validação de assinatura em ambiente não produção por env', () => {
@@ -583,68 +401,6 @@ describe('BillingService', () => {
         packageId: 'pack_popular',
         packageTitle: 'Mais Escolhido (3 Currículos Adaptados)',
       }),
-    );
-  });
-
-  it('retorna histórico de billing do usuário ordenado por createdAt desc', async () => {
-    dynamoClientMock.send.mockReset();
-
-    const cursor = Buffer.from(
-      JSON.stringify({
-        paymentId: 'pay-0',
-        userId: 'user-1',
-        createdAt: 30,
-      }),
-      'utf8',
-    ).toString('base64url');
-
-    dynamoClientMock.send.mockResolvedValueOnce({
-      Items: [
-        {
-          paymentId: 'pay-2',
-          provider: 'mercado_pago',
-          userId: 'user-1',
-          credits: 5,
-          packageId: 'pack_elite',
-          packageTitle: 'Melhor para Candidaturas (5 Currículos Adaptados)',
-          status: 'APPROVED_CREDITED',
-          createdAt: 20,
-          updatedAt: 21,
-        },
-      ],
-      LastEvaluatedKey: {
-        paymentId: 'pay-2',
-        userId: 'user-1',
-        createdAt: 20,
-      },
-    });
-
-    const result = await service.getHistory('user-1', { limit: 1, cursor });
-
-    expect(dynamoClientMock.send.mock.calls[0][0]).toBeInstanceOf(QueryCommand);
-    const queryCommand = dynamoClientMock.send.mock.calls[0][0] as QueryCommand;
-    expect(queryCommand.input.KeyConditionExpression).toBe('userId = :userId');
-    expect(queryCommand.input.IndexName).toBe('UserIdCreatedAtIndex');
-    expect(queryCommand.input.ScanIndexForward).toBe(false);
-    expect(queryCommand.input.ExpressionAttributeValues).toEqual({
-      ':userId': 'user-1',
-    });
-    expect(queryCommand.input.ExclusiveStartKey).toEqual({
-      paymentId: 'pay-0',
-      userId: 'user-1',
-      createdAt: 30,
-    });
-    expect(result.items[0].paymentId).toBe('pay-2');
-    expect(result.items).toHaveLength(1);
-    expect(result.nextCursor).toBe(
-      Buffer.from(
-        JSON.stringify({
-          paymentId: 'pay-2',
-          userId: 'user-1',
-          createdAt: 20,
-        }),
-        'utf8',
-      ).toString('base64url'),
     );
   });
 

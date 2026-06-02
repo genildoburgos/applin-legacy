@@ -34,4 +34,16 @@ export class CreatePublicCheckoutDto {
   @IsString()
   @MinLength(1)
   returnUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  utmSource?: string;
+
+  @IsOptional()
+  @IsString()
+  utmMedium?: string;
+
+  @IsOptional()
+  @IsString()
+  utmCampaign?: string;
 }

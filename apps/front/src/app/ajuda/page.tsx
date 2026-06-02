@@ -1,25 +1,26 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import RootHeader from "@/components/layout/RootHeader";
 import Footer from "@/components/layout/Footer";
 
 export const metadata: Metadata = {
   title: "Central de Ajuda | Applin",
-  description: "Ajuda rápida para usar o Applin e tirar dúvidas frequentes.",
+  description: "Ajuda rÃ¡pida para usar o Applin e tirar dÃºvidas frequentes.",
 };
 
 const faqs = [
   {
-    question: "Como gero um currículo otimizado?",
-    answer: "Acesse a página de currículos, preencha os dados e envie a vaga de referência para a adaptação.",
+    question: "Como gero um currÃ­culo otimizado?",
+    answer: "Acesse a pÃ¡gina de currÃ­culos, preencha os dados e envie a vaga de referÃªncia para a adaptaÃ§Ã£o.",
   },
   {
     question: "Posso editar depois de gerar?",
-    answer: "Sim. Você pode revisar e ajustar os conteúdos antes de usar a versão final.",
+    answer: "Sim. VocÃª pode revisar e ajustar os conteÃºdos antes de usar a versÃ£o final.",
   },
   {
-    question: "Esqueci minha senha. O que fazer?",
-    answer: "Use a opção de recuperação na tela de login para redefinir seu acesso com segurança.",
+    question: "Posso usar sem conta?",
+    answer:
+      "Sim. O fluxo principal funciona sem conta: gere no canvas, visualize e pague apenas se quiser baixar os arquivos.",
   },
 ];
 
@@ -32,7 +33,7 @@ export default function AjudaPage() {
           Central de Ajuda
         </h1>
         <p className="mb-10 text-muted-foreground">
-          Respostas rápidas para as dúvidas mais comuns.
+          Respostas rÃ¡pidas para as dÃºvidas mais comuns.
         </p>
 
         <div className="space-y-4">
@@ -45,14 +46,12 @@ export default function AjudaPage() {
         </div>
 
         <div className="mt-10 rounded-lg border border-border/60 bg-muted/30 p-5 text-sm text-muted-foreground">
-          Não encontrou o que precisava? Fale com o suporte em{" "}
+          NÃ£o encontrou o que precisava? Fale com o suporte em{" "}
           <a href="mailto:suporte@applin.com.br" className="font-medium text-foreground underline transition-colors hover:text-brand">
             suporte@applin.com.br
           </a>{" "}
           ou volte para{" "}
-          <Link href="/login" className="font-medium text-foreground underline transition-colors hover:text-brand">
-            Login
-          </Link>
+          <Link href="/canvas" className="font-medium text-foreground underline transition-colors hover:text-brand">iniciar no canvas</Link>
           .
         </div>
       </main>
@@ -60,3 +59,4 @@ export default function AjudaPage() {
     </div>
   );
 }
+

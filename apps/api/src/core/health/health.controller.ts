@@ -1,9 +1,8 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Public } from '../auth/public.decorator';
 import { HealthResponseDto } from './dto/health-response.dto';
 import { HealthService } from './health.service';
-import { AuthGuard } from '../auth/guard/auth.guard';
+import { AdminAuthGuard } from '../auth/guard/admin-auth.guard';
 import { AiHealthResponseDto } from './dto/ai-health-response.dto';
 
 @ApiTags('health')
@@ -11,7 +10,6 @@ import { AiHealthResponseDto } from './dto/ai-health-response.dto';
 export class HealthController {
   constructor(private readonly healthService: HealthService) { }
 
-  @Public()
   @Get('health')
   @ApiOperation({
     summary: 'Health check publico da aplicacao e conectividade com DynamoDB',
@@ -25,7 +23,7 @@ export class HealthController {
     return this.healthService.getHealth();
   }
 
-  @UseGuards(AuthGuard)
+  @UseGuards(AdminAuthGuard)
   @ApiBearerAuth('JWT')
   @Get('health/ai')
   @ApiOperation({

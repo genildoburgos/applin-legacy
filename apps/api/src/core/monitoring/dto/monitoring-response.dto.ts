@@ -73,6 +73,12 @@ class RequestMetricsDto {
   @ApiProperty({ description: 'Tempo médio de resposta em ms' })
   avgResponseTime: number;
 
+  @ApiProperty({ description: 'Latência do 95º percentil em ms' })
+  p95ResponseTime: number;
+
+  @ApiProperty({ description: 'Latência do 99º percentil em ms' })
+  p99ResponseTime: number;
+
   @ApiProperty({ description: 'Top endpoints mais acessados', type: [EndpointCountDto] })
   topEndpoints: EndpointCountDto[];
 
@@ -83,10 +89,76 @@ class RequestMetricsDto {
   minuteTimestamps: number[];
 }
 
+class EmailMetricsDto {
+  @ApiProperty({ description: 'Contagem de e-mails enviados com sucesso por tipo' })
+  sent: Record<string, number>;
+
+  @ApiProperty({ description: 'Contagem de falhas de envio por tipo' })
+  failed: Record<string, number>;
+
+  @ApiProperty({ description: 'Total de e-mails enviados com sucesso' })
+  totalSent: number;
+
+  @ApiProperty({ description: 'Total de falhas no envio de e-mails' })
+  totalFailed: number;
+}
+
+class ResumeMetricsDto {
+  @ApiProperty({ description: 'Total de currículos gerados' })
+  totalGenerated: number;
+
+  @ApiProperty({ description: 'Total de falhas na geração de currículos' })
+  totalFailed: number;
+
+  @ApiProperty({ description: 'Contagem de currículos gerados por idioma' })
+  byLanguage: Record<string, number>;
+
+  @ApiProperty({ description: 'Contagem de currículos gerados por template' })
+  byTemplate: Record<string, number>;
+}
+
+class BillingMetricsDto {
+  @ApiProperty({ description: 'Total de checkouts criados' })
+  checkoutsCreated: number;
+
+  @ApiProperty({ description: 'Total de pagamentos aprovados' })
+  paymentsApproved: number;
+
+  @ApiProperty({ description: 'Total de pagamentos que falharam' })
+  paymentsFailed: number;
+
+  @ApiProperty({ description: 'Receita total em centavos (in-memory, desde último restart)' })
+  totalRevenue: number;
+}
+
+class AiMetricsDto {
+  @ApiProperty({ description: 'Total de requisições de IA bem-sucedidas' })
+  successCount: number;
+
+  @ApiProperty({ description: 'Total de falhas de requisições de IA' })
+  errorsCount: number;
+
+  @ApiProperty({ description: 'Tempo médio de resposta da IA em ms' })
+  avgDurationMs: number;
+}
+
 export class MonitoringResponseDto {
   @ApiProperty({ description: 'Métricas do sistema' })
   system: SystemMetricsDto;
 
   @ApiProperty({ description: 'Métricas de requisições HTTP' })
   requests: RequestMetricsDto;
+
+  @ApiProperty({ description: 'Métricas de envio de e-mails transacionais (Micro SaaS)' })
+  emails: EmailMetricsDto;
+
+  @ApiProperty({ description: 'Métricas de currículos gerados' })
+  resumes: ResumeMetricsDto;
+
+  @ApiProperty({ description: 'Métricas de billing/pagamentos' })
+  billing: BillingMetricsDto;
+
+  @ApiProperty({ description: 'Métricas de consumo de inteligência artificial' })
+  ai: AiMetricsDto;
 }
+

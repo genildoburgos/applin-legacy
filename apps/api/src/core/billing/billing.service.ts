@@ -3,9 +3,9 @@ import {
   DynamoDBDocumentClient,
   GetCommand,
   PutCommand,
-  QueryCommand,
   UpdateCommand,
   TransactWriteCommand,
+  ScanCommand,
 } from '@aws-sdk/lib-dynamodb';
 import {
   BadRequestException,
@@ -20,6 +20,7 @@ import {
 import * as crypto from 'crypto';
 import { MercadoPagoConfig, Payment, Preference } from 'mercadopago';
 import { OperationalEventsService } from '../../common/operational-events/operational-events.service';
+import { MonitoringService } from '../monitoring/monitoring.service';
 import { MailService } from '../../infrastructure/mail/mail.service';
 import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-renderer.service';
 import { ResumesService } from '../resumes/resumes.service';
@@ -72,7 +73,7 @@ interface CheckoutReturnUrls {
   pending: string;
 }
 
-interface TransactionRecord {
+export interface TransactionRecord {
   paymentId: string;
   provider?: string;
   userId?: string;
@@ -86,27 +87,10 @@ interface TransactionRecord {
   isMicroSaas?: boolean;
   email?: string;
   mpPaymentId?: string;
-}
-
-export interface BillingHistoryInput {
-  limit?: number;
-  cursor?: string;
-}
-
-export interface BillingHistoryItem {
-  paymentId: string;
-  provider: string;
-  status: string;
-  credits: number;
-  packageId: string | null;
-  packageTitle: string | null;
-  createdAt: number;
-  updatedAt: number;
-}
-
-export interface BillingHistoryResult {
-  items: BillingHistoryItem[];
-  nextCursor: string | null;
+  amount?: number;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
 }
 
 @Injectable()
@@ -115,9 +99,6 @@ export class BillingService {
   private readonly logger = new Logger(BillingService.name);
   private readonly transactionsTable =
     process.env.TABLE_TRANSACTIONS ?? 'Transactions';
-  private readonly transactionsByUserCreatedAtIndex =
-    process.env.TABLE_TRANSACTIONS_USER_CREATED_AT_INDEX ??
-    'UserIdCreatedAtIndex';
   private readonly mpClient: MercadoPagoConfig;
 
   constructor(
@@ -130,6 +111,8 @@ export class BillingService {
     private readonly analysisService: AnalysisService,
     @Optional()
     private readonly operationalEventsService?: OperationalEventsService,
+    @Optional()
+    private readonly monitoringService?: MonitoringService,
   ) {
     const accessToken = process.env.MERCADO_PAGO_ACCESS_TOKEN;
     if (!accessToken) {
@@ -140,7 +123,7 @@ export class BillingService {
     this.mpClient = new MercadoPagoConfig({ accessToken });
   }
 
-  private getMicroSaasPrice(): number {
+  public getMicroSaasPrice(): number {
     const rawPrice = process.env.BILLING_MICRO_SAAS_PRICE;
     if (rawPrice) {
       const parsed = parseFloat(rawPrice);
@@ -149,6 +132,13 @@ export class BillingService {
       }
     }
     return 9.90;
+  }
+
+  private amountToCents(amount: number | null | undefined): number {
+    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
+      return 0;
+    }
+    return Math.round(amount * 100);
   }
 
   private normalizeEmail(email: string | undefined): string | undefined {
@@ -168,6 +158,9 @@ export class BillingService {
     resumeId: string,
     publicEditToken: string,
     returnUrl?: string,
+    utmSource?: string,
+    utmMedium?: string,
+    utmCampaign?: string,
   ): Promise<{
     initPoint: string;
     preferenceId: string;
@@ -233,6 +226,10 @@ export class BillingService {
       resumeId,
       isMicroSaas: true,
       email: ownerEmail,
+      amount: this.getMicroSaasPrice(),
+      utmSource,
+      utmMedium,
+      utmCampaign,
     });
 
     let created: Awaited<ReturnType<typeof preference.create>>;
@@ -302,169 +299,12 @@ export class BillingService {
         );
       });
 
+    this.monitoringService?.trackCheckoutCreated();
+
     return {
       initPoint: created.init_point,
       preferenceId: created.id,
       orderId,
-    };
-  }
-
-  async createCheckoutPreference(
-    userId: string,
-    packageId: string,
-    returnUrl?: string,
-  ): Promise<{
-    initPoint: string;
-    preferenceId: string;
-    orderId: string;
-  }> {
-    this.trace('CHECKOUT_PREFERENCE_START', { userId, packageId, returnUrl: returnUrl ?? null });
-    const pkg = this.resolvePackage(packageId);
-    
-    const orderId = this.generateOrderId();
-    const preference = new Preference(this.mpClient);
-    const returnUrls = this.resolveCheckoutReturnUrls(orderId, returnUrl);
-    const autoReturn = this.resolveAutoReturn(returnUrls.success);
-    const notificationUrl = this.resolveNotificationUrl();
-    const testPayerEmail = process.env.MERCADO_PAGO_TEST_PAYER_EMAIL?.trim();
-    const preferenceBody = {
-      external_reference: orderId,
-      auto_return: autoReturn,
-      back_urls: {
-        success: returnUrls.success,
-        failure: returnUrls.failure,
-        pending: returnUrls.pending,
-      },
-      notification_url: notificationUrl,
-      payer: testPayerEmail
-        ? {
-            email: testPayerEmail,
-          }
-        : undefined,
-      metadata: {
-        packageId,
-        credits: pkg.credits,
-      },
-      items: [
-        {
-          id: packageId,
-          title: pkg.title,
-          unit_price: pkg.price,
-          quantity: 1,
-        },
-      ],
-    };
-
-    // Pre-create the transaction record as PENDING
-    await this.tryCreateTransactionRecord({
-      paymentId: orderId,
-      userId,
-      credits: pkg.credits,
-      packageId,
-      packageTitle: pkg.title,
-      status: 'PENDING',
-    });
-
-    this.logger.log(
-      JSON.stringify({
-        event: 'MERCADO_PAGO_PREFERENCE_BODY_DEBUG',
-        preferenceBody,
-      }),
-    );
-
-    let created: Awaited<ReturnType<typeof preference.create>>;
-    try {
-      created = await preference.create({
-        body: preferenceBody,
-      });
-      this.logger.log(
-        JSON.stringify({
-          event: 'MERCADO_PAGO_PREFERENCE_CREATED_DEBUG',
-          preferenceId: created.id,
-          initPoint: created.init_point,
-          sandboxInitPoint: created.sandbox_init_point,
-        }),
-      );
-      this.trace('CHECKOUT_PREFERENCE_CREATED', {
-        userId,
-        packageId,
-        preferenceId: created.id,
-      });
-    } catch (err: any) {
-      const message = err?.message || String(err);
-      this.logger.error(
-        JSON.stringify({
-          event: 'MERCADO_PAGO_PREFERENCE_ERROR',
-          message,
-          details: this.serializeUnknownError(err),
-        }),
-      );
-      this.trace('CHECKOUT_PREFERENCE_FAILED', {
-        userId,
-        packageId,
-        reason: this.serializeUnknownError(err),
-      });
-      throw new InternalServerErrorException(
-        'Failed to create checkout preference',
-      );
-    }
-
-    const initPoint = created.init_point;
-    const preferenceId = created.id;
-
-    if (!initPoint || !preferenceId) {
-      this.trace('CHECKOUT_PREFERENCE_INVALID_PROVIDER_RESPONSE', {
-        userId,
-        packageId,
-        hasInitPoint: Boolean(initPoint),
-        hasPreferenceId: Boolean(preferenceId),
-      });
-      throw new InternalServerErrorException(
-        'Failed to create Mercado Pago checkout preference',
-      );
-    }
-
-    this.trace('CHECKOUT_PREFERENCE_SUCCESS', {
-      userId,
-      packageId,
-      preferenceId,
-    });
-
-    return {
-      initPoint,
-      preferenceId,
-      orderId,
-    };
-  }
-
-  async getHistory(
-    userId: string,
-    input?: BillingHistoryInput,
-  ): Promise<BillingHistoryResult> {
-    this.trace('BILLING_HISTORY_START', {
-      userId,
-      limit: input?.limit ?? null,
-      cursor: input?.cursor ?? null,
-    });
-    const safeLimit = Math.min(Math.max(input?.limit ?? 20, 1), 50);
-    const startKey = this.decodeHistoryCursor(input?.cursor);
-    const result = await this.dynamoClient.send(
-      new QueryCommand({
-        TableName: this.transactionsTable,
-        IndexName: this.transactionsByUserCreatedAtIndex,
-        KeyConditionExpression: 'userId = :userId',
-        ExpressionAttributeValues: {
-          ':userId': userId,
-        },
-        ScanIndexForward: false,
-        Limit: safeLimit,
-        ExclusiveStartKey: startKey,
-      }),
-    );
-    const items = (result.Items ?? []) as TransactionRecord[];
-    return {
-      items: items.map((item) => this.toHistoryItem(item)),
-      nextCursor: this.encodeHistoryCursor(result.LastEvaluatedKey),
     };
   }
 
@@ -625,13 +465,13 @@ export class BillingService {
         paymentDataRaw = (await paymentClient.get({
           id: payload.data.id,
         })) as PaymentResult;
-        
+
         this.trace('BILLING_WEBHOOK_PAYMENT_FETCH_SUCCESS', {
           requestId: payload.requestId,
           paymentId: String(paymentDataRaw.id ?? payload.data.id),
           paymentStatus: paymentDataRaw.status ?? null,
         });
-        
+
         lastFetchError = null;
         break; // fetched successfully
       } catch (error: unknown) {
@@ -804,6 +644,7 @@ export class BillingService {
           userId,
           email: order.email!,
           resumeId: order.resumeId!,
+          amount: order.amount ?? this.getMicroSaasPrice(),
           requestId: payload.requestId,
         });
       } else {
@@ -812,6 +653,7 @@ export class BillingService {
           mpPaymentId,
           userId,
           credits: order.credits || 0,
+          amount: order.amount,
           requestId: payload.requestId,
         });
       }
@@ -857,6 +699,7 @@ export class BillingService {
           packageTitle: 'Micro SaaS Resume',
           requestId: payload.requestId,
           status: 'PROCESSING',
+          amount: this.getMicroSaasPrice(),
         });
 
         if (!inserted) {
@@ -869,6 +712,7 @@ export class BillingService {
           userId,
           email,
           resumeId,
+          amount: this.getMicroSaasPrice(),
           requestId: payload.requestId,
         });
       } else {
@@ -894,6 +738,15 @@ export class BillingService {
           return { received: true, credited: false };
         }
 
+        let price: number | undefined = undefined;
+        if (packageId) {
+          try {
+            price = this.resolvePackage(packageId).price;
+          } catch {
+            // Keep the legacy transaction processable when metadata has an unknown packageId.
+          }
+        }
+
         const inserted = await this.tryCreateTransactionRecord({
           paymentId,
           userId,
@@ -902,6 +755,7 @@ export class BillingService {
           packageTitle: this.resolvePackageTitleSafe(packageId),
           requestId: payload.requestId,
           status: 'PROCESSING',
+          amount: price,
         });
 
         if (!inserted) {
@@ -913,6 +767,7 @@ export class BillingService {
           mpPaymentId,
           userId,
           credits,
+          amount: price,
           requestId: payload.requestId,
         });
       }
@@ -925,9 +780,10 @@ export class BillingService {
     userId: string;
     email: string;
     resumeId: string;
+    amount?: number | null;
     requestId?: string;
   }): Promise<{ received: true; credited: boolean }> {
-    const { orderId, mpPaymentId, userId, email, resumeId, requestId } = input;
+    const { orderId, mpPaymentId, userId, email, resumeId, amount, requestId } = input;
 
     try {
       // Gera o PDF
@@ -987,7 +843,9 @@ export class BillingService {
       await this.markTransactionStatus(orderId, 'APPROVED_CREDITED', {
         requestId,
       });
-      
+
+      this.monitoringService?.trackPaymentApproved(this.amountToCents(amount));
+
       this.logger.log(
         JSON.stringify({
           event: 'MICRO_SAAS_DELIVERY_SUCCESS',
@@ -1023,9 +881,10 @@ export class BillingService {
     mpPaymentId: string;
     userId: string;
     credits: number;
+    amount?: number | null;
     requestId?: string;
   }): Promise<{ received: true; credited: boolean }> {
-    const { orderId, mpPaymentId, userId, credits, requestId } = input;
+    const { orderId, mpPaymentId, userId, credits, amount, requestId } = input;
 
     const userResult = await this.dynamoClient.send(
       new GetCommand({
@@ -1080,6 +939,8 @@ export class BillingService {
         userId,
         requestId,
       });
+
+      this.monitoringService?.trackPaymentApproved(this.amountToCents(amount));
     } catch (error: unknown) {
       this.trace('BILLING_WEBHOOK_CREDIT_FAILED', {
         requestId,
@@ -1099,7 +960,7 @@ export class BillingService {
     return { received: true, credited: true };
   }
 
-  private resolvePackage(packageId: string): BillingPackageConfig {
+  public resolvePackage(packageId: string): BillingPackageConfig {
     const raw = process.env.BILLING_PACKAGES_JSON;
     if (!raw) {
       throw new InternalServerErrorException(
@@ -1197,6 +1058,10 @@ export class BillingService {
     resumeId?: string;
     isMicroSaas?: boolean;
     email?: string;
+    amount?: number;
+    utmSource?: string;
+    utmMedium?: string;
+    utmCampaign?: string;
   }): Promise<boolean> {
     try {
       await this.dynamoClient.send(
@@ -1214,6 +1079,10 @@ export class BillingService {
             resumeId: input.resumeId ?? null,
             isMicroSaas: input.isMicroSaas ?? false,
             email: input.email ?? null,
+            amount: input.amount ?? null,
+            utmSource: input.utmSource ?? null,
+            utmMedium: input.utmMedium ?? null,
+            utmCampaign: input.utmCampaign ?? null,
             createdAt: Date.now(),
             updatedAt: Date.now(),
           },
@@ -1480,54 +1349,6 @@ export class BillingService {
     }
   }
 
-  private encodeHistoryCursor(
-    lastEvaluatedKey: Record<string, unknown> | undefined,
-  ): string | null {
-    if (!lastEvaluatedKey) {
-      return null;
-    }
-    return Buffer.from(JSON.stringify(lastEvaluatedKey), 'utf8').toString(
-      'base64url',
-    );
-  }
-
-  private decodeHistoryCursor(
-    cursor: string | undefined,
-  ): Record<string, unknown> | undefined {
-    if (!cursor || cursor.trim().length === 0) {
-      return undefined;
-    }
-    try {
-      const decoded = Buffer.from(cursor, 'base64url').toString('utf8');
-      const parsed = JSON.parse(decoded);
-      if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
-        return parsed as Record<string, unknown>;
-      }
-      return undefined;
-    } catch {
-      return undefined;
-    }
-  }
-
-  private toHistoryItem(record: TransactionRecord): BillingHistoryItem {
-    return {
-      paymentId: record.paymentId,
-      provider: typeof record.provider === 'string' ? record.provider : 'mercado_pago',
-      status: typeof record.status === 'string' ? record.status : 'PROCESSING',
-      credits: typeof record.credits === 'number' ? record.credits : 0,
-      packageId:
-        typeof record.packageId === 'string' && record.packageId.length > 0
-          ? record.packageId
-          : null,
-      packageTitle:
-        typeof record.packageTitle === 'string' && record.packageTitle.length > 0
-          ? record.packageTitle
-          : null,
-      createdAt: typeof record.createdAt === 'number' ? record.createdAt : 0,
-      updatedAt: typeof record.updatedAt === 'number' ? record.updatedAt : 0,
-    };
-  }
-
   private trace(event: string, data: Record<string, unknown>): void {
     const payload: Record<string, unknown> = {
       event,
@@ -1666,5 +1487,34 @@ export class BillingService {
     const expiry = new Date(startingPoint);
     expiry.setDate(expiry.getDate() + BillingService.TOP_UP_CREDITS_EXPIRY_DAYS);
     return expiry;
+  }
+
+  async listTransactionsPaginated(
+    limit: number,
+    cursor?: string,
+  ): Promise<{ items: TransactionRecord[]; lastEvaluatedKey?: Record<string, any> }> {
+    let exclusiveStartKey: Record<string, any> | undefined = undefined;
+    if (cursor) {
+      try {
+        exclusiveStartKey = JSON.parse(
+          Buffer.from(cursor, 'base64').toString('utf8'),
+        );
+      } catch (e) {
+        this.logger.warn(`Failed to parse transactions pagination cursor: ${cursor}`, e);
+      }
+    }
+
+    const result = await this.dynamoClient.send(
+      new ScanCommand({
+        TableName: this.transactionsTable,
+        Limit: limit,
+        ExclusiveStartKey: exclusiveStartKey,
+      }),
+    );
+
+    return {
+      items: (result.Items as TransactionRecord[]) || [],
+      lastEvaluatedKey: result.LastEvaluatedKey,
+    };
   }
 }

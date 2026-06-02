@@ -6,17 +6,13 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { AuthGuard } from '../auth/guard/auth.guard';
-import { RolesGuard } from '../auth/guard/roles.guard';
-import { Roles } from '../auth/roles.decorator';
-import { UserRole } from '../users/entities/user-role.enum';
+import { AdminAuthGuard } from '../auth/guard/admin-auth.guard';
 import { AdminNotificationsService } from './admin-notifications.service';
 import { RecentOperationalEventResponseDto } from './dto/recent-operational-event-response.dto';
 
 @ApiTags('admin-notifications')
 @ApiBearerAuth('JWT')
-@UseGuards(AuthGuard, RolesGuard)
-@Roles(UserRole.ADMIN)
+@UseGuards(AdminAuthGuard)
 @Controller('admin/notifications/events')
 export class AdminOperationalEventsController {
   constructor(
