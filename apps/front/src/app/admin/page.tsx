@@ -528,7 +528,7 @@ export default function AdminDashboardPage() {
                             <BarChart2 className="h-3.5 w-3.5" /> Requisições HTTP
                           </span>
                           <span className="text-xs text-neutral-500 font-mono">
-                            {monitoring.requests.totalRequests} total · {monitoring.requests.avgResponseTime}ms médio
+                            {monitoring.requests.totalRequests} req · avg: {monitoring.requests.avgResponseTime}ms · P95: {monitoring.requests.p95ResponseTime ?? 0}ms · P99: {monitoring.requests.p99ResponseTime ?? 0}ms
                           </span>
                         </div>
                         {/* Status Codes Bar */}

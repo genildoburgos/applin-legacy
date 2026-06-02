@@ -59,6 +59,8 @@ export interface MonitoringSnapshot {
     totalRequests: number;
     statusCodes: Record<string, number>;
     avgResponseTime: number;
+    p95ResponseTime: number;
+    p99ResponseTime: number;
     topEndpoints: Array<{ path: string; count: number }>;
     requestsPerMinute: number[];
     minuteTimestamps: number[];
@@ -375,6 +377,14 @@ export class MonitoringService {
         totalRequests: this.metrics.totalRequests,
         statusCodes: { ...this.metrics.statusCodes },
         avgResponseTime: Math.round(this.metrics.avgResponseTime * 100) / 100,
+        p95ResponseTime: (() => {
+          const times = [...this.metrics.responseTimes].sort((a, b) => a - b);
+          return times.length > 0 ? times[Math.floor(times.length * 0.95)] : 0;
+        })(),
+        p99ResponseTime: (() => {
+          const times = [...this.metrics.responseTimes].sort((a, b) => a - b);
+          return times.length > 0 ? times[Math.floor(times.length * 0.99)] : 0;
+        })(),
         topEndpoints,
         requestsPerMinute: [...this.metrics.requestsPerMinute],
         minuteTimestamps: [...this.metrics.minuteTimestamps],

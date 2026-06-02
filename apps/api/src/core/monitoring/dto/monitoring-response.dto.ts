@@ -73,6 +73,12 @@ class RequestMetricsDto {
   @ApiProperty({ description: 'Tempo médio de resposta em ms' })
   avgResponseTime: number;
 
+  @ApiProperty({ description: 'Latência do 95º percentil em ms' })
+  p95ResponseTime: number;
+
+  @ApiProperty({ description: 'Latência do 99º percentil em ms' })
+  p99ResponseTime: number;
+
   @ApiProperty({ description: 'Top endpoints mais acessados', type: [EndpointCountDto] })
   topEndpoints: EndpointCountDto[];
 

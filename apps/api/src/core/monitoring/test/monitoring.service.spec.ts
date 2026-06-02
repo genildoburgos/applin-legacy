@@ -78,13 +78,18 @@ describe('MonitoringService', () => {
   });
 
   describe('tracking operations', () => {
-    it('should track request and update in-memory stats', () => {
-      service.trackRequest('/test', 200, 150);
-      service.trackRequest('/test', 400, 250);
+    it('should track requests and calculate average, P95, and P99 response times in snapshot', async () => {
+      for (let i = 1; i <= 100; i++) {
+        service.trackRequest('/test', 200, i * 10);
+      }
 
-      // Verify that requests are reflected in the snapshot
-      // We'll call getSnapshot which merges DB and memory
       dynamoClientMock.send.mockResolvedValueOnce({ Item: {} });
+      const snapshot = await service.getSnapshot();
+
+      expect(snapshot.requests.totalRequests).toBe(100);
+      expect(snapshot.requests.avgResponseTime).toBe(505);
+      expect(snapshot.requests.p95ResponseTime).toBe(960);
+      expect(snapshot.requests.p99ResponseTime).toBe(1000);
     });
 
     it('should call incrementMetric when email is sent', () => {

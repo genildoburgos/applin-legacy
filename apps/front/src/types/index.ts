@@ -320,6 +320,8 @@ export interface MonitoringRequests {
   totalRequests: number;
   statusCodes: Record<string, number>;
   avgResponseTime: number;
+  p95ResponseTime: number;
+  p99ResponseTime: number;
   topEndpoints: MonitoringEndpoint[];
   requestsPerMinute: number[];
   minuteTimestamps: number[];
