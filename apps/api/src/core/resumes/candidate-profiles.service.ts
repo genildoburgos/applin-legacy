@@ -159,4 +159,64 @@ export class CandidateProfilesService {
       lastEvaluatedKey: result.LastEvaluatedKey,
     };
   }
+
+  async getCandidatesStats(): Promise<{
+    geoDistribution: Record<string, number>;
+    registrationsOverTime: Array<{ date: string; count: number }>;
+    totalCandidates: number;
+  }> {
+    // Paginated scan to handle tables larger than 1MB
+    const items: CandidateProfileRecord[] = [];
+    let lastKey: Record<string, any> | undefined = undefined;
+
+    do {
+      const result = await this.dynamoClient.send(
+        new ScanCommand({
+          TableName: this.tableName,
+          ProjectionExpression: '#loc, createdAt',
+          ExpressionAttributeNames: { '#loc': 'location' },
+          ExclusiveStartKey: lastKey,
+        }),
+      );
+      if (result.Items) {
+        items.push(...(result.Items as CandidateProfileRecord[]));
+      }
+      lastKey = result.LastEvaluatedKey;
+    } while (lastKey);
+
+    const geoDistribution: Record<string, number> = {};
+    const registrationsOverTimeMap: Record<string, number> = {};
+
+    for (const item of items) {
+      // 1. Geo Distribution
+      const loc = item.location?.trim();
+      if (loc) {
+        geoDistribution[loc] = (geoDistribution[loc] || 0) + 1;
+      } else {
+        geoDistribution['Não informado'] = (geoDistribution['Não informado'] || 0) + 1;
+      }
+
+      // 2. Registrations Over Time (by YYYY-MM-DD)
+      if (item.createdAt) {
+        try {
+          const dateStr = new Date(item.createdAt).toISOString().split('T')[0];
+          registrationsOverTimeMap[dateStr] = (registrationsOverTimeMap[dateStr] || 0) + 1;
+        } catch {
+          // ignore
+        }
+      }
+    }
+
+    // Sort registrations by date ascending
+    const registrationsOverTime = Object.entries(registrationsOverTimeMap)
+      .map(([date, count]) => ({ date, count }))
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    return {
+      geoDistribution,
+      registrationsOverTime,
+      totalCandidates: items.length,
+    };
+  }
 }
+

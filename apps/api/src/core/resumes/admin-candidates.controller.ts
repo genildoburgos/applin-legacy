@@ -12,6 +12,18 @@ export class AdminCandidatesController {
     private readonly candidateProfilesService: CandidateProfilesService,
   ) {}
 
+  @Get('stats')
+  @ApiOperation({
+    summary: 'Obter estatísticas de distribuição geográfica e registros dos candidatos',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Estatísticas de candidatos obtidas com sucesso',
+  })
+  async getCandidatesStats() {
+    return this.candidateProfilesService.getCandidatesStats();
+  }
+
   @Get()
   @ApiOperation({
     summary: 'Listar todos os perfis de candidatos registrados (apenas admin)',

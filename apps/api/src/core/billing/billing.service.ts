@@ -19,6 +19,7 @@ import {
 import * as crypto from 'crypto';
 import { MercadoPagoConfig, Payment, Preference } from 'mercadopago';
 import { OperationalEventsService } from '../../common/operational-events/operational-events.service';
+import { MonitoringService } from '../monitoring/monitoring.service';
 import { MailService } from '../../infrastructure/mail/mail.service';
 import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-renderer.service';
 import { ResumesService } from '../resumes/resumes.service';
@@ -109,6 +110,8 @@ export class BillingService {
     private readonly analysisService: AnalysisService,
     @Optional()
     private readonly operationalEventsService?: OperationalEventsService,
+    @Optional()
+    private readonly monitoringService?: MonitoringService,
   ) {
     const accessToken = process.env.MERCADO_PAGO_ACCESS_TOKEN;
     if (!accessToken) {
@@ -128,6 +131,13 @@ export class BillingService {
       }
     }
     return 9.90;
+  }
+
+  private amountToCents(amount: number | null | undefined): number {
+    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
+      return 0;
+    }
+    return Math.round(amount * 100);
   }
 
   private normalizeEmail(email: string | undefined): string | undefined {
@@ -287,6 +297,8 @@ export class BillingService {
           }),
         );
       });
+
+    this.monitoringService?.trackCheckoutCreated();
 
     return {
       initPoint: created.init_point,
@@ -452,13 +464,13 @@ export class BillingService {
         paymentDataRaw = (await paymentClient.get({
           id: payload.data.id,
         })) as PaymentResult;
-        
+
         this.trace('BILLING_WEBHOOK_PAYMENT_FETCH_SUCCESS', {
           requestId: payload.requestId,
           paymentId: String(paymentDataRaw.id ?? payload.data.id),
           paymentStatus: paymentDataRaw.status ?? null,
         });
-        
+
         lastFetchError = null;
         break; // fetched successfully
       } catch (error: unknown) {
@@ -631,6 +643,7 @@ export class BillingService {
           userId,
           email: order.email!,
           resumeId: order.resumeId!,
+          amount: order.amount ?? this.getMicroSaasPrice(),
           requestId: payload.requestId,
         });
       } else {
@@ -639,6 +652,7 @@ export class BillingService {
           mpPaymentId,
           userId,
           credits: order.credits || 0,
+          amount: order.amount,
           requestId: payload.requestId,
         });
       }
@@ -697,6 +711,7 @@ export class BillingService {
           userId,
           email,
           resumeId,
+          amount: this.getMicroSaasPrice(),
           requestId: payload.requestId,
         });
       } else {
@@ -726,7 +741,9 @@ export class BillingService {
         if (packageId) {
           try {
             price = this.resolvePackage(packageId).price;
-          } catch {}
+          } catch {
+            // Keep the legacy transaction processable when metadata has an unknown packageId.
+          }
         }
 
         const inserted = await this.tryCreateTransactionRecord({
@@ -749,6 +766,7 @@ export class BillingService {
           mpPaymentId,
           userId,
           credits,
+          amount: price,
           requestId: payload.requestId,
         });
       }
@@ -761,9 +779,10 @@ export class BillingService {
     userId: string;
     email: string;
     resumeId: string;
+    amount?: number | null;
     requestId?: string;
   }): Promise<{ received: true; credited: boolean }> {
-    const { orderId, mpPaymentId, userId, email, resumeId, requestId } = input;
+    const { orderId, mpPaymentId, userId, email, resumeId, amount, requestId } = input;
 
     try {
       // Gera o PDF
@@ -823,7 +842,9 @@ export class BillingService {
       await this.markTransactionStatus(orderId, 'APPROVED_CREDITED', {
         requestId,
       });
-      
+
+      this.monitoringService?.trackPaymentApproved(this.amountToCents(amount));
+
       this.logger.log(
         JSON.stringify({
           event: 'MICRO_SAAS_DELIVERY_SUCCESS',
@@ -859,9 +880,10 @@ export class BillingService {
     mpPaymentId: string;
     userId: string;
     credits: number;
+    amount?: number | null;
     requestId?: string;
   }): Promise<{ received: true; credited: boolean }> {
-    const { orderId, mpPaymentId, userId, credits, requestId } = input;
+    const { orderId, mpPaymentId, userId, credits, amount, requestId } = input;
 
     const userResult = await this.dynamoClient.send(
       new GetCommand({
@@ -916,6 +938,8 @@ export class BillingService {
         userId,
         requestId,
       });
+
+      this.monitoringService?.trackPaymentApproved(this.amountToCents(amount));
     } catch (error: unknown) {
       this.trace('BILLING_WEBHOOK_CREDIT_FAILED', {
         requestId,

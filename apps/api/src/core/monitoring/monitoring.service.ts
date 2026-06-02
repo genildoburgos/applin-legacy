@@ -18,6 +18,21 @@ interface EmailMetricsData {
   totalFailed: number;
 }
 
+interface ResumeMetricsData {
+  totalGenerated: number;
+  totalFailed: number;
+  byLanguage: Record<string, number>;
+  byTemplate: Record<string, number>;
+  lastGeneratedAt: number | null;
+}
+
+interface BillingMetricsData {
+  checkoutsCreated: number;
+  paymentsApproved: number;
+  paymentsFailed: number;
+  totalRevenue: number;
+}
+
 export interface MonitoringSnapshot {
   system: {
     uptime: number;
@@ -53,6 +68,19 @@ export interface MonitoringSnapshot {
     totalSent: number;
     totalFailed: number;
   };
+  resumes: {
+    totalGenerated: number;
+    totalFailed: number;
+    byLanguage: Record<string, number>;
+    byTemplate: Record<string, number>;
+    lastGeneratedAt: number | null;
+  };
+  billing: {
+    checkoutsCreated: number;
+    paymentsApproved: number;
+    paymentsFailed: number;
+    totalRevenue: number;
+  };
 }
 
 @Injectable()
@@ -76,6 +104,21 @@ export class MonitoringService {
     failed: {},
     totalSent: 0,
     totalFailed: 0,
+  };
+
+  private readonly resumeMetrics: ResumeMetricsData = {
+    totalGenerated: 0,
+    totalFailed: 0,
+    byLanguage: {},
+    byTemplate: {},
+    lastGeneratedAt: null,
+  };
+
+  private readonly billingMetrics: BillingMetricsData = {
+    checkoutsCreated: 0,
+    paymentsApproved: 0,
+    paymentsFailed: 0,
+    totalRevenue: 0,
   };
 
   private currentMinuteCount = 0;
@@ -138,6 +181,47 @@ export class MonitoringService {
   }
 
   /**
+   * Registra uma geração de currículo com sucesso.
+   */
+  trackResumeGenerated(language: string, template: string): void {
+    this.resumeMetrics.totalGenerated++;
+    this.resumeMetrics.lastGeneratedAt = Date.now();
+    const langKey = language || 'unknown';
+    this.resumeMetrics.byLanguage[langKey] = (this.resumeMetrics.byLanguage[langKey] || 0) + 1;
+    const tempKey = template || 'unknown';
+    this.resumeMetrics.byTemplate[tempKey] = (this.resumeMetrics.byTemplate[tempKey] || 0) + 1;
+  }
+
+  /**
+   * Registra uma falha na geração de currículo.
+   */
+  trackResumeFailed(): void {
+    this.resumeMetrics.totalFailed++;
+  }
+
+  /**
+   * Registra a criação de um checkout (preferência de pagamento).
+   */
+  trackCheckoutCreated(): void {
+    this.billingMetrics.checkoutsCreated++;
+  }
+
+  /**
+   * Registra um pagamento aprovado com o valor em centavos.
+   */
+  trackPaymentApproved(amountInCents: number): void {
+    this.billingMetrics.paymentsApproved++;
+    this.billingMetrics.totalRevenue += amountInCents;
+  }
+
+  /**
+   * Registra um pagamento que falhou ou foi rejeitado.
+   */
+  trackPaymentFailed(): void {
+    this.billingMetrics.paymentsFailed++;
+  }
+
+  /**
    * Retorna o snapshot completo de métricas do servidor.
    */
   getSnapshot(): MonitoringSnapshot {
@@ -196,6 +280,19 @@ export class MonitoringService {
         failed: { ...this.emailMetrics.failed },
         totalSent: this.emailMetrics.totalSent,
         totalFailed: this.emailMetrics.totalFailed,
+      },
+      resumes: {
+        totalGenerated: this.resumeMetrics.totalGenerated,
+        totalFailed: this.resumeMetrics.totalFailed,
+        byLanguage: { ...this.resumeMetrics.byLanguage },
+        byTemplate: { ...this.resumeMetrics.byTemplate },
+        lastGeneratedAt: this.resumeMetrics.lastGeneratedAt,
+      },
+      billing: {
+        checkoutsCreated: this.billingMetrics.checkoutsCreated,
+        paymentsApproved: this.billingMetrics.paymentsApproved,
+        paymentsFailed: this.billingMetrics.paymentsFailed,
+        totalRevenue: this.billingMetrics.totalRevenue,
       },
     };
   }
