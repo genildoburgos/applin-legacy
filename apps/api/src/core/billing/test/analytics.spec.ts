@@ -1,5 +1,13 @@
 const loggerLogMock = jest.fn();
 
+jest.mock('posthog-js', () => ({
+  __esModule: true,
+  default: {
+    capture: jest.fn(),
+    init: jest.fn(),
+  },
+}), { virtual: true });
+
 jest.mock('../../../../../front/src/lib/logger', () => ({
   __esModule: true,
   default: {

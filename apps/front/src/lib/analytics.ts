@@ -59,7 +59,8 @@ export function trackEvent(event: string, payload: AnalyticsPayload = {}): void 
 
     // Google Analytics 4 tracking
     try {
-      const gtag = (window as any).gtag;
+      const globalWindow = window as unknown as { gtag?: (...args: unknown[]) => void };
+      const gtag = globalWindow.gtag;
       if (typeof gtag === 'function') {
         gtag('event', event, normalizedPayload);
       }

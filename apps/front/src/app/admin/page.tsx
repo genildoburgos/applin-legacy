@@ -17,7 +17,6 @@ import {
   List, 
   Search, 
   SlidersHorizontal,
-  CheckCircle2, 
   AlertTriangle, 
   ShieldCheck, 
   Mail, 
@@ -149,7 +148,7 @@ export default function AdminDashboardPage() {
     setLoading(true);
     setError(null);
 
-    const catchExcept401 = <T,>(fallback: T) => (err: any) => {
+    const catchExcept401 = <T,>(fallback: T) => (err: { status?: number; message?: string } | null | undefined) => {
       const is401 = err?.status === 401 || err?.message === "expired" || err?.message === "unauthorized";
       if (is401) {
         throw err;
@@ -1137,7 +1136,7 @@ export default function AdminDashboardPage() {
                       <SlidersHorizontal className="h-3.5 w-3.5 text-neutral-400" />
                       <select
                         value={txStatusFilter}
-                        onChange={(e) => setTxStatusFilter(e.target.value as any)}
+                        onChange={(e) => setTxStatusFilter(e.target.value as "all" | "APPROVED_CREDITED" | "PENDING" | "PROCESSING" | "CREDIT_FAILED")}
                         className="text-xs font-medium text-neutral-700 bg-transparent border-none outline-none py-1.5 focus:ring-0"
                       >
                         <option value="all">Todos os Status</option>
@@ -1454,7 +1453,7 @@ export default function AdminDashboardPage() {
                       <SlidersHorizontal className="h-3.5 w-3.5 text-neutral-400" />
                       <select
                         value={logLevelFilter}
-                        onChange={(e) => setLogLevelFilter(e.target.value as any)}
+                        onChange={(e) => setLogLevelFilter(e.target.value as "all" | "info" | "warn" | "error")}
                         className="text-xs font-medium text-neutral-700 bg-transparent border-none outline-none py-1.5 focus:ring-0"
                       >
                         <option value="all">Todos os Níveis</option>

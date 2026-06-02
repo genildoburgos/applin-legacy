@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -15,25 +15,25 @@ export default function AdminLayout({
 
   useEffect(() => {
     if (isLoginRoute) {
-      setAllowed(true);
+      setTimeout(() => setAllowed(true), 0);
       return;
     }
 
     const token = getAdminToken();
     if (!token) {
-      setAllowed(false);
+      setTimeout(() => setAllowed(false), 0);
       router.replace("/admin/login");
       return;
     }
 
     if (isAdminTokenExpired(token)) {
       clearAdminToken();
-      setAllowed(false);
+      setTimeout(() => setAllowed(false), 0);
       router.replace("/admin/login?expired=true");
       return;
     }
 
-    setAllowed(true);
+    setTimeout(() => setAllowed(true), 0);
   }, [isLoginRoute, router]);
 
   if (!allowed) {
