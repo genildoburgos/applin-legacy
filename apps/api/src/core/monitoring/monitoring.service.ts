@@ -415,7 +415,9 @@ export class MonitoringService {
         try {
           const details = await this.queryDockerSocket(`/containers/${container.Id}/json`);
           restarts = details?.RestartCount ?? 0;
-        } catch (e) {}
+        } catch {
+          // Ignora erros de containers individuais
+        }
 
         let cpuPercent = 0;
         let memoryUsageBytes = 0;
@@ -440,7 +442,9 @@ export class MonitoringService {
                 cpuPercent = (cpuDelta / systemDelta) * onlineCpus * 100;
               }
             }
-          } catch (e) {}
+          } catch {
+          // Ignora erros de containers individuais
+        }
         }
 
         result.push({

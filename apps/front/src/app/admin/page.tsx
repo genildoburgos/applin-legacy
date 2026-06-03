@@ -2579,7 +2579,7 @@ export default function AdminDashboardPage() {
                         </div>
                       ) : (
                         <div className="p-8 text-center text-neutral-400 italic">
-                          Nenhum container Docker com prefixo "applin" encontrado ou permissão insuficiente no Socket.
+                          Nenhum container Docker com prefixo &quot;applin&quot; encontrado ou permissão insuficiente no Socket.
                         </div>
                       )}
                     </CardContent>
