@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsEmail, IsIn, IsOptional, IsString, MaxLength, IsBoolean } from 'class-validator';
+import { Transform } from 'class-transformer';
 import {
   JOB_DESCRIPTION_MAX_LENGTH_MESSAGE,
   MAX_JOB_DESCRIPTION_LENGTH,
@@ -46,4 +47,14 @@ export class GeneratePublicResumeDto {
   @IsOptional()
   @IsString()
   selectedTemplate?: string;
+
+  @ApiPropertyOptional({
+    description: 'Consentimento LGPD para e-mail de recuperação',
+    type: Boolean,
+  })
+  @IsOptional()
+  @Transform(({ value }) => value === 'true' || value === true)
+  @IsBoolean()
+  consentGiven?: boolean;
 }
+

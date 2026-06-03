@@ -184,7 +184,19 @@ export default function AdminDashboardPage() {
   const router = useRouter();
 
   // Active Tab
-  const [activeTab, setActiveTab] = useState<"general" | "transactions" | "funnel" | "candidates" | "logs" | "ai" | "vps" | "requests" | "notifications">("general");
+  const [activeTab, setActiveTab] = useState<"general" | "emails" | "transactions" | "funnel" | "candidates" | "logs" | "ai" | "vps" | "requests" | "notifications">("general");
+
+  // Email Campaign States
+  interface EmailCampaignStats {
+    scheduled: number;
+    sent: number;
+    cancelled: number;
+    cancelledByPayment: number;
+    failed: number;
+  }
+  const [emailStats, setEmailStats] = useState<EmailCampaignStats | null>(null);
+  const [loadingEmailStats, setLoadingEmailStats] = useState(false);
+
 
   // AI Control States
   const [aiData, setAiData] = useState<AiControlResponse | null>(null);
@@ -315,6 +327,26 @@ export default function AdminDashboardPage() {
     }
   }, [handleUnauthorized]);
 
+  const loadEmailStats = useCallback(async () => {
+    setLoadingEmailStats(true);
+    setError(null);
+
+    try {
+      const data = await adminRequest<EmailCampaignStats>("/admin/email-campaigns/stats");
+      setEmailStats(data);
+    } catch (cause) {
+      const status = (cause as Partial<AdminApiError>)?.status;
+      if (status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      setError("Falha ao carregar estatísticas de e-mail.");
+    } finally {
+      setLoadingEmailStats(false);
+    }
+  }, [handleUnauthorized]);
+
+
   const sendTelegramTest = useCallback(async () => {
     setTelegramMessage(null);
     setTelegramTesting(true);
@@ -422,8 +454,11 @@ export default function AdminDashboardPage() {
         .catch(() => {});
     } else if (activeTab === "ai") {
       void loadAiData();
+    } else if (activeTab === "emails") {
+      void loadEmailStats();
     }
-  }, [activeTab, loadDashboard, loadTransactions, loadCandidates, loadAiData]);
+  }, [activeTab, loadDashboard, loadTransactions, loadCandidates, loadAiData, loadEmailStats]);
+
 
   // Filtered transactions
   const filteredTransactions = transactions.filter((tx) => {
@@ -532,13 +567,15 @@ export default function AdminDashboardPage() {
                 else if (activeTab === "transactions") void loadTransactions(null, false);
                 else if (activeTab === "candidates") void loadCandidates(null, false);
                 else if (activeTab === "ai") void loadAiData();
+                else if (activeTab === "emails") void loadEmailStats();
               }} 
-              disabled={loading || loadingMoreTx || loadingMoreCand || aiLoading || aiDiagnosticLoading}
+              disabled={loading || loadingMoreTx || loadingMoreCand || aiLoading || aiDiagnosticLoading || loadingEmailStats}
               className="flex items-center gap-2 font-medium"
             >
-              <RefreshCw className={`h-4 w-4 ${loading || loadingMoreTx || loadingMoreCand ? "animate-spin" : ""}`} />
+              <RefreshCw className={`h-4 w-4 ${loading || loadingMoreTx || loadingMoreCand || loadingEmailStats ? "animate-spin" : ""}`} />
               Atualizar
             </Button>
+
             <Button
               variant="destructive"
               onClick={() => {
@@ -589,6 +626,18 @@ export default function AdminDashboardPage() {
               </Badge>
             )}
           </button>
+          <button
+            onClick={() => setActiveTab("emails")}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
+              activeTab === "emails"
+                ? "border-brand text-brand font-bold"
+                : "border-transparent text-text-secondary hover:text-text-primary hover:border-surface-hover"
+            }`}
+          >
+            <Mail className="h-4 w-4" />
+            E-mails
+          </button>
+
           <button
             onClick={() => setActiveTab("funnel")}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
@@ -1009,8 +1058,100 @@ export default function AdminDashboardPage() {
             </div>
           )}
 
+          {/* TAB 1.5: EMAILS CAMPAIGNS */}
+          {activeTab === "emails" && (
+            <div className="flex flex-col gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {/* Card 1: Agendados */}
+                <Card className="shadow-sm border-neutral-200/80">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Agendados</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-amber-600">
+                      {emailStats ? emailStats.scheduled : 0}
+                    </div>
+                    <p className="text-[11px] text-neutral-500 mt-1">Aguardando envio</p>
+                  </CardContent>
+                </Card>
+
+                {/* Card 2: Enviados */}
+                <Card className="shadow-sm border-neutral-200/80">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Enviados</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-emerald-600">
+                      {emailStats ? emailStats.sent : 0}
+                    </div>
+                    <p className="text-[11px] text-neutral-500 mt-1">E-mails entregues</p>
+                  </CardContent>
+                </Card>
+
+                {/* Card 3: Convertidos */}
+                <Card className="shadow-sm border-neutral-200/80">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Convertidos</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-sky-600">
+                      {emailStats ? emailStats.cancelledByPayment : 0}
+                    </div>
+                    <p className="text-[11px] text-neutral-500 mt-1">Leads que pagaram após receber</p>
+                  </CardContent>
+                </Card>
+
+                {/* Card 4: Falhas */}
+                <Card className="shadow-sm border-neutral-200/80">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Falhas</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-rose-600">
+                      {emailStats ? emailStats.failed : 0}
+                    </div>
+                    <p className="text-[11px] text-neutral-500 mt-1">Falha no envio</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Recovery rate footer */}
+              {emailStats && (
+                <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+                  <div className="text-sm font-medium text-neutral-700">
+                    Taxa de Recuperação de Paywall: <strong className="text-brand">
+                      {(() => {
+                        const totalCampaigns =
+                          emailStats.scheduled +
+                          emailStats.sent +
+                          emailStats.cancelled +
+                          emailStats.failed;
+                        return totalCampaigns > 0
+                          ? ((emailStats.cancelledByPayment / totalCampaigns) * 100).toFixed(1)
+                          : "0.0";
+                      })()}%
+                    </strong>
+                  </div>
+                  <p className="text-xs text-neutral-500 mt-1">
+                    De cada 100 campanhas monitoradas no funil, {(() => {
+                      const totalCampaigns =
+                        emailStats.scheduled +
+                        emailStats.sent +
+                        emailStats.cancelled +
+                        emailStats.failed;
+                      return totalCampaigns > 0
+                        ? ((emailStats.cancelledByPayment / totalCampaigns) * 100).toFixed(1)
+                        : "0.0";
+                    })()}% foram recuperados (compra realizada antes/durante o disparo).
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* TAB 2: TRANSACTIONS */}
           {activeTab === "transactions" && (
+
             <div className="flex flex-col gap-6">
               {/* Analytics summary grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">

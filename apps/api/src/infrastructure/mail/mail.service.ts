@@ -2,6 +2,12 @@ import { Injectable, InternalServerErrorException, Logger, Optional } from '@nes
 import { ConfigService } from '@nestjs/config';
 import { Resend } from 'resend';
 import { MonitoringService } from '../../core/monitoring/monitoring.service';
+import { EmailCampaignType } from '../../core/email-campaigns/entities/email-campaign-record.entity';
+import {
+  buildPaywallRecoverySubject,
+  buildPaywallRecoveryHtml,
+  buildPaywallRecoveryText,
+} from './templates/recovery.templates';
 
 export interface SendMailInput {
   to: string | string[];
@@ -10,6 +16,7 @@ export interface SendMailInput {
   text?: string;
   /** Tipo do e-mail para tracking de métricas (ex: 'order_created', 'micro_saas_delivery') */
   type?: string;
+  headers?: Record<string, string>;
 }
 
 export interface MicroSaasDeliveryInput {
@@ -76,6 +83,7 @@ export class MailService {
         subject: input.subject,
         html: input.html,
         text: input.text,
+        headers: input.headers,
       });
 
       if (response?.error) throw response.error;
@@ -247,4 +255,36 @@ export class MailService {
         'Após pagar, volte à sua página de download — seus arquivos serão liberados automaticamente. Não é necessário entrar em contato.',
     });
   }
+
+  async sendPaywallRecoveryEmail(input: PaywallRecoveryEmailInput): Promise<void> {
+    const campaignType = input.type || 'paywall_recovery_1';
+    const subject = buildPaywallRecoverySubject(campaignType);
+    const frontendUrl = this.configService.get<string>('FRONTEND_URL') ?? 'https://applin.com.br';
+    const checkoutUrl = `${frontendUrl}/canvas?resumeId=${input.resumeId}${
+      input.publicEditToken ? `&token=${input.publicEditToken}` : ''
+    }`;
+
+    await this.sendEmail({
+      to: input.to,
+      subject,
+      type: campaignType,
+      html: buildPaywallRecoveryHtml({ ...input, checkoutUrl, type: campaignType, campaignId: input.id, frontendUrl }),
+      text: buildPaywallRecoveryText({ ...input, checkoutUrl, type: campaignType, campaignId: input.id, frontendUrl }),
+      headers: {
+        'List-Unsubscribe': `<mailto:unsubscribe@applin.com.br?subject=unsubscribe>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      },
+    });
+  }
 }
+
+export interface PaywallRecoveryEmailInput {
+  id?: string;
+  to: string;
+  resumeId: string;
+  publicEditToken?: string;
+  candidateName?: string;
+  generatedAt: Date;
+  type?: EmailCampaignType;
+}
+

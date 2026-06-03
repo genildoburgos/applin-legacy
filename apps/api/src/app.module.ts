@@ -20,6 +20,7 @@ import { OperationalEventsModule } from './common/operational-events/operational
 import { HttpLoggingInterceptor } from './common/interceptors/http-logging.interceptor';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { FeedbackModule } from './core/feedback/feedback.module';
+import { EmailCampaignsModule } from './core/email-campaigns/email-campaigns.module';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { FeedbackModule } from './core/feedback/feedback.module';
     OperationalEventsModule,
     AdminNotificationsModule,
     FeedbackModule,
+    EmailCampaignsModule,
   ],
   providers: [
     HttpLoggingInterceptor,

@@ -70,6 +70,7 @@ export default function CanvasFlow() {
   const [sourceMode, setSourceMode] = useState<'file' | 'rawText' | null>(null);
   const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
   const [selectedTemplate, setSelectedTemplate] = useState('harvard');
+  const [consentGiven, setConsentGiven] = useState(false);
 
   // Generation State
   const [isGenerating, setIsGenerating] = useState(false);
@@ -78,6 +79,7 @@ export default function CanvasFlow() {
   const [previewData, setPreviewData] = useState<Record<string, unknown> | null>(null);
   const [analysisData, setAnalysisData] = useState<ResumeAnalysis | null>(null);
   const [publicEditToken, setPublicEditToken] = useState<string | null>(null);
+  const [isLoadingSession, setIsLoadingSession] = useState(false);
 
   // Edit / Payment State
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -103,6 +105,12 @@ export default function CanvasFlow() {
   // Restaura currículo gerado do localStorage ao montar (persiste entre F5 e navegações)
   useEffect(() => {
     if (typeof window === 'undefined') return;
+
+    // Se houver parâmetros de recuperação na URL, não carrega do localStorage (prioriza a recuperação oficial)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('resumeId') && params.get('token')) {
+      return;
+    }
 
     // Restaura orderId pendente
     const savedOrderId = localStorage.getItem(PENDING_ORDER_KEY);
@@ -132,6 +140,89 @@ export default function CanvasFlow() {
       localStorage.removeItem(CANVAS_STATE_KEY);
     }
   }, []);
+
+  // Restaura sessão através do link de e-mail de recuperação (query params)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const params = new URLSearchParams(window.location.search);
+    const urlResumeId = params.get('resumeId');
+    const urlToken = params.get('token');
+
+    if (!urlResumeId || !urlToken) return;
+
+    const loadSession = async () => {
+      setIsLoadingSession(true);
+      setError(null);
+      try {
+        const { data } = await api.get<{
+          resumeId: string;
+          candidateId: string;
+          email: string;
+          previewData: Record<string, unknown>;
+          analysis: ResumeAnalysis | null;
+          jobDescription?: string;
+          targetLanguage?: 'pt' | 'en' | 'es';
+        }>(`/resumes/public/${urlResumeId}`, {
+          headers: {
+            'x-resume-edit-token': urlToken,
+          },
+        });
+
+        // Atualiza os estados locais
+        if (data.email) setEmail(data.email);
+        setResumeId(data.resumeId);
+        setPublicEditToken(urlToken);
+        setPreviewData(data.previewData);
+        setAnalysisData(data.analysis ?? null);
+        if (data.jobDescription) setJobDescription(data.jobDescription);
+        if (data.targetLanguage) setTargetLanguage(data.targetLanguage);
+        if (data.previewData?.template_key && typeof data.previewData.template_key === 'string') {
+          setSelectedTemplate(data.previewData.template_key);
+        }
+
+        // Persiste o estado restaurado no localStorage (24h)
+        try {
+          const stateToSave: CanvasPersistedState = {
+            email: data.email,
+            resumeId: data.resumeId,
+            publicEditToken: urlToken,
+            previewData: data.previewData,
+            analysisData: data.analysis ?? null,
+            selectedTemplate: (data.previewData?.template_key as string) || 'harvard',
+            targetLanguage: data.targetLanguage || 'pt',
+            jobDescription: data.jobDescription || '',
+            savedAt: Date.now(),
+          };
+          localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(stateToSave));
+        } catch (e) {
+          console.error('Failed to save restored state to localStorage', e);
+        }
+
+        setRestoredFromCache(true);
+
+        // Limpa apenas resumeId e token da URL
+        const newParams = new URLSearchParams(window.location.search);
+        newParams.delete('resumeId');
+        newParams.delete('token');
+        const queryStr = newParams.toString();
+        router.replace(`/canvas${queryStr ? `?${queryStr}` : ''}`, { scroll: false });
+      } catch (err: unknown) {
+        console.error('Failed to load recovery session', err);
+        setError('Não foi possível carregar o currículo de recuperação. O link pode ser inválido ou expirado.');
+        // Limpa os parâmetros inválidos da URL para evitar loops
+        const newParams = new URLSearchParams(window.location.search);
+        newParams.delete('resumeId');
+        newParams.delete('token');
+        const queryStr = newParams.toString();
+        router.replace(`/canvas${queryStr ? `?${queryStr}` : ''}`, { scroll: false });
+      } finally {
+        setIsLoadingSession(false);
+      }
+    };
+
+    loadSession();
+  }, [router]);
 
   // Capture UTM parameters from URL search query on mount
   useEffect(() => {
@@ -257,6 +348,7 @@ export default function CanvasFlow() {
       formData.append('jobDescription', jobDescription);
       formData.append('targetLanguage', targetLanguage);
       formData.append('selectedTemplate', selectedTemplate);
+      formData.append('consentGiven', String(consentGiven));
 
       // Chamada para o novo endpoint público
       const { data } = await api.post<PublicGenerateResponse>('/resumes/public/generate', formData);
@@ -408,6 +500,21 @@ export default function CanvasFlow() {
                 }}
                 className={`h-12 border-border/60 bg-white/[0.03] ${!emailValido && email.length > 0 ? 'border-red-500/50' : ''}`}
               />
+              <div className="flex items-start gap-2.5 pt-2 select-none">
+                <input
+                  id="consentGiven"
+                  type="checkbox"
+                  checked={consentGiven}
+                  onChange={(e) => setConsentGiven(e.target.checked)}
+                  className="h-4 w-4 rounded border-border/60 bg-transparent text-primary focus:ring-primary focus:ring-offset-background mt-0.5 accent-brand cursor-pointer"
+                />
+                <Label htmlFor="consentGiven" className="text-xs font-normal leading-normal text-muted-foreground cursor-pointer">
+                  Aceito receber um e-mail de lembrete com o link seguro para continuar caso eu não complete a otimização, conforme a{' '}
+                  <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="text-brand hover:underline font-medium inline-flex items-center gap-0.5">
+                    Política de Privacidade <ExternalLink size={10} className="inline shrink-0" />
+                  </a>.
+                </Label>
+              </div>
             </div>
 
             <GuidedHeroForm
@@ -937,6 +1044,19 @@ export default function CanvasFlow() {
                 Voltar para o Editor
               </Button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Loading Session Overlay */}
+      {isLoadingSession && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background/90 backdrop-blur-sm p-4">
+          <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-md w-full shadow-2xl animate-in zoom-in-95 text-center flex flex-col items-center">
+            <Loader2 className="h-12 w-12 text-brand animate-spin mb-6" />
+            <h2 className="text-xl font-bold mb-2">Recuperando sua Sessão...</h2>
+            <p className="text-sm text-muted-foreground mb-4">
+              Aguarde enquanto carregamos os dados do seu currículo otimizado com segurança.
+            </p>
           </div>
         </div>
       )}

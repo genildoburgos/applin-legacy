@@ -25,6 +25,7 @@ import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-r
 import { ResumesService } from '../resumes/resumes.service';
 import { DocxGeneratorService } from '../../infrastructure/renderer/services/docx-generator.service';
 import { AnalysisService } from '../resumes/analysis.service';
+import { EmailCampaignsService } from '../email-campaigns/email-campaigns.service';
 
 interface BillingPackageConfig {
   title: string;
@@ -111,6 +112,8 @@ export class BillingService {
     private readonly operationalEventsService?: OperationalEventsService,
     @Optional()
     private readonly monitoringService?: MonitoringService,
+    @Optional()
+    private readonly emailCampaignsService?: EmailCampaignsService,
   ) {
     const accessToken = process.env.MERCADO_PAGO_ACCESS_TOKEN;
     if (!accessToken) {
@@ -716,7 +719,21 @@ export class BillingService {
   }): Promise<{ received: true; credited: boolean }> {
     const { orderId, mpPaymentId, userId, email, resumeId, amount, requestId } = input;
 
+    // Cancela a campanha de recuperação imediatamente ao receber a notificação de pagamento aprovado
     try {
+      await this.emailCampaignsService?.cancelByResumeId(resumeId, 'payment_approved');
+    } catch (err: unknown) {
+      this.logger.error(
+        JSON.stringify({
+          event: 'PAYWALL_RECOVERY_CANCEL_FAILED',
+          resumeId,
+          error: err instanceof Error ? err.message : 'unknown',
+        }),
+      );
+    }
+
+    try {
+
       // Gera o PDF
       await this.pdfRendererService.generateFromResume(resumeId, userId);
 
@@ -775,7 +792,26 @@ export class BillingService {
         requestId,
       });
 
+      // Agenda a régua de relacionamento de e-mails pós-compra (5 passos)
+      try {
+        const candidateName = (resume.data?.name as string | undefined) || undefined;
+        await this.emailCampaignsService?.schedulePaidCustomerFunnel({
+          email,
+          resumeId,
+          candidateName,
+        });
+      } catch (funnelErr) {
+        this.logger.error(
+          JSON.stringify({
+            event: 'PAID_CUSTOMER_FUNNEL_SCHEDULE_FAILED',
+            resumeId,
+            error: funnelErr instanceof Error ? funnelErr.message : 'unknown',
+          }),
+        );
+      }
+
       this.monitoringService?.trackPaymentApproved(this.amountToCents(amount));
+
 
       this.logger.log(
         JSON.stringify({

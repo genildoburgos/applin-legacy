@@ -1,0 +1,648 @@
+import { Injectable, Inject, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import {
+  DynamoDBDocumentClient,
+  PutCommand,
+  QueryCommand,
+  UpdateCommand,
+  ScanCommand,
+  GetCommand,
+} from '@aws-sdk/lib-dynamodb';
+import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
+import { v4 as uuidv4 } from 'uuid';
+import { MailService } from '../../infrastructure/mail/mail.service';
+import {
+  EmailCampaignRecord,
+  EmailCampaignCancelReason,
+  EmailCampaignType,
+} from './entities/email-campaign-record.entity';
+
+@Injectable()
+export class EmailCampaignsService {
+  private readonly logger = new Logger(EmailCampaignsService.name);
+  private readonly tableName: string;
+
+  constructor(
+    @Inject('DYNAMO_CLIENT')
+    private readonly dynamoClient: DynamoDBDocumentClient,
+    private readonly mailService: MailService,
+    private readonly configService: ConfigService,
+  ) {
+    this.tableName =
+      this.configService.get<string>('TABLE_EMAIL_CAMPAIGNS') ??
+      'applin-email-campaigns-dev';
+  }
+
+  private isActiveCampaignStatus(status?: string): boolean {
+    return status === 'SCHEDULED' || status === 'PROCESSING';
+  }
+
+  private async queryCampaignsByEmail(email: string): Promise<EmailCampaignRecord[]> {
+    const items: EmailCampaignRecord[] = [];
+    let lastEvaluatedKey: Record<string, unknown> | undefined;
+
+    do {
+      const result = await this.dynamoClient.send(
+        new QueryCommand({
+          TableName: this.tableName,
+          IndexName: 'EmailIndex',
+          KeyConditionExpression: 'email = :email',
+          ExpressionAttributeValues: {
+            ':email': email,
+          },
+          ExclusiveStartKey: lastEvaluatedKey,
+        }),
+      );
+
+      items.push(...((result.Items as EmailCampaignRecord[] | undefined) ?? []));
+      lastEvaluatedKey = result.LastEvaluatedKey as Record<string, unknown> | undefined;
+    } while (lastEvaluatedKey);
+
+    return items;
+  }
+
+  private async cancelCampaignRecord(
+    item: EmailCampaignRecord,
+    reason: EmailCampaignCancelReason,
+    now: number,
+  ): Promise<boolean> {
+    if (!this.isActiveCampaignStatus(item.status)) {
+      return false;
+    }
+
+    try {
+      const ttl = Math.floor(now / 1000) + 7776000;
+      await this.dynamoClient.send(
+        new UpdateCommand({
+          TableName: this.tableName,
+          Key: { id: item.id },
+          ConditionExpression: '#status = :scheduled OR #status = :processing',
+          UpdateExpression:
+            'SET #status = :cancelled, cancelReason = :reason, updatedAt = :updatedAt, #ttl = :ttl',
+          ExpressionAttributeNames: {
+            '#status': 'status',
+            '#ttl': 'ttl',
+          },
+          ExpressionAttributeValues: {
+            ':scheduled': 'SCHEDULED',
+            ':processing': 'PROCESSING',
+            ':cancelled': 'CANCELLED',
+            ':reason': reason,
+            ':updatedAt': now,
+            ':ttl': ttl,
+          },
+        }),
+      );
+
+      return true;
+    } catch (err) {
+      if (!(err instanceof ConditionalCheckFailedException)) {
+        this.logger.error(
+          `Failed to cancel campaign ${item.id}: ${err instanceof Error ? err.message : 'unknown'}`,
+        );
+      }
+      return false;
+    }
+  }
+
+  private async isEmailSuppressed(email: string): Promise<boolean> {
+    try {
+      const response = await fetch(
+        `https://api.resend.com/emails/suppressions/${encodeURIComponent(email)}`,
+        {
+          headers: {
+            Authorization: `Bearer ${this.configService.get<string>('RESEND_API_KEY') ?? ''}`,
+          },
+        },
+      );
+
+      const ok = response.ok ?? response.status === 200;
+      if (!ok) {
+        return false;
+      }
+
+      const data = (await response.json()) as { suppressed?: boolean } | null;
+      return data?.suppressed === true;
+    } catch {
+      return false;
+    }
+  }
+
+  private async getCampaignById(id: string): Promise<EmailCampaignRecord | undefined> {
+    const result = await this.dynamoClient.send(
+      new GetCommand({
+        TableName: this.tableName,
+        Key: { id },
+      }),
+    );
+
+    return result.Item as EmailCampaignRecord | undefined;
+  }
+
+  private async updateCampaignStatus(
+    id: string,
+    expectedStatus: 'SCHEDULED' | 'PROCESSING',
+    nextStatus: 'PROCESSING' | 'SENT' | 'CANCELLED' | 'FAILED',
+    now: number,
+    extras: Record<string, unknown> = {},
+  ): Promise<void> {
+    const expressionNames: Record<string, string> = {
+      '#status': 'status',
+    };
+    const expectedPlaceholder = expectedStatus === 'SCHEDULED' ? ':scheduled' : ':processing';
+    const nextPlaceholder =
+      nextStatus === 'PROCESSING'
+        ? ':processing'
+        : nextStatus === 'SENT'
+          ? ':sent'
+          : nextStatus === 'CANCELLED'
+            ? ':cancelled'
+            : ':failed';
+    const expressionValues: Record<string, unknown> = {
+      [expectedPlaceholder]: expectedStatus,
+      [nextPlaceholder]: nextStatus,
+      ':updatedAt': now,
+    };
+    if (nextStatus === 'PROCESSING') {
+      expressionValues[':processing'] = 'PROCESSING';
+    } else if (nextStatus === 'SENT') {
+      expressionValues[':sent'] = 'SENT';
+    } else if (nextStatus === 'CANCELLED') {
+      expressionValues[':cancelled'] = 'CANCELLED';
+    } else if (nextStatus === 'FAILED') {
+      expressionValues[':failed'] = 'FAILED';
+    }
+    const updateParts = [`#status = ${nextPlaceholder}`, 'updatedAt = :updatedAt'];
+
+    if (extras.cancelReason !== undefined) {
+      updateParts.push('cancelReason = :reason');
+      expressionValues[':reason'] = extras.cancelReason;
+    }
+    if (extras.sentAt !== undefined) {
+      updateParts.push('sentAt = :sentAt');
+      expressionValues[':sentAt'] = extras.sentAt;
+    }
+    if (extras.errorMessage !== undefined) {
+      updateParts.push('errorMessage = :errorMessage');
+      expressionValues[':errorMessage'] = extras.errorMessage;
+    }
+    if (extras.interactedAt !== undefined) {
+      updateParts.push('interactedAt = :interactedAt');
+      expressionValues[':interactedAt'] = extras.interactedAt;
+    }
+    if (extras.interactionAnswer !== undefined) {
+      updateParts.push('interactionAnswer = :interactionAnswer');
+      expressionValues[':interactionAnswer'] = extras.interactionAnswer;
+    }
+    if (extras.interactionReason !== undefined) {
+      updateParts.push('interactionReason = :interactionReason');
+      expressionValues[':interactionReason'] = extras.interactionReason;
+    }
+
+    await this.dynamoClient.send(
+      new UpdateCommand({
+        TableName: this.tableName,
+        Key: { id },
+        ConditionExpression: `#status = ${expectedPlaceholder}`,
+        UpdateExpression: `SET ${updateParts.join(', ')}`,
+        ExpressionAttributeNames: expressionNames,
+        ExpressionAttributeValues: expressionValues,
+      }),
+    );
+  }
+
+  /**
+   * Schedule a new paywall recovery flow for the given email.
+   */
+  async schedulePaywallRecovery(input: {
+    email: string;
+    resumeId: string;
+    publicEditToken?: string;
+    consentGiven: boolean;
+    candidateName?: string;
+  }): Promise<void> {
+    if (!input.consentGiven) {
+      return;
+    }
+
+    const email = input.email.trim().toLowerCase();
+    const now = Date.now();
+
+    try {
+      const campaigns = await this.queryCampaignsByEmail(email);
+      for (const campaign of campaigns) {
+        const cancelled = await this.cancelCampaignRecord(campaign, 'new_resume_generated', now);
+        if (cancelled) {
+          this.logger.log(
+            JSON.stringify({
+              event: 'PAYWALL_RECOVERY_CANCELLED',
+              id: campaign.id,
+              email: this.maskEmail(email),
+              resumeId: campaign.resumeId,
+              reason: 'new_resume_generated',
+            }),
+          );
+        }
+      }
+    } catch (err) {
+      this.logger.error(
+        `Failed to load previous campaigns for ${email}: ${err instanceof Error ? err.message : 'unknown'}`,
+      );
+    }
+
+    const delay1 = parseInt(
+      this.configService.get<string>('EMAIL_RECOVERY_1_DELAY_MS') ?? '7200000',
+      10,
+    );
+    const delay2 = parseInt(
+      this.configService.get<string>('EMAIL_RECOVERY_2_DELAY_MS') ?? '86400000',
+      10,
+    );
+    const delay3 = parseInt(
+      this.configService.get<string>('EMAIL_RECOVERY_3_DELAY_MS') ?? '172800000',
+      10,
+    );
+
+    const steps: { type: EmailCampaignType; delay: number }[] = [
+      { type: 'paywall_recovery_1', delay: delay1 },
+      { type: 'paywall_recovery_2', delay: delay2 },
+      { type: 'paywall_recovery_3', delay: delay3 },
+    ];
+
+    for (const step of steps) {
+      const scheduledFor = now + step.delay;
+      const record: EmailCampaignRecord = {
+        id: `camp_${uuidv4()}`,
+        email,
+        resumeId: input.resumeId,
+        publicEditToken: input.publicEditToken,
+        type: step.type,
+        status: 'SCHEDULED',
+        scheduledFor,
+        consentGiven: true,
+        candidateName: input.candidateName,
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      await this.dynamoClient.send(
+        new PutCommand({
+          TableName: this.tableName,
+          Item: record,
+        }),
+      );
+    }
+  }
+
+  /**
+   * Schedule the paid-customer follow-up flow after a confirmed purchase.
+   */
+  async schedulePaidCustomerFunnel(input: {
+    email: string;
+    resumeId: string;
+    candidateName?: string;
+  }): Promise<void> {
+    const email = input.email.trim().toLowerCase();
+    const now = Date.now();
+
+    try {
+      const campaigns = await this.queryCampaignsByEmail(email);
+      for (const campaign of campaigns) {
+        const cancelled = await this.cancelCampaignRecord(campaign, 'payment_approved', now);
+        if (cancelled) {
+          this.logger.log(
+            JSON.stringify({
+              event: 'PAID_CUSTOMER_FUNNEL_CANCELLED',
+              id: campaign.id,
+              email: this.maskEmail(email),
+              resumeId: campaign.resumeId,
+              reason: 'payment_approved',
+            }),
+          );
+        }
+      }
+    } catch (err) {
+      this.logger.error(
+        `Failed to load previous campaigns for ${email}: ${err instanceof Error ? err.message : 'unknown'}`,
+      );
+    }
+
+    const delayUsage = parseInt(
+      this.configService.get<string>('EMAIL_PAID_USAGE_DELAY_MS') ?? '259200000',
+      10,
+    );
+    const delayFeedback = parseInt(
+      this.configService.get<string>('EMAIL_PAID_FEEDBACK_DELAY_MS') ?? '604800000',
+      10,
+    );
+    const delayTestimonial = parseInt(
+      this.configService.get<string>('EMAIL_PAID_TESTIMONIAL_DELAY_MS') ?? '864000000',
+      10,
+    );
+    const delayRepurchase = parseInt(
+      this.configService.get<string>('EMAIL_PAID_REPURCHASE_DELAY_MS') ?? '1209600000',
+      10,
+    );
+    const delayReactivation = parseInt(
+      this.configService.get<string>('EMAIL_PAID_REACTIVATION_DELAY_MS') ?? '2592000000',
+      10,
+    );
+
+    const steps: { type: EmailCampaignType; delay: number }[] = [
+      { type: 'paid_customer_usage_check', delay: delayUsage },
+      { type: 'paid_customer_feedback', delay: delayFeedback },
+      { type: 'paid_customer_testimonial_request', delay: delayTestimonial },
+      { type: 'paid_customer_repurchase_soft', delay: delayRepurchase },
+      { type: 'paid_customer_reactivation', delay: delayReactivation },
+    ];
+
+    for (const step of steps) {
+      const scheduledFor = now + step.delay;
+      const record: EmailCampaignRecord = {
+        id: `camp_${uuidv4()}`,
+        email,
+        resumeId: input.resumeId,
+        type: step.type,
+        status: 'SCHEDULED',
+        scheduledFor,
+        consentGiven: true,
+        candidateName: input.candidateName,
+        createdAt: now,
+        updatedAt: now,
+      };
+
+      await this.dynamoClient.send(
+        new PutCommand({
+          TableName: this.tableName,
+          Item: record,
+        }),
+      );
+    }
+  }
+
+  /**
+   * Cancel any active campaigns associated with a specific resume.
+   */
+  async cancelByResumeId(
+    resumeId: string,
+    reason: EmailCampaignCancelReason,
+  ): Promise<void> {
+    const now = Date.now();
+
+    try {
+      const result = await this.dynamoClient.send(
+        new QueryCommand({
+          TableName: this.tableName,
+          IndexName: 'ResumeIdIndex',
+          KeyConditionExpression: 'resumeId = :resumeId',
+          ExpressionAttributeValues: {
+            ':resumeId': resumeId,
+          },
+        }),
+      );
+
+      const items = (result.Items as EmailCampaignRecord[] | undefined) ?? [];
+      for (const item of items) {
+        await this.cancelCampaignRecord(item, reason, now);
+      }
+    } catch (err) {
+      this.logger.error(
+        `Failed to load campaigns for resumeId=${resumeId}: ${err instanceof Error ? err.message : 'unknown'}`,
+      );
+    }
+  }
+
+  /**
+   * Process all due campaigns.
+   */
+  async processDueEmails(): Promise<{
+    processed: number;
+    sent: number;
+    failed: number;
+    skipped: number;
+  }> {
+    const now = Date.now();
+    let processed = 0;
+    let sent = 0;
+    let failed = 0;
+    let skipped = 0;
+
+    try {
+      let lastEvaluatedKey: Record<string, unknown> | undefined;
+      do {
+        const result = await this.dynamoClient.send(
+          new ScanCommand({
+            TableName: this.tableName,
+            ExclusiveStartKey: lastEvaluatedKey,
+          }),
+        );
+
+        const items = (result.Items as EmailCampaignRecord[] | undefined) ?? [];
+        for (const item of items) {
+          if (item.status !== 'SCHEDULED') {
+            continue;
+          }
+          if (typeof item.scheduledFor === 'number' && item.scheduledFor > now) {
+            continue;
+          }
+
+          processed++;
+
+          try {
+            await this.updateCampaignStatus(item.id, 'SCHEDULED', 'PROCESSING', now);
+          } catch (err) {
+            if (err instanceof ConditionalCheckFailedException) {
+              skipped++;
+              continue;
+            }
+            this.logger.error(
+              `Failed to lock campaign ${item.id}: ${err instanceof Error ? err.message : 'unknown'}`,
+            );
+            skipped++;
+            continue;
+          }
+
+          const suppressed = await this.isEmailSuppressed(item.email);
+          if (suppressed) {
+            await this.updateCampaignStatus(item.id, 'PROCESSING', 'CANCELLED', now, {
+              cancelReason: 'unsubscribed',
+            });
+            skipped++;
+            continue;
+          }
+
+          if (item.type === 'paid_customer_testimonial_request') {
+            try {
+              const history = await this.queryCampaignsByEmail(item.email);
+              const hasNegativeFeedback = history.some(
+                (historyItem) =>
+                  historyItem.type === 'paid_customer_feedback' &&
+                  historyItem.interactionAnswer === 'worse',
+              );
+
+              if (hasNegativeFeedback) {
+                await this.updateCampaignStatus(item.id, 'PROCESSING', 'CANCELLED', now, {
+                  cancelReason: 'manual',
+                });
+                skipped++;
+                continue;
+              }
+            } catch (err) {
+              this.logger.error(
+                `Failed to evaluate testimonial history for ${item.email}: ${err instanceof Error ? err.message : 'unknown'}`,
+              );
+            }
+          }
+
+          const fresh = await this.getCampaignById(item.id);
+          if (!fresh || fresh.status !== 'PROCESSING') {
+            skipped++;
+            continue;
+          }
+
+          const campaign = { ...item, ...fresh } as EmailCampaignRecord;
+
+          try {
+            await this.mailService.sendPaywallRecoveryEmail({
+              id: campaign.id,
+              to: campaign.email,
+              resumeId: campaign.resumeId,
+              publicEditToken: campaign.publicEditToken,
+              candidateName: campaign.candidateName,
+              generatedAt: new Date(now),
+              type: campaign.type,
+            });
+
+            await this.updateCampaignStatus(item.id, 'PROCESSING', 'SENT', now, {
+              sentAt: now,
+            });
+            sent++;
+          } catch (err) {
+            try {
+              await this.updateCampaignStatus(item.id, 'PROCESSING', 'FAILED', now, {
+                errorMessage: err instanceof Error ? err.message : 'unknown',
+              });
+            } catch (updateErr) {
+              this.logger.error(
+                `Failed to mark campaign ${item.id} as FAILED: ${updateErr instanceof Error ? updateErr.message : 'unknown'}`,
+              );
+            }
+            failed++;
+          }
+        }
+
+        lastEvaluatedKey = result.LastEvaluatedKey as Record<string, unknown> | undefined;
+      } while (lastEvaluatedKey);
+    } catch (err) {
+      this.logger.error(
+        `Failed to process due campaigns: ${err instanceof Error ? err.message : 'unknown'}`,
+      );
+    }
+
+    return { processed, sent, failed, skipped };
+  }
+
+  /**
+   * Collect aggregated stats for the admin dashboard.
+   */
+  async getStats(): Promise<{
+    scheduled: number;
+    sent: number;
+    cancelled: number;
+    cancelledByPayment: number;
+    failed: number;
+  }> {
+    let scheduled = 0;
+    let sent = 0;
+    let cancelled = 0;
+    let cancelledByPayment = 0;
+    let failed = 0;
+
+    try {
+      let lastEvaluatedKey: Record<string, unknown> | undefined;
+      do {
+        const result = await this.dynamoClient.send(
+          new ScanCommand({
+            TableName: this.tableName,
+            ProjectionExpression: '#status, cancelReason',
+            ExpressionAttributeNames: {
+              '#status': 'status',
+            },
+            ExclusiveStartKey: lastEvaluatedKey,
+          }),
+        );
+
+        const items = result.Items as { status: string; cancelReason?: string }[] | undefined;
+        for (const item of items ?? []) {
+          switch (item.status) {
+            case 'SCHEDULED':
+              scheduled++;
+              break;
+            case 'SENT':
+              sent++;
+              break;
+            case 'CANCELLED':
+              cancelled++;
+              if (item.cancelReason === 'payment_approved') {
+                cancelledByPayment++;
+              }
+              break;
+            case 'FAILED':
+              failed++;
+              break;
+            default:
+              break;
+          }
+        }
+
+        lastEvaluatedKey = result.LastEvaluatedKey as Record<string, unknown> | undefined;
+      } while (lastEvaluatedKey);
+    } catch (err) {
+      this.logger.error(
+        `Failed to collect email campaign stats: ${err instanceof Error ? err.message : 'unknown'}`,
+      );
+    }
+
+    return { scheduled, sent, cancelled, cancelledByPayment, failed };
+  }
+
+  /**
+   * Store user interaction for a campaign.
+   */
+  async registerInteraction(
+    campaignId: string,
+    answer: string,
+    reason?: string,
+  ): Promise<void> {
+    const now = Date.now();
+
+    await this.dynamoClient.send(
+      new UpdateCommand({
+        TableName: this.tableName,
+        Key: { id: campaignId },
+        UpdateExpression:
+          'SET interactionAnswer = :interactionAnswer, interactionReason = :interactionReason, interactedAt = :interactedAt, updatedAt = :updatedAt',
+        ExpressionAttributeValues: {
+          ':interactionAnswer': answer,
+          ':interactionReason': reason ?? null,
+          ':interactedAt': now,
+          ':updatedAt': now,
+        },
+      }),
+    );
+  }
+
+  private maskEmail(email: string): string {
+    const parts = email.split('@');
+    if (parts.length !== 2) {
+      return 'invalid-email';
+    }
+
+    const [local, domain] = parts;
+    if (local.length <= 2) {
+      return `${local[0]}***@${domain}`;
+    }
+
+    return `${local.substring(0, 2)}***@${domain}`;
+  }
+}
