@@ -1,6 +1,12 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { DynamoDBDocumentClient, GetCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import * as os from 'os';
+import * as http from 'http';
+import { exec } from 'child_process';
+import { promisify } from 'util';
+
+const execPromise = promisify(exec);
+
 
 interface RequestMetricsData {
   totalRequests: number;
@@ -92,6 +98,23 @@ export interface MonitoringSnapshot {
       string,
       { successCount: number; errorsCount: number; avgDurationMs: number }
     >;
+  };
+  vps?: {
+    containers: Array<{
+      name: string;
+      state: string;
+      status: string;
+      restarts: number;
+      memoryUsageBytes: number;
+      memoryLimitBytes: number;
+      memoryPercent: number;
+      cpuPercent: number;
+    }>;
+    disk: {
+      totalGb: number;
+      usedGb: number;
+      percent: number;
+    } | null;
   };
 }
 
@@ -325,10 +348,133 @@ export class MonitoringService {
     void this.incrementMetric(`ai_model_${safeModelName}_errors`, 1);
   }
 
+  private queryDockerSocket(path: string): Promise<any> {
+    return new Promise((resolve, reject) => {
+      const options = {
+        socketPath: '/var/run/docker.sock',
+        path: path,
+        method: 'GET',
+      };
+
+      const req = http.request(options, (res) => {
+        let data = '';
+        res.on('data', (chunk) => (data += chunk));
+        res.on('end', () => {
+          try {
+            resolve(JSON.parse(data));
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      });
+
+      req.on('error', (err) => {
+        reject(err);
+      });
+
+      req.end();
+    });
+  }
+
+  async getContainersMetrics(): Promise<any[]> {
+    try {
+      const containers = (await this.queryDockerSocket('/containers/json?all=true')) as any[];
+      if (!containers || !Array.isArray(containers)) return [];
+
+      const result: Array<{
+        name: string;
+        state: string;
+        status: string;
+        restarts: number;
+        memoryUsageBytes: number;
+        memoryLimitBytes: number;
+        memoryPercent: number;
+        cpuPercent: number;
+      }> = [];
+      for (const container of containers) {
+        const name = container.Names[0]?.replace('/', '') || container.Id.substring(0, 12);
+        if (!name.includes('applin')) continue;
+
+        const state = container.State;
+        const status = container.Status;
+
+        let restarts = 0;
+        try {
+          const details = await this.queryDockerSocket(`/containers/${container.Id}/json`);
+          restarts = details?.RestartCount ?? 0;
+        } catch (e) {}
+
+        let cpuPercent = 0;
+        let memoryUsageBytes = 0;
+        let memoryLimitBytes = 0;
+        let memoryPercent = 0;
+
+        if (state === 'running') {
+          try {
+            const stats = await this.queryDockerSocket(`/containers/${container.Id}/stats?stream=false`);
+            if (stats) {
+              const usage = stats.memory_stats.usage ?? 0;
+              const cache = stats.memory_stats.stats?.inactive_file ?? 0;
+              memoryUsageBytes = Math.max(0, usage - cache);
+              memoryLimitBytes = stats.memory_stats.limit ?? 0;
+              memoryPercent = memoryLimitBytes > 0 ? (memoryUsageBytes / memoryLimitBytes) * 100 : 0;
+
+              const cpuDelta = stats.cpu_stats.cpu_usage.total_usage - stats.precpu_stats.cpu_usage.total_usage;
+              const systemDelta = stats.cpu_stats.system_cpu_usage - stats.precpu_stats.system_cpu_usage;
+              const onlineCpus = stats.cpu_stats.online_cpus ?? stats.cpu_stats.cpu_usage.percpu_usage?.length ?? 1;
+
+              if (systemDelta > 0 && cpuDelta > 0) {
+                cpuPercent = (cpuDelta / systemDelta) * onlineCpus * 100;
+              }
+            }
+          } catch (e) {}
+        }
+
+        result.push({
+          name,
+          state,
+          status,
+          restarts,
+          memoryUsageBytes,
+          memoryLimitBytes,
+          memoryPercent: Math.round(memoryPercent * 100) / 100,
+          cpuPercent: Math.round(cpuPercent * 100) / 100,
+        });
+      }
+      return result;
+    } catch (error) {
+      this.logger.debug('Não foi possível obter métricas do Docker (esperado fora de prod): ' + error.message);
+      return [];
+    }
+  }
+
+  async getDiskUsage(): Promise<{ totalGb: number; usedGb: number; percent: number } | null> {
+    const isWindows = process.platform === 'win32';
+    if (isWindows) return null;
+
+    try {
+      const { stdout } = await execPromise("df -Bg / | tail -n 1");
+      const parts = stdout.trim().split(/\s+/);
+      if (parts.length >= 5) {
+        const totalGb = parseInt(parts[1].replace('G', ''), 10);
+        const usedGb = parseInt(parts[2].replace('G', ''), 10);
+        const percent = parseInt(parts[4].replace('%', ''), 10);
+        return { totalGb, usedGb, percent };
+      }
+    } catch (e) {
+      this.logger.error('Erro ao ler uso de disco:', e);
+    }
+    return null;
+  }
+
   /**
    * Retorna o snapshot completo de métricas do servidor.
    */
   async getSnapshot(): Promise<MonitoringSnapshot> {
+    const [containers, disk] = await Promise.all([
+      this.getContainersMetrics().catch(() => []),
+      this.getDiskUsage().catch(() => null),
+    ]);
     const memUsage = process.memoryUsage();
     const cpus = os.cpus();
     const loadAvg = os.loadavg();
@@ -472,6 +618,10 @@ export class MonitoringService {
           
           return aiByModel;
         })(),
+      },
+      vps: {
+        containers,
+        disk,
       },
     };
   }

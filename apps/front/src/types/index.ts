@@ -351,6 +351,28 @@ export interface AiMetrics {
   avgDurationMs: number;
 }
 
+export interface ContainerMetrics {
+  name: string;
+  state: string;
+  status: string;
+  restarts: number;
+  memoryUsageBytes: number;
+  memoryLimitBytes: number;
+  memoryPercent: number;
+  cpuPercent: number;
+}
+
+export interface DiskMetrics {
+  totalGb: number;
+  usedGb: number;
+  percent: number;
+}
+
+export interface VpsMetrics {
+  containers: ContainerMetrics[];
+  disk: DiskMetrics | null;
+}
+
 export interface MonitoringResponse {
   system: MonitoringSystem;
   requests: MonitoringRequests;
@@ -358,7 +380,9 @@ export interface MonitoringResponse {
   resumes: ResumeMetrics;
   billing: BillingMetrics;
   ai: AiMetrics;
+  vps?: VpsMetrics;
 }
+
 
 export interface CandidateStatsResponse {
   geoDistribution: Record<string, number>;
