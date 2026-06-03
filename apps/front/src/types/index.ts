@@ -6,15 +6,8 @@ export interface MessageResponse {
 }
 
 // --- App / Health ---
-export interface BillingPackage {
-  title: string;
-  credits: number;
-  price: number;
-}
-
 export interface AppConfigResponse {
   supportUrl: string | null;
-  billingPackages: Record<string, BillingPackage>;
   microSaasPrice?: number;
 }
 

@@ -286,9 +286,11 @@ export function AdminSettingsSection() {
                         </span>
                       </p>
                       <p>
-                        Pacotes ativos:{' '}
+                        Preço do Micro-SaaS:{' '}
                         <span className="font-medium text-foreground">
-                          {Object.keys(appConfigState.data.billingPackages).length}
+                          {appConfigState.data.microSaasPrice != null
+                            ? `R$ ${appConfigState.data.microSaasPrice.toFixed(2)}`
+                            : 'n/d'}
                         </span>
                       </p>
                     </div>
@@ -454,58 +456,26 @@ export function AdminSettingsSection() {
                 {appConfigState.data ? (
                   <div className="space-y-2">
                     <p className="text-xs text-muted-foreground">
-                      Pacotes ativos:{' '}
+                      Modelo do Sistema:{' '}
                       <span className="font-semibold text-foreground">
-                        {Object.keys(appConfigState.data.billingPackages).length}
+                        Micro-SaaS Transacional (Preço Fixo)
                       </span>
                     </p>
-                    {Object.keys(appConfigState.data.billingPackages).length > 0 ? (
-                      <div className="space-y-1">
-                        {Object.entries(appConfigState.data.billingPackages).map(([pkgId, pkg]) => {
-                          const billingPkg = pkg as { title?: string; credits?: number; price?: number };
-                          return (
-                            <div
-                              key={pkgId}
-                              className="rounded-md border border-border/60 px-2 py-1.5 text-xs text-muted-foreground"
-                            >
-                              <p className="font-medium text-foreground">
-                                {billingPkg.title ?? pkgId}
-                              </p>
-                              <p>
-                                ID: {pkgId} | Creditos:{' '}
-                                <span className="font-medium text-foreground">
-                                  {billingPkg.credits ?? 'n/d'}
-                                </span>{' '}
-                                | Preco:{' '}
-                                <span className="font-medium text-foreground">
-                                  {typeof billingPkg.price === 'number'
-                                    ? `R$ ${billingPkg.price.toFixed(2)}`
-                                    : 'n/d'}
-                                </span>
-                              </p>
-                              {typeof billingPkg.price === 'number' &&
-                              typeof billingPkg.credits === 'number' &&
-                              billingPkg.credits > 0 ? (
-                                <p>
-                                  Preco/credito:{' '}
-                                  <span className="font-medium text-foreground">
-                                    R$ {(billingPkg.price / billingPkg.credits).toFixed(2)}
-                                  </span>
-                                </p>
-                              ) : null}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <p className="text-xs text-muted-foreground">
-                        Nenhum pacote configurado (BILLING_PACKAGES_JSON).
+                    <div className="rounded-md border border-border/60 px-3 py-2 text-xs text-muted-foreground">
+                      <p className="font-medium text-foreground mb-1">Preço Atual da Geração:</p>
+                      <p className="text-sm font-semibold text-brand">
+                        {appConfigState.data.microSaasPrice != null
+                          ? `R$ ${appConfigState.data.microSaasPrice.toFixed(2)}`
+                          : 'R$ 9,90'}
                       </p>
-                    )}
+                      <p className="mt-1 text-[10px] text-muted-foreground">
+                        Configurado pela variável de ambiente BILLING_MICRO_SAAS_PRICE.
+                      </p>
+                    </div>
                   </div>
                 ) : (
                   <p className="text-xs text-muted-foreground">
-                    Clique em Atualizar para carregar os pacotes configurados.
+                    Clique em Atualizar para carregar a configuração.
                   </p>
                 )}
               </CardContent>
