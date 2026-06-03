@@ -25,6 +25,7 @@ function OrderStatusContent() {
   const [isMicroSaas, setIsMicroSaas] = useState<boolean>(true);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [docxUrl, setDocxUrl] = useState<string | null>(null);
+  const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchStatus = useCallback(async (currentAttempts: number) => {
@@ -37,6 +38,7 @@ function OrderStatusContent() {
       setIsMicroSaas(data.isMicroSaas ?? true);
       setDownloadUrl(data.downloadUrl || null);
       setDocxUrl(data.docxUrl || null);
+      setPaymentUrl(data.paymentUrl || null);
       
       const isTerminal =
         data.status === 'CREDIT_FAILED' ||
@@ -46,7 +48,7 @@ function OrderStatusContent() {
       // Limpa os dados do canvas e o banner de pedido pendente quando o pedido termina
       if (isTerminal) {
         localStorage.removeItem(PENDING_ORDER_KEY);
-        // SÃ³ limpa o currÃ­culo quando aprovado (nÃ£o em falha, para o usuÃ¡rio poder tentar pagar de novo)
+        // Só limpa o currículo quando aprovado (não em falha, para o usuário poder tentar pagar de novo)
         if (data.status === 'APPROVED_CREDITED') {
           localStorage.removeItem(CANVAS_STATE_KEY);
         }
@@ -59,14 +61,11 @@ function OrderStatusContent() {
       
       // Stop polling if approved
       if (data.status === 'APPROVED_CREDITED') {
-        // Se NÃƒO for MicroSaas (ex: top-up de creditos), para de fazer polling imediatamente
         if (!data.isMicroSaas) return true;
-        // Se for MicroSaas, sÃ³ para quando o produto estiver READY
         if (data.productStatus === 'READY') return true; 
       }
       
-      // Aguarda atÃ© ~2 min (30 tentativas Ã— 4s) antes de desistir,
-      // para dar tempo ao webhook do Mercado Pago de processar o pagamento.
+      // Aguarda até ~2 min (30 tentativas × 4s) antes de desistir
       if (data.status === 'NOT_FOUND' && currentAttempts > 30) {
         return true;
       }
@@ -109,7 +108,7 @@ function OrderStatusContent() {
     <div className="flex flex-col min-h-screen">
       <RootHeader />
       
-      <main className="flex-grow flex items-center justify-center p-4 py-12 md:py-24 bg-surface/5">
+      <main className="grow flex items-center justify-center p-4 py-12 md:py-24 bg-surface/5">
         <Card className="w-full max-w-md border-border/60 shadow-xl backdrop-blur-sm bg-white/50 dark:bg-zinc-900/50">
           <CardHeader className="text-center pb-2">
             <div className="flex justify-center mb-4">
@@ -134,7 +133,7 @@ function OrderStatusContent() {
             <CardTitle className="text-2xl font-bold tracking-tight">
               {loading ? 'Carregando pedido...' : 
                isApproved ? 'Pagamento Aprovado!' : 
-               isFailed ? 'Falha no Pagamento' : 
+               isFailed ? 'Pagamento não confirmado' : 
                'Aguardando Pagamento'}
             </CardTitle>
             <CardDescription className="text-sm mt-2">
@@ -146,8 +145,17 @@ function OrderStatusContent() {
             {isPending && (
               <div className="space-y-4">
                 <p className="text-muted-foreground">
-                  Estamos processando seu pagamento Pix ou CartÃ£o. Isso geralmente leva alguns segundos.
+                  Estamos processando seu pagamento via Pix ou Cartão. Isso geralmente leva alguns segundos.
                 </p>
+
+                {paymentUrl && (
+                  <Button asChild className="w-full h-12 gap-2 text-base font-semibold shadow-lg shadow-primary/20">
+                    <a href={paymentUrl} rel="noopener noreferrer">
+                      Pagar agora
+                    </a>
+                  </Button>
+                )}
+
                 <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground bg-muted/30 p-2 rounded-lg">
                   <RefreshCw className="h-3 w-3 animate-spin" />
                   <span>Atualizando status automaticamente...</span>
@@ -155,7 +163,7 @@ function OrderStatusContent() {
                 <div className="p-3 bg-blue-500/5 border border-blue-500/10 rounded-xl flex items-start gap-3 text-left">
                   <Mail className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
                   <p className="text-xs text-blue-700 dark:text-blue-300">
-                    Assim que o pagamento for confirmado, enviaremos o link de download tambÃ©m para o seu e-mail â€” mesmo que vocÃª feche esta pÃ¡gina.
+                    Assim que o pagamento for confirmado, enviaremos os arquivos para o seu e-mail — mesmo que você feche esta página.
                   </p>
                 </div>
               </div>
@@ -166,7 +174,7 @@ function OrderStatusContent() {
                 {!isMicroSaas ? (
                   <div className="space-y-4">
                     <p className="text-muted-foreground">
-                      Seus crÃ©ditos foram adicionados com sucesso Ã  sua conta.
+                      Seus créditos foram adicionados com sucesso à sua conta.
                     </p>
                     <Button asChild className="w-full h-12 gap-2 text-base font-semibold">
                       <Link href={returnUrl || "/canvas"}>
@@ -177,14 +185,14 @@ function OrderStatusContent() {
                 ) : isProductReady ? (
                   <div className="space-y-4">
                     <p className="text-muted-foreground">
-                      Seu currÃ­culo otimizado jÃ¡ estÃ¡ pronto para download!
+                      Seu currículo otimizado está pronto para download!
                     </p>
                     <div className="grid grid-cols-1 gap-3">
                       {downloadUrl && (
                         <Button asChild className="w-full h-12 gap-2 text-base font-semibold shadow-lg shadow-primary/20">
                           <a href={downloadUrl} target="_blank" rel="noopener noreferrer">
                             <Download size={18} />
-                            Baixar CurrÃ­culo (PDF)
+                            Baixar Currículo (PDF)
                           </a>
                         </Button>
                       )}
@@ -192,7 +200,7 @@ function OrderStatusContent() {
                         <Button asChild variant="outline" className="w-full h-12 gap-2 text-base font-medium border-primary/20 hover:bg-primary/5">
                           <a href={docxUrl} target="_blank" rel="noopener noreferrer">
                             <FileText size={18} />
-                            Baixar CurrÃ­culo (DOCX)
+                            Baixar Currículo (DOCX)
                           </a>
                         </Button>
                       )}
@@ -200,14 +208,14 @@ function OrderStatusContent() {
                     <div className="p-4 bg-green-500/5 border border-green-500/10 rounded-xl flex items-start gap-3 text-left mt-4">
                       <Mail className="h-5 w-5 text-green-600 mt-0.5 shrink-0" />
                       <p className="text-xs text-green-800 dark:text-green-300">
-                        Enviamos tambÃ©m uma cÃ³pia dos arquivos e o seu RelatÃ³rio de AnÃ¡lise ATS para o seu e-mail.
+                        Enviamos também uma cópia dos arquivos e o Relatório de Análise ATS para o seu e-mail.
                       </p>
                     </div>
                   </div>
                 ) : (
                   <div className="space-y-4">
                     <p className="text-muted-foreground">
-                      Pagamento confirmado! Estamos gerando seu currÃ­culo agora mesmo...
+                      Pagamento confirmado! Estamos gerando seu currículo agora...
                     </p>
                     <div className="flex flex-col items-center gap-2">
                        <Loader2 className="h-8 w-8 text-primary animate-spin" />
@@ -221,13 +229,27 @@ function OrderStatusContent() {
             {isFailed && (
               <div className="space-y-4">
                 <p className="text-muted-foreground">
-                  NÃ£o conseguimos confirmar seu pagamento. Se vocÃª jÃ¡ pagou, por favor aguarde alguns minutos ou entre em contato com nosso suporte.
+                  Não conseguimos confirmar seu pagamento. Se você já pagou, aguarde alguns minutos — a confirmação pode demorar.
                 </p>
-                <Button asChild variant="default" className="w-full">
-                  <Link href={returnUrl || "/curriculo-com-ia"}>
-                    Voltar
-                  </Link>
-                </Button>
+                <div className="grid grid-cols-1 gap-3">
+                  <Button
+                    variant="default"
+                    className="w-full h-11"
+                    onClick={() => window.location.reload()}
+                  >
+                    <RefreshCw size={16} className="mr-2" />
+                    Verificar novamente
+                  </Button>
+                  <Button asChild variant="outline" className="w-full">
+                    <Link href={returnUrl || "/canvas"}>
+                      <ArrowLeft size={14} className="mr-2" />
+                      Voltar e tentar novamente
+                    </Link>
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground pt-2">
+                  Se o problema persistir, entre em contato com nosso suporte.
+                </p>
               </div>
             )}
           </CardContent>
@@ -235,7 +257,7 @@ function OrderStatusContent() {
           <CardFooter className="flex justify-center border-t border-border/40 pt-6">
             <Link href={returnUrl || "/"} className="text-sm text-muted-foreground hover:text-primary flex items-center gap-1 transition-colors">
               <ArrowLeft size={14} />
-              {returnUrl ? "Voltar para onde estava" : "Voltar para a pÃ¡gina inicial"}
+              Voltar para a página inicial
             </Link>
           </CardFooter>
         </Card>
@@ -251,7 +273,7 @@ export default function OrderStatusPage() {
     <Suspense fallback={
       <div className="flex flex-col min-h-screen">
         <RootHeader />
-        <main className="flex-grow flex items-center justify-center p-4">
+        <main className="grow flex items-center justify-center p-4">
           <Loader2 className="h-10 w-10 text-primary animate-spin" />
         </main>
         <Footer />
