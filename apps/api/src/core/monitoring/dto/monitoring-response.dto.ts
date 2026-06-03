@@ -142,6 +142,51 @@ class AiMetricsDto {
   avgDurationMs: number;
 }
 
+class ContainerMetricsDto {
+  @ApiProperty({ description: 'Nome do container' })
+  name: string;
+
+  @ApiProperty({ description: 'Estado do container (ex: running, exited)' })
+  state: string;
+
+  @ApiProperty({ description: 'Status legível (ex: Up 2 hours)' })
+  status: string;
+
+  @ApiProperty({ description: 'Número de restarts' })
+  restarts: number;
+
+  @ApiProperty({ description: 'Memória em uso pelo container em bytes' })
+  memoryUsageBytes: number;
+
+  @ApiProperty({ description: 'Limite de memória do container em bytes' })
+  memoryLimitBytes: number;
+
+  @ApiProperty({ description: 'Percentual de uso da memória' })
+  memoryPercent: number;
+
+  @ApiProperty({ description: 'Percentual de uso da CPU' })
+  cpuPercent: number;
+}
+
+class DiskMetricsDto {
+  @ApiProperty({ description: 'Espaço total do disco em GB' })
+  totalGb: number;
+
+  @ApiProperty({ description: 'Espaço usado do disco em GB' })
+  usedGb: number;
+
+  @ApiProperty({ description: 'Percentual de uso do disco' })
+  percent: number;
+}
+
+class VpsMetricsDto {
+  @ApiProperty({ description: 'Lista de métricas de containers Docker', type: [ContainerMetricsDto] })
+  containers: ContainerMetricsDto[];
+
+  @ApiProperty({ description: 'Métricas de uso de disco da VPS', type: DiskMetricsDto, nullable: true })
+  disk: DiskMetricsDto | null;
+}
+
 export class MonitoringResponseDto {
   @ApiProperty({ description: 'Métricas do sistema' })
   system: SystemMetricsDto;
@@ -160,5 +205,9 @@ export class MonitoringResponseDto {
 
   @ApiProperty({ description: 'Métricas de consumo de inteligência artificial' })
   ai: AiMetricsDto;
+
+  @ApiProperty({ description: 'Métricas da VPS e containers Docker', type: VpsMetricsDto, required: false })
+  vps?: VpsMetricsDto;
 }
+
 

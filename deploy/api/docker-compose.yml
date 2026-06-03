@@ -6,6 +6,7 @@ services:
     container_name: applin-api
     init: true
     restart: always
+    user: root
     expose:
       - "3000"
     ports:
@@ -29,8 +30,11 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
       - internal-net
+
 
   gotenberg:
     image: ${GOTENBERG_IMAGE:-gotenberg/gotenberg:8}

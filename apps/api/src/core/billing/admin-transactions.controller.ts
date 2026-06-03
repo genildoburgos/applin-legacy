@@ -32,11 +32,12 @@ export class AdminTransactionsController {
         if (tx.packageId === 'micro_saas' || tx.isMicroSaas) {
           amount = this.billingService.getMicroSaasPrice();
         } else if (tx.packageId) {
-          try {
-            amount = this.billingService.resolvePackage(tx.packageId).price;
-          } catch {
-            amount = undefined;
-          }
+          const legacyPrices: Record<string, number> = {
+            pack_trial: 9.90,
+            pack_popular: 19.90,
+            pack_elite: 29.90,
+          };
+          amount = legacyPrices[tx.packageId];
         }
       }
       return {

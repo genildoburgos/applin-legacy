@@ -29,7 +29,9 @@ import {
   Zap,
   Timer,
   BarChart2,
-  Brain
+  Brain,
+  Filter,
+  Bell
 } from "lucide-react";
 
 interface AdminApiError extends Error {
@@ -104,11 +106,102 @@ async function adminRequest<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+interface AiModelMetrics {
+  successCount: number;
+  errorsCount: number;
+  avgDurationMs: number;
+}
+
+interface AiKeyDiagnostic {
+  keyIndex: number;
+  keyHint: string;
+  listModels: {
+    ok: boolean;
+    statusCode?: number;
+    error?: string;
+  };
+  generateProbe: {
+    ok: boolean;
+    model?: string;
+    category?: string;
+    error?: string;
+  };
+}
+
+interface AiGatewayKey {
+  index: number;
+  hint: string;
+  onCooldown: boolean;
+  cooldownRemainingMs: number;
+}
+
+interface AiGatewayConfig {
+  maxAttemptsTotal: number;
+  maxKeysPerRequest: number;
+  maxLatencyMs: number;
+  forbiddenKeyCooldownMs: number;
+  rateLimitCooldownMs: number;
+}
+
+interface AiGatewayEnvConfig {
+  GEMINI_MODEL_OPTIMIZE: string | null;
+  GEMINI_MODEL_EXTRACT: string | null;
+  AI_MODEL_PRIMARY: string | null;
+  AI_MODEL_MEDIUM: string | null;
+  AI_MODEL_LIGHT: string | null;
+  DEFAULT_EXTRACT_MODEL: string;
+  DEFAULT_OPTIMIZE_MODEL: string;
+}
+
+interface AiGatewayStatus {
+  keys: AiGatewayKey[];
+  totalKeys: number;
+  lastUsedKeyIndex: number;
+  activeModelsOptimize: string[];
+  activeModelsExtract: string[];
+  config: AiGatewayConfig;
+  envConfig: AiGatewayEnvConfig;
+}
+
+interface AiControlResponse {
+  byModel: Record<string, AiModelMetrics>;
+  gatewayStatus: AiGatewayStatus;
+  lastDiagnostics: {
+    status: "ok" | "degraded" | "down";
+    timestamp: string;
+    operation: string;
+    models: string[];
+    summary: {
+      totalKeys: number;
+      keysWithListModelsOk: number;
+      keysWithGenerateProbeOk: number;
+    };
+    keys: AiKeyDiagnostic[];
+  } | null;
+}
+
 export default function AdminDashboardPage() {
   const router = useRouter();
 
   // Active Tab
-  const [activeTab, setActiveTab] = useState<"general" | "transactions" | "candidates" | "logs">("general");
+  const [activeTab, setActiveTab] = useState<"general" | "emails" | "transactions" | "funnel" | "candidates" | "logs" | "ai" | "vps" | "requests" | "notifications">("general");
+
+  // Email Campaign States
+  interface EmailCampaignStats {
+    scheduled: number;
+    sent: number;
+    cancelled: number;
+    cancelledByPayment: number;
+    failed: number;
+  }
+  const [emailStats, setEmailStats] = useState<EmailCampaignStats | null>(null);
+  const [loadingEmailStats, setLoadingEmailStats] = useState(false);
+
+
+  // AI Control States
+  const [aiData, setAiData] = useState<AiControlResponse | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiDiagnosticLoading, setAiDiagnosticLoading] = useState(false);
 
   // Core Data
   const [monitoring, setMonitoring] = useState<MonitoringResponse | null>(null);
@@ -234,6 +327,26 @@ export default function AdminDashboardPage() {
     }
   }, [handleUnauthorized]);
 
+  const loadEmailStats = useCallback(async () => {
+    setLoadingEmailStats(true);
+    setError(null);
+
+    try {
+      const data = await adminRequest<EmailCampaignStats>("/admin/email-campaigns/stats");
+      setEmailStats(data);
+    } catch (cause) {
+      const status = (cause as Partial<AdminApiError>)?.status;
+      if (status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      setError("Falha ao carregar estatísticas de e-mail.");
+    } finally {
+      setLoadingEmailStats(false);
+    }
+  }, [handleUnauthorized]);
+
+
   const sendTelegramTest = useCallback(async () => {
     setTelegramMessage(null);
     setTelegramTesting(true);
@@ -260,9 +373,77 @@ export default function AdminDashboardPage() {
     }
   }, [handleUnauthorized, loadDashboard]);
 
+  // AI Keys local state with countdowns
+  const [keysState, setKeysState] = useState<AiGatewayKey[]>([]);
+
+  const loadAiData = useCallback(async () => {
+    setAiLoading(true);
+    setError(null);
+    try {
+      const data = await adminRequest<AiControlResponse>("/admin/monitoring/ai");
+      setAiData(data);
+    } catch (cause) {
+      const status = (cause as Partial<AdminApiError>)?.status;
+      if (status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      setError("Falha ao carregar dados do gateway de IA.");
+    } finally {
+      setAiLoading(false);
+    }
+  }, [handleUnauthorized]);
+
+  const runAiDiagnostics = useCallback(async () => {
+    setAiDiagnosticLoading(true);
+    setError(null);
+    try {
+      const data = await adminRequest<AiControlResponse["lastDiagnostics"]>("/admin/monitoring/ai/diagnostics", {
+        method: "POST"
+      });
+      setAiData((prev) => prev ? { ...prev, lastDiagnostics: data } : null);
+    } catch (cause) {
+      const status = (cause as Partial<AdminApiError>)?.status;
+      if (status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      setError("Falha ao executar diagnóstico de IA.");
+    } finally {
+      setAiDiagnosticLoading(false);
+    }
+  }, [handleUnauthorized]);
+
+  // Sync keys state when AI data changes
+  useEffect(() => {
+    if (aiData?.gatewayStatus?.keys) {
+      setKeysState(aiData.gatewayStatus.keys);
+    }
+  }, [aiData]);
+
+  // Local cooldown timer countdown
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setKeysState((prevKeys) =>
+        prevKeys.map((k) => {
+          if (k.onCooldown && k.cooldownRemainingMs > 0) {
+            const nextRemaining = Math.max(0, k.cooldownRemainingMs - 1000);
+            return {
+              ...k,
+              cooldownRemainingMs: nextRemaining,
+              onCooldown: nextRemaining > 0,
+            };
+          }
+          return k;
+        })
+      );
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
   // Lazy load active tab data
   useEffect(() => {
-    if (activeTab === "general") {
+    if (activeTab === "general" || activeTab === "vps" || activeTab === "requests" || activeTab === "logs" || activeTab === "funnel" || activeTab === "notifications") {
       void loadDashboard();
     } else if (activeTab === "transactions") {
       void loadTransactions(null, false);
@@ -271,8 +452,13 @@ export default function AdminDashboardPage() {
       void adminRequest<CandidateStatsResponse>("/admin/candidates/stats")
         .then((data) => setCandidateStats(data))
         .catch(() => {});
+    } else if (activeTab === "ai") {
+      void loadAiData();
+    } else if (activeTab === "emails") {
+      void loadEmailStats();
     }
-  }, [activeTab, loadDashboard, loadTransactions, loadCandidates]);
+  }, [activeTab, loadDashboard, loadTransactions, loadCandidates, loadAiData, loadEmailStats]);
+
 
   // Filtered transactions
   const filteredTransactions = transactions.filter((tx) => {
@@ -377,16 +563,19 @@ export default function AdminDashboardPage() {
             <Button 
               variant="outline" 
               onClick={() => {
-                if (activeTab === "general") void loadDashboard();
+                if (activeTab === "general" || activeTab === "vps" || activeTab === "requests" || activeTab === "logs" || activeTab === "funnel" || activeTab === "notifications") void loadDashboard();
                 else if (activeTab === "transactions") void loadTransactions(null, false);
                 else if (activeTab === "candidates") void loadCandidates(null, false);
+                else if (activeTab === "ai") void loadAiData();
+                else if (activeTab === "emails") void loadEmailStats();
               }} 
-              disabled={loading || loadingMoreTx || loadingMoreCand}
+              disabled={loading || loadingMoreTx || loadingMoreCand || aiLoading || aiDiagnosticLoading || loadingEmailStats}
               className="flex items-center gap-2 font-medium"
             >
-              <RefreshCw className={`h-4 w-4 ${loading || loadingMoreTx || loadingMoreCand ? "animate-spin" : ""}`} />
+              <RefreshCw className={`h-4 w-4 ${loading || loadingMoreTx || loadingMoreCand || loadingEmailStats ? "animate-spin" : ""}`} />
               Atualizar
             </Button>
+
             <Button
               variant="destructive"
               onClick={() => {
@@ -409,7 +598,7 @@ export default function AdminDashboardPage() {
         ) : null}
 
         {/* Tab Selection */}
-        <nav className="flex border-b border-border gap-1 overflow-x-auto pb-px">
+        <nav className="flex border-b border-border gap-1 overflow-x-auto scrollbar-subtle pb-px">
           <button
             onClick={() => setActiveTab("general")}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
@@ -436,6 +625,29 @@ export default function AdminDashboardPage() {
                 {transactions.length}
               </Badge>
             )}
+          </button>
+          <button
+            onClick={() => setActiveTab("emails")}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
+              activeTab === "emails"
+                ? "border-brand text-brand font-bold"
+                : "border-transparent text-text-secondary hover:text-text-primary hover:border-surface-hover"
+            }`}
+          >
+            <Mail className="h-4 w-4" />
+            E-mails
+          </button>
+
+          <button
+            onClick={() => setActiveTab("funnel")}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
+              activeTab === "funnel"
+                ? "border-brand text-brand font-bold"
+                : "border-transparent text-text-secondary hover:text-text-primary hover:border-surface-hover"
+            }`}
+          >
+            <Filter className="h-4 w-4" />
+            Funil de Conversão
           </button>
           <button
             onClick={() => setActiveTab("candidates")}
@@ -468,6 +680,50 @@ export default function AdminDashboardPage() {
                 {logs.length}
               </Badge>
             )}
+          </button>
+          <button
+            onClick={() => setActiveTab("ai")}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
+              activeTab === "ai"
+                ? "border-brand text-brand font-bold"
+                : "border-transparent text-text-secondary hover:text-text-primary hover:border-surface-hover"
+            }`}
+          >
+            <Brain className="h-4 w-4" />
+            IA & Modelos
+          </button>
+          <button
+            onClick={() => setActiveTab("vps")}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
+              activeTab === "vps"
+                ? "border-brand text-brand font-bold"
+                : "border-transparent text-text-secondary hover:text-text-primary hover:border-surface-hover"
+            }`}
+          >
+            <Server className="h-4 w-4" />
+            VPS & Containers
+          </button>
+          <button
+            onClick={() => setActiveTab("requests")}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
+              activeTab === "requests"
+                ? "border-brand text-brand font-bold"
+                : "border-transparent text-text-secondary hover:text-text-primary hover:border-surface-hover"
+            }`}
+          >
+            <BarChart2 className="h-4 w-4" />
+            Requisições
+          </button>
+          <button
+            onClick={() => setActiveTab("notifications")}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
+              activeTab === "notifications"
+                ? "border-brand text-brand font-bold"
+                : "border-transparent text-text-secondary hover:text-text-primary hover:border-surface-hover"
+            }`}
+          >
+            <Bell className="h-4 w-4" />
+            Canais de Alerta
           </button>
         </nav>
 
@@ -799,205 +1055,103 @@ export default function AdminDashboardPage() {
                   )}
                 </CardContent>
               </Card>
+            </div>
+          )}
 
-              {/* Funil de Conversão Card */}
-              <Card className="lg:col-span-2 shadow-sm border-neutral-200/80">
-                <CardHeader className="pb-4">
-                  <div className="flex items-center gap-2">
-                    <BarChart2 className="h-5 w-5 text-neutral-500" />
-                    <CardTitle className="text-lg">Funil de Conversão (Micro SaaS)</CardTitle>
-                  </div>
-                  <CardDescription>Taxa de avanço operacional dos candidatos até o pagamento aprovado. Dados de currículos reiniciam com o servidor.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {(() => {
-                    const step1 = candidateStats?.totalCandidates ?? 0;
-                    const step2 = monitoring?.resumes?.totalGenerated ?? 0;
-                    // Use billing metrics from monitoring when available (in-memory, same window as resumes)
-                    const step3 = monitoring?.billing?.checkoutsCreated ?? transactions.length;
-                    const step4 = monitoring?.billing?.paymentsApproved ?? transactions.filter((tx) => tx.status === "APPROVED_CREDITED").length;
-
-                    const p2 = step1 > 0 ? ((step2 / step1) * 100).toFixed(0) : "0";
-                    const p3 = step2 > 0 ? ((step3 / step2) * 100).toFixed(0) : "0";
-                    const p4 = step3 > 0 ? ((step4 / step3) * 100).toFixed(0) : "0";
-                    const conversionRate = step1 > 0 ? ((step4 / step1) * 100).toFixed(1) : "0.0";
-
-                    return (
-                      <div className="space-y-6">
-                        {/* Funnel visualization */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                          {/* Step 1: Candidates */}
-                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
-                            <div>
-                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">1. Visitantes (Emails)</span>
-                              <strong className="text-2xl text-neutral-900 mt-2 block">{step1}</strong>
-                            </div>
-                            <span className="text-[10px] text-neutral-500 block mt-2">Novos Perfis</span>
-                          </div>
-
-                          {/* Step 2: Resumes */}
-                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
-                            <div>
-                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">2. Currículos Otimizados</span>
-                              <strong className="text-2xl text-neutral-900 mt-2 block">{step2}</strong>
-                            </div>
-                            <div className="mt-2 flex items-center justify-center gap-1">
-                              <span className="text-[11px] font-semibold text-neutral-600 bg-neutral-200/50 rounded-full px-2 py-0.5">{p2}% avanço</span>
-                            </div>
-                          </div>
-
-                          {/* Step 3: Checkouts */}
-                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
-                            <div>
-                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">3. Checkout Iniciado</span>
-                              <strong className="text-2xl text-neutral-900 mt-2 block">{step3}</strong>
-                            </div>
-                            <div className="mt-2 flex items-center justify-center gap-1">
-                              <span className="text-[11px] font-semibold text-neutral-600 bg-neutral-200/50 rounded-full px-2 py-0.5">{p3}% avanço</span>
-                            </div>
-                          </div>
-
-                          {/* Step 4: Approved */}
-                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
-                            <div>
-                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">4. Vendas Aprovadas</span>
-                              <strong className="text-2xl text-emerald-600 mt-2 block">{step4}</strong>
-                            </div>
-                            <div className="mt-2 flex items-center justify-center gap-1">
-                              <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-100 rounded-full px-2 py-0.5">{p4}% conversão</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Conversion message */}
-                        <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                          <div className="space-y-1">
-                            <span className="text-xs text-neutral-500 block">Taxa de Conversão Global (Perfis ➔ Vendas)</span>
-                            <span className="text-xs sm:text-sm text-neutral-800 font-semibold">
-                              De cada 100 e-mails que iniciam, <strong className="text-emerald-700 font-bold">{conversionRate}%</strong> realizam o pagamento.
-                            </span>
-                          </div>
-                          <div className="text-right shrink-0">
-                            <span className="text-xs text-neutral-400 block uppercase font-bold">Conversão Real</span>
-                            <strong className="text-2xl text-emerald-700 block">{conversionRate}%</strong>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })()}
-                </CardContent>
-              </Card>
-
-              {/* Telegram card */}
-              <Card className="shadow-sm border-neutral-200/80">
-                <CardHeader className="pb-4">
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="h-5 w-5 text-neutral-500" />
-                    <CardTitle className="text-lg">Notificações Telegram</CardTitle>
-                  </div>
-                  <CardDescription>Status e disparo de testes dos bots de auditoria e alertas.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4 text-sm text-neutral-600">
-                  {telegram ? (
-                    <div className="space-y-4">
-                      {/* Bot 1: Audit */}
-                      <div className="space-y-2">
-                        <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">Bot 1: Logs & Auditoria</span>
-                        <div className="flex justify-between py-1.5 border-b border-neutral-100">
-                          <span className="font-medium text-neutral-700 text-xs">Canal Logs</span>
-                          <Badge className={telegram.enabled ? "bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0" : "bg-neutral-100 text-neutral-800 text-[10px] px-1.5 py-0"}>
-                            {telegram.enabled ? "Ativo" : "Inativo"}
-                          </Badge>
-                        </div>
-                        <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
-                          <span className="font-medium text-neutral-700">Token Logs</span>
-                          <span className="text-neutral-900 font-semibold">{telegram.tokenConfigured ? "Sim" : "Não"}</span>
-                        </div>
-                        <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
-                          <span className="font-medium text-neutral-700">Chat ID Auditório</span>
-                          <span className="text-neutral-900 font-semibold">{telegram.chatIdConfigured ? "Configurado" : "Ausente"}</span>
-                        </div>
-                      </div>
-
-                      {/* Bot 2: Alerts */}
-                      <div className="space-y-2 pt-2">
-                        <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">Bot 2: Vendas & Feedbacks</span>
-                        <div className="flex justify-between py-1.5 border-b border-neutral-100">
-                          <span className="font-medium text-neutral-700 text-xs">Canal Alertas</span>
-                          <Badge className={telegram.alertBotEnabled ? "bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0" : "bg-neutral-100 text-neutral-800 text-[10px] px-1.5 py-0"}>
-                            {telegram.alertBotEnabled ? "Ativo" : "Inativo"}
-                          </Badge>
-                        </div>
-                        <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
-                          <span className="font-medium text-neutral-700">Token Alertas</span>
-                          <span className="text-neutral-900 font-semibold">{telegram.alertBotTokenConfigured ? "Sim" : "Não"}</span>
-                        </div>
-                        <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
-                          <span className="font-medium text-neutral-700">Chat ID Alertas</span>
-                          <span className="text-neutral-900 font-semibold">{telegram.alertBotChatIdConfigured ? "Configurado" : "Ausente"}</span>
-                        </div>
-                      </div>
-
-                      <div className="pt-2">
-                        <Button 
-                          onClick={() => void sendTelegramTest()} 
-                          disabled={loading || telegramTesting}
-                          className="w-full"
-                        >
-                          {telegramTesting ? "Enviando..." : "Enviar Mensagem de Teste"}
-                        </Button>
-                      </div>
-                      {telegramMessage ? (
-                        <p className="text-xs text-center text-neutral-600 mt-2 bg-neutral-50 border border-neutral-200/60 rounded-md p-2">
-                          {telegramMessage}
-                        </p>
-                      ) : null}
+          {/* TAB 1.5: EMAILS CAMPAIGNS */}
+          {activeTab === "emails" && (
+            <div className="flex flex-col gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {/* Card 1: Agendados */}
+                <Card className="shadow-sm border-neutral-200/80">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Agendados</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-amber-600">
+                      {emailStats ? emailStats.scheduled : 0}
                     </div>
-                  ) : (
-                    <p className="text-center py-6 text-neutral-400">{loading ? "Carregando Telegram..." : "Módulo Telegram indisponível."}</p>
-                  )}
-                </CardContent>
-              </Card>
+                    <p className="text-[11px] text-neutral-500 mt-1">Aguardando envio</p>
+                  </CardContent>
+                </Card>
 
-              {/* Infrastructure VPC Control */}
-              <Card className="shadow-sm border-neutral-200/80">
-                <CardHeader className="pb-4">
-                  <div className="flex items-center gap-2">
-                    <Network className="h-5 w-5 text-neutral-500" />
-                    <CardTitle className="text-lg">Infraestrutura / VPC</CardTitle>
-                  </div>
-                  <CardDescription>Controle operacional de subredes, Gotenberg e servidores de arquivos.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4 text-sm text-neutral-600">
-                  <div className="rounded-xl border border-neutral-200/60 p-5 bg-neutral-50/50 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-neutral-900">Estado de Conectividade Interna</span>
-                        <Badge className={vpcStatus === "ACTIVE" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}>
-                          {vpcStatus === "ACTIVE" ? "Normal" : "Manutenção"}
-                        </Badge>
-                      </div>
-                      <p className="text-xs text-neutral-500">
-                        O pipeline de renderização Gotenberg e os buckets de armazenamento privado S3 estão conectados.
-                      </p>
+                {/* Card 2: Enviados */}
+                <Card className="shadow-sm border-neutral-200/80">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Enviados</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-emerald-600">
+                      {emailStats ? emailStats.sent : 0}
                     </div>
-                    <div className="flex gap-2">
-                      <Button
-                        variant={vpcStatus === "ACTIVE" ? "secondary" : "default"}
-                        size="sm"
-                        onClick={() => setVpcStatus(vpcStatus === "ACTIVE" ? "MAINTENANCE" : "ACTIVE")}
-                      >
-                        Simular {vpcStatus === "ACTIVE" ? "Manutenção" : "Ativação"}
-                      </Button>
+                    <p className="text-[11px] text-neutral-500 mt-1">E-mails entregues</p>
+                  </CardContent>
+                </Card>
+
+                {/* Card 3: Convertidos */}
+                <Card className="shadow-sm border-neutral-200/80">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Convertidos</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-sky-600">
+                      {emailStats ? emailStats.cancelledByPayment : 0}
                     </div>
+                    <p className="text-[11px] text-neutral-500 mt-1">Leads que pagaram após receber</p>
+                  </CardContent>
+                </Card>
+
+                {/* Card 4: Falhas */}
+                <Card className="shadow-sm border-neutral-200/80">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-xs font-semibold text-neutral-500 uppercase tracking-wider">Falhas</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-2xl font-bold text-rose-600">
+                      {emailStats ? emailStats.failed : 0}
+                    </div>
+                    <p className="text-[11px] text-neutral-500 mt-1">Falha no envio</p>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Recovery rate footer */}
+              {emailStats && (
+                <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+                  <div className="text-sm font-medium text-neutral-700">
+                    Taxa de Recuperação de Paywall: <strong className="text-brand">
+                      {(() => {
+                        const totalCampaigns =
+                          emailStats.scheduled +
+                          emailStats.sent +
+                          emailStats.cancelled +
+                          emailStats.failed;
+                        return totalCampaigns > 0
+                          ? ((emailStats.cancelledByPayment / totalCampaigns) * 100).toFixed(1)
+                          : "0.0";
+                      })()}%
+                    </strong>
                   </div>
-                </CardContent>
-              </Card>
+                  <p className="text-xs text-neutral-500 mt-1">
+                    De cada 100 campanhas monitoradas no funil, {(() => {
+                      const totalCampaigns =
+                        emailStats.scheduled +
+                        emailStats.sent +
+                        emailStats.cancelled +
+                        emailStats.failed;
+                      return totalCampaigns > 0
+                        ? ((emailStats.cancelledByPayment / totalCampaigns) * 100).toFixed(1)
+                        : "0.0";
+                    })()}% foram recuperados (compra realizada antes/durante o disparo).
+                  </p>
+                </div>
+              )}
             </div>
           )}
 
           {/* TAB 2: TRANSACTIONS */}
           {activeTab === "transactions" && (
+
             <div className="flex flex-col gap-6">
               {/* Analytics summary grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -1228,6 +1382,259 @@ export default function AdminDashboardPage() {
                 )}
               </CardContent>
             </Card>
+            </div>
+          )}
+
+          {/* TAB: FUNNEL (Funil de Conversão) */}
+          {activeTab === "funnel" && (
+            <div className="space-y-6">
+              {/* Funil de Conversão Card */}
+              <Card className="shadow-sm border-neutral-200/80">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center gap-2">
+                    <BarChart2 className="h-5 w-5 text-neutral-500" />
+                    <CardTitle className="text-lg">Funil de Conversão (Micro SaaS)</CardTitle>
+                  </div>
+                  <CardDescription>Taxa de avanço operacional dos candidatos até o pagamento aprovado. Dados de currículos reiniciam com o servidor.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {(() => {
+                    const step1 = candidateStats?.totalCandidates ?? 0;
+                    const step2 = monitoring?.resumes?.totalGenerated ?? 0;
+                    // Use billing metrics from monitoring when available (in-memory, same window as resumes)
+                    const step3 = monitoring?.billing?.checkoutsCreated ?? transactions.length;
+                    const step4 = monitoring?.billing?.paymentsApproved ?? transactions.filter((tx) => tx.status === "APPROVED_CREDITED").length;
+
+                    const p2 = step1 > 0 ? ((step2 / step1) * 100).toFixed(0) : "0";
+                    const p3 = step2 > 0 ? ((step3 / step2) * 100).toFixed(0) : "0";
+                    const p4 = step3 > 0 ? ((step4 / step3) * 100).toFixed(0) : "0";
+                    const conversionRate = step1 > 0 ? ((step4 / step1) * 100).toFixed(1) : "0.0";
+
+                    return (
+                      <div className="space-y-6">
+                        {/* Funnel visualization */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                          {/* Step 1: Candidates */}
+                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
+                            <div>
+                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">1. Visitantes (Emails)</span>
+                              <strong className="text-2xl text-neutral-900 mt-2 block">{step1}</strong>
+                            </div>
+                            <span className="text-[10px] text-neutral-500 block mt-2">Novos Perfis</span>
+                          </div>
+
+                          {/* Step 2: Resumes */}
+                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
+                            <div>
+                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">2. Currículos Otimizados</span>
+                              <strong className="text-2xl text-neutral-900 mt-2 block">{step2}</strong>
+                            </div>
+                            <div className="mt-2 flex items-center justify-center gap-1">
+                              <span className="text-[11px] font-semibold text-neutral-600 bg-neutral-200/50 rounded-full px-2 py-0.5">{p2}% avanço</span>
+                            </div>
+                          </div>
+
+                          {/* Step 3: Checkouts */}
+                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
+                            <div>
+                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">3. Checkout Iniciado</span>
+                              <strong className="text-2xl text-neutral-900 mt-2 block">{step3}</strong>
+                            </div>
+                            <div className="mt-2 flex items-center justify-center gap-1">
+                              <span className="text-[11px] font-semibold text-neutral-600 bg-neutral-200/50 rounded-full px-2 py-0.5">{p3}% avanço</span>
+                            </div>
+                          </div>
+
+                          {/* Step 4: Approved */}
+                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
+                            <div>
+                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">4. Vendas Aprovadas</span>
+                              <strong className="text-2xl text-emerald-600 mt-2 block">{step4}</strong>
+                            </div>
+                            <div className="mt-2 flex items-center justify-center gap-1">
+                              <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-100 rounded-full px-2 py-0.5">{p4}% conversão</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Conversion message */}
+                        <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                          <div className="space-y-1">
+                            <span className="text-xs text-neutral-500 block">Taxa de Conversão Global (Perfis ➔ Vendas)</span>
+                            <span className="text-xs sm:text-sm text-neutral-800 font-semibold">
+                              De cada 100 e-mails que iniciam, <strong className="text-emerald-700 font-bold">{conversionRate}%</strong> realizam o pagamento.
+                            </span>
+                          </div>
+                          <div className="text-right shrink-0">
+                            <span className="text-xs text-neutral-400 block uppercase font-bold">Conversão Real</span>
+                            <strong className="text-2xl text-emerald-700 block">{conversionRate}%</strong>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </CardContent>
+              </Card>
+
+              {/* Detailed Funnel Cards Grid */}
+              {(() => {
+                const step1 = candidateStats?.totalCandidates ?? 0;
+                const step3 = monitoring?.billing?.checkoutsCreated ?? transactions.length;
+                const step4 = monitoring?.billing?.paymentsApproved ?? transactions.filter((tx) => tx.status === "APPROVED_CREDITED").length;
+                
+                // Top locations
+                const topLocations = Object.entries(
+                  candidates.reduce((acc, c) => {
+                    if (c.location) {
+                      acc[c.location] = (acc[c.location] || 0) + 1;
+                    }
+                    return acc;
+                  }, {} as Record<string, number>)
+                )
+                  .sort((a, b) => b[1] - a[1])
+                  .slice(0, 3);
+
+                // Top Resume metrics
+                const resumeLanguages = monitoring?.resumes?.byLanguage || {};
+                const topLanguage = Object.entries(resumeLanguages)
+                  .sort((a, b) => b[1] - a[1])[0]?.[0]?.toUpperCase() || "PT";
+
+                const resumeTemplates = monitoring?.resumes?.byTemplate || {};
+                const topTemplate = Object.entries(resumeTemplates)
+                  .sort((a, b) => b[1] - a[1])[0]?.[0] || "Nenhum";
+
+                // Abandonment rate
+                const abandonmentRate = step3 > 0 ? (((step3 - step4) / step3) * 100).toFixed(1) : "0.0";
+
+                // Ticket Médio
+                const avgTicket = step4 > 0 ? (totalRevenue / step4) : 0;
+
+                // Top UTM source
+                const topUtmSource = sortedUtmSources[0]?.source || "Direto / Orgânico";
+
+                return (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    
+                    {/* Card 1: Atração / Cadastro */}
+                    <Card className="shadow-sm border-neutral-200/80 bg-white">
+                      <CardHeader className="pb-2">
+                        <div className="flex justify-between items-center">
+                          <CardTitle className="text-xs font-bold text-neutral-400 uppercase tracking-wider">1. Cadastro & Origem</CardTitle>
+                          <Users className="h-4 w-4 text-neutral-400" />
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div>
+                          <span className="text-xs text-neutral-500 block">Total de Perfis Criados</span>
+                          <strong className="text-2xl text-neutral-900 font-bold block mt-0.5">{step1}</strong>
+                        </div>
+                        <div className="space-y-1.5 border-t border-neutral-100 pt-3">
+                          <span className="text-[11px] font-bold text-neutral-400 uppercase block">Top Localizações</span>
+                          {topLocations.length === 0 ? (
+                            <span className="text-xs text-neutral-400 italic">Sem dados geográficos</span>
+                          ) : (
+                            <div className="space-y-1">
+                              {topLocations.map(([loc, count]) => (
+                                <div key={loc} className="flex justify-between text-xs text-neutral-600">
+                                  <span className="truncate max-w-[120px]" title={loc}>{loc}</span>
+                                  <span className="font-semibold">{count}x</span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Card 2: Processamento / IA */}
+                    <Card className="shadow-sm border-neutral-200/80 bg-white">
+                      <CardHeader className="pb-2">
+                        <div className="flex justify-between items-center">
+                          <CardTitle className="text-xs font-bold text-neutral-400 uppercase tracking-wider">2. Otimização IA</CardTitle>
+                          <Brain className="h-4 w-4 text-neutral-400" />
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div>
+                          <span className="text-xs text-neutral-500 block">Tempo Médio da IA</span>
+                          <strong className="text-2xl text-neutral-900 font-bold block mt-0.5">
+                            {monitoring?.ai?.avgDurationMs ? `${(monitoring.ai.avgDurationMs / 1000).toFixed(1)}s` : "N/A"}
+                          </strong>
+                        </div>
+                        <div className="space-y-1 border-t border-neutral-100 pt-3 text-xs text-neutral-600">
+                          <div className="flex justify-between">
+                            <span className="text-neutral-400">Idioma Principal:</span>
+                            <span className="font-semibold uppercase">{topLanguage}</span>
+                          </div>
+                          <div className="flex justify-between mt-1">
+                            <span className="text-neutral-400">Template Favorito:</span>
+                            <span className="font-semibold truncate max-w-[110px] capitalize" title={topTemplate}>
+                              {topTemplate}
+                            </span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Card 3: Intenção / Checkout */}
+                    <Card className="shadow-sm border-neutral-200/80 bg-white">
+                      <CardHeader className="pb-2">
+                        <div className="flex justify-between items-center">
+                          <CardTitle className="text-xs font-bold text-neutral-400 uppercase tracking-wider">3. Métricas de Checkout</CardTitle>
+                          <DollarSign className="h-4 w-4 text-neutral-400" />
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div>
+                          <span className="text-xs text-neutral-500 block">Checkouts Criados</span>
+                          <strong className="text-2xl text-neutral-900 font-bold block mt-0.5">{step3}</strong>
+                        </div>
+                        <div className="space-y-1 border-t border-neutral-100 pt-3 text-xs text-neutral-600">
+                          <div className="flex justify-between">
+                            <span className="text-neutral-400">Pedidos Pendentes:</span>
+                            <span className="font-semibold text-amber-600">{transactions.filter(t => t.status === "PENDING").length}</span>
+                          </div>
+                          <div className="flex justify-between mt-1">
+                            <span className="text-neutral-400">Taxa de Abandono:</span>
+                            <span className={`font-semibold ${parseFloat(abandonmentRate) > 50 ? "text-rose-600" : "text-neutral-700"}`}>
+                              {abandonmentRate}%
+                            </span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Card 4: Faturamento / Conversão */}
+                    <Card className="shadow-sm border-neutral-200/80 bg-white">
+                      <CardHeader className="pb-2">
+                        <div className="flex justify-between items-center">
+                          <CardTitle className="text-xs font-bold text-neutral-400 uppercase tracking-wider">4. Faturamento & Canais</CardTitle>
+                          <TrendingUp className="h-4 w-4 text-neutral-400" />
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div>
+                          <span className="text-xs text-neutral-500 block">Receita Total</span>
+                          <strong className="text-2xl text-emerald-600 font-bold block mt-0.5">
+                            R$ {totalRevenue.toFixed(2).replace('.', ',')}
+                          </strong>
+                        </div>
+                        <div className="space-y-1 border-t border-neutral-100 pt-3 text-xs text-neutral-600">
+                          <div className="flex justify-between">
+                            <span className="text-neutral-400">Ticket Médio:</span>
+                            <span className="font-semibold">R$ {avgTicket.toFixed(2).replace('.', ',')}</span>
+                          </div>
+                          <div className="flex justify-between mt-1">
+                            <span className="text-neutral-400">Origem Principal (UTM):</span>
+                            <span className="font-semibold truncate max-w-[100px]" title={topUtmSource}>{topUtmSource}</span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                  </div>
+                );
+              })()}
             </div>
           )}
 
@@ -1523,6 +1930,1066 @@ export default function AdminDashboardPage() {
             </Card>
           )}
 
+          {/* TAB 5: IA */}
+          {activeTab === "ai" && (
+            <div className="space-y-6">
+
+              {aiLoading && !aiData ? (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-pulse">
+                      <div className="h-40 bg-neutral-100 rounded-xl border"></div>
+                      <div className="h-40 bg-neutral-100 rounded-xl border"></div>
+                      <div className="h-40 bg-neutral-100 rounded-xl border"></div>
+                    </div>
+                  ) : aiData ? (
+                    <>
+                      {/* Seção 1: Métricas por Modelo */}
+                      <div>
+                        <h3 className="text-base font-bold text-neutral-800 mb-3 flex items-center gap-2">
+                          <BarChart2 className="h-4 w-4 text-brand" />
+                          Métricas de Performance por Modelo
+                        </h3>
+                        
+                        {Object.keys(aiData.byModel || {}).length === 0 ? (
+                          <Card className="border-neutral-200 shadow-sm p-8 text-center text-neutral-500">
+                            Nenhuma métrica de modelo registrada no banco ainda.
+                          </Card>
+                        ) : (
+                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {Object.entries(aiData.byModel).map(([modelName, metrics]) => {
+                              const total = metrics.successCount + metrics.errorsCount;
+                              const successRate = total > 0 ? Math.round((metrics.successCount / total) * 100) : 0;
+                              
+                              // Formatar nome amigável do modelo
+                              const displayModelName = modelName.replace(/_/g, '.');
+                              
+                              return (
+                                <Card key={modelName} className="border-neutral-200/80 shadow-sm overflow-hidden hover:shadow-md transition-all">
+                                  <div className="h-1 bg-gradient-to-r from-brand to-accent" />
+                                  <CardHeader className="p-4 pb-2">
+                                    <div className="flex justify-between items-start">
+                                      <CardTitle className="text-sm font-bold text-neutral-900 break-all">{displayModelName}</CardTitle>
+                                      <Badge className={
+                                        successRate >= 90 ? "bg-emerald-50 text-emerald-700 border-emerald-200" :
+                                        successRate >= 50 ? "bg-amber-50 text-amber-700 border-amber-200" :
+                                        "bg-rose-50 text-rose-700 border-rose-200"
+                                      }>
+                                        {successRate}% OK
+                                      </Badge>
+                                    </div>
+                                  </CardHeader>
+                                  <CardContent className="p-4 pt-2 space-y-3">
+                                    <div className="grid grid-cols-2 gap-2 text-xs text-neutral-600">
+                                      <div className="bg-neutral-50 p-2 rounded-lg">
+                                        <span className="text-neutral-400 block text-[10px] uppercase">Gerações OK</span>
+                                        <span className="text-base font-bold text-neutral-800">{metrics.successCount}</span>
+                                      </div>
+                                      <div className="bg-neutral-50 p-2 rounded-lg">
+                                        <span className="text-neutral-400 block text-[10px] uppercase">Erros</span>
+                                        <span className="text-base font-bold text-rose-600">{metrics.errorsCount}</span>
+                                      </div>
+                                    </div>
+                                    
+                                    <div className="space-y-1">
+                                      <div className="flex justify-between text-xs text-neutral-500">
+                                        <span>Latência Média</span>
+                                        <span className="font-bold text-neutral-700">{metrics.avgDurationMs ? `${(metrics.avgDurationMs / 1000).toFixed(2)}s` : "0s"}</span>
+                                      </div>
+                                      {/* Custom performance bar */}
+                                      <div className="h-2 bg-neutral-100 rounded-full overflow-hidden">
+                                        <div 
+                                          className="h-full bg-gradient-to-r from-brand to-accent transition-all duration-500" 
+                                          style={{ width: `${Math.min(100, (metrics.avgDurationMs / 5000) * 100)}%` }}
+                                        />
+                                      </div>
+                                    </div>
+                                  </CardContent>
+                                </Card>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Seção 2: Cadeia de Fallback e Configurações */}
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        {/* Cadeia de Fallback */}
+                        <Card className="border-neutral-200 shadow-sm">
+                          <CardHeader>
+                            <CardTitle className="text-base font-bold flex items-center gap-2">
+                              <SlidersHorizontal className="h-4 w-4 text-brand" />
+                              Hierarquia e Cadeia de Fallback
+                            </CardTitle>
+                            <CardDescription>
+                              A rotação tenta os modelos da esquerda para a direita se houver falhas ou limites atingidos.
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent className="space-y-6">
+                            {/* Optimize Chain */}
+                            <div className="space-y-2">
+                              <span className="text-xs font-bold text-neutral-500 uppercase block">Operação: Otimização de Currículo</span>
+                              <div className="flex flex-wrap items-center gap-2 p-3 bg-neutral-50 rounded-xl border border-neutral-100">
+                                {aiData.gatewayStatus.activeModelsOptimize.map((model, idx) => (
+                                  <div key={model} className="flex items-center gap-2">
+                                    <div className="px-2.5 py-1 bg-white border border-neutral-200 rounded-lg text-xs font-semibold shadow-sm text-neutral-700">
+                                      {model}
+                                      {idx === 0 && <span className="text-[9px] ml-1.5 text-brand bg-brand/10 px-1 py-0.5 rounded border border-brand/20 font-bold">Principal</span>}
+                                    </div>
+                                    {idx < aiData.gatewayStatus.activeModelsOptimize.length - 1 && (
+                                      <span className="text-neutral-400 font-bold text-xs">→</span>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Extract Chain */}
+                            <div className="space-y-2">
+                              <span className="text-xs font-bold text-neutral-500 uppercase block">Operação: Extração de Dados</span>
+                              <div className="flex flex-wrap items-center gap-2 p-3 bg-neutral-50 rounded-xl border border-neutral-100">
+                                {aiData.gatewayStatus.activeModelsExtract.map((model, idx) => (
+                                  <div key={model} className="flex items-center gap-2">
+                                    <div className="px-2.5 py-1 bg-white border border-neutral-200 rounded-lg text-xs font-semibold shadow-sm text-neutral-700">
+                                      {model}
+                                      {idx === 0 && <span className="text-[9px] ml-1.5 text-accent bg-accent/10 px-1 py-0.5 rounded border border-accent/20 font-bold">Principal</span>}
+                                    </div>
+                                    {idx < aiData.gatewayStatus.activeModelsExtract.length - 1 && (
+                                      <span className="text-neutral-400 font-bold text-xs">→</span>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Variáveis de ambiente configuradas */}
+                            <div className="space-y-3 pt-2 border-t">
+                              <span className="text-xs font-bold text-neutral-500 uppercase block">Configurações de Variáveis de Ambiente (.env)</span>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                                <div className="flex justify-between p-2 bg-neutral-50 rounded border border-neutral-100">
+                                  <span className="text-neutral-400 font-mono">GEMINI_MODEL_OPTIMIZE</span>
+                                  <span className="font-semibold text-neutral-700">{aiData.gatewayStatus.envConfig.GEMINI_MODEL_OPTIMIZE || <span className="text-neutral-400 italic">não definida</span>}</span>
+                                </div>
+                                <div className="flex justify-between p-2 bg-neutral-50 rounded border border-neutral-100">
+                                  <span className="text-neutral-400 font-mono">GEMINI_MODEL_EXTRACT</span>
+                                  <span className="font-semibold text-neutral-700">{aiData.gatewayStatus.envConfig.GEMINI_MODEL_EXTRACT || <span className="text-neutral-400 italic">não definida</span>}</span>
+                                </div>
+                                <div className="flex justify-between p-2 bg-neutral-50 rounded border border-neutral-100">
+                                  <span className="text-neutral-400 font-mono">AI_MODEL_PRIMARY</span>
+                                  <span className="font-semibold text-neutral-700">{aiData.gatewayStatus.envConfig.AI_MODEL_PRIMARY || <span className="text-neutral-400 italic">não definida</span>}</span>
+                                </div>
+                                <div className="flex justify-between p-2 bg-neutral-50 rounded border border-neutral-100">
+                                  <span className="text-neutral-400 font-mono">AI_MODEL_MEDIUM</span>
+                                  <span className="font-semibold text-neutral-700">{aiData.gatewayStatus.envConfig.AI_MODEL_MEDIUM || <span className="text-neutral-400 italic">não definida</span>}</span>
+                                </div>
+                                <div className="flex justify-between p-2 bg-neutral-50 rounded border border-neutral-100">
+                                  <span className="text-neutral-400 font-mono">AI_MODEL_LIGHT</span>
+                                  <span className="font-semibold text-neutral-700">{aiData.gatewayStatus.envConfig.AI_MODEL_LIGHT || <span className="text-neutral-400 italic">não definida</span>}</span>
+                                </div>
+                                <div className="flex justify-between p-2 bg-neutral-50 rounded border border-neutral-100">
+                                  <span className="text-neutral-400 font-mono">Fallback de Produção</span>
+                                  <span className="font-semibold text-neutral-700">{aiData.gatewayStatus.envConfig.DEFAULT_OPTIMIZE_MODEL}</span>
+                                </div>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+
+                        {/* Configurações do Gateway */}
+                        <Card className="border-neutral-200 shadow-sm">
+                          <CardHeader>
+                            <CardTitle className="text-base font-bold flex items-center gap-2">
+                              <Zap className="h-4 w-4 text-brand" />
+                              Configurações Ativas do Gateway
+                            </CardTitle>
+                            <CardDescription>
+                              Parâmetros de cooldown, tentativas e limites impostos pelo gateway de IA.
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent className="space-y-4">
+                            <div className="grid grid-cols-2 gap-4">
+                              <div className="bg-neutral-50 p-3 rounded-xl border border-neutral-100">
+                                <span className="text-neutral-400 text-xs block">Tentativas Máximas (Total)</span>
+                                <span className="text-lg font-bold text-neutral-800">{aiData.gatewayStatus.config.maxAttemptsTotal}</span>
+                              </div>
+                              <div className="bg-neutral-50 p-3 rounded-xl border border-neutral-100">
+                                <span className="text-neutral-400 text-xs block">Chaves por Request</span>
+                                <span className="text-lg font-bold text-neutral-800">{aiData.gatewayStatus.config.maxKeysPerRequest}</span>
+                              </div>
+                              <div className="bg-neutral-50 p-3 rounded-xl border border-neutral-100">
+                                <span className="text-neutral-400 text-xs block">Timeout de Latência Máxima</span>
+                                <span className="text-lg font-bold text-neutral-800">{(aiData.gatewayStatus.config.maxLatencyMs / 1000).toFixed(1)}s</span>
+                              </div>
+                              <div className="bg-neutral-50 p-3 rounded-xl border border-neutral-100">
+                                <span className="text-neutral-400 text-xs block">Cooldown por Rate Limit (429)</span>
+                                <span className="text-lg font-bold text-neutral-800">{(aiData.gatewayStatus.config.rateLimitCooldownMs / 1000).toFixed(0)}s</span>
+                              </div>
+                              <div className="bg-neutral-50 p-3 rounded-xl border border-neutral-100 col-span-2">
+                                <span className="text-neutral-400 text-xs block">Cooldown para Chave Banida (403 Forbidden)</span>
+                                <span className="text-lg font-bold text-neutral-800">{(aiData.gatewayStatus.config.forbiddenKeyCooldownMs / 60000).toFixed(0)} minutos</span>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </div>
+
+                      {/* Seção 3: Rotação de Chaves de API */}
+                      <Card className="border-neutral-200 shadow-sm">
+                        <CardHeader>
+                          <CardTitle className="text-base font-bold flex items-center gap-2">
+                            <Network className="h-4 w-4 text-brand" />
+                            Chaves de API Gemini Cadastradas ({aiData.gatewayStatus.totalKeys})
+                          </CardTitle>
+                          <CardDescription>
+                            Status de rotação em tempo real das secrets carregadas na env GEMINI_API_KEYS.
+                          </CardDescription>
+                        </CardHeader>
+                        <CardContent className="px-0">
+                          {keysState.length === 0 ? (
+                            <div className="p-6 text-center text-neutral-500">
+                              Nenhuma chave cadastrada! Certifique-se de configurar GEMINI_API_KEYS.
+                            </div>
+                          ) : (
+                            <div className="overflow-x-auto">
+                              <table className="w-full text-left border-collapse text-xs text-neutral-600">
+                                <thead>
+                                  <tr className="bg-neutral-50 border-y border-neutral-200 text-neutral-500 font-semibold">
+                                    <th className="py-3 px-6 text-center w-16">Índice</th>
+                                    <th className="py-3 px-6">Identificador (Hint)</th>
+                                    <th className="py-3 px-6 text-center">Status</th>
+                                    <th className="py-3 px-6">Cooldown Restante</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {keysState.map((k) => (
+                                    <tr key={k.index} className="border-b border-neutral-100 hover:bg-neutral-50/50 transition-all">
+                                      <td className="py-3 px-6 text-center font-bold text-neutral-800 bg-neutral-50/50">
+                                        {k.index}
+                                      </td>
+                                      <td className="py-3 px-6 font-mono text-sm">
+                                        {k.hint}
+                                      </td>
+                                      <td className="py-3 px-6 text-center">
+                                        {k.onCooldown ? (
+                                          <Badge className="bg-rose-50 text-rose-700 border-rose-200">
+                                            Em Cooldown
+                                          </Badge>
+                                        ) : (
+                                          <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200">
+                                            Ativa / Disponível
+                                          </Badge>
+                                        )}
+                                      </td>
+                                      <td className="py-3 px-6 font-semibold">
+                                        {k.onCooldown ? (
+                                          <span className="text-rose-600 flex items-center gap-1">
+                                            <Timer className="h-3.5 w-3.5 animate-pulse" />
+                                            {(k.cooldownRemainingMs / 1000).toFixed(0)}s
+                                          </span>
+                                        ) : (
+                                          <span className="text-neutral-400 italic">Disponível</span>
+                                        )}
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+
+                      {/* Seção 4: Diagnóstico on-demand */}
+                      <Card className="border-neutral-200 shadow-sm overflow-hidden">
+                        <CardHeader className="bg-neutral-50 border-b border-neutral-200/50">
+                          <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                            <div>
+                              <CardTitle className="text-base font-bold flex items-center gap-2 text-neutral-800">
+                                <ShieldCheck className="h-5 w-5 text-emerald-500" />
+                                Diagnóstico de Conectividade & Acesso
+                              </CardTitle>
+                              <CardDescription>
+                                Testa a autenticidade e validade das chaves e capacidade de geração de conteúdo em tempo real.
+                              </CardDescription>
+                            </div>
+                            <Button
+                              onClick={runAiDiagnostics}
+                              disabled={aiDiagnosticLoading}
+                              className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 flex items-center gap-1.5 shadow-sm border border-emerald-700"
+                            >
+                              <Activity className={`h-3.5 w-3.5 ${aiDiagnosticLoading ? "animate-spin" : ""}`} />
+                              {aiDiagnosticLoading ? "Executando Testes..." : "Executar Diagnóstico"}
+                            </Button>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="p-0">
+                          {aiDiagnosticLoading && (
+                            <div className="p-12 text-center text-neutral-500 space-y-3">
+                              <div className="flex justify-center">
+                                <div className="h-10 w-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+                              </div>
+                              <p className="font-semibold text-neutral-700">Testando cada chave contra a API Gemini...</p>
+                              <p className="text-xs text-neutral-400">Esta operação realiza requisições ativas e pode demorar até 15 segundos.</p>
+                            </div>
+                          )}
+
+                          {!aiDiagnosticLoading && !aiData.lastDiagnostics && (
+                            <div className="p-8 text-center text-neutral-400 italic">
+                              Nenhum diagnóstico executado nesta sessão. Clique no botão acima para iniciar os testes.
+                            </div>
+                          )}
+
+                          {!aiDiagnosticLoading && aiData.lastDiagnostics && (
+                            <div className="space-y-4 p-6">
+                              {/* Diagnostic Summary Header */}
+                              <div className="flex flex-wrap items-center gap-4 p-4 rounded-xl border border-neutral-200/60 bg-neutral-50/50">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs font-bold text-neutral-500 uppercase">Status Global:</span>
+                                  <Badge className={
+                                    aiData.lastDiagnostics.status === "ok" ? "bg-emerald-50 text-emerald-700 border-emerald-200" :
+                                    aiData.lastDiagnostics.status === "degraded" ? "bg-amber-50 text-amber-700 border-amber-200" :
+                                    "bg-rose-50 text-rose-700 border-rose-200"
+                                  }>
+                                    {aiData.lastDiagnostics.status.toUpperCase()}
+                                  </Badge>
+                                </div>
+                                <div className="text-neutral-400 text-xs hidden sm:inline">|</div>
+                                <div className="text-xs text-neutral-600">
+                                  Chaves com listModels: <span className="font-bold text-neutral-800">{aiData.lastDiagnostics.summary.keysWithListModelsOk}/{aiData.lastDiagnostics.summary.totalKeys}</span>
+                                </div>
+                                <div className="text-neutral-400 text-xs hidden sm:inline">|</div>
+                                <div className="text-xs text-neutral-600">
+                                  Chaves com geração: <span className="font-bold text-neutral-800">{aiData.lastDiagnostics.summary.keysWithGenerateProbeOk}/{aiData.lastDiagnostics.summary.totalKeys}</span>
+                                </div>
+                                <div className="text-neutral-400 text-xs hidden sm:inline">|</div>
+                                <div className="text-xs text-neutral-400 ml-auto">
+                                  Último teste: {new Date(aiData.lastDiagnostics.timestamp).toLocaleString("pt-BR")}
+                                </div>
+                              </div>
+
+                              {/* Diagnostics Table */}
+                              <div className="overflow-x-auto border border-neutral-100 rounded-xl">
+                                <table className="w-full text-left border-collapse text-xs text-neutral-600">
+                                  <thead>
+                                    <tr className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-semibold">
+                                      <th className="py-3 px-6 text-center w-16">Chave</th>
+                                      <th className="py-3 px-6">Hint</th>
+                                      <th className="py-3 px-6 text-center">Teste listModels</th>
+                                      <th className="py-3 px-6 text-center">Teste generateProbe</th>
+                                      <th className="py-3 px-6">Detalhe de Erro / Informações</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {aiData.lastDiagnostics.keys.map((keyDiag) => (
+                                      <tr key={keyDiag.keyIndex} className="border-b border-neutral-100 hover:bg-neutral-50/50 transition-all align-top">
+                                        <td className="py-3.5 px-6 text-center font-bold text-neutral-800 bg-neutral-50/10">
+                                          {keyDiag.keyIndex}
+                                        </td>
+                                        <td className="py-3.5 px-6 font-mono font-medium">
+                                          {keyDiag.keyHint}
+                                        </td>
+                                        <td className="py-3.5 px-6 text-center">
+                                          {keyDiag.listModels.ok ? (
+                                            <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200">
+                                              OK (200)
+                                            </Badge>
+                                          ) : (
+                                            <Badge className="bg-rose-50 text-rose-700 border-rose-200">
+                                              FALHOU {keyDiag.listModels.statusCode ? `(${keyDiag.listModels.statusCode})` : ""}
+                                            </Badge>
+                                          )}
+                                        </td>
+                                        <td className="py-3.5 px-6 text-center">
+                                          {keyDiag.generateProbe.ok ? (
+                                            <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200">
+                                              OK ({keyDiag.generateProbe.model})
+                                            </Badge>
+                                          ) : (
+                                            <Badge className="bg-rose-50 text-rose-700 border-rose-200">
+                                              FALHOU ({keyDiag.generateProbe.category})
+                                            </Badge>
+                                          )}
+                                        </td>
+                                        <td className="py-3.5 px-6 font-mono text-[10px] text-neutral-500 break-words max-w-xs leading-normal">
+                                          {keyDiag.listModels.error || keyDiag.generateProbe.error || (
+                                            <span className="text-emerald-600 font-sans italic font-normal">Chave totalmente operacional.</span>
+                                          )}
+                                        </td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </>
+                  ) : (
+                    <div className="p-8 text-center text-neutral-500 border border-dashed rounded-xl bg-neutral-50">
+                      Falha ao carregar as informações do painel de IA. Tente novamente mais tarde.
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {activeTab === "vps" && (
+                <div className="space-y-6">
+                  {/* Disk space alert */}
+                  {monitoring?.vps?.disk && monitoring.vps.disk.percent > 85 && (
+                    <div className="p-3 text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-lg flex items-start gap-2">
+                      <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 mt-0.5" />
+                      <span>
+                        <strong>Atenção:</strong> O espaço em disco da VPS está crítico ({monitoring.vps.disk.percent}% em uso). Recomenda-se limpar logs antigos ou arquivos temporários.
+                      </span>
+                    </div>
+                  )}
+
+                  {/* VPS General Host Metrics Row */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {/* CPU Card */}
+                    <Card className="shadow-sm border-neutral-200/80 bg-white">
+                      <CardHeader className="pb-2">
+                        <div className="flex justify-between items-center">
+                          <CardTitle className="text-xs font-bold text-neutral-400 uppercase tracking-wider">CPU do Host</CardTitle>
+                          <Activity className="h-4 w-4 text-neutral-400" />
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        {monitoring?.system ? (
+                          <div className="space-y-1">
+                            <strong className="text-3xl text-neutral-900 font-bold block">
+                              {monitoring.system.cpuUsage}%
+                            </strong>
+                            <span className="text-[11px] text-neutral-500 block">
+                              {monitoring.system.cpuCores} núcleos · load {monitoring.system.loadAvg[0]?.toFixed(2)}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-neutral-400 italic">Carregando...</span>
+                        )}
+                      </CardContent>
+                    </Card>
+
+                    {/* RAM Card */}
+                    <Card className="shadow-sm border-neutral-200/80 bg-white">
+                      <CardHeader className="pb-2">
+                        <div className="flex justify-between items-center">
+                          <CardTitle className="text-xs font-bold text-neutral-400 uppercase tracking-wider">RAM do Host</CardTitle>
+                          <SlidersHorizontal className="h-4 w-4 text-neutral-400" />
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                        {monitoring?.system ? (
+                          <>
+                            <div className="space-y-1">
+                              <strong className="text-3xl text-neutral-900 font-bold block">
+                                {monitoring.system.memoryUsedPercent}%
+                              </strong>
+                              <span className="text-[11px] text-neutral-500 block">
+                                {(monitoring.system.memoryUsed / 1024 / 1024).toFixed(0)} MB usados de {(monitoring.system.memoryTotal / 1024 / 1024).toFixed(0)} MB
+                              </span>
+                            </div>
+                            <div className="w-full h-1.5 bg-neutral-100 rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-neutral-600 rounded-full transition-all duration-300"
+                                style={{ width: `${monitoring.system.memoryUsedPercent}%` }}
+                              />
+                            </div>
+                          </>
+                        ) : (
+                          <span className="text-xs text-neutral-400 italic">Carregando...</span>
+                        )}
+                      </CardContent>
+                    </Card>
+
+                    {/* Disk Card */}
+                    <Card className="shadow-sm border-neutral-200/80 bg-white">
+                      <CardHeader className="pb-2">
+                        <div className="flex justify-between items-center">
+                          <CardTitle className="text-xs font-bold text-neutral-400 uppercase tracking-wider">Armazenamento</CardTitle>
+                          <Server className="h-4 w-4 text-neutral-400" />
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                        {monitoring?.vps?.disk ? (
+                          <>
+                            <div className="space-y-1">
+                              <strong className="text-3xl text-neutral-900 font-bold block">
+                                {monitoring.vps.disk.percent}%
+                              </strong>
+                              <span className="text-[11px] text-neutral-500 block">
+                                {monitoring.vps.disk.usedGb} GB usados de {monitoring.vps.disk.totalGb} GB
+                              </span>
+                            </div>
+                            <div className="w-full h-1.5 bg-neutral-100 rounded-full overflow-hidden">
+                              <div
+                                className={`h-full rounded-full transition-all duration-500 ${
+                                  monitoring.vps.disk.percent > 85 ? "bg-rose-500" : "bg-neutral-600"
+                                }`}
+                                style={{ width: `${monitoring.vps.disk.percent}%` }}
+                              />
+                            </div>
+                          </>
+                        ) : (
+                          <span className="text-xs text-neutral-400 italic">Indisponível</span>
+                        )}
+                      </CardContent>
+                    </Card>
+
+                    {/* Uptime / SO Card */}
+                    <Card className="shadow-sm border-neutral-200/80 bg-white">
+                      <CardHeader className="pb-2">
+                        <div className="flex justify-between items-center">
+                          <CardTitle className="text-xs font-bold text-neutral-400 uppercase tracking-wider">Uptime & SO</CardTitle>
+                          <Network className="h-4 w-4 text-neutral-400" />
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        {monitoring?.system ? (
+                          <div className="space-y-1.5">
+                            <strong className="text-2xl text-neutral-900 font-bold block mt-0.5">
+                              {Math.floor(monitoring.system.uptime / 3600)}h {Math.floor((monitoring.system.uptime % 3600) / 60)}min
+                            </strong>
+                            <span className="text-[10px] text-neutral-500 block uppercase font-bold tracking-wider leading-none">
+                              {monitoring.system.platform} ({monitoring.system.arch}) · Node {monitoring.system.nodeVersion}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-neutral-400 italic">Carregando...</span>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Infrastructure VPC Control */}
+                  <Card className="shadow-sm border-neutral-200/80">
+                    <CardHeader className="pb-4">
+                      <div className="flex items-center gap-2">
+                        <Network className="h-5 w-5 text-neutral-500" />
+                        <CardTitle className="text-lg">Infraestrutura / VPC</CardTitle>
+                      </div>
+                      <CardDescription>Controle operacional de subredes, Gotenberg e servidores de arquivos.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4 text-sm text-neutral-600">
+                      <div className="rounded-xl border border-neutral-200/60 p-5 bg-neutral-50/50 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold text-neutral-900">Estado de Conectividade Interna</span>
+                            <Badge className={vpcStatus === "ACTIVE" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}>
+                              {vpcStatus === "ACTIVE" ? "Normal" : "Manutenção"}
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-neutral-500">
+                            O pipeline de renderização Gotenberg e os buckets de armazenamento privado S3 estão conectados.
+                          </p>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            variant={vpcStatus === "ACTIVE" ? "secondary" : "default"}
+                            size="sm"
+                            onClick={() => setVpcStatus(vpcStatus === "ACTIVE" ? "MAINTENANCE" : "ACTIVE")}
+                          >
+                            Simular {vpcStatus === "ACTIVE" ? "Manutenção" : "Ativação"}
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Containers status table */}
+                  <Card className="shadow-sm border-neutral-200/80">
+                    <CardHeader className="pb-4">
+                      <div className="flex items-center gap-2">
+                        <Network className="h-5 w-5 text-neutral-500" />
+                        <CardTitle className="text-lg">Containers Docker</CardTitle>
+                      </div>
+                      <CardDescription>Status e estatísticas de uso em tempo real de cada serviço rodando na VPS.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="p-0">
+                      {monitoring?.vps?.containers && monitoring.vps.containers.length > 0 ? (
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-left border-collapse text-sm">
+                            <thead>
+                              <tr className="border-b border-neutral-100 bg-neutral-50/50 text-xs font-bold text-neutral-400 uppercase tracking-wider">
+                                <th className="py-3 px-6">Container</th>
+                                <th className="py-3 px-6">Status</th>
+                                <th className="py-3 px-6 text-center">Uso de CPU</th>
+                                <th className="py-3 px-6">Uso de RAM (Docker Limit)</th>
+                                <th className="py-3 px-6 text-center">Restarts</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-neutral-100 font-medium text-neutral-700">
+                              {monitoring.vps.containers.map((container) => {
+                                const isRunning = container.state === "running";
+                                const limitMb = (container.memoryLimitBytes / 1024 / 1024).toFixed(0);
+                                const usageMb = (container.memoryUsageBytes / 1024 / 1024).toFixed(0);
+                                
+                                return (
+                                  <tr key={container.name} className="hover:bg-neutral-50/40 transition-colors">
+                                    <td className="py-4 px-6 font-mono text-xs text-neutral-900 font-bold">
+                                      {container.name}
+                                    </td>
+                                    <td className="py-4 px-6">
+                                      <Badge
+                                        className={
+                                          isRunning
+                                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                            : "bg-rose-50 text-rose-700 border-rose-200"
+                                        }
+                                      >
+                                        {container.status}
+                                      </Badge>
+                                    </td>
+                                    <td className="py-4 px-6 text-center font-mono text-neutral-800">
+                                      {isRunning ? `${container.cpuPercent}%` : "0%"}
+                                    </td>
+                                    <td className="py-4 px-6 space-y-1.5 min-w-[200px]">
+                                      {isRunning && container.memoryLimitBytes > 0 ? (
+                                        <>
+                                          <div className="flex justify-between text-[11px] font-mono text-neutral-500">
+                                            <span>{usageMb} MB / {limitMb} MB</span>
+                                            <span>{container.memoryPercent}%</span>
+                                          </div>
+                                          <div className="w-full h-1.5 bg-neutral-100 rounded-full overflow-hidden">
+                                            <div
+                                              className={`h-full rounded-full transition-all duration-300 ${
+                                                container.memoryPercent > 80 ? "bg-rose-500" : "bg-neutral-500"
+                                              }`}
+                                              style={{ width: `${container.memoryPercent}%` }}
+                                            />
+                                          </div>
+                                        </>
+                                      ) : (
+                                        <span className="text-neutral-400 text-xs italic">N/A</span>
+                                      )}
+                                    </td>
+                                    <td className="py-4 px-6 text-center">
+                                      {container.restarts > 0 ? (
+                                        <Badge className="bg-amber-50 text-amber-700 border-amber-300 animate-pulse font-mono">
+                                          {container.restarts}x
+                                        </Badge>
+                                      ) : (
+                                        <span className="font-mono text-neutral-400">0</span>
+                                      )}
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      ) : (
+                        <div className="p-8 text-center text-neutral-400 italic">
+                          Nenhum container Docker com prefixo &quot;applin&quot; encontrado ou permissão insuficiente no Socket.
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
+
+              {activeTab === "requests" && (
+                <div className="space-y-6">
+                  {/* Row 1: Overview Cards */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <Card className="shadow-sm border-neutral-200/80 bg-white">
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-xs font-bold text-neutral-400 uppercase tracking-wider">Total de Requisições</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        {monitoring?.requests ? (
+                          <div className="space-y-1">
+                            <strong className="text-3xl text-neutral-900 font-bold block">
+                              {monitoring.requests.totalRequests}
+                            </strong>
+                            <span className="text-xs text-neutral-500 block">requisições desde o boot</span>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-neutral-400 italic">Carregando...</span>
+                        )}
+                      </CardContent>
+                    </Card>
+
+                    <Card className="shadow-sm border-neutral-200/80 bg-white">
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-xs font-bold text-neutral-400 uppercase tracking-wider">Latência Média</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        {monitoring?.requests ? (
+                          <div className="space-y-1">
+                            <strong className="text-3xl text-neutral-900 font-bold block">
+                              {monitoring.requests.avgResponseTime}ms
+                            </strong>
+                            <span className="text-xs text-neutral-500 block">tempo de resposta médio</span>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-neutral-400 italic">Carregando...</span>
+                        )}
+                      </CardContent>
+                    </Card>
+
+                    <Card className="shadow-sm border-neutral-200/80 bg-white">
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-xs font-bold text-neutral-400 uppercase tracking-wider">95º Percentil (P95)</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        {monitoring?.requests ? (
+                          <div className="space-y-1">
+                            <strong className="text-3xl text-neutral-900 font-bold block">
+                              {monitoring.requests.p95ResponseTime}ms
+                            </strong>
+                            <span className="text-xs text-neutral-500 block">95% das reqs são mais rápidas</span>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-neutral-400 italic">Carregando...</span>
+                        )}
+                      </CardContent>
+                    </Card>
+
+                    <Card className="shadow-sm border-neutral-200/80 bg-white">
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-xs font-bold text-neutral-400 uppercase tracking-wider">99º Percentil (P99)</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        {monitoring?.requests ? (
+                          <div className="space-y-1">
+                            <strong className="text-3xl text-neutral-900 font-bold block">
+                              {monitoring.requests.p99ResponseTime}ms
+                            </strong>
+                            <span className="text-xs text-neutral-500 block">pico máximo / pior caso (1%)</span>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-neutral-400 italic">Carregando...</span>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Row 2: Status & Latency Analysis */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <Card className="shadow-sm border-neutral-200/80 bg-white">
+                      <CardHeader className="pb-4">
+                        <div className="flex items-center gap-2">
+                          <Activity className="h-5 w-5 text-neutral-500" />
+                          <CardTitle className="text-lg">Distribuição de Status HTTP</CardTitle>
+                        </div>
+                        <CardDescription>Percentuais de sucesso e erros retornados pela API.</CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        {monitoring?.requests ? (
+                          (() => {
+                            const codes = monitoring.requests.statusCodes;
+                            const total = Object.values(codes).reduce((a, b) => a + b, 0);
+                            const s2xx = Object.entries(codes).filter(([k]) => k.startsWith('2')).reduce((a, [,v]) => a + v, 0);
+                            const s4xx = Object.entries(codes).filter(([k]) => k.startsWith('4')).reduce((a, [,v]) => a + v, 0);
+                            const s5xx = Object.entries(codes).filter(([k]) => k.startsWith('5')).reduce((a, [,v]) => a + v, 0);
+
+                            const p2xx = total > 0 ? ((s2xx / total) * 100).toFixed(1) : "0.0";
+                            const p4xx = total > 0 ? ((s4xx / total) * 100).toFixed(1) : "0.0";
+                            const p5xx = total > 0 ? ((s5xx / total) * 100).toFixed(1) : "0.0";
+
+                            return (
+                              <div className="space-y-4">
+                                <div className="flex h-3 w-full overflow-hidden rounded-full gap-0.5 bg-neutral-100">
+                                  {s2xx > 0 && <div className="bg-emerald-500 rounded-full" style={{ width: `${(s2xx / total) * 100}%` }} />}
+                                  {s4xx > 0 && <div className="bg-amber-500 rounded-full" style={{ width: `${(s4xx / total) * 100}%` }} />}
+                                  {s5xx > 0 && <div className="bg-rose-500 rounded-full" style={{ width: `${(s5xx / total) * 100}%` }} />}
+                                </div>
+                                <div className="space-y-2 text-sm">
+                                  <div className="flex items-center justify-between">
+                                    <span className="flex items-center gap-2 font-medium text-neutral-600">
+                                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                                      Sucesso (2xx)
+                                    </span>
+                                    <span className="font-mono font-bold text-neutral-800">{s2xx} ({p2xx}%)</span>
+                                  </div>
+                                  <div className="flex items-center justify-between">
+                                    <span className="flex items-center gap-2 font-medium text-neutral-600">
+                                      <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+                                      Erros de Cliente / Quota (4xx)
+                                    </span>
+                                    <span className="font-mono font-bold text-neutral-800">{s4xx} ({p4xx}%)</span>
+                                  </div>
+                                  <div className="flex items-center justify-between">
+                                    <span className="flex items-center gap-2 font-medium text-neutral-600">
+                                      <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+                                      Erros Internos do Servidor (5xx)
+                                    </span>
+                                    <span className="font-mono font-bold text-neutral-800">{s5xx} ({p5xx}%)</span>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })()
+                        ) : (
+                          <div className="text-center py-4 text-neutral-400 italic">Sem dados.</div>
+                        )}
+                      </CardContent>
+                    </Card>
+
+                    <Card className="shadow-sm border-neutral-200/80 bg-white">
+                      <CardHeader className="pb-4">
+                        <div className="flex items-center gap-2">
+                          <Timer className="h-5 w-5 text-neutral-500" />
+                          <CardTitle className="text-lg">Análise de Performance</CardTitle>
+                        </div>
+                        <CardDescription>O que as métricas de latência dizem sobre a saúde do sistema.</CardDescription>
+                      </CardHeader>
+                      <CardContent className="text-sm text-neutral-600 space-y-3 leading-relaxed">
+                        <p>
+                          • <strong>Latência Média:</strong> Representa o tempo típico que uma requisição simples (cadastro, login, listagem) leva para responder. Idealmente abaixo de 500ms.
+                        </p>
+                        <p>
+                          • <strong>95º Percentil (P95):</strong> O tempo máximo que 95% dos usuários esperam. Se estiver alto, indica que algumas rotas comuns estão pesadas.
+                        </p>
+                        <p>
+                          • <strong>99º Percentil (P99):</strong> O pior caso absoluto. Geralmente correlacionado a rotas que exigem processamento pesado como a **geração de PDF pelo Gotenberg** ou **chamadas assíncronas do Gemini**, o que é normal ser mais demorado.
+                        </p>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Row 3: Traffic Chart (RPM) */}
+                  {monitoring?.requests && monitoring.requests.requestsPerMinute.length > 1 && (
+                    <Card className="shadow-sm border-neutral-200/80 bg-white">
+                      <CardHeader className="pb-4">
+                        <div className="flex items-center gap-2">
+                          <Zap className="h-5 w-5 text-neutral-500" />
+                          <CardTitle className="text-lg">Gráfico de Requisições por Minuto (Última 1 hora)</CardTitle>
+                        </div>
+                        <CardDescription>Histórico de carga e requisições/minuto registradas em memória.</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="rounded-xl border border-neutral-100 bg-neutral-50/50 p-4">
+                          {(() => {
+                            const rpm = monitoring.requests.requestsPerMinute;
+                            const maxVal = Math.max(...rpm, 1);
+                            const W = 800, H = 100, pts = rpm.length;
+                            const xs = rpm.map((_, i) => (i / (pts - 1)) * W);
+                            const ys = rpm.map(v => H - (v / maxVal) * (H - 10));
+                            const d = xs.map((x, i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${ys[i].toFixed(1)}`).join(' ');
+                            const fill = `${d} L${W},${H} L0,${H} Z`;
+                            return (
+                              <div className="space-y-2">
+                                <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ height: 100 }}>
+                                  <defs>
+                                    <linearGradient id="rpmGradLarge" x1="0" y1="0" x2="0" y2="1">
+                                      <stop offset="0%" stopColor="#0ea5e9" stopOpacity="0.4" />
+                                      <stop offset="100%" stopColor="#0ea5e9" stopOpacity="0" />
+                                    </linearGradient>
+                                  </defs>
+                                  <path d={fill} fill="url(#rpmGradLarge)" />
+                                  <path d={d} fill="none" stroke="#0ea5e9" strokeWidth="2" strokeLinejoin="round" />
+                                  {/* Grid lines */}
+                                  <line x1="0" y1={H} x2={W} y2={H} stroke="#e5e5e5" strokeWidth="1" />
+                                  <line x1="0" y1={H/2} x2={W} y2={H/2} stroke="#f3f3f3" strokeWidth="1" strokeDasharray="4" />
+                                  <line x1="0" y1="10" x2={W} y2="10" stroke="#f3f3f3" strokeWidth="1" strokeDasharray="4" />
+                                </svg>
+                                <div className="flex justify-between text-xs text-neutral-400 font-mono">
+                                  <span>{pts} minutos atrás</span>
+                                  <span>Pico: {maxVal} req/min</span>
+                                  <span>Agora</span>
+                                </div>
+                              </div>
+                            );
+                          })()}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {/* Row 4: Top Endpoints Table */}
+                  <Card className="shadow-sm border-neutral-200/80 bg-white">
+                    <CardHeader className="pb-4">
+                      <div className="flex items-center gap-2">
+                        <List className="h-5 w-5 text-neutral-500" />
+                        <CardTitle className="text-lg">Rotas Mais Acessadas (Top Endpoints)</CardTitle>
+                      </div>
+                      <CardDescription>Rank completo de endpoints mais requisitados desde a inicialização da API.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="p-0">
+                      {monitoring?.requests?.topEndpoints && monitoring.requests.topEndpoints.length > 0 ? (
+                        <div className="overflow-x-auto">
+                          <table className="w-full text-left border-collapse text-sm">
+                            <thead>
+                              <tr className="border-b border-neutral-100 bg-neutral-50/50 text-xs font-bold text-neutral-400 uppercase tracking-wider">
+                                <th className="py-3 px-6">Posição</th>
+                                <th className="py-3 px-6">Rota / Endpoint</th>
+                                <th className="py-3 px-6 text-center">Requisições</th>
+                                <th className="py-3 px-6">Distribuição de Carga</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-neutral-100 font-medium text-neutral-700">
+                              {monitoring.requests.topEndpoints.map((ep, idx) => {
+                                const total = monitoring.requests.totalRequests || 1;
+                                const percent = ((ep.count / total) * 100).toFixed(1);
+
+                                return (
+                                  <tr key={ep.path} className="hover:bg-neutral-50/40 transition-colors">
+                                    <td className="py-4 px-6 text-neutral-400 font-mono text-xs text-center w-16">
+                                      #{idx + 1}
+                                    </td>
+                                    <td className="py-4 px-6 font-mono text-xs text-neutral-900 truncate max-w-md" title={ep.path}>
+                                      {ep.path}
+                                    </td>
+                                    <td className="py-4 px-6 text-center font-mono text-neutral-800 w-32">
+                                      {ep.count}x
+                                    </td>
+                                    <td className="py-4 px-6 min-w-[200px]">
+                                      <div className="flex items-center gap-3">
+                                        <div className="flex-1 h-2 bg-neutral-100 rounded-full overflow-hidden">
+                                          <div
+                                            className="h-full bg-brand rounded-full transition-all duration-300"
+                                            style={{ width: `${percent}%` }}
+                                          />
+                                        </div>
+                                        <span className="text-xs text-neutral-500 font-mono w-12 text-right">{percent}%</span>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      ) : (
+                        <div className="p-8 text-center text-neutral-400 italic">
+                          Nenhuma rota registrada ainda.
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+
+                  {/* Row 5: Recent Requests */}
+                  <Card className="shadow-sm border-neutral-200/80 bg-white">
+                    <CardHeader className="pb-4">
+                      <div className="flex items-center gap-2">
+                        <Activity className="h-5 w-5 text-neutral-500" />
+                        <CardTitle className="text-lg">Histórico de Rotas Acessadas</CardTitle>
+                      </div>
+                      <CardDescription>Últimas 100 requisições processadas pela API.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="p-0">
+                      {monitoring?.requests?.recentRequests && monitoring.requests.recentRequests.length > 0 ? (
+                        <div className="overflow-x-auto max-h-[400px] overflow-y-auto">
+                          <table className="w-full text-left border-collapse text-sm">
+                            <thead className="sticky top-0 bg-neutral-50 border-b border-neutral-100 shadow-sm z-10">
+                              <tr className="text-xs font-bold text-neutral-400 uppercase tracking-wider">
+                                <th className="py-3 px-6">Horário</th>
+                                <th className="py-3 px-6">Rota</th>
+                                <th className="py-3 px-6 text-center">Status</th>
+                                <th className="py-3 px-6 text-right">Duração</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-neutral-100 font-medium text-neutral-700">
+                              {monitoring.requests.recentRequests.map((req, idx) => (
+                                <tr key={`${req.timestamp}-${idx}`} className="hover:bg-neutral-50/40 transition-colors">
+                                  <td className="py-3 px-6 text-neutral-500 text-xs w-32 whitespace-nowrap">
+                                    {new Date(req.timestamp).toLocaleTimeString("pt-BR", { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                                  </td>
+                                  <td className="py-3 px-6 font-mono text-xs text-neutral-900 truncate max-w-md" title={req.path}>
+                                    {req.path}
+                                  </td>
+                                  <td className="py-3 px-6 text-center">
+                                    <Badge className={`text-[10px] uppercase font-bold border ${
+                                      req.statusCode >= 500 ? "bg-rose-50 text-rose-700 border-rose-200" :
+                                      req.statusCode >= 400 ? "bg-amber-50 text-amber-700 border-amber-200" :
+                                      "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                    }`}>
+                                      {req.statusCode}
+                                    </Badge>
+                                  </td>
+                                  <td className="py-3 px-6 text-right font-mono text-xs w-24">
+                                    {req.durationMs}ms
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      ) : (
+                        <div className="p-8 text-center text-neutral-400 italic">
+                          Nenhuma requisição recente registrada.
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
+
+              {activeTab === "notifications" && (
+                <div className="space-y-6">
+                  {/* Telegram card */}
+                  <Card className="shadow-sm border-neutral-200/80">
+                    <CardHeader className="pb-4">
+                      <div className="flex items-center gap-2">
+                        <ShieldCheck className="h-5 w-5 text-neutral-500" />
+                        <CardTitle className="text-lg">Notificações Telegram</CardTitle>
+                      </div>
+                      <CardDescription>Status e disparo de testes dos bots de auditoria e alertas.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4 text-sm text-neutral-600">
+                      {telegram ? (
+                        <div className="space-y-4">
+                          {/* Bot 1: Audit */}
+                          <div className="space-y-2">
+                            <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">Bot 1: Logs & Auditoria</span>
+                            <div className="flex justify-between py-1.5 border-b border-neutral-100">
+                              <span className="font-medium text-neutral-700 text-xs">Canal Logs</span>
+                              <Badge className={telegram.enabled ? "bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0" : "bg-neutral-100 text-neutral-800 text-[10px] px-1.5 py-0"}>
+                                {telegram.enabled ? "Ativo" : "Inativo"}
+                              </Badge>
+                            </div>
+                            <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
+                              <span className="font-medium text-neutral-700">Token Logs</span>
+                              <span className="text-neutral-900 font-semibold">{telegram.tokenConfigured ? "Sim" : "Não"}</span>
+                            </div>
+                            <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
+                              <span className="font-medium text-neutral-700">Chat ID Auditório</span>
+                              <span className="text-neutral-900 font-semibold">{telegram.chatIdConfigured ? "Configurado" : "Ausente"}</span>
+                            </div>
+                          </div>
+
+                          {/* Bot 2: Alerts */}
+                          <div className="space-y-2 pt-2">
+                            <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">Bot 2: Vendas & Feedbacks</span>
+                            <div className="flex justify-between py-1.5 border-b border-neutral-100">
+                              <span className="font-medium text-neutral-700 text-xs">Canal Alertas</span>
+                              <Badge className={telegram.alertBotEnabled ? "bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0" : "bg-neutral-100 text-neutral-800 text-[10px] px-1.5 py-0"}>
+                                {telegram.alertBotEnabled ? "Ativo" : "Inativo"}
+                              </Badge>
+                            </div>
+                            <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
+                              <span className="font-medium text-neutral-700">Token Alertas</span>
+                              <span className="text-neutral-900 font-semibold">{telegram.alertBotTokenConfigured ? "Sim" : "Não"}</span>
+                            </div>
+                            <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
+                              <span className="font-medium text-neutral-700">Chat ID Alertas</span>
+                              <span className="text-neutral-900 font-semibold">{telegram.alertBotChatIdConfigured ? "Configurado" : "Ausente"}</span>
+                            </div>
+                          </div>
+
+                          <div className="pt-2">
+                            <Button 
+                              onClick={() => void sendTelegramTest()} 
+                              disabled={loading || telegramTesting}
+                              className="w-full"
+                            >
+                              {telegramTesting ? "Enviando..." : "Enviar Mensagem de Teste"}
+                            </Button>
+                          </div>
+                          {telegramMessage ? (
+                            <p className="text-xs text-center text-neutral-600 mt-2 bg-neutral-50 border border-neutral-200/60 rounded-md p-2">
+                              {telegramMessage}
+                            </p>
+                          ) : null}
+                        </div>
+                      ) : (
+                        <p className="text-center py-6 text-neutral-400">{loading ? "Carregando Telegram..." : "Módulo Telegram indisponível."}</p>
+                      )}
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
         </section>
       </div>
     </main>

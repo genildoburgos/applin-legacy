@@ -6,15 +6,8 @@ export interface MessageResponse {
 }
 
 // --- App / Health ---
-export interface BillingPackage {
-  title: string;
-  credits: number;
-  price: number;
-}
-
 export interface AppConfigResponse {
   supportUrl: string | null;
-  billingPackages: Record<string, BillingPackage>;
   microSaasPrice?: number;
 }
 
@@ -328,6 +321,7 @@ export interface MonitoringRequests {
   topEndpoints: MonitoringEndpoint[];
   requestsPerMinute: number[];
   minuteTimestamps: number[];
+  recentRequests: Array<{ path: string; timestamp: number; durationMs: number; statusCode: number }>;
 }
 
 export interface EmailMetrics {
@@ -358,6 +352,28 @@ export interface AiMetrics {
   avgDurationMs: number;
 }
 
+export interface ContainerMetrics {
+  name: string;
+  state: string;
+  status: string;
+  restarts: number;
+  memoryUsageBytes: number;
+  memoryLimitBytes: number;
+  memoryPercent: number;
+  cpuPercent: number;
+}
+
+export interface DiskMetrics {
+  totalGb: number;
+  usedGb: number;
+  percent: number;
+}
+
+export interface VpsMetrics {
+  containers: ContainerMetrics[];
+  disk: DiskMetrics | null;
+}
+
 export interface MonitoringResponse {
   system: MonitoringSystem;
   requests: MonitoringRequests;
@@ -365,7 +381,9 @@ export interface MonitoringResponse {
   resumes: ResumeMetrics;
   billing: BillingMetrics;
   ai: AiMetrics;
+  vps?: VpsMetrics;
 }
+
 
 export interface CandidateStatsResponse {
   geoDistribution: Record<string, number>;

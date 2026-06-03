@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   Headers,
   Param,
   Patch,
@@ -84,7 +85,7 @@ export class ResumesController {
     )
     body: GeneratePublicResumeDto,
   ) {
-    const { jobDescription, targetLanguage, rawText, email, selectedTemplate } = body;
+    const { jobDescription, targetLanguage, rawText, email, selectedTemplate, consentGiven } = body;
 
     return this.resumesService.generatePublicResumeFromFileOrText(
       email,
@@ -94,10 +95,24 @@ export class ResumesController {
       jobDescription,
       targetLanguage,
       selectedTemplate,
+      undefined, // requestId
+      consentGiven ?? false,
     );
   }
 
+  @Get('public/:id')
+  @ApiOperation({ summary: 'Obter dados de currículo público para retomar checkout' })
+  @ApiParam({ name: 'id', description: 'ID do currículo público' })
+  @ApiResponse({ status: 200, description: 'Dados do currículo público retornados.' })
+  async getPublic(
+    @Param('id') id: string,
+    @Headers('x-resume-edit-token') publicEditToken?: string,
+  ) {
+    return this.resumesService.getPublicResume(id, publicEditToken);
+  }
+
   @Post('public/:id/preview-html')
+
   @ApiOperation({
     summary: 'Gerar HTML de preview para currículos públicos',
   })

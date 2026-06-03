@@ -26,6 +26,7 @@ import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-r
 import { ResumesService } from '../resumes/resumes.service';
 import { DocxGeneratorService } from '../../infrastructure/renderer/services/docx-generator.service';
 import { AnalysisService } from '../resumes/analysis.service';
+import { EmailCampaignsService } from '../email-campaigns/email-campaigns.service';
 
 interface BillingPackageConfig {
   title: string;
@@ -95,7 +96,6 @@ export interface TransactionRecord {
 
 @Injectable()
 export class BillingService {
-  private static readonly TOP_UP_CREDITS_EXPIRY_DAYS = 30;
   private readonly logger = new Logger(BillingService.name);
   private readonly transactionsTable =
     process.env.TABLE_TRANSACTIONS ?? 'Transactions';
@@ -113,6 +113,8 @@ export class BillingService {
     private readonly operationalEventsService?: OperationalEventsService,
     @Optional()
     private readonly monitoringService?: MonitoringService,
+    @Optional()
+    private readonly emailCampaignsService?: EmailCampaignsService,
   ) {
     const accessToken = process.env.MERCADO_PAGO_ACCESS_TOKEN;
     if (!accessToken) {
@@ -600,15 +602,6 @@ export class BillingService {
           );
           throw new BadRequestException('Micro SaaS order missing email or resumeId');
         }
-      } else {
-        const credits = order.credits || 0;
-        if (credits <= 0) {
-          this.logger.warn(`Order ${externalRef} has 0 credits`);
-          await this.markTransactionStatus(externalRef, 'APPROVED_CREDITED', {
-              requestId: payload.requestId,
-          });
-          return { received: true, credited: false };
-        }
       }
 
       // Marca como PROCESSING para evitar concorrência
@@ -648,14 +641,8 @@ export class BillingService {
           requestId: payload.requestId,
         });
       } else {
-        return this.deliverTopUpCredits({
-          orderId: externalRef,
-          mpPaymentId,
-          userId,
-          credits: order.credits || 0,
-          amount: order.amount,
-          requestId: payload.requestId,
-        });
+        this.logger.warn(`Order ${externalRef} is not a Micro-SaaS order, ignoring top-up`);
+        return { received: true, credited: false };
       }
 
     } else {
@@ -716,60 +703,8 @@ export class BillingService {
           requestId: payload.requestId,
         });
       } else {
-        const packageIdRaw =
-          paymentDataRaw.metadata?.packageId ??
-          paymentDataRaw.metadata?.package_id ??
-          paymentDataRaw.additional_info?.items?.[0]?.id;
-        const packageId = typeof packageIdRaw === 'string' ? packageIdRaw : undefined;
-
-        const credits = this.resolveCreditsAmount(
-          paymentDataRaw.metadata,
-          paymentDataRaw.additional_info,
-        );
-
-        if (!credits || credits <= 0) {
-          this.logger.warn(
-            JSON.stringify({
-              event: 'BILLING_WEBHOOK_INVALID_CREDITS',
-              paymentId,
-              requestId: payload.requestId,
-            }),
-          );
-          return { received: true, credited: false };
-        }
-
-        let price: number | undefined = undefined;
-        if (packageId) {
-          try {
-            price = this.resolvePackage(packageId).price;
-          } catch {
-            // Keep the legacy transaction processable when metadata has an unknown packageId.
-          }
-        }
-
-        const inserted = await this.tryCreateTransactionRecord({
-          paymentId,
-          userId,
-          credits,
-          packageId,
-          packageTitle: this.resolvePackageTitleSafe(packageId),
-          requestId: payload.requestId,
-          status: 'PROCESSING',
-          amount: price,
-        });
-
-        if (!inserted) {
-          return { received: true, credited: false, duplicate: true };
-        }
-
-        return this.deliverTopUpCredits({
-          orderId: paymentId,
-          mpPaymentId,
-          userId,
-          credits,
-          amount: price,
-          requestId: payload.requestId,
-        });
+        this.logger.warn(`Legacy payment ${paymentId} is not a Micro-SaaS payment, ignoring`);
+        return { received: true, credited: false };
       }
     }
   }
@@ -785,7 +720,21 @@ export class BillingService {
   }): Promise<{ received: true; credited: boolean }> {
     const { orderId, mpPaymentId, userId, email, resumeId, amount, requestId } = input;
 
+    // Cancela a campanha de recuperação imediatamente ao receber a notificação de pagamento aprovado
     try {
+      await this.emailCampaignsService?.cancelByResumeId(resumeId, 'payment_approved');
+    } catch (err: unknown) {
+      this.logger.error(
+        JSON.stringify({
+          event: 'PAYWALL_RECOVERY_CANCEL_FAILED',
+          resumeId,
+          error: err instanceof Error ? err.message : 'unknown',
+        }),
+      );
+    }
+
+    try {
+
       // Gera o PDF
       await this.pdfRendererService.generateFromResume(resumeId, userId);
 
@@ -844,7 +793,26 @@ export class BillingService {
         requestId,
       });
 
+      // Agenda a régua de relacionamento de e-mails pós-compra (5 passos)
+      try {
+        const candidateName = (resume.data?.name as string | undefined) || undefined;
+        await this.emailCampaignsService?.schedulePaidCustomerFunnel({
+          email,
+          resumeId,
+          candidateName,
+        });
+      } catch (funnelErr) {
+        this.logger.error(
+          JSON.stringify({
+            event: 'PAID_CUSTOMER_FUNNEL_SCHEDULE_FAILED',
+            resumeId,
+            error: funnelErr instanceof Error ? funnelErr.message : 'unknown',
+          }),
+        );
+      }
+
       this.monitoringService?.trackPaymentApproved(this.amountToCents(amount));
+
 
       this.logger.log(
         JSON.stringify({
@@ -876,176 +844,7 @@ export class BillingService {
     return { received: true, credited: true };
   }
 
-  private async deliverTopUpCredits(input: {
-    orderId: string;
-    mpPaymentId: string;
-    userId: string;
-    credits: number;
-    amount?: number | null;
-    requestId?: string;
-  }): Promise<{ received: true; credited: boolean }> {
-    const { orderId, mpPaymentId, userId, credits, amount, requestId } = input;
-
-    const userResult = await this.dynamoClient.send(
-      new GetCommand({
-        TableName: process.env.TABLE_USERS ?? 'Users',
-        Key: { id: userId },
-      }),
-    );
-    const user = userResult.Item;
-    if (!user) {
-      this.logger.warn(`User ${userId} not found for payment ${mpPaymentId}`);
-      await this.markTransactionStatus(orderId, 'CREDIT_FAILED', {
-        requestId,
-        error: `User ${userId} not found`,
-      });
-      return { received: true, credited: false };
-    }
-    const creditsExpiry = this.buildTopUpCreditsExpiryDate(
-      user.creditsExpiry as string | undefined,
-    ).toISOString();
-
-    try {
-      await this.applyCreditsAtomic({
-        paymentId: orderId,
-        userId,
-        credits,
-        creditsExpiry,
-        requestId,
-      });
-
-      this.trace('BILLING_WEBHOOK_CREDIT_APPLIED', {
-        requestId,
-        paymentId: mpPaymentId,
-        orderId,
-        userId,
-        credits,
-      });
-
-      this.logger.log(
-        JSON.stringify({
-          event: 'CREDIT_ADDED_TRANSACT',
-          userId,
-          credits,
-          paymentId: mpPaymentId,
-          orderId,
-        }),
-      );
-
-      this.operationalEventsService?.emit({
-        event: 'PAYMENT_APPROVED_CREDITED',
-        level: 'info',
-        message: `Successfully applied ${credits} credits to user ${userId} for payment ${mpPaymentId}`,
-        userId,
-        requestId,
-      });
-
-      this.monitoringService?.trackPaymentApproved(this.amountToCents(amount));
-    } catch (error: unknown) {
-      this.trace('BILLING_WEBHOOK_CREDIT_FAILED', {
-        requestId,
-        paymentId: mpPaymentId,
-        orderId,
-        reason:
-          error instanceof Error ? error.message : 'unknown_credit_apply_error',
-      });
-      await this.markTransactionStatus(orderId, 'CREDIT_FAILED', {
-        requestId,
-        error:
-          error instanceof Error ? error.message : 'unknown_credit_apply_error',
-      });
-      throw new InternalServerErrorException('Failed to apply billing credits');
-    }
-
-    return { received: true, credited: true };
-  }
-
-  public resolvePackage(packageId: string): BillingPackageConfig {
-    const raw = process.env.BILLING_PACKAGES_JSON;
-    if (!raw) {
-      throw new InternalServerErrorException(
-        'BILLING_PACKAGES_JSON is not configured',
-      );
-    }
-
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(raw);
-    } catch {
-      throw new InternalServerErrorException(
-        'BILLING_PACKAGES_JSON is not a valid JSON object',
-      );
-    }
-
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-      throw new InternalServerErrorException(
-        'BILLING_PACKAGES_JSON must be a JSON object',
-      );
-    }
-
-    const pkg = (parsed as BillingPackagesMap)[packageId];
-    if (!pkg) {
-      throw new BadRequestException('packageId inválido');
-    }
-
-    if (
-      typeof pkg.title !== 'string' ||
-      !Number.isFinite(pkg.price) ||
-      !Number.isInteger(pkg.credits) ||
-      pkg.credits <= 0 ||
-      pkg.price <= 0
-    ) {
-      throw new InternalServerErrorException(
-        `Invalid package config for packageId ${packageId}`,
-      );
-    }
-
-    return pkg;
-  }
-
-  private resolveCreditsAmount(
-    metadata?: PaymentMetadata,
-    additionalInfo?: PaymentAdditionalInfo,
-  ): number | undefined {
-    if (!metadata) {
-      return this.resolveCreditsFromAdditionalInfo(additionalInfo);
-    }
-    if (
-      typeof metadata.credits === 'number' &&
-      Number.isInteger(metadata.credits) &&
-      metadata.credits > 0
-    ) {
-      return metadata.credits;
-    }
-    if (typeof metadata.credits === 'string') {
-      const parsedCredits = Number.parseInt(metadata.credits, 10);
-      if (Number.isInteger(parsedCredits) && parsedCredits > 0) {
-        return parsedCredits;
-      }
-    }
-
-    const packageId =
-      typeof metadata.packageId === 'string'
-        ? metadata.packageId
-        : typeof metadata.package_id === 'string'
-          ? metadata.package_id
-          : undefined;
-    if (!packageId) {
-      return this.resolveCreditsFromAdditionalInfo(additionalInfo);
-    }
-
-    return this.resolvePackage(packageId).credits;
-  }
-
-  private resolveCreditsFromAdditionalInfo(
-    additionalInfo?: PaymentAdditionalInfo,
-  ): number | undefined {
-    const firstItemId = additionalInfo?.items?.[0]?.id;
-    if (typeof firstItemId !== 'string' || firstItemId.length === 0) {
-      return undefined;
-    }
-    return this.resolvePackage(firstItemId).credits;
-  }
+  // Métodos legados de pacotes e créditos removidos
 
   private async tryCreateTransactionRecord(input: {
     paymentId: string;
@@ -1111,66 +910,7 @@ export class BillingService {
     }
   }
 
-  private async applyCreditsAtomic(input: {
-    paymentId: string;
-    userId: string;
-    credits: number;
-    creditsExpiry: string;
-    requestId?: string;
-  }): Promise<void> {
-    const usersTable = process.env.TABLE_USERS ?? 'Users';
-
-    for (let attempt = 1; attempt <= 3; attempt += 1) {
-      try {
-        await this.dynamoClient.send(
-          new TransactWriteCommand({
-            TransactItems: [
-              {
-                Update: {
-                  TableName: usersTable,
-                  Key: { id: input.userId },
-                  ConditionExpression: 'attribute_exists(id)',
-                  UpdateExpression:
-                    'SET credits = if_not_exists(credits, :zero) + :credits, creditsExpiry = :creditsExpiry',
-                  ExpressionAttributeValues: {
-                    ':zero': 0,
-                    ':credits': input.credits,
-                    ':creditsExpiry': input.creditsExpiry,
-                  },
-                },
-              },
-              {
-                Update: {
-                  TableName: this.transactionsTable,
-                  Key: { paymentId: input.paymentId },
-                  UpdateExpression:
-                    'SET #status = :status, updatedAt = :updatedAt, requestId = :requestId',
-                  ExpressionAttributeNames: {
-                    '#status': 'status',
-                  },
-                  ExpressionAttributeValues: {
-                    ':status': 'APPROVED_CREDITED',
-                    ':updatedAt': Date.now(),
-                    ':requestId': input.requestId ?? null,
-                  },
-                },
-              },
-            ],
-          }),
-        );
-        return;
-      } catch (error: unknown) {
-        const isRetryableConflict =
-          typeof error === 'object' &&
-          error !== null &&
-          'name' in error &&
-          (error as { name: string }).name === 'TransactionCanceledException';
-        if (!isRetryableConflict || attempt === 3) {
-          throw error;
-        }
-      }
-    }
-  }
+  // Atomic credits application removed
 
   async getTransactionStatus(paymentId: string): Promise<{ 
     status: string; 
@@ -1338,15 +1078,7 @@ export class BillingService {
   }
 
   private resolvePackageTitleSafe(packageId: string | undefined): string | undefined {
-    if (!packageId) {
-      return undefined;
-    }
-
-    try {
-      return this.resolvePackage(packageId).title;
-    } catch {
-      return undefined;
-    }
+    return undefined;
   }
 
   private trace(event: string, data: Record<string, unknown>): void {
@@ -1473,21 +1205,7 @@ export class BillingService {
     return 'info';
   }
 
-  private buildTopUpCreditsExpiryDate(
-    existingExpiry?: string,
-    baseDate: Date = new Date(),
-  ): Date {
-    const parsedExisting =
-      typeof existingExpiry === 'string' ? new Date(existingExpiry) : undefined;
-    const hasValidExisting =
-      parsedExisting instanceof Date &&
-      !Number.isNaN(parsedExisting.getTime());
-    const startingPoint =
-      hasValidExisting && parsedExisting > baseDate ? parsedExisting : baseDate;
-    const expiry = new Date(startingPoint);
-    expiry.setDate(expiry.getDate() + BillingService.TOP_UP_CREDITS_EXPIRY_DAYS);
-    return expiry;
-  }
+  // buildTopUpCreditsExpiryDate removed
 
   async listTransactionsPaginated(
     limit: number,

@@ -17,16 +17,6 @@ export class AppConfigResponseDto {
   supportMessage: string | null;
 
   @ApiProperty({
-    description: 'Pacotes de cobranca expostos para o frontend.',
-    example: {
-      pack_trial: { title: 'Aplicacao Unica', credits: 1, price: 9.9 },
-      pack_popular: { title: 'Mais Escolhido (3 Curriculos Adaptados)', credits: 3, price: 19.9 },
-      pack_elite: { title: 'Melhor para Candidaturas (5 Curriculos Adaptados)', credits: 5, price: 29.9 },
-    },
-  })
-  billingPackages: Record<string, unknown>;
-
-  @ApiProperty({
     description: 'Preço da geração avulsa do currículo Micro-SaaS.',
     example: 9.90,
   })
