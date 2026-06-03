@@ -104,11 +104,90 @@ async function adminRequest<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+interface AiModelMetrics {
+  successCount: number;
+  errorsCount: number;
+  avgDurationMs: number;
+}
+
+interface AiKeyDiagnostic {
+  keyIndex: number;
+  keyHint: string;
+  listModels: {
+    ok: boolean;
+    statusCode?: number;
+    error?: string;
+  };
+  generateProbe: {
+    ok: boolean;
+    model?: string;
+    category?: string;
+    error?: string;
+  };
+}
+
+interface AiGatewayKey {
+  index: number;
+  hint: string;
+  onCooldown: boolean;
+  cooldownRemainingMs: number;
+}
+
+interface AiGatewayConfig {
+  maxAttemptsTotal: number;
+  maxKeysPerRequest: number;
+  maxLatencyMs: number;
+  forbiddenKeyCooldownMs: number;
+  rateLimitCooldownMs: number;
+}
+
+interface AiGatewayEnvConfig {
+  GEMINI_MODEL_OPTIMIZE: string | null;
+  GEMINI_MODEL_EXTRACT: string | null;
+  AI_MODEL_PRIMARY: string | null;
+  AI_MODEL_MEDIUM: string | null;
+  AI_MODEL_LIGHT: string | null;
+  DEFAULT_EXTRACT_MODEL: string;
+  DEFAULT_OPTIMIZE_MODEL: string;
+}
+
+interface AiGatewayStatus {
+  keys: AiGatewayKey[];
+  totalKeys: number;
+  lastUsedKeyIndex: number;
+  activeModelsOptimize: string[];
+  activeModelsExtract: string[];
+  config: AiGatewayConfig;
+  envConfig: AiGatewayEnvConfig;
+}
+
+interface AiControlResponse {
+  byModel: Record<string, AiModelMetrics>;
+  gatewayStatus: AiGatewayStatus;
+  lastDiagnostics: {
+    status: "ok" | "degraded" | "down";
+    timestamp: string;
+    operation: string;
+    models: string[];
+    summary: {
+      totalKeys: number;
+      keysWithListModelsOk: number;
+      keysWithGenerateProbeOk: number;
+    };
+    keys: AiKeyDiagnostic[];
+  } | null;
+}
+
 export default function AdminDashboardPage() {
   const router = useRouter();
 
   // Active Tab
-  const [activeTab, setActiveTab] = useState<"general" | "transactions" | "candidates" | "logs">("general");
+  const [activeTab, setActiveTab] = useState<"general" | "transactions" | "candidates" | "logs" | "ai">("general");
+
+  // AI Control States
+  const [aiData, setAiData] = useState<AiControlResponse | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiDiagnosticLoading, setAiDiagnosticLoading] = useState(false);
 
   // Core Data
   const [monitoring, setMonitoring] = useState<MonitoringResponse | null>(null);
@@ -260,6 +339,74 @@ export default function AdminDashboardPage() {
     }
   }, [handleUnauthorized, loadDashboard]);
 
+  // AI Keys local state with countdowns
+  const [keysState, setKeysState] = useState<AiGatewayKey[]>([]);
+
+  const loadAiData = useCallback(async () => {
+    setAiLoading(true);
+    setError(null);
+    try {
+      const data = await adminRequest<AiControlResponse>("/admin/monitoring/ai");
+      setAiData(data);
+    } catch (cause) {
+      const status = (cause as Partial<AdminApiError>)?.status;
+      if (status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      setError("Falha ao carregar dados do gateway de IA.");
+    } finally {
+      setAiLoading(false);
+    }
+  }, [handleUnauthorized]);
+
+  const runAiDiagnostics = useCallback(async () => {
+    setAiDiagnosticLoading(true);
+    setError(null);
+    try {
+      const data = await adminRequest<AiControlResponse["lastDiagnostics"]>("/admin/monitoring/ai/diagnostics", {
+        method: "POST"
+      });
+      setAiData((prev) => prev ? { ...prev, lastDiagnostics: data } : null);
+    } catch (cause) {
+      const status = (cause as Partial<AdminApiError>)?.status;
+      if (status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      setError("Falha ao executar diagnóstico de IA.");
+    } finally {
+      setAiDiagnosticLoading(false);
+    }
+  }, [handleUnauthorized]);
+
+  // Sync keys state when AI data changes
+  useEffect(() => {
+    if (aiData?.gatewayStatus?.keys) {
+      setKeysState(aiData.gatewayStatus.keys);
+    }
+  }, [aiData]);
+
+  // Local cooldown timer countdown
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setKeysState((prevKeys) =>
+        prevKeys.map((k) => {
+          if (k.onCooldown && k.cooldownRemainingMs > 0) {
+            const nextRemaining = Math.max(0, k.cooldownRemainingMs - 1000);
+            return {
+              ...k,
+              cooldownRemainingMs: nextRemaining,
+              onCooldown: nextRemaining > 0,
+            };
+          }
+          return k;
+        })
+      );
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
   // Lazy load active tab data
   useEffect(() => {
     if (activeTab === "general") {
@@ -271,8 +418,10 @@ export default function AdminDashboardPage() {
       void adminRequest<CandidateStatsResponse>("/admin/candidates/stats")
         .then((data) => setCandidateStats(data))
         .catch(() => {});
+    } else if (activeTab === "ai") {
+      void loadAiData();
     }
-  }, [activeTab, loadDashboard, loadTransactions, loadCandidates]);
+  }, [activeTab, loadDashboard, loadTransactions, loadCandidates, loadAiData]);
 
   // Filtered transactions
   const filteredTransactions = transactions.filter((tx) => {
@@ -380,8 +529,9 @@ export default function AdminDashboardPage() {
                 if (activeTab === "general") void loadDashboard();
                 else if (activeTab === "transactions") void loadTransactions(null, false);
                 else if (activeTab === "candidates") void loadCandidates(null, false);
+                else if (activeTab === "ai") void loadAiData();
               }} 
-              disabled={loading || loadingMoreTx || loadingMoreCand}
+              disabled={loading || loadingMoreTx || loadingMoreCand || aiLoading || aiDiagnosticLoading}
               className="flex items-center gap-2 font-medium"
             >
               <RefreshCw className={`h-4 w-4 ${loading || loadingMoreTx || loadingMoreCand ? "animate-spin" : ""}`} />
@@ -468,6 +618,17 @@ export default function AdminDashboardPage() {
                 {logs.length}
               </Badge>
             )}
+          </button>
+          <button
+            onClick={() => setActiveTab("ai")}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
+              activeTab === "ai"
+                ? "border-brand text-brand font-bold"
+                : "border-transparent text-text-secondary hover:text-text-primary hover:border-surface-hover"
+            }`}
+          >
+            <Brain className="h-4 w-4" />
+            IA & Modelos
           </button>
         </nav>
 
@@ -1523,6 +1684,406 @@ export default function AdminDashboardPage() {
             </Card>
           )}
 
+          {/* TAB 5: IA */}
+          {activeTab === "ai" && (
+            <div className="space-y-6">
+
+              {aiLoading && !aiData ? (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-pulse">
+                      <div className="h-40 bg-neutral-100 rounded-xl border"></div>
+                      <div className="h-40 bg-neutral-100 rounded-xl border"></div>
+                      <div className="h-40 bg-neutral-100 rounded-xl border"></div>
+                    </div>
+                  ) : aiData ? (
+                    <>
+                      {/* Seção 1: Métricas por Modelo */}
+                      <div>
+                        <h3 className="text-base font-bold text-neutral-800 mb-3 flex items-center gap-2">
+                          <BarChart2 className="h-4 w-4 text-brand" />
+                          Métricas de Performance por Modelo
+                        </h3>
+                        
+                        {Object.keys(aiData.byModel || {}).length === 0 ? (
+                          <Card className="border-neutral-200 shadow-sm p-8 text-center text-neutral-500">
+                            Nenhuma métrica de modelo registrada no banco ainda.
+                          </Card>
+                        ) : (
+                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            {Object.entries(aiData.byModel).map(([modelName, metrics]) => {
+                              const total = metrics.successCount + metrics.errorsCount;
+                              const successRate = total > 0 ? Math.round((metrics.successCount / total) * 100) : 0;
+                              
+                              // Formatar nome amigável do modelo
+                              const displayModelName = modelName.replace(/_/g, '.');
+                              
+                              return (
+                                <Card key={modelName} className="border-neutral-200/80 shadow-sm overflow-hidden hover:shadow-md transition-all">
+                                  <div className="h-1 bg-gradient-to-r from-brand to-accent" />
+                                  <CardHeader className="p-4 pb-2">
+                                    <div className="flex justify-between items-start">
+                                      <CardTitle className="text-sm font-bold text-neutral-900 break-all">{displayModelName}</CardTitle>
+                                      <Badge className={
+                                        successRate >= 90 ? "bg-emerald-50 text-emerald-700 border-emerald-200" :
+                                        successRate >= 50 ? "bg-amber-50 text-amber-700 border-amber-200" :
+                                        "bg-rose-50 text-rose-700 border-rose-200"
+                                      }>
+                                        {successRate}% OK
+                                      </Badge>
+                                    </div>
+                                  </CardHeader>
+                                  <CardContent className="p-4 pt-2 space-y-3">
+                                    <div className="grid grid-cols-2 gap-2 text-xs text-neutral-600">
+                                      <div className="bg-neutral-50 p-2 rounded-lg">
+                                        <span className="text-neutral-400 block text-[10px] uppercase">Gerações OK</span>
+                                        <span className="text-base font-bold text-neutral-800">{metrics.successCount}</span>
+                                      </div>
+                                      <div className="bg-neutral-50 p-2 rounded-lg">
+                                        <span className="text-neutral-400 block text-[10px] uppercase">Erros</span>
+                                        <span className="text-base font-bold text-rose-600">{metrics.errorsCount}</span>
+                                      </div>
+                                    </div>
+                                    
+                                    <div className="space-y-1">
+                                      <div className="flex justify-between text-xs text-neutral-500">
+                                        <span>Latência Média</span>
+                                        <span className="font-bold text-neutral-700">{metrics.avgDurationMs ? `${(metrics.avgDurationMs / 1000).toFixed(2)}s` : "0s"}</span>
+                                      </div>
+                                      {/* Custom performance bar */}
+                                      <div className="h-2 bg-neutral-100 rounded-full overflow-hidden">
+                                        <div 
+                                          className="h-full bg-gradient-to-r from-brand to-accent transition-all duration-500" 
+                                          style={{ width: `${Math.min(100, (metrics.avgDurationMs / 5000) * 100)}%` }}
+                                        />
+                                      </div>
+                                    </div>
+                                  </CardContent>
+                                </Card>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Seção 2: Cadeia de Fallback e Configurações */}
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        {/* Cadeia de Fallback */}
+                        <Card className="border-neutral-200 shadow-sm">
+                          <CardHeader>
+                            <CardTitle className="text-base font-bold flex items-center gap-2">
+                              <SlidersHorizontal className="h-4 w-4 text-brand" />
+                              Hierarquia e Cadeia de Fallback
+                            </CardTitle>
+                            <CardDescription>
+                              A rotação tenta os modelos da esquerda para a direita se houver falhas ou limites atingidos.
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent className="space-y-6">
+                            {/* Optimize Chain */}
+                            <div className="space-y-2">
+                              <span className="text-xs font-bold text-neutral-500 uppercase block">Operação: Otimização de Currículo</span>
+                              <div className="flex flex-wrap items-center gap-2 p-3 bg-neutral-50 rounded-xl border border-neutral-100">
+                                {aiData.gatewayStatus.activeModelsOptimize.map((model, idx) => (
+                                  <div key={model} className="flex items-center gap-2">
+                                    <div className="px-2.5 py-1 bg-white border border-neutral-200 rounded-lg text-xs font-semibold shadow-sm text-neutral-700">
+                                      {model}
+                                      {idx === 0 && <span className="text-[9px] ml-1.5 text-brand bg-brand/10 px-1 py-0.5 rounded border border-brand/20 font-bold">Principal</span>}
+                                    </div>
+                                    {idx < aiData.gatewayStatus.activeModelsOptimize.length - 1 && (
+                                      <span className="text-neutral-400 font-bold text-xs">→</span>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Extract Chain */}
+                            <div className="space-y-2">
+                              <span className="text-xs font-bold text-neutral-500 uppercase block">Operação: Extração de Dados</span>
+                              <div className="flex flex-wrap items-center gap-2 p-3 bg-neutral-50 rounded-xl border border-neutral-100">
+                                {aiData.gatewayStatus.activeModelsExtract.map((model, idx) => (
+                                  <div key={model} className="flex items-center gap-2">
+                                    <div className="px-2.5 py-1 bg-white border border-neutral-200 rounded-lg text-xs font-semibold shadow-sm text-neutral-700">
+                                      {model}
+                                      {idx === 0 && <span className="text-[9px] ml-1.5 text-accent bg-accent/10 px-1 py-0.5 rounded border border-accent/20 font-bold">Principal</span>}
+                                    </div>
+                                    {idx < aiData.gatewayStatus.activeModelsExtract.length - 1 && (
+                                      <span className="text-neutral-400 font-bold text-xs">→</span>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Variáveis de ambiente configuradas */}
+                            <div className="space-y-3 pt-2 border-t">
+                              <span className="text-xs font-bold text-neutral-500 uppercase block">Configurações de Variáveis de Ambiente (.env)</span>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                                <div className="flex justify-between p-2 bg-neutral-50 rounded border border-neutral-100">
+                                  <span className="text-neutral-400 font-mono">GEMINI_MODEL_OPTIMIZE</span>
+                                  <span className="font-semibold text-neutral-700">{aiData.gatewayStatus.envConfig.GEMINI_MODEL_OPTIMIZE || <span className="text-neutral-400 italic">não definida</span>}</span>
+                                </div>
+                                <div className="flex justify-between p-2 bg-neutral-50 rounded border border-neutral-100">
+                                  <span className="text-neutral-400 font-mono">GEMINI_MODEL_EXTRACT</span>
+                                  <span className="font-semibold text-neutral-700">{aiData.gatewayStatus.envConfig.GEMINI_MODEL_EXTRACT || <span className="text-neutral-400 italic">não definida</span>}</span>
+                                </div>
+                                <div className="flex justify-between p-2 bg-neutral-50 rounded border border-neutral-100">
+                                  <span className="text-neutral-400 font-mono">AI_MODEL_PRIMARY</span>
+                                  <span className="font-semibold text-neutral-700">{aiData.gatewayStatus.envConfig.AI_MODEL_PRIMARY || <span className="text-neutral-400 italic">não definida</span>}</span>
+                                </div>
+                                <div className="flex justify-between p-2 bg-neutral-50 rounded border border-neutral-100">
+                                  <span className="text-neutral-400 font-mono">AI_MODEL_MEDIUM</span>
+                                  <span className="font-semibold text-neutral-700">{aiData.gatewayStatus.envConfig.AI_MODEL_MEDIUM || <span className="text-neutral-400 italic">não definida</span>}</span>
+                                </div>
+                                <div className="flex justify-between p-2 bg-neutral-50 rounded border border-neutral-100">
+                                  <span className="text-neutral-400 font-mono">AI_MODEL_LIGHT</span>
+                                  <span className="font-semibold text-neutral-700">{aiData.gatewayStatus.envConfig.AI_MODEL_LIGHT || <span className="text-neutral-400 italic">não definida</span>}</span>
+                                </div>
+                                <div className="flex justify-between p-2 bg-neutral-50 rounded border border-neutral-100">
+                                  <span className="text-neutral-400 font-mono">Fallback de Produção</span>
+                                  <span className="font-semibold text-neutral-700">{aiData.gatewayStatus.envConfig.DEFAULT_OPTIMIZE_MODEL}</span>
+                                </div>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+
+                        {/* Configurações do Gateway */}
+                        <Card className="border-neutral-200 shadow-sm">
+                          <CardHeader>
+                            <CardTitle className="text-base font-bold flex items-center gap-2">
+                              <Zap className="h-4 w-4 text-brand" />
+                              Configurações Ativas do Gateway
+                            </CardTitle>
+                            <CardDescription>
+                              Parâmetros de cooldown, tentativas e limites impostos pelo gateway de IA.
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent className="space-y-4">
+                            <div className="grid grid-cols-2 gap-4">
+                              <div className="bg-neutral-50 p-3 rounded-xl border border-neutral-100">
+                                <span className="text-neutral-400 text-xs block">Tentativas Máximas (Total)</span>
+                                <span className="text-lg font-bold text-neutral-800">{aiData.gatewayStatus.config.maxAttemptsTotal}</span>
+                              </div>
+                              <div className="bg-neutral-50 p-3 rounded-xl border border-neutral-100">
+                                <span className="text-neutral-400 text-xs block">Chaves por Request</span>
+                                <span className="text-lg font-bold text-neutral-800">{aiData.gatewayStatus.config.maxKeysPerRequest}</span>
+                              </div>
+                              <div className="bg-neutral-50 p-3 rounded-xl border border-neutral-100">
+                                <span className="text-neutral-400 text-xs block">Timeout de Latência Máxima</span>
+                                <span className="text-lg font-bold text-neutral-800">{(aiData.gatewayStatus.config.maxLatencyMs / 1000).toFixed(1)}s</span>
+                              </div>
+                              <div className="bg-neutral-50 p-3 rounded-xl border border-neutral-100">
+                                <span className="text-neutral-400 text-xs block">Cooldown por Rate Limit (429)</span>
+                                <span className="text-lg font-bold text-neutral-800">{(aiData.gatewayStatus.config.rateLimitCooldownMs / 1000).toFixed(0)}s</span>
+                              </div>
+                              <div className="bg-neutral-50 p-3 rounded-xl border border-neutral-100 col-span-2">
+                                <span className="text-neutral-400 text-xs block">Cooldown para Chave Banida (403 Forbidden)</span>
+                                <span className="text-lg font-bold text-neutral-800">{(aiData.gatewayStatus.config.forbiddenKeyCooldownMs / 60000).toFixed(0)} minutos</span>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </div>
+
+                      {/* Seção 3: Rotação de Chaves de API */}
+                      <Card className="border-neutral-200 shadow-sm">
+                        <CardHeader>
+                          <CardTitle className="text-base font-bold flex items-center gap-2">
+                            <Network className="h-4 w-4 text-brand" />
+                            Chaves de API Gemini Cadastradas ({aiData.gatewayStatus.totalKeys})
+                          </CardTitle>
+                          <CardDescription>
+                            Status de rotação em tempo real das secrets carregadas na env GEMINI_API_KEYS.
+                          </CardDescription>
+                        </CardHeader>
+                        <CardContent className="px-0">
+                          {keysState.length === 0 ? (
+                            <div className="p-6 text-center text-neutral-500">
+                              Nenhuma chave cadastrada! Certifique-se de configurar GEMINI_API_KEYS.
+                            </div>
+                          ) : (
+                            <div className="overflow-x-auto">
+                              <table className="w-full text-left border-collapse text-xs text-neutral-600">
+                                <thead>
+                                  <tr className="bg-neutral-50 border-y border-neutral-200 text-neutral-500 font-semibold">
+                                    <th className="py-3 px-6 text-center w-16">Índice</th>
+                                    <th className="py-3 px-6">Identificador (Hint)</th>
+                                    <th className="py-3 px-6 text-center">Status</th>
+                                    <th className="py-3 px-6">Cooldown Restante</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {keysState.map((k) => (
+                                    <tr key={k.index} className="border-b border-neutral-100 hover:bg-neutral-50/50 transition-all">
+                                      <td className="py-3 px-6 text-center font-bold text-neutral-800 bg-neutral-50/50">
+                                        {k.index}
+                                      </td>
+                                      <td className="py-3 px-6 font-mono text-sm">
+                                        {k.hint}
+                                      </td>
+                                      <td className="py-3 px-6 text-center">
+                                        {k.onCooldown ? (
+                                          <Badge className="bg-rose-50 text-rose-700 border-rose-200">
+                                            Em Cooldown
+                                          </Badge>
+                                        ) : (
+                                          <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200">
+                                            Ativa / Disponível
+                                          </Badge>
+                                        )}
+                                      </td>
+                                      <td className="py-3 px-6 font-semibold">
+                                        {k.onCooldown ? (
+                                          <span className="text-rose-600 flex items-center gap-1">
+                                            <Timer className="h-3.5 w-3.5 animate-pulse" />
+                                            {(k.cooldownRemainingMs / 1000).toFixed(0)}s
+                                          </span>
+                                        ) : (
+                                          <span className="text-neutral-400 italic">Disponível</span>
+                                        )}
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+
+                      {/* Seção 4: Diagnóstico on-demand */}
+                      <Card className="border-neutral-200 shadow-sm overflow-hidden">
+                        <CardHeader className="bg-neutral-50 border-b border-neutral-200/50">
+                          <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+                            <div>
+                              <CardTitle className="text-base font-bold flex items-center gap-2 text-neutral-800">
+                                <ShieldCheck className="h-5 w-5 text-emerald-500" />
+                                Diagnóstico de Conectividade & Acesso
+                              </CardTitle>
+                              <CardDescription>
+                                Testa a autenticidade e validade das chaves e capacidade de geração de conteúdo em tempo real.
+                              </CardDescription>
+                            </div>
+                            <Button
+                              onClick={runAiDiagnostics}
+                              disabled={aiDiagnosticLoading}
+                              className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 flex items-center gap-1.5 shadow-sm border border-emerald-700"
+                            >
+                              <Activity className={`h-3.5 w-3.5 ${aiDiagnosticLoading ? "animate-spin" : ""}`} />
+                              {aiDiagnosticLoading ? "Executando Testes..." : "Executar Diagnóstico"}
+                            </Button>
+                          </div>
+                        </CardHeader>
+                        <CardContent className="p-0">
+                          {aiDiagnosticLoading && (
+                            <div className="p-12 text-center text-neutral-500 space-y-3">
+                              <div className="flex justify-center">
+                                <div className="h-10 w-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+                              </div>
+                              <p className="font-semibold text-neutral-700">Testando cada chave contra a API Gemini...</p>
+                              <p className="text-xs text-neutral-400">Esta operação realiza requisições ativas e pode demorar até 15 segundos.</p>
+                            </div>
+                          )}
+
+                          {!aiDiagnosticLoading && !aiData.lastDiagnostics && (
+                            <div className="p-8 text-center text-neutral-400 italic">
+                              Nenhum diagnóstico executado nesta sessão. Clique no botão acima para iniciar os testes.
+                            </div>
+                          )}
+
+                          {!aiDiagnosticLoading && aiData.lastDiagnostics && (
+                            <div className="space-y-4 p-6">
+                              {/* Diagnostic Summary Header */}
+                              <div className="flex flex-wrap items-center gap-4 p-4 rounded-xl border border-neutral-200/60 bg-neutral-50/50">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs font-bold text-neutral-500 uppercase">Status Global:</span>
+                                  <Badge className={
+                                    aiData.lastDiagnostics.status === "ok" ? "bg-emerald-50 text-emerald-700 border-emerald-200" :
+                                    aiData.lastDiagnostics.status === "degraded" ? "bg-amber-50 text-amber-700 border-amber-200" :
+                                    "bg-rose-50 text-rose-700 border-rose-200"
+                                  }>
+                                    {aiData.lastDiagnostics.status.toUpperCase()}
+                                  </Badge>
+                                </div>
+                                <div className="text-neutral-400 text-xs hidden sm:inline">|</div>
+                                <div className="text-xs text-neutral-600">
+                                  Chaves com listModels: <span className="font-bold text-neutral-800">{aiData.lastDiagnostics.summary.keysWithListModelsOk}/{aiData.lastDiagnostics.summary.totalKeys}</span>
+                                </div>
+                                <div className="text-neutral-400 text-xs hidden sm:inline">|</div>
+                                <div className="text-xs text-neutral-600">
+                                  Chaves com geração: <span className="font-bold text-neutral-800">{aiData.lastDiagnostics.summary.keysWithGenerateProbeOk}/{aiData.lastDiagnostics.summary.totalKeys}</span>
+                                </div>
+                                <div className="text-neutral-400 text-xs hidden sm:inline">|</div>
+                                <div className="text-xs text-neutral-400 ml-auto">
+                                  Último teste: {new Date(aiData.lastDiagnostics.timestamp).toLocaleString("pt-BR")}
+                                </div>
+                              </div>
+
+                              {/* Diagnostics Table */}
+                              <div className="overflow-x-auto border border-neutral-100 rounded-xl">
+                                <table className="w-full text-left border-collapse text-xs text-neutral-600">
+                                  <thead>
+                                    <tr className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-semibold">
+                                      <th className="py-3 px-6 text-center w-16">Chave</th>
+                                      <th className="py-3 px-6">Hint</th>
+                                      <th className="py-3 px-6 text-center">Teste listModels</th>
+                                      <th className="py-3 px-6 text-center">Teste generateProbe</th>
+                                      <th className="py-3 px-6">Detalhe de Erro / Informações</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {aiData.lastDiagnostics.keys.map((keyDiag) => (
+                                      <tr key={keyDiag.keyIndex} className="border-b border-neutral-100 hover:bg-neutral-50/50 transition-all align-top">
+                                        <td className="py-3.5 px-6 text-center font-bold text-neutral-800 bg-neutral-50/10">
+                                          {keyDiag.keyIndex}
+                                        </td>
+                                        <td className="py-3.5 px-6 font-mono font-medium">
+                                          {keyDiag.keyHint}
+                                        </td>
+                                        <td className="py-3.5 px-6 text-center">
+                                          {keyDiag.listModels.ok ? (
+                                            <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200">
+                                              OK (200)
+                                            </Badge>
+                                          ) : (
+                                            <Badge className="bg-rose-50 text-rose-700 border-rose-200">
+                                              FALHOU {keyDiag.listModels.statusCode ? `(${keyDiag.listModels.statusCode})` : ""}
+                                            </Badge>
+                                          )}
+                                        </td>
+                                        <td className="py-3.5 px-6 text-center">
+                                          {keyDiag.generateProbe.ok ? (
+                                            <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200">
+                                              OK ({keyDiag.generateProbe.model})
+                                            </Badge>
+                                          ) : (
+                                            <Badge className="bg-rose-50 text-rose-700 border-rose-200">
+                                              FALHOU ({keyDiag.generateProbe.category})
+                                            </Badge>
+                                          )}
+                                        </td>
+                                        <td className="py-3.5 px-6 font-mono text-[10px] text-neutral-500 break-words max-w-xs leading-normal">
+                                          {keyDiag.listModels.error || keyDiag.generateProbe.error || (
+                                            <span className="text-emerald-600 font-sans italic font-normal">Chave totalmente operacional.</span>
+                                          )}
+                                        </td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </>
+                  ) : (
+                    <div className="p-8 text-center text-neutral-500 border border-dashed rounded-xl bg-neutral-50">
+                      Falha ao carregar as informações do painel de IA. Tente novamente mais tarde.
+                    </div>
+                  )}
+                </div>
+              )}
         </section>
       </div>
     </main>

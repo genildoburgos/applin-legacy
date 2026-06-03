@@ -9,12 +9,19 @@ jest.mock('@google/generative-ai');
 describe('AiGatewayService', () => {
   let service: AiGatewayService;
   let mockGoogleAI: jest.Mocked<GoogleGenerativeAI>;
-  let monitoringServiceMock: { trackAiGeneration: jest.Mock; trackAiError: jest.Mock };
+  let monitoringServiceMock: {
+    trackAiGeneration: jest.Mock;
+    trackAiError: jest.Mock;
+    trackAiGenerationByModel: jest.Mock;
+    trackAiErrorByModel: jest.Mock;
+  };
 
   beforeEach(async () => {
     monitoringServiceMock = {
       trackAiGeneration: jest.fn(),
       trackAiError: jest.fn(),
+      trackAiGenerationByModel: jest.fn(),
+      trackAiErrorByModel: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -279,7 +286,9 @@ describe('AiGatewayService', () => {
 
     await service.generateJsonFromPrompt('sys', 'user', { operation: 'optimize' });
     expect(monitoringServiceMock.trackAiGeneration).toHaveBeenCalled();
+    expect(monitoringServiceMock.trackAiGenerationByModel).toHaveBeenCalled();
     expect(monitoringServiceMock.trackAiError).not.toHaveBeenCalled();
+    expect(monitoringServiceMock.trackAiErrorByModel).not.toHaveBeenCalled();
   });
 
   it('should call trackAiError and trackAiGeneration when retrying then succeeding', async () => {
@@ -295,6 +304,8 @@ describe('AiGatewayService', () => {
 
     await service.generateJsonFromPrompt('sys', 'user', { operation: 'optimize' });
     expect(monitoringServiceMock.trackAiError).toHaveBeenCalledTimes(1);
+    expect(monitoringServiceMock.trackAiErrorByModel).toHaveBeenCalledTimes(1);
     expect(monitoringServiceMock.trackAiGeneration).toHaveBeenCalledTimes(1);
+    expect(monitoringServiceMock.trackAiGenerationByModel).toHaveBeenCalledTimes(1);
   });
 });

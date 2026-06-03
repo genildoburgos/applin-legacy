@@ -88,6 +88,10 @@ export interface MonitoringSnapshot {
     successCount: number;
     errorsCount: number;
     avgDurationMs: number;
+    byModel: Record<
+      string,
+      { successCount: number; errorsCount: number; avgDurationMs: number }
+    >;
   };
 }
 
@@ -298,10 +302,27 @@ export class MonitoringService {
   }
 
   /**
+   * Registra uma chamada de IA bem-sucedida por modelo.
+   */
+  trackAiGenerationByModel(modelName: string, durationMs: number): void {
+    const safeModelName = modelName.replace(/[^a-zA-Z0-9-_]/g, '_');
+    void this.incrementMetric(`ai_model_${safeModelName}_success`, 1);
+    void this.incrementMetric(`ai_model_${safeModelName}_time_sum`, durationMs);
+  }
+
+  /**
    * Registra uma falha de chamada de IA.
    */
   trackAiError(): void {
     void this.incrementMetric('ai_errors_count', 1);
+  }
+
+  /**
+   * Registra uma falha de chamada de IA por modelo.
+   */
+  trackAiErrorByModel(modelName: string): void {
+    const safeModelName = modelName.replace(/[^a-zA-Z0-9-_]/g, '_');
+    void this.incrementMetric(`ai_model_${safeModelName}_errors`, 1);
   }
 
   /**
@@ -419,6 +440,38 @@ export class MonitoringService {
                   100,
               ) / 100
             : 0,
+        byModel: (() => {
+          const aiModelKeys = extractPrefixKeys('ai_model_');
+          const aiByModel: Record<string, { successCount: number; errorsCount: number; avgDurationMs: number }> = {};
+          
+          for (const key of Object.keys(aiModelKeys)) {
+            let safeModelName = '';
+            if (key.endsWith('_success')) {
+              safeModelName = key.slice(0, -8);
+            } else if (key.endsWith('_time_sum')) {
+              safeModelName = key.slice(0, -9);
+            } else if (key.endsWith('_errors')) {
+              safeModelName = key.slice(0, -7);
+            }
+            
+            if (!safeModelName) continue;
+            
+            if (!aiByModel[safeModelName]) {
+              aiByModel[safeModelName] = { successCount: 0, errorsCount: 0, avgDurationMs: 0 };
+            }
+          }
+          
+          for (const [safeModelName, metrics] of Object.entries(aiByModel)) {
+            const success = aiModelKeys[`${safeModelName}_success`] ?? 0;
+            const timeSum = aiModelKeys[`${safeModelName}_time_sum`] ?? 0;
+            const errors = aiModelKeys[`${safeModelName}_errors`] ?? 0;
+            metrics.successCount = success;
+            metrics.errorsCount = errors;
+            metrics.avgDurationMs = success > 0 ? Math.round((timeSum / success) * 100) / 100 : 0;
+          }
+          
+          return aiByModel;
+        })(),
       },
     };
   }

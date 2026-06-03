@@ -151,6 +151,18 @@ describe('MonitoringService', () => {
       service.trackAiError();
       expect(dynamoClientMock.send).toHaveBeenCalledTimes(1);
     });
+
+    it('should call incrementMetric when AI generation by model is tracked', () => {
+      dynamoClientMock.send.mockResolvedValue({ });
+      service.trackAiGenerationByModel('gemini-2.5-flash', 1200);
+      expect(dynamoClientMock.send).toHaveBeenCalledTimes(2);
+    });
+
+    it('should call incrementMetric when AI error by model is tracked', () => {
+      dynamoClientMock.send.mockResolvedValue({ });
+      service.trackAiErrorByModel('gemini-2.5-flash');
+      expect(dynamoClientMock.send).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('getSnapshot', () => {
@@ -171,6 +183,9 @@ describe('MonitoringService', () => {
           ai_generation_success_count: 5,
           ai_generation_time_sum: 10000,
           ai_errors_count: 3,
+          ai_model_gemini_2_5_flash_success: 5,
+          ai_model_gemini_2_5_flash_time_sum: 10000,
+          ai_model_gemini_2_5_flash_errors: 3,
         },
       });
 
@@ -201,6 +216,13 @@ describe('MonitoringService', () => {
         successCount: 5,
         errorsCount: 3,
         avgDurationMs: 2000,
+        byModel: {
+          gemini_2_5_flash: {
+            successCount: 5,
+            errorsCount: 3,
+            avgDurationMs: 2000,
+          },
+        },
       });
     });
   });
