@@ -16,6 +16,7 @@ interface RequestMetricsData {
   responseTimes: number[];
   requestsPerMinute: number[];
   minuteTimestamps: number[];
+  recentRequests: Array<{ path: string; timestamp: number; durationMs: number; statusCode: number }>;
 }
 
 interface EmailMetricsData {
@@ -70,6 +71,7 @@ export interface MonitoringSnapshot {
     topEndpoints: Array<{ path: string; count: number }>;
     requestsPerMinute: number[];
     minuteTimestamps: number[];
+    recentRequests: Array<{ path: string; timestamp: number; durationMs: number; statusCode: number }>;
   };
   emails: {
     sent: Record<string, number>;
@@ -140,6 +142,7 @@ export class MonitoringService {
     responseTimes: [],
     requestsPerMinute: [],
     minuteTimestamps: [],
+    recentRequests: [],
   };
 
   private readonly emailMetrics: EmailMetricsData = {
@@ -244,6 +247,16 @@ export class MonitoringService {
       this.currentMinuteStart = nowMinute;
     }
     this.currentMinuteCount++;
+
+    this.metrics.recentRequests.unshift({
+      path: simplePath,
+      timestamp: Date.now(),
+      durationMs,
+      statusCode,
+    });
+    if (this.metrics.recentRequests.length > 100) {
+      this.metrics.recentRequests.pop();
+    }
   }
 
   /**
@@ -555,6 +568,7 @@ export class MonitoringService {
         topEndpoints,
         requestsPerMinute: [...this.metrics.requestsPerMinute],
         minuteTimestamps: [...this.metrics.minuteTimestamps],
+        recentRequests: [...this.metrics.recentRequests],
       },
       emails: {
         sent: emailsSent,

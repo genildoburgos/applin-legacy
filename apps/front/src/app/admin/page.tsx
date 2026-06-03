@@ -2858,6 +2858,61 @@ export default function AdminDashboardPage() {
                       )}
                     </CardContent>
                   </Card>
+
+                  {/* Row 5: Recent Requests */}
+                  <Card className="shadow-sm border-neutral-200/80 bg-white">
+                    <CardHeader className="pb-4">
+                      <div className="flex items-center gap-2">
+                        <Activity className="h-5 w-5 text-neutral-500" />
+                        <CardTitle className="text-lg">Histórico de Rotas Acessadas</CardTitle>
+                      </div>
+                      <CardDescription>Últimas 100 requisições processadas pela API.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="p-0">
+                      {monitoring?.requests?.recentRequests && monitoring.requests.recentRequests.length > 0 ? (
+                        <div className="overflow-x-auto max-h-[400px] overflow-y-auto">
+                          <table className="w-full text-left border-collapse text-sm">
+                            <thead className="sticky top-0 bg-neutral-50 border-b border-neutral-100 shadow-sm z-10">
+                              <tr className="text-xs font-bold text-neutral-400 uppercase tracking-wider">
+                                <th className="py-3 px-6">Horário</th>
+                                <th className="py-3 px-6">Rota</th>
+                                <th className="py-3 px-6 text-center">Status</th>
+                                <th className="py-3 px-6 text-right">Duração</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-neutral-100 font-medium text-neutral-700">
+                              {monitoring.requests.recentRequests.map((req, idx) => (
+                                <tr key={`${req.timestamp}-${idx}`} className="hover:bg-neutral-50/40 transition-colors">
+                                  <td className="py-3 px-6 text-neutral-500 text-xs w-32 whitespace-nowrap">
+                                    {new Date(req.timestamp).toLocaleTimeString("pt-BR", { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                                  </td>
+                                  <td className="py-3 px-6 font-mono text-xs text-neutral-900 truncate max-w-md" title={req.path}>
+                                    {req.path}
+                                  </td>
+                                  <td className="py-3 px-6 text-center">
+                                    <Badge className={`text-[10px] uppercase font-bold border ${
+                                      req.statusCode >= 500 ? "bg-rose-50 text-rose-700 border-rose-200" :
+                                      req.statusCode >= 400 ? "bg-amber-50 text-amber-700 border-amber-200" :
+                                      "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                    }`}>
+                                      {req.statusCode}
+                                    </Badge>
+                                  </td>
+                                  <td className="py-3 px-6 text-right font-mono text-xs w-24">
+                                    {req.durationMs}ms
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      ) : (
+                        <div className="p-8 text-center text-neutral-400 italic">
+                          Nenhuma requisição recente registrada.
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
                 </div>
               )}
 

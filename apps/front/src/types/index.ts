@@ -321,6 +321,7 @@ export interface MonitoringRequests {
   topEndpoints: MonitoringEndpoint[];
   requestsPerMinute: number[];
   minuteTimestamps: number[];
+  recentRequests: Array<{ path: string; timestamp: number; durationMs: number; statusCode: number }>;
 }
 
 export interface EmailMetrics {
