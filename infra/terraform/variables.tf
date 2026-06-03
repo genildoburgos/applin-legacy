@@ -75,4 +75,11 @@ variable "table_global_metrics" {
   default     = "applin-global-metrics-dev"
 }
 
+variable "table_email_campaigns" {
+  description = "Nome da tabela de campanhas de e-mail de recuperacao"
+  type        = string
+  default     = "applin-email-campaigns-dev"
+}
+
+
 
