@@ -29,7 +29,9 @@ import {
   Zap,
   Timer,
   BarChart2,
-  Brain
+  Brain,
+  Filter,
+  Bell
 } from "lucide-react";
 
 interface AdminApiError extends Error {
@@ -182,7 +184,7 @@ export default function AdminDashboardPage() {
   const router = useRouter();
 
   // Active Tab
-  const [activeTab, setActiveTab] = useState<"general" | "transactions" | "candidates" | "logs" | "ai" | "vps" | "requests">("general");
+  const [activeTab, setActiveTab] = useState<"general" | "transactions" | "funnel" | "candidates" | "logs" | "ai" | "vps" | "requests" | "notifications">("general");
 
   // AI Control States
   const [aiData, setAiData] = useState<AiControlResponse | null>(null);
@@ -409,7 +411,7 @@ export default function AdminDashboardPage() {
 
   // Lazy load active tab data
   useEffect(() => {
-    if (activeTab === "general" || activeTab === "vps" || activeTab === "requests" || activeTab === "logs") {
+    if (activeTab === "general" || activeTab === "vps" || activeTab === "requests" || activeTab === "logs" || activeTab === "funnel" || activeTab === "notifications") {
       void loadDashboard();
     } else if (activeTab === "transactions") {
       void loadTransactions(null, false);
@@ -526,7 +528,7 @@ export default function AdminDashboardPage() {
             <Button 
               variant="outline" 
               onClick={() => {
-                if (activeTab === "general" || activeTab === "vps" || activeTab === "requests" || activeTab === "logs") void loadDashboard();
+                if (activeTab === "general" || activeTab === "vps" || activeTab === "requests" || activeTab === "logs" || activeTab === "funnel" || activeTab === "notifications") void loadDashboard();
                 else if (activeTab === "transactions") void loadTransactions(null, false);
                 else if (activeTab === "candidates") void loadCandidates(null, false);
                 else if (activeTab === "ai") void loadAiData();
@@ -559,7 +561,7 @@ export default function AdminDashboardPage() {
         ) : null}
 
         {/* Tab Selection */}
-        <nav className="flex border-b border-border gap-1 overflow-x-auto pb-px">
+        <nav className="flex border-b border-border gap-1 overflow-x-auto scrollbar-subtle pb-px">
           <button
             onClick={() => setActiveTab("general")}
             className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
@@ -586,6 +588,17 @@ export default function AdminDashboardPage() {
                 {transactions.length}
               </Badge>
             )}
+          </button>
+          <button
+            onClick={() => setActiveTab("funnel")}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
+              activeTab === "funnel"
+                ? "border-brand text-brand font-bold"
+                : "border-transparent text-text-secondary hover:text-text-primary hover:border-surface-hover"
+            }`}
+          >
+            <Filter className="h-4 w-4" />
+            Funil de Conversão
           </button>
           <button
             onClick={() => setActiveTab("candidates")}
@@ -651,6 +664,17 @@ export default function AdminDashboardPage() {
           >
             <BarChart2 className="h-4 w-4" />
             Requisições
+          </button>
+          <button
+            onClick={() => setActiveTab("notifications")}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all ${
+              activeTab === "notifications"
+                ? "border-brand text-brand font-bold"
+                : "border-transparent text-text-secondary hover:text-text-primary hover:border-surface-hover"
+            }`}
+          >
+            <Bell className="h-4 w-4" />
+            Canais de Alerta
           </button>
         </nav>
 
@@ -982,200 +1006,6 @@ export default function AdminDashboardPage() {
                   )}
                 </CardContent>
               </Card>
-
-              {/* Funil de Conversão Card */}
-              <Card className="lg:col-span-2 shadow-sm border-neutral-200/80">
-                <CardHeader className="pb-4">
-                  <div className="flex items-center gap-2">
-                    <BarChart2 className="h-5 w-5 text-neutral-500" />
-                    <CardTitle className="text-lg">Funil de Conversão (Micro SaaS)</CardTitle>
-                  </div>
-                  <CardDescription>Taxa de avanço operacional dos candidatos até o pagamento aprovado. Dados de currículos reiniciam com o servidor.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {(() => {
-                    const step1 = candidateStats?.totalCandidates ?? 0;
-                    const step2 = monitoring?.resumes?.totalGenerated ?? 0;
-                    // Use billing metrics from monitoring when available (in-memory, same window as resumes)
-                    const step3 = monitoring?.billing?.checkoutsCreated ?? transactions.length;
-                    const step4 = monitoring?.billing?.paymentsApproved ?? transactions.filter((tx) => tx.status === "APPROVED_CREDITED").length;
-
-                    const p2 = step1 > 0 ? ((step2 / step1) * 100).toFixed(0) : "0";
-                    const p3 = step2 > 0 ? ((step3 / step2) * 100).toFixed(0) : "0";
-                    const p4 = step3 > 0 ? ((step4 / step3) * 100).toFixed(0) : "0";
-                    const conversionRate = step1 > 0 ? ((step4 / step1) * 100).toFixed(1) : "0.0";
-
-                    return (
-                      <div className="space-y-6">
-                        {/* Funnel visualization */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                          {/* Step 1: Candidates */}
-                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
-                            <div>
-                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">1. Visitantes (Emails)</span>
-                              <strong className="text-2xl text-neutral-900 mt-2 block">{step1}</strong>
-                            </div>
-                            <span className="text-[10px] text-neutral-500 block mt-2">Novos Perfis</span>
-                          </div>
-
-                          {/* Step 2: Resumes */}
-                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
-                            <div>
-                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">2. Currículos Otimizados</span>
-                              <strong className="text-2xl text-neutral-900 mt-2 block">{step2}</strong>
-                            </div>
-                            <div className="mt-2 flex items-center justify-center gap-1">
-                              <span className="text-[11px] font-semibold text-neutral-600 bg-neutral-200/50 rounded-full px-2 py-0.5">{p2}% avanço</span>
-                            </div>
-                          </div>
-
-                          {/* Step 3: Checkouts */}
-                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
-                            <div>
-                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">3. Checkout Iniciado</span>
-                              <strong className="text-2xl text-neutral-900 mt-2 block">{step3}</strong>
-                            </div>
-                            <div className="mt-2 flex items-center justify-center gap-1">
-                              <span className="text-[11px] font-semibold text-neutral-600 bg-neutral-200/50 rounded-full px-2 py-0.5">{p3}% avanço</span>
-                            </div>
-                          </div>
-
-                          {/* Step 4: Approved */}
-                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
-                            <div>
-                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">4. Vendas Aprovadas</span>
-                              <strong className="text-2xl text-emerald-600 mt-2 block">{step4}</strong>
-                            </div>
-                            <div className="mt-2 flex items-center justify-center gap-1">
-                              <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-100 rounded-full px-2 py-0.5">{p4}% conversão</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Conversion message */}
-                        <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                          <div className="space-y-1">
-                            <span className="text-xs text-neutral-500 block">Taxa de Conversão Global (Perfis ➔ Vendas)</span>
-                            <span className="text-xs sm:text-sm text-neutral-800 font-semibold">
-                              De cada 100 e-mails que iniciam, <strong className="text-emerald-700 font-bold">{conversionRate}%</strong> realizam o pagamento.
-                            </span>
-                          </div>
-                          <div className="text-right shrink-0">
-                            <span className="text-xs text-neutral-400 block uppercase font-bold">Conversão Real</span>
-                            <strong className="text-2xl text-emerald-700 block">{conversionRate}%</strong>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })()}
-                </CardContent>
-              </Card>
-
-              {/* Telegram card */}
-              <Card className="shadow-sm border-neutral-200/80">
-                <CardHeader className="pb-4">
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="h-5 w-5 text-neutral-500" />
-                    <CardTitle className="text-lg">Notificações Telegram</CardTitle>
-                  </div>
-                  <CardDescription>Status e disparo de testes dos bots de auditoria e alertas.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4 text-sm text-neutral-600">
-                  {telegram ? (
-                    <div className="space-y-4">
-                      {/* Bot 1: Audit */}
-                      <div className="space-y-2">
-                        <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">Bot 1: Logs & Auditoria</span>
-                        <div className="flex justify-between py-1.5 border-b border-neutral-100">
-                          <span className="font-medium text-neutral-700 text-xs">Canal Logs</span>
-                          <Badge className={telegram.enabled ? "bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0" : "bg-neutral-100 text-neutral-800 text-[10px] px-1.5 py-0"}>
-                            {telegram.enabled ? "Ativo" : "Inativo"}
-                          </Badge>
-                        </div>
-                        <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
-                          <span className="font-medium text-neutral-700">Token Logs</span>
-                          <span className="text-neutral-900 font-semibold">{telegram.tokenConfigured ? "Sim" : "Não"}</span>
-                        </div>
-                        <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
-                          <span className="font-medium text-neutral-700">Chat ID Auditório</span>
-                          <span className="text-neutral-900 font-semibold">{telegram.chatIdConfigured ? "Configurado" : "Ausente"}</span>
-                        </div>
-                      </div>
-
-                      {/* Bot 2: Alerts */}
-                      <div className="space-y-2 pt-2">
-                        <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">Bot 2: Vendas & Feedbacks</span>
-                        <div className="flex justify-between py-1.5 border-b border-neutral-100">
-                          <span className="font-medium text-neutral-700 text-xs">Canal Alertas</span>
-                          <Badge className={telegram.alertBotEnabled ? "bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0" : "bg-neutral-100 text-neutral-800 text-[10px] px-1.5 py-0"}>
-                            {telegram.alertBotEnabled ? "Ativo" : "Inativo"}
-                          </Badge>
-                        </div>
-                        <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
-                          <span className="font-medium text-neutral-700">Token Alertas</span>
-                          <span className="text-neutral-900 font-semibold">{telegram.alertBotTokenConfigured ? "Sim" : "Não"}</span>
-                        </div>
-                        <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
-                          <span className="font-medium text-neutral-700">Chat ID Alertas</span>
-                          <span className="text-neutral-900 font-semibold">{telegram.alertBotChatIdConfigured ? "Configurado" : "Ausente"}</span>
-                        </div>
-                      </div>
-
-                      <div className="pt-2">
-                        <Button 
-                          onClick={() => void sendTelegramTest()} 
-                          disabled={loading || telegramTesting}
-                          className="w-full"
-                        >
-                          {telegramTesting ? "Enviando..." : "Enviar Mensagem de Teste"}
-                        </Button>
-                      </div>
-                      {telegramMessage ? (
-                        <p className="text-xs text-center text-neutral-600 mt-2 bg-neutral-50 border border-neutral-200/60 rounded-md p-2">
-                          {telegramMessage}
-                        </p>
-                      ) : null}
-                    </div>
-                  ) : (
-                    <p className="text-center py-6 text-neutral-400">{loading ? "Carregando Telegram..." : "Módulo Telegram indisponível."}</p>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Infrastructure VPC Control */}
-              <Card className="shadow-sm border-neutral-200/80">
-                <CardHeader className="pb-4">
-                  <div className="flex items-center gap-2">
-                    <Network className="h-5 w-5 text-neutral-500" />
-                    <CardTitle className="text-lg">Infraestrutura / VPC</CardTitle>
-                  </div>
-                  <CardDescription>Controle operacional de subredes, Gotenberg e servidores de arquivos.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4 text-sm text-neutral-600">
-                  <div className="rounded-xl border border-neutral-200/60 p-5 bg-neutral-50/50 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-neutral-900">Estado de Conectividade Interna</span>
-                        <Badge className={vpcStatus === "ACTIVE" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}>
-                          {vpcStatus === "ACTIVE" ? "Normal" : "Manutenção"}
-                        </Badge>
-                      </div>
-                      <p className="text-xs text-neutral-500">
-                        O pipeline de renderização Gotenberg e os buckets de armazenamento privado S3 estão conectados.
-                      </p>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button
-                        variant={vpcStatus === "ACTIVE" ? "secondary" : "default"}
-                        size="sm"
-                        onClick={() => setVpcStatus(vpcStatus === "ACTIVE" ? "MAINTENANCE" : "ACTIVE")}
-                      >
-                        Simular {vpcStatus === "ACTIVE" ? "Manutenção" : "Ativação"}
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
             </div>
           )}
 
@@ -1411,6 +1241,259 @@ export default function AdminDashboardPage() {
                 )}
               </CardContent>
             </Card>
+            </div>
+          )}
+
+          {/* TAB: FUNNEL (Funil de Conversão) */}
+          {activeTab === "funnel" && (
+            <div className="space-y-6">
+              {/* Funil de Conversão Card */}
+              <Card className="shadow-sm border-neutral-200/80">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center gap-2">
+                    <BarChart2 className="h-5 w-5 text-neutral-500" />
+                    <CardTitle className="text-lg">Funil de Conversão (Micro SaaS)</CardTitle>
+                  </div>
+                  <CardDescription>Taxa de avanço operacional dos candidatos até o pagamento aprovado. Dados de currículos reiniciam com o servidor.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {(() => {
+                    const step1 = candidateStats?.totalCandidates ?? 0;
+                    const step2 = monitoring?.resumes?.totalGenerated ?? 0;
+                    // Use billing metrics from monitoring when available (in-memory, same window as resumes)
+                    const step3 = monitoring?.billing?.checkoutsCreated ?? transactions.length;
+                    const step4 = monitoring?.billing?.paymentsApproved ?? transactions.filter((tx) => tx.status === "APPROVED_CREDITED").length;
+
+                    const p2 = step1 > 0 ? ((step2 / step1) * 100).toFixed(0) : "0";
+                    const p3 = step2 > 0 ? ((step3 / step2) * 100).toFixed(0) : "0";
+                    const p4 = step3 > 0 ? ((step4 / step3) * 100).toFixed(0) : "0";
+                    const conversionRate = step1 > 0 ? ((step4 / step1) * 100).toFixed(1) : "0.0";
+
+                    return (
+                      <div className="space-y-6">
+                        {/* Funnel visualization */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                          {/* Step 1: Candidates */}
+                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
+                            <div>
+                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">1. Visitantes (Emails)</span>
+                              <strong className="text-2xl text-neutral-900 mt-2 block">{step1}</strong>
+                            </div>
+                            <span className="text-[10px] text-neutral-500 block mt-2">Novos Perfis</span>
+                          </div>
+
+                          {/* Step 2: Resumes */}
+                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
+                            <div>
+                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">2. Currículos Otimizados</span>
+                              <strong className="text-2xl text-neutral-900 mt-2 block">{step2}</strong>
+                            </div>
+                            <div className="mt-2 flex items-center justify-center gap-1">
+                              <span className="text-[11px] font-semibold text-neutral-600 bg-neutral-200/50 rounded-full px-2 py-0.5">{p2}% avanço</span>
+                            </div>
+                          </div>
+
+                          {/* Step 3: Checkouts */}
+                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
+                            <div>
+                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">3. Checkout Iniciado</span>
+                              <strong className="text-2xl text-neutral-900 mt-2 block">{step3}</strong>
+                            </div>
+                            <div className="mt-2 flex items-center justify-center gap-1">
+                              <span className="text-[11px] font-semibold text-neutral-600 bg-neutral-200/50 rounded-full px-2 py-0.5">{p3}% avanço</span>
+                            </div>
+                          </div>
+
+                          {/* Step 4: Approved */}
+                          <div className="relative rounded-xl border border-neutral-100 bg-neutral-50 p-4 text-center flex flex-col justify-between">
+                            <div>
+                              <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider block">4. Vendas Aprovadas</span>
+                              <strong className="text-2xl text-emerald-600 mt-2 block">{step4}</strong>
+                            </div>
+                            <div className="mt-2 flex items-center justify-center gap-1">
+                              <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-100 rounded-full px-2 py-0.5">{p4}% conversão</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Conversion message */}
+                        <div className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                          <div className="space-y-1">
+                            <span className="text-xs text-neutral-500 block">Taxa de Conversão Global (Perfis ➔ Vendas)</span>
+                            <span className="text-xs sm:text-sm text-neutral-800 font-semibold">
+                              De cada 100 e-mails que iniciam, <strong className="text-emerald-700 font-bold">{conversionRate}%</strong> realizam o pagamento.
+                            </span>
+                          </div>
+                          <div className="text-right shrink-0">
+                            <span className="text-xs text-neutral-400 block uppercase font-bold">Conversão Real</span>
+                            <strong className="text-2xl text-emerald-700 block">{conversionRate}%</strong>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </CardContent>
+              </Card>
+
+              {/* Detailed Funnel Cards Grid */}
+              {(() => {
+                const step1 = candidateStats?.totalCandidates ?? 0;
+                const step3 = monitoring?.billing?.checkoutsCreated ?? transactions.length;
+                const step4 = monitoring?.billing?.paymentsApproved ?? transactions.filter((tx) => tx.status === "APPROVED_CREDITED").length;
+                
+                // Top locations
+                const topLocations = Object.entries(
+                  candidates.reduce((acc, c) => {
+                    if (c.location) {
+                      acc[c.location] = (acc[c.location] || 0) + 1;
+                    }
+                    return acc;
+                  }, {} as Record<string, number>)
+                )
+                  .sort((a, b) => b[1] - a[1])
+                  .slice(0, 3);
+
+                // Top Resume metrics
+                const resumeLanguages = monitoring?.resumes?.byLanguage || {};
+                const topLanguage = Object.entries(resumeLanguages)
+                  .sort((a, b) => b[1] - a[1])[0]?.[0]?.toUpperCase() || "PT";
+
+                const resumeTemplates = monitoring?.resumes?.byTemplate || {};
+                const topTemplate = Object.entries(resumeTemplates)
+                  .sort((a, b) => b[1] - a[1])[0]?.[0] || "Nenhum";
+
+                // Abandonment rate
+                const abandonmentRate = step3 > 0 ? (((step3 - step4) / step3) * 100).toFixed(1) : "0.0";
+
+                // Ticket Médio
+                const avgTicket = step4 > 0 ? (totalRevenue / step4) : 0;
+
+                // Top UTM source
+                const topUtmSource = sortedUtmSources[0]?.source || "Direto / Orgânico";
+
+                return (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    
+                    {/* Card 1: Atração / Cadastro */}
+                    <Card className="shadow-sm border-neutral-200/80 bg-white">
+                      <CardHeader className="pb-2">
+                        <div className="flex justify-between items-center">
+                          <CardTitle className="text-xs font-bold text-neutral-400 uppercase tracking-wider">1. Cadastro & Origem</CardTitle>
+                          <Users className="h-4 w-4 text-neutral-400" />
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div>
+                          <span className="text-xs text-neutral-500 block">Total de Perfis Criados</span>
+                          <strong className="text-2xl text-neutral-900 font-bold block mt-0.5">{step1}</strong>
+                        </div>
+                        <div className="space-y-1.5 border-t border-neutral-100 pt-3">
+                          <span className="text-[11px] font-bold text-neutral-400 uppercase block">Top Localizações</span>
+                          {topLocations.length === 0 ? (
+                            <span className="text-xs text-neutral-400 italic">Sem dados geográficos</span>
+                          ) : (
+                            <div className="space-y-1">
+                              {topLocations.map(([loc, count]) => (
+                                <div key={loc} className="flex justify-between text-xs text-neutral-600">
+                                  <span className="truncate max-w-[120px]" title={loc}>{loc}</span>
+                                  <span className="font-semibold">{count}x</span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Card 2: Processamento / IA */}
+                    <Card className="shadow-sm border-neutral-200/80 bg-white">
+                      <CardHeader className="pb-2">
+                        <div className="flex justify-between items-center">
+                          <CardTitle className="text-xs font-bold text-neutral-400 uppercase tracking-wider">2. Otimização IA</CardTitle>
+                          <Brain className="h-4 w-4 text-neutral-400" />
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div>
+                          <span className="text-xs text-neutral-500 block">Tempo Médio da IA</span>
+                          <strong className="text-2xl text-neutral-900 font-bold block mt-0.5">
+                            {monitoring?.ai?.avgDurationMs ? `${(monitoring.ai.avgDurationMs / 1000).toFixed(1)}s` : "N/A"}
+                          </strong>
+                        </div>
+                        <div className="space-y-1 border-t border-neutral-100 pt-3 text-xs text-neutral-600">
+                          <div className="flex justify-between">
+                            <span className="text-neutral-400">Idioma Principal:</span>
+                            <span className="font-semibold uppercase">{topLanguage}</span>
+                          </div>
+                          <div className="flex justify-between mt-1">
+                            <span className="text-neutral-400">Template Favorito:</span>
+                            <span className="font-semibold truncate max-w-[110px] capitalize" title={topTemplate}>
+                              {topTemplate}
+                            </span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Card 3: Intenção / Checkout */}
+                    <Card className="shadow-sm border-neutral-200/80 bg-white">
+                      <CardHeader className="pb-2">
+                        <div className="flex justify-between items-center">
+                          <CardTitle className="text-xs font-bold text-neutral-400 uppercase tracking-wider">3. Métricas de Checkout</CardTitle>
+                          <DollarSign className="h-4 w-4 text-neutral-400" />
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div>
+                          <span className="text-xs text-neutral-500 block">Checkouts Criados</span>
+                          <strong className="text-2xl text-neutral-900 font-bold block mt-0.5">{step3}</strong>
+                        </div>
+                        <div className="space-y-1 border-t border-neutral-100 pt-3 text-xs text-neutral-600">
+                          <div className="flex justify-between">
+                            <span className="text-neutral-400">Pedidos Pendentes:</span>
+                            <span className="font-semibold text-amber-600">{transactions.filter(t => t.status === "PENDING").length}</span>
+                          </div>
+                          <div className="flex justify-between mt-1">
+                            <span className="text-neutral-400">Taxa de Abandono:</span>
+                            <span className={`font-semibold ${parseFloat(abandonmentRate) > 50 ? "text-rose-600" : "text-neutral-700"}`}>
+                              {abandonmentRate}%
+                            </span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Card 4: Faturamento / Conversão */}
+                    <Card className="shadow-sm border-neutral-200/80 bg-white">
+                      <CardHeader className="pb-2">
+                        <div className="flex justify-between items-center">
+                          <CardTitle className="text-xs font-bold text-neutral-400 uppercase tracking-wider">4. Faturamento & Canais</CardTitle>
+                          <TrendingUp className="h-4 w-4 text-neutral-400" />
+                        </div>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div>
+                          <span className="text-xs text-neutral-500 block">Receita Total</span>
+                          <strong className="text-2xl text-emerald-600 font-bold block mt-0.5">
+                            R$ {totalRevenue.toFixed(2).replace('.', ',')}
+                          </strong>
+                        </div>
+                        <div className="space-y-1 border-t border-neutral-100 pt-3 text-xs text-neutral-600">
+                          <div className="flex justify-between">
+                            <span className="text-neutral-400">Ticket Médio:</span>
+                            <span className="font-semibold">R$ {avgTicket.toFixed(2).replace('.', ',')}</span>
+                          </div>
+                          <div className="flex justify-between mt-1">
+                            <span className="text-neutral-400">Origem Principal (UTM):</span>
+                            <span className="font-semibold truncate max-w-[100px]" title={topUtmSource}>{topUtmSource}</span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                  </div>
+                );
+              })()}
             </div>
           )}
 
@@ -2236,6 +2319,41 @@ export default function AdminDashboardPage() {
                     </Card>
                   </div>
 
+                  {/* Infrastructure VPC Control */}
+                  <Card className="shadow-sm border-neutral-200/80">
+                    <CardHeader className="pb-4">
+                      <div className="flex items-center gap-2">
+                        <Network className="h-5 w-5 text-neutral-500" />
+                        <CardTitle className="text-lg">Infraestrutura / VPC</CardTitle>
+                      </div>
+                      <CardDescription>Controle operacional de subredes, Gotenberg e servidores de arquivos.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4 text-sm text-neutral-600">
+                      <div className="rounded-xl border border-neutral-200/60 p-5 bg-neutral-50/50 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold text-neutral-900">Estado de Conectividade Interna</span>
+                            <Badge className={vpcStatus === "ACTIVE" ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}>
+                              {vpcStatus === "ACTIVE" ? "Normal" : "Manutenção"}
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-neutral-500">
+                            O pipeline de renderização Gotenberg e os buckets de armazenamento privado S3 estão conectados.
+                          </p>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            variant={vpcStatus === "ACTIVE" ? "secondary" : "default"}
+                            size="sm"
+                            onClick={() => setVpcStatus(vpcStatus === "ACTIVE" ? "MAINTENANCE" : "ACTIVE")}
+                          >
+                            Simular {vpcStatus === "ACTIVE" ? "Manutenção" : "Ativação"}
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
                   {/* Containers status table */}
                   <Card className="shadow-sm border-neutral-200/80">
                     <CardHeader className="pb-4">
@@ -2596,6 +2714,81 @@ export default function AdminDashboardPage() {
                         <div className="p-8 text-center text-neutral-400 italic">
                           Nenhuma rota registrada ainda.
                         </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
+
+              {activeTab === "notifications" && (
+                <div className="space-y-6">
+                  {/* Telegram card */}
+                  <Card className="shadow-sm border-neutral-200/80">
+                    <CardHeader className="pb-4">
+                      <div className="flex items-center gap-2">
+                        <ShieldCheck className="h-5 w-5 text-neutral-500" />
+                        <CardTitle className="text-lg">Notificações Telegram</CardTitle>
+                      </div>
+                      <CardDescription>Status e disparo de testes dos bots de auditoria e alertas.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4 text-sm text-neutral-600">
+                      {telegram ? (
+                        <div className="space-y-4">
+                          {/* Bot 1: Audit */}
+                          <div className="space-y-2">
+                            <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">Bot 1: Logs & Auditoria</span>
+                            <div className="flex justify-between py-1.5 border-b border-neutral-100">
+                              <span className="font-medium text-neutral-700 text-xs">Canal Logs</span>
+                              <Badge className={telegram.enabled ? "bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0" : "bg-neutral-100 text-neutral-800 text-[10px] px-1.5 py-0"}>
+                                {telegram.enabled ? "Ativo" : "Inativo"}
+                              </Badge>
+                            </div>
+                            <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
+                              <span className="font-medium text-neutral-700">Token Logs</span>
+                              <span className="text-neutral-900 font-semibold">{telegram.tokenConfigured ? "Sim" : "Não"}</span>
+                            </div>
+                            <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
+                              <span className="font-medium text-neutral-700">Chat ID Auditório</span>
+                              <span className="text-neutral-900 font-semibold">{telegram.chatIdConfigured ? "Configurado" : "Ausente"}</span>
+                            </div>
+                          </div>
+
+                          {/* Bot 2: Alerts */}
+                          <div className="space-y-2 pt-2">
+                            <span className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">Bot 2: Vendas & Feedbacks</span>
+                            <div className="flex justify-between py-1.5 border-b border-neutral-100">
+                              <span className="font-medium text-neutral-700 text-xs">Canal Alertas</span>
+                              <Badge className={telegram.alertBotEnabled ? "bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0" : "bg-neutral-100 text-neutral-800 text-[10px] px-1.5 py-0"}>
+                                {telegram.alertBotEnabled ? "Ativo" : "Inativo"}
+                              </Badge>
+                            </div>
+                            <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
+                              <span className="font-medium text-neutral-700">Token Alertas</span>
+                              <span className="text-neutral-900 font-semibold">{telegram.alertBotTokenConfigured ? "Sim" : "Não"}</span>
+                            </div>
+                            <div className="flex justify-between py-1.5 border-b border-neutral-100 text-xs">
+                              <span className="font-medium text-neutral-700">Chat ID Alertas</span>
+                              <span className="text-neutral-900 font-semibold">{telegram.alertBotChatIdConfigured ? "Configurado" : "Ausente"}</span>
+                            </div>
+                          </div>
+
+                          <div className="pt-2">
+                            <Button 
+                              onClick={() => void sendTelegramTest()} 
+                              disabled={loading || telegramTesting}
+                              className="w-full"
+                            >
+                              {telegramTesting ? "Enviando..." : "Enviar Mensagem de Teste"}
+                            </Button>
+                          </div>
+                          {telegramMessage ? (
+                            <p className="text-xs text-center text-neutral-600 mt-2 bg-neutral-50 border border-neutral-200/60 rounded-md p-2">
+                              {telegramMessage}
+                            </p>
+                          ) : null}
+                        </div>
+                      ) : (
+                        <p className="text-center py-6 text-neutral-400">{loading ? "Carregando Telegram..." : "Módulo Telegram indisponível."}</p>
                       )}
                     </CardContent>
                   </Card>
