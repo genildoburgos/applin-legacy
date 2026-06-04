@@ -3,7 +3,7 @@ services:
     build:
       context: ../../apps/api
       dockerfile: Dockerfile
-    container_name: applin-api
+    container_name: applin-api-local
     init: true
     restart: always
     user: root
@@ -31,14 +31,14 @@ services:
         max-size: "10m"
         max-file: "3"
     environment:
-      - DOCKER_PROXY_URL=http://applin-docker-proxy:2375
+      - DOCKER_PROXY_URL=http://docker-proxy:2375
     networks:
       - internal-net
 
 
   gotenberg:
     image: ${GOTENBERG_IMAGE:-gotenberg/gotenberg:8}
-    container_name: applin-gotenberg
+    container_name: applin-gotenberg-local
     init: true
     restart: always
     expose:
@@ -67,7 +67,7 @@ services:
 
   tunnel:
     image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest}
-    container_name: applin-cloudflared
+    container_name: applin-cloudflared-local
     init: true
     restart: always
     command: tunnel run
@@ -89,7 +89,7 @@ services:
 
   docker-proxy:
     image: tecnativa/docker-socket-proxy
-    container_name: applin-docker-proxy
+    container_name: applin-docker-proxy-local
     restart: always
     privileged: true
     volumes:
