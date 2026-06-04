@@ -7,10 +7,9 @@ import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, ArrowRight, Copy, Target, TrendingUp, Lock, FileText, Eye } from 'lucide-react';
+import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, ArrowRight, Copy, Target, TrendingUp, Lock, FileText, Eye, ShieldCheck } from 'lucide-react';
 import { api } from '@/lib/api';
 import { billingService } from '@/services/billing.service';
-import { IntegratedCheckoutSheet } from '@/components/billing/IntegratedCheckoutSheet';
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
 import { formatCurrency } from '@/lib/billing';
@@ -31,13 +30,6 @@ interface ApiErrorShape {
     };
   };
   message?: string;
-}
-
-declare global {
-  interface Window {
-    __onPaymentSuccess?: () => void;
-    __onPaymentFailure?: () => void;
-  }
 }
 
 const PENDING_ORDER_KEY = 'applin_pending_order_id';
@@ -85,11 +77,7 @@ export default function CanvasFlow() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isPaywallOpen, setIsPaywallOpen] = useState(false);
   const [isCheckoutProcessing, setIsCheckoutProcessing] = useState(false);
-  const [checkoutUrl] = useState<string | null>(null);
-  const [preferenceId] = useState<string | null>(null);
-  const [isCheckoutSheetOpen, setIsCheckoutSheetOpen] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
-  const [isValidatingPayment] = useState(false);
   const [pendingOrderId, setPendingOrderId] = useState<string | null>(null);
   // Tela intermediária: pedido criado, aguardando usuário ir ao MP
   const [readyCheckout, setReadyCheckout] = useState<{ initPoint: string; orderId: string } | null>(null);
@@ -247,50 +235,20 @@ export default function CanvasFlow() {
     }
   }, []);
 
-  // Iframe breakout and notification handler
+  // Iframe breakout and notification handler — redirects from MP callback
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
     const isIframe = window.self !== window.top;
-    if (isIframe) {
-      const params = new URLSearchParams(window.location.search);
-      const status = params.get('payment_status');
-      if (status === 'success') {
-        try {
-          if (window.parent && typeof window.parent.__onPaymentSuccess === 'function') {
-            window.parent.__onPaymentSuccess();
-          }
-        } catch (e) {
-          console.error('Failed to notify parent window', e);
-        }
-      } else if (status === 'failure') {
-        try {
-          if (window.parent && typeof window.parent.__onPaymentFailure === 'function') {
-            window.parent.__onPaymentFailure();
-          }
-        } catch (e) {
-          console.error('Failed to notify parent window', e);
-        }
-      }
-    }
+    if (isIframe) return; // Não faz nada em contexto de iframe
+
+    return () => {};
   }, []);
 
-  // Parent window payment result handlers
+  // Payment result handler — redirect to /pedido page for clean status tracking
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    // Handler inside parent window when notified by iframe
-    window.__onPaymentSuccess = () => {
-      setIsCheckoutSheetOpen(false);
-      setIsSuccessModalOpen(true);
-    };
-
-    window.__onPaymentFailure = () => {
-      setIsCheckoutSheetOpen(false);
-      alert('O pagamento não pôde ser processado. Por favor, tente novamente.');
-    };
-
-    // Check if the parent window itself has payment_status in URL (fullscreen redirect case)
     const params = new URLSearchParams(window.location.search);
     const status = params.get('payment_status');
     const isIframe = window.self !== window.top;
@@ -298,34 +256,24 @@ export default function CanvasFlow() {
     if (!isIframe && (status === 'success' || status === 'pending' || status === 'failure')) {
       const savedOrderId = localStorage.getItem(PENDING_ORDER_KEY);
 
-      // Redireciona para a tela oficial de pedido com status se tiver o ID salvo
+      // Redireciona para a tela oficial de pedido com status
       if (savedOrderId) {
         const suffix = status === 'failure' ? '?status=failure' : '';
         router.replace(`/pedido/${savedOrderId}${suffix}`);
         return;
       }
 
-      // Limpa query params do MP da barra de endereços (caso de fallback)
+      // Limpa query params do MP da barra de endereços (caso de fallback sem orderId)
       const newParams = new URLSearchParams(window.location.search);
       ['payment_status','payment_id','collection_id','collection_status','status',
        'external_reference','payment_type','merchant_order_id','preference_id'].forEach(p => newParams.delete(p));
       const queryStr = newParams.toString();
       router.replace(`/canvas${queryStr ? `?${queryStr}` : ''}`, { scroll: false });
 
-      // Fallback: se não tiver orderId (edge case), mostra success modal
       if (status === 'success') {
-        sessionStorage.removeItem('applin_checkout_canvas_state');
         setIsSuccessModalOpen(true);
-      } else if (status === 'failure') {
-        sessionStorage.removeItem('applin_checkout_canvas_state');
-        alert('O pagamento não pôde ser processado. Por favor, tente novamente.');
       }
     }
-
-    return () => {
-      delete window.__onPaymentSuccess;
-      delete window.__onPaymentFailure;
-    };
   }, [router]);
 
   const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -693,11 +641,11 @@ export default function CanvasFlow() {
                   <Button
                     variant="brand"
                     size="lg"
-                    className="w-full h-12 text-sm font-bold"
+                    className="w-full h-13 text-sm font-bold shadow-lg shadow-brand/20"
                     onClick={() => setIsPaywallOpen(true)}
                   >
                     <FileText size={16} className="mr-2" />
-                    Desbloquear PDF, DOCX e Relatório
+                    Baixar PDF, DOCX e Relatório — {formatCurrency(microSaasPrice)}
                   </Button>
                   <div className="flex gap-2">
                     <Button
@@ -739,9 +687,9 @@ export default function CanvasFlow() {
         {!previewData && !isGenerating ? (
           <div className="flex aspect-[1/1.414] w-full flex-col items-center justify-center rounded-lg border-2 border-dashed border-border/50 bg-muted/10 p-8 text-center text-muted-foreground">
             <Sparkles size={48} className="mb-4 opacity-20" />
-            <p className="font-medium">Seu currículo otimizado aparecerá aqui</p>
+            <p className="font-medium">Pré-visualização do currículo</p>
             <p className="mt-2 text-sm opacity-70">
-              Preencha o formulário e clique em gerar para ver a mágica acontecer.
+              Preencha os campos ao lado para gerar sua versão otimizada para a vaga.
             </p>
           </div>
         ) : isGenerating ? (
@@ -860,60 +808,91 @@ export default function CanvasFlow() {
         </div>
       )}
 
-      {/* Paywall Modal — Passo 1: oferta */}
+      {/* Paywall Modal — Oferta de desbloqueio */}
       {isPaywallOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
           <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-md w-full shadow-2xl animate-in zoom-in-95">
-            <h2 className="text-2xl font-bold mb-2">Desbloquear Currículo</h2>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-2xl font-bold">Seu currículo está pronto</h2>
+              <button
+                type="button"
+                onClick={() => setIsPaywallOpen(false)}
+                disabled={isCheckoutProcessing}
+                className="rounded-lg p-1.5 hover:bg-muted transition-colors"
+                aria-label="Fechar"
+              >
+                <X size={18} className="text-muted-foreground" />
+              </button>
+            </div>
             <p className="text-sm text-muted-foreground mb-6">
-              Por apenas <strong className="text-foreground">{formatCurrency(microSaasPrice)}</strong> você receberá imediatamente no e-mail <strong>{email}</strong>:
+              Por apenas <strong className="text-foreground">{formatCurrency(microSaasPrice)}</strong>, receba no e-mail <strong className="text-foreground">{email}</strong>:
             </p>
-            <ul className="space-y-3 mb-8">
-              <li className="flex items-center gap-2 text-sm">
-                <div className="w-1.5 h-1.5 rounded-full bg-brand" />
-                Currículo em PDF em alta resolução
+            <ul className="space-y-3 mb-6">
+              <li className="flex items-start gap-3 text-sm">
+                <CheckCircle2 size={16} className="text-green-500 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-medium text-foreground">Currículo em PDF</span>
+                  <span className="text-muted-foreground"> — pronto para enviar ao recrutador</span>
+                </div>
               </li>
-              <li className="flex items-center gap-2 text-sm">
-                <div className="w-1.5 h-1.5 rounded-full bg-brand" />
-                Versão editável em DOCX (Word)
+              <li className="flex items-start gap-3 text-sm">
+                <CheckCircle2 size={16} className="text-green-500 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-medium text-foreground">Versão editável em DOCX</span>
+                  <span className="text-muted-foreground"> — para ajustes futuros no Word</span>
+                </div>
               </li>
-              <li className="flex items-center gap-2 text-sm">
-                <div className="w-1.5 h-1.5 rounded-full bg-brand" />
-                Relatório completo de aderência (ATS Score)
+              <li className="flex items-start gap-3 text-sm">
+                <CheckCircle2 size={16} className="text-green-500 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-medium text-foreground">Relatório ATS completo</span>
+                  <span className="text-muted-foreground"> — pontos fortes, lacunas e dicas</span>
+                </div>
               </li>
             </ul>
             <div className="space-y-3">
               <Button variant="brand" disabled={isCheckoutProcessing} className="w-full h-12 font-bold text-sm" onClick={handleStartCheckout}>
                 {isCheckoutProcessing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                {isCheckoutProcessing ? 'Preparando pagamento...' : 'Pagar com Pix ou Cartão'}
+                {isCheckoutProcessing ? 'Preparando pagamento...' : `Pagar ${formatCurrency(microSaasPrice)} — Pix ou Cartão`}
               </Button>
-              <Button variant="ghost" className="w-full" onClick={() => setIsPaywallOpen(false)} disabled={isCheckoutProcessing}>
-                Voltar para edição
-              </Button>
+              <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+                <ShieldCheck size={12} className="text-green-600" />
+                <span>Pagamento seguro via Mercado Pago</span>
+              </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Tela intermediária — Passo 2: pedido criado, aguardando ir ao MP */}
+      {/* Tela intermediária — Pedido criado, seguir para pagamento */}
       {readyCheckout && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/90 backdrop-blur-sm p-4">
           <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-md w-full shadow-sm animate-in zoom-in-95 space-y-6">
             {/* Header */}
             <div className="text-center space-y-2">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand/10 mb-3">
-                <CheckCircle2 className="h-7 w-7 text-brand" />
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-500/10 mb-3">
+                <CheckCircle2 className="h-7 w-7 text-green-500" />
               </div>
-              <h2 className="text-xl font-bold">Pedido criado!</h2>
+              <h2 className="text-xl font-bold">Tudo pronto para o pagamento</h2>
               <p className="text-sm text-muted-foreground">
-                Após pagar, volte a esta página — seus arquivos serão liberados automaticamente.
+                Ao concluir, seus arquivos serão gerados e enviados para <strong className="text-foreground">{email}</strong>.
               </p>
             </div>
 
-            {/* Link do pedido com botão de salvar */}
-            <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
-              <p className="text-xs font-semibold text-muted-foreground">
-                Sua página de download:
+            {/* CTA principal */}
+            <Button
+              variant="brand"
+              className="w-full h-12 font-bold text-sm gap-2"
+              onClick={handleGoToMP}
+            >
+              Continuar para o pagamento
+              <ArrowRight size={16} />
+            </Button>
+
+            {/* Link do pedido — secundário */}
+            <div className="rounded-xl border border-border bg-surface/50 p-4 space-y-2">
+              <p className="text-xs text-muted-foreground">
+                Salve o link abaixo para acompanhar o status do pedido a qualquer momento:
               </p>
               <div className="flex items-center gap-2 rounded-lg bg-background border border-border px-3 py-2">
                 <a
@@ -936,57 +915,28 @@ export default function CanvasFlow() {
                   }
                 </button>
               </div>
-              <p className="text-xs text-muted-foreground">
-                Também enviamos este link para <strong>{email}</strong>.
+              <p className="text-[11px] text-muted-foreground/70">
+                Também enviamos este link para o seu e-mail.
               </p>
-            </div>
-
-            {/* Botões */}
-            <div className="space-y-3">
-              <Button
-                variant="outline"
-                className="w-full h-11 font-semibold text-sm gap-2"
-                onClick={handleCopyOrderLink}
-              >
-                <Copy size={14} />
-                {copiedOrderLink ? 'Link copiado!' : 'Salvar link da minha página'}
-              </Button>
-              <Button
-                variant="brand"
-                className="w-full h-12 font-bold text-sm gap-2"
-                onClick={handleGoToMP}
-              >
-                Ir para o Mercado Pago
-                <ArrowRight size={16} />
-              </Button>
             </div>
           </div>
         </div>
       )}
 
-      {/* Checkout Sheet */}
-      <IntegratedCheckoutSheet
-        open={isCheckoutSheetOpen}
-        onOpenChange={setIsCheckoutSheetOpen}
-        checkoutUrl={checkoutUrl}
-        preferenceId={preferenceId}
-      />
-
       {/* Banner de pedido pendente — aparece se o usuário retornar ao canvas sem ter visitado /pedido */}
-      {pendingOrderId && (
+      {pendingOrderId && !readyCheckout && (
         <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 w-[calc(100%-2rem)] max-w-lg">
           <div className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 backdrop-blur-md px-4 py-3 shadow-xl">
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">
-                Você tem um pagamento em andamento
+                Você tem um pedido em andamento
               </p>
               <p className="text-xs text-amber-600/80 dark:text-amber-400/80 mt-0.5">
-                Clique para ver o status e baixar seu currículo.
+                Clique para ver o status e baixar seus arquivos.
               </p>
             </div>
             <a
               href={`/pedido/${pendingOrderId}`}
-              onClick={handleDismissPendingOrder}
               className="flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3 py-2 text-xs font-bold text-white transition-colors shrink-0"
             >
               Ver pedido
@@ -1004,47 +954,30 @@ export default function CanvasFlow() {
         </div>
       )}
 
-      {/* Validating Payment Overlay */}
-      {isValidatingPayment && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background/90 backdrop-blur-sm p-4">
-          <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-md w-full shadow-2xl animate-in zoom-in-95 text-center flex flex-col items-center">
-            <Loader2 className="h-12 w-12 text-brand animate-spin mb-6" />
-            <h2 className="text-xl font-bold mb-2">Validando Pagamento...</h2>
-            <p className="text-sm text-muted-foreground mb-4">
-              Identificamos seu pagamento Pix/Cartão. Estamos preparando e gerando seu currículo oficial e análise ATS.
-            </p>
-            <p className="text-xs text-brand animate-pulse">
-              Isso leva apenas alguns instantes. Não feche esta tela.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Success Modal */}
+      {/* Success Modal (fallback — normally user lands on /pedido) */}
       {isSuccessModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
           <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-md w-full shadow-2xl animate-in zoom-in-95 text-center">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10 mb-6">
-              <CheckCircle2 className="h-8 w-8 text-emerald-500 animate-pulse" />
+              <CheckCircle2 className="h-8 w-8 text-emerald-500" />
             </div>
-            <h2 className="text-2xl font-bold mb-2">Acesso Liberado! 🎉</h2>
+            <h2 className="text-2xl font-bold mb-2">Pagamento confirmado!</h2>
             <p className="text-sm text-muted-foreground mb-6">
-              Seu pagamento foi confirmado com sucesso. O currículo otimizado, a versão em Word (.docx) e o relatório ATS completo foram enviados para:
+              Seu currículo otimizado em PDF, a versão em Word e o relatório ATS completo foram enviados para:
             </p>
-            <div className="bg-white/5 border border-border/50 rounded-xl p-3 mb-8 font-medium text-foreground">
+            <div className="bg-muted/30 border border-border/50 rounded-xl p-3 mb-6 font-medium text-foreground">
               {email}
             </div>
-            <div className="space-y-3">
-              <Button
-                variant="brand"
-                className="w-full h-12 font-bold text-sm"
-                onClick={() => {
-                  setIsSuccessModalOpen(false);
-                }}
-              >
-                Voltar para o Editor
-              </Button>
-            </div>
+            <p className="text-xs text-muted-foreground mb-6">
+              Verifique sua caixa de entrada (e spam) nos próximos minutos.
+            </p>
+            <Button
+              variant="brand"
+              className="w-full h-12 font-bold text-sm"
+              onClick={() => setIsSuccessModalOpen(false)}
+            >
+              Entendi
+            </Button>
           </div>
         </div>
       )}

@@ -737,9 +737,16 @@ export default function AdminDashboardPage() {
               {/* Metrics card */}
               <Card className="shadow-sm border-neutral-200/80">
                 <CardHeader className="pb-4">
-                  <div className="flex items-center gap-2">
-                    <Server className="h-5 w-5 text-neutral-500" />
-                    <CardTitle className="text-lg">Métricas e Analytics</CardTitle>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Server className="h-5 w-5 text-neutral-500" />
+                      <CardTitle className="text-lg">Métricas e Analytics</CardTitle>
+                    </div>
+                    {monitoring?.system?.hostname && (
+                      <span className="text-[10px] bg-neutral-50 border border-neutral-200 text-neutral-500 px-1.5 py-0.5 rounded font-mono font-bold uppercase shrink-0">
+                        VPS: {monitoring.system.hostname}
+                      </span>
+                    )}
                   </div>
                   <CardDescription>Status atual e carga de recursos do servidor API.</CardDescription>
                 </CardHeader>
@@ -2452,6 +2459,11 @@ export default function AdminDashboardPage() {
                             <span className="text-[10px] text-neutral-500 block uppercase font-bold tracking-wider leading-none">
                               {monitoring.system.platform} ({monitoring.system.arch}) · Node {monitoring.system.nodeVersion}
                             </span>
+                            {monitoring.system.hostname && (
+                              <span className="text-[9px] text-neutral-500 bg-neutral-50 border border-neutral-200 px-1.5 py-0.5 rounded font-mono font-bold inline-block mt-1.5 uppercase leading-none">
+                                Host: {monitoring.system.hostname}
+                              </span>
+                            )}
                           </div>
                         ) : (
                           <span className="text-xs text-neutral-400 italic">Carregando...</span>

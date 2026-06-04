@@ -1,121 +1,62 @@
 # API Applin (NestJS)
 
-Backend central da jornada de geracao de curriculos ATS do Applin.
+Serviço de backend NestJS encarregado do motor de otimização de currículos com IA, validações factuais, geração de arquivos PDF/DOCX e fluxos transacionais de pagamento do Applin.
 
-Data de referencia deste documento: `2026-04-24`
+---
 
-## Responsabilidades principais
+## 1. Responsabilidades Ativas do Backend
 
-- autenticacao e sessao
-- ownership e autorizacao
-- saldo de creditos e plano
-- geracao ATS com Gemini
-- persistencia de `candidate_profile` e `resumes`
-- preview HTML fiel ao PDF
-- geracao final de PDF e URL assinada
+- **Geração Pública com IA:** Parsing de PDF/DOCX (ou texto bruto) e integração com Google Gemini para reescrever as experiências profissionais alinhadas a requisitos de uma vaga.
+- **Validações de Integridade Factual:** Detecção automática de alucinações de IA (adição de empresas, formação ou datas não presentes no currículo original).
+- **Exportação e Renderização:** Geração de preview HTML em tempo real e compilação do arquivo PDF final (via Gotenberg) e documento DOCX.
+- **Processamento de Checkout:** Criação de preferências de pagamento e validação de assinaturas de webhook do Mercado Pago.
+- **Despacho Just-in-Time:** Upload dos arquivos processados no S3 e envio do e-mail do pedido contendo URLs assinadas via Resend.
+- **Métricas & Alertas:** Rastreamento de uso de CPU/RAM, latências de endpoint e alertas de erro enviados para o Telegram.
 
-## Modulos da aplicacao
+---
 
-`AppModule` importa:
+## 2. Estrutura de Módulos
 
-- `AiModule`
-- `UsersModule`
-- `DynamoDBModule`
-- `AuthModule`
-- `AwsModule`
-- `ResumesModule`
-- `RendererModule`
+O `AppModule` orquestra os seguintes domínios operacionais:
+- `AiModule` (Integração com Gemini API, agentes de extração, otimização e score ATS).
+- `ResumesModule` (Gerenciamento e atualização de currículos em DynamoDB).
+- `BillingModule` (Preferências Mercado Pago, status de pedidos e webhook HMAC).
+- `AppConfigModule` (Parâmetros gerais de WhatsApp de suporte e preço Micro-SaaS).
+- `DynamoDBModule` & `AwsModule` (Integração S3 e client DynamoDB).
+- `RendererModule` (PDF Puppeteer Renderer e gerador DOCX).
 
-Observacao:
+---
 
-- `ThrottlerGuard` e aplicado globalmente
+## 3. Endpoints Públicos (Micro-SaaS)
 
-## Endpoints de alto nivel
+### Currículos e Otimização
+*   `POST /resumes/public/generate` - Inicia a otimização com IA (protegido por IP Throttling de 3 req/h).
+*   `PATCH /resumes/public/:id` - Atualiza alterações parciais feitas no editor online (requer o header `x-resume-edit-token`).
 
-| Dominio | Rotas principais |
-|---|---|
-| Auth | `POST /auth/login`, `GET /auth/me`, `POST /auth/logout` |
-| Users | `POST /users`, `GET /users/me/credits`, `PATCH /users/me`, `GET /users` |
-| Resumes | `POST /resumes`, `GET /resumes`, `GET /resumes/:id`, `PATCH /resumes/:id`, `POST /resumes/generate`, `POST /resumes/generate-from-file`, `POST /resumes/:id/preview-html`, `POST /resumes/:id/pdf`, `GET /resumes/:id/download-url`, `DELETE /resumes/:id` |
-| Billing | `GET /billing/history`, `POST /billing/checkout`, `POST /billing/webhook` |
-| Dashboard | `GET /dashboard` |
+### Faturamento e Notificação
+*   `POST /billing/public-checkout` - Cria a preferência de checkout para Pix ou Cartão.
+*   `GET /billing/public-order/:orderId` - Retorna o status de pagamento do pedido e links assinados temporários de download do S3.
+*   `POST /billing/webhook` - Webhook público de notificações do Mercado Pago.
 
-## Swagger
+### Administração
+*   `GET /admin/transactions` - Listagem de transações com suporte a fallbacks para pagamentos do SaaS legado (requer autenticação JWT de Admin).
+*   `GET /admin/notifications/telegram/status` - Verifica status do bot de telemetria.
 
-- desenvolvimento: `http://localhost:3000/api`
-- auth: `Bearer JWT`
-- desabilitado quando `NODE_ENV=production`
+---
 
-## Regras de negocio que o backend precisa manter
+## 4. Como Executar os Testes
 
-- `credits` e o saldo oficial
-- novo usuario inicia com `credits: 1` e `accountPlan: FREE`
-- `FREE` pode escolher `pt`, `en` e `es`
-- templates por plano:
-  - `FREE`: `minimalist`
-  - `CLASSIC`: `minimalist | harvard | professional`
-  - `ELITE`: `minimalist | harvard | professional | linkedin | modern`
-- qualquer alteracao persistida em `resume.data` invalida o PDF atual
-- preview HTML e PDF final devem usar o mesmo renderer
-- ownership e obrigatoria para leitura, edicao, preview, render e delete
+Para garantir que nenhuma alteração quebre as regras críticas de faturamento e geração:
+```bash
+# Executar todos os testes
+npm run test
 
-## Endpoints criticos da jornada atual
-
-### Sessao
-
-- `POST /auth/login`
-  - retorna `access_token`, `user`, `credits`, `accountPlan`
-- `GET /auth/me`
-  - retorna snapshot do usuario autenticado com saldo e plano
-
-### Geracao
-
-- `POST /resumes/generate`
-- `POST /resumes/generate-from-file`
-
-Regras:
-
-- consome 1 credito por geracao ATS
-- em falha apos consumo, deve haver refund
-
-### Revisao visual
-
-- `POST /resumes/:id/preview-html`
-
-Objetivo:
-
-- gerar HTML fiel ao renderer do PDF
-- permitir override de `resumeData` sem persistencia
-
-### Persistencia de edicoes
-
-- `PATCH /resumes/:id`
-
-Efeito esperado:
-
-- persistir `resume.data`
-- marcar o PDF anterior como stale ou exigir regeneracao
-
-### Exportacao final
-
-- `POST /resumes/:id/pdf`
-- `GET /resumes/:id/download-url`
-
-## Execucao local rapida
-
-```powershell
-Set-Location "C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\api"
-npm install
-docker compose up -d api gotenberg
+# Executar testes unitários do serviço de faturamento
+npm run test -- src/core/billing/test/billing.service.spec.ts
 ```
 
-Swagger:
+---
 
-- `http://localhost:3000/api`
-
-## Referencias canônicas
-
-- [README.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\README.md)
-- [api_reference.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\docs\api_reference.md)
-- [fluxo_completo_api_applin.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\docs\fluxo_completo_api_applin.md)
-- [jornada_geracao_curriculo_applin.md](C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\docs\jornada_geracao_curriculo_applin.md)
+## 5. Referências de Documentação
+- **Documentação de Negócio do Micro-SaaS:** [docs/micro-saas.md](../../docs/micro-saas.md)
+- **Referência Completa de Contratos API:** [docs/api_reference.md](../../docs/api_reference.md)

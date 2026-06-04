@@ -17,6 +17,7 @@ export interface SendMailInput {
   /** Tipo do e-mail para tracking de métricas (ex: 'order_created', 'micro_saas_delivery') */
   type?: string;
   headers?: Record<string, string>;
+  idempotencyKey?: string;
 }
 
 export interface MicroSaasDeliveryInput {
@@ -77,14 +78,17 @@ export class MailService {
   async sendEmail(input: SendMailInput): Promise<void> {
     const emailType = input.type || 'unknown';
     try {
-      const response = await this.resend.emails.send({
+      const payload = {
         from: this.from,
         to: input.to,
         subject: input.subject,
         html: input.html,
         text: input.text,
         headers: input.headers,
-      });
+      };
+      const response = await (input.idempotencyKey
+        ? this.resend.emails.send(payload, { idempotencyKey: input.idempotencyKey })
+        : this.resend.emails.send(payload));
 
       if (response?.error) throw response.error;
 
@@ -274,6 +278,7 @@ export class MailService {
         'List-Unsubscribe': `<mailto:unsubscribe@applin.com.br?subject=unsubscribe>`,
         'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
       },
+      idempotencyKey: input.id,
     });
   }
 }

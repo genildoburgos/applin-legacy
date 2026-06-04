@@ -33,4 +33,7 @@ export interface EmailCampaignRecord {
   interactionAnswer?: string;
   interactionReason?: string;
   interactedAt?: number;
+  lockToken?: string;
+  lockOwner?: string;
+  lockExpiresAt?: number;
 }

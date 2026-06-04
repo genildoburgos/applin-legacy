@@ -5,6 +5,7 @@ import {
   QueryCommand,
   UpdateCommand,
   ScanCommand,
+  GetCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 import { EmailCampaignsService } from './email-campaigns.service';
@@ -183,35 +184,79 @@ describe('EmailCampaignsService', () => {
   });
 
   describe('processDueEmails', () => {
+    let campaignsDb: Record<string, any> = {};
+    let lastLockToken = '';
+
+    beforeEach(() => {
+      campaignsDb = {};
+      lastLockToken = '';
+
+      dynamoClientMock.send.mockImplementation(async (command) => {
+        if (command instanceof QueryCommand) {
+          const input = command.input;
+          if (input.IndexName === 'StatusScheduledIndex') {
+            const statusVal = input.ExpressionAttributeValues?.[':statusVal'];
+            const items = Object.values(campaignsDb).filter((c) => c.status === statusVal);
+            return { Items: items };
+          }
+          if (input.IndexName === 'EmailIndex') {
+            const emailVal = input.ExpressionAttributeValues?.[':email'];
+            const items = Object.values(campaignsDb).filter((c) => c.email === emailVal);
+            return { Items: items };
+          }
+          return { Items: [] };
+        }
+        if (command instanceof GetCommand) {
+          const id = command.input.Key?.id;
+          return { Item: campaignsDb[id] };
+        }
+        if (command instanceof UpdateCommand) {
+          const id = command.input.Key?.id;
+          const values = command.input.ExpressionAttributeValues || {};
+          if (campaignsDb[id]) {
+            const nextStatus = values[':nextStatus'];
+            if (nextStatus) {
+              campaignsDb[id].status = nextStatus;
+            }
+            if (values[':lockToken']) campaignsDb[id].lockToken = values[':lockToken'];
+            if (values[':lockOwner']) campaignsDb[id].lockOwner = values[':lockOwner'];
+            if (values[':lockExpiresAt']) campaignsDb[id].lockExpiresAt = values[':lockExpiresAt'];
+            if (values[':reason']) campaignsDb[id].cancelReason = values[':reason'];
+            if (values[':errorMessage']) campaignsDb[id].errorMessage = values[':errorMessage'];
+          }
+          lastLockToken = values[':lockToken'] as string || lastLockToken;
+          return {};
+        }
+        return {};
+      });
+    });
+
     it('should return processed=0 if no campaigns are due', async () => {
-      dynamoClientMock.send.mockResolvedValueOnce({ Items: [] });
+      dynamoClientMock.send.mockImplementationOnce(async () => ({ Items: [] }));
+      dynamoClientMock.send.mockImplementationOnce(async () => ({ Items: [] }));
 
       const result = await service.processDueEmails();
 
       expect(result).toEqual({ processed: 0, sent: 0, failed: 0, skipped: 0 });
-      expect(dynamoClientMock.send).toHaveBeenCalledTimes(1);
+      expect(dynamoClientMock.send).toHaveBeenCalledTimes(2);
     });
 
     it('should send email and mark as SENT if not suppressed and send succeeds', async () => {
-      // 1. QueryCommand returns 1 campaign due
-      dynamoClientMock.send.mockResolvedValueOnce({
-        Items: [{ id: 'camp_1', email: 'test@example.com', resumeId: 'res_1', type: 'paywall_recovery_1', publicEditToken: 'tok_abc123', status: 'SCHEDULED', createdAt: Date.now() }],
-      });
-      // 2. UpdateCommand for lock (SCHEDULED -> PROCESSING)
-      dynamoClientMock.send.mockResolvedValueOnce({});
-      // 3. fetch for suppression check (mock unsuppressed)
+      campaignsDb.camp_1 = {
+        id: 'camp_1',
+        email: 'test@example.com',
+        resumeId: 'res_1',
+        type: 'paywall_recovery_1',
+        publicEditToken: 'tok_abc123',
+        status: 'SCHEDULED',
+        createdAt: Date.now(),
+      };
+
       (global.fetch as jest.Mock).mockResolvedValueOnce({
         status: 200,
         json: async () => ({ suppressed: false }),
       });
-      // 4. GetCommand for fresh status check (returns Item with status PROCESSING)
-      dynamoClientMock.send.mockResolvedValueOnce({
-        Item: { id: 'camp_1', status: 'PROCESSING' }
-      });
-      // 5. mailServiceMock succeeds
       mailServiceMock.sendPaywallRecoveryEmail.mockResolvedValueOnce(undefined);
-      // 6. UpdateCommand (PROCESSING -> SENT)
-      dynamoClientMock.send.mockResolvedValueOnce({});
 
       const result = await service.processDueEmails();
 
@@ -226,42 +271,60 @@ describe('EmailCampaignsService', () => {
         type: 'paywall_recovery_1',
       });
 
-      const finalUpdate = dynamoClientMock.send.mock.calls[3][0] as UpdateCommand;
-      expect(finalUpdate.input.ExpressionAttributeValues?.[':sent']).toBe('SENT');
+      const finalUpdate = dynamoClientMock.send.mock.calls[4][0] as UpdateCommand;
+      expect(finalUpdate.input.ExpressionAttributeValues?.[':nextStatus']).toBe('SENT');
+      expect(campaignsDb.camp_1.status).toBe('SENT');
     });
 
     it('should mark as CANCELLED (unsubscribed) and not send if email is suppressed', async () => {
-      // 1. QueryCommand returns 1 campaign due
-      dynamoClientMock.send.mockResolvedValueOnce({
-        Items: [{ id: 'camp_1', email: 'suppressed@example.com', resumeId: 'res_1', status: 'SCHEDULED', createdAt: Date.now() }],
-      });
-      // 2. UpdateCommand for lock (SCHEDULED -> PROCESSING)
-      dynamoClientMock.send.mockResolvedValueOnce({});
-      // 3. fetch for suppression check (mock suppressed)
+      campaignsDb.camp_1 = {
+        id: 'camp_1',
+        email: 'suppressed@example.com',
+        resumeId: 'res_1',
+        status: 'SCHEDULED',
+        createdAt: Date.now(),
+      };
+
       (global.fetch as jest.Mock).mockResolvedValueOnce({
         status: 200,
         json: async () => ({ suppressed: true }),
       });
-      // 4. UpdateCommand (PROCESSING -> CANCELLED)
-      dynamoClientMock.send.mockResolvedValueOnce({});
 
       const result = await service.processDueEmails();
 
       expect(result).toEqual({ processed: 1, sent: 0, failed: 0, skipped: 1 });
       expect(mailServiceMock.sendPaywallRecoveryEmail).not.toHaveBeenCalled();
 
-      const finalUpdate = dynamoClientMock.send.mock.calls[2][0] as UpdateCommand;
+      const finalUpdate = dynamoClientMock.send.mock.calls[3][0] as UpdateCommand;
       expect(finalUpdate.input.ExpressionAttributeValues?.[':reason']).toBe('unsubscribed');
+      expect(campaignsDb.camp_1.status).toBe('CANCELLED');
     });
 
     it('should increment skipped if ConditionalCheckFailedException occurs during lock', async () => {
-      // 1. QueryCommand returns 1 campaign due
-      dynamoClientMock.send.mockResolvedValueOnce({
-        Items: [{ id: 'camp_1', email: 'test@example.com', resumeId: 'res_1', status: 'SCHEDULED', createdAt: Date.now() }],
-      });
-      // 2. UpdateCommand for lock throws ConditionalCheckFailedException
+      campaignsDb.camp_1 = {
+        id: 'camp_1',
+        email: 'test@example.com',
+        resumeId: 'res_1',
+        status: 'SCHEDULED',
+        createdAt: Date.now(),
+      };
+
       const mockException = new ConditionalCheckFailedException({ message: 'Failed condition', $metadata: {} });
-      dynamoClientMock.send.mockRejectedValueOnce(mockException);
+      dynamoClientMock.send.mockImplementation(async (command) => {
+        if (command instanceof QueryCommand) {
+          const input = command.input;
+          if (input.IndexName === 'StatusScheduledIndex') {
+            const statusVal = input.ExpressionAttributeValues?.[':statusVal'];
+            if (statusVal === 'SCHEDULED') {
+              return { Items: [campaignsDb.camp_1] };
+            }
+          }
+        }
+        if (command instanceof UpdateCommand) {
+          throw mockException;
+        }
+        return {};
+      });
 
       const result = await service.processDueEmails();
 
@@ -270,50 +333,64 @@ describe('EmailCampaignsService', () => {
     });
 
     it('should mark as FAILED and log error if mail sending fails', async () => {
-      // 1. QueryCommand returns 1 campaign due
-      dynamoClientMock.send.mockResolvedValueOnce({
-        Items: [{ id: 'camp_1', email: 'test@example.com', resumeId: 'res_1', status: 'SCHEDULED', createdAt: Date.now() }],
-      });
-      // 2. UpdateCommand for lock
-      dynamoClientMock.send.mockResolvedValueOnce({});
-      // 3. fetch for suppression check (mock unsuppressed)
+      campaignsDb.camp_1 = {
+        id: 'camp_1',
+        email: 'test@example.com',
+        resumeId: 'res_1',
+        status: 'SCHEDULED',
+        createdAt: Date.now(),
+      };
+
       (global.fetch as jest.Mock).mockResolvedValueOnce({
         status: 200,
         json: async () => ({ suppressed: false }),
       });
-      // 4. GetCommand for fresh status check (returns Item with status PROCESSING)
-      dynamoClientMock.send.mockResolvedValueOnce({
-        Item: { id: 'camp_1', status: 'PROCESSING' }
-      });
-      // 5. mailServiceMock fails
       mailServiceMock.sendPaywallRecoveryEmail.mockRejectedValueOnce(new Error('SMTP Error'));
-      // 6. UpdateCommand (PROCESSING -> FAILED)
-      dynamoClientMock.send.mockResolvedValueOnce({});
 
       const result = await service.processDueEmails();
 
       expect(result).toEqual({ processed: 1, sent: 0, failed: 1, skipped: 0 });
 
-      const finalUpdate = dynamoClientMock.send.mock.calls[3][0] as UpdateCommand;
-      expect(finalUpdate.input.ExpressionAttributeValues?.[':failed']).toBe('FAILED');
+      const finalUpdate = dynamoClientMock.send.mock.calls[4][0] as UpdateCommand;
+      expect(finalUpdate.input.ExpressionAttributeValues?.[':nextStatus']).toBe('FAILED');
       expect(finalUpdate.input.ExpressionAttributeValues?.[':errorMessage']).toBe('SMTP Error');
+      expect(campaignsDb.camp_1.status).toBe('FAILED');
     });
 
     it('should skip sending if fresh status check returns CANCELLED (concurrent payment)', async () => {
-      // 1. QueryCommand returns 1 campaign due
-      dynamoClientMock.send.mockResolvedValueOnce({
-        Items: [{ id: 'camp_1', email: 'test@example.com', resumeId: 'res_1', status: 'SCHEDULED', createdAt: Date.now() }],
-      });
-      // 2. UpdateCommand for lock
-      dynamoClientMock.send.mockResolvedValueOnce({});
-      // 3. fetch for suppression check (mock unsuppressed)
+      campaignsDb.camp_1 = {
+        id: 'camp_1',
+        email: 'test@example.com',
+        resumeId: 'res_1',
+        status: 'SCHEDULED',
+        createdAt: Date.now(),
+      };
+
       (global.fetch as jest.Mock).mockResolvedValueOnce({
         status: 200,
         json: async () => ({ suppressed: false }),
       });
-      // 4. GetCommand for fresh status check (returns Item with status CANCELLED)
-      dynamoClientMock.send.mockResolvedValueOnce({
-        Item: { id: 'camp_1', status: 'CANCELLED' }
+
+      // Override GetCommand to return CANCELLED status
+      dynamoClientMock.send.mockImplementation(async (command) => {
+        if (command instanceof QueryCommand) {
+          const input = command.input;
+          if (input.IndexName === 'StatusScheduledIndex') {
+            const statusVal = input.ExpressionAttributeValues?.[':statusVal'];
+            if (statusVal === 'SCHEDULED') {
+              return { Items: [campaignsDb.camp_1] };
+            }
+          }
+          return { Items: [] };
+        }
+        if (command instanceof UpdateCommand) {
+          lastLockToken = command.input.ExpressionAttributeValues?.[':lockToken'] as string || lastLockToken;
+          return {};
+        }
+        if (command instanceof GetCommand) {
+          return { Item: { id: 'camp_1', status: 'CANCELLED', lockToken: lastLockToken } };
+        }
+        return {};
       });
 
       const result = await service.processDueEmails();
@@ -323,27 +400,43 @@ describe('EmailCampaignsService', () => {
     });
 
     it('should cancel testimonial request if user has negative feedback history', async () => {
-      // 1. QueryCommand returns testimonial request due
-      dynamoClientMock.send.mockResolvedValueOnce({
-        Items: [{ id: 'camp_1', email: 'test@example.com', resumeId: 'res_1', type: 'paid_customer_testimonial_request', status: 'SCHEDULED', createdAt: Date.now() }],
+      campaignsDb.camp_1 = {
+        id: 'camp_1',
+        email: 'test@example.com',
+        resumeId: 'res_1',
+        type: 'paid_customer_testimonial_request',
+        status: 'SCHEDULED',
+        createdAt: Date.now(),
+      };
+
+      dynamoClientMock.send.mockImplementation(async (command) => {
+        if (command instanceof QueryCommand) {
+          const input = command.input;
+          if (input.IndexName === 'StatusScheduledIndex') {
+            const statusVal = input.ExpressionAttributeValues?.[':statusVal'];
+            if (statusVal === 'SCHEDULED') {
+              return { Items: [campaignsDb.camp_1] };
+            }
+          }
+          if (input.IndexName === 'EmailIndex') {
+            return { Items: [{ type: 'paid_customer_feedback', interactionAnswer: 'worse' }] };
+          }
+          return { Items: [] };
+        }
+        if (command instanceof UpdateCommand) {
+          lastLockToken = command.input.ExpressionAttributeValues?.[':lockToken'] as string || lastLockToken;
+          return {};
+        }
+        return {};
       });
-      // 2. UpdateCommand for lock (SCHEDULED -> PROCESSING)
-      dynamoClientMock.send.mockResolvedValueOnce({});
-      // 3. QueryCommand for EmailIndex history (returns a negative feedback record)
-      dynamoClientMock.send.mockResolvedValueOnce({
-        Items: [{ type: 'paid_customer_feedback', interactionAnswer: 'worse' }],
-      });
-      // 4. UpdateCommand to cancel due to negative feedback (PROCESSING -> CANCELLED)
-      dynamoClientMock.send.mockResolvedValueOnce({});
 
       const result = await service.processDueEmails();
 
       expect(result).toEqual({ processed: 1, sent: 0, failed: 0, skipped: 1 });
       expect(mailServiceMock.sendPaywallRecoveryEmail).not.toHaveBeenCalled();
 
-      // Verify the cancel command was executed
-      const cancelCall = dynamoClientMock.send.mock.calls[3][0] as UpdateCommand;
-      expect(cancelCall.input.ExpressionAttributeValues?.[':cancelled']).toBe('CANCELLED');
+      const cancelCall = dynamoClientMock.send.mock.calls[4][0] as UpdateCommand;
+      expect(cancelCall.input.ExpressionAttributeValues?.[':nextStatus']).toBe('CANCELLED');
       expect(cancelCall.input.ExpressionAttributeValues?.[':reason']).toBe('manual');
     });
   });

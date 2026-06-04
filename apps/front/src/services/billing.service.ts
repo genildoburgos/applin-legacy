@@ -51,6 +51,7 @@ export const billingService = {
     docxUrl?: string;
     productStatus?: string;
     isMicroSaas?: boolean;
+    paymentUrl?: string;
   }> => {
     const { data } = await api.get(`/billing/public-order/${orderId}`);
     return data;

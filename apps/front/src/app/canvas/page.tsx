@@ -4,8 +4,8 @@ import Footer from '@/components/layout/Footer';
 import CanvasFlow from '@/components/canvas/CanvasFlow';
 
 export const metadata: Metadata = {
-  title: 'Canvas | Applin',
-  description: 'Otimize seu currículo com IA para sua vaga ideal.',
+  title: 'Otimize seu Currículo com IA | Applin',
+  description: 'Gere um currículo otimizado para ATS em segundos. Cole a vaga, envie seu currículo e receba PDF + DOCX + Relatório de compatibilidade.',
 };
 
 export default function CanvasPage() {

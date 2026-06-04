@@ -305,6 +305,7 @@ export interface MonitoringSystem {
   platform: string;
   arch: string;
   nodeVersion: string;
+  hostname?: string;
 }
 
 export interface MonitoringEndpoint {

@@ -89,6 +89,7 @@ export interface TransactionRecord {
   email?: string;
   mpPaymentId?: string;
   amount?: number;
+  paymentUrl?: string;
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
@@ -917,6 +918,7 @@ export class BillingService {
     downloadUrl?: string; 
     docxUrl?: string;
     productStatus?: string;
+    paymentUrl?: string;
   }> {
     const result = await this.dynamoClient.send(
       new GetCommand({
@@ -935,6 +937,11 @@ export class BillingService {
       status: order.status || 'PENDING',
       isMicroSaas: !!order.isMicroSaas,
     };
+
+    // Retorna o link de pagamento se o pedido ainda está pendente
+    if (order.status === 'PENDING' && order.paymentUrl) {
+      response.paymentUrl = order.paymentUrl;
+    }
 
     if (order.isMicroSaas && order.status === 'APPROVED_CREDITED') {
       try {
