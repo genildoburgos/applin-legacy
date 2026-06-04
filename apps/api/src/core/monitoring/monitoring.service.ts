@@ -363,11 +363,28 @@ export class MonitoringService {
 
   private queryDockerSocket(path: string): Promise<any> {
     return new Promise((resolve, reject) => {
-      const options = {
-        socketPath: '/var/run/docker.sock',
-        path: path,
-        method: 'GET',
-      };
+      const proxyUrl = process.env.DOCKER_PROXY_URL;
+      let options: http.RequestOptions;
+
+      if (proxyUrl) {
+        try {
+          const parsedUrl = new URL(proxyUrl);
+          options = {
+            hostname: parsedUrl.hostname,
+            port: parsedUrl.port || 80,
+            path: path,
+            method: 'GET',
+          };
+        } catch (err) {
+          return reject(new Error(`Invalid DOCKER_PROXY_URL: ${err instanceof Error ? err.message : 'unknown'}`));
+        }
+      } else {
+        options = {
+          socketPath: '/var/run/docker.sock',
+          path: path,
+          method: 'GET',
+        };
+      }
 
       const req = http.request(options, (res) => {
         let data = '';
@@ -375,7 +392,7 @@ export class MonitoringService {
         res.on('end', () => {
           try {
             resolve(JSON.parse(data));
-          } catch (e) {
+          } catch {
             resolve(null);
           }
         });
