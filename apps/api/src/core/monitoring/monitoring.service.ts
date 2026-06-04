@@ -61,6 +61,7 @@ export interface MonitoringSnapshot {
     platform: string;
     arch: string;
     nodeVersion: string;
+    hostname: string;
   };
   requests: {
     totalRequests: number;
@@ -573,6 +574,7 @@ export class MonitoringService {
         platform: os.platform(),
         arch: os.arch(),
         nodeVersion: process.version,
+        hostname: os.hostname(),
       },
       requests: {
         totalRequests: this.metrics.totalRequests,
