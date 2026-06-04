@@ -375,6 +375,7 @@ export class MonitoringService {
             port: parsedUrl.port || 80,
             path: path,
             method: 'GET',
+            timeout: 1000,
           };
         } catch (err) {
           return reject(new Error(`Invalid DOCKER_PROXY_URL: ${err instanceof Error ? err.message : 'unknown'}`));
@@ -384,6 +385,7 @@ export class MonitoringService {
           socketPath: '/var/run/docker.sock',
           path: path,
           method: 'GET',
+          timeout: 1000,
         };
       }
 
@@ -397,6 +399,11 @@ export class MonitoringService {
             resolve(null);
           }
         });
+      });
+
+      req.on('timeout', () => {
+        req.destroy();
+        reject(new Error('Request timeout'));
       });
 
       req.on('error', (err) => {
@@ -574,7 +581,7 @@ export class MonitoringService {
         platform: os.platform(),
         arch: os.arch(),
         nodeVersion: process.version,
-        hostname: os.hostname(),
+        hostname: process.env.HOST_MACHINE_NAME || os.hostname(),
       },
       requests: {
         totalRequests: this.metrics.totalRequests,
