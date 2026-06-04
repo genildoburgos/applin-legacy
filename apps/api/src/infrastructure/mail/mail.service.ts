@@ -78,17 +78,17 @@ export class MailService {
   async sendEmail(input: SendMailInput): Promise<void> {
     const emailType = input.type || 'unknown';
     try {
-      const response = await this.resend.emails.send(
-        {
-          from: this.from,
-          to: input.to,
-          subject: input.subject,
-          html: input.html,
-          text: input.text,
-          headers: input.headers,
-        },
-        input.idempotencyKey ? { idempotencyKey: input.idempotencyKey } : undefined,
-      );
+      const payload = {
+        from: this.from,
+        to: input.to,
+        subject: input.subject,
+        html: input.html,
+        text: input.text,
+        headers: input.headers,
+      };
+      const response = await (input.idempotencyKey
+        ? this.resend.emails.send(payload, { idempotencyKey: input.idempotencyKey })
+        : this.resend.emails.send(payload));
 
       if (response?.error) throw response.error;
 
