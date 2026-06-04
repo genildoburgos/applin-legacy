@@ -1,64 +1,153 @@
-# Documentação da Transição: Micro SaaS Transacional
+# Documentação do Sistema: Applin Micro-SaaS Transacional
 
-**Data:** Maio 2026  
-**Status:** Implementado no código e preparado para testes  
-**Objetivo:** Transformar a arquitetura complexa do Applin baseada em sessões, dashboard e créditos num fluxo "Micro SaaS Transacional" simplificado. O usuário faz tudo na página pública e só paga no fim para receber os arquivos por e-mail.
+Esta documentação detalha a arquitetura, o modelo de negócios, os endpoints públicos, a estrutura de banco de dados, o monitoramento e o painel administrativo do **Applin Micro-SaaS Transacional**.
 
 ---
 
-## 1. O Desafio e o Propósito da Mudança
+## 1. Visão Geral e Modelo de Negócio
 
-O SaaS do Applin operava com um modelo de assinatura de créditos e autenticação rígida:
-1. O usuário precisava se cadastrar.
-2. Comprar créditos que iriam pro saldo.
-3. Consumir créditos para gerar currículos que ficariam salvos num dashboard.
+O Applin Micro-SaaS opera em um modelo **transacional puro por uso (single-checkout)**, projetado para reduzir a fricção e maximizar a taxa de conversão no primeiro contato do usuário:
 
-Para reduzir fricção e aumentar a conversão de primeiro acesso, pivotamos para um modelo **transacional puro**:
-1. Entra na Landing Page.
-2. Faz o upload da vaga e currículo sem login.
-3. A IA processa e mostra um preview do resultado e análise.
-4. Para baixar, o usuário paga o valor fixo (R$ 9,90) via Pix/Cartão.
-5. Recebe imediatamente o PDF, DOCX e Relatório no e-mail.
+1. **Geração e Preview Gratuitos:** O usuário acessa a plataforma em `/canvas`, informa seu e-mail, envia seu currículo (via upload de PDF/DOCX ou texto) e a descrição da vaga alvo. A IA otimiza o currículo em tempo real e exibe uma prévia visual interativa (Template Harvard) junto de um score de alinhamento ATS básico.
+2. **Paywall de Desbloqueio (R$ 9,90):** As informações detalhadas da análise ATS (pontos fracos, palavras-chave ausentes e recomendações) são exibidas de forma borrada (paywall de intenção). Para baixar os arquivos e ver o relatório completo, o usuário clica em "Pagar" e realiza um pagamento único via Pix ou Cartão através do checkout integrado do **Mercado Pago**.
+3. **Entrega Automatizada:** Confirmado o pagamento, o webhook do backend gera de forma síncrona o PDF oficial e o arquivo DOCX editável, faz o upload para o AWS S3 (gerando URLs assinadas válidas por 7 dias) e envia tudo diretamente para o e-mail informado pelo cliente via **Resend**.
 
-## 2. O que foi modificado e como (Arquitetura)
+---
 
-Para fazer isso de forma rápida e sem reescrever todo o projeto (evitando quebrar o Applin original caso você decida reativá-lo depois), construí uma arquitetura de "By-Pass Público".
+## 2. Arquitetura de "Shadow Profiles" (Banco de Dados)
 
-### 2.1. Frontend
-*   **Novas Chamadas à Ação (Landing Page):** Todos os botões `/cadastro` em `LandingPageClient.tsx`, `PrecosContent.tsx` e componentes associados foram redirecionados para a nova rota de entrada `/canvas`.
-*   **A Rota `/canvas/page.tsx`:** Criamos uma tela dividida focada em visualização imediata:
-    *   **Lado Esquerdo:** Reaproveitamos o formulário inteligente (`GuidedHeroForm`) junto de um input de e-mail.
-    *   **Lado Direito:** Reaproveitamos o motor de renderização visual em tempo real (`ResumePreviewCanvas`) para mostrar o currículo saindo da IA instantaneamente.
-*   **Paywall de Intenção:** Quando a otimização termina, a página mostra a Análise do ATS parcialmente borrada como gatilho de conversão. O clique final não baixa o arquivo, e sim abre o Checkout do Mercado Pago que já estava preparado no SaaS.
+Para contornar a necessidade de um fluxo rígido de registro e login de usuários (evitando quebras nas tabelas do DynamoDB do SaaS original), implementamos a estratégia de **Perfis de Sombra (Shadow Profiles)**:
 
-### 2.2. Backend & Inteligência Artificial
-Foi criado um "Modo Anônimo" dentro do `ResumesService` para que a geração pudesse ocorrer sem cobrar do saldo e sem exigir um JWT logado.
+- **Identificador Único Temporal:** Quando o usuário envia os arquivos no formulário público, o sistema higieniza o e-mail fornecido e cria um registro nas tabelas com o formato `anon_{email_higienizado}` no campo `userId` (Exemplo: `anon_joao.silva@gmail.com`).
+- **Persistência Transparente:** As tabelas `TABLE_RESUMES`, `TABLE_RESUME_ANALYSES` e `TABLE_CANDIDATE_PROFILES` continuam sendo alimentadas normalmente. O token de edição pública (`publicEditToken`) garante que apenas o navegador que gerou aquele currículo possa editá-lo antes da compra.
+- **Transações Públicas:** A tabela `TABLE_TRANSACTIONS` rastreia os pedidos. Quando um checkout é iniciado, uma transação temporária é criada com o status `PENDING`, vinculando o `userId` anônimo, o `resumeId`, o e-mail de destino e os parâmetros de marketing (UTMs).
 
-*   **Endpoint Público (`/resumes/public/generate`):**
-    *   O usuário envia os arquivos via formulário público protegido por Throttling (3 por hora por IP para evitar abuso do custo de IA).
-    *   O backend gera a variante do currículo e cria um perfil "Sombra" temporário na tabela baseando-se no formato `anon_{email}`. Isso garante que as tabelas AWS DynamoDB continuem funcionando perfeitamente sem precisar mudar a modelagem de banco de dados.
-    *   A extração `ExtractionAgentService` e otimização `OptimizationAgentService` rodam de verdade com o Gemini, e os dados são retornados para o Canvas renderizar o Preview e a Análise.
-*   **Endpoint de Edição Pública (`/resumes/public/:id`):** O usuário pode usar o modal de edição simplificado e as edições continuam batendo no banco e alterando o preview do currículo antes dele decidir comprar.
+---
 
-### 2.3. Faturamento e Entrega Automática via Webhook
+## 3. Catálogo de Endpoints
 
-O fluxo mais complexo é o que une o faturamento no Mercado Pago à entrega real do produto.
+### Geração & Edição Pública
 
-*   **Iniciando o Checkout (`/billing/public-checkout`):**
-    *   Quando o usuário clica em "Pagar", o Node.js chama o Mercado Pago construindo uma preferência de pagamento fixa (`R$ 9,90`).
-    *   Nós injetamos um `metadata` secreto no payload para o Mercado Pago avisando: `isMicroSaas: true`, `email` e `resumeId`.
-*   **O Gatilho de Entrega (Webhook Notification):**
-    *   Assim que o Pix é pago, o Mercado Pago notifica silenciosamente nossa API em `/billing/webhook`.
-    *   O serviço de Webhook lê o `metadata.isMicroSaas`. Se for verdadeiro, ele ignora a lógica antiga de "adicionar saldo no dashboard".
-    *   Em vez disso, ele executa uma arquitetura síncrona de "Just-in-Time Delivery":
-        1.  Usa o `PdfRendererService` para fabricar o PDF oficial de Harvard e enviar pro AWS S3.
-        2.  Pede ao sistema uma URL Assinada de Download do S3 que expira em exatos 7 dias.
-        3.  Monta um template de e-mail novo (`sendMicroSaasDeliveryEmail`) pelo Resend (`MailService`) contendo a mensagem de sucesso e o botão de Download seguro.
-        4.  Grava a transação como concluída e finalizada no banco.
+#### 1. Geração Anônima de Currículo com IA
+*   **Endpoint:** `POST /resumes/public/generate`
+*   **Segurança:** Protegido por Throttling (máximo de 3 requisições por hora por IP).
+*   **Payload (Multipart Form):**
+    *   `file` (Arquivo PDF/DOCX - opcional se `rawText` for enviado)
+    *   `rawText` (Texto bruto do currículo - opcional se `file` for enviado)
+    *   `email` (E-mail do candidato para entrega posterior)
+    *   `jobDescription` (Descrição da vaga alvo da otimização)
+    *   `targetLanguage` (`pt` | `en` | `es`)
+    *   `selectedTemplate` (Template padrão, ex: `harvard`)
+*   **Resposta (201):**
+    ```json
+    {
+      "candidateId": "cand_uuid",
+      "resumeId": "resume_uuid",
+      "warnings": [],
+      "analysis": {
+        "alignmentScore": 85,
+        "improvements": [{ "title": "...", "description": "..." }]
+      },
+      "publicEditToken": "token_secreto_de_edicao",
+      "previewData": { "name": "...", "experience": [...] }
+    }
+    ```
 
-## 3. Próximos Passos (To-Dos)
+#### 2. Edição Pública do Currículo Otimizado
+*   **Endpoint:** `PATCH /resumes/public/:id`
+*   **Cabeçalho Requerido:** `x-resume-edit-token: <publicEditToken>`
+*   **Payload (JSON):**
+    ```json
+    {
+      "data": { "name": "...", "experience": [...] }
+    }
+    ```
+*   **Resposta (200):** Retorna a entidade de currículo atualizada.
 
-O esqueleto técnico, a infraestrutura, a renderização e o gateway de pagamento estão perfeitamente conectados. Para levar a público, ficam apenas as pendências comerciais do projeto real:
+---
 
-1.  **Geração do arquivo `.docx`**: Como adicionado como observação no e-mail: a geração real envia apenas o PDF gerado pelo Puppeteer. Para enviar DOCX, seria necessário integrar uma biblioteca nova como `docx` para formatar os nós HTML em Word, mas focar em PDF costuma ser mais que suficiente para o mercado ATS.
-2.  **Configurar credenciais no `.env`**: A arquitetura de webhook exige garantir que as chaves de Produção do Mercado Pago e da Resend (E-mail) e do S3 estejam ativas para que a entrega aconteça de forma polida e silenciosa.
+### Faturamento & Webhooks
+
+#### 3. Criação de Checkout (Mercado Pago)
+*   **Endpoint:** `POST /billing/public-checkout`
+*   **Payload (JSON):**
+    ```json
+    {
+      "email": "joao.silva@gmail.com",
+      "resumeId": "resume_uuid",
+      "publicEditToken": "token_secreto_de_edicao",
+      "returnUrl": "/canvas",
+      "utmSource": "google",
+      "utmMedium": "cpc",
+      "utmCampaign": "vaga_engenheiro"
+    }
+    ```
+*   **Resposta (201):**
+    ```json
+    {
+      "initPoint": "https://www.mercadopago.com.br/checkout/v1/redirect?pref_id=...",
+      "preferenceId": "pref_id_uuid",
+      "orderId": "ord_identificador_interno"
+    }
+    ```
+
+#### 4. Consulta de Status do Pedido
+*   **Endpoint:** `GET /billing/public-order/:orderId`
+*   **Resposta (200):**
+    ```json
+    {
+      "status": "APPROVED_CREDITED" | "PENDING" | "CREDIT_FAILED",
+      "isMicroSaas": true,
+      "productStatus": "READY" | "GENERATING",
+      "downloadUrl": "https://s3.amazonaws.com/...signed-pdf-url",
+      "docxUrl": "https://s3.amazonaws.com/...signed-docx-url"
+    }
+    ```
+
+#### 5. Webhook de Confirmação de Pagamento
+*   **Endpoint:** `POST /billing/webhook`
+*   **Segurança:** Validação de assinatura HMAC-SHA256 (`x-signature`) e identificação de requisição (`x-request-id`).
+*   **Funcionamento:** Identifica se o pagamento é do Micro-SaaS (através do payload metadata `isMicroSaas: true`). Dispara síncronamente:
+    1. Renderização do PDF oficial via Gotenberg (Puppeteer).
+    2. Geração da versão DOCX estruturada.
+    3. Upload de arquivos ao bucket S3 privado.
+    4. Geração de URLs pré-assinadas (expiração em 7 dias).
+    5. Envio do e-mail de entrega através do Mail Service (Resend).
+
+---
+
+## 4. Painel Administrativo (`/admin`)
+
+O painel de controle administrativo do Applin fornece monitoramento operacional completo e gestão de transações para o administrador logado:
+
+*   **Configurações Gerais:** Permite verificar a URL ativa de suporte de WhatsApp, integridade do banco DynamoDB e testar alertas do Telegram.
+*   **Créditos e Faturamento:** Exibe o preço atual configurado para a geração avulsa (`microSaasPrice`) controlado pela variável de ambiente `BILLING_MICRO_SAAS_PRICE`.
+*   **Gestão de Transações:** Lista e filtra transações históricas do sistema em tempo real:
+    *   Exibe o valor monetário real recebido por transação.
+    *   Garante retrocompatibilidade contendo um mapeamento estático para transações do SaaS antigo (`pack_trial` -> R$ 9,90, `pack_popular` -> R$ 19,90, `pack_elite` -> R$ 29,90) para exibição correta de históricos.
+*   **Alertas no Telegram:** Logs críticos e confirmações de vendas aprovadas disparam mensagens instantâneas formatadas via bots de integração no Telegram.
+
+---
+
+## 5. Logs, Depuração e Telemetria
+
+O ecossistema dispõe de ferramentas de monitoramento ativas tanto no backend quanto no frontend:
+
+### Depuração no Frontend (Console)
+Para debugar o fluxo de dados em produção diretamente do navegador sem poluir o console do cliente padrão:
+1. Abra o Console de Desenvolvedor (F12) no navegador.
+2. Execute o comando:
+   ```javascript
+   localStorage.setItem('APP_DEBUG', 'true'); window.location.reload();
+   ```
+3. A partir deste momento, o logger de interceptação do frontend passará a expor no console todos os payloads enviados e dados retornados de todas as requisições API em tempo real.
+4. Para desligar:
+   ```javascript
+   localStorage.removeItem('APP_DEBUG'); window.location.reload();
+   ```
+
+### Telemetria de Servidor (NestJS)
+O backend coleta e expõe dados de telemetria na rota de monitoramento administrativa:
+- **Métricas de Sistema:** CPU de múltiplos núcleos ativa, RAM RSS alocada pelo processo Node.js e tempo de atividade (Uptime).
+- **Métricas HTTP:** Total de requisições processadas, contagem agregada de códigos HTTP de resposta (200, 201, 400, 429, etc.) e cálculo de tempo médio de latência (p95 e p99).
+- **Audit Logs:** Auditoria ativa na tabela global que rastreia os eventos críticos por e-mail e falhas operacionais na otimização de currículos.
