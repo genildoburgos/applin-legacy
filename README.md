@@ -45,21 +45,17 @@ O Applin foi pivotado para um modelo **Micro-SaaS Transacional** focado em conve
 - Chaves válidas do Mercado Pago, Resend, Gemini e AWS.
 
 ### Passo 1: Subir o Backend e Gotenberg
-1. Vá para a pasta do backend:
+1. Configure o arquivo `.env` dentro da pasta `apps/api` baseando-se no `.env.example`.
+2. Inicie os containers compilando o código-fonte local com o compose de desenvolvimento:
    ```bash
-   cd apps/api
-   ```
-2. Configure as variáveis no seu `.env` baseando-se no `.env.example`.
-3. Inicie os containers:
-   ```bash
-   docker compose up -d api gotenberg
+   docker compose -f deploy/api/docker-compose.local.yml up -d --build
    ```
    *A API estará disponível em `http://localhost:3000` e a documentação Swagger em `http://localhost:3000/api`.*
 
 ### Passo 2: Subir o Frontend
 1. Vá para a pasta do frontend:
    ```bash
-   cd ../front
+   cd apps/front
    ```
 2. Instale as dependências e inicie o servidor Next.js:
    ```bash
@@ -70,7 +66,34 @@ O Applin foi pivotado para um modelo **Micro-SaaS Transacional** focado em conve
 
 ---
 
-## 4. Endpoints Principais da API Pública
+## 4. Fluxo de Build e Deploy (Docker Registry)
+
+O deploy para servidores VPS é feito por meio de imagens pré-compiladas no Docker Hub (`genildodocker/applin-api`).
+
+### 1. CI/CD e Registro de Imagens
+O build e push automático para o Docker Hub ocorre via GitHub Actions (`api-ci.yml`):
+- Pushes ou merges na branch `developer` geram e atualizam a tag `dev`.
+- Pushes ou merges na branch `main` atualizam a tag `latest`.
+- Commits em branches de funcionalidade (ex: `micro-saas`) **não** geram build/push automáticos para o registry.
+
+### 2. Executando o Deploy na VPS
+Na VPS, utilizamos o arquivo [deploy/api/image/docker-compose.yml](deploy/api/image/docker-compose.yml).
+**IMPORTANTE:** O Docker não baixa a imagem automaticamente se a tag já existir localmente na máquina. Você precisa forçar a atualização da imagem e recriar o container com os seguintes comandos na VPS:
+
+```bash
+# Baixar a versão mais recente da imagem do Docker Hub
+docker compose -f deploy/api/image/docker-compose.yml pull
+
+# Subir/recriar os containers usando a imagem nova
+docker compose -f deploy/api/image/docker-compose.yml up -d
+
+# (Opcional) Limpar cache e imagens órfãs antigas
+docker image prune -f
+```
+
+---
+
+## 5. Endpoints Principais da API Pública
 
 Para mais detalhes das chamadas, consulte [api_reference.md](docs/api_reference.md).
 
@@ -88,7 +111,7 @@ Para mais detalhes das chamadas, consulte [api_reference.md](docs/api_reference.
 
 ---
 
-## 5. Estrutura de Documentação do Repositório
+## 6. Estrutura de Documentação do Repositório
 
 Todos os documentos estão localizados no diretório [docs](docs/):
 - **Visão Completa do Micro-SaaS:** [micro-saas.md](docs/micro-saas.md) (Arquitetura, shadow profiles e monitoramento).
