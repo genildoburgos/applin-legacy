@@ -21,6 +21,7 @@ import {
 export class EmailCampaignsService {
   private readonly logger = new Logger(EmailCampaignsService.name);
   private readonly tableName: string;
+  private readonly instanceId = uuidv4();
 
   constructor(
     @Inject('DYNAMO_CLIENT')
@@ -145,34 +146,46 @@ export class EmailCampaignsService {
     nextStatus: 'PROCESSING' | 'SENT' | 'CANCELLED' | 'FAILED',
     now: number,
     extras: Record<string, unknown> = {},
+    lockToken?: string,
   ): Promise<void> {
     const expressionNames: Record<string, string> = {
       '#status': 'status',
     };
-    const expectedPlaceholder = expectedStatus === 'SCHEDULED' ? ':scheduled' : ':processing';
-    const nextPlaceholder =
-      nextStatus === 'PROCESSING'
-        ? ':processing'
-        : nextStatus === 'SENT'
-          ? ':sent'
-          : nextStatus === 'CANCELLED'
-            ? ':cancelled'
-            : ':failed';
+    
     const expressionValues: Record<string, unknown> = {
-      [expectedPlaceholder]: expectedStatus,
-      [nextPlaceholder]: nextStatus,
       ':updatedAt': now,
     };
+
+    const updateParts = ['#status = :nextStatus', 'updatedAt = :updatedAt'];
+    expressionValues[':nextStatus'] = nextStatus;
+
+    let removePart = '';
+    let conditionExpression = '';
+
     if (nextStatus === 'PROCESSING') {
+      const lockExpiresAt = now + 300000; // 5 minutos de lock
+      updateParts.push('lockToken = :lockToken');
+      updateParts.push('lockOwner = :lockOwner');
+      updateParts.push('lockExpiresAt = :lockExpiresAt');
+      
+      expressionValues[':lockToken'] = lockToken ?? uuidv4();
+      expressionValues[':lockOwner'] = this.instanceId;
+      expressionValues[':lockExpiresAt'] = lockExpiresAt;
+
+      conditionExpression = '(#status = :scheduled) OR (#status = :processing AND (attribute_not_exists(lockExpiresAt) OR lockExpiresAt < :now))';
+      expressionValues[':scheduled'] = 'SCHEDULED';
       expressionValues[':processing'] = 'PROCESSING';
-    } else if (nextStatus === 'SENT') {
-      expressionValues[':sent'] = 'SENT';
-    } else if (nextStatus === 'CANCELLED') {
-      expressionValues[':cancelled'] = 'CANCELLED';
-    } else if (nextStatus === 'FAILED') {
-      expressionValues[':failed'] = 'FAILED';
+      expressionValues[':now'] = now;
+    } else {
+      removePart = ' REMOVE lockToken, lockOwner, lockExpiresAt';
+      conditionExpression = '#status = :expectedStatus';
+      expressionValues[':expectedStatus'] = expectedStatus;
+
+      if (lockToken) {
+        conditionExpression += ' AND lockToken = :expectedLockToken';
+        expressionValues[':expectedLockToken'] = lockToken;
+      }
     }
-    const updateParts = [`#status = ${nextPlaceholder}`, 'updatedAt = :updatedAt'];
 
     if (extras.cancelReason !== undefined) {
       updateParts.push('cancelReason = :reason');
@@ -199,16 +212,49 @@ export class EmailCampaignsService {
       expressionValues[':interactionReason'] = extras.interactionReason;
     }
 
+    const updateExpression = `SET ${updateParts.join(', ')}${removePart}`;
+
     await this.dynamoClient.send(
       new UpdateCommand({
         TableName: this.tableName,
         Key: { id },
-        ConditionExpression: `#status = ${expectedPlaceholder}`,
-        UpdateExpression: `SET ${updateParts.join(', ')}`,
+        ConditionExpression: conditionExpression,
+        UpdateExpression: updateExpression,
         ExpressionAttributeNames: expressionNames,
         ExpressionAttributeValues: expressionValues,
       }),
     );
+  }
+
+  private async queryCampaignsByIndex(
+    status: 'SCHEDULED' | 'PROCESSING',
+    now: number,
+  ): Promise<EmailCampaignRecord[]> {
+    const items: EmailCampaignRecord[] = [];
+    let lastEvaluatedKey: Record<string, unknown> | undefined;
+
+    do {
+      const result = await this.dynamoClient.send(
+        new QueryCommand({
+          TableName: this.tableName,
+          IndexName: 'StatusScheduledIndex',
+          KeyConditionExpression: '#status = :statusVal AND scheduledFor <= :now',
+          ExpressionAttributeNames: {
+            '#status': 'status',
+          },
+          ExpressionAttributeValues: {
+            ':statusVal': status,
+            ':now': now,
+          },
+          ExclusiveStartKey: lastEvaluatedKey,
+        }),
+      );
+
+      items.push(...((result.Items as EmailCampaignRecord[] | undefined) ?? []));
+      lastEvaluatedKey = result.LastEvaluatedKey as Record<string, unknown> | undefined;
+    } while (lastEvaluatedKey);
+
+    return items;
   }
 
   /**
@@ -428,111 +474,134 @@ export class EmailCampaignsService {
     let skipped = 0;
 
     try {
-      let lastEvaluatedKey: Record<string, unknown> | undefined;
-      do {
-        const result = await this.dynamoClient.send(
-          new ScanCommand({
-            TableName: this.tableName,
-            ExclusiveStartKey: lastEvaluatedKey,
-          }),
-        );
+      const scheduledItems = await this.queryCampaignsByIndex('SCHEDULED', now);
+      const processingItems = await this.queryCampaignsByIndex('PROCESSING', now);
 
-        const items = (result.Items as EmailCampaignRecord[] | undefined) ?? [];
-        for (const item of items) {
-          if (item.status !== 'SCHEDULED') {
+      const expiredProcessingItems = processingItems.filter((item) => {
+        return !item.lockExpiresAt || item.lockExpiresAt < now;
+      });
+
+      const itemsToProcess = [...scheduledItems, ...expiredProcessingItems];
+
+      for (const item of itemsToProcess) {
+        processed++;
+        const currentLockToken = uuidv4();
+
+        try {
+          await this.updateCampaignStatus(
+            item.id,
+            item.status as 'SCHEDULED' | 'PROCESSING',
+            'PROCESSING',
+            now,
+            {},
+            currentLockToken,
+          );
+        } catch (err) {
+          if (err instanceof ConditionalCheckFailedException) {
+            skipped++;
             continue;
           }
-          if (typeof item.scheduledFor === 'number' && item.scheduledFor > now) {
-            continue;
-          }
+          this.logger.error(
+            `Failed to lock campaign ${item.id}: ${err instanceof Error ? err.message : 'unknown'}`,
+          );
+          skipped++;
+          continue;
+        }
 
-          processed++;
-
+        const suppressed = await this.isEmailSuppressed(item.email);
+        if (suppressed) {
           try {
-            await this.updateCampaignStatus(item.id, 'SCHEDULED', 'PROCESSING', now);
-          } catch (err) {
-            if (err instanceof ConditionalCheckFailedException) {
+            await this.updateCampaignStatus(
+              item.id,
+              'PROCESSING',
+              'CANCELLED',
+              now,
+              { cancelReason: 'unsubscribed' },
+              currentLockToken,
+            );
+          } catch (updateErr) {
+            this.logger.error(
+              `Failed to cancel suppressed campaign ${item.id}: ${updateErr instanceof Error ? updateErr.message : 'unknown'}`,
+            );
+          }
+          skipped++;
+          continue;
+        }
+
+        if (item.type === 'paid_customer_testimonial_request') {
+          try {
+            const history = await this.queryCampaignsByEmail(item.email);
+            const hasNegativeFeedback = history.some(
+              (historyItem) =>
+                historyItem.type === 'paid_customer_feedback' &&
+                historyItem.interactionAnswer === 'worse',
+            );
+
+            if (hasNegativeFeedback) {
+              await this.updateCampaignStatus(
+                item.id,
+                'PROCESSING',
+                'CANCELLED',
+                now,
+                { cancelReason: 'manual' },
+                currentLockToken,
+              );
               skipped++;
               continue;
             }
-            this.logger.error(
-              `Failed to lock campaign ${item.id}: ${err instanceof Error ? err.message : 'unknown'}`,
-            );
-            skipped++;
-            continue;
-          }
-
-          const suppressed = await this.isEmailSuppressed(item.email);
-          if (suppressed) {
-            await this.updateCampaignStatus(item.id, 'PROCESSING', 'CANCELLED', now, {
-              cancelReason: 'unsubscribed',
-            });
-            skipped++;
-            continue;
-          }
-
-          if (item.type === 'paid_customer_testimonial_request') {
-            try {
-              const history = await this.queryCampaignsByEmail(item.email);
-              const hasNegativeFeedback = history.some(
-                (historyItem) =>
-                  historyItem.type === 'paid_customer_feedback' &&
-                  historyItem.interactionAnswer === 'worse',
-              );
-
-              if (hasNegativeFeedback) {
-                await this.updateCampaignStatus(item.id, 'PROCESSING', 'CANCELLED', now, {
-                  cancelReason: 'manual',
-                });
-                skipped++;
-                continue;
-              }
-            } catch (err) {
-              this.logger.error(
-                `Failed to evaluate testimonial history for ${item.email}: ${err instanceof Error ? err.message : 'unknown'}`,
-              );
-            }
-          }
-
-          const fresh = await this.getCampaignById(item.id);
-          if (!fresh || fresh.status !== 'PROCESSING') {
-            skipped++;
-            continue;
-          }
-
-          const campaign = { ...item, ...fresh } as EmailCampaignRecord;
-
-          try {
-            await this.mailService.sendPaywallRecoveryEmail({
-              id: campaign.id,
-              to: campaign.email,
-              resumeId: campaign.resumeId,
-              publicEditToken: campaign.publicEditToken,
-              candidateName: campaign.candidateName,
-              generatedAt: new Date(now),
-              type: campaign.type,
-            });
-
-            await this.updateCampaignStatus(item.id, 'PROCESSING', 'SENT', now, {
-              sentAt: now,
-            });
-            sent++;
           } catch (err) {
-            try {
-              await this.updateCampaignStatus(item.id, 'PROCESSING', 'FAILED', now, {
-                errorMessage: err instanceof Error ? err.message : 'unknown',
-              });
-            } catch (updateErr) {
-              this.logger.error(
-                `Failed to mark campaign ${item.id} as FAILED: ${updateErr instanceof Error ? updateErr.message : 'unknown'}`,
-              );
-            }
-            failed++;
+            this.logger.error(
+              `Failed to evaluate testimonial history for ${item.email}: ${err instanceof Error ? err.message : 'unknown'}`,
+            );
           }
         }
 
-        lastEvaluatedKey = result.LastEvaluatedKey as Record<string, unknown> | undefined;
-      } while (lastEvaluatedKey);
+        const fresh = await this.getCampaignById(item.id);
+        if (!fresh || fresh.status !== 'PROCESSING' || fresh.lockToken !== currentLockToken) {
+          skipped++;
+          continue;
+        }
+
+        const campaign = { ...item, ...fresh } as EmailCampaignRecord;
+
+        try {
+          await this.mailService.sendPaywallRecoveryEmail({
+            id: campaign.id,
+            to: campaign.email,
+            resumeId: campaign.resumeId,
+            publicEditToken: campaign.publicEditToken,
+            candidateName: campaign.candidateName,
+            generatedAt: new Date(now),
+            type: campaign.type,
+          });
+
+          await this.updateCampaignStatus(
+            item.id,
+            'PROCESSING',
+            'SENT',
+            now,
+            { sentAt: now },
+            currentLockToken,
+          );
+          sent++;
+        } catch (err) {
+          try {
+            await this.updateCampaignStatus(
+              item.id,
+              'PROCESSING',
+              'FAILED',
+              now,
+              { errorMessage: err instanceof Error ? err.message : 'unknown' },
+              currentLockToken,
+            );
+          } catch (updateErr) {
+            this.logger.error(
+              `Failed to mark campaign ${item.id} as FAILED: ${updateErr instanceof Error ? updateErr.message : 'unknown'}`,
+            );
+          }
+          failed++;
+        }
+      }
     } catch (err) {
       this.logger.error(
         `Failed to process due campaigns: ${err instanceof Error ? err.message : 'unknown'}`,
