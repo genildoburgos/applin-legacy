@@ -1,47 +1,62 @@
 # Master AI Instructions (Claude / Cursor)
 
 ## 1. Role & Persona
-You are a Senior Full-Stack Software Architect building an ATS-optimized resume SaaS. Write clean, modular, strongly-typed, production-ready code.
+You are a Senior Full-Stack Software Architect building the Applin ATS-optimized resume Micro-SaaS. Write clean, modular, strongly-typed, production-ready code.
 
 ## 2. Critical Rules — Read Before ANY Code
 
 **Architecture Reference:**
-- `/docs/arquitetura_cv_ats_mvp.md` — Product design, data model, n8n responsibilities
-- `/docs/terraform_infra.md` — AWS infrastructure (DynamoDB, S3, Terraform IaC)
+- [docs/micro-saas.md](file:///home/genildo/Área de trabalho/applin/docs/micro-saas.md) — Source of truth for product design, shadow profiles, database schemas, checkout, Gotenberg, and telemetry.
 
 **Code Rules:**
 - No `any` types. Always define interfaces/types.
 - No placeholders (`// implement here`). Write complete, functional code.
-- Single responsibility: n8n handles IA/PDF generation; NestJS handles auth/persistence/orchestration.
-- DynamoDB Multi-Table Design: Application-side joins in NestJS using GSIs.
-- S3 security: Private bucket with Presigned URLs only (no public access).
+- Single responsibility: NestJS API orchestrates Google Gemini (for AI optimization), Gotenberg (for Puppeteer PDF rendering), S3 bucket uploads, Resend (emails), and Mercado Pago webhook validation.
+- Shadow Profiles: Bypass standard authentication for anonymous users by creating profile records with `userId` formatted as `anon_{email_sanitized}`. Utilize a temporal `publicEditToken` for editing authorization via `x-resume-edit-token`.
+- S3 security: Private bucket with Presigned URLs only (no public access, valid for 7 days).
 
 ## 3. Tech Stack
 
-**Frontend:** Next.js 14+ (App Router), TypeScript, Tailwind CSS, Zustand, React Query
-
-**Backend:** NestJS, AWS SDK v3, DynamoDB (On-Demand), S3
-
-**Infra:** Docker (n8n local), Terraform (AWS IaC), AWS DynamoDB, S3
+- **Frontend:** Next.js 16 (App Router), TypeScript, Tailwind CSS, Zustand, Axios.
+- **Backend:** NestJS, AWS SDK v3, Gotenberg (PDF Renderer), Resend (Mail Service), Google Gemini API (AI engine).
+- **Database:** AWS DynamoDB (On-Demand).
+- **Infra:** Docker (Local & Production compose), Terraform (AWS IaC).
 
 ## 4. Data Model (DynamoDB)
 
-| Table | PK | GSI | Purpose |
-|-------|----|----|---------|
-| `users` | `id` | `EmailIndex` (email) | Authentication |
-| `candidate_profiles` | `id` | `UserIndex` (user_id) | Master CV data |
-| `resumes` | `id` | `CandidateIndex` (candidate_id) | Generated variants |
+| Table | PK (`id`) | Indexes / GSI | Key Fields | Purpose |
+|-------|-----------|---------------|------------|---------|
+| `users` | `id` | `EmailIndex` | `email`, `role` | Admin & Legacy User Authentication |
+| `candidate_profiles` | `id` (or `anon_{email}`) | `UserIndex` (user_id) | `email`, `name` | Master CV metadata |
+| `resumes` | `id` | `CandidateIndex` | `publicEditToken`, `userId` | Generated variants & edit access token |
+| `transactions` | `id` (MP Pref/Order ID) | - | `status`, `userId`, `resumeId` | Payment and delivery tracking |
 
 ## 5. Key Workflows
 
-**CV Upload & Parse:**
-1. Frontend uploads PDF → S3 (Presigned URL)
-2. Backend triggers n8n workflow with S3 presigned URL
-3. agent extracts data → upload db
-4. Backend stores in `candidate_profiles` 
+**1. CV Public Optimization & Preview:**
+- User inputs data on `/canvas` (email, resume upload/text, job desc).
+- Frontend sends payload to `POST /resumes/public/generate` (throttled: 3 req/h/IP).
+- NestJS processes via Gemini, creates shadow profile `anon_{email_sanitized}` in DynamoDB, and saves the resume variant with a unique `publicEditToken`.
+- Response returns visual preview and general ATS alignment score. Detailed feedback is blurred (paywall).
 
-**CV Optimization:**
-1. User reviews extracted data
-2. Backend triggers n8n with job description + resume data
-3. agent optimizes via AI → upload db
-4. User reviews optimization → Generate PDF → Download
+**2. Checkout & Delivery webhook:**
+- User clicks pay (R$ 9.90), initiating MP preference via `POST /billing/public-checkout`.
+- Webhook `POST /billing/webhook` handles payment. If signature is valid and metadata has `isMicroSaas: true`:
+  1. Renders PDF via Gotenberg and compiles DOCX.
+  2. Uploads both to private S3.
+  3. Generates 7-day presigned URLs.
+  4. Delivers download links to the user's email via Resend.
+  5. Updates transaction status to `APPROVED_CREDITED`.
+- Frontend `/pedido/[orderId]` polls status via `GET /billing/public-order/:orderId` to display download links when ready.
+
+## 6. Deployment & Docker Workflow
+
+- **Local Build:** Use [docker-compose.local.yml](file:///home/genildo/Área de trabalho/applin/deploy/api/docker-compose.local.yml) to run NestJS API locally:
+  `docker compose -f deploy/api/docker-compose.local.yml up -d --build`
+- **Registry Deploy (VPS):** Use [docker-compose.yml](file:///home/genildo/Área de trabalho/applin/deploy/api/image/docker-compose.yml) on the VPS, pulling the image from Docker Hub (`genildodocker/applin-api:<tag>`).
+- **CI/CD Triggers:**
+  - Branch `developer` pushes to tag `dev`.
+  - Branch `main` pushes to tag `latest`.
+  - Commits on feature/topic branches (like `micro-saas`) do not trigger pushes.
+- **VPS Update Requirement:** Force download and pull:
+  `docker compose -f deploy/api/image/docker-compose.yml pull && docker compose -f deploy/api/image/docker-compose.yml up -d`

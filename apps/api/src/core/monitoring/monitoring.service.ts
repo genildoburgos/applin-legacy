@@ -362,7 +362,7 @@ export class MonitoringService {
     void this.incrementMetric(`ai_model_${safeModelName}_errors`, 1);
   }
 
-  private queryDockerSocket(path: string): Promise<any> {
+  private queryDockerSocket(path: string, timeout = 2000): Promise<any> {
     return new Promise((resolve, reject) => {
       const proxyUrl = process.env.DOCKER_PROXY_URL;
       let options: http.RequestOptions;
@@ -375,7 +375,7 @@ export class MonitoringService {
             port: parsedUrl.port || 80,
             path: path,
             method: 'GET',
-            timeout: 1000,
+            timeout: timeout,
           };
         } catch (err) {
           return reject(new Error(`Invalid DOCKER_PROXY_URL: ${err instanceof Error ? err.message : 'unknown'}`));
@@ -385,7 +385,7 @@ export class MonitoringService {
           socketPath: '/var/run/docker.sock',
           path: path,
           method: 'GET',
-          timeout: 1000,
+          timeout: timeout,
         };
       }
 
@@ -419,20 +419,13 @@ export class MonitoringService {
       const containers = (await this.queryDockerSocket('/containers/json?all=true')) as any[];
       if (!containers || !Array.isArray(containers)) return [];
 
-      const result: Array<{
-        name: string;
-        state: string;
-        status: string;
-        restarts: number;
-        memoryUsageBytes: number;
-        memoryLimitBytes: number;
-        memoryPercent: number;
-        cpuPercent: number;
-      }> = [];
-      for (const container of containers) {
+      const filteredContainers = containers.filter(container => {
         const name = container.Names[0]?.replace('/', '') || container.Id.substring(0, 12);
-        if (!name.includes('applin')) continue;
+        return name.includes('applin');
+      });
 
+      const promises = filteredContainers.map(async (container) => {
+        const name = container.Names[0]?.replace('/', '') || container.Id.substring(0, 12);
         const state = container.State;
         const status = container.Status;
 
@@ -451,7 +444,7 @@ export class MonitoringService {
 
         if (state === 'running') {
           try {
-            const stats = await this.queryDockerSocket(`/containers/${container.Id}/stats?stream=false`);
+            const stats = await this.queryDockerSocket(`/containers/${container.Id}/stats?stream=false`, 5000);
             if (stats) {
               const usage = stats.memory_stats.usage ?? 0;
               const cache = stats.memory_stats.stats?.inactive_file ?? 0;
@@ -468,11 +461,11 @@ export class MonitoringService {
               }
             }
           } catch {
-          // Ignora erros de containers individuais
-        }
+            // Ignora erros de containers individuais
+          }
         }
 
-        result.push({
+        return {
           name,
           state,
           status,
@@ -481,9 +474,10 @@ export class MonitoringService {
           memoryLimitBytes,
           memoryPercent: Math.round(memoryPercent * 100) / 100,
           cpuPercent: Math.round(cpuPercent * 100) / 100,
-        });
-      }
-      return result;
+        };
+      });
+
+      return await Promise.all(promises);
     } catch (error) {
       this.logger.debug('Não foi possível obter métricas do Docker (esperado fora de prod): ' + error.message);
       return [];

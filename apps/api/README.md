@@ -57,6 +57,32 @@ npm run test -- src/core/billing/test/billing.service.spec.ts
 
 ---
 
-## 5. Referências de Documentação
+## 5. Fluxo de Build e Deploy (Docker)
+
+O deploy do backend é baseado em imagens Docker pré-compiladas hospedadas no Docker Hub (`genildodocker/applin-api`).
+
+### Desenvolvimento Local (Build Local)
+Se você deseja executar localmente gerando a build a partir do código-fonte local:
+```bash
+docker compose -f deploy/api/docker-compose.local.yml up -d --build
+```
+
+### Deploy em Produção/VPS (Registry)
+Para ambientes de homologação ou produção, utilizamos o arquivo [deploy/api/image/docker-compose.yml](../../deploy/api/image/docker-compose.yml), que consome a imagem do Docker Hub.
+
+1. **Build e Push Automático (CI/CD):**
+   - Um merge/push na branch `developer` aciona o build automático da imagem com a tag `dev`.
+   - Um merge/push na branch `main` gera a tag `latest`.
+2. **Atualização na VPS (Importante):**
+   Como o Docker Compose não faz o download automático de novas imagens se a tag já existir na VPS, você **precisa** forçar a atualização:
+   ```bash
+   docker compose -f deploy/api/image/docker-compose.yml pull
+   docker compose -f deploy/api/image/docker-compose.yml up -d
+   docker image prune -f # opcional, para limpar cache antigo
+   ```
+
+---
+
+## 6. Referências de Documentação
 - **Documentação de Negócio do Micro-SaaS:** [docs/micro-saas.md](../../docs/micro-saas.md)
 - **Referência Completa de Contratos API:** [docs/api_reference.md](../../docs/api_reference.md)
