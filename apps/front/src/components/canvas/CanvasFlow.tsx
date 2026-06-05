@@ -291,6 +291,13 @@ export default function CanvasFlow() {
 
   const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const canSubmit = emailValido && jobDescription.trim() && (file || rawText.trim());
+  const withTemplateKey = (data: Record<string, unknown>) => ({
+    ...data,
+    template_key:
+      typeof data.template_key === 'string' && data.template_key.trim().length > 0
+        ? data.template_key
+        : selectedTemplate,
+  });
 
   const handleGenerate = async () => {
     if (!canSubmit) {
@@ -711,32 +718,53 @@ export default function CanvasFlow() {
             selectedTemplate={selectedTemplate}
             jobDescription={jobDescription}
             isPublic
-            onTemplateChange={(template) => {
+            onTemplateChange={async (template) => {
               setSelectedTemplate(template);
               try {
                 const saved = localStorage.getItem(CANVAS_STATE_KEY);
                 if (saved) {
                   const parsed = JSON.parse(saved);
                   parsed.selectedTemplate = template;
+                  if (previewData) {
+                    parsed.previewData = { ...previewData, template_key: template };
+                  }
                   localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
                 }
               } catch (e) {
                 console.error(e);
               }
+
+              if (previewData) {
+                const updatedData = { ...previewData, template_key: template };
+                setPreviewData(updatedData);
+
+                if (resumeId && publicEditToken) {
+                  try {
+                    await api.patch(
+                      `/resumes/public/${resumeId}`,
+                      { data: updatedData },
+                      { headers: { 'x-resume-edit-token': publicEditToken } },
+                    );
+                  } catch (err: unknown) {
+                    console.error('Failed to save selected template publicly:', err);
+                  }
+                }
+              }
             }}
             onSaveEdit={async (updatedData) => {
-              setPreviewData(updatedData);
+              const normalizedData = withTemplateKey(updatedData);
+              setPreviewData(normalizedData);
               if (resumeId && publicEditToken) {
                 try {
                   await api.patch(
                     `/resumes/public/${resumeId}`,
-                    { data: updatedData },
+                    { data: normalizedData },
                     { headers: { 'x-resume-edit-token': publicEditToken } },
                   );
                   const saved = localStorage.getItem(CANVAS_STATE_KEY);
                   if (saved) {
                     const parsed = JSON.parse(saved);
-                    parsed.previewData = updatedData;
+                    parsed.previewData = normalizedData;
                     localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
                   }
                 } catch (err: unknown) {
@@ -755,18 +783,19 @@ export default function CanvasFlow() {
           onClose={() => setIsEditModalOpen(false)}
           initialData={previewData}
           onSave={async (updatedData) => {
-            setPreviewData(updatedData);
+            const normalizedData = withTemplateKey(updatedData);
+            setPreviewData(normalizedData);
             if (resumeId && publicEditToken) {
               try {
                 await api.patch(
                   `/resumes/public/${resumeId}`,
-                  { data: updatedData },
+                  { data: normalizedData },
                   { headers: { 'x-resume-edit-token': publicEditToken } },
                 );
                 const saved = localStorage.getItem(CANVAS_STATE_KEY);
                 if (saved) {
                   const parsed = JSON.parse(saved);
-                  parsed.previewData = updatedData;
+                  parsed.previewData = normalizedData;
                   localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
                 }
               } catch (err: unknown) {
