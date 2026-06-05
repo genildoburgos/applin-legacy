@@ -1,13 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, ArrowRight, Copy, Target, TrendingUp, Lock, FileText, Eye, ShieldCheck } from 'lucide-react';
+import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, Target, TrendingUp, Lock, FileText, Eye, ShieldCheck } from 'lucide-react';
 import { api } from '@/lib/api';
 import { billingService } from '@/services/billing.service';
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
@@ -79,13 +79,16 @@ export default function CanvasFlow() {
   const [isCheckoutProcessing, setIsCheckoutProcessing] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [pendingOrderId, setPendingOrderId] = useState<string | null>(null);
-  // Tela intermediária: pedido criado, aguardando usuário ir ao MP
-  const [readyCheckout, setReadyCheckout] = useState<{ initPoint: string; orderId: string } | null>(null);
-  const [copiedOrderLink, setCopiedOrderLink] = useState(false);
   // Indica que o estado foi restaurado do cache (mostra aviso ao usuário)
   const [restoredFromCache, setRestoredFromCache] = useState(false);
   // Modal para ver a vaga usada na otimização
   const [isJobDescriptionModalOpen, setIsJobDescriptionModalOpen] = useState(false);
+
+  // Ref para o timeout de fallback do redirect do checkout.
+  // Permite cancelar um timer anterior se o usuário tentar pagar novamente
+  // antes do timeout expirar, evitando que um timer fantasma libere o botão
+  // no meio de um novo checkout.
+  const checkoutFallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { config } = useBillingCatalog();
   const microSaasPrice = config?.microSaasPrice ?? 9.90;
@@ -245,6 +248,16 @@ export default function CanvasFlow() {
     return () => {};
   }, []);
 
+  // Limpa o timeout de fallback do checkout ao desmontar o componente
+  // para evitar setState em componente já desmontado.
+  useEffect(() => {
+    return () => {
+      if (checkoutFallbackRef.current !== null) {
+        clearTimeout(checkoutFallbackRef.current);
+      }
+    };
+  }, []);
+
   // Payment result handler — redirect to /pedido page for clean status tracking
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -370,41 +383,33 @@ export default function CanvasFlow() {
         utmCampaign,
       );
 
-      if (data.orderId && data.initPoint) {
-        // Persiste o orderId no localStorage ANTES de qualquer redirect
+      if (data.orderId) {
+        // Persiste o orderId no localStorage ANTES do redirect (para o banner de recuperação)
         localStorage.setItem(PENDING_ORDER_KEY, data.orderId);
         setPendingOrderId(data.orderId);
-        // Fecha o paywall e mostra a tela intermediária com o link do pedido
-        setIsPaywallOpen(false);
-        setReadyCheckout({ initPoint: data.initPoint, orderId: data.orderId });
-      } else {
-        // Fallback: redireciona direto se a resposta não tiver orderId
-        window.location.href = data.initPoint;
       }
+
+      // Redireciona diretamente para o Mercado Pago sem tela intermediária.
+      // window.location.href não lança exceção em falhas de navegação (bloqueio do browser,
+      // URL inválida, etc.), por isso usamos um setTimeout como fallback de segurança:
+      // se a navegação não ocorrer em 8s, liberamos o estado para o usuário tentar novamente.
+      // Cancelamos qualquer timer anterior antes de criar um novo para evitar
+      // que uma tentativa prévia dispare no meio do checkout atual.
+      if (checkoutFallbackRef.current !== null) {
+        clearTimeout(checkoutFallbackRef.current);
+      }
+      window.location.href = data.initPoint;
+      checkoutFallbackRef.current = setTimeout(() => {
+        checkoutFallbackRef.current = null;
+        setIsCheckoutProcessing(false);
+      }, 8000);
     } catch (err: unknown) {
       const apiError = toApiError(err);
       alert(apiError.response?.data?.message || 'Erro ao abrir pagamento.');
-    } finally {
       setIsCheckoutProcessing(false);
     }
   };
 
-  const handleGoToMP = () => {
-    if (!readyCheckout) return;
-    window.location.href = readyCheckout.initPoint;
-  };
-
-  const handleCopyOrderLink = async () => {
-    if (!readyCheckout) return;
-    const link = `${window.location.origin}/pedido/${readyCheckout.orderId}`;
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopiedOrderLink(true);
-      setTimeout(() => setCopiedOrderLink(false), 2000);
-    } catch {
-      // ignore
-    }
-  };
 
   const handleDismissPendingOrder = () => {
     localStorage.removeItem(PENDING_ORDER_KEY);
@@ -421,7 +426,6 @@ export default function CanvasFlow() {
     setPublicEditToken(null);
     setRestoredFromCache(false);
     setPendingOrderId(null);
-    setReadyCheckout(null);
     setIsPaywallOpen(false);
     setEmail('');
   };
@@ -863,67 +867,10 @@ export default function CanvasFlow() {
         </div>
       )}
 
-      {/* Tela intermediária — Pedido criado, seguir para pagamento */}
-      {readyCheckout && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/90 backdrop-blur-sm p-4">
-          <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-md w-full shadow-sm animate-in zoom-in-95 space-y-6">
-            {/* Header */}
-            <div className="text-center space-y-2">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-500/10 mb-3">
-                <CheckCircle2 className="h-7 w-7 text-green-500" />
-              </div>
-              <h2 className="text-xl font-bold">Tudo pronto para o pagamento</h2>
-              <p className="text-sm text-muted-foreground">
-                Ao concluir, seus arquivos serão gerados e enviados para <strong className="text-foreground">{email}</strong>.
-              </p>
-            </div>
 
-            {/* CTA principal */}
-            <Button
-              variant="brand"
-              className="w-full h-12 font-bold text-sm gap-2"
-              onClick={handleGoToMP}
-            >
-              Continuar para o pagamento
-              <ArrowRight size={16} />
-            </Button>
-
-            {/* Link do pedido — secundário */}
-            <div className="rounded-xl border border-border bg-surface/50 p-4 space-y-2">
-              <p className="text-xs text-muted-foreground">
-                Salve o link abaixo para acompanhar o status do pedido a qualquer momento:
-              </p>
-              <div className="flex items-center gap-2 rounded-lg bg-background border border-border px-3 py-2">
-                <a
-                  href={`/pedido/${readyCheckout.orderId}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 text-xs font-mono text-brand truncate hover:underline"
-                >
-                  {typeof window !== 'undefined' ? `${window.location.origin}/pedido/${readyCheckout.orderId}` : `/pedido/${readyCheckout.orderId}`}
-                </a>
-                <button
-                  type="button"
-                  onClick={handleCopyOrderLink}
-                  className="shrink-0 rounded-md p-1.5 hover:bg-muted transition-colors"
-                  title="Copiar link"
-                >
-                  {copiedOrderLink
-                    ? <CheckCircle2 size={14} className="text-green-500" />
-                    : <Copy size={14} className="text-muted-foreground" />
-                  }
-                </button>
-              </div>
-              <p className="text-[11px] text-muted-foreground/70">
-                Também enviamos este link para o seu e-mail.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Banner de pedido pendente — aparece se o usuário retornar ao canvas sem ter visitado /pedido */}
-      {pendingOrderId && !readyCheckout && (
+      {pendingOrderId && (
         <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 w-[calc(100%-2rem)] max-w-lg">
           <div className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 backdrop-blur-md px-4 py-3 shadow-xl">
             <div className="flex-1 min-w-0">
