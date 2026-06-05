@@ -739,9 +739,8 @@ export default function CanvasFlow() {
             selectedTemplate={selectedTemplate}
             jobDescription={jobDescription}
             isPublic
-            onTemplateChange={async (template) => {
             publicEditToken={publicEditToken}
-            onTemplateChange={(template) => {
+            onTemplateChange={async (template) => {
               setSelectedTemplate(template);
               try {
                 const saved = localStorage.getItem(CANVAS_STATE_KEY);

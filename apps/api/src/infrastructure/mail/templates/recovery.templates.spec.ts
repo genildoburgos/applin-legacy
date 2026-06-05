@@ -13,10 +13,10 @@ describe('recovery templates', () => {
 
   it('uses the updated recovery subjects', () => {
     expect(buildPaywallRecoverySubject('paywall_recovery_1')).toBe(
-      'Sua versao otimizada expira em 7 dias',
+      'Sua versão otimizada expira em 7 dias',
     );
     expect(buildPaywallRecoverySubject('paywall_recovery_5')).toBe(
-      'Sua versao otimizada expira amanha',
+      'Sua versão otimizada expira amanhã',
     );
   });
 
@@ -30,10 +30,10 @@ describe('recovery templates', () => {
       type: 'paywall_recovery_1',
     });
 
-    expect(html).toContain('Sua versao otimizada fica disponivel por 7 dias');
-    expect(html).toContain('Ao desbloquear agora, voce recebe o PDF final');
-    expect(html).not.toContain('O PDF e o DOCX editavel estao prontos');
-    expect(text).toContain('Ao desbloquear agora, voce recebe o PDF final');
+    expect(html).toContain('Sua versão otimizada fica disponível por 7 dias');
+    expect(html).toContain('Ao desbloquear agora, você recebe o PDF final');
+    expect(html).not.toContain('O PDF e o DOCX editável estão prontos');
+    expect(text).toContain('Ao desbloquear agora, você recebe o PDF final');
   });
 
   it('keeps recovery step 5 aligned with access expiry on the next day', () => {
@@ -46,9 +46,9 @@ describe('recovery templates', () => {
       type: 'paywall_recovery_5',
     });
 
-    expect(html).toContain('Amanha, este acesso expira.');
-    expect(html).toContain('PDF, o DOCX editavel e o relatorio ATS completo');
-    expect(html).not.toContain('serao removidos de nossos servidores');
-    expect(text).toContain('Amanha, este acesso expira.');
+    expect(html).toContain('Amanhã, este acesso expira.');
+    expect(html).toContain('PDF, o DOCX editável e o relatório ATS completo');
+    expect(html).not.toContain('serão removidos de nossos servidores');
+    expect(text).toContain('Amanhã, este acesso expira.');
   });
 });
