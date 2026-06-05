@@ -4,7 +4,7 @@
  */
 
 import type { AtsResumeLang } from '../../infrastructure/ai/extraction-agent/extract-cv.types';
-import { SUPPORTED_RESUME_TEMPLATE_IDS } from '../../infrastructure/renderer/types/pdf-renderer.types';
+import { resolveResumeTemplateId } from './resume-template';
 
 function readString(source: Record<string, unknown>, key: string): string {
   const v = source[key];
@@ -12,10 +12,7 @@ function readString(source: Record<string, unknown>, key: string): string {
 }
 
 function normalizeTemplateKey(rawTemplateKey: string): string {
-  const mapped = rawTemplateKey === 'minimalist-free' ? 'minimalist' : rawTemplateKey;
-  return (SUPPORTED_RESUME_TEMPLATE_IDS as readonly string[]).includes(mapped)
-    ? mapped
-    : 'harvard';
+  return resolveResumeTemplateId(rawTemplateKey, 'harvard');
 }
 
 export function splitDateRange(date: string): { start: string; end: string } {

@@ -24,7 +24,14 @@ interface ResumeRecord {
   pdfStatus?: 'not_generated' | 'ready' | 'stale' | 'failed';
   pdfTemplate?: string;
   pdfVersion?: string;
+  pdfHash?: string;
   pdfGeneratedAt?: number;
+  docxKey?: string;
+  docxStatus?: 'not_generated' | 'ready' | 'stale' | 'failed';
+  docxTemplate?: string;
+  docxVersion?: string;
+  docxHash?: string;
+  docxGeneratedAt?: number;
 }
 
 describe('ResumesService - PDF lifecycle', () => {
@@ -99,7 +106,14 @@ describe('ResumesService - PDF lifecycle', () => {
       pdfStatus: 'ready',
       pdfTemplate: 'harvard',
       pdfVersion: '2',
+      pdfHash: 'pdf-hash-v2',
       pdfGeneratedAt: 1,
+      docxKey: 'resumes/generated/candidate-1/resume-1/harvard/v2.docx',
+      docxStatus: 'ready',
+      docxTemplate: 'harvard',
+      docxVersion: '2',
+      docxHash: 'docx-hash-v2',
+      docxGeneratedAt: 1,
       createdAt: 1,
       updatedAt: 1,
     });
@@ -114,6 +128,38 @@ describe('ResumesService - PDF lifecycle', () => {
     expect(result.pdfKey).toBeUndefined();
     expect(result.pdfTemplate).toBeUndefined();
     expect(result.pdfVersion).toBeUndefined();
+    expect(result.pdfHash).toBeUndefined();
     expect(result.pdfGeneratedAt).toBeUndefined();
+    expect(result.docxStatus).toBe('stale');
+    expect(result.docxKey).toBeUndefined();
+    expect(result.docxTemplate).toBeUndefined();
+    expect(result.docxVersion).toBeUndefined();
+    expect(result.docxHash).toBeUndefined();
+    expect(result.docxGeneratedAt).toBeUndefined();
+  });
+
+  it('preserves persisted template_key when update payload omits template_key', async () => {
+    resumesTable.set('resume-2', {
+      id: 'resume-2',
+      candidateId: 'candidate-2',
+      plan: 'PREMIUM',
+      data: {
+        template_key: 'linkedin',
+        summary: 'old',
+      },
+      contentVersion: 1,
+      createdAt: 1,
+      updatedAt: 1,
+    });
+
+    const result = await service.update('resume-2', {
+      data: { summary: 'new summary' },
+      targetLanguage: 'pt',
+    });
+
+    expect(result.data).toMatchObject({
+      template_key: 'linkedin',
+      summary: 'new summary',
+    });
   });
 });

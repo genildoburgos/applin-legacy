@@ -26,6 +26,11 @@ import { ResumesService } from '../resumes/resumes.service';
 import { DocxGeneratorService } from '../../infrastructure/renderer/services/docx-generator.service';
 import { AnalysisService } from '../resumes/analysis.service';
 import { EmailCampaignsService } from '../email-campaigns/email-campaigns.service';
+import {
+  SUPPORTED_RESUME_TEMPLATE_IDS,
+  type ResumeTemplateId,
+} from '../../infrastructure/renderer/types/pdf-renderer.types';
+import { resolveResumeTemplateId } from '../../common/shared/resume-template';
 
 interface BillingPackageConfig {
   title: string;
@@ -49,6 +54,9 @@ interface PaymentMetadata {
   resumeId?: unknown;
   resumeid?: unknown;
   resume_id?: unknown;
+  templateId?: unknown;
+  templateid?: unknown;
+  template_id?: unknown;
 }
 
 interface PaymentItem {
@@ -92,6 +100,7 @@ export interface TransactionRecord {
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
+  templateId?: ResumeTemplateId;
 }
 
 @Injectable()
@@ -183,6 +192,7 @@ export class BillingService {
     if (!requestedEmail || requestedEmail !== ownerEmail) {
       throw new BadRequestException('Email does not match resume owner');
     }
+    const templateId = checkoutContext.templateId;
 
     const orderId = this.generateOrderId();
     const preference = new Preference(this.mpClient);
@@ -206,6 +216,7 @@ export class BillingService {
         isMicroSaas: true,
         resumeId,
         email: ownerEmail,
+        templateId,
       },
       items: [
         {
@@ -232,6 +243,7 @@ export class BillingService {
       utmSource,
       utmMedium,
       utmCampaign,
+      templateId,
     });
 
     let created: Awaited<ReturnType<typeof preference.create>>;
@@ -639,6 +651,10 @@ export class BillingService {
           resumeId: order.resumeId!,
           amount: order.amount ?? this.getMicroSaasPrice(),
           requestId: payload.requestId,
+          templateId: await this.resolveDeliveryTemplateId(
+            order.resumeId!,
+            order.templateId,
+          ),
         });
       } else {
         this.logger.warn(`Order ${externalRef} is not a Micro-SaaS order, ignoring top-up`);
@@ -664,6 +680,12 @@ export class BillingService {
         const email = typeof emailRaw === 'string' ? emailRaw : undefined;
         const resumeIdRaw = paymentDataRaw.metadata?.resumeid ?? paymentDataRaw.metadata?.resumeId ?? paymentDataRaw.metadata?.resume_id;
         const resumeId = typeof resumeIdRaw === 'string' ? resumeIdRaw : undefined;
+        const templateId = await this.resolveDeliveryTemplateId(
+          resumeId,
+          paymentDataRaw.metadata?.templateid ??
+            paymentDataRaw.metadata?.templateId ??
+            paymentDataRaw.metadata?.template_id,
+        );
 
         this.logger.log(
           JSON.stringify({
@@ -671,6 +693,7 @@ export class BillingService {
             paymentId,
             email,
             resumeId,
+            templateId,
           }),
         );
 
@@ -687,6 +710,7 @@ export class BillingService {
           requestId: payload.requestId,
           status: 'PROCESSING',
           amount: this.getMicroSaasPrice(),
+          templateId,
         });
 
         if (!inserted) {
@@ -701,6 +725,7 @@ export class BillingService {
           resumeId,
           amount: this.getMicroSaasPrice(),
           requestId: payload.requestId,
+          templateId,
         });
       } else {
         this.logger.warn(`Legacy payment ${paymentId} is not a Micro-SaaS payment, ignoring`);
@@ -715,10 +740,20 @@ export class BillingService {
     userId: string;
     email: string;
     resumeId: string;
+    templateId: ResumeTemplateId;
     amount?: number | null;
     requestId?: string;
   }): Promise<{ received: true; credited: boolean }> {
-    const { orderId, mpPaymentId, userId, email, resumeId, amount, requestId } = input;
+    const {
+      orderId,
+      mpPaymentId,
+      userId,
+      email,
+      resumeId,
+      templateId,
+      amount,
+      requestId,
+    } = input;
 
     // Cancela a campanha de recuperação imediatamente ao receber a notificação de pagamento aprovado
     try {
@@ -736,12 +771,20 @@ export class BillingService {
     try {
 
       // Gera o PDF
-      await this.pdfRendererService.generateFromResume(resumeId, userId);
+      await this.pdfRendererService.generateFromResume(
+        resumeId,
+        userId,
+        templateId,
+      );
 
       // Gera o DOCX
       let docxDownloadUrl: string | undefined;
       try {
-        await this.docxGeneratorService.generateFromResume(resumeId, userId);
+        await this.docxGeneratorService.generateFromResume(
+          resumeId,
+          userId,
+          templateId,
+        );
         const docxSigned = await this.resumesService.getGeneratedDocxDownloadUrl(
           userId,
           resumeId,
@@ -821,6 +864,7 @@ export class BillingService {
           orderId,
           email,
           resumeId,
+          templateId,
         }),
       );
     } catch (error: unknown) {
@@ -861,6 +905,7 @@ export class BillingService {
     utmSource?: string;
     utmMedium?: string;
     utmCampaign?: string;
+    templateId?: ResumeTemplateId;
   }): Promise<boolean> {
     try {
       await this.dynamoClient.send(
@@ -882,6 +927,7 @@ export class BillingService {
             utmSource: input.utmSource ?? null,
             utmMedium: input.utmMedium ?? null,
             utmCampaign: input.utmCampaign ?? null,
+            templateId: input.templateId ?? null,
             createdAt: Date.now(),
             updatedAt: Date.now(),
           },
@@ -947,7 +993,7 @@ export class BillingService {
         const { url } = await this.resumesService.getGeneratedPdfDownloadUrl(
           order.userId!,
           order.resumeId!,
-          3600,
+          604800,
           'attachment',
         );
         response.downloadUrl = url;
@@ -957,7 +1003,7 @@ export class BillingService {
           const docx = await this.resumesService.getGeneratedDocxDownloadUrl(
             order.userId!,
             order.resumeId!,
-            3600,
+            604800,
           );
           response.docxUrl = docx.url;
         } catch (docxError) {
@@ -1017,6 +1063,58 @@ export class BillingService {
 
   private resolvePackageTitleSafe(packageId: string | undefined): string | undefined {
     return undefined;
+  }
+
+  private parseTemplateId(value: unknown): ResumeTemplateId | undefined {
+    if (typeof value !== 'string') {
+      return undefined;
+    }
+
+    const normalized = value.trim().toLowerCase();
+    if (!normalized) {
+      return undefined;
+    }
+
+    if (
+      normalized === 'minimalist-free' ||
+      (SUPPORTED_RESUME_TEMPLATE_IDS as readonly string[]).includes(normalized)
+    ) {
+      return resolveResumeTemplateId(normalized, 'harvard');
+    }
+
+    return undefined;
+  }
+
+  private async resolveDeliveryTemplateId(
+    resumeId: string | undefined,
+    snapshotTemplateId: unknown,
+  ): Promise<ResumeTemplateId> {
+    const templateFromSnapshot = this.parseTemplateId(snapshotTemplateId);
+    if (templateFromSnapshot) {
+      return templateFromSnapshot;
+    }
+
+    if (resumeId) {
+      const resume = await this.resumesService.findOne(resumeId);
+      const templateFromResume = this.parseTemplateId(
+        (resume.data as Record<string, unknown> | undefined)?.template_key,
+      );
+      if (templateFromResume) {
+        if (snapshotTemplateId != null) {
+          this.logger.warn(
+            `Snapshot template invalid for resume ${resumeId}; using persisted template ${templateFromResume}.`,
+          );
+        }
+        return templateFromResume;
+      }
+    }
+
+    if (resumeId) {
+      this.logger.warn(
+        `Template missing for resume ${resumeId}; defaulting delivery to harvard.`,
+      );
+    }
+    return 'harvard';
   }
 
   private trace(event: string, data: Record<string, unknown>): void {

@@ -80,6 +80,7 @@ describe('BillingService', () => {
       candidateId: 'candidate-1',
       publicUserId: 'anon_foo@bar.com',
       email: 'foo@bar.com',
+      templateId: 'linkedin',
     });
     resumesServiceMock.getGeneratedDocxDownloadUrl.mockResolvedValue({
       url: 'https://storage.applin.com.br/download-signed-docx-url',
@@ -94,6 +95,7 @@ describe('BillingService', () => {
     resumesServiceMock.findOne.mockResolvedValue({
       id: 'resume-1',
       jobDescription: 'Vaga de exemplo',
+      data: { template_key: 'harvard', name: 'Jane' },
     });
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -134,6 +136,7 @@ describe('BillingService', () => {
         metadata: expect.objectContaining({
           email: 'foo@bar.com',
           resumeId: 'resume-1',
+          templateId: 'linkedin',
         }),
       }),
     });
@@ -295,7 +298,16 @@ describe('BillingService', () => {
     });
 
     expect(result).toEqual({ received: true, credited: true });
-    expect(pdfRendererServiceMock.generateFromResume).toHaveBeenCalledWith('resume-ms-123', 'anon_foo@bar.com');
+    expect(pdfRendererServiceMock.generateFromResume).toHaveBeenCalledWith(
+      'resume-ms-123',
+      'anon_foo@bar.com',
+      'harvard',
+    );
+    expect(docxGeneratorServiceMock.generateFromResume).toHaveBeenCalledWith(
+      'resume-ms-123',
+      'anon_foo@bar.com',
+      'harvard',
+    );
     expect(mailServiceMock.sendMicroSaasDeliveryEmail).toHaveBeenCalledWith({
       to: 'foo@bar.com',
       resumeDownloadUrl: 'https://storage.applin.com.br/download-signed-pdf-url',
@@ -335,7 +347,11 @@ describe('BillingService', () => {
     });
 
     expect(result).toEqual({ received: true, credited: true });
-    expect(pdfRendererServiceMock.generateFromResume).toHaveBeenCalledWith('resume-ms-456', 'anon_foo@bar.com');
+    expect(pdfRendererServiceMock.generateFromResume).toHaveBeenCalledWith(
+      'resume-ms-456',
+      'anon_foo@bar.com',
+      'harvard',
+    );
     expect(mailServiceMock.sendMicroSaasDeliveryEmail).toHaveBeenCalledWith({
       to: 'foo@bar.com',
       resumeDownloadUrl: 'https://storage.applin.com.br/download-signed-pdf-url-2',
@@ -376,7 +392,118 @@ describe('BillingService', () => {
     });
 
     expect(result).toEqual({ received: true, credited: true });
-    expect(pdfRendererServiceMock.generateFromResume).toHaveBeenCalledWith('resume-ms-789', 'anon_foo@bar.com');
+    expect(pdfRendererServiceMock.generateFromResume).toHaveBeenCalledWith(
+      'resume-ms-789',
+      'anon_foo@bar.com',
+      'harvard',
+    );
+  });
+
+  it('webhook de pedido interno usa template snapshotado na transacao', async () => {
+    paymentGetMock.mockResolvedValue({
+      id: 'pay-order-1',
+      status: 'approved',
+      external_reference: 'ord_template_1',
+    });
+
+    dynamoClientMock.send.mockImplementation((command) => {
+      if (command instanceof GetCommand) {
+        if (command.input.Key?.paymentId === 'ord_template_1') {
+          return Promise.resolve({
+            Item: {
+              paymentId: 'ord_template_1',
+              status: 'PENDING',
+              userId: 'anon_foo@bar.com',
+              isMicroSaas: true,
+              email: 'foo@bar.com',
+              resumeId: 'resume-order-1',
+              amount: 9.9,
+              templateId: 'linkedin',
+            },
+          });
+        }
+
+        return Promise.resolve({});
+      }
+
+      return Promise.resolve({});
+    });
+    resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({
+      url: 'https://storage.applin.com.br/download-signed-pdf-url-order',
+    });
+    resumesServiceMock.findOne.mockResolvedValue({
+      id: 'resume-order-1',
+      jobDescription: 'Vaga order',
+      data: { template_key: 'harvard', name: 'Jane' },
+    });
+
+    const result = await service.handleWebhookNotification({
+      type: 'payment',
+      data: { id: 'pay-order-1' },
+      requestId: 'req-order-1',
+    });
+
+    expect(result).toEqual({ received: true, credited: true });
+    expect(pdfRendererServiceMock.generateFromResume).toHaveBeenCalledWith(
+      'resume-order-1',
+      'anon_foo@bar.com',
+      'linkedin',
+    );
+    expect(docxGeneratorServiceMock.generateFromResume).toHaveBeenCalledWith(
+      'resume-order-1',
+      'anon_foo@bar.com',
+      'linkedin',
+    );
+  });
+
+  it('getTransactionStatus retorna links do micro-saas com validade de 7 dias', async () => {
+    dynamoClientMock.send.mockImplementation((command) => {
+      if (command instanceof GetCommand) {
+        if (command.input.Key?.paymentId === 'ord_status_7d') {
+          return Promise.resolve({
+            Item: {
+              paymentId: 'ord_status_7d',
+              status: 'APPROVED_CREDITED',
+              userId: 'anon_foo@bar.com',
+              isMicroSaas: true,
+              resumeId: 'resume-7d',
+            },
+          });
+        }
+
+        return Promise.resolve({});
+      }
+
+      return Promise.resolve({});
+    });
+
+    resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({
+      url: 'https://storage.applin.com.br/download-signed-pdf-url-status',
+    });
+    resumesServiceMock.getGeneratedDocxDownloadUrl.mockResolvedValue({
+      url: 'https://storage.applin.com.br/download-signed-docx-url-status',
+    });
+
+    const result = await service.getTransactionStatus('ord_status_7d');
+
+    expect(result).toEqual({
+      status: 'APPROVED_CREDITED',
+      isMicroSaas: true,
+      downloadUrl: 'https://storage.applin.com.br/download-signed-pdf-url-status',
+      docxUrl: 'https://storage.applin.com.br/download-signed-docx-url-status',
+      productStatus: 'READY',
+    });
+    expect(resumesServiceMock.getGeneratedPdfDownloadUrl).toHaveBeenCalledWith(
+      'anon_foo@bar.com',
+      'resume-7d',
+      604800,
+      'attachment',
+    );
+    expect(resumesServiceMock.getGeneratedDocxDownloadUrl).toHaveBeenCalledWith(
+      'anon_foo@bar.com',
+      'resume-7d',
+      604800,
+    );
   });
 
   it('webhook approved do micro-saas lanca erro se faltar metadados email/resumeId', async () => {
