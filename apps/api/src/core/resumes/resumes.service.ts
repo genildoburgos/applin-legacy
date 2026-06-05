@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ForbiddenException,
+  GoneException,
   Inject,
   Injectable,
   InternalServerErrorException,
@@ -65,6 +66,7 @@ interface AttachGeneratedDocxInput {
 @Injectable()
 export class ResumesService {
   private readonly tableName = process.env.TABLE_RESUMES ?? 'applin-resumes';
+  private readonly publicResumeAccessTtlMs = this.parsePublicResumeAccessTtlMs();
   private readonly logger = new Logger(ResumesService.name);
 
   constructor(
@@ -398,6 +400,17 @@ export class ResumesService {
     return token?.trim();
   }
 
+  private parsePublicResumeAccessTtlMs(): number {
+    const rawValue = process.env.PUBLIC_RESUME_ACCESS_TTL_MS?.trim();
+    const parsed = rawValue ? Number.parseInt(rawValue, 10) : Number.NaN;
+
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return parsed;
+    }
+
+    return 604800000;
+  }
+
   private hashPublicEditToken(token: string): string {
     return crypto.createHash('sha256').update(token).digest('hex');
   }
@@ -429,6 +442,17 @@ export class ResumesService {
     const incomingHash = this.hashPublicEditToken(normalizedToken);
     if (incomingHash !== resume.publicEditTokenHash) {
       throw new ForbiddenException('Not allowed to update this public resume');
+    }
+
+    if (
+      typeof resume.publicEditTokenIssuedAt === 'number' &&
+      Number.isFinite(resume.publicEditTokenIssuedAt) &&
+      resume.publicEditTokenIssuedAt > 0 &&
+      Date.now() - resume.publicEditTokenIssuedAt > this.publicResumeAccessTtlMs
+    ) {
+      throw new GoneException(
+        'Esta versao otimizada expirou. Gere um novo curriculo para continuar.',
+      );
     }
 
     return resume;

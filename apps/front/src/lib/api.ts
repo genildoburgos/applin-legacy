@@ -89,7 +89,7 @@ api.interceptors.response.use(
       isAuthLoginEndpoint && (status === 400 || status === 401 || status === 403);
 
     const isExpectedClientRejection =
-      typeof status === 'number' && [400, 401, 402, 403, 404, 409, 422, 429].includes(status);
+      typeof status === 'number' && [400, 401, 402, 403, 404, 409, 410, 422, 429].includes(status);
 
     if (isExpectedAuthRejection) {
       logger.warn(`Auth request rejected: ${url}`, diagnostics);

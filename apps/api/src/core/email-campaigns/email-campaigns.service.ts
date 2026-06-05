@@ -308,11 +308,21 @@ export class EmailCampaignsService {
       this.configService.get<string>('EMAIL_RECOVERY_3_DELAY_MS') ?? '172800000',
       10,
     );
+    const delay4 = parseInt(
+      this.configService.get<string>('EMAIL_RECOVERY_4_DELAY_MS') ?? '259200000',
+      10,
+    );
+    const delay5 = parseInt(
+      this.configService.get<string>('EMAIL_RECOVERY_5_DELAY_MS') ?? '518400000',
+      10,
+    );
 
     const steps: { type: EmailCampaignType; delay: number }[] = [
       { type: 'paywall_recovery_1', delay: delay1 },
       { type: 'paywall_recovery_2', delay: delay2 },
       { type: 'paywall_recovery_3', delay: delay3 },
+      { type: 'paywall_recovery_4', delay: delay4 },
+      { type: 'paywall_recovery_5', delay: delay5 },
     ];
 
     for (const step of steps) {
@@ -374,19 +384,19 @@ export class EmailCampaignsService {
     }
 
     const delayUsage = parseInt(
-      this.configService.get<string>('EMAIL_PAID_USAGE_DELAY_MS') ?? '259200000',
+      this.configService.get<string>('EMAIL_PAID_USAGE_DELAY_MS') ?? '7200000',
       10,
     );
     const delayFeedback = parseInt(
-      this.configService.get<string>('EMAIL_PAID_FEEDBACK_DELAY_MS') ?? '604800000',
+      this.configService.get<string>('EMAIL_PAID_FEEDBACK_DELAY_MS') ?? '432000000',
       10,
     );
     const delayTestimonial = parseInt(
-      this.configService.get<string>('EMAIL_PAID_TESTIMONIAL_DELAY_MS') ?? '864000000',
+      this.configService.get<string>('EMAIL_PAID_TESTIMONIAL_DELAY_MS') ?? '1209600000',
       10,
     );
     const delayRepurchase = parseInt(
-      this.configService.get<string>('EMAIL_PAID_REPURCHASE_DELAY_MS') ?? '1209600000',
+      this.configService.get<string>('EMAIL_PAID_REPURCHASE_DELAY_MS') ?? '864000000',
       10,
     );
     const delayReactivation = parseInt(
@@ -397,8 +407,8 @@ export class EmailCampaignsService {
     const steps: { type: EmailCampaignType; delay: number }[] = [
       { type: 'paid_customer_usage_check', delay: delayUsage },
       { type: 'paid_customer_feedback', delay: delayFeedback },
-      { type: 'paid_customer_testimonial_request', delay: delayTestimonial },
       { type: 'paid_customer_repurchase_soft', delay: delayRepurchase },
+      { type: 'paid_customer_testimonial_request', delay: delayTestimonial },
       { type: 'paid_customer_reactivation', delay: delayReactivation },
     ];
 

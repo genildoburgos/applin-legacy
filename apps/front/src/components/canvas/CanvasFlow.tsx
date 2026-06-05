@@ -14,6 +14,13 @@ import EditResumeModal from '@/components/curriculos/EditResumeModal';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
 import { formatCurrency } from '@/lib/billing';
 import type { ResumeAnalysis } from '@/types';
+import {
+  CANVAS_STATE_KEY,
+  PUBLIC_RECOVERY_EXPIRED_MESSAGE,
+  clearPersistedCanvasRecoveryState,
+  isExpiredPublicRecoveryError,
+  stripRecoveryParams,
+} from './canvasRecovery';
 
 interface PublicGenerateResponse {
   resumeId: string;
@@ -33,7 +40,6 @@ interface ApiErrorShape {
 }
 
 const PENDING_ORDER_KEY = 'applin_pending_order_id';
-const CANVAS_STATE_KEY = 'applin_canvas_resume_state';
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 horas
 
 interface CanvasPersistedState {
@@ -92,6 +98,17 @@ export default function CanvasFlow() {
 
   const { config } = useBillingCatalog();
   const microSaasPrice = config?.microSaasPrice ?? 9.90;
+
+  const clearExpiredRecoveryState = () => {
+    if (typeof window === 'undefined') return;
+
+    clearPersistedCanvasRecoveryState(window.localStorage);
+    setResumeId(null);
+    setPublicEditToken(null);
+    setPreviewData(null);
+    setAnalysisData(null);
+    setRestoredFromCache(false);
+  };
 
   // Restaura currículo gerado do localStorage ao montar (persiste entre F5 e navegações)
   useEffect(() => {
@@ -193,20 +210,18 @@ export default function CanvasFlow() {
         setRestoredFromCache(true);
 
         // Limpa apenas resumeId e token da URL
-        const newParams = new URLSearchParams(window.location.search);
-        newParams.delete('resumeId');
-        newParams.delete('token');
-        const queryStr = newParams.toString();
-        router.replace(`/canvas${queryStr ? `?${queryStr}` : ''}`, { scroll: false });
+        router.replace(stripRecoveryParams(window.location.search), { scroll: false });
       } catch (err: unknown) {
         console.error('Failed to load recovery session', err);
+        if (isExpiredPublicRecoveryError(err)) {
+          clearExpiredRecoveryState();
+          setError(PUBLIC_RECOVERY_EXPIRED_MESSAGE);
+          router.replace(stripRecoveryParams(window.location.search), { scroll: false });
+          return;
+        }
         setError('Não foi possível carregar o currículo de recuperação. O link pode ser inválido ou expirado.');
         // Limpa os parâmetros inválidos da URL para evitar loops
-        const newParams = new URLSearchParams(window.location.search);
-        newParams.delete('resumeId');
-        newParams.delete('token');
-        const queryStr = newParams.toString();
-        router.replace(`/canvas${queryStr ? `?${queryStr}` : ''}`, { scroll: false });
+        router.replace(stripRecoveryParams(window.location.search), { scroll: false });
       } finally {
         setIsLoadingSession(false);
       }
@@ -412,7 +427,13 @@ export default function CanvasFlow() {
       }, 8000);
     } catch (err: unknown) {
       const apiError = toApiError(err);
-      alert(apiError.response?.data?.message || 'Erro ao abrir pagamento.');
+      if (isExpiredPublicRecoveryError(err)) {
+        clearExpiredRecoveryState();
+        setError(PUBLIC_RECOVERY_EXPIRED_MESSAGE);
+        setIsPaywallOpen(false);
+      } else {
+        alert(apiError.response?.data?.message || 'Erro ao abrir pagamento.');
+      }
       setIsCheckoutProcessing(false);
     }
   };
