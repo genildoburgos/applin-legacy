@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
 
 // Type Interfaces
 
@@ -138,7 +139,7 @@ export const ctaFinalContent = {
     "Cole a vaga, adapte o currículo e revise seu Score ATS antes de enviar.",
   ctaLabel: "Ver meu Score ATS grátis",
   supportingText:
-    "Preview e análise gratuitos. R$ 9,90 para liberar todos os downloads.",
+    `Preview e análise gratuitos. ${MICRO_SAAS_PRICE_LABEL} para liberar todos os downloads.`,
 };
 
 // FAQ Content (Seção 10)
@@ -177,7 +178,7 @@ export const faqQuestions: FAQItem[] = [
   {
     question: "Em que formato recebo os arquivos?",
     answer:
-      "Ao desbloquear o download por R$ 9,90, você recebe em seu e-mail o currículo em PDF profissional de alta resolução (compatível com ATS), uma versão totalmente editável em Word (DOCX) e o relatório de compatibilidade detalhado.",
+      `Ao desbloquear o download por ${MICRO_SAAS_PRICE_LABEL}, você recebe em seu e-mail o currículo em PDF profissional de alta resolução (compatível com ATS), uma versão totalmente editável em Word (DOCX) e o relatório de compatibilidade detalhado.`,
   },
   {
     question: "Meus dados ficam seguros?",
@@ -202,7 +203,7 @@ export const faqQuestions: FAQItem[] = [
   {
     question: "Posso pedir reembolso?",
     answer:
-      "Sim. Oferecemos garantia incondicional de 7 dias. Se por qualquer motivo técnico ou de qualidade você não ficar satisfeito com os arquivos recebidos no e-mail, basta acionar nosso suporte via WhatsApp que faremos o estorno integral dos R$ 9,90 pagos.",
+      `Sim. Oferecemos garantia incondicional de 7 dias. Se por qualquer motivo técnico ou de qualidade você não ficar satisfeito com os arquivos recebidos no e-mail, basta acionar nosso suporte via WhatsApp que faremos o estorno integral dos ${MICRO_SAAS_PRICE_LABEL} pagos.`,
   },
 ];
 

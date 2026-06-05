@@ -12,7 +12,7 @@ import { api } from '@/lib/api';
 import { billingService } from '@/services/billing.service';
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
-import { formatCurrency } from '@/lib/billing';
+import { formatCurrency, MICRO_SAAS_PRICE } from '@/lib/billing';
 import type { ResumeAnalysis } from '@/types';
 import {
   CANVAS_STATE_KEY,
@@ -97,7 +97,7 @@ export default function CanvasFlow() {
   const checkoutFallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { config } = useBillingCatalog();
-  const microSaasPrice = config?.microSaasPrice ?? 9.90;
+  const microSaasPrice = config?.microSaasPrice ?? MICRO_SAAS_PRICE;
 
   const clearExpiredRecoveryState = () => {
     if (typeof window === 'undefined') return;

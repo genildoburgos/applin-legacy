@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Check, X, MessageSquare, User, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
 import Link from "next/link";
 
 export default function ThreeOptionsSection() {
@@ -119,7 +120,7 @@ export default function ThreeOptionsSection() {
                 <Sparkles className="size-5" />
               </div>
               <span className="text-xs font-bold text-brand">
-                A partir de R$ 9,90
+                A partir de {MICRO_SAAS_PRICE_LABEL}
               </span>
             </div>
 

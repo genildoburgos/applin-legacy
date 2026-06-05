@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { CheckCircle, Lock, MessageCircle, ShieldCheck, ArrowRight } from "lucide-react";
+import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
 import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
 import { trackEvent } from "@/lib/analytics";
 import PricingFaqSection from "./PricingFaqSection";
@@ -85,7 +86,7 @@ export default function PrecosContent() {
           
           <div className="mt-4">
             <p className="text-4xl md:text-5xl font-black tracking-tight text-foreground">
-              R$ 9,90
+              {MICRO_SAAS_PRICE_LABEL}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
               Pagamento único por currículo
