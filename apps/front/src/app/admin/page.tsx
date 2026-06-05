@@ -185,6 +185,7 @@ export default function AdminDashboardPage() {
 
   // Active Tab
   const [activeTab, setActiveTab] = useState<"general" | "emails" | "transactions" | "funnel" | "candidates" | "logs" | "ai" | "vps" | "requests" | "notifications">("general");
+  const [activeAiTab, setActiveAiTab] = useState<"metrics" | "config" | "keys" | "diag">("metrics");
 
   // Email Campaign States
   interface EmailCampaignStats {
@@ -1949,7 +1950,48 @@ export default function AdminDashboardPage() {
                     </div>
                   ) : aiData ? (
                     <>
+                      {/* Sub-Tabs de navegação IA */}
+                      <div className="flex overflow-x-auto border-b border-neutral-200 mb-6 scrollbar-hide">
+                        <button
+                          onClick={() => setActiveAiTab("metrics")}
+                          className={`px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all flex items-center gap-2 ${
+                            activeAiTab === "metrics" ? "border-brand text-brand font-bold" : "border-transparent text-neutral-500 hover:text-neutral-700"
+                          }`}
+                        >
+                          <BarChart2 className="h-4 w-4" />
+                          Métricas de Performance
+                        </button>
+                        <button
+                          onClick={() => setActiveAiTab("config")}
+                          className={`px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all flex items-center gap-2 ${
+                            activeAiTab === "config" ? "border-brand text-brand font-bold" : "border-transparent text-neutral-500 hover:text-neutral-700"
+                          }`}
+                        >
+                          <SlidersHorizontal className="h-4 w-4" />
+                          Cadeia de Fallback e Gateway
+                        </button>
+                        <button
+                          onClick={() => setActiveAiTab("keys")}
+                          className={`px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all flex items-center gap-2 ${
+                            activeAiTab === "keys" ? "border-brand text-brand font-bold" : "border-transparent text-neutral-500 hover:text-neutral-700"
+                          }`}
+                        >
+                          <Network className="h-4 w-4" />
+                          Chaves de API Gemini
+                        </button>
+                        <button
+                          onClick={() => setActiveAiTab("diag")}
+                          className={`px-4 py-3 text-sm font-semibold border-b-2 whitespace-nowrap transition-all flex items-center gap-2 ${
+                            activeAiTab === "diag" ? "border-brand text-brand font-bold" : "border-transparent text-neutral-500 hover:text-neutral-700"
+                          }`}
+                        >
+                          <ShieldCheck className="h-4 w-4" />
+                          Diagnóstico de Acesso
+                        </button>
+                      </div>
+
                       {/* Seção 1: Métricas por Modelo */}
+                      {activeAiTab === "metrics" && (
                       <div>
                         <h3 className="text-base font-bold text-neutral-800 mb-3 flex items-center gap-2">
                           <BarChart2 className="h-4 w-4 text-brand" />
@@ -2016,8 +2058,10 @@ export default function AdminDashboardPage() {
                           </div>
                         )}
                       </div>
+                      )}
 
                       {/* Seção 2: Cadeia de Fallback e Configurações */}
+                      {activeAiTab === "config" && (
                       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         {/* Cadeia de Fallback */}
                         <Card className="border-neutral-200 shadow-sm">
@@ -2137,8 +2181,10 @@ export default function AdminDashboardPage() {
                           </CardContent>
                         </Card>
                       </div>
+                      )}
 
                       {/* Seção 3: Rotação de Chaves de API */}
+                      {activeAiTab === "keys" && (
                       <Card className="border-neutral-200 shadow-sm">
                         <CardHeader>
                           <CardTitle className="text-base font-bold flex items-center gap-2">
@@ -2203,8 +2249,10 @@ export default function AdminDashboardPage() {
                           )}
                         </CardContent>
                       </Card>
+                      )}
 
                       {/* Seção 4: Diagnóstico on-demand */}
+                      {activeAiTab === "diag" && (
                       <Card className="border-neutral-200 shadow-sm overflow-hidden">
                         <CardHeader className="bg-neutral-50 border-b border-neutral-200/50">
                           <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4">
@@ -2329,6 +2377,7 @@ export default function AdminDashboardPage() {
                           )}
                         </CardContent>
                       </Card>
+                      )}
                     </>
                   ) : (
                     <div className="p-8 text-center text-neutral-500 border border-dashed rounded-xl bg-neutral-50">
