@@ -99,8 +99,13 @@ export const resumesService = {
   async previewHtmlPublic(
     resumeId: string,
     dto: { templateId?: string; resumeData?: Record<string, unknown> | null },
+    publicEditToken?: string,
   ): Promise<ResumePreviewHtmlResponse> {
-    const { data } = await api.post<ResumePreviewHtmlResponse>(`/resumes/public/${resumeId}/preview-html`, dto);
+    const headers: Record<string, string> = {};
+    if (publicEditToken) {
+      headers['x-resume-edit-token'] = publicEditToken;
+    }
+    const { data } = await api.post<ResumePreviewHtmlResponse>(`/resumes/public/${resumeId}/preview-html`, dto, { headers });
     return data;
   },
 

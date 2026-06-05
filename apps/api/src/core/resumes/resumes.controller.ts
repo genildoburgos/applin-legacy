@@ -118,10 +118,13 @@ export class ResumesController {
   })
   @ApiParam({ name: 'id', description: 'Resume id' })
   @ApiResponse({ status: 201, description: 'HTML de preview gerado.' })
+  @ApiResponse({ status: 403, description: 'Token inválido ou ausente' })
   async previewPublicHtml(
     @Param('id') resumeId: string,
     @Body() dto: PreviewResumeHtmlDto,
+    @Headers('x-resume-edit-token') publicEditToken?: string,
   ) {
+    await this.resumesService.assertPublicResumeAccess(resumeId, publicEditToken);
     return this.pdfRendererService.previewPublicHtmlFromResume(
       resumeId,
       dto.templateId,

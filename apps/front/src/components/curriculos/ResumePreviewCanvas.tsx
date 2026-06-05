@@ -52,6 +52,7 @@ interface ResumePreviewCanvasProps {
   /** @deprecated use hideHeader */
   hideEditOverlay?: boolean;
   isPublic?: boolean;
+  publicEditToken?: string | null;
 }
 
 export default function ResumePreviewCanvas({
@@ -64,6 +65,7 @@ export default function ResumePreviewCanvas({
   onSaveEdit,
   hideHeader = false,
   isPublic = false,
+  publicEditToken,
 }: ResumePreviewCanvasProps) {
   const [previewHtml, setPreviewHtml] = useState('');
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
@@ -78,6 +80,28 @@ export default function ResumePreviewCanvas({
   const [isJobDescModalOpen, setIsJobDescModalOpen] = useState(false);
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
+  const topScrollRef = useRef<HTMLDivElement | null>(null);
+  const previewScrollRef = useRef<HTMLDivElement | null>(null);
+  const isSyncingScroll = useRef(false);
+
+  // Sincroniza scroll horizontal entre a barra do topo e a área de preview
+  const handleTopScroll = useCallback(() => {
+    if (isSyncingScroll.current) return;
+    isSyncingScroll.current = true;
+    if (topScrollRef.current && previewScrollRef.current) {
+      previewScrollRef.current.scrollLeft = topScrollRef.current.scrollLeft;
+    }
+    isSyncingScroll.current = false;
+  }, []);
+
+  const handlePreviewScroll = useCallback(() => {
+    if (isSyncingScroll.current) return;
+    isSyncingScroll.current = true;
+    if (topScrollRef.current && previewScrollRef.current) {
+      topScrollRef.current.scrollLeft = previewScrollRef.current.scrollLeft;
+    }
+    isSyncingScroll.current = false;
+  }, []);
 
   // Garante template válido
   const safeTemplate = ALL_TEMPLATES.includes(
@@ -105,7 +129,7 @@ export default function ResumePreviewCanvas({
       try {
         const payload = { templateId: safeTemplate, resumeData };
         const response = isPublic
-          ? await resumesService.previewHtmlPublic(resumeId, payload)
+          ? await resumesService.previewHtmlPublic(resumeId, payload, publicEditToken || undefined)
           : await resumesService.previewHtml(resumeId, payload);
 
         if (!cancelled) setPreviewHtml(response.html);
@@ -125,7 +149,7 @@ export default function ResumePreviewCanvas({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [isPublic, resumeId, resumeData, safeTemplate, retryCount]);
+  }, [isPublic, resumeId, resumeData, safeTemplate, retryCount, publicEditToken]);
 
   // Garante a desmontagem correta do ResizeObserver
   useEffect(() => {
@@ -208,10 +232,10 @@ export default function ResumePreviewCanvas({
   return (
     <>
       {/* Container único — sem camadas duplas */}
-      <div className="flex flex-col overflow-hidden rounded-xl border border-border/60 bg-white shadow-md">
+      <div className="flex max-h-[85vh] flex-col overflow-hidden rounded-xl border border-border/60 bg-white shadow-md">
         {/* ── Header de controles ── */}
         {!hideHeader && (
-          <div className="flex items-center justify-between gap-2 border-b border-border/50 bg-surface/40 px-3 py-2">
+          <div className="sticky top-0 z-20 flex items-center justify-between gap-2 border-t border-b border-border/50 bg-surface/40 px-3 py-2">
             {/* Esquerda: template badge/dropdown */}
             <button
               type="button"
@@ -284,8 +308,22 @@ export default function ResumePreviewCanvas({
           </div>
         )}
 
+        {/* ── Scrollbar horizontal espelho (topo) ── */}
+        <div
+          ref={topScrollRef}
+          onScroll={handleTopScroll}
+          className="w-full overflow-x-auto overflow-y-hidden"
+          style={{ height: '12px' }}
+        >
+          <div style={{ width: `${scaledWidth + 48}px`, height: '1px' }} />
+        </div>
+
         {/* ── Área de scroll do preview ── */}
-        <div className="relative w-full overflow-x-auto overflow-y-auto bg-slate-50">
+        <div
+          ref={previewScrollRef}
+          onScroll={handlePreviewScroll}
+          className="relative w-full flex-1 overflow-x-auto overflow-y-auto bg-slate-50"
+        >
           {/* Overlay de loading */}
           {isPreviewLoading && (
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm">

@@ -9,6 +9,7 @@ import {
 } from '@aws-sdk/lib-dynamodb';
 import {
   BadRequestException,
+  ForbiddenException,
   Inject,
   Injectable,
   InternalServerErrorException,
@@ -1004,6 +1005,74 @@ export class BillingService {
             order.userId!,
             order.resumeId!,
             604800,
+          );
+          response.docxUrl = docx.url;
+        } catch (docxError) {
+          // Ignore DOCX error if PDF is ready
+        }
+      } catch (error) {
+        response.productStatus = 'GENERATING';
+      }
+    }
+
+    return response;
+  }
+
+  async getTransactionStatusWithTokenValidation(
+    paymentId: string,
+    publicEditToken?: string,
+  ): Promise<{
+    status: string;
+    downloadUrl?: string;
+    docxUrl?: string;
+    productStatus?: string;
+  }> {
+    const result = await this.dynamoClient.send(
+      new GetCommand({
+        TableName: this.transactionsTable,
+        Key: { paymentId },
+      }),
+    );
+
+    const order = result.Item as TransactionRecord | undefined;
+
+    if (!order) {
+      return { status: 'NOT_FOUND' };
+    }
+
+    // Validate possession: if the order has a resumeId, require a valid edit token
+    if (order.resumeId) {
+      await this.resumesService.assertPublicResumeAccess(
+        order.resumeId,
+        publicEditToken,
+      );
+    } else if (!publicEditToken) {
+      throw new ForbiddenException(
+        'x-resume-edit-token header is required',
+      );
+    }
+
+    const response: any = {
+      status: order.status || 'PENDING',
+      isMicroSaas: !!order.isMicroSaas,
+    };
+
+    if (order.isMicroSaas && order.status === 'APPROVED_CREDITED') {
+      try {
+        const { url } = await this.resumesService.getGeneratedPdfDownloadUrl(
+          order.userId!,
+          order.resumeId!,
+          3600,
+          'attachment',
+        );
+        response.downloadUrl = url;
+        response.productStatus = 'READY';
+
+        try {
+          const docx = await this.resumesService.getGeneratedDocxDownloadUrl(
+            order.userId!,
+            order.resumeId!,
+            3600,
           );
           response.docxUrl = docx.url;
         } catch (docxError) {
