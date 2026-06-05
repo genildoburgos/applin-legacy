@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { FormFeedback } from '@/components/shared/FormFeedback';
 import { useAdminSettingsData } from '@/hooks/useAdminSettingsData';
+import { MICRO_SAAS_PRICE_LABEL } from '@/lib/billing';
 
 function formatDateTime(timestamp?: number): string {
   if (typeof timestamp !== 'number' || Number.isNaN(timestamp)) {
@@ -466,7 +467,7 @@ export function AdminSettingsSection() {
                       <p className="text-sm font-semibold text-brand">
                         {appConfigState.data.microSaasPrice != null
                           ? `R$ ${appConfigState.data.microSaasPrice.toFixed(2)}`
-                          : 'R$ 9,90'}
+                          : MICRO_SAAS_PRICE_LABEL}
                       </p>
                       <p className="mt-1 text-[10px] text-muted-foreground">
                         Configurado pela variável de ambiente BILLING_MICRO_SAAS_PRICE.

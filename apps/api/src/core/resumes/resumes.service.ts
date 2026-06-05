@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ForbiddenException,
+  GoneException,
   Inject,
   Injectable,
   InternalServerErrorException,
@@ -21,6 +22,7 @@ import {
   finalizeResumeDataForPersistence,
   normalizeAtsResumeData,
 } from '../../common/shared/resume-data-normalize';
+import { resolveResumeTemplateId } from '../../common/shared/resume-template';
 import { OptimizationAgentService } from '../../infrastructure/ai/optimization-agent/optimization-agent.service';
 import { AnalysisAgentService } from '../../infrastructure/ai/analysis-agent/analysis-agent.service';
 import { S3Service } from '../../infrastructure/aws/s3/s3.service';
@@ -54,9 +56,17 @@ interface AttachGeneratedPdfInput {
   pdfHash?: string;
 }
 
+interface AttachGeneratedDocxInput {
+  docxKey: string;
+  templateId: ResumeTemplateId;
+  version: string;
+  docxHash?: string;
+}
+
 @Injectable()
 export class ResumesService {
   private readonly tableName = process.env.TABLE_RESUMES ?? 'applin-resumes';
+  private readonly publicResumeAccessTtlMs = this.parsePublicResumeAccessTtlMs();
   private readonly logger = new Logger(ResumesService.name);
 
   constructor(
@@ -91,6 +101,7 @@ export class ResumesService {
       targetLanguage,
       contentVersion: 1,
       pdfStatus: 'not_generated',
+      docxStatus: 'not_generated',
       createdAt: now,
       updatedAt: now,
     };
@@ -137,10 +148,21 @@ export class ResumesService {
     const existing = await this.findOne(id);
     const targetLanguage =
       dto.targetLanguage ?? existing.targetLanguage ?? 'pt';
-    const data =
+    const existingData = existing.data as Record<string, unknown>;
+    const incomingData =
       dto.data && Object.keys(dto.data).length > 0
+        ? (dto.data as Record<string, unknown>)
+        : null;
+    const data =
+      incomingData
         ? finalizeResumeDataForPersistence(
-          normalizeAtsResumeData(dto.data as Record<string, unknown>),
+          normalizeAtsResumeData({
+            ...incomingData,
+            template_key:
+              Object.prototype.hasOwnProperty.call(incomingData, 'template_key')
+                ? incomingData.template_key
+                : this.readResumeTemplateKey(existingData),
+          }),
           targetLanguage,
         )
         : existing.data;
@@ -149,7 +171,15 @@ export class ResumesService {
       pdfUrl: _pdfUrl,
       pdfTemplate: _pdfTemplate,
       pdfVersion: _pdfVersion,
+      pdfHash: _pdfHash,
       pdfGeneratedAt: _pdfGeneratedAt,
+      docxKey,
+      docxUrl: _docxUrl,
+      docxStatus: _docxStatus,
+      docxTemplate: _docxTemplate,
+      docxVersion: _docxVersion,
+      docxHash: _docxHash,
+      docxGeneratedAt: _docxGeneratedAt,
       ...rest
     } = existing;
     const item: ResumeEntity = {
@@ -159,6 +189,7 @@ export class ResumesService {
       targetLanguage,
       contentVersion: this.resolveContentVersion(existing) + 1,
       pdfStatus: pdfKey ? 'stale' : 'not_generated',
+      docxStatus: docxKey ? 'stale' : 'not_generated',
       updatedAt: Date.now(),
     };
 
@@ -198,7 +229,7 @@ export class ResumesService {
   async getGeneratedPdfDownloadUrl(
     userId: string,
     resumeId: string,
-    expiresInSeconds?: number,
+    expiresInSeconds = 604800,
     disposition: 'inline' | 'attachment' = 'attachment',
   ): Promise<{ url: string }> {
     const resume = await this.findOne(resumeId);
@@ -289,13 +320,16 @@ export class ResumesService {
 
   async attachGeneratedDocx(
     id: string,
-    payload: { docxKey: string },
+    payload: AttachGeneratedDocxInput,
   ): Promise<ResumeEntity> {
     const existing = await this.findOne(id);
     const item: ResumeEntity = {
       ...existing,
       docxKey: payload.docxKey,
       docxStatus: 'ready',
+      docxTemplate: payload.templateId,
+      docxVersion: payload.version,
+      docxHash: payload.docxHash,
       docxGeneratedAt: Date.now(),
       updatedAt: Date.now(),
     };
@@ -316,8 +350,9 @@ export class ResumesService {
     expiresInSeconds = 604800,
   ): Promise<{ url: string }> {
     const resume = await this.findOne(resumeId);
+    const legacyReady = resume.docxStatus == null;
     const isReady =
-      resume.docxStatus === 'ready' &&
+      (resume.docxStatus === 'ready' || legacyReady) &&
       Boolean(resume.docxKey);
     if (!isReady || !resume.docxKey) {
       throw new NotFoundException(`Generated docx not ready for resume "${resumeId}"`);
@@ -345,8 +380,35 @@ export class ResumesService {
     return { url };
   }
 
+  async markDocxGenerationFailed(id: string): Promise<void> {
+    const existing = await this.findOne(id);
+    const item: ResumeEntity = {
+      ...existing,
+      docxStatus: 'failed',
+      updatedAt: Date.now(),
+    };
+
+    await this.dynamoClient.send(
+      new PutCommand({
+        TableName: this.tableName,
+        Item: item,
+      }),
+    );
+  }
+
   private normalizePublicEditToken(token?: string): string | undefined {
     return token?.trim();
+  }
+
+  private parsePublicResumeAccessTtlMs(): number {
+    const rawValue = process.env.PUBLIC_RESUME_ACCESS_TTL_MS?.trim();
+    const parsed = rawValue ? Number.parseInt(rawValue, 10) : Number.NaN;
+
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return parsed;
+    }
+
+    return 604800000;
   }
 
   private hashPublicEditToken(token: string): string {
@@ -382,6 +444,17 @@ export class ResumesService {
       throw new ForbiddenException('Not allowed to update this public resume');
     }
 
+    if (
+      typeof resume.publicEditTokenIssuedAt === 'number' &&
+      Number.isFinite(resume.publicEditTokenIssuedAt) &&
+      resume.publicEditTokenIssuedAt > 0 &&
+      Date.now() - resume.publicEditTokenIssuedAt > this.publicResumeAccessTtlMs
+    ) {
+      throw new GoneException(
+        'Esta versao otimizada expirou. Gere um novo curriculo para continuar.',
+      );
+    }
+
     return resume;
   }
 
@@ -393,6 +466,7 @@ export class ResumesService {
     candidateId: string;
     publicUserId: string;
     email: string;
+    templateId: ResumeTemplateId;
   }> {
     const resume = await this.assertPublicResumeAccess(resumeId, publicEditToken);
     const profile = await this.candidateProfilesService.getById(resume.candidateId);
@@ -416,6 +490,9 @@ export class ResumesService {
       candidateId: resume.candidateId,
       publicUserId,
       email,
+      templateId: this.readResumeTemplateKey(
+        resume.data as Record<string, unknown>,
+      ),
     };
   }
 
@@ -443,6 +520,7 @@ export class ResumesService {
       targetLanguage,
       contentVersion: 1,
       pdfStatus: 'not_generated',
+      docxStatus: 'not_generated',
       publicEditTokenHash: dto.publicEditTokenHash,
       publicEditTokenIssuedAt: dto.publicEditTokenIssuedAt,
       createdAt: now,
@@ -537,11 +615,8 @@ export class ResumesService {
       });
 
       const currentTemplate =
-        selectedTemplate ||
-        (typeof (resumeData as Record<string, unknown>)['template_key'] ===
-        'string'
-          ? String((resumeData as Record<string, unknown>)['template_key'])
-          : 'modern');
+        selectedTemplate ??
+        this.readResumeTemplateKey(resumeData as Record<string, unknown>);
       (resumeData as Record<string, unknown>).template_key = currentTemplate;
 
       const optimized = await this.optimizationAgent.optimize({
@@ -550,6 +625,10 @@ export class ResumesService {
         resumeData: resumeData as Record<string, unknown>,
         targetLanguage: enforcedLanguage,
       });
+
+      if (optimized.resumeData) {
+        (optimized.resumeData as any).template_key = currentTemplate;
+      }
 
       const factualWarnings = this.collectFactualWarnings(
         resumeData as Record<string, unknown>,
@@ -727,6 +806,10 @@ export class ResumesService {
     }
 
     return 1;
+  }
+
+  private readResumeTemplateKey(data: Record<string, unknown>): ResumeTemplateId {
+    return resolveResumeTemplateId(data.template_key, 'harvard');
   }
 
   /**

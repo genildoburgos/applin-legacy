@@ -26,6 +26,7 @@ import {
   SUPPORTED_RESUME_TEMPLATE_IDS,
   pdfLabelsForLanguage,
 } from '../types/pdf-renderer.types';
+import { resolveResumeTemplateId } from '../../../common/shared/resume-template';
 
 @Injectable()
 export class PdfRendererService {
@@ -210,7 +211,7 @@ export class PdfRendererService {
     ) {
       return templateFromData;
     }
-    return 'minimalist';
+    return resolveResumeTemplateId(undefined, 'harvard');
   }
 
   private resolvePdfVersion(resume: ResumeEntity): string {

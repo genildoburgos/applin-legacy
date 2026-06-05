@@ -3,6 +3,7 @@
 import * as Accordion from "@radix-ui/react-accordion";
 import { MinusCircle, PlusCircle } from "lucide-react";
 import { useState } from "react";
+import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
 
 interface FAQItem {
   question: string;
@@ -23,7 +24,7 @@ const pricingFaqQuestions: FAQItem[] = [
   {
     question: "Como funciona a cobrança?",
     answer:
-      "Não há assinaturas mensais ou cobranças escondidas. Você faz a otimização de forma totalmente gratuita e visualiza o resultado. Cobramos uma taxa única de R$ 9,90 apenas se decidir baixar os arquivos completos.",
+      "Não há assinaturas mensais ou cobranças escondidas. Você faz a otimização de forma totalmente gratuita e visualiza o resultado. Cobramos uma taxa única de " + MICRO_SAAS_PRICE_LABEL + " apenas se decidir baixar os arquivos completos.",
   },
   {
     question: "Posso editar o currículo antes de baixar?",
@@ -43,7 +44,7 @@ const pricingFaqQuestions: FAQItem[] = [
   {
     question: "Quantos currículos posso otimizar?",
     answer:
-      "Você pode gerar a otimização e ver o preview de quantos currículos quiser. A taxa única de R$ 9,90 aplica-se para cada currículo individual que decidir baixar.",
+      "Você pode gerar a otimização e ver o preview de quantos currículos quiser. A taxa única de " + MICRO_SAAS_PRICE_LABEL + " aplica-se para cada currículo individual que decidir baixar.",
   },
 ];
 

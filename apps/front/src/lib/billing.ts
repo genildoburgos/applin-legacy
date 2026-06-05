@@ -4,6 +4,22 @@ const currencyFormatter = new Intl.NumberFormat('pt-BR', {
   minimumFractionDigits: 2,
 });
 
+/**
+ * Preço do micro-saas lido da env NEXT_PUBLIC_MICRO_SAAS_PRICE.
+ * Fallback: 9.90
+ */
+function parseMicroSaasPrice(): number {
+  const raw = process.env.NEXT_PUBLIC_MICRO_SAAS_PRICE;
+  if (raw) {
+    const parsed = parseFloat(raw);
+    if (!isNaN(parsed) && parsed > 0) return parsed;
+  }
+  return 9.90;
+}
+
+export const MICRO_SAAS_PRICE = parseMicroSaasPrice();
+export const MICRO_SAAS_PRICE_LABEL = formatCurrency(MICRO_SAAS_PRICE);
+
 export function formatCurrency(value: number): string {
   return currencyFormatter.format(value);
 }

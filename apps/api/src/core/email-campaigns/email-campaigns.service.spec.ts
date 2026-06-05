@@ -73,10 +73,13 @@ describe('EmailCampaignsService', () => {
       expect(dynamoClientMock.send).not.toHaveBeenCalled();
     });
 
-    it('should schedule new campaign steps (1, 2 and 3) if no active campaign exists', async () => {
-      // QueryCommand for EmailIndex returns empty list of campaigns
+    it('should schedule new campaign steps (1 to 5) if no active campaign exists', async () => {
+      const nowSpy = jest
+        .spyOn(Date, 'now')
+        .mockReturnValue(1_700_000_000_000);
       dynamoClientMock.send.mockResolvedValueOnce({ Items: [] });
-      // PutCommands for steps 1, 2, and 3 return success
+      dynamoClientMock.send.mockResolvedValueOnce({});
+      dynamoClientMock.send.mockResolvedValueOnce({});
       dynamoClientMock.send.mockResolvedValueOnce({});
       dynamoClientMock.send.mockResolvedValueOnce({});
       dynamoClientMock.send.mockResolvedValueOnce({});
@@ -89,15 +92,19 @@ describe('EmailCampaignsService', () => {
         publicEditToken: 'tok_abc123',
       });
 
-      expect(dynamoClientMock.send).toHaveBeenCalledTimes(4);
+      expect(dynamoClientMock.send).toHaveBeenCalledTimes(6);
       expect(dynamoClientMock.send.mock.calls[0][0]).toBeInstanceOf(QueryCommand);
       expect(dynamoClientMock.send.mock.calls[1][0]).toBeInstanceOf(PutCommand);
       expect(dynamoClientMock.send.mock.calls[2][0]).toBeInstanceOf(PutCommand);
       expect(dynamoClientMock.send.mock.calls[3][0]).toBeInstanceOf(PutCommand);
+      expect(dynamoClientMock.send.mock.calls[4][0]).toBeInstanceOf(PutCommand);
+      expect(dynamoClientMock.send.mock.calls[5][0]).toBeInstanceOf(PutCommand);
 
       const put1 = dynamoClientMock.send.mock.calls[1][0] as PutCommand;
       const put2 = dynamoClientMock.send.mock.calls[2][0] as PutCommand;
       const put3 = dynamoClientMock.send.mock.calls[3][0] as PutCommand;
+      const put4 = dynamoClientMock.send.mock.calls[4][0] as PutCommand;
+      const put5 = dynamoClientMock.send.mock.calls[5][0] as PutCommand;
 
       expect(put1.input.Item!.email).toBe('test@example.com');
       expect(put1.input.Item!.status).toBe('SCHEDULED');
@@ -107,10 +114,13 @@ describe('EmailCampaignsService', () => {
       expect(put1.input.Item!.type).toBe('paywall_recovery_1');
       expect(put2.input.Item!.type).toBe('paywall_recovery_2');
       expect(put3.input.Item!.type).toBe('paywall_recovery_3');
+      expect(put4.input.Item!.type).toBe('paywall_recovery_4');
+      expect(put5.input.Item!.type).toBe('paywall_recovery_5');
+      expect(put5.input.Item!.scheduledFor - put5.input.Item!.createdAt).toBe(518400000);
+      nowSpy.mockRestore();
     });
 
-    it('should cancel active campaigns and create new 3-step sequence', async () => {
-      // QueryCommand returns active campaigns for the same e-mail
+    it('should cancel active campaigns and create new 5-step sequence', async () => {
       dynamoClientMock.send.mockResolvedValueOnce({
         Items: [
           { id: 'camp_old_scheduled', email: 'test@example.com', status: 'SCHEDULED' },
@@ -118,10 +128,10 @@ describe('EmailCampaignsService', () => {
           { id: 'camp_old_sent', email: 'test@example.com', status: 'SENT' },
         ],
       });
-      // UpdateCommand (cancel) returns success for the two active records
       dynamoClientMock.send.mockResolvedValueOnce({});
       dynamoClientMock.send.mockResolvedValueOnce({});
-      // PutCommands (create new 3 steps) return success
+      dynamoClientMock.send.mockResolvedValueOnce({});
+      dynamoClientMock.send.mockResolvedValueOnce({});
       dynamoClientMock.send.mockResolvedValueOnce({});
       dynamoClientMock.send.mockResolvedValueOnce({});
       dynamoClientMock.send.mockResolvedValueOnce({});
@@ -132,13 +142,15 @@ describe('EmailCampaignsService', () => {
         consentGiven: true,
       });
 
-      expect(dynamoClientMock.send).toHaveBeenCalledTimes(6);
+      expect(dynamoClientMock.send).toHaveBeenCalledTimes(8);
       expect(dynamoClientMock.send.mock.calls[0][0]).toBeInstanceOf(QueryCommand);
       expect(dynamoClientMock.send.mock.calls[1][0]).toBeInstanceOf(UpdateCommand);
       expect(dynamoClientMock.send.mock.calls[2][0]).toBeInstanceOf(UpdateCommand);
       expect(dynamoClientMock.send.mock.calls[3][0]).toBeInstanceOf(PutCommand);
       expect(dynamoClientMock.send.mock.calls[4][0]).toBeInstanceOf(PutCommand);
       expect(dynamoClientMock.send.mock.calls[5][0]).toBeInstanceOf(PutCommand);
+      expect(dynamoClientMock.send.mock.calls[6][0]).toBeInstanceOf(PutCommand);
+      expect(dynamoClientMock.send.mock.calls[7][0]).toBeInstanceOf(PutCommand);
 
       const updateCommand1 = dynamoClientMock.send.mock.calls[1][0] as UpdateCommand;
       const updateCommand2 = dynamoClientMock.send.mock.calls[2][0] as UpdateCommand;
@@ -511,6 +523,7 @@ describe('EmailCampaignsService', () => {
 
       const put1 = dynamoClientMock.send.mock.calls[3][0] as PutCommand;
       expect(put1.input.Item!.type).toBe('paid_customer_usage_check');
+      expect(put1.input.Item!.scheduledFor - put1.input.Item!.createdAt).toBe(7200000);
 
       const put5 = dynamoClientMock.send.mock.calls[7][0] as PutCommand;
       expect(put5.input.Item!.type).toBe('paid_customer_reactivation');

@@ -99,7 +99,7 @@ describe('PdfRendererService', () => {
     });
   });
 
-  it('uses minimalist by default when template is omitted', async () => {
+  it('uses harvard by default when template is omitted', async () => {
     resumesService.findOne.mockResolvedValue({
       id: 'resume-1',
       candidateId: 'candidate-1',
@@ -117,7 +117,7 @@ describe('PdfRendererService', () => {
 
     await service.generateFromResume('resume-1', 'user-1');
 
-    expect(rendererService.render).toHaveBeenCalledWith(expect.any(Object), 'minimalist');
+    expect(rendererService.render).toHaveBeenCalledWith(expect.any(Object), 'harvard');
   });
 
   it('reuses existing ready PDF when template and version match', async () => {

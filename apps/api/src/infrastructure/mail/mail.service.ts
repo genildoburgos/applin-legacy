@@ -267,13 +267,15 @@ export class MailService {
     const checkoutUrl = `${frontendUrl}/canvas?resumeId=${input.resumeId}${
       input.publicEditToken ? `&token=${input.publicEditToken}` : ''
     }`;
+    const rawPrice = this.configService.get<string>('BILLING_MICRO_SAAS_PRICE');
+    const price = rawPrice ? `R$ ${rawPrice.replace('.', ',')}` : 'R$ 9,90';
 
     await this.sendEmail({
       to: input.to,
       subject,
       type: campaignType,
-      html: buildPaywallRecoveryHtml({ ...input, checkoutUrl, type: campaignType, campaignId: input.id, frontendUrl }),
-      text: buildPaywallRecoveryText({ ...input, checkoutUrl, type: campaignType, campaignId: input.id, frontendUrl }),
+      html: buildPaywallRecoveryHtml({ ...input, checkoutUrl, type: campaignType, campaignId: input.id, frontendUrl, price }),
+      text: buildPaywallRecoveryText({ ...input, checkoutUrl, type: campaignType, campaignId: input.id, frontendUrl, price }),
       headers: {
         'List-Unsubscribe': `<mailto:unsubscribe@applin.com.br?subject=unsubscribe>`,
         'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
