@@ -1,12 +1,18 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
+import { useUtmParams } from '@/hooks/useUtmParams';
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/Logo";
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { THEME_PRESET } from '@/lib/theme';
+
+function HeaderCTA() {
+    const { buildCanvasUrl } = useUtmParams();
+    return <Link href={buildCanvasUrl()}>Criar currículo grátis</Link>;
+}
 
 export default function RootHeader() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -36,15 +42,14 @@ export default function RootHeader() {
                             <Link href="/modelos" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground">
                                 Modelos
                             </Link>
-                            <Link href="/precos" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground">
-                                Preços
-                            </Link>
                         </nav>
                     </div>
 
                     <nav className="hidden items-center gap-6 md:flex" aria-label="Ações da conta">
                         <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
-                            <Link href="/canvas">Criar currículo grátis</Link>
+                            <Suspense fallback={<Link href="/canvas">Criar currículo grátis</Link>}>
+                                <HeaderCTA />
+                            </Suspense>
                         </Button>
                     </nav>
 
@@ -77,16 +82,10 @@ export default function RootHeader() {
                         Modelos
                     </Link>
 
-                    <Link
-                        href="/precos"
-                        className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
-                        onClick={() => setMobileMenuOpen(false)}
-                    >
-                        Preços
-                    </Link>
-
                     <Button asChild variant="brand" className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                        <Link href="/canvas">Criar currículo grátis</Link>
+                        <Suspense fallback={<Link href="/canvas">Criar currículo grátis</Link>}>
+                            <HeaderCTA />
+                        </Suspense>
                     </Button>
                 </div>
             </div>
