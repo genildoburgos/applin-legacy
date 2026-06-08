@@ -1258,9 +1258,18 @@ export class BillingService {
         critical?: boolean;
       }
     | null {
+    const noisyEvents = [
+      'BILLING_WEBHOOK_RECEIVED',
+      'BILLING_WEBHOOK_IGNORED_NON_PAYMENT',
+      'BILLING_WEBHOOK_PAYMENT_FETCH_SUCCESS',
+      'BILLING_WEBHOOK_PAYMENT_NOT_APPROVED',
+      'BILLING_WEBHOOK_ALREADY_PROCESSED',
+      'CHECKOUT_PREFERENCE_START_MICRO_SAAS',
+    ];
+
     if (
-      !event.startsWith('BILLING_WEBHOOK_') &&
-      !event.startsWith('CHECKOUT_PREFERENCE_')
+      (!event.startsWith('BILLING_WEBHOOK_') && !event.startsWith('CHECKOUT_PREFERENCE_')) ||
+      noisyEvents.includes(event)
     ) {
       return null;
     }

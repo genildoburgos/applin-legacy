@@ -1,11 +1,11 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useState, useCallback, Suspense } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { billingService } from '@/services/billing.service';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { CheckCircle2, Clock, XCircle, Loader2, Download, FileText, ArrowLeft, Mail, RefreshCw } from 'lucide-react';
+import { CheckCircle2, Clock, XCircle, Loader2, Download, FileText, ArrowLeft, ArrowRight, Mail, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import RootHeader from '@/components/layout/RootHeader';
 import Footer from '@/components/layout/Footer';
@@ -205,11 +205,20 @@ function OrderStatusContent() {
                         </Button>
                       )}
                     </div>
+                    <p className="text-xs text-center text-muted-foreground mt-3">
+                      Os links acima expiram em 7 dias por motivos de segurança.
+                    </p>
                     <div className="p-4 bg-green-500/5 border border-green-500/10 rounded-xl flex items-start gap-3 text-left mt-4">
                       <Mail className="h-5 w-5 text-green-600 mt-0.5 shrink-0" />
                       <p className="text-xs text-green-800 dark:text-green-300">
                         Enviamos também uma cópia dos arquivos e o Relatório de Análise ATS para o seu e-mail.
                       </p>
+                    </div>
+
+                    <div className="mt-6 pt-6 border-t border-border/40 text-center">
+                      <Link href="/canvas" className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors">
+                        Candidatando para outra vaga? Gere uma nova versão otimizada <ArrowRight size={16} />
+                      </Link>
                     </div>
                   </div>
                 ) : (

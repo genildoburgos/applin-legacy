@@ -17,7 +17,6 @@ import {
   type ISectionOptions,
 } from 'docx';
 import { normalizeAtsResumeData } from '../../../common/shared/resume-data-normalize';
-import { resolveResumeTemplateId } from '../../../common/shared/resume-template';
 import { ResumesService } from '../../../core/resumes/resumes.service';
 import { ResumeEntity } from '../../../core/resumes/entities/resume.entity';
 import { S3Service } from '../../aws/s3/s3.service';
@@ -944,10 +943,9 @@ export class DocxGeneratorService {
     requestedTemplate: ResumeTemplateId | undefined,
     snapshot: ResumeSnapshot,
   ): ResumeTemplateId {
-    return resolveResumeTemplateId(
-      requestedTemplate ?? snapshot.template_key,
-      'harvard',
-    );
+    // Força o modelo 'harvard' (simples, single-column) para todos os DOCX
+    // para evitar problemas de layout de colunas em leitores de texto (como quebras em modelos como 'linkedin')
+    return 'harvard';
   }
 
   private resolveDocxVersion(resume: ResumeEntity): string {
