@@ -52,7 +52,7 @@ describe('DocxGeneratorService', () => {
       },
     });
     s3Service.uploadBufferWithKey.mockResolvedValue({
-      key: 'resumes/generated/candidate-1/resume-1/linkedin/v4.docx',
+      key: 'resumes/generated/candidate-1/resume-1/harvard/v4.docx',
     });
 
     const result = await service.generateFromResume(
@@ -61,17 +61,17 @@ describe('DocxGeneratorService', () => {
       'linkedin',
     );
 
-    expect(result).toBe('resumes/generated/candidate-1/resume-1/linkedin/v4.docx');
+    expect(result).toBe('resumes/generated/candidate-1/resume-1/harvard/v4.docx');
     expect(s3Service.uploadBufferWithKey).toHaveBeenCalledWith(
       expect.any(Buffer),
-      'resumes/generated/candidate-1/resume-1/linkedin/v4.docx',
+      'resumes/generated/candidate-1/resume-1/harvard/v4.docx',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     );
     expect(resumesService.attachGeneratedDocx).toHaveBeenCalledWith(
       'resume-1',
       expect.objectContaining({
-        docxKey: 'resumes/generated/candidate-1/resume-1/linkedin/v4.docx',
-        templateId: 'linkedin',
+        docxKey: 'resumes/generated/candidate-1/resume-1/harvard/v4.docx',
+        templateId: 'harvard',
         version: '4',
         docxHash: expect.any(String),
       }),
@@ -95,7 +95,7 @@ describe('DocxGeneratorService', () => {
     const docxHash = createHash('sha256')
       .update(
         JSON.stringify({
-          templateId: 'modern',
+          templateId: 'harvard',
           targetLanguage: 'pt',
           snapshot,
         }),
@@ -107,9 +107,9 @@ describe('DocxGeneratorService', () => {
       candidateId: 'candidate-1',
       targetLanguage: 'pt',
       contentVersion: 2,
-      docxKey: 'resumes/generated/candidate-1/resume-1/modern/v2.docx',
+      docxKey: 'resumes/generated/candidate-1/resume-1/harvard/v2.docx',
       docxStatus: 'ready',
-      docxTemplate: 'modern',
+      docxTemplate: 'harvard',
       docxVersion: '2',
       docxHash,
       data: snapshot,
@@ -117,7 +117,7 @@ describe('DocxGeneratorService', () => {
 
     const result = await service.generateFromResume('resume-1', 'user-1');
 
-    expect(result).toBe('resumes/generated/candidate-1/resume-1/modern/v2.docx');
+    expect(result).toBe('resumes/generated/candidate-1/resume-1/harvard/v2.docx');
     expect(s3Service.uploadBufferWithKey).not.toHaveBeenCalled();
     expect(resumesService.attachGeneratedDocx).not.toHaveBeenCalled();
   });
