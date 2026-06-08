@@ -68,7 +68,6 @@ export default function CanvasFlow() {
   const [sourceMode, setSourceMode] = useState<'file' | 'rawText' | null>(null);
   const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
   const [selectedTemplate, setSelectedTemplate] = useState('harvard');
-  const [consentGiven, setConsentGiven] = useState(false);
 
   // Generation State
   const [isGenerating, setIsGenerating] = useState(false);
@@ -81,7 +80,6 @@ export default function CanvasFlow() {
 
   // Edit / Payment State
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isPaywallOpen, setIsPaywallOpen] = useState(false);
   const [isCheckoutProcessing, setIsCheckoutProcessing] = useState(false);
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
   const [pendingOrderId, setPendingOrderId] = useState<string | null>(null);
@@ -95,6 +93,7 @@ export default function CanvasFlow() {
   // antes do timeout expirar, evitando que um timer fantasma libere o botão
   // no meio de um novo checkout.
   const checkoutFallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const resultsTopRef = useRef<HTMLDivElement>(null);
 
   const { config } = useBillingCatalog();
   const microSaasPrice = config?.microSaasPrice ?? MICRO_SAAS_PRICE;
@@ -331,7 +330,7 @@ export default function CanvasFlow() {
       formData.append('jobDescription', jobDescription);
       formData.append('targetLanguage', targetLanguage);
       formData.append('selectedTemplate', selectedTemplate);
-      formData.append('consentGiven', String(consentGiven));
+      formData.append('consentGiven', 'true');
 
       // Chamada para o novo endpoint público
       const { data } = await api.post<PublicGenerateResponse>('/resumes/public/generate', formData);
@@ -340,6 +339,10 @@ export default function CanvasFlow() {
       setPreviewData(data.previewData);
       setAnalysisData(data.analysis ?? null);
       setPublicEditToken(data.publicEditToken ?? null);
+
+      setTimeout(() => {
+        resultsTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
 
       // Persiste o estado gerado no localStorage (24h)
       // Impede que o usuário perca o currículo ao trocar de página, dar F5 ou ir ao MP
@@ -408,7 +411,8 @@ export default function CanvasFlow() {
       if (data.orderId) {
         // Persiste o orderId no localStorage ANTES do redirect (para o banner de recuperação)
         localStorage.setItem(PENDING_ORDER_KEY, data.orderId);
-        setPendingOrderId(data.orderId);
+        // Não chamamos setPendingOrderId(data.orderId) aqui para evitar que a mensagem
+        // "pedido em andamento" apareça enquanto o Mercado Pago carrega, evitando confusão.
       }
 
       // Redireciona diretamente para o Mercado Pago sem tela intermediária.
@@ -430,7 +434,6 @@ export default function CanvasFlow() {
       if (isExpiredPublicRecoveryError(err)) {
         clearExpiredRecoveryState();
         setError(PUBLIC_RECOVERY_EXPIRED_MESSAGE);
-        setIsPaywallOpen(false);
       } else {
         alert(apiError.response?.data?.message || 'Erro ao abrir pagamento.');
       }
@@ -454,14 +457,52 @@ export default function CanvasFlow() {
     setPublicEditToken(null);
     setRestoredFromCache(false);
     setPendingOrderId(null);
-    setIsPaywallOpen(false);
     setEmail('');
   };
 
+  const renderCTAs = () => (
+    <div className="space-y-3 pt-1">
+      <Button
+        variant="brand"
+        size="lg"
+        className="w-full h-13 text-sm font-bold shadow-lg shadow-brand/20"
+        onClick={handleStartCheckout}
+        disabled={isCheckoutProcessing}
+      >
+        {isCheckoutProcessing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileText size={16} className="mr-2" />}
+        {isCheckoutProcessing ? 'Preparando pagamento...' : `Baixar PDF, DOCX e Relatório — ${formatCurrency(microSaasPrice)}`}
+      </Button>
+      <div className="flex gap-2">
+        <Button
+          variant="outline"
+          className="flex-1 h-10 text-xs"
+          onClick={() => setIsEditModalOpen(true)}
+        >
+          Editar Informações
+        </Button>
+        <Button
+          variant="ghost"
+          className="h-10 text-xs px-3"
+          onClick={() => setIsJobDescriptionModalOpen(true)}
+        >
+          <Eye size={14} className="mr-1.5" />
+          Ver vaga
+        </Button>
+      </div>
+      <button
+        type="button"
+        onClick={handleStartOver}
+        className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors py-1 underline underline-offset-2"
+      >
+        Descartar e gerar novo currículo
+      </button>
+    </div>
+  );
+
   return (
-    <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+    <div className="flex flex-col lg:grid lg:grid-cols-2 gap-8" ref={resultsTopRef}>
       {/* Left Column: Form or ATS Score */}
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6 order-1 lg:order-none">
         {!previewData ? (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
             <div className="mb-6 space-y-2 rounded-2xl border border-border bg-surface/40 p-6 shadow-sm backdrop-blur-sm">
@@ -480,20 +521,13 @@ export default function CanvasFlow() {
                 }}
                 className={`h-12 border-border/60 bg-white/[0.03] ${!emailValido && email.length > 0 ? 'border-red-500/50' : ''}`}
               />
-              <div className="flex items-start gap-2.5 pt-2 select-none">
-                <input
-                  id="consentGiven"
-                  type="checkbox"
-                  checked={consentGiven}
-                  onChange={(e) => setConsentGiven(e.target.checked)}
-                  className="h-4 w-4 rounded border-border/60 bg-transparent text-primary focus:ring-primary focus:ring-offset-background mt-0.5 accent-brand cursor-pointer"
-                />
-                <Label htmlFor="consentGiven" className="text-xs font-normal leading-normal text-muted-foreground cursor-pointer">
-                  Aceito receber um e-mail de lembrete com o link seguro para continuar caso eu não complete a otimização, conforme a{' '}
-                  <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="text-brand hover:underline font-medium inline-flex items-center gap-0.5">
-                    Política de Privacidade <ExternalLink size={10} className="inline shrink-0" />
+              <div className="pt-2 text-center">
+                <p className="text-[11px] text-muted-foreground/70">
+                  Ao usar o Applin, você concorda com a nossa{' '}
+                  <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
+                    política de privacidade
                   </a>.
-                </Label>
+                </p>
               </div>
             </div>
 
@@ -668,41 +702,9 @@ export default function CanvasFlow() {
                   </p>
                 </div>
 
-                {/* CTA + Ações secundárias */}
-                <div className="space-y-3 pt-1">
-                  <Button
-                    variant="brand"
-                    size="lg"
-                    className="w-full h-13 text-sm font-bold shadow-lg shadow-brand/20"
-                    onClick={() => setIsPaywallOpen(true)}
-                  >
-                    <FileText size={16} className="mr-2" />
-                    Baixar PDF, DOCX e Relatório — {formatCurrency(microSaasPrice)}
-                  </Button>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      className="flex-1 h-10 text-xs"
-                      onClick={() => setIsEditModalOpen(true)}
-                    >
-                      Editar Informações
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      className="h-10 text-xs px-3"
-                      onClick={() => setIsJobDescriptionModalOpen(true)}
-                    >
-                      <Eye size={14} className="mr-1.5" />
-                      Ver vaga
-                    </Button>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleStartOver}
-                    className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors py-1 underline underline-offset-2"
-                  >
-                    Descartar e gerar novo currículo
-                  </button>
+                {/* CTA Desktop */}
+                <div className="hidden lg:block">
+                  {renderCTAs()}
                 </div>
               </div>
             ) : (
@@ -715,9 +717,9 @@ export default function CanvasFlow() {
       </div>
 
       {/* Right Column: Preview */}
-      <div className="sticky top-24 max-h-[calc(100vh-6rem)] overflow-y-auto">
+      <div className="sticky top-24 max-h-[calc(100vh-6rem)] overflow-y-auto order-2 lg:order-none">
         {!previewData && !isGenerating ? (
-          <div className="flex aspect-[1/1.414] w-full flex-col items-center justify-center rounded-lg border-2 border-dashed border-border/50 bg-muted/10 p-8 text-center text-muted-foreground">
+          <div className="hidden lg:flex aspect-[1/1.414] w-full flex-col items-center justify-center rounded-lg border-2 border-dashed border-border/50 bg-muted/10 p-8 text-center text-muted-foreground">
             <Sparkles size={48} className="mb-4 opacity-20" />
             <p className="font-medium">Pré-visualização do currículo</p>
             <p className="mt-2 text-sm opacity-70">
@@ -799,6 +801,13 @@ export default function CanvasFlow() {
         )}
       </div>
 
+      {/* CTA Mobile */}
+      {previewData && (
+        <div className="order-3 lg:hidden mt-4 pt-4 border-t border-border">
+          {renderCTAs()}
+        </div>
+      )}
+
       {isEditModalOpen && previewData && (
         <EditResumeModal
           isOpen={isEditModalOpen}
@@ -861,64 +870,6 @@ export default function CanvasFlow() {
           </div>
         </div>
       )}
-
-      {/* Paywall Modal — Oferta de desbloqueio */}
-      {isPaywallOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
-          <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-md w-full shadow-2xl animate-in zoom-in-95">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-2xl font-bold">Seu currículo está pronto</h2>
-              <button
-                type="button"
-                onClick={() => setIsPaywallOpen(false)}
-                disabled={isCheckoutProcessing}
-                className="rounded-lg p-1.5 hover:bg-muted transition-colors"
-                aria-label="Fechar"
-              >
-                <X size={18} className="text-muted-foreground" />
-              </button>
-            </div>
-            <p className="text-sm text-muted-foreground mb-6">
-              Por apenas <strong className="text-foreground">{formatCurrency(microSaasPrice)}</strong>, receba no e-mail <strong className="text-foreground">{email}</strong>:
-            </p>
-            <ul className="space-y-3 mb-6">
-              <li className="flex items-start gap-3 text-sm">
-                <CheckCircle2 size={16} className="text-green-500 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-medium text-foreground">Currículo em PDF</span>
-                  <span className="text-muted-foreground"> — pronto para enviar ao recrutador</span>
-                </div>
-              </li>
-              <li className="flex items-start gap-3 text-sm">
-                <CheckCircle2 size={16} className="text-green-500 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-medium text-foreground">Versão editável em DOCX</span>
-                  <span className="text-muted-foreground"> — para ajustes futuros no Word</span>
-                </div>
-              </li>
-              <li className="flex items-start gap-3 text-sm">
-                <CheckCircle2 size={16} className="text-green-500 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-medium text-foreground">Relatório ATS completo</span>
-                  <span className="text-muted-foreground"> — pontos fortes, lacunas e dicas</span>
-                </div>
-              </li>
-            </ul>
-            <div className="space-y-3">
-              <Button variant="brand" disabled={isCheckoutProcessing} className="w-full h-12 font-bold text-sm" onClick={handleStartCheckout}>
-                {isCheckoutProcessing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                {isCheckoutProcessing ? 'Preparando pagamento...' : `Pagar ${formatCurrency(microSaasPrice)} — Pix ou Cartão`}
-              </Button>
-              <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                <ShieldCheck size={12} className="text-green-600" />
-                <span>Pagamento seguro via Mercado Pago</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-
 
       {/* Banner de pedido pendente — aparece se o usuário retornar ao canvas sem ter visitado /pedido */}
       {pendingOrderId && (
