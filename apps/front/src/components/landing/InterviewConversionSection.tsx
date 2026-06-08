@@ -4,8 +4,10 @@ import { motion } from "framer-motion";
 import { TrendingUp, CheckCircle, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { useUtmParams } from "@/hooks/useUtmParams";
 
 export default function InterviewConversionSection() {
+  const { buildCanvasUrl } = useUtmParams();
   return (
     <section id="metricas-sucesso" className="py-16 md:py-24 bg-background">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -66,7 +68,7 @@ export default function InterviewConversionSection() {
 
             <div className="pt-4">
               <Button asChild size="lg" className="h-12 font-semibold">
-                <Link href="/canvas">
+                <Link href={buildCanvasUrl()}>
                   Acelerar minha recolocação
                   <ArrowRight className="ml-2 h-4.5 w-4.5" />
                 </Link>

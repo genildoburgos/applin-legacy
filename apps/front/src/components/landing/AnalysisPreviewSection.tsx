@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { useUtmParams } from "@/hooks/useUtmParams";
 
 type TabType = "improvements" | "keywords" | "tips";
 
@@ -40,6 +41,7 @@ const deliverables: Deliverable[] = [
 
 export default function AnalysisPreviewSection() {
   const [activeTab, setActiveTab] = useState<TabType>("improvements");
+  const { buildCanvasUrl } = useUtmParams();
 
   const score = 84;
   const circumference = 2 * Math.PI * 32;
@@ -275,8 +277,8 @@ export default function AnalysisPreviewSection() {
             <div className="h-px bg-border/60" />
 
             <Button asChild size="lg" className="h-12 w-full bg-brand text-brand-foreground shadow-md shadow-brand/20 hover:bg-brand/90 font-semibold">
-              <Link href="/canvas">
-                Testar análise grátis
+              <Link href={buildCanvasUrl()}>
+                Fazer minha análise grátis
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
