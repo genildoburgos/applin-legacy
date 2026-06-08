@@ -128,11 +128,11 @@ export class MailService {
 
     await this.sendEmail({
       to: input.to,
-      subject: 'Seu currículo otimizado chegou! 🚀 - Applin',
+      subject: 'Seu currículo otimizado chegou! - Applin',
       type: 'micro_saas_delivery',
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #2d3748; line-height: 1.6;">
-          <h2 style="color: #d99a00; border-bottom: 2px solid #edf2f7; padding-bottom: 10px; font-size: 22px;">Seu currículo otimizado chegou! 🚀</h2>
+          <h2 style="color: #d99a00; border-bottom: 2px solid #edf2f7; padding-bottom: 10px; font-size: 22px;">Seu currículo otimizado chegou!</h2>
           <p style="font-size: 16px;">Olá!</p>
           <p style="font-size: 15px;">Seu pagamento foi confirmado com sucesso. Seus arquivos de alta performance estão prontos para download:</p>
 
@@ -175,7 +175,7 @@ export class MailService {
 
             ${input.atsReport.strengths && input.atsReport.strengths.length > 0 ? `
             <div style="margin-bottom: 16px;">
-              <h4 style="margin: 0 0 6px 0; color: #2f855a; font-size: 14px;">✓ Pontos Fortes:</h4>
+              <h4 style="margin: 0 0 6px 0; color: #2f855a; font-size: 14px;">- Pontos Fortes:</h4>
               <ul style="margin: 0; padding-left: 20px; font-size: 14px; color: #4a5568;">
                 ${input.atsReport.strengths.map(s => `<li style="margin-bottom: 4px;">${s}</li>`).join('')}
               </ul>
@@ -184,7 +184,7 @@ export class MailService {
 
             ${input.atsReport.attentionPoints && input.atsReport.attentionPoints.length > 0 ? `
             <div style="margin-bottom: 16px;">
-              <h4 style="margin: 0 0 6px 0; color: #c05621; font-size: 14px;">⚠ Pontos de Atenção:</h4>
+              <h4 style="margin: 0 0 6px 0; color: #c05621; font-size: 14px;">- Pontos de Atenção:</h4>
               <ul style="margin: 0; padding-left: 20px; font-size: 14px; color: #4a5568;">
                 ${input.atsReport.attentionPoints.map(p => `<li style="margin-bottom: 4px;">${p}</li>`).join('')}
               </ul>
@@ -193,7 +193,7 @@ export class MailService {
 
             ${input.atsReport.improvements && input.atsReport.improvements.length > 0 ? `
             <div style="margin-bottom: 16px;">
-              <h4 style="margin: 0 0 6px 0; color: #2b6cb0; font-size: 14px;">⚙ Melhorias Recomendadas:</h4>
+              <h4 style="margin: 0 0 6px 0; color: #2b6cb0; font-size: 14px;">- Melhorias Recomendadas:</h4>
               <ul style="margin: 0; padding-left: 20px; font-size: 14px; color: #4a5568;">
                 ${input.atsReport.improvements.map(imp => `<li style="margin-bottom: 6px;"><strong>${imp.title}:</strong> ${imp.description}</li>`).join('')}
               </ul>
@@ -202,7 +202,7 @@ export class MailService {
 
             ${input.atsReport.recommendations && input.atsReport.recommendations.length > 0 ? `
             <div>
-              <h4 style="margin: 0 0 6px 0; color: #4a5568; font-size: 14px;">💡 Recomendações:</h4>
+              <h4 style="margin: 0 0 6px 0; color: #4a5568; font-size: 14px;">- Recomendações:</h4>
               <ul style="margin: 0; padding-left: 20px; font-size: 14px; color: #4a5568;">
                 ${input.atsReport.recommendations.map(r => `<li style="margin-bottom: 4px;">${r}</li>`).join('')}
               </ul>
@@ -212,6 +212,11 @@ export class MailService {
           ` : ''}
 
           <hr style="border: 0; border-top: 1px solid #edf2f7; margin: 24px 0;">
+          <div style="text-align: center; margin: 32px 0;">
+            <a href="https://applin.com.br/canvas" style="display: inline-block; text-align: center; padding: 12px 24px; background-color: #f7fafc; color: #d99a00; border: 1px solid #e2e8f0; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 15px;">
+              Candidatando para outra vaga? Gere uma nova versão otimizada →
+            </a>
+          </div>
           <p style="font-size: 13px; color: #718096;">Se precisar de ajuda ou de um reembolso (garantia de 7 dias), responda a este e-mail.</p>
         </div>
       `,
