@@ -599,7 +599,7 @@ export default function CanvasFlow() {
                     </div>
                     <div className="h-2 w-full rounded-full bg-muted/50 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-primary transition-[width] duration-200"
+                        className="h-full rounded-full bg-brand transition-[width] duration-500"
                         style={{ width: `${analysisData.alignmentScore}%` }}
                       />
                     </div>
@@ -611,21 +611,48 @@ export default function CanvasFlow() {
 
                 {/* Bloco 2: O que foi melhorado */}
                 <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-                  <div className="flex items-center gap-2 mb-3">
+                  <div className="flex items-center gap-2 mb-4">
                     <TrendingUp size={16} className="text-brand" />
-                    <h3 className="text-sm font-semibold text-foreground">O que foi melhorado</h3>
+                    <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">O que foi melhorado</h3>
                   </div>
-                  <ul className="space-y-2.5">
+                  <div className="space-y-3">
                     {analysisData.improvements.map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
-                        <div>
-                          <p className="text-sm font-medium text-foreground">{item.title}</p>
-                          <p className="text-xs text-muted-foreground">{item.description}</p>
-                        </div>
-                      </li>
+                      <div key={idx}>
+                        {idx === 0 ? (
+                          /* Primeiro item: visível com conteúdo real */
+                          <div className="flex items-start gap-3">
+                            <CheckCircle2 size={16} className="text-green-500 shrink-0 mt-0.5" />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2">
+                                <p className="text-sm font-semibold text-foreground">{item.title}</p>
+                                <span className="rounded-full bg-green-100 dark:bg-green-900/30 px-2 py-0.5 text-[9px] font-bold uppercase text-green-700 dark:text-green-400 shrink-0">
+                                  Visível
+                                </span>
+                              </div>
+                              <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">{item.description}</p>
+                            </div>
+                          </div>
+                        ) : (
+                          /* Demais itens: bloqueados com blur + badge Pro */
+                          <>
+                            <div className="border-t border-border/50 my-3" />
+                            <div className="flex items-start gap-3">
+                              <Lock size={14} className="text-muted-foreground/50 shrink-0 mt-0.5" />
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center justify-between gap-2">
+                                  <p className="text-sm font-medium text-muted-foreground">{item.title}</p>
+                                  <span className="rounded-full bg-stone-200 dark:bg-stone-700 px-2 py-0.5 text-[9px] font-bold uppercase text-stone-600 dark:text-stone-300 shrink-0">
+                                    Pro
+                                  </span>
+                                </div>
+                                <p className="mt-0.5 text-[11px] text-muted-foreground/60">Desbloqueie para ver os detalhes</p>
+                              </div>
+                            </div>
+                          </>
+                        )}
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                 </div>
 
                 {/* Bloco 3: Palavras-chave incorporadas */}
@@ -634,84 +661,110 @@ export default function CanvasFlow() {
                     ? ((previewData as Record<string, unknown>).skills as { group: string; items: string[] }[])
                     : [];
                   const allKeywords = skills.flatMap((g) => g.items ?? []);
-                  const visibleKeywords = allKeywords.slice(0, 8);
-                  const remainingCount = Math.max(0, allKeywords.length - 8);
+                  const visibleKeywords = allKeywords.slice(0, 3);
+                  const remainingCount = Math.max(0, allKeywords.length - 3);
 
                   if (visibleKeywords.length === 0) return null;
 
                   return (
                     <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-                      <div className="flex items-center gap-2 mb-3">
+                      <div className="flex items-center gap-2 mb-4">
                         <Sparkles size={16} className="text-brand" />
-                        <h3 className="text-sm font-semibold text-foreground">Palavras-chave incorporadas</h3>
+                        <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">Palavras-chave incorporadas</h3>
                       </div>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap gap-2">
                         {visibleKeywords.map((kw, idx) => (
                           <span
                             key={idx}
-                            className="inline-flex items-center rounded-md border border-border bg-muted/50 px-2 py-0.5 text-xs text-foreground"
+                            className="inline-flex items-center rounded-lg border border-border bg-muted/50 px-3 py-1 text-xs font-semibold text-foreground"
                           >
                             {kw}
                           </span>
                         ))}
+                        {remainingCount > 0 && (
+                          <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-dashed border-amber-500/50 bg-amber-500/5 px-3 py-1 text-xs font-bold text-amber-600 dark:text-amber-400">
+                            <Lock size={10} />
+                            +{remainingCount} bloqueadas
+                          </span>
+                        )}
                       </div>
-                      {remainingCount > 0 && (
-                        <p className="mt-2 text-xs text-muted-foreground flex items-center gap-1">
-                          <Lock size={10} className="shrink-0" />
-                          + {remainingCount} palavras-chave no relatório completo
-                        </p>
-                      )}
+                      <p className="mt-3 text-[11px] text-muted-foreground">
+                        {allKeywords.length} palavras-chave no relatório completo
+                      </p>
                     </div>
                   );
                 })()}
 
                 {/* Bloco 4: Relatório completo bloqueado */}
                 <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-                  <div className="flex items-center gap-2 mb-3">
+                  <div className="flex items-center gap-2 mb-4">
                     <Lock size={16} className="text-muted-foreground" />
-                    <h3 className="text-sm font-semibold text-foreground">Relatório completo</h3>
+                    <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">Relatório completo</h3>
                   </div>
                   {/* Mostra 1 ponto forte visível como teaser */}
                   {analysisData.strengths.length > 0 && (
-                    <div className="mb-3 flex items-start gap-2 rounded-lg border border-green-500/10 bg-green-500/5 px-3 py-2">
-                      <CheckCircle2 size={12} className="text-green-500 shrink-0 mt-0.5" />
-                      <span className="text-xs text-foreground">{analysisData.strengths[0]}</span>
+                    <div className="mb-4 flex items-start gap-3 rounded-xl border border-green-500/15 bg-green-500/5 px-4 py-3">
+                      <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-medium text-foreground leading-relaxed">{analysisData.strengths[0]}</p>
+                      </div>
+                      <span className="rounded-full bg-green-100 dark:bg-green-900/30 px-2 py-0.5 text-[9px] font-bold uppercase text-green-700 dark:text-green-400 shrink-0">
+                        Visível
+                      </span>
                     </div>
                   )}
-                  {/* Itens bloqueados — copy dinâmico com urgência */}
+                  {/* Itens bloqueados — copy dinâmico com urgência + badge Pro */}
                   {(() => {
                     const skills = Array.isArray((previewData as Record<string, unknown>)?.skills)
                       ? ((previewData as Record<string, unknown>).skills as { items: string[] }[]).flatMap(g => g.items ?? [])
                       : [];
-                    const hiddenKeywords = Math.max(0, skills.length - 8);
+                    const hiddenKeywords = Math.max(0, skills.length - 3);
 
                     const lockedItems = [
-                      analysisData.strengths.length > 1
-                        ? `${analysisData.strengths.length - 1} ponto${analysisData.strengths.length - 1 > 1 ? 's' : ''} forte${analysisData.strengths.length - 1 > 1 ? 's' : ''} que diferenciam seu perfil`
-                        : 'Pontos fortes detalhados do seu perfil',
-                      analysisData.attentionPoints.length > 0
-                        ? `${analysisData.attentionPoints.length} falha${analysisData.attentionPoints.length > 1 ? 's' : ''} crítica${analysisData.attentionPoints.length > 1 ? 's' : ''} que ${analysisData.attentionPoints.length > 1 ? 'podem reprovar' : 'pode reprovar'} seu currículo no ATS`
-                        : 'Lacunas identificadas em relação à vaga',
-                      analysisData.recommendations.length > 0
-                        ? `${analysisData.recommendations.length} recomendaç${analysisData.recommendations.length > 1 ? 'ões personalizadas' : 'ão personalizada'} para esta vaga específica`
-                        : 'Recomendações de melhoria para a vaga',
-                      hiddenKeywords > 0
-                        ? `${hiddenKeywords} termo${hiddenKeywords > 1 ? 's' : ''} obrigatório${hiddenKeywords > 1 ? 's' : ''} que a vaga exige e você não usou`
-                        : 'Palavras-chave ausentes exigidas pela vaga',
+                      {
+                        title: analysisData.strengths.length > 1
+                          ? `${analysisData.strengths.length - 1} ponto${analysisData.strengths.length - 1 > 1 ? 's' : ''} forte${analysisData.strengths.length - 1 > 1 ? 's' : ''} que diferenciam seu perfil`
+                          : 'Pontos fortes detalhados do seu perfil',
+                        subtitle: 'Desbloqueie para ver os detalhes',
+                      },
+                      {
+                        title: analysisData.attentionPoints.length > 0
+                          ? `${analysisData.attentionPoints.length} falha${analysisData.attentionPoints.length > 1 ? 's' : ''} crítica${analysisData.attentionPoints.length > 1 ? 's' : ''} que ${analysisData.attentionPoints.length > 1 ? 'podem reprovar' : 'pode reprovar'} seu currículo`
+                          : 'Lacunas identificadas em relação à vaga',
+                        subtitle: 'Desbloqueie para ver os detalhes',
+                      },
+                      {
+                        title: analysisData.recommendations.length > 0
+                          ? `${analysisData.recommendations.length} recomendaç${analysisData.recommendations.length > 1 ? 'ões personalizadas' : 'ão personalizada'} para esta vaga`
+                          : 'Recomendações de melhoria para a vaga',
+                        subtitle: 'Desbloqueie para ver os detalhes',
+                      },
+                      ...(hiddenKeywords > 0
+                        ? [{
+                            title: `${hiddenKeywords} termo${hiddenKeywords > 1 ? 's' : ''} obrigatório${hiddenKeywords > 1 ? 's' : ''} que a vaga exige`,
+                            subtitle: 'Desbloqueie para ver os detalhes',
+                          }]
+                        : []),
                     ];
 
                     return (
-                      <ul className="space-y-1.5 opacity-70">
-                        {lockedItems.map((text, idx) => (
-                          <li key={idx} className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <Lock size={10} className="shrink-0" />
-                            {text}
-                          </li>
+                      <div className="space-y-0 divide-y divide-border/50">
+                        {lockedItems.map((item, idx) => (
+                          <div key={idx} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                            <Lock size={12} className="text-muted-foreground/40 shrink-0" />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs font-medium text-muted-foreground">{item.title}</p>
+                              <p className="text-[10px] text-muted-foreground/50">{item.subtitle}</p>
+                            </div>
+                            <span className="rounded-full bg-stone-200 dark:bg-stone-700 px-2 py-0.5 text-[9px] font-bold uppercase text-stone-600 dark:text-stone-300 shrink-0">
+                              Pro
+                            </span>
+                          </div>
                         ))}
-                      </ul>
+                      </div>
                     );
                   })()}
-                  <p className="mt-3 text-xs text-amber-600 dark:text-amber-400 font-medium">
+                  <p className="mt-4 text-xs text-amber-600 dark:text-amber-400 font-medium">
                     ⚠️ Corrija antes de enviar — seu currículo pode estar sendo filtrado agora.
                   </p>
                 </div>
