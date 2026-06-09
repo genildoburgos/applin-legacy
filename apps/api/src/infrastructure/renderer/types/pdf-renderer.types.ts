@@ -76,6 +76,13 @@ export interface ResumeProjectLink {
   url: string;
 }
 
+/** Link extra do cabeçalho do currículo (portfolio, Lattes, Behance, etc.). */
+export interface ResumeExtraLink {
+  url: string;
+  /** Texto exibido no currículo (ex: "Lattes", "Portfolio", "Behance"). */
+  label: string;
+}
+
 export interface ResumeProject {
   title: string;
   /** Tecnologias (itens do JSON `stack` ou legado `technologies`). */
@@ -133,8 +140,14 @@ export interface ResumeData {
   github_url: string;
   /** Rótulo customizado para exibição do link GitHub no PDF (opcional). */
   github_label?: string;
-  website_url: string;
-  /** Rótulo customizado para exibição do link Website no PDF (opcional). */
+  /**
+   * Links adicionais do cabeçalho (portfolio, Lattes, Behance, ORCiD, etc.).
+   * Substitui o campo legado `website_url`.
+   */
+  extra_links: ResumeExtraLink[];
+  /** @deprecated Migrado para extra_links[]. Mantido para compatibilidade com dados legados. */
+  website_url?: string;
+  /** @deprecated use extra_links[].label */
   website_label?: string;
   summary: string;
   skills: ResumeSkillGroup[];

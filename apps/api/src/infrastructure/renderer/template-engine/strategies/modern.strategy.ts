@@ -128,15 +128,17 @@ export class ModernStrategy implements ITemplateStrategy {
                 openInNewTab: true,
             });
         }
-        const website = data.website_url.trim();
-        if (website) {
-            const href = this.ensureHttpUrl(website);
-            items.push({
-                emoji: '🔗',
-                text: data.website_label?.trim() || this.resolveWebsiteDisplay(website),
-                href,
-                openInNewTab: true,
-            });
+        if (Array.isArray(data.extra_links)) {
+            for (const link of data.extra_links) {
+                if (link.url.trim()) {
+                    items.push({
+                        emoji: '🔗',
+                        text: link.label.trim() || link.url.replace(/^https?:\/\//i, ''),
+                        href: this.ensureHttpUrl(link.url),
+                        openInNewTab: true,
+                    });
+                }
+            }
         }
         return items;
     }
@@ -167,9 +169,7 @@ export class ModernStrategy implements ITemplateStrategy {
         return url.replace(/^https?:\/\/(www\.)?/i, '');
     }
 
-    private resolveWebsiteDisplay(url: string): string {
-        return url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
-    }
+
 
     private mapExperience(items: ResumeExperience[]): ModernExperienceView[] {
         return items.map((item) => {

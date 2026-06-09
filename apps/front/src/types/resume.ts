@@ -45,6 +45,11 @@ export interface LanguageEntry {
   note: string;
 }
 
+export interface ExtraLink {
+  url: string;
+  label: string;
+}
+
 export interface ResumeFormData {
   template_key: string;
   lang: string;
@@ -60,8 +65,14 @@ export interface ResumeFormData {
   github_url: string;
   /** Rótulo customizado exibido no currículo para o link GitHub (opcional). */
   github_label?: string;
-  website_url: string;
-  /** Rótulo customizado exibido no currículo para o link Website (opcional). */
+  /**
+   * Links adicionais do cabeçalho (portfolio, Lattes, Behance, ORCiD, etc.).
+   * Substitui o campo legado website_url.
+   */
+  extra_links: ExtraLink[];
+  /** @deprecated Migrado para extra_links. Mantido temporariamente para compatibilidade. */
+  website_url?: string;
+  /** @deprecated Migrado para extra_links. */
   website_label?: string;
   summary: string;
   skills: SkillGroup[];

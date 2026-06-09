@@ -121,14 +121,16 @@ export class HarvardStrategy implements ITemplateStrategy {
                 openInNewTab: true,
             });
         }
-        const website = data.website_url.trim();
-        if (website) {
-            const href = this.ensureHttpUrl(website);
-            segments.push({
-                display: data.website_label?.trim() || this.resolveWebsiteDisplay(website),
-                href,
-                openInNewTab: true,
-            });
+        if (Array.isArray(data.extra_links)) {
+            for (const link of data.extra_links) {
+                if (link.url.trim()) {
+                    segments.push({
+                        display: link.label.trim() || link.url.replace(/^https?:\/\//i, ''),
+                        href: this.ensureHttpUrl(link.url),
+                        openInNewTab: true,
+                    });
+                }
+            }
         }
         return segments;
     }
@@ -167,13 +169,7 @@ export class HarvardStrategy implements ITemplateStrategy {
         return url.replace(/^https?:\/\/(www\.)?/i, '');
     }
 
-    /**
-     * Remove protocolo e www para exibição limpa de website.
-     * Ex: "https://www.portfolio.dev/" → "portfolio.dev"
-     */
-    private resolveWebsiteDisplay(url: string): string {
-        return url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
-    }
+
 
     private mapExperience(items: ResumeExperience[]): HarvardExperienceView[] {
         return items.map((item) => {

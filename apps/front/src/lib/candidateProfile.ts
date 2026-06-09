@@ -7,6 +7,7 @@ import type {
   ProjectEntry,
   ResumeFormData,
   SkillGroup,
+  ExtraLink,
 } from '@/types/resume';
 
 function asRecord(value: unknown): Record<string, unknown> {
@@ -97,6 +98,14 @@ function mapLanguage(value: unknown): LanguageEntry {
   };
 }
 
+function mapExtraLink(value: unknown): ExtraLink {
+  const raw = asRecord(value);
+  return {
+    label: asText(raw.label),
+    url: asText(raw.url),
+  };
+}
+
 export function normalizeCandidateProfileMasterData(
   masterData: Record<string, unknown> | undefined,
 ): ResumeFormData {
@@ -117,8 +126,11 @@ export function normalizeCandidateProfileMasterData(
     linkedin_label: asText(raw.linkedin_label),
     github_url: asText(raw.github_url),
     github_label: asText(raw.github_label),
-    website_url: asText(raw.website_url),
-    website_label: asText(raw.website_label),
+    extra_links: Array.isArray(raw.extra_links) 
+      ? raw.extra_links.map(mapExtraLink)
+      : asText(raw.website_url)
+        ? [{ url: asText(raw.website_url), label: asText(raw.website_label) }]
+        : [],
     summary: asText(raw.summary),
     skills: Array.isArray(raw.skills) ? raw.skills.map(mapSkillGroup) : [],
     experience: Array.isArray(raw.experience)
