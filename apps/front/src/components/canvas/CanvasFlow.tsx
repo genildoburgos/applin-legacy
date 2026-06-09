@@ -678,27 +678,41 @@ export default function CanvasFlow() {
                       <span className="text-xs text-foreground">{analysisData.strengths[0]}</span>
                     </div>
                   )}
-                  {/* Itens bloqueados */}
-                  <ul className="space-y-1.5 opacity-60">
-                    <li className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Lock size={10} className="shrink-0" />
-                      Pontos fortes detalhados
-                    </li>
-                    <li className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Lock size={10} className="shrink-0" />
-                      Lacunas em relação à vaga
-                    </li>
-                    <li className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Lock size={10} className="shrink-0" />
-                      Recomendações de melhoria
-                    </li>
-                    <li className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Lock size={10} className="shrink-0" />
-                      Palavras-chave ausentes
-                    </li>
-                  </ul>
-                  <p className="mt-3 text-xs text-muted-foreground">
-                    Liberado junto com o PDF e DOCX após o pagamento.
+                  {/* Itens bloqueados — copy dinâmico com urgência */}
+                  {(() => {
+                    const skills = Array.isArray((previewData as Record<string, unknown>)?.skills)
+                      ? ((previewData as Record<string, unknown>).skills as { items: string[] }[]).flatMap(g => g.items ?? [])
+                      : [];
+                    const hiddenKeywords = Math.max(0, skills.length - 8);
+
+                    const lockedItems = [
+                      analysisData.strengths.length > 1
+                        ? `${analysisData.strengths.length - 1} ponto${analysisData.strengths.length - 1 > 1 ? 's' : ''} forte${analysisData.strengths.length - 1 > 1 ? 's' : ''} que diferenciam seu perfil`
+                        : 'Pontos fortes detalhados do seu perfil',
+                      analysisData.attentionPoints.length > 0
+                        ? `${analysisData.attentionPoints.length} falha${analysisData.attentionPoints.length > 1 ? 's' : ''} crítica${analysisData.attentionPoints.length > 1 ? 's' : ''} que ${analysisData.attentionPoints.length > 1 ? 'podem reprovar' : 'pode reprovar'} seu currículo no ATS`
+                        : 'Lacunas identificadas em relação à vaga',
+                      analysisData.recommendations.length > 0
+                        ? `${analysisData.recommendations.length} recomendaç${analysisData.recommendations.length > 1 ? 'ões personalizadas' : 'ão personalizada'} para esta vaga específica`
+                        : 'Recomendações de melhoria para a vaga',
+                      hiddenKeywords > 0
+                        ? `${hiddenKeywords} termo${hiddenKeywords > 1 ? 's' : ''} obrigatório${hiddenKeywords > 1 ? 's' : ''} que a vaga exige e você não usou`
+                        : 'Palavras-chave ausentes exigidas pela vaga',
+                    ];
+
+                    return (
+                      <ul className="space-y-1.5 opacity-70">
+                        {lockedItems.map((text, idx) => (
+                          <li key={idx} className="flex items-center gap-2 text-xs text-muted-foreground">
+                            <Lock size={10} className="shrink-0" />
+                            {text}
+                          </li>
+                        ))}
+                      </ul>
+                    );
+                  })()}
+                  <p className="mt-3 text-xs text-amber-600 dark:text-amber-400 font-medium">
+                    ⚠️ Corrija antes de enviar — seu currículo pode estar sendo filtrado agora.
                   </p>
                 </div>
 

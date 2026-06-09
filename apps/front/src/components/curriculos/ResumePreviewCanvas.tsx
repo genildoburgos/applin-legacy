@@ -132,7 +132,21 @@ export default function ResumePreviewCanvas({
           ? await resumesService.previewHtmlPublic(resumeId, payload, publicEditToken || undefined)
           : await resumesService.previewHtml(resumeId, payload);
 
-        if (!cancelled) setPreviewHtml(response.html);
+        if (!cancelled) {
+          // Em modo público (pré-pagamento), injeta CSS que bloqueia seleção de texto
+          // para evitar cópia do conteúdo otimizado antes da compra.
+          let html = response.html;
+          if (isPublic) {
+            const antiCopyStyles = `<style>*{-webkit-user-select:none!important;-moz-user-select:none!important;-ms-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;}</style>`;
+            // Injeta antes do </head> se existir, senão no início
+            if (html.includes('</head>')) {
+              html = html.replace('</head>', `${antiCopyStyles}</head>`);
+            } else {
+              html = antiCopyStyles + html;
+            }
+          }
+          setPreviewHtml(html);
+        }
       } catch (error) {
         if (!cancelled)
           setPreviewError(
@@ -169,6 +183,14 @@ export default function ResumePreviewCanvas({
       const doc = iframeRef.current.contentDocument;
       if (!doc) return;
 
+      // Em modo público, bloqueia copy/paste e menu de contexto dentro do iframe
+      if (isPublic) {
+        doc.addEventListener('copy', (e) => e.preventDefault());
+        doc.addEventListener('cut', (e) => e.preventDefault());
+        doc.addEventListener('contextmenu', (e) => e.preventDefault());
+        doc.addEventListener('dragstart', (e) => e.preventDefault());
+      }
+
       const updateHeight = () => {
         if (doc.body) {
           const totalHeight = doc.body.scrollHeight;
@@ -198,7 +220,7 @@ export default function ResumePreviewCanvas({
     } catch (e) {
       console.error('Erro ao ajustar iframe:', e);
     }
-  }, []);
+  }, [isPublic]);
 
   const handleZoom = (dir: 'in' | 'out') => {
     if (dir === 'in') setZoom((p) => Math.min(p + ZOOM_STEP, MAX_ZOOM));
