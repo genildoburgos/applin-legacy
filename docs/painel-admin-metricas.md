@@ -1,0 +1,2 @@
+eu quero neste arquivo descrever todo o cliclo de gerenciamento admin do meu microsaas, esse arquivo deve 
+escrever todo o fluxo de analise do meu microsaas com base em minhas pagina C:\Users\GenildoBurgosBarros\Documents\Documentacao\applin\apps\front\src\app\admin e endpoits de minha api que essa pagina se conecta. 
