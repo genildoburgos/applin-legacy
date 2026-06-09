@@ -18,6 +18,7 @@ Páginas individuais criadas fisicamente na pasta `apps/front/src/app/lp/` (uma 
     - `/lp/google`
     - `/lp/facebook`
     - `/lp/reddit`
+    - `/lp/linkedin`
 
 ### B. Rotas Canônicas (Foco em SEO)
 Páginas criadas fisicamente na pasta `app/` para capturar tráfego de pesquisa orgânica no Google com URLs ricas em palavras-chave. Possuem metadados estáticos de SEO fortes (`metadata` com `canonical`, `openGraph`, etc.).
@@ -135,6 +136,18 @@ Todas as cópias abaixo estão centralizadas no arquivo fonte `apps/front/src/co
     3. Exportação limpa em PDF e DOCX
 *   **Nota estratégica:** Sem `socialProof` e `testimonials` — linguagem direta e técnica para o público Reddit.
 
+### 🔵 Tráfego: LinkedIn (`/lp/linkedin`)
+*   **Seções Ativas:** `socialProof`, `dor`, `comoFunciona`, `analysisPreview`, `value`, `testimonials`, `pricing`, `faq`.
+*   **Badge:** 🔵 Viu essa vaga no LinkedIn?
+*   **Headline:** Você vê vagas incríveis no LinkedIn. Mas o ATS não vê você.
+*   **Subheadline:** Cole a vaga que você viu no LinkedIn, envie seu currículo atual e a IA identifica exatamente por que você não está sendo chamado — e reescreve seu CV para passar na triagem automática. Score ATS completo. Grátis para testar.
+*   **CTA Principal:** Analisar meu currículo grátis
+*   **Trust Line:** Preview e análise gratuitos. Pague apenas R$ 9,90 se quiser o PDF + DOCX profissional.
+*   **Bullets de Valor:**
+    1. Score ATS detalhado: veja onde seu currículo perde pontos
+    2. Reescrita baseada nas keywords da vaga que você viu
+    3. Sem assinatura — pagamento único só se decidir baixar
+
 ### 🎓 Nicho: Estágio (`/curriculo-para-estagio`)
 *   **Seções Ativas:** `socialProof`, `comoFunciona`, `analysisPreview`, `value`, `testimonials`, `pricing`, `faq`.
 *   **Badge:** 🎓 Oportunidade: Estágio
@@ -182,6 +195,7 @@ Todas as cópias abaixo estão centralizadas no arquivo fonte `apps/front/src/co
 | `google` | `/lp/google` | 7 | Tráfego pago Google Ads |
 | `facebook` | `/lp/facebook` | 8 | Tráfego Meta Ads |
 | `reddit` | `/lp/reddit` | 5 | Devs e comunidades tech |
+| `linkedin` | `/lp/linkedin` | 8 | Profissionais no LinkedIn |
 | `estagio` | `/curriculo-para-estagio` | 7 | Universitários sem XP |
 | `junior` | `/curriculo-programador-junior` | 7 | Devs iniciantes |
 | `gupy` | `/curriculo-ats-gupy` | 7 | Candidatos a vagas Gupy/Kenoby |
