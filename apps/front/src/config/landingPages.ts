@@ -110,6 +110,24 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
     sections: ['comoFunciona', 'analysisPreview', 'value', 'pricing', 'faq'],
   },
 
+  linkedin: {
+    slug: 'linkedin',
+    hero: {
+      badge: '🔵 Viu essa vaga no LinkedIn?',
+      headline: 'Você vê vagas incríveis no LinkedIn. Mas o ATS não vê você.',
+      subheadline:
+        'Cole a vaga que você viu no LinkedIn, envie seu currículo atual e a IA identifica exatamente por que você não está sendo chamado — e reescreve seu CV para passar na triagem automática. Score ATS completo. Grátis para testar.',
+      ctaLabel: 'Analisar meu currículo grátis',
+      trustLine: `Preview e análise gratuitos. Pague apenas ${MICRO_SAAS_PRICE_LABEL} se quiser o PDF + DOCX profissional.`,
+      bullets: [
+        'Score ATS detalhado: veja onde seu currículo perde pontos',
+        'Reescrita baseada nas keywords da vaga que você viu',
+        'Sem assinatura — pagamento único só se decidir baixar',
+      ],
+    },
+    sections: ['socialProof', 'dor', 'comoFunciona', 'analysisPreview', 'value', 'testimonials', 'pricing', 'faq'],
+  },
+
   // Novas LPs de Nicho
   estagio: {
     slug: 'estagio',
