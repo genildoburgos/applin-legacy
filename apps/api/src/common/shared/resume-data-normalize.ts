@@ -57,6 +57,62 @@ function coalesceStack(entry: Record<string, unknown>): string[] {
   return [];
 }
 
+/**
+ * Derive um rótulo de exibição limpo para uma URL extra.
+ * Detecta plataformas conhecidas; caso contrário, retorna o domínio.
+ */
+function resolveExtraLinkLabel(url: string): string {
+  const clean = url.replace(/^https?:\/\/(www\.)?/i, '');
+  if (/lattes\.cnpq\.br/i.test(clean)) return 'Lattes';
+  if (/behance\.net/i.test(clean)) return 'Behance';
+  if (/dribbble\.com/i.test(clean)) return 'Dribbble';
+  if (/stackoverflow\.com/i.test(clean)) return 'Stack Overflow';
+  if (/orcid\.org/i.test(clean)) return 'ORCiD';
+  if (/researchgate\.net/i.test(clean)) return 'ResearchGate';
+  if (/figma\.com/i.test(clean)) return 'Figma';
+  if (/notion\.so/i.test(clean)) return 'Notion';
+  if (/medium\.com/i.test(clean)) return 'Medium';
+  if (/dev\.to/i.test(clean)) return 'Dev.to';
+  if (/tableau\.com/i.test(clean)) return 'Tableau';
+  // Genérico: usa apenas o domínio sem path
+  return clean.split('/')[0];
+}
+
+/**
+ * Normaliza o array `extra_links` e faz a migração automática do legado `website_url`.
+ */
+function normalizeExtraLinks(
+  data: Record<string, unknown>,
+): Array<{ url: string; label: string }> {
+  const rawLinks = data['extra_links'];
+
+  if (Array.isArray(rawLinks) && rawLinks.length > 0) {
+    return rawLinks
+      .filter((item) => typeof item === 'object' && item !== null && !Array.isArray(item))
+      .map((item) => {
+        const entry = item as Record<string, unknown>;
+        const url = typeof entry['url'] === 'string' ? entry['url'].trim() : '';
+        const rawLabel = typeof entry['label'] === 'string' ? entry['label'].trim() : '';
+        const label = rawLabel || resolveExtraLinkLabel(url);
+        return { url, label };
+      })
+      .filter((item) => item.url.length > 0);
+  }
+
+  // Migração automática de dados legados: website_url → extra_links[0]
+  const legacyUrl =
+    typeof data['website_url'] === 'string' ? data['website_url'].trim() : '';
+  if (legacyUrl) {
+    const legacyLabel =
+      typeof data['website_label'] === 'string' && data['website_label'].trim()
+        ? (data['website_label'] as string).trim()
+        : resolveExtraLinkLabel(legacyUrl);
+    return [{ url: legacyUrl, label: legacyLabel }];
+  }
+
+  return [];
+}
+
 function normalizeProject(entry: Record<string, unknown>): Record<string, unknown> {
   const title =
     readString(entry, 'title') ||
@@ -269,6 +325,7 @@ export function normalizeAtsResumeData(
     education,
     certifications,
     languages: languagesRaw,
+    extra_links: normalizeExtraLinks(data),
   };
 }
 

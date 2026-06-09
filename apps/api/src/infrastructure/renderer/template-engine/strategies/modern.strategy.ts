@@ -113,7 +113,7 @@ export class ModernStrategy implements ITemplateStrategy {
             const href = this.ensureHttpUrl(linkedin);
             items.push({
                 emoji: '🔗',
-                text: linkedin.replace(/^https?:\/\//i, ''),
+                text: data.linkedin_label?.trim() || this.resolveLinkedinDisplay(linkedin),
                 href,
                 openInNewTab: true,
             });
@@ -123,20 +123,22 @@ export class ModernStrategy implements ITemplateStrategy {
             const href = this.ensureHttpUrl(github);
             items.push({
                 emoji: '🔗',
-                text: github.replace(/^https?:\/\//i, ''),
+                text: data.github_label?.trim() || this.resolveGithubDisplay(github),
                 href,
                 openInNewTab: true,
             });
         }
-        const website = data.website_url.trim();
-        if (website) {
-            const href = this.ensureHttpUrl(website);
-            items.push({
-                emoji: '🔗',
-                text: website.replace(/^https?:\/\//i, ''),
-                href,
-                openInNewTab: true,
-            });
+        if (Array.isArray(data.extra_links)) {
+            for (const link of data.extra_links) {
+                if (link.url.trim()) {
+                    items.push({
+                        emoji: '🔗',
+                        text: link.label.trim() || link.url.replace(/^https?:\/\//i, ''),
+                        href: this.ensureHttpUrl(link.url),
+                        openInNewTab: true,
+                    });
+                }
+            }
         }
         return items;
     }
@@ -151,6 +153,23 @@ export class ModernStrategy implements ITemplateStrategy {
         }
         return `https://${t}`;
     }
+
+    private resolveLinkedinDisplay(url: string): string {
+        const clean = url.replace(/^https?:\/\/(www\.)?/i, '');
+        const match = clean.match(/linkedin\.com\/(in\/[^/?#]+)/i);
+        return match ? match[1] : clean;
+    }
+
+    private resolveGithubDisplay(url: string): string {
+        const noProto = url.replace(/^https?:\/\/(www\.)?github\.com\//i, '');
+        const username = noProto.split('/')[0];
+        if (username && !username.includes('.')) {
+            return `github.com/${username}`;
+        }
+        return url.replace(/^https?:\/\/(www\.)?/i, '');
+    }
+
+
 
     private mapExperience(items: ResumeExperience[]): ModernExperienceView[] {
         return items.map((item) => {

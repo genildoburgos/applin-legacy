@@ -81,7 +81,7 @@ A instrução de sistema (`EXTRACTOR_SYSTEM_PROMPT`) bloqueia o uso de Markdown,
 
 ```
 template_key, lang, name, title, email, phone_e164, phone_display,
-location, linkedin_url, github_url, website_url, summary, skills,
+location, linkedin_url, github_url, extra_links, summary, skills,
 experience, education, certifications, projects, languages
 ```
 
