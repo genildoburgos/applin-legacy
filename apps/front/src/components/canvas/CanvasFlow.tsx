@@ -503,7 +503,7 @@ export default function CanvasFlow() {
 
       {/* Urgência — movido para próximo ao CTA onde a decisão acontece */}
       <p className="text-center text-[11px] text-amber-600 dark:text-amber-400 font-medium">
-        ⚠️ Corrija antes de enviar — seu currículo pode estar sendo filtrado agora.
+        ⏳ A vaga pode fechar a qualquer momento. Destrave seu PDF otimizado antes do seu concorrente.
       </p>
 
       <Button
@@ -839,7 +839,7 @@ export default function CanvasFlow() {
       </div>
 
       {/* Right Column: Preview */}
-      <div className="order-2 w-full lg:order-none lg:sticky lg:top-24 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto scrollbar-subtle">
+      <div className="order-2 w-full lg:order-none lg:sticky lg:top-24 z-10">
         {!previewData && !isGenerating ? (
           <div className="hidden lg:flex aspect-[1/1.414] w-full flex-col items-center justify-center rounded-lg border-2 border-dashed border-border/50 bg-muted/10 p-8 text-center text-muted-foreground">
             <Sparkles size={48} className="mb-4 opacity-20" />

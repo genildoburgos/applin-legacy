@@ -254,7 +254,7 @@ export default function ResumePreviewCanvas({
   return (
     <>
       {/* Container único — sem camadas duplas */}
-      <div className="flex max-h-[85vh] flex-col overflow-hidden rounded-xl border border-border/60 bg-white shadow-md">
+      <div className="flex max-h-[calc(100vh-8rem)] flex-col overflow-hidden rounded-xl border border-border/60 bg-white shadow-md">
         {/* ── Header de controles ── */}
         {!hideHeader && (
           <div className="sticky top-0 z-20 flex items-center justify-between gap-2 border-t border-b border-border/50 bg-surface/40 px-3 py-2">
