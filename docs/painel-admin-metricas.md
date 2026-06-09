@@ -22,6 +22,7 @@ O painel é organizado em **10 abas** independentes, cada uma com carregamento s
 | 8 | VPS & Containers | `vps` | Status da infraestrutura (ACTIVE/MAINTENANCE) |
 | 9 | Requisições | `requests` | Monitoramento de requisições HTTP ao backend |
 | 10 | Canais de Alerta | `notifications` | Status e teste do Telegram bot |
+| 11 | Leads Capturados | `leads` | Monitoramento da base de leads capturados (Estratégia PLG) |
 
 ---
 
@@ -115,7 +116,18 @@ Consome `GET /admin/notifications/events/recent` e exibe logs do sistema com:
 
 ---
 
-## 7. Aba "IA & Modelos" — Gateway de Inteligência Artificial
+## 7. Aba "Leads Capturados" — Estratégia PLG (Isca Digital)
+
+Consome `GET /leads/admin` e varre a tabela `TABLE_LEADS` no DynamoDB (operação _Scan_).
+
+Lista todos os usuários que consumiram materiais gratuitos no funil do Applin, como o envio da página `/lp/template-gratis`.
+*   A tabela de exibição contém: **Email do Lead**, **Data de Captação** e **Origem (Source)**.
+*   A lista é ordenada automaticamente de forma cronológica decrescente (do lead mais recente para o mais antigo).
+*   Métrica fundamental para o rastreio da eficiência do tráfego topo de funil na aquisição de e-mails para remarketing.
+
+---
+
+## 8. Aba "IA & Modelos" — Gateway de Inteligência Artificial
 
 Consome `GET /admin/monitoring/ai` e permite executar diagnósticos via `POST /admin/monitoring/ai/diagnostics`.
 
@@ -154,3 +166,4 @@ O sistema opera com **dois bots** separados no Telegram:
 | GET | `/admin/email-campaigns/stats` | E-mails | Stats de campanhas de e-mail |
 | GET | `/admin/monitoring/ai` | IA & Modelos | Status do gateway de IA |
 | POST | `/admin/monitoring/ai/diagnostics` | IA & Modelos | Executa diagnóstico das chaves |
+| GET | `/leads/admin` | Leads Capturados | Retorna a lista completa de leads capturados ordenados por data |
