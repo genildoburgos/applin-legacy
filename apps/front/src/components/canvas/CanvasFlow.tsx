@@ -7,7 +7,7 @@ import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, Target, TrendingUp, Lock, FileText, ShieldCheck } from 'lucide-react';
+import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, Target, TrendingUp, Lock, FileText } from 'lucide-react';
 import { api } from '@/lib/api';
 import { billingService } from '@/services/billing.service';
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
@@ -489,8 +489,7 @@ export default function CanvasFlow() {
   const renderCTAs = () => (
     <div className="space-y-3 pt-1">
       {/* Prova social */}
-      <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
-        <ShieldCheck size={12} className="text-green-500" />
+      <div className="flex items-center justify-center text-[11px] font-medium text-muted-foreground/80">
         <span>1.247 currículos otimizados esta semana</span>
       </div>
 
@@ -503,7 +502,7 @@ export default function CanvasFlow() {
 
       {/* Urgência — movido para próximo ao CTA onde a decisão acontece */}
       <p className="text-center text-[11px] text-amber-600 dark:text-amber-400 font-medium">
-        ⏳ A vaga pode fechar a qualquer momento. Destrave seu PDF otimizado antes do seu concorrente.
+        A vaga pode fechar a qualquer momento. Destrave seu PDF otimizado antes do seu concorrente.
       </p>
 
       <Button
@@ -519,9 +518,9 @@ export default function CanvasFlow() {
 
       {/* Garantia + Escassez condensados em uma linha */}
       <p className="text-center text-[11px] text-muted-foreground">
-        <span className="text-green-600 dark:text-green-400 font-medium">✓ Garantia de 7 dias</span>
-        {' · '}
-        <span className="text-muted-foreground/60">Preço promocional</span>
+        <span className="font-medium text-foreground/80">Garantia de 7 dias</span>
+        <span className="mx-1.5 opacity-50">·</span>
+        <span className="text-muted-foreground/70">Preço promocional</span>
       </p>
 
       {/* Ações secundárias — hierarquia reduzida */}
@@ -639,10 +638,10 @@ export default function CanvasFlow() {
             {analysisData ? (
               <div className="space-y-4">
                 {/* Bloco 1: Compatibilidade com a vaga */}
-                <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                <div className="rounded-2xl border border-border/40 bg-surface/50 p-5 shadow-soft">
                   <div className="flex items-center gap-2 mb-3">
                     <Target size={16} className="text-brand" />
-                    <h3 className="text-sm font-semibold text-foreground">Compatibilidade com a vaga</h3>
+                    <h3 className="text-base font-medium tracking-tight text-foreground">Compatibilidade com a vaga</h3>
                   </div>
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
@@ -668,10 +667,10 @@ export default function CanvasFlow() {
                 </div>
 
                 {/* Bloco 2: O que foi melhorado */}
-                <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                <div className="rounded-2xl border border-border/40 bg-surface/50 p-5 shadow-soft">
                   <div className="flex items-center gap-2 mb-4">
                     <TrendingUp size={16} className="text-brand" />
-                    <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">O que foi melhorado</h3>
+                    <h3 className="text-base font-medium tracking-tight text-foreground">O que foi melhorado</h3>
                   </div>
                   <div className="space-y-3">
                     {analysisData.improvements.map((item, idx) => (
@@ -699,8 +698,8 @@ export default function CanvasFlow() {
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center justify-between gap-2">
                                   <p className="text-sm font-medium text-muted-foreground">{item.title}</p>
-                                  <span className="rounded-full bg-stone-200 dark:bg-stone-700 px-2 py-0.5 text-[9px] font-bold uppercase text-stone-600 dark:text-stone-300 shrink-0">
-                                    Pro
+                                  <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0">
+                                    <Lock size={10} /> Pro
                                   </span>
                                 </div>
                                 <p className="mt-0.5 text-[11px] text-muted-foreground/60">Desbloqueie para ver os detalhes</p>
@@ -725,10 +724,10 @@ export default function CanvasFlow() {
                   if (visibleKeywords.length === 0) return null;
 
                   return (
-                    <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                    <div className="rounded-2xl border border-border/40 bg-surface/50 p-5 shadow-soft">
                       <div className="flex items-center gap-2 mb-4">
                         <Sparkles size={16} className="text-brand" />
-                        <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">Palavras-chave incorporadas</h3>
+                        <h3 className="text-base font-medium tracking-tight text-foreground">Palavras-chave incorporadas</h3>
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {visibleKeywords.map((kw, idx) => (
@@ -740,7 +739,7 @@ export default function CanvasFlow() {
                           </span>
                         ))}
                         {remainingCount > 0 && (
-                          <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-dashed border-amber-500/50 bg-amber-500/5 px-3 py-1 text-xs font-bold text-amber-600 dark:text-amber-400">
+                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface-hover/50 px-3 py-1 text-[11px] font-medium text-muted-foreground/70 border border-transparent">
                             <Lock size={10} />
                             +{remainingCount} bloqueadas
                           </span>
@@ -754,10 +753,10 @@ export default function CanvasFlow() {
                 })()}
 
                 {/* Bloco 4: Relatório completo bloqueado */}
-                <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+                <div className="rounded-2xl border border-border/40 bg-surface/50 p-5 shadow-soft">
                   <div className="flex items-center gap-2 mb-4">
                     <Lock size={16} className="text-muted-foreground" />
-                    <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground">Relatório completo</h3>
+                    <h3 className="text-base font-medium tracking-tight text-foreground">Relatório completo</h3>
                   </div>
                   {/* Mostra 1 ponto forte visível como teaser */}
                   {analysisData.strengths.length > 0 && (
@@ -814,8 +813,8 @@ export default function CanvasFlow() {
                               <p className="text-xs font-medium text-muted-foreground">{item.title}</p>
                               <p className="text-[10px] text-muted-foreground/50">{item.subtitle}</p>
                             </div>
-                            <span className="rounded-full bg-stone-200 dark:bg-stone-700 px-2 py-0.5 text-[9px] font-bold uppercase text-stone-600 dark:text-stone-300 shrink-0">
-                              Pro
+                            <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0">
+                              <Lock size={10} /> Pro
                             </span>
                           </div>
                         ))}
