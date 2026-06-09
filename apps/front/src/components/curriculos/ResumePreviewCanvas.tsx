@@ -308,21 +308,10 @@ export default function ResumePreviewCanvas({
           </div>
         )}
 
-        {/* ── Scrollbar horizontal espelho (topo) ── */}
-        <div
-          ref={topScrollRef}
-          onScroll={handleTopScroll}
-          className="w-full overflow-x-auto overflow-y-hidden"
-          style={{ height: '12px' }}
-        >
-          <div style={{ width: `${scaledWidth + 48}px`, height: '1px' }} />
-        </div>
-
         {/* ── Área de scroll do preview ── */}
         <div
           ref={previewScrollRef}
-          onScroll={handlePreviewScroll}
-          className="relative w-full flex-1 overflow-x-auto overflow-y-auto bg-slate-50"
+          className="relative w-full flex-1 overflow-auto scrollbar-subtle bg-slate-50"
         >
           {/* Overlay de loading */}
           {isPreviewLoading && (
