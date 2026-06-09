@@ -203,3 +203,21 @@ resource "aws_dynamodb_table" "email_campaigns" {
   }
 }
 
+resource "aws_dynamodb_table" "leads" {
+  name         = var.table_leads
+  hash_key     = "email"
+  billing_mode = "PAY_PER_REQUEST"
+
+  attribute {
+    name = "email"
+    type = "S"
+  }
+
+  point_in_time_recovery {
+    enabled = var.enable_dynamodb_pitr
+  }
+
+  server_side_encryption {
+    enabled = true
+  }
+}
