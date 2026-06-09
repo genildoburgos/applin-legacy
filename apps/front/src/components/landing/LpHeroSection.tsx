@@ -5,69 +5,21 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, Shield, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/lib/analytics';
-import { MICRO_SAAS_PRICE_LABEL } from '@/lib/billing';
-
-export type LpVariant = 'instagram' | 'whatsapp' | 'google';
-
-interface LpHeroContent {
-  badge: string;
-  headline: string;
-  subheadline: string;
-  ctaLabel: string;
-  trustLine: string;
-  bullets: string[];
-}
-
-const variantContent: Record<LpVariant, LpHeroContent> = {
-  instagram: {
-    badge: '📲 Viu no Instagram?',
-    headline: 'Seu currículo pode estar travando suas entrevistas.',
-    subheadline:
-      'Cole a vaga, envie seu currículo e a IA adapta tudo em menos de 3 minutos — com score ATS, palavras-chave e PDF profissional. Grátis para testar.',
-    ctaLabel: 'Testar grátis agora',
-    trustLine: `Preview e análise gratuitos. Pague apenas ${MICRO_SAAS_PRICE_LABEL} se gostar.`,
-    bullets: [
-      'Score ATS grátis antes de pagar',
-      'Sem cadastro ou senha',
-      'PDF + DOCX no seu e-mail',
-    ],
-  },
-  whatsapp: {
-    badge: '💬 Recebeu esse link?',
-    headline: 'Currículo pronto para essa vaga. Sem cadastro.',
-    subheadline:
-      'Envie seu currículo, cole a descrição da vaga e receba uma versão adaptada em minutos. Veja o resultado antes de pagar qualquer coisa.',
-    ctaLabel: 'Adaptar meu currículo',
-    trustLine: `Grátis para testar. ${MICRO_SAAS_PRICE_LABEL} para baixar PDF + DOCX.`,
-    bullets: [
-      'Resultado em menos de 3 minutos',
-      'Pague só se gostar do resultado',
-      'Sem assinatura ou mensalidade',
-    ],
-  },
-  google: {
-    badge: '🎯 Currículo otimizado para ATS',
-    headline: 'Score ATS grátis. Download por R$ 9,90.',
-    subheadline:
-      'A IA analisa a vaga, identifica palavras-chave críticas e adapta seu currículo para passar na triagem automática (ATS). Veja o score completo antes de pagar.',
-    ctaLabel: 'Ver meu Score ATS grátis',
-    trustLine: `Preview 100% gratuito. Pague ${MICRO_SAAS_PRICE_LABEL} apenas para baixar.`,
-    bullets: [
-      'Score ATS com detalhes completos',
-      'Pagamento único, sem assinatura',
-      'Entrega por e-mail em minutos',
-    ],
-  },
-};
+import { landingPagesRegistry } from '@/config/landingPages';
+import { useUtmParams } from '@/hooks/useUtmParams';
 
 interface LpHeroSectionProps {
-  variant: LpVariant;
+  variant: string;
   canvasUrl: string;
 }
 
 export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps) {
   const shouldReduceMotion = useReducedMotion();
-  const content = variantContent[variant];
+  const { buildCanvasUrl } = useUtmParams();
+  
+  // Fallback para 'google' se a variante não existir no registro
+  const config = landingPagesRegistry[variant] || landingPagesRegistry.google;
+  const content = config.hero;
 
   const handleCtaClick = () => {
     trackEvent('clicou_cta_lp_segmentada', {

@@ -4,15 +4,16 @@ import { Suspense, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import Footer from '@/components/layout/Footer';
 import LpMinimalHeader from '@/components/layout/LpMinimalHeader';
-import LpHeroSection, { type LpVariant } from '@/components/landing/LpHeroSection';
+import LpHeroSection from '@/components/landing/LpHeroSection';
 import SocialProofBar from '@/components/landing/SocialProofBar';
 import DorSection from '@/components/landing/DorSection';
 import ComoFuncionaSection from '@/components/landing/ComoFuncionaSection';
 import AnalysisPreviewSection from '@/components/landing/AnalysisPreviewSection';
 import MicroSaasValueSection from '@/components/landing/MicroSaasValueSection';
-import FaqSection from '@/components/landing/FaqSection';
+import { landingPagesRegistry } from '@/config/landingPages';
 import { useUtmParams } from '@/hooks/useUtmParams';
 import { trackEvent } from '@/lib/analytics';
+import FaqSection from '@/components/landing/FaqSection';
 
 const TestimonialsSection = dynamic(() => import('@/components/landing/Testimonials'), {
   ssr: false,
@@ -32,22 +33,20 @@ const PricingSection = dynamic(() => import('@/components/landing/PricingSection
   ),
 });
 
-/** Sections shown per variant. Allows tuning which sections appear per channel. */
-const variantSections: Record<LpVariant, Array<'socialProof' | 'dor' | 'comoFunciona' | 'analysisPreview' | 'value' | 'testimonials' | 'pricing' | 'faq'>> = {
-  instagram: ['socialProof', 'dor', 'comoFunciona', 'analysisPreview', 'value', 'testimonials', 'pricing', 'faq'],
-  whatsapp:  ['comoFunciona', 'analysisPreview', 'value', 'pricing', 'faq'],
-  google:    ['socialProof', 'comoFunciona', 'analysisPreview', 'value', 'testimonials', 'pricing', 'faq'],
-};
+// Removido import duplicado
 
 interface LpPageClientProps {
-  variant: LpVariant;
+  variant: string;
 }
 
 function LpPageClientInner({ variant }: LpPageClientProps) {
   const { buildCanvasUrl, utmParams } = useUtmParams();
   const canvasUrl = buildCanvasUrl();
   const hasTrackedRef = useRef(false);
-  const sections = variantSections[variant];
+  
+  // Resgata o config do registry (com fallback para google)
+  const config = landingPagesRegistry[variant] || landingPagesRegistry.google;
+  const sections = config.sections;
 
   useEffect(() => {
     if (hasTrackedRef.current) return;
