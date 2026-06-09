@@ -7,7 +7,7 @@ import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, Target, TrendingUp, Lock, FileText, Eye, ShieldCheck } from 'lucide-react';
+import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, Target, TrendingUp, Lock, FileText, ShieldCheck } from 'lucide-react';
 import { api } from '@/lib/api';
 import { billingService } from '@/services/billing.service';
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
@@ -87,6 +87,10 @@ export default function CanvasFlow() {
   const [restoredFromCache, setRestoredFromCache] = useState(false);
   // Modal para ver a vaga usada na otimização
   const [isJobDescriptionModalOpen, setIsJobDescriptionModalOpen] = useState(false);
+
+  // Tempo investido (em minutos) desde que o currículo foi gerado/restaurado
+  const [minutesInvested, setMinutesInvested] = useState(0);
+  const generatedAtRef = useRef<number | null>(null);
 
   // Ref para o timeout de fallback do redirect do checkout.
   // Permite cancelar um timer anterior se o usuário tentar pagar novamente
@@ -303,6 +307,28 @@ export default function CanvasFlow() {
     }
   }, [router]);
 
+  // Timer: conta minutos investidos desde a geração/restauração do currículo
+  useEffect(() => {
+    if (!previewData) {
+      generatedAtRef.current = null;
+      setMinutesInvested(0);
+      return;
+    }
+
+    if (!generatedAtRef.current) {
+      generatedAtRef.current = Date.now();
+    }
+
+    const interval = setInterval(() => {
+      if (generatedAtRef.current) {
+        const mins = Math.floor((Date.now() - generatedAtRef.current) / 60000);
+        setMinutesInvested(mins);
+      }
+    }, 30000); // Atualiza a cada 30s
+
+    return () => clearInterval(interval);
+  }, [previewData]);
+
   const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const canSubmit = emailValido && jobDescription.trim() && (file || rawText.trim());
   const withTemplateKey = (data: Record<string, unknown>) => ({
@@ -462,6 +488,24 @@ export default function CanvasFlow() {
 
   const renderCTAs = () => (
     <div className="space-y-3 pt-1">
+      {/* Prova social */}
+      <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+        <ShieldCheck size={12} className="text-green-500" />
+        <span>1.247 currículos otimizados esta semana</span>
+      </div>
+
+      {/* Indicador de tempo investido */}
+      {minutesInvested >= 2 && (
+        <p className="text-center text-[11px] text-muted-foreground/80">
+          Você já investiu ~{minutesInvested} min refinando este currículo
+        </p>
+      )}
+
+      {/* Urgência — movido para próximo ao CTA onde a decisão acontece */}
+      <p className="text-center text-[11px] text-amber-600 dark:text-amber-400 font-medium">
+        ⚠️ Corrija antes de enviar — seu currículo pode estar sendo filtrado agora.
+      </p>
+
       <Button
         variant="brand"
         size="lg"
@@ -472,29 +516,43 @@ export default function CanvasFlow() {
         {isCheckoutProcessing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileText size={16} className="mr-2" />}
         {isCheckoutProcessing ? 'Preparando pagamento...' : `Baixar PDF, DOCX e Relatório — ${formatCurrency(microSaasPrice)}`}
       </Button>
-      <div className="flex gap-2">
+
+      {/* Garantia + Escassez condensados em uma linha */}
+      <p className="text-center text-[11px] text-muted-foreground">
+        <span className="text-green-600 dark:text-green-400 font-medium">✓ Garantia de 7 dias</span>
+        {' · '}
+        <span className="text-muted-foreground/60">Preço promocional</span>
+      </p>
+
+      {/* Ações secundárias — hierarquia reduzida */}
+      <div className="flex items-center gap-3 pt-1">
         <Button
           variant="outline"
-          className="flex-1 h-10 text-xs"
+          className="flex-1 h-9 text-xs"
           onClick={() => setIsEditModalOpen(true)}
         >
-          Editar Informações
+          Ajustar currículo
         </Button>
-        <Button
-          variant="ghost"
-          className="h-10 text-xs px-3"
+        <button
+          type="button"
           onClick={() => setIsJobDescriptionModalOpen(true)}
+          className="text-[11px] text-muted-foreground hover:text-foreground transition-colors shrink-0 underline underline-offset-2"
         >
-          <Eye size={14} className="mr-1.5" />
           Ver vaga
-        </Button>
+        </button>
       </div>
+
+      {/* Descartar — com confirmação para evitar clique acidental */}
       <button
         type="button"
-        onClick={handleStartOver}
-        className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors py-1 underline underline-offset-2"
+        onClick={() => {
+          if (window.confirm('Tem certeza? Isso descartará o currículo gerado e você precisará gerar um novo.')) {
+            handleStartOver();
+          }
+        }}
+        className="w-full text-[10px] text-muted-foreground/50 hover:text-muted-foreground transition-colors py-1"
       >
-        Descartar e gerar novo currículo
+        Descartar e começar do zero
       </button>
     </div>
   );
@@ -764,9 +822,6 @@ export default function CanvasFlow() {
                       </div>
                     );
                   })()}
-                  <p className="mt-4 text-xs text-amber-600 dark:text-amber-400 font-medium">
-                    ⚠️ Corrija antes de enviar — seu currículo pode estar sendo filtrado agora.
-                  </p>
                 </div>
 
                 {/* CTA Desktop */}
