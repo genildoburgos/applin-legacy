@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import RootHeader from '@/components/layout/RootHeader';
 import Footer from '@/components/layout/Footer';
@@ -10,8 +10,7 @@ import DorSection from '@/components/landing/DorSection';
 import BeforeAfterComparison from '@/components/landing/BeforeAfterComparison';
 import AnalysisPreviewSection from '@/components/landing/AnalysisPreviewSection';
 import InterviewConversionSection from '@/components/landing/InterviewConversionSection';
-import ThreeOptionsSection from '@/components/landing/ThreeOptionsSection';
-import CtaBannerSection from '@/components/landing/CtaBannerSection';
+import MicroSaasValueSection from '@/components/landing/MicroSaasValueSection';
 import ComoFuncionaSection from '@/components/landing/ComoFuncionaSection';
 import AudienceSection from '@/components/landing/AudienceSection';
 import MessageReinforcementSection from '@/components/landing/MessageReinforcementSection';
@@ -19,17 +18,7 @@ import FaqSection from '@/components/landing/FaqSection';
 import CtaFinalSection from '@/components/landing/CtaFinalSection';
 import { trackEvent } from '@/lib/analytics';
 
-const HERO_VARIANT_KEY = 'lp_hero_copy_v1';
-const LANDING_VERSION = 'B_official';
-
-const ModelosSection = dynamic(() => import('@/components/landing/ModelosSection'), {
-  ssr: false,
-  loading: () => (
-    <section className="py-16 md:py-24">
-      <div className="mx-auto h-64 max-w-7xl animate-pulse rounded-xl bg-muted/35 px-4 sm:px-6 lg:px-8" />
-    </section>
-  ),
-});
+const LANDING_VERSION = 'micro_saas_v1';
 
 const TestimonialsSection = dynamic(() => import('@/components/landing/Testimonials'), {
   ssr: false,
@@ -49,30 +38,14 @@ const PricingSection = dynamic(() => import('@/components/landing/PricingSection
   ),
 });
 
-type HeroVariant = 'A' | 'B';
-
-function readOrCreateVariant(key: string): HeroVariant {
-  if (typeof window === 'undefined') return 'A';
-  const stored = window.localStorage.getItem(key);
-  if (stored === 'A' || stored === 'B') return stored;
-  const assigned: HeroVariant = Math.random() < 0.5 ? 'A' : 'B';
-  window.localStorage.setItem(key, assigned);
-  return assigned;
-}
-
-export default function LandingPage() {
-  const [heroVariant] = useState<HeroVariant>(() =>
-    readOrCreateVariant(HERO_VARIANT_KEY),
-  );
+function LandingPageInner() {
   const hasTrackedVisitRef = useRef(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const assignedVariant = readOrCreateVariant(HERO_VARIANT_KEY);
 
     if (!hasTrackedVisitRef.current) {
       trackEvent('visitou_landing', {
-        heroVariant: assignedVariant,
         landingVersion: LANDING_VERSION,
       });
       hasTrackedVisitRef.current = true;
@@ -84,25 +57,58 @@ export default function LandingPage() {
       <RootHeader />
 
       <main>
-        <HeroSection variant={heroVariant} landingVersion={LANDING_VERSION} />
+        {/* 1. Hero — proposta de valor imediata */}
+        <HeroSection variant="A" landingVersion={LANDING_VERSION} />
+
+        {/* 2. Social proof — empresas / credibilidade */}
         <SocialProofBar />
+
+        {/* 3. Dor — problema que o produto resolve */}
         <DorSection />
-        <BeforeAfterComparison />
+
+        {/* 4. Como funciona — passo a passo simples */}
         <ComoFuncionaSection />
+
+        {/* 5. Antes/Depois — prova visual do resultado */}
+        <BeforeAfterComparison />
+
+        {/* 6. Preview da análise ATS — demonstração do produto */}
         <AnalysisPreviewSection />
-        <ThreeOptionsSection />
-        <InterviewConversionSection />
+
+        {/* 7. Modelo de negócio — "pague só se gostar" */}
+        <MicroSaasValueSection />
+
+        {/* 8. Prova social — depoimentos de usuários */}
         <TestimonialsSection />
-        <ModelosSection />
+
+        {/* 9. Público-alvo — quem pode usar */}
         <AudienceSection />
+
+        {/* 10. Conversão entrevista — benefício final */}
+        <InterviewConversionSection />
+
+        {/* 11. Preços — reforço do modelo transacional */}
         <PricingSection />
-        <CtaBannerSection />
-        <FaqSection />
+
+        {/* 12. Checklist + reforço de mensagem */}
         <MessageReinforcementSection />
+
+        {/* 13. FAQ */}
+        <FaqSection />
+
+        {/* 14. CTA Final */}
         <CtaFinalSection />
       </main>
 
       <Footer />
     </div>
+  );
+}
+
+export default function LandingPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <LandingPageInner />
+    </Suspense>
   );
 }

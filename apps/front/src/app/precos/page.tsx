@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import RootHeader from "@/components/layout/RootHeader";
 import Footer from "@/components/layout/Footer";
 import PrecosContent from "./PrecosContent";
+import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
 
 export const metadata: Metadata = {
   title: "Preços | Applin",
   description:
-    "Veja os pacotes de créditos para gerar currículos adaptados com IA. Primeiro currículo grátis.",
+    `Otimize seu currículo por apenas ${MICRO_SAAS_PRICE_LABEL}. Veja como funciona nosso modelo de pagamento único por currículo adaptado com IA.`,
 };
 
 export default function PrecosPage() {

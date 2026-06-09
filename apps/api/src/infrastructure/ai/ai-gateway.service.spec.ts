@@ -2,16 +2,33 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AiGatewayService } from './ai-gateway.service';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { ServiceUnavailableException } from '@nestjs/common';
+import { MonitoringService } from '../../core/monitoring/monitoring.service';
 
 jest.mock('@google/generative-ai');
 
 describe('AiGatewayService', () => {
   let service: AiGatewayService;
   let mockGoogleAI: jest.Mocked<GoogleGenerativeAI>;
+  let monitoringServiceMock: {
+    trackAiGeneration: jest.Mock;
+    trackAiError: jest.Mock;
+    trackAiGenerationByModel: jest.Mock;
+    trackAiErrorByModel: jest.Mock;
+  };
 
   beforeEach(async () => {
+    monitoringServiceMock = {
+      trackAiGeneration: jest.fn(),
+      trackAiError: jest.fn(),
+      trackAiGenerationByModel: jest.fn(),
+      trackAiErrorByModel: jest.fn(),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
-      providers: [AiGatewayService],
+      providers: [
+        AiGatewayService,
+        { provide: MonitoringService, useValue: monitoringServiceMock },
+      ],
     }).compile();
 
     service = module.get<AiGatewayService>(AiGatewayService);
@@ -257,5 +274,38 @@ describe('AiGatewayService', () => {
     await expect(
       service.generateJsonFromPrompt('sys', 'user', { operation: 'optimize' }),
     ).rejects.toThrow(/Limite de tentativas atingido/);
+  });
+
+  it('should call trackAiGeneration on success', async () => {
+    process.env.GEMINI_API_KEYS = 'key1';
+    mockGoogleAI.getGenerativeModel.mockReturnValue({
+      generateContent: jest.fn().mockResolvedValue({
+        response: { text: () => JSON.stringify({ success: true }) },
+      }),
+    } as any);
+
+    await service.generateJsonFromPrompt('sys', 'user', { operation: 'optimize' });
+    expect(monitoringServiceMock.trackAiGeneration).toHaveBeenCalled();
+    expect(monitoringServiceMock.trackAiGenerationByModel).toHaveBeenCalled();
+    expect(monitoringServiceMock.trackAiError).not.toHaveBeenCalled();
+    expect(monitoringServiceMock.trackAiErrorByModel).not.toHaveBeenCalled();
+  });
+
+  it('should call trackAiError and trackAiGeneration when retrying then succeeding', async () => {
+    process.env.GEMINI_API_KEYS = 'key1,key2';
+    const model = {
+      generateContent: jest.fn()
+        .mockRejectedValueOnce(new Error('temporary rate limit'))
+        .mockResolvedValueOnce({
+          response: { text: () => JSON.stringify({ success: true }) },
+        }),
+    };
+    mockGoogleAI.getGenerativeModel.mockReturnValue(model as any);
+
+    await service.generateJsonFromPrompt('sys', 'user', { operation: 'optimize' });
+    expect(monitoringServiceMock.trackAiError).toHaveBeenCalledTimes(1);
+    expect(monitoringServiceMock.trackAiErrorByModel).toHaveBeenCalledTimes(1);
+    expect(monitoringServiceMock.trackAiGeneration).toHaveBeenCalledTimes(1);
+    expect(monitoringServiceMock.trackAiGenerationByModel).toHaveBeenCalledTimes(1);
   });
 });

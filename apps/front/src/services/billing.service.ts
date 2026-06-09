@@ -13,6 +13,50 @@ export const billingService = {
     return data;
   },
 
+  createPublicCheckout: async (
+    email: string,
+    resumeId: string,
+    publicEditToken?: string,
+    returnUrl?: string,
+    utmSource?: string,
+    utmMedium?: string,
+    utmCampaign?: string,
+  ): Promise<CheckoutResponse> => {
+    const { data } = await api.post<CheckoutResponse>('/billing/public-checkout', {
+      email,
+      resumeId,
+      publicEditToken,
+      returnUrl,
+      utmSource,
+      utmMedium,
+      utmCampaign,
+    });
+    return data;
+  },
+
+  getPublicStatus: async (paymentId: string): Promise<{ 
+    status: string; 
+    downloadUrl?: string; 
+    docxUrl?: string;
+    productStatus?: string;
+    isMicroSaas?: boolean;
+  }> => {
+    const { data } = await api.get(`/billing/public-status/${paymentId}`);
+    return data;
+  },
+
+  getOrderStatus: async (orderId: string): Promise<{ 
+    status: string; 
+    downloadUrl?: string; 
+    docxUrl?: string;
+    productStatus?: string;
+    isMicroSaas?: boolean;
+    paymentUrl?: string;
+  }> => {
+    const { data } = await api.get(`/billing/public-order/${orderId}`);
+    return data;
+  },
+
   getHistory: async (limit?: number, cursor?: string): Promise<BillingHistoryResponse> => {
     const params = { limit, cursor };
     const { data } = await api.get<BillingHistoryResponse>('/billing/history', { params });

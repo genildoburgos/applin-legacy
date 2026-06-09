@@ -14,7 +14,7 @@ SAÍDA OBRIGATÓRIA:
 - Sem markdown e sem explicações.
 - Sem wrapper ("resume_data").
 - Preserve exatamente as chaves do schema principal:
-template_key, lang, name, title, email, phone_e164, phone_display, location, linkedin_url, github_url, website_url, summary, skills, experience, education, certifications, projects, languages.
+template_key, lang, name, title, email, phone_e164, phone_display, location, linkedin_url, github_url, extra_links, summary, skills, experience, education, certifications, projects, languages.
 - Não adicione campos extras.
 - Mantenha tipos: strings como "", listas como [] quando vazio.
 

@@ -3,12 +3,13 @@ import {
   DynamoDBDocumentClient,
   GetCommand,
   PutCommand,
-  QueryCommand,
   UpdateCommand,
   TransactWriteCommand,
+  ScanCommand,
 } from '@aws-sdk/lib-dynamodb';
 import {
   BadRequestException,
+  ForbiddenException,
   Inject,
   Injectable,
   InternalServerErrorException,
@@ -19,6 +20,18 @@ import {
 import * as crypto from 'crypto';
 import { MercadoPagoConfig, Payment, Preference } from 'mercadopago';
 import { OperationalEventsService } from '../../common/operational-events/operational-events.service';
+import { MonitoringService } from '../monitoring/monitoring.service';
+import { MailService } from '../../infrastructure/mail/mail.service';
+import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-renderer.service';
+import { ResumesService } from '../resumes/resumes.service';
+import { DocxGeneratorService } from '../../infrastructure/renderer/services/docx-generator.service';
+import { AnalysisService } from '../resumes/analysis.service';
+import { EmailCampaignsService } from '../email-campaigns/email-campaigns.service';
+import {
+  SUPPORTED_RESUME_TEMPLATE_IDS,
+  type ResumeTemplateId,
+} from '../../infrastructure/renderer/types/pdf-renderer.types';
+import { resolveResumeTemplateId } from '../../common/shared/resume-template';
 
 interface BillingPackageConfig {
   title: string;
@@ -34,6 +47,17 @@ interface PaymentMetadata {
   credits?: unknown;
   packageId?: unknown;
   package_id?: unknown;
+  isMicroSaas?: unknown;
+  ismicrosaas?: unknown;
+  is_micro_saas?: unknown;
+  email?: unknown;
+  owneremail?: unknown;
+  resumeId?: unknown;
+  resumeid?: unknown;
+  resume_id?: unknown;
+  templateId?: unknown;
+  templateid?: unknown;
+  template_id?: unknown;
 }
 
 interface PaymentItem {
@@ -58,7 +82,7 @@ interface CheckoutReturnUrls {
   pending: string;
 }
 
-interface TransactionRecord {
+export interface TransactionRecord {
   paymentId: string;
   provider?: string;
   userId?: string;
@@ -68,45 +92,39 @@ interface TransactionRecord {
   packageTitle?: string;
   createdAt?: number;
   updatedAt?: number;
-}
-
-export interface BillingHistoryInput {
-  limit?: number;
-  cursor?: string;
-}
-
-export interface BillingHistoryItem {
-  paymentId: string;
-  provider: string;
-  status: string;
-  credits: number;
-  packageId: string | null;
-  packageTitle: string | null;
-  createdAt: number;
-  updatedAt: number;
-}
-
-export interface BillingHistoryResult {
-  items: BillingHistoryItem[];
-  nextCursor: string | null;
+  resumeId?: string;
+  isMicroSaas?: boolean;
+  email?: string;
+  mpPaymentId?: string;
+  amount?: number;
+  paymentUrl?: string;
+  utmSource?: string;
+  utmMedium?: string;
+  utmCampaign?: string;
+  templateId?: ResumeTemplateId;
 }
 
 @Injectable()
 export class BillingService {
-  private static readonly TOP_UP_CREDITS_EXPIRY_DAYS = 30;
   private readonly logger = new Logger(BillingService.name);
   private readonly transactionsTable =
     process.env.TABLE_TRANSACTIONS ?? 'Transactions';
-  private readonly transactionsByUserCreatedAtIndex =
-    process.env.TABLE_TRANSACTIONS_USER_CREATED_AT_INDEX ??
-    'UserIdCreatedAtIndex';
   private readonly mpClient: MercadoPagoConfig;
 
   constructor(
     @Inject('DYNAMO_CLIENT')
     private readonly dynamoClient: DynamoDBDocumentClient,
+    private readonly mailService: MailService,
+    private readonly pdfRendererService: PdfRendererService,
+    private readonly resumesService: ResumesService,
+    private readonly docxGeneratorService: DocxGeneratorService,
+    private readonly analysisService: AnalysisService,
     @Optional()
     private readonly operationalEventsService?: OperationalEventsService,
+    @Optional()
+    private readonly monitoringService?: MonitoringService,
+    @Optional()
+    private readonly emailCampaignsService?: EmailCampaignsService,
   ) {
     const accessToken = process.env.MERCADO_PAGO_ACCESS_TOKEN;
     if (!accessToken) {
@@ -117,23 +135,74 @@ export class BillingService {
     this.mpClient = new MercadoPagoConfig({ accessToken });
   }
 
-  async createCheckoutPreference(
-    userId: string,
-    packageId: string,
+  public getMicroSaasPrice(): number {
+    const rawPrice = process.env.BILLING_MICRO_SAAS_PRICE;
+    if (rawPrice) {
+      const parsed = parseFloat(rawPrice);
+      if (!isNaN(parsed) && parsed > 0) {
+        return parsed;
+      }
+    }
+    return 9.90;
+  }
+
+  private amountToCents(amount: number | null | undefined): number {
+    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
+      return 0;
+    }
+    return Math.round(amount * 100);
+  }
+
+  private normalizeEmail(email: string | undefined): string | undefined {
+    const normalized = email?.trim().toLowerCase();
+    if (!normalized || normalized.length === 0) {
+      return undefined;
+    }
+    return normalized;
+  }
+
+  private generateOrderId(): string {
+    return `ord_${crypto.randomBytes(8).toString('hex')}`;
+  }
+
+  async createMicroSaasPreference(
+    email: string,
+    resumeId: string,
+    publicEditToken: string,
     returnUrl?: string,
+    utmSource?: string,
+    utmMedium?: string,
+    utmCampaign?: string,
   ): Promise<{
     initPoint: string;
     preferenceId: string;
+    orderId: string;
   }> {
-    this.trace('CHECKOUT_PREFERENCE_START', { userId, packageId, returnUrl: returnUrl ?? null });
-    const pkg = this.resolvePackage(packageId);
+    this.trace('CHECKOUT_PREFERENCE_START_MICRO_SAAS', {
+      email,
+      resumeId,
+      hasPublicEditToken: Boolean(publicEditToken),
+      returnUrl: returnUrl ?? null,
+    });
+    const requestedEmail = this.normalizeEmail(email);
+    const checkoutContext = await this.resumesService.getPublicResumeCheckoutContext(
+      resumeId,
+      publicEditToken,
+    );
+    const ownerEmail = this.normalizeEmail(checkoutContext.email);
+    if (!requestedEmail || requestedEmail !== ownerEmail) {
+      throw new BadRequestException('Email does not match resume owner');
+    }
+    const templateId = checkoutContext.templateId;
+
+    const orderId = this.generateOrderId();
     const preference = new Preference(this.mpClient);
-    const returnUrls = this.resolveCheckoutReturnUrls(returnUrl);
+    const returnUrls = this.resolveCheckoutReturnUrls(orderId, returnUrl);
     const autoReturn = this.resolveAutoReturn(returnUrls.success);
     const notificationUrl = this.resolveNotificationUrl();
     const testPayerEmail = process.env.MERCADO_PAGO_TEST_PAYER_EMAIL?.trim();
     const preferenceBody = {
-      external_reference: userId,
+      external_reference: orderId,
       auto_return: autoReturn,
       back_urls: {
         success: returnUrls.success,
@@ -141,123 +210,116 @@ export class BillingService {
         pending: returnUrls.pending,
       },
       notification_url: notificationUrl,
-      payer: testPayerEmail
-        ? {
-            email: testPayerEmail,
-          }
-        : undefined,
+      payer: {
+        email: testPayerEmail || ownerEmail,
+      },
       metadata: {
-        packageId,
-        credits: pkg.credits,
+        isMicroSaas: true,
+        resumeId,
+        email: ownerEmail,
+        templateId,
       },
       items: [
         {
-          id: packageId,
-          title: pkg.title,
-          unit_price: pkg.price,
+          id: 'micro_saas_resume',
+          title: 'Currículo Otimizado (PDF + DOCX + Relatório ATS)',
+          unit_price: this.getMicroSaasPrice(),
           quantity: 1,
         },
       ],
     };
-    this.logger.log(
-      JSON.stringify({
-        event: 'MERCADO_PAGO_PREFERENCE_BODY_DEBUG',
-        preferenceBody,
-      }),
-    );
+
+    // Pre-create the transaction record as PENDING
+    await this.tryCreateTransactionRecord({
+      paymentId: orderId,
+      userId: checkoutContext.publicUserId,
+      credits: 0,
+      packageId: 'micro_saas',
+      packageTitle: 'Micro SaaS Resume',
+      status: 'PENDING',
+      resumeId,
+      isMicroSaas: true,
+      email: ownerEmail,
+      amount: this.getMicroSaasPrice(),
+      utmSource,
+      utmMedium,
+      utmCampaign,
+      templateId,
+    });
 
     let created: Awaited<ReturnType<typeof preference.create>>;
     try {
-      created = await preference.create({
-        body: preferenceBody,
-      });
-      this.logger.log(
-        JSON.stringify({
-          event: 'MERCADO_PAGO_PREFERENCE_CREATED_DEBUG',
-          preferenceId: created.id,
-          initPoint: created.init_point,
-          sandboxInitPoint: created.sandbox_init_point,
-        }),
-      );
-      this.trace('CHECKOUT_PREFERENCE_CREATED', {
-        userId,
-        packageId,
-        preferenceId: created.id,
-      });
-    } catch (err: any) {
-      const message = err?.message || String(err);
+      created = await preference.create({ body: preferenceBody });
+    } catch (error: unknown) {
       this.logger.error(
         JSON.stringify({
           event: 'MERCADO_PAGO_PREFERENCE_ERROR',
-          message,
-          details: this.serializeUnknownError(err),
+          userId: checkoutContext.publicUserId,
+          resumeId,
+          error: this.serializeUnknownError(error),
         }),
       );
-      this.trace('CHECKOUT_PREFERENCE_FAILED', {
-        userId,
-        packageId,
-        reason: this.serializeUnknownError(err),
-      });
-      throw new InternalServerErrorException(
-        'Failed to create checkout preference',
+      throw new InternalServerErrorException('Failed to create payment preference');
+    }
+
+    if (!created.init_point || !created.id) {
+      throw new InternalServerErrorException('Invalid response from Mercado Pago');
+    }
+
+    // Persist the payment URL in the transaction record for the order confirmation email
+    try {
+      await this.dynamoClient.send(
+        new UpdateCommand({
+          TableName: this.transactionsTable,
+          Key: { paymentId: orderId },
+          UpdateExpression: 'SET paymentUrl = :paymentUrl, updatedAt = :updatedAt',
+          ExpressionAttributeValues: {
+            ':paymentUrl': created.init_point,
+            ':updatedAt': Date.now(),
+          },
+        }),
+      );
+    } catch (error: unknown) {
+      this.logger.warn(
+        JSON.stringify({
+          event: 'ORDER_PAYMENT_URL_PERSIST_FAILED',
+          orderId,
+          error: this.serializeUnknownError(error),
+        }),
       );
     }
 
-    const initPoint = created.init_point;
-    const preferenceId = created.id;
+    // Send order confirmation email (non-blocking)
+    const frontendBaseUrl =
+      process.env.FRONTEND_URL ??
+      process.env.GOOGLE_AUTH_SUCCESS_REDIRECT_URL ??
+      'http://localhost:3001';
+    const orderPageUrl = new URL(`/pedido/${orderId}`, frontendBaseUrl).toString();
 
-    if (!initPoint || !preferenceId) {
-      this.trace('CHECKOUT_PREFERENCE_INVALID_PROVIDER_RESPONSE', {
-        userId,
-        packageId,
-        hasInitPoint: Boolean(initPoint),
-        hasPreferenceId: Boolean(preferenceId),
+    this.mailService
+      .sendOrderCreatedEmail({
+        to: ownerEmail!,
+        orderId,
+        orderPageUrl,
+        paymentUrl: created.init_point,
+      })
+      .catch((err: unknown) => {
+        this.logger.error(
+          JSON.stringify({
+            event: 'ORDER_CREATED_EMAIL_FAILED',
+            orderId,
+            email: ownerEmail,
+            error: this.serializeUnknownError(err),
+          }),
+        );
       });
-      throw new InternalServerErrorException(
-        'Failed to create Mercado Pago checkout preference',
-      );
-    }
 
-    this.trace('CHECKOUT_PREFERENCE_SUCCESS', {
-      userId,
-      packageId,
-      preferenceId,
-    });
+    this.monitoringService?.trackCheckoutCreated();
 
     return {
-      initPoint,
-      preferenceId,
-    };
-  }
-
-  async getHistory(
-    userId: string,
-    input?: BillingHistoryInput,
-  ): Promise<BillingHistoryResult> {
-    this.trace('BILLING_HISTORY_START', {
-      userId,
-      limit: input?.limit ?? null,
-      cursor: input?.cursor ?? null,
-    });
-    const safeLimit = Math.min(Math.max(input?.limit ?? 20, 1), 50);
-    const startKey = this.decodeHistoryCursor(input?.cursor);
-    const result = await this.dynamoClient.send(
-      new QueryCommand({
-        TableName: this.transactionsTable,
-        IndexName: this.transactionsByUserCreatedAtIndex,
-        KeyConditionExpression: 'userId = :userId',
-        ExpressionAttributeValues: {
-          ':userId': userId,
-        },
-        ScanIndexForward: false,
-        Limit: safeLimit,
-        ExclusiveStartKey: startKey,
-      }),
-    );
-    const items = (result.Items ?? []) as TransactionRecord[];
-    return {
-      items: items.map((item) => this.toHistoryItem(item)),
-      nextCursor: this.encodeHistoryCursor(result.LastEvaluatedKey),
+      initPoint: created.init_point,
+      preferenceId: created.id,
+      orderId,
     };
   }
 
@@ -279,19 +341,23 @@ export class BillingService {
     if (mode === 'disabled' || mode === 'off' || mode === 'false') {
       return undefined;
     }
-    if (mode === 'approved' || mode === 'force') {
-      return 'approved';
-    }
 
     try {
       const parsed = new URL(successUrl);
       const host = parsed.hostname.toLowerCase();
+      const protocol = parsed.protocol.toLowerCase();
       const isLocalhost =
         host === 'localhost' ||
         host === '127.0.0.1' ||
         host === '::1';
 
-      return isLocalhost ? undefined : 'approved';
+      // Mercado Pago exige HTTPS e domínio público para permitir auto_return="approved".
+      // Se for HTTP local (como localhost), não podemos enviar, senão o Mercado Pago retorna erro 400.
+      if (isLocalhost || protocol !== 'https:') {
+        return undefined;
+      }
+
+      return 'approved';
     } catch {
       return undefined;
     }
@@ -308,23 +374,22 @@ export class BillingService {
     );
   }
 
-  private resolveCheckoutReturnUrls(returnUrl?: string): CheckoutReturnUrls {
+  private resolveCheckoutReturnUrls(orderId: string, returnUrl?: string): CheckoutReturnUrls {
     const frontendBaseUrl =
       process.env.FRONTEND_URL ??
       process.env.GOOGLE_AUTH_SUCCESS_REDIRECT_URL ??
       'http://localhost:3001';
-    const safeReturnPath = this.sanitizeReturnPath(returnUrl) ?? '/app';
-
-    const appendStatus = (status: string) => {
-      const url = new URL(safeReturnPath, frontendBaseUrl);
-      url.searchParams.set('payment_status', status);
-      return url.toString();
-    };
+    
+    const path = `/pedido/${orderId}`;
+    const successUrl = new URL(path, frontendBaseUrl);
+    const pendingUrl = new URL(path, frontendBaseUrl);
+    const failureUrl = new URL(path, frontendBaseUrl);
+    failureUrl.searchParams.set('status', 'failure');
 
     return {
-      success: appendStatus('success'),
-      failure: appendStatus('failure'),
-      pending: appendStatus('pending'),
+      success: successUrl.toString(),
+      failure: failureUrl.toString(),
+      pending: pendingUrl.toString(),
     };
   }
 
@@ -415,13 +480,13 @@ export class BillingService {
         paymentDataRaw = (await paymentClient.get({
           id: payload.data.id,
         })) as PaymentResult;
-        
+
         this.trace('BILLING_WEBHOOK_PAYMENT_FETCH_SUCCESS', {
           requestId: payload.requestId,
           paymentId: String(paymentDataRaw.id ?? payload.data.id),
           paymentStatus: paymentDataRaw.status ?? null,
         });
-        
+
         lastFetchError = null;
         break; // fetched successfully
       } catch (error: unknown) {
@@ -495,232 +560,336 @@ export class BillingService {
       return { received: true, credited: false };
     }
 
-    const paymentId = String(paymentDataRaw.id ?? payload.data.id);
-    const userId = paymentDataRaw.external_reference;
-    if (!userId) {
-      this.logger.warn(
-        JSON.stringify({
-          event: 'BILLING_WEBHOOK_MISSING_USER',
-          paymentId,
-          requestId: payload.requestId,
+    const mpPaymentId = String(paymentDataRaw.id ?? payload.data.id);
+    const externalRef = paymentDataRaw.external_reference;
+
+    if (!externalRef) {
+      this.logger.warn(`Missing external_reference for payment ${mpPaymentId}`);
+      return { received: true, credited: false };
+    }
+
+    const isNewOrderFormat = externalRef.startsWith('ord_');
+
+    if (isNewOrderFormat) {
+      // Tenta localizar o pedido pelo external_reference (orderId)
+      const orderResult = await this.dynamoClient.send(
+        new GetCommand({
+          TableName: this.transactionsTable,
+          Key: { paymentId: externalRef },
         }),
       );
-      this.trace('BILLING_WEBHOOK_MISSING_USER', {
-        requestId: payload.requestId,
-        paymentId,
-      });
-      return { received: true, credited: false };
-    }
+      const order = orderResult.Item as TransactionRecord | undefined;
 
-    const packageIdRaw =
-      paymentDataRaw.metadata?.packageId ??
-      paymentDataRaw.metadata?.package_id ??
-      paymentDataRaw.additional_info?.items?.[0]?.id;
-    const packageId = typeof packageIdRaw === 'string' ? packageIdRaw : undefined;
+      if (!order) {
+        this.logger.warn(`Order not found for external_reference ${externalRef}`);
+        return { received: true, credited: false };
+      }
 
-    const credits = this.resolveCreditsAmount(
-      paymentDataRaw.metadata,
-      paymentDataRaw.additional_info,
-    );
-
-    if (!credits || credits <= 0) {
-      this.logger.warn(
-        JSON.stringify({
-          event: 'BILLING_WEBHOOK_INVALID_CREDITS',
-          paymentId,
+      // Idempotência: Verifica se já foi processado
+      if (order.status !== 'PENDING') {
+        this.trace('BILLING_WEBHOOK_ALREADY_PROCESSED', {
           requestId: payload.requestId,
+          paymentId: mpPaymentId,
+          orderId: externalRef,
+          status: order.status,
+        });
+        return { received: true, credited: false, duplicate: true };
+      }
+
+      const userId = order.userId;
+      if (!userId) {
+         this.logger.error(`Order ${externalRef} missing userId`);
+         return { received: true, credited: false };
+      }
+
+      if (order.isMicroSaas) {
+        if (!order.email || !order.resumeId) {
+          this.logger.error(
+            JSON.stringify({
+              event: 'MICRO_SAAS_DELIVERY_MISSING_METADATA',
+              paymentId: mpPaymentId,
+              orderId: externalRef,
+              email: order.email,
+              resumeId: order.resumeId,
+            }),
+          );
+          throw new BadRequestException('Micro SaaS order missing email or resumeId');
+        }
+      }
+
+      // Marca como PROCESSING para evitar concorrência
+      try {
+        await this.dynamoClient.send(
+          new UpdateCommand({
+            TableName: this.transactionsTable,
+            Key: { paymentId: externalRef },
+            ConditionExpression: '#status = :pending',
+            UpdateExpression: 'SET #status = :processing, mpPaymentId = :mpPaymentId, updatedAt = :updatedAt',
+            ExpressionAttributeNames: { '#status': 'status' },
+            ExpressionAttributeValues: {
+              ':pending': 'PENDING',
+              ':processing': 'PROCESSING',
+              ':mpPaymentId': mpPaymentId,
+              ':updatedAt': Date.now(),
+            },
+          }),
+        );
+      } catch (error) {
+        this.trace('BILLING_WEBHOOK_CONCURRENT_UPDATE', {
+          requestId: payload.requestId,
+          paymentId: mpPaymentId,
+          orderId: externalRef,
+        });
+        return { received: true, credited: false, duplicate: true };
+      }
+
+      if (order.isMicroSaas) {
+        return this.deliverMicroSaasProduct({
+          orderId: externalRef,
+          mpPaymentId,
+          userId,
+          email: order.email!,
+          resumeId: order.resumeId!,
+          amount: order.amount ?? this.getMicroSaasPrice(),
+          requestId: payload.requestId,
+          templateId: await this.resolveDeliveryTemplateId(
+            order.resumeId!,
+            order.templateId,
+          ),
+        });
+      } else {
+        this.logger.warn(`Order ${externalRef} is not a Micro-SaaS order, ignoring top-up`);
+        return { received: true, credited: false };
+      }
+
+    } else {
+      // ================= FLUXO LEGADO =================
+      const paymentId = mpPaymentId;
+      const userId = externalRef; // no legado, external_reference era o userId
+
+      const isMicroSaas =
+        paymentDataRaw.metadata?.ismicrosaas === true ||
+        paymentDataRaw.metadata?.ismicrosaas === 'true' ||
+        paymentDataRaw.metadata?.isMicroSaas === true ||
+        paymentDataRaw.metadata?.isMicroSaas === 'true' ||
+        paymentDataRaw.metadata?.is_micro_saas === true ||
+        paymentDataRaw.metadata?.is_micro_saas === 'true' ||
+        paymentDataRaw.additional_info?.items?.[0]?.id === 'micro_saas_resume';
+
+      if (isMicroSaas) {
+        const emailRaw = paymentDataRaw.metadata?.email ?? paymentDataRaw.metadata?.owneremail;
+        const email = typeof emailRaw === 'string' ? emailRaw : undefined;
+        const resumeIdRaw = paymentDataRaw.metadata?.resumeid ?? paymentDataRaw.metadata?.resumeId ?? paymentDataRaw.metadata?.resume_id;
+        const resumeId = typeof resumeIdRaw === 'string' ? resumeIdRaw : undefined;
+        const templateId = await this.resolveDeliveryTemplateId(
+          resumeId,
+          paymentDataRaw.metadata?.templateid ??
+            paymentDataRaw.metadata?.templateId ??
+            paymentDataRaw.metadata?.template_id,
+        );
+
+        this.logger.log(
+          JSON.stringify({
+            event: 'MICRO_SAAS_PAYMENT_APPROVED_LEGACY',
+            paymentId,
+            email,
+            resumeId,
+            templateId,
+          }),
+        );
+
+        if (!email || !resumeId) {
+          throw new BadRequestException('Micro SaaS payment missing email or resumeId metadata');
+        }
+
+        const inserted = await this.tryCreateTransactionRecord({
+          paymentId,
+          userId,
+          credits: 0,
+          packageId: 'micro_saas',
+          packageTitle: 'Micro SaaS Resume',
+          requestId: payload.requestId,
+          status: 'PROCESSING',
+          amount: this.getMicroSaasPrice(),
+          templateId,
+        });
+
+        if (!inserted) {
+          return { received: true, credited: false, duplicate: true };
+        }
+
+        return this.deliverMicroSaasProduct({
+          orderId: paymentId,
+          mpPaymentId,
+          userId,
+          email,
+          resumeId,
+          amount: this.getMicroSaasPrice(),
+          requestId: payload.requestId,
+          templateId,
+        });
+      } else {
+        this.logger.warn(`Legacy payment ${paymentId} is not a Micro-SaaS payment, ignoring`);
+        return { received: true, credited: false };
+      }
+    }
+  }
+
+  private async deliverMicroSaasProduct(input: {
+    orderId: string;
+    mpPaymentId: string;
+    userId: string;
+    email: string;
+    resumeId: string;
+    templateId: ResumeTemplateId;
+    amount?: number | null;
+    requestId?: string;
+  }): Promise<{ received: true; credited: boolean }> {
+    const {
+      orderId,
+      mpPaymentId,
+      userId,
+      email,
+      resumeId,
+      templateId,
+      amount,
+      requestId,
+    } = input;
+
+    // Cancela a campanha de recuperação imediatamente ao receber a notificação de pagamento aprovado
+    try {
+      await this.emailCampaignsService?.cancelByResumeId(resumeId, 'payment_approved');
+    } catch (err: unknown) {
+      this.logger.error(
+        JSON.stringify({
+          event: 'PAYWALL_RECOVERY_CANCEL_FAILED',
+          resumeId,
+          error: err instanceof Error ? err.message : 'unknown',
         }),
       );
-      this.trace('BILLING_WEBHOOK_INVALID_CREDITS', {
-        requestId: payload.requestId,
-        paymentId,
-        packageId: packageId ?? null,
-      });
-      return { received: true, credited: false };
-    }
-
-    this.trace('BILLING_WEBHOOK_PROCESSING_CREDIT_START', {
-      requestId: payload.requestId,
-      paymentId,
-      userId,
-      credits,
-      packageId: packageId ?? null,
-    });
-
-    const userResult = await this.dynamoClient.send(
-      new GetCommand({
-        TableName: process.env.TABLE_USERS ?? 'Users',
-        Key: { id: userId },
-      }),
-    );
-    const user = userResult.Item;
-    if (!user) {
-      this.logger.warn(`User ${userId} not found for payment ${paymentId}`);
-      return { received: true, credited: false };
-    }
-    const creditsExpiry = this.buildTopUpCreditsExpiryDate(
-      user.creditsExpiry as string | undefined,
-    ).toISOString();
-
-    const inserted = await this.tryCreateTransactionRecord({
-      paymentId,
-      userId,
-      credits,
-      packageId,
-      packageTitle: this.resolvePackageTitleSafe(packageId),
-      requestId: payload.requestId,
-      status: 'PROCESSING',
-    });
-
-    if (!inserted) {
-      this.trace('BILLING_WEBHOOK_DUPLICATE', {
-        requestId: payload.requestId,
-        paymentId,
-      });
-      return { received: true, credited: false, duplicate: true };
     }
 
     try {
-      await this.applyCreditsAtomic({
-        paymentId,
+
+      // Gera o PDF
+      await this.pdfRendererService.generateFromResume(
+        resumeId,
         userId,
-        credits,
-        creditsExpiry,
-        requestId: payload.requestId,
+        templateId,
+      );
+
+      // Gera o DOCX
+      let docxDownloadUrl: string | undefined;
+      try {
+        await this.docxGeneratorService.generateFromResume(
+          resumeId,
+          userId,
+          templateId,
+        );
+        const docxSigned = await this.resumesService.getGeneratedDocxDownloadUrl(
+          userId,
+          resumeId,
+          604800,
+        );
+        docxDownloadUrl = docxSigned.url;
+      } catch (docxErr) {
+        this.logger.error(`Falha ao gerar ou assinar download do DOCX (resumeId=${resumeId}): ${docxErr instanceof Error ? docxErr.message : docxErr}`);
+      }
+      
+      // Pega URL de download assinada (7 dias)
+      const { url: resumeDownloadUrl } = await this.resumesService.getGeneratedPdfDownloadUrl(
+        userId,
+        resumeId,
+        604800,
+        'attachment',
+      );
+
+      // Busca dados do currículo
+      const resume = await this.resumesService.findOne(resumeId);
+
+      // Busca o relatório ATS (se houver)
+      let atsReport: any = undefined;
+      try {
+        const analysis = await this.analysisService.getByResumeId(resumeId);
+        if (analysis) {
+          atsReport = {
+            alignmentScore: analysis.alignmentScore,
+            strengths: analysis.strengths || [],
+            attentionPoints: analysis.attentionPoints || [],
+            improvements: analysis.improvements || [],
+            recommendations: analysis.recommendations || [],
+          };
+        }
+      } catch (analysisErr) {
+        this.logger.error(`Falha ao carregar relatorio ATS para o e-mail (resumeId=${resumeId}): ${analysisErr instanceof Error ? analysisErr.message : analysisErr}`);
+      }
+
+      // Envia E-mail
+      await this.mailService.sendMicroSaasDeliveryEmail({
+        to: email,
+        resumeDownloadUrl,
+        docxDownloadUrl,
+        jobDescription: resume.jobDescription,
+        atsReport,
       });
 
-      this.trace('BILLING_WEBHOOK_CREDIT_APPLIED', {
-        requestId: payload.requestId,
-        paymentId,
-        userId,
-        credits,
+      await this.markTransactionStatus(orderId, 'APPROVED_CREDITED', {
+        requestId,
       });
+
+      // Agenda a régua de relacionamento de e-mails pós-compra (5 passos)
+      try {
+        const candidateName = (resume.data?.name as string | undefined) || undefined;
+        await this.emailCampaignsService?.schedulePaidCustomerFunnel({
+          email,
+          resumeId,
+          candidateName,
+        });
+      } catch (funnelErr) {
+        this.logger.error(
+          JSON.stringify({
+            event: 'PAID_CUSTOMER_FUNNEL_SCHEDULE_FAILED',
+            resumeId,
+            error: funnelErr instanceof Error ? funnelErr.message : 'unknown',
+          }),
+        );
+      }
+
+      this.monitoringService?.trackPaymentApproved(this.amountToCents(amount));
+
 
       this.logger.log(
         JSON.stringify({
-          event: 'CREDIT_ADDED_TRANSACT',
-          userId,
-          credits,
-          paymentId,
+          event: 'MICRO_SAAS_DELIVERY_SUCCESS',
+          paymentId: mpPaymentId,
+          orderId,
+          email,
+          resumeId,
+          templateId,
         }),
       );
     } catch (error: unknown) {
-      this.trace('BILLING_WEBHOOK_CREDIT_FAILED', {
-        requestId: payload.requestId,
-        paymentId,
-        reason:
-          error instanceof Error ? error.message : 'unknown_credit_apply_error',
+      this.logger.error(
+        JSON.stringify({
+          event: 'MICRO_SAAS_DELIVERY_ERROR',
+          paymentId: mpPaymentId,
+          orderId,
+          email,
+          resumeId,
+          error: this.serializeUnknownError(error),
+        }),
+      );
+      await this.markTransactionStatus(orderId, 'CREDIT_FAILED', {
+        requestId,
+        error: this.serializeUnknownError(error),
       });
-      await this.markTransactionStatus(paymentId, 'CREDIT_FAILED', {
-        requestId: payload.requestId,
-        error:
-          error instanceof Error ? error.message : 'unknown_credit_apply_error',
-      });
-      throw new InternalServerErrorException('Failed to apply billing credits');
+      throw new InternalServerErrorException('Failed to deliver Micro SaaS product');
     }
-
-    this.trace('BILLING_WEBHOOK_COMPLETED', {
-      requestId: payload.requestId,
-      paymentId,
-      credited: true,
-    });
-    this.operationalEventsService?.emit({
-      event: 'PAYMENT_APPROVED_CREDITED',
-      level: 'info',
-      message: 'Payment approved and credits applied',
-      requestId: payload.requestId,
-      userId,
-    });
 
     return { received: true, credited: true };
   }
 
-  private resolvePackage(packageId: string): BillingPackageConfig {
-    const raw = process.env.BILLING_PACKAGES_JSON;
-    if (!raw) {
-      throw new InternalServerErrorException(
-        'BILLING_PACKAGES_JSON is not configured',
-      );
-    }
-
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(raw);
-    } catch {
-      throw new InternalServerErrorException(
-        'BILLING_PACKAGES_JSON is not a valid JSON object',
-      );
-    }
-
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-      throw new InternalServerErrorException(
-        'BILLING_PACKAGES_JSON must be a JSON object',
-      );
-    }
-
-    const pkg = (parsed as BillingPackagesMap)[packageId];
-    if (!pkg) {
-      throw new BadRequestException('packageId inválido');
-    }
-
-    if (
-      typeof pkg.title !== 'string' ||
-      !Number.isFinite(pkg.price) ||
-      !Number.isInteger(pkg.credits) ||
-      pkg.credits <= 0 ||
-      pkg.price <= 0
-    ) {
-      throw new InternalServerErrorException(
-        `Invalid package config for packageId ${packageId}`,
-      );
-    }
-
-    return pkg;
-  }
-
-  private resolveCreditsAmount(
-    metadata?: PaymentMetadata,
-    additionalInfo?: PaymentAdditionalInfo,
-  ): number | undefined {
-    if (!metadata) {
-      return this.resolveCreditsFromAdditionalInfo(additionalInfo);
-    }
-    if (
-      typeof metadata.credits === 'number' &&
-      Number.isInteger(metadata.credits) &&
-      metadata.credits > 0
-    ) {
-      return metadata.credits;
-    }
-    if (typeof metadata.credits === 'string') {
-      const parsedCredits = Number.parseInt(metadata.credits, 10);
-      if (Number.isInteger(parsedCredits) && parsedCredits > 0) {
-        return parsedCredits;
-      }
-    }
-
-    const packageId =
-      typeof metadata.packageId === 'string'
-        ? metadata.packageId
-        : typeof metadata.package_id === 'string'
-          ? metadata.package_id
-          : undefined;
-    if (!packageId) {
-      return this.resolveCreditsFromAdditionalInfo(additionalInfo);
-    }
-
-    return this.resolvePackage(packageId).credits;
-  }
-
-  private resolveCreditsFromAdditionalInfo(
-    additionalInfo?: PaymentAdditionalInfo,
-  ): number | undefined {
-    const firstItemId = additionalInfo?.items?.[0]?.id;
-    if (typeof firstItemId !== 'string' || firstItemId.length === 0) {
-      return undefined;
-    }
-    return this.resolvePackage(firstItemId).credits;
-  }
+  // Métodos legados de pacotes e créditos removidos
 
   private async tryCreateTransactionRecord(input: {
     paymentId: string;
@@ -729,7 +898,15 @@ export class BillingService {
     packageId?: string;
     packageTitle?: string;
     requestId?: string;
-    status: 'PROCESSING';
+    status: 'PENDING' | 'PROCESSING' | 'APPROVED_CREDITED' | 'CREDIT_FAILED';
+    resumeId?: string;
+    isMicroSaas?: boolean;
+    email?: string;
+    amount?: number;
+    utmSource?: string;
+    utmMedium?: string;
+    utmCampaign?: string;
+    templateId?: ResumeTemplateId;
   }): Promise<boolean> {
     try {
       await this.dynamoClient.send(
@@ -744,6 +921,14 @@ export class BillingService {
             packageTitle: input.packageTitle ?? null,
             status: input.status,
             requestId: input.requestId,
+            resumeId: input.resumeId ?? null,
+            isMicroSaas: input.isMicroSaas ?? false,
+            email: input.email ?? null,
+            amount: input.amount ?? null,
+            utmSource: input.utmSource ?? null,
+            utmMedium: input.utmMedium ?? null,
+            utmCampaign: input.utmCampaign ?? null,
+            templateId: input.templateId ?? null,
             createdAt: Date.now(),
             updatedAt: Date.now(),
           },
@@ -772,65 +957,133 @@ export class BillingService {
     }
   }
 
-  private async applyCreditsAtomic(input: {
-    paymentId: string;
-    userId: string;
-    credits: number;
-    creditsExpiry: string;
-    requestId?: string;
-  }): Promise<void> {
-    const usersTable = process.env.TABLE_USERS ?? 'Users';
+  // Atomic credits application removed
 
-    for (let attempt = 1; attempt <= 3; attempt += 1) {
+  async getTransactionStatus(paymentId: string): Promise<{ 
+    status: string; 
+    downloadUrl?: string; 
+    docxUrl?: string;
+    productStatus?: string;
+    paymentUrl?: string;
+  }> {
+    const result = await this.dynamoClient.send(
+      new GetCommand({
+        TableName: this.transactionsTable,
+        Key: { paymentId },
+      }),
+    );
+
+    const order = result.Item as TransactionRecord | undefined;
+
+    if (!order) {
+      return { status: 'NOT_FOUND' };
+    }
+
+    const response: any = {
+      status: order.status || 'PENDING',
+      isMicroSaas: !!order.isMicroSaas,
+    };
+
+    // Retorna o link de pagamento se o pedido ainda está pendente
+    if (order.status === 'PENDING' && order.paymentUrl) {
+      response.paymentUrl = order.paymentUrl;
+    }
+
+    if (order.isMicroSaas && order.status === 'APPROVED_CREDITED') {
       try {
-        await this.dynamoClient.send(
-          new TransactWriteCommand({
-            TransactItems: [
-              {
-                Update: {
-                  TableName: usersTable,
-                  Key: { id: input.userId },
-                  ConditionExpression: 'attribute_exists(id)',
-                  UpdateExpression:
-                    'SET credits = if_not_exists(credits, :zero) + :credits, creditsExpiry = :creditsExpiry',
-                  ExpressionAttributeValues: {
-                    ':zero': 0,
-                    ':credits': input.credits,
-                    ':creditsExpiry': input.creditsExpiry,
-                  },
-                },
-              },
-              {
-                Update: {
-                  TableName: this.transactionsTable,
-                  Key: { paymentId: input.paymentId },
-                  UpdateExpression:
-                    'SET #status = :status, updatedAt = :updatedAt, requestId = :requestId',
-                  ExpressionAttributeNames: {
-                    '#status': 'status',
-                  },
-                  ExpressionAttributeValues: {
-                    ':status': 'APPROVED_CREDITED',
-                    ':updatedAt': Date.now(),
-                    ':requestId': input.requestId ?? null,
-                  },
-                },
-              },
-            ],
-          }),
+        const { url } = await this.resumesService.getGeneratedPdfDownloadUrl(
+          order.userId!,
+          order.resumeId!,
+          604800,
+          'attachment',
         );
-        return;
-      } catch (error: unknown) {
-        const isRetryableConflict =
-          typeof error === 'object' &&
-          error !== null &&
-          'name' in error &&
-          (error as { name: string }).name === 'TransactionCanceledException';
-        if (!isRetryableConflict || attempt === 3) {
-          throw error;
+        response.downloadUrl = url;
+        response.productStatus = 'READY';
+
+        try {
+          const docx = await this.resumesService.getGeneratedDocxDownloadUrl(
+            order.userId!,
+            order.resumeId!,
+            604800,
+          );
+          response.docxUrl = docx.url;
+        } catch (docxError) {
+          // Ignore DOCX error if PDF is ready
         }
+      } catch (error) {
+        response.productStatus = 'GENERATING';
       }
     }
+
+    return response;
+  }
+
+  async getTransactionStatusWithTokenValidation(
+    paymentId: string,
+    publicEditToken?: string,
+  ): Promise<{
+    status: string;
+    downloadUrl?: string;
+    docxUrl?: string;
+    productStatus?: string;
+  }> {
+    const result = await this.dynamoClient.send(
+      new GetCommand({
+        TableName: this.transactionsTable,
+        Key: { paymentId },
+      }),
+    );
+
+    const order = result.Item as TransactionRecord | undefined;
+
+    if (!order) {
+      return { status: 'NOT_FOUND' };
+    }
+
+    // Validate possession: if the order has a resumeId, require a valid edit token
+    if (order.resumeId) {
+      await this.resumesService.assertPublicResumeAccess(
+        order.resumeId,
+        publicEditToken,
+      );
+    } else if (!publicEditToken) {
+      throw new ForbiddenException(
+        'x-resume-edit-token header is required',
+      );
+    }
+
+    const response: any = {
+      status: order.status || 'PENDING',
+      isMicroSaas: !!order.isMicroSaas,
+    };
+
+    if (order.isMicroSaas && order.status === 'APPROVED_CREDITED') {
+      try {
+        const { url } = await this.resumesService.getGeneratedPdfDownloadUrl(
+          order.userId!,
+          order.resumeId!,
+          3600,
+          'attachment',
+        );
+        response.downloadUrl = url;
+        response.productStatus = 'READY';
+
+        try {
+          const docx = await this.resumesService.getGeneratedDocxDownloadUrl(
+            order.userId!,
+            order.resumeId!,
+            3600,
+          );
+          response.docxUrl = docx.url;
+        } catch (docxError) {
+          // Ignore DOCX error if PDF is ready
+        }
+      } catch (error) {
+        response.productStatus = 'GENERATING';
+      }
+    }
+
+    return response;
   }
 
   private async markTransactionStatus(
@@ -878,63 +1131,59 @@ export class BillingService {
   }
 
   private resolvePackageTitleSafe(packageId: string | undefined): string | undefined {
-    if (!packageId) {
-      return undefined;
-    }
-
-    try {
-      return this.resolvePackage(packageId).title;
-    } catch {
-      return undefined;
-    }
+    return undefined;
   }
 
-  private encodeHistoryCursor(
-    lastEvaluatedKey: Record<string, unknown> | undefined,
-  ): string | null {
-    if (!lastEvaluatedKey) {
-      return null;
-    }
-    return Buffer.from(JSON.stringify(lastEvaluatedKey), 'utf8').toString(
-      'base64url',
-    );
-  }
-
-  private decodeHistoryCursor(
-    cursor: string | undefined,
-  ): Record<string, unknown> | undefined {
-    if (!cursor || cursor.trim().length === 0) {
+  private parseTemplateId(value: unknown): ResumeTemplateId | undefined {
+    if (typeof value !== 'string') {
       return undefined;
     }
-    try {
-      const decoded = Buffer.from(cursor, 'base64url').toString('utf8');
-      const parsed = JSON.parse(decoded);
-      if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
-        return parsed as Record<string, unknown>;
+
+    const normalized = value.trim().toLowerCase();
+    if (!normalized) {
+      return undefined;
+    }
+
+    if (
+      normalized === 'minimalist-free' ||
+      (SUPPORTED_RESUME_TEMPLATE_IDS as readonly string[]).includes(normalized)
+    ) {
+      return resolveResumeTemplateId(normalized, 'harvard');
+    }
+
+    return undefined;
+  }
+
+  private async resolveDeliveryTemplateId(
+    resumeId: string | undefined,
+    snapshotTemplateId: unknown,
+  ): Promise<ResumeTemplateId> {
+    const templateFromSnapshot = this.parseTemplateId(snapshotTemplateId);
+    if (templateFromSnapshot) {
+      return templateFromSnapshot;
+    }
+
+    if (resumeId) {
+      const resume = await this.resumesService.findOne(resumeId);
+      const templateFromResume = this.parseTemplateId(
+        (resume.data as Record<string, unknown> | undefined)?.template_key,
+      );
+      if (templateFromResume) {
+        if (snapshotTemplateId != null) {
+          this.logger.warn(
+            `Snapshot template invalid for resume ${resumeId}; using persisted template ${templateFromResume}.`,
+          );
+        }
+        return templateFromResume;
       }
-      return undefined;
-    } catch {
-      return undefined;
     }
-  }
 
-  private toHistoryItem(record: TransactionRecord): BillingHistoryItem {
-    return {
-      paymentId: record.paymentId,
-      provider: typeof record.provider === 'string' ? record.provider : 'mercado_pago',
-      status: typeof record.status === 'string' ? record.status : 'PROCESSING',
-      credits: typeof record.credits === 'number' ? record.credits : 0,
-      packageId:
-        typeof record.packageId === 'string' && record.packageId.length > 0
-          ? record.packageId
-          : null,
-      packageTitle:
-        typeof record.packageTitle === 'string' && record.packageTitle.length > 0
-          ? record.packageTitle
-          : null,
-      createdAt: typeof record.createdAt === 'number' ? record.createdAt : 0,
-      updatedAt: typeof record.updatedAt === 'number' ? record.updatedAt : 0,
-    };
+    if (resumeId) {
+      this.logger.warn(
+        `Template missing for resume ${resumeId}; defaulting delivery to harvard.`,
+      );
+    }
+    return 'harvard';
   }
 
   private trace(event: string, data: Record<string, unknown>): void {
@@ -1009,9 +1258,18 @@ export class BillingService {
         critical?: boolean;
       }
     | null {
+    const noisyEvents = [
+      'BILLING_WEBHOOK_RECEIVED',
+      'BILLING_WEBHOOK_IGNORED_NON_PAYMENT',
+      'BILLING_WEBHOOK_PAYMENT_FETCH_SUCCESS',
+      'BILLING_WEBHOOK_PAYMENT_NOT_APPROVED',
+      'BILLING_WEBHOOK_ALREADY_PROCESSED',
+      'CHECKOUT_PREFERENCE_START_MICRO_SAAS',
+    ];
+
     if (
-      !event.startsWith('BILLING_WEBHOOK_') &&
-      !event.startsWith('CHECKOUT_PREFERENCE_')
+      (!event.startsWith('BILLING_WEBHOOK_') && !event.startsWith('CHECKOUT_PREFERENCE_')) ||
+      noisyEvents.includes(event)
     ) {
       return null;
     }
@@ -1061,19 +1319,34 @@ export class BillingService {
     return 'info';
   }
 
-  private buildTopUpCreditsExpiryDate(
-    existingExpiry?: string,
-    baseDate: Date = new Date(),
-  ): Date {
-    const parsedExisting =
-      typeof existingExpiry === 'string' ? new Date(existingExpiry) : undefined;
-    const hasValidExisting =
-      parsedExisting instanceof Date &&
-      !Number.isNaN(parsedExisting.getTime());
-    const startingPoint =
-      hasValidExisting && parsedExisting > baseDate ? parsedExisting : baseDate;
-    const expiry = new Date(startingPoint);
-    expiry.setDate(expiry.getDate() + BillingService.TOP_UP_CREDITS_EXPIRY_DAYS);
-    return expiry;
+  // buildTopUpCreditsExpiryDate removed
+
+  async listTransactionsPaginated(
+    limit: number,
+    cursor?: string,
+  ): Promise<{ items: TransactionRecord[]; lastEvaluatedKey?: Record<string, any> }> {
+    let exclusiveStartKey: Record<string, any> | undefined = undefined;
+    if (cursor) {
+      try {
+        exclusiveStartKey = JSON.parse(
+          Buffer.from(cursor, 'base64').toString('utf8'),
+        );
+      } catch (e) {
+        this.logger.warn(`Failed to parse transactions pagination cursor: ${cursor}`, e);
+      }
+    }
+
+    const result = await this.dynamoClient.send(
+      new ScanCommand({
+        TableName: this.transactionsTable,
+        Limit: limit,
+        ExclusiveStartKey: exclusiveStartKey,
+      }),
+    );
+
+    return {
+      items: (result.Items as TransactionRecord[]) || [],
+      lastEvaluatedKey: result.LastEvaluatedKey,
+    };
   }
 }

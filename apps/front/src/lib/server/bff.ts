@@ -33,9 +33,10 @@ export function getBackendBaseUrl(): string {
 export function pickForwardHeaders(request: NextRequest): Headers {
   const headers = new Headers();
   const contentType = request.headers.get('content-type') || '';
+  const incomingAuthorization = request.headers.get('authorization');
   
   // Headers que queremos copiar da requisição original
-  const incoming = ['accept', 'x-request-id'];
+  const incoming = ['accept', 'x-request-id', 'x-resume-edit-token'];
   
   // Só copiamos o content-type se NÃO for multipart.
   // Em multipart, o fetch reconstruirá o header com o boundary correto.
@@ -48,12 +49,15 @@ export function pickForwardHeaders(request: NextRequest): Headers {
     if (value) headers.set(name, value);
   }
 
-  const backendCookie = request.cookies.get(BACKEND_AUTH_COOKIE)?.value;
-  const bffCookie = request.cookies.get(BFF_AUTH_COOKIE)?.value;
-  const bearer = bffCookie || backendCookie;
-
-  if (bearer) {
-    headers.set('authorization', `Bearer ${bearer}`);
+  if (incomingAuthorization) {
+    headers.set('authorization', incomingAuthorization);
+  } else {
+    const backendCookie = request.cookies.get(BACKEND_AUTH_COOKIE)?.value;
+    const bffCookie = request.cookies.get(BFF_AUTH_COOKIE)?.value;
+    const bearer = bffCookie || backendCookie;
+    if (bearer) {
+      headers.set('authorization', `Bearer ${bearer}`);
+    }
   }
 
   const rawCookie = request.headers.get('cookie');

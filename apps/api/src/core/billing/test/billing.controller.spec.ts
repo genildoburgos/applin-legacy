@@ -3,9 +3,9 @@ import { BillingService } from '../billing.service';
 
 describe('BillingController', () => {
   const billingServiceMock = {
-    createCheckoutPreference: jest.fn(),
+    createMicroSaasPreference: jest.fn(),
     handleWebhookNotification: jest.fn(),
-    getHistory: jest.fn(),
+    getTransactionStatus: jest.fn(),
     validateMercadoPagoWebhookSignature: jest.fn(),
     shouldSkipWebhookSignatureValidation: jest.fn(),
   };
@@ -18,54 +18,6 @@ describe('BillingController', () => {
     jest.clearAllMocks();
     billingServiceMock.shouldSkipWebhookSignatureValidation.mockReturnValue(false);
     billingServiceMock.validateMercadoPagoWebhookSignature.mockReturnValue(true);
-  });
-
-  it('returns billing history for authenticated user', async () => {
-    billingServiceMock.getHistory.mockResolvedValue({
-      items: [
-        {
-          paymentId: 'pay-1',
-          provider: 'mercado_pago',
-          status: 'APPROVED_CREDITED',
-          credits: 3,
-          packageId: 'pack_popular',
-          packageTitle: '3 Currículos Otimizados',
-          createdAt: 10,
-          updatedAt: 12,
-        },
-      ],
-      nextCursor: null,
-    });
-
-    const result = await controller.history(
-      { user: { id: 'user-1' } } as never,
-      { limit: 20, cursor: undefined },
-    );
-
-    expect(billingServiceMock.getHistory).toHaveBeenCalledWith('user-1', {
-      limit: 20,
-      cursor: undefined,
-    });
-    expect(result.items).toHaveLength(1);
-    expect(result.items[0].paymentId).toBe('pay-1');
-  });
-
-  it('encaminha returnUrl no checkout quando informado', async () => {
-    billingServiceMock.createCheckoutPreference.mockResolvedValue({
-      initPoint: 'https://mp.test/init',
-      preferenceId: 'pref-1',
-    });
-
-    await controller.checkout(
-      { user: { id: 'user-1' } } as never,
-      { packageId: 'pack_popular', returnUrl: '/app?state=PAYWALL' },
-    );
-
-    expect(billingServiceMock.createCheckoutPreference).toHaveBeenCalledWith(
-      'user-1',
-      'pack_popular',
-      '/app?state=PAYWALL',
-    );
   });
 
   it('processa webhook de payment com assinatura válida', async () => {
@@ -173,5 +125,31 @@ describe('BillingController', () => {
 
     expect(billingServiceMock.validateMercadoPagoWebhookSignature).not.toHaveBeenCalled();
     expect(result).toEqual({ received: true, credited: false });
+  });
+
+  it('retorna status da transação pública', async () => {
+    billingServiceMock.getTransactionStatus.mockResolvedValue({
+      status: 'APPROVED_CREDITED',
+      isMicroSaas: true,
+      downloadUrl: 'https://storage.example.com/download',
+      productStatus: 'READY',
+    });
+
+    const result = await controller.publicStatus('pay-123');
+
+    expect(billingServiceMock.getTransactionStatus).toHaveBeenCalledWith('pay-123');
+    expect(result.status).toBe('APPROVED_CREDITED');
+  });
+
+  it('retorna status do pedido pelo orderId', async () => {
+    billingServiceMock.getTransactionStatus.mockResolvedValue({
+      status: 'PENDING',
+      isMicroSaas: true,
+    });
+
+    const result = await controller.publicOrder('ord_abc123');
+
+    expect(billingServiceMock.getTransactionStatus).toHaveBeenCalledWith('ord_abc123');
+    expect(result.status).toBe('PENDING');
   });
 });

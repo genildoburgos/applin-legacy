@@ -12,7 +12,7 @@ import {
   MIN_JOB_DESCRIPTION_LENGTH,
 } from '@/lib/jobDescription';
 import { TemplatePickerModal } from './TemplatePickerModal';
-import { LanguagePickerModal, getLanguageLabel, getLanguageFlag } from './LanguagePickerModal';
+import { LanguagePickerModal, getLanguageLabel } from './LanguagePickerModal';
 
 interface GuidedHeroFormProps {
   jobDescription: string;

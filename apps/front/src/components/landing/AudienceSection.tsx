@@ -2,6 +2,7 @@
 
 import { Card } from "@/components/ui/card";
 import { GraduationCap, Rocket, ArrowRightLeft } from "lucide-react";
+import { useUtmParams } from '@/hooks/useUtmParams';
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { audienceContent } from "./config";
@@ -40,6 +41,7 @@ const itemVariants: Variants = {
 };
 
 export default function AudienceSection() {
+  const { buildCanvasUrl } = useUtmParams();
   return (
     <section id="para-quem" className="py-16 md:py-24 bg-muted/20 border-t border-border/50">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -92,7 +94,7 @@ export default function AudienceSection() {
             size="lg"
             className="h-12 px-8 font-semibold"
           >
-            <Link href="/cadastro">Ver meu Score ATS grátis</Link>
+            <Link href={buildCanvasUrl()}>Ver meu Score ATS grátis</Link>
           </Button>
         </div>
       </div>

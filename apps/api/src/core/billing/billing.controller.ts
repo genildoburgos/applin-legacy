@@ -8,67 +8,64 @@ import {
   Query,
   Req,
   UnauthorizedException,
-  UseGuards,
+  Param,
+  BadRequestException,
 } from '@nestjs/common';
 import {
-  ApiBearerAuth,
   ApiOperation,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { Public } from '../auth/public.decorator';
-import { AuthGuard } from '../auth/guard/auth.guard';
 import { BillingService } from './billing.service';
-import { BillingHistoryResponseDto } from './dto/billing-history-response.dto';
-import { CreateCheckoutDto } from './dto/create-checkout.dto';
-import { GetBillingHistoryQueryDto } from './dto/get-billing-history-query.dto';
+import { CreatePublicCheckoutDto } from './dto/create-public-checkout.dto';
 
 @ApiTags('billing')
-@ApiBearerAuth('JWT')
-@UseGuards(AuthGuard)
 @Controller('billing')
 export class BillingController {
   constructor(private readonly billingService: BillingService) {}
 
-  @Get('history')
-  @ApiOperation({ summary: 'Listar histórico de compras de créditos do usuário' })
-  @ApiResponse({
-    status: 200,
-    description: 'Histórico retornado com sucesso',
-    type: BillingHistoryResponseDto,
-  })
-  async history(
-    @Req() req: Request,
-    @Query() query: GetBillingHistoryQueryDto,
-  ): Promise<BillingHistoryResponseDto> {
-    const authUser = req.user as { id: string };
-    this.trace('BILLING_HISTORY_REQUEST', {
-      userId: authUser.id,
-      limit: query.limit ?? null,
-      cursor: query.cursor ?? null,
-    });
-    return this.billingService.getHistory(authUser.id, query);
-  }
-
-  @Post('checkout')
-  @ApiOperation({ summary: 'Criar preferência de pagamento no Mercado Pago' })
+  @Post('public-checkout')
+  @ApiOperation({ summary: 'Criar preferência de pagamento no Mercado Pago para o micro-saas' })
   @ApiResponse({ status: 201, description: 'Checkout preference criada' })
-  async checkout(@Req() req: Request, @Body() dto: CreateCheckoutDto) {
-    const authUser = req.user as { id: string };
-    this.trace('BILLING_CHECKOUT_REQUEST', {
-      userId: authUser.id,
-      packageId: dto.packageId,
+  async publicCheckout(@Body() dto: CreatePublicCheckoutDto) {
+    this.trace('BILLING_PUBLIC_CHECKOUT_REQUEST', {
+      email: dto.email,
+      resumeId: dto.resumeId,
+      hasPublicEditToken: Boolean(dto.publicEditToken),
       returnUrl: dto.returnUrl ?? null,
     });
-    return this.billingService.createCheckoutPreference(
-      authUser.id,
-      dto.packageId,
+    return this.billingService.createMicroSaasPreference(
+      dto.email,
+      dto.resumeId,
+      dto.publicEditToken,
       dto.returnUrl,
+      dto.utmSource,
+      dto.utmMedium,
+      dto.utmCampaign,
     );
   }
 
-  @Public()
+  @Get('public-status/:paymentId')
+  @ApiOperation({ summary: 'Obter status da transação de pagamento pública (legado)' })
+  @ApiResponse({ status: 200, description: 'Status retornado com sucesso' })
+  async publicStatus(@Param('paymentId') paymentId: string) {
+    if (!paymentId) {
+      throw new BadRequestException('paymentId is required');
+    }
+    return this.billingService.getTransactionStatus(paymentId);
+  }
+
+  @Get('public-order/:orderId')
+  @ApiOperation({ summary: 'Obter status do pedido pelo orderId interno (ord_xxx)' })
+  @ApiResponse({ status: 200, description: 'Status do pedido retornado com sucesso' })
+  async publicOrder(@Param('orderId') orderId: string) {
+    if (!orderId) {
+      throw new BadRequestException('orderId is required');
+    }
+    return this.billingService.getTransactionStatus(orderId);
+  }
+
   @Post('webhook')
   @HttpCode(200)
   @ApiOperation({ summary: 'Webhook público do Mercado Pago (payment)' })

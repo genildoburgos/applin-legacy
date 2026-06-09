@@ -89,7 +89,7 @@ api.interceptors.response.use(
       isAuthLoginEndpoint && (status === 400 || status === 401 || status === 403);
 
     const isExpectedClientRejection =
-      typeof status === 'number' && [400, 401, 402, 403, 404, 409, 422, 429].includes(status);
+      typeof status === 'number' && [400, 401, 402, 403, 404, 409, 410, 422, 429].includes(status);
 
     if (isExpectedAuthRejection) {
       logger.warn(`Auth request rejected: ${url}`, diagnostics);
@@ -104,10 +104,11 @@ api.interceptors.response.use(
         return Promise.reject(error);
       }
 
-      // Evitar loop de deslogue se já estivermos na home ou login
-      const publicPaths = ['/', '/login', '/cadastro', '/esqueci-senha', '/resetar-senha', '/termos', '/privacidade', '/ajuda'];
+      // Evitar loop de deslogue se já estivermos na home ou login ou páginas do micro-saas
+      const publicPaths = ['/', '/login', '/cadastro', '/esqueci-senha', '/resetar-senha', '/termos', '/privacidade', '/ajuda', '/canvas'];
       const isPublicPage =
         publicPaths.includes(window.location.pathname) ||
+        window.location.pathname.startsWith('/pedido') ||
         window.location.pathname.includes('/auth');
 
       if (!isPublicPage) {

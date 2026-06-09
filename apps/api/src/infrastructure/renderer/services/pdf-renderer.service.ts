@@ -1,15 +1,12 @@
 import {
-  ForbiddenException,
   Injectable,
   Logger,
-  NotFoundException,
 } from '@nestjs/common';
 import { createHash } from 'crypto';
 import {
   normalizeAtsResumeData,
 } from '../../../common/shared/resume-data-normalize';
 import { S3Service } from '../../aws/s3/s3.service';
-import { CandidateProfilesService } from '../../../core/candidate-profiles/candidate-profiles.service';
 import { ResumeEntity } from '../../../core/resumes/entities/resume.entity';
 import { ResumesService } from '../../../core/resumes/resumes.service';
 import { GotenbergPdfService } from './gotenberg-pdf.service';
@@ -20,14 +17,17 @@ import {
   ResumeData,
   ResumeEducation,
   ResumeExperience,
+  ResumeExtraLink,
   ResumeLanguage,
   ResumeProject,
   ResumeProjectLink,
   ResumeSkillGroup,
   ResumeTargetLanguage,
   type ResumeTemplateId,
+  SUPPORTED_RESUME_TEMPLATE_IDS,
   pdfLabelsForLanguage,
 } from '../types/pdf-renderer.types';
+import { resolveResumeTemplateId } from '../../../common/shared/resume-template';
 
 @Injectable()
 export class PdfRendererService {
@@ -35,7 +35,6 @@ export class PdfRendererService {
 
   constructor(
     private readonly resumesService: ResumesService,
-    private readonly candidateProfilesService: CandidateProfilesService,
     private readonly rendererService: TemplateRendererService,
     private readonly gotenbergPdfService: GotenbergPdfService,
     private readonly s3Service: S3Service,
@@ -47,16 +46,8 @@ export class PdfRendererService {
     templateId?: ResumeTemplateId,
   ): Promise<GeneratedResumePdfRenderResult> {
     const resume = await this.resumesService.findOne(resumeId);
-    const profile = await this.candidateProfilesService.getById(resume.candidateId);
 
-    if (!profile) {
-      throw new NotFoundException('Perfil de candidato não encontrado.');
-    }
-
-    if (profile.userId !== userId) {
-      throw new ForbiddenException('Você não tem permissão para gerar o PDF deste currículo.');
-    }
-    const templateToRender = this.resolveTemplate(templateId);
+    const templateToRender = this.resolveTemplate(resume, templateId);
     const pdfVersion = this.resolvePdfVersion(resume);
 
     const resumeData = this.mapResumeData(resume);
@@ -114,6 +105,32 @@ export class PdfRendererService {
     };
   }
 
+  async previewPublicHtmlFromResume(
+    resumeId: string,
+    templateId?: ResumeTemplateId,
+    resumeDataOverride?: Record<string, unknown>,
+  ): Promise<{ resumeId: string; templateId: ResumeTemplateId; html: string }> {
+    const resume = await this.resumesService.findOne(resumeId);
+    
+    // Bypass candidate profile ownership check for public preview.
+    const templateToRender = this.resolveTemplate(resume, templateId);
+
+    const snapshot = resumeDataOverride
+      ? normalizeAtsResumeData(resumeDataOverride)
+      : normalizeAtsResumeData(resume.data as Record<string, unknown>);
+
+    const rendered = this.rendererService.render(
+      this.mapResumeDataFromSnapshot(snapshot, resume.targetLanguage),
+      templateToRender,
+    );
+
+    return {
+      resumeId: resume.id,
+      templateId: templateToRender,
+      html: rendered,
+    };
+  }
+
   async previewHtmlFromResume(
     resumeId: string,
     userId: string,
@@ -121,16 +138,8 @@ export class PdfRendererService {
     resumeDataOverride?: Record<string, unknown>,
   ): Promise<{ resumeId: string; templateId: ResumeTemplateId; html: string }> {
     const resume = await this.resumesService.findOne(resumeId);
-    const profile = await this.candidateProfilesService.getById(resume.candidateId);
 
-    if (!profile) {
-      throw new NotFoundException('Perfil de candidato não encontrado.');
-    }
-
-    if (profile.userId !== userId) {
-      throw new ForbiddenException('Você não tem permissão para visualizar este currículo.');
-    }
-    const templateToRender = this.resolveTemplate(templateId);
+    const templateToRender = this.resolveTemplate(resume, templateId);
 
     const snapshot = resumeDataOverride
       ? normalizeAtsResumeData(resumeDataOverride)
@@ -160,8 +169,6 @@ export class PdfRendererService {
       this.readString(data, 'linkedin_url') || this.readString(data, 'linkedin');
     const githubUrl =
       this.readString(data, 'github_url') || this.readString(data, 'github');
-    const websiteUrl =
-      this.readString(data, 'website_url') || this.readString(data, 'portfolio');
     const phoneDisplay =
       this.readString(data, 'phone_display') || this.readString(data, 'phone');
     const labelLang = this.resolveLabelLanguage(data, targetLanguage);
@@ -173,8 +180,10 @@ export class PdfRendererService {
       phone_display: phoneDisplay,
       location: this.readString(data, 'location'),
       linkedin_url: linkedinUrl,
+      linkedin_label: this.readString(data, 'linkedin_label') || undefined,
       github_url: githubUrl,
-      website_url: websiteUrl,
+      github_label: this.readString(data, 'github_label') || undefined,
+      extra_links: this.readExtraLinks(data),
       summary: this.readString(data, 'summary'),
       skills: this.readSkills(data),
       projects: this.readProjects(data),
@@ -189,8 +198,21 @@ export class PdfRendererService {
     };
   }
 
-  private resolveTemplate(requestedTemplate?: ResumeTemplateId): ResumeTemplateId {
-    return requestedTemplate || 'minimalist';
+  private resolveTemplate(
+    resume: ResumeEntity,
+    requestedTemplate?: ResumeTemplateId,
+  ): ResumeTemplateId {
+    if (requestedTemplate) {
+      return requestedTemplate;
+    }
+    const templateFromData = resume.data?.template_key as ResumeTemplateId | undefined;
+    if (
+      templateFromData &&
+      (SUPPORTED_RESUME_TEMPLATE_IDS as readonly string[]).includes(templateFromData)
+    ) {
+      return templateFromData;
+    }
+    return resolveResumeTemplateId(undefined, 'harvard');
   }
 
   private resolvePdfVersion(resume: ResumeEntity): string {
@@ -364,6 +386,28 @@ export class PdfRendererService {
         links: this.readLinks(objectEntry),
       };
     });
+  }
+
+  private readExtraLinks(data: Record<string, unknown>): ResumeExtraLink[] {
+    const rawLinks = data['extra_links'];
+    if (Array.isArray(rawLinks) && rawLinks.length > 0) {
+      return rawLinks
+        .filter((item) => typeof item === 'object' && item !== null && !Array.isArray(item))
+        .map((item) => {
+          const entry = item as Record<string, unknown>;
+          const url = typeof entry['url'] === 'string' ? entry['url'].trim() : '';
+          const label = typeof entry['label'] === 'string' ? entry['label'].trim() : '';
+          return { url, label };
+        })
+        .filter((item) => item.url.length > 0);
+    }
+    // Migração automática de website_url legado
+    const legacyUrl = this.readString(data, 'website_url') || this.readString(data, 'portfolio');
+    if (legacyUrl) {
+      const legacyLabel = this.readString(data, 'website_label') || '';
+      return [{ url: legacyUrl, label: legacyLabel }];
+    }
+    return [];
   }
 
   private readLinks(project: Record<string, unknown>): ResumeProjectLink[] {

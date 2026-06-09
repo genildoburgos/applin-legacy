@@ -17,6 +17,13 @@ export interface AtsProjectLink {
   url: string;
 }
 
+/** Link extra do cabeçalho (portfolio, Lattes, Behance, ORCiD, etc.). */
+export interface AtsExtraLink {
+  url: string;
+  /** Nome da plataforma ou texto livre exibido no currículo. Ex: "Lattes", "Portfolio". */
+  label: string;
+}
+
 export interface AtsProjectItem {
   title: string;
   stack: string[];
@@ -71,7 +78,13 @@ export interface AtsResumeData {
   location: string;
   linkedin_url: string;
   github_url: string;
-  website_url: string;
+  /**
+   * Links adicionais do cabeçalho: portfolio, Lattes, Behance, ORCiD, ResearchGate, etc.
+   * Use este campo para QUALQUER link que não seja LinkedIn nem GitHub.
+   */
+  extra_links: AtsExtraLink[];
+  /** @deprecated Migrado para extra_links[]. Mantido para compatibilidade. */
+  website_url?: string;
   summary: string;
   skills: AtsSkillGroup[];
   experience: AtsExperienceItem[];

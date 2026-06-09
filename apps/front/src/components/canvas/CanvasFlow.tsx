@@ -1,0 +1,1068 @@
+'use client';
+
+import { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
+import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, Target, TrendingUp, Lock, FileText } from 'lucide-react';
+import { api } from '@/lib/api';
+import { billingService } from '@/services/billing.service';
+import EditResumeModal from '@/components/curriculos/EditResumeModal';
+import { useBillingCatalog } from '@/hooks/useBillingCatalog';
+import { formatCurrency, MICRO_SAAS_PRICE } from '@/lib/billing';
+import type { ResumeAnalysis } from '@/types';
+import {
+  CANVAS_STATE_KEY,
+  PUBLIC_RECOVERY_EXPIRED_MESSAGE,
+  clearPersistedCanvasRecoveryState,
+  isExpiredPublicRecoveryError,
+  stripRecoveryParams,
+} from './canvasRecovery';
+
+interface PublicGenerateResponse {
+  resumeId: string;
+  previewData: Record<string, unknown>;
+  analysis?: ResumeAnalysis | null;
+  publicEditToken?: string | null;
+}
+
+interface ApiErrorShape {
+  response?: {
+    status?: number;
+    data?: {
+      message?: string;
+    };
+  };
+  message?: string;
+}
+
+const PENDING_ORDER_KEY = 'applin_pending_order_id';
+const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 horas
+
+interface CanvasPersistedState {
+  email: string;
+  resumeId: string;
+  publicEditToken: string;
+  previewData: Record<string, unknown>;
+  analysisData: import('@/types').ResumeAnalysis | null;
+  selectedTemplate: string;
+  targetLanguage: 'pt' | 'en' | 'es';
+  jobDescription?: string;
+  savedAt: number;
+}
+
+export default function CanvasFlow() {
+  const router = useRouter();
+  const toApiError = (error: unknown): ApiErrorShape =>
+    typeof error === 'object' && error !== null ? (error as ApiErrorShape) : {};
+  
+  // Form State
+  const [email, setEmail] = useState('');
+  const [jobDescription, setJobDescription] = useState('');
+  const [rawText, setRawText] = useState('');
+  const [file, setFile] = useState<File | null>(null);
+  const [fileName, setFileName] = useState<string | null>(null);
+  const [sourceMode, setSourceMode] = useState<'file' | 'rawText' | null>(null);
+  const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
+  const [selectedTemplate, setSelectedTemplate] = useState('harvard');
+
+  // Generation State
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [resumeId, setResumeId] = useState<string | null>(null);
+  const [previewData, setPreviewData] = useState<Record<string, unknown> | null>(null);
+  const [analysisData, setAnalysisData] = useState<ResumeAnalysis | null>(null);
+  const [publicEditToken, setPublicEditToken] = useState<string | null>(null);
+  const [isLoadingSession, setIsLoadingSession] = useState(false);
+
+  // Edit / Payment State
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isCheckoutProcessing, setIsCheckoutProcessing] = useState(false);
+  const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
+  const [pendingOrderId, setPendingOrderId] = useState<string | null>(null);
+  // Indica que o estado foi restaurado do cache (mostra aviso ao usuário)
+  const [restoredFromCache, setRestoredFromCache] = useState(false);
+  // Modal para ver a vaga usada na otimização
+  const [isJobDescriptionModalOpen, setIsJobDescriptionModalOpen] = useState(false);
+
+  // Tempo investido (em minutos) desde que o currículo foi gerado/restaurado
+  const [minutesInvested, setMinutesInvested] = useState(0);
+  const generatedAtRef = useRef<number | null>(null);
+
+  // Ref para o timeout de fallback do redirect do checkout.
+  // Permite cancelar um timer anterior se o usuário tentar pagar novamente
+  // antes do timeout expirar, evitando que um timer fantasma libere o botão
+  // no meio de um novo checkout.
+  const checkoutFallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const resultsTopRef = useRef<HTMLDivElement>(null);
+
+  const { config } = useBillingCatalog();
+  const microSaasPrice = config?.microSaasPrice ?? MICRO_SAAS_PRICE;
+
+  const clearExpiredRecoveryState = () => {
+    if (typeof window === 'undefined') return;
+
+    clearPersistedCanvasRecoveryState(window.localStorage);
+    setResumeId(null);
+    setPublicEditToken(null);
+    setPreviewData(null);
+    setAnalysisData(null);
+    setRestoredFromCache(false);
+  };
+
+  // Restaura currículo gerado do localStorage ao montar (persiste entre F5 e navegações)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    // Se houver parâmetros de recuperação na URL, não carrega do localStorage (prioriza a recuperação oficial)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('resumeId') && params.get('token')) {
+      return;
+    }
+
+    // Restaura orderId pendente
+    const savedOrderId = localStorage.getItem(PENDING_ORDER_KEY);
+    if (savedOrderId) setPendingOrderId(savedOrderId);
+
+    // Restaura estado do currículo gerado
+    try {
+      const raw = localStorage.getItem(CANVAS_STATE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as CanvasPersistedState;
+      // Verifica expiração de 24h
+      if (!parsed.savedAt || Date.now() - parsed.savedAt > CANVAS_STATE_TTL_MS) {
+        localStorage.removeItem(CANVAS_STATE_KEY);
+        return;
+      }
+      // Restaura todos os campos
+      if (parsed.email) setEmail(parsed.email);
+      if (parsed.resumeId) setResumeId(parsed.resumeId);
+      if (parsed.publicEditToken) setPublicEditToken(parsed.publicEditToken);
+      if (parsed.previewData) setPreviewData(parsed.previewData);
+      if (parsed.analysisData) setAnalysisData(parsed.analysisData);
+      if (parsed.selectedTemplate) setSelectedTemplate(parsed.selectedTemplate);
+      if (parsed.targetLanguage) setTargetLanguage(parsed.targetLanguage);
+      if (parsed.jobDescription) setJobDescription(parsed.jobDescription);
+      setRestoredFromCache(true);
+    } catch {
+      localStorage.removeItem(CANVAS_STATE_KEY);
+    }
+  }, []);
+
+  // Restaura sessão através do link de e-mail de recuperação (query params)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const params = new URLSearchParams(window.location.search);
+    const urlResumeId = params.get('resumeId');
+    const urlToken = params.get('token');
+
+    if (!urlResumeId || !urlToken) return;
+
+    const loadSession = async () => {
+      setIsLoadingSession(true);
+      setError(null);
+      try {
+        const { data } = await api.get<{
+          resumeId: string;
+          candidateId: string;
+          email: string;
+          previewData: Record<string, unknown>;
+          analysis: ResumeAnalysis | null;
+          jobDescription?: string;
+          targetLanguage?: 'pt' | 'en' | 'es';
+        }>(`/resumes/public/${urlResumeId}`, {
+          headers: {
+            'x-resume-edit-token': urlToken,
+          },
+        });
+
+        // Atualiza os estados locais
+        if (data.email) setEmail(data.email);
+        setResumeId(data.resumeId);
+        setPublicEditToken(urlToken);
+        setPreviewData(data.previewData);
+        setAnalysisData(data.analysis ?? null);
+        if (data.jobDescription) setJobDescription(data.jobDescription);
+        if (data.targetLanguage) setTargetLanguage(data.targetLanguage);
+        if (data.previewData?.template_key && typeof data.previewData.template_key === 'string') {
+          setSelectedTemplate(data.previewData.template_key);
+        }
+
+        // Persiste o estado restaurado no localStorage (24h)
+        try {
+          const stateToSave: CanvasPersistedState = {
+            email: data.email,
+            resumeId: data.resumeId,
+            publicEditToken: urlToken,
+            previewData: data.previewData,
+            analysisData: data.analysis ?? null,
+            selectedTemplate: (data.previewData?.template_key as string) || 'harvard',
+            targetLanguage: data.targetLanguage || 'pt',
+            jobDescription: data.jobDescription || '',
+            savedAt: Date.now(),
+          };
+          localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(stateToSave));
+        } catch (e) {
+          console.error('Failed to save restored state to localStorage', e);
+        }
+
+        setRestoredFromCache(true);
+
+        // Limpa apenas resumeId e token da URL
+        router.replace(stripRecoveryParams(window.location.search), { scroll: false });
+      } catch (err: unknown) {
+        console.error('Failed to load recovery session', err);
+        if (isExpiredPublicRecoveryError(err)) {
+          clearExpiredRecoveryState();
+          setError(PUBLIC_RECOVERY_EXPIRED_MESSAGE);
+          router.replace(stripRecoveryParams(window.location.search), { scroll: false });
+          return;
+        }
+        setError('Não foi possível carregar o currículo de recuperação. O link pode ser inválido ou expirado.');
+        // Limpa os parâmetros inválidos da URL para evitar loops
+        router.replace(stripRecoveryParams(window.location.search), { scroll: false });
+      } finally {
+        setIsLoadingSession(false);
+      }
+    };
+
+    loadSession();
+  }, [router]);
+
+  // Capture UTM parameters from URL search query on mount
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const utmSource = params.get('utm_source');
+      const utmMedium = params.get('utm_medium');
+      const utmCampaign = params.get('utm_campaign');
+
+      if (utmSource) {
+        sessionStorage.setItem('utm_source', utmSource);
+      }
+      if (utmMedium) {
+        sessionStorage.setItem('utm_medium', utmMedium);
+      }
+      if (utmCampaign) {
+        sessionStorage.setItem('utm_campaign', utmCampaign);
+      }
+    } catch (e) {
+      console.error('Failed to capture UTM params', e);
+    }
+  }, []);
+
+  // Iframe breakout and notification handler — redirects from MP callback
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const isIframe = window.self !== window.top;
+    if (isIframe) return; // Não faz nada em contexto de iframe
+
+    return () => {};
+  }, []);
+
+  // Limpa o timeout de fallback do checkout ao desmontar o componente
+  // para evitar setState em componente já desmontado.
+  useEffect(() => {
+    return () => {
+      if (checkoutFallbackRef.current !== null) {
+        clearTimeout(checkoutFallbackRef.current);
+      }
+    };
+  }, []);
+
+  // Payment result handler — redirect to /pedido page for clean status tracking
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get('payment_status');
+    const isIframe = window.self !== window.top;
+    
+    if (!isIframe && (status === 'success' || status === 'pending' || status === 'failure')) {
+      const savedOrderId = localStorage.getItem(PENDING_ORDER_KEY);
+
+      // Redireciona para a tela oficial de pedido com status
+      if (savedOrderId) {
+        const suffix = status === 'failure' ? '?status=failure' : '';
+        router.replace(`/pedido/${savedOrderId}${suffix}`);
+        return;
+      }
+
+      // Limpa query params do MP da barra de endereços (caso de fallback sem orderId)
+      const newParams = new URLSearchParams(window.location.search);
+      ['payment_status','payment_id','collection_id','collection_status','status',
+       'external_reference','payment_type','merchant_order_id','preference_id'].forEach(p => newParams.delete(p));
+      const queryStr = newParams.toString();
+      router.replace(`/canvas${queryStr ? `?${queryStr}` : ''}`, { scroll: false });
+
+      if (status === 'success') {
+        setIsSuccessModalOpen(true);
+      }
+    }
+  }, [router]);
+
+  // Timer: conta minutos investidos desde a geração/restauração do currículo
+  useEffect(() => {
+    if (!previewData) {
+      generatedAtRef.current = null;
+      setMinutesInvested(0);
+      return;
+    }
+
+    if (!generatedAtRef.current) {
+      generatedAtRef.current = Date.now();
+    }
+
+    const interval = setInterval(() => {
+      if (generatedAtRef.current) {
+        const mins = Math.floor((Date.now() - generatedAtRef.current) / 60000);
+        setMinutesInvested(mins);
+      }
+    }, 30000); // Atualiza a cada 30s
+
+    return () => clearInterval(interval);
+  }, [previewData]);
+
+  const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const canSubmit = emailValido && jobDescription.trim() && (file || rawText.trim());
+  const withTemplateKey = (data: Record<string, unknown>) => ({
+    ...data,
+    template_key:
+      typeof data.template_key === 'string' && data.template_key.trim().length > 0
+        ? data.template_key
+        : selectedTemplate,
+  });
+
+  const handleGenerate = async () => {
+    if (!canSubmit) {
+      setError('Preencha o e-mail, envie seu currículo e informe a vaga.');
+      return;
+    }
+
+    setIsGenerating(true);
+    setError(null);
+
+    try {
+      const formData = new FormData();
+      if (file) formData.append('file', file);
+      if (rawText.trim()) formData.append('rawText', rawText);
+      formData.append('email', email);
+      formData.append('jobDescription', jobDescription);
+      formData.append('targetLanguage', targetLanguage);
+      formData.append('selectedTemplate', selectedTemplate);
+      formData.append('consentGiven', 'true');
+
+      // Chamada para o novo endpoint público
+      const { data } = await api.post<PublicGenerateResponse>('/resumes/public/generate', formData);
+      
+      setResumeId(data.resumeId);
+      setPreviewData(data.previewData);
+      setAnalysisData(data.analysis ?? null);
+      setPublicEditToken(data.publicEditToken ?? null);
+
+      setTimeout(() => {
+        resultsTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+
+      // Persiste o estado gerado no localStorage (24h)
+      // Impede que o usuário perca o currículo ao trocar de página, dar F5 ou ir ao MP
+      try {
+        const stateToSave: CanvasPersistedState = {
+          email,
+          resumeId: data.resumeId,
+          publicEditToken: data.publicEditToken ?? '',
+          previewData: data.previewData,
+          analysisData: data.analysis ?? null,
+          selectedTemplate,
+          targetLanguage,
+          jobDescription,
+          savedAt: Date.now(),
+        };
+        localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(stateToSave));
+      } catch {
+        // localStorage cheio ou indisponível: ignora silenciosamente
+      }
+      
+    } catch (err: unknown) {
+      const apiError = toApiError(err);
+      const originalMessage = apiError.response?.data?.message || apiError.message || '';
+      let friendlyMessage = 'Falha ao gerar currículo otimizado. Tente novamente.';
+      
+      if (
+        apiError.response?.status === 429 ||
+        originalMessage.includes('ThrottlerException') ||
+        originalMessage.toLowerCase().includes('too many requests')
+      ) {
+        friendlyMessage = 'Você atingiu o limite de gerações gratuitas por hora. Por favor, aguarde alguns minutos antes de tentar novamente.';
+      } else if (originalMessage) {
+        friendlyMessage = originalMessage;
+      }
+      setError(friendlyMessage);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleFileChange = (newFile: File | null) => {
+    setFile(newFile);
+    setFileName(newFile?.name || null);
+    if (newFile) setSourceMode('file');
+  };
+
+  const handleStartCheckout = async () => {
+    if (!email || !resumeId || !publicEditToken) return;
+    setIsCheckoutProcessing(true);
+
+    const utmSource = (typeof window !== 'undefined' ? sessionStorage.getItem('utm_source') : null) || undefined;
+    const utmMedium = (typeof window !== 'undefined' ? sessionStorage.getItem('utm_medium') : null) || undefined;
+    const utmCampaign = (typeof window !== 'undefined' ? sessionStorage.getItem('utm_campaign') : null) || undefined;
+
+    try {
+      const data = await billingService.createPublicCheckout(
+        email,
+        resumeId,
+        publicEditToken,
+        '/canvas',
+        utmSource,
+        utmMedium,
+        utmCampaign,
+      );
+
+      if (data.orderId) {
+        // Persiste o orderId no localStorage ANTES do redirect (para o banner de recuperação)
+        localStorage.setItem(PENDING_ORDER_KEY, data.orderId);
+        // Não chamamos setPendingOrderId(data.orderId) aqui para evitar que a mensagem
+        // "pedido em andamento" apareça enquanto o Mercado Pago carrega, evitando confusão.
+      }
+
+      // Redireciona diretamente para o Mercado Pago sem tela intermediária.
+      // window.location.href não lança exceção em falhas de navegação (bloqueio do browser,
+      // URL inválida, etc.), por isso usamos um setTimeout como fallback de segurança:
+      // se a navegação não ocorrer em 8s, liberamos o estado para o usuário tentar novamente.
+      // Cancelamos qualquer timer anterior antes de criar um novo para evitar
+      // que uma tentativa prévia dispare no meio do checkout atual.
+      if (checkoutFallbackRef.current !== null) {
+        clearTimeout(checkoutFallbackRef.current);
+      }
+      window.location.href = data.initPoint;
+      checkoutFallbackRef.current = setTimeout(() => {
+        checkoutFallbackRef.current = null;
+        setIsCheckoutProcessing(false);
+      }, 8000);
+    } catch (err: unknown) {
+      const apiError = toApiError(err);
+      if (isExpiredPublicRecoveryError(err)) {
+        clearExpiredRecoveryState();
+        setError(PUBLIC_RECOVERY_EXPIRED_MESSAGE);
+      } else {
+        alert(apiError.response?.data?.message || 'Erro ao abrir pagamento.');
+      }
+      setIsCheckoutProcessing(false);
+    }
+  };
+
+
+  const handleDismissPendingOrder = () => {
+    localStorage.removeItem(PENDING_ORDER_KEY);
+    setPendingOrderId(null);
+  };
+
+  // Descarta o currículo gerado e volta para o formulário inicial
+  const handleStartOver = () => {
+    localStorage.removeItem(CANVAS_STATE_KEY);
+    localStorage.removeItem(PENDING_ORDER_KEY);
+    setResumeId(null);
+    setPreviewData(null);
+    setAnalysisData(null);
+    setPublicEditToken(null);
+    setRestoredFromCache(false);
+    setPendingOrderId(null);
+    setEmail('');
+  };
+
+  const renderCTAs = () => (
+    <div className="space-y-3 pt-1">
+      {/* Prova social */}
+      <div className="flex items-center justify-center text-[11px] font-medium text-muted-foreground/80">
+        <span>1.247 currículos otimizados esta semana</span>
+      </div>
+
+      {/* Indicador de tempo investido */}
+      {minutesInvested >= 2 && (
+        <p className="text-center text-[11px] text-muted-foreground/80">
+          Você já investiu ~{minutesInvested} min refinando este currículo
+        </p>
+      )}
+
+      {/* Urgência — movido para próximo ao CTA onde a decisão acontece */}
+      <p className="text-center text-[11px] text-amber-600 dark:text-amber-400 font-medium">
+        A vaga pode fechar a qualquer momento. Destrave seu PDF otimizado antes do seu concorrente.
+      </p>
+
+      <Button
+        variant="brand"
+        size="lg"
+        className="w-full h-13 text-sm font-bold shadow-lg shadow-brand/20"
+        onClick={handleStartCheckout}
+        disabled={isCheckoutProcessing}
+      >
+        {isCheckoutProcessing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileText size={16} className="mr-2" />}
+        {isCheckoutProcessing ? 'Preparando pagamento...' : `Baixar PDF, DOCX e Relatório — ${formatCurrency(microSaasPrice)}`}
+      </Button>
+
+      {/* Garantia + Escassez condensados em uma linha */}
+      <p className="text-center text-[11px] text-muted-foreground">
+        <span className="font-medium text-foreground/80">Garantia de 7 dias</span>
+        <span className="mx-1.5 opacity-50">·</span>
+        <span className="text-muted-foreground/70">Preço promocional</span>
+      </p>
+
+      {/* Ações secundárias — hierarquia reduzida */}
+      <div className="flex items-center gap-3 pt-1">
+        <Button
+          variant="outline"
+          className="flex-1 h-9 text-xs"
+          onClick={() => setIsEditModalOpen(true)}
+        >
+          Ajustar currículo
+        </Button>
+        <button
+          type="button"
+          onClick={() => setIsJobDescriptionModalOpen(true)}
+          className="text-[11px] text-muted-foreground hover:text-foreground transition-colors shrink-0 underline underline-offset-2"
+        >
+          Ver vaga
+        </button>
+      </div>
+
+      {/* Descartar — com confirmação para evitar clique acidental */}
+      <button
+        type="button"
+        onClick={() => {
+          if (window.confirm('Tem certeza? Isso descartará o currículo gerado e você precisará gerar um novo.')) {
+            handleStartOver();
+          }
+        }}
+        className="w-full text-[10px] text-muted-foreground/50 hover:text-muted-foreground transition-colors py-1"
+      >
+        Descartar e começar do zero
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col lg:grid lg:grid-cols-2 gap-8" ref={resultsTopRef}>
+      {/* Left Column: Form or ATS Score */}
+      <div className="flex flex-col gap-6 order-1 lg:order-none">
+        {!previewData ? (
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
+            <div className="mb-6 space-y-2 rounded-2xl border border-border bg-surface/40 p-6 shadow-sm backdrop-blur-sm">
+              <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                <Mail size={14} />
+                Seu e-mail (para receber o currículo final)
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="seu@email.com"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setError(null);
+                }}
+                className={`h-12 border-border/60 bg-white/[0.03] ${!emailValido && email.length > 0 ? 'border-red-500/50' : ''}`}
+              />
+              <div className="pt-2 text-center">
+                <p className="text-[11px] text-muted-foreground/70">
+                  Ao usar o Applin, você concorda com a nossa{' '}
+                  <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
+                    política de privacidade
+                  </a>.
+                </p>
+              </div>
+            </div>
+
+            <GuidedHeroForm
+              jobDescription={jobDescription}
+              rawText={rawText}
+              sourceMode={sourceMode}
+              fileName={fileName}
+              targetLanguage={targetLanguage}
+              selectedTemplate={selectedTemplate}
+              isSubmitting={isGenerating}
+              onJobDescriptionChange={setJobDescription}
+              onRawTextChange={setRawText}
+              onTargetLanguageChange={setTargetLanguage}
+              onTemplateChange={setSelectedTemplate}
+              onSourceModeChange={setSourceMode}
+              onFileChange={handleFileChange}
+              onSubmit={handleGenerate}
+              submitDisabled={!canSubmit}
+              isFlat
+            />
+
+            {error && (
+              <div className="mt-4 flex items-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-4">
+                <AlertCircle className="h-5 w-5 text-destructive shrink-0" />
+                <p className="text-sm font-medium text-destructive">{error}</p>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="animate-in fade-in zoom-in-95 duration-500 w-full space-y-6">
+            {/* Badge de estado restaurado do cache */}
+            {restoredFromCache && (
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-green-500/20 bg-green-500/5 px-4 py-2.5">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 size={14} className="text-green-500 shrink-0" />
+                  <span className="text-xs text-green-700 dark:text-green-400">
+                    Currículo recuperado · <span className="font-medium">Seus dados foram salvos automaticamente</span>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleStartOver}
+                  className="text-xs text-muted-foreground hover:text-foreground transition-colors shrink-0 underline underline-offset-2"
+                >
+                  Gerar novo
+                </button>
+              </div>
+            )}
+
+            {analysisData ? (
+              <div className="space-y-3">
+                {/* Bloco 1: Compatibilidade com a vaga */}
+                <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Target size={16} className="text-brand" />
+                    <h3 className="text-base font-medium tracking-tight text-foreground">Compatibilidade com a vaga</h3>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-2xl font-bold text-foreground">{analysisData.alignmentScore}%</span>
+                      <span className="text-xs font-medium text-muted-foreground">
+                        {analysisData.alignmentScore >= 75
+                          ? 'Alta compatibilidade'
+                          : analysisData.alignmentScore >= 50
+                            ? 'Boa aderência'
+                            : 'Aderência moderada'}
+                      </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-muted/50 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-brand transition-[width] duration-500"
+                        style={{ width: `${analysisData.alignmentScore}%` }}
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      Score calculado pela IA comparando seu currículo com os requisitos da vaga.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Bloco 2: O que foi melhorado */}
+                <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
+                  <div className="flex items-center gap-2 mb-3">
+                    <TrendingUp size={16} className="text-brand" />
+                    <h3 className="text-base font-medium tracking-tight text-foreground">O que foi melhorado</h3>
+                  </div>
+                  <div className="space-y-2">
+                    {analysisData.improvements.map((item, idx) => (
+                      <div key={idx}>
+                        {idx === 0 ? (
+                          /* Primeiro item: visível com conteúdo real */
+                          <div className="flex items-start gap-3">
+                            <CheckCircle2 size={16} className="text-green-500 shrink-0 mt-0.5" />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2">
+                                <p className="text-sm font-semibold text-foreground">{item.title}</p>
+                                <span className="rounded-full bg-green-100 dark:bg-green-900/30 px-2 py-0.5 text-[9px] font-bold uppercase text-green-700 dark:text-green-400 shrink-0">
+                                  Visível
+                                </span>
+                              </div>
+                              <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">{item.description}</p>
+                            </div>
+                          </div>
+                        ) : (
+                          /* Demais itens: bloqueados com blur + badge Pro */
+                          <>
+                            <div className="border-t border-border/50 my-2" />
+                            <div className="flex items-start gap-3">
+                              <Lock size={14} className="text-muted-foreground/50 shrink-0 mt-0.5" />
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center justify-between gap-2">
+                                  <p className="text-sm font-medium text-muted-foreground">{item.title}</p>
+                                  <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0">
+                                    <Lock size={10} /> Pro
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-muted-foreground/60">Desbloqueie para ver os detalhes</p>
+                              </div>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Bloco 3: Palavras-chave incorporadas */}
+                {(() => {
+                  const skills = Array.isArray((previewData as Record<string, unknown>)?.skills)
+                    ? ((previewData as Record<string, unknown>).skills as { group: string; items: string[] }[])
+                    : [];
+                  const allKeywords = skills.flatMap((g) => g.items ?? []);
+                  const visibleKeywords = allKeywords.slice(0, 3);
+                  const remainingCount = Math.max(0, allKeywords.length - 3);
+
+                  if (visibleKeywords.length === 0) return null;
+
+                  return (
+                    <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
+                      <div className="flex items-center gap-2 mb-3">
+                        <Sparkles size={16} className="text-brand" />
+                        <h3 className="text-base font-medium tracking-tight text-foreground">Palavras-chave incorporadas</h3>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {visibleKeywords.map((kw, idx) => (
+                          <span
+                            key={idx}
+                            className="inline-flex items-center rounded-lg border border-border bg-muted/50 px-3 py-1 text-xs font-semibold text-foreground"
+                          >
+                            {kw}
+                          </span>
+                        ))}
+                        {remainingCount > 0 && (
+                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface-hover/50 px-3 py-1 text-[11px] font-medium text-muted-foreground/70 border border-transparent">
+                            <Lock size={10} />
+                            +{remainingCount} bloqueadas
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-2 text-[11px] text-muted-foreground">
+                        {allKeywords.length} palavras-chave no relatório completo
+                      </p>
+                    </div>
+                  );
+                })()}
+
+                {/* Bloco 4: Relatório completo bloqueado */}
+                <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Lock size={16} className="text-muted-foreground" />
+                    <h3 className="text-base font-medium tracking-tight text-foreground">Relatório completo</h3>
+                  </div>
+                  {/* Mostra 1 ponto forte visível como teaser */}
+                  {analysisData.strengths.length > 0 && (
+                    <div className="mb-3 flex items-start gap-3 rounded-xl border border-green-500/15 bg-green-500/5 px-4 py-2">
+                      <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-medium text-foreground leading-relaxed">{analysisData.strengths[0]}</p>
+                      </div>
+                      <span className="rounded-full bg-green-100 dark:bg-green-900/30 px-2 py-0.5 text-[9px] font-bold uppercase text-green-700 dark:text-green-400 shrink-0">
+                        Visível
+                      </span>
+                    </div>
+                  )}
+                  {/* Itens bloqueados — copy dinâmico com urgência + badge Pro */}
+                  {(() => {
+                    const skills = Array.isArray((previewData as Record<string, unknown>)?.skills)
+                      ? ((previewData as Record<string, unknown>).skills as { items: string[] }[]).flatMap(g => g.items ?? [])
+                      : [];
+                    const hiddenKeywords = Math.max(0, skills.length - 3);
+
+                    const lockedItems = [
+                      {
+                        title: analysisData.strengths.length > 1
+                          ? `${analysisData.strengths.length - 1} ponto${analysisData.strengths.length - 1 > 1 ? 's' : ''} forte${analysisData.strengths.length - 1 > 1 ? 's' : ''} que diferenciam seu perfil`
+                          : 'Pontos fortes detalhados do seu perfil',
+                        subtitle: 'Desbloqueie para ver os detalhes',
+                      },
+                      {
+                        title: analysisData.attentionPoints.length > 0
+                          ? `${analysisData.attentionPoints.length} falha${analysisData.attentionPoints.length > 1 ? 's' : ''} crítica${analysisData.attentionPoints.length > 1 ? 's' : ''} que ${analysisData.attentionPoints.length > 1 ? 'podem reprovar' : 'pode reprovar'} seu currículo`
+                          : 'Lacunas identificadas em relação à vaga',
+                        subtitle: 'Desbloqueie para ver os detalhes',
+                      },
+                      {
+                        title: analysisData.recommendations.length > 0
+                          ? `${analysisData.recommendations.length} recomendaç${analysisData.recommendations.length > 1 ? 'ões personalizadas' : 'ão personalizada'} para esta vaga`
+                          : 'Recomendações de melhoria para a vaga',
+                        subtitle: 'Desbloqueie para ver os detalhes',
+                      },
+                      ...(hiddenKeywords > 0
+                        ? [{
+                            title: `${hiddenKeywords} termo${hiddenKeywords > 1 ? 's' : ''} obrigatório${hiddenKeywords > 1 ? 's' : ''} que a vaga exige`,
+                            subtitle: 'Desbloqueie para ver os detalhes',
+                          }]
+                        : []),
+                    ];
+
+                    return (
+                      <div className="space-y-0 divide-y divide-border/50">
+                        {lockedItems.map((item, idx) => (
+                          <div key={idx} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
+                            <Lock size={12} className="text-muted-foreground/40 shrink-0" />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs font-medium text-muted-foreground">{item.title}</p>
+                              <p className="text-[10px] text-muted-foreground/50">{item.subtitle}</p>
+                            </div>
+                            <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0">
+                              <Lock size={10} /> Pro
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
+                </div>
+
+                {/* CTA Desktop */}
+                <div className="hidden lg:block">
+                  {renderCTAs()}
+                </div>
+              </div>
+            ) : (
+              <div className="flex h-64 items-center justify-center">
+                <p className="text-muted-foreground">Processando análise...</p>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Right Column: Preview */}
+      <div className="order-2 w-full lg:order-none lg:sticky lg:top-24 z-10">
+        {!previewData && !isGenerating ? (
+          <div className="hidden lg:flex aspect-[1/1.414] w-full flex-col items-center justify-center rounded-lg border-2 border-dashed border-border/50 bg-muted/10 p-8 text-center text-muted-foreground">
+            <Sparkles size={48} className="mb-4 opacity-20" />
+            <p className="font-medium">Pré-visualização do currículo</p>
+            <p className="mt-2 text-sm opacity-70">
+              Preencha os campos ao lado para gerar sua versão otimizada para a vaga.
+            </p>
+          </div>
+        ) : isGenerating ? (
+          <div className="flex aspect-[1/1.414] w-full flex-col items-center justify-center rounded-lg border border-border bg-surface/50 p-8 text-center">
+            <Loader2 className="mb-4 h-12 w-12 animate-spin text-brand" />
+            <h3 className="text-lg font-bold text-foreground">Otimizando currículo</h3>
+            <p className="mt-2 text-sm text-muted-foreground max-w-xs">
+              A IA está analisando sua vaga e reescrevendo suas experiências para o melhor alinhamento ATS.
+            </p>
+          </div>
+        ) : (
+          <ResumePreviewCanvas
+            resumeId={resumeId}
+            resumeData={previewData}
+            selectedTemplate={selectedTemplate}
+            jobDescription={jobDescription}
+            isPublic
+            publicEditToken={publicEditToken}
+            onTemplateChange={async (template) => {
+              setSelectedTemplate(template);
+              try {
+                const saved = localStorage.getItem(CANVAS_STATE_KEY);
+                if (saved) {
+                  const parsed = JSON.parse(saved);
+                  parsed.selectedTemplate = template;
+                  if (previewData) {
+                    parsed.previewData = { ...previewData, template_key: template };
+                  }
+                  localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
+                }
+              } catch (e) {
+                console.error(e);
+              }
+
+              if (previewData) {
+                const updatedData = { ...previewData, template_key: template };
+                setPreviewData(updatedData);
+
+                if (resumeId && publicEditToken) {
+                  try {
+                    await api.patch(
+                      `/resumes/public/${resumeId}`,
+                      { data: updatedData },
+                      { headers: { 'x-resume-edit-token': publicEditToken } },
+                    );
+                  } catch (err: unknown) {
+                    console.error('Failed to save selected template publicly:', err);
+                  }
+                }
+              }
+            }}
+            onSaveEdit={async (updatedData) => {
+              const normalizedData = withTemplateKey(updatedData);
+              setPreviewData(normalizedData);
+              if (resumeId && publicEditToken) {
+                try {
+                  await api.patch(
+                    `/resumes/public/${resumeId}`,
+                    { data: normalizedData },
+                    { headers: { 'x-resume-edit-token': publicEditToken } },
+                  );
+                  const saved = localStorage.getItem(CANVAS_STATE_KEY);
+                  if (saved) {
+                    const parsed = JSON.parse(saved);
+                    parsed.previewData = normalizedData;
+                    localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
+                  }
+                } catch (err: unknown) {
+                  console.error('Failed to save edited resume publicly:', err);
+                  alert('Erro ao salvar as alterações no servidor. Suas alterações foram aplicadas apenas localmente.');
+                }
+              }
+            }}
+          />
+        )}
+      </div>
+
+      {/* CTA Mobile */}
+      {previewData && (
+        <div className="order-3 lg:hidden mt-4 pt-4 border-t border-border">
+          {renderCTAs()}
+        </div>
+      )}
+
+      {isEditModalOpen && previewData && (
+        <EditResumeModal
+          isOpen={isEditModalOpen}
+          onClose={() => setIsEditModalOpen(false)}
+          initialData={previewData}
+          onSave={async (updatedData) => {
+            const normalizedData = withTemplateKey(updatedData);
+            setPreviewData(normalizedData);
+            if (resumeId && publicEditToken) {
+              try {
+                await api.patch(
+                  `/resumes/public/${resumeId}`,
+                  { data: normalizedData },
+                  { headers: { 'x-resume-edit-token': publicEditToken } },
+                );
+                const saved = localStorage.getItem(CANVAS_STATE_KEY);
+                if (saved) {
+                  const parsed = JSON.parse(saved);
+                  parsed.previewData = normalizedData;
+                  localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
+                }
+              } catch (err: unknown) {
+                console.error('Failed to save edited resume publicly:', err);
+                alert('Erro ao salvar as alterações no servidor. Suas alterações foram aplicadas apenas localmente.');
+              }
+            }
+          }}
+          title="Revisar Currículo"
+          saveLabel="Aplicar Alterações"
+        />
+      )}
+
+      {/* Modal: Ver vaga usada */}
+      {isJobDescriptionModalOpen && jobDescription && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
+          <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-lg w-full shadow-sm animate-in zoom-in-95 max-h-[80vh] flex flex-col">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-bold text-foreground">Vaga usada na otimização</h2>
+              <button
+                type="button"
+                onClick={() => setIsJobDescriptionModalOpen(false)}
+                className="rounded-lg p-1.5 hover:bg-surface-hover transition-colors"
+                aria-label="Fechar"
+              >
+                <X size={18} className="text-muted-foreground" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto rounded-xl border border-border bg-surface p-4">
+              <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">{jobDescription}</p>
+            </div>
+            <div className="mt-4">
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={() => setIsJobDescriptionModalOpen(false)}
+              >
+                Fechar
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Banner de pedido pendente — aparece se o usuário retornar ao canvas sem ter visitado /pedido */}
+      {pendingOrderId && (
+        <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 w-[calc(100%-2rem)] max-w-lg">
+          <div className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 backdrop-blur-md px-4 py-3 shadow-xl">
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">
+                Você tem um pedido em andamento
+              </p>
+              <p className="text-xs text-amber-600/80 dark:text-amber-400/80 mt-0.5">
+                Clique para ver o status e baixar seus arquivos.
+              </p>
+            </div>
+            <a
+              href={`/pedido/${pendingOrderId}`}
+              className="flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3 py-2 text-xs font-bold text-white transition-colors shrink-0"
+            >
+              Ver pedido
+              <ExternalLink size={12} />
+            </a>
+            <button
+              type="button"
+              onClick={handleDismissPendingOrder}
+              className="rounded-lg p-1 text-amber-600/60 hover:text-amber-700 transition-colors shrink-0"
+              aria-label="Dispensar"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Success Modal (fallback — normally user lands on /pedido) */}
+      {isSuccessModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
+          <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-md w-full shadow-2xl animate-in zoom-in-95 text-center">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10 mb-6">
+              <CheckCircle2 className="h-8 w-8 text-emerald-500" />
+            </div>
+            <h2 className="text-2xl font-bold mb-2">Pagamento confirmado!</h2>
+            <p className="text-sm text-muted-foreground mb-6">
+              Seu currículo otimizado em PDF, a versão em Word e o relatório ATS completo foram enviados para:
+            </p>
+            <div className="bg-muted/30 border border-border/50 rounded-xl p-3 mb-6 font-medium text-foreground">
+              {email}
+            </div>
+            <p className="text-xs text-muted-foreground mb-6">
+              Verifique sua caixa de entrada (e spam) nos próximos minutos.
+            </p>
+            <Button
+              variant="brand"
+              className="w-full h-12 font-bold text-sm"
+              onClick={() => setIsSuccessModalOpen(false)}
+            >
+              Entendi
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Loading Session Overlay */}
+      {isLoadingSession && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background/90 backdrop-blur-sm p-4">
+          <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-md w-full shadow-2xl animate-in zoom-in-95 text-center flex flex-col items-center">
+            <Loader2 className="h-12 w-12 text-brand animate-spin mb-6" />
+            <h2 className="text-xl font-bold mb-2">Recuperando sua Sessão...</h2>
+            <p className="text-sm text-muted-foreground mb-4">
+              Aguarde enquanto carregamos os dados do seu currículo otimizado com segurança.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

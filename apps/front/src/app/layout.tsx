@@ -4,6 +4,7 @@ import Script from "next/script";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ToastContainer } from "@/components/shared/ToastContainer";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import { FloatingFeedbackButton } from "@/components/shared/FloatingFeedbackButton";
 import { DEFAULT_THEME, THEME_EXPLICIT_STORAGE_KEY, THEME_PRESET, THEME_STORAGE_KEY } from "@/lib/theme";
 import "./globals.css";
@@ -57,6 +58,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+
   return (
     <html
       lang="pt-BR"
@@ -70,12 +73,30 @@ export default function RootLayout({
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{ __html: themeInitializationScript }}
         />
+        {gaId && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${gaId}');
+              `}
+            </Script>
+          </>
+        )}
         <ThemeProvider>
-          <TooltipProvider>
-            {children}
-            <FloatingFeedbackButton />
-            <ToastContainer />
-          </TooltipProvider>
+          <PostHogProvider>
+            <TooltipProvider>
+              {children}
+              <FloatingFeedbackButton />
+              <ToastContainer />
+            </TooltipProvider>
+          </PostHogProvider>
         </ThemeProvider>
       </body>
     </html>

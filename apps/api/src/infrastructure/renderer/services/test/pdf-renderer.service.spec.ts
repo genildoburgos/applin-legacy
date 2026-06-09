@@ -1,10 +1,5 @@
-import {
-  ForbiddenException,
-  NotFoundException,
-} from '@nestjs/common';
-import { Test, TestingModule } from '@nestjs/testing';
+﻿import { Test, TestingModule } from '@nestjs/testing';
 import { S3Service } from '../../../aws/s3/s3.service';
-import { CandidateProfilesService } from '../../../../core/candidate-profiles/candidate-profiles.service';
 import { ResumesService } from '../../../../core/resumes/resumes.service';
 import { GotenbergPdfService } from '../gotenberg-pdf.service';
 import { TemplateRendererService } from '../template-renderer.service';
@@ -17,9 +12,6 @@ describe('PdfRendererService', () => {
     findOne: jest.fn(),
     attachGeneratedPdf: jest.fn(),
     markPdfGenerationFailed: jest.fn(),
-  };
-  const candidateProfilesService = {
-    getById: jest.fn(),
   };
   const rendererService = {
     render: jest.fn(),
@@ -39,7 +31,6 @@ describe('PdfRendererService', () => {
       providers: [
         PdfRendererService,
         { provide: ResumesService, useValue: resumesService },
-        { provide: CandidateProfilesService, useValue: candidateProfilesService },
         { provide: TemplateRendererService, useValue: rendererService },
         { provide: GotenbergPdfService, useValue: gotenbergPdfService },
         { provide: S3Service, useValue: s3Service },
@@ -49,7 +40,7 @@ describe('PdfRendererService', () => {
     service = module.get<PdfRendererService>(PdfRendererService);
   });
 
-  it('generates and returns render status metadata (without download URL)', async () => {
+  it('generates and returns render status metadata', async () => {
     resumesService.findOne.mockResolvedValue({
       id: 'resume-1',
       candidateId: 'candidate-1',
@@ -72,10 +63,6 @@ describe('PdfRendererService', () => {
         education: [],
         languages: [],
       },
-    });
-    candidateProfilesService.getById.mockResolvedValue({
-      id: 'candidate-1',
-      userId: 'user-1',
     });
     rendererService.render.mockReturnValue('<html>resume</html>');
     gotenbergPdfService.generatePdfFromHtml.mockResolvedValue(Buffer.from('pdf'));
@@ -112,50 +99,13 @@ describe('PdfRendererService', () => {
     });
   });
 
-  it('throws NotFoundException when candidate profile does not exist', async () => {
-    resumesService.findOne.mockResolvedValue({
-      id: 'resume-1',
-      candidateId: 'candidate-1',
-      plan: 'PREMIUM',
-      contentVersion: 1,
-      data: {},
-    });
-    candidateProfilesService.getById.mockResolvedValue(null);
-
-    await expect(service.generateFromResume('resume-1', 'user-1')).rejects.toThrow(
-      new NotFoundException('Perfil de candidato não encontrado.'),
-    );
-  });
-
-  it('throws ForbiddenException when user does not own candidate profile', async () => {
-    resumesService.findOne.mockResolvedValue({
-      id: 'resume-1',
-      candidateId: 'candidate-1',
-      plan: 'PREMIUM',
-      contentVersion: 1,
-      data: {},
-    });
-    candidateProfilesService.getById.mockResolvedValue({
-      id: 'candidate-1',
-      userId: 'other-user',
-    });
-
-    await expect(service.generateFromResume('resume-1', 'user-1')).rejects.toThrow(
-      new ForbiddenException('Você não tem permissão para gerar o PDF deste currículo.'),
-    );
-  });
-
-  it('uses minimalist by default when template is omitted', async () => {
+  it('uses harvard by default when template is omitted', async () => {
     resumesService.findOne.mockResolvedValue({
       id: 'resume-1',
       candidateId: 'candidate-1',
       plan: 'FREE',
       contentVersion: 1,
       data: {},
-    });
-    candidateProfilesService.getById.mockResolvedValue({
-      id: 'candidate-1',
-      userId: 'user-1',
     });
     rendererService.render.mockReturnValue('<html>resume</html>');
     gotenbergPdfService.generatePdfFromHtml.mockResolvedValue(Buffer.from('pdf'));
@@ -167,13 +117,10 @@ describe('PdfRendererService', () => {
 
     await service.generateFromResume('resume-1', 'user-1');
 
-    expect(rendererService.render).toHaveBeenCalledWith(
-      expect.any(Object),
-      'minimalist',
-    );
+    expect(rendererService.render).toHaveBeenCalledWith(expect.any(Object), 'harvard');
   });
 
-  it('reuses existing ready PDF when template and version match (lazy)', async () => {
+  it('reuses existing ready PDF when template and version match', async () => {
     resumesService.findOne.mockResolvedValue({
       id: 'resume-1',
       candidateId: 'candidate-1',
@@ -184,10 +131,6 @@ describe('PdfRendererService', () => {
       pdfVersion: '3',
       pdfKey: 'resumes/generated/candidate-1/resume-1/harvard/v3.pdf',
       data: { name: 'John' },
-    });
-    candidateProfilesService.getById.mockResolvedValue({
-      id: 'candidate-1',
-      userId: 'user-1',
     });
 
     const result = await service.generateFromResume('resume-1', 'user-1', 'harvard');

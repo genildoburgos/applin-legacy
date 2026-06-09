@@ -3,6 +3,7 @@
 import * as Accordion from "@radix-ui/react-accordion";
 import { MinusCircle, PlusCircle } from "lucide-react";
 import { useState } from "react";
+import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
 
 interface FAQItem {
   question: string;
@@ -11,59 +12,39 @@ interface FAQItem {
 
 const pricingFaqQuestions: FAQItem[] = [
   {
-    question: "Os créditos expiram?",
+    question: "Como funciona a validade dos arquivos?",
     answer:
-      "Sim. Todos os pacotes têm validade de 30 dias a partir da data da compra. Isso garante que você use os créditos enquanto está ativamente aplicando para vagas.",
+      "Os links para download do PDF e DOCX enviados para seu e-mail ficam ativos por 7 dias. Recomendamos baixar e salvar os arquivos em seu computador ou celular assim que recebê-los.",
   },
   {
-    question: "Preciso criar conta para comprar?",
+    question: "Preciso criar uma conta ou login?",
     answer:
-      "Sim. Você precisa de uma conta para que os créditos fiquem vinculados ao seu perfil e para acessar os currículos gerados a qualquer momento.",
+      "Não! O Applin opera em modelo transacional puro. Você pode fazer a otimização e ver o preview sem precisar criar conta ou memorizar senhas. Suas gerações ficam seguras e associadas apenas ao e-mail informado por você.",
   },
   {
-    question: "Qual a diferença entre os pacotes?",
+    question: "Como funciona a cobrança?",
     answer:
-      "A diferença é a quantidade de créditos e o custo por currículo. Pacotes maiores oferecem um preço unitário menor, ideal para quem está aplicando para várias vagas ao mesmo tempo.",
-  },
-  {
-    question: "Posso comprar mais de um pacote?",
-    answer:
-      "Sim. Os créditos são cumulativos. Se você comprar um pacote de 3 e depois um de 5, terá 8 créditos disponíveis. A validade segue a data de cada compra individualmente.",
-  },
-  {
-    question: "O que acontece depois que eu compro?",
-    answer:
-      "Os créditos são liberados imediatamente após a confirmação do pagamento. Você pode começar a gerar currículos adaptados na hora, colando a descrição da vaga desejada.",
-  },
-  {
-    question: "Existe assinatura ou cobrança recorrente?",
-    answer:
-      "Não. Todos os pacotes são compras únicas. Você paga uma vez e usa os créditos. Sem surpresas na fatura, sem renovação automática.",
+      "Não há assinaturas mensais ou cobranças escondidas. Você faz a otimização de forma totalmente gratuita e visualiza o resultado. Cobramos uma taxa única de " + MICRO_SAAS_PRICE_LABEL + " apenas se decidir baixar os arquivos completos.",
   },
   {
     question: "Posso editar o currículo antes de baixar?",
     answer:
-      "Sim. Após a geração, você pode revisar, editar textos e ajustar detalhes antes de exportar o PDF final. O crédito é consumido na geração, não no download.",
+      "Sim. Você vê o preview em tempo real no nosso editor interativo, onde pode fazer ajustes manuais e corrigir informações antes de efetuar o pagamento do download.",
   },
   {
     question: "Quais formas de pagamento são aceitas?",
     answer:
-      "Aceitamos cartão de crédito, débito, Pix e boleto via Mercado Pago. O processamento é seguro e os créditos são liberados assim que o pagamento é confirmado.",
+      "Aceitamos Pix e Cartão de Crédito processados com total segurança via Mercado Pago. O pagamento por Pix é confirmado na hora e libera os arquivos instantaneamente.",
   },
   {
     question: "Posso pedir reembolso?",
     answer:
-      "Sim. Oferecemos garantia de 7 dias. Se o serviço não funcionar como esperado, você pode solicitar o reembolso total dos créditos não utilizados via WhatsApp. Consulte nossa Política de Reembolso para mais detalhes.",
+      "Sim. Oferecemos garantia incondicional de 7 dias. Se houver algum problema de recebimento ou se você não estiver satisfeito com o resultado da otimização, fale conosco no WhatsApp e faremos o estorno integral do valor pago.",
   },
   {
-    question: "E se eu não gostar do currículo gerado?",
+    question: "Quantos currículos posso otimizar?",
     answer:
-      "Você pode editar o resultado antes de baixar. A Applin gera uma versão otimizada com base nas suas informações e na vaga, mas a revisão final é sempre sua.",
-  },
-  {
-    question: "Um crédito gera quantos currículos?",
-    answer:
-      "Cada crédito gera 1 currículo adaptado para 1 vaga específica. Se quiser aplicar para 5 vagas diferentes, precisará de 5 créditos.",
+      "Você pode gerar a otimização e ver o preview de quantos currículos quiser. A taxa única de " + MICRO_SAAS_PRICE_LABEL + " aplica-se para cada currículo individual que decidir baixar.",
   },
 ];
 
@@ -122,7 +103,7 @@ export default function PricingFaqSection() {
   return (
     <section className="mt-16 pb-4">
       <h2 className="mb-8 text-center text-2xl font-semibold text-foreground md:text-3xl">
-        Perguntas frequentes sobre os pacotes
+        Perguntas frequentes sobre os preços
       </h2>
       <div className="w-full">
         <Accordion.Root

@@ -92,7 +92,7 @@ export default function ImprovementsSection() {
             className="h-12 px-8 text-base"
           >
             <Link
-              href="/cadastro"
+              href="/canvas"
               className="flex items-center gap-2"
             >
               Gerar meu currículo grátis

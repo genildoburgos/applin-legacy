@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { cn } from '@/lib/utils';
 
 export interface LogoProps extends React.SVGProps<SVGSVGElement> {
@@ -38,23 +38,28 @@ const LogoPaths = () => (
   </g>
 );
 
-const LogoBadge = () => (
-  <g>
-    <defs>
-      <linearGradient id="applinLogoBadgeGradient" x1="3" y1="3" x2="37" y2="37" gradientUnits="userSpaceOnUse">
-        <stop offset="0" stopColor="#f2b705" />
-        <stop offset="1" stopColor="#d99a00" />
-      </linearGradient>
-    </defs>
-    <rect x="2.5" y="2.5" width="35" height="35" rx="9" fill="url(#applinLogoBadgeGradient)" />
-    <rect x="2.5" y="2.5" width="35" height="35" rx="9" fill="none" stroke="rgba(17, 38, 64, 0.18)" strokeWidth="1" />
-    <g style={{ color: '#112640' }}>
-      <g transform="translate(5.6, 5.6) scale(0.72)">
-        <LogoPaths />
+const LogoBadge = () => {
+  const id = useId();
+  const gradientId = `applinLogoBadgeGradient-${id.replace(/:/g, '')}`;
+
+  return (
+    <g>
+      <defs>
+        <linearGradient id={gradientId} x1="3" y1="3" x2="37" y2="37" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#f2b705" />
+          <stop offset="1" stopColor="#d99a00" />
+        </linearGradient>
+      </defs>
+      <rect x="2.5" y="2.5" width="35" height="35" rx="9" fill={`url(#${gradientId})`} />
+      <rect x="2.5" y="2.5" width="35" height="35" rx="9" fill="none" stroke="rgba(17, 38, 64, 0.18)" strokeWidth="1" />
+      <g style={{ color: '#112640' }}>
+        <g transform="translate(5.6, 5.6) scale(0.72)">
+          <LogoPaths />
+        </g>
       </g>
     </g>
-  </g>
-);
+  );
+};
 
 export function LogoIcon({ className, style, ...props }: React.SVGProps<SVGSVGElement>) {
   return (

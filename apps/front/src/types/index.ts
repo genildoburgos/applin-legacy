@@ -6,15 +6,9 @@ export interface MessageResponse {
 }
 
 // --- App / Health ---
-export interface BillingPackage {
-  title: string;
-  credits: number;
-  price: number;
-}
-
 export interface AppConfigResponse {
   supportUrl: string | null;
-  billingPackages: Record<string, BillingPackage>;
+  microSaasPrice?: number;
 }
 
 export interface HealthResponse {
@@ -108,6 +102,7 @@ export interface UpdateMeDto {
 export interface CheckoutResponse {
   initPoint: string;
   preferenceId: string;
+  orderId: string;
 }
 
 export interface BillingHistoryItem {
@@ -267,6 +262,9 @@ export interface TelegramStatusResponse {
   enabled: boolean;
   tokenConfigured: boolean;
   chatIdConfigured: boolean;
+  alertBotEnabled?: boolean;
+  alertBotTokenConfigured?: boolean;
+  alertBotChatIdConfigured?: boolean;
 }
 
 export interface TelegramTestResponse {
@@ -281,6 +279,8 @@ export interface RecentOperationalEvent {
   message: string;
   requestId?: string;
   statusCode?: number;
+  userId?: string;
+  userEmailMasked?: string;
 }
 
 // --- Monitoring ---
@@ -305,6 +305,7 @@ export interface MonitoringSystem {
   platform: string;
   arch: string;
   nodeVersion: string;
+  hostname?: string;
 }
 
 export interface MonitoringEndpoint {
@@ -316,12 +317,77 @@ export interface MonitoringRequests {
   totalRequests: number;
   statusCodes: Record<string, number>;
   avgResponseTime: number;
+  p95ResponseTime: number;
+  p99ResponseTime: number;
   topEndpoints: MonitoringEndpoint[];
   requestsPerMinute: number[];
   minuteTimestamps: number[];
+  recentRequests: Array<{ path: string; timestamp: number; durationMs: number; statusCode: number }>;
+}
+
+export interface EmailMetrics {
+  sent: Record<string, number>;
+  failed: Record<string, number>;
+  totalSent: number;
+  totalFailed: number;
+}
+
+export interface ResumeMetrics {
+  totalGenerated: number;
+  totalFailed: number;
+  byLanguage: Record<string, number>;
+  byTemplate: Record<string, number>;
+  lastGeneratedAt: number | null;
+}
+
+export interface BillingMetrics {
+  checkoutsCreated: number;
+  paymentsApproved: number;
+  paymentsFailed: number;
+  totalRevenue: number;
+}
+
+export interface AiMetrics {
+  successCount: number;
+  errorsCount: number;
+  avgDurationMs: number;
+}
+
+export interface ContainerMetrics {
+  name: string;
+  state: string;
+  status: string;
+  restarts: number;
+  memoryUsageBytes: number;
+  memoryLimitBytes: number;
+  memoryPercent: number;
+  cpuPercent: number;
+}
+
+export interface DiskMetrics {
+  totalGb: number;
+  usedGb: number;
+  percent: number;
+}
+
+export interface VpsMetrics {
+  containers: ContainerMetrics[];
+  disk: DiskMetrics | null;
 }
 
 export interface MonitoringResponse {
   system: MonitoringSystem;
   requests: MonitoringRequests;
+  emails: EmailMetrics;
+  resumes: ResumeMetrics;
+  billing: BillingMetrics;
+  ai: AiMetrics;
+  vps?: VpsMetrics;
+}
+
+
+export interface CandidateStatsResponse {
+  geoDistribution: Record<string, number>;
+  registrationsOverTime: Array<{ date: string; count: number }>;
+  totalCandidates: number;
 }

@@ -1,17 +1,24 @@
-import { BillingPackage } from '@/types';
-
-export interface BillingOffer extends BillingPackage {
-  id: string;
-  unitPrice: number;
-  discountPercent: number;
-  isBestValue: boolean;
-}
-
 const currencyFormatter = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
   currency: 'BRL',
   minimumFractionDigits: 2,
 });
+
+/**
+ * Preço do micro-saas lido da env NEXT_PUBLIC_MICRO_SAAS_PRICE.
+ * Fallback: 9.90
+ */
+function parseMicroSaasPrice(): number {
+  const raw = process.env.NEXT_PUBLIC_MICRO_SAAS_PRICE;
+  if (raw) {
+    const parsed = parseFloat(raw);
+    if (!isNaN(parsed) && parsed > 0) return parsed;
+  }
+  return 9.90;
+}
+
+export const MICRO_SAAS_PRICE = parseMicroSaasPrice();
+export const MICRO_SAAS_PRICE_LABEL = formatCurrency(MICRO_SAAS_PRICE);
 
 export function formatCurrency(value: number): string {
   return currencyFormatter.format(value);
@@ -35,32 +42,4 @@ export function formatCreditsExpiry(creditsExpiry: string | null): string {
 
   if (daysLeft <= 1) return `Expira hoje (${formattedDate})`;
   return `Expira em ${daysLeft} dias (${formattedDate})`;
-}
-
-export function buildBillingOffers(packages: Record<string, BillingPackage> | undefined): BillingOffer[] {
-  if (!packages) return [];
-
-  const offers = Object.entries(packages)
-    .map(([id, pkg]) => ({
-      id,
-      ...pkg,
-      unitPrice: pkg.price / Math.max(pkg.credits, 1),
-      discountPercent: 0,
-      isBestValue: false,
-    }))
-    .sort((a, b) => a.credits - b.credits);
-
-  if (offers.length === 0) return offers;
-
-  const baseUnitPrice = offers[0].unitPrice;
-  const bestUnitPrice = Math.min(...offers.map((offer) => offer.unitPrice));
-
-  return offers.map((offer) => {
-    const rawDiscount = baseUnitPrice > 0 ? (1 - offer.unitPrice / baseUnitPrice) * 100 : 0;
-    return {
-      ...offer,
-      discountPercent: Math.max(0, Math.round(rawDiscount)),
-      isBestValue: Math.abs(offer.unitPrice - bestUnitPrice) < 0.0001,
-    };
-  });
 }

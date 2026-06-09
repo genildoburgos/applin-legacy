@@ -1,6 +1,6 @@
 'use client';
 
-import { ExternalLink, Maximize2, ShieldCheck, X } from 'lucide-react';
+import { Maximize2, ShieldCheck, X } from 'lucide-react';
 import {
   Dialog,
   DialogContent,

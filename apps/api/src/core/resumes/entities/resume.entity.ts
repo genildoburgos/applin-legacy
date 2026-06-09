@@ -6,6 +6,12 @@ export type ResumePdfStatus =
   | 'stale'
   | 'failed';
 
+export type ResumeDocxStatus =
+  | 'not_generated'
+  | 'ready'
+  | 'stale'
+  | 'failed';
+
 export interface ResumeEntity {
   id: string;
   candidateId: string;
@@ -33,8 +39,16 @@ export interface ResumeEntity {
   pdfVersion?: string;
   pdfHash?: string;
   pdfGeneratedAt?: number;
+  docxKey?: string;
+  docxUrl?: string;
+  docxStatus?: ResumeDocxStatus;
+  docxTemplate?: ResumeTemplateId;
+  docxVersion?: string;
+  docxHash?: string;
+  docxGeneratedAt?: number;
+  publicEditTokenHash?: string;
+  publicEditTokenIssuedAt?: number;
   createdAt: number;
   updatedAt: number;
 }
-
 export type ResumePlan = 'FREE' | 'PREMIUM';

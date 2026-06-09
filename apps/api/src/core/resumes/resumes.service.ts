@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ForbiddenException,
+  GoneException,
   Inject,
   Injectable,
   InternalServerErrorException,
@@ -8,9 +9,9 @@ import {
   NotFoundException,
   Optional,
 } from '@nestjs/common';
+import * as crypto from 'crypto';
 import {
   DynamoDBDocumentClient,
-  DeleteCommand,
   GetCommand,
   PutCommand,
   QueryCommand,
@@ -21,29 +22,30 @@ import {
   finalizeResumeDataForPersistence,
   normalizeAtsResumeData,
 } from '../../common/shared/resume-data-normalize';
+import { resolveResumeTemplateId } from '../../common/shared/resume-template';
 import { OptimizationAgentService } from '../../infrastructure/ai/optimization-agent/optimization-agent.service';
 import { AnalysisAgentService } from '../../infrastructure/ai/analysis-agent/analysis-agent.service';
 import { S3Service } from '../../infrastructure/aws/s3/s3.service';
 import {
-  ResumeParseException,
   ResumeParserService,
-  type ResumeParseFailureType,
 } from '../../infrastructure/renderer/services/resume-parser.service';
 import type { ResumeTemplateId } from '../../infrastructure/renderer/types/pdf-renderer.types';
 import { ExtractionAgentService } from '../../infrastructure/ai/extraction-agent/extraction-agent.service';
-import { CandidateProfilesService } from '../candidate-profiles/candidate-profiles.service';
-import { UsersService } from '../users/users.service';
-import { CreateResumeDto } from './dto/create-resume.dto';
-import { GenerateResumeDto } from './dto/generate-resume.dto';
+import { CandidateProfilesService } from './candidate-profiles.service';
 import { UpdateResumeDto } from './dto/update-resume.dto';
 import { ResumeEntity, ResumePlan } from './entities/resume.entity';
 import { ResumeAnalysisEntity } from './entities/resume-analysis.entity';
 import { AnalysisService } from './analysis.service';
 import { RESUME_PARSE_USER_ACTIONABLE_MESSAGE } from './resume-validation.constants';
 import { OperationalEventsService } from '../../common/operational-events/operational-events.service';
+import { MonitoringService } from '../monitoring/monitoring.service';
+import { EmailCampaignsService } from '../email-campaigns/email-campaigns.service';
 
-interface CreateResumeInput extends CreateResumeDto {
+interface CreateResumeInput {
   candidateId: string;
+  data: Record<string, unknown>;
+  jobDescription?: string;
+  targetLanguage?: 'pt' | 'en' | 'es';
   plan?: ResumePlan;
 }
 
@@ -54,27 +56,24 @@ interface AttachGeneratedPdfInput {
   pdfHash?: string;
 }
 
-export interface GenerateAtsResumeResult {
-  candidateId: string;
-  resumeId: string;
-  warnings: string[];
-  legacyResumeDataUsed?: true;
-  analysis?: ResumeAnalysisEntity | null;
+interface AttachGeneratedDocxInput {
+  docxKey: string;
+  templateId: ResumeTemplateId;
+  version: string;
+  docxHash?: string;
 }
 
 @Injectable()
 export class ResumesService {
-  private static readonly DEFAULT_MAX_DOCUMENT_TEXT_LENGTH = 10000;
   private readonly tableName = process.env.TABLE_RESUMES ?? 'applin-resumes';
+  private readonly publicResumeAccessTtlMs = this.parsePublicResumeAccessTtlMs();
   private readonly logger = new Logger(ResumesService.name);
-  private readonly maxDocumentTextLength = this.resolveMaxDocumentTextLength();
 
   constructor(
     @Inject('DYNAMO_CLIENT')
     private readonly dynamoClient: DynamoDBDocumentClient,
     private readonly candidateProfilesService: CandidateProfilesService,
     private readonly optimizationAgent: OptimizationAgentService,
-    private readonly usersService: UsersService,
     private readonly resumeParserService: ResumeParserService,
     private readonly extractionAgent: ExtractionAgentService,
     private readonly analysisAgent: AnalysisAgentService,
@@ -82,7 +81,9 @@ export class ResumesService {
     @Optional()
     private readonly operationalEventsService?: OperationalEventsService,
     @Optional() private readonly s3Service?: S3Service,
-  ) { }
+    @Optional() private readonly monitoringService?: MonitoringService,
+    @Optional() private readonly emailCampaignsService?: EmailCampaignsService,
+  ) {}
 
   async create(dto: CreateResumeInput): Promise<ResumeEntity> {
     const now = Date.now();
@@ -100,6 +101,7 @@ export class ResumesService {
       targetLanguage,
       contentVersion: 1,
       pdfStatus: 'not_generated',
+      docxStatus: 'not_generated',
       createdAt: now,
       updatedAt: now,
     };
@@ -109,263 +111,6 @@ export class ResumesService {
     );
 
     return item;
-  }
-
-  async createForAuthenticatedUser(
-    authUserId: string,
-    dto: CreateResumeDto,
-  ): Promise<ResumeEntity> {
-    let profile = await this.candidateProfilesService.getByUserId(authUserId);
-    if (!profile) {
-      profile = await this.candidateProfilesService.upsertByUserId(authUserId, {});
-    }
-
-    if (!profile) {
-      throw new NotFoundException('Não foi possível criar perfil do candidato.');
-    }
-
-    return this.create({
-      candidateId: profile.id,
-      data: dto.data,
-      jobDescription: dto.jobDescription,
-      targetLanguage: dto.targetLanguage,
-    });
-  }
-
-  async createAtsResume(
-    authUserId: string,
-    dto: GenerateResumeDto,
-    requestId?: string,
-  ): Promise<GenerateAtsResumeResult> {
-    const profile =
-      dto.candidateId != null
-        ? await this.candidateProfilesService.getById(dto.candidateId)
-        : await this.candidateProfilesService.getByUserId(authUserId);
-
-    if (!profile) {
-      throw new NotFoundException('Candidate profile not found');
-    }
-
-    if (profile.userId !== authUserId) {
-      throw new ForbiddenException(
-        'Not allowed to generate resume for this candidate',
-      );
-    }
-
-    const resumeDataRaw =
-      dto.resumeData !== undefined ? dto.resumeData : profile.masterData;
-
-    const isEmptyMaster = (value: unknown): boolean => {
-      if (value == null) {
-        return true;
-      }
-      if (typeof value !== 'object' || Array.isArray(value)) {
-        return true;
-      }
-      return Object.keys(value as object).length === 0;
-    };
-
-    if (isEmptyMaster(resumeDataRaw)) {
-      throw new BadRequestException(
-        'Não há dados de currículo (masterData). Envie o currículo em POST /resumes/generate-from-file ou preencha o perfil antes de otimizar.',
-      );
-    }
-
-    const normalizedJobDescription = dto.jobDescription?.trim();
-    if (!normalizedJobDescription) {
-      throw new BadRequestException(
-        'jobDescription é obrigatório para otimização ATS.',
-      );
-    }
-
-    const enforcedLanguage: 'pt' | 'en' | 'es' = dto.targetLanguage;
-    // TODO(post-MVP): reativar gerar_melhoria/gerar_ats_score com policy por plano.
-    const enforcedResumePlan: ResumePlan = 'PREMIUM';
-
-    this.emitOperationalEvent({
-      event: 'RESUME_GENERATION_STARTED',
-      level: 'info',
-      message: 'Resume generation started',
-      requestId,
-    });
-
-    const resumeData = normalizeAtsResumeData(
-      resumeDataRaw as Record<string, unknown>,
-      { preferredLang: enforcedLanguage },
-    );
-
-    // Remove restrição de template por plano
-    const currentTemplate =
-      typeof (resumeData as Record<string, unknown>)['template_key'] === 'string'
-        ? String((resumeData as Record<string, unknown>)['template_key'])
-        : 'modern';
-    (resumeData as Record<string, unknown>).template_key = currentTemplate;
-
-    await this.usersService.consumeCreditAtomic(authUserId, {
-      requestId,
-      candidateId: profile.id,
-    });
-
-    let resumeId: string | undefined;
-
-    try {
-      const optimized = await this.optimizationAgent.optimize({
-        candidateId: profile.id,
-        jobDescription: normalizedJobDescription,
-        resumeData: resumeData as Record<string, unknown>,
-        targetLanguage: enforcedLanguage,
-      });
-
-      const factualWarnings = this.collectFactualWarnings(
-        resumeData as Record<string, unknown>,
-        optimized.resumeData as unknown as Record<string, unknown>,
-      );
-
-      const resume = await this.create({
-        candidateId: profile.id,
-        data: optimized.resumeData as unknown as Record<string, unknown>,
-        jobDescription: normalizedJobDescription,
-        targetLanguage: enforcedLanguage,
-        plan: enforcedResumePlan,
-      });
-      resumeId = resume.id;
-
-      this.logger.log(
-        JSON.stringify({
-          event: 'RESUME_GENERATION_STEP',
-          step: 'resume_persisted',
-          candidateId: profile.id,
-          requestId,
-          resumeId,
-        }),
-      );
-
-      this.logger.log(
-        JSON.stringify({
-          event: 'RESUME_GENERATION_STEP',
-          step: 'resume_optimized',
-          candidateId: profile.id,
-          requestId,
-          resumeId,
-          factualWarnings,
-        }),
-      );
-
-      if (process.env.RESUME_GENERATION_DEBUG === 'true') {
-        const optimizedSummary = optimized.resumeData.summary;
-        this.logger.debug(
-          JSON.stringify({
-            event: 'RESUME_GENERATION_DEBUG',
-            candidateId: profile.id,
-            operation: 'createAtsResume',
-            optimizedDataSize: JSON.stringify(optimized.resumeData).length,
-            optimizedSummaryPreview:
-              typeof optimizedSummary === 'string'
-                ? optimizedSummary.slice(0, 180)
-                : '',
-          }),
-        );
-      }
-
-      // Generate analysis (non-fatal)
-      let analysis: ResumeAnalysisEntity | null = null;
-      try {
-        const analysisResult = await this.analysisAgent.analyzeAlignment({
-          jobDescription: normalizedJobDescription,
-          baseResumeData: resumeDataRaw as Record<string, unknown>,
-          resumeData: optimized.resumeData as unknown as Record<string, unknown>,
-          targetLanguage: enforcedLanguage,
-          candidateId: profile.id,
-        });
-
-        analysis = await this.analysisService.create({
-          id: uuidv4(),
-          resumeId: resume.id,
-          candidateId: profile.id,
-          alignmentScore: analysisResult.alignmentScore,
-          improvements: analysisResult.improvements,
-          strengths: analysisResult.strengths,
-          attentionPoints: analysisResult.attentionPoints,
-          recommendations: analysisResult.recommendations,
-          language: enforcedLanguage,
-          template: currentTemplate,
-          creditsUsed: 1,
-          createdAt: Date.now(),
-        });
-
-        // Denormalize alignmentScore into resume entity for list display
-        await this.dynamoClient.send(
-          new UpdateCommand({
-            TableName: this.tableName,
-            Key: { id: resume.id },
-            UpdateExpression: 'SET alignmentScore = :score',
-            ExpressionAttributeValues: { ':score': analysisResult.alignmentScore },
-          }),
-        );
-      } catch (analysisError) {
-        this.emitOperationalEvent({
-          event: 'ANALYSIS_GENERATION_FAILED',
-          level: 'error',
-          message: 'Analysis generation failed',
-          requestId,
-          critical: true,
-        });
-        this.logger.error(JSON.stringify({
-          event: 'ANALYSIS_GENERATION_FAILED',
-          resumeId: resume.id,
-          candidateId: profile.id,
-          reason: analysisError instanceof Error ? analysisError.message : 'unknown',
-        }));
-      }
-
-      this.emitOperationalEvent({
-        event: 'RESUME_GENERATION_SUCCEEDED',
-        level: 'info',
-        message: 'Resume generation succeeded',
-        requestId,
-      });
-
-      return {
-        candidateId: profile.id,
-        resumeId: resume.id,
-        warnings: [...optimized.warnings, ...factualWarnings],
-        ...(dto.resumeData !== undefined
-          ? { legacyResumeDataUsed: true as const }
-          : {}),
-        analysis,
-      };
-    } catch (error: unknown) {
-      try {
-        await this.usersService.refundCredit(authUserId, {
-          requestId,
-          candidateId: profile.id,
-          resumeId,
-        });
-      } catch (refundError: unknown) {
-        this.emitOperationalEvent({
-          event: 'CREDIT_REFUND_FAILED',
-          level: 'error',
-          message: 'Credit refund failed after resume generation error',
-          requestId,
-          critical: true,
-        });
-        this.logger.error(
-          JSON.stringify({
-            event: 'CREDIT_REFUND_FAILED',
-            userId: authUserId,
-            requestId,
-            candidateId: profile.id,
-            resumeId,
-            reason:
-              refundError instanceof Error
-                ? refundError.message
-                : 'unknown_refund_error',
-          }),
-        );
-      }
-
-      throw error;
-    }
   }
 
   async findOne(id: string): Promise<ResumeEntity> {
@@ -399,38 +144,25 @@ export class ResumesService {
     return (result.Items ?? []) as ResumeEntity[];
   }
 
-  async findByUserId(authUserId: string, limit?: number): Promise<ResumeEntity[]> {
-    const profile = await this.candidateProfilesService.getByUserId(authUserId);
-    if (!profile) {
-      return [];
-    }
-
-    const safeLimit = Math.min(Math.max(limit ?? 20, 1), 50);
-
-    const result = await this.dynamoClient.send(
-      new QueryCommand({
-        TableName: this.tableName,
-        IndexName: 'CandidateIndex',
-        KeyConditionExpression: 'candidateId = :candidateId',
-        ExpressionAttributeValues: {
-          ':candidateId': profile.id,
-        },
-        ScanIndexForward: false,
-        Limit: safeLimit,
-      }),
-    );
-
-    return (result.Items ?? []) as ResumeEntity[];
-  }
-
   async update(id: string, dto: UpdateResumeDto): Promise<ResumeEntity> {
     const existing = await this.findOne(id);
     const targetLanguage =
       dto.targetLanguage ?? existing.targetLanguage ?? 'pt';
-    const data =
+    const existingData = existing.data as Record<string, unknown>;
+    const incomingData =
       dto.data && Object.keys(dto.data).length > 0
+        ? (dto.data as Record<string, unknown>)
+        : null;
+    const data =
+      incomingData
         ? finalizeResumeDataForPersistence(
-          normalizeAtsResumeData(dto.data as Record<string, unknown>),
+          normalizeAtsResumeData({
+            ...incomingData,
+            template_key:
+              Object.prototype.hasOwnProperty.call(incomingData, 'template_key')
+                ? incomingData.template_key
+                : this.readResumeTemplateKey(existingData),
+          }),
           targetLanguage,
         )
         : existing.data;
@@ -439,7 +171,15 @@ export class ResumesService {
       pdfUrl: _pdfUrl,
       pdfTemplate: _pdfTemplate,
       pdfVersion: _pdfVersion,
+      pdfHash: _pdfHash,
       pdfGeneratedAt: _pdfGeneratedAt,
+      docxKey,
+      docxUrl: _docxUrl,
+      docxStatus: _docxStatus,
+      docxTemplate: _docxTemplate,
+      docxVersion: _docxVersion,
+      docxHash: _docxHash,
+      docxGeneratedAt: _docxGeneratedAt,
       ...rest
     } = existing;
     const item: ResumeEntity = {
@@ -449,6 +189,7 @@ export class ResumesService {
       targetLanguage,
       contentVersion: this.resolveContentVersion(existing) + 1,
       pdfStatus: pdfKey ? 'stale' : 'not_generated',
+      docxStatus: docxKey ? 'stale' : 'not_generated',
       updatedAt: Date.now(),
     };
 
@@ -459,43 +200,36 @@ export class ResumesService {
       }),
     );
 
-    return item;
-  }
-
-  async remove(id: string): Promise<void> {
-    const existing = await this.findOne(id);
-
-    if (existing.pdfKey && this.s3Service) {
-      await this.s3Service.deleteFile(existing.pdfKey);
-    }
-
-    try {
-      await this.dynamoClient.send(
-        new DeleteCommand({
-          TableName: this.tableName,
-          Key: { id },
-          ConditionExpression: 'attribute_exists(id)',
-        }),
-      );
-    } catch (error: unknown) {
-      const isConditionalFailure =
-        typeof error === 'object' &&
-        error !== null &&
-        'name' in error &&
-        (error as { name: string }).name === 'ConditionalCheckFailedException';
-
-      if (isConditionalFailure) {
-        throw new NotFoundException(`Resume with id "${id}" not found`);
+    // Sync candidate profile with updated resume data
+    if (existing.candidateId && dto.data && Object.keys(dto.data).length > 0) {
+      try {
+        const profile = await this.candidateProfilesService.getById(
+          existing.candidateId,
+        );
+        if (profile && profile.userId && profile.userId.startsWith('anon_')) {
+          const resumeData = data as Record<string, any>;
+          await this.candidateProfilesService.upsertByUserId(profile.userId, {
+            name: resumeData.name || undefined,
+            email: resumeData.email || undefined,
+            phoneE164:
+              resumeData.phone_e164 || resumeData.phone_display || undefined,
+            location: resumeData.location || undefined,
+          });
+        }
+      } catch (profileError) {
+        this.logger.error(
+          `Falha ao sincronizar perfil do candidato na atualizacao do curriculo: ${profileError instanceof Error ? profileError.message : 'unknown'}`,
+        );
       }
-
-      throw error;
     }
+
+    return item;
   }
 
   async getGeneratedPdfDownloadUrl(
     userId: string,
     resumeId: string,
-    expiresInSeconds?: number,
+    expiresInSeconds = 604800,
     disposition: 'inline' | 'attachment' = 'attachment',
   ): Promise<{ url: string }> {
     const resume = await this.findOne(resumeId);
@@ -584,29 +318,238 @@ export class ResumesService {
     );
   }
 
-  async generateResumeFromFileOrText(
-    authUserId: string,
+  async attachGeneratedDocx(
+    id: string,
+    payload: AttachGeneratedDocxInput,
+  ): Promise<ResumeEntity> {
+    const existing = await this.findOne(id);
+    const item: ResumeEntity = {
+      ...existing,
+      docxKey: payload.docxKey,
+      docxStatus: 'ready',
+      docxTemplate: payload.templateId,
+      docxVersion: payload.version,
+      docxHash: payload.docxHash,
+      docxGeneratedAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+
+    await this.dynamoClient.send(
+      new PutCommand({
+        TableName: this.tableName,
+        Item: item,
+      }),
+    );
+
+    return item;
+  }
+
+  async getGeneratedDocxDownloadUrl(
+    userId: string,
+    resumeId: string,
+    expiresInSeconds = 604800,
+  ): Promise<{ url: string }> {
+    const resume = await this.findOne(resumeId);
+    const legacyReady = resume.docxStatus == null;
+    const isReady =
+      (resume.docxStatus === 'ready' || legacyReady) &&
+      Boolean(resume.docxKey);
+    if (!isReady || !resume.docxKey) {
+      throw new NotFoundException(`Generated docx not ready for resume "${resumeId}"`);
+    }
+
+    const profile = await this.candidateProfilesService.getById(resume.candidateId);
+    if (!profile) {
+      throw new NotFoundException('Candidate profile not found');
+    }
+
+    if (profile.userId !== userId) {
+      throw new ForbiddenException('Not allowed to access this file');
+    }
+
+    if (!this.s3Service) {
+      throw new InternalServerErrorException('Storage service unavailable');
+    }
+
+    const url = await this.s3Service.getPresignedDownloadUrl(
+      resume.docxKey,
+      expiresInSeconds,
+      'attachment',
+    );
+
+    return { url };
+  }
+
+  async markDocxGenerationFailed(id: string): Promise<void> {
+    const existing = await this.findOne(id);
+    const item: ResumeEntity = {
+      ...existing,
+      docxStatus: 'failed',
+      updatedAt: Date.now(),
+    };
+
+    await this.dynamoClient.send(
+      new PutCommand({
+        TableName: this.tableName,
+        Item: item,
+      }),
+    );
+  }
+
+  private normalizePublicEditToken(token?: string): string | undefined {
+    return token?.trim();
+  }
+
+  private parsePublicResumeAccessTtlMs(): number {
+    const rawValue = process.env.PUBLIC_RESUME_ACCESS_TTL_MS?.trim();
+    const parsed = rawValue ? Number.parseInt(rawValue, 10) : Number.NaN;
+
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return parsed;
+    }
+
+    return 604800000;
+  }
+
+  private hashPublicEditToken(token: string): string {
+    return crypto.createHash('sha256').update(token).digest('hex');
+  }
+
+  private normalizePublicEmail(email: string): string | undefined {
+    return email?.trim().toLowerCase();
+  }
+
+  async updatePublicWithToken(
+    id: string,
+    dto: UpdateResumeDto,
+    publicEditToken?: string,
+  ): Promise<ResumeEntity> {
+    await this.assertPublicResumeAccess(id, publicEditToken);
+    return this.update(id, dto);
+  }
+
+  async assertPublicResumeAccess(
+    resumeId: string,
+    publicEditToken?: string,
+  ): Promise<ResumeEntity> {
+    const resume = await this.findOne(resumeId);
+    const normalizedToken = this.normalizePublicEditToken(publicEditToken);
+
+    if (!normalizedToken || !resume.publicEditTokenHash) {
+      throw new ForbiddenException('Not allowed to update this public resume');
+    }
+
+    const incomingHash = this.hashPublicEditToken(normalizedToken);
+    if (incomingHash !== resume.publicEditTokenHash) {
+      throw new ForbiddenException('Not allowed to update this public resume');
+    }
+
+    if (
+      typeof resume.publicEditTokenIssuedAt === 'number' &&
+      Number.isFinite(resume.publicEditTokenIssuedAt) &&
+      resume.publicEditTokenIssuedAt > 0 &&
+      Date.now() - resume.publicEditTokenIssuedAt > this.publicResumeAccessTtlMs
+    ) {
+      throw new GoneException(
+        'Esta versao otimizada expirou. Gere um novo curriculo para continuar.',
+      );
+    }
+
+    return resume;
+  }
+
+  async getPublicResumeCheckoutContext(
+    resumeId: string,
+    publicEditToken?: string,
+  ): Promise<{
+    resumeId: string;
+    candidateId: string;
+    publicUserId: string;
+    email: string;
+    templateId: ResumeTemplateId;
+  }> {
+    const resume = await this.assertPublicResumeAccess(resumeId, publicEditToken);
+    const profile = await this.candidateProfilesService.getById(resume.candidateId);
+
+    if (!profile) {
+      throw new NotFoundException('Candidate profile not found');
+    }
+
+    const publicUserId = typeof profile.userId === 'string' ? profile.userId.trim() : '';
+    if (!publicUserId.startsWith('anon_') || publicUserId.length <= 'anon_'.length) {
+      throw new ForbiddenException('Not allowed to checkout this resume');
+    }
+
+    const email = this.normalizePublicEmail(publicUserId.slice('anon_'.length));
+    if (!email) {
+      throw new ForbiddenException('Not allowed to checkout this resume');
+    }
+
+    return {
+      resumeId: resume.id,
+      candidateId: resume.candidateId,
+      publicUserId,
+      email,
+      templateId: this.readResumeTemplateKey(
+        resume.data as Record<string, unknown>,
+      ),
+    };
+  }
+
+  private async createPublicResume(dto: {
+    candidateId: string;
+    data: Record<string, unknown>;
+    jobDescription: string;
+    targetLanguage: 'pt' | 'en' | 'es';
+    plan: ResumePlan;
+    publicEditTokenHash: string;
+    publicEditTokenIssuedAt: number;
+  }): Promise<ResumeEntity> {
+    const now = Date.now();
+    const targetLanguage = dto.targetLanguage ?? 'pt';
+    const data = finalizeResumeDataForPersistence(
+      normalizeAtsResumeData(dto.data),
+      targetLanguage,
+    );
+    const item: ResumeEntity = {
+      id: uuidv4(),
+      candidateId: dto.candidateId,
+      plan: dto.plan ?? 'PREMIUM',
+      data,
+      jobDescription: dto.jobDescription,
+      targetLanguage,
+      contentVersion: 1,
+      pdfStatus: 'not_generated',
+      docxStatus: 'not_generated',
+      publicEditTokenHash: dto.publicEditTokenHash,
+      publicEditTokenIssuedAt: dto.publicEditTokenIssuedAt,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    await this.dynamoClient.send(
+      new PutCommand({ TableName: this.tableName, Item: item }),
+    );
+
+    return item;
+  }
+
+  async generatePublicResumeFromFileOrText(
+    email: string,
     fileBuffer: Buffer | undefined,
     mimeType: string | undefined,
     rawText: string | undefined,
     jobDescription: string,
     targetLanguage: 'pt' | 'en' | 'es',
+    selectedTemplate?: string,
     requestId?: string,
-  ): Promise<GenerateAtsResumeResult> {
+    consentGiven?: boolean,
+  ): Promise<any> {
     const normalizedRawText = rawText?.trim();
 
     if (!fileBuffer && !normalizedRawText) {
       throw new BadRequestException(
         'Forneça arquivo (PDF/DOCX) ou texto (rawText).',
-      );
-    }
-
-    if (
-      normalizedRawText &&
-      normalizedRawText.length > this.maxDocumentTextLength
-    ) {
-      throw new BadRequestException(
-        'The provided document is too large to process.',
       );
     }
 
@@ -616,30 +559,23 @@ export class ResumesService {
       );
     }
 
-    let profile = await this.candidateProfilesService.getByUserId(authUserId);
+    const publicUserId = `anon_${email.trim().toLowerCase()}`;
+    let profile = await this.candidateProfilesService.getByUserId(publicUserId);
     if (!profile) {
-      profile = await this.candidateProfilesService.upsertByUserId(authUserId, {});
+      profile = await this.candidateProfilesService.upsertByUserId(publicUserId, {});
     }
 
     if (!profile) {
       throw new NotFoundException('Não foi possível criar perfil do candidato.');
     }
 
+    const trackResumeGenerationFailed = () => {
+      this.monitoringService?.trackResumeFailed();
+    };
 
-    this.emitOperationalEvent({
-      event: 'RESUME_GENERATION_STARTED',
-      level: 'info',
-      message: 'Resume generation started',
-      requestId,
-    });
-    await this.usersService.consumeCreditAtomic(authUserId, {
-      requestId,
-      candidateId: profile.id,
-    });
-
-    let documentText: string;
-    let resumeId: string | undefined;
     try {
+      let documentText: string;
+
       try {
         if (fileBuffer && mimeType) {
           documentText = await this.resumeParserService.parseFromBuffer(
@@ -647,119 +583,41 @@ export class ResumesService {
             mimeType,
           );
         } else if (normalizedRawText) {
-          documentText = this.resumeParserService.parseFromText(normalizedRawText);
+          documentText =
+            this.resumeParserService.parseFromText(normalizedRawText);
         } else {
           throw new BadRequestException('Nenhum arquivo ou texto fornecido.');
         }
-      } catch (error) {
-        const msg = error instanceof Error ? error.message : 'Erro ao processar documento';
-        const parseFailureType = this.resolveParseFailureType(error);
-        this.emitOperationalEvent({
-          event: 'arquivo_curriculo_parse_falhou',
-          level: 'error',
-          message: `Resume parse failed: ${msg}`,
-          requestId,
-          critical: true,
-        });
-        this.logger.error(
-          JSON.stringify({
-            event: 'arquivo_curriculo_parse_falhou',
-            candidateId: profile.id,
-            requestId,
-            parseFailureType,
-            reason: msg,
-          }),
-        );
-        if (fileBuffer) {
-          throw new BadRequestException(RESUME_PARSE_USER_ACTIONABLE_MESSAGE);
-        }
-
-        if (error instanceof BadRequestException) {
-          throw error;
-        }
-
-        throw new InternalServerErrorException(
-          'Falha na extração de dados via IA. Tente novamente mais tarde.',
-        );
+      } catch (_error) {
+        throw new BadRequestException(RESUME_PARSE_USER_ACTIONABLE_MESSAGE);
       }
 
       const normalizedDocumentText = documentText.trim();
       if (!normalizedDocumentText) {
-        throw new BadRequestException('Falha ao extrair texto: documento vazio.');
-      }
-
-      this.logger.log(
-        JSON.stringify({
-          event: 'RESUME_GENERATION_STEP',
-          step: 'document_parsed',
-          candidateId: profile.id,
-          requestId,
-          documentTextLength: normalizedDocumentText.length,
-        }),
-      );
-
-      if (normalizedDocumentText.length > this.maxDocumentTextLength) {
         throw new BadRequestException(
-          'The provided document is too large to process.',
+          'Falha ao extrair texto: documento vazio.',
         );
       }
 
-      let extractedResumeData: Record<string, unknown>;
-      try {
-        const extracted = await this.extractionAgent.extractFromDocumentText({
-          candidateId: profile.id,
-          sourcePdfKey: '',
-          documentText: normalizedDocumentText,
-        });
-        extractedResumeData =
-          extracted.resumeData as unknown as Record<string, unknown>;
+      const extracted = await this.extractionAgent.extractFromDocumentText({
+        candidateId: profile.id,
+        sourcePdfKey: '',
+        documentText: normalizedDocumentText,
+      });
+      const extractedResumeData = extracted.resumeData as unknown as Record<
+        string,
+        unknown
+      >;
 
-        this.logger.log(
-          JSON.stringify({
-            event: 'RESUME_GENERATION_STEP',
-            step: 'resume_extracted',
-            candidateId: profile.id,
-            requestId,
-            model: extracted.model,
-            extractedDataSize: JSON.stringify(extractedResumeData).length,
-          }),
-        );
-      } catch (error) {
-        const msg = error instanceof Error ? error.message : 'Erro na extração IA';
-        this.emitOperationalEvent({
-          event: 'arquivo_curriculo_parse_falhou',
-          level: 'error',
-          message: `AI extraction failed after parse: ${msg}`,
-          requestId,
-          critical: true,
-        });
-        this.logger.error(
-          JSON.stringify({
-            event: 'arquivo_curriculo_parse_falhou',
-            candidateId: profile.id,
-            requestId,
-            reason: msg,
-          }),
-        );
-        throw new InternalServerErrorException(
-          'Falha na extração de dados via IA. Tente novamente mais tarde.',
-        );
-      }
-      const enforcedLanguage: 'pt' | 'en' | 'es' = targetLanguage;
-      // TODO(post-MVP): reativar gerar_melhoria/gerar_ats_score com policy por plano.
-      const enforcedResumePlan: ResumePlan = 'PREMIUM';
-
-      const resumeData = normalizeAtsResumeData(
-        extractedResumeData,
-        { preferredLang: enforcedLanguage },
-      );
+      const enforcedLanguage = targetLanguage;
+      const resumeData = normalizeAtsResumeData(extractedResumeData, {
+        preferredLang: enforcedLanguage,
+      });
 
       const currentTemplate =
-        typeof (resumeData as Record<string, unknown>)['template_key'] === 'string'
-          ? String((resumeData as Record<string, unknown>)['template_key'])
-          : 'modern';
+        selectedTemplate ??
+        this.readResumeTemplateKey(resumeData as Record<string, unknown>);
       (resumeData as Record<string, unknown>).template_key = currentTemplate;
-
 
       const optimized = await this.optimizationAgent.optimize({
         candidateId: profile.id,
@@ -768,75 +626,52 @@ export class ResumesService {
         targetLanguage: enforcedLanguage,
       });
 
+      if (optimized.resumeData) {
+        (optimized.resumeData as any).template_key = currentTemplate;
+      }
+
       const factualWarnings = this.collectFactualWarnings(
         resumeData as Record<string, unknown>,
         optimized.resumeData as unknown as Record<string, unknown>,
       );
 
-      const resume = await this.create({
+      // Generate a secure edit token for this public resume
+      const publicEditToken = crypto.randomBytes(32).toString('hex');
+      const publicEditTokenHash = this.hashPublicEditToken(publicEditToken);
+      const publicEditTokenIssuedAt = Date.now();
+
+      const resume = await this.createPublicResume({
         candidateId: profile.id,
         data: optimized.resumeData as unknown as Record<string, unknown>,
         jobDescription: jobDescription.trim(),
         targetLanguage: enforcedLanguage,
-        plan: enforcedResumePlan,
+        plan: 'PREMIUM',
+        publicEditTokenHash,
+        publicEditTokenIssuedAt,
       });
-      resumeId = resume.id;
-      const warnings = [...optimized.warnings, ...factualWarnings];
 
-      this.logger.log(
-        JSON.stringify({
-          event: 'RESUME_GENERATION_STEP',
-          step: 'resume_persisted',
-          candidateId: profile.id,
-          requestId,
-          resumeId,
-        }),
+      // Track resume generation
+      this.monitoringService?.trackResumeGenerated(
+        enforcedLanguage,
+        currentTemplate,
       );
 
-      this.logger.log(
-        JSON.stringify({
-          event: 'RESUME_GENERATION_STEP',
-          step: 'resume_optimized',
-          candidateId: profile.id,
-          requestId,
-          resumeId,
-          factualWarnings,
-        }),
-      );
-
-      if (process.env.RESUME_GENERATION_DEBUG === 'true') {
-        const optimizedSummary = optimized.resumeData.summary;
-        this.logger.debug(
-          JSON.stringify({
-            event: 'RESUME_GENERATION_DEBUG',
-            candidateId: profile.id,
-            operation: 'generateResumeFromFileOrText',
-            optimizedDataSize: JSON.stringify(optimized.resumeData).length,
-            optimizedSummaryPreview:
-              typeof optimizedSummary === 'string'
-                ? optimizedSummary.slice(0, 180)
-                : '',
-          }),
-        );
-      }
-
+      // Sync AI-extracted profile information
+      const optData = optimized.resumeData as unknown as Record<string, any>;
       try {
-        await this.candidateProfilesService.updateMasterDataByUserId(
-          authUserId,
-          extractedResumeData,
-        );
-      } catch (error: unknown) {
+        await this.candidateProfilesService.upsertByUserId(publicUserId, {
+          name: optData.name || undefined,
+          email: optData.email || email || undefined,
+          phoneE164: optData.phone_e164 || optData.phone_display || undefined,
+          location: optData.location || undefined,
+        });
+      } catch (profileError) {
         this.logger.error(
-          JSON.stringify({
-            event: 'PROFILE_UPDATE_FAILED_POST_GENERATION',
-            userId: authUserId,
-            candidateId: profile.id,
-            resumeId,
-            reason: error instanceof Error ? error.message : 'unknown_error',
-          }),
+          `Falha ao atualizar perfil do candidato com dados extraidos: ${profileError instanceof Error ? profileError.message : 'unknown'}`,
         );
-        warnings.push('Candidate profile masterData sync failed after generation.');
       }
+
+      const warnings = [...optimized.warnings, ...factualWarnings];
 
       // Generate analysis (non-fatal)
       let analysis: ResumeAnalysisEntity | null = null;
@@ -844,7 +679,10 @@ export class ResumesService {
         const analysisResult = await this.analysisAgent.analyzeAlignment({
           jobDescription: jobDescription.trim(),
           baseResumeData: resumeData as Record<string, unknown>,
-          resumeData: optimized.resumeData as unknown as Record<string, unknown>,
+          resumeData: optimized.resumeData as unknown as Record<
+            string,
+            unknown
+          >,
           targetLanguage: enforcedLanguage,
           candidateId: profile.id,
         });
@@ -864,86 +702,99 @@ export class ResumesService {
           createdAt: Date.now(),
         });
 
-        // Denormalize alignmentScore into resume entity for list display
+        // Denormalize alignmentScore into resume entity
         await this.dynamoClient.send(
           new UpdateCommand({
             TableName: this.tableName,
             Key: { id: resume.id },
             UpdateExpression: 'SET alignmentScore = :score',
-            ExpressionAttributeValues: { ':score': analysisResult.alignmentScore },
+            ExpressionAttributeValues: {
+              ':score': analysisResult.alignmentScore,
+            },
           }),
         );
       } catch (analysisError) {
-        this.emitOperationalEvent({
-          event: 'ANALYSIS_GENERATION_FAILED',
-          level: 'error',
-          message: 'Analysis generation failed',
-          requestId,
-          critical: true,
-        });
-        this.logger.error(JSON.stringify({
-          event: 'ANALYSIS_GENERATION_FAILED',
-          resumeId: resume.id,
-          candidateId: profile.id,
-          reason: analysisError instanceof Error ? analysisError.message : 'unknown',
-        }));
+        this.logger.error(
+          `Falha ao gerar analise para curriculo publico: ${analysisError instanceof Error ? analysisError.message : 'unknown'}`,
+        );
       }
 
-      this.emitOperationalEvent({
-        event: 'RESUME_GENERATION_SUCCEEDED',
-        level: 'info',
-        message: 'Resume generation succeeded',
-        requestId,
-      });
+      // Agendamento de e-mail de recuperação (não-bloqueante, somente com consentimento)
+      if (consentGiven) {
+        const candidateName = (optData?.name as string | undefined) || undefined;
+
+        this.emailCampaignsService
+          ?.schedulePaywallRecovery({
+            email,
+            resumeId: resume.id,
+            publicEditToken,
+            consentGiven: true,
+            candidateName,
+          })
+          .catch((err: unknown) =>
+            this.logger.error(
+              JSON.stringify({
+                event: 'PAYWALL_RECOVERY_SCHEDULE_FAILED',
+                resumeId: resume.id,
+                error: err instanceof Error ? err.message : 'unknown',
+              }),
+            ),
+          );
+      }
+
 
       return {
         candidateId: profile.id,
         resumeId: resume.id,
         warnings,
         analysis,
+        publicEditToken,
+        previewData: resume.data,
       };
-    } catch (error: unknown) {
-      try {
-        await this.usersService.refundCredit(authUserId, {
-          requestId,
-          candidateId: profile.id,
-          resumeId,
-        });
-      } catch (refundError: unknown) {
-        this.emitOperationalEvent({
-          event: 'CREDIT_REFUND_FAILED_IN_FILE_GENERATION',
-          level: 'error',
-          message: 'Credit refund failed after file generation error',
-          requestId,
-          critical: true,
-        });
-        this.logger.error(
-          JSON.stringify({
-            event: 'CREDIT_REFUND_FAILED_IN_FILE_GENERATION',
-            userId: authUserId,
-            requestId,
-            candidateId: profile.id,
-            resumeId,
-            reason:
-              refundError instanceof Error
-                ? refundError.message
-                : 'unknown_refund_error',
-          }),
-        );
-      }
-
+    } catch (error) {
+      trackResumeGenerationFailed();
       throw error;
     }
   }
 
-  private resolveMaxDocumentTextLength(): number {
-    const raw = Number(process.env.RESUME_MAX_TEXT_LENGTH ?? '20000');
-    if (!Number.isFinite(raw) || raw <= 0) {
-      return ResumesService.DEFAULT_MAX_DOCUMENT_TEXT_LENGTH;
+  async getPublicResume(
+    id: string,
+    publicEditToken?: string,
+  ): Promise<{
+    resumeId: string;
+    candidateId: string;
+    email: string;
+    previewData: any;
+    analysis: any;
+    jobDescription?: string;
+    targetLanguage?: 'pt' | 'en' | 'es';
+  }> {
+    const resume = await this.assertPublicResumeAccess(id, publicEditToken);
+    const profile = await this.candidateProfilesService.getById(resume.candidateId);
+    if (!profile) {
+      throw new NotFoundException('Candidate profile not found');
+    }
+    const publicUserId = typeof profile.userId === 'string' ? profile.userId.trim() : '';
+    const email = this.normalizePublicEmail(publicUserId.slice('anon_'.length)) ?? '';
+
+    let analysis: any = null;
+    try {
+      analysis = await this.analysisService.getByResumeId(id);
+    } catch {
+      // ignore
     }
 
-    return Math.floor(raw);
+    return {
+      resumeId: resume.id,
+      candidateId: resume.candidateId,
+      email,
+      previewData: resume.data,
+      analysis,
+      jobDescription: resume.jobDescription,
+      targetLanguage: resume.targetLanguage,
+    };
   }
+
 
   private resolveContentVersion(resume: ResumeEntity): number {
     if (
@@ -957,12 +808,8 @@ export class ResumesService {
     return 1;
   }
 
-  private resolveParseFailureType(error: unknown): ResumeParseFailureType {
-    if (error instanceof ResumeParseException) {
-      return error.failureType;
-    }
-
-    return 'unknown';
+  private readResumeTemplateKey(data: Record<string, unknown>): ResumeTemplateId {
+    return resolveResumeTemplateId(data.template_key, 'harvard');
   }
 
   /**
@@ -1251,5 +1098,3 @@ export class ResumesService {
     this.operationalEventsService?.emit(input);
   }
 }
-
-

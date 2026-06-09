@@ -1,5 +1,6 @@
-import { Injectable, Logger, OnModuleInit, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, ServiceUnavailableException, Optional } from '@nestjs/common';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { MonitoringService } from '../../core/monitoring/monitoring.service';
 
 const DEFAULT_EXTRACT_MODEL = 'gemini-2.5-flash';
 const DEFAULT_OPTIMIZE_MODEL = 'gemini-2.5-flash';
@@ -68,6 +69,11 @@ export interface AiAccessDiagnosticsReport {
 @Injectable()
 export class AiGatewayService implements OnModuleInit {
   private readonly logger = new Logger(AiGatewayService.name);
+
+  constructor(
+    @Optional()
+    private readonly monitoringService?: MonitoringService,
+  ) {}
   private lastUsedKeyIndex = 0;
   private readonly forbiddenKeyCooldownMs = this.resolveForbiddenKeyCooldownMs();
   private readonly rateLimitCooldownMs = this.resolveRateLimitCooldownMs();
@@ -284,9 +290,13 @@ export class AiGatewayService implements OnModuleInit {
               userPromptChars: userPrompt.length,
             }),
           );
+          this.monitoringService?.trackAiGeneration(durationMs);
+          this.monitoringService?.trackAiGenerationByModel(modelName, durationMs);
           return { parsed, rawText };
         } catch (err) {
           lastError = err;
+          this.monitoringService?.trackAiError();
+          this.monitoringService?.trackAiErrorByModel(modelName);
           const classification = this.classifyError(err);
           lastClassification = classification;
           failureCounts[classification.category]++;
@@ -674,5 +684,49 @@ export class AiGatewayService implements OnModuleInit {
     if (!text || !text.trim()) {
       throw new Error('Empty response during generate probe');
     }
+  }
+
+  getGatewayStatus() {
+    let apiKeys: string[] = [];
+    try {
+      apiKeys = this.getApiKeys();
+    } catch {
+      // Keys not configured
+    }
+    const now = Date.now();
+    const keys = apiKeys.map((key, index) => {
+      const cooldownUntil = this.keyCooldownUntil.get(index) ?? null;
+      const onCooldown = cooldownUntil !== null && cooldownUntil > now;
+      return {
+        index,
+        hint: this.maskApiKey(key),
+        onCooldown,
+        cooldownRemainingMs: onCooldown ? cooldownUntil - now : 0,
+      };
+    });
+
+    return {
+      keys,
+      totalKeys: apiKeys.length,
+      lastUsedKeyIndex: this.lastUsedKeyIndex,
+      activeModelsOptimize: this.getModelHierarchy('optimize'),
+      activeModelsExtract: this.getModelHierarchy('extract'),
+      config: {
+        maxAttemptsTotal: this.maxAttemptsTotal,
+        maxKeysPerRequest: this.maxKeysPerRequest,
+        maxLatencyMs: this.maxLatencyMs,
+        forbiddenKeyCooldownMs: this.forbiddenKeyCooldownMs,
+        rateLimitCooldownMs: this.rateLimitCooldownMs,
+      },
+      envConfig: {
+        GEMINI_MODEL_OPTIMIZE: process.env.GEMINI_MODEL_OPTIMIZE ?? null,
+        GEMINI_MODEL_EXTRACT: process.env.GEMINI_MODEL_EXTRACT ?? null,
+        AI_MODEL_PRIMARY: process.env.AI_MODEL_PRIMARY ?? null,
+        AI_MODEL_MEDIUM: process.env.AI_MODEL_MEDIUM ?? null,
+        AI_MODEL_LIGHT: process.env.AI_MODEL_LIGHT ?? null,
+        DEFAULT_EXTRACT_MODEL,
+        DEFAULT_OPTIMIZE_MODEL,
+      },
+    };
   }
 }

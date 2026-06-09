@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
+import { useUtmParams } from "@/hooks/useUtmParams";
 
 interface HeroSectionProps {
   variant: "A" | "B";
@@ -12,6 +13,7 @@ interface HeroSectionProps {
 
 export default function HeroSection({ variant, landingVersion }: HeroSectionProps) {
   const shouldReduceMotion = useReducedMotion();
+  const { buildCanvasUrl } = useUtmParams();
 
   const handlePrimaryCtaClick = () => {
     trackEvent("clicou_cta_gratis", {
@@ -48,7 +50,7 @@ export default function HeroSection({ variant, landingVersion }: HeroSectionProp
                   size="lg"
                   className="h-10 px-4 text-xs sm:h-12 sm:px-6 sm:text-sm font-semibold hover:brightness-90 transition-all"
                 >
-                  <Link href="/cadastro" onClick={handlePrimaryCtaClick}>
+                  <Link href={buildCanvasUrl()} onClick={handlePrimaryCtaClick}>
                     Ver meu Score ATS grátis
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>

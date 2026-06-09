@@ -3,6 +3,7 @@
 import { motion, Variants } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { useUtmParams } from '@/hooks/useUtmParams';
 import { ArrowRight, CheckCircle2, ChevronRight } from "lucide-react";
 
 const steps = [
@@ -39,6 +40,7 @@ const itemVariants: Variants = {
 };
 
 export default function ComoFuncionaSection() {
+  const { buildCanvasUrl } = useUtmParams();
   return (
     <section id="como-funciona" className="py-16 md:py-24 bg-background">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -112,7 +114,7 @@ export default function ComoFuncionaSection() {
           transition={{ duration: 0.4, delay: 0.25, ease: "easeOut" }}
         >
           <Button asChild size="lg" className="h-12 px-8 text-base font-semibold group">
-            <Link href="/cadastro">
+            <Link href={buildCanvasUrl()}>
               Começar adaptação grátis
               <ArrowRight className="ml-2 h-4.5 w-4.5 transition-transform group-hover:translate-x-1" />
             </Link>

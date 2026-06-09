@@ -23,7 +23,7 @@ export default function PaywallGuard() {
         Revise antes de exportar
       </h3>
       <p className="mt-2 text-sm leading-relaxed text-foreground/90">
-        Este curriculo foi otimizado pela IA. Voce pode revisar e editar tudo antes da exportacao final.
+        Este currículo foi otimizado pela IA. Você pode revisar e editar tudo antes da exportação final.
       </p>
     </section>
   );

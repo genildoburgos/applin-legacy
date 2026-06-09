@@ -15,6 +15,8 @@ export type ResumeDownloadOrigin =
   | 'job_modal'
   | 'success_modal';
 
+const SEVEN_DAYS_IN_MS = 7 * 24 * 60 * 60 * 1000;
+
 export function useResumeExport(resumeId: string | null) {
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
@@ -105,7 +107,7 @@ export function useResumeExport(resumeId: string | null) {
         hasDownloadUrl: Boolean(download.url),
         hasShareUrl: Boolean(share.url),
       });
-      const expiresAt = new Date(Date.now() + 900000).toISOString();
+      const expiresAt = new Date(Date.now() + SEVEN_DAYS_IN_MS).toISOString();
       setExportExpiresAt(expiresAt);
 
       void fetchCredits();
