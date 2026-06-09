@@ -636,10 +636,10 @@ export default function CanvasFlow() {
             )}
 
             {analysisData ? (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {/* Bloco 1: Compatibilidade com a vaga */}
-                <div className="rounded-2xl border border-border/40 bg-surface/50 p-5 shadow-soft">
-                  <div className="flex items-center gap-2 mb-3">
+                <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
+                  <div className="flex items-center gap-2 mb-2">
                     <Target size={16} className="text-brand" />
                     <h3 className="text-base font-medium tracking-tight text-foreground">Compatibilidade com a vaga</h3>
                   </div>
@@ -667,12 +667,12 @@ export default function CanvasFlow() {
                 </div>
 
                 {/* Bloco 2: O que foi melhorado */}
-                <div className="rounded-2xl border border-border/40 bg-surface/50 p-5 shadow-soft">
-                  <div className="flex items-center gap-2 mb-4">
+                <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
+                  <div className="flex items-center gap-2 mb-3">
                     <TrendingUp size={16} className="text-brand" />
                     <h3 className="text-base font-medium tracking-tight text-foreground">O que foi melhorado</h3>
                   </div>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {analysisData.improvements.map((item, idx) => (
                       <div key={idx}>
                         {idx === 0 ? (
@@ -692,7 +692,7 @@ export default function CanvasFlow() {
                         ) : (
                           /* Demais itens: bloqueados com blur + badge Pro */
                           <>
-                            <div className="border-t border-border/50 my-3" />
+                            <div className="border-t border-border/50 my-2" />
                             <div className="flex items-start gap-3">
                               <Lock size={14} className="text-muted-foreground/50 shrink-0 mt-0.5" />
                               <div className="flex-1 min-w-0">
@@ -702,7 +702,7 @@ export default function CanvasFlow() {
                                     <Lock size={10} /> Pro
                                   </span>
                                 </div>
-                                <p className="mt-0.5 text-[11px] text-muted-foreground/60">Desbloqueie para ver os detalhes</p>
+                                <p className="text-[11px] text-muted-foreground/60">Desbloqueie para ver os detalhes</p>
                               </div>
                             </div>
                           </>
@@ -724,8 +724,8 @@ export default function CanvasFlow() {
                   if (visibleKeywords.length === 0) return null;
 
                   return (
-                    <div className="rounded-2xl border border-border/40 bg-surface/50 p-5 shadow-soft">
-                      <div className="flex items-center gap-2 mb-4">
+                    <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
+                      <div className="flex items-center gap-2 mb-3">
                         <Sparkles size={16} className="text-brand" />
                         <h3 className="text-base font-medium tracking-tight text-foreground">Palavras-chave incorporadas</h3>
                       </div>
@@ -745,7 +745,7 @@ export default function CanvasFlow() {
                           </span>
                         )}
                       </div>
-                      <p className="mt-3 text-[11px] text-muted-foreground">
+                      <p className="mt-2 text-[11px] text-muted-foreground">
                         {allKeywords.length} palavras-chave no relatório completo
                       </p>
                     </div>
@@ -753,14 +753,14 @@ export default function CanvasFlow() {
                 })()}
 
                 {/* Bloco 4: Relatório completo bloqueado */}
-                <div className="rounded-2xl border border-border/40 bg-surface/50 p-5 shadow-soft">
-                  <div className="flex items-center gap-2 mb-4">
+                <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
+                  <div className="flex items-center gap-2 mb-3">
                     <Lock size={16} className="text-muted-foreground" />
                     <h3 className="text-base font-medium tracking-tight text-foreground">Relatório completo</h3>
                   </div>
                   {/* Mostra 1 ponto forte visível como teaser */}
                   {analysisData.strengths.length > 0 && (
-                    <div className="mb-4 flex items-start gap-3 rounded-xl border border-green-500/15 bg-green-500/5 px-4 py-3">
+                    <div className="mb-3 flex items-start gap-3 rounded-xl border border-green-500/15 bg-green-500/5 px-4 py-2">
                       <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-medium text-foreground leading-relaxed">{analysisData.strengths[0]}</p>
@@ -807,7 +807,7 @@ export default function CanvasFlow() {
                     return (
                       <div className="space-y-0 divide-y divide-border/50">
                         {lockedItems.map((item, idx) => (
-                          <div key={idx} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                          <div key={idx} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
                             <Lock size={12} className="text-muted-foreground/40 shrink-0" />
                             <div className="flex-1 min-w-0">
                               <p className="text-xs font-medium text-muted-foreground">{item.title}</p>
