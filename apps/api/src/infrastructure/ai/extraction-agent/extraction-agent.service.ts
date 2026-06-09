@@ -45,7 +45,12 @@ FORMATO OBRIGATÓRIO:
   "location": "string",
   "linkedin_url": "string",
   "github_url": "string",
-  "website_url": "string",
+  "extra_links": [
+    {
+      "label": "string",
+      "url": "string"
+    }
+  ],
   "summary": "string",
   "skills": [
     {
@@ -196,7 +201,6 @@ INSTRUÇÕES:
       'location',
       'linkedin_url',
       'github_url',
-      'website_url',
       'summary',
       'template_key',
       'lang',
@@ -224,6 +228,7 @@ INSTRUÇÕES:
       'education',
       'languages',
       'certifications',
+      'extra_links',
     ] as const;
     for (const key of arrayKeys) {
       if (!(key in data)) {

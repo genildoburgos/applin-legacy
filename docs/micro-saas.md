@@ -116,20 +116,28 @@ Para contornar a necessidade de um fluxo rígido de registro e login de usuário
 
 ---
 
-## 4. Painel Administrativo (`/admin`)
+## 4. Estratégia de Frontend e Otimização de Conversão (UX)
 
-O painel de controle administrativo do Applin fornece monitoramento operacional completo e gestão de transações para o administrador logado:
+O frontend foi projetado com uma filosofia de "Zero Fugas" (Zero Leaks), visando a maior taxa de conversão possível.
 
-*   **Configurações Gerais:** Permite verificar a URL ativa de suporte de WhatsApp, integridade do banco DynamoDB e testar alertas do Telegram.
-*   **Créditos e Faturamento:** Exibe o preço atual configurado para a geração avulsa (`microSaasPrice`) controlado pela variável de ambiente `BILLING_MICRO_SAAS_PRICE`.
-*   **Gestão de Transações:** Lista e filtra transações históricas do sistema em tempo real:
-    *   Exibe o valor monetário real recebido por transação.
-    *   Garante retrocompatibilidade contendo um mapeamento estático para transações do SaaS antigo (`pack_trial` -> R$ 9,90, `pack_popular` -> R$ 19,90, `pack_elite` -> R$ 29,90) para exibição correta de históricos.
-*   **Alertas no Telegram:** Logs críticos e confirmações de vendas aprovadas disparam mensagens instantâneas formatadas via bots de integração no Telegram.
+*   **Arquitetura de Landing Pages Estáticas e Canônicas:** Todas as cópias e seções de marketing são controladas por um dicionário centralizado em `landingPages.ts`. As rotas `/lp/*` são páginas estáticas individuais (uma pasta por variante) que importam o componente `LpPageClient` com a prop `variant` correspondente. As rotas canônicas como `/curriculo-programador-junior` encapsulam as mesmas variantes para SEO orgânico. Para detalhes completos, consulte o [Catálogo de Landing Pages](docs/landing-pages.md).
+*   **Cabeçalhos Anti-Fuga (Minimal Headers):** O componente `LpMinimalHeader.tsx` é utilizado nas páginas `/lp/*` e nas rotas canônicas de nicho. Ele remove completamente a navegação lateral do site — nenhum link para "Modelos" ou páginas internas.
+*   **Logo com Comportamento F5:** A logo principal em ambos os cabeçalhos (`LpMinimalHeader` e `RootHeader`) não direciona para a Home. Ela possui `onClick` com `e.preventDefault(); window.location.reload();`, evitando fugas do funil.
+*   **Destaque do CTA Principal:** O botão "Criar currículo grátis" (ou variantes dinâmicas por LP) utiliza `variant="brand"`. O `<Suspense>` boundary envolve o componente `HeaderCTA` (que usa `useUtmParams`) para não quebrar o build estático do Next.js, permitindo que o Radix UI (Slot via `asChild`) aplique corretamente os estilos do `variant="brand"`.
+*   **Links Dinâmicos (`extra_links`):** O sistema substitui o antigo campo fixo de website por uma lista infinita e dinâmica de links (`extra_links`). Isso permite que os candidatos adicionem múltiplos links arbitrários (Lattes, Portfólios, Behance, Medium, etc) via interface limpa, onde a Engine do PDF itera e empilha automaticamente no layout. Dados legados (`website_url`) sofrem migração *zero-downtime* no backend.
+*   **Inclusividade via Progressive Disclosure:** Para não intimidar usuários de áreas não-tecnológicas (ex: motoristas, professores) com campos de plataformas nichadas, os blocos de **LinkedIn** e **GitHub** no editor do currículo operam em *Progressive Disclosure*: eles só são renderizados se a IA extrair um valor válido do currículo original. Caso contrário, a interface é mantida limpa e simples, e o usuário pode utilizar o gerador de links genéricos para qualquer outra rede.
 
 ---
 
-## 5. Logs, Depuração e Telemetria
+## 5. Painel Administrativo (`/admin`)
+
+O painel de controle administrativo do Applin fornece monitoramento operacional completo com **10 abas** cobrindo transações, e-mails, funil, candidatos anônimos, logs, IA, VPS, requisições e alertas do Telegram.
+
+> **Nota:** Para documentação técnica detalhada de todas as métricas, filtros, endpoints e regras de mapeamento, consulte: **[painel-admin-metricas.md](docs/painel-admin-metricas.md)**.
+
+---
+
+## 6. Logs, Depuração e Telemetria
 
 O ecossistema dispõe de ferramentas de monitoramento ativas tanto no backend quanto no frontend:
 

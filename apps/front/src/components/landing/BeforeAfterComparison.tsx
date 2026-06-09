@@ -2,7 +2,10 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { useUtmParams } from '@/hooks/useUtmParams';
+
 export default function BeforeAfterComparison() {
+  const { buildCanvasUrl } = useUtmParams();
   return (
     <section id="antes-depois" className="py-16 md:py-24">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -67,7 +70,7 @@ export default function BeforeAfterComparison() {
         </div>
         <div className="mt-10 flex justify-center">
           <Button asChild variant="brand" size="lg" className="h-12 px-8 font-semibold">
-            <Link href="/canvas">Ver meu Score ATS grátis</Link>
+            <Link href={buildCanvasUrl()}>Ver meu Score ATS grátis</Link>
           </Button>
         </div>
       </div>

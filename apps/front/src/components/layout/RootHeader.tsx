@@ -1,12 +1,22 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
+import { useUtmParams } from '@/hooks/useUtmParams';
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/Logo";
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { THEME_PRESET } from '@/lib/theme';
+
+function HeaderCTA({ className, onClick }: { className?: string; onClick?: () => void }) {
+    const { buildCanvasUrl } = useUtmParams();
+    return (
+        <Button asChild variant="brand" className={className} onClick={onClick}>
+            <Link href={buildCanvasUrl()}>Criar currículo grátis</Link>
+        </Button>
+    );
+}
 
 export default function RootHeader() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -28,24 +38,33 @@ export default function RootHeader() {
             <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                 <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center gap-8">
-                        <Link href="/" className="group flex items-center gap-2" aria-label="Página inicial Applin">
+                        <a
+                            href="#"
+                            onClick={(e) => {
+                                e.preventDefault();
+                                window.location.reload();
+                            }}
+                            className="group flex items-center gap-2 cursor-pointer"
+                            aria-label="Recarregar página"
+                        >
                             <Logo variant="curriculos" className="h-11 w-52 text-foreground transition-opacity group-hover:opacity-90" />
-                        </Link>
+                        </a>
 
                         <nav className="hidden items-center gap-6 md:flex" aria-label="Navegação de links">
                             <Link href="/modelos" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground">
                                 Modelos
                             </Link>
-                            <Link href="/precos" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground">
-                                Preços
-                            </Link>
                         </nav>
                     </div>
 
                     <nav className="hidden items-center gap-6 md:flex" aria-label="Ações da conta">
-                        <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
-                            <Link href="/canvas">Criar currículo grátis</Link>
-                        </Button>
+                        <Suspense fallback={
+                            <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
+                                <Link href="/canvas">Criar currículo grátis</Link>
+                            </Button>
+                        }>
+                            <HeaderCTA className="h-10 rounded-xl px-5 font-semibold" />
+                        </Suspense>
                     </nav>
 
                     <button
@@ -77,17 +96,13 @@ export default function RootHeader() {
                         Modelos
                     </Link>
 
-                    <Link
-                        href="/precos"
-                        className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
-                        onClick={() => setMobileMenuOpen(false)}
-                    >
-                        Preços
-                    </Link>
-
-                    <Button asChild variant="brand" className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                        <Link href="/canvas">Criar currículo grátis</Link>
-                    </Button>
+                    <Suspense fallback={
+                        <Button asChild variant="brand" className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
+                            <Link href="/canvas">Criar currículo grátis</Link>
+                        </Button>
+                    }>
+                        <HeaderCTA className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)} />
+                    </Suspense>
                 </div>
             </div>
         </>

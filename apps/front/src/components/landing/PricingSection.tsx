@@ -6,9 +6,11 @@ import { CheckCircle, Lock, MessageCircle, ShieldCheck, ArrowRight } from "lucid
 import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
 import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
 import { trackEvent } from "@/lib/analytics";
+import { useUtmParams } from "@/hooks/useUtmParams";
 
 export default function PricingSection() {
   const hasTrackedRef = useRef(false);
+  const { buildCanvasUrl } = useUtmParams();
 
   useEffect(() => {
     if (!hasTrackedRef.current) {
@@ -24,10 +26,10 @@ export default function PricingSection() {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-16 text-center max-w-3xl mx-auto">
           <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-            Valores simples e transparentes
+            Sem assinatura. Pague só se gostar.
           </h2>
           <p className="mt-4 text-lg text-muted-foreground">
-            Otimize seu currículo gratuitamente e só pague se gostar do resultado. Sem assinaturas.
+            Teste grátis, veja o resultado e só pague quando quiser baixar. Um único pagamento por currículo, sem nenhum compromisso.
           </p>
         </div>
 
@@ -37,7 +39,7 @@ export default function PricingSection() {
           {/* Card 1: Free Preview */}
           <article className="relative flex flex-col rounded-2xl border border-border/70 bg-card/80 p-6 md:p-8 shadow-sm transition-transform hover:-translate-y-1">
             <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              Otimização & Preview
+              Etapa 1 — Gratuito
             </p>
             
             <div className="mt-4">
@@ -71,7 +73,7 @@ export default function PricingSection() {
             </ul>
 
             <Link
-              href="/canvas"
+              href={buildCanvasUrl()}
               onClick={() => trackEvent("clicou_comprar", { source: "landing-page", plan: "gratis" })}
               className="mt-auto inline-flex h-12 w-full items-center justify-center rounded-xl border border-border bg-background text-foreground hover:bg-muted text-sm font-bold uppercase tracking-wide transition-all shadow-sm"
             >
@@ -83,11 +85,11 @@ export default function PricingSection() {
           {/* Card 2: Paid Download */}
           <article className="relative flex flex-col rounded-2xl border border-amber-400 bg-card shadow-lg ring-2 ring-amber-300/60 z-10 p-6 md:p-8 transition-transform hover:-translate-y-1">
             <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap rounded-full bg-amber-400 text-amber-950 px-4 py-1 text-[11px] font-extrabold uppercase tracking-widest shadow-sm">
-              Mais Escolhido
+              Pagamento Único
             </span>
 
             <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mt-2">
-              Download Completo
+              Etapa 2 — Download Completo
             </p>
             
             <div className="mt-4">
@@ -129,7 +131,7 @@ export default function PricingSection() {
             </ul>
 
             <Link
-              href="/canvas"
+              href={buildCanvasUrl()}
               onClick={() => trackEvent("clicou_comprar", { source: "landing-page", plan: "pago" })}
               className="mt-auto inline-flex h-12 w-full items-center justify-center rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-bold uppercase tracking-wide transition-all shadow-md hover:shadow-lg"
             >

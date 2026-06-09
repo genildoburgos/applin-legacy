@@ -107,7 +107,7 @@ export class HarvardStrategy implements ITemplateStrategy {
         if (linkedin) {
             const href = this.ensureHttpUrl(linkedin);
             segments.push({
-                display: linkedin.replace(/^https?:\/\//i, ''),
+                display: data.linkedin_label?.trim() || this.resolveLinkedinDisplay(linkedin),
                 href,
                 openInNewTab: true,
             });
@@ -116,19 +116,21 @@ export class HarvardStrategy implements ITemplateStrategy {
         if (github) {
             const href = this.ensureHttpUrl(github);
             segments.push({
-                display: github.replace(/^https?:\/\//i, ''),
+                display: data.github_label?.trim() || this.resolveGithubDisplay(github),
                 href,
                 openInNewTab: true,
             });
         }
-        const website = data.website_url.trim();
-        if (website) {
-            const href = this.ensureHttpUrl(website);
-            segments.push({
-                display: website.replace(/^https?:\/\//i, ''),
-                href,
-                openInNewTab: true,
-            });
+        if (Array.isArray(data.extra_links)) {
+            for (const link of data.extra_links) {
+                if (link.url.trim()) {
+                    segments.push({
+                        display: link.label.trim() || link.url.replace(/^https?:\/\//i, ''),
+                        href: this.ensureHttpUrl(link.url),
+                        openInNewTab: true,
+                    });
+                }
+            }
         }
         return segments;
     }
@@ -143,6 +145,31 @@ export class HarvardStrategy implements ITemplateStrategy {
         }
         return `https://${t}`;
     }
+
+    /**
+     * Extrai o slug de perfil do LinkedIn (ex: "in/fulano-de-tal").
+     * Fallback: remove apenas o protocolo.
+     */
+    private resolveLinkedinDisplay(url: string): string {
+        const clean = url.replace(/^https?:\/\/(www\.)?/i, '');
+        const match = clean.match(/linkedin\.com\/(in\/[^/?#]+)/i);
+        return match ? match[1] : clean;
+    }
+
+    /**
+     * Extrai o username do GitHub (ex: "github.com/username" → "username").
+     * Fallback: remove protocolo e www.
+     */
+    private resolveGithubDisplay(url: string): string {
+        const noProto = url.replace(/^https?:\/\/(www\.)?github\.com\//i, '');
+        const username = noProto.split('/')[0];
+        if (username && !username.includes('.')) {
+            return `github.com/${username}`;
+        }
+        return url.replace(/^https?:\/\/(www\.)?/i, '');
+    }
+
+
 
     private mapExperience(items: ResumeExperience[]): HarvardExperienceView[] {
         return items.map((item) => {

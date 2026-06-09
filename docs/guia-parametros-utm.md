@@ -75,6 +75,13 @@ Aqui estão exemplos prontos que você pode adaptar para divulgar o seu link `/c
   https://applin.com.br/canvas?utm_source=facebook-ads&utm_medium=cpc&utm_campaign=conversao-curriculos
   ```
 
+### 5. Landing Pages do Applin (já configurados automaticamente)
+As landing pages em `/lp/*` já possuem propagação automática de UTMs. Se o usuário acessa:
+```text
+https://applin.com.br/lp/instagram?utm_source=instagram&utm_medium=stories&utm_campaign=teste
+```
+O botão CTA da landing page automaticamente construirá o link para o `/canvas` com os mesmos parâmetros, sem perda de atribuição.
+
 ---
 
 ## Boas Práticas para o Sucesso
@@ -90,5 +97,69 @@ Aqui estão exemplos prontos que você pode adaptar para divulgar o seu link `/c
 Agora que você configurou as UTMs em seus links divulgados:
 1. Acesse o seu **Painel Administrativo** no site.
 2. Vá até a aba **Transações**.
-3. No topo, você verá o card **"Desempenho por UTM Source"** listando as origens que mais geraram faturamento e o número de vendas correspondentes.
-4. Na tabela de transações, a coluna **"Marketing (UTM)"** mostrará detalhadamente o `source`, `medium` e `campaign` de cada compra efetuada!
+3. No topo, você verá o card **"Desempenho por UTM Source"** listando as origens que mais geraram faturamento e o número de vendas correspondentes (ordenado por receita decrescente).
+4. Na tabela de transações, cada linha exibe os campos `utmSource`, `utmMedium` e `utmCampaign` de cada compra efetuada.
+5. Transações sem UTM aparecem agrupadas como **"Direto / Orgânico"** nos cards de desempenho.
+
+---
+
+## 🛠️ Arquitetura Técnica e Propagação (Next.js App Router)
+
+Do ponto de vista de engenharia no frontend, o rastreamento das UTMs percorre dois estágios: **propagação na landing page** e **persistência no canvas**.
+
+### Estágio 1: Propagação nas Landing Pages (`useUtmParams` hook)
+
+O hook `useUtmParams()` (`apps/front/src/hooks/useUtmParams.ts`) é responsável por ler UTMs da URL atual e construir links de CTA com essas tags propagadas.
+
+1.  **Acesso à Query String:** O hook consome `useSearchParams()` do Next.js para extrair `utm_source`, `utm_medium` e `utm_campaign` da URL atual.
+2.  **Construção de URL:** O método `buildCanvasUrl()` retorna a URL `/canvas?utm_source=X&utm_medium=Y&utm_campaign=Z` com os parâmetros encontrados. Se não houver UTMs, retorna apenas `/canvas`.
+3.  **Utilização:** Consumido pelo `LpMinimalHeader` (CTA de topo) e pelo `LpPageClient` (botão CTA final) para garantir que o clique de conversão leve o usuário ao canvas com as tags intactas.
+4.  **Exigência de `<Suspense>`:** Como `useSearchParams()` desativa o Static Generation se não for isolado, **todo componente que utiliza `useUtmParams()` DEVE estar dentro de um boundary `<Suspense>`**. Exemplo no `RootHeader.tsx`:
+    ```tsx
+    <Suspense fallback={<Button variant="brand"><Link href="/canvas">Criar currículo grátis</Link></Button>}>
+        <HeaderCTA className="h-10 rounded-xl px-5 font-semibold" />
+    </Suspense>
+    ```
+
+### Estágio 2: Persistência no Canvas (`sessionStorage`)
+
+Quando o usuário chega ao `/canvas` com os parâmetros UTM na URL, o componente `CanvasFlow.tsx` faz a persistência:
+
+1.  **Captura no mount:** Um `useEffect` lê a query string com `new URLSearchParams(window.location.search)` e grava cada UTM encontrado no `sessionStorage`:
+    ```ts
+    sessionStorage.setItem('utm_source', utmSource);
+    sessionStorage.setItem('utm_medium', utmMedium);
+    sessionStorage.setItem('utm_campaign', utmCampaign);
+    ```
+2.  **Escopo da sessão:** O uso de `sessionStorage` (e não `localStorage`) significa que a atribuição persiste enquanto a aba do navegador estiver aberta. Se o usuário fechar a aba e voltar, as UTMs são perdidas — o que é comportamento intencional para evitar atribuições falsas em sessões futuras.
+3.  **Injeção no Checkout:** No momento do `handleStartCheckout()`, o `CanvasFlow` recupera os valores do `sessionStorage` e os envia no payload de `POST /billing/public-checkout`:
+    ```ts
+    const utmSource = sessionStorage.getItem('utm_source') || undefined;
+    const utmMedium = sessionStorage.getItem('utm_medium') || undefined;
+    const utmCampaign = sessionStorage.getItem('utm_campaign') || undefined;
+    
+    billingService.createPublicCheckout(email, resumeId, publicEditToken, '/canvas', utmSource, utmMedium, utmCampaign);
+    ```
+4.  **Backend persiste na transação:** O endpoint `POST /billing/public-checkout` grava `utmSource`, `utmMedium` e `utmCampaign` diretamente no registro da transação no DynamoDB, tornando-os visíveis no Painel Admin.
+
+### Diagrama do Fluxo Completo
+
+```
+[Landing Page /lp/instagram?utm_source=instagram&utm_medium=stories]
+       │
+       │ useUtmParams() lê da URL → buildCanvasUrl()
+       ▼
+[CTA redireciona → /canvas?utm_source=instagram&utm_medium=stories]
+       │
+       │ CanvasFlow useEffect → sessionStorage.setItem(...)
+       ▼
+[Usuário otimiza currículo... navega normalmente]
+       │
+       │ handleStartCheckout() → sessionStorage.getItem(...)
+       ▼
+[POST /billing/public-checkout { ..., utmSource, utmMedium, utmCampaign }]
+       │
+       │ Backend grava na transação DynamoDB
+       ▼
+[Painel Admin /admin → Aba Transações → Card "Desempenho por UTM Source"]
+```

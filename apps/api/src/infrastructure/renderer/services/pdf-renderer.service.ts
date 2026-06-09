@@ -17,6 +17,7 @@ import {
   ResumeData,
   ResumeEducation,
   ResumeExperience,
+  ResumeExtraLink,
   ResumeLanguage,
   ResumeProject,
   ResumeProjectLink,
@@ -168,8 +169,6 @@ export class PdfRendererService {
       this.readString(data, 'linkedin_url') || this.readString(data, 'linkedin');
     const githubUrl =
       this.readString(data, 'github_url') || this.readString(data, 'github');
-    const websiteUrl =
-      this.readString(data, 'website_url') || this.readString(data, 'portfolio');
     const phoneDisplay =
       this.readString(data, 'phone_display') || this.readString(data, 'phone');
     const labelLang = this.resolveLabelLanguage(data, targetLanguage);
@@ -181,8 +180,10 @@ export class PdfRendererService {
       phone_display: phoneDisplay,
       location: this.readString(data, 'location'),
       linkedin_url: linkedinUrl,
+      linkedin_label: this.readString(data, 'linkedin_label') || undefined,
       github_url: githubUrl,
-      website_url: websiteUrl,
+      github_label: this.readString(data, 'github_label') || undefined,
+      extra_links: this.readExtraLinks(data),
       summary: this.readString(data, 'summary'),
       skills: this.readSkills(data),
       projects: this.readProjects(data),
@@ -385,6 +386,28 @@ export class PdfRendererService {
         links: this.readLinks(objectEntry),
       };
     });
+  }
+
+  private readExtraLinks(data: Record<string, unknown>): ResumeExtraLink[] {
+    const rawLinks = data['extra_links'];
+    if (Array.isArray(rawLinks) && rawLinks.length > 0) {
+      return rawLinks
+        .filter((item) => typeof item === 'object' && item !== null && !Array.isArray(item))
+        .map((item) => {
+          const entry = item as Record<string, unknown>;
+          const url = typeof entry['url'] === 'string' ? entry['url'].trim() : '';
+          const label = typeof entry['label'] === 'string' ? entry['label'].trim() : '';
+          return { url, label };
+        })
+        .filter((item) => item.url.length > 0);
+    }
+    // Migração automática de website_url legado
+    const legacyUrl = this.readString(data, 'website_url') || this.readString(data, 'portfolio');
+    if (legacyUrl) {
+      const legacyLabel = this.readString(data, 'website_label') || '';
+      return [{ url: legacyUrl, label: legacyLabel }];
+    }
+    return [];
   }
 
   private readLinks(project: Record<string, unknown>): ResumeProjectLink[] {

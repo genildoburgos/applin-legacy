@@ -46,7 +46,7 @@ export const dorContent = {
   headline:
     "Seu currículo pode estar travando entrevistas.",
   description:
-    "Se ele não fala a linguagem da vaga, palavras-chave e resultados importantes ficam escondidos.",
+    "Se ele não fala a linguagem da vaga, palavras-chave e resultados relevantes ficam invisíveis para o recrutador — e para o sistema ATS.",
   closingPhrase:
     "Ele foi escrito para esta vaga ou só reaproveitado?",
 };
@@ -94,16 +94,16 @@ export const audienceContent = {
 export const reinforcementContent = {
   headline: "Checklist antes de enviar",
   description:
-    "Confirme se seu currículo está alinhado à vaga e legível para o robô do RH (ATS).",
+    "Confirme se seu currículo está alinhado à vaga e legível para o robô do RH (ATS). É grátis checar — você só paga para baixar.",
   ctaLabel: "Ver meu Score ATS grátis",
   ctaHref: "/canvas",
 };
 
 export const reinforcementChecklist: ChecklistItem[] = [
-  { text: "Meu currículo menciona palavras importantes da vaga?" },
+  { text: "Meu currículo menciona as palavras-chave da vaga?" },
   { text: "Minhas experiências estão alinhadas ao cargo?" },
   { text: "Meu texto está claro e profissional?" },
-  { text: "Meu currículo foi escrito para esta vaga específica?" },
+  { text: "Estou enviando uma versão específica para esta vaga?" },
 ];
 
 // SocialProofBar Content (Seção 2)
@@ -134,41 +134,51 @@ export const socialProofContent = {
 // CtaFinalSection Content (Seção 11)
 
 export const ctaFinalContent = {
-  headline: "Aplique com mais confiança.",
+  headline: "Teste grátis. Pague só se gostar.",
   description:
-    "Cole a vaga, adapte o currículo e revise seu Score ATS antes de enviar.",
-  ctaLabel: "Ver meu Score ATS grátis",
+    "Cole a vaga, envie seu currículo e veja o resultado antes de qualquer pagamento. Sem cadastro, sem assinatura.",
+  ctaLabel: "Testar grátis agora",
   supportingText:
-    `Preview e análise gratuitos. ${MICRO_SAAS_PRICE_LABEL} para liberar todos os downloads.`,
+    `Preview e análise gratuitos. Apenas ${MICRO_SAAS_PRICE_LABEL} para liberar PDF + DOCX no seu e-mail.`,
 };
 
 // FAQ Content (Seção 10)
 
 export const faqQuestions: FAQItem[] = [
   {
-    question: "Por que preciso de um currículo específico para cada vaga?",
+    question: "Preciso criar uma conta ou fazer cadastro?",
     answer:
-      "Porque cada vaga valoriza habilidades, palavras-chave e experiências diferentes. Um currículo adaptado deixa mais claro por que você combina com aquela oportunidade.",
+      "Não. A Applin não exige criação de conta. Você informa seu e-mail para receber os arquivos, e é só isso. Sem senha, sem perfil, sem área de membros.",
   },
   {
     question: "Como funciona a otimização grátis?",
     answer:
-      "Você pode carregar seu currículo atual, informar a vaga desejada e ver toda a otimização da IA e o preview visual de forma 100% gratuita. Você só paga se gostar do resultado e quiser baixar os arquivos prontos.",
+      "Você carrega seu currículo, informa a vaga desejada e vê toda a otimização da IA e o preview visual de forma 100% gratuita. Você só paga se gostar do resultado e quiser baixar os arquivos prontos.",
+  },
+  {
+    question: "Tem assinatura mensal ou renovação automática?",
+    answer:
+      `Não. O modelo da Applin é de pagamento único por uso: você paga ${MICRO_SAAS_PRICE_LABEL} apenas quando quiser baixar o currículo pronto. Não há mensalidade, renovação automática ou qualquer cobrança recorrente.`,
+  },
+  {
+    question: "Por que preciso de um currículo específico para cada vaga?",
+    answer:
+      "Porque cada vaga valoriza habilidades, palavras-chave e experiências diferentes. Um currículo adaptado deixa mais claro por que você combina com aquela oportunidade — e passa mais facilmente pelos sistemas ATS.",
   },
   {
     question: "A Applin inventa experiências no meu currículo?",
     answer:
-      "Não. A Applin usa as informações que você fornece para melhorar a escrita, organizar suas experiências e destacar o que é mais relevante para a vaga.",
+      "Não. A Applin usa apenas as informações que você fornece para melhorar a escrita, organizar suas experiências e destacar o que é mais relevante para a vaga. Nada é inventado.",
   },
   {
     question: "O que é ATS?",
     answer:
-      "ATS é um sistema usado por empresas para organizar, filtrar e analisar candidaturas. Um currículo bem estruturado e alinhado à vaga pode facilitar a leitura por esses sistemas.",
+      "ATS é um sistema usado por empresas para organizar, filtrar e analisar candidaturas. Um currículo bem estruturado e alinhado à vaga pode facilitar a leitura por esses sistemas e aumentar suas chances de avançar no processo.",
   },
   {
     question: "Posso usar mesmo sendo iniciante?",
     answer:
-      "Sim. A Applin ajuda iniciantes, estagiários e profissionais com pouca experiência a organizar melhor projetos, cursos, habilidades e experiências simples.",
+      "Sim. A Applin ajuda iniciantes, estagiários e profissionais com pouca experiência a organizar melhor projetos, cursos, habilidades e experiências simples de forma clara e profissional.",
   },
   {
     question: "Posso editar antes de baixar?",
@@ -178,17 +188,17 @@ export const faqQuestions: FAQItem[] = [
   {
     question: "Em que formato recebo os arquivos?",
     answer:
-      `Ao desbloquear o download por ${MICRO_SAAS_PRICE_LABEL}, você recebe em seu e-mail o currículo em PDF profissional de alta resolução (compatível com ATS), uma versão totalmente editável em Word (DOCX) e o relatório de compatibilidade detalhado.`,
+      `Ao desbloquear o download por ${MICRO_SAAS_PRICE_LABEL}, você recebe em seu e-mail: o currículo em PDF profissional de alta resolução (compatível com ATS) e uma versão totalmente editável em Word (DOCX).`,
   },
   {
     question: "Meus dados ficam seguros?",
     answer:
-      "Sim. Suas informações são usadas exclusivamente para gerar seus currículos. Por não exigir a criação de conta ou senhas, seus dados ficam vinculados de forma segura apenas ao e-mail informado por você durante o processo.",
+      "Sim. Suas informações são usadas exclusivamente para gerar seus currículos. Por não exigir criação de conta ou senha, seus dados ficam vinculados de forma segura apenas ao e-mail informado por você durante o processo.",
   },
   {
     question: "Por que não adaptar o currículo manualmente?",
     answer:
-      "Você pode, mas leva tempo. A Applin identifica automaticamente as palavras-chave da vaga, reorganiza suas experiências e reescreve os textos em minutos, algo que manualmente levaria horas por candidatura.",
+      "Você pode, mas leva tempo. A Applin identifica automaticamente as palavras-chave da vaga, reorganiza suas experiências e reescreve os textos em minutos — algo que manualmente levaria horas por candidatura.",
   },
   {
     question: "Funciona para vagas em inglês?",
@@ -198,12 +208,12 @@ export const faqQuestions: FAQItem[] = [
   {
     question: "Como funciona o suporte?",
     answer:
-      "Oferecemos suporte direto via WhatsApp para ajudar com qualquer dúvida, dificuldade de acesso ou dúvidas sobre os currículos gerados.",
+      "Oferecemos suporte direto via WhatsApp para ajudar com qualquer dúvida, dificuldade de acesso ou problemas com os arquivos gerados.",
   },
   {
     question: "Posso pedir reembolso?",
     answer:
-      `Sim. Oferecemos garantia incondicional de 7 dias. Se por qualquer motivo técnico ou de qualidade você não ficar satisfeito com os arquivos recebidos no e-mail, basta acionar nosso suporte via WhatsApp que faremos o estorno integral dos ${MICRO_SAAS_PRICE_LABEL} pagos.`,
+      `Sim. Oferecemos garantia incondicional de 7 dias. Se por qualquer motivo técnico ou de qualidade você não ficar satisfeito com os arquivos recebidos no e-mail, basta acionar nosso suporte via WhatsApp e faremos o estorno integral dos ${MICRO_SAAS_PRICE_LABEL} pagos.`,
   },
 ];
 
