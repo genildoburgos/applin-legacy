@@ -65,33 +65,98 @@ export default function PersonalTab({ data, onChange }: PersonalTabProps) {
         />
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="grid gap-2">
-          <Label htmlFor="linkedin">LinkedIn URL</Label>
-          <Input
-            id="linkedin"
-            value={data.linkedin_url || ''}
-            onChange={(e) => onChange({ linkedin_url: e.target.value })}
-            placeholder="linkedin.com/in/joaosilva"
-          />
+      {/* ── Links de Plataforma ── */}
+      <div className="grid gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+            Links
+          </p>
+          <p className="text-[11px] text-muted-foreground/70">
+            Em <span className="font-medium">Texto exibido</span>, defina o que aparece no currículo.
+            Se deixar vazio, será extraído um texto limpo da URL (ex:{' '}
+            <span className="font-mono">in/joaosilva</span>).
+          </p>
         </div>
-        <div className="grid gap-2">
-          <Label htmlFor="github">GitHub URL</Label>
-          <Input
-            id="github"
-            value={data.github_url || ''}
-            onChange={(e) => onChange({ github_url: e.target.value })}
-            placeholder="github.com/joaosilva"
-          />
+
+        {/* LinkedIn */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 rounded-lg border border-border/50 bg-muted/20 p-3">
+          <div className="grid gap-1.5">
+            <Label htmlFor="linkedin" className="text-xs">LinkedIn URL</Label>
+            <Input
+              id="linkedin"
+              value={data.linkedin_url || ''}
+              onChange={(e) => onChange({ linkedin_url: e.target.value })}
+              placeholder="linkedin.com/in/joaosilva"
+              className="h-9 text-sm"
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="linkedin_label" className="text-xs text-muted-foreground">
+              Texto exibido{' '}
+              <span className="opacity-60">(opcional)</span>
+            </Label>
+            <Input
+              id="linkedin_label"
+              value={data.linkedin_label || ''}
+              onChange={(e) => onChange({ linkedin_label: e.target.value })}
+              placeholder="Ex: LinkedIn  ou  in/joaosilva"
+              className="h-9 text-sm"
+            />
+          </div>
         </div>
-        <div className="grid gap-2">
-          <Label htmlFor="website">Website / Portfolio</Label>
-          <Input
-            id="website"
-            value={data.website_url || ''}
-            onChange={(e) => onChange({ website_url: e.target.value })}
-            placeholder="joaosilva.dev"
-          />
+
+        {/* GitHub */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 rounded-lg border border-border/50 bg-muted/20 p-3">
+          <div className="grid gap-1.5">
+            <Label htmlFor="github" className="text-xs">GitHub URL</Label>
+            <Input
+              id="github"
+              value={data.github_url || ''}
+              onChange={(e) => onChange({ github_url: e.target.value })}
+              placeholder="github.com/joaosilva"
+              className="h-9 text-sm"
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="github_label" className="text-xs text-muted-foreground">
+              Texto exibido{' '}
+              <span className="opacity-60">(opcional)</span>
+            </Label>
+            <Input
+              id="github_label"
+              value={data.github_label || ''}
+              onChange={(e) => onChange({ github_label: e.target.value })}
+              placeholder="Ex: GitHub  ou  github.com/joaosilva"
+              className="h-9 text-sm"
+            />
+          </div>
+        </div>
+
+        {/* Website */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 rounded-lg border border-border/50 bg-muted/20 p-3">
+          <div className="grid gap-1.5">
+            <Label htmlFor="website" className="text-xs">Website / Portfolio</Label>
+            <Input
+              id="website"
+              value={data.website_url || ''}
+              onChange={(e) => onChange({ website_url: e.target.value })}
+              placeholder="joaosilva.dev"
+              className="h-9 text-sm"
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="website_label" className="text-xs text-muted-foreground">
+              Texto exibido{' '}
+              <span className="opacity-60">(opcional)</span>
+            </Label>
+            <Input
+              id="website_label"
+              value={data.website_label || ''}
+              onChange={(e) => onChange({ website_label: e.target.value })}
+              placeholder="Ex: Portfolio  ou  joaosilva.dev"
+              className="h-9 text-sm"
+            />
+          </div>
         </div>
       </div>
     </div>

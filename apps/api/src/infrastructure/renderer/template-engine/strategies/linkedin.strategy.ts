@@ -133,7 +133,7 @@ export class LinkedinStrategy implements ITemplateStrategy {
         if (linkedin) {
             const href = this.ensureHttpUrl(linkedin);
             links.push({
-                display: linkedin.replace(/^https?:\/\//i, ''),
+                display: data.linkedin_label?.trim() || this.resolveLinkedinDisplay(linkedin),
                 href,
                 openInNewTab: true,
             });
@@ -142,7 +142,7 @@ export class LinkedinStrategy implements ITemplateStrategy {
         if (github) {
             const href = this.ensureHttpUrl(github);
             links.push({
-                display: github.replace(/^https?:\/\//i, ''),
+                display: data.github_label?.trim() || this.resolveGithubDisplay(github),
                 href,
                 openInNewTab: true,
             });
@@ -151,7 +151,7 @@ export class LinkedinStrategy implements ITemplateStrategy {
         if (website) {
             const href = this.ensureHttpUrl(website);
             links.push({
-                display: website.replace(/^https?:\/\//i, ''),
+                display: data.website_label?.trim() || this.resolveWebsiteDisplay(website),
                 href,
                 openInNewTab: true,
             });
@@ -168,6 +168,25 @@ export class LinkedinStrategy implements ITemplateStrategy {
             return t;
         }
         return `https://${t}`;
+    }
+
+    private resolveLinkedinDisplay(url: string): string {
+        const clean = url.replace(/^https?:\/\/(www\.)?/i, '');
+        const match = clean.match(/linkedin\.com\/(in\/[^/?#]+)/i);
+        return match ? match[1] : clean;
+    }
+
+    private resolveGithubDisplay(url: string): string {
+        const noProto = url.replace(/^https?:\/\/(www\.)?github\.com\//i, '');
+        const username = noProto.split('/')[0];
+        if (username && !username.includes('.')) {
+            return `github.com/${username}`;
+        }
+        return url.replace(/^https?:\/\/(www\.)?/i, '');
+    }
+
+    private resolveWebsiteDisplay(url: string): string {
+        return url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
     }
 
     private mapExperience(items: ResumeExperience[]): LinkedinExperienceView[] {

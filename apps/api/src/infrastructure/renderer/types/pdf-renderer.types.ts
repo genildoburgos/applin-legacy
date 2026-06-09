@@ -128,8 +128,14 @@ export interface ResumeData {
   phone_display: string;
   location: string;
   linkedin_url: string;
+  /** Rótulo customizado para exibição do link LinkedIn no PDF (opcional). */
+  linkedin_label?: string;
   github_url: string;
+  /** Rótulo customizado para exibição do link GitHub no PDF (opcional). */
+  github_label?: string;
   website_url: string;
+  /** Rótulo customizado para exibição do link Website no PDF (opcional). */
+  website_label?: string;
   summary: string;
   skills: ResumeSkillGroup[];
   projects: ResumeProject[];

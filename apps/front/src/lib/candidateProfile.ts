@@ -114,8 +114,11 @@ export function normalizeCandidateProfileMasterData(
     phone_display: asText(raw.phone_display),
     location: asText(raw.location),
     linkedin_url: asText(raw.linkedin_url),
+    linkedin_label: asText(raw.linkedin_label),
     github_url: asText(raw.github_url),
+    github_label: asText(raw.github_label),
     website_url: asText(raw.website_url),
+    website_label: asText(raw.website_label),
     summary: asText(raw.summary),
     skills: Array.isArray(raw.skills) ? raw.skills.map(mapSkillGroup) : [],
     experience: Array.isArray(raw.experience)

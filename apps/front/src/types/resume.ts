@@ -55,8 +55,14 @@ export interface ResumeFormData {
   phone_display: string;
   location: string;
   linkedin_url: string;
+  /** Rótulo customizado exibido no currículo para o link LinkedIn (opcional). */
+  linkedin_label?: string;
   github_url: string;
+  /** Rótulo customizado exibido no currículo para o link GitHub (opcional). */
+  github_label?: string;
   website_url: string;
+  /** Rótulo customizado exibido no currículo para o link Website (opcional). */
+  website_label?: string;
   summary: string;
   skills: SkillGroup[];
   experience: ExperienceEntry[];
