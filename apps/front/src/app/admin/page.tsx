@@ -212,7 +212,7 @@ export default function AdminDashboardPage() {
   const [candidateStats, setCandidateStats] = useState<CandidateStatsResponse | null>(null);
   
   // Leads Data
-  const [leads, setLeads] = useState<any[]>([]);
+  const [leads, setLeads] = useState<{ email: string; createdAt: number; source: string }[]>([]);
   const [loadingLeads, setLoadingLeads] = useState(false);
 
   // Pagination Cursors & States
@@ -335,7 +335,7 @@ export default function AdminDashboardPage() {
     setLoadingLeads(true);
     setError(null);
     try {
-      const data = await adminRequest<{ data: any[] }>("/admin/leads");
+      const data = await adminRequest<{ data: { email: string; createdAt: number; source: string }[] }>("/admin/leads");
       setLeads(data.data || []);
     } catch (cause) {
       const status = (cause as Partial<AdminApiError>)?.status;

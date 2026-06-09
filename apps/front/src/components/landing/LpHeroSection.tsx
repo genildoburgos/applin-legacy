@@ -6,7 +6,6 @@ import { ArrowRight, CheckCircle2, Shield, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/lib/analytics';
 import { landingPagesRegistry } from '@/config/landingPages';
-import { useUtmParams } from '@/hooks/useUtmParams';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -19,7 +18,6 @@ interface LpHeroSectionProps {
 
 export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps) {
   const shouldReduceMotion = useReducedMotion();
-  const { buildCanvasUrl } = useUtmParams();
   const router = useRouter();
   
   const [emailInput, setEmailInput] = useState('');
@@ -48,8 +46,9 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
       await api.post('/leads/capture', { email: emailInput });
       trackEvent('lead_capture_success', { source: `lp_${variant}` });
       router.push(`/lp/${variant}-obrigado`);
-    } catch (err: any) {
-      setCaptureError(err?.response?.data?.message || 'Ocorreu um erro ao enviar. Tente novamente.');
+    } catch (err) {
+      const axiosError = err as { response?: { data?: { message?: string } } };
+      setCaptureError(axiosError?.response?.data?.message || 'Ocorreu um erro ao enviar. Tente novamente.');
       setIsCapturing(false);
     }
   };
