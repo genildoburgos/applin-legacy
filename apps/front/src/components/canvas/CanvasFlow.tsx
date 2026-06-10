@@ -505,136 +505,124 @@ export default function CanvasFlow() {
   };
 
   const renderCTAs = () => (
-    <div className="space-y-3 pt-1">
-      {/* Prova social */}
-      <div className="flex items-center justify-center text-[11px] font-medium text-muted-foreground/80">
-        <span>1.247 currículos otimizados esta semana</span>
+    <div className="space-y-0 pt-1">
+
+      {/* ── ZONA 1: CONFIANÇA ─────────────────────────────────────── */}
+      <div className="flex items-center justify-center gap-3 py-2.5 text-[11px] text-muted-foreground/70">
+        <span>1.247 currículos esta semana</span>
+        <span className="opacity-30">·</span>
+        <span>Garantia de 7 dias</span>
+        <span className="opacity-30">·</span>
+        <span>Promoção</span>
       </div>
 
-      {/* Indicador de tempo investido */}
-      {minutesInvested >= 2 && (
-        <p className="text-center text-[11px] text-muted-foreground/80">
-          Você já investiu ~{minutesInvested} min refinando este currículo
+      {/* Divisor */}
+      <div className="border-t border-border/40 mb-3" />
+
+      {/* ── ZONA 2: AÇÃO ──────────────────────────────────────────── */}
+      <div className="space-y-3">
+        {/* Urgência — texto amber em destaque, sem container */}
+        <p className="text-center text-[11px] text-amber-600 dark:text-amber-400 font-medium">
+          {minutesInvested >= 2
+            ? `Você já investiu ~${minutesInvested} min neste currículo. A vaga pode fechar, destrave seu PDF otimizado antes do seu concorrente.`
+            : 'A vaga pode fechar a qualquer momento. Destrave seu PDF otimizado antes do seu concorrente.'}
         </p>
-      )}
 
-      {/* Urgência — movido para próximo ao CTA onde a decisão acontece */}
-      <p className="text-center text-[11px] text-amber-600 dark:text-amber-400 font-medium">
-        A vaga pode fechar a qualquer momento. Destrave seu PDF otimizado antes do seu concorrente.
-      </p>
+        {/* Botão de checkout — foco visual máximo */}
+        <Button
+          variant={couponCode.trim() ? 'outline' : 'brand'}
+          size="lg"
+          className={`w-full h-13 text-sm font-bold shadow-lg transition-all ${
+            couponCode.trim()
+              ? 'border-brand/50 text-brand hover:bg-brand/5 shadow-brand/10'
+              : 'shadow-brand/25 hover:shadow-brand/40 hover:scale-[1.01]'
+          }`}
+          onClick={handleStartCheckout}
+          disabled={isCheckoutProcessing}
+          id="checkout-btn"
+        >
+          {isCheckoutProcessing ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <FileText size={16} className="mr-2 shrink-0" />
+          )}
+          {isCheckoutProcessing
+            ? (couponCode.trim() ? 'Processando cupom...' : 'Preparando pagamento...')
+            : (couponCode.trim()
+                ? 'Gerar com cupom — Grátis'
+                : `Baixar PDF, DOCX e Relatório — ${formatCurrency(microSaasPrice)}`)}
+        </Button>
 
-      {/* Campo de cupom administrativo */}
-      {!showCouponInput ? (
-        <div className="flex justify-center">
-          <button
-            type="button"
-            onClick={() => setShowCouponInput(true)}
-            className="text-[11px] text-muted-foreground/60 hover:text-muted-foreground transition-colors underline underline-offset-2"
-          >
-            Possui um cupom?
-          </button>
-        </div>
-      ) : (
-        <div className="space-y-1.5">
-          <div className="flex gap-2">
-            <Input
-              id="coupon-code-input"
-              type="text"
-              placeholder="Digite o código do cupom"
-              value={couponCode}
-              onChange={(e) => {
-                setCouponCode(e.target.value.toUpperCase());
-                setCouponError(null);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') void handleStartCheckout();
-              }}
-              className="h-9 text-xs uppercase tracking-widest border-border/60"
-              autoFocus
-            />
+        {/* Cupom — abaixo do botão para não interromper o fluxo */}
+        {!showCouponInput ? (
+          <div className="flex justify-center">
             <button
               type="button"
-              onClick={() => {
-                setShowCouponInput(false);
-                setCouponCode('');
-                setCouponError(null);
-              }}
-              className="shrink-0 p-2 text-muted-foreground hover:text-foreground transition-colors"
-              aria-label="Fechar campo de cupom"
+              onClick={() => setShowCouponInput(true)}
+              className="text-[11px] text-muted-foreground/50 hover:text-muted-foreground transition-colors underline underline-offset-2"
             >
-              <X size={14} />
+              Possui um cupom?
             </button>
           </div>
-          {couponError && (
-            <p className="text-[11px] text-destructive flex items-center gap-1">
-              <AlertCircle size={11} className="shrink-0" />
-              {couponError}
-            </p>
-          )}
-        </div>
-      )}
-
-      <Button
-        variant={couponCode.trim() ? 'outline' : 'brand'}
-        size="lg"
-        className={`w-full h-13 text-sm font-bold shadow-lg ${
-          couponCode.trim()
-            ? 'border-brand/50 text-brand hover:bg-brand/5 shadow-brand/10'
-            : 'shadow-brand/20'
-        }`}
-        onClick={handleStartCheckout}
-        disabled={isCheckoutProcessing}
-        id="checkout-btn"
-      >
-        {isCheckoutProcessing ? (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
         ) : (
-          <FileText size={16} className="mr-2" />
+          <div className="space-y-1.5">
+            <div className="flex gap-2">
+              <Input
+                id="coupon-code-input"
+                type="text"
+                placeholder="Digite o código do cupom"
+                value={couponCode}
+                onChange={(e) => {
+                  setCouponCode(e.target.value.toUpperCase());
+                  setCouponError(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') void handleStartCheckout();
+                }}
+                className="h-9 text-xs uppercase tracking-widest border-border/60"
+                autoFocus
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setShowCouponInput(false);
+                  setCouponCode('');
+                  setCouponError(null);
+                }}
+                className="shrink-0 p-2 text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="Fechar campo de cupom"
+              >
+                <X size={14} />
+              </button>
+            </div>
+            {couponError && (
+              <p className="text-[11px] text-destructive flex items-center gap-1">
+                <AlertCircle size={11} className="shrink-0" />
+                {couponError}
+              </p>
+            )}
+          </div>
         )}
-        {isCheckoutProcessing
-          ? (couponCode.trim() ? 'Processando cupom...' : 'Preparando pagamento...')
-          : (couponCode.trim()
-              ? 'Gerar com cupom — Grátis'
-              : `Baixar PDF, DOCX e Relatório — ${formatCurrency(microSaasPrice)}`)}
-      </Button>
-
-      {/* Garantia + Escassez condensados em uma linha */}
-      <p className="text-center text-[11px] text-muted-foreground">
-        <span className="font-medium text-foreground/80">Garantia de 7 dias</span>
-        <span className="mx-1.5 opacity-50">·</span>
-        <span className="text-muted-foreground/70">Preço promocional</span>
-      </p>
-
-      {/* Ações secundárias — hierarquia reduzida */}
-      <div className="flex items-center gap-3 pt-1">
-        <Button
-          variant="outline"
-          className="flex-1 h-9 text-xs"
-          onClick={() => setIsEditModalOpen(true)}
-        >
-          Ajustar currículo
-        </Button>
-        <button
-          type="button"
-          onClick={() => setIsJobDescriptionModalOpen(true)}
-          className="text-[11px] text-muted-foreground hover:text-foreground transition-colors shrink-0 underline underline-offset-2"
-        >
-          Ver vaga
-        </button>
       </div>
 
-      {/* Descartar — com confirmação para evitar clique acidental */}
-      <button
-        type="button"
-        onClick={() => {
-          if (window.confirm('Tem certeza? Isso descartará o currículo gerado e você precisará gerar um novo.')) {
-            handleStartOver();
-          }
-        }}
-        className="w-full text-[10px] text-muted-foreground/50 hover:text-muted-foreground transition-colors py-1"
-      >
-        Descartar e começar do zero
-      </button>
+      {/* Divisor */}
+      <div className="border-t border-border/30 mt-4 mb-3" />
+
+      {/* ── ZONA 3: ESCAPE ────────────────────────────────────────── */}
+      <div className="flex justify-center">
+        {/* Descartar — minimizado, separado das ações secundárias */}
+        <button
+          type="button"
+          onClick={() => {
+            if (window.confirm('Tem certeza? Isso descartará o currículo gerado e você precisará gerar um novo.')) {
+              handleStartOver();
+            }
+          }}
+          className="text-[10px] text-muted-foreground/40 hover:text-muted-foreground/70 transition-colors py-1"
+        >
+          Descartar e começar do zero
+        </button>
+      </div>
     </div>
   );
 
