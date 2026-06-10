@@ -46,4 +46,13 @@ export class CreatePublicCheckoutDto {
   @IsOptional()
   @IsString()
   utmCampaign?: string;
+
+  @ApiProperty({
+    example: 'APPLIN_ADMIN_FREE',
+    description: 'Cupom de desconto (uso administrativo para geração gratuita)',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  couponCode?: string;
 }

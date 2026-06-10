@@ -21,6 +21,7 @@ import { HttpLoggingInterceptor } from './common/interceptors/http-logging.inter
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { FeedbackModule } from './core/feedback/feedback.module';
 import { EmailCampaignsModule } from './core/email-campaigns/email-campaigns.module';
+import { LeadsModule } from './core/leads/leads.module';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { EmailCampaignsModule } from './core/email-campaigns/email-campaigns.mod
     AdminNotificationsModule,
     FeedbackModule,
     EmailCampaignsModule,
+    LeadsModule,
   ],
   providers: [
     HttpLoggingInterceptor,
