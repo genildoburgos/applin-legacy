@@ -8,6 +8,7 @@ import {
   ScanCommand,
   GetCommand,
 } from '@aws-sdk/lib-dynamodb';
+import { NativeAttributeValue } from '@aws-sdk/util-dynamodb';
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
 import { MailService } from '../../infrastructure/mail/mail.service';
@@ -683,6 +684,66 @@ export class EmailCampaignsService {
     }
 
     return { scheduled, sent, cancelled, cancelledByPayment, failed };
+  }
+
+  /**
+   * List recent campaign records with cursor-based pagination for the admin dashboard.
+   */
+  async listRecent(
+    limit: number,
+    cursor?: string,
+  ): Promise<{
+    items: Partial<EmailCampaignRecord>[];
+    cursor: string | null;
+  }> {
+    let exclusiveStartKey: Record<string, NativeAttributeValue> | undefined;
+
+    if (cursor) {
+      try {
+        exclusiveStartKey = JSON.parse(
+          Buffer.from(cursor, 'base64').toString('utf-8'),
+        ) as Record<string, NativeAttributeValue>;
+      } catch {
+        exclusiveStartKey = undefined;
+      }
+    }
+
+    try {
+      const result = await this.dynamoClient.send(
+        new ScanCommand({
+          TableName: this.tableName,
+          Limit: limit,
+          ExclusiveStartKey: exclusiveStartKey,
+          ProjectionExpression:
+            'id, email, #type, #status, scheduledFor, sentAt, cancelReason, errorMessage, candidateName, createdAt, updatedAt, interactionAnswer, interactionReason, interactedAt',
+          ExpressionAttributeNames: {
+            '#type': 'type',
+            '#status': 'status',
+          },
+        }),
+      );
+
+      const items = (result.Items as Partial<EmailCampaignRecord>[] | undefined) ?? [];
+
+      // Sort by createdAt descending (most recent first)
+      items.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+
+      let nextCursor: string | null = null;
+      if (result.LastEvaluatedKey) {
+        nextCursor = Buffer.from(
+          JSON.stringify(result.LastEvaluatedKey),
+        ).toString('base64');
+      }
+
+      return { items, cursor: nextCursor };
+    } catch (err) {
+      this.logger.error(
+        `Failed to list recent campaigns: ${
+          err instanceof Error ? err.message : 'unknown'
+        }`,
+      );
+      return { items: [], cursor: null };
+    }
   }
 
   /**
