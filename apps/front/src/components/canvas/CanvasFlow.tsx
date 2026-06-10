@@ -7,7 +7,7 @@ import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, Target, TrendingUp, Lock, FileText } from 'lucide-react';
+import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, Target, TrendingUp, Lock, FileText, Ticket } from 'lucide-react';
 import { api } from '@/lib/api';
 import { billingService } from '@/services/billing.service';
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
@@ -509,7 +509,7 @@ export default function CanvasFlow() {
 
       {/* ── ZONA 1: CONFIANÇA ─────────────────────────────────────── */}
       <div className="flex items-center justify-center gap-3 py-2.5 text-[11px] text-muted-foreground/70">
-        <span>1.247 currículos esta semana</span>
+        <span>+ 1.247 currículos esta semana</span>
         <span className="opacity-30">·</span>
         <span>Garantia de 7 dias</span>
         <span className="opacity-30">·</span>
@@ -565,13 +565,17 @@ export default function CanvasFlow() {
             </button>
           </div>
         ) : (
-          <div className="space-y-1.5">
-            <div className="flex gap-2">
+          <div className="animate-in fade-in zoom-in-95 duration-200">
+            <div className="relative group">
+              <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+                <Ticket size={14} className="text-muted-foreground/40 group-focus-within:text-brand transition-colors" />
+              </div>
               <Input
                 id="coupon-code-input"
                 type="text"
-                placeholder="Digite o código do cupom"
+                placeholder="CÓDIGO DO CUPOM"
                 value={couponCode}
+                className="h-10 pl-9 pr-9 text-[11px] font-medium text-center uppercase tracking-wider bg-surface/50 border-border/40 hover:border-border/80 focus-visible:ring-1 focus-visible:ring-brand/30 focus-visible:border-brand/50 transition-all rounded-xl placeholder:text-muted-foreground/30 shadow-sm"
                 onChange={(e) => {
                   setCouponCode(e.target.value.toUpperCase());
                   setCouponError(null);
@@ -579,7 +583,6 @@ export default function CanvasFlow() {
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') void handleStartCheckout();
                 }}
-                className="h-9 text-xs uppercase tracking-widest border-border/60"
                 autoFocus
               />
               <button
@@ -589,14 +592,14 @@ export default function CanvasFlow() {
                   setCouponCode('');
                   setCouponError(null);
                 }}
-                className="shrink-0 p-2 text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="Fechar campo de cupom"
+                className="absolute inset-y-0 right-1 flex items-center justify-center w-8 text-muted-foreground/40 hover:text-foreground transition-colors rounded-r-xl"
+                aria-label="Cancelar cupom"
               >
                 <X size={14} />
               </button>
             </div>
             {couponError && (
-              <p className="text-[11px] text-destructive flex items-center gap-1">
+              <p className="mt-1.5 text-[11px] text-destructive flex items-center justify-center gap-1 animate-in slide-in-from-top-1">
                 <AlertCircle size={11} className="shrink-0" />
                 {couponError}
               </p>
@@ -627,7 +630,7 @@ export default function CanvasFlow() {
   );
 
   return (
-    <div className="flex flex-col lg:grid lg:grid-cols-2 gap-8" ref={resultsTopRef}>
+    <div className="flex flex-col lg:grid lg:grid-cols-2 lg:items-start gap-8" ref={resultsTopRef}>
       {/* Left Column: Form or ATS Score */}
       <div className="flex flex-col gap-6 order-1 lg:order-none">
         {!previewData ? (
