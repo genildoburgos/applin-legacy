@@ -34,6 +34,7 @@ export class BillingController {
       resumeId: dto.resumeId,
       hasPublicEditToken: Boolean(dto.publicEditToken),
       returnUrl: dto.returnUrl ?? null,
+      hasCoupon: Boolean(dto.couponCode),
     });
     return this.billingService.createMicroSaasPreference(
       dto.email,
@@ -43,6 +44,7 @@ export class BillingController {
       dto.utmSource,
       dto.utmMedium,
       dto.utmCampaign,
+      dto.couponCode,
     );
   }
 

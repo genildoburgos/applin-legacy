@@ -173,6 +173,7 @@ export class BillingService {
     utmSource?: string,
     utmMedium?: string,
     utmCampaign?: string,
+    couponCode?: string,
   ): Promise<{
     initPoint: string;
     preferenceId: string;
@@ -183,6 +184,7 @@ export class BillingService {
       resumeId,
       hasPublicEditToken: Boolean(publicEditToken),
       returnUrl: returnUrl ?? null,
+      hasCoupon: Boolean(couponCode),
     });
     const requestedEmail = this.normalizeEmail(email);
     const checkoutContext = await this.resumesService.getPublicResumeCheckoutContext(
@@ -194,6 +196,69 @@ export class BillingService {
       throw new BadRequestException('Email does not match resume owner');
     }
     const templateId = checkoutContext.templateId;
+
+    // ── BYPASS GRATUITO POR CUPOM ADMINISTRATIVO ──────────────────────────────
+    const adminCoupon = (process.env.ADMIN_FREE_COUPON ?? 'APPLIN_ADMIN_FREE').trim();
+    if (couponCode && couponCode.trim().toUpperCase() === adminCoupon.toUpperCase()) {
+      const orderId = this.generateOrderId();
+
+      await this.tryCreateTransactionRecord({
+        paymentId: orderId,
+        userId: checkoutContext.publicUserId,
+        credits: 0,
+        packageId: 'micro_saas',
+        packageTitle: 'Micro SaaS Resume (Cupom Admin)',
+        status: 'PROCESSING',
+        resumeId,
+        isMicroSaas: true,
+        email: ownerEmail,
+        amount: 0,
+        utmSource,
+        utmMedium,
+        utmCampaign,
+        templateId,
+      });
+
+      this.trace('BILLING_ADMIN_COUPON_BYPASS', {
+        orderId,
+        email: ownerEmail,
+        resumeId,
+      });
+
+      const frontendBaseUrl =
+        process.env.FRONTEND_URL ??
+        process.env.GOOGLE_AUTH_SUCCESS_REDIRECT_URL ??
+        'http://localhost:3001';
+
+      // Inicia a entrega de forma assíncrona (não bloqueia a resposta)
+      const resolvedTemplateId = await this.resolveDeliveryTemplateId(resumeId, templateId);
+      this.deliverMicroSaasProduct({
+        orderId,
+        mpPaymentId: `coupon_${orderId}`,
+        userId: checkoutContext.publicUserId,
+        email: ownerEmail!,
+        resumeId,
+        amount: 0,
+        requestId: `coupon_bypass_${orderId}`,
+        templateId: resolvedTemplateId,
+      }).catch((err: unknown) => {
+        this.logger.error(
+          JSON.stringify({
+            event: 'ADMIN_COUPON_DELIVERY_ERROR',
+            orderId,
+            resumeId,
+            error: this.serializeUnknownError(err),
+          }),
+        );
+      });
+
+      return {
+        initPoint: new URL(`/pedido/${orderId}`, frontendBaseUrl).toString(),
+        preferenceId: 'coupon_bypass',
+        orderId,
+      };
+    }
+    // ─────────────────────────────────────────────────────────────────────────
 
     const orderId = this.generateOrderId();
     const preference = new Preference(this.mpClient);
@@ -322,6 +387,8 @@ export class BillingService {
       orderId,
     };
   }
+
+
 
   private sanitizeReturnPath(returnUrl?: string): string | undefined {
     if (!returnUrl) {

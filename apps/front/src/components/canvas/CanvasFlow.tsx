@@ -87,6 +87,10 @@ export default function CanvasFlow() {
   const [restoredFromCache, setRestoredFromCache] = useState(false);
   // Modal para ver a vaga usada na otimização
   const [isJobDescriptionModalOpen, setIsJobDescriptionModalOpen] = useState(false);
+  // Cupom administrativo de gratuidade
+  const [showCouponInput, setShowCouponInput] = useState(false);
+  const [couponCode, setCouponCode] = useState('');
+  const [couponError, setCouponError] = useState<string | null>(null);
 
   // Tempo investido (em minutos) desde que o currículo foi gerado/restaurado
   const [minutesInvested, setMinutesInvested] = useState(0);
@@ -418,10 +422,13 @@ export default function CanvasFlow() {
   const handleStartCheckout = async () => {
     if (!email || !resumeId || !publicEditToken) return;
     setIsCheckoutProcessing(true);
+    setCouponError(null);
 
     const utmSource = (typeof window !== 'undefined' ? sessionStorage.getItem('utm_source') : null) || undefined;
     const utmMedium = (typeof window !== 'undefined' ? sessionStorage.getItem('utm_medium') : null) || undefined;
     const utmCampaign = (typeof window !== 'undefined' ? sessionStorage.getItem('utm_campaign') : null) || undefined;
+
+    const activeCoupon = couponCode.trim() || undefined;
 
     try {
       const data = await billingService.createPublicCheckout(
@@ -432,21 +439,29 @@ export default function CanvasFlow() {
         utmSource,
         utmMedium,
         utmCampaign,
+        activeCoupon,
       );
 
       if (data.orderId) {
         // Persiste o orderId no localStorage ANTES do redirect (para o banner de recuperação)
         localStorage.setItem(PENDING_ORDER_KEY, data.orderId);
-        // Não chamamos setPendingOrderId(data.orderId) aqui para evitar que a mensagem
-        // "pedido em andamento" apareça enquanto o Mercado Pago carrega, evitando confusão.
       }
 
-      // Redireciona diretamente para o Mercado Pago sem tela intermediária.
-      // window.location.href não lança exceção em falhas de navegação (bloqueio do browser,
-      // URL inválida, etc.), por isso usamos um setTimeout como fallback de segurança:
-      // se a navegação não ocorrer em 8s, liberamos o estado para o usuário tentar novamente.
-      // Cancelamos qualquer timer anterior antes de criar um novo para evitar
-      // que uma tentativa prévia dispare no meio do checkout atual.
+      // Se o initPoint for uma URL interna (cupom de gratuidade: redireciona para /pedido/...)
+      const isInternalRedirect =
+        data.initPoint.startsWith('/') ||
+        (typeof window !== 'undefined' && data.initPoint.startsWith(window.location.origin));
+
+      if (isInternalRedirect) {
+        // Cupom válido: entrega iniciada, redireciona para a página de status do pedido
+        const path = data.initPoint.startsWith('/')
+          ? data.initPoint
+          : data.initPoint.replace(window.location.origin, '');
+        router.push(path);
+        return;
+      }
+
+      // Redireciona para o Mercado Pago normalmente
       if (checkoutFallbackRef.current !== null) {
         clearTimeout(checkoutFallbackRef.current);
       }
@@ -460,6 +475,9 @@ export default function CanvasFlow() {
       if (isExpiredPublicRecoveryError(err)) {
         clearExpiredRecoveryState();
         setError(PUBLIC_RECOVERY_EXPIRED_MESSAGE);
+      } else if (activeCoupon) {
+        // Se havia um cupom, exibe o erro no campo de cupom
+        setCouponError(apiError.response?.data?.message || 'Cupom inválido ou erro ao processar.');
       } else {
         alert(apiError.response?.data?.message || 'Erro ao abrir pagamento.');
       }
@@ -505,15 +523,79 @@ export default function CanvasFlow() {
         A vaga pode fechar a qualquer momento. Destrave seu PDF otimizado antes do seu concorrente.
       </p>
 
+      {/* Campo de cupom administrativo */}
+      {!showCouponInput ? (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => setShowCouponInput(true)}
+            className="text-[11px] text-muted-foreground/60 hover:text-muted-foreground transition-colors underline underline-offset-2"
+          >
+            Possui um cupom?
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-1.5">
+          <div className="flex gap-2">
+            <Input
+              id="coupon-code-input"
+              type="text"
+              placeholder="Digite o código do cupom"
+              value={couponCode}
+              onChange={(e) => {
+                setCouponCode(e.target.value.toUpperCase());
+                setCouponError(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') void handleStartCheckout();
+              }}
+              className="h-9 text-xs uppercase tracking-widest border-border/60"
+              autoFocus
+            />
+            <button
+              type="button"
+              onClick={() => {
+                setShowCouponInput(false);
+                setCouponCode('');
+                setCouponError(null);
+              }}
+              className="shrink-0 p-2 text-muted-foreground hover:text-foreground transition-colors"
+              aria-label="Fechar campo de cupom"
+            >
+              <X size={14} />
+            </button>
+          </div>
+          {couponError && (
+            <p className="text-[11px] text-destructive flex items-center gap-1">
+              <AlertCircle size={11} className="shrink-0" />
+              {couponError}
+            </p>
+          )}
+        </div>
+      )}
+
       <Button
-        variant="brand"
+        variant={couponCode.trim() ? 'outline' : 'brand'}
         size="lg"
-        className="w-full h-13 text-sm font-bold shadow-lg shadow-brand/20"
+        className={`w-full h-13 text-sm font-bold shadow-lg ${
+          couponCode.trim()
+            ? 'border-brand/50 text-brand hover:bg-brand/5 shadow-brand/10'
+            : 'shadow-brand/20'
+        }`}
         onClick={handleStartCheckout}
         disabled={isCheckoutProcessing}
+        id="checkout-btn"
       >
-        {isCheckoutProcessing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileText size={16} className="mr-2" />}
-        {isCheckoutProcessing ? 'Preparando pagamento...' : `Baixar PDF, DOCX e Relatório — ${formatCurrency(microSaasPrice)}`}
+        {isCheckoutProcessing ? (
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        ) : (
+          <FileText size={16} className="mr-2" />
+        )}
+        {isCheckoutProcessing
+          ? (couponCode.trim() ? 'Processando cupom...' : 'Preparando pagamento...')
+          : (couponCode.trim()
+              ? 'Gerar com cupom — Grátis'
+              : `Baixar PDF, DOCX e Relatório — ${formatCurrency(microSaasPrice)}`)}
       </Button>
 
       {/* Garantia + Escassez condensados em uma linha */}
