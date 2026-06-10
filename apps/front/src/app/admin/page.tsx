@@ -251,6 +251,9 @@ export default function AdminDashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [telegramMessage, setTelegramMessage] = useState<string | null>(null);
   const [telegramTesting, setTelegramTesting] = useState(false);
+  const [emailTestTarget, setEmailTestTarget] = useState("");
+  const [emailTestMessage, setEmailTestMessage] = useState<string | null>(null);
+  const [emailTesting, setEmailTesting] = useState(false);
   const [vpcStatus, setVpcStatus] = useState<"ACTIVE" | "MAINTENANCE">("ACTIVE");
 
   // Filters & Search
@@ -444,6 +447,34 @@ export default function AdminDashboardPage() {
       setTelegramTesting(false);
     }
   }, [handleUnauthorized, loadDashboard]);
+
+  const sendEmailTest = useCallback(async () => {
+    if (!emailTestTarget) {
+      setEmailTestMessage("Por favor, insira um e-mail.");
+      return;
+    }
+    setEmailTestMessage(null);
+    setEmailTesting(true);
+    try {
+      const response = await adminRequest<{ success: boolean; message: string }>(
+        "/admin/notifications/email/test",
+        { 
+          method: "POST",
+          body: JSON.stringify({ email: emailTestTarget })
+        },
+      );
+      setEmailTestMessage(response.message || (response.success ? "Enviado com sucesso!" : "Falha ao enviar."));
+    } catch (cause) {
+      const status = (cause as Partial<AdminApiError>)?.status;
+      if (status === 401) {
+        handleUnauthorized();
+        return;
+      }
+      setEmailTestMessage("Falha ao enviar mensagem de teste.");
+    } finally {
+      setEmailTesting(false);
+    }
+  }, [emailTestTarget, handleUnauthorized]);
 
   // AI Keys local state with countdowns
   const [keysState, setKeysState] = useState<AiGatewayKey[]>([]);
@@ -3240,6 +3271,40 @@ export default function AdminDashboardPage() {
 
               {activeTab === "notifications" && (
                 <div className="space-y-6">
+                  {/* Email card */}
+                  <Card className="shadow-sm border-neutral-200/80">
+                    <CardHeader className="pb-4">
+                      <div className="flex items-center gap-2">
+                        <Mail className="h-5 w-5 text-neutral-500" />
+                        <CardTitle className="text-lg">Teste de E-mail</CardTitle>
+                      </div>
+                      <CardDescription>Testar o disparo de e-mails via Resend.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4 text-sm text-neutral-600">
+                      <div className="flex flex-col gap-3">
+                        <Input
+                          placeholder="E-mail de destino..."
+                          value={emailTestTarget}
+                          onChange={(e) => setEmailTestTarget(e.target.value)}
+                          disabled={emailTesting}
+                        />
+                        <Button
+                          className="w-full"
+                          variant="secondary"
+                          onClick={() => void sendEmailTest()}
+                          disabled={emailTesting || !emailTestTarget}
+                        >
+                          {emailTesting ? "Enviando..." : "Enviar E-mail de Teste"}
+                        </Button>
+                      </div>
+                      {emailTestMessage && (
+                        <div className="mt-2 text-xs text-center font-medium bg-neutral-100 py-2 rounded-md">
+                          {emailTestMessage}
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+
                   {/* Telegram card */}
                   <Card className="shadow-sm border-neutral-200/80">
                     <CardHeader className="pb-4">
