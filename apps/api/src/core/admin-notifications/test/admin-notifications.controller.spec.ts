@@ -7,6 +7,7 @@ describe('AdminNotificationsController', () => {
   const adminNotificationsServiceMock = {
     getTelegramStatus: jest.fn(),
     sendTelegramTest: jest.fn(),
+    sendEmailTest: jest.fn(),
   };
 
   const controller = new AdminNotificationsController(
@@ -46,6 +47,22 @@ describe('AdminNotificationsController', () => {
     expect(result).toEqual({
       sent: true,
       messageId: 10,
+    });
+  });
+
+  it('sends email test message for admin endpoint', async () => {
+    adminNotificationsServiceMock.sendEmailTest.mockResolvedValue({
+      success: true,
+      message: 'E-mail de teste enviado com sucesso para test@example.com',
+    });
+
+    const result = await controller.sendEmailTest({ email: 'test@example.com' });
+
+    expect(adminNotificationsServiceMock.sendEmailTest).toHaveBeenCalledTimes(1);
+    expect(adminNotificationsServiceMock.sendEmailTest).toHaveBeenCalledWith('test@example.com');
+    expect(result).toEqual({
+      success: true,
+      message: 'E-mail de teste enviado com sucesso para test@example.com',
     });
   });
 

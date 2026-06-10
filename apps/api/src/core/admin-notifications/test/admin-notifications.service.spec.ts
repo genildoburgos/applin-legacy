@@ -2,6 +2,7 @@ import { Test } from '@nestjs/testing';
 import { TelegramService } from '../../../infrastructure/telegram/telegram.service';
 import { OperationalEventsService } from '../../../common/operational-events/operational-events.service';
 import { AdminNotificationsService } from '../admin-notifications.service';
+import { MailService } from '../../../infrastructure/mail/mail.service';
 
 describe('AdminNotificationsService', () => {
   const telegramServiceMock = {
@@ -10,6 +11,9 @@ describe('AdminNotificationsService', () => {
   };
   const operationalEventsServiceMock = {
     getRecent: jest.fn(),
+  };
+  const mailServiceMock = {
+    sendEmail: jest.fn(),
   };
 
   let service: AdminNotificationsService;
@@ -26,6 +30,10 @@ describe('AdminNotificationsService', () => {
         {
           provide: OperationalEventsService,
           useValue: operationalEventsServiceMock,
+        },
+        {
+          provide: MailService,
+          useValue: mailServiceMock,
         },
       ],
     }).compile();
@@ -86,6 +94,24 @@ describe('AdminNotificationsService', () => {
         message: 'GET /x returned 500',
       },
     ]);
+  });
+
+  it('sends email test using mail service', async () => {
+    mailServiceMock.sendEmail.mockResolvedValue(undefined);
+
+    const result = await service.sendEmailTest('test@example.com');
+
+    expect(mailServiceMock.sendEmail).toHaveBeenCalledTimes(1);
+    expect(mailServiceMock.sendEmail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: 'test@example.com',
+        type: 'admin_test',
+      }),
+    );
+    expect(result).toEqual({
+      success: true,
+      message: 'E-mail de teste enviado com sucesso para test@example.com',
+    });
   });
 });
 
