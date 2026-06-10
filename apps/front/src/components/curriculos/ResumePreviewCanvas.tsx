@@ -80,28 +80,9 @@ export default function ResumePreviewCanvas({
   const [isJobDescModalOpen, setIsJobDescModalOpen] = useState(false);
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
-  const topScrollRef = useRef<HTMLDivElement | null>(null);
   const previewScrollRef = useRef<HTMLDivElement | null>(null);
-  const isSyncingScroll = useRef(false);
 
-  // Sincroniza scroll horizontal entre a barra do topo e a área de preview
-  const handleTopScroll = useCallback(() => {
-    if (isSyncingScroll.current) return;
-    isSyncingScroll.current = true;
-    if (topScrollRef.current && previewScrollRef.current) {
-      previewScrollRef.current.scrollLeft = topScrollRef.current.scrollLeft;
-    }
-    isSyncingScroll.current = false;
-  }, []);
 
-  const handlePreviewScroll = useCallback(() => {
-    if (isSyncingScroll.current) return;
-    isSyncingScroll.current = true;
-    if (topScrollRef.current && previewScrollRef.current) {
-      topScrollRef.current.scrollLeft = previewScrollRef.current.scrollLeft;
-    }
-    isSyncingScroll.current = false;
-  }, []);
 
   // Garante template válido
   const safeTemplate = ALL_TEMPLATES.includes(

@@ -6,7 +6,10 @@ import { ArrowRight, CheckCircle2, Shield, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/lib/analytics';
 import { landingPagesRegistry } from '@/config/landingPages';
-import { useUtmParams } from '@/hooks/useUtmParams';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { api } from '@/lib/api';
 
 interface LpHeroSectionProps {
   variant: string;
@@ -15,7 +18,11 @@ interface LpHeroSectionProps {
 
 export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps) {
   const shouldReduceMotion = useReducedMotion();
-  const { buildCanvasUrl } = useUtmParams();
+  const router = useRouter();
+  
+  const [emailInput, setEmailInput] = useState('');
+  const [isCapturing, setIsCapturing] = useState(false);
+  const [captureError, setCaptureError] = useState('');
   
   // Fallback para 'google' se a variante não existir no registro
   const config = landingPagesRegistry[variant] || landingPagesRegistry.google;
@@ -26,6 +33,24 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
       source: `lp_${variant}`,
       position: 'hero',
     });
+  };
+
+  const handleCaptureSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!emailInput) return;
+    
+    setIsCapturing(true);
+    setCaptureError('');
+    
+    try {
+      await api.post('/leads/capture', { email: emailInput });
+      trackEvent('lead_capture_success', { source: `lp_${variant}` });
+      router.push(`/lp/${variant}-obrigado`);
+    } catch (err) {
+      const axiosError = err as { response?: { data?: { message?: string } } };
+      setCaptureError(axiosError?.response?.data?.message || 'Ocorreu um erro ao enviar. Tente novamente.');
+      setIsCapturing(false);
+    }
   };
 
   return (
@@ -54,30 +79,54 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
               </h1>
 
               {/* Subheadline */}
-              <p className="mb-6 max-w-md text-base leading-relaxed text-foreground/70 sm:text-lg lg:max-w-lg">
+              <p className="mb-6 max-w-md text-base leading-relaxed text-foreground/70 sm:text-lg lg:max-w-lg mx-auto lg:mx-0">
                 {content.subheadline}
               </p>
 
-              {/* CTA group */}
-              <div className="flex flex-col items-center gap-3 sm:flex-row lg:justify-start sm:justify-center">
-                <Button
-                  asChild
-                  size="lg"
-                  className="h-10 px-4 text-xs sm:h-12 sm:px-6 sm:text-sm font-semibold hover:brightness-90 transition-all"
-                >
-                  <Link href={canvasUrl} onClick={handleCtaClick}>
-                    {content.ctaLabel}
-                    <ArrowRight className="ml-2 h-5 w-5" />
+              {/* CTA / Lead Capture */}
+              {config.isLeadCapture ? (
+                <form onSubmit={handleCaptureSubmit} className="flex flex-col w-full max-w-sm gap-3 mx-auto lg:mx-0">
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <input
+                      type="email"
+                      required
+                      placeholder="Seu melhor e-mail"
+                      value={emailInput}
+                      onChange={(e) => setEmailInput(e.target.value)}
+                      className="h-10 sm:h-12 flex-1 rounded-xl border border-input bg-background px-4 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    />
+                    <Button
+                      type="submit"
+                      disabled={isCapturing}
+                      size="lg"
+                      className="h-10 sm:h-12 px-6 text-sm font-semibold hover:brightness-90 transition-all whitespace-nowrap"
+                    >
+                      {isCapturing ? 'Enviando...' : content.ctaLabel}
+                    </Button>
+                  </div>
+                  {captureError && <p className="text-xs text-destructive text-left">{captureError}</p>}
+                </form>
+              ) : (
+                <div className="flex flex-col items-center gap-3 sm:flex-row lg:justify-start sm:justify-center">
+                  <Button
+                    asChild
+                    size="lg"
+                    className="h-10 px-4 text-xs sm:h-12 sm:px-6 sm:text-sm font-semibold hover:brightness-90 transition-all"
+                  >
+                    <Link href={canvasUrl} onClick={handleCtaClick}>
+                      {content.ctaLabel}
+                      <ArrowRight className="ml-2 h-5 w-5" />
+                    </Link>
+                  </Button>
+                  <Link
+                    href="#como-funciona"
+                    className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline transition-colors"
+                  >
+                    Ver como funciona
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
-                </Button>
-                <Link
-                  href="#como-funciona"
-                  className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline transition-colors"
-                >
-                  Ver como funciona
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
+                </div>
+              )}
 
               {/* Trust line */}
               <p className="mt-4 text-sm text-muted-foreground">{content.trustLine}</p>

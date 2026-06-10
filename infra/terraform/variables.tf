@@ -81,5 +81,8 @@ variable "table_email_campaigns" {
   default     = "applin-email-campaigns-dev"
 }
 
-
-
+variable "table_leads" {
+  description = "Nome da tabela de captura de leads"
+  type        = string
+  default     = "applin-leads-dev"
+}

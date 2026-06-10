@@ -265,6 +265,46 @@ export class MailService {
     });
   }
 
+  async sendLeadCaptureEmail(input: { to: string; downloadUrl: string; canvasUrl: string }): Promise<void> {
+    await this.sendEmail({
+      to: input.to,
+      type: 'lead_capture_template',
+      subject: 'Seu Template de Currículo ATS-Friendly chegou',
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #2d3748; line-height: 1.6;">
+          <h2 style="color: #2d3748; font-size: 20px; margin-bottom: 16px;">Aqui está o modelo limpo e estruturado que os robôs de recrutamento adoram</h2>
+          <p style="font-size: 15px; margin-bottom: 24px;">
+            Baixe o seu template em DOCX clicando no botão abaixo:
+          </p>
+          <div style="margin: 24px 0; text-align: center;">
+            <a href="${input.downloadUrl}" style="display: inline-block; text-align: center; padding: 14px 28px; background-color: #4a5568; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 15px; margin-bottom: 12px;">
+              Baixar Template (DOCX)
+            </a>
+          </div>
+          <hr style="border: 0; border-top: 1px solid #edf2f7; margin: 28px 0;">
+          <p style="font-size: 15px; margin-bottom: 12px; color: #d99a00; font-weight: bold;">
+            Dica de Ouro:
+          </p>
+          <p style="font-size: 15px; margin-bottom: 24px;">
+            Não envie o mesmo currículo genérico para todas as empresas. O algoritmo do RH cruza o seu texto com os requisitos da vaga.<br/><br/>
+            Se você quiser uma vantagem injusta, a <strong>Applin</strong> usa a mesma tecnologia de IA dos recrutadores para reescrever o seu currículo e injetar as palavras-chave da vaga que você quer, aumentando seu match instantaneamente.
+          </p>
+          <div style="margin: 24px 0; text-align: center;">
+            <a href="${input.canvasUrl}" style="display: inline-block; text-align: center; padding: 14px 28px; background-color: #d99a00; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 15px; margin-bottom: 12px;">
+              Adaptar meu currículo para uma vaga agora
+            </a>
+          </div>
+        </div>
+      `,
+      text:
+        'Aqui está o modelo limpo e estruturado que os robôs de recrutamento adoram:\n\n' +
+        `Baixar Template (DOCX): ${input.downloadUrl}\n\n` +
+        'Dica de Ouro:\nNão envie o mesmo currículo genérico para todas as empresas. O algoritmo do RH cruza o seu texto com os requisitos da vaga.\n\n' +
+        'Se você quiser uma vantagem injusta, a Applin usa a mesma tecnologia de IA dos recrutadores para reescrever o seu currículo e injetar as palavras-chave da vaga que você quer, aumentando seu match instantaneamente.\n\n' +
+        `Adaptar meu currículo para uma vaga agora: ${input.canvasUrl}`,
+    });
+  }
+
   async sendPaywallRecoveryEmail(input: PaywallRecoveryEmailInput): Promise<void> {
     const campaignType = input.type || 'paywall_recovery_1';
     const subject = buildPaywallRecoverySubject(campaignType);
