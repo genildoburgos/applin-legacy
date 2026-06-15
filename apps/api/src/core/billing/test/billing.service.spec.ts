@@ -492,6 +492,13 @@ describe('BillingService', () => {
       downloadUrl: 'https://storage.applin.com.br/download-signed-pdf-url-status',
       docxUrl: 'https://storage.applin.com.br/download-signed-docx-url-status',
       productStatus: 'READY',
+      analysis: {
+        alignmentScore: 85,
+        strengths: ['Strength 1'],
+        attentionPoints: ['Attention 1'],
+        improvements: ['Improvement 1'],
+        recommendations: ['Recommendation 1'],
+      },
     });
     expect(resumesServiceMock.getGeneratedPdfDownloadUrl).toHaveBeenCalledWith(
       'anon_foo@bar.com',
