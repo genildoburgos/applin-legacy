@@ -22,7 +22,6 @@ import {
   Lightbulb,
   ShieldCheck,
   Sparkles,
-  Lock,
 } from 'lucide-react';
 import Link from 'next/link';
 import RootHeader from '@/components/layout/RootHeader';
