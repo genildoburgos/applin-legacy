@@ -10,6 +10,8 @@ import {
   Pencil,
   ChevronDown,
   FileText,
+  Maximize2,
+  Minimize2,
 } from 'lucide-react';
 import { resumesService } from '@/services/resumes.service';
 import { ALL_TEMPLATES } from './PaywallGuard';
@@ -28,6 +30,7 @@ const TEMPLATE_LABELS: Record<string, string> = {
 
 const IFRAME_BASE_WIDTH = 794; // ~A4 em 96dpi
 const DEFAULT_ZOOM = 75;
+const FULLSCREEN_DEFAULT_ZOOM = 90;
 const MIN_ZOOM = 50;
 const MAX_ZOOM = 125;
 const ZOOM_STEP = 10;
@@ -73,6 +76,12 @@ export default function ResumePreviewCanvas({
   const [retryCount, setRetryCount] = useState(0);
   const [iframeHeight, setIframeHeight] = useState(1050);
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
+
+  // Estado do modal fullscreen
+  const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
+  const [fullscreenZoom, setFullscreenZoom] = useState(FULLSCREEN_DEFAULT_ZOOM);
+  const fullscreenIframeRef = useRef<HTMLIFrameElement | null>(null);
+  const [fullscreenIframeHeight, setFullscreenIframeHeight] = useState(1050);
 
   // Modais
   const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
@@ -208,6 +217,38 @@ export default function ResumePreviewCanvas({
     else setZoom((p) => Math.max(p - ZOOM_STEP, MIN_ZOOM));
   };
 
+  const handleFullscreenZoom = (dir: 'in' | 'out') => {
+    if (dir === 'in') setFullscreenZoom((p) => Math.min(p + ZOOM_STEP, MAX_ZOOM));
+    else setFullscreenZoom((p) => Math.max(p - ZOOM_STEP, MIN_ZOOM));
+  };
+
+  // Ajusta altura do iframe fullscreen ao conteúdo
+  const handleFullscreenIframeLoad = useCallback(() => {
+    if (!fullscreenIframeRef.current) return;
+    try {
+      const doc = fullscreenIframeRef.current.contentDocument;
+      if (!doc) return;
+      if (isPublic) {
+        doc.addEventListener('copy', (e) => e.preventDefault());
+        doc.addEventListener('cut', (e) => e.preventDefault());
+        doc.addEventListener('contextmenu', (e) => e.preventDefault());
+        doc.addEventListener('dragstart', (e) => e.preventDefault());
+      }
+      const update = () => {
+        if (doc.body && doc.body.scrollHeight > 0) {
+          setFullscreenIframeHeight(doc.body.scrollHeight);
+        }
+      };
+      update();
+      if (typeof window !== 'undefined' && 'ResizeObserver' in window) {
+        const observer = new ResizeObserver(update);
+        observer.observe(doc.body);
+      }
+    } catch (e) {
+      console.error('Erro ao ajustar iframe fullscreen:', e);
+    }
+  }, [isPublic]);
+
   const handleTemplateSelect = async (template: string) => {
     if (onTemplateAttempt) {
       const allowed = await onTemplateAttempt(template);
@@ -305,6 +346,23 @@ export default function ResumePreviewCanvas({
                 >
                   <Pencil className="h-3 w-3" />
                   <span className="hidden sm:inline">Editar</span>
+                </Button>
+              )}
+              {/* Botão Expandir — abre modal fullscreen para leitura detalhada */}
+              {previewHtml && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setFullscreenZoom(FULLSCREEN_DEFAULT_ZOOM);
+                    setIsFullscreenOpen(true);
+                  }}
+                  className="h-7 gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
+                  title="Expandir preview"
+                  aria-label="Expandir preview em tela cheia"
+                >
+                  <Maximize2 className="h-3 w-3" />
+                  <span className="hidden sm:inline">Expandir</span>
                 </Button>
               )}
             </div>
@@ -425,6 +483,141 @@ export default function ResumePreviewCanvas({
             <Button onClick={() => setIsJobDescModalOpen(false)} variant="outline">
               Fechar
             </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* ── Modal Fullscreen de Preview ── */}
+      <Dialog open={isFullscreenOpen} onOpenChange={setIsFullscreenOpen}>
+        <DialogContent className="max-w-5xl w-full h-[92vh] flex flex-col p-0 gap-0 overflow-hidden" showCloseButton={false}>
+          {/* Header do fullscreen */}
+          <div className="flex items-center justify-between gap-3 border-b border-border/50 bg-surface/60 backdrop-blur-sm px-4 py-2.5 shrink-0">
+            {/* Esquerda: template */}
+            {onTemplateChange ? (
+              <button
+                type="button"
+                onClick={() => setTemplatePickerOpen(true)}
+                className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+              >
+                <span className="text-[10px] font-medium uppercase tracking-wider opacity-60 mr-0.5">
+                  Template:
+                </span>
+                {TEMPLATE_LABELS[safeTemplate] ?? safeTemplate}
+                <ChevronDown className="h-3 w-3 opacity-50" />
+              </button>
+            ) : (
+              <div className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-muted-foreground">
+                <span className="text-[10px] font-medium uppercase tracking-wider opacity-60">
+                  Template:
+                </span>
+                {TEMPLATE_LABELS[safeTemplate] ?? safeTemplate}
+              </div>
+            )}
+
+            {/* Centro: zoom + título */}
+            <div className="flex items-center gap-3">
+              <DialogTitle className="text-sm font-semibold text-foreground hidden sm:block">
+                Preview do Currículo
+              </DialogTitle>
+              <div className="flex items-center gap-0.5 rounded-lg border border-border/50 bg-background/60 px-1 py-0.5">
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                  onClick={() => handleFullscreenZoom('out')}
+                  disabled={fullscreenZoom <= MIN_ZOOM}
+                  aria-label="Diminuir zoom"
+                >
+                  <ZoomOut className="h-3 w-3" />
+                </Button>
+                <span className="min-w-[36px] select-none text-center text-[11px] font-bold tabular-nums text-muted-foreground">
+                  {fullscreenZoom}%
+                </span>
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                  onClick={() => handleFullscreenZoom('in')}
+                  disabled={fullscreenZoom >= MAX_ZOOM}
+                  aria-label="Aumentar zoom"
+                >
+                  <ZoomIn className="h-3 w-3" />
+                </Button>
+              </div>
+            </div>
+
+            {/* Direita: ações */}
+            <div className="flex items-center gap-2">
+              {jobDescription && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setIsFullscreenOpen(false);
+                    setIsJobDescModalOpen(true);
+                  }}
+                  className="h-7 gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
+                >
+                  <FileText className="h-3 w-3" />
+                  <span className="hidden sm:inline">Ver vaga</span>
+                </Button>
+              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsFullscreenOpen(false)}
+                className="h-7 gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
+                aria-label="Fechar preview expandido"
+              >
+                <Minimize2 className="h-3 w-3" />
+                <span className="hidden sm:inline">Fechar</span>
+              </Button>
+            </div>
+          </div>
+
+          {/* Área de scroll do preview fullscreen */}
+          <DialogDescription className="sr-only">
+            Preview em tela cheia do currículo gerado. Use os controles de zoom para ajustar a visualização.
+          </DialogDescription>
+          <div className="flex-1 overflow-auto bg-slate-100">
+            {previewHtml && (() => {
+              const fsScale = fullscreenZoom / 100;
+              const fsScaledWidth = IFRAME_BASE_WIDTH * fsScale;
+              const fsScaledHeight = fullscreenIframeHeight * fsScale;
+              return (
+                <div
+                  className="mx-auto py-6"
+                  style={{
+                    width: `${fsScaledWidth}px`,
+                    height: `${fsScaledHeight}px`,
+                    overflow: 'hidden',
+                    boxSizing: 'content-box',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: `${IFRAME_BASE_WIDTH}px`,
+                      height: `${fullscreenIframeHeight}px`,
+                      transform: `scale(${fsScale})`,
+                      transformOrigin: 'top left',
+                    }}
+                  >
+                    <iframe
+                      ref={fullscreenIframeRef}
+                      title="Resume Preview Fullscreen"
+                      srcDoc={previewHtml}
+                      onLoad={handleFullscreenIframeLoad}
+                      className="border-none bg-white"
+                      style={{
+                        width: `${IFRAME_BASE_WIDTH}px`,
+                        height: `${fullscreenIframeHeight}px`,
+                      }}
+                      sandbox="allow-same-origin"
+                    />
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </DialogContent>
       </Dialog>

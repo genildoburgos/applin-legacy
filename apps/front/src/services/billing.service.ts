@@ -1,5 +1,5 @@
 import { api } from '../lib/api';
-import { BillingHistoryResponse, CheckoutResponse } from '../types';
+import { BillingHistoryResponse, CheckoutResponse, ResumeAnalysis } from '../types';
 
 export const billingService = {
   createCheckout: async (
@@ -54,6 +54,7 @@ export const billingService = {
     productStatus?: string;
     isMicroSaas?: boolean;
     paymentUrl?: string;
+    analysis?: Pick<ResumeAnalysis, 'alignmentScore' | 'strengths' | 'attentionPoints' | 'improvements' | 'recommendations'>;
   }> => {
     const { data } = await api.get(`/billing/public-order/${orderId}`);
     return data;

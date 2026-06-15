@@ -1032,6 +1032,7 @@ export class BillingService {
     docxUrl?: string;
     productStatus?: string;
     paymentUrl?: string;
+    atsReport?: any;
   }> {
     const result = await this.dynamoClient.send(
       new GetCommand({
@@ -1076,6 +1077,24 @@ export class BillingService {
           response.docxUrl = docx.url;
         } catch (docxError) {
           // Ignore DOCX error if PDF is ready
+        }
+
+        // Inclui o relatório ATS completo na resposta (o usuário já pagou, sem paywall)
+        try {
+          const analysis = await this.analysisService.getByResumeId(order.resumeId!);
+          if (analysis) {
+            response.analysis = {
+              alignmentScore: analysis.alignmentScore,
+              strengths: analysis.strengths || [],
+              attentionPoints: analysis.attentionPoints || [],
+              improvements: analysis.improvements || [],
+              recommendations: analysis.recommendations || [],
+            };
+          }
+        } catch (analysisErr) {
+          this.logger.warn(
+            `Falha ao carregar relatório ATS para a página de pedido (resumeId=${order.resumeId}): ${analysisErr instanceof Error ? analysisErr.message : analysisErr}`,
+          );
         }
       } catch (error) {
         response.productStatus = 'GENERATING';
