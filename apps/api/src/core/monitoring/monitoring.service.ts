@@ -39,6 +39,7 @@ interface BillingMetricsData {
   paymentsApproved: number;
   paymentsFailed: number;
   totalRevenue: number;
+  couponDeliveries: number;
 }
 
 export interface MonitoringSnapshot {
@@ -92,6 +93,7 @@ export interface MonitoringSnapshot {
     paymentsApproved: number;
     paymentsFailed: number;
     totalRevenue: number;
+    couponDeliveries: number;
   };
   ai: {
     successCount: number;
@@ -166,6 +168,7 @@ export class MonitoringService {
     paymentsApproved: 0,
     paymentsFailed: 0,
     totalRevenue: 0,
+    couponDeliveries: 0,
   };
 
   private currentMinuteCount = 0;
@@ -320,6 +323,15 @@ export class MonitoringService {
     this.billingMetrics.totalRevenue += amountInCents;
     void this.incrementMetric('billing_paymentsApproved');
     void this.incrementMetric('billing_totalRevenue', amountInCents);
+  }
+
+  /**
+   * Registra uma entrega realizada via cupom admin gratuito (sem pagamento real).
+   * Não incrementa paymentsApproved nem totalRevenue para manter métricas de conversão limpas.
+   */
+  trackCouponDelivery(): void {
+    this.billingMetrics.couponDeliveries++;
+    void this.incrementMetric('billing_couponDeliveries');
   }
 
   /**
@@ -612,6 +624,7 @@ export class MonitoringService {
         paymentsApproved: dbMetrics['billing_paymentsApproved'] ?? 0,
         paymentsFailed: dbMetrics['billing_paymentsFailed'] ?? 0,
         totalRevenue: dbMetrics['billing_totalRevenue'] ?? 0,
+        couponDeliveries: dbMetrics['billing_couponDeliveries'] ?? 0,
       },
       ai: {
         successCount: dbMetrics['ai_generation_success_count'] ?? 0,
