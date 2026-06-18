@@ -211,7 +211,9 @@ describe('MonitoringService', () => {
         paymentsApproved: 7,
         paymentsFailed: 3,
         totalRevenue: 7500,
+        couponDeliveries: 0,
       });
+
       expect(snapshot.ai).toEqual({
         successCount: 5,
         errorsCount: 3,

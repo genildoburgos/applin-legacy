@@ -922,7 +922,13 @@ export class BillingService {
         );
       }
 
-      this.monitoringService?.trackPaymentApproved(this.amountToCents(amount));
+      // Distingue cupom admin de pagamento real para manter métricas de conversão limpas
+      if (mpPaymentId.startsWith('coupon_')) {
+        this.monitoringService?.trackCouponDelivery();
+      } else {
+        this.monitoringService?.trackPaymentApproved(this.amountToCents(amount));
+      }
+
 
 
       this.logger.log(

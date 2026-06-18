@@ -50,6 +50,7 @@ interface AdminTransaction {
   updatedAt?: number;
   resumeId?: string;
   isMicroSaas?: boolean;
+  isCoupon?: boolean;
   email?: string;
   mpPaymentId?: string;
   paymentUrl?: string;
@@ -262,6 +263,9 @@ export default function AdminDashboardPage() {
   const [searchCandidate, setSearchCandidate] = useState("");
   const [logLevelFilter, setLogLevelFilter] = useState<"all" | "info" | "warn" | "error">("all");
   const [txStatusFilter, setTxStatusFilter] = useState<"all" | "APPROVED_CREDITED" | "PENDING" | "PROCESSING" | "CREDIT_FAILED">("all");
+
+  // Filtro de Cupom Admin — desligado por padrão (admin vê tudo; ativa para ver apenas vendas reais)
+  const [excludeCoupons, setExcludeCoupons] = useState(false);
 
   const handleUnauthorized = useCallback(() => {
     clearAdminToken();
@@ -573,7 +577,8 @@ export default function AdminDashboardPage() {
       (tx.paymentId || "").toLowerCase().includes(searchTransaction.toLowerCase()) ||
       (tx.mpPaymentId || "").toLowerCase().includes(searchTransaction.toLowerCase());
     const matchesStatus = txStatusFilter === "all" || tx.status === txStatusFilter;
-    return matchesSearch && matchesStatus;
+    const matchesCouponFilter = !excludeCoupons || !tx.isCoupon;
+    return matchesSearch && matchesStatus && matchesCouponFilter;
   });
 
   // Filtered candidates
@@ -630,9 +635,14 @@ export default function AdminDashboardPage() {
   };
 
   // Analytics calculations
-  const approvedTx = transactions.filter((tx) => tx.status === "APPROVED_CREDITED");
+  // paidTransactions = todas as tx (sem cupom quando filtro ativo)
+  const couponCount = transactions.filter((tx) => tx.isCoupon).length;
+  const paidTransactions = excludeCoupons
+    ? transactions.filter((tx) => !tx.isCoupon)
+    : transactions;
+  const approvedTx = paidTransactions.filter((tx) => tx.status === "APPROVED_CREDITED");
   const totalRevenue = approvedTx.reduce((acc, tx) => acc + (tx.amount || 0), 0);
-  const pendingTx = transactions.filter((tx) => tx.status === "PENDING");
+  const pendingTx = paidTransactions.filter((tx) => tx.status === "PENDING");
 
   // Group by UTM Source (for approved sales)
   const utmSourceStats = approvedTx.reduce((acc, tx) => {
@@ -1690,6 +1700,38 @@ export default function AdminDashboardPage() {
                         <option value="CREDIT_FAILED">Falhou</option>
                       </select>
                     </div>
+                    {/* Toggle: Ocultar Cupons Admin */}
+                    <button
+                      id="toggle-exclude-coupons"
+                      onClick={() => setExcludeCoupons((v) => !v)}
+                      title={excludeCoupons ? "Exibir gerações via cupom" : "Ocultar gerações via cupom admin"}
+                      className={`flex items-center gap-1.5 border rounded-md px-2.5 py-1.5 text-xs font-semibold transition-all ${
+                        excludeCoupons
+                          ? "bg-violet-600 border-violet-600 text-white"
+                          : "bg-white border-neutral-200 text-neutral-600 hover:border-violet-400 hover:text-violet-600"
+                      }`}
+                    >
+                      <Filter className="h-3.5 w-3.5" />
+                      {excludeCoupons ? (
+                        <>
+                          Sem Cupons
+                          {couponCount > 0 && (
+                            <span className="ml-1 bg-white/30 text-white rounded-full px-1.5 py-0.5 text-[10px] font-bold">
+                              -{couponCount}
+                            </span>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          Cupons
+                          {couponCount > 0 && (
+                            <span className="ml-1 bg-violet-100 text-violet-700 rounded-full px-1.5 py-0.5 text-[10px] font-bold">
+                              {couponCount}
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </button>
                   </div>
                 </div>
               </CardHeader>
@@ -1715,7 +1757,7 @@ export default function AdminDashboardPage() {
                       </thead>
                       <tbody>
                         {filteredTransactions.map((tx) => (
-                          <tr key={tx.paymentId} className="border-b border-neutral-100 hover:bg-neutral-50/50 transition-all">
+                          <tr key={tx.paymentId} className={`border-b border-neutral-100 hover:bg-neutral-50/50 transition-all ${tx.isCoupon ? "opacity-60" : ""}`}>
                             <td className="py-3.5 px-6 font-mono font-medium text-neutral-800">
                               <span className="block text-[11px] font-bold text-neutral-900">{tx.paymentId}</span>
                               {tx.mpPaymentId && (
@@ -1727,7 +1769,14 @@ export default function AdminDashboardPage() {
                               <span className="block text-[10px] text-neutral-400 mt-0.5">User: {tx.userId || "N/A"}</span>
                             </td>
                             <td className="py-3.5 px-6">
-                              <span className="block font-medium text-neutral-800">{tx.packageTitle || "Sem Pacote"}</span>
+                              <div className="flex items-center gap-1.5">
+                                <span className="block font-medium text-neutral-800">{tx.packageTitle || "Sem Pacote"}</span>
+                                {tx.isCoupon && (
+                                  <span className="inline-flex items-center rounded-full bg-violet-100 text-violet-700 text-[9px] font-bold px-1.5 py-0.5 uppercase tracking-wide">
+                                    Cupom
+                                  </span>
+                                )}
+                              </div>
                               <span className="block text-[10px] text-neutral-400 mt-0.5">{tx.credits} créditos</span>
                             </td>
                             <td className="py-3.5 px-6">
@@ -1792,8 +1841,14 @@ export default function AdminDashboardPage() {
                     const step1 = candidateStats?.totalCandidates ?? 0;
                     const step2 = monitoring?.resumes?.totalGenerated ?? 0;
                     // Use billing metrics from monitoring when available (in-memory, same window as resumes)
-                    const step3 = monitoring?.billing?.checkoutsCreated ?? transactions.length;
-                    const step4 = monitoring?.billing?.paymentsApproved ?? transactions.filter((tx) => tx.status === "APPROVED_CREDITED").length;
+                    // Quando o filtro de cupom está ativo, subtrai as entregas por cupom das vendas aprovadas
+                    const couponDeliveriesMonitoring = monitoring?.billing?.couponDeliveries ?? 0;
+                    const step3 = monitoring?.billing?.checkoutsCreated ?? paidTransactions.length;
+                    const step4Raw = monitoring?.billing?.paymentsApproved ?? approvedTx.length;
+                    // Se usando dados do monitoring, remove cupons das métricas de aprovação
+                    const step4 = excludeCoupons
+                      ? Math.max(0, step4Raw - couponDeliveriesMonitoring)
+                      : step4Raw;
 
                     const p2 = step1 > 0 ? ((step2 / step1) * 100).toFixed(0) : "0";
                     const p3 = step2 > 0 ? ((step3 / step2) * 100).toFixed(0) : "0";
@@ -1866,11 +1921,31 @@ export default function AdminDashboardPage() {
                 </CardContent>
               </Card>
 
-              {/* Detailed Funnel Cards Grid */}
-              {(() => {
+                {/* Detailed Funnel Cards Grid */}
+                {/* Nota informativa quando filtro de cupom está ativo */}
+                {excludeCoupons && couponCount > 0 && (
+                  <div className="rounded-xl border border-violet-200 bg-violet-50/60 px-4 py-3 flex items-center gap-3 text-xs text-violet-800">
+                    <Filter className="h-4 w-4 text-violet-500 shrink-0" />
+                    <span>
+                      <strong>Filtro ativo:</strong> {couponCount} {couponCount === 1 ? "geração via cupom admin excluída" : "gerações via cupom admin excluídas"} das métricas. Os números abaixo refletem apenas vendas com pagamento real.
+                    </span>
+                    <button
+                      onClick={() => setExcludeCoupons(false)}
+                      className="ml-auto shrink-0 underline text-violet-600 hover:text-violet-800"
+                    >
+                      Mostrar tudo
+                    </button>
+                  </div>
+                )}
+
+                {(() => {
                 const step1 = candidateStats?.totalCandidates ?? 0;
-                const step3 = monitoring?.billing?.checkoutsCreated ?? transactions.length;
-                const step4 = monitoring?.billing?.paymentsApproved ?? transactions.filter((tx) => tx.status === "APPROVED_CREDITED").length;
+                const couponDeliveriesMonitoring = monitoring?.billing?.couponDeliveries ?? 0;
+                const step3 = monitoring?.billing?.checkoutsCreated ?? paidTransactions.length;
+                const step4Raw = monitoring?.billing?.paymentsApproved ?? approvedTx.length;
+                const step4 = excludeCoupons
+                  ? Math.max(0, step4Raw - couponDeliveriesMonitoring)
+                  : step4Raw;
                 
                 // Top locations
                 const topLocations = Object.entries(

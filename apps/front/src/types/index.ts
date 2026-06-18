@@ -345,7 +345,9 @@ export interface BillingMetrics {
   paymentsApproved: number;
   paymentsFailed: number;
   totalRevenue: number;
+  couponDeliveries?: number;
 }
+
 
 export interface AiMetrics {
   successCount: number;

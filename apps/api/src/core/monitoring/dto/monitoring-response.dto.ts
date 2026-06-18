@@ -118,10 +118,10 @@ class ResumeMetricsDto {
 }
 
 class BillingMetricsDto {
-  @ApiProperty({ description: 'Total de checkouts criados' })
+  @ApiProperty({ description: 'Total de checkouts criados (excluindo cupons admin)' })
   checkoutsCreated: number;
 
-  @ApiProperty({ description: 'Total de pagamentos aprovados' })
+  @ApiProperty({ description: 'Total de pagamentos aprovados (excluindo cupons admin)' })
   paymentsApproved: number;
 
   @ApiProperty({ description: 'Total de pagamentos que falharam' })
@@ -129,6 +129,9 @@ class BillingMetricsDto {
 
   @ApiProperty({ description: 'Receita total em centavos (in-memory, desde último restart)' })
   totalRevenue: number;
+
+  @ApiProperty({ description: 'Total de entregas realizadas via cupom admin gratuito', required: false })
+  couponDeliveries?: number;
 }
 
 class AiMetricsDto {
