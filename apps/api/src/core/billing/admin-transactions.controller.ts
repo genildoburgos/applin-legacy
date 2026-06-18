@@ -43,7 +43,11 @@ export class AdminTransactionsController {
       return {
         ...tx,
         amount,
+        isCoupon:
+          tx.packageTitle === 'Micro SaaS Resume (Cupom Admin)' ||
+          (tx.mpPaymentId ?? '').startsWith('coupon_'),
       };
+
     });
     // Sort transactions by createdAt descending
     const sorted = mapped.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
