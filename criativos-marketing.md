@@ -54,42 +54,48 @@ Lo-fi rápido — transição pra beat mais forte na revelação do Score.
 
 ---
 
-## Criativo 2 — "Teste Ao Vivo"
+## Criativo 2 — "Teste Ao Vivo" (Versão Consolidada)
 
-**Ângulo:** Prova real — produto funcionando sem corte aparente  
+**Ângulo:** Prova real — produto funcionando ao vivo, ancorado na dor  
 **Duração total:** ~18s  
-**Gancho:** Curiosidade — o que vai dar?
+**Objetivo:** Aquisição (Gatilho A)  
+**Gatilho:** Frustração com o silêncio (gancho A4)  
+**Vilão:** Robô / filtro automático (nomeado no bloco 2)  
+**Recompensa (clímax):** Salto 42 → 85 explícito na tela
 
 ### Storyboard
 
 | # | 🎬 Clipe | ⏱️ | 📝 Texto Overlay |
 |---|----------|-----|------------------|
-| 1 | POV mão no celular abrindo o Applin | 2s | "Testando ao vivo 👀" |
-| 2 | Colando vaga real da Gupy no campo | 3s | "Vaga real. Colada." |
-| 3 | Upload do PDF (dedo no celular) | 2s | "Subindo o currículo..." |
+| 1 | POV mão no celular, tela da Gupy com "candidatura enviada" parada | 3s | "Por que nenhuma vaga te responde? 🤔" |
+| 2 | Zoom na tela / cara de negação | 2s | "Um robô te elimina antes do RH ver 🤖" |
+| 3 | Colando vaga real da Gupy + upload do PDF no Applin | 3s | "Colei a vaga. Subi o currículo." |
 | 4 | Barra de loading acelerando (edição rápida) | 2s | "IA processando..." |
-| 5 | ATS Score batendo 85 — zoom rápido | 3s | "85/100 😱 Compatível com o robô" |
-| 6 | Dedo editando um trecho do preview (texto sendo alterado na tela) | 2s | "Ainda edito antes de baixar ✏️" |
-| 7 | Flash rápido: seletor de modelo (Harvard → Moderno → Profissional) | 2s | "5 modelos. 3 idiomas. 🌎" |
-| 8 | CTA | 3s | "Testa o teu grátis. Link no perfil 👇" |
+| 5 | ATS Score saltando de 42 para 85 — zoom no número | 3s | "42 → 85 ✅ Agora passa no filtro" |
+| 6 | Dedo editando um trecho do preview (texto mudando na tela) | 2s | "Ainda edito antes de baixar ✏️" |
+| 7 | Flash rápido: seletor de modelo + idioma (PT/EN/ES) | 2s | "5 modelos. 3 idiomas. 🌎" |
+| 8 | CTA | 1s | "Vê o teu score grátis 👇 Link no perfil" |
 
 ### 🎙️ Voz de fundo
 
-> Tom de quem tá mostrando algo ao vivo, empolgado com o resultado.
+> Tom de quem desabafa e mostra a solução ao vivo. Começa na dor, vira empolgação no Score.
 
-"Olha, vou testar ao vivo aqui. Peguei uma vaga real da Gupy, colei o texto inteiro no Applin. Agora subo meu currículo em PDF e... espera. Olha isso — ATS Score: 85. Isso quer dizer que esse currículo passaria no filtro automático dessa empresa. A IA já reescreveu com as palavras certas e eu ainda consigo editar tudo antes de baixar. Cinco modelos diferentes, três idiomas. Testa o teu, é grátis, tá no link."
+"Tu manda currículo pela Gupy e não recebe resposta de nada? Não é o mercado, não é tu — é um robô que filtra teu currículo antes de qualquer humano ver teu nome. Olha ao vivo: peguei uma vaga real, colei no Applin e subi meu PDF. Meu score tava 42, ou seja, o robô tava me jogando fora. A IA reescreveu com as palavras certas da vaga e... 85. Agora passa no filtro. Eu ainda edito tudo antes de baixar, escolho entre cinco modelos e três idiomas. Vê o teu score de graça, tá no link."
 
 ### 🎵 Música
 
-Lo-fi suspense — drop no momento do Score.
+Lo-fi tenso na dor (blocos 1-2) → drop forte no salto do Score (bloco 5).
 
 ---
 
-## Criativo 3 — "O Hack da Gupy" ⭐ (Roteiro de Alta Conversão)
+## Criativo 3 — "O Hack da Gupy" ⭐ (Roteiro de Alta Conversão — Versão Consolidada)
 
 **Ângulo:** Hack + prova ao vivo + velocidade  
 **Duração total:** ~15s  
-**Gancho:** Afirmação de choque — "O RH esconde isso"
+**Objetivo:** Aquisição (Gatilho A)  
+**Gatilho:** Afirmação de choque — "O RH esconde isso" (gancho A1)  
+**Vilão:** Robô / filtro automático (nomeado no texto E na voz, logo no início)  
+**Recompensa (clímax):** Salto 42 → 85 explícito na tela
 
 > Combina o melhor dos Criativos 1 e 2 com ritmo frenético otimizado para TikTok Ads.
 
@@ -98,18 +104,18 @@ Lo-fi suspense — drop no momento do Score.
 | # | 🎬 Clipe | ⏱️ | 📝 Texto Overlay |
 |---|----------|-----|------------------|
 | 1 | POV câmera na mão. Focando na tela do notebook com Gupy aberta. Balança cabeça em negativa. | 3s | "O RH esconde isso de você 🤫" |
-| 2 | Mouse seleciona e copia texto dos requisitos da vaga | 2s | "Filtro Automático ❌" |
+| 2 | Mouse seleciona e copia texto dos requisitos da vaga | 2s | "Um robô te elimina no filtro ❌🤖" |
 | 3 | Tela do celular acessando Applin (/canvas). Dedo cola a vaga + faz upload do PDF | 3s | "Hack do Score ATS ⚡" |
-| 4 | Barra do Score ATS carregando e batendo verde (85%+). Zoom digital rápido no número. | 3s | "A IA faz a mágica 🧠" |
+| 4 | Barra do Score ATS saltando de 42 para 85 (verde). Zoom digital rápido no número. | 3s | "42 → 85 ✅ A IA faz a mágica 🧠" |
 | 5 | Flash: seletor trocando entre modelos (Harvard / Moderno / Minimalista) | 2s | "5 modelos. Tu escolhe. ✅" |
 | 6 | Dedo editando texto no preview + seletor de idioma (PT/EN/ES) | 2s | "Edita tudo antes de baixar 🌎" |
-| 7 | Notificação de e-mail chegando no celular com PDF e DOCX | 2s | "Link no perfil 👇" |
+| 7 | Notificação de e-mail chegando no celular com PDF e DOCX | 2s | "Score grátis 👇 Link no perfil" |
 
 ### 🎙️ Voz de fundo
 
 > Tom de quem descobriu algo e tá ansioso pra contar. Energia alta mas natural.
 
-"O RH não tá lendo teu currículo na Gupy — quem lê é um robô. E se tu não tem as palavras-chave exatas daquela vaga, é eliminação automática, sem chance. Mas olha esse hack: tu joga a descrição da vaga e teu PDF velho aqui no Applin. A inteligência artificial cruza os dados em segundos e reescreve teu currículo injetando tudo que o robô quer encontrar. Tu ainda escolhe o modelo, edita o que quiser e baixa em português, inglês ou espanhol. Score: 85. Paga 9 e 90, baixa na hora. Tá no link do perfil."
+"O RH não tá lendo teu currículo na Gupy — quem lê é um robô. E se tu não tem as palavras-chave exatas daquela vaga, é eliminação automática, sem chance. Mas olha esse hack: tu joga a descrição da vaga e teu PDF velho aqui no Applin. A inteligência artificial cruza os dados em segundos e reescreve teu currículo injetando tudo que o robô quer encontrar. Teu score sobe de 42 pra 85 na hora. Tu ainda escolhe o modelo, edita o que quiser e baixa em português, inglês ou espanhol. O score tu vê de graça. Se quiser o PDF, paga 19 reais e baixa na hora. Tá no link"
 
 ### 🎵 Música
 
