@@ -109,13 +109,13 @@ Lo-fi tenso na dor (blocos 1-2) → drop forte no salto do Score (bloco 5).
 | 4 | Barra do Score ATS saltando de 42 para 85 (verde). Zoom digital rápido no número. | 3s | "42 → 85 ✅ A IA faz a mágica 🧠" |
 | 5 | Flash: seletor trocando entre modelos (Harvard / Moderno / Minimalista) | 2s | "5 modelos. Tu escolhe. ✅" |
 | 6 | Dedo editando texto no preview + seletor de idioma (PT/EN/ES) | 2s | "Edita tudo antes de baixar 🌎" |
-| 7 | Notificação de e-mail chegando no celular com PDF e DOCX | 2s | "Score grátis 👇 Link no perfil" |
+| 7 | Notificação de e-mail chegando no celular com PDF e DOCX | 2s | "Resultado em segundos 👇 Link no perfil" |
 
 ### 🎙️ Voz de fundo
 
 > Tom de quem descobriu algo e tá ansioso pra contar. Energia alta mas natural.
 
-"O RH não tá lendo teu currículo na Gupy — quem lê é um robô. E se tu não tem as palavras-chave exatas daquela vaga, é eliminação automática, sem chance. Mas olha esse hack: tu joga a descrição da vaga e teu PDF velho aqui no Applin. A inteligência artificial cruza os dados em segundos e reescreve teu currículo injetando tudo que o robô quer encontrar. Teu score sobe de 42 pra 85 na hora. Tu ainda escolhe o modelo, edita o que quiser e baixa em português, inglês ou espanhol. O score tu vê de graça. Se quiser o PDF, paga 19 reais e baixa na hora. Tá no link"
+"O RH não tá lendo teu currículo na Gupy — quem lê é um robô. E se tu não tem as palavras-chave exatas daquela vaga, é eliminação automática, sem chance. Mas olha esse hack: tu joga a descrição da vaga e teu PDF velho aqui no Applin. A inteligência artificial cruza os dados em segundos e reescreve teu currículo injetando tudo que o robô quer encontrar. Teu score sobe de 42 pra 85 na hora. Tu ainda escolhe o modelo, edita o que quiser e baixa em português, inglês ou espanhol. O score tu vê de graça, na hora. Currículo otimizado pronto pra baixar. Tá no link do perfil."
 
 ### 🎵 Música
 
