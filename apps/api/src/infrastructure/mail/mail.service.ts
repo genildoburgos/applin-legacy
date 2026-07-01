@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { Resend } from 'resend';
 import { MonitoringService } from '../../core/monitoring/monitoring.service';
 import { EmailCampaignType } from '../../core/email-campaigns/entities/email-campaign-record.entity';
+import { generateUnsubscribeToken } from '../../core/email-campaigns/unsubscribe-token.util';
 import {
   buildPaywallRecoverySubject,
   buildPaywallRecoveryHtml,
@@ -309,20 +310,44 @@ export class MailService {
     const campaignType = input.type || 'paywall_recovery_1';
     const subject = buildPaywallRecoverySubject(campaignType);
     const frontendUrl = this.configService.get<string>('FRONTEND_URL') ?? 'https://applin.com.br';
+    const apiUrl = this.configService.get<string>('NEXT_PUBLIC_API_URL') ?? 'https://api.applin.com.br';
     const checkoutUrl = `${frontendUrl}/canvas?resumeId=${input.resumeId}${
       input.publicEditToken ? `&token=${input.publicEditToken}` : ''
     }`;
     const rawPrice = this.configService.get<string>('BILLING_MICRO_SAAS_PRICE');
     const price = rawPrice ? `R$ ${rawPrice.replace('.', ',')}` : 'R$ 9,90';
 
+    // Gera URL de unsubscribe HTTP (HMAC-SHA256) — substitui o mailto: que não funciona
+    const unsubscribeSecret =
+      this.configService.get<string>('UNSUBSCRIBE_SECRET') ?? 'applin-unsub-secret';
+    const unsubscribeToken = generateUnsubscribeToken(input.to, unsubscribeSecret);
+    const unsubscribeUrl = `${apiUrl}/email-campaigns/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
+
     await this.sendEmail({
       to: input.to,
       subject,
       type: campaignType,
-      html: buildPaywallRecoveryHtml({ ...input, checkoutUrl, type: campaignType, campaignId: input.id, frontendUrl, price }),
-      text: buildPaywallRecoveryText({ ...input, checkoutUrl, type: campaignType, campaignId: input.id, frontendUrl, price }),
+      html: buildPaywallRecoveryHtml({
+        ...input,
+        checkoutUrl,
+        type: campaignType,
+        campaignId: input.id,
+        frontendUrl,
+        price,
+        unsubscribeUrl,
+      }),
+      text: buildPaywallRecoveryText({
+        ...input,
+        checkoutUrl,
+        type: campaignType,
+        campaignId: input.id,
+        frontendUrl,
+        price,
+        unsubscribeUrl,
+      }),
       headers: {
-        'List-Unsubscribe': `<mailto:unsubscribe@applin.com.br?subject=unsubscribe>`,
+        // RFC 8058 One-Click Unsubscribe — aponta para endpoint HTTP real
+        'List-Unsubscribe': `<${unsubscribeUrl}>`,
         'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
       },
       idempotencyKey: input.id,
