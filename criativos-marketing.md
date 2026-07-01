@@ -99,7 +99,7 @@ Lo-fi tenso na dor (blocos 1-2) → drop forte no salto do Score (bloco 5).
 
 > Combina o melhor dos Criativos 1 e 2 com ritmo frenético otimizado para TikTok Ads.
 
-### Storyboard
+### Storyboardh
 
 | # | 🎬 Clipe | ⏱️ | 📝 Texto Overlay |
 |---|----------|-----|------------------|
