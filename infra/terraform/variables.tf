@@ -86,3 +86,30 @@ variable "table_leads" {
   type        = string
   default     = "applin-leads-dev"
 }
+
+# =============================================================================
+# EC2 Variables
+# =============================================================================
+
+variable "ec2_instance_type" {
+  description = "Tipo da instancia EC2. t4g.small (ARM Graviton, mais barato) ou t3a.small (x86)."
+  type        = string
+  default     = "t4g.small"
+
+  validation {
+    condition     = contains(["t4g.micro", "t4g.small", "t4g.medium", "t3a.micro", "t3a.small", "t3a.medium"], var.ec2_instance_type)
+    error_message = "Use t4g.* (ARM) ou t3a.* (x86) para custo otimizado."
+  }
+}
+
+variable "ec2_ssh_public_key" {
+  description = "Chave SSH publica para acesso a instancia EC2 (conteudo do arquivo .pub da sua VPS atual)."
+  type        = string
+  sensitive   = true
+}
+
+variable "ssh_allowed_cidr" {
+  description = "CIDR liberado para SSH (porta 22). Use seu IP: ex: 177.10.20.30/32. Padrao aberto — restrinja apos o primeiro acesso."
+  type        = string
+  default     = "0.0.0.0/0"
+}
