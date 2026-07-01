@@ -272,7 +272,7 @@ resource "aws_launch_template" "api_arm64" {
 
     ebs {
       volume_type           = "gp3"
-      volume_size           = 30
+      volume_size           = var.ebs_volume_size
       delete_on_termination = true
       encrypted             = true
     }
@@ -343,7 +343,7 @@ resource "aws_launch_template" "api_x86" {
 
     ebs {
       volume_type           = "gp3"
-      volume_size           = 30
+      volume_size           = var.ebs_volume_size
       delete_on_termination = true
       encrypted             = true
     }

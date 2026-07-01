@@ -109,6 +109,12 @@ variable "asg_on_demand_fallback_type" {
   default     = "t4g.small"
 }
 
+variable "ebs_volume_size" {
+  description = "Tamanho do disco EBS gp3 em GB. 16 GB é suficiente para SO + Docker + imagens + swap."
+  type        = number
+  default     = 16
+}
+
 variable "ec2_ssh_public_key" {
   description = "Chave SSH publica para acesso a instancia EC2 (conteudo do arquivo .pub da sua VPS atual)."
   type        = string

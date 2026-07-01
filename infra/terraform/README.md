@@ -292,11 +292,11 @@ ssh -i ~/.ssh/sua-chave ec2-user@$(aws ec2 describe-instances \
 |---------|---------------|---------------------|
 | EC2 t4g.medium | ~R$ 52/mês | — |
 | EC2 t4g.small | — | ~R$ 71/mês |
-| EBS gp3 30 GB | ~R$ 14 | ~R$ 14 |
+| EBS gp3 16 GB | ~R$ 7 | ~R$ 7 |
 | DynamoDB On-Demand | ~R$ 3 | ~R$ 3 |
 | S3 | ~R$ 4 | ~R$ 4 |
 | SSM Parameter Store | R$ 0 | R$ 0 |
-| **Total** | **~R$ 73** | **~R$ 92** |
+| **Total** | **~R$ 66** | **~R$ 85** |
 
 ---
 
