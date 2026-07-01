@@ -223,8 +223,8 @@ resource "aws_ssm_parameter" "resume_max_text_length" {
 # --- PDF / Gotenberg ---
 
 resource "aws_ssm_parameter" "gotenberg_url" {
-  name  = "${local.ssm_prefix}/GOTENBERG_URL"
-  type  = "String"
+  name = "${local.ssm_prefix}/GOTENBERG_URL"
+  type = "String"
   # Gotenberg roda no mesmo docker network; API acessa via nome de serviço
   value = "http://applin-gotenberg:3000"
 }

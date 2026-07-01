@@ -13,16 +13,34 @@ exec > >(tee /var/log/applin-bootstrap.log | logger -t applin-bootstrap -s 2>/de
 echo "=== [applin] Bootstrap iniciado: $(date --iso-8601=seconds) ==="
 
 # ---------------------------------------------------------------------------
-# 1. Atualiza sistema e instala dependências
+# 1. Cria Swap de 2GB — Crítico para evitar OOM Kill do Gotenberg em t4g.small
 # ---------------------------------------------------------------------------
-echo "--- [1/6] Atualizando pacotes do sistema..."
+echo "--- [1/7] Configurando Swap de 2GB..."
+if [ ! -f /swapfile ]; then
+  dd if=/dev/zero of=/swapfile bs=128M count=16 status=progress
+  chmod 600 /swapfile
+  mkswap /swapfile
+  swapon /swapfile
+  echo '/swapfile swap swap defaults 0 0' >> /etc/fstab
+  # Otimiza swappiness: só usa swap quando realmente necessário (pressão de memória)
+  echo 'vm.swappiness=10' >> /etc/sysctl.conf
+  sysctl vm.swappiness=10
+  echo "Swap ativo: $(swapon --show)"
+else
+  echo "Swap já existe, pulando criação."
+fi
+
+# ---------------------------------------------------------------------------
+# 2. Atualiza sistema e instala dependências
+# ---------------------------------------------------------------------------
+echo "--- [2/7] Atualizando pacotes do sistema..."
 dnf update -y --quiet
 dnf install -y --quiet git curl jq
 
 # ---------------------------------------------------------------------------
-# 2. Instala Docker + plugin Compose
+# 3. Instala Docker + plugin Compose
 # ---------------------------------------------------------------------------
-echo "--- [2/6] Instalando Docker..."
+echo "--- [3/7] Instalando Docker..."
 dnf install -y --quiet docker
 systemctl enable docker --now
 
@@ -40,17 +58,17 @@ echo "Docker: $(docker --version)"
 echo "Compose: $(docker compose version)"
 
 # ---------------------------------------------------------------------------
-# 3. Cria estrutura de diretórios do deploy
+# 4. Cria estrutura de diretórios do deploy
 # ---------------------------------------------------------------------------
-echo "--- [3/6] Criando diretório de deploy..."
+echo "--- [4/7] Criando diretório de deploy..."
 DEPLOY_DIR="/opt/applin"
 mkdir -p "$DEPLOY_DIR"
 cd "$DEPLOY_DIR"
 
 # ---------------------------------------------------------------------------
-# 4. Faz pull de todos os segredos do SSM e gera o .env
+# 5. Faz pull de todos os segredos do SSM e gera o .env
 # ---------------------------------------------------------------------------
-echo "--- [4/6] Buscando segredos no SSM Parameter Store..."
+echo "--- [5/7] Buscando segredos no SSM Parameter Store..."
 SSM_PREFIX="/${project_name}/${environment}"
 
 # Busca todos os parâmetros sob o prefixo (max 10 por chamada, pagina automaticamente)
@@ -91,6 +109,9 @@ PARAMS=$(fetch_ssm_params)
 echo "# Gerado automaticamente pelo bootstrap da EC2 em $(date --iso-8601=seconds)" > "$DEPLOY_DIR/.env"
 echo "$PARAMS" | jq -r '.[] | (.Name | split("/") | last) + "=" + .Value' >> "$DEPLOY_DIR/.env"
 
+# Protege o .env contra leitura de outros usuários
+chmod 600 "$DEPLOY_DIR/.env"
+
 echo "Parâmetros carregados: $(echo "$PARAMS" | jq 'length')"
 
 # Adiciona variáveis específicas da infra que não vêm do SSM
@@ -102,9 +123,9 @@ API_TAG=latest
 EOF
 
 # ---------------------------------------------------------------------------
-# 5. Cria o docker-compose.yml de produção
+# 6. Cria o docker-compose.yml de produção
 # ---------------------------------------------------------------------------
-echo "--- [5/6] Criando docker-compose.yml..."
+echo "--- [6/7] Criando docker-compose.yml..."
 cat > "$DEPLOY_DIR/docker-compose.yml" <<'COMPOSE'
 services:
   api:
@@ -210,9 +231,9 @@ networks:
 COMPOSE
 
 # ---------------------------------------------------------------------------
-# 6. Inicia os containers
+# 7. Inicia os containers
 # ---------------------------------------------------------------------------
-echo "--- [6/6] Iniciando containers..."
+echo "--- [7/7] Iniciando containers..."
 docker compose -f "$DEPLOY_DIR/docker-compose.yml" pull
 docker compose -f "$DEPLOY_DIR/docker-compose.yml" up -d
 

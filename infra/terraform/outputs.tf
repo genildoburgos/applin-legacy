@@ -14,19 +14,23 @@ output "cv_bucket_arn" {
   value = aws_s3_bucket.cv_bucket.arn
 }
 
-output "ec2_instance_id" {
-  description = "ID da instancia EC2 da API"
-  value       = aws_instance.api.id
+# =============================================================================
+# ASG Outputs
+# =============================================================================
+
+output "asg_name" {
+  description = "Nome do Auto Scaling Group — use para monitorar no console AWS"
+  value       = aws_autoscaling_group.api.name
 }
 
-output "ec2_public_ip" {
-  description = "IP publico da instancia EC2 (use para SSH e para configurar Cloudflare Tunnel)"
-  value       = aws_instance.api.public_ip
+output "launch_template_id_arm64" {
+  description = "ID do Launch Template ARM64 — referência para debugging"
+  value       = aws_launch_template.api_arm64.id
 }
 
-output "ec2_public_dns" {
-  description = "DNS publico da instancia EC2"
-  value       = aws_instance.api.public_dns
+output "launch_template_id_x86" {
+  description = "ID do Launch Template x86 — referência para debugging"
+  value       = aws_launch_template.api_x86.id
 }
 
 output "iam_role_arn" {
@@ -39,7 +43,12 @@ output "ssm_prefix" {
   value       = "/${var.project_name}/${var.environment}"
 }
 
-output "ssh_command" {
-  description = "Comando SSH para conectar a instancia (requer chave privada da sua VPS)"
-  value       = "ssh -i ~/.ssh/SUA_CHAVE_PRIVADA ec2-user@${aws_instance.api.public_ip}"
+output "active_instance_ip" {
+  description = "Comando AWS CLI para descobrir o IP da instância ativa (muda a cada substituição Spot)"
+  value       = "aws ec2 describe-instances --filters \"Name=tag:aws:autoscaling:groupName,Values=${aws_autoscaling_group.api.name}\" \"Name=instance-state-name,Values=running\" --query \"Reservations[0].Instances[0].PublicIpAddress\" --output text --region ${var.aws_region}"
+}
+
+output "ssh_command_dynamic" {
+  description = "Script para SSH dinâmico — resolve o IP atual automaticamente via AWS CLI"
+  value       = "ssh -i ~/.ssh/SUA_CHAVE_PRIVADA ec2-user@$(aws ec2 describe-instances --filters \"Name=tag:aws:autoscaling:groupName,Values=${aws_autoscaling_group.api.name}\" \"Name=instance-state-name,Values=running\" --query \"Reservations[0].Instances[0].PublicIpAddress\" --output text --region ${var.aws_region})"
 }

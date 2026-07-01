@@ -88,18 +88,25 @@ variable "table_leads" {
 }
 
 # =============================================================================
-# EC2 Variables
+# ASG / Mixed Instances Variables
 # =============================================================================
 
-variable "ec2_instance_type" {
-  description = "Tipo da instancia EC2. t4g.small (ARM Graviton, mais barato) ou t3a.small (x86)."
+variable "asg_spot_instance_types" {
+  description = "Lista de tipos ARM64 para o pool Spot. Mais tipos = mais disponibilidade. Ordem = prioridade."
+  type        = list(string)
+  default     = ["t4g.medium", "t4g.small"]
+}
+
+variable "asg_spot_x86_fallback_types" {
+  description = "Fallback x86 se ARM Spot esgotado. Coberto pelo multi-arch build no CI."
+  type        = list(string)
+  default     = ["t3a.small", "t3a.medium"]
+}
+
+variable "asg_on_demand_fallback_type" {
+  description = "Tipo On-Demand garantido — ativado apenas se TODA capacidade Spot estiver indisponível."
   type        = string
   default     = "t4g.small"
-
-  validation {
-    condition     = contains(["t4g.micro", "t4g.small", "t4g.medium", "t3a.micro", "t3a.small", "t3a.medium"], var.ec2_instance_type)
-    error_message = "Use t4g.* (ARM) ou t3a.* (x86) para custo otimizado."
-  }
 }
 
 variable "ec2_ssh_public_key" {

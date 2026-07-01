@@ -250,49 +250,255 @@ data "aws_ami" "amazon_linux_2023_x86" {
   }
 }
 
-locals {
-  # Seleciona AMI e tipo baseado na variável
-  is_arm        = startswith(var.ec2_instance_type, "t4g") || startswith(var.ec2_instance_type, "m7g") || startswith(var.ec2_instance_type, "c7g")
-  selected_ami  = local.is_arm ? data.aws_ami.amazon_linux_2023_arm64.id : data.aws_ami.amazon_linux_2023_x86.id
-}
+# =============================================================================
+# Launch Template — ARM64 (t4g.medium / t4g.small — Graviton, custo mínimo)
+# =============================================================================
 
-resource "aws_instance" "api" {
-  ami                    = local.selected_ami
-  instance_type          = var.ec2_instance_type
-  subnet_id              = aws_subnet.public.id
+resource "aws_launch_template" "api_arm64" {
+  name_prefix   = "${var.project_name}-lt-arm64-${var.environment}-"
+  description   = "Applin API - ARM64 Graviton (Spot primário)"
+  image_id      = data.aws_ami.amazon_linux_2023_arm64.id
+  instance_type = var.asg_spot_instance_types[0] # t4g.medium como default
+
+  iam_instance_profile {
+    name = aws_iam_instance_profile.api_instance.name
+  }
+
   vpc_security_group_ids = [aws_security_group.api_instance.id]
-  iam_instance_profile   = aws_iam_instance_profile.api_instance.name
   key_name               = aws_key_pair.api.key_name
 
-  root_block_device {
-    volume_type           = "gp3"
-    volume_size           = 30
-    delete_on_termination = true
-    encrypted             = true
+  block_device_mappings {
+    device_name = "/dev/xvda"
 
+    ebs {
+      volume_type           = "gp3"
+      volume_size           = 30
+      delete_on_termination = true
+      encrypted             = true
+    }
+  }
+
+  user_data = base64encode(templatefile("${path.module}/bootstrap.sh.tpl", {
+    project_name = var.project_name
+    environment  = var.environment
+    aws_region   = var.aws_region
+  }))
+
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required" # IMDSv2 obrigatório (segurança)
+    http_put_response_hop_limit = 2
+  }
+
+  monitoring {
+    enabled = false # Sem detailed monitoring (reduz custo)
+  }
+
+  tag_specifications {
+    resource_type = "instance"
+    tags = {
+      Name = "${var.project_name}-api-${var.environment}"
+      Role = "api"
+      Arch = "arm64"
+    }
+  }
+
+  tag_specifications {
+    resource_type = "volume"
     tags = {
       Name = "${var.project_name}-ebs-root-${var.environment}"
     }
   }
 
-  user_data = templatefile("${path.module}/bootstrap.sh.tpl", {
+  lifecycle {
+    create_before_destroy = true
+  }
+
+  tags = {
+    Name = "${var.project_name}-lt-arm64-${var.environment}"
+  }
+}
+
+# =============================================================================
+# Launch Template — x86_64 (t3a.small / t3a.medium — fallback cross-arch)
+# Necessário porque ARM e x86 têm AMIs diferentes.
+# O Docker Hub já tem imagem multi-arch, então a API roda igualmente em ambas.
+# =============================================================================
+
+resource "aws_launch_template" "api_x86" {
+  name_prefix   = "${var.project_name}-lt-x86-${var.environment}-"
+  description   = "Applin API - x86_64 (Spot fallback quando ARM indisponível)"
+  image_id      = data.aws_ami.amazon_linux_2023_x86.id
+  instance_type = var.asg_spot_x86_fallback_types[0] # t3a.small como default
+
+  iam_instance_profile {
+    name = aws_iam_instance_profile.api_instance.name
+  }
+
+  vpc_security_group_ids = [aws_security_group.api_instance.id]
+  key_name               = aws_key_pair.api.key_name
+
+  block_device_mappings {
+    device_name = "/dev/xvda"
+
+    ebs {
+      volume_type           = "gp3"
+      volume_size           = 30
+      delete_on_termination = true
+      encrypted             = true
+    }
+  }
+
+  user_data = base64encode(templatefile("${path.module}/bootstrap.sh.tpl", {
     project_name = var.project_name
     environment  = var.environment
     aws_region   = var.aws_region
-  })
+  }))
 
-  user_data_replace_on_change = false
+  metadata_options {
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 2
+  }
 
-  tags = {
-    Name = "${var.project_name}-api-${var.environment}"
-    Role = "api"
+  monitoring {
+    enabled = false
+  }
+
+  tag_specifications {
+    resource_type = "instance"
+    tags = {
+      Name = "${var.project_name}-api-${var.environment}"
+      Role = "api"
+      Arch = "x86_64"
+    }
+  }
+
+  tag_specifications {
+    resource_type = "volume"
+    tags = {
+      Name = "${var.project_name}-ebs-root-${var.environment}"
+    }
   }
 
   lifecycle {
-    ignore_changes = [
-      # Evita recriação da instância ao trocar apenas a AMI (updates via SSM/patching)
-      ami,
-      user_data,
-    ]
+    create_before_destroy = true
+  }
+
+  tags = {
+    Name = "${var.project_name}-lt-x86-${var.environment}"
+  }
+}
+
+# =============================================================================
+# Auto Scaling Group — Mixed Instances Policy (Spot + On-Demand fallback)
+#
+# Estratégia:
+# 1. Tenta Spot ARM64 (t4g.medium → t4g.small) — custo mínimo ~R$52/mês
+# 2. Se ARM esgotado, tenta Spot x86 (t3a.small → t3a.medium)
+# 3. Se NENHUM Spot disponível, sobe On-Demand t4g.small (~R$71/mês)
+#
+# Tamanho fixo: min=1, max=1, desired=1 (single instance, sem scale-out)
+# =============================================================================
+
+resource "aws_autoscaling_group" "api" {
+  name                = "${var.project_name}-asg-api-${var.environment}"
+  desired_capacity    = 1
+  min_size            = 1
+  max_size            = 1
+  vpc_zone_identifier = [aws_subnet.public.id]
+
+  health_check_type         = "EC2"
+  health_check_grace_period = 420 # 7 min — tempo do bootstrap completo
+
+  # Permite substituição 100% (single instance: precisa derrubar para subir nova)
+  instance_refresh {
+    strategy = "Rolling"
+    preferences {
+      min_healthy_percentage = 0
+    }
+  }
+
+  # Rebalanceamento automático: se Spot está prestes a ser retomada,
+  # o ASG inicia proativamente outra instância antes de perder a atual.
+  capacity_rebalance = true
+
+  termination_policies = ["OldestInstance"]
+
+  mixed_instances_policy {
+    instances_distribution {
+      # 0% On-Demand base = tenta SEMPRE Spot primeiro
+      on_demand_base_capacity                  = 0
+      on_demand_percentage_above_base_capacity = 0
+      spot_allocation_strategy                 = "price-capacity-optimized"
+
+      # Se nenhum Spot disponível, o ASG sobe On-Demand automaticamente
+      # (comportamento nativo quando todos os Spot pools estão esgotados)
+    }
+
+    launch_template {
+      launch_template_specification {
+        launch_template_id = aws_launch_template.api_arm64.id
+        version            = "$Latest"
+      }
+
+      # Override 1: t4g.medium Spot ARM64 (primário — 4 GB RAM para Gotenberg)
+      override {
+        instance_type = var.asg_spot_instance_types[0]
+        launch_template_specification {
+          launch_template_id = aws_launch_template.api_arm64.id
+          version            = "$Latest"
+        }
+      }
+
+      # Override 2: t4g.small Spot ARM64 (fallback ARM menor — 2 GB)
+      override {
+        instance_type = var.asg_spot_instance_types[1]
+        launch_template_specification {
+          launch_template_id = aws_launch_template.api_arm64.id
+          version            = "$Latest"
+        }
+      }
+
+      # Override 3: t3a.small Spot x86 (fallback cross-arch)
+      override {
+        instance_type = var.asg_spot_x86_fallback_types[0]
+        launch_template_specification {
+          launch_template_id = aws_launch_template.api_x86.id
+          version            = "$Latest"
+        }
+      }
+
+      # Override 4: t3a.medium Spot x86 (fallback x86 com mais RAM)
+      override {
+        instance_type = var.asg_spot_x86_fallback_types[1]
+        launch_template_specification {
+          launch_template_id = aws_launch_template.api_x86.id
+          version            = "$Latest"
+        }
+      }
+    }
+  }
+
+  tag {
+    key                 = "Name"
+    value               = "${var.project_name}-api-${var.environment}"
+    propagate_at_launch = true
+  }
+
+  tag {
+    key                 = "Environment"
+    value               = var.environment
+    propagate_at_launch = true
+  }
+
+  tag {
+    key                 = "ManagedBy"
+    value               = "terraform"
+    propagate_at_launch = true
+  }
+
+  lifecycle {
+    create_before_destroy = true
   }
 }
