@@ -47,7 +47,7 @@ export class AnalysisAgentService {
 
   async analyzeAlignment(input: AnalyzeAlignmentInput): Promise<AnalyzeAlignmentOutput> {
     const model =
-      process.env.GEMINI_MODEL_ANALYSIS ?? 'gemini-2.5-flash';
+      process.env.GEMINI_MODEL_ANALYSIS ?? 'gemini-2.5-flash-lite';
 
     const baseDataPrompt = input.baseResumeData
       ? `\nCURRÍCULO ORIGINAL (BASE):\n${JSON.stringify(input.baseResumeData, null, 2)}\n`
@@ -76,7 +76,7 @@ Responda sempre em português brasileiro.`;
     const { parsed } = await this.aiGateway.generateJsonFromPrompt(
       ANALYSIS_SYSTEM_PROMPT,
       userPrompt,
-      { operation: 'extract', candidateId: input.candidateId },
+      { operation: 'analysis', candidateId: input.candidateId },
     );
 
     const result = this.validateAndNormalize(parsed);

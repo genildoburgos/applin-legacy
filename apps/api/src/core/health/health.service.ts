@@ -12,9 +12,9 @@ export class HealthService {
   private cachedAt = 0;
   private inFlightCheck: Promise<HealthResponseDto> | null = null;
   private readonly aiCacheTtlMs = 30_000;
-  private readonly cachedAiHealth = new Map<'extract' | 'optimize', AiHealthResponseDto>();
-  private readonly cachedAiAt = new Map<'extract' | 'optimize', number>();
-  private readonly inFlightAiCheck = new Map<'extract' | 'optimize', Promise<AiHealthResponseDto>>();
+  private readonly cachedAiHealth = new Map<'extract' | 'optimize' | 'analysis', AiHealthResponseDto>();
+  private readonly cachedAiAt = new Map<'extract' | 'optimize' | 'analysis', number>();
+  private readonly inFlightAiCheck = new Map<'extract' | 'optimize' | 'analysis', Promise<AiHealthResponseDto>>();
 
   constructor(
     @Inject('DYNAMO_CLIENT')
@@ -50,7 +50,7 @@ export class HealthService {
     }
   }
 
-  async getAiHealth(operation: 'extract' | 'optimize' = 'optimize'): Promise<AiHealthResponseDto> {
+  async getAiHealth(operation: 'extract' | 'optimize' | 'analysis' = 'optimize'): Promise<AiHealthResponseDto> {
     const now = Date.now();
     const cached = this.cachedAiHealth.get(operation);
     const cachedAt = this.cachedAiAt.get(operation) ?? 0;
@@ -107,7 +107,7 @@ export class HealthService {
   }
 
   private async checkAiDependencies(
-    operation: 'extract' | 'optimize',
+    operation: 'extract' | 'optimize' | 'analysis',
   ): Promise<AiHealthResponseDto> {
     const diagnostics: AiAccessDiagnosticsReport =
       await this.aiGateway.runAccessDiagnostics(operation);
