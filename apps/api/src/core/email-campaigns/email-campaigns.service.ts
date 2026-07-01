@@ -17,6 +17,7 @@ import {
   EmailCampaignCancelReason,
   EmailCampaignType,
 } from './entities/email-campaign-record.entity';
+import { generateUnsubscribeToken, verifyUnsubscribeToken } from './unsubscribe-token.util';
 
 @Injectable()
 export class EmailCampaignsService {
@@ -770,6 +771,54 @@ export class EmailCampaignsService {
         },
       }),
     );
+  }
+
+  /**
+   * Generates a signed unsubscribe URL for the given email address.
+   * Uses HMAC-SHA256 so no DB record is needed.
+   */
+  generateUnsubscribeUrl(email: string): string {
+    const secret = this.configService.get<string>('UNSUBSCRIBE_SECRET') ?? 'applin-unsub-secret';
+    const apiUrl = this.configService.get<string>('NEXT_PUBLIC_API_URL') ?? 'https://api.applin.com.br';
+    const token = generateUnsubscribeToken(email, secret);
+    return `${apiUrl}/email-campaigns/unsubscribe?token=${encodeURIComponent(token)}`;
+  }
+
+  /**
+   * Verifies an unsubscribe token and, if valid, cancels all active campaigns
+   * for the email. Returns the email if successful, or null if the token is invalid.
+   */
+  async unsubscribeByToken(token: string): Promise<string | null> {
+    const secret = this.configService.get<string>('UNSUBSCRIBE_SECRET') ?? 'applin-unsub-secret';
+    const email = verifyUnsubscribeToken(token, secret);
+    if (!email) {
+      return null;
+    }
+
+    const now = Date.now();
+    try {
+      const campaigns = await this.queryCampaignsByEmail(email);
+      for (const campaign of campaigns) {
+        const cancelled = await this.cancelCampaignRecord(campaign, 'unsubscribed', now);
+        if (cancelled) {
+          this.logger.log(
+            JSON.stringify({
+              event: 'CAMPAIGN_UNSUBSCRIBED',
+              id: campaign.id,
+              email: this.maskEmail(email),
+            }),
+          );
+        }
+      }
+    } catch (err) {
+      this.logger.error(
+        `Failed to unsubscribe email ${this.maskEmail(email)}: ${
+          err instanceof Error ? err.message : 'unknown'
+        }`,
+      );
+    }
+
+    return email;
   }
 
   private maskEmail(email: string): string {

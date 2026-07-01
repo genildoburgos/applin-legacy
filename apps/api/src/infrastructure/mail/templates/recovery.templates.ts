@@ -8,6 +8,8 @@ export interface PaywallRecoveryTemplateInput {
   campaignId?: string;
   frontendUrl?: string;
   price?: string;
+  /** URL HTTP de cancelamento de inscrição (HMAC-SHA256). Substitui o mailto: */
+  unsubscribeUrl?: string;
 }
 
 export function buildPaywallRecoverySubject(
@@ -284,7 +286,7 @@ export function buildPaywallRecoveryHtml(
           ${footerText}
         </p>
         <p style="margin: 0;">
-          Caso deseje, você pode <a href="mailto:unsubscribe@applin.com.br?subject=unsubscribe" style="color: #d99a00; text-decoration: underline;">cancelar inscrição</a> para não receber mais comunicações deste tipo.
+          Caso deseje, você pode <a href="${input.unsubscribeUrl ?? `https://api.applin.com.br/email-campaigns/unsubscribe?token=invalid`}" style="color: #d99a00; text-decoration: underline;">cancelar inscrição</a> para não receber mais comunicações deste tipo.
         </p>
       </div>
     </div>
@@ -387,6 +389,6 @@ export function buildPaywallRecoveryText(
     `- Equipe Applin\n\n` +
     `--------------------------------------------------\n` +
     `${footerText}\n` +
-    `Para cancelar inscrição: envie um e-mail para unsubscribe@applin.com.br com o assunto "unsubscribe".`
+    `Para cancelar inscrição acesse: ${input.unsubscribeUrl ?? 'https://api.applin.com.br/email-campaigns/unsubscribe?token=invalid'}`
   );
 }
