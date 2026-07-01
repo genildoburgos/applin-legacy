@@ -59,7 +59,7 @@ describe('AnalysisAgentService', () => {
     expect(result.recommendations).toEqual(validAiResponse.recommendations);
   });
 
-  it('should use operation "extract" when calling AiGatewayService', async () => {
+  it('should use operation "analysis" when calling AiGatewayService', async () => {
     aiGatewayMock.generateJsonFromPrompt.mockResolvedValue({
       parsed: validAiResponse,
       rawText: JSON.stringify(validAiResponse),
@@ -69,7 +69,7 @@ describe('AnalysisAgentService', () => {
 
     expect(aiGatewayMock.generateJsonFromPrompt).toHaveBeenCalledTimes(1);
     const options = aiGatewayMock.generateJsonFromPrompt.mock.calls[0][2];
-    expect(options.operation).toBe('extract');
+    expect(options.operation).toBe('analysis');
     expect(options.candidateId).toBe('candidate-123');
   });
 
