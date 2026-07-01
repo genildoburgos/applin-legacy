@@ -34,7 +34,6 @@ import { ExtractionAgentService } from '../../infrastructure/ai/extraction-agent
 import { CandidateProfilesService } from './candidate-profiles.service';
 import { UpdateResumeDto } from './dto/update-resume.dto';
 import { ResumeEntity, ResumePlan } from './entities/resume.entity';
-import { ResumeAnalysisEntity } from './entities/resume-analysis.entity';
 import { AnalysisService } from './analysis.service';
 import { RESUME_PARSE_USER_ACTIONABLE_MESSAGE } from './resume-validation.constants';
 import { OperationalEventsService } from '../../common/operational-events/operational-events.service';
@@ -182,10 +181,12 @@ export class ResumesService {
       docxGeneratedAt: _docxGeneratedAt,
       ...rest
     } = existing;
+
+    const targetJobDescription = dto.jobDescription ?? existing.jobDescription;
     const item: ResumeEntity = {
       ...rest,
       data,
-      jobDescription: dto.jobDescription ?? existing.jobDescription,
+      jobDescription: targetJobDescription,
       targetLanguage,
       contentVersion: this.resolveContentVersion(existing) + 1,
       pdfStatus: pdfKey ? 'stale' : 'not_generated',
@@ -193,10 +194,38 @@ export class ResumesService {
       updatedAt: Date.now(),
     };
 
+    const updateExpressionParts = [
+      '#data = :data',
+      'targetLanguage = :targetLanguage',
+      'contentVersion = :contentVersion',
+      'pdfStatus = :pdfStatus',
+      'docxStatus = :docxStatus',
+      'updatedAt = :updatedAt',
+    ];
+    const expressionAttributeNames: Record<string, string> = {
+      '#data': 'data',
+    };
+    const expressionAttributeValues: Record<string, any> = {
+      ':data': data,
+      ':targetLanguage': targetLanguage,
+      ':contentVersion': item.contentVersion,
+      ':pdfStatus': item.pdfStatus,
+      ':docxStatus': item.docxStatus,
+      ':updatedAt': item.updatedAt,
+    };
+
+    if (targetJobDescription !== undefined) {
+      updateExpressionParts.push('jobDescription = :jobDescription');
+      expressionAttributeValues[':jobDescription'] = targetJobDescription;
+    }
+
     await this.dynamoClient.send(
-      new PutCommand({
+      new UpdateCommand({
         TableName: this.tableName,
-        Item: item,
+        Key: { id },
+        UpdateExpression: `SET ${updateExpressionParts.join(', ')}`,
+        ExpressionAttributeNames: expressionAttributeNames,
+        ExpressionAttributeValues: expressionAttributeValues,
       }),
     );
 
@@ -673,51 +702,17 @@ export class ResumesService {
 
       const warnings = [...optimized.warnings, ...factualWarnings];
 
-      // Generate analysis (non-fatal)
-      let analysis: ResumeAnalysisEntity | null = null;
-      try {
-        const analysisResult = await this.analysisAgent.analyzeAlignment({
-          jobDescription: jobDescription.trim(),
-          baseResumeData: resumeData as Record<string, unknown>,
-          resumeData: optimized.resumeData as unknown as Record<
-            string,
-            unknown
-          >,
-          targetLanguage: enforcedLanguage,
-          candidateId: profile.id,
-        });
-
-        analysis = await this.analysisService.create({
-          id: uuidv4(),
-          resumeId: resume.id,
-          candidateId: profile.id,
-          alignmentScore: analysisResult.alignmentScore,
-          improvements: analysisResult.improvements,
-          strengths: analysisResult.strengths,
-          attentionPoints: analysisResult.attentionPoints,
-          recommendations: analysisResult.recommendations,
-          language: enforcedLanguage,
-          template: currentTemplate,
-          creditsUsed: 1,
-          createdAt: Date.now(),
-        });
-
-        // Denormalize alignmentScore into resume entity
-        await this.dynamoClient.send(
-          new UpdateCommand({
-            TableName: this.tableName,
-            Key: { id: resume.id },
-            UpdateExpression: 'SET alignmentScore = :score',
-            ExpressionAttributeValues: {
-              ':score': analysisResult.alignmentScore,
-            },
-          }),
-        );
-      } catch (analysisError) {
-        this.logger.error(
-          `Falha ao gerar analise para curriculo publico: ${analysisError instanceof Error ? analysisError.message : 'unknown'}`,
-        );
-      }
+      // Generate analysis in background (non-blocking) — reduces ~7s from response time
+      // The frontend can fetch analysis via GET /resumes/public/:id after it becomes available
+      this.runAnalysisInBackground({
+        resumeId: resume.id,
+        candidateId: profile.id,
+        jobDescription: jobDescription.trim(),
+        baseResumeData: resumeData as Record<string, unknown>,
+        optimizedResumeData: optimized.resumeData as unknown as Record<string, unknown>,
+        targetLanguage: enforcedLanguage,
+        currentTemplate,
+      });
 
       // Agendamento de e-mail de recuperação (não-bloqueante, somente com consentimento)
       if (consentGiven) {
@@ -742,12 +737,11 @@ export class ResumesService {
           );
       }
 
-
       return {
         candidateId: profile.id,
         resumeId: resume.id,
         warnings,
-        analysis,
+        analysis: null,
         publicEditToken,
         previewData: resume.data,
       };
@@ -755,6 +749,80 @@ export class ResumesService {
       trackResumeGenerationFailed();
       throw error;
     }
+  }
+
+  /**
+   * Runs analysis in background (fire-and-forget).
+   * Saves result to DynamoDB and denormalizes alignmentScore into resume entity.
+   * Failures are logged but do not affect the user-facing response.
+   */
+  private runAnalysisInBackground(params: {
+    resumeId: string;
+    candidateId: string;
+    jobDescription: string;
+    baseResumeData: Record<string, unknown>;
+    optimizedResumeData: Record<string, unknown>;
+    targetLanguage: 'pt' | 'en' | 'es';
+    currentTemplate: string;
+  }): void {
+    const { resumeId, candidateId, jobDescription, baseResumeData, optimizedResumeData, targetLanguage, currentTemplate } = params;
+
+    void (async () => {
+      try {
+        const analysisResult = await this.analysisAgent.analyzeAlignment({
+          jobDescription,
+          baseResumeData,
+          resumeData: optimizedResumeData,
+          targetLanguage,
+          candidateId,
+        });
+
+        await this.analysisService.create({
+          id: uuidv4(),
+          resumeId,
+          candidateId,
+          alignmentScore: analysisResult.alignmentScore,
+          improvements: analysisResult.improvements,
+          strengths: analysisResult.strengths,
+          attentionPoints: analysisResult.attentionPoints,
+          recommendations: analysisResult.recommendations,
+          language: targetLanguage,
+          template: currentTemplate,
+          creditsUsed: 1,
+          createdAt: Date.now(),
+        });
+
+        // Denormalize alignmentScore into resume entity
+        await this.dynamoClient.send(
+          new UpdateCommand({
+            TableName: this.tableName,
+            Key: { id: resumeId },
+            UpdateExpression: 'SET alignmentScore = :score',
+            ExpressionAttributeValues: {
+              ':score': analysisResult.alignmentScore,
+            },
+          }),
+        );
+
+        this.logger.log(
+          JSON.stringify({
+            event: 'ANALYSIS_BACKGROUND_COMPLETED',
+            resumeId,
+            candidateId,
+            alignmentScore: analysisResult.alignmentScore,
+          }),
+        );
+      } catch (error) {
+        this.logger.error(
+          JSON.stringify({
+            event: 'ANALYSIS_BACKGROUND_FAILED',
+            resumeId,
+            candidateId,
+            error: error instanceof Error ? error.message : 'unknown',
+          }),
+        );
+      }
+    })();
   }
 
   async getPublicResume(

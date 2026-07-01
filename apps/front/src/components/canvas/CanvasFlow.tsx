@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
+import GeneratingSteps from '@/components/canvas/GeneratingSteps';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -370,6 +371,11 @@ export default function CanvasFlow() {
       setAnalysisData(data.analysis ?? null);
       setPublicEditToken(data.publicEditToken ?? null);
 
+      // Analysis runs async on the backend — poll for it if not yet available
+      if (!data.analysis && data.resumeId && data.publicEditToken) {
+        void pollForAnalysis(data.resumeId, data.publicEditToken);
+      }
+
       setTimeout(() => {
         resultsTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 100);
@@ -410,6 +416,40 @@ export default function CanvasFlow() {
       setError(friendlyMessage);
     } finally {
       setIsGenerating(false);
+    }
+  };
+
+  /**
+   * Polls GET /resumes/public/:id for the analysis result.
+   * The backend generates analysis in background (~7s after response).
+   * Retries up to 8 times with 4s interval.
+   */
+  const pollForAnalysis = async (id: string, token: string) => {
+    const MAX_RETRIES = 8;
+    const INTERVAL_MS = 4000;
+
+    for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, INTERVAL_MS));
+      try {
+        const { data } = await api.get(`/resumes/public/${id}`, {
+          headers: { 'x-resume-edit-token': token },
+        });
+        if (data.analysis) {
+          setAnalysisData(data.analysis);
+          // Update persisted state with analysis
+          try {
+            const saved = localStorage.getItem(CANVAS_STATE_KEY);
+            if (saved) {
+              const parsed = JSON.parse(saved);
+              parsed.analysisData = data.analysis;
+              localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
+            }
+          } catch { /* ignore */ }
+          return;
+        }
+      } catch {
+        // Silently ignore polling errors — analysis is non-critical
+      }
     }
   };
 
@@ -921,13 +961,7 @@ export default function CanvasFlow() {
             </p>
           </div>
         ) : isGenerating ? (
-          <div className="flex aspect-[1/1.414] w-full flex-col items-center justify-center rounded-lg border border-border bg-surface/50 p-8 text-center">
-            <Loader2 className="mb-4 h-12 w-12 animate-spin text-brand" />
-            <h3 className="text-lg font-bold text-foreground">Otimizando currículo</h3>
-            <p className="mt-2 text-sm text-muted-foreground max-w-xs">
-              A IA está analisando sua vaga e reescrevendo suas experiências para o melhor alinhamento ATS.
-            </p>
-          </div>
+          <GeneratingSteps />
         ) : (
           <ResumePreviewCanvas
             resumeId={resumeId}
