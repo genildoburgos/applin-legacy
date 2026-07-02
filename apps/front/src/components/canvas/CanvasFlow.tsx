@@ -371,10 +371,7 @@ export default function CanvasFlow() {
       setAnalysisData(data.analysis ?? null);
       setPublicEditToken(data.publicEditToken ?? null);
 
-      // Analysis runs async on the backend — poll for it if not yet available
-      if (!data.analysis && data.resumeId && data.publicEditToken) {
-        void pollForAnalysis(data.resumeId, data.publicEditToken);
-      }
+
 
       setTimeout(() => {
         resultsTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -419,39 +416,7 @@ export default function CanvasFlow() {
     }
   };
 
-  /**
-   * Polls GET /resumes/public/:id for the analysis result.
-   * The backend generates analysis in background (~7s after response).
-   * Retries up to 8 times with 4s interval.
-   */
-  const pollForAnalysis = async (id: string, token: string) => {
-    const MAX_RETRIES = 8;
-    const INTERVAL_MS = 4000;
 
-    for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
-      await new Promise((resolve) => setTimeout(resolve, INTERVAL_MS));
-      try {
-        const { data } = await api.get(`/resumes/public/${id}`, {
-          headers: { 'x-resume-edit-token': token },
-        });
-        if (data.analysis) {
-          setAnalysisData(data.analysis);
-          // Update persisted state with analysis
-          try {
-            const saved = localStorage.getItem(CANVAS_STATE_KEY);
-            if (saved) {
-              const parsed = JSON.parse(saved);
-              parsed.analysisData = data.analysis;
-              localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
-            }
-          } catch { /* ignore */ }
-          return;
-        }
-      } catch {
-        // Silently ignore polling errors — analysis is non-critical
-      }
-    }
-  };
 
   const handleFileChange = (newFile: File | null) => {
     setFile(newFile);
@@ -752,9 +717,22 @@ export default function CanvasFlow() {
               <div className="space-y-3">
                 {/* Bloco 1: Compatibilidade com a vaga */}
                 <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Target size={16} className="text-brand" />
-                    <h3 className="text-base font-medium tracking-tight text-foreground">Compatibilidade com a vaga</h3>
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <Target size={16} className="text-brand" />
+                      <h3 className="text-base font-medium tracking-tight text-foreground">Compatibilidade com a vaga</h3>
+                    </div>
+                    <Button 
+                      variant="brand" 
+                      size="sm" 
+                      className="h-7 text-[11px] font-bold px-3 shadow-sm hover:scale-105 transition-transform"
+                      onClick={() => {
+                        document.getElementById('checkout-btn')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                      }}
+                    >
+                      <Lock size={12} className="mr-1.5" />
+                      Desbloquear
+                    </Button>
                   </div>
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">

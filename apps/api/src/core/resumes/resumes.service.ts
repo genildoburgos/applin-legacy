@@ -24,7 +24,7 @@ import {
 } from '../../common/shared/resume-data-normalize';
 import { resolveResumeTemplateId } from '../../common/shared/resume-template';
 import { OptimizationAgentService } from '../../infrastructure/ai/optimization-agent/optimization-agent.service';
-import { AnalysisAgentService } from '../../infrastructure/ai/analysis-agent/analysis-agent.service';
+
 import { S3Service } from '../../infrastructure/aws/s3/s3.service';
 import {
   ResumeParserService,
@@ -75,7 +75,6 @@ export class ResumesService {
     private readonly optimizationAgent: OptimizationAgentService,
     private readonly resumeParserService: ResumeParserService,
     private readonly extractionAgent: ExtractionAgentService,
-    private readonly analysisAgent: AnalysisAgentService,
     private readonly analysisService: AnalysisService,
     @Optional()
     private readonly operationalEventsService?: OperationalEventsService,
@@ -533,6 +532,7 @@ export class ResumesService {
     plan: ResumePlan;
     publicEditTokenHash: string;
     publicEditTokenIssuedAt: number;
+    alignmentScore?: number;
   }): Promise<ResumeEntity> {
     const now = Date.now();
     const targetLanguage = dto.targetLanguage ?? 'pt';
@@ -552,6 +552,7 @@ export class ResumesService {
       docxStatus: 'not_generated',
       publicEditTokenHash: dto.publicEditTokenHash,
       publicEditTokenIssuedAt: dto.publicEditTokenIssuedAt,
+      alignmentScore: dto.alignmentScore,
       createdAt: now,
       updatedAt: now,
     };
@@ -677,6 +678,7 @@ export class ResumesService {
         plan: 'PREMIUM',
         publicEditTokenHash,
         publicEditTokenIssuedAt,
+        alignmentScore: optimized.analysis.alignmentScore,
       });
 
       // Track resume generation
@@ -702,16 +704,19 @@ export class ResumesService {
 
       const warnings = [...optimized.warnings, ...factualWarnings];
 
-      // Generate analysis in background (non-blocking) — reduces ~7s from response time
-      // The frontend can fetch analysis via GET /resumes/public/:id after it becomes available
-      this.runAnalysisInBackground({
+      await this.analysisService.create({
+        id: uuidv4(),
         resumeId: resume.id,
         candidateId: profile.id,
-        jobDescription: jobDescription.trim(),
-        baseResumeData: resumeData as Record<string, unknown>,
-        optimizedResumeData: optimized.resumeData as unknown as Record<string, unknown>,
-        targetLanguage: enforcedLanguage,
-        currentTemplate,
+        alignmentScore: optimized.analysis.alignmentScore,
+        improvements: optimized.analysis.improvements,
+        strengths: optimized.analysis.strengths,
+        attentionPoints: optimized.analysis.attentionPoints,
+        recommendations: optimized.analysis.recommendations,
+        language: enforcedLanguage,
+        template: currentTemplate,
+        creditsUsed: 1,
+        createdAt: Date.now(),
       });
 
       // Agendamento de e-mail de recuperação (não-bloqueante, somente com consentimento)
@@ -741,7 +746,7 @@ export class ResumesService {
         candidateId: profile.id,
         resumeId: resume.id,
         warnings,
-        analysis: null,
+        analysis: optimized.analysis,
         publicEditToken,
         previewData: resume.data,
       };
@@ -751,79 +756,7 @@ export class ResumesService {
     }
   }
 
-  /**
-   * Runs analysis in background (fire-and-forget).
-   * Saves result to DynamoDB and denormalizes alignmentScore into resume entity.
-   * Failures are logged but do not affect the user-facing response.
-   */
-  private runAnalysisInBackground(params: {
-    resumeId: string;
-    candidateId: string;
-    jobDescription: string;
-    baseResumeData: Record<string, unknown>;
-    optimizedResumeData: Record<string, unknown>;
-    targetLanguage: 'pt' | 'en' | 'es';
-    currentTemplate: string;
-  }): void {
-    const { resumeId, candidateId, jobDescription, baseResumeData, optimizedResumeData, targetLanguage, currentTemplate } = params;
 
-    void (async () => {
-      try {
-        const analysisResult = await this.analysisAgent.analyzeAlignment({
-          jobDescription,
-          baseResumeData,
-          resumeData: optimizedResumeData,
-          targetLanguage,
-          candidateId,
-        });
-
-        await this.analysisService.create({
-          id: uuidv4(),
-          resumeId,
-          candidateId,
-          alignmentScore: analysisResult.alignmentScore,
-          improvements: analysisResult.improvements,
-          strengths: analysisResult.strengths,
-          attentionPoints: analysisResult.attentionPoints,
-          recommendations: analysisResult.recommendations,
-          language: targetLanguage,
-          template: currentTemplate,
-          creditsUsed: 1,
-          createdAt: Date.now(),
-        });
-
-        // Denormalize alignmentScore into resume entity
-        await this.dynamoClient.send(
-          new UpdateCommand({
-            TableName: this.tableName,
-            Key: { id: resumeId },
-            UpdateExpression: 'SET alignmentScore = :score',
-            ExpressionAttributeValues: {
-              ':score': analysisResult.alignmentScore,
-            },
-          }),
-        );
-
-        this.logger.log(
-          JSON.stringify({
-            event: 'ANALYSIS_BACKGROUND_COMPLETED',
-            resumeId,
-            candidateId,
-            alignmentScore: analysisResult.alignmentScore,
-          }),
-        );
-      } catch (error) {
-        this.logger.error(
-          JSON.stringify({
-            event: 'ANALYSIS_BACKGROUND_FAILED',
-            resumeId,
-            candidateId,
-            error: error instanceof Error ? error.message : 'unknown',
-          }),
-        );
-      }
-    })();
-  }
 
   async getPublicResume(
     id: string,
