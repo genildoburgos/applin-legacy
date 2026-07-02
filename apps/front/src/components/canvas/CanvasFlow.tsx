@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
+import GeneratingSteps from '@/components/canvas/GeneratingSteps';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -370,6 +371,8 @@ export default function CanvasFlow() {
       setAnalysisData(data.analysis ?? null);
       setPublicEditToken(data.publicEditToken ?? null);
 
+
+
       setTimeout(() => {
         resultsTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 100);
@@ -412,6 +415,8 @@ export default function CanvasFlow() {
       setIsGenerating(false);
     }
   };
+
+
 
   const handleFileChange = (newFile: File | null) => {
     setFile(newFile);
@@ -712,9 +717,22 @@ export default function CanvasFlow() {
               <div className="space-y-3">
                 {/* Bloco 1: Compatibilidade com a vaga */}
                 <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Target size={16} className="text-brand" />
-                    <h3 className="text-base font-medium tracking-tight text-foreground">Compatibilidade com a vaga</h3>
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <Target size={16} className="text-brand" />
+                      <h3 className="text-base font-medium tracking-tight text-foreground">Compatibilidade com a vaga</h3>
+                    </div>
+                    <Button 
+                      variant="brand" 
+                      size="sm" 
+                      className="h-7 text-[11px] font-bold px-3 shadow-sm hover:scale-105 transition-transform"
+                      onClick={() => {
+                        document.getElementById('checkout-btn')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                      }}
+                    >
+                      <Lock size={12} className="mr-1.5" />
+                      Desbloquear
+                    </Button>
                   </div>
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
@@ -921,13 +939,7 @@ export default function CanvasFlow() {
             </p>
           </div>
         ) : isGenerating ? (
-          <div className="flex aspect-[1/1.414] w-full flex-col items-center justify-center rounded-lg border border-border bg-surface/50 p-8 text-center">
-            <Loader2 className="mb-4 h-12 w-12 animate-spin text-brand" />
-            <h3 className="text-lg font-bold text-foreground">Otimizando currículo</h3>
-            <p className="mt-2 text-sm text-muted-foreground max-w-xs">
-              A IA está analisando sua vaga e reescrevendo suas experiências para o melhor alinhamento ATS.
-            </p>
-          </div>
+          <GeneratingSteps />
         ) : (
           <ResumePreviewCanvas
             resumeId={resumeId}

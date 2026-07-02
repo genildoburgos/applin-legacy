@@ -6,7 +6,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { OptimizationAgentService } from '../../../infrastructure/ai/optimization-agent/optimization-agent.service';
 import { ResumeParserService } from '../../../infrastructure/renderer/services/resume-parser.service';
 import { ExtractionAgentService } from '../../../infrastructure/ai/extraction-agent/extraction-agent.service';
-import { AnalysisAgentService } from '../../../infrastructure/ai/analysis-agent/analysis-agent.service';
+
 import { S3Service } from '../../../infrastructure/aws/s3/s3.service';
 import { CandidateProfilesService } from '../candidate-profiles.service';
 import { ResumesService } from '../resumes.service';
@@ -86,7 +86,6 @@ describe('ResumesService - PDF lifecycle', () => {
           provide: ExtractionAgentService,
           useValue: { extractFromDocumentText: jest.fn() },
         },
-        { provide: AnalysisAgentService, useValue: { analyzeAlignment: jest.fn() } },
         { provide: AnalysisService, useValue: { create: jest.fn(), getByResumeId: jest.fn() } },
         { provide: S3Service, useValue: s3ServiceMock },
       ],
