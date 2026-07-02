@@ -97,6 +97,31 @@ export default function CanvasFlow() {
   const [minutesInvested, setMinutesInvested] = useState(0);
   const generatedAtRef = useRef<number | null>(null);
 
+  // Controle de UX do CTA de Desbloqueio
+  const [isUnlocking, setIsUnlocking] = useState(false);
+  const [highlightCTA, setHighlightCTA] = useState(false);
+
+  const focusUnlockCTA = () => {
+    if (isUnlocking || isCheckoutProcessing) return;
+    setIsUnlocking(true);
+    
+    setTimeout(() => {
+      const cta = document.getElementById('checkout-btn');
+      if (cta) {
+        cta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      
+      setTimeout(() => {
+        setIsUnlocking(false);
+      }, 500);
+      
+      setTimeout(() => {
+        setHighlightCTA(true);
+        setTimeout(() => setHighlightCTA(false), 1000);
+      }, 700);
+    }, 150);
+  };
+
   // Ref para o timeout de fallback do redirect do checkout.
   // Permite cancelar um timer anterior se o usuário tentar pagar novamente
   // antes do timeout expirar, evitando que um timer fantasma libere o botão
@@ -526,22 +551,25 @@ export default function CanvasFlow() {
 
       {/* ── ZONA 2: AÇÃO ──────────────────────────────────────────── */}
       <div className="space-y-3">
-        {/* Urgência — texto amber em destaque, sem container */}
-        <p className="text-center text-[11px] text-amber-600 dark:text-amber-400 font-medium">
-          {minutesInvested >= 2
-            ? `Você já investiu ~${minutesInvested} min neste currículo. A vaga pode fechar, destrave seu PDF otimizado antes do seu concorrente.`
-            : 'A vaga pode fechar a qualquer momento. Destrave seu PDF otimizado antes do seu concorrente.'}
-        </p>
+        <div className="text-center space-y-1.5 mb-2">
+          <p className="text-sm font-bold text-foreground flex items-center justify-center gap-1.5">
+            <Lock size={14} className="text-brand" /> 
+            Seu relatório completo já está pronto.
+          </p>
+          <p className="text-[11px] text-muted-foreground max-w-xs mx-auto leading-relaxed">
+            Desbloqueie agora para visualizar todas as melhorias, recomendações e baixar seu currículo otimizado.
+          </p>
+        </div>
 
         {/* Botão de checkout — foco visual máximo */}
         <Button
           variant={couponCode.trim() ? 'outline' : 'brand'}
           size="lg"
-          className={`w-full h-13 text-sm font-bold shadow-lg transition-all ${
+          className={`w-full h-13 text-sm font-bold shadow-lg transition-all duration-300 ${
             couponCode.trim()
               ? 'border-brand/50 text-brand hover:bg-brand/5 shadow-brand/10'
               : 'shadow-brand/25 hover:shadow-brand/40 hover:scale-[1.01]'
-          }`}
+          } ${highlightCTA ? 'scale-[1.03] shadow-brand/50 ring-2 ring-brand ring-offset-2 ring-offset-background' : ''}`}
           onClick={handleStartCheckout}
           disabled={isCheckoutProcessing}
           id="checkout-btn"
@@ -725,13 +753,21 @@ export default function CanvasFlow() {
                     <Button 
                       variant="brand" 
                       size="sm" 
-                      className="h-7 text-[11px] font-bold px-3 shadow-sm hover:scale-105 transition-transform"
-                      onClick={() => {
-                        document.getElementById('checkout-btn')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                      }}
+                      className={`h-7 text-[11px] font-bold px-3 shadow-sm transition-all ${isUnlocking ? 'bg-brand/80' : 'hover:scale-105'}`}
+                      onClick={focusUnlockCTA}
+                      disabled={isUnlocking}
                     >
-                      <Lock size={12} className="mr-1.5" />
-                      Desbloquear
+                      {isUnlocking ? (
+                        <>
+                          <Loader2 size={12} className="mr-1.5 animate-spin" />
+                          Levando você...
+                        </>
+                      ) : (
+                        <>
+                          <Lock size={12} className="mr-1.5" />
+                          Desbloquear
+                        </>
+                      )}
                     </Button>
                   </div>
                   <div className="space-y-2">
@@ -784,16 +820,19 @@ export default function CanvasFlow() {
                           /* Demais itens: bloqueados com blur + badge Pro */
                           <>
                             <div className="border-t border-border/50 my-2" />
-                            <div className="flex items-start gap-3">
-                              <Lock size={14} className="text-muted-foreground/50 shrink-0 mt-0.5" />
+                            <div 
+                              className="flex items-start gap-3 cursor-pointer group hover:bg-surface-hover/50 p-2 rounded-xl transition-colors -mx-2"
+                              onClick={focusUnlockCTA}
+                            >
+                              <Lock size={14} className="text-muted-foreground/50 shrink-0 mt-0.5 group-hover:text-brand/70 transition-colors" />
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center justify-between gap-2">
-                                  <p className="text-sm font-medium text-muted-foreground">{item.title}</p>
+                                  <p className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">{item.title}</p>
                                   <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0">
                                     <Lock size={10} /> Pro
                                   </span>
                                 </div>
-                                <p className="text-[11px] text-muted-foreground/60">Desbloqueie para ver os detalhes</p>
+                                <p className="text-[11px] text-muted-foreground/60 group-hover:text-brand transition-colors">Desbloqueie para ver os detalhes</p>
                               </div>
                             </div>
                           </>
@@ -830,7 +869,10 @@ export default function CanvasFlow() {
                           </span>
                         ))}
                         {remainingCount > 0 && (
-                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface-hover/50 px-3 py-1 text-[11px] font-medium text-muted-foreground/70 border border-transparent">
+                          <span 
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-surface-hover/50 px-3 py-1 text-[11px] font-medium text-muted-foreground/70 border border-transparent cursor-pointer hover:bg-brand/10 hover:text-brand hover:border-brand/30 transition-colors"
+                            onClick={focusUnlockCTA}
+                          >
                             <Lock size={10} />
                             +{remainingCount} bloqueadas
                           </span>
@@ -898,11 +940,15 @@ export default function CanvasFlow() {
                     return (
                       <div className="space-y-0 divide-y divide-border/50">
                         {lockedItems.map((item, idx) => (
-                          <div key={idx} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
-                            <Lock size={12} className="text-muted-foreground/40 shrink-0" />
+                          <div 
+                            key={idx} 
+                            className="flex items-center gap-3 py-2.5 px-2 first:pt-2 last:pb-2 cursor-pointer group hover:bg-surface-hover/50 rounded-xl transition-colors -mx-2 my-0.5 border-transparent"
+                            onClick={focusUnlockCTA}
+                          >
+                            <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
                             <div className="flex-1 min-w-0">
-                              <p className="text-xs font-medium text-muted-foreground">{item.title}</p>
-                              <p className="text-[10px] text-muted-foreground/50">{item.subtitle}</p>
+                              <p className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">{item.title}</p>
+                              <p className="text-[10px] text-muted-foreground/50 group-hover:text-brand transition-colors">{item.subtitle}</p>
                             </div>
                             <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0">
                               <Lock size={10} /> Pro
