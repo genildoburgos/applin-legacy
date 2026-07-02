@@ -13,10 +13,10 @@ describe('recovery templates', () => {
 
   it('uses the updated recovery subjects', () => {
     expect(buildPaywallRecoverySubject('paywall_recovery_1')).toBe(
-      'Sua versão otimizada expira em 7 dias',
+      '3 pontos que estão travando seu currículo no ATS',
     );
     expect(buildPaywallRecoverySubject('paywall_recovery_5')).toBe(
-      'Sua versão otimizada expira amanhã',
+      'Último aviso: seu acesso expira amanhã',
     );
   });
 
