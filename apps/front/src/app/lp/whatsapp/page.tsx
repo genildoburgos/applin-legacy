@@ -3,9 +3,9 @@ import LpPageClient from '@/components/landing/LpPageClient';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://app.applin.com.br'),
-  title: 'Adapte seu Currículo para a Vaga | Applin',
+  title: 'Adapte seu Currículo Agora — Resultado em Minutos | Applin',
   description:
-    'Cole a descrição da vaga, envie seu currículo e receba uma versão adaptada em minutos. Score ATS grátis. Download por R$ 9,90.',
+    'Cole a descrição da vaga, envie seu currículo e receba uma versão adaptada antes de fechar o WhatsApp. Score ATS grátis.',
   robots: { index: false, follow: false },
 };
 

@@ -75,7 +75,7 @@ export default function HeroSection({ variant, landingVersion }: HeroSectionProp
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.9, ease: "easeOut" }}
-            className="relative w-full aspect-[4/5] md:aspect-square lg:aspect-[4/5] flex items-start justify-center pt-1"
+            className="relative w-full max-h-[420px] sm:max-h-none aspect-[4/5] md:aspect-square lg:aspect-[4/5] flex items-start justify-center pt-1"
           >
             {/* Aura */}
             <motion.div
@@ -246,7 +246,7 @@ export default function HeroSection({ variant, landingVersion }: HeroSectionProp
             </div>
 
             {/* Badge de compatibilidade */}
-            <div className="absolute bottom-75 left-6 md:left-4 z-20 rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md">              <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+            <div className="absolute bottom-75 left-6 md:left-4 z-20 hidden sm:block rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md">              <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                 Compatibilidade com a vaga
               </p>
               <p className="text-lg font-bold text-emerald-600 leading-none mt-0.5">

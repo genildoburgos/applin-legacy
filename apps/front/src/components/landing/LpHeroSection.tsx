@@ -164,7 +164,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.9, ease: 'easeOut' }}
-            className="relative w-full aspect-[4/5] md:aspect-square lg:aspect-[4/5] flex items-start justify-center pt-1"
+            className="relative w-full max-h-[420px] sm:max-h-none aspect-[4/5] md:aspect-square lg:aspect-[4/5] flex items-start justify-center pt-1"
           >
             {/* Aura */}
             <motion.div
