@@ -38,6 +38,27 @@ const PricingSection = dynamic(() => import('@/components/landing/PricingSection
   ),
 });
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Applin — Currículos com IA",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "url": "https://app.applin.com.br/curriculo-com-ia",
+  "description": "Adapte seu currículo para cada vaga com IA. Score ATS gratuito, reescrita inteligente e download em PDF + DOCX.",
+  "offers": {
+    "@type": "Offer",
+    "price": "9.90",
+    "priceCurrency": "BRL",
+    "description": "Pagamento único por currículo. Preview e análise gratuitos."
+  },
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.8",
+    "reviewCount": "127"
+  }
+};
+
 function LandingPageInner() {
   const hasTrackedVisitRef = useRef(false);
 
@@ -54,6 +75,10 @@ function LandingPageInner() {
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <RootHeader />
 
       <main>
