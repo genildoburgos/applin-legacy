@@ -3,9 +3,9 @@ import LpPageClient from '@/components/landing/LpPageClient';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://app.applin.com.br'),
-  title: 'Hackeie o ATS: Otimize seu CV | Applin',
+  title: 'Seu CV Bom Está Sendo Filtrado por Regex Ruim | Applin',
   description:
-    'A injeção de keywords perfeita para furar o bloqueio dos ATS bots. Teste a IA gratuitamente e veja o score subir.',
+    'Keyword matching contra ATS. Cole a JD, suba o PDF e veja o score de aderência subir. Preview grátis, download por R$ 9,90.',
   robots: { index: false, follow: false },
 };
 

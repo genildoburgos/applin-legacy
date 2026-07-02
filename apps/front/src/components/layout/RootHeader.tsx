@@ -50,11 +50,11 @@ export default function RootHeader() {
                             <Logo variant="curriculos" className="h-11 w-52 text-foreground transition-opacity group-hover:opacity-90" />
                         </a>
 
-                        <nav className="hidden items-center gap-6 md:flex" aria-label="Navegação de links">
+                        {/* <nav className="hidden items-center gap-6 md:flex" aria-label="Navegação de links">
                             <Link href="/modelos" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground">
                                 Modelos
                             </Link>
-                        </nav>
+                        </nav> */}
                     </div>
 
                     <nav className="hidden items-center gap-6 md:flex" aria-label="Ações da conta">
@@ -88,13 +88,13 @@ export default function RootHeader() {
                 className={`fixed right-0 top-0 z-50 flex h-full w-[82%] max-w-sm transform flex-col border-l border-border/80 bg-surface px-6 pt-24 shadow-sm transition-transform duration-200 ease-in-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
             >
                 <div className="flex flex-col space-y-6">
-                    <Link
+                    {/* <Link
                         href="/modelos"
                         className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
                         onClick={() => setMobileMenuOpen(false)}
                     >
                         Modelos
-                    </Link>
+                    </Link> */}
 
                     <Suspense fallback={
                         <Button asChild variant="brand" className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>

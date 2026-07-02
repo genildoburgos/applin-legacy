@@ -3,11 +3,18 @@
 import * as Accordion from "@radix-ui/react-accordion";
 import { MinusCircle, PlusCircle } from "lucide-react";
 import { useState } from "react";
-import { faqQuestions } from "./config";
+import { faqQuestions, faqVariantExtras } from "./config";
 
-export default function FaqSection() {
+interface FaqSectionProps {
+  variant?: string;
+}
+
+export default function FaqSection({ variant }: FaqSectionProps) {
+  const extraQuestions = variant ? (faqVariantExtras[variant] ?? []) : [];
+  const allQuestions = [...extraQuestions, ...faqQuestions];
+
   const [selectedQuestion, setSelectedQuestion] = useState(
-    faqQuestions[0]?.question ?? "",
+    allQuestions[0]?.question ?? "",
   );
 
   return (
@@ -22,9 +29,9 @@ export default function FaqSection() {
             collapsible
             value={selectedQuestion}
             onValueChange={(val) => setSelectedQuestion(val)}
-            className="overflow-hidden rounded-lg border border-border bg-card px-6 py-2"
+            className="overflow-hidden rounded-lg border border-border bg-card px-4 py-2 sm:px-6"
           >
-            {faqQuestions.map((question) => (
+            {allQuestions.map((question) => (
               <Question
                 key={question.question}
                 question={question.question}

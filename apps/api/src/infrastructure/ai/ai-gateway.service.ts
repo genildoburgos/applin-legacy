@@ -16,7 +16,7 @@ const DEFAULT_MAX_LATENCY_MS = 20_000;
 const COOLDOWN_CLEANUP_INTERVAL_MS = 5 * 60_000;
 
 export interface GenerateJsonOptions {
-  operation: 'extract' | 'optimize' | 'analysis';
+  operation: 'extract' | 'optimize' | 'optimize_and_analyze' | 'analysis';
   candidateId?: string;
 }
 
@@ -147,7 +147,7 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
 
   private getModelHierarchy(operation: GenerateJsonOptions['operation']): string[] {
     let operationModel: string;
-    if (operation === 'optimize') {
+    if (operation === 'optimize' || operation === 'optimize_and_analyze') {
       operationModel = process.env.GEMINI_MODEL_OPTIMIZE || DEFAULT_OPTIMIZE_MODEL;
     } else if (operation === 'analysis') {
       operationModel = process.env.GEMINI_MODEL_ANALYSIS || DEFAULT_ANALYSIS_MODEL;

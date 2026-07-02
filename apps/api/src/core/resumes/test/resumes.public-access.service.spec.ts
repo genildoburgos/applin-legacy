@@ -3,7 +3,7 @@ import { GoneException } from '@nestjs/common';
 import { ResumesService } from '../resumes.service';
 import { CandidateProfilesService } from '../candidate-profiles.service';
 import { OptimizationAgentService } from '../../../infrastructure/ai/optimization-agent/optimization-agent.service';
-import { AnalysisAgentService } from '../../../infrastructure/ai/analysis-agent/analysis-agent.service';
+
 import { ResumeParserService } from '../../../infrastructure/renderer/services/resume-parser.service';
 import { ExtractionAgentService } from '../../../infrastructure/ai/extraction-agent/extraction-agent.service';
 import { AnalysisService } from '../analysis.service';
@@ -30,7 +30,7 @@ describe('ResumesService public access', () => {
         { provide: OptimizationAgentService, useValue: {} },
         { provide: ResumeParserService, useValue: {} },
         { provide: ExtractionAgentService, useValue: {} },
-        { provide: AnalysisAgentService, useValue: {} },
+
         { provide: AnalysisService, useValue: {} },
       ],
     }).compile();
@@ -81,7 +81,7 @@ describe('ResumesService public access', () => {
         { provide: OptimizationAgentService, useValue: {} },
         { provide: ResumeParserService, useValue: {} },
         { provide: ExtractionAgentService, useValue: {} },
-        { provide: AnalysisAgentService, useValue: {} },
+
         { provide: AnalysisService, useValue: {} },
       ],
     }).compile();
