@@ -10,7 +10,7 @@ import PricingFaqSection from "./PricingFaqSection";
 
 export default function PrecosContent() {
   useEffect(() => {
-    trackEvent("visualizou_precos_page", { source: "pricing-page" });
+    trackEvent("visualizou_precos_page", { page_location: "pricing-page" });
   }, []);
 
   return (
@@ -66,7 +66,7 @@ export default function PrecosContent() {
 
           <Link
             href="/canvas"
-            onClick={() => trackEvent("clicou_comprar", { source: "pricing-page", plan: "gratis" })}
+            onClick={() => trackEvent("clicou_comprar", { click_location: "pricing-page", plan: "gratis" })}
             className="mt-auto inline-flex h-12 w-full items-center justify-center rounded-xl border border-border bg-background text-foreground hover:bg-muted text-sm font-bold uppercase tracking-wide transition-all shadow-sm"
           >
             Testar Gratuitamente
@@ -124,7 +124,7 @@ export default function PrecosContent() {
 
           <Link
             href="/canvas"
-            onClick={() => trackEvent("clicou_comprar", { source: "pricing-page", plan: "pago" })}
+            onClick={() => trackEvent("clicou_comprar", { click_location: "pricing-page", plan: "pago" })}
             className="mt-auto inline-flex h-12 w-full items-center justify-center rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-bold uppercase tracking-wide transition-all shadow-md hover:shadow-lg"
           >
             Começar Otimização

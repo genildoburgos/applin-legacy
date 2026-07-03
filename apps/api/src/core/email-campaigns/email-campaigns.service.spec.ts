@@ -10,6 +10,7 @@ import {
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 import { EmailCampaignsService } from './email-campaigns.service';
 import { MailService } from '../../infrastructure/mail/mail.service';
+import { RecoveryEmailEnricher } from './recovery-email-enricher/recovery-email-enricher.service';
 
 const sesV2SendMock = jest.fn();
 
@@ -30,6 +31,7 @@ describe('EmailCampaignsService', () => {
   let dynamoClientMock: { send: jest.Mock };
   let mailServiceMock: { sendPaywallRecoveryEmail: jest.Mock };
   let configServiceMock: { get: jest.Mock };
+  let recoveryEmailEnricherMock: { enrichRecoveryEmailData: jest.Mock };
 
   beforeEach(async () => {
     dynamoClientMock = {
@@ -51,12 +53,17 @@ describe('EmailCampaignsService', () => {
       }),
     };
 
+    recoveryEmailEnricherMock = {
+      enrichRecoveryEmailData: jest.fn().mockResolvedValue(null),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         EmailCampaignsService,
         { provide: 'DYNAMO_CLIENT', useValue: dynamoClientMock },
         { provide: MailService, useValue: mailServiceMock },
         { provide: ConfigService, useValue: configServiceMock },
+        { provide: RecoveryEmailEnricher, useValue: recoveryEmailEnricherMock },
       ],
     }).compile();
 
@@ -277,15 +284,18 @@ describe('EmailCampaignsService', () => {
       const result = await service.processDueEmails();
 
       expect(result).toEqual({ processed: 1, sent: 1, failed: 0, skipped: 0 });
-      expect(mailServiceMock.sendPaywallRecoveryEmail).toHaveBeenCalledWith({
-        id: 'camp_1',
-        to: 'test@example.com',
-        resumeId: 'res_1',
-        publicEditToken: 'tok_abc123',
-        candidateName: undefined,
-        generatedAt: expect.any(Date),
-        type: 'paywall_recovery_1',
-      });
+      expect(mailServiceMock.sendPaywallRecoveryEmail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 'camp_1',
+          to: 'test@example.com',
+          resumeId: 'res_1',
+          publicEditToken: 'tok_abc123',
+          candidateName: undefined,
+          generatedAt: expect.any(Date),
+          type: 'paywall_recovery_1',
+          personalizedData: null,
+        }),
+      );
 
       const finalUpdate = dynamoClientMock.send.mock.calls[4][0] as UpdateCommand;
       expect(finalUpdate.input.ExpressionAttributeValues?.[':nextStatus']).toBe('SENT');

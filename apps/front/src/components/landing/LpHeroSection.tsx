@@ -30,7 +30,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
 
   const handleCtaClick = () => {
     trackEvent('clicou_cta_lp_segmentada', {
-      source: `lp_${variant}`,
+      click_location: `lp_${variant}_hero`,
       position: 'hero',
     });
   };
@@ -44,7 +44,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
     
     try {
       await api.post('/leads/capture', { email: emailInput });
-      trackEvent('lead_capture_success', { source: `lp_${variant}` });
+      trackEvent('lead_capture_success', { origin_page: `lp_${variant}` });
       router.push(`/lp/${variant}-obrigado`);
     } catch (err) {
       const axiosError = err as { response?: { data?: { message?: string } } };
@@ -164,7 +164,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.9, ease: 'easeOut' }}
-            className="relative w-full aspect-[4/5] md:aspect-square lg:aspect-[4/5] flex items-start justify-center pt-1"
+            className="relative w-full max-h-[420px] sm:max-h-none aspect-[4/5] md:aspect-square lg:aspect-[4/5] flex items-start justify-center pt-1"
           >
             {/* Aura */}
             <motion.div

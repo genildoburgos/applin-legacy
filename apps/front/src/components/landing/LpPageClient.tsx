@@ -67,13 +67,13 @@ function LpPageClientInner({ variant }: LpPageClientProps) {
         <LpHeroSection variant={variant} canvasUrl={canvasUrl} />
 
         {sections.includes('socialProof') && <SocialProofBar />}
-        {sections.includes('dor') && <DorSection />}
+        {sections.includes('dor') && <DorSection variant={variant} />}
         {sections.includes('comoFunciona') && <ComoFuncionaSection />}
         {sections.includes('analysisPreview') && <AnalysisPreviewSection />}
         {sections.includes('value') && <MicroSaasValueSection />}
         {sections.includes('testimonials') && <TestimonialsSection />}
         {sections.includes('pricing') && <PricingSection />}
-        {sections.includes('faq') && <FaqSection />}
+        {sections.includes('faq') && <FaqSection variant={variant} />}
 
         {/* Final CTA — inline, consistent across all variants */}
         <section className="py-16 md:py-24">
@@ -89,7 +89,7 @@ function LpPageClientInner({ variant }: LpPageClientProps) {
                 href={canvasUrl}
                 onClick={() =>
                   trackEvent('clicou_cta_lp_segmentada', {
-                    source: `lp_${variant}`,
+                    click_location: `lp_${variant}_final`,
                     position: 'final',
                   })
                 }

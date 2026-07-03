@@ -21,9 +21,18 @@ describe('OptimizationAgentService', () => {
     service = module.get<OptimizationAgentService>(OptimizationAgentService);
   });
 
-  it('should strip atsScore and improvementTips in MVP mode', async () => {
+  it('should return optimized resume and analysis', async () => {
     aiGatewayMock.generateJsonFromPrompt.mockResolvedValue({
-      parsed: { name: 'Test', atsScore: 85, improvementTips: ['tip1'] },
+      parsed: {
+        optimizedResume: { name: 'Test' },
+        analysis: {
+          alignmentScore: 85,
+          improvements: [{ title: 'Add skill', description: 'Added skill' }],
+          strengths: ['Good experience'],
+          attentionPoints: ['Missing certs'],
+          recommendations: ['Get certified']
+        }
+      },
       rawText: '',
     });
 
@@ -32,20 +41,20 @@ describe('OptimizationAgentService', () => {
       jobDescription: 'jd',
       resumeData: { name: 'Test' },
       targetLanguage: 'pt',
-      gerar_ats_score: true,
-      gerar_melhoria: true,
     });
 
-    expect(result.resumeData.atsScore).toBeUndefined();
-    expect(result.resumeData.improvementTips).toBeUndefined();
+    expect(result.resumeData.name).toBe('Test');
+    expect(result.analysis.alignmentScore).toBe(85);
+    expect(result.analysis.improvements).toHaveLength(1);
+    expect(result.analysis.strengths).toContain('Good experience');
+    
     const systemPrompt = aiGatewayMock.generateJsonFromPrompt.mock.calls[0][0];
-    expect(systemPrompt).not.toContain('"atsScore":');
-    expect(systemPrompt).not.toContain('"improvementTips":');
+    expect(systemPrompt).toContain('Você otimiza currículos e realiza análise ATS simultaneamente');
   });
 
-  it('should enforce lightweight MVP prompt rules', async () => {
+  it('should enforce merged prompt rules', async () => {
     aiGatewayMock.generateJsonFromPrompt.mockResolvedValue({
-      parsed: { name: 'Test' },
+      parsed: { optimizedResume: { name: 'Test' } },
       rawText: '',
     });
 
@@ -57,8 +66,9 @@ describe('OptimizationAgentService', () => {
     });
 
     const systemPrompt = aiGatewayMock.generateJsonFromPrompt.mock.calls[0][0];
-    expect(systemPrompt).toContain('Não adicione campos extras.');
-    expect(systemPrompt).toContain('Máximo de 3 frases.');
-    expect(systemPrompt).toContain('Máximo de 550 caracteres.');
+    expect(systemPrompt).toContain('Retorne APENAS um JSON válido');
+    expect(systemPrompt).toContain('"optimizedResume":');
+    expect(systemPrompt).toContain('"analysis":');
+    expect(systemPrompt).toContain('REGRAS DA ANÁLISE ATS');
   });
 });

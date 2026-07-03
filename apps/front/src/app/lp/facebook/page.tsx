@@ -3,9 +3,9 @@ import LpPageClient from '@/components/landing/LpPageClient';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://app.applin.com.br'),
-  title: 'Currículo Inteligente com Garantia | Applin',
+  title: 'Currículo Aprovado ou Dinheiro de Volta | Applin',
   description:
-    'Adapte seu currículo para qualquer vaga com a ajuda da nossa IA. Garantia de 7 dias e pagamento seguro.',
+    'Currículo adaptado por IA com garantia incondicional de 7 dias. Pagamento seguro via Mercado Pago. Teste grátis.',
   robots: { index: false, follow: false },
 };
 

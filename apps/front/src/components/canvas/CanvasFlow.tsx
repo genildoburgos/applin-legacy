@@ -4,10 +4,11 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
+import GeneratingSteps from '@/components/canvas/GeneratingSteps';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, Target, TrendingUp, Lock, FileText, Ticket } from 'lucide-react';
+import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, Target, TrendingUp, Lock, FileText, Ticket, ArrowDown, CreditCard } from 'lucide-react';
 import { api } from '@/lib/api';
 import { billingService } from '@/services/billing.service';
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
@@ -95,6 +96,31 @@ export default function CanvasFlow() {
   // Tempo investido (em minutos) desde que o currículo foi gerado/restaurado
   const [minutesInvested, setMinutesInvested] = useState(0);
   const generatedAtRef = useRef<number | null>(null);
+
+  // Controle de UX do CTA de Desbloqueio
+  const [isUnlocking, setIsUnlocking] = useState(false);
+  const [highlightCTA, setHighlightCTA] = useState(false);
+
+  const focusUnlockCTA = () => {
+    if (isUnlocking || isCheckoutProcessing) return;
+    setIsUnlocking(true);
+    
+    setTimeout(() => {
+      const cta = document.getElementById('checkout-btn');
+      if (cta) {
+        cta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      
+      setTimeout(() => {
+        setIsUnlocking(false);
+      }, 500);
+      
+      setTimeout(() => {
+        setHighlightCTA(true);
+        setTimeout(() => setHighlightCTA(false), 1000);
+      }, 700);
+    }, 150);
+  };
 
   // Ref para o timeout de fallback do redirect do checkout.
   // Permite cancelar um timer anterior se o usuário tentar pagar novamente
@@ -370,6 +396,8 @@ export default function CanvasFlow() {
       setAnalysisData(data.analysis ?? null);
       setPublicEditToken(data.publicEditToken ?? null);
 
+
+
       setTimeout(() => {
         resultsTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 100);
@@ -412,6 +440,8 @@ export default function CanvasFlow() {
       setIsGenerating(false);
     }
   };
+
+
 
   const handleFileChange = (newFile: File | null) => {
     setFile(newFile);
@@ -507,36 +537,38 @@ export default function CanvasFlow() {
   const renderCTAs = () => (
     <div className="space-y-0 pt-1">
 
-      {/* ── ZONA 1: CONFIANÇA ─────────────────────────────────────── */}
-      <div className="flex items-center justify-center gap-3 py-2.5 text-[11px] text-muted-foreground/70">
-        <span>+ 1.247 currículos esta semana</span>
+      {/* ── 1. BENEFÍCIOS & GARANTIA ── */}
+      <div className="flex items-center justify-center gap-3 py-2 text-[11px] text-muted-foreground/60">
+        <span>Entrega imediata por e-mail</span>
         <span className="opacity-30">·</span>
         <span>Garantia de 7 dias</span>
-        <span className="opacity-30">·</span>
-        <span>Promoção</span>
       </div>
 
-      {/* Divisor */}
-      <div className="border-t border-border/40 mb-3" />
+      {/* Divisor sutil */}
+      <div className="border-t border-border/20 my-2" />
 
-      {/* ── ZONA 2: AÇÃO ──────────────────────────────────────────── */}
+      {/* ── ZONA DE DECISÃO ── */}
       <div className="space-y-3">
-        {/* Urgência — texto amber em destaque, sem container */}
-        <p className="text-center text-[11px] text-amber-600 dark:text-amber-400 font-medium">
-          {minutesInvested >= 2
-            ? `Você já investiu ~${minutesInvested} min neste currículo. A vaga pode fechar, destrave seu PDF otimizado antes do seu concorrente.`
-            : 'A vaga pode fechar a qualquer momento. Destrave seu PDF otimizado antes do seu concorrente.'}
-        </p>
+        {/* 2. TEXTOS DE AÇÃO & PROMOÇÃO */}
+        <div className="text-center space-y-1">
+          <p className="text-sm font-bold text-foreground flex items-center justify-center gap-1.5">
+            <Lock size={12} className="text-brand" /> 
+            Seu currículo está {analysisData?.alignmentScore ?? 0}% alinhado com a vaga
+          </p>
+          <p className="text-[11px] text-muted-foreground max-w-xs mx-auto leading-relaxed">
+            Baixe a versão final em PDF e Word, com o relatório completo de melhorias aplicadas.
+          </p>
+        </div>
 
-        {/* Botão de checkout — foco visual máximo */}
+        {/* 3. CTA (BOTÃO DE CHECKOUT) */}
         <Button
           variant={couponCode.trim() ? 'outline' : 'brand'}
           size="lg"
-          className={`w-full h-13 text-sm font-bold shadow-lg transition-all ${
+          className={`w-full h-13 text-sm font-bold shadow-lg transition-all duration-300 ${
             couponCode.trim()
               ? 'border-brand/50 text-brand hover:bg-brand/5 shadow-brand/10'
               : 'shadow-brand/25 hover:shadow-brand/40 hover:scale-[1.01]'
-          }`}
+          } ${highlightCTA ? 'scale-[1.03] shadow-brand/50 ring-2 ring-brand ring-offset-2 ring-offset-background' : ''}`}
           onClick={handleStartCheckout}
           disabled={isCheckoutProcessing}
           id="checkout-btn"
@@ -550,12 +582,48 @@ export default function CanvasFlow() {
             ? (couponCode.trim() ? 'Processando cupom...' : 'Preparando pagamento...')
             : (couponCode.trim()
                 ? 'Gerar com cupom — Grátis'
-                : `Baixar PDF, DOCX e Relatório — ${formatCurrency(microSaasPrice)}`)}
+                : (
+                  <span className="flex items-center justify-center gap-1.5 flex-wrap">
+                    <span>Baixar PDF, DOCX e Relatório —</span>
+                    <span className="line-through opacity-50 font-normal">{formatCurrency(microSaasPrice * 2)}</span>
+                    <span className="text-white dark:text-foreground">{formatCurrency(microSaasPrice)}</span>
+                  </span>
+                ))}
         </Button>
 
-        {/* Cupom — abaixo do botão para não interromper o fluxo */}
+        {/* 4. SELO DE PAGAMENTO SEGURO (Mercado Pago em destaque) */}
+        {!couponCode.trim() && (
+          <div className="flex flex-col items-center justify-center gap-1 mt-2.5 animate-in fade-in duration-300">
+            <div className="flex items-center gap-2 text-[11.5px] text-muted-foreground/80 font-medium">
+              <span>Pagamento seguro via</span>
+              <span className="text-foreground font-bold flex items-center gap-1">
+                Mercado Pago
+                <img 
+                  src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg" 
+                  alt="Mercado Pago" 
+                  className="h-6 object-contain dark:brightness-125 select-none" 
+                />
+              </span>
+            </div>
+            <div className="flex items-center gap-2 text-[10px] text-muted-foreground/60">
+              <span className="inline-flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
+                Pix
+              </span>
+              <span>·</span>
+              <span className="inline-flex items-center gap-1">
+                <CreditCard size={10} className="text-amber-500" />
+                Cartão de Crédito
+              </span>
+              <span>·</span>
+              <span className="italic">pagamento único</span>
+            </div>
+          </div>
+        )}
+
+        {/* 5. CUPOM */}
         {!showCouponInput ? (
-          <div className="flex justify-center">
+          <div className="flex justify-center pt-1.5">
             <button
               type="button"
               onClick={() => setShowCouponInput(true)}
@@ -608,12 +676,8 @@ export default function CanvasFlow() {
         )}
       </div>
 
-      {/* Divisor */}
-      <div className="border-t border-border/30 mt-4 mb-3" />
-
-      {/* ── ZONA 3: ESCAPE ────────────────────────────────────────── */}
-      <div className="flex justify-center">
-        {/* Descartar — minimizado, separado das ações secundárias */}
+      {/* ── 6. DISCRETO ESCAPE (ISOLADO E NO FINAL) ── */}
+      <div className="pt-8 pb-1 flex justify-center">
         <button
           type="button"
           onClick={() => {
@@ -621,7 +685,7 @@ export default function CanvasFlow() {
               handleStartOver();
             }
           }}
-          className="text-[10px] text-muted-foreground/40 hover:text-muted-foreground/70 transition-colors py-1"
+          className="text-[9px] text-muted-foreground/25 hover:text-muted-foreground/40 transition-colors font-normal"
         >
           Descartar e começar do zero
         </button>
@@ -695,7 +759,22 @@ export default function CanvasFlow() {
                 <div className="flex items-center gap-2">
                   <CheckCircle2 size={14} className="text-green-500 shrink-0" />
                   <span className="text-xs text-green-700 dark:text-green-400">
-                    Currículo recuperado · <span className="font-medium">Seus dados foram salvos automaticamente</span>
+                    {analysisData?.alignmentScore ? (
+                      <>
+                        Você já estava a <span className="font-semibold text-green-800 dark:text-green-300">{analysisData.alignmentScore}%</span> de compatibilidade.{' '}
+                        <button
+                          type="button"
+                          onClick={focusUnlockCTA}
+                          className="font-bold underline hover:text-green-800 dark:hover:text-green-300 transition-colors ml-1"
+                        >
+                          Continue de onde parou &rarr;
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        Currículo recuperado · <span className="font-medium">Seus dados foram salvos automaticamente</span>
+                      </>
+                    )}
                   </span>
                 </div>
                 <button
@@ -712,9 +791,30 @@ export default function CanvasFlow() {
               <div className="space-y-3">
                 {/* Bloco 1: Compatibilidade com a vaga */}
                 <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Target size={16} className="text-brand" />
-                    <h3 className="text-base font-medium tracking-tight text-foreground">Compatibilidade com a vaga</h3>
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-2">
+                      <Target size={16} className="text-brand" />
+                      <h3 className="text-base font-medium tracking-tight text-foreground">Compatibilidade com a vaga</h3>
+                    </div>
+                    <Button 
+                      variant="brand" 
+                      size="sm" 
+                      className={`h-7 text-[11px] font-bold px-3 shadow-sm transition-all ${isUnlocking ? 'bg-brand/80' : 'hover:scale-105'}`}
+                      onClick={focusUnlockCTA}
+                      disabled={isUnlocking}
+                    >
+                      {isUnlocking ? (
+                        <>
+                          <Loader2 size={12} className="mr-1.5 animate-spin" />
+                          Levando você...
+                        </>
+                      ) : (
+                        <>
+                          Ver oferta
+                          <ArrowDown size={12} className="ml-1 animate-bounce" />
+                        </>
+                      )}
+                    </Button>
                   </div>
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
@@ -766,16 +866,19 @@ export default function CanvasFlow() {
                           /* Demais itens: bloqueados com blur + badge Pro */
                           <>
                             <div className="border-t border-border/50 my-2" />
-                            <div className="flex items-start gap-3">
-                              <Lock size={14} className="text-muted-foreground/50 shrink-0 mt-0.5" />
+                            <div 
+                              className="flex items-start gap-3 cursor-pointer group hover:bg-surface-hover/50 p-2 rounded-xl transition-colors -mx-2"
+                              onClick={focusUnlockCTA}
+                            >
+                              <Lock size={14} className="text-muted-foreground/50 shrink-0 mt-0.5 group-hover:text-brand/70 transition-colors" />
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center justify-between gap-2">
-                                  <p className="text-sm font-medium text-muted-foreground">{item.title}</p>
+                                  <p className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">{item.title}</p>
                                   <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0">
                                     <Lock size={10} /> Pro
                                   </span>
                                 </div>
-                                <p className="text-[11px] text-muted-foreground/60">Desbloqueie para ver os detalhes</p>
+                                <p className="text-[11px] text-muted-foreground/60 group-hover:text-brand transition-colors">Desbloqueie para ver os detalhes</p>
                               </div>
                             </div>
                           </>
@@ -812,7 +915,10 @@ export default function CanvasFlow() {
                           </span>
                         ))}
                         {remainingCount > 0 && (
-                          <span className="inline-flex items-center gap-1.5 rounded-lg bg-surface-hover/50 px-3 py-1 text-[11px] font-medium text-muted-foreground/70 border border-transparent">
+                          <span 
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-surface-hover/50 px-3 py-1 text-[11px] font-medium text-muted-foreground/70 border border-transparent cursor-pointer hover:bg-brand/10 hover:text-brand hover:border-brand/30 transition-colors"
+                            onClick={focusUnlockCTA}
+                          >
                             <Lock size={10} />
                             +{remainingCount} bloqueadas
                           </span>
@@ -831,6 +937,21 @@ export default function CanvasFlow() {
                     <Lock size={16} className="text-muted-foreground" />
                     <h3 className="text-base font-medium tracking-tight text-foreground">Relatório completo</h3>
                   </div>
+
+                  {/* Frase-resumo consolidada de itens bloqueados */}
+                  {(() => {
+                    const blockedImprovementsCount = Math.max(0, analysisData.improvements.length - 1);
+                    const blockedStrengthsCount = Math.max(0, (analysisData.strengths?.length || 0) - 1);
+                    const blockedAttentionCount = analysisData.attentionPoints?.length || 0;
+                    const blockedRecsCount = analysisData.recommendations?.length || 0;
+                    const totalBlockedCount = blockedImprovementsCount + blockedStrengthsCount + blockedAttentionCount + blockedRecsCount;
+
+                    return (
+                      <div className="mb-3 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs font-semibold text-amber-700 dark:text-amber-400">
+                        {totalBlockedCount} melhorias e o relatório completo estão bloqueados
+                      </div>
+                    );
+                  })()}
                   {/* Mostra 1 ponto forte visível como teaser */}
                   {analysisData.strengths.length > 0 && (
                     <div className="mb-3 flex items-start gap-3 rounded-xl border border-green-500/15 bg-green-500/5 px-4 py-2">
@@ -880,11 +1001,15 @@ export default function CanvasFlow() {
                     return (
                       <div className="space-y-0 divide-y divide-border/50">
                         {lockedItems.map((item, idx) => (
-                          <div key={idx} className="flex items-center gap-3 py-2 first:pt-0 last:pb-0">
-                            <Lock size={12} className="text-muted-foreground/40 shrink-0" />
+                          <div 
+                            key={idx} 
+                            className="flex items-center gap-3 py-2.5 px-2 first:pt-2 last:pb-2 cursor-pointer group hover:bg-surface-hover/50 rounded-xl transition-colors -mx-2 my-0.5 border-transparent"
+                            onClick={focusUnlockCTA}
+                          >
+                            <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
                             <div className="flex-1 min-w-0">
-                              <p className="text-xs font-medium text-muted-foreground">{item.title}</p>
-                              <p className="text-[10px] text-muted-foreground/50">{item.subtitle}</p>
+                              <p className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">{item.title}</p>
+                              <p className="text-[10px] text-muted-foreground/50 group-hover:text-brand transition-colors">{item.subtitle}</p>
                             </div>
                             <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0">
                               <Lock size={10} /> Pro
@@ -921,13 +1046,7 @@ export default function CanvasFlow() {
             </p>
           </div>
         ) : isGenerating ? (
-          <div className="flex aspect-[1/1.414] w-full flex-col items-center justify-center rounded-lg border border-border bg-surface/50 p-8 text-center">
-            <Loader2 className="mb-4 h-12 w-12 animate-spin text-brand" />
-            <h3 className="text-lg font-bold text-foreground">Otimizando currículo</h3>
-            <p className="mt-2 text-sm text-muted-foreground max-w-xs">
-              A IA está analisando sua vaga e reescrevendo suas experiências para o melhor alinhamento ATS.
-            </p>
-          </div>
+          <GeneratingSteps />
         ) : (
           <ResumePreviewCanvas
             resumeId={resumeId}
@@ -936,6 +1055,7 @@ export default function CanvasFlow() {
             jobDescription={jobDescription}
             isPublic
             publicEditToken={publicEditToken}
+            onDownloadClick={focusUnlockCTA}
             onTemplateChange={async (template) => {
               setSelectedTemplate(template);
               try {

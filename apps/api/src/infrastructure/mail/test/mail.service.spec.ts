@@ -61,7 +61,7 @@ describe('MailService', () => {
     service = module.get<MailService>(MailService);
   });
 
-  it('sends email using SES SendEmailCommand when no headers are provided', async () => {
+  it('sends email using SES SendEmailCommand when no headers or logo are provided', async () => {
     sendMock.mockResolvedValue({ MessageId: 'msg-1' });
 
     await service.sendEmail({
@@ -69,6 +69,7 @@ describe('MailService', () => {
       subject: 'Hello',
       html: '<p>Test</p>',
       text: 'Test',
+      replyTo: 'custom-reply@example.com',
     });
 
     expect(sendMock).toHaveBeenCalledWith(
@@ -78,6 +79,7 @@ describe('MailService', () => {
         Destination: {
           ToAddresses: ['user@example.com'],
         },
+        ReplyToAddresses: ['custom-reply@example.com'],
         Message: {
           Subject: {
             Data: 'Hello',
@@ -108,6 +110,23 @@ describe('MailService', () => {
       headers: {
         'List-Unsubscribe': '<https://unsubscribe.me>',
       },
+    });
+
+    expect(sendMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'SendRawEmailCommand',
+        RawMessage: expect.any(Object),
+      }),
+    );
+  });
+
+  it('sends email using SES SendRawEmailCommand when logo inline image is present', async () => {
+    sendMock.mockResolvedValue({ MessageId: 'msg-3' });
+
+    await service.sendEmail({
+      to: 'user@example.com',
+      subject: 'Hello with Logo',
+      html: '<p>Test Logo <img src="cid:logo-full" /></p>',
     });
 
     expect(sendMock).toHaveBeenCalledWith(
