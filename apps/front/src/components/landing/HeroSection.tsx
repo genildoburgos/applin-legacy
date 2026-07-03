@@ -17,7 +17,7 @@ export default function HeroSection({ variant, landingVersion }: HeroSectionProp
 
   const handlePrimaryCtaClick = () => {
     trackEvent("clicou_cta_gratis", {
-      source: "landing_hero",
+      click_location: "landing_hero",
       heroVariant: variant,
       landingVersion,
     });

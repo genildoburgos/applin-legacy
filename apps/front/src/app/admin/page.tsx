@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { clearAdminToken, getAdminToken, isAdminTokenExpired } from "@/lib/admin-auth";
 import type { MonitoringResponse, RecentOperationalEvent, TelegramStatusResponse, CandidateStatsResponse } from "@/types";
+import { TestRecoveryEmailsForm } from "./components/test-recovery-emails-form";
 import { 
   Activity, 
   RefreshCw, 
@@ -1547,10 +1548,24 @@ export default function AdminDashboardPage() {
                   })()}
                 </CardContent>
               </Card>
+
+              {/* Test Recovery Emails Card */}
+              <Card className="shadow-sm border-neutral-200/80">
+                <CardHeader className="pb-4">
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <Zap className="h-5 w-5 text-brand" />
+                    Testar Todos os E-mails
+                  </CardTitle>
+                  <CardDescription>
+                    Envie todos os e-mails do sistema para um e-mail de teste — recovery, pós-compra e transacionais.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <TestRecoveryEmailsForm />
+                </CardContent>
+              </Card>
             </div>
           )}
-
-          {/* TAB 2: TRANSACTIONS */}
           {activeTab === "transactions" && (
             <div className="flex flex-col gap-6">
               {/* Analytics summary grid */}

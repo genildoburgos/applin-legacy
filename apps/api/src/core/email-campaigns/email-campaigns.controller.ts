@@ -7,6 +7,8 @@ import {
   Res,
   ValidationPipe,
   BadRequestException,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
@@ -67,6 +69,32 @@ export class EmailCampaignsController {
 
     // Sucesso — redireciona para página de confirmação
     res.redirect(`${frontendUrl}/unsubscribe?status=success`);
+  }
+
+  @Post('unsubscribe')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Cancelar inscrição de e-mails de campanha via POST (RFC 8058)',
+    description:
+      'Processa o cancelamento de inscrição disparado em segundo plano por provedores de e-mail (Gmail/Yahoo) via POST.',
+  })
+  @ApiQuery({ name: 'token', description: 'Token HMAC-SHA256 gerado para o e-mail do destinatário' })
+  @ApiResponse({ status: 200, description: 'Cancelamento realizado com sucesso.' })
+  @ApiResponse({ status: 400, description: 'Token inválido ou ausente.' })
+  async unsubscribePost(
+    @Query('token') token: string,
+  ): Promise<{ success: boolean }> {
+    if (!token) {
+      throw new BadRequestException('Token de cancelamento ausente.');
+    }
+
+    const email = await this.emailCampaignsService.unsubscribeByToken(token);
+
+    if (!email) {
+      throw new BadRequestException('Token inválido ou expirado.');
+    }
+
+    return { success: true };
   }
 }
 

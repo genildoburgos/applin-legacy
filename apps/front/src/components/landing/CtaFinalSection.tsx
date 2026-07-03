@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useUtmParams } from "@/hooks/useUtmParams";
 import { ctaFinalContent } from "./config";
+import { trackEvent } from "@/lib/analytics";
 
 export default function CtaFinalSection() {
   const { buildCanvasUrl } = useUtmParams();
@@ -25,7 +26,12 @@ export default function CtaFinalSection() {
             size="lg"
             className="h-12 px-8 font-semibold"
           >
-            <Link href={buildCanvasUrl()}>{ctaFinalContent.ctaLabel}</Link>
+            <Link 
+              href={buildCanvasUrl()}
+              onClick={() => trackEvent("clicou_cta_gratis", { click_location: "landing_cta_final" })}
+            >
+              {ctaFinalContent.ctaLabel}
+            </Link>
           </Button>
         </div>
 

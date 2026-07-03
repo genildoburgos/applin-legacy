@@ -18,6 +18,7 @@ import {
   EmailCampaignType,
 } from './entities/email-campaign-record.entity';
 import { generateUnsubscribeToken, verifyUnsubscribeToken } from './unsubscribe-token.util';
+import { RecoveryEmailEnricher } from './recovery-email-enricher/recovery-email-enricher.service';
 
 @Injectable()
 export class EmailCampaignsService {
@@ -30,6 +31,7 @@ export class EmailCampaignsService {
     private readonly dynamoClient: DynamoDBDocumentClient,
     private readonly mailService: MailService,
     private readonly configService: ConfigService,
+    private readonly recoveryEmailEnricher: RecoveryEmailEnricher,
   ) {
     this.tableName =
       this.configService.get<string>('TABLE_EMAIL_CAMPAIGNS') ??
@@ -577,6 +579,11 @@ export class EmailCampaignsService {
         const campaign = { ...item, ...fresh } as EmailCampaignRecord;
 
         try {
+          // Enrich with personalized data from resume analysis (graceful: null on failure)
+          const personalizedData = await this.recoveryEmailEnricher.enrichRecoveryEmailData(
+            campaign.resumeId,
+          );
+
           await this.mailService.sendPaywallRecoveryEmail({
             id: campaign.id,
             to: campaign.email,
@@ -585,6 +592,7 @@ export class EmailCampaignsService {
             candidateName: campaign.candidateName,
             generatedAt: new Date(now),
             type: campaign.type,
+            personalizedData,
           });
 
           await this.updateCampaignStatus(
