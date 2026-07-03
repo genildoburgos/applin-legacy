@@ -89,7 +89,7 @@ function LpPageClientInner({ variant }: LpPageClientProps) {
                 href={canvasUrl}
                 onClick={() =>
                   trackEvent('clicou_cta_lp_segmentada', {
-                    source: `lp_${variant}`,
+                    click_location: `lp_${variant}_final`,
                     position: 'final',
                   })
                 }
