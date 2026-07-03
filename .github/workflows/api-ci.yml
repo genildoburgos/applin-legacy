@@ -85,8 +85,7 @@ jobs:
           context: ./apps/api
           file: ./apps/api/Dockerfile
           push: true
-          # Multi-arquitetura: linux/amd64 (x86 VPS) + linux/arm64 (AWS Graviton t4g)
-          platforms: linux/amd64,linux/arm64
+          platforms: linux/amd64
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           # Cache de camadas entre builds para acelerar CI
