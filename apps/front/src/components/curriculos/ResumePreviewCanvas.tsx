@@ -12,6 +12,8 @@ import {
   FileText,
   Maximize2,
   Minimize2,
+  Download,
+  ArrowDown,
 } from 'lucide-react';
 import { resumesService } from '@/services/resumes.service';
 import { ALL_TEMPLATES } from './PaywallGuard';
@@ -56,6 +58,8 @@ interface ResumePreviewCanvasProps {
   hideEditOverlay?: boolean;
   isPublic?: boolean;
   publicEditToken?: string | null;
+  /** Callback para o botão de Download na toolbar (leva ao CTA de checkout) */
+  onDownloadClick?: () => void;
 }
 
 export default function ResumePreviewCanvas({
@@ -69,6 +73,7 @@ export default function ResumePreviewCanvas({
   hideHeader = false,
   isPublic = false,
   publicEditToken,
+  onDownloadClick,
 }: ResumePreviewCanvasProps) {
   const [previewHtml, setPreviewHtml] = useState('');
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
@@ -325,16 +330,17 @@ export default function ResumePreviewCanvas({
             </div>
 
             {/* Direita: ações */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               {jobDescription && (
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => setIsJobDescModalOpen(true)}
-                  className="h-7 gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
+                  className="h-7 gap-1.5 rounded-lg px-2 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
+                  title="Ver vaga usada na otimização"
                 >
                   <FileText className="h-3 w-3" />
-                  <span className="hidden sm:inline">Ver vaga usada</span>
+                  <span className="hidden sm:inline">Vaga</span>
                 </Button>
               )}
               {onSaveEdit && (
@@ -342,13 +348,13 @@ export default function ResumePreviewCanvas({
                   variant="outline"
                   size="sm"
                   onClick={() => setEditModalOpen(true)}
-                  className="h-7 gap-1.5 rounded-lg border-border/70 px-2.5 text-xs font-semibold text-foreground hover:border-brand/50 hover:text-brand"
+                  className="h-7 gap-1.5 rounded-lg border-border/70 px-2 text-xs font-semibold text-foreground hover:border-brand/50 hover:text-brand"
                 >
                   <Pencil className="h-3 w-3" />
                   <span className="hidden sm:inline">Editar</span>
                 </Button>
               )}
-              {/* Botão Expandir — abre modal fullscreen para leitura detalhada */}
+              {/* Botão Expandir — abre modal fullscreen (somente ícone) */}
               {previewHtml && (
                 <Button
                   variant="ghost"
@@ -357,12 +363,26 @@ export default function ResumePreviewCanvas({
                     setFullscreenZoom(FULLSCREEN_DEFAULT_ZOOM);
                     setIsFullscreenOpen(true);
                   }}
-                  className="h-7 gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
+                  className="h-7 w-7 rounded-lg p-0 text-muted-foreground hover:text-foreground hover:bg-muted"
                   title="Expandir preview"
                   aria-label="Expandir preview em tela cheia"
                 >
-                  <Maximize2 className="h-3 w-3" />
-                  <span className="hidden sm:inline">Expandir</span>
+                  <Maximize2 className="h-3.5 w-3.5" />
+                </Button>
+              )}
+              {/* Botão Baixar — scroll animado ao CTA de checkout */}
+              {onDownloadClick && (
+                <Button
+                  variant="brand"
+                  size="sm"
+                  onClick={onDownloadClick}
+                  className="h-7 gap-1 rounded-lg px-2.5 text-xs font-bold shadow-sm hover:scale-105 transition-transform"
+                  title="Baixar currículo"
+                  aria-label="Baixar currículo otimizado"
+                >
+                  <Download className="h-3 w-3" />
+                  <span className="hidden xs:inline">Baixar</span>
+                  <ArrowDown className="h-3 w-3 animate-bounce" />
                 </Button>
               )}
             </div>
@@ -559,7 +579,7 @@ export default function ResumePreviewCanvas({
                   className="h-7 gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
                 >
                   <FileText className="h-3 w-3" />
-                  <span className="hidden sm:inline">Ver vaga</span>
+                  <span className="hidden sm:inline">Vaga</span>
                 </Button>
               )}
               <Button
