@@ -91,6 +91,13 @@ function buildTransactionalLayout(
           &nbsp;&middot;&nbsp;
           <a href="https://applin.com.br/privacidade" style="color: #a0aec0; text-decoration: underline;">Política de Privacidade</a>
         </p>
+        <p style="margin: 0 0 6px 0; color: #a0aec0;">
+          Acompanhe-nos: 
+          <a href="https://www.instagram.com/applin.ia/" target="_blank" style="color: #a0aec0; text-decoration: none;">Instagram</a> &middot;
+          <a href="https://www.tiktok.com/@applin.ia" target="_blank" style="color: #a0aec0; text-decoration: none;">TikTok</a> &middot;
+          <a href="https://www.youtube.com/@applin_ia" target="_blank" style="color: #a0aec0; text-decoration: none;">YouTube</a> &middot;
+          <a href="https://www.facebook.com/applin.ia/" target="_blank" style="color: #a0aec0; text-decoration: none;">Facebook</a>
+        </p>
         <p style="margin: 0; color: #cbd5e0;">&copy; ${new Date().getFullYear()} Applin. Todos os direitos reservados.</p>
       </div>
     </div>
