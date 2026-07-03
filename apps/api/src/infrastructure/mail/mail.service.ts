@@ -10,6 +10,7 @@ import {
   buildPaywallRecoveryHtml,
   buildPaywallRecoveryText,
 } from './templates/recovery.templates';
+import { LOGO_FULL_BASE64 } from './logo-base64';
 
 export interface SendMailInput {
   to: string | string[];
@@ -19,6 +20,7 @@ export interface SendMailInput {
   /** Tipo do e-mail para tracking de métricas (ex: 'order_created', 'micro_saas_delivery') */
   type?: string;
   headers?: Record<string, string>;
+  replyTo?: string;
   idempotencyKey?: string;
 }
 
@@ -71,17 +73,30 @@ export class MailService {
   async sendEmail(input: SendMailInput): Promise<void> {
     const emailType = input.type || 'unknown';
     try {
-      const payload = {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const payload: Record<string, any> = {
         from: this.from,
         to: input.to,
         subject: input.subject,
         html: input.html,
         text: input.text,
         headers: input.headers,
+        replyTo: input.replyTo || 'suporte@applin.com.br',
       };
+
+      if (input.html && input.html.includes('cid:logo-full')) {
+        payload.attachments = [
+          {
+            content: Buffer.from(LOGO_FULL_BASE64, 'base64'),
+            filename: 'logo-full.png',
+            contentId: 'logo-full',
+          },
+        ];
+      }
+
       const response = await (input.idempotencyKey
-        ? this.resend.emails.send(payload, { idempotencyKey: input.idempotencyKey })
-        : this.resend.emails.send(payload));
+        ? this.resend.emails.send(payload as Parameters<typeof this.resend.emails.send>[0], { idempotencyKey: input.idempotencyKey })
+        : this.resend.emails.send(payload as Parameters<typeof this.resend.emails.send>[0]));
 
       if (response?.error) throw response.error;
 
@@ -139,7 +154,7 @@ export class MailService {
 
   async sendPaywallRecoveryEmail(input: PaywallRecoveryEmailInput): Promise<void> {
     const campaignType = input.type || 'paywall_recovery_1';
-    const subject = buildPaywallRecoverySubject(campaignType);
+    const subject = buildPaywallRecoverySubject(campaignType, input.candidateName);
     const frontendUrl = this.configService.get<string>('FRONTEND_URL') ?? 'https://applin.com.br';
     const apiUrl = this.configService.get<string>('NEXT_PUBLIC_API_URL') ?? 'https://api.applin.com.br';
     const checkoutUrl = `${frontendUrl}/canvas?resumeId=${input.resumeId}${

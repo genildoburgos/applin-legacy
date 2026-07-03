@@ -68,6 +68,8 @@ describe('MailService', () => {
       subject: 'Hello',
       html: '<p>Test</p>',
       text: 'Test',
+      headers: undefined,
+      replyTo: 'suporte@applin.com.br',
     });
   });
 

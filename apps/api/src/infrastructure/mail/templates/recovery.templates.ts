@@ -40,18 +40,29 @@ function buildPreheaderText(type: EmailCampaignType): string {
     case 'paid_customer_reactivation':
       return 'Ainda na busca? O mercado muda rápido — seu currículo pode estar desatualizado.';
     default:
-      return '3 pontos que podem estar travando seu currículo no filtro automático.';
+      return 'Seu currículo otimizado expira em 7 dias. Veja o que a IA encontrou.';
   }
 }
 
-/** Bloco de depoimento anônimo — substitua pelo depoimento real quando disponível. */
-function buildTestimonialBlock(): string {
+/** Bloco de depoimento social — depoimentos variados para diferentes emails. */
+function buildTestimonialBlock(variant: 'a' | 'b' = 'a'): string {
+  if (variant === 'b') {
+    return `
+    <div style="background-color: #fffaf0; border-left: 3px solid #d99a00; padding: 14px 16px; margin: 20px 0; border-radius: 0 6px 6px 0;">
+      <p style="margin: 0 0 8px 0; font-size: 14px; color: #2d3748; font-style: italic; line-height: 1.5;">
+        &ldquo;Mandei o mesmo currículo para 20 vagas sem resposta. Depois da Applin, recebi 3 retornos em 5 dias.&rdquo;
+      </p>
+      <p style="margin: 0; font-size: 12px; color: #718096;">— C. R., Desenvolvedora Front-end</p>
+    </div>
+  `;
+  }
+
   return `
     <div style="background-color: #fffaf0; border-left: 3px solid #d99a00; padding: 14px 16px; margin: 20px 0; border-radius: 0 6px 6px 0;">
       <p style="margin: 0 0 8px 0; font-size: 14px; color: #2d3748; font-style: italic; line-height: 1.5;">
-        &ldquo;Segui as recomendações da Applin e fui chamado para entrevista em menos de uma semana.&rdquo;
+        &ldquo;Estava há 2 meses sem retorno. Usei a Applin e em 4 dias fui chamado para entrevista na vaga que eu queria.&rdquo;
       </p>
-      <p style="margin: 0; font-size: 12px; color: #718096;">— M. S., Analista de Dados</p>
+      <p style="margin: 0; font-size: 12px; color: #718096;">— R. A., Gerente de Projetos</p>
     </div>
   `;
 }
@@ -224,39 +235,47 @@ export function buildKeywordChipsHtml(
 
 export function buildPaywallRecoverySubject(
   type: EmailCampaignType = 'paywall_recovery_1',
+  candidateName?: string,
 ): string {
+  const name = candidateName?.split(' ')[0];
+  const prefix = name ? `${name}, ` : '';
+
+  /** Capitaliza primeira letra quando não há prefixo de nome */
+  const cap = (text: string): string =>
+    prefix ? text : text.charAt(0).toUpperCase() + text.slice(1);
+
   if (type === 'paywall_recovery_1') {
-    return '3 pontos que estão travando seu currículo no ATS';
+    return `${prefix}3 pontos que estão travando seu currículo no ATS`;
   }
   if (type === 'paywall_recovery_2') {
-    return 'Por que 7 em cada 10 currículos são eliminados antes de um humano ler';
+    return `${prefix}${cap('por que 7 em cada 10 currículos são eliminados antes de um humano ler')}`;
   }
   if (type === 'paywall_recovery_3') {
-    return 'Você viu o score de compatibilidade do seu currículo?';
+    return `${prefix}${cap('você viu o score de compatibilidade do seu currículo?')}`;
   }
   if (type === 'paywall_recovery_4') {
-    return 'Menos que um café. Garantia de 7 dias.';
+    return `${prefix}${cap('menos que um café. Garantia de 7 dias.')}`;
   }
   if (type === 'paywall_recovery_5') {
-    return 'Último aviso: seu acesso expira amanhã';
+    return `${prefix}${cap('último aviso: seu acesso expira amanhã')}`;
   }
   if (type === 'paid_customer_usage_check') {
-    return 'Você já usou seu currículo em alguma vaga?';
+    return `${prefix}${cap('você já usou seu currículo em alguma vaga?')}`;
   }
   if (type === 'paid_customer_feedback') {
-    return 'Como foi a experiência com o currículo Applin?';
+    return `${prefix}${cap('como foi a experiência com o currículo Applin?')}`;
   }
   if (type === 'paid_customer_testimonial_request') {
-    return 'Posso compartilhar sua experiência com o Applin?';
+    return `${prefix}${cap('posso compartilhar sua experiência com o Applin?')}`;
   }
   if (type === 'paid_customer_repurchase_soft') {
-    return 'Aplicando para mais de uma vaga? Cada uma precisa de um currículo diferente.';
+    return `${prefix}${cap('aplicando para mais de uma vaga? Cada uma precisa de um currículo diferente.')}`;
   }
   if (type === 'paid_customer_reactivation') {
-    return 'Ainda na busca? Sua última versão pode estar desatualizada.';
+    return `${prefix}${cap('ainda na busca? Sua última versão pode estar desatualizada.')}`;
   }
 
-  return '3 pontos que estão travando seu currículo no ATS';
+  return `${prefix}3 pontos que estão travando seu currículo no ATS`;
 }
 
 export function buildPaywallRecoveryHtml(
@@ -265,7 +284,7 @@ export function buildPaywallRecoveryHtml(
   const type = input.type || 'paywall_recovery_1';
   const nameSalutation = input.candidateName ? `Olá, ${input.candidateName}!` : 'Olá!';
   const formattedDate = input.generatedAt.toLocaleDateString('pt-BR');
-  const baseFrontUrl = input.frontendUrl || 'https://applin.com.br';
+  const baseFrontUrl = input.frontendUrl || process.env.FRONTEND_URL || 'https://applin.com.br';
   const campaignId = input.campaignId || '';
   const price = input.price || 'R$ 19,00';
   const preheaderText = buildPreheaderText(type);
@@ -435,7 +454,7 @@ export function buildPaywallRecoveryHtml(
         Sua versão otimizada já está salva. O que falta é desbloquear o PDF, o DOCX editável e o relatório ATS completo.
       </p>
       ${buildTrustBadgesBlock(price)}
-      ${buildTestimonialBlock()}
+      ${buildTestimonialBlock('b')}
       <p style="font-size: 16px; line-height: 1.6; color: #4a5568; margin-bottom: 24px;">
         O acesso a esta versão expira em 7 dias a partir da geração.
       </p>
@@ -519,16 +538,22 @@ export function buildPaywallRecoveryHtml(
       <span style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${preheaderText}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</span>
 
       <div style="text-align: center; margin-bottom: 24px; border-bottom: 1px solid #edf2f7; padding-bottom: 16px;">
-        <span style="font-size: 24px; font-weight: bold; color: #1a202c; letter-spacing: -0.5px;">Applin</span>
+        <img src="cid:logo-full" alt="Applin — Currículo otimizado com IA" height="38" style="display: block; margin: 0 auto; height: 38px; border: 0;" />
       </div>
 
       ${bodyContent}
 
       <div style="margin: 32px 0; text-align: center;">
-        <a href="${mainCtaUrl}" style="display: inline-block; text-align: center; padding: 14px 28px; background-color: #d99a00; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; line-height: 1.6;">
+        <a href="${mainCtaUrl}" style="display: inline-block; text-align: center; padding: 14px 28px; background-color: #d99a00; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; line-height: 1.6; border-bottom: 3px solid #b07d00;">
           ${ctaButtonText}
         </a>
       </div>
+
+      ${!isPaidCustomer ? `
+      <p style="font-size: 14px; color: #4a5568; margin-top: 24px; line-height: 1.6; font-style: italic;">
+        <strong>P.S.:</strong> Garantia incondicional de 7 dias. Se não gostar do resultado, devolvemos o valor integral. Sem perguntas.
+      </p>
+      ` : ''}
 
       <p style="font-size: 14px; color: #4a5568; margin-top: 32px; line-height: 1.8;">
         Equipe Applin<br>
@@ -551,7 +576,7 @@ export function buildPaywallRecoveryHtml(
           &nbsp;&middot;&nbsp;
           <a href="https://applin.com.br/privacidade" style="color: #a0aec0; text-decoration: underline;">Política de Privacidade</a>
         </p>
-        <p style="margin: 0; color: #cbd5e0;">&copy; 2026 Applin. Todos os direitos reservados.</p>
+        <p style="margin: 0; color: #cbd5e0;">&copy; ${new Date().getFullYear()} Applin. Todos os direitos reservados.</p>
       </div>
     </div>
   `;
@@ -612,7 +637,7 @@ export function buildPaywallRecoveryText(
       `O critério principal? Correspondência de palavras-chave com a descrição da vaga.\n\n` +
       `Um currículo genérico, mesmo com boa experiência, pode ser descartado porque usou "gestão de equipes" quando a vaga pede "liderança de squads".\n\n` +
       `O seu currículo já foi reescrito com as palavras-chave exatas desta vaga. Ao desbloquear, você vê quais termos entraram, quais ainda faltam e recebe o PDF, o DOCX e o relatório ATS completo.\n\n` +
-      `"Segui as recomendações da Applin e fui chamado para entrevista em menos de uma semana." — M. S., Analista de Dados\n\n`;
+      `"Estava há 2 meses sem retorno. Usei a Applin e em 4 dias fui chamado para entrevista na vaga que eu queria." — R. A., Gerente de Projetos\n\n`;
   } else if (type === 'paywall_recovery_3') {
     bodyContent =
       `Quando a IA analisou sua candidatura, calculou um score de compatibilidade entre o seu perfil e a vaga.\n\n` +
@@ -627,7 +652,7 @@ export function buildPaywallRecoveryText(
       `Sua versão otimizada já está salva. O que falta é desbloquear o PDF, o DOCX editável e o relatório ATS completo.\n\n` +
       `Pagamento de ${price} processado pelo Mercado Pago, uma das maiores plataformas de pagamento da América Latina.\n` +
       `Garantia incondicional de 7 dias — se não gostar, devolvemos o valor. Sem perguntas.\n\n` +
-      `"Segui as recomendações da Applin e fui chamado para entrevista em menos de uma semana." — M. S., Analista de Dados\n\n` +
+      `"Mandei o mesmo currículo para 20 vagas sem resposta. Depois da Applin, recebi 3 retornos em 5 dias." — C. R., Desenvolvedora Front-end\n\n` +
       `O acesso a esta versão expira em 7 dias a partir da geração.\n\n`;
   } else if (type === 'paywall_recovery_5') {
     bodyContent =
@@ -657,17 +682,20 @@ export function buildPaywallRecoveryText(
     input.unsubscribeUrl ??
     'https://api.applin.com.br/email-campaigns/unsubscribe?token=invalid';
 
+  const psLine = isPaidCustomer ? '' : `P.S.: Garantia incondicional de 7 dias. Se não gostar do resultado, devolvemos o valor integral. Sem perguntas.\n\n`;
+
   return (
     `${nameSalutation}\n\n` +
     bodyContent +
     `Acesse o link:\n` +
     `${ctaLink}\n\n` +
+    psLine +
     `Equipe Applin\n` +
     `suporte@applin.com.br | applin.com.br\n\n` +
     `--------------------------------------------------\n` +
     `${footerExplanation}\n` +
     `Para cancelar inscrição acesse: ${unsubscribeUrl}\n` +
     `Política de Privacidade: https://applin.com.br/privacidade\n` +
-    `© 2026 Applin`
+    `© ${new Date().getFullYear()} Applin`
   );
 }

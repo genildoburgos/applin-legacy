@@ -20,6 +20,15 @@ describe('recovery templates', () => {
     );
   });
 
+  it('personalizes subject with candidate first name', () => {
+    expect(buildPaywallRecoverySubject('paywall_recovery_1', 'Jane Silva')).toBe(
+      'Jane, 3 pontos que estão travando seu currículo no ATS',
+    );
+    expect(buildPaywallRecoverySubject('paywall_recovery_5', 'Carlos')).toBe(
+      'Carlos, último aviso: seu acesso expira amanhã',
+    );
+  });
+
   it('anchors recovery step 1 on expiring access and conditional delivery', () => {
     const html = buildPaywallRecoveryHtml({
       ...baseInput,

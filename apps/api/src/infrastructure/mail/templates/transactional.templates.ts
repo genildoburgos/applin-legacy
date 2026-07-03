@@ -68,7 +68,7 @@ function buildTransactionalLayout(
       <span style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${preheaderText}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</span>
 
       <div style="text-align: center; margin-bottom: 24px; border-bottom: 1px solid #edf2f7; padding-bottom: 16px;">
-        <span style="font-size: 24px; font-weight: bold; color: #1a202c; letter-spacing: -0.5px;">Applin</span>
+        <img src="cid:logo-full" alt="Applin — Currículo otimizado com IA" height="38" style="display: block; margin: 0 auto; height: 38px; border: 0;" />
       </div>
 
       ${bodyContent}
@@ -188,7 +188,7 @@ export function buildMicroSaasDeliveryHtml(input: MicroSaasDeliveryInput): strin
     </p>
 
     <div style="margin: 32px 0; text-align: center;">
-      <a href="${input.resumeDownloadUrl}" style="display: inline-block; text-align: center; padding: 14px 28px; background-color: #d99a00; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; line-height: 1.6; margin: 6px;">
+      <a href="${input.resumeDownloadUrl}" style="display: inline-block; text-align: center; padding: 14px 28px; background-color: #d99a00; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; line-height: 1.6; margin: 6px; border-bottom: 3px solid #b07d00;">
         Baixar Currículo em PDF
       </a>
       ${docxButton}
@@ -250,7 +250,7 @@ export function buildOrderCreatedHtml(input: OrderCreatedEmailInput): string {
     </p>
 
     <div style="margin: 32px 0; text-align: center;">
-      <a href="${input.paymentUrl}" style="display: inline-block; text-align: center; padding: 14px 28px; background-color: #d99a00; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; line-height: 1.6; margin-bottom: 12px;">
+      <a href="${input.paymentUrl}" style="display: inline-block; text-align: center; padding: 14px 28px; background-color: #d99a00; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; line-height: 1.6; margin-bottom: 12px; border-bottom: 3px solid #b07d00;">
         Ir para o pagamento &rarr;
       </a>
       <br/>
@@ -320,7 +320,7 @@ export function buildLeadCaptureHtml(input: LeadCaptureEmailInput): string {
     </p>
 
     <div style="margin: 24px 0; text-align: center;">
-      <a href="${input.canvasUrl}" style="display: inline-block; text-align: center; padding: 14px 28px; background-color: #d99a00; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; line-height: 1.6;">
+      <a href="${input.canvasUrl}" style="display: inline-block; text-align: center; padding: 14px 28px; background-color: #d99a00; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold; font-size: 16px; line-height: 1.6; border-bottom: 3px solid #b07d00;">
         Adaptar meu currículo para uma vaga agora &rarr;
       </a>
     </div>
