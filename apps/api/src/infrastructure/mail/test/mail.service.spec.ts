@@ -33,7 +33,7 @@ describe('MailService', () => {
       AWS_REGION: 'us-east-2',
       PROVIDER_ACCESS_KEY_ID: 'test-key',
       PROVIDER_SECRET_ACCESS_KEY: 'test-secret',
-      MAIL_FROM: 'onboarding@resend.dev',
+      MAIL_FROM: 'mail@apllin.com.br',
       NODE_ENV: 'test',
     };
 
@@ -75,7 +75,7 @@ describe('MailService', () => {
     expect(sendMock).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'SendEmailCommand',
-        Source: 'onboarding@resend.dev',
+        Source: 'mail@apllin.com.br',
         Destination: {
           ToAddresses: ['user@example.com'],
         },

@@ -69,7 +69,7 @@ export class MailService {
       );
     }
 
-    this.from = configuredFrom || 'onboarding@resend.dev';
+    this.from = configuredFrom || 'mail@apllin.com.br';
   }
 
   private buildRawEmail(input: SendMailInput): string {

@@ -46,7 +46,6 @@ describe('EmailCampaignsService', () => {
       get: jest.fn((key: string) => {
         if (key === 'TABLE_EMAIL_CAMPAIGNS') return 'applin-email-campaigns-dev';
         if (key === 'EMAIL_RECOVERY_DELAY_MS') return '7200000';
-        if (key === 'RESEND_API_KEY') return 're_test_key';
         if (key === 'UNSUBSCRIBE_SECRET') return 'test-secret-32-bytes-long-enough!!';
         if (key === 'NEXT_PUBLIC_API_URL') return 'https://api.applin.com.br';
         return undefined;

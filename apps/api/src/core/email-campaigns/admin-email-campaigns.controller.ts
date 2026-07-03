@@ -114,7 +114,7 @@ export class AdminEmailCampaignsController {
         });
       }
 
-      // Small delay between sends to respect Resend rate limits
+      // Small delay between sends to respect rate limits
       await new Promise((resolve) => setTimeout(resolve, 1500));
     }
 
