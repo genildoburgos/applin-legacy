@@ -11,14 +11,14 @@ You are a Senior Full-Stack Software Architect building the Applin ATS-optimized
 **Code Rules:**
 - No `any` types. Always define interfaces/types.
 - No placeholders (`// implement here`). Write complete, functional code.
-- Single responsibility: NestJS API orchestrates Google Gemini (for AI optimization), Gotenberg (for Puppeteer PDF rendering), S3 bucket uploads, Resend (emails), and Mercado Pago webhook validation.
+- Single responsibility: NestJS API orchestrates Google Gemini (for AI optimization), Gotenberg (for Puppeteer PDF rendering), S3 bucket uploads, Amazon SES (emails), and Mercado Pago webhook validation.
 - Shadow Profiles: Bypass standard authentication for anonymous users by creating profile records with `userId` formatted as `anon_{email_sanitized}`. Utilize a temporal `publicEditToken` for editing authorization via `x-resume-edit-token`.
 - S3 security: Private bucket with Presigned URLs only (no public access, valid for 7 days).
 
 ## 3. Tech Stack
 
 - **Frontend:** Next.js 16 (App Router), TypeScript, Tailwind CSS, Zustand, Axios.
-- **Backend:** NestJS, AWS SDK v3, Gotenberg (PDF Renderer), Resend (Mail Service), Google Gemini API (AI engine).
+- **Backend:** NestJS, AWS SDK v3, Gotenberg (PDF Renderer), Amazon SES (Mail Service), Google Gemini API (AI engine).
 - **Database:** AWS DynamoDB (On-Demand).
 - **Infra:** Docker (Local & Production compose), Terraform (AWS IaC).
 
@@ -45,7 +45,7 @@ You are a Senior Full-Stack Software Architect building the Applin ATS-optimized
   1. Renders PDF via Gotenberg and compiles DOCX.
   2. Uploads both to private S3.
   3. Generates 7-day presigned URLs.
-  4. Delivers download links to the user's email via Resend.
+  4. Delivers download links to the user's email via Amazon SES.
   5. Updates transaction status to `APPROVED_CREDITED`.
 - Frontend `/pedido/[orderId]` polls status via `GET /billing/public-order/:orderId` to display download links when ready.
 
