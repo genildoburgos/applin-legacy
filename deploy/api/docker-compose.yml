@@ -65,27 +65,27 @@ services:
     networks:
       - internal-net
 
-  tunnel:
-    image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest}
-    container_name: applin-cloudflared-local
-    init: true
-    restart: always
-    command: tunnel run
-    depends_on:
-      api:
-        condition: service_healthy
-    environment:
-      - TUNNEL_TOKEN=${TUNNEL_TOKEN}
-    mem_limit: 96m
-    cpus: 0.25
-    stop_grace_period: 15s
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
-    networks:
-      - internal-net
+  # tunnel:
+  #   image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:latest}
+  #   container_name: applin-cloudflared-local
+  #   init: true
+  #   restart: always
+  #   command: tunnel run
+  #   depends_on:
+  #     api:
+  #       condition: service_healthy
+  #   environment:
+  #     - TUNNEL_TOKEN=${TUNNEL_TOKEN}
+  #   mem_limit: 96m
+  #   cpus: 0.25
+  #   stop_grace_period: 15s
+  #   logging:
+  #     driver: "json-file"
+  #     options:
+  #       max-size: "10m"
+  #       max-file: "3"
+  #   networks:
+  #     - internal-net
 
   docker-proxy:
     image: tecnativa/docker-socket-proxy

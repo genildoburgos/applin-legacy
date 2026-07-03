@@ -62,8 +62,8 @@ export class AiHealthResponseDto {
   @ApiProperty({ example: '2026-04-29T04:20:00.000Z' })
   timestamp: string;
 
-  @ApiProperty({ example: 'optimize', enum: ['extract', 'optimize'] })
-  operation: 'extract' | 'optimize';
+  @ApiProperty({ example: 'optimize', enum: ['extract', 'optimize', 'optimize_and_analyze', 'analysis'] })
+  operation: 'extract' | 'optimize' | 'optimize_and_analyze' | 'analysis';
 
   @ApiProperty({ type: [String], example: ['gemini-2.5-flash', 'gemini-2.5-flash-lite'] })
   models: string[];

@@ -14,7 +14,7 @@ export default function PricingSection() {
 
   useEffect(() => {
     if (!hasTrackedRef.current) {
-      trackEvent("visualizou_precos_landing", { source: "landing-page" });
+      trackEvent("visualizou_precos_landing", { page_location: "landing-page" });
       hasTrackedRef.current = true;
     }
   }, []);
@@ -74,7 +74,7 @@ export default function PricingSection() {
 
             <Link
               href={buildCanvasUrl()}
-              onClick={() => trackEvent("clicou_comprar", { source: "landing-page", plan: "gratis" })}
+              onClick={() => trackEvent("clicou_comprar", { click_location: "landing-page_pricing", plan: "gratis" })}
               className="mt-auto inline-flex h-12 w-full items-center justify-center rounded-xl border border-border bg-background text-foreground hover:bg-muted text-sm font-bold uppercase tracking-wide transition-all shadow-sm"
             >
               Testar Gratuitamente
@@ -132,7 +132,7 @@ export default function PricingSection() {
 
             <Link
               href={buildCanvasUrl()}
-              onClick={() => trackEvent("clicou_comprar", { source: "landing-page", plan: "pago" })}
+              onClick={() => trackEvent("clicou_comprar", { click_location: "landing-page_pricing", plan: "pago" })}
               className="mt-auto inline-flex h-12 w-full items-center justify-center rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-bold uppercase tracking-wide transition-all shadow-md hover:shadow-lg"
             >
               Começar Otimização

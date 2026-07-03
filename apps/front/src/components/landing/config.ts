@@ -51,6 +51,149 @@ export const dorContent = {
     "Ele foi escrito para esta vaga ou só reaproveitado?",
 };
 
+export interface DorVariantContent {
+  headline: string;
+  description: string;
+  closingPhrase: string;
+  pains: { title: string; description: string }[];
+}
+
+export const dorVariants: Record<string, DorVariantContent> = {
+  default: {
+    headline: "Seu currículo pode estar travando entrevistas.",
+    description: "Se ele não fala a linguagem da vaga, palavras-chave e resultados relevantes ficam invisíveis para o recrutador — e para o sistema ATS.",
+    closingPhrase: "Ele foi escrito para esta vaga ou só reaproveitado?",
+    pains: [
+      {
+        title: "Cada vaga procura coisas diferentes",
+        description: "Duas vagas com o mesmo cargo podem pedir ferramentas, habilidades e responsabilidades completamente diferentes.",
+      },
+      {
+        title: "O ATS procura sinais de compatibilidade",
+        description: "Sistemas de triagem podem analisar palavras-chave, estrutura e aderência entre seu currículo e a descrição da vaga.",
+      },
+      {
+        title: "O recrutador decide rápido",
+        description: "Um currículo adaptado ajuda o recrutador a entender em poucos segundos por que você combina com aquela oportunidade.",
+      },
+    ],
+  },
+  facebook: {
+    headline: "Por que você não é chamado para entrevistas?",
+    description: "Não é falta de experiência. É que seu currículo não está comunicando o que a empresa precisa ouvir.",
+    closingPhrase: "A boa notícia: adaptar leva menos de 3 minutos.",
+    pains: [
+      {
+        title: "Currículos genéricos são ignorados",
+        description: "Empresas recebem centenas de candidaturas iguais. Sem personalização, você vira mais um na pilha.",
+      },
+      {
+        title: "Robôs filtram antes do RH ler",
+        description: "A maioria das empresas usa sistemas automáticos (ATS) que descartam currículos sem as palavras-chave certas.",
+      },
+      {
+        title: "Você pode resolver isso agora",
+        description: "Adaptar seu currículo para cada vaga é o passo mais simples para sair da invisibilidade — e demora minutos.",
+      },
+    ],
+  },
+  instagram: {
+    headline: "Seu currículo pode estar travando entrevistas.",
+    description: "Se ele não fala a linguagem da vaga, palavras-chave e resultados relevantes ficam invisíveis para o recrutador — e para o sistema ATS.",
+    closingPhrase: "Ele foi escrito para esta vaga ou só reaproveitado?",
+    pains: [
+      {
+        title: "Cada vaga procura coisas diferentes",
+        description: "Duas vagas com o mesmo cargo podem pedir ferramentas, habilidades e responsabilidades completamente diferentes.",
+      },
+      {
+        title: "O ATS procura sinais de compatibilidade",
+        description: "Sistemas de triagem podem analisar palavras-chave, estrutura e aderência entre seu currículo e a descrição da vaga.",
+      },
+      {
+        title: "O recrutador decide rápido",
+        description: "Um currículo adaptado ajuda o recrutador a entender em poucos segundos por que você combina com aquela oportunidade.",
+      },
+    ],
+  },
+  linkedin: {
+    headline: "Por que suas candidaturas no LinkedIn não geram retorno?",
+    description: "A vaga existe, seu perfil é compatível, mas o ATS não consegue mapear a aderência — porque seu currículo foi escrito para outra vaga.",
+    closingPhrase: "Cada vaga do LinkedIn merece um currículo dedicado.",
+    pains: [
+      {
+        title: "O LinkedIn facilita aplicar — mas não garante ser visto",
+        description: "O 'Candidatura Simplificada' incentiva volume, mas empresas usam ATS para filtrar quem realmente se encaixa.",
+      },
+      {
+        title: "Keywords mudam de vaga para vaga",
+        description: "Mesmo cargos iguais em empresas diferentes pedem termos, ferramentas e competências distintas.",
+      },
+      {
+        title: "O recrutador vê dezenas de perfis similares",
+        description: "Seu currículo precisa evidenciar aderência específica logo nos primeiros segundos de leitura.",
+      },
+    ],
+  },
+  reddit: {
+    headline: "O problema não é você. É a formatação.",
+    description: "Seu CV pode ser excelente e ainda ser filtrado se o parser do ATS não conseguir extrair os campos corretamente.",
+    closingPhrase: "Fix rápido: keyword alignment + formato clean.",
+    pains: [
+      {
+        title: "ATS parsers são primitivos",
+        description: "A maioria dos sistemas usa regex e heurísticas simples. Layouts complexos, colunas e ícones quebram a extração.",
+      },
+      {
+        title: "Keywords ausentes = score zero",
+        description: "Se a JD pede 'Python' e seu CV diz 'desenvolvimento em linguagem interpretada', o match não acontece.",
+      },
+      {
+        title: "Você perde para candidatos piores",
+        description: "Quem otimiza keywords e formato passa na frente — mesmo com menos experiência real que você.",
+      },
+    ],
+  },
+  gupy: {
+    headline: "A Gupy não é aleatória. É algorítmica.",
+    description: "O match que você vê no painel é calculado por NLP. Se seu currículo não usa os mesmos termos da vaga, o score cai — independente da sua experiência.",
+    closingPhrase: "Não é sorte. É alignment de keywords.",
+    pains: [
+      {
+        title: "Match baixo = invisibilidade no ranking",
+        description: "A Gupy ordena candidatos por aderência. Com 40-50% de match, você está no final da fila do recrutador.",
+      },
+      {
+        title: "Cada vaga tem um vocabulário diferente",
+        description: "Mesmo empresas do mesmo setor descrevem requisitos de formas distintas. Copiar o mesmo CV não funciona.",
+      },
+      {
+        title: "Formatação errada destrói seu score",
+        description: "Tabelas, imagens e layouts do Canva confundem o parser da Gupy. Você perde pontos antes mesmo da análise de conteúdo.",
+      },
+    ],
+  },
+  junior: {
+    headline: "A bolha Junior é real. Mas não é invencível.",
+    description: "Empresas pedem 'experiência' até para vagas iniciais. O segredo é mostrar que você domina a stack — usando a linguagem exata que o tech recruiter procura.",
+    closingPhrase: "A diferença entre ser chamado ou não está na forma como você apresenta o que já sabe.",
+    pains: [
+      {
+        title: "Vagas Junior pedem Senior",
+        description: "A descrição parece impossível, mas o recrutador sabe que nem tudo é obrigatório. O truque é mostrar alinhamento parcial bem formatado.",
+      },
+      {
+        title: "Portfólio não substitui currículo",
+        description: "O ATS não lê seu GitHub. Se as keywords da stack não estiverem no CV, você é filtrado antes de alguém ver seus projetos.",
+      },
+      {
+        title: "Genérico não compete com específico",
+        description: "Outros candidatos estão adaptando o CV para cada vaga. Se você envia o mesmo para todas, perde na triagem.",
+      },
+    ],
+  },
+};
+
 // ProofOfValueSection Content (Seção 4)
 
 export const proofOfValueContent = {
@@ -110,7 +253,7 @@ export const reinforcementChecklist: ChecklistItem[] = [
 
 export const socialProofContent = {
   label:
-    "Candidaturas preparadas para vagas em empresas como:",
+    "Usado por candidatos que aplicaram para vagas em:",
   companies: [
     "Google",
     "LinkedIn",
@@ -217,6 +360,54 @@ export const faqQuestions: FAQItem[] = [
   },
 ];
 
+// FAQ por variante (complementares ao FAQ principal)
+export const faqVariantExtras: Record<string, FAQItem[]> = {
+  estagio: [
+    {
+      question: "Funciona sem experiência profissional?",
+      answer: "Sim. A Applin transforma projetos acadêmicos, trabalhos voluntários, cursos e atividades extracurriculares em bullet points profissionais que mostram seu potencial para a vaga de estágio.",
+    },
+    {
+      question: "Posso usar projetos da faculdade?",
+      answer: "Com certeza. Projetos acadêmicos, TCCs, iniciação científica e até trabalhos relevantes de disciplinas podem ser formatados como experiência relevante para vagas de estágio.",
+    },
+  ],
+  junior: [
+    {
+      question: "Funciona para quem só tem projetos pessoais?",
+      answer: "Sim. A IA sabe formatar projetos pessoais, contribuições open source e freelances como experiência técnica relevante — usando a linguagem que tech recruiters esperam ver.",
+    },
+    {
+      question: "Meu GitHub substitui o currículo?",
+      answer: "Não. O ATS não acessa links externos. As keywords da stack precisam estar explícitas no corpo do currículo. A Applin garante que suas tecnologias apareçam no formato correto.",
+    },
+  ],
+  gupy: [
+    {
+      question: "A Applin funciona especificamente para a Gupy?",
+      answer: "Sim. O formato de output da Applin é otimizado para parsers de ATS como Gupy e Kenoby: texto limpo, sem tabelas, sem imagens, sem colunas que quebram a extração. Além disso, a IA mapeia as keywords exatas da vaga.",
+    },
+    {
+      question: "Meu match na Gupy vai subir?",
+      answer: "O match da Gupy é calculado pela aderência entre seu currículo e a descrição da vaga. Ao alinhar keywords e reformular experiências para a linguagem da vaga, a tendência é de aumento significativo no score.",
+    },
+  ],
+  tech: [
+    {
+      question: "Qual modelo de IA é usado?",
+      answer: "A engine usa Google Gemini para extração semântica de keywords, classificação de requisitos e reescrita contextual. O scoring é proprietário e combina keyword match, cobertura de seções e relevância semântica.",
+    },
+    {
+      question: "O output é ATS-safe?",
+      answer: "Sim. O PDF é renderizado via Gotenberg (Puppeteer) com estrutura semântica limpa: headings hierárquicos, texto seleccionável, sem imagens de texto, sem colunas CSS complexas. Parsers de ATS extraem todos os campos corretamente.",
+    },
+    {
+      question: "Posso integrar via API?",
+      answer: "No momento a Applin opera como produto end-user. Uma API pública para integração com ATS ou plataformas de recrutamento está no roadmap, mas sem data definida.",
+    },
+  ],
+};
+
 export const testimonials: TestimonialItem[] = [
   {
     id: "camila-r",
@@ -247,6 +438,26 @@ export const testimonials: TestimonialItem[] = [
     text: "Adaptei para uma vaga de dados júnior e percebi que eu ignorava termos importantes da descrição. A Applin mostrou o que priorizar no resumo e nas experiências.",
     imageSrc: "/testimonials/rafael-s.jpg",
     imageAlt: "Foto de Rafael S.",
+  },
+  {
+    id: "diego-c",
+    name: "Diego C.",
+    role: "Desenvolvedor Backend",
+    context: "Chamado para 3 entrevistas em 1 semana",
+    initials: "DC",
+    text: "Estava há 2 meses aplicando sem retorno. Adaptei o currículo para 5 vagas com a Applin e na mesma semana fui chamado para 3 entrevistas técnicas. A diferença foi absurda.",
+    imageSrc: "/testimonials/diego-c.jpg",
+    imageAlt: "Foto de Diego C.",
+  },
+  {
+    id: "amanda-p",
+    name: "Amanda P.",
+    role: "Analista de CS",
+    context: "Passou na triagem da Gupy",
+    initials: "AP",
+    text: "Meu match na Gupy era sempre 40-50%. Depois de adaptar com a Applin, o match subiu para 82% e passei na triagem automática pela primeira vez. Consegui a entrevista no dia seguinte.",
+    imageSrc: "/testimonials/amanda-p.jpg",
+    imageAlt: "Foto de Amanda P.",
   },
   {
     id: "felipe-s",
@@ -327,5 +538,15 @@ export const testimonials: TestimonialItem[] = [
     text: "Em candidaturas para liderança, eu precisava destacar impacto e priorização. A Applin me ajudou a evidenciar resultados sem refazer todo o currículo.",
     imageSrc: "/testimonials/andre-f.jpg",
     imageAlt: "Foto de André F.",
+  },
+  {
+    id: "marcos-t",
+    name: "Marcos T.",
+    role: "Product Manager",
+    context: "4 propostas em 2 semanas",
+    initials: "MT",
+    text: "Comecei a adaptar o currículo para cada vaga de PM que eu aplicava. Em 2 semanas recebi 4 propostas de entrevista — antes eram 0 em um mês inteiro enviando o mesmo CV genérico.",
+    imageSrc: "/testimonials/marcos-t.jpg",
+    imageAlt: "Foto de Marcos T.",
   },
 ];

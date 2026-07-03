@@ -24,7 +24,7 @@ import {
 } from '../../common/shared/resume-data-normalize';
 import { resolveResumeTemplateId } from '../../common/shared/resume-template';
 import { OptimizationAgentService } from '../../infrastructure/ai/optimization-agent/optimization-agent.service';
-import { AnalysisAgentService } from '../../infrastructure/ai/analysis-agent/analysis-agent.service';
+
 import { S3Service } from '../../infrastructure/aws/s3/s3.service';
 import {
   ResumeParserService,
@@ -34,7 +34,6 @@ import { ExtractionAgentService } from '../../infrastructure/ai/extraction-agent
 import { CandidateProfilesService } from './candidate-profiles.service';
 import { UpdateResumeDto } from './dto/update-resume.dto';
 import { ResumeEntity, ResumePlan } from './entities/resume.entity';
-import { ResumeAnalysisEntity } from './entities/resume-analysis.entity';
 import { AnalysisService } from './analysis.service';
 import { RESUME_PARSE_USER_ACTIONABLE_MESSAGE } from './resume-validation.constants';
 import { OperationalEventsService } from '../../common/operational-events/operational-events.service';
@@ -76,7 +75,6 @@ export class ResumesService {
     private readonly optimizationAgent: OptimizationAgentService,
     private readonly resumeParserService: ResumeParserService,
     private readonly extractionAgent: ExtractionAgentService,
-    private readonly analysisAgent: AnalysisAgentService,
     private readonly analysisService: AnalysisService,
     @Optional()
     private readonly operationalEventsService?: OperationalEventsService,
@@ -182,10 +180,12 @@ export class ResumesService {
       docxGeneratedAt: _docxGeneratedAt,
       ...rest
     } = existing;
+
+    const targetJobDescription = dto.jobDescription ?? existing.jobDescription;
     const item: ResumeEntity = {
       ...rest,
       data,
-      jobDescription: dto.jobDescription ?? existing.jobDescription,
+      jobDescription: targetJobDescription,
       targetLanguage,
       contentVersion: this.resolveContentVersion(existing) + 1,
       pdfStatus: pdfKey ? 'stale' : 'not_generated',
@@ -193,10 +193,38 @@ export class ResumesService {
       updatedAt: Date.now(),
     };
 
+    const updateExpressionParts = [
+      '#data = :data',
+      'targetLanguage = :targetLanguage',
+      'contentVersion = :contentVersion',
+      'pdfStatus = :pdfStatus',
+      'docxStatus = :docxStatus',
+      'updatedAt = :updatedAt',
+    ];
+    const expressionAttributeNames: Record<string, string> = {
+      '#data': 'data',
+    };
+    const expressionAttributeValues: Record<string, any> = {
+      ':data': data,
+      ':targetLanguage': targetLanguage,
+      ':contentVersion': item.contentVersion,
+      ':pdfStatus': item.pdfStatus,
+      ':docxStatus': item.docxStatus,
+      ':updatedAt': item.updatedAt,
+    };
+
+    if (targetJobDescription !== undefined) {
+      updateExpressionParts.push('jobDescription = :jobDescription');
+      expressionAttributeValues[':jobDescription'] = targetJobDescription;
+    }
+
     await this.dynamoClient.send(
-      new PutCommand({
+      new UpdateCommand({
         TableName: this.tableName,
-        Item: item,
+        Key: { id },
+        UpdateExpression: `SET ${updateExpressionParts.join(', ')}`,
+        ExpressionAttributeNames: expressionAttributeNames,
+        ExpressionAttributeValues: expressionAttributeValues,
       }),
     );
 
@@ -504,6 +532,7 @@ export class ResumesService {
     plan: ResumePlan;
     publicEditTokenHash: string;
     publicEditTokenIssuedAt: number;
+    alignmentScore?: number;
   }): Promise<ResumeEntity> {
     const now = Date.now();
     const targetLanguage = dto.targetLanguage ?? 'pt';
@@ -523,6 +552,7 @@ export class ResumesService {
       docxStatus: 'not_generated',
       publicEditTokenHash: dto.publicEditTokenHash,
       publicEditTokenIssuedAt: dto.publicEditTokenIssuedAt,
+      alignmentScore: dto.alignmentScore,
       createdAt: now,
       updatedAt: now,
     };
@@ -648,6 +678,7 @@ export class ResumesService {
         plan: 'PREMIUM',
         publicEditTokenHash,
         publicEditTokenIssuedAt,
+        alignmentScore: optimized.analysis.alignmentScore,
       });
 
       // Track resume generation
@@ -673,51 +704,20 @@ export class ResumesService {
 
       const warnings = [...optimized.warnings, ...factualWarnings];
 
-      // Generate analysis (non-fatal)
-      let analysis: ResumeAnalysisEntity | null = null;
-      try {
-        const analysisResult = await this.analysisAgent.analyzeAlignment({
-          jobDescription: jobDescription.trim(),
-          baseResumeData: resumeData as Record<string, unknown>,
-          resumeData: optimized.resumeData as unknown as Record<
-            string,
-            unknown
-          >,
-          targetLanguage: enforcedLanguage,
-          candidateId: profile.id,
-        });
-
-        analysis = await this.analysisService.create({
-          id: uuidv4(),
-          resumeId: resume.id,
-          candidateId: profile.id,
-          alignmentScore: analysisResult.alignmentScore,
-          improvements: analysisResult.improvements,
-          strengths: analysisResult.strengths,
-          attentionPoints: analysisResult.attentionPoints,
-          recommendations: analysisResult.recommendations,
-          language: enforcedLanguage,
-          template: currentTemplate,
-          creditsUsed: 1,
-          createdAt: Date.now(),
-        });
-
-        // Denormalize alignmentScore into resume entity
-        await this.dynamoClient.send(
-          new UpdateCommand({
-            TableName: this.tableName,
-            Key: { id: resume.id },
-            UpdateExpression: 'SET alignmentScore = :score',
-            ExpressionAttributeValues: {
-              ':score': analysisResult.alignmentScore,
-            },
-          }),
-        );
-      } catch (analysisError) {
-        this.logger.error(
-          `Falha ao gerar analise para curriculo publico: ${analysisError instanceof Error ? analysisError.message : 'unknown'}`,
-        );
-      }
+      await this.analysisService.create({
+        id: uuidv4(),
+        resumeId: resume.id,
+        candidateId: profile.id,
+        alignmentScore: optimized.analysis.alignmentScore,
+        improvements: optimized.analysis.improvements,
+        strengths: optimized.analysis.strengths,
+        attentionPoints: optimized.analysis.attentionPoints,
+        recommendations: optimized.analysis.recommendations,
+        language: enforcedLanguage,
+        template: currentTemplate,
+        creditsUsed: 1,
+        createdAt: Date.now(),
+      });
 
       // Agendamento de e-mail de recuperação (não-bloqueante, somente com consentimento)
       if (consentGiven) {
@@ -742,12 +742,11 @@ export class ResumesService {
           );
       }
 
-
       return {
         candidateId: profile.id,
         resumeId: resume.id,
         warnings,
-        analysis,
+        analysis: optimized.analysis,
         publicEditToken,
         previewData: resume.data,
       };
@@ -756,6 +755,8 @@ export class ResumesService {
       throw error;
     }
   }
+
+
 
   async getPublicResume(
     id: string,

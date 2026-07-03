@@ -1,21 +1,21 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import RootHeader from "@/components/layout/RootHeader";
 import Footer from "@/components/layout/Footer";
 
 export const metadata: Metadata = {
   title: "Central de Ajuda | Applin",
-  description: "Ajuda rÃ¡pida para usar o Applin e tirar dÃºvidas frequentes.",
+  description: "Ajuda rápida para usar o Applin e tirar dúvidas frequentes.",
 };
 
 const faqs = [
   {
-    question: "Como gero um currÃ­culo otimizado?",
-    answer: "Acesse a pÃ¡gina de currÃ­culos, preencha os dados e envie a vaga de referÃªncia para a adaptaÃ§Ã£o.",
+    question: "Como gero um currículo otimizado?",
+    answer: "Acesse a página de currículos, preencha os dados e envie a vaga de referência para a adaptação.",
   },
   {
     question: "Posso editar depois de gerar?",
-    answer: "Sim. VocÃª pode revisar e ajustar os conteÃºdos antes de usar a versÃ£o final.",
+    answer: "Sim. Você pode revisar e ajustar os conteúdos antes de usar a versão final.",
   },
   {
     question: "Posso usar sem conta?",
@@ -33,7 +33,7 @@ export default function AjudaPage() {
           Central de Ajuda
         </h1>
         <p className="mb-10 text-muted-foreground">
-          Respostas rÃ¡pidas para as dÃºvidas mais comuns.
+          Respostas rápidas para as dúvidas mais comuns.
         </p>
 
         <div className="space-y-4">
@@ -46,7 +46,7 @@ export default function AjudaPage() {
         </div>
 
         <div className="mt-10 rounded-lg border border-border/60 bg-muted/30 p-5 text-sm text-muted-foreground">
-          NÃ£o encontrou o que precisava? Fale com o suporte em{" "}
+          Não encontrou o que precisava? Fale com o suporte em{" "}
           <a href="mailto:suporte@applin.com.br" className="font-medium text-foreground underline transition-colors hover:text-brand">
             suporte@applin.com.br
           </a>{" "}

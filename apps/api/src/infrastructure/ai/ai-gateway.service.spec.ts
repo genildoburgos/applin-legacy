@@ -308,4 +308,63 @@ describe('AiGatewayService', () => {
     expect(monitoringServiceMock.trackAiGeneration).toHaveBeenCalledTimes(1);
     expect(monitoringServiceMock.trackAiGenerationByModel).toHaveBeenCalledTimes(1);
   });
+
+  it('should put key:model in cooldown after 503 Service Unavailable and skip it on next request', async () => {
+    process.env.GEMINI_API_KEYS = 'key1,key2';
+    process.env.AI_MODEL_PRIMARY = 'primary';
+    process.env.AI_RATE_LIMIT_COOLDOWN_MS = '600000';
+
+    const primaryModel = {
+      generateContent: jest.fn()
+        // first request: key1 → 503
+        .mockRejectedValueOnce(new Error('[503 Service Unavailable] This model is currently experiencing high demand.'))
+        // second request: should skip key1:primary (cooldown) and use key2 directly
+        .mockResolvedValue({ response: { text: () => JSON.stringify({ ok: true }) } }),
+    };
+    mockGoogleAI.getGenerativeModel.mockReturnValue(primaryModel as any);
+
+    // First request — 503 on key1, falls through to key2 which succeeds
+    const r1 = await service.generateJsonFromPrompt('sys', 'user', { operation: 'optimize' });
+    expect(r1.parsed).toEqual({ ok: true });
+
+    // Second request — key1:primary should be in cooldown; key2 answers immediately (1 call, not 2)
+    const callsBeforeSecondRequest = primaryModel.generateContent.mock.calls.length;
+    const r2 = await service.generateJsonFromPrompt('sys', 'user', { operation: 'optimize' });
+    expect(r2.parsed).toEqual({ ok: true });
+    // The second request should need fewer calls because key1 is on cooldown
+    const callsInSecondRequest = primaryModel.generateContent.mock.calls.length - callsBeforeSecondRequest;
+    expect(callsInSecondRequest).toBe(1); // only key2 was tried
+  });
+
+  it('should use GEMINI_MODEL_ANALYSIS as primary model for operation "analysis"', async () => {
+    process.env.GEMINI_API_KEYS = 'key1';
+    process.env.GEMINI_MODEL_ANALYSIS = 'gemini-2.5-flash-lite';
+    process.env.AI_MODEL_PRIMARY = 'gemini-2.5-flash';
+
+    const flashLiteModel = {
+      generateContent: jest.fn().mockResolvedValue({
+        response: { text: () => JSON.stringify({ result: 'from-flash-lite' }) },
+      }),
+    };
+    const flashModel = {
+      generateContent: jest.fn().mockResolvedValue({
+        response: { text: () => JSON.stringify({ result: 'from-flash' }) },
+      }),
+    };
+
+    mockGoogleAI.getGenerativeModel.mockImplementation(({ model }) => {
+      if (model === 'gemini-2.5-flash-lite') return flashLiteModel as any;
+      if (model === 'gemini-2.5-flash') return flashModel as any;
+      return {} as any;
+    });
+
+    const result = await service.generateJsonFromPrompt('sys', 'user', { operation: 'analysis' });
+
+    // flash-lite must be the first model tried (GEMINI_MODEL_ANALYSIS)
+    expect(result.parsed).toEqual({ result: 'from-flash-lite' });
+    expect(flashLiteModel.generateContent).toHaveBeenCalledTimes(1);
+    expect(flashModel.generateContent).not.toHaveBeenCalled();
+
+    delete process.env.GEMINI_MODEL_ANALYSIS;
+  });
 });

@@ -10,12 +10,14 @@ import {
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 import { EmailCampaignsService } from './email-campaigns.service';
 import { MailService } from '../../infrastructure/mail/mail.service';
+import { RecoveryEmailEnricher } from './recovery-email-enricher/recovery-email-enricher.service';
 
 describe('EmailCampaignsService', () => {
   let service: EmailCampaignsService;
   let dynamoClientMock: { send: jest.Mock };
   let mailServiceMock: { sendPaywallRecoveryEmail: jest.Mock };
   let configServiceMock: { get: jest.Mock };
+  let recoveryEmailEnricherMock: { enrichRecoveryEmailData: jest.Mock };
   let originalFetch: typeof global.fetch;
 
   beforeAll(() => {
@@ -36,8 +38,14 @@ describe('EmailCampaignsService', () => {
         if (key === 'TABLE_EMAIL_CAMPAIGNS') return 'applin-email-campaigns-dev';
         if (key === 'EMAIL_RECOVERY_DELAY_MS') return '7200000';
         if (key === 'RESEND_API_KEY') return 're_test_key';
+        if (key === 'UNSUBSCRIBE_SECRET') return 'test-secret-32-bytes-long-enough!!';
+        if (key === 'NEXT_PUBLIC_API_URL') return 'https://api.applin.com.br';
         return undefined;
       }),
+    };
+
+    recoveryEmailEnricherMock = {
+      enrichRecoveryEmailData: jest.fn().mockResolvedValue(null),
     };
 
     global.fetch = jest.fn();
@@ -48,6 +56,7 @@ describe('EmailCampaignsService', () => {
         { provide: 'DYNAMO_CLIENT', useValue: dynamoClientMock },
         { provide: MailService, useValue: mailServiceMock },
         { provide: ConfigService, useValue: configServiceMock },
+        { provide: RecoveryEmailEnricher, useValue: recoveryEmailEnricherMock },
       ],
     }).compile();
 
@@ -273,15 +282,18 @@ describe('EmailCampaignsService', () => {
       const result = await service.processDueEmails();
 
       expect(result).toEqual({ processed: 1, sent: 1, failed: 0, skipped: 0 });
-      expect(mailServiceMock.sendPaywallRecoveryEmail).toHaveBeenCalledWith({
-        id: 'camp_1',
-        to: 'test@example.com',
-        resumeId: 'res_1',
-        publicEditToken: 'tok_abc123',
-        candidateName: undefined,
-        generatedAt: expect.any(Date),
-        type: 'paywall_recovery_1',
-      });
+      expect(mailServiceMock.sendPaywallRecoveryEmail).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 'camp_1',
+          to: 'test@example.com',
+          resumeId: 'res_1',
+          publicEditToken: 'tok_abc123',
+          candidateName: undefined,
+          generatedAt: expect.any(Date),
+          type: 'paywall_recovery_1',
+          personalizedData: null,
+        }),
+      );
 
       const finalUpdate = dynamoClientMock.send.mock.calls[4][0] as UpdateCommand;
       expect(finalUpdate.input.ExpressionAttributeValues?.[':nextStatus']).toBe('SENT');
@@ -527,6 +539,71 @@ describe('EmailCampaignsService', () => {
 
       const put5 = dynamoClientMock.send.mock.calls[7][0] as PutCommand;
       expect(put5.input.Item!.type).toBe('paid_customer_reactivation');
+    });
+  });
+
+  describe('generateUnsubscribeUrl', () => {
+    it('should return a URL pointing to the API unsubscribe endpoint', () => {
+      const url = service.generateUnsubscribeUrl('user@example.com');
+      expect(url).toMatch(/^https:\/\/api\.applin\.com\.br\/email-campaigns\/unsubscribe\?token=/);
+    });
+
+    it('should encode a different token for different emails', () => {
+      const url1 = service.generateUnsubscribeUrl('a@example.com');
+      const url2 = service.generateUnsubscribeUrl('b@example.com');
+      expect(url1).not.toBe(url2);
+    });
+  });
+
+  describe('unsubscribeByToken', () => {
+    it('should cancel all active campaigns and return the email on a valid token', async () => {
+      // generate a real token for the test email
+      const email = 'victim@example.com';
+      const url = service.generateUnsubscribeUrl(email);
+      const token = new URL(url).searchParams.get('token')!;
+
+      // DB: queryCampaignsByEmail returns two active records
+      dynamoClientMock.send.mockResolvedValueOnce({
+        Items: [
+          { id: 'camp_1', email, status: 'SCHEDULED' },
+          { id: 'camp_2', email, status: 'PROCESSING' },
+        ],
+      });
+      // DB: two UpdateCommands (cancel)
+      dynamoClientMock.send.mockResolvedValueOnce({});
+      dynamoClientMock.send.mockResolvedValueOnce({});
+
+      const result = await service.unsubscribeByToken(token);
+
+      expect(result).toBe(email);
+      // 1 QueryCommand + 2 UpdateCommands
+      expect(dynamoClientMock.send).toHaveBeenCalledTimes(3);
+      expect(dynamoClientMock.send.mock.calls[1][0]).toBeInstanceOf(UpdateCommand);
+      expect(dynamoClientMock.send.mock.calls[2][0]).toBeInstanceOf(UpdateCommand);
+    });
+
+    it('should return null for a tampered token without touching DynamoDB', async () => {
+      const result = await service.unsubscribeByToken('invalid.token');
+      expect(result).toBeNull();
+      expect(dynamoClientMock.send).not.toHaveBeenCalled();
+    });
+
+    it('should return null for an empty token', async () => {
+      const result = await service.unsubscribeByToken('');
+      expect(result).toBeNull();
+      expect(dynamoClientMock.send).not.toHaveBeenCalled();
+    });
+
+    it('should still return the email even if DynamoDB throws during cancel', async () => {
+      const email = 'error@example.com';
+      const url = service.generateUnsubscribeUrl(email);
+      const token = new URL(url).searchParams.get('token')!;
+
+      dynamoClientMock.send.mockRejectedValueOnce(new Error('DynamoDB unavailable'));
+
+      const result = await service.unsubscribeByToken(token);
+      // returns email despite DB error (logged, not thrown)
+      expect(result).toBe(email);
     });
   });
 });

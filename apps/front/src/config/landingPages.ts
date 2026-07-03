@@ -27,7 +27,7 @@ export interface LandingPageConfig {
 }
 
 export const landingPagesRegistry: Record<string, LandingPageConfig> = {
-  // LPs Atuais
+  // LPs de Canal (Tráfego Pago)
   instagram: {
     slug: 'instagram',
     hero: {
@@ -47,18 +47,18 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
   whatsapp: {
     slug: 'whatsapp',
     hero: {
-      badge: '💬 Recebeu esse link?',
+      badge: '💬 Te mandaram essa dica?',
       headline: 'Currículo pronto para essa vaga. Sem cadastro.',
-      subheadline: 'Envie seu currículo, cole a descrição da vaga e receba uma versão adaptada em minutos. Veja o resultado antes de pagar qualquer coisa.',
+      subheadline: 'Envie seu currículo, cole a descrição da vaga e receba uma versão adaptada antes de fechar o WhatsApp. Veja o resultado antes de pagar qualquer coisa.',
       ctaLabel: 'Adaptar meu currículo',
-      trustLine: `Grátis para testar. ${MICRO_SAAS_PRICE_LABEL} para baixar PDF + DOCX.`,
+      trustLine: `Resultado em minutos. ${MICRO_SAAS_PRICE_LABEL} para baixar PDF + DOCX.`,
       bullets: [
-        'Resultado em menos de 3 minutos',
+        'Resultado antes de sair do WhatsApp',
         'Pague só se gostar do resultado',
         'Sem assinatura ou mensalidade',
       ],
     },
-    sections: ['comoFunciona', 'analysisPreview', 'value', 'pricing', 'faq'],
+    sections: ['socialProof', 'comoFunciona', 'analysisPreview', 'value', 'pricing', 'faq'],
   },
   google: {
     slug: 'google',
@@ -74,18 +74,16 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
         'Entrega por e-mail em minutos',
       ],
     },
-    sections: ['socialProof', 'comoFunciona', 'analysisPreview', 'value', 'testimonials', 'pricing', 'faq'],
+    sections: ['socialProof', 'dor', 'comoFunciona', 'analysisPreview', 'value', 'testimonials', 'pricing', 'faq'],
   },
-
-  // Novas LPs de Tráfego
   facebook: {
     slug: 'facebook',
     hero: {
-      badge: '🔒 Seguro e Garantido',
-      headline: 'Chega de ser ignorado pelo RH. Adapte seu currículo.',
-      subheadline: 'Seu currículo antigo não passa nos robôs modernos. Nossa Inteligência Artificial reescreve seu currículo para a vaga exata que você quer. Pague só se gostar.',
+      badge: '🔒 Garantia Incondicional',
+      headline: 'Currículo aprovado ou seu dinheiro de volta. Simples assim.',
+      subheadline: 'Nossa IA reescreve seu currículo para a vaga exata que você quer. Teste grátis, veja o resultado e pague só se gostar. Não gostou? Reembolso integral em 7 dias.',
       ctaLabel: 'Refazer meu currículo agora',
-      trustLine: `Satisfação garantida ou seu dinheiro de volta. Apenas ${MICRO_SAAS_PRICE_LABEL}.`,
+      trustLine: `Satisfação garantida ou estorno completo. Apenas ${MICRO_SAAS_PRICE_LABEL}.`,
       bullets: [
         'Garantia incondicional de 7 dias',
         'Pagamento seguro via Mercado Pago',
@@ -97,39 +95,37 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
   reddit: {
     slug: 'reddit',
     hero: {
-      badge: '⚡ Bypass ATS Bots',
-      headline: 'Otimize seu CV contra sistemas ATS burros.',
-      subheadline: 'Suba o PDF, cole a Job Description e a IA injeta as keywords corretas com o contexto ideal para furar o bloqueio dos ATS. Preview grátis.',
-      ctaLabel: 'Hackear meu CV',
-      trustLine: `No bullshit. Você testa de graça e paga ${MICRO_SAAS_PRICE_LABEL} no download.`,
+      badge: '⚡ ATS Keyword Matching',
+      headline: 'Seu CV bom está sendo filtrado por um regex ruim. Conserte isso.',
+      subheadline: 'Suba o PDF, cole a Job Description e a engine injeta as keywords com contexto semântico correto. Preview grátis, sem login.',
+      ctaLabel: 'Testar a engine',
+      trustLine: `Sem bullshit. Preview de graça, ${MICRO_SAAS_PRICE_LABEL} no download.`,
       bullets: [
-        'Keyword injection automatizada',
+        'Keyword extraction da JD via LLM',
         'Preview HTML imediato sem login',
-        'Exportação limpa em PDF e DOCX',
+        'Output limpo em PDF e DOCX',
       ],
     },
     sections: ['comoFunciona', 'analysisPreview', 'value', 'pricing', 'faq'],
   },
-
   linkedin: {
     slug: 'linkedin',
     hero: {
       badge: '🔵 Viu essa vaga no LinkedIn?',
       headline: 'Você vê vagas incríveis no LinkedIn. Mas o ATS não vê você.',
-      subheadline:
-        'Cole a vaga que você viu no LinkedIn, envie seu currículo atual e a IA identifica exatamente por que você não está sendo chamado — e reescreve seu CV para passar na triagem automática. Score ATS completo. Grátis para testar.',
+      subheadline: 'Cole a vaga, envie seu CV e veja exatamente por que você não passa na triagem — com score ATS detalhado e reescrita automática.',
       ctaLabel: 'Analisar meu currículo grátis',
-      trustLine: `Preview e análise gratuitos. Pague apenas ${MICRO_SAAS_PRICE_LABEL} se quiser o PDF + DOCX profissional.`,
+      trustLine: `Preview gratuito. Pague apenas ${MICRO_SAAS_PRICE_LABEL} para baixar PDF + DOCX.`,
       bullets: [
-        'Score ATS detalhado: veja onde seu currículo perde pontos',
-        'Reescrita baseada nas keywords da vaga que você viu',
-        'Sem assinatura — pagamento único só se decidir baixar',
+        'Score ATS: veja onde perde pontos',
+        'Reescrita baseada nas keywords da vaga',
+        'Pagamento único só se decidir baixar',
       ],
     },
     sections: ['socialProof', 'dor', 'comoFunciona', 'analysisPreview', 'value', 'testimonials', 'pricing', 'faq'],
   },
 
-  // Novas LPs de Nicho
+  // LPs de Nicho (SEO Orgânico)
   estagio: {
     slug: 'estagio',
     hero: {
@@ -177,6 +173,24 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
       ],
     },
     sections: ['dor', 'comoFunciona', 'analysisPreview', 'value', 'testimonials', 'pricing', 'faq'],
+  },
+
+  // LP Técnica (Artigos / Content Marketing)
+  tech: {
+    slug: 'tech',
+    hero: {
+      badge: '🧠 Como funciona por dentro',
+      headline: 'ATS Score Engine: como a IA calcula a aderência do seu currículo à vaga.',
+      subheadline: 'Extração de keywords via NLP, matching semântico e reescrita contextual. Veja o score em tempo real — sem cadastro, sem paywall no preview.',
+      ctaLabel: 'Testar a engine agora',
+      trustLine: `Open preview. Pagamento único de ${MICRO_SAAS_PRICE_LABEL} apenas no download.`,
+      bullets: [
+        'Keyword extraction da Job Description via LLM',
+        'Score de aderência com breakdown por seção',
+        'Output em PDF ATS-safe + DOCX editável',
+      ],
+    },
+    sections: ['comoFunciona', 'analysisPreview', 'value', 'pricing', 'faq'],
   },
 
   // Isca Digital (Lead Capture)

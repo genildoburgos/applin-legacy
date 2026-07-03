@@ -6,40 +6,45 @@ import {
   normalizeAtsResumeData,
 } from '../../../common/shared/resume-data-normalize';
 
-/** Prompt do otimizador Gemini — versão leve para MVP. */
-const OPTIMIZER_SYSTEM_PROMPT = `Você otimiza currículos para ATS mantendo o schema JSON original.
+const OPTIMIZER_SYSTEM_PROMPT = `Você otimiza currículos e realiza análise ATS simultaneamente.
 
 SAÍDA OBRIGATÓRIA:
-- Retorne somente JSON válido no nível raiz.
-- Sem markdown e sem explicações.
-- Sem wrapper ("resume_data").
-- Preserve exatamente as chaves do schema principal:
-template_key, lang, name, title, email, phone_e164, phone_display, location, linkedin_url, github_url, extra_links, summary, skills, experience, education, certifications, projects, languages.
-- Não adicione campos extras.
-- Mantenha tipos: strings como "", listas como [] quando vazio.
+Retorne APENAS um JSON válido, sem markdown e sem explicações.
+Formato obrigatório:
+{
+  "optimizedResume": {
+    // Preserve exatamente as chaves do schema principal:
+    // template_key, lang, name, title, email, phone_e164, phone_display, location, linkedin_url, github_url, extra_links, summary, skills, experience, education, certifications, projects, languages.
+    // Mantenha os tipos.
+  },
+  "analysis": {
+    "alignmentScore": 0, // Avaliação realista de 0 a 100
+    "improvements": [
+      { "title": "string", "description": "string" }
+    ],
+    "strengths": ["string"],
+    "attentionPoints": ["string"],
+    "recommendations": ["string"]
+  }
+}
 
-REGRAS DE CONTEÚDO:
-- Preserve fatos: empresas, datas, certificações, instituições, métricas, links e títulos de projeto.
-- Não invente tecnologias, resultados, senioridade, cargos ou experiências.
-- Use palavras-chave da vaga apenas quando houver evidência no currículo base.
-- Evite copiar frases longas do currículo original.
-- Evite frases longas e linguagem genérica.
-
-REGRAS DE SUMMARY:
-- Máximo de 3 frases.
-- Máximo de 550 caracteres.
-- Direto, específico e aderente à vaga.
-
-REGRAS DE BULLETS (PT-BR):
-- Reescreva bullets com estilo consistente.
-- Prefira verbos de ação ou substantivos de ação no início.
-- Objetivos e impactos curtos, claros e verificáveis.
-- Não repetir textos longos do conteúdo base.
-
-REGRAS DE EXPERIÊNCIA/PROJETOS:
-- Preserve role, company, location, start_date, end_date.
+REGRAS DE INTEGRIDADE FACTUAL:
+- Nunca invente empresas, datas, cargos, tecnologias, certificações, experiências ou instituições.
+- Todas as informações devem existir no currículo original.
+- Palavras-chave da vaga só podem ser adicionadas quando houver evidência real no currículo.
 - Preserve projetos existentes (title, stack, links).
-- Reescreva apenas summary e bullets conforme aderência à vaga, sem alterar fatos.`;
+
+REGRAS DA ANÁLISE ATS (LIMITES RÍGIDOS):
+- strengths: máximo de 3 itens, até 15 palavras cada.
+- attentionPoints: máximo de 2 itens, até 15 palavras cada.
+- recommendations: máximo de 2 itens, até 15 palavras cada.
+- improvements: entre 2 e 3 melhorias realizadas, com título curto e descrição direta.
+
+REGRAS DE OTIMIZAÇÃO DE CURRÍCULO:
+- Reescreva summary (max 3 frases, max 550 chars), experience.bullets, skills e projects.bullets.
+- Prefira verbos de ação no início dos bullets.
+- Objetivos e impactos curtos, claros e verificáveis.
+- Evite frases longas e genéricas.`;
 
 export interface OptimizeResumeInput {
   candidateId: string;
@@ -61,8 +66,18 @@ O idioma de saída do JSON gerado deve ser EXATAMENTE '${lang}' (campo raiz "lan
 - A estrutura do JSON deve permanecer idêntica; apenas o conteúdo das strings deve ser traduzido e localizado.`;
 }
 
-export interface OptimizeResumeOutput {
+export interface OptimizeAndAnalyzeOutput {
   resumeData: AtsResumeData;
+  analysis: {
+    alignmentScore: number;
+    improvements: Array<{
+      title: string;
+      description: string;
+    }>;
+    strengths: string[];
+    attentionPoints: string[];
+    recommendations: string[];
+  };
   warnings: string[];
   model: string;
 }
@@ -73,11 +88,11 @@ export class OptimizationAgentService {
 
   constructor(private readonly aiGateway: AiGatewayService) { }
 
-  async optimize(input: OptimizeResumeInput): Promise<OptimizeResumeOutput> {
+  async optimize(input: OptimizeResumeInput): Promise<OptimizeAndAnalyzeOutput> {
     const model = process.env.GEMINI_MODEL_OPTIMIZE ?? 'gemini-2.5-flash';
 
     const userPrompt = `TAREFA:
-Adapte o currículo base para a descrição da vaga abaixo.
+Adapte o currículo base para a descrição da vaga abaixo e realize a análise ATS.
 
 DESCRIÇÃO DA VAGA:
 ${input.jobDescription}
@@ -86,15 +101,8 @@ CURRÍCULO BASE JÁ EXTRAÍDO E NORMALIZADO:
 ${JSON.stringify(input.resumeData, null, 2)}
 
 INSTRUÇÕES ESPECÍFICAS:
-- Gere uma versão final do currículo otimizada para esta vaga.
-- Preserve todos os fatos do currículo base.
-- Não invente tecnologias, cargos, empresas, datas, métricas, certificações ou projetos.
-- Não adicione campos extras fora do schema principal.
-- Reescreva summary, experience.bullets, skills e projects.bullets.
-- Priorize as experiências e projetos com maior aderência à vaga.
-- Use palavras-chave da vaga somente quando houver evidência no currículo base.
-- Retorne somente JSON válido no schema esperado.`;
-    // TODO(post-MVP): reativar advancedTipsDirective para atsScore/improvementTips.
+- Siga rigorosamente a estrutura JSON solicitada no System Prompt.
+- A otimização e a análise devem estar alinhadas.`;
 
     const systemPrompt = `${OPTIMIZER_SYSTEM_PROMPT}
 
@@ -103,65 +111,82 @@ ${buildLanguageDirective(input.targetLanguage)}`;
     const { parsed } = await this.aiGateway.generateJsonFromPrompt(
       systemPrompt,
       userPrompt,
-      { operation: 'optimize', candidateId: input.candidateId },
+      { operation: 'optimize_and_analyze', candidateId: input.candidateId },
     );
 
-    const { resumeData: rawResumeData, warnings } = this.unwrapResumeData(parsed);
-    const resumeData = this.stripAdvancedFields(rawResumeData);
-    const normalized = normalizeAtsResumeData(resumeData, {
+    const { resumeData: rawResumeData, analysis, warnings } = this.parseAndValidateOutput(parsed);
+    const normalized = normalizeAtsResumeData(rawResumeData, {
       preferredLang: input.targetLanguage,
     });
+    
     const missingHints = collectMissingAtsFieldHints(normalized);
     if (missingHints.length > 0) {
       this.logger.warn(
         JSON.stringify({
           candidateId: input.candidateId,
-          operation: 'optimize',
+          operation: 'optimize_and_analyze',
           missingFields: missingHints,
         }),
       );
     }
     return {
       resumeData: normalized as unknown as AtsResumeData,
+      analysis,
       warnings,
       model,
     };
   }
 
-  private stripAdvancedFields(
-    resumeData: Record<string, unknown>,
-  ): Record<string, unknown> {
-    // MVP: campos avançados ficam desativados por enquanto.
-    if ('atsScore' in resumeData) {
-      delete (resumeData as Record<string, unknown>).atsScore;
-    }
-    if ('improvementTips' in resumeData) {
-      delete (resumeData as Record<string, unknown>).improvementTips;
-    }
-    return resumeData;
-  }
-
-  private unwrapResumeData(parsed: unknown): {
+  private parseAndValidateOutput(parsed: unknown): {
     resumeData: Record<string, unknown>;
+    analysis: OptimizeAndAnalyzeOutput['analysis'];
     warnings: string[];
   } {
     const warnings: string[] = [];
+    
     if (!parsed || typeof parsed !== 'object') {
+      warnings.push('Root JSON is not an object; returning empty resume data and fallback analysis');
       return {
         resumeData: {},
-        warnings: ['Root JSON is not an object; returning empty resume data'],
+        analysis: this.getFallbackAnalysis(),
+        warnings,
       };
     }
 
-    const root = parsed as Record<string, unknown>;
-    const wrapped = root.resume_data;
-    if (wrapped && typeof wrapped === 'object' && !Array.isArray(wrapped)) {
-      warnings.push(
-        'DEPRECATED: resposta usou wrapper resume_data; será removido. Preferir JSON plano no raiz.',
-      );
-      return { resumeData: wrapped as Record<string, unknown>, warnings };
-    }
+    const root = parsed as Record<string, any>;
+    const resumeData = root.optimizedResume || root.resume_data || root;
+    const rawAnalysis = root.analysis || {};
 
-    return { resumeData: root, warnings };
+    const analysis: OptimizeAndAnalyzeOutput['analysis'] = {
+      alignmentScore: typeof rawAnalysis.alignmentScore === 'number' ? rawAnalysis.alignmentScore : 50,
+      improvements: Array.isArray(rawAnalysis.improvements) 
+        ? rawAnalysis.improvements.filter((i: any) => i && typeof i.title === 'string' && typeof i.description === 'string')
+        : [],
+      strengths: Array.isArray(rawAnalysis.strengths) 
+        ? rawAnalysis.strengths.filter((s: any) => typeof s === 'string') 
+        : [],
+      attentionPoints: Array.isArray(rawAnalysis.attentionPoints) 
+        ? rawAnalysis.attentionPoints.filter((a: any) => typeof a === 'string') 
+        : [],
+      recommendations: Array.isArray(rawAnalysis.recommendations) 
+        ? rawAnalysis.recommendations.filter((r: any) => typeof r === 'string') 
+        : [],
+    };
+
+    return { 
+      resumeData: typeof resumeData === 'object' && resumeData !== null ? resumeData : {}, 
+      analysis, 
+      warnings 
+    };
+  }
+
+  private getFallbackAnalysis(): OptimizeAndAnalyzeOutput['analysis'] {
+    return {
+      alignmentScore: 50,
+      improvements: [],
+      strengths: [],
+      attentionPoints: [],
+      recommendations: [],
+    };
   }
 }

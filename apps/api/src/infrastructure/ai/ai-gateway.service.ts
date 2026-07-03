@@ -1,19 +1,22 @@
-import { Injectable, Logger, OnModuleInit, ServiceUnavailableException, Optional } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, OnModuleDestroy, ServiceUnavailableException, Optional } from '@nestjs/common';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { MonitoringService } from '../../core/monitoring/monitoring.service';
 
 const DEFAULT_EXTRACT_MODEL = 'gemini-2.5-flash';
 const DEFAULT_OPTIMIZE_MODEL = 'gemini-2.5-flash';
+const DEFAULT_ANALYSIS_MODEL = 'gemini-2.5-flash-lite';
 const JSON_GENERATION_TIMEOUT_MS = 120_000;
 const DIAGNOSTIC_TIMEOUT_MS = 15_000;
 const DEFAULT_API_KEY_FORBIDDEN_COOLDOWN_MS = 5 * 60_000;
 const DEFAULT_RATE_LIMIT_COOLDOWN_MS = 60_000;
+const DEFAULT_503_COOLDOWN_MS = 30_000;
 const DEFAULT_MAX_ATTEMPTS_TOTAL = 8;
 const DEFAULT_MAX_KEYS_PER_REQUEST = 3;
 const DEFAULT_MAX_LATENCY_MS = 20_000;
+const COOLDOWN_CLEANUP_INTERVAL_MS = 5 * 60_000;
 
 export interface GenerateJsonOptions {
-  operation: 'extract' | 'optimize';
+  operation: 'extract' | 'optimize' | 'optimize_and_analyze' | 'analysis';
   candidateId?: string;
 }
 
@@ -25,6 +28,7 @@ export interface GenerateJsonResult {
 export type AiFailureCategory =
   | 'API_KEY_FORBIDDEN'
   | 'RATE_LIMIT'
+  | 'SERVICE_UNAVAILABLE'
   | 'MODEL_NOT_FOUND'
   | 'TIMEOUT'
   | 'UNKNOWN';
@@ -67,7 +71,7 @@ export interface AiAccessDiagnosticsReport {
 }
 
 @Injectable()
-export class AiGatewayService implements OnModuleInit {
+export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(AiGatewayService.name);
 
   constructor(
@@ -77,11 +81,13 @@ export class AiGatewayService implements OnModuleInit {
   private lastUsedKeyIndex = 0;
   private readonly forbiddenKeyCooldownMs = this.resolveForbiddenKeyCooldownMs();
   private readonly rateLimitCooldownMs = this.resolveRateLimitCooldownMs();
+  private readonly serviceCooldownMs = this.resolve503CooldownMs();
   private readonly maxAttemptsTotal = this.resolveMaxAttemptsTotal();
   private readonly maxKeysPerRequest = this.resolveMaxKeysPerRequest();
   private readonly maxLatencyMs = this.resolveMaxLatencyMs();
   private readonly keyCooldownUntil = new Map<number, number>();
   private readonly keyModelCooldownUntil = new Map<string, number>();
+  private cleanupTimer: ReturnType<typeof setInterval> | null = null;
   private static readonly MODEL_NOT_FOUND_PATTERNS = [
     '404',
     'is not found for api version',
@@ -89,6 +95,9 @@ export class AiGatewayService implements OnModuleInit {
   ];
 
   onModuleInit(): void {
+    // Periodic cleanup of expired cooldown entries to prevent memory leaks
+    this.cleanupTimer = setInterval(() => this.cleanupExpiredCooldowns(), COOLDOWN_CLEANUP_INTERVAL_MS);
+
     if (process.env.AI_DIAGNOSTIC_ON_STARTUP !== 'true') {
       return;
     }
@@ -114,6 +123,13 @@ export class AiGatewayService implements OnModuleInit {
       });
   }
 
+  onModuleDestroy(): void {
+    if (this.cleanupTimer) {
+      clearInterval(this.cleanupTimer);
+      this.cleanupTimer = null;
+    }
+  }
+
   private getApiKeys(): string[] {
     const keysStr = process.env.GEMINI_API_KEYS || process.env.GEMINI_API_KEY;
     if (!keysStr) {
@@ -130,10 +146,14 @@ export class AiGatewayService implements OnModuleInit {
   }
 
   private getModelHierarchy(operation: GenerateJsonOptions['operation']): string[] {
-    const operationModel =
-      operation === 'optimize'
-        ? process.env.GEMINI_MODEL_OPTIMIZE || DEFAULT_OPTIMIZE_MODEL
-        : process.env.GEMINI_MODEL_EXTRACT || DEFAULT_EXTRACT_MODEL;
+    let operationModel: string;
+    if (operation === 'optimize' || operation === 'optimize_and_analyze') {
+      operationModel = process.env.GEMINI_MODEL_OPTIMIZE || DEFAULT_OPTIMIZE_MODEL;
+    } else if (operation === 'analysis') {
+      operationModel = process.env.GEMINI_MODEL_ANALYSIS || DEFAULT_ANALYSIS_MODEL;
+    } else {
+      operationModel = process.env.GEMINI_MODEL_EXTRACT || DEFAULT_EXTRACT_MODEL;
+    }
 
     const primary = process.env.AI_MODEL_PRIMARY;
     const medium = process.env.AI_MODEL_MEDIUM;
@@ -204,6 +224,7 @@ export class AiGatewayService implements OnModuleInit {
     const failureCounts: Record<AiFailureCategory, number> = {
       API_KEY_FORBIDDEN: 0,
       RATE_LIMIT: 0,
+      SERVICE_UNAVAILABLE: 0,
       MODEL_NOT_FOUND: 0,
       TIMEOUT: 0,
       UNKNOWN: 0,
@@ -278,6 +299,10 @@ export class AiGatewayService implements OnModuleInit {
           );
           const parsed = this.parseJsonObject(rawText);
           const durationMs = Date.now() - started;
+
+          // Advance round-robin pointer on SUCCESS — ensures next request starts from the next key
+          this.lastUsedKeyIndex = (selectedKey.keyIndex + 1) % apiKeys.length;
+
           this.logger.log(
             JSON.stringify({
               candidateId: options.candidateId,
@@ -305,7 +330,8 @@ export class AiGatewayService implements OnModuleInit {
             this.markKeyAsForbidden(selectedKey.keyIndex);
           } else if (classification.isRateLimit) {
             const retryDelayMs = this.extractRetryDelayMs(classification.message);
-            this.markKeyModelAsRateLimited(selectedKey.keyIndex, modelName, retryDelayMs);
+            const is503 = classification.category === 'SERVICE_UNAVAILABLE';
+            this.markKeyModelAsRateLimited(selectedKey.keyIndex, modelName, retryDelayMs, is503);
           }
 
           this.logger.warn(
@@ -434,6 +460,14 @@ export class AiGatewayService implements OnModuleInit {
     return Math.floor(parsed);
   }
 
+  private resolve503CooldownMs(): number {
+    const parsed = Number(process.env.AI_503_COOLDOWN_MS ?? '');
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      return DEFAULT_503_COOLDOWN_MS;
+    }
+    return Math.floor(parsed);
+  }
+
   private resolveMaxAttemptsTotal(): number {
     const parsed = Number(process.env.AI_MAX_ATTEMPTS_TOTAL ?? '');
     if (!Number.isFinite(parsed) || parsed <= 0) {
@@ -471,10 +505,7 @@ export class AiGatewayService implements OnModuleInit {
         result.push({ apiKey: apiKeys[keyIndex], keyIndex });
       }
     }
-    if (result.length > 0) {
-      const last = result[result.length - 1];
-      this.lastUsedKeyIndex = (last.keyIndex + 1) % apiKeys.length;
-    }
+    // Do NOT advance lastUsedKeyIndex here — advance it on success only
     return result;
   }
 
@@ -501,6 +532,20 @@ export class AiGatewayService implements OnModuleInit {
     return true;
   }
 
+  private cleanupExpiredCooldowns(): void {
+    const now = Date.now();
+    for (const [keyIndex, until] of this.keyCooldownUntil) {
+      if (until <= now) {
+        this.keyCooldownUntil.delete(keyIndex);
+      }
+    }
+    for (const [key, until] of this.keyModelCooldownUntil) {
+      if (until <= now) {
+        this.keyModelCooldownUntil.delete(key);
+      }
+    }
+  }
+
   private markKeyAsForbidden(keyIndex: number): void {
     if (this.forbiddenKeyCooldownMs <= 0) {
       return;
@@ -512,8 +557,10 @@ export class AiGatewayService implements OnModuleInit {
     keyIndex: number,
     modelName: string,
     retryDelayMs?: number,
+    is503?: boolean,
   ): void {
-    const cooldownMs = retryDelayMs && retryDelayMs > 0 ? retryDelayMs : this.rateLimitCooldownMs;
+    const defaultCooldown = is503 ? this.serviceCooldownMs : this.rateLimitCooldownMs;
+    const cooldownMs = retryDelayMs && retryDelayMs > 0 ? retryDelayMs : defaultCooldown;
     const key = this.getKeyModelCooldownKey(keyIndex, modelName);
     this.keyModelCooldownUntil.set(key, Date.now() + cooldownMs);
   }
@@ -522,10 +569,15 @@ export class AiGatewayService implements OnModuleInit {
     const message = err instanceof Error ? err.message : String(err);
     const normalized = message.toLowerCase();
     const isModelNotFound = this.isModelNotFoundError(message);
+    const is503 =
+      normalized.includes('503') ||
+      normalized.includes('service unavailable') ||
+      normalized.includes('high demand');
     const isRateLimit =
       normalized.includes('429') ||
       normalized.includes('quota exceeded') ||
-      normalized.includes('rate limit');
+      normalized.includes('rate limit') ||
+      is503;
     const isApiKeyForbidden =
       normalized.includes('403') &&
       (normalized.includes('denied access') ||
@@ -536,6 +588,8 @@ export class AiGatewayService implements OnModuleInit {
     let category: AiFailureCategory = 'UNKNOWN';
     if (isApiKeyForbidden) {
       category = 'API_KEY_FORBIDDEN';
+    } else if (is503) {
+      category = 'SERVICE_UNAVAILABLE';
     } else if (isRateLimit) {
       category = 'RATE_LIMIT';
     } else if (isModelNotFound) {
@@ -710,7 +764,8 @@ export class AiGatewayService implements OnModuleInit {
       totalKeys: apiKeys.length,
       lastUsedKeyIndex: this.lastUsedKeyIndex,
       activeModelsOptimize: this.getModelHierarchy('optimize'),
-      activeModelsExtract: this.getModelHierarchy('extract'),
+      activeModelsExtract:  this.getModelHierarchy('extract'),
+      activeModelsAnalysis: this.getModelHierarchy('analysis'),
       config: {
         maxAttemptsTotal: this.maxAttemptsTotal,
         maxKeysPerRequest: this.maxKeysPerRequest,
@@ -720,7 +775,8 @@ export class AiGatewayService implements OnModuleInit {
       },
       envConfig: {
         GEMINI_MODEL_OPTIMIZE: process.env.GEMINI_MODEL_OPTIMIZE ?? null,
-        GEMINI_MODEL_EXTRACT: process.env.GEMINI_MODEL_EXTRACT ?? null,
+        GEMINI_MODEL_EXTRACT:  process.env.GEMINI_MODEL_EXTRACT  ?? null,
+        GEMINI_MODEL_ANALYSIS: process.env.GEMINI_MODEL_ANALYSIS ?? null,
         AI_MODEL_PRIMARY: process.env.AI_MODEL_PRIMARY ?? null,
         AI_MODEL_MEDIUM: process.env.AI_MODEL_MEDIUM ?? null,
         AI_MODEL_LIGHT: process.env.AI_MODEL_LIGHT ?? null,
