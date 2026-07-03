@@ -1,6 +1,6 @@
 import { Injectable, InternalServerErrorException, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Resend } from 'resend';
+import { SESClient, SendEmailCommand, SendRawEmailCommand, SESClientConfig } from '@aws-sdk/client-ses';
 import { MonitoringService } from '../../core/monitoring/monitoring.service';
 import { EmailCampaignType } from '../../core/email-campaigns/entities/email-campaign-record.entity';
 import { generateUnsubscribeToken } from '../../core/email-campaigns/unsubscribe-token.util';
@@ -42,28 +42,30 @@ export interface OrderCreatedEmailInput {
   paymentUrl: string;
 }
 
-interface ResendErrorShape {
-  message?: string;
-  name?: string;
-  statusCode?: number;
-}
-
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
-  private readonly resend: Resend;
+  private readonly sesClient: SESClient;
   private readonly from: string;
 
   constructor(
     private readonly configService: ConfigService,
     @Optional() private readonly monitoringService?: MonitoringService,
   ) {
-    const apiKey = this.configService.get<string>('RESEND_API_KEY')?.trim();
-    if (!apiKey) {
-      throw new InternalServerErrorException('RESEND_API_KEY is not configured');
+    const region = this.configService.get<string>('AWS_REGION') || 'us-east-2';
+    const accessKeyId = this.configService.get<string>('PROVIDER_ACCESS_KEY_ID');
+    const secretAccessKey = this.configService.get<string>('PROVIDER_SECRET_ACCESS_KEY');
+
+    const config: SESClientConfig = { region };
+
+    if (accessKeyId && secretAccessKey) {
+      config.credentials = {
+        accessKeyId,
+        secretAccessKey,
+      };
     }
 
-    this.resend = new Resend(apiKey);
+    this.sesClient = new SESClient(config);
     const configuredFrom = this.configService.get<string>('MAIL_FROM')?.trim();
     const nodeEnv = this.configService.get<string>('NODE_ENV')?.trim();
 
@@ -76,39 +78,97 @@ export class MailService {
     this.from = configuredFrom || 'onboarding@resend.dev';
   }
 
+  private buildRawEmail(input: SendMailInput): string {
+    const boundary = `----=_Part_${Date.now()}_${Math.random().toString(36).substring(2)}`;
+    const toHeader = Array.isArray(input.to) ? input.to.join(', ') : input.to;
+    const headersList: string[] = [];
+
+    headersList.push(`From: ${this.from}`);
+    headersList.push(`To: ${toHeader}`);
+    headersList.push(`Subject: =?UTF-8?B?${Buffer.from(input.subject).toString('base64')}?=`);
+    headersList.push('MIME-Version: 1.0');
+
+    if (input.headers) {
+      for (const [key, value] of Object.entries(input.headers)) {
+        headersList.push(`${key}: ${value}`);
+      }
+    }
+
+    headersList.push(`Content-Type: multipart/alternative; boundary="${boundary}"`);
+    headersList.push('');
+
+    const bodyParts: string[] = [];
+
+    if (input.text) {
+      bodyParts.push(`--${boundary}`);
+      bodyParts.push('Content-Type: text/plain; charset=UTF-8');
+      bodyParts.push('Content-Transfer-Encoding: base64');
+      bodyParts.push('');
+      bodyParts.push(Buffer.from(input.text).toString('base64'));
+    }
+
+    bodyParts.push(`--${boundary}`);
+    bodyParts.push('Content-Type: text/html; charset=UTF-8');
+    bodyParts.push('Content-Transfer-Encoding: base64');
+    bodyParts.push('');
+    bodyParts.push(Buffer.from(input.html).toString('base64'));
+
+    bodyParts.push(`--${boundary}--`);
+
+    return [...headersList, ...bodyParts].join('\r\n');
+  }
+
   async sendEmail(input: SendMailInput): Promise<void> {
     const emailType = input.type || 'unknown';
     try {
-      const payload = {
-        from: this.from,
-        to: input.to,
-        subject: input.subject,
-        html: input.html,
-        text: input.text,
-        headers: input.headers,
-      };
-      const response = await (input.idempotencyKey
-        ? this.resend.emails.send(payload, { idempotencyKey: input.idempotencyKey })
-        : this.resend.emails.send(payload));
-
-      if (response?.error) throw response.error;
+      if (input.headers && Object.keys(input.headers).length > 0) {
+        const rawMessage = this.buildRawEmail(input);
+        const command = new SendRawEmailCommand({
+          RawMessage: {
+            Data: Buffer.from(rawMessage),
+          },
+        });
+        await this.sesClient.send(command);
+      } else {
+        const command = new SendEmailCommand({
+          Source: this.from,
+          Destination: {
+            ToAddresses: Array.isArray(input.to) ? input.to : [input.to],
+          },
+          Message: {
+            Subject: {
+              Data: input.subject,
+              Charset: 'UTF-8',
+            },
+            Body: {
+              Html: {
+                Data: input.html,
+                Charset: 'UTF-8',
+              },
+              ...(input.text
+                ? {
+                    Text: {
+                      Data: input.text,
+                      Charset: 'UTF-8',
+                    },
+                  }
+                : {}),
+            },
+          },
+        });
+        await this.sesClient.send(command);
+      }
 
       this.monitoringService?.trackEmailSent(emailType);
     } catch (error: unknown) {
       this.monitoringService?.trackEmailFailed(emailType);
-      const resendError = error as ResendErrorShape;
       this.logger.error(
         JSON.stringify({
           event: 'MAIL_SEND_FAILED',
           to: input.to,
           subject: input.subject,
           type: emailType,
-          reason:
-            resendError?.message ||
-            resendError?.name ||
-            (error instanceof Error ? error.message : 'unknown_mail_error'),
-          statusCode: resendError?.statusCode,
-          errorName: resendError?.name,
+          reason: error instanceof Error ? error.message : 'unknown_ses_error',
         }),
       );
       throw new InternalServerErrorException('Failed to send transactional email');

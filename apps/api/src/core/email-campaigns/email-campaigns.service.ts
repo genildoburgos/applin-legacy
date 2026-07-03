@@ -11,6 +11,7 @@ import {
 import { NativeAttributeValue } from '@aws-sdk/util-dynamodb';
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
+import { SESv2Client, GetSuppressedDestinationCommand, SESv2ClientConfig } from '@aws-sdk/client-sesv2';
 import { MailService } from '../../infrastructure/mail/mail.service';
 import {
   EmailCampaignRecord,
@@ -24,6 +25,7 @@ export class EmailCampaignsService {
   private readonly logger = new Logger(EmailCampaignsService.name);
   private readonly tableName: string;
   private readonly instanceId = uuidv4();
+  private readonly sesv2Client: SESv2Client;
 
   constructor(
     @Inject('DYNAMO_CLIENT')
@@ -34,6 +36,21 @@ export class EmailCampaignsService {
     this.tableName =
       this.configService.get<string>('TABLE_EMAIL_CAMPAIGNS') ??
       'applin-email-campaigns-dev';
+
+    const region = this.configService.get<string>('AWS_REGION') || 'us-east-2';
+    const accessKeyId = this.configService.get<string>('PROVIDER_ACCESS_KEY_ID');
+    const secretAccessKey = this.configService.get<string>('PROVIDER_SECRET_ACCESS_KEY');
+
+    const config: SESv2ClientConfig = { region };
+
+    if (accessKeyId && secretAccessKey) {
+      config.credentials = {
+        accessKeyId,
+        secretAccessKey,
+      };
+    }
+
+    this.sesv2Client = new SESv2Client(config);
   }
 
   private isActiveCampaignStatus(status?: string): boolean {
@@ -110,23 +127,17 @@ export class EmailCampaignsService {
 
   private async isEmailSuppressed(email: string): Promise<boolean> {
     try {
-      const response = await fetch(
-        `https://api.resend.com/emails/suppressions/${encodeURIComponent(email)}`,
-        {
-          headers: {
-            Authorization: `Bearer ${this.configService.get<string>('RESEND_API_KEY') ?? ''}`,
-          },
-        },
-      );
+      const command = new GetSuppressedDestinationCommand({
+        EmailAddress: email,
+      });
 
-      const ok = response.ok ?? response.status === 200;
-      if (!ok) {
+      const response = await this.sesv2Client.send(command);
+      return !!response.SuppressedDestination;
+    } catch (err: any) {
+      if (err.name === 'NotFoundException') {
         return false;
       }
-
-      const data = (await response.json()) as { suppressed?: boolean } | null;
-      return data?.suppressed === true;
-    } catch {
+      this.logger.warn(`Error checking SES suppression for ${email}: ${err.message}`);
       return false;
     }
   }

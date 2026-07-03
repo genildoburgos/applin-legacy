@@ -6,13 +6,21 @@ import { MonitoringService } from '../../../core/monitoring/monitoring.service';
 
 const sendMock = jest.fn();
 
-jest.mock('resend', () => ({
-  Resend: jest.fn().mockImplementation(() => ({
-    emails: {
+jest.mock('@aws-sdk/client-ses', () => {
+  return {
+    SESClient: jest.fn().mockImplementation(() => ({
       send: sendMock,
-    },
-  })),
-}));
+    })),
+    SendEmailCommand: jest.fn().mockImplementation((args) => ({
+      type: 'SendEmailCommand',
+      ...args,
+    })),
+    SendRawEmailCommand: jest.fn().mockImplementation((args) => ({
+      type: 'SendRawEmailCommand',
+      ...args,
+    })),
+  };
+});
 
 describe('MailService', () => {
   let service: MailService;
@@ -22,7 +30,9 @@ describe('MailService', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
     configValues = {
-      RESEND_API_KEY: 're_test',
+      AWS_REGION: 'us-east-2',
+      PROVIDER_ACCESS_KEY_ID: 'test-key',
+      PROVIDER_SECRET_ACCESS_KEY: 'test-secret',
       MAIL_FROM: 'onboarding@resend.dev',
       NODE_ENV: 'test',
     };
@@ -51,9 +61,8 @@ describe('MailService', () => {
     service = module.get<MailService>(MailService);
   });
 
-
-  it('sends email using resend', async () => {
-    sendMock.mockResolvedValue({ id: 'email-1' });
+  it('sends email using SES SendEmailCommand when no headers are provided', async () => {
+    sendMock.mockResolvedValue({ MessageId: 'msg-1' });
 
     await service.sendEmail({
       to: 'user@example.com',
@@ -62,36 +71,55 @@ describe('MailService', () => {
       text: 'Test',
     });
 
-    expect(sendMock).toHaveBeenCalledWith({
-      from: 'onboarding@resend.dev',
-      to: 'user@example.com',
-      subject: 'Hello',
-      html: '<p>Test</p>',
-      text: 'Test',
-    });
-  });
-
-  it('throws internal server error when resend fails', async () => {
-    sendMock.mockRejectedValueOnce(new Error('boom'));
-
-    await expect(
-      service.sendEmail({
-        to: 'user@example.com',
-        subject: 'Hello',
-        html: '<p>Test</p>',
+    expect(sendMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'SendEmailCommand',
+        Source: 'onboarding@resend.dev',
+        Destination: {
+          ToAddresses: ['user@example.com'],
+        },
+        Message: {
+          Subject: {
+            Data: 'Hello',
+            Charset: 'UTF-8',
+          },
+          Body: {
+            Html: {
+              Data: '<p>Test</p>',
+              Charset: 'UTF-8',
+            },
+            Text: {
+              Data: 'Test',
+              Charset: 'UTF-8',
+            },
+          },
+        },
       }),
-    ).rejects.toBeInstanceOf(InternalServerErrorException);
+    );
   });
 
-  it('throws internal server error when resend returns api error payload', async () => {
-    sendMock.mockResolvedValueOnce({
-      data: null,
-      error: {
-        name: 'validation_error',
-        message: 'Invalid from address',
-        statusCode: 422,
+  it('sends email using SES SendRawEmailCommand when headers are provided', async () => {
+    sendMock.mockResolvedValue({ MessageId: 'msg-2' });
+
+    await service.sendEmail({
+      to: 'user@example.com',
+      subject: 'Hello with Headers',
+      html: '<p>Test Headers</p>',
+      headers: {
+        'List-Unsubscribe': '<https://unsubscribe.me>',
       },
     });
+
+    expect(sendMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'SendRawEmailCommand',
+        RawMessage: expect.any(Object),
+      }),
+    );
+  });
+
+  it('throws internal server error when SES send fails', async () => {
+    sendMock.mockRejectedValueOnce(new Error('boom'));
 
     await expect(
       service.sendEmail({
@@ -126,7 +154,7 @@ describe('MailService', () => {
   });
 
   it('calls trackEmailSent with the correct type on success', async () => {
-    sendMock.mockResolvedValue({ id: 'email-1' });
+    sendMock.mockResolvedValue({ MessageId: 'msg-1' });
 
     await service.sendEmail({
       to: 'user@example.com',
@@ -139,8 +167,8 @@ describe('MailService', () => {
     expect(monitoringServiceMock.trackEmailFailed).not.toHaveBeenCalled();
   });
 
-  it('calls trackEmailFailed with the correct type on resend error', async () => {
-    sendMock.mockRejectedValueOnce(new Error('resend down'));
+  it('calls trackEmailFailed with the correct type on SES error', async () => {
+    sendMock.mockRejectedValueOnce(new Error('SES down'));
 
     await expect(
       service.sendEmail({

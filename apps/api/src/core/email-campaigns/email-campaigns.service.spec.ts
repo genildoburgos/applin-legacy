@@ -11,16 +11,25 @@ import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 import { EmailCampaignsService } from './email-campaigns.service';
 import { MailService } from '../../infrastructure/mail/mail.service';
 
+const sesV2SendMock = jest.fn();
+
+jest.mock('@aws-sdk/client-sesv2', () => {
+  return {
+    SESv2Client: jest.fn().mockImplementation(() => ({
+      send: sesV2SendMock,
+    })),
+    GetSuppressedDestinationCommand: jest.fn().mockImplementation((args) => ({
+      type: 'GetSuppressedDestinationCommand',
+      ...args,
+    })),
+  };
+});
+
 describe('EmailCampaignsService', () => {
   let service: EmailCampaignsService;
   let dynamoClientMock: { send: jest.Mock };
   let mailServiceMock: { sendPaywallRecoveryEmail: jest.Mock };
   let configServiceMock: { get: jest.Mock };
-  let originalFetch: typeof global.fetch;
-
-  beforeAll(() => {
-    originalFetch = global.fetch;
-  });
 
   beforeEach(async () => {
     dynamoClientMock = {
@@ -42,8 +51,6 @@ describe('EmailCampaignsService', () => {
       }),
     };
 
-    global.fetch = jest.fn();
-
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         EmailCampaignsService,
@@ -60,9 +67,7 @@ describe('EmailCampaignsService', () => {
     jest.clearAllMocks();
   });
 
-  afterAll(() => {
-    global.fetch = originalFetch;
-  });
+
 
   describe('schedulePaywallRecovery', () => {
     it('should return without persisting if consentGiven is false', async () => {
@@ -266,10 +271,7 @@ describe('EmailCampaignsService', () => {
         createdAt: Date.now(),
       };
 
-      (global.fetch as jest.Mock).mockResolvedValueOnce({
-        status: 200,
-        json: async () => ({ suppressed: false }),
-      });
+      sesV2SendMock.mockRejectedValueOnce({ name: 'NotFoundException' });
       mailServiceMock.sendPaywallRecoveryEmail.mockResolvedValueOnce(undefined);
 
       const result = await service.processDueEmails();
@@ -299,10 +301,7 @@ describe('EmailCampaignsService', () => {
         createdAt: Date.now(),
       };
 
-      (global.fetch as jest.Mock).mockResolvedValueOnce({
-        status: 200,
-        json: async () => ({ suppressed: true }),
-      });
+      sesV2SendMock.mockResolvedValueOnce({ SuppressedDestination: { EmailAddress: 'suppressed@example.com' } });
 
       const result = await service.processDueEmails();
 
@@ -355,10 +354,7 @@ describe('EmailCampaignsService', () => {
         createdAt: Date.now(),
       };
 
-      (global.fetch as jest.Mock).mockResolvedValueOnce({
-        status: 200,
-        json: async () => ({ suppressed: false }),
-      });
+      sesV2SendMock.mockRejectedValueOnce({ name: 'NotFoundException' });
       mailServiceMock.sendPaywallRecoveryEmail.mockRejectedValueOnce(new Error('SMTP Error'));
 
       const result = await service.processDueEmails();
@@ -380,10 +376,7 @@ describe('EmailCampaignsService', () => {
         createdAt: Date.now(),
       };
 
-      (global.fetch as jest.Mock).mockResolvedValueOnce({
-        status: 200,
-        json: async () => ({ suppressed: false }),
-      });
+      sesV2SendMock.mockRejectedValueOnce({ name: 'NotFoundException' });
 
       // Override GetCommand to return CANCELLED status
       dynamoClientMock.send.mockImplementation(async (command) => {
