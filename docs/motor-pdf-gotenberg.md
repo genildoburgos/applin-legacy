@@ -85,7 +85,7 @@ Para entrega dos documentos ao cliente:
 *   **Expiração padrão:** **604.800 segundos (7 dias exatos)**.
 *   **Limites de segurança:** Mínimo 60s, máximo 604.800s (7 dias, limite da AWS).
 *   **Disposition:** `attachment` para downloads (força "Salvar como").
-*   **Uso:** Essas URLs são anexadas nos e-mails de entrega (Resend) e retornadas na rota `GET /billing/public-order/:orderId`. Após 7 dias, a URL expira e o arquivo fica inacessível.
+*   **Uso:** Essas URLs são anexadas nos e-mails de entrega (Amazon SES) e retornadas na rota `GET /billing/public-order/:orderId`. Após 7 dias, a URL expira e o arquivo fica inacessível.
 
 ### Fluxo Completo (Webhook → Entrega)
 ```
@@ -101,7 +101,7 @@ Para entrega dos documentos ao cliente:
        │
        ├─ 5. Gera Presigned URLs (7 dias)
        │
-       ├─ 6. Envia e-mail de entrega via Resend (com links)
+       ├─ 6. Envia e-mail de entrega via Amazon SES (com links)
        │
        ├─ 7. Marca transação como APPROVED_CREDITED
        │

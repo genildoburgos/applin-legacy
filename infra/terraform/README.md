@@ -91,7 +91,6 @@ terraform apply -var-file=terraform.tfvars \
   -target=aws_ssm_parameter.jwt_expires_in \
   -target=aws_ssm_parameter.admin_username \
   -target=aws_ssm_parameter.admin_password_hash \
-  -target=aws_ssm_parameter.resend_api_key \
   -target=aws_ssm_parameter.mail_from \
   -target=aws_ssm_parameter.aws_region \
   -target=aws_ssm_parameter.provider_bucket \
@@ -175,7 +174,6 @@ terraform apply -var-file=terraform.tfvars
 | `JWT_SECRET` | Gere um: `openssl rand -base64 32` |
 | `ADMIN_USERNAME` | Seu username de admin |
 | `ADMIN_PASSWORD_HASH` | Hash bcrypt da senha |
-| `RESEND_API_KEY` | Dashboard do Resend |
 | `GEMINI_API_KEYS` | Google AI Studio |
 | `MERCADO_PAGO_ACCESS_TOKEN` | Painel Mercado Pago |
 | `BILLING_WEBHOOK_SECRET` | Painel Mercado Pago → Webhooks |

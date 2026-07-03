@@ -681,9 +681,9 @@ Ao receber a requisição, o serviço executa um comando `UpdateCommand` para at
 O processamento automático ocorre através de uma rotina agendada via `@Cron` a cada 15 minutos:
 1. **Query**: Busca na tabela DynamoDB usando a chave `status = 'SCHEDULED'` e condição `scheduledFor <= Date.now()` (GSI `StatusScheduledIndex`).
 2. **Lock Concorrente**: Para cada item localizado, tenta atualizar o status de `SCHEDULED` para `PROCESSING`. Se a `ConditionExpression` falhar, significa que outra réplica de processamento da API já assumiu o envio (garante concorrência distribuída multi-servidor).
-3. **Checagem de Supressão (Resend)**: Realiza chamada na API de supressões do Resend. Se o e-mail estiver na lista de descadastro, altera o status para `CANCELLED` (razão: `unsubscribed`) e encerra.
+3. **Checagem de Supressão (Amazon SES)**: Realiza chamada na API de supressões do Amazon SES. Se o e-mail estiver na lista de descadastro, altera o status para `CANCELLED` (razão: `unsubscribed`) e encerra.
 4. **Filtro de Depoimento**: Se o tipo for `paid_customer_testimonial_request`, faz a query do histórico do cliente no DynamoDB e cancela o disparo se houver registros com resposta `'worse'`.
-5. **Envio e Conclusão**: Dispara o e-mail correspondente via Resend com cabeçalhos nativos de cancelamento de um clique (`List-Unsubscribe` e `List-Unsubscribe-Post`). Em caso de sucesso, o status é alterado para `SENT`. Se falhar, é marcado como `FAILED`.
+5. **Envio e Conclusão**: Dispara o e-mail correspondente via Amazon SES com cabeçalhos nativos de cancelamento de um clique (`List-Unsubscribe` e `List-Unsubscribe-Post`). Em caso de sucesso, o status é alterado para `SENT`. Se falhar, é marcado como `FAILED`.
 
 ---
 
@@ -693,5 +693,5 @@ Os logs de performance de e-mails são agregados dinamicamente no painel adminis
 * **Agendados (Scheduled)**: Número de e-mails em fila de espera para envio automático.
 * **Enviados (Sent)**: Total de e-mails despachados com sucesso.
 * **Convertidos / Cancelados por Pagamento (Cancelled By Payment)**: E-mails que foram cancelados na fila porque o usuário concluiu a compra do Pix/Cartão antes do tempo de disparo.
-* **Falhas (Failed)**: Registros onde a API do Resend rejeitou ou o servidor de e-mail falhou em despachar.
+* **Falhas (Failed)**: Registros onde a API do Amazon SES rejeitou ou o servidor de e-mail falhou em despachar.
 * **Taxa de Recuperação de Paywall**: Cálculo dinâmico da eficiência de conversão da recuperação de paywall (`Convertidos / Total do funil`).

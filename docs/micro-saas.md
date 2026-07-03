@@ -10,7 +10,7 @@ O Applin Micro-SaaS opera em um modelo **transacional puro por uso (single-check
 
 1. **Geração e Preview Gratuitos:** O usuário acessa a plataforma em `/canvas`, informa seu e-mail, envia seu currículo (via upload de PDF/DOCX ou texto) e a descrição da vaga alvo. A IA otimiza o currículo em tempo real e exibe uma prévia visual interativa (Template Harvard) junto de um score de alinhamento ATS básico.
 2. **Paywall de Desbloqueio (R$ 9,90):** As informações detalhadas da análise ATS (pontos fracos, palavras-chave ausentes e recomendações) são exibidas de forma borrada (paywall de intenção). Para baixar os arquivos e ver o relatório completo, o usuário clica em "Pagar" e realiza um pagamento único via Pix ou Cartão através do checkout integrado do **Mercado Pago**.
-3. **Entrega Automatizada:** Confirmado o pagamento, o webhook do backend gera de forma síncrona o PDF oficial e o arquivo DOCX editável, faz o upload para o AWS S3 (gerando URLs assinadas válidas por 7 dias) e envia tudo diretamente para o e-mail informado pelo cliente via **Resend**.
+3. **Entrega Automatizada:** Confirmado o pagamento, o webhook do backend gera de forma síncrona o PDF oficial e o arquivo DOCX editável, faz o upload para o AWS S3 (gerando URLs assinadas válidas por 7 dias) e envia tudo diretamente para o e-mail informado pelo cliente via **Amazon SES**.
 
 ---
 
@@ -112,7 +112,7 @@ Para contornar a necessidade de um fluxo rígido de registro e login de usuário
     2. Geração da versão DOCX estruturada.
     3. Upload de arquivos ao bucket S3 privado.
     4. Geração de URLs pré-assinadas (expiração em 7 dias).
-    5. Envio do e-mail de entrega através do Mail Service (Resend).
+    5. Envio do e-mail de entrega através do Mail Service (Amazon SES).
 
 ---
 

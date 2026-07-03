@@ -83,17 +83,6 @@ resource "aws_ssm_parameter" "admin_password_hash" {
   }
 }
 
-# --- Email / Resend ---
-
-resource "aws_ssm_parameter" "resend_api_key" {
-  name  = "${local.ssm_prefix}/RESEND_API_KEY"
-  type  = "SecureString"
-  value = "PLACEHOLDER_RESEND_API_KEY"
-
-  lifecycle {
-    ignore_changes = [value]
-  }
-}
 
 resource "aws_ssm_parameter" "mail_from" {
   name  = "${local.ssm_prefix}/MAIL_FROM"
