@@ -37,6 +37,7 @@ export interface LeadCaptureEmailInput {
   to: string;
   downloadUrl: string;
   canvasUrl: string;
+  unsubscribeUrl?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -214,6 +215,9 @@ export function buildLeadCaptureHtml(input: LeadCaptureEmailInput): string {
     <p>Olá!</p>
     <p>Aqui está o modelo de currículo limpo e estruturado:</p>
     ${buildPlainCta(input.downloadUrl, 'Baixar Template (DOCX)')}
+    <p style="margin-top: 20px; font-size: 14px; color: #4a5568;">
+      O modelo já vem preenchido com dados fictícios de um candidato-exemplo (nome, cargo, experiências). Substitua pelas suas informações — mas atenção: só trocar os dados não garante nada. O texto também precisa conter as palavras-chave da vaga específica que você está mirando, senão o filtro automático pode descartar o currículo mesmo com a formatação correta.
+    </p>
     <p style="margin-top: 24px;"><strong>Um dado sobre candidaturas:</strong></p>
     <p>Empresas como Itaú, Magazine Luiza e Ambev usam sistemas ATS para triagem automática. Esses filtros comparam o texto do seu currículo com a descrição da vaga — e eliminam cerca de 75% dos candidatos antes que um recrutador veja.</p>
     <p>O template que você baixou resolve a formatação. Mas o conteúdo precisa mudar para cada vaga. A Applin faz isso automaticamente: insere as palavras-chave certas no texto do seu currículo em menos de 2 minutos.</p>
@@ -226,17 +230,31 @@ export function buildLeadCaptureHtml(input: LeadCaptureEmailInput): string {
     preheader: 'Aqui está o modelo de currículo que você solicitou.',
     bodyContent,
     footerExplanation: 'Você recebeu este e-mail porque solicitou um template de currículo na Applin.',
+    unsubscribeUrl: input.unsubscribeUrl,
   });
 }
 
 export function buildLeadCaptureText(input: LeadCaptureEmailInput): string {
-  return [
+  const lines = [
     'Olá!\n\nAqui está o modelo de currículo limpo e estruturado:\n',
     `Baixar Template (DOCX): ${input.downloadUrl}\n`,
+    'O modelo já vem com dados fictícios de um candidato-exemplo. Substitua pelas suas informações — mas atenção: só trocar os dados não é suficiente. O texto precisa ter as palavras-chave da vaga que você está mirando.\n',
     'Um dado sobre candidaturas:',
     'Empresas como Itaú, Magazine Luiza e Ambev usam ATS para triagem automática. Cerca de 75% dos candidatos são eliminados antes que um recrutador veja.\n',
     'O template resolve a formatação. Mas o conteúdo precisa mudar para cada vaga. A Applin faz isso automaticamente em menos de 2 minutos.\n',
     `Adaptar meu currículo: ${input.canvasUrl}\n\n`,
     '— Equipe Applin\nsuporte@applin.com.br | applin.com.br',
-  ].join('\n');
+  ];
+
+  if (input.unsubscribeUrl) {
+    lines.push(
+      `\n--------------------------------------------------\n` +
+      `Você recebeu este e-mail porque solicitou um template de currículo na Applin.\n` +
+      `Para cancelar inscrição: ${input.unsubscribeUrl}\n` +
+      `Privacidade: https://applin.com.br/privacidade\n` +
+      `© ${new Date().getFullYear()} Applin`
+    );
+  }
+
+  return lines.join('\n');
 }

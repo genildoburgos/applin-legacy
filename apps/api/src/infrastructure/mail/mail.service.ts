@@ -261,12 +261,22 @@ export class MailService {
   }
 
   async sendLeadCaptureEmail(input: LeadCaptureEmailInput): Promise<void> {
+    const apiUrl = this.configService.get<string>('NEXT_PUBLIC_API_URL') ?? 'https://api.applin.com.br';
+    const unsubscribeSecret =
+      this.configService.get<string>('UNSUBSCRIBE_SECRET') ?? 'applin-unsub-secret';
+    const unsubscribeToken = generateUnsubscribeToken(input.to, unsubscribeSecret);
+    const unsubscribeUrl = `${apiUrl}/email-campaigns/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
+
     await this.sendEmail({
       to: input.to,
       type: 'lead_capture_template',
       subject: 'Aqui está o modelo que você pediu',
-      html: buildLeadCaptureHtml(input),
-      text: buildLeadCaptureText(input),
+      html: buildLeadCaptureHtml({ ...input, unsubscribeUrl }),
+      text: buildLeadCaptureText({ ...input, unsubscribeUrl }),
+      headers: {
+        'List-Unsubscribe': `<${unsubscribeUrl}>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      },
     });
   }
 
@@ -286,9 +296,6 @@ export class MailService {
       this.configService.get<string>('UNSUBSCRIBE_SECRET') ?? 'applin-unsub-secret';
     const unsubscribeToken = generateUnsubscribeToken(input.to, unsubscribeSecret);
     const unsubscribeUrl = `${apiUrl}/email-campaigns/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
-
-    const includeUnsubscribeHeader =
-      campaignType !== 'paywall_recovery_1' && campaignType !== 'paywall_recovery_2';
 
     await this.sendEmail({
       to: input.to,
@@ -314,15 +321,11 @@ export class MailService {
         unsubscribeUrl,
         personalizedData: input.personalizedData ?? null,
       }),
-      ...(includeUnsubscribeHeader
-        ? {
-            headers: {
-              // RFC 8058 One-Click Unsubscribe — aponta para endpoint HTTP real
-              'List-Unsubscribe': `<${unsubscribeUrl}>`,
-              'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-            },
-          }
-        : {}),
+      headers: {
+        // RFC 8058 One-Click Unsubscribe — aponta para endpoint HTTP real
+        'List-Unsubscribe': `<${unsubscribeUrl}>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      },
       idempotencyKey: input.id,
     });
   }

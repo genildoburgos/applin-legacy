@@ -246,7 +246,6 @@ export function buildPaywallRecoveryHtml(
       <p>${salutation}</p>
       <p>Vi que o resultado ficou bom. Fico feliz que funcionou.</p>
       <p>Tenho um pedido: <strong>toparia escrever 2–3 frases sobre como foi?</strong> Pode ser anônimo se preferir.</p>
-      <p>Em troca, se precisar gerar outra versão para uma vaga diferente no futuro, me avisa que libero um desconto.</p>
       ${buildPlainCta(`${baseFrontUrl}/feedback?id=${campaignId}&type=testimonial`, 'Deixar meu feedback →')}
       ${buildPersonalSignature()}
     `;
@@ -259,7 +258,7 @@ export function buildPaywallRecoveryHtml(
     bodyContent = `
       <p>${salutation}</p>
       <p>O currículo que você gerou foi calibrado especificamente para aquela vaga — palavras-chave, ordem das experiências, posicionamento.</p>
-      <p>Um detalhe importante: um currículo com score 85% para "Analista de Marketing" pode ter 45% para "Growth Hacker" na mesma empresa. O ATS olha termos específicos de cada posição.</p>
+      <p>Um detalhe importante: um currículo com score 85% para "Analista de Marketing" pode ter 45% para "Growth Hacker" na mesma empresa. O ATS analisa termos específicos de cada posição.</p>
       <p>Se encontrou outra oportunidade, leva menos de 2 minutos para gerar uma nova versão:</p>
       ${buildPlainCta(`${baseFrontUrl}/canvas`, 'Otimizar para nova vaga →')}
       ${buildPersonalSignature()}
@@ -387,14 +386,13 @@ export function buildPaywallRecoveryText(
       `${salutation}\n\n` +
       `Vi que o resultado ficou bom. Fico feliz.\n\n` +
       `Toparia escrever 2-3 frases sobre como foi? Pode ser anônimo.\n\n` +
-      `Em troca, se precisar gerar outra versão para uma vaga diferente, me avisa que libero um desconto.\n\n` +
       `Deixar feedback: ${baseFrontUrl}/feedback?id=${campaignId}&type=testimonial` +
       signature;
   } else if (type === 'paid_customer_repurchase_soft') {
     body =
       `${salutation}\n\n` +
       `O currículo que você gerou foi calibrado para aquela vaga específica.\n\n` +
-      `Um detalhe: um currículo com score 85% para "Analista de Marketing" pode ter 45% para "Growth Hacker" na mesma empresa. O ATS olha termos específicos de cada posição.\n\n` +
+      `Um detalhe: um currículo com score 85% para "Analista de Marketing" pode ter 45% para "Growth Hacker" na mesma empresa. O ATS analisa termos específicos de cada posição.\n\n` +
       `Se encontrou outra oportunidade: ${baseFrontUrl}/canvas` +
       signature;
   } else if (type === 'paid_customer_reactivation') {
