@@ -3368,7 +3368,7 @@ export default function AdminDashboardPage() {
                         <Mail className="h-5 w-5 text-neutral-500" />
                         <CardTitle className="text-lg">Teste de E-mail</CardTitle>
                       </div>
-                      <CardDescription>Testar o disparo de e-mails via Resend.</CardDescription>
+                      <CardDescription>Testar o disparo de e-mails via Amazon SES.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4 text-sm text-neutral-600">
                       <div className="flex flex-col gap-3">

@@ -30,10 +30,15 @@ export default function PrivacidadePage() {
 
           <section>
             <h2 className="mb-2 text-lg font-semibold text-foreground">2. Uso das informações e Comunicação</h2>
-            <p>
+            <p className="mb-3">
               Usamos esses dados para autenticação, geração de currículos, melhoria da experiência e
-              suporte técnico. Ao utilizar o Applin, você concorda que o seu e-mail fornecido seja utilizado para o envio de comunicações essenciais relativas ao serviço, tais como links para retomada da otimização do seu currículo, entrega de arquivos e atualizações do seu pedido.
+              suporte técnico. Ao utilizar o Applin, você concorda com o envio de e-mails nas seguintes categorias:
             </p>
+            <ul className="list-disc pl-5 mt-2 space-y-1">
+              <li><strong>Transacionais:</strong> Entrega dos arquivos gerados (PDF/DOCX) e atualizações sobre o seu pedido.</li>
+              <li><strong>Marketing e Recuperação:</strong> E-mails informativos sobre a análise do currículo, com descadastro (opt-out) garantido a qualquer momento.</li>
+              <li><strong>Pós-compra e Qualidade:</strong> Pesquisa de satisfação (NPS), feedbacks e reengajamento para novas vagas.</li>
+            </ul>
           </section>
 
           <section>

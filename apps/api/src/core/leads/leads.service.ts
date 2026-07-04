@@ -53,7 +53,7 @@ export class LeadsService {
       const downloadUrl = await this.s3Service.getPresignedDownloadUrl(templateKey, 604800, 'attachment');
       const canvasUrl = `${this.frontendUrl}/canvas?utm_source=lead-magnet&utm_medium=email-entrega&utm_campaign=template-gratis`;
 
-      // 3. Enviar E-mail Transacional
+      // 3. Enviar E-mail de Marketing: Captura de Lead (Modelo Grátis)
       await this.mailService.sendLeadCaptureEmail({
         to: email,
         downloadUrl,

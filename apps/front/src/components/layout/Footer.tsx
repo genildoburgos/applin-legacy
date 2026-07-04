@@ -160,6 +160,11 @@ export default function Footer({ hideCTA = false }: FooterProps) {
                 </Link>
               </li>
               <li>
+                <Link href="/lp/template-gratis" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm text-foreground/80 hover:text-primary">
+                  Template Grátis
+                </Link>
+              </li>
+              <li>
                 <Link href="/modelos" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
                   Modelos
                 </Link>

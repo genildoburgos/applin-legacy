@@ -47,7 +47,7 @@ O Applin Micro-SaaS opera em um modelo **transacional puro por uso (single-check
 
 1. **Geração e Preview Gratuitos:** O usuário acessa a plataforma em `/canvas`, informa seu e-mail, envia seu currículo (via upload de PDF/DOCX ou texto) e a descrição da vaga alvo. A IA otimiza o currículo em tempo real e exibe uma prévia visual interativa (Template Harvard) junto de um score de alinhamento ATS básico.
 2. **Paywall de Desbloqueio (R$ 9,90):** As informações detalhadas da análise ATS (pontos fracos, palavras-chave ausentes e recomendações) são exibidas de forma borrada (paywall de intenção). Para baixar os arquivos e ver o relatório completo, o usuário clica em "Pagar" e realiza um pagamento único via Pix ou Cartão através do checkout integrado do **Mercado Pago**.
-3. **Entrega Automatizada:** Confirmado o pagamento, o webhook do backend gera de forma síncrona o PDF oficial e o arquivo DOCX editável, faz o upload para o AWS S3 (gerando URLs assinadas válidas por 7 dias) e envia tudo diretamente para o e-mail informado pelo cliente via **Resend**.
+3. **Entrega Automatizada:** Confirmado o pagamento, o webhook do backend gera de forma síncrona o PDF oficial e o arquivo DOCX editável, faz o upload para o AWS S3 (gerando URLs assinadas válidas por 7 dias) e envia tudo diretamente para o e-mail informado pelo cliente via **Amazon SES**.
 
 ---
 
@@ -149,7 +149,7 @@ Para contornar a necessidade de um fluxo rígido de registro e login de usuário
     2. Geração da versão DOCX estruturada.
     3. Upload de arquivos ao bucket S3 privado.
     4. Geração de URLs pré-assinadas (expiração em 7 dias).
-    5. Envio do e-mail de entrega através do Mail Service (Resend).
+    5. Envio do e-mail de entrega através do Mail Service (Amazon SES).
 
 ---
 
@@ -895,7 +895,7 @@ Para entrega dos documentos ao cliente:
 *   **Expiração padrão:** **604.800 segundos (7 dias exatos)**.
 *   **Limites de segurança:** Mínimo 60s, máximo 604.800s (7 dias, limite da AWS).
 *   **Disposition:** `attachment` para downloads (força "Salvar como").
-*   **Uso:** Essas URLs são anexadas nos e-mails de entrega (Resend) e retornadas na rota `GET /billing/public-order/:orderId`. Após 7 dias, a URL expira e o arquivo fica inacessível.
+*   **Uso:** Essas URLs são anexadas nos e-mails de entrega (Amazon SES) e retornadas na rota `GET /billing/public-order/:orderId`. Após 7 dias, a URL expira e o arquivo fica inacessível.
 
 #### Fluxo Completo (Webhook → Entrega)
 ```
@@ -911,7 +911,7 @@ Para entrega dos documentos ao cliente:
        │
        ├─ 5. Gera Presigned URLs (7 dias)
        │
-       ├─ 6. Envia e-mail de entrega via Resend (com links)
+       ├─ 6. Envia e-mail de entrega via Amazon SES (com links)
        │
        ├─ 7. Marca transação como APPROVED_CREDITED
        │
@@ -1765,7 +1765,7 @@ Consome `GET /admin/monitoring/ai` e permite executar diagnósticos via `POST /a
 Para garantir que o gestor não precise ficar com a página `/admin` aberta o tempo todo, a API backend dispara notificações assíncronas para o Telegram em cenários críticos:
 
 1.  **Conversão Aprovada:** Sempre que a rota `POST /billing/webhook` confirma o status `APPROVED_CREDITED`, o bot do Telegram envia uma mensagem formatada com valor e origem UTM.
-2.  **Falha de Entrega (Logs Críticos):** Se a geração do PDF/DOCX falhar (erro no Gotenberg) ou se o Resend rejeitar o e-mail (Bounced/Spam), o bot de alertas emite uma notificação para atuação imediata, minimizando chargebacks ou reclamações.
+2.  **Falha de Entrega (Logs Críticos):** Se a geração do PDF/DOCX falhar (erro no Gotenberg) ou se o Amazon SES rejeitar o e-mail (Bounced/Spam), o bot de alertas emite uma notificação para atuação imediata, minimizando chargebacks ou reclamações.
 
 #### Dois Bots Independentes
 O sistema opera com **dois bots** separados no Telegram:
@@ -1904,8 +1904,8 @@ Todas as cópias abaixo estão centralizadas no arquivo fonte `apps/front/src/co
 *   **Estratégia:** Product-Led Growth (PLG) para capturar topo de funil com alto volume e custo por lead reduzido.
 *   **Mecânica:** O usuário cadastra apenas o e-mail em troca do envio automático do template "Modelo de Currículo ATS" (DOCX).
 *   **Conversão Imediata (Upsell):** Após o cadastro, o usuário é redirecionado para a página de obrigado (`/lp/template-gratis-obrigado`) que já realiza o pitch para a ferramenta completa de IA.
-*   **E-mail Transacional:** O e-mail disparado pelo Resend via `LeadsService` não possui anexos pesados; ele injeta uma *Presigned URL* segura válida por 7 dias, baixando o modelo estático do S3. No mesmo e-mail, há um botão de conversão (CTA) com UTMs embarcadas apontando para o `/canvas`.
-*   **Segurança:** A rota de captura (`POST /leads/capture`) possui `Throttler` (3 requisições por hora por IP) e proteção de Idempotência (bloqueia tentativas repetidas do mesmo e-mail dentro de 24h retornando status 429), impedindo esgotamento de cotas do Resend e *mail-bombing*.
+*   **E-mail de Marketing (Captura de Lead):** O e-mail disparado pelo Amazon SES via `LeadsService` não possui anexos pesados; ele injeta uma *Presigned URL* segura válida por 7 dias, baixando o modelo estático do S3. No mesmo e-mail, há um botão de conversão (CTA) com UTMs embarcadas apontando para o `/canvas`.
+*   **Segurança:** A rota de captura (`POST /leads/capture`) possui `Throttler` (3 requisições por hora por IP) e proteção de Idempotência (bloqueia tentativas repetidas do mesmo e-mail dentro de 24h retornando status 429), impedindo esgotamento de cotas do Amazon SES e *mail-bombing*.
 
 #### 🔍 Tráfego: Google (`/lp/google`)
 *   **Seções Ativas:** `socialProof`, `comoFunciona`, `analysisPreview`, `value`, `testimonials`, `pricing`, `faq`.
@@ -2972,9 +2972,9 @@ Ao receber a requisição, o serviço executa um comando `UpdateCommand` para at
 O processamento automático ocorre através de uma rotina agendada via `@Cron` a cada 15 minutos:
 1. **Query**: Busca na tabela DynamoDB usando a chave `status = 'SCHEDULED'` e condição `scheduledFor <= Date.now()` (GSI `StatusScheduledIndex`).
 2. **Lock Concorrente**: Para cada item localizado, tenta atualizar o status de `SCHEDULED` para `PROCESSING`. Se a `ConditionExpression` falhar, significa que outra réplica de processamento da API já assumiu o envio (garante concorrência distribuída multi-servidor).
-3. **Checagem de Supressão (Resend)**: Realiza chamada na API de supressões do Resend. Se o e-mail estiver na lista de descadastro, altera o status para `CANCELLED` (razão: `unsubscribed`) e encerra.
+3. **Checagem de Supressão (Amazon SES)**: Realiza chamada na API de supressões do Amazon SES. Se o e-mail estiver na lista de descadastro, altera o status para `CANCELLED` (razão: `unsubscribed`) e encerra.
 4. **Filtro de Depoimento**: Se o tipo for `paid_customer_testimonial_request`, faz a query do histórico do cliente no DynamoDB e cancela o disparo se houver registros com resposta `'worse'`.
-5. **Envio e Conclusão**: Dispara o e-mail correspondente via Resend com cabeçalhos nativos de cancelamento de um clique (`List-Unsubscribe` e `List-Unsubscribe-Post`). Em caso de sucesso, o status é alterado para `SENT`. Se falhar, é marcado como `FAILED`.
+5. **Envio e Conclusão**: Dispara o e-mail correspondente via Amazon SES com cabeçalhos nativos de cancelamento de um clique (`List-Unsubscribe` e `List-Unsubscribe-Post`). Em caso de sucesso, o status é alterado para `SENT`. Se falhar, é marcado como `FAILED`.
 
 ---
 
@@ -2984,7 +2984,7 @@ Os logs de performance de e-mails são agregados dinamicamente no painel adminis
 * **Agendados (Scheduled)**: Número de e-mails em fila de espera para envio automático.
 * **Enviados (Sent)**: Total de e-mails despachados com sucesso.
 * **Convertidos / Cancelados por Pagamento (Cancelled By Payment)**: E-mails que foram cancelados na fila porque o usuário concluiu a compra do Pix/Cartão antes do tempo de disparo.
-* **Falhas (Failed)**: Registros onde a API do Resend rejeitou ou o servidor de e-mail falhou em despachar.
+* **Falhas (Failed)**: Registros onde a API do Amazon SES rejeitou ou o servidor de e-mail falhou em despachar.
 * **Taxa de Recuperação de Paywall**: Cálculo dinâmico da eficiência de conversão da recuperação de paywall (`Convertidos / Total do funil`).
 
 ---

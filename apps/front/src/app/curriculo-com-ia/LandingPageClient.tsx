@@ -1,8 +1,10 @@
 'use client';
 
 import { Suspense, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import RootHeader from '@/components/layout/RootHeader';
+import AnnouncementBanner from '@/components/shared/AnnouncementBanner';
 import Footer from '@/components/layout/Footer';
 import HeroSection from '@/components/landing/HeroSection';
 import SocialProofBar from '@/components/landing/SocialProofBar';
@@ -79,6 +81,10 @@ function LandingPageInner() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      
+      {/* Banner promocional para o Lead Magnet */}
+      <AnnouncementBanner autoDismissSeconds={20} />
+
       <RootHeader />
 
       <main>
