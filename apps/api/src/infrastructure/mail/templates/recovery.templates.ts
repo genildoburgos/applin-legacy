@@ -149,11 +149,13 @@ export function buildPaywallRecoveryHtml(
   // Dados personalizados: NÃO (foco em educação genérica)
   // -------------------------------------------------------------------------
   } else if (type === 'paywall_recovery_2') {
+    const pd = input.personalizedData;
+    const vagaTitulo = pd?.jobTitle ? escapeHtml(pd.jobTitle) : 'seu interesse';
     bodyContent = `
       <p>${salutation}</p>
-      <p>Quando você se candidata em uma empresa média ou grande, seu currículo passa por um filtro chamado ATS antes de qualquer humano ver. O ATS compara o texto do seu currículo com a descrição da vaga — palavra por palavra.</p>
-      <p>Se as palavras-chave não batem, o currículo é descartado automaticamente. Não importa se você tem a experiência certa. Cerca de 75% dos candidatos são eliminados nessa etapa.</p>
-      <p>A versão que geramos já inclui os termos que o sistema espera encontrar. Se quiser ver exatamente o que mudou:</p>
+      <p>Quando você se candidata em uma empresa média ou grande, seu currículo passa por um filtro chamado ATS antes de qualquer humano ver. Pra vaga de <strong>${vagaTitulo}</strong>, esse filtro compara o texto do seu currículo com a descrição — palavra por palavra.</p>
+      <p>Se as palavras-chave não batem, o currículo é descartado automaticamente, não importa se você tem a experiência certa.</p>
+      <p>A versão que geramos pra essa vaga já inclui os termos que o sistema espera encontrar. Se quiser ver exatamente o que mudou:</p>
       ${buildPlainCta(input.checkoutUrl, 'Ver o que a IA ajustou →')}
       ${buildPersonalSignature()}
     `;
@@ -225,15 +227,15 @@ export function buildPaywallRecoveryHtml(
   // Paid Customer — Feedback (D+7)
   // -------------------------------------------------------------------------
   } else if (type === 'paid_customer_feedback') {
+    const pd = input.personalizedData;
+    const vagaTitulo = pd?.jobTitle ? escapeHtml(pd.jobTitle) : 'seu interesse';
     bodyContent = `
       <p>${salutation}</p>
-      <p>Quero entender se o currículo gerado ficou bom mesmo. Comparando com o original, como você classificaria?</p>
-      <p>
-        <a href="${baseFrontUrl}/feedback?id=${campaignId}&amp;answer=much_better" style="color: #1a0dab; text-decoration: underline;">Muito melhor</a> · 
-        <a href="${baseFrontUrl}/feedback?id=${campaignId}&amp;answer=somewhat_better" style="color: #1a0dab; text-decoration: underline;">Um pouco melhor</a> · 
-        <a href="${baseFrontUrl}/feedback?id=${campaignId}&amp;answer=equal" style="color: #1a0dab; text-decoration: underline;">Igual</a> · 
-        <a href="${baseFrontUrl}/feedback?id=${campaignId}&amp;answer=worse" style="color: #1a0dab; text-decoration: underline;">Pior</a>
-      </p>
+      <p>Quero entender se o currículo que geramos pra vaga de <strong>${vagaTitulo}</strong> ficou bom mesmo. Comparando com o original, como você classificaria?</p>
+      <p><a href="${baseFrontUrl}/feedback?id=${campaignId}&amp;answer=much_better" style="color: #1a0dab; text-decoration: underline;">Muito melhor</a></p>
+      <p><a href="${baseFrontUrl}/feedback?id=${campaignId}&amp;answer=somewhat_better" style="color: #1a0dab; text-decoration: underline;">Um pouco melhor</a></p>
+      <p><a href="${baseFrontUrl}/feedback?id=${campaignId}&amp;answer=equal" style="color: #1a0dab; text-decoration: underline;">Igual</a></p>
+      <p><a href="${baseFrontUrl}/feedback?id=${campaignId}&amp;answer=worse" style="color: #1a0dab; text-decoration: underline;">Pior</a></p>
       <p style="font-size: 13px; color: #718096;">1 clique, leva 2 segundos. Uso pra melhorar o sistema.</p>
       ${buildPersonalSignature()}
     `;
@@ -258,7 +260,7 @@ export function buildPaywallRecoveryHtml(
     bodyContent = `
       <p>${salutation}</p>
       <p>O currículo que você gerou foi calibrado especificamente para aquela vaga — palavras-chave, ordem das experiências, posicionamento.</p>
-      <p>Um detalhe importante: um currículo com score 85% para "Analista de Marketing" pode ter 45% para "Growth Hacker" na mesma empresa. O ATS analisa termos específicos de cada posição.</p>
+      <p>Um detalhe importante: um currículo com score 85% pra vaga de "Atendente" pode cair pra 45% numa vaga de "Analista Financeiro" — mesmo currículo, mesma empresa, mas cada vaga busca palavras completamente diferentes no ATS.</p>
       <p>Se encontrou outra oportunidade, leva menos de 2 minutos para gerar uma nova versão:</p>
       ${buildPlainCta(`${baseFrontUrl}/canvas`, 'Otimizar para nova vaga →')}
       ${buildPersonalSignature()}
@@ -318,7 +320,7 @@ export function buildPaywallRecoveryText(
     `Privacidade: https://applin.com.br/privacidade\n` +
     `© ${new Date().getFullYear()} Applin`;
 
-  const signature = `\n\n— Genildo\nApplin | suporte@applin.com.br`;
+  const signature = `\n\nGenildo\nApplin | suporte@applin.com.br`;
 
   let body = '';
 
@@ -332,11 +334,12 @@ export function buildPaywallRecoveryText(
       `Se tiver dúvidas sobre o que foi alterado, responde aqui que explico.` +
       signature;
   } else if (type === 'paywall_recovery_2') {
+    const vagaTitulo = pd?.jobTitle ? pd.jobTitle : 'seu interesse';
     body =
       `${salutation}\n\n` +
-      `Quando você se candidata em uma empresa média ou grande, seu currículo passa por um filtro chamado ATS antes de qualquer humano ver. O ATS compara o texto do seu currículo com a descrição da vaga — palavra por palavra.\n\n` +
-      `Se as palavras-chave não batem, o currículo é descartado automaticamente. Cerca de 75% dos candidatos são eliminados nessa etapa.\n\n` +
-      `A versão que geramos já inclui os termos que o sistema espera encontrar.\n\n` +
+      `Quando você se candidata em uma empresa média ou grande, seu currículo passa por um filtro chamado ATS antes de qualquer humano ver. Pra vaga de ${vagaTitulo}, esse filtro compara o texto do seu currículo com a descrição — palavra por palavra.\n\n` +
+      `Se as palavras-chave não batem, o currículo é descartado automaticamente, não importa se você tem a experiência certa.\n\n` +
+      `A versão que geramos pra essa vaga já inclui os termos que o sistema espera encontrar.\n\n` +
       `Ver o que mudou: ${input.checkoutUrl}` +
       signature;
   } else if (type === 'paywall_recovery_3') {
@@ -372,14 +375,15 @@ export function buildPaywallRecoveryText(
       `Só curiosidade — não vou te vender nada aqui.` +
       signature;
   } else if (type === 'paid_customer_feedback') {
+    const vagaTitulo = pd?.jobTitle ? pd.jobTitle : 'seu interesse';
     body =
       `${salutation}\n\n` +
-      `Quero entender se o currículo gerado ficou bom. Comparando com o original:\n\n` +
+      `Quero entender se o currículo que geramos pra vaga de ${vagaTitulo} ficou bom mesmo. Comparando com o original, como você classificaria?\n\n` +
       `Muito melhor: ${baseFrontUrl}/feedback?id=${campaignId}&answer=much_better\n` +
       `Um pouco melhor: ${baseFrontUrl}/feedback?id=${campaignId}&answer=somewhat_better\n` +
       `Igual: ${baseFrontUrl}/feedback?id=${campaignId}&answer=equal\n` +
       `Pior: ${baseFrontUrl}/feedback?id=${campaignId}&answer=worse\n\n` +
-      `1 clique, 2 segundos. Uso pra melhorar o sistema.` +
+      `1 clique, leva 2 segundos. Uso pra melhorar o sistema.` +
       signature;
   } else if (type === 'paid_customer_testimonial_request') {
     body =

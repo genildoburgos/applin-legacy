@@ -53,9 +53,10 @@ describe('recovery templates', () => {
       },
     });
 
-    expect(html).toContain('75% dos candidatos são eliminados');
+    expect(html).toContain('filtro chamado ATS');
+    expect(html).toContain('Dev');
     expect(html).toContain('Ver o que a IA ajustou');
-    // Recovery 2 should NOT show personalized data (reserved for 1, 3, 5)
+    // Recovery 2 should NOT show the ATS Score block (reserved for 1, 3, 5)
     expect(html).not.toContain('Score ATS:');
   });
 

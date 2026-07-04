@@ -218,8 +218,7 @@ export function buildLeadCaptureHtml(input: LeadCaptureEmailInput): string {
     <p style="margin-top: 20px; font-size: 14px; color: #4a5568;">
       O modelo já vem preenchido com dados fictícios de um candidato-exemplo (nome, cargo, experiências). Substitua pelas suas informações — mas atenção: só trocar os dados não garante nada. O texto também precisa conter as palavras-chave da vaga específica que você está mirando, senão o filtro automático pode descartar o currículo mesmo com a formatação correta.
     </p>
-    <p style="margin-top: 24px;"><strong>Um dado sobre candidaturas:</strong></p>
-    <p>Empresas como Itaú, Magazine Luiza e Ambev usam sistemas ATS para triagem automática. Esses filtros comparam o texto do seu currículo com a descrição da vaga — e eliminam cerca de 75% dos candidatos antes que um recrutador veja.</p>
+    <p style="margin-top: 24px;">Um detalhe que vale saber: empresas como Itaú, Magazine Luiza e Ambev usam sistemas ATS pra triagem automática, que comparam o texto do currículo com a descrição da vaga antes de qualquer recrutador ver.</p>
     <p>O template que você baixou resolve a formatação. Mas o conteúdo precisa mudar para cada vaga. A Applin faz isso automaticamente: insere as palavras-chave certas no texto do seu currículo em menos de 2 minutos.</p>
     ${buildPlainCta(input.canvasUrl, 'Adaptar meu currículo para uma vaga →')}
     ${buildPersonalSignature()}
@@ -239,8 +238,7 @@ export function buildLeadCaptureText(input: LeadCaptureEmailInput): string {
     'Olá!\n\nAqui está o modelo de currículo limpo e estruturado:\n',
     `Baixar Template (DOCX): ${input.downloadUrl}\n`,
     'O modelo já vem com dados fictícios de um candidato-exemplo. Substitua pelas suas informações — mas atenção: só trocar os dados não é suficiente. O texto precisa ter as palavras-chave da vaga que você está mirando.\n',
-    'Um dado sobre candidaturas:',
-    'Empresas como Itaú, Magazine Luiza e Ambev usam ATS para triagem automática. Cerca de 75% dos candidatos são eliminados antes que um recrutador veja.\n',
+    'Um detalhe que vale saber: empresas como Itaú, Magazine Luiza e Ambev usam sistemas ATS pra triagem automática, que comparam o texto do currículo com a descrição da vaga antes de qualquer recrutador ver.\n',
     'O template resolve a formatação. Mas o conteúdo precisa mudar para cada vaga. A Applin faz isso automaticamente em menos de 2 minutos.\n',
     `Adaptar meu currículo: ${input.canvasUrl}\n\n`,
     '— Equipe Applin\nsuporte@applin.com.br | applin.com.br',

@@ -133,7 +133,7 @@ export class MailService {
     const hasLogo = input.html && input.html.includes('cid:logo-full');
 
     if (hasLogo) {
-      headersList.push(`Content-Type: multipart/mixed; boundary="${mixedBoundary}"`);
+      headersList.push(`Content-Type: multipart/related; boundary="${mixedBoundary}"`);
       headersList.push('');
 
       const bodyParts: string[] = [];
