@@ -124,10 +124,10 @@ export class AdminEmailCampaignsController {
   @Post('test-all-emails')
   @Throttle({ default: { limit: 3, ttl: 60000 } })
   @ApiOperation({
-    summary: 'Enviar todos os tipos de e-mail transacional para um e-mail de teste (delivery, pedido, lead capture)',
+    summary: 'Enviar todos os tipos de e-mail (transacionais e de marketing/lead) para um e-mail de teste (delivery, pedido, lead capture)',
   })
   @ApiResponse({ status: 200, description: 'Resultado de cada envio.' })
-  async testAllTransactionalEmails(
+  async testAllEmails(
     @Body() body: TestAllEmailsBody,
   ): Promise<{ results: TestRecoveryResult[] }> {
     const { email, resumeId } = body;
@@ -182,16 +182,16 @@ export class AdminEmailCampaignsController {
 
     await new Promise((resolve) => setTimeout(resolve, 1500));
 
-    // 3. E-mail de Lead Capture (Template Gratuito)
+    // 3. E-mail de Marketing: Captura de Lead (Modelo Grátis)
     try {
       await this.mailService.sendLeadCaptureEmail({
         to: email,
         downloadUrl: 'https://example.com/template-ats-friendly.docx',
         canvasUrl: 'https://applin.com.br/canvas',
       });
-      results.push({ type: 'lead_capture_template', success: true });
+      results.push({ type: 'marketing_lead_capture', success: true });
     } catch (err) {
-      results.push({ type: 'lead_capture_template', success: false, error: err instanceof Error ? err.message : 'unknown' });
+      results.push({ type: 'marketing_lead_capture', success: false, error: err instanceof Error ? err.message : 'unknown' });
     }
 
     return { results };

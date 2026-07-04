@@ -26,6 +26,30 @@ export interface SendMailInput {
   from?: string;
 }
 
+export type EmailCategory = 'TRANSACTIONAL' | 'MARKETING_LEAD' | 'MARKETING_RECOVERY';
+
+export function getEmailCategory(type: string): EmailCategory {
+  if (type === 'marketing_lead_capture') {
+    return 'MARKETING_LEAD';
+  }
+  const recoveryTypes = [
+    'paywall_recovery_1',
+    'paywall_recovery_2',
+    'paywall_recovery_3',
+    'paywall_recovery_4',
+    'paywall_recovery_5',
+    'paid_customer_usage_check',
+    'paid_customer_feedback',
+    'paid_customer_testimonial_request',
+    'paid_customer_repurchase_soft',
+    'paid_customer_reactivation',
+  ];
+  if (recoveryTypes.includes(type)) {
+    return 'MARKETING_RECOVERY';
+  }
+  return 'TRANSACTIONAL';
+}
+
 import {
   buildMicroSaasDeliveryHtml,
   buildMicroSaasDeliveryText,
@@ -78,15 +102,8 @@ export class MailService {
   private resolveFrom(input: SendMailInput): string {
     if (input.from) return input.from;
 
-    const marketingTypes = [
-      'paywall_recovery_1', 'paywall_recovery_2', 'paywall_recovery_3',
-      'paywall_recovery_4', 'paywall_recovery_5',
-      'paid_customer_usage_check', 'paid_customer_feedback',
-      'paid_customer_testimonial_request', 'paid_customer_repurchase_soft',
-      'paid_customer_reactivation', 'lead_capture_template',
-    ];
-
-    if (input.type && marketingTypes.includes(input.type)) {
+    const category = getEmailCategory(input.type || 'unknown');
+    if (category === 'MARKETING_LEAD' || category === 'MARKETING_RECOVERY') {
       const marketingFrom = this.configService.get<string>('MAIL_FROM_MARKETING')?.trim();
       return marketingFrom || this.from;
     }
@@ -180,6 +197,25 @@ export class MailService {
 
   async sendEmail(input: SendMailInput): Promise<void> {
     const emailType = input.type || 'unknown';
+    const category = getEmailCategory(emailType);
+
+    // Se for marketing (lead ou recovery) e não tiver List-Unsubscribe, gera e injeta os headers automaticamente
+    if ((category === 'MARKETING_LEAD' || category === 'MARKETING_RECOVERY') && (!input.headers || !input.headers['List-Unsubscribe'])) {
+      const recipient = Array.isArray(input.to) ? input.to[0] : input.to;
+      if (recipient) {
+        const apiUrl = this.configService.get<string>('NEXT_PUBLIC_API_URL') ?? 'https://api.applin.com.br';
+        const unsubscribeSecret = this.configService.get<string>('UNSUBSCRIBE_SECRET') ?? 'applin-unsub-secret';
+        const unsubscribeToken = generateUnsubscribeToken(recipient, unsubscribeSecret);
+        const unsubscribeUrl = `${apiUrl}/email-campaigns/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
+        
+        input.headers = {
+          ...input.headers,
+          'List-Unsubscribe': `<${unsubscribeUrl}>`,
+          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+        };
+      }
+    }
+
     try {
       const hasHeaders = input.headers && Object.keys(input.headers).length > 0;
       const hasLogo = input.html && input.html.includes('cid:logo-full');
@@ -269,7 +305,7 @@ export class MailService {
 
     await this.sendEmail({
       to: input.to,
-      type: 'lead_capture_template',
+      type: 'marketing_lead_capture',
       subject: 'Aqui está o modelo que você pediu',
       html: buildLeadCaptureHtml({ ...input, unsubscribeUrl }),
       text: buildLeadCaptureText({ ...input, unsubscribeUrl }),

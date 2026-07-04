@@ -202,10 +202,10 @@ describe('MailService', () => {
     expect(monitoringServiceMock.trackEmailSent).not.toHaveBeenCalled();
   });
 
-  it('omits List-Unsubscribe headers for paywall_recovery_1 and paywall_recovery_2, but includes for others', async () => {
+  it('includes List-Unsubscribe headers for all paywall recovery emails, including paywall_recovery_1', async () => {
     sendMock.mockResolvedValue({ MessageId: 'msg-1' });
 
-    // Cenário 1: paywall_recovery_1 (deve omitir headers de unsubscribe)
+    // Cenário 1: paywall_recovery_1 (deve incluir headers de unsubscribe)
     await service.sendPaywallRecoveryEmail({
       id: 'id-1',
       to: 'user@example.com',
@@ -216,10 +216,11 @@ describe('MailService', () => {
       type: 'paywall_recovery_1',
     });
 
-    // Sem headers customizados ou logo, chama SendEmailCommand
+    // Com headers customizados de unsubscribe, chama SendRawEmailCommand
     expect(sendMock).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        type: 'SendEmailCommand',
+        type: 'SendRawEmailCommand',
+        RawMessage: expect.any(Object),
       }),
     );
 
@@ -241,5 +242,30 @@ describe('MailService', () => {
         RawMessage: expect.any(Object),
       }),
     );
+  });
+
+  it('correctly classifies email types into categories and resolves correct marketing sender with headers', async () => {
+    configValues.MAIL_FROM_MARKETING = 'marketing-sender@applin.com.br';
+    configValues.MAIL_FROM = 'transactional-sender@applin.com.br';
+
+    sendMock.mockResolvedValue({ MessageId: 'msg-marketing' });
+
+    await service.sendLeadCaptureEmail({
+      to: 'lead@example.com',
+      downloadUrl: 'https://example.com/template.docx',
+      canvasUrl: 'https://applin.com.br/canvas',
+    });
+
+    expect(sendMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        type: 'SendRawEmailCommand',
+        RawMessage: expect.any(Object),
+      }),
+    );
+    
+    const sentBuffer = sendMock.mock.calls[sendMock.mock.calls.length - 1][0].RawMessage.Data;
+    const sentString = Buffer.from(sentBuffer).toString('utf-8');
+    expect(sentString).toContain('From: marketing-sender@applin.com.br');
+    expect(sentString).toContain('List-Unsubscribe:');
   });
 });
