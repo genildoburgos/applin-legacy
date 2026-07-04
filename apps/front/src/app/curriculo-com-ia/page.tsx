@@ -19,13 +19,13 @@ export const metadata: Metadata = {
     "applin",
   ],
   alternates: {
-    canonical: "/curriculo-com-ia",
+    canonical: "/",
   },
   openGraph: {
     title: "Currículo com IA para Cada Vaga | Applin",
     description:
       "Cole a vaga, envie seu currículo e receba uma versão otimizada com score ATS completo. Grátis para testar.",
-    url: "/curriculo-com-ia",
+    url: "/",
     type: "website",
     siteName: "Applin",
     locale: "pt_BR",
@@ -43,5 +43,11 @@ export const metadata: Metadata = {
 };
 
 export default function CurriculoComIaPage() {
-  return <LandingPageClient />;
+  return (
+    <LandingPageClient
+      title="Pare de ser rejeitado pelos robôs do RH. Adapte seu currículo com IA."
+      subtitle="Cole a descrição da vaga, envie seu currículo atual e receba em segundos uma versão otimizada com as palavras-chave certas para passar na triagem (ATS)."
+      ctaHelper="Primeiro teste 100% grátis. Sem cadastro ou cartão."
+    />
+  );
 }

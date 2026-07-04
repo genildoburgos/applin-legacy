@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { trackEvent } from '@/lib/analytics';
-import { toast } from '@/store/toastStore';
 
 interface UseLeadCaptureProps {
   variant: string;
@@ -55,9 +54,17 @@ export function useLeadCapture({ variant }: UseLeadCaptureProps) {
       await api.post('/leads/capture', { email, phone });
       trackEvent('lead_capture_success', { origin_page: `lp_${variant}` });
       router.push(`/lp/template-gratis-obrigado?status=success`);
-    } catch (err: any) {
-      const statusCode = err?.response?.status;
-      const message = err?.response?.data?.message || '';
+    } catch (err) {
+      const errorResponse = err as {
+        response?: {
+          status?: number;
+          data?: {
+            message?: string;
+          };
+        };
+      };
+      const statusCode = errorResponse.response?.status;
+      const message = errorResponse.response?.data?.message || '';
 
       // Se for 429 por "Template já enviado", tratamos como soft success informativo no próprio formulário (sem redirect)
       if (statusCode === 429 && (message.includes('já enviado') || message.includes('enviado'))) {

@@ -9,9 +9,18 @@ import { useUtmParams } from "@/hooks/useUtmParams";
 interface HeroSectionProps {
   variant: "A" | "B";
   landingVersion: string;
+  title?: string;
+  subtitle?: string;
+  ctaHelper?: string;
 }
 
-export default function HeroSection({ variant, landingVersion }: HeroSectionProps) {
+export default function HeroSection({
+  variant,
+  landingVersion,
+  title = "Adapte seu currículo para cada vaga.",
+  subtitle = "Cole a vaga, envie seu currículo e receba uma versão alinhada às palavras-chave, com score do robô do RH (ATS).",
+  ctaHelper = "Primeiro currículo grátis. Pronto em minutos."
+}: HeroSectionProps) {
   const shouldReduceMotion = useReducedMotion();
   const { buildCanvasUrl } = useUtmParams();
 
@@ -38,10 +47,10 @@ export default function HeroSection({ variant, landingVersion }: HeroSectionProp
               transition={{ duration: 0.5 }}
             >
               <h1 className="mb-4 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-[3rem] lg:leading-[1.05]">
-                Adapte seu currículo para cada vaga.
+                {title}
               </h1>
               <p className="mb-6 max-w-md text-base leading-relaxed text-foreground/70 sm:text-lg lg:max-w-lg">
-                Cole a vaga, envie seu currículo e receba uma versão alinhada às palavras-chave, com score do robô do RH (ATS).
+                {subtitle}
               </p>
 
               <div className="flex flex-col items-center gap-3 sm:flex-row lg:justify-start sm:justify-center">
@@ -65,7 +74,7 @@ export default function HeroSection({ variant, landingVersion }: HeroSectionProp
               </div>
 
               <p className="mt-4 text-sm text-muted-foreground">
-                Primeiro currículo grátis. Pronto em minutos.
+                {ctaHelper}
               </p>
             </motion.div>
           </div>

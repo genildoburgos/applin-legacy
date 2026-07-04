@@ -8,7 +8,7 @@ import { trackEvent } from '@/lib/analytics';
 import { landingPagesRegistry } from '@/config/landingPages';
 
 import { useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import LeadCaptureModal from '@/components/landing/LeadCaptureModal';
 
 interface LpHeroSectionProps {
@@ -18,7 +18,6 @@ interface LpHeroSectionProps {
 
 export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps) {
   const shouldReduceMotion = useReducedMotion();
-  const router = useRouter();
   const searchParams = useSearchParams();
   const status = searchParams.get('status');
   
