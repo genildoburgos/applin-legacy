@@ -91,7 +91,7 @@ export function buildMasterLayoutHtml(input: MasterLayoutInput): string {
     <div style="font-family: ${FONT_STACK}; max-width: 600px; margin: 0 auto; color: ${COLOR_TEXT}; font-size: 15px; line-height: 1.6; padding: 24px; border: 1px solid ${COLOR_BORDER}; border-radius: 8px;">
       ${preheaderBlock}
       <div style="margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid ${COLOR_BORDER};">
-        <img src="cid:logo-full" alt="Applin" height="32" style="height: 32px; border: 0;" />
+        <img src="https://applin.com.br/images/logo-full.png" alt="Applin" height="32" style="height: 32px; border: 0;" />
       </div>
       ${bodyContent}
       <p style="font-size: 14px; color: ${COLOR_TEXT_SECONDARY}; margin-top: 32px; line-height: 1.8;">

@@ -95,7 +95,7 @@ describe('recovery templates', () => {
   it('uses PERSONAL_PLAIN layout (no logo, no branded button)', () => {
     const html = buildPaywallRecoveryHtml({ ...baseInput, type: 'paywall_recovery_1' });
 
-    expect(html).not.toContain('cid:logo-full');
+    expect(html).not.toContain('logo-full.png');
     expect(html).not.toContain('background-color: #d99a00');
     expect(html).toContain('color: #1a0dab'); // plain link style
   });
