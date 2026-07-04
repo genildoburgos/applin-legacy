@@ -30,8 +30,8 @@ export interface PaywallRecoveryTemplateInput {
 // ---------------------------------------------------------------------------
 
 /**
- * Renderiza dados personalizados como texto inline — sem blocos visuais pesados.
- * Mantém o aspecto de email pessoal enquanto mostra dados reais.
+ * Renderiza dados personalizados como texto inline.
+ * Usado APENAS nos emails 1, 3 e 5 (para evitar repetição).
  */
 function buildPersonalizedBlock(pd: PersonalizedRecoveryData | null | undefined): string {
   if (!pd) return '';
@@ -97,6 +97,13 @@ export function buildPaywallRecoverySubject(
 // ---------------------------------------------------------------------------
 // HTML Builder
 // Modo: PERSONAL_PLAIN — Todos os recovery/campanha usam este modo.
+//
+// Arco narrativo:
+//   1: Curiosidade (resultado pronto)
+//   2: Educação (como ATS funciona)
+//   3: Prova numérica (score + dados pessoais)
+//   4: Lembrete leve + insight de timing
+//   5: Expiração honesta + desapego
 // ---------------------------------------------------------------------------
 
 export function buildPaywallRecoveryHtml(
@@ -115,116 +122,159 @@ export function buildPaywallRecoveryHtml(
   const name = input.candidateName ? input.candidateName.split(' ')[0] : '';
   const salutation = name ? `Oi ${name},` : 'Oi,';
   const pd = input.personalizedData;
-  const personalizedHtml = buildPersonalizedBlock(pd);
   const baseFrontUrl = input.frontendUrl || process.env.FRONTEND_URL || 'https://applin.com.br';
   const campaignId = input.campaignId || '';
 
   let bodyContent = '';
 
   // -------------------------------------------------------------------------
-  // Paywall Recovery 1–5 (pré-compra)
+  // Recovery 1 — CURIOSIDADE
+  // Ângulo: Resultado pronto + curiosidade sobre o que mudou
+  // Dados personalizados: SIM (primeira vez que vê)
   // -------------------------------------------------------------------------
   if (type === 'paywall_recovery_1') {
     bodyContent = `
       <p>${salutation}</p>
-      <p>Vi que você usou a Applin para adaptar seu currículo. A versão otimizada com as palavras-chave da vaga já está pronta.</p>
-      ${personalizedHtml}
-      <p>Sua versão fica disponível por 7 dias. Ao desbloquear, você recebe o PDF final, o DOCX editável e o relatório ATS completo.</p>
+      <p>Vi que você usou a Applin para adaptar seu currículo. A análise identificou ajustes que podem melhorar sua posição na triagem automática.</p>
+      ${buildPersonalizedBlock(pd)}
+      <p>O PDF final, a versão DOCX editável e o relatório completo estão prontos para download.</p>
       ${buildPlainCta(input.checkoutUrl, 'Acessar meu currículo →')}
-      <p>Qualquer dúvida, é só responder a este e-mail.</p>
-      ${buildPersonalSignature()}
-    `;
-  } else if (type === 'paywall_recovery_2') {
-    bodyContent = `
-      <p>${salutation}</p>
-      <p>A maioria das empresas usa sistemas ATS para filtrar candidaturas automaticamente. O critério principal é a correspondência de palavras-chave com a descrição da vaga.</p>
-      ${personalizedHtml}
-      <p>O seu currículo já foi reescrito com as palavras-chave exatas desta vaga. Ao desbloquear, você vê quais termos entraram e recebe o PDF, o DOCX e o relatório completo.</p>
-      ${buildPlainCta(input.checkoutUrl, 'Ver meu relatório →')}
-      <p>Se precisar de ajuda, é só responder aqui.</p>
-      ${buildPersonalSignature()}
-    `;
-  } else if (type === 'paywall_recovery_3') {
-    bodyContent = `
-      <p>${salutation}</p>
-      <p>A IA calculou o score de compatibilidade do seu currículo com a vaga que você enviou e mapeou os pontos que estavam reduzindo sua pontuação.</p>
-      ${personalizedHtml}
-      <p>O relatório completo com os termos recomendados e as versões PDF e DOCX editável estão disponíveis no link abaixo:</p>
-      ${buildPlainCta(input.checkoutUrl, 'Ver meu score completo →')}
-      <p>Qualquer dúvida é só responder.</p>
-      ${buildPersonalSignature()}
-    `;
-  } else if (type === 'paywall_recovery_4') {
-    const scoreNote = pd ? ` O score ficou em <strong>${Math.round(pd.alignmentScore)}%</strong> de compatibilidade.` : '';
-    bodyContent = `
-      <p>${salutation}</p>
-      <p>Seu currículo adaptado para a vaga continua salvo.${scoreNote}</p>
-      <p>Se quiser baixar o PDF otimizado e a versão DOCX editável, o link abaixo ainda funciona por mais alguns dias.</p>
-      ${buildPlainCta(input.checkoutUrl, 'Acessar meu currículo →')}
-      <p>Qualquer dúvida é só responder.</p>
-      ${buildPersonalSignature()}
-    `;
-  } else if (type === 'paywall_recovery_5') {
-    bodyContent = `
-      <p>${salutation}</p>
-      <p>Sua versão otimizada fica disponível por 7 dias a partir da geração. <strong>Amanhã, este acesso expira.</strong></p>
-      ${personalizedHtml}
-      <p>Se ainda quiser liberar o PDF, o DOCX editável e o relatório ATS completo, este é o último momento:</p>
-      ${buildPlainCta(input.checkoutUrl, 'Acessar antes que expire →')}
-      <p>Desejo sucesso na sua candidatura!</p>
+      <p>Se tiver dúvidas sobre o que foi alterado, responde aqui que explico.</p>
       ${buildPersonalSignature()}
     `;
 
   // -------------------------------------------------------------------------
-  // Paid Customer (pós-compra)
+  // Recovery 2 — EDUCAÇÃO
+  // Ângulo: Como o ATS funciona + por que importa
+  // Dados personalizados: NÃO (foco em educação genérica)
+  // -------------------------------------------------------------------------
+  } else if (type === 'paywall_recovery_2') {
+    bodyContent = `
+      <p>${salutation}</p>
+      <p>Quando você se candidata em uma empresa média ou grande, seu currículo passa por um filtro chamado ATS antes de qualquer humano ver. O ATS compara o texto do seu currículo com a descrição da vaga — palavra por palavra.</p>
+      <p>Se as palavras-chave não batem, o currículo é descartado automaticamente. Não importa se você tem a experiência certa. Cerca de 75% dos candidatos são eliminados nessa etapa.</p>
+      <p>A versão que geramos já inclui os termos que o sistema espera encontrar. Se quiser ver exatamente o que mudou:</p>
+      ${buildPlainCta(input.checkoutUrl, 'Ver o que a IA ajustou →')}
+      ${buildPersonalSignature()}
+    `;
+
+  // -------------------------------------------------------------------------
+  // Recovery 3 — PROVA NUMÉRICA
+  // Ângulo: Score como evidência tangível + relatório detalhado
+  // Dados personalizados: SIM (gancho principal deste email)
+  // -------------------------------------------------------------------------
+  } else if (type === 'paywall_recovery_3') {
+    bodyContent = `
+      <p>${salutation}</p>
+      <p>A IA calculou a compatibilidade entre o seu currículo e a vaga que você informou. O resultado mapeia exatamente onde você está forte e o que está puxando seu score pra baixo.</p>
+      ${buildPersonalizedBlock(pd)}
+      <p>O relatório completo detalha quais termos foram inseridos, quais seções foram reescritas e como ficou o posicionamento final.</p>
+      ${buildPlainCta(input.checkoutUrl, 'Ver meu relatório completo →')}
+      <p>Boa sorte na candidatura.</p>
+      ${buildPersonalSignature()}
+    `;
+
+  // -------------------------------------------------------------------------
+  // Recovery 4 — LEMBRETE + INSIGHT DE TIMING
+  // Ângulo: Ainda salvo + quem age rápido tem vantagem
+  // Dados personalizados: NÃO (apenas score inline se disponível)
+  // -------------------------------------------------------------------------
+  } else if (type === 'paywall_recovery_4') {
+    const scoreNote = pd ? ` O score ficou em <strong>${Math.round(pd.alignmentScore)}%</strong>.` : '';
+    bodyContent = `
+      <p>${salutation}</p>
+      <p>Seu currículo adaptado continua salvo.${scoreNote}</p>
+      <p>Uma coisa que observamos: candidatos que enviam o currículo otimizado nas primeiras 48h após a publicação da vaga têm mais visibilidade — simplesmente porque a maioria demora mais.</p>
+      <p>Se a vaga ainda está aberta, vale acessar:</p>
+      ${buildPlainCta(input.checkoutUrl, 'Baixar meus arquivos →')}
+      ${buildPersonalSignature()}
+    `;
+
+  // -------------------------------------------------------------------------
+  // Recovery 5 — EXPIRAÇÃO + DESAPEGO
+  // Ângulo: Urgência real (expiração) + "sem problema se não quiser"
+  // Dados personalizados: SIM (último resumo para quem não viu antes)
+  // -------------------------------------------------------------------------
+  } else if (type === 'paywall_recovery_5') {
+    bodyContent = `
+      <p>${salutation}</p>
+      <p>Passando só para avisar: sua versão otimizada expira amanhã. Depois disso, o link deixa de funcionar e os arquivos são removidos.</p>
+      ${buildPersonalizedBlock(pd)}
+      <p>Se decidir acessar, tudo está aqui:</p>
+      ${buildPlainCta(input.checkoutUrl, 'Acessar antes que expire →')}
+      <p>Se não faz sentido agora, sem problema. Desejo sucesso na sua candidatura de qualquer forma.</p>
+      ${buildPersonalSignature()}
+    `;
+
+  // -------------------------------------------------------------------------
+  // Paid Customer — Usage Check (D+3)
   // -------------------------------------------------------------------------
   } else if (type === 'paid_customer_usage_check') {
     bodyContent = `
       <p>${salutation}</p>
-      <p>Seu currículo otimizado está liberado e pronto para uso. Gostaríamos de saber se você já usou em alguma candidatura.</p>
-      <p><strong>Você já se candidatou usando este currículo?</strong></p>
+      <p>Seu currículo otimizado está liberado. Queria saber: você já conseguiu usar em alguma candidatura?</p>
       <p>
         <a href="${baseFrontUrl}/feedback?id=${campaignId}&amp;answer=yes" style="color: #1a0dab; text-decoration: underline; margin-right: 16px;">Sim, já usei</a>
-        <a href="${baseFrontUrl}/feedback?id=${campaignId}&amp;answer=no" style="color: #1a0dab; text-decoration: underline;">Ainda não usei</a>
+        <a href="${baseFrontUrl}/feedback?id=${campaignId}&amp;answer=no" style="color: #1a0dab; text-decoration: underline;">Ainda não</a>
       </p>
-      <p style="font-size: 13px; color: #718096;">(Não tentaremos te vender nada. Queremos saber se deu certo.)</p>
+      <p style="font-size: 13px; color: #718096;">Só curiosidade — não vou te vender nada aqui.</p>
       ${buildPersonalSignature()}
     `;
+
+  // -------------------------------------------------------------------------
+  // Paid Customer — Feedback (D+7)
+  // -------------------------------------------------------------------------
   } else if (type === 'paid_customer_feedback') {
     bodyContent = `
       <p>${salutation}</p>
-      <p>Queremos entender o impacto do seu novo currículo. O documento gerado ficou melhor que o original?</p>
+      <p>Quero entender se o currículo gerado ficou bom mesmo. Comparando com o original, como você classificaria?</p>
       <p>
         <a href="${baseFrontUrl}/feedback?id=${campaignId}&amp;answer=much_better" style="color: #1a0dab; text-decoration: underline;">Muito melhor</a> · 
         <a href="${baseFrontUrl}/feedback?id=${campaignId}&amp;answer=somewhat_better" style="color: #1a0dab; text-decoration: underline;">Um pouco melhor</a> · 
         <a href="${baseFrontUrl}/feedback?id=${campaignId}&amp;answer=equal" style="color: #1a0dab; text-decoration: underline;">Igual</a> · 
         <a href="${baseFrontUrl}/feedback?id=${campaignId}&amp;answer=worse" style="color: #1a0dab; text-decoration: underline;">Pior</a>
       </p>
+      <p style="font-size: 13px; color: #718096;">1 clique, leva 2 segundos. Uso pra melhorar o sistema.</p>
       ${buildPersonalSignature()}
     `;
+
+  // -------------------------------------------------------------------------
+  // Paid Customer — Testimonial Request (D+10)
+  // -------------------------------------------------------------------------
   } else if (type === 'paid_customer_testimonial_request') {
     bodyContent = `
       <p>${salutation}</p>
-      <p>Vimos que você gostou do resultado. Fico feliz que tenha funcionado.</p>
-      <p>Temos um pedido simples: <strong>você toparia escrever 2–3 frases sobre como foi a experiência?</strong></p>
-      <p style="font-size: 14px; color: #718096;">Seu feedback ajuda outras pessoas na mesma situação. Pode ser anônimo se preferir.</p>
-      ${buildPlainCta(`${baseFrontUrl}/feedback?id=${campaignId}&type=testimonial`, 'Compartilhar minha experiência →')}
+      <p>Vi que o resultado ficou bom. Fico feliz que funcionou.</p>
+      <p>Tenho um pedido: <strong>toparia escrever 2–3 frases sobre como foi?</strong> Pode ser anônimo se preferir.</p>
+      <p>Em troca, se precisar gerar outra versão para uma vaga diferente no futuro, me avisa que libero um desconto.</p>
+      ${buildPlainCta(`${baseFrontUrl}/feedback?id=${campaignId}&type=testimonial`, 'Deixar meu feedback →')}
       ${buildPersonalSignature()}
     `;
+
+  // -------------------------------------------------------------------------
+  // Paid Customer — Repurchase Soft (D+21)
+  // Ângulo: Diferença TÉCNICA entre vagas (números concretos)
+  // -------------------------------------------------------------------------
   } else if (type === 'paid_customer_repurchase_soft') {
     bodyContent = `
       <p>${salutation}</p>
-      <p>O currículo que você gerou foi calibrado para aquela vaga específica: palavras-chave, posicionamento e ordem das experiências.</p>
-      <p>Um currículo otimizado para Vaga A pode ter pontuação baixa na triagem de Vaga B. Se encontrou outra oportunidade, leva menos de 2 minutos para gerar uma nova versão adaptada.</p>
+      <p>O currículo que você gerou foi calibrado especificamente para aquela vaga — palavras-chave, ordem das experiências, posicionamento.</p>
+      <p>Um detalhe importante: um currículo com score 85% para "Analista de Marketing" pode ter 45% para "Growth Hacker" na mesma empresa. O ATS olha termos específicos de cada posição.</p>
+      <p>Se encontrou outra oportunidade, leva menos de 2 minutos para gerar uma nova versão:</p>
       ${buildPlainCta(`${baseFrontUrl}/canvas`, 'Otimizar para nova vaga →')}
       ${buildPersonalSignature()}
     `;
+
+  // -------------------------------------------------------------------------
+  // Paid Customer — Reactivation (D+45)
+  // Ângulo: Empatia + temporalidade do mercado (EMOCIONAL)
+  // -------------------------------------------------------------------------
   } else if (type === 'paid_customer_reactivation') {
     bodyContent = `
       <p>${salutation}</p>
-      <p>Busca ativa de emprego é desgastante. Se você ainda não fechou uma posição, saiba que isso é mais comum do que parece.</p>
-      <p>O mercado muda rápido. As vagas de hoje têm descrições diferentes das de 30 dias atrás. Um currículo calibrado para a vaga certa faz diferença real na triagem.</p>
-      <p>Quando encontrar a próxima oportunidade, estamos aqui.</p>
+      <p>Busca de emprego é um processo longo. Se você ainda não fechou uma posição, saiba que a média no Brasil é de 30+ candidaturas antes de uma contratação. É normal.</p>
+      <p>Uma vantagem que você tem: as vagas novas pedem habilidades ligeiramente diferentes das de 30 dias atrás. Um currículo atualizado para a vaga certa se destaca justamente porque a maioria dos candidatos envia o mesmo PDF genérico.</p>
+      <p>Quando encontrar a próxima oportunidade:</p>
       ${buildPlainCta(`${baseFrontUrl}/canvas`, 'Adaptar para nova vaga →')}
       ${buildPersonalSignature()}
     `;
@@ -249,9 +299,7 @@ export function buildPaywallRecoveryText(
   const formattedDate = input.generatedAt.toLocaleDateString('pt-BR');
   const baseFrontUrl = input.frontendUrl || 'https://applin.com.br';
   const campaignId = input.campaignId || '';
-  const price = input.price || 'R$ 9,90';
   const pd = input.personalizedData;
-  const personalizedText = buildPersonalizedText(pd);
 
   const isPaidCustomer = type.startsWith('paid_customer');
   const footerExplanation = isPaidCustomer
@@ -278,80 +326,83 @@ export function buildPaywallRecoveryText(
   if (type === 'paywall_recovery_1') {
     body =
       `${salutation}\n\n` +
-      `Vi que você usou a Applin para adaptar seu currículo. A versão otimizada com as palavras-chave da vaga já está pronta.\n` +
-      personalizedText +
-      `Sua versão fica disponível por 7 dias. Ao desbloquear, você recebe o PDF final, o DOCX editável e o relatório ATS completo.\n\n` +
+      `Vi que você usou a Applin para adaptar seu currículo. A análise identificou ajustes que podem melhorar sua posição na triagem automática.\n` +
+      buildPersonalizedText(pd) +
+      `O PDF final, a versão DOCX editável e o relatório completo estão prontos para download.\n\n` +
       `Acessar: ${input.checkoutUrl}\n\n` +
-      `Qualquer dúvida, é só responder a este e-mail.` +
+      `Se tiver dúvidas sobre o que foi alterado, responde aqui que explico.` +
       signature;
   } else if (type === 'paywall_recovery_2') {
     body =
       `${salutation}\n\n` +
-      `A maioria das empresas usa sistemas ATS para filtrar candidaturas automaticamente. O critério principal é a correspondência de palavras-chave.\n` +
-      personalizedText +
-      `O seu currículo já foi reescrito com as palavras-chave exatas desta vaga.\n\n` +
-      `Acessar: ${input.checkoutUrl}\n\n` +
-      `Se precisar de ajuda, é só responder.` +
+      `Quando você se candidata em uma empresa média ou grande, seu currículo passa por um filtro chamado ATS antes de qualquer humano ver. O ATS compara o texto do seu currículo com a descrição da vaga — palavra por palavra.\n\n` +
+      `Se as palavras-chave não batem, o currículo é descartado automaticamente. Cerca de 75% dos candidatos são eliminados nessa etapa.\n\n` +
+      `A versão que geramos já inclui os termos que o sistema espera encontrar.\n\n` +
+      `Ver o que mudou: ${input.checkoutUrl}` +
       signature;
   } else if (type === 'paywall_recovery_3') {
     body =
       `${salutation}\n\n` +
-      `A IA calculou o score de compatibilidade do seu currículo com a vaga.\n` +
-      personalizedText +
-      `O relatório completo está disponível:\n\n` +
-      `Acessar: ${input.checkoutUrl}\n\n` +
-      `Qualquer dúvida é só responder.` +
+      `A IA calculou a compatibilidade entre o seu currículo e a vaga. O resultado mapeia onde você está forte e o que está puxando seu score pra baixo.\n` +
+      buildPersonalizedText(pd) +
+      `O relatório completo detalha quais termos foram inseridos e como ficou o posicionamento final.\n\n` +
+      `Ver relatório: ${input.checkoutUrl}\n\n` +
+      `Boa sorte na candidatura.` +
       signature;
   } else if (type === 'paywall_recovery_4') {
     body =
       `${salutation}\n\n` +
       `Seu currículo adaptado continua salvo.${pd ? ` Score: ${Math.round(pd.alignmentScore)}%.` : ''}\n\n` +
-      `Acessar: ${input.checkoutUrl}\n\n` +
-      `Qualquer dúvida é só responder.` +
+      `Uma coisa que observamos: candidatos que enviam nas primeiras 48h após a publicação da vaga têm mais visibilidade — porque a maioria demora mais.\n\n` +
+      `Se a vaga ainda está aberta: ${input.checkoutUrl}` +
       signature;
   } else if (type === 'paywall_recovery_5') {
     body =
       `${salutation}\n\n` +
-      `Sua versão otimizada fica disponível por 7 dias. Amanhã, este acesso expira.\n` +
-      personalizedText +
-      `Último momento para acessar:\n\n` +
-      `Acessar: ${input.checkoutUrl}\n\n` +
-      `Sucesso na candidatura!` +
+      `Passando só para avisar: sua versão otimizada expira amanhã. Depois disso, o link deixa de funcionar.\n` +
+      buildPersonalizedText(pd) +
+      `Se decidir acessar: ${input.checkoutUrl}\n\n` +
+      `Se não faz sentido agora, sem problema. Sucesso na sua candidatura de qualquer forma.` +
       signature;
   } else if (type === 'paid_customer_usage_check') {
     body =
       `${salutation}\n\n` +
-      `Seu currículo otimizado está liberado. Você já usou em alguma candidatura?\n\n` +
+      `Seu currículo otimizado está liberado. Queria saber: você já conseguiu usar em alguma candidatura?\n\n` +
       `Sim: ${baseFrontUrl}/feedback?id=${campaignId}&answer=yes\n` +
-      `Não: ${baseFrontUrl}/feedback?id=${campaignId}&answer=no` +
+      `Não: ${baseFrontUrl}/feedback?id=${campaignId}&answer=no\n\n` +
+      `Só curiosidade — não vou te vender nada aqui.` +
       signature;
   } else if (type === 'paid_customer_feedback') {
     body =
       `${salutation}\n\n` +
-      `O documento gerado ficou melhor que o original?\n\n` +
+      `Quero entender se o currículo gerado ficou bom. Comparando com o original:\n\n` +
       `Muito melhor: ${baseFrontUrl}/feedback?id=${campaignId}&answer=much_better\n` +
       `Um pouco melhor: ${baseFrontUrl}/feedback?id=${campaignId}&answer=somewhat_better\n` +
       `Igual: ${baseFrontUrl}/feedback?id=${campaignId}&answer=equal\n` +
-      `Pior: ${baseFrontUrl}/feedback?id=${campaignId}&answer=worse` +
+      `Pior: ${baseFrontUrl}/feedback?id=${campaignId}&answer=worse\n\n` +
+      `1 clique, 2 segundos. Uso pra melhorar o sistema.` +
       signature;
   } else if (type === 'paid_customer_testimonial_request') {
     body =
       `${salutation}\n\n` +
-      `Vimos que você gostou do resultado. Toparia escrever 2-3 frases sobre a experiência?\n\n` +
-      `Compartilhar: ${baseFrontUrl}/feedback?id=${campaignId}&type=testimonial` +
+      `Vi que o resultado ficou bom. Fico feliz.\n\n` +
+      `Toparia escrever 2-3 frases sobre como foi? Pode ser anônimo.\n\n` +
+      `Em troca, se precisar gerar outra versão para uma vaga diferente, me avisa que libero um desconto.\n\n` +
+      `Deixar feedback: ${baseFrontUrl}/feedback?id=${campaignId}&type=testimonial` +
       signature;
   } else if (type === 'paid_customer_repurchase_soft') {
     body =
       `${salutation}\n\n` +
-      `O currículo foi calibrado para aquela vaga. Se encontrou outra oportunidade, leva 2 minutos para gerar uma nova versão.\n\n` +
-      `Otimizar: ${baseFrontUrl}/canvas` +
+      `O currículo que você gerou foi calibrado para aquela vaga específica.\n\n` +
+      `Um detalhe: um currículo com score 85% para "Analista de Marketing" pode ter 45% para "Growth Hacker" na mesma empresa. O ATS olha termos específicos de cada posição.\n\n` +
+      `Se encontrou outra oportunidade: ${baseFrontUrl}/canvas` +
       signature;
   } else if (type === 'paid_customer_reactivation') {
     body =
       `${salutation}\n\n` +
-      `O mercado muda rápido. Quando encontrar a próxima oportunidade, estamos aqui.\n` +
-      `${price}. Resultado em minutos.\n\n` +
-      `Adaptar: ${baseFrontUrl}/canvas` +
+      `Busca de emprego é longa. A média no Brasil é de 30+ candidaturas antes de uma contratação. É normal.\n\n` +
+      `Vantagem: as vagas novas pedem coisas diferentes das de 30 dias atrás. Um currículo atualizado se destaca.\n\n` +
+      `Quando encontrar a próxima: ${baseFrontUrl}/canvas` +
       signature;
   }
 

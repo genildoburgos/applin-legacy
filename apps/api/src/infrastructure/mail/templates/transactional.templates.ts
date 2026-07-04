@@ -137,6 +137,22 @@ export function buildMicroSaasDeliveryText(input: MicroSaasDeliveryInput): strin
   }
   if (input.atsReport) {
     textParts.push(`\nScore de Alinhamento ATS: ${input.atsReport.alignmentScore}%`);
+    if (input.atsReport.strengths?.length) {
+      textParts.push('\nPontos Fortes:');
+      input.atsReport.strengths.forEach(s => textParts.push(`- ${s}`));
+    }
+    if (input.atsReport.attentionPoints?.length) {
+      textParts.push('\nPontos de Atenção:');
+      input.atsReport.attentionPoints.forEach(ap => textParts.push(`- ${ap}`));
+    }
+    if (input.atsReport.improvements?.length) {
+      textParts.push('\nMelhorias Implementadas:');
+      input.atsReport.improvements.forEach(imp => textParts.push(`- ${imp.title}: ${imp.description}`));
+    }
+    if (input.atsReport.recommendations?.length) {
+      textParts.push('\nRecomendações:');
+      input.atsReport.recommendations.forEach(r => textParts.push(`- ${r}`));
+    }
   }
   textParts.push('\n\nEquipe Applin\nsuporte@applin.com.br | applin.com.br');
   return textParts.join('\n');
@@ -196,11 +212,11 @@ export function buildOrderCreatedText(input: OrderCreatedEmailInput): string {
 export function buildLeadCaptureHtml(input: LeadCaptureEmailInput): string {
   const bodyContent = `
     <p>Olá!</p>
-    <p>Aqui está o modelo de currículo limpo e estruturado para você baixar:</p>
+    <p>Aqui está o modelo de currículo limpo e estruturado:</p>
     ${buildPlainCta(input.downloadUrl, 'Baixar Template (DOCX)')}
-    <p style="margin-top: 24px;"><strong>Dica para as candidaturas:</strong></p>
-    <p>Evite enviar o mesmo currículo genérico para todas as vagas. Os sistemas ATS das empresas comparam o texto do seu currículo com os requisitos específicos de cada posição.</p>
-    <p>A Applin pode adaptar seu currículo automaticamente para cada vaga, inserindo as palavras-chave que o sistema de triagem espera encontrar.</p>
+    <p style="margin-top: 24px;"><strong>Um dado sobre candidaturas:</strong></p>
+    <p>Empresas como Itaú, Magazine Luiza e Ambev usam sistemas ATS para triagem automática. Esses filtros comparam o texto do seu currículo com a descrição da vaga — e eliminam cerca de 75% dos candidatos antes que um recrutador veja.</p>
+    <p>O template que você baixou resolve a formatação. Mas o conteúdo precisa mudar para cada vaga. A Applin faz isso automaticamente: insere as palavras-chave certas no texto do seu currículo em menos de 2 minutos.</p>
     ${buildPlainCta(input.canvasUrl, 'Adaptar meu currículo para uma vaga →')}
     ${buildPersonalSignature()}
   `;
@@ -217,9 +233,10 @@ export function buildLeadCaptureText(input: LeadCaptureEmailInput): string {
   return [
     'Olá!\n\nAqui está o modelo de currículo limpo e estruturado:\n',
     `Baixar Template (DOCX): ${input.downloadUrl}\n`,
-    'Dica para as candidaturas:',
-    'Evite enviar o mesmo currículo genérico para todas as vagas. Os sistemas ATS comparam o texto do seu currículo com os requisitos da vaga.\n',
-    `Adaptar meu currículo para uma vaga: ${input.canvasUrl}\n\n`,
+    'Um dado sobre candidaturas:',
+    'Empresas como Itaú, Magazine Luiza e Ambev usam ATS para triagem automática. Cerca de 75% dos candidatos são eliminados antes que um recrutador veja.\n',
+    'O template resolve a formatação. Mas o conteúdo precisa mudar para cada vaga. A Applin faz isso automaticamente em menos de 2 minutos.\n',
+    `Adaptar meu currículo: ${input.canvasUrl}\n\n`,
     '— Equipe Applin\nsuporte@applin.com.br | applin.com.br',
   ].join('\n');
 }
