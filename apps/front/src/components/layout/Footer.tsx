@@ -66,20 +66,7 @@ const YoutubeIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-const StarIcon = ({ className }: { className?: string }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
-    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-  </svg>
-);
+
 
 export interface FooterProps {
   hideCTA?: boolean;
@@ -157,6 +144,11 @@ export default function Footer({ hideCTA = false }: FooterProps) {
                   className="inline-block text-primary transition-colors duration-200 hover:text-primary/80 font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
                 >
                   Criar currículo
+                </Link>
+              </li>
+              <li>
+                <Link href="/lp/template-gratis" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm text-foreground/80 hover:text-primary">
+                  Template Grátis
                 </Link>
               </li>
               <li>

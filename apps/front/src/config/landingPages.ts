@@ -201,7 +201,7 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
       badge: '🎁 Download Gratuito',
       headline: 'O Modelo de Currículo que a Inteligência Artificial da Gupy consegue ler.',
       subheadline: 'Esqueça os modelos bonitinhos do Canva. 70% dos currículos são descartados porque os robôs de RH não conseguem extrair o texto. Baixe o template em Word otimizado para sistemas ATS.',
-      ctaLabel: 'Enviar Template para meu E-mail',
+      ctaLabel: 'Baixar Template Grátis',
       trustLine: '100% Gratuito. Sem spam.',
       bullets: [
         'Estrutura em colunas simples',

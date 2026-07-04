@@ -18,7 +18,7 @@ import SkillsTab from './edit-tabs/SkillsTab';
 import ProjectsTab from './edit-tabs/ProjectsTab';
 import LanguagesTab from './edit-tabs/LanguagesTab';
 import CertificationsTab from './edit-tabs/CertificationsTab';
-import { User, FileText, Briefcase, GraduationCap, Code, FolderGit2, Languages, Award, X, type LucideIcon } from 'lucide-react';
+import { User, FileText, Briefcase, GraduationCap, Code, FolderGit2, Languages, Award, type LucideIcon } from 'lucide-react';
 import ResumeEditorTabs from './ResumeEditorTabs';
 
 interface EditResumeModalProps {

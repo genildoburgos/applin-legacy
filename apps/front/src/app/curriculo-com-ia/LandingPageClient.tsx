@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import RootHeader from '@/components/layout/RootHeader';
+import AnnouncementBanner from '@/components/shared/AnnouncementBanner';
 import Footer from '@/components/layout/Footer';
 import HeroSection from '@/components/landing/HeroSection';
 import SocialProofBar from '@/components/landing/SocialProofBar';
@@ -59,7 +60,13 @@ const jsonLd = {
   }
 };
 
-function LandingPageInner() {
+interface LandingPageClientProps {
+  title?: string;
+  subtitle?: string;
+  ctaHelper?: string;
+}
+
+function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps) {
   const hasTrackedVisitRef = useRef(false);
 
   useEffect(() => {
@@ -79,11 +86,21 @@ function LandingPageInner() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      
+      {/* Banner promocional para o Lead Magnet */}
+      <AnnouncementBanner autoDismissSeconds={20} />
+
       <RootHeader />
 
       <main>
         {/* 1. Hero — proposta de valor imediata */}
-        <HeroSection variant="A" landingVersion={LANDING_VERSION} />
+        <HeroSection
+          variant="A"
+          landingVersion={LANDING_VERSION}
+          title={title}
+          subtitle={subtitle}
+          ctaHelper={ctaHelper}
+        />
 
         {/* 2. Social proof — empresas / credibilidade */}
         <SocialProofBar />
@@ -130,10 +147,10 @@ function LandingPageInner() {
   );
 }
 
-export default function LandingPage() {
+export default function LandingPage({ title, subtitle, ctaHelper }: LandingPageClientProps) {
   return (
     <Suspense fallback={<div className="min-h-screen bg-background" />}>
-      <LandingPageInner />
+      <LandingPageInner title={title} subtitle={subtitle} ctaHelper={ctaHelper} />
     </Suspense>
   );
 }

@@ -143,7 +143,7 @@ Consome `GET /admin/monitoring/ai` e permite executar diagnósticos via `POST /a
 Para garantir que o gestor não precise ficar com a página `/admin` aberta o tempo todo, a API backend dispara notificações assíncronas para o Telegram em cenários críticos:
 
 1.  **Conversão Aprovada:** Sempre que a rota `POST /billing/webhook` confirma o status `APPROVED_CREDITED`, o bot do Telegram envia uma mensagem formatada com valor e origem UTM.
-2.  **Falha de Entrega (Logs Críticos):** Se a geração do PDF/DOCX falhar (erro no Gotenberg) ou se o Resend rejeitar o e-mail (Bounced/Spam), o bot de alertas emite uma notificação para atuação imediata, minimizando chargebacks ou reclamações.
+2.  **Falha de Entrega (Logs Críticos):** Se a geração do PDF/DOCX falhar (erro no Gotenberg) ou se o Amazon SES rejeitar o e-mail (Bounced/Spam), o bot de alertas emite uma notificação para atuação imediata, minimizando chargebacks ou reclamações.
 
 ### Dois Bots Independentes
 O sistema opera com **dois bots** separados no Telegram:

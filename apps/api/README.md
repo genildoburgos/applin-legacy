@@ -10,7 +10,7 @@ Serviço de backend NestJS encarregado do motor de otimização de currículos c
 - **Validações de Integridade Factual:** Detecção automática de alucinações de IA (adição de empresas, formação ou datas não presentes no currículo original).
 - **Exportação e Renderização:** Geração de preview HTML em tempo real e compilação do arquivo PDF final (via Gotenberg) e documento DOCX.
 - **Processamento de Checkout:** Criação de preferências de pagamento e validação de assinaturas de webhook do Mercado Pago.
-- **Despacho Just-in-Time:** Upload dos arquivos processados no S3 e envio do e-mail do pedido contendo URLs assinadas via Resend.
+- **Despacho Just-in-Time:** Upload dos arquivos processados no S3 e envio do e-mail do pedido contendo URLs assinadas via Amazon SES.
 - **Métricas & Alertas:** Rastreamento de uso de CPU/RAM, latências de endpoint e alertas de erro enviados para o Telegram.
 
 ---

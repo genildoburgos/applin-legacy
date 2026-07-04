@@ -32,7 +32,7 @@ O Applin foi pivotado para um modelo **Micro-SaaS Transacional** focado em conve
 - **Backend:** NestJS, TypeScript, Gotenberg PDF Renderer (Puppeteer).
 - **Storage & DB:** Amazon DynamoDB, Amazon S3.
 - **Gateway de Pagamento:** Mercado Pago (Pix e Cartão).
-- **E-mails:** Resend.
+- **E-mails:** Amazon SES.
 
 ---
 
@@ -42,7 +42,7 @@ O Applin foi pivotado para um modelo **Micro-SaaS Transacional** focado em conve
 - Node.js 18+
 - npm 9+
 - Docker + Docker Compose
-- Chaves válidas do Mercado Pago, Resend, Gemini e AWS.
+- Chaves válidas do Mercado Pago, Gemini e AWS (com permissões para SES, S3 e DynamoDB).
 
 ### Passo 1: Subir o Backend e Gotenberg
 1. Configure o arquivo `.env` dentro da pasta `apps/api` baseando-se no `.env.example`.

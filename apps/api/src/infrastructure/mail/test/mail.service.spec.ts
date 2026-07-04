@@ -6,13 +6,21 @@ import { MonitoringService } from '../../../core/monitoring/monitoring.service';
 
 const sendMock = jest.fn();
 
-jest.mock('resend', () => ({
-  Resend: jest.fn().mockImplementation(() => ({
-    emails: {
+jest.mock('@aws-sdk/client-ses', () => {
+  return {
+    SESClient: jest.fn().mockImplementation(() => ({
       send: sendMock,
-    },
-  })),
-}));
+    })),
+    SendEmailCommand: jest.fn().mockImplementation((args) => ({
+      type: 'SendEmailCommand',
+      ...args,
+    })),
+    SendRawEmailCommand: jest.fn().mockImplementation((args) => ({
+      type: 'SendRawEmailCommand',
+      ...args,
+    })),
+  };
+});
 
 describe('MailService', () => {
   let service: MailService;
@@ -22,8 +30,10 @@ describe('MailService', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
     configValues = {
-      RESEND_API_KEY: 're_test',
-      MAIL_FROM: 'onboarding@resend.dev',
+      AWS_REGION: 'us-east-2',
+      PROVIDER_ACCESS_KEY_ID: 'test-key',
+      PROVIDER_SECRET_ACCESS_KEY: 'test-secret',
+      MAIL_FROM: 'mail@apllin.com.br',
       NODE_ENV: 'test',
     };
 
@@ -51,49 +61,84 @@ describe('MailService', () => {
     service = module.get<MailService>(MailService);
   });
 
-
-  it('sends email using resend', async () => {
-    sendMock.mockResolvedValue({ id: 'email-1' });
+  it('sends email using SES SendEmailCommand when no headers or logo are provided', async () => {
+    sendMock.mockResolvedValue({ MessageId: 'msg-1' });
 
     await service.sendEmail({
       to: 'user@example.com',
       subject: 'Hello',
       html: '<p>Test</p>',
       text: 'Test',
+      replyTo: 'custom-reply@example.com',
     });
 
-    expect(sendMock).toHaveBeenCalledWith({
-      from: 'onboarding@resend.dev',
-      to: 'user@example.com',
-      subject: 'Hello',
-      html: '<p>Test</p>',
-      text: 'Test',
-      headers: undefined,
-      replyTo: 'suporte@applin.com.br',
-    });
-  });
-
-  it('throws internal server error when resend fails', async () => {
-    sendMock.mockRejectedValueOnce(new Error('boom'));
-
-    await expect(
-      service.sendEmail({
-        to: 'user@example.com',
-        subject: 'Hello',
-        html: '<p>Test</p>',
+    expect(sendMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'SendEmailCommand',
+        Source: 'mail@apllin.com.br',
+        Destination: {
+          ToAddresses: ['user@example.com'],
+        },
+        ReplyToAddresses: ['custom-reply@example.com'],
+        Message: {
+          Subject: {
+            Data: 'Hello',
+            Charset: 'UTF-8',
+          },
+          Body: {
+            Html: {
+              Data: '<p>Test</p>',
+              Charset: 'UTF-8',
+            },
+            Text: {
+              Data: 'Test',
+              Charset: 'UTF-8',
+            },
+          },
+        },
       }),
-    ).rejects.toBeInstanceOf(InternalServerErrorException);
+    );
   });
 
-  it('throws internal server error when resend returns api error payload', async () => {
-    sendMock.mockResolvedValueOnce({
-      data: null,
-      error: {
-        name: 'validation_error',
-        message: 'Invalid from address',
-        statusCode: 422,
+  it('sends email using SES SendRawEmailCommand when headers are provided', async () => {
+    sendMock.mockResolvedValue({ MessageId: 'msg-2' });
+
+    await service.sendEmail({
+      to: 'user@example.com',
+      subject: 'Hello with Headers',
+      html: '<p>Test Headers</p>',
+      headers: {
+        'List-Unsubscribe': '<https://unsubscribe.me>',
       },
     });
+
+    expect(sendMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'SendRawEmailCommand',
+        RawMessage: expect.any(Object),
+      }),
+    );
+  });
+
+  it('sends email using SES SendRawEmailCommand when logo inline image is present', async () => {
+    sendMock.mockResolvedValue({ MessageId: 'msg-3' });
+
+    await service.sendEmail({
+      to: 'user@example.com',
+      subject: 'Hello with Logo',
+      html: '<p>Test Logo <img src="cid:logo-full" /></p>',
+    });
+
+    expect(sendMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'SendRawEmailCommand',
+        RawMessage: expect.any(Object),
+      }),
+    );
+  });
+
+  it('throws internal server error when SES send fails', async () => {
+    sendMock.mockRejectedValueOnce(new Error('boom'));
 
     await expect(
       service.sendEmail({
@@ -128,7 +173,7 @@ describe('MailService', () => {
   });
 
   it('calls trackEmailSent with the correct type on success', async () => {
-    sendMock.mockResolvedValue({ id: 'email-1' });
+    sendMock.mockResolvedValue({ MessageId: 'msg-1' });
 
     await service.sendEmail({
       to: 'user@example.com',
@@ -141,8 +186,8 @@ describe('MailService', () => {
     expect(monitoringServiceMock.trackEmailFailed).not.toHaveBeenCalled();
   });
 
-  it('calls trackEmailFailed with the correct type on resend error', async () => {
-    sendMock.mockRejectedValueOnce(new Error('resend down'));
+  it('calls trackEmailFailed with the correct type on SES error', async () => {
+    sendMock.mockRejectedValueOnce(new Error('SES down'));
 
     await expect(
       service.sendEmail({
@@ -155,5 +200,72 @@ describe('MailService', () => {
 
     expect(monitoringServiceMock.trackEmailFailed).toHaveBeenCalledWith('micro_saas_delivery');
     expect(monitoringServiceMock.trackEmailSent).not.toHaveBeenCalled();
+  });
+
+  it('includes List-Unsubscribe headers for all paywall recovery emails, including paywall_recovery_1', async () => {
+    sendMock.mockResolvedValue({ MessageId: 'msg-1' });
+
+    // Cenário 1: paywall_recovery_1 (deve incluir headers de unsubscribe)
+    await service.sendPaywallRecoveryEmail({
+      id: 'id-1',
+      to: 'user@example.com',
+      resumeId: 'res-1',
+      publicEditToken: 'token-1',
+      candidateName: 'John Doe',
+      generatedAt: new Date(),
+      type: 'paywall_recovery_1',
+    });
+
+    // Com headers customizados de unsubscribe, chama SendRawEmailCommand
+    expect(sendMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        type: 'SendRawEmailCommand',
+        RawMessage: expect.any(Object),
+      }),
+    );
+
+    // Cenário 2: paywall_recovery_3 (deve incluir headers de unsubscribe)
+    await service.sendPaywallRecoveryEmail({
+      id: 'id-3',
+      to: 'user@example.com',
+      resumeId: 'res-3',
+      publicEditToken: 'token-3',
+      candidateName: 'John Doe',
+      generatedAt: new Date(),
+      type: 'paywall_recovery_3',
+    });
+
+    // Com headers customizados de unsubscribe, chama SendRawEmailCommand
+    expect(sendMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        type: 'SendRawEmailCommand',
+        RawMessage: expect.any(Object),
+      }),
+    );
+  });
+
+  it('correctly classifies email types into categories and resolves correct marketing sender with headers', async () => {
+    configValues.MAIL_FROM_MARKETING = 'marketing-sender@applin.com.br';
+    configValues.MAIL_FROM = 'transactional-sender@applin.com.br';
+
+    sendMock.mockResolvedValue({ MessageId: 'msg-marketing' });
+
+    await service.sendLeadCaptureEmail({
+      to: 'lead@example.com',
+      downloadUrl: 'https://example.com/template.docx',
+      canvasUrl: 'https://applin.com.br/canvas',
+    });
+
+    expect(sendMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        type: 'SendRawEmailCommand',
+        RawMessage: expect.any(Object),
+      }),
+    );
+    
+    const sentBuffer = sendMock.mock.calls[sendMock.mock.calls.length - 1][0].RawMessage.Data;
+    const sentString = Buffer.from(sentBuffer).toString('utf-8');
+    expect(sentString).toContain('From: marketing-sender@applin.com.br');
+    expect(sentString).toContain('List-Unsubscribe:');
   });
 });
