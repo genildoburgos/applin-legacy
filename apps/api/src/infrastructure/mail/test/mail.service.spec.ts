@@ -201,4 +201,45 @@ describe('MailService', () => {
     expect(monitoringServiceMock.trackEmailFailed).toHaveBeenCalledWith('micro_saas_delivery');
     expect(monitoringServiceMock.trackEmailSent).not.toHaveBeenCalled();
   });
+
+  it('omits List-Unsubscribe headers for paywall_recovery_1 and paywall_recovery_2, but includes for others', async () => {
+    sendMock.mockResolvedValue({ MessageId: 'msg-1' });
+
+    // Cenário 1: paywall_recovery_1 (deve omitir headers de unsubscribe)
+    await service.sendPaywallRecoveryEmail({
+      id: 'id-1',
+      to: 'user@example.com',
+      resumeId: 'res-1',
+      publicEditToken: 'token-1',
+      candidateName: 'John Doe',
+      generatedAt: new Date(),
+      type: 'paywall_recovery_1',
+    });
+
+    // Sem headers customizados ou logo, chama SendEmailCommand
+    expect(sendMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        type: 'SendEmailCommand',
+      }),
+    );
+
+    // Cenário 2: paywall_recovery_3 (deve incluir headers de unsubscribe)
+    await service.sendPaywallRecoveryEmail({
+      id: 'id-3',
+      to: 'user@example.com',
+      resumeId: 'res-3',
+      publicEditToken: 'token-3',
+      candidateName: 'John Doe',
+      generatedAt: new Date(),
+      type: 'paywall_recovery_3',
+    });
+
+    // Com headers customizados de unsubscribe, chama SendRawEmailCommand
+    expect(sendMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        type: 'SendRawEmailCommand',
+        RawMessage: expect.any(Object),
+      }),
+    );
+  });
 });

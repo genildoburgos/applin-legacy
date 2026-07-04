@@ -13,23 +13,23 @@ describe('recovery templates', () => {
 
   it('uses the updated recovery subjects', () => {
     expect(buildPaywallRecoverySubject('paywall_recovery_1')).toBe(
-      '3 pontos que estão travando seu currículo no ATS',
+      'A IA encontrou 3 ajustes no seu currículo',
     );
     expect(buildPaywallRecoverySubject('paywall_recovery_5')).toBe(
-      'Último aviso: seu acesso expira amanhã',
+      'Lembrete sobre seu currículo',
     );
   });
 
   it('personalizes subject with candidate first name', () => {
     expect(buildPaywallRecoverySubject('paywall_recovery_1', 'Jane Silva')).toBe(
-      'Jane, 3 pontos que estão travando seu currículo no ATS',
+      'Jane, a IA encontrou 3 ajustes no seu currículo',
     );
     expect(buildPaywallRecoverySubject('paywall_recovery_5', 'Carlos')).toBe(
-      'Carlos, último aviso: seu acesso expira amanhã',
+      'Carlos, lembrete sobre seu currículo',
     );
   });
 
-  it('anchors recovery step 1 on expiring access and conditional delivery', () => {
+  it('anchors recovery step 1 on 7-day availability and PDF delivery', () => {
     const html = buildPaywallRecoveryHtml({
       ...baseInput,
       type: 'paywall_recovery_1',
@@ -39,10 +39,10 @@ describe('recovery templates', () => {
       type: 'paywall_recovery_1',
     });
 
-    expect(html).toContain('Sua versão otimizada fica disponível por 7 dias');
-    expect(html).toContain('Ao desbloquear agora, você recebe o PDF final');
+    expect(html).toContain('disponível por 7 dias');
+    expect(html).toContain('PDF final, o DOCX editável e o relatório ATS completo');
     expect(html).not.toContain('O PDF e o DOCX editável estão prontos');
-    expect(text).toContain('Ao desbloquear agora, você recebe o PDF final');
+    expect(text).toContain('PDF final, o DOCX editável e o relatório ATS completo');
   });
 
   it('keeps recovery step 5 aligned with access expiry on the next day', () => {
@@ -59,5 +59,38 @@ describe('recovery templates', () => {
     expect(html).toContain('PDF, o DOCX editável e o relatório ATS completo');
     expect(html).not.toContain('serão removidos de nossos servidores');
     expect(text).toContain('Amanhã, este acesso expira.');
+  });
+
+  it('renders personalized data inline when available', () => {
+    const html = buildPaywallRecoveryHtml({
+      ...baseInput,
+      type: 'paywall_recovery_1',
+      personalizedData: {
+        alignmentScore: 65,
+        jobTitle: 'Engenheiro de Software',
+        matchedKeywords: ['java', 'apis rest'],
+        missingKeywords: ['kubernetes', 'aws'],
+        totalMatchedCount: 12,
+        totalMissingCount: 34,
+      },
+    });
+
+    expect(html).toContain('Score ATS: 65%');
+    expect(html).toContain('Engenheiro de Software');
+    expect(html).toContain('java');
+    expect(html).toContain('kubernetes');
+    expect(html).toContain('+10 mais');
+    expect(html).toContain('+32 ausentes');
+  });
+
+  it('uses PERSONAL_PLAIN layout (no logo, no branded button)', () => {
+    const html = buildPaywallRecoveryHtml({
+      ...baseInput,
+      type: 'paywall_recovery_1',
+    });
+
+    expect(html).not.toContain('cid:logo-full');
+    expect(html).not.toContain('background-color: #d99a00');
+    expect(html).toContain('color: #1a0dab'); // plain link style
   });
 });

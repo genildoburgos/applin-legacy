@@ -22,6 +22,8 @@ export interface SendMailInput {
   headers?: Record<string, string>;
   replyTo?: string;
   idempotencyKey?: string;
+  /** FROM customizado para separar reputação transacional vs marketing */
+  from?: string;
 }
 
 import {
@@ -69,7 +71,27 @@ export class MailService {
       );
     }
 
-    this.from = configuredFrom || 'mail@apllin.com.br';
+    this.from = configuredFrom || 'mail@applin.com.br';
+  }
+
+  /** Retorna o FROM adequado: personalizado para campanhas, padrão para transacionais */
+  private resolveFrom(input: SendMailInput): string {
+    if (input.from) return input.from;
+
+    const marketingTypes = [
+      'paywall_recovery_1', 'paywall_recovery_2', 'paywall_recovery_3',
+      'paywall_recovery_4', 'paywall_recovery_5',
+      'paid_customer_usage_check', 'paid_customer_feedback',
+      'paid_customer_testimonial_request', 'paid_customer_repurchase_soft',
+      'paid_customer_reactivation', 'lead_capture_template',
+    ];
+
+    if (input.type && marketingTypes.includes(input.type)) {
+      const marketingFrom = this.configService.get<string>('MAIL_FROM_MARKETING')?.trim();
+      return marketingFrom || this.from;
+    }
+
+    return this.from;
   }
 
   private buildRawEmail(input: SendMailInput): string {
@@ -77,8 +99,9 @@ export class MailService {
     const altBoundary = `----=_Part_Alt_${Date.now()}_${Math.random().toString(36).substring(2)}`;
     const toHeader = Array.isArray(input.to) ? input.to.join(', ') : input.to;
     const headersList: string[] = [];
+    const fromAddress = this.resolveFrom(input);
 
-    headersList.push(`From: ${this.from}`);
+    headersList.push(`From: ${fromAddress}`);
     headersList.push(`To: ${toHeader}`);
     headersList.push(`Subject: =?UTF-8?B?${Buffer.from(input.subject).toString('base64')}?=`);
     headersList.push(`Reply-To: ${input.replyTo || 'suporte@applin.com.br'}`);
@@ -170,8 +193,9 @@ export class MailService {
         });
         await this.sesClient.send(command);
       } else {
+        const fromAddress = this.resolveFrom(input);
         const command = new SendEmailCommand({
-          Source: this.from,
+          Source: fromAddress,
           Destination: {
             ToAddresses: Array.isArray(input.to) ? input.to : [input.to],
           },
@@ -240,7 +264,7 @@ export class MailService {
     await this.sendEmail({
       to: input.to,
       type: 'lead_capture_template',
-      subject: 'Seu Template de Currículo ATS-Friendly chegou',
+      subject: 'Aqui está o modelo que você pediu',
       html: buildLeadCaptureHtml(input),
       text: buildLeadCaptureText(input),
     });
@@ -262,6 +286,9 @@ export class MailService {
       this.configService.get<string>('UNSUBSCRIBE_SECRET') ?? 'applin-unsub-secret';
     const unsubscribeToken = generateUnsubscribeToken(input.to, unsubscribeSecret);
     const unsubscribeUrl = `${apiUrl}/email-campaigns/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
+
+    const includeUnsubscribeHeader =
+      campaignType !== 'paywall_recovery_1' && campaignType !== 'paywall_recovery_2';
 
     await this.sendEmail({
       to: input.to,
@@ -287,11 +314,15 @@ export class MailService {
         unsubscribeUrl,
         personalizedData: input.personalizedData ?? null,
       }),
-      headers: {
-        // RFC 8058 One-Click Unsubscribe — aponta para endpoint HTTP real
-        'List-Unsubscribe': `<${unsubscribeUrl}>`,
-        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-      },
+      ...(includeUnsubscribeHeader
+        ? {
+            headers: {
+              // RFC 8058 One-Click Unsubscribe — aponta para endpoint HTTP real
+              'List-Unsubscribe': `<${unsubscribeUrl}>`,
+              'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+            },
+          }
+        : {}),
       idempotencyKey: input.id,
     });
   }
