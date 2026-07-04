@@ -174,6 +174,13 @@ export class MonitoringService {
   private currentMinuteCount = 0;
   private currentMinuteStart = Math.floor(Date.now() / 60_000);
 
+  // Cache variables to prevent overloading system and Docker socket during high-frequency polling
+  private cachedContainers: any[] = [];
+  private cachedDisk: { totalGb: number; usedGb: number; percent: number } | null = null;
+  private lastSystemMetricsFetch = 0;
+  private activeSystemMetricsPromise: Promise<[any[], any | null]> | null = null;
+  private static readonly SYSTEM_METRICS_CACHE_TTL = 15_000; // 15 seconds
+
   /**
    * Incrementa atonicamente uma métrica no DynamoDB
    */
@@ -402,6 +409,11 @@ export class MonitoringService {
       }
 
       const req = http.request(options, (res) => {
+        // MUST listen to error on response stream to prevent silent crash on socket hangup
+        res.on('error', (err) => {
+          reject(err);
+        });
+
         let data = '';
         res.on('data', (chunk) => (data += chunk));
         res.on('end', () => {
@@ -519,10 +531,37 @@ export class MonitoringService {
    * Retorna o snapshot completo de métricas do servidor.
    */
   async getSnapshot(): Promise<MonitoringSnapshot> {
-    const [containers, disk] = await Promise.all([
-      this.getContainersMetrics().catch(() => []),
-      this.getDiskUsage().catch(() => null),
-    ]);
+    const now = Date.now();
+    let containers = this.cachedContainers;
+    let disk = this.cachedDisk;
+
+    if (now - this.lastSystemMetricsFetch > MonitoringService.SYSTEM_METRICS_CACHE_TTL) {
+      if (!this.activeSystemMetricsPromise) {
+        this.activeSystemMetricsPromise = Promise.all([
+          this.getContainersMetrics().catch(() => []),
+          this.getDiskUsage().catch(() => null),
+        ]).then(([freshContainers, freshDisk]) => {
+          this.cachedContainers = freshContainers;
+          this.cachedDisk = freshDisk;
+          this.lastSystemMetricsFetch = Date.now();
+          this.activeSystemMetricsPromise = null;
+          return [freshContainers, freshDisk] as [any[], any | null];
+        }).catch((err) => {
+          this.logger.error('Erro ao buscar métricas do sistema:', err);
+          this.activeSystemMetricsPromise = null;
+          return [this.cachedContainers, this.cachedDisk] as [any[], any | null];
+        });
+      }
+
+      // If it's the very first request, we must wait for it to complete.
+      // Subsequent requests will return cached values instantly and update in the background.
+      if (this.lastSystemMetricsFetch === 0) {
+        const [freshContainers, freshDisk] = await this.activeSystemMetricsPromise;
+        containers = freshContainers;
+        disk = freshDisk;
+      }
+    }
+
     const memUsage = process.memoryUsage();
     const cpus = os.cpus();
     const loadAvg = os.loadavg();

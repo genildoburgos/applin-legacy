@@ -28,6 +28,24 @@ export class EmailCampaignsService {
   private readonly instanceId = uuidv4();
   private readonly sesv2Client: SESv2Client;
 
+  // Cache variables to prevent overloading during high-frequency admin dashboard polling
+  private cachedStats: {
+    scheduled: number;
+    sent: number;
+    cancelled: number;
+    cancelledByPayment: number;
+    failed: number;
+  } | null = null;
+  private lastStatsFetch = 0;
+  private activeStatsPromise: Promise<{
+    scheduled: number;
+    sent: number;
+    cancelled: number;
+    cancelledByPayment: number;
+    failed: number;
+  }> | null = null;
+  private static readonly STATS_CACHE_TTL = 30_000; // 30 seconds
+
   constructor(
     @Inject('DYNAMO_CLIENT')
     private readonly dynamoClient: DynamoDBDocumentClient,
@@ -652,58 +670,86 @@ export class EmailCampaignsService {
     cancelledByPayment: number;
     failed: number;
   }> {
-    let scheduled = 0;
-    let sent = 0;
-    let cancelled = 0;
-    let cancelledByPayment = 0;
-    let failed = 0;
-
-    try {
-      let lastEvaluatedKey: Record<string, unknown> | undefined;
-      do {
-        const result = await this.dynamoClient.send(
-          new ScanCommand({
-            TableName: this.tableName,
-            ProjectionExpression: '#status, cancelReason',
-            ExpressionAttributeNames: {
-              '#status': 'status',
-            },
-            ExclusiveStartKey: lastEvaluatedKey,
-          }),
-        );
-
-        const items = result.Items as { status: string; cancelReason?: string }[] | undefined;
-        for (const item of items ?? []) {
-          switch (item.status) {
-            case 'SCHEDULED':
-              scheduled++;
-              break;
-            case 'SENT':
-              sent++;
-              break;
-            case 'CANCELLED':
-              cancelled++;
-              if (item.cancelReason === 'payment_approved') {
-                cancelledByPayment++;
-              }
-              break;
-            case 'FAILED':
-              failed++;
-              break;
-            default:
-              break;
-          }
-        }
-
-        lastEvaluatedKey = result.LastEvaluatedKey as Record<string, unknown> | undefined;
-      } while (lastEvaluatedKey);
-    } catch (err) {
-      this.logger.error(
-        `Failed to collect email campaign stats: ${err instanceof Error ? err.message : 'unknown'}`,
-      );
+    const now = Date.now();
+    if (this.cachedStats && (now - this.lastStatsFetch < EmailCampaignsService.STATS_CACHE_TTL)) {
+      return this.cachedStats;
     }
 
-    return { scheduled, sent, cancelled, cancelledByPayment, failed };
+    if (this.activeStatsPromise) {
+      if (this.cachedStats) {
+        return this.cachedStats;
+      }
+      return this.activeStatsPromise;
+    }
+
+    this.activeStatsPromise = (async () => {
+      let scheduled = 0;
+      let sent = 0;
+      let cancelled = 0;
+      let cancelledByPayment = 0;
+      let failed = 0;
+
+      try {
+        let lastEvaluatedKey: Record<string, unknown> | undefined;
+        do {
+          const result = await this.dynamoClient.send(
+            new ScanCommand({
+              TableName: this.tableName,
+              ProjectionExpression: '#status, cancelReason',
+              ExpressionAttributeNames: {
+                '#status': 'status',
+              },
+              ExclusiveStartKey: lastEvaluatedKey,
+            }),
+          );
+
+          const items = result.Items as { status: string; cancelReason?: string }[] | undefined;
+          for (const item of items ?? []) {
+            switch (item.status) {
+              case 'SCHEDULED':
+                scheduled++;
+                break;
+              case 'SENT':
+                sent++;
+                break;
+              case 'CANCELLED':
+                cancelled++;
+                if (item.cancelReason === 'payment_approved') {
+                  cancelledByPayment++;
+                }
+                break;
+              case 'FAILED':
+                failed++;
+                break;
+              default:
+                break;
+            }
+          }
+
+          lastEvaluatedKey = result.LastEvaluatedKey as Record<string, unknown> | undefined;
+        } while (lastEvaluatedKey);
+
+        const stats = { scheduled, sent, cancelled, cancelledByPayment, failed };
+        this.cachedStats = stats;
+        this.lastStatsFetch = Date.now();
+        return stats;
+      } catch (err) {
+        this.logger.error(
+          `Failed to collect email campaign stats: ${err instanceof Error ? err.message : 'unknown'}`,
+        );
+        if (this.cachedStats) {
+          return this.cachedStats;
+        }
+        return { scheduled: 0, sent: 0, cancelled: 0, cancelledByPayment: 0, failed: 0 };
+      } finally {
+        this.activeStatsPromise = null;
+      }
+    })();
+
+    if (this.cachedStats) {
+      return this.cachedStats;
+    }
+    return this.activeStatsPromise;
   }
 
   /**

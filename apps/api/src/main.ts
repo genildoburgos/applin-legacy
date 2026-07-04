@@ -16,6 +16,23 @@ import { HttpLoggingInterceptor } from './common/interceptors/http-logging.inter
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 
 async function bootstrap() {
+  // Capture unhandled rejections and uncaught exceptions to prevent silent crashes and log details immediately
+  process.on('unhandledRejection', (reason) => {
+    Logger.error(
+      `Unhandled Promise Rejection: ${reason instanceof Error ? reason.stack : String(reason)}`,
+      'UnhandledRejection',
+    );
+  });
+
+  process.on('uncaughtException', (error) => {
+    Logger.error(
+      `Uncaught Exception: ${error instanceof Error ? error.stack : String(error)}`,
+      'UncaughtException',
+    );
+    // For uncaught exceptions, the process is in an undefined state. Exit cleanly so Docker can restart it.
+    process.exit(1);
+  });
+
   const app = await NestFactory.create(AppModule);
   const nodeEnv = (process.env.NODE_ENV ?? 'development').toLowerCase();
   const isProduction = nodeEnv === 'production';
