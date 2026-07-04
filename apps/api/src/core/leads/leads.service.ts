@@ -20,7 +20,7 @@ export class LeadsService {
     this.frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'https://applin.com.br';
   }
 
-  async captureLead(email: string): Promise<void> {
+  async captureLead(email: string, phone: string): Promise<void> {
     try {
       // 1. Verificar se o e-mail já existe nas últimas 24h
       const getCommand = new GetCommand({
@@ -41,6 +41,7 @@ export class LeadsService {
         TableName: this.tableName,
         Item: {
           email,
+          phone,
           createdAt: Date.now(),
           source: 'template-gratis',
         },

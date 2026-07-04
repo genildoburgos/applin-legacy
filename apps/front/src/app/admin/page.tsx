@@ -239,7 +239,7 @@ export default function AdminDashboardPage() {
   const [candidateStats, setCandidateStats] = useState<CandidateStatsResponse | null>(null);
   
   // Leads Data
-  const [leads, setLeads] = useState<{ email: string; createdAt: number; source: string }[]>([]);
+  const [leads, setLeads] = useState<{ email: string; phone?: string; createdAt: number; source: string }[]>([]);
   const [loadingLeads, setLoadingLeads] = useState(false);
 
   // Pagination Cursors & States
@@ -895,6 +895,7 @@ export default function AdminDashboardPage() {
                         <thead className="text-xs text-neutral-500 bg-neutral-50/80 uppercase border-b border-neutral-100">
                           <tr>
                             <th className="px-6 py-4 font-semibold">E-mail</th>
+                            <th className="px-6 py-4 font-semibold">WhatsApp</th>
                             <th className="px-6 py-4 font-semibold">Origem</th>
                             <th className="px-6 py-4 font-semibold text-right">Data de Captura</th>
                           </tr>
@@ -902,8 +903,11 @@ export default function AdminDashboardPage() {
                         <tbody className="divide-y divide-neutral-100">
                           {leads.map((lead, i) => (
                             <tr key={i} className="hover:bg-neutral-50/50 transition-colors">
-                              <td className="px-6 py-4 font-medium text-neutral-900">
+                              <td className="px-6 py-4 font-medium text-neutral-900 font-mono">
                                 {lead.email}
+                              </td>
+                              <td className="px-6 py-4 font-medium text-neutral-600 font-mono">
+                                {lead.phone || '-'}
                               </td>
                               <td className="px-6 py-4">
                                 <Badge variant="outline" className="text-neutral-600 font-mono text-[10px]">
