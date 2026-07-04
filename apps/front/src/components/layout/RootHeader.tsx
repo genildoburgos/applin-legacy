@@ -50,11 +50,11 @@ export default function RootHeader() {
                             <Logo variant="curriculos" className="h-11 w-52 text-foreground transition-opacity group-hover:opacity-90" />
                         </a>
 
-                        <nav className="hidden items-center gap-6 md:flex" aria-label="Navegação de links">
+                        {/* <nav className="hidden items-center gap-6 md:flex" aria-label="Navegação de links">
                             <Link href="/lp/template-gratis" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground">
                                 Template Grátis (ATS)
                             </Link>
-                        </nav>
+                        </nav> */}
                     </div>
 
                     <nav className="hidden items-center gap-6 md:flex" aria-label="Ações da conta">
