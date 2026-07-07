@@ -6,11 +6,10 @@ O **Applin** é uma plataforma Micro-SaaS transacional de otimização de currí
 ## Modelo de Negócios (Single-Checkout Transacional)
 O Applin opera em um modelo transacional puro por uso (**single-checkout**), reduzindo fricção ao máximo e evitando planos de assinatura ou mensalidades recorrentes:
 1.  **Geração e Preview Gratuitos:** O usuário acessa a plataforma em `/canvas`, informa seu e-mail, envia seu currículo (via arquivo PDF/DOCX ou texto) e a descrição da vaga desejada. A IA otimiza o currículo em tempo real e exibe uma prévia visual interativa (Template Harvard) junto com um score básico de compatibilidade ATS.
-2.  **Paywall de Desbloqueio (R$ 9,90):** O relatório detalhado de melhorias (pontos fortes, pontos de atenção, recomendações e palavras-chave ausentes) é exibido de forma borrada (paywall de intenção). Para baixar os arquivos gerados e visualizar a análise completa, o usuário faz um pagamento único via Pix ou Cartão de Crédito processado de forma síncrona pelo **Mercado Pago**.
-3.  **Entrega Automatizada e Régua:** O webhook do Mercado Pago valida a assinatura da transação, renderiza o PDF (via Gotenberg/Puppeteer), compila o DOCX e faz o upload para um bucket privado S3 (com validade de link assinado por 7 dias), entregando os links ao e-mail do usuário via **Resend**. Caso o usuário não conclua a compra, ele entra em uma régua de e-mails de recuperação de paywall (5 e-mails automatizados).
+2.  **Paywall de Desbloqueio (R$ 19,00):** Detalhes da análise (palavras-chave ausentes, sugestões de melhoria em seções) são exibidos borrados sob um paywall. O usuário realiza um pagamento único de R$ 19,00 (ou o valor configurado em `BILLING_MICRO_SAAS_PRICE`) via Pix ou Cartão de Crédito processado de forma síncrona pelo **Mercado Pago**.
+3.  **Entrega Automatizada e Régua:** O webhook do Mercado Pago valida a assinatura da transação, renderiza o PDF (via Gotenberg/Puppeteer), compila o DOCX e faz o upload para um bucket privado S3 (com validade de link assinado por 7 dias), entregando os links ao e-mail do usuário via **Amazon SES**. Caso o usuário não conclua a compra, ele entra em uma régua de e-mails de recuperação de paywall (5 e-mails automatizados).
 
 ---
-
 
 ## Sumário
 - [Documentação do Sistema: Applin Micro-SaaS Transacional](#documentação-do-sistema-applin-micro-saas-transacional)
@@ -39,7 +38,7 @@ O Applin Micro-SaaS opera em um modelo **transacional puro por uso (single-check
 
 1. **Geração e Preview Gratuitos:** O usuário acessa a plataforma em `/canvas`, informa seu e-mail, envia seu currículo (via upload de PDF/DOCX ou texto) e a descrição da vaga alvo. A IA otimiza o currículo em tempo real e exibe uma prévia visual interativa (Template Harvard) junto de um score de alinhamento ATS básico.
 2. **Paywall de Desbloqueio (R$ 9,90):** As informações detalhadas da análise ATS (pontos fracos, palavras-chave ausentes e recomendações) são exibidas de forma borrada (paywall de intenção). Para baixar os arquivos e ver o relatório completo, o usuário clica em "Pagar" e realiza um pagamento único via Pix ou Cartão através do checkout integrado do **Mercado Pago**.
-3. **Entrega Automatizada:** Confirmado o pagamento, o webhook do backend gera de forma síncrona o PDF oficial e o arquivo DOCX editável, faz o upload para o AWS S3 (gerando URLs assinadas válidas por 7 dias) e envia tudo diretamente para o e-mail informado pelo cliente via **Resend**.
+3. **Entrega Automatizada:** Confirmado o pagamento, o webhook do backend gera de forma síncrona o PDF oficial e o arquivo DOCX editável, faz o upload para o AWS S3 (gerando URLs assinadas válidas por 7 dias) e envia tudo diretamente para o e-mail informado pelo cliente via **Amazon SES**.
 
 ---
 
@@ -141,7 +140,7 @@ Para contornar a necessidade de um fluxo rígido de registro e login de usuário
     2. Geração da versão DOCX estruturada.
     3. Upload de arquivos ao bucket S3 privado.
     4. Geração de URLs pré-assinadas (expiração em 7 dias).
-    5. Envio do e-mail de entrega através do Mail Service (Resend).
+    5. Envio do e-mail de entrega através do Mail Service (Amazon SES).
 
 ---
 
@@ -876,7 +875,7 @@ Para entrega dos documentos ao cliente:
 *   **Expiração padrão:** **604.800 segundos (7 dias exatos)**.
 *   **Limites de segurança:** Mínimo 60s, máximo 604.800s (7 dias, limite da AWS).
 *   **Disposition:** `attachment` para downloads (força "Salvar como").
-*   **Uso:** Essas URLs são anexadas nos e-mails de entrega (Resend) e retornadas na rota `GET /billing/public-order/:orderId`. Após 7 dias, a URL expira e o arquivo fica inacessível.
+*   **Uso:** Essas URLs são anexadas nos e-mails de entrega (Amazon SES) e retornadas na rota `GET /billing/public-order/:orderId`. Após 7 dias, a URL expira e o arquivo fica inacessível.
 
 #### Fluxo Completo (Webhook → Entrega)
 ```
@@ -892,7 +891,7 @@ Para entrega dos documentos ao cliente:
        │
        ├─ 5. Gera Presigned URLs (7 dias)
        │
-       ├─ 6. Envia e-mail de entrega via Resend (com links)
+       ├─ 6. Envia e-mail de entrega via Amazon SES (com links)
        │
        ├─ 7. Marca transação como APPROVED_CREDITED
        │
@@ -1283,4 +1282,3 @@ A geração usa o método `generateScreenshotFromHtml()` do `GotenbergPdfService
 | Container `applin-gotenberg` | Chromium headless que gera a imagem |
 
 ---
-

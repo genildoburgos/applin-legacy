@@ -6,11 +6,10 @@ O **Applin** é uma plataforma Micro-SaaS transacional de otimização de currí
 ## Modelo de Negócios (Single-Checkout Transacional)
 O Applin opera em um modelo transacional puro por uso (**single-checkout**), reduzindo fricção ao máximo e evitando planos de assinatura ou mensalidades recorrentes:
 1.  **Geração e Preview Gratuitos:** O usuário acessa a plataforma em `/canvas`, informa seu e-mail, envia seu currículo (via arquivo PDF/DOCX ou texto) e a descrição da vaga desejada. A IA otimiza o currículo em tempo real e exibe uma prévia visual interativa (Template Harvard) junto com um score básico de compatibilidade ATS.
-2.  **Paywall de Desbloqueio (R$ 9,90):** O relatório detalhado de melhorias (pontos fortes, pontos de atenção, recomendações e palavras-chave ausentes) é exibido de forma borrada (paywall de intenção). Para baixar os arquivos gerados e visualizar a análise completa, o usuário faz um pagamento único via Pix ou Cartão de Crédito processado de forma síncrona pelo **Mercado Pago**.
-3.  **Entrega Automatizada e Régua:** O webhook do Mercado Pago valida a assinatura da transação, renderiza o PDF (via Gotenberg/Puppeteer), compila o DOCX e faz o upload para um bucket privado S3 (com validade de link assinado por 7 dias), entregando os links ao e-mail do usuário via **Resend**. Caso o usuário não conclua a compra, ele entra em uma régua de e-mails de recuperação de paywall (5 e-mails automatizados).
+2.  **Paywall de Desbloqueio (R$ 19,00):** Detalhes da análise (palavras-chave ausentes, sugestões de melhoria em seções) são exibidos borrados sob um paywall. O usuário realiza um pagamento único de R$ 19,00 (ou o valor configurado em `BILLING_MICRO_SAAS_PRICE`) via Pix ou Cartão de Crédito processado de forma síncrona pelo **Mercado Pago**.
+3.  **Entrega Automatizada e Régua:** O webhook do Mercado Pago valida a assinatura da transação, renderiza o PDF (via Gotenberg/Puppeteer), compila o DOCX e faz o upload para um bucket privado S3 (com validade de link assinado por 7 dias), entregando os links ao e-mail do usuário via **Amazon SES**. Caso o usuário não conclua a compra, ele entra em uma régua de e-mails de recuperação de paywall (5 e-mails automatizados).
 
 ---
-
 
 ## Sumário
 - [Documentação de Landing Pages e Copywriting (Micro-SaaS)](#documentação-de-landing-pages-e-copywriting-micro-saas)
@@ -134,8 +133,8 @@ Todas as cópias abaixo estão centralizadas no arquivo fonte `apps/front/src/co
 *   **Estratégia:** Product-Led Growth (PLG) para capturar topo de funil com alto volume e custo por lead reduzido.
 *   **Mecânica:** O usuário cadastra apenas o e-mail em troca do envio automático do template "Modelo de Currículo ATS" (DOCX).
 *   **Conversão Imediata (Upsell):** Após o cadastro, o usuário é redirecionado para a página de obrigado (`/lp/template-gratis-obrigado`) que já realiza o pitch para a ferramenta completa de IA.
-*   **E-mail Transacional:** O e-mail disparado pelo Resend via `LeadsService` não possui anexos pesados; ele injeta uma *Presigned URL* segura válida por 7 dias, baixando o modelo estático do S3. No mesmo e-mail, há um botão de conversão (CTA) com UTMs embarcadas apontando para o `/canvas`.
-*   **Segurança:** A rota de captura (`POST /leads/capture`) possui `Throttler` (3 requisições por hora por IP) e proteção de Idempotência (bloqueia tentativas repetidas do mesmo e-mail dentro de 24h retornando status 429), impedindo esgotamento de cotas do Resend e *mail-bombing*.
+*   **E-mail Transacional:** O e-mail disparado pelo Amazon SES via `LeadsService` não possui anexos pesados; ele injeta uma *Presigned URL* segura válida por 7 dias, baixando o modelo estático do S3. No mesmo e-mail, há um botão de conversão (CTA) com UTMs embarcadas apontando para o `/canvas`.
+*   **Segurança:** A rota de captura (`POST /leads/capture`) possui `Throttler` (3 requisições por hora por IP) e proteção de Idempotência (bloqueia tentativas repetidas do mesmo e-mail dentro de 24h retornando status 429), impedindo esgotamento de cotas do Amazon SES e *mail-bombing*.
 
 #### 🔍 Tráfego: Google (`/lp/google`)
 *   **Seções Ativas:** `socialProof`, `comoFunciona`, `analysisPreview`, `value`, `testimonials`, `pricing`, `faq`.
@@ -603,8 +602,8 @@ Para alimentar os e-mails de recuperação com dados reais do currículo e da va
 
 ### 4. Infraestrutura de E-mail, Privacidade e Segurança
 
-#### Resend Integration
-O envio de e-mails utiliza a biblioteca oficial `resend`.
+#### Amazon SES Integration
+O envio de e-mails utiliza a biblioteca oficial `Amazon SES`.
 *   **Logo Base64 Nativo (logo-base64.ts):** Para evitar bloqueios de imagens externas pelos provedores de e-mail (que costumam ocultar imagens hospedadas em URLs externas), o logotipo oficial do Applin é codificado como uma string Base64 (`LOGO_FULL_BASE64`). No envio, a API anexa a imagem no payload de anexo (`attachments`) associando o identificador `cid:logo-full`.
 *   **Footer Social Padronizado:** O rodapé de todas as comunicações (transacionais e marketing) foi centralizado com links de redes sociais (Instagram, TikTok, YouTube, Facebook) usando a cor padrão `#a0aec0` e com tags acessíveis (`aria-label`).
 
@@ -621,8 +620,8 @@ Em conformidade com as diretrizes do Gmail/Yahoo e LGPD, o Applin implementa um 
     *   `POST /email-campaigns/unsubscribe?token=...` - Disparado de forma silenciosa em segundo plano pelos servidores do Gmail/Yahoo quando o usuário clica no botão "Cancelar inscrição" no topo de seu leitor de e-mails (padrão RFC 8058).
 
 #### Supressões e Auditoria
-Antes de processar qualquer e-mail agendado, o Cron do backend faz uma consulta na API de supressões do Resend:
-`https://api.resend.com/emails/suppressions/{email}`. Se o e-mail estiver suprimido (rejeições anteriores ou spam complaints), a campanha é abortada com o status `CANCELLED` (razão: `unsubscribed`).
+Antes de processar qualquer e-mail agendado, o Cron do backend faz uma consulta na API de supressões do Amazon SES:
+`https://api.Amazon SES.com/emails/suppressions/{email}`. Se o e-mail estiver suprimido (rejeições anteriores ou spam complaints), a campanha é abortada com o status `CANCELLED` (razão: `unsubscribed`).
 
 ---
 
@@ -638,3 +637,25 @@ Para fins de validação operacional e testes de design dos templates, a rota ad
 
 ---
 
+---
+
+## 6. Especificações Técnicas de E-mail e Entregabilidade
+
+Para obter mais detalhes sobre a infraestrutura de envios, reputação de domínio e práticas para evitar a pasta de spam, consulte estes documentos complementares:
+
+### A. Contexto e Estrutura dos E-mails da Applin (`docs/applin_email_templates_context.md`)
+*   **Finalidade:** Guia completo de copywriting e estrutura de templates (HTML e Texto Puro) para auditorias de marca.
+*   **Dualidade de Layouts (master-layout.ts):**
+    -   `PERSONAL_PLAIN`: E-mails sem bordas, logotipos ou botões chamativos, imitando mensagens escritas à mão para maximizar a entrega na caixa **Principal** do Gmail/Outlook. Usado em e-mails de marketing, recuperação de paywall e iscas.
+    -   `BRANDED_TRANSACTIONAL`: Layout institucional com logotipo discreto e botões estruturados, utilizado exclusivamente em mensagens pós-pagamento (entrega de arquivos, criação de pedidos) para passar credibilidade.
+*   **Estratégia Multi-Sender (mail.service.ts):** Separador de remetentes baseado na finalidade do envio para isolar reputações de domínio:
+    -   *Transacional:* `Applin <pedidos@applin.com.br>` (ou `MAIL_FROM`).
+    -   *Marketing/Campanhas:* `Genildo da Applin <genildo@applin.com.br>` (ou `MAIL_FROM_MARKETING`).
+
+### B. Plano de Quick Wins para Entregabilidade (`docs/email-deliverability-quick-wins.md`)
+*   **Finalidade:** Ações de engenharia para evitar que e-mails caiam na aba "Promoções" do Gmail.
+*   **Diretrizes de Conteúdo e Design:**
+    -   Remoção de logotipos em anexo CID ou imagens desnecessárias dos e-mails de marketing.
+    -   Remoção de links redundantes para redes sociais no rodapé.
+    -   Simplificação de CTAs de botões para links azuis tradicionais de texto.
+    -   Substituição de gatilhos promocionais de urgência e preço nos assuntos (ex: assuntos curtos, informais e em primeira pessoa).
