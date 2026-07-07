@@ -1,6 +1,6 @@
 import { Injectable, InternalServerErrorException, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Resend } from 'resend';
+import { SESClient, SendEmailCommand, SendRawEmailCommand, SESClientConfig } from '@aws-sdk/client-ses';
 import { MonitoringService } from '../../core/monitoring/monitoring.service';
 import { EmailCampaignType } from '../../core/email-campaigns/entities/email-campaign-record.entity';
 import { PersonalizedRecoveryData } from '../../core/email-campaigns/recovery-email-enricher/personalized-recovery-data.interface';
@@ -22,6 +22,32 @@ export interface SendMailInput {
   headers?: Record<string, string>;
   replyTo?: string;
   idempotencyKey?: string;
+  /** FROM customizado para separar reputação transacional vs marketing */
+  from?: string;
+}
+
+export type EmailCategory = 'TRANSACTIONAL' | 'MARKETING_LEAD' | 'MARKETING_RECOVERY';
+
+export function getEmailCategory(type: string): EmailCategory {
+  if (type === 'marketing_lead_capture') {
+    return 'MARKETING_LEAD';
+  }
+  const recoveryTypes = [
+    'paywall_recovery_1',
+    'paywall_recovery_2',
+    'paywall_recovery_3',
+    'paywall_recovery_4',
+    'paywall_recovery_5',
+    'paid_customer_usage_check',
+    'paid_customer_feedback',
+    'paid_customer_testimonial_request',
+    'paid_customer_repurchase_soft',
+    'paid_customer_reactivation',
+  ];
+  if (recoveryTypes.includes(type)) {
+    return 'MARKETING_RECOVERY';
+  }
+  return 'TRANSACTIONAL';
 }
 
 import {
@@ -36,28 +62,30 @@ import {
   LeadCaptureEmailInput,
 } from './templates/transactional.templates';
 
-interface ResendErrorShape {
-  message?: string;
-  name?: string;
-  statusCode?: number;
-}
-
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
-  private readonly resend: Resend;
+  private readonly sesClient: SESClient;
   private readonly from: string;
 
   constructor(
     private readonly configService: ConfigService,
     @Optional() private readonly monitoringService?: MonitoringService,
   ) {
-    const apiKey = this.configService.get<string>('RESEND_API_KEY')?.trim();
-    if (!apiKey) {
-      throw new InternalServerErrorException('RESEND_API_KEY is not configured');
+    const region = this.configService.get<string>('AWS_REGION') || 'us-east-2';
+    const accessKeyId = this.configService.get<string>('PROVIDER_ACCESS_KEY_ID');
+    const secretAccessKey = this.configService.get<string>('PROVIDER_SECRET_ACCESS_KEY');
+
+    const config: SESClientConfig = { region };
+
+    if (accessKeyId && secretAccessKey) {
+      config.credentials = {
+        accessKeyId,
+        secretAccessKey,
+      };
     }
 
-    this.resend = new Resend(apiKey);
+    this.sesClient = new SESClient(config);
     const configuredFrom = this.configService.get<string>('MAIL_FROM')?.trim();
     const nodeEnv = this.configService.get<string>('NODE_ENV')?.trim();
 
@@ -67,55 +95,181 @@ export class MailService {
       );
     }
 
-    this.from = configuredFrom || 'onboarding@resend.dev';
+    this.from = configuredFrom || 'mail@applin.com.br';
+  }
+
+  /** Retorna o FROM adequado: personalizado para campanhas, padrão para transacionais */
+  private resolveFrom(input: SendMailInput): string {
+    if (input.from) return input.from;
+
+    const category = getEmailCategory(input.type || 'unknown');
+    if (category === 'MARKETING_LEAD' || category === 'MARKETING_RECOVERY') {
+      const marketingFrom = this.configService.get<string>('MAIL_FROM_MARKETING')?.trim();
+      return marketingFrom || this.from;
+    }
+
+    return this.from;
+  }
+
+  private buildRawEmail(input: SendMailInput): string {
+    const mixedBoundary = `----=_Part_Mixed_${Date.now()}_${Math.random().toString(36).substring(2)}`;
+    const altBoundary = `----=_Part_Alt_${Date.now()}_${Math.random().toString(36).substring(2)}`;
+    const toHeader = Array.isArray(input.to) ? input.to.join(', ') : input.to;
+    const headersList: string[] = [];
+    const fromAddress = this.resolveFrom(input);
+
+    headersList.push(`From: ${fromAddress}`);
+    headersList.push(`To: ${toHeader}`);
+    headersList.push(`Subject: =?UTF-8?B?${Buffer.from(input.subject).toString('base64')}?=`);
+    headersList.push(`Reply-To: ${input.replyTo || 'suporte@applin.com.br'}`);
+    headersList.push('MIME-Version: 1.0');
+
+    if (input.headers) {
+      for (const [key, value] of Object.entries(input.headers)) {
+        headersList.push(`${key}: ${value}`);
+      }
+    }
+
+    const hasLogo = input.html && input.html.includes('cid:logo-full');
+
+    if (hasLogo) {
+      headersList.push(`Content-Type: multipart/related; boundary="${mixedBoundary}"`);
+      headersList.push('');
+
+      const bodyParts: string[] = [];
+      bodyParts.push(`--${mixedBoundary}`);
+      bodyParts.push(`Content-Type: multipart/alternative; boundary="${altBoundary}"`);
+      bodyParts.push('');
+
+      if (input.text) {
+        bodyParts.push(`--${altBoundary}`);
+        bodyParts.push('Content-Type: text/plain; charset=UTF-8');
+        bodyParts.push('Content-Transfer-Encoding: base64');
+        bodyParts.push('');
+        bodyParts.push(Buffer.from(input.text).toString('base64'));
+      }
+
+      bodyParts.push(`--${altBoundary}`);
+      bodyParts.push('Content-Type: text/html; charset=UTF-8');
+      bodyParts.push('Content-Transfer-Encoding: base64');
+      bodyParts.push('');
+      bodyParts.push(Buffer.from(input.html).toString('base64'));
+      bodyParts.push(`--${altBoundary}--`);
+
+      bodyParts.push(`--${mixedBoundary}`);
+      bodyParts.push('Content-Type: image/png; name="logo-full.png"');
+      bodyParts.push('Content-Transfer-Encoding: base64');
+      bodyParts.push('Content-ID: <logo-full>');
+      bodyParts.push('Content-Disposition: inline; filename="logo-full.png"');
+      bodyParts.push('');
+
+      const base64Logo = LOGO_FULL_BASE64.replace(/\s/g, '');
+      const chunks = base64Logo.match(/.{1,76}/g) || [];
+      bodyParts.push(...chunks);
+
+      bodyParts.push(`--${mixedBoundary}--`);
+
+      return [...headersList, ...bodyParts].join('\r\n');
+    } else {
+      headersList.push(`Content-Type: multipart/alternative; boundary="${altBoundary}"`);
+      headersList.push('');
+
+      const bodyParts: string[] = [];
+
+      if (input.text) {
+        bodyParts.push(`--${altBoundary}`);
+        bodyParts.push('Content-Type: text/plain; charset=UTF-8');
+        bodyParts.push('Content-Transfer-Encoding: base64');
+        bodyParts.push('');
+        bodyParts.push(Buffer.from(input.text).toString('base64'));
+      }
+
+      bodyParts.push(`--${altBoundary}`);
+      bodyParts.push('Content-Type: text/html; charset=UTF-8');
+      bodyParts.push('Content-Transfer-Encoding: base64');
+      bodyParts.push('');
+      bodyParts.push(Buffer.from(input.html).toString('base64'));
+      bodyParts.push(`--${altBoundary}--`);
+
+      return [...headersList, ...bodyParts].join('\r\n');
+    }
   }
 
   async sendEmail(input: SendMailInput): Promise<void> {
     const emailType = input.type || 'unknown';
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const payload: Record<string, any> = {
-        from: this.from,
-        to: input.to,
-        subject: input.subject,
-        html: input.html,
-        text: input.text,
-        headers: input.headers,
-        replyTo: input.replyTo || 'suporte@applin.com.br',
-      };
+    const category = getEmailCategory(emailType);
 
-      if (input.html && input.html.includes('cid:logo-full')) {
-        payload.attachments = [
-          {
-            content: Buffer.from(LOGO_FULL_BASE64, 'base64'),
-            filename: 'logo-full.png',
-            contentId: 'logo-full',
-          },
-        ];
+    // Se for marketing (lead ou recovery) e não tiver List-Unsubscribe, gera e injeta os headers automaticamente
+    if ((category === 'MARKETING_LEAD' || category === 'MARKETING_RECOVERY') && (!input.headers || !input.headers['List-Unsubscribe'])) {
+      const recipient = Array.isArray(input.to) ? input.to[0] : input.to;
+      if (recipient) {
+        const apiUrl = this.configService.get<string>('NEXT_PUBLIC_API_URL') ?? 'https://api.applin.com.br';
+        const unsubscribeSecret = this.configService.get<string>('UNSUBSCRIBE_SECRET') ?? 'applin-unsub-secret';
+        const unsubscribeToken = generateUnsubscribeToken(recipient, unsubscribeSecret);
+        const unsubscribeUrl = `${apiUrl}/email-campaigns/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
+        
+        input.headers = {
+          ...input.headers,
+          'List-Unsubscribe': `<${unsubscribeUrl}>`,
+          'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+        };
       }
+    }
 
-      const response = await (input.idempotencyKey
-        ? this.resend.emails.send(payload as Parameters<typeof this.resend.emails.send>[0], { idempotencyKey: input.idempotencyKey })
-        : this.resend.emails.send(payload as Parameters<typeof this.resend.emails.send>[0]));
+    try {
+      const hasHeaders = input.headers && Object.keys(input.headers).length > 0;
+      const hasLogo = input.html && input.html.includes('cid:logo-full');
 
-      if (response?.error) throw response.error;
+      if (hasHeaders || hasLogo) {
+        const rawMessage = this.buildRawEmail(input);
+        const command = new SendRawEmailCommand({
+          RawMessage: {
+            Data: Buffer.from(rawMessage),
+          },
+        });
+        await this.sesClient.send(command);
+      } else {
+        const fromAddress = this.resolveFrom(input);
+        const command = new SendEmailCommand({
+          Source: fromAddress,
+          Destination: {
+            ToAddresses: Array.isArray(input.to) ? input.to : [input.to],
+          },
+          ReplyToAddresses: [input.replyTo || 'suporte@applin.com.br'],
+          Message: {
+            Subject: {
+              Data: input.subject,
+              Charset: 'UTF-8',
+            },
+            Body: {
+              Html: {
+                Data: input.html,
+                Charset: 'UTF-8',
+              },
+              ...(input.text
+                ? {
+                    Text: {
+                      Data: input.text,
+                      Charset: 'UTF-8',
+                    },
+                  }
+                : {}),
+            },
+          },
+        });
+        await this.sesClient.send(command);
+      }
 
       this.monitoringService?.trackEmailSent(emailType);
     } catch (error: unknown) {
       this.monitoringService?.trackEmailFailed(emailType);
-      const resendError = error as ResendErrorShape;
       this.logger.error(
         JSON.stringify({
           event: 'MAIL_SEND_FAILED',
           to: input.to,
           subject: input.subject,
           type: emailType,
-          reason:
-            resendError?.message ||
-            resendError?.name ||
-            (error instanceof Error ? error.message : 'unknown_mail_error'),
-          statusCode: resendError?.statusCode,
-          errorName: resendError?.name,
+          reason: error instanceof Error ? error.message : 'unknown_ses_error',
         }),
       );
       throw new InternalServerErrorException('Failed to send transactional email');
@@ -143,12 +297,22 @@ export class MailService {
   }
 
   async sendLeadCaptureEmail(input: LeadCaptureEmailInput): Promise<void> {
+    const apiUrl = this.configService.get<string>('NEXT_PUBLIC_API_URL') ?? 'https://api.applin.com.br';
+    const unsubscribeSecret =
+      this.configService.get<string>('UNSUBSCRIBE_SECRET') ?? 'applin-unsub-secret';
+    const unsubscribeToken = generateUnsubscribeToken(input.to, unsubscribeSecret);
+    const unsubscribeUrl = `${apiUrl}/email-campaigns/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
+
     await this.sendEmail({
       to: input.to,
-      type: 'lead_capture_template',
-      subject: 'Seu Template de Currículo ATS-Friendly chegou',
-      html: buildLeadCaptureHtml(input),
-      text: buildLeadCaptureText(input),
+      type: 'marketing_lead_capture',
+      subject: 'Aqui está o modelo que você pediu',
+      html: buildLeadCaptureHtml({ ...input, unsubscribeUrl }),
+      text: buildLeadCaptureText({ ...input, unsubscribeUrl }),
+      headers: {
+        'List-Unsubscribe': `<${unsubscribeUrl}>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      },
     });
   }
 
@@ -214,4 +378,3 @@ export interface PaywallRecoveryEmailInput {
   /** Dados personalizados pré-enriquecidos. Se null, template usa conteúdo genérico. */
   personalizedData?: PersonalizedRecoveryData | null;
 }
-

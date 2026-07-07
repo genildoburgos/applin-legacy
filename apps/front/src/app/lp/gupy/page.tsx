@@ -6,12 +6,15 @@ export const metadata: Metadata = {
   title: 'Currículo Otimizado para Gupy e Kenoby | Applin',
   description:
     'Aumente seu Match na Gupy com injeção inteligente de palavras-chave. A IA analisa a vaga e reescreve seu currículo para dar match no ATS. Teste grátis.',
+  alternates: {
+    canonical: '/curriculo-ats-gupy',
+  },
   robots: { index: true, follow: true },
   openGraph: {
     title: 'Currículo Otimizado para Gupy e Kenoby | Applin',
     description:
       'O segredo da Gupy é o mapeamento de keywords. Nossa IA faz isso por você em minutos.',
-    url: 'https://app.applin.com.br/lp/gupy',
+    url: '/curriculo-ats-gupy',
   },
 };
 

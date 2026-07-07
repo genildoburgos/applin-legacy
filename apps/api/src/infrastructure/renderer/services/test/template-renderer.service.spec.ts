@@ -29,6 +29,7 @@ describe('TemplateRendererService', () => {
     lang: 'en',
     htmlLang: 'en',
     pdfLabels: pdfLabelsForLanguage('en'),
+    extra_links: [],
   };
 
   function createService(): TemplateRendererService {

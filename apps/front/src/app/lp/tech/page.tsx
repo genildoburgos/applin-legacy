@@ -6,12 +6,15 @@ export const metadata: Metadata = {
   title: 'ATS Score Engine: Como a IA Calcula Aderência | Applin',
   description:
     'Extração de keywords via NLP, matching semântico e reescrita contextual. Veja o score de aderência em tempo real — sem cadastro, sem paywall no preview.',
+  alternates: {
+    canonical: '/lp/tech',
+  },
   robots: { index: true, follow: true },
   openGraph: {
     title: 'ATS Score Engine: Como a IA Calcula Aderência | Applin',
     description:
       'Keyword extraction, scoring por seção e output ATS-safe. Teste a engine gratuitamente.',
-    url: 'https://app.applin.com.br/lp/tech',
+    url: '/lp/tech',
   },
 };
 

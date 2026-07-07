@@ -11,6 +11,7 @@ import {
 import { NativeAttributeValue } from '@aws-sdk/util-dynamodb';
 import { ConditionalCheckFailedException } from '@aws-sdk/client-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
+import { SESv2Client, GetSuppressedDestinationCommand, SESv2ClientConfig } from '@aws-sdk/client-sesv2';
 import { MailService } from '../../infrastructure/mail/mail.service';
 import {
   EmailCampaignRecord,
@@ -25,6 +26,25 @@ export class EmailCampaignsService {
   private readonly logger = new Logger(EmailCampaignsService.name);
   private readonly tableName: string;
   private readonly instanceId = uuidv4();
+  private readonly sesv2Client: SESv2Client;
+
+  // Cache variables to prevent overloading during high-frequency admin dashboard polling
+  private cachedStats: {
+    scheduled: number;
+    sent: number;
+    cancelled: number;
+    cancelledByPayment: number;
+    failed: number;
+  } | null = null;
+  private lastStatsFetch = 0;
+  private activeStatsPromise: Promise<{
+    scheduled: number;
+    sent: number;
+    cancelled: number;
+    cancelledByPayment: number;
+    failed: number;
+  }> | null = null;
+  private static readonly STATS_CACHE_TTL = 30_000; // 30 seconds
 
   constructor(
     @Inject('DYNAMO_CLIENT')
@@ -36,6 +56,21 @@ export class EmailCampaignsService {
     this.tableName =
       this.configService.get<string>('TABLE_EMAIL_CAMPAIGNS') ??
       'applin-email-campaigns-dev';
+
+    const region = this.configService.get<string>('AWS_REGION') || 'us-east-2';
+    const accessKeyId = this.configService.get<string>('PROVIDER_ACCESS_KEY_ID');
+    const secretAccessKey = this.configService.get<string>('PROVIDER_SECRET_ACCESS_KEY');
+
+    const config: SESv2ClientConfig = { region };
+
+    if (accessKeyId && secretAccessKey) {
+      config.credentials = {
+        accessKeyId,
+        secretAccessKey,
+      };
+    }
+
+    this.sesv2Client = new SESv2Client(config);
   }
 
   private isActiveCampaignStatus(status?: string): boolean {
@@ -112,23 +147,17 @@ export class EmailCampaignsService {
 
   private async isEmailSuppressed(email: string): Promise<boolean> {
     try {
-      const response = await fetch(
-        `https://api.resend.com/emails/suppressions/${encodeURIComponent(email)}`,
-        {
-          headers: {
-            Authorization: `Bearer ${this.configService.get<string>('RESEND_API_KEY') ?? ''}`,
-          },
-        },
-      );
+      const command = new GetSuppressedDestinationCommand({
+        EmailAddress: email,
+      });
 
-      const ok = response.ok ?? response.status === 200;
-      if (!ok) {
+      const response = await this.sesv2Client.send(command);
+      return !!response.SuppressedDestination;
+    } catch (err: any) {
+      if (err.name === 'NotFoundException') {
         return false;
       }
-
-      const data = (await response.json()) as { suppressed?: boolean } | null;
-      return data?.suppressed === true;
-    } catch {
+      this.logger.warn(`Error checking SES suppression for ${email}: ${err.message}`);
       return false;
     }
   }
@@ -641,58 +670,86 @@ export class EmailCampaignsService {
     cancelledByPayment: number;
     failed: number;
   }> {
-    let scheduled = 0;
-    let sent = 0;
-    let cancelled = 0;
-    let cancelledByPayment = 0;
-    let failed = 0;
-
-    try {
-      let lastEvaluatedKey: Record<string, unknown> | undefined;
-      do {
-        const result = await this.dynamoClient.send(
-          new ScanCommand({
-            TableName: this.tableName,
-            ProjectionExpression: '#status, cancelReason',
-            ExpressionAttributeNames: {
-              '#status': 'status',
-            },
-            ExclusiveStartKey: lastEvaluatedKey,
-          }),
-        );
-
-        const items = result.Items as { status: string; cancelReason?: string }[] | undefined;
-        for (const item of items ?? []) {
-          switch (item.status) {
-            case 'SCHEDULED':
-              scheduled++;
-              break;
-            case 'SENT':
-              sent++;
-              break;
-            case 'CANCELLED':
-              cancelled++;
-              if (item.cancelReason === 'payment_approved') {
-                cancelledByPayment++;
-              }
-              break;
-            case 'FAILED':
-              failed++;
-              break;
-            default:
-              break;
-          }
-        }
-
-        lastEvaluatedKey = result.LastEvaluatedKey as Record<string, unknown> | undefined;
-      } while (lastEvaluatedKey);
-    } catch (err) {
-      this.logger.error(
-        `Failed to collect email campaign stats: ${err instanceof Error ? err.message : 'unknown'}`,
-      );
+    const now = Date.now();
+    if (this.cachedStats && (now - this.lastStatsFetch < EmailCampaignsService.STATS_CACHE_TTL)) {
+      return this.cachedStats;
     }
 
-    return { scheduled, sent, cancelled, cancelledByPayment, failed };
+    if (this.activeStatsPromise) {
+      if (this.cachedStats) {
+        return this.cachedStats;
+      }
+      return this.activeStatsPromise;
+    }
+
+    this.activeStatsPromise = (async () => {
+      let scheduled = 0;
+      let sent = 0;
+      let cancelled = 0;
+      let cancelledByPayment = 0;
+      let failed = 0;
+
+      try {
+        let lastEvaluatedKey: Record<string, unknown> | undefined;
+        do {
+          const result = await this.dynamoClient.send(
+            new ScanCommand({
+              TableName: this.tableName,
+              ProjectionExpression: '#status, cancelReason',
+              ExpressionAttributeNames: {
+                '#status': 'status',
+              },
+              ExclusiveStartKey: lastEvaluatedKey,
+            }),
+          );
+
+          const items = result.Items as { status: string; cancelReason?: string }[] | undefined;
+          for (const item of items ?? []) {
+            switch (item.status) {
+              case 'SCHEDULED':
+                scheduled++;
+                break;
+              case 'SENT':
+                sent++;
+                break;
+              case 'CANCELLED':
+                cancelled++;
+                if (item.cancelReason === 'payment_approved') {
+                  cancelledByPayment++;
+                }
+                break;
+              case 'FAILED':
+                failed++;
+                break;
+              default:
+                break;
+            }
+          }
+
+          lastEvaluatedKey = result.LastEvaluatedKey as Record<string, unknown> | undefined;
+        } while (lastEvaluatedKey);
+
+        const stats = { scheduled, sent, cancelled, cancelledByPayment, failed };
+        this.cachedStats = stats;
+        this.lastStatsFetch = Date.now();
+        return stats;
+      } catch (err) {
+        this.logger.error(
+          `Failed to collect email campaign stats: ${err instanceof Error ? err.message : 'unknown'}`,
+        );
+        if (this.cachedStats) {
+          return this.cachedStats;
+        }
+        return { scheduled: 0, sent: 0, cancelled: 0, cancelledByPayment: 0, failed: 0 };
+      } finally {
+        this.activeStatsPromise = null;
+      }
+    })();
+
+    if (this.cachedStats) {
+      return this.cachedStats;
+    }
+    return this.activeStatsPromise;
   }
 
   /**

@@ -290,7 +290,7 @@ export function TestRecoveryEmailsForm() {
       </div>
 
       <p className="text-xs text-neutral-400 mt-2">
-        Os e-mails são enviados com ~1.5s de intervalo para respeitar rate limits do Resend. Links de download nos e-mails transacionais são fictícios (placeholder).
+        Os e-mails são enviados com ~1.5s de intervalo para respeitar rate limits do SES. Links de download nos e-mails transacionais são fictícios (placeholder).
       </p>
     </div>
   );

@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import Footer from '@/components/layout/Footer';
+import AnnouncementBanner from '@/components/shared/AnnouncementBanner';
 import LpMinimalHeader from '@/components/layout/LpMinimalHeader';
 import LpHeroSection from '@/components/landing/LpHeroSection';
 import SocialProofBar from '@/components/landing/SocialProofBar';
@@ -14,6 +15,7 @@ import { landingPagesRegistry } from '@/config/landingPages';
 import { useUtmParams } from '@/hooks/useUtmParams';
 import { trackEvent } from '@/lib/analytics';
 import FaqSection from '@/components/landing/FaqSection';
+import CaptureSection from '@/components/landing/CaptureSection';
 
 const TestimonialsSection = dynamic(() => import('@/components/landing/Testimonials'), {
   ssr: false,
@@ -61,6 +63,10 @@ function LpPageClientInner({ variant }: LpPageClientProps) {
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
+      {variant !== 'template-gratis' && variant !== 'template-gratis-obrigado' && (
+        <AnnouncementBanner autoDismissSeconds={20} />
+      )}
+      
       <LpMinimalHeader ctaLabel="Testar grátis agora" />
 
       <main>
@@ -74,6 +80,8 @@ function LpPageClientInner({ variant }: LpPageClientProps) {
         {sections.includes('testimonials') && <TestimonialsSection />}
         {sections.includes('pricing') && <PricingSection />}
         {sections.includes('faq') && <FaqSection variant={variant} />}
+
+        {config.isLeadCapture && <CaptureSection variant={variant} />}
 
         {/* Final CTA — inline, consistent across all variants */}
         <section className="py-16 md:py-24">

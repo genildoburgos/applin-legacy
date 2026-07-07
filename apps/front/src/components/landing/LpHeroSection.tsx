@@ -8,8 +8,8 @@ import { trackEvent } from '@/lib/analytics';
 import { landingPagesRegistry } from '@/config/landingPages';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { api } from '@/lib/api';
+import { useSearchParams } from 'next/navigation';
+import LeadCaptureModal from '@/components/landing/LeadCaptureModal';
 
 interface LpHeroSectionProps {
   variant: string;
@@ -18,11 +18,10 @@ interface LpHeroSectionProps {
 
 export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps) {
   const shouldReduceMotion = useReducedMotion();
-  const router = useRouter();
+  const searchParams = useSearchParams();
+  const status = searchParams.get('status');
   
-  const [emailInput, setEmailInput] = useState('');
-  const [isCapturing, setIsCapturing] = useState(false);
-  const [captureError, setCaptureError] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false);
   
   // Fallback para 'google' se a variante não existir no registro
   const config = landingPagesRegistry[variant] || landingPagesRegistry.google;
@@ -33,24 +32,6 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
       click_location: `lp_${variant}_hero`,
       position: 'hero',
     });
-  };
-
-  const handleCaptureSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!emailInput) return;
-    
-    setIsCapturing(true);
-    setCaptureError('');
-    
-    try {
-      await api.post('/leads/capture', { email: emailInput });
-      trackEvent('lead_capture_success', { origin_page: `lp_${variant}` });
-      router.push(`/lp/${variant}-obrigado`);
-    } catch (err) {
-      const axiosError = err as { response?: { data?: { message?: string } } };
-      setCaptureError(axiosError?.response?.data?.message || 'Ocorreu um erro ao enviar. Tente novamente.');
-      setIsCapturing(false);
-    }
   };
 
   return (
@@ -68,6 +49,20 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
+              {/* Status Alert Box */}
+              {variant === 'template-gratis-obrigado' && status === 'success' && (
+                <div className="mb-6 text-left max-w-md mx-auto lg:mx-0">
+                  <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-800 dark:text-emerald-300">
+                    <p className="font-semibold flex items-center gap-2">
+                      <span>Template enviado com sucesso! 🚀</span>
+                    </p>
+                    <p className="mt-1 text-xs opacity-90 leading-relaxed">
+                      Verifique sua Caixa de Entrada. Caso não o encontre em alguns minutos, dê uma olhada nas abas de Promoções, Social ou na pasta de Spam.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               {/* Badge */}
               <span className="mb-4 hidden sm:inline-flex items-center rounded-full border border-border bg-card px-4 py-1.5 text-sm font-semibold text-foreground shadow-sm">
                 {content.badge}
@@ -85,27 +80,23 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
 
               {/* CTA / Lead Capture */}
               {config.isLeadCapture ? (
-                <form onSubmit={handleCaptureSubmit} className="flex flex-col w-full max-w-sm gap-3 mx-auto lg:mx-0">
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <input
-                      type="email"
-                      required
-                      placeholder="Seu melhor e-mail"
-                      value={emailInput}
-                      onChange={(e) => setEmailInput(e.target.value)}
-                      className="h-10 sm:h-12 flex-1 rounded-xl border border-input bg-background px-4 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                    />
-                    <Button
-                      type="submit"
-                      disabled={isCapturing}
-                      size="lg"
-                      className="h-10 sm:h-12 px-6 text-sm font-semibold hover:brightness-90 transition-all whitespace-nowrap"
-                    >
-                      {isCapturing ? 'Enviando...' : content.ctaLabel}
-                    </Button>
-                  </div>
-                  {captureError && <p className="text-xs text-destructive text-left">{captureError}</p>}
-                </form>
+                <div className="flex flex-col items-center gap-3 sm:flex-row lg:justify-start sm:justify-center">
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      setIsModalOpen(true);
+                      trackEvent('clicou_cta_lp_segmentada', {
+                        click_location: `lp_${variant}_hero`,
+                        position: 'hero',
+                      });
+                    }}
+                    size="lg"
+                    className="h-10 px-4 text-xs sm:h-12 sm:px-6 sm:text-sm font-semibold hover:brightness-90 transition-all cursor-pointer"
+                  >
+                    {content.ctaLabel}
+                    <ArrowRight className="ml-2 h-5 w-5" />
+                  </Button>
+                </div>
               ) : (
                 <div className="flex flex-col items-center gap-3 sm:flex-row lg:justify-start sm:justify-center">
                   <Button
@@ -324,6 +315,14 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
           </motion.div>
         </div>
       </div>
+
+      {config.isLeadCapture && (
+        <LeadCaptureModal
+          open={isModalOpen}
+          onOpenChange={setIsModalOpen}
+          variant={variant}
+        />
+      )}
     </section>
   );
 }
