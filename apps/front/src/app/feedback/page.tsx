@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2, CheckCircle2, MessageSquare, Star, Smile } from 'lucide-react';
+import { trackEvent } from '@/lib/analytics';
 
 function FeedbackContent() {
   const searchParams = useSearchParams();
@@ -58,6 +59,11 @@ function FeedbackContent() {
             answer: selectedAnswer,
           });
           setSuccess(true);
+          trackEvent('feedback_submitted', {
+            type: 'simple',
+            rating: selectedAnswer,
+            campaignId,
+          });
         } catch (err) {
           console.error(err);
           setError('Não foi possível registrar seu feedback. Tente novamente mais tarde.');
@@ -83,6 +89,12 @@ function FeedbackContent() {
       });
       setShowFollowUp(false);
       setSuccess(true);
+      trackEvent('feedback_submitted', {
+        type: 'follow_up',
+        rating: selectedAnswer,
+        reason: finalReason || undefined,
+        campaignId,
+      });
     } catch (err) {
       console.error(err);
       setError('Falha ao enviar feedback complementar.');
@@ -118,6 +130,12 @@ function FeedbackContent() {
         }),
       });
       setSubmittingTestimonial(false);
+      trackEvent('testimonial_submitted', {
+        campaignId,
+        hasName: Boolean(name.trim()),
+        hasRole: Boolean(role.trim()),
+        hasLinkedin: Boolean(linkedin.trim()),
+      });
       setSuccess(true);
     } catch (err) {
       console.error(err);

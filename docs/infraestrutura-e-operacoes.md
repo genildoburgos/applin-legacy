@@ -1,0 +1,498 @@
+# Documentação do Sistema: Infraestrutura e Operações — Applin
+
+## O que é o Applin?
+O **Applin** é uma plataforma Micro-SaaS transacional de otimização de currículos para sistemas de recrutamento automatizados (ATS). A plataforma permite que os candidatos adaptem seus perfis profissionais a vagas de emprego específicas em tempo real, utilizando Inteligência Artificial (Google Gemini) para injetar competências e formatar o currículo sem adulterar ou inventar dados factuais.
+
+## Modelo de Negócios (Single-Checkout Transacional)
+O Applin opera em um modelo transacional puro por uso (**single-checkout**), reduzindo fricção ao máximo e evitando planos de assinatura ou mensalidades recorrentes:
+1.  **Geração e Preview Gratuitos:** O usuário acessa a plataforma em `/canvas`, informa seu e-mail, envia seu currículo (via arquivo PDF/DOCX ou texto) e a descrição da vaga desejada. A IA otimiza o currículo em tempo real e exibe uma prévia visual interativa (Template Harvard) junto com um score básico de compatibilidade ATS.
+2.  **Paywall de Desbloqueio (R$ 19,00):** Detalhes da análise (palavras-chave ausentes, sugestões de melhoria em seções) são exibidos borrados sob um paywall. O usuário realiza um pagamento único de R$ 19,00 (ou o valor configurado em `BILLING_MICRO_SAAS_PRICE`) via Pix ou Cartão de Crédito processado de forma síncrona pelo **Mercado Pago**.
+3.  **Entrega Automatizada e Régua:** O webhook do Mercado Pago valida a assinatura da transação, renderiza o PDF (via Gotenberg/Puppeteer), compila o DOCX e faz o upload para um bucket privado S3 (com validade de link assinado por 7 dias), entregando os links ao e-mail do usuário via **Amazon SES**. Caso o usuário não conclua a compra, ele entra em uma régua de e-mails de recuperação de paywall (5 e-mails automatizados).
+
+---
+
+## Sumário
+- [Guia de Infraestrutura, Deploy e CI/CD](#guia-de-infraestrutura-deploy-e-cicd)
+- [Sistema de Monitoramento e Métricas](#sistema-de-monitoramento-e-métricas)
+- [Painel de Administração e Métricas (Applin)](#painel-de-administração-e-métricas-applin)
+
+---
+
+## Operação e Infraestrutura
+
+Guia de Infraestrutura, Deploy e CI/CD
+
+## Guia de Infraestrutura, Deploy e CI/CD
+
+O ecossistema do Applin é 100% conteinerizado usando Docker. Isso garante que o motor backend (composto da API, Renderizador de PDF e Túnel de rede) rode exatamente do mesmo jeito na máquina do desenvolvedor e no servidor de produção (VPS).
+
+### 1. Topologia do Ambiente
+
+A infraestrutura é definida pelas configurações orquestradas via `docker-compose.yml`. Ambos os ambientes (local e produção) possuem **quatro serviços** isolados interagindo numa rede de ponte fechada (`internal-net`):
+
+| # | Serviço | Container (Produção) | Imagem | Função |
+|---|---------|---------------------|--------|--------|
+| 1 | API Core | `applin-api` | `genildodocker/applin-api:latest` | Backend NestJS (Node 20 Alpine) |
+| 2 | Gotenberg | `applin-gotenberg` | `gotenberg/gotenberg:8` | Chromium headless para renderização PDF |
+| 3 | Docker Proxy | `applin-docker-proxy` | `tecnativa/docker-socket-proxy` | Proxy readonly do Docker socket |
+| 4 | Cloudflare Tunnel | `applin-cloudflared` | `cloudflare/cloudflared:latest` | Túnel criptografado (substitui Nginx/SSL) |
+
+#### Detalhes dos Serviços
+
+1.  **API Core (`applin-api`)**: Roda a imagem Node 20 Alpine (multi-stage build) via registro Docker Hub (`genildodocker/applin-api`). Configurada com limite de `384MB RAM` e `0.75 CPU`. Healthcheck via requisição HTTP a `/api` a cada 30s.
+2.  **Gotenberg (`applin-gotenberg`)**: Servidor Chromium headless (versão 8) para renderização de currículos. Flags de configuração:
+    - `--chromium-clear-cache` e `--chromium-clear-cookies` — anti-vazamento de memória entre renderizações
+    - `--chromium-disable-javascript=false` — JavaScript **habilitado** (necessário para renderizar templates React)
+    - `--libreoffice-disable-routes` e `--pdfengines-disable-routes` — desativa rotas não utilizadas
+    - Configurado com `256MB` de shared memory (`shm_size`) e limite de `512MB RAM` / `1.0 CPU`
+3.  **Docker Proxy (`applin-docker-proxy`)**: Proxy readonly do Docker Socket (imagem `tecnativa/docker-socket-proxy`). Expõe apenas informações de containers (`CONTAINERS=1`). Permite que a API leia métricas de infraestrutura sem acesso direto ao socket. Limite de `48MB RAM` / `0.15 CPU`.
+4.  **Cloudflare Tunnel (`applin-cloudflared`)**: Em vez de expor portas (`80/443`) ou gerenciar SSL/Nginx na VPS, este container abre um túnel criptografado direto com a rede da Cloudflare, que atua como Firewall, Cache e CDN de borda. Depende do healthcheck da API para iniciar (`service_healthy`). Limite de `96MB RAM` / `0.25 CPU`.
+
+#### Rede e Isolamento
+
+Todos os serviços se comunicam exclusivamente pela rede bridge interna `internal-net`. A API acessa o Gotenberg via hostname interno (`gotenberg:3000`) e o Docker Proxy via `docker-proxy:2375` (ou `applin-docker-proxy:2375` em produção). Nenhuma porta é exposta publicamente além do túnel Cloudflare.
+
+---
+
+### 2. Fluxo de CI/CD (Integração e Entrega Contínuas)
+
+O pipeline é definido em `.github/workflows/api-ci.yml` e automatiza lint, build, testes e push da imagem Docker.
+
+#### Etapas do Pipeline
+
+| Etapa | Trigger | Ação |
+|-------|---------|------|
+| **build-and-test** | Push ou PR em `main`/`developer` (paths: `apps/api/**`) | `npm ci` → `npm run lint` → `npm run build` → `npm run test` |
+| **push_to_registry** | Push (merge) em `main` ou `developer` (somente) | Build multi-arch (QEMU/Buildx) → Push para Docker Hub |
+
+#### Regras de Tagging
+
+*   **Branch `main` → Tag `latest`:** Qualquer merge na branch principal gera a imagem de **Produção Estável**.
+*   **Branch `developer` → Tag `dev`:** Commits na área de homologação geram a tag `dev` para staging.
+*   **Todas as branches → Tag `sha-<commit>`:** Toda build também recebe uma tag com o SHA do commit para rastreabilidade.
+*   **Feature Branches (Ex: `micro-saas`):** Não disparam push automatizado — devem passar via Pull Request.
+
+#### Dockerfile (Multi-Stage Build)
+
+```dockerfile
+## Stage 1: Builder
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+## Stage 2: Production
+FROM node:20-alpine
+RUN addgroup -g 1001 -S nodejs && adduser -S nestjs -u 1001 -G nodejs
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package*.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY --from=builder /app/dist ./dist
+RUN chown -R nestjs:nodejs /app
+USER nestjs
+EXPOSE 3000
+CMD ["node", "dist/main"]
+```
+
+---
+
+### 3. Arquivos de Configuração
+
+| Arquivo | Ambiente | Descrição |
+|---------|----------|-----------|
+| `deploy/api/docker-compose.yml` | Local (Dev) | Builda a API localmente + levanta Gotenberg, Tunnel e Proxy |
+| `deploy/api/image/docker-compose.yml` | Produção (VPS) | Puxa imagem do Docker Hub (`genildodocker/applin-api:${API_TAG:-latest}`) |
+| `apps/api/Dockerfile` | Build | Multi-stage build da API NestJS |
+| `.github/workflows/api-ci.yml` | CI/CD | Pipeline GitHub Actions |
+
+---
+
+### 4. Comandos Práticos do Dia-a-Dia
+
+#### A. Para Desenvolver Localmente
+Para simular a arquitetura backend em sua própria máquina, execute (na raiz do projeto):
+```bash
+docker compose -f deploy/api/docker-compose.yml up -d --build
+```
+Isto builda a API com as dependências Node locais e levanta os 4 serviços. O frontend se conecta em `localhost:3000`.
+
+#### B. Para Atualizar o Servidor de Produção (VPS)
+Sempre que uma nova build finalizar no Docker Hub (merge em `main`), entre no terminal da VPS e rode:
+```bash
+docker compose -f deploy/api/image/docker-compose.yml pull && docker compose -f deploy/api/image/docker-compose.yml up -d
+```
+O `pull` garante o download forçado da nova tag `latest`, enquanto o `up -d` reinicia os microserviços em background com downtime quase invisível.
+
+#### C. Para Verificar Saúde dos Containers
+```bash
+docker compose -f deploy/api/image/docker-compose.yml ps
+docker logs applin-api --tail 50
+```
+
+---
+
+### 5. Variáveis de Ambiente Relevantes à Infraestrutura
+
+| Variável | Valor Padrão | Descrição |
+|----------|-------------|-----------|
+| `GOTENBERG_URL` | `http://localhost:3333` | URL interna do Gotenberg |
+| `GOTENBERG_TIMEOUT_MS` | `20000` | Timeout base para renderização PDF |
+| `GOTENBERG_IMAGE` | `gotenberg/gotenberg:8` | Imagem Docker do Gotenberg |
+| `TUNNEL_TOKEN` | — | Token do Cloudflare Tunnel |
+| `CLOUDFLARED_IMAGE` | `cloudflare/cloudflared:latest` | Imagem Docker do Cloudflared |
+| `API_TAG` | `latest` | Tag da imagem da API no Docker Hub |
+| `DOCKER_PROXY_URL` | `http://docker-proxy:2375` | URL do proxy Docker socket |
+
+---
+
+Sistema de Monitoramento e Métricas
+
+## Sistema de Monitoramento e Métricas
+
+O `MonitoringService` (`apps/api/src/core/monitoring/monitoring.service.ts`) é o serviço central de observabilidade do Applin. Ele coleta métricas de sistema, requisições HTTP, e-mails, currículos, billing e IA — disponibilizando tudo para o painel admin via snapshot JSON.
+
+---
+
+### 1. Arquitetura de Coleta
+
+O sistema opera em **duas camadas** de persistência:
+
+| Camada | Armazenamento | Escopo | Sobrevive Restart? |
+|--------|--------------|--------|:-----------------:|
+| Memória (in-process) | Variáveis do NestJS | Sessão do processo | ❌ |
+| DynamoDB (persistido) | Tabela `applin-global-metrics` | Histórico acumulativo | ✅ |
+
+#### Quando cada camada é usada
+- **Memória:** Métricas de alta frequência (response times, RPM, requests recentes).
+- **DynamoDB:** Contadores acumulativos (total de e-mails, gerações, pagamentos, receita, erros de IA).
+
+---
+
+### 2. Categorias de Métricas
+
+#### 2.1 Sistema (Hardware/Runtime)
+Coletado via `os` e `process` do Node.js:
+
+| Métrica | Descrição |
+|---------|-----------|
+| `uptime` | Segundos desde o boot do processo |
+| `cpuUsage` | % média de uso dos cores |
+| `cpuCores` | Número de cores disponíveis |
+| `loadAvg` | Load average (1, 5, 15 min) |
+| `memoryTotal/Free/Used` | RAM da máquina |
+| `memoryUsedPercent` | % de RAM usada |
+| `processMemory` | RSS, heap total/used, external (V8) |
+| `platform/arch/nodeVersion` | Ambiente de runtime |
+| `hostname` | `HOST_MACHINE_NAME` ou hostname do OS |
+
+#### 2.2 Requisições HTTP
+Alimentado pelo `HttpLoggingInterceptor` a cada request:
+
+| Métrica | Descrição |
+|---------|-----------|
+| `totalRequests` | Contador total de requests |
+| `statusCodes` | Mapa de contagem por status (200, 404, 500...) |
+| `avgResponseTime` | Média de latência (ms) |
+| `p95ResponseTime` | Percentil 95 de latência |
+| `p99ResponseTime` | Percentil 99 de latência |
+| `topEndpoints` | Top 15 endpoints por volume |
+| `requestsPerMinute` | Array dos últimos 60 minutos (RPM) |
+| `recentRequests` | Últimas 100 requisições (path, timestamp, duration, status) |
+
+**Limites de memória:**
+- Máximo 1000 response times retidos (sliding window).
+- Máximo 60 entradas de RPM (1 hora de histórico).
+- Máximo 100 requests recentes.
+
+#### 2.3 E-mails
+Rastreamento por tipo de e-mail:
+
+| Métrica | Fonte | Persistência |
+|---------|-------|:------------:|
+| `sent` (por tipo) | `trackEmailSent(type)` | DynamoDB (`emails_sent_{type}`) |
+| `failed` (por tipo) | `trackEmailFailed(type)` | DynamoDB (`emails_failed_{type}`) |
+| `totalSent` | Soma de todos os tipos | DynamoDB |
+| `totalFailed` | Soma de todos os tipos | DynamoDB |
+
+#### 2.4 Currículos
+| Métrica | Fonte | Persistência |
+|---------|-------|:------------:|
+| `totalGenerated` | `trackResumeGenerated(lang, template)` | DynamoDB |
+| `totalFailed` | `trackResumeFailed()` | DynamoDB |
+| `byLanguage` | Contagem por idioma | DynamoDB (`resumes_lang_{lang}`) |
+| `byTemplate` | Contagem por template | DynamoDB (`resumes_template_{tpl}`) |
+| `lastGeneratedAt` | Timestamp da última geração | Memória |
+
+#### 2.5 Billing
+| Métrica | Fonte | Persistência |
+|---------|-------|:------------:|
+| `checkoutsCreated` | `trackCheckoutCreated()` | DynamoDB |
+| `paymentsApproved` | `trackPaymentApproved(amount)` | DynamoDB |
+| `paymentsFailed` | `trackPaymentFailed()` | DynamoDB |
+| `totalRevenue` | Soma acumulativa (centavos) | DynamoDB |
+
+#### 2.6 Inteligência Artificial
+| Métrica | Fonte | Persistência |
+|---------|-------|:------------:|
+| `successCount` | `trackAiGeneration(duration)` | DynamoDB |
+| `errorsCount` | `trackAiError()` | DynamoDB |
+| `avgDurationMs` | `time_sum / success_count` | Calculado |
+| `byModel` | Por modelo: success, errors, avgDuration | DynamoDB (`ai_model_{name}_*`) |
+
+#### 2.7 VPS e Containers
+Coletado via Docker Socket Proxy (`DOCKER_PROXY_URL`):
+
+| Métrica | Descrição |
+|---------|-----------|
+| `containers[].name` | Nome do container |
+| `containers[].state` | running, exited, etc. |
+| `containers[].status` | Status textual (ex: "Up 3 days") |
+| `containers[].restarts` | Contagem de restarts |
+| `containers[].memoryUsageBytes` | RAM usada (excluindo cache) |
+| `containers[].memoryLimitBytes` | Limite configurado |
+| `containers[].memoryPercent` | % de RAM usada |
+| `containers[].cpuPercent` | % de CPU |
+| `disk.totalGb` | Disco total (via `df`) |
+| `disk.usedGb` | Disco usado |
+| `disk.percent` | % de uso |
+
+**Filtro:** Apenas containers com "applin" no nome são retornados.
+
+---
+
+### 3. Endpoints de Acesso
+
+| Método | Endpoint | Proteção | Retorno |
+|--------|----------|----------|---------|
+| GET | `/admin/monitoring` | JWT Admin | `MonitoringSnapshot` completo |
+| GET | `/admin/monitoring/ai` | JWT Admin | Status do gateway IA + diagnósticos |
+| POST | `/admin/monitoring/ai/diagnostics` | JWT Admin | Executa probe em todas as chaves |
+
+---
+
+### 4. Persistência no DynamoDB
+
+#### Tabela: `applin-global-metrics`
+- **PK:** `id = 'global_metrics'` (registro único)
+- **Operação:** `UpdateCommand` com `ADD` atômico (increment)
+- **Padrão de chaves:**
+  - `emails_sent_{type}` / `emails_failed_{type}`
+  - `resumes_totalGenerated` / `resumes_totalFailed`
+  - `resumes_lang_{lang}` / `resumes_template_{template}`
+  - `billing_checkoutsCreated` / `billing_paymentsApproved` / `billing_paymentsFailed` / `billing_totalRevenue`
+  - `ai_generation_success_count` / `ai_errors_count` / `ai_generation_time_sum`
+  - `ai_model_{safeName}_success` / `ai_model_{safeName}_errors` / `ai_model_{safeName}_time_sum`
+
+#### Leitura
+`getPersistedMetrics()` faz `GetCommand` no registro `global_metrics` e retorna todas as chaves como `Record<string, number>`.
+
+---
+
+### 5. Integração com Outros Serviços
+
+| Serviço Chamador | Método do Monitoring | Quando |
+|-----------------|---------------------|--------|
+| `HttpLoggingInterceptor` | `trackRequest(path, status, durationMs)` | A cada request HTTP |
+| `EmailCampaignsService` | `trackEmailSent(type)` / `trackEmailFailed(type)` | Envio/falha de e-mail |
+| `ResumesService` | `trackResumeGenerated(lang, tpl)` / `trackResumeFailed()` | Geração de currículo |
+| `BillingService` | `trackCheckoutCreated()` / `trackPaymentApproved(amt)` / `trackPaymentFailed()` | Checkout e webhook |
+| `AiGatewayService` | `trackAiGeneration(ms)` / `trackAiError()` / `trackAi*ByModel()` | Chamadas ao Gemini |
+
+---
+
+### 6. Métricas do Docker (Detalhes Técnicos)
+
+A comunicação com o Docker usa HTTP via socket proxy:
+
+```typescript
+// Produção: via proxy TCP
+http.request({ hostname: 'applin-docker-proxy', port: 2375, path: '/containers/json?all=true' })
+
+// Dev (fallback): via unix socket
+http.request({ socketPath: '/var/run/docker.sock', path: '/containers/json?all=true' })
+```
+
+Para cada container, o serviço faz 2 chamadas adicionais:
+1. `/containers/{id}/json` → RestartCount
+2. `/containers/{id}/stats?stream=false` → CPU e memória em tempo real
+
+**Timeout:** 2s por chamada (5s para stats). Se falhar, retorna array vazio sem erro.
+
+---
+
+Painel de Administração e Métricas (Applin)
+
+## Painel de Administração e Métricas (Applin)
+
+O Painel Administrativo, acessível na rota `/admin`, é a central de comando do Applin. Ele se conecta diretamente à API NestJS para consolidar métricas transacionais, operacionais e de marketing, permitindo gestão em tempo real sem a necessidade de acessar o banco de dados (DynamoDB) ou a infraestrutura da AWS.
+
+**Autenticação:** O acesso é protegido por login em `/admin/login`. Tokens expirados resultam em redirecionamento automático com flag `?expired=true`.
+
+---
+
+### 1. Estrutura de Abas
+
+O painel é organizado em **10 abas** independentes, cada uma com carregamento sob demanda (lazy loading):
+
+| # | Aba | ID Interno | Descrição |
+|---|-----|-----------|-----------|
+| 1 | Geral | `general` | Health checks, Telegram, configurações do sistema |
+| 2 | Transações | `transactions` | Vendas, faturamento, filtros e UTM analytics |
+| 3 | E-mails | `emails` | Campanhas de e-mail agendadas/enviadas/canceladas |
+| 4 | Funil de Conversão | `funnel` | Métricas do funil (visualização → checkout → pagamento) |
+| 5 | Gerações Anônimas | `candidates` | Shadow Profiles (`anon_{email}`) criados pelo sistema |
+| 6 | Logs de Eventos | `logs` | Eventos operacionais com filtro por nível (info/warn/error) |
+| 7 | IA & Modelos | `ai` | Gateway de IA, status de chaves, cooldowns, diagnósticos |
+| 8 | VPS & Containers | `vps` | Status da infraestrutura (ACTIVE/MAINTENANCE) |
+| 9 | Requisições | `requests` | Monitoramento de requisições HTTP ao backend |
+| 10 | Canais de Alerta | `notifications` | Status e teste do Telegram bot |
+| 11 | Leads Capturados | `leads` | Monitoramento da base de leads capturados (Estratégia PLG) |
+
+---
+
+### 2. Aba "Geral" — Saúde do Sistema e Configurações
+
+A aba padrão ao abrir o painel. Consome os seguintes endpoints:
+
+#### Métricas Operacionais (Health Checks)
+*   **Endpoint:** `GET /admin/monitoring`
+*   **Status do Banco de Dados (DynamoDB):** Verifica se a API tem permissão de leitura/gravação nas tabelas core.
+*   **Integração do Telegram:** Status retornado por `GET /admin/notifications/telegram/status`:
+    - `enabled` — Se o bot de vendas está habilitado
+    - `tokenConfigured` / `chatIdConfigured` — Configuração do bot principal
+    - `alertBotEnabled` / `alertBotTokenConfigured` / `alertBotChatIdConfigured` — Bot de alertas de falha
+*   **Teste de Telegram:** Botão que dispara `POST /admin/notifications/telegram/test` e retorna `{ sent: boolean, messageId: number | null }`.
+*   **Parâmetros de Faturamento:** Lê variáveis de ambiente do servidor, como `BILLING_MICRO_SAAS_PRICE` (valor praticado: R$ 9,90).
+
+#### Links e Configurações Dinâmicas
+*   **Suporte via WhatsApp:** Exibe e permite validar o número configurado (`NEXT_PUBLIC_WHATSAPP_SUPPORT_URL`), garantindo que os clientes sejam direcionados para o atendente correto.
+
+---
+
+### 3. Aba "Transações" — Gestão de Vendas e Métricas de Marketing
+
+Consome `GET /admin/transactions?limit=50&cursor={cursor}` com paginação baseada em cursor.
+
+#### Indicadores Agregados (Cards Superiores)
+O painel calcula no frontend a partir dos dados carregados:
+*   **Total de Vendas Aprovadas:** Soma do campo `amount` de todas as transações com status `APPROVED_CREDITED`.
+*   **Transações Pendentes:** Contagem de transações no status `PENDING`.
+*   **Desempenho por UTM Source:** Ranking das origens de tráfego que mais convertem. Agrupa apenas transações aprovadas por `utmSource`, exibindo receita total e quantidade de vendas por origem. Origens sem UTM são exibidas como "Direto / Orgânico".
+
+#### Tabela Inteligente de Transações
+Uma tabela interativa lista todas as intenções de compra.
+
+*   **Status possíveis:** `APPROVED_CREDITED`, `PENDING`, `PROCESSING`, `CREDIT_FAILED`.
+*   **Filtros de Pesquisa:** Busca por e-mail do usuário, `paymentId` ou `mpPaymentId` (ID do Mercado Pago).
+*   **Filtro por Status:** Dropdown que filtra por qualquer um dos 4 status acima.
+*   **Mapeamento Retrocompatível:** O sistema mantém o histórico financeiro intacto. Pacotes legados gerados antes do pivô para Micro-SaaS são calculados com seus preços originais:
+    - `pack_trial` → R$ 9,90
+    - `pack_popular` → R$ 19,90
+    - `pack_elite` → R$ 29,90
+*   **Coluna de Marketing (UTM):** Cada transação exibe os campos `utmSource`, `utmMedium` e `utmCampaign`. Esses valores são capturados no frontend (via `sessionStorage`) e enviados no payload de `POST /billing/public-checkout`.
+
+#### Campos da Transação (Interface `AdminTransaction`)
+| Campo | Tipo | Descrição |
+|-------|------|-----------|
+| `paymentId` | string | ID interno do pagamento (Preference ID do MP) |
+| `mpPaymentId` | string | ID real do pagamento confirmado pelo MP |
+| `email` | string | E-mail do comprador |
+| `status` | string | Status da transação |
+| `amount` | number | Valor em reais |
+| `resumeId` | string | Currículo associado |
+| `isMicroSaas` | boolean | Flag de transação Micro-SaaS vs legado |
+| `utmSource` | string | Origem do tráfego |
+| `utmMedium` | string | Meio de aquisição |
+| `utmCampaign` | string | Campanha específica |
+| `createdAt` | number | Timestamp de criação |
+
+---
+
+### 4. Aba "E-mails" — Campanhas Pós-Venda
+
+Consome `GET /admin/email-campaigns/stats` e exibe:
+*   **Scheduled:** E-mails agendados para envio futuro.
+*   **Sent:** E-mails já disparados com sucesso.
+*   **Cancelled:** Campanhas canceladas manualmente.
+*   **Cancelled by Payment:** Canceladas porque o pagamento não foi confirmado.
+*   **Failed:** E-mails que falharam no envio (bounce, reject, etc.).
+
+---
+
+### 5. Aba "Gerações Anônimas" — Shadow Profiles
+
+Consome `GET /admin/candidates?limit=50&cursor={cursor}` e `GET /admin/candidates/stats`.
+
+Lista todos os perfis anônimos (Shadow Profiles) criados automaticamente pelo sistema no formato `anon_{email_sanitizado}`. Permite visualizar:
+*   Nome, e-mail, telefone (E.164) e localização do candidato.
+*   Data de criação e última atualização.
+*   Busca por nome, e-mail, telefone ou localização.
+*   Estatísticas agregadas (total de perfis, crescimento).
+
+---
+
+### 6. Aba "Logs de Eventos" — Eventos Operacionais
+
+Consome `GET /admin/notifications/events/recent` e exibe logs do sistema com:
+*   **Filtro por nível:** `info`, `warn`, `error` ou todos.
+*   **Busca textual:** Por mensagem, nome do evento ou userId.
+*   **Campos exibidos:** `event`, `message`, `level`, `userId`, timestamp.
+
+---
+
+### 7. Aba "Leads Capturados" — Estratégia PLG (Isca Digital)
+
+Consome `GET /leads/admin` e varre a tabela `TABLE_LEADS` no DynamoDB (operação _Scan_).
+
+Lista todos os usuários que consumiram materiais gratuitos no funil do Applin, como o envio da página `/lp/template-gratis`.
+*   A tabela de exibição contém: **Email do Lead**, **Data de Captação** e **Origem (Source)**.
+*   A lista é ordenada automaticamente de forma cronológica decrescente (do lead mais recente para o mais antigo).
+*   Métrica fundamental para o rastreio da eficiência do tráfego topo de funil na aquisição de e-mails para remarketing.
+
+---
+
+### 8. Aba "IA & Modelos" — Gateway de Inteligência Artificial
+
+Consome `GET /admin/monitoring/ai` e permite executar diagnósticos via `POST /admin/monitoring/ai/diagnostics`.
+
+*   **Status do Gateway:** Mostra quais chaves de API (Google Gemini) estão ativas, em cooldown ou expiradas.
+*   **Cooldown Timer:** Countdown local em tempo real para cada chave em cooldown.
+*   **Diagnóstico sob demanda:** Testa conectividade e latência de cada chave configurada.
+*   **Configuração ambiental:** Exibe o modelo ativo e parâmetros de rotação de chaves.
+
+---
+
+### 8. Integração com Alertas do Telegram
+
+Para garantir que o gestor não precise ficar com a página `/admin` aberta o tempo todo, a API backend dispara notificações assíncronas para o Telegram em cenários críticos:
+
+1.  **Conversão Aprovada:** Sempre que a rota `POST /billing/webhook` confirma o status `APPROVED_CREDITED`, o bot do Telegram envia uma mensagem formatada com valor e origem UTM.
+2.  **Falha de Entrega (Logs Críticos):** Se a geração do PDF/DOCX falhar (erro no Gotenberg) ou se o Amazon SES rejeitar o e-mail (Bounced/Spam), o bot de alertas emite uma notificação para atuação imediata, minimizando chargebacks ou reclamações.
+
+#### Dois Bots Independentes
+O sistema opera com **dois bots** separados no Telegram:
+*   **Bot de Vendas:** Notifica sobre transações aprovadas (configurado via `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`).
+*   **Bot de Alertas:** Notifica sobre falhas operacionais (configurado via `TELEGRAM_ALERT_BOT_TOKEN` + `TELEGRAM_ALERT_CHAT_ID`).
+
+---
+
+### 9. Endpoints da API Consumidos pelo Painel
+
+| Método | Endpoint | Aba | Descrição |
+|--------|----------|-----|-----------|
+| GET | `/admin/monitoring` | Geral | Health check e métricas do sistema |
+| GET | `/admin/notifications/telegram/status` | Geral / Notificações | Status dos bots |
+| POST | `/admin/notifications/telegram/test` | Geral / Notificações | Envia mensagem de teste |
+| GET | `/admin/notifications/events/recent` | Logs | Eventos operacionais recentes |
+| GET | `/admin/transactions?limit=50&cursor=X` | Transações | Lista paginada de transações |
+| GET | `/admin/candidates?limit=50&cursor=X` | Gerações Anônimas | Lista de shadow profiles |
+| GET | `/admin/candidates/stats` | Gerações Anônimas | Estatísticas agregadas |
+| GET | `/admin/email-campaigns/stats` | E-mails | Stats de campanhas de e-mail |
+| GET | `/admin/monitoring/ai` | IA & Modelos | Status do gateway de IA |
+| POST | `/admin/monitoring/ai/diagnostics` | IA & Modelos | Executa diagnóstico das chaves |
+| GET | `/leads/admin` | Leads Capturados | Retorna a lista completa de leads capturados ordenados por data |
+
+---

@@ -74,9 +74,19 @@ export function useLeadCapture({ variant }: UseLeadCaptureProps) {
       } else if (statusCode === 429 || message.includes('ThrottlerException') || message.includes('Too Many Requests')) {
         setError('Você realizou muitas tentativas em pouco tempo. Por favor, aguarde alguns minutos antes de tentar novamente. ⏳');
         setInfo('');
+        trackEvent('lead_capture_failed', {
+          origin_page: `lp_${variant}`,
+          statusCode,
+          errorMessage: message || 'ThrottlerException',
+        });
       } else {
         setError(message || 'Ocorreu um erro ao enviar. Tente novamente.');
         setInfo('');
+        trackEvent('lead_capture_failed', {
+          origin_page: `lp_${variant}`,
+          statusCode,
+          errorMessage: message || 'unknown_error',
+        });
       }
       setIsSubmitting(false);
     }
