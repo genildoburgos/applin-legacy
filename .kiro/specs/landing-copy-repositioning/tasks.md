@@ -55,6 +55,14 @@ Reposition the Applin main landing page (`/curriculo-com-ia`) from generic resum
     - Remain visible after display without user interaction
     - _Requirements: 7.1, 7.2, 7.3, 7.4_
 
+  - [ ] 2.6 Create/Refactor `apps/front/src/components/shared/FloatingCanvasButton.tsx` (replaces FloatingFeedbackButton)
+    - Check the current path using `usePathname` (hide on `/canvas`, `/admin`, `/pedido`, `/dashboard`).
+    - Render as a floating pill button in bottom right corner.
+    - Show "Análise Grátis 🔍" on desktop, and a search/sparkle icon on mobile/tablet.
+    - Navigate to `/canvas` when clicked.
+    - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6_
+
+
 - [ ] 3. Modify existing components
   - [ ] 3.1 Update `apps/front/src/components/landing/HeroSection.tsx` to accept new props
     - Add optional props: `ctaLabel`, `secondaryLink` (object with `label` and `href`)
@@ -70,6 +78,72 @@ Reposition the Applin main landing page (`/curriculo-com-ia`) from generic resum
     - Change grid from `md:grid-cols-4` to `md:grid-cols-5` to accommodate 5 steps
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7_
 
+  - [ ] 3.3 Update `apps/front/src/components/shared/AnnouncementBanner.tsx` to point to `/canvas`
+    - Remove template-gratis CTA.
+    - Set the desktop and mobile notice banner texts aligning curiosity on compatibility score and simplicity (base CV + simple job).
+    - Link to `/canvas`.
+    - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6_
+
+  - [ ] 3.4 Update `apps/front/src/components/landing/BeforeAfterComparison.tsx` with Score badges
+    - Add red badge showing `"Nota de Compatibilidade: 34% (Baixa Aderência) 🔴"` to the Before card.
+    - Add green badge showing `"Nota de Compatibilidade: 89% (Alta Aderência) 🟢"` to the After card.
+    - _Requirements: 12.1, 12.2, 12.3, 12.4_
+
+  - [ ] 3.5 Update `apps/front/src/app/layout.tsx` to replace `FloatingFeedbackButton`
+    - Import `FloatingCanvasButton` instead of `FloatingFeedbackButton`.
+    - Swap the rendered component in the layout tree.
+    - _Requirements: 11.1_
+
+  - [ ] 3.6 Update `apps/front/src/components/landing/AuthorityBlockSection.tsx`
+    - Refactor layout to 2-column on desktop.
+    - Display `/images/hr_specialist_smiling.jpg` on the left using Next.js `<Image />` component with lazy loading and fixed dimensions (preventing Cumulative Layout Shift).
+    - Render the recruiter quote alongside the image.
+    - _Requirements: 13.2, 13.3_
+
+  - [ ] 3.7 Update `apps/front/src/components/landing/HeroSection.tsx`
+    - Implement visual card displaying `/images/successful_candidate.jpg` on desktop viewport using Next.js `<Image />`.
+    - Set `priority` prop on this image to optimize LCP (since it renders above the fold).
+    - Display success notification text.
+    - _Requirements: 13.4_
+
+  - [ ] 3.8 Update `apps/front/src/components/landing/PricingSection.tsx`
+    - Insert circular helper agent avatar `/images/support_assistant.jpg` next to WhatsApp CTA using Next.js `<Image />` with standard lazy loading.
+    - _Requirements: 13.5_
+
+  - [ ] 3.9 Update testimonial avatar logic
+    - Update `Testimonials.tsx` to support custom image avatars (`/images/candidate_avatar_female.jpg`) instead of initials fallbacks, utilizing Next.js `<Image />` for optimized lazy-loaded rendering.
+    - _Requirements: 13.6_
+
+  - [ ] 3.10 Update `apps/front/src/components/curriculos/GuidedHeroForm.tsx`
+    - Update the vacancy textarea placeholder to: `"Cole aqui os detalhes da vaga (ex: Requisitos, Atribuições, Tecnologias desejadas)..."`.
+    - Add the helper tip paragraph below the textarea.
+    - Update the dropzone helper sub-text to display: `"PDF ou DOCX (Até 5MB)"`.
+    - _Requirements: 14.1, 14.2, 15.1_
+
+  - [ ] 3.11 Update `apps/front/src/components/canvas/CanvasFlow.tsx`
+    - In `handleFileChange`, validate that the selected file is under 5MB and matches supported formats (`.pdf`, `.doc`, `.docx`).
+    - Import `useToastStore` and display standard error toasts on validation failure.
+    - Reject files that fail validation.
+    - _Requirements: 15.2, 15.3, 15.4_
+
+  - [ ] 3.12 Update `apps/front/src/components/landing/PricingSection.tsx`
+    - Add the investment framing text directly below the R$ 19 price label in Card 2.
+    - _Requirements: 16.1_
+
+  - [ ] 3.13 Update `apps/front/src/components/landing/config.ts`
+    - Update `ctaHelper` in `mainLandingHeroConfig` with the speed and transparency-focused value copy.
+    - _Requirements: 16.2_
+
+  - [ ] 3.14 Update `apps/front/src/components/landing/ComoFuncionaSection.tsx`
+    - Append the habit reinforcement container below the 5-step grid layout.
+    - _Requirements: 17.1_
+
+  - [ ] 3.15 Update `apps/front/src/components/canvas/CanvasFlow.tsx`
+    - Insert the habit loop tip alert box above the email input in the initial form view.
+    - Add the green timer badge ("Leva menos de 2 minutos") above the form title.
+    - _Requirements: 17.2, 18.3_
+
+
 - [ ] 4. Wire new section ordering in LandingPageClient.tsx
   - [ ] 4.1 Update `apps/front/src/app/curriculo-com-ia/LandingPageClient.tsx` with new section composition
     - Import new components: SocialCounter, AuthorityBlockSection, GuaranteesBlockSection, DemoPreviewSection, InlineCta
@@ -80,8 +154,10 @@ Reposition the Applin main landing page (`/curriculo-com-ia`) from generic resum
     - Place GuaranteesBlockSection after AuthorityBlockSection
     - Place DemoPreviewSection after BeforeAfterComparison
     - Place InlineCta after DemoPreviewSection
+    - Remove PricingSection from the default rendering layout
     - Ensure `scroll-smooth` behavior is enabled on the page
-    - _Requirements: 1.1, 1.6, 3.1, 4.1, 5.1, 6.1, 7.1, 8.2_
+    - _Requirements: 1.1, 1.6, 3.1, 4.1, 5.1, 6.1, 7.1, 8.2, 19.1_
+
 
 - [ ] 5. Checkpoint — Ensure all components render correctly
   - Ensure all tests pass, ask the user if questions arise.

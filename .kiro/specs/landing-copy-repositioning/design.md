@@ -31,10 +31,15 @@ apps/front/src/
 │   ├── GuaranteesBlockSection.tsx   # NEW component
 │   ├── SocialCounter.tsx            # NEW component
 │   ├── DemoPreviewSection.tsx       # NEW component
+│   ├── BeforeAfterComparison.tsx    # Modified: added ATS Score badges
 │   └── InlineCta.tsx                # NEW component
+├── components/shared/
+│   ├── AnnouncementBanner.tsx       # Modified: changed to point to /canvas with ATS curiosity copy
+│   └── FloatingCanvasButton.tsx     # NEW: replaced FloatingFeedbackButton to link to /canvas
 ├── app/curriculo-com-ia/
 │   └── LandingPageClient.tsx        # Modified: new section ordering
 ```
+
 
 ## Components and Interfaces
 
@@ -165,6 +170,39 @@ interface InlineCtaProps {
 }
 ```
 
+### 8. AnnouncementBanner (Modified)
+
+Notice banner component at the top of the landing pages.
+
+**Behavior:**
+- Remove any reference to downloading free templates.
+- Add copy triggering curiosity on compatibility score and highlighting simplicity (needs only a base resume + simple vacancy).
+- Desktop notice: `"🔍 Quer saber se seu currículo passa na triagem? Cole seu currículo base e a vaga desejada para ver a Nota de Compatibilidade do seu currículo gratuitamente! →"`
+- Mobile notice: `"🔍 Seu currículo passa na triagem? Descubra a Nota de Compatibilidade do seu currículo grátis →"`
+- Links to `/canvas` instead of `/lp/template-gratis`.
+
+### 9. FloatingCanvasButton (New)
+
+Replaces `FloatingFeedbackButton` (which is imported in `apps/front/src/app/layout.tsx`).
+
+**Behavior:**
+- Renders as a floating pill button in the bottom right corner of all pages.
+- Standard Next.js `usePathname` is used to hide the button on `/canvas`, `/admin`, and other system paths.
+- On desktop, displays the text: `"Nota do Currículo 🔍"`.
+- On mobile/tablet, displays a compact icon (e.g. `ScanSearch` or `FileText` or `Sparkles`).
+- Clicking the button directly navigates to `/canvas` instead of showing a feedback popover form.
+
+### 10. BeforeAfterComparison (Modified)
+
+Strategic component displaying original versus optimized resume text.
+
+**Behavior:**
+- Display a red badge in the "Antes - Genérico" card stating: `"Nota de Compatibilidade: 34% (Baixa Aderência) 🔴"`.
+- Display a green badge in the "Depois - Adaptado para a vaga" card stating: `"Nota de Compatibilidade: 89% (Alta Aderência) 🟢"`.
+- Style badges to be modern, pill-shaped, and visually outstanding to create curiosity and showcase the value proposition.
+
+
+
 ## Data Models
 
 ### Main Landing Hero Config (in `config.ts`)
@@ -174,12 +212,13 @@ export const mainLandingHeroConfig = {
   title: "Seu currículo está sendo eliminado antes de qualquer entrevista",
   subtitle: "Descubra o que falta para passar na triagem automática — e receba uma versão otimizada com as palavras-chave que o robô do RH procura.",
   ctaLabel: "Analisar meu currículo gratuitamente",
-  ctaHelper: "Análise gratuita. Pague apenas R$19 se quiser baixar o PDF + DOCX.",
+  ctaHelper: "Análise e visualização gratuitas em menos de 2 minutos. Download opcional em PDF + DOCX disponível após a geração.",
   secondaryLink: {
     label: "Ver exemplo",
     href: "#demo-preview",
   },
 };
+
 ```
 
 ### ComoFunciona Steps Config (in `config.ts`)
@@ -308,11 +347,11 @@ The new main landing page composition order:
 13. TestimonialsSection (unchanged)
 14. AudienceSection (unchanged)
 15. InterviewConversionSection (unchanged)
-16. PricingSection (unchanged)
-17. MessageReinforcementSection (unchanged)
-18. FaqSection (unchanged)
-19. CtaFinalSection (unchanged)
+16. MessageReinforcementSection (unchanged)
+17. FaqSection (unchanged)
+18. CtaFinalSection (unchanged)
 ```
+
 
 ## "Ver exemplo" Demo Flow
 
@@ -345,10 +384,124 @@ The channel-variant LPs (`LpPageClient.tsx`) use `landingPagesRegistry` from `la
 
 ## Performance Considerations
 
-- All new sections are pure static renders — no data fetching, no suspense boundaries needed
-- Demo preview data is small (~2KB) and bundled with the page chunk
-- No additional network requests introduced
-- New components can use the existing Framer Motion `whileInView` pattern for entrance animations
+- All new sections are pure static renders — no data fetching, no suspense boundaries needed.
+- Demo preview data is small (~2KB) and bundled with the page chunk.
+- No additional network requests introduced.
+- **Image Optimization (Next.js `<Image />`):** To avoid page weight bloat and conversion drop-offs, all new image assets MUST be loaded using the Next.js `next/image` component.
+  - DO NOT use the standard HTML `<img>` tag.
+  - The hero image (`/images/successful_candidate.jpg`) MUST use the `priority` prop since it is loaded above-the-fold, preventing LCP (Largest Contentful Paint) delays.
+  - All other images (`hr_specialist_smiling.jpg`, `support_assistant.jpg`, and testimonial avatars) MUST be lazy-loaded (default behavior of `<Image />`) and specify appropriate `width`/`height` or `sizes` properties to prevent Cumulative Layout Shift (CLS).
+- New components can use the existing Framer Motion `whileInView` pattern for entrance animations.
+
+---
+
+## Visual Assets Design
+
+To increase credibility and conversion, four high-quality, professional image assets of real people are integrated into the main landing page components.
+
+### Image Asset Registry
+All image files are stored in the public assets directory `apps/front/public/images/`:
+1. `/images/hr_specialist_smiling.jpg`: Used in `AuthorityBlockSection` to represent an HR recruiter.
+2. `/images/successful_candidate.jpg`: Used in `HeroSection` as a visual representation of career success.
+3. `/images/support_assistant.jpg`: Used in `PricingSection` next to the WhatsApp support CTA to humanize support.
+4. `/images/candidate_avatar_female.jpg`: Used as a natural headshot inside `Testimonials` to replace generic text initials.
+
+### Component Layout Changes (Mockup & Rendering)
+
+#### 1. AuthorityBlockSection
+* **Layout:** Grid system (2-column on desktop, single-column on mobile).
+* **Left Column:** Displays `/images/hr_specialist_smiling.jpg` styled with `rounded-2xl` and a sutil box shadow. Below the image, renders the text:
+  > *"Sistemas automáticos eliminam currículos sem formatação legível. O modelo da Applin é exatamente o que nós, recrutadores, gostamos de ler."*
+  > — **Juliana Costa**, Especialista em Recrutamento & Seleção.
+* **Right Column:** Displays the platform compatibility logos and description.
+
+#### 2. HeroSection
+* **Layout:** A floating card positioned next to the hero copy on desktop.
+* **Content:** Displays the `/images/successful_candidate.jpg` image styled as a small success notification card with a green positive badge:
+  * Text: *"O Bruno otimizou seu currículo para Assistente de Vendas e conseguiu 3 entrevistas na mesma semana."*
+
+#### 3. PricingSection
+* **Layout:** Inside the trust/guarantees block footer, next to the WhatsApp support link.
+* **Content:** A small 40x40px rounded avatar using `/images/support_assistant.jpg` with a green indicator dot (representing "Online").
+  * Text: *"Dúvidas? Fale com a Carol no WhatsApp. Atendimento em minutos."*
+
+#### 4. Testimonials
+* **Layout:** The standard testimonial cards list.
+* **Content:** Testimonial objects in config are updated to include a `photoUrl` field pointing to `/images/candidate_avatar_female.jpg` and other candidate assets, replacing the fallback avatar initials.
+
+#### 5. GuidedHeroForm and CanvasFlow UX Enhancements
+* **Job Description Textarea Placeholder & Tooltip:**
+  - Update `placeholder` in `GuidedHeroForm.tsx` to: `"Cole aqui os detalhes da vaga (ex: Requisitos, Atribuições, Tecnologias desejadas)..."`.
+  - Append a helper tip paragraph right below the textarea inside `GuidedHeroForm.tsx`:
+    ```tsx
+    <p className="text-[11px] text-muted-foreground/60">
+      Dica: Quanto mais completa a descrição da vaga (incluindo competências e responsabilidades), melhor a IA irá identificar as palavras-chave necessárias.
+    </p>
+    ```
+* **Dropzone Sub-text:**
+  - Update the mime-type description text from `"PDF ou DOCX"` to `"PDF ou DOCX (Até 5MB)"`.
+* **Frontend Upload Validation:**
+  - In `CanvasFlow.tsx` (`handleFileChange` method), intercept the selected file:
+    ```typescript
+    const handleFileChange = (newFile: File | null) => {
+      if (newFile) {
+        // Size validation: 5MB limit
+        if (newFile.size > 5 * 1024 * 1024) {
+          addToast('O currículo deve ter no máximo 5MB.', 'error');
+          return;
+        }
+        // Format validation: pdf, doc, docx
+        const validExtensions = ['.pdf', '.doc', '.docx'];
+        const fileExtension = newFile.name.substring(newFile.name.lastIndexOf('.')).toLowerCase();
+        if (!validExtensions.includes(fileExtension)) {
+          addToast('Formato inválido. Envie um arquivo PDF ou Word (.doc, .docx).', 'error');
+          return;
+        }
+      }
+      setFile(newFile);
+      setFileName(newFile?.name || null);
+      if (newFile) setSourceMode('file');
+    };
+    ```
+  - Import `useToastStore` in `CanvasFlow.tsx` if not already imported to trigger standard error toasts.
+
+#### 6. Investment, Habit Loop, and Speed Copywriting Integration
+* **Investment Copywriting:**
+  - In `PricingSection.tsx` (Card 2: Paid Download), insert the following text directly below the price tag:
+    ```tsx
+    <p className="mt-2 text-xs text-amber-500/90 max-w-[240px] mx-auto leading-relaxed">
+      R$ 19 não é um custo, é um investimento que se paga no primeiro dia de trabalho. Acelerar sua contratação em apenas um dia já economiza semanas de boletos acumulados.
+    </p>
+    ```
+  - In `config.ts` (`mainLandingHeroConfig`), update `ctaHelper` to focus on speed and transparency:
+    ```typescript
+    ctaHelper: "Análise e visualização gratuitas em menos de 2 minutos. Download opcional em PDF + DOCX disponível após a geração."
+    ```
+* **Habit Loop Copywriting:**
+  - Append the habit block to `ComoFuncionaSection.tsx` below the steps grid (centered container):
+    ```tsx
+    <div className="mt-12 text-center max-w-3xl mx-auto border border-brand/20 bg-brand/5 p-5 rounded-2xl">
+      <p className="text-sm md:text-base font-medium text-foreground">
+        <strong>Crie o hábito da aprovação:</strong> Nunca submeta uma candidatura às cegas. Descubra a Nota de Compatibilidade do seu currículo base contra os requisitos da vaga antes de enviar. Adapte em 2 minutos e concorra com vantagem real.
+      </p>
+    </div>
+    ```
+  - In `CanvasFlow.tsx` (Form start state, above the e-mail input), render the habit tip:
+    ```tsx
+    <div className="mb-4 text-xs bg-brand/10 border border-brand/20 text-foreground p-3.5 rounded-xl leading-relaxed">
+      💡 <strong>Dica de Hábito:</strong> Sempre que encontrar uma nova vaga no LinkedIn, Gupy ou Indeed, não envie o mesmo arquivo. Passe aqui, gere a versão com as palavras-chave certas daquela vaga e garanta que seu currículo passe no filtro.
+    </div>
+    ```
+* **Speed and Ease Copywriting:**
+  - In `AnnouncementBanner.tsx`, update notice copies:
+    - Desktop: `"🔍 Seu currículo passaria na triagem hoje? Descubra sua Nota de Compatibilidade em menos de 2 minutos! É rápido, simples e gratuito →"`
+    - Mobile/Tablet: `"🔍 Seu currículo passa na triagem? Teste sua Nota de Compatibilidade grátis em 2 min →"`
+  - In `CanvasFlow.tsx` (above the input form title), render the timer badge:
+    ```tsx
+    <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 uppercase tracking-wide mb-1">
+      ⏱️ Leva menos de 2 minutos
+    </div>
+    ```
 
 ---
 
