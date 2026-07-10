@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useUtmParams } from '@/hooks/useUtmParams';
 import { ArrowRight, CheckCircle2, ChevronRight } from "lucide-react";
 
-const steps = [
+const defaultSteps = [
   {
     number: "01",
     title: "Envie seu currículo",
@@ -39,7 +39,21 @@ const itemVariants: Variants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" } },
 };
 
-export default function ComoFuncionaSection() {
+export interface ComoFuncionaSectionProps {
+  steps?: {
+    number: string;
+    title: string;
+    description: string;
+  }[];
+}
+
+const gridColsMap: Record<number, string> = {
+  3: "md:grid-cols-3",
+  4: "md:grid-cols-4",
+  5: "md:grid-cols-5",
+};
+
+export default function ComoFuncionaSection({ steps = defaultSteps }: ComoFuncionaSectionProps) {
   const { buildCanvasUrl } = useUtmParams();
   return (
     <section id="como-funciona" className="py-16 md:py-24 bg-background">
@@ -59,7 +73,7 @@ export default function ComoFuncionaSection() {
 
         {/* Linha de Passos Horizontal no Desktop, Vertical no Mobile */}
         <motion.div
-          className="grid grid-cols-1 gap-8 md:grid-cols-4 relative"
+          className={`grid grid-cols-1 gap-8 ${gridColsMap[steps.length] || "md:grid-cols-4"} relative`}
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -104,6 +118,14 @@ export default function ComoFuncionaSection() {
             );
           })}
         </motion.div>
+
+        {steps.length === 5 && (
+          <div className="mt-12 text-center max-w-3xl mx-auto border border-brand/20 bg-brand/5 p-5 rounded-2xl">
+            <p className="text-sm md:text-base font-medium text-foreground">
+              <strong>Crie o hábito da aprovação:</strong> Sempre que encontrar uma nova vaga no LinkedIn, Gupy ou Indeed, não envie o mesmo arquivo. Passe aqui, adapte em ~2 minutos e concorra com vantagem real. Até 3 análises gratuitas por hora.
+            </p>
+          </div>
+        )}
 
         {/* CTA inferior */}
         <motion.div

@@ -22,41 +22,42 @@ export default function BeforeAfterComparison() {
           className="mx-auto mb-12 grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2"
         >
           <div className="h-full rounded-2xl border border-border bg-card p-8 text-left shadow-(--shadow-soft)">
-            <div className="mb-8 text-xs font-bold tracking-[0.05em] text-muted-foreground/70 uppercase">
+            <div className="mb-4 text-xs font-bold tracking-[0.05em] text-muted-foreground/70 uppercase">
               ANTES - Genérico
+            </div>
+            <div className="mb-6 inline-flex items-center gap-1.5 rounded-full bg-red-500/10 px-3 py-1 text-xs font-semibold text-red-600 dark:text-red-400 border border-red-500/20">
+              Nota de Compatibilidade: 34% (Baixa Aderência) 🔴
             </div>
             <ul className="space-y-6">
               <li className="text-sm leading-relaxed text-foreground/80 md:text-base">
-                &quot;Responsável por gerenciar campanhas digitais e criação de
-                relatórios de marketing.&quot;
+                &quot;Responsável por organizar documentos e apoiar a equipe.&quot;
               </li>
               <li className="text-sm leading-relaxed text-foreground/80 md:text-base">
-                &quot;Apoio ao time comercial no fechamento de novos negócios e
-                prospecção.&quot;
+                &quot;Atendimento telefônico e recepção de visitantes.&quot;
               </li>
               <li className="text-sm leading-relaxed text-foreground/80 md:text-base">
-                &quot;Execução de tarefas administrativas do departamento.&quot;
+                &quot;Apoio em tarefas administrativas do departamento.&quot;
               </li>
             </ul>
           </div>
           <div className="relative h-full overflow-hidden rounded-2xl border border-primary/30 bg-card p-8 text-left">
             <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-accent-cyan/10 blur-xl" />
             <div className="relative z-10">
-              <div className="mb-8 text-xs font-bold tracking-[0.05em] text-primary uppercase">
+              <div className="mb-4 text-xs font-bold tracking-[0.05em] text-primary uppercase">
                 DEPOIS - Adaptado para a vaga
+              </div>
+              <div className="mb-6 inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                Nota de Compatibilidade: 89% (Alta Aderência) 🟢
               </div>
               <ul className="space-y-6">
                 <li className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
-                  &quot;Liderou campanhas digitais focadas em ROI, otimizando
-                  investimentos em busca das metas de conversão da vaga.&quot;
+                  &quot;Gerenciou fluxo documental de 200+ processos/mês com rastreabilidade via planilhas Excel.&quot;
                 </li>
                 <li className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
-                  &quot;Atuou em parceria direta com o time comercial,
-                  estruturando dados para acelerar o ciclo de vendas.&quot;
+                  &quot;Conduziu atendimento multicanal (telefone, e-mail, presencial) para 50+ clientes/dia com SLA de 98%.&quot;
                 </li>
                 <li className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
-                  &quot;Monitorou KPIs críticos de marketing e vendas para
-                  identificar oportunidades reais de crescimento.&quot;
+                  &quot;Estruturou agenda executiva e controle de prazos para diretoria, reduzindo conflitos de horário em 30%.&quot;
                 </li>
               </ul>
             </div>
