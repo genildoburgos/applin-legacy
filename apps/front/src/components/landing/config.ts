@@ -1,7 +1,36 @@
 import type { LucideIcon } from "lucide-react";
 import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
+import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
 
 // Type Interfaces
+
+export interface ComoFuncionaStep {
+  number: string;
+  title: string;
+  description: string;
+}
+
+export interface AuthorityBlockConfig {
+  heading: string;
+  platforms: string[];
+  supportingText: string;
+  disclaimer: string;
+}
+
+export interface GuaranteeItem {
+  icon: string;
+  text: string;
+}
+
+export interface GuaranteesBlockConfig {
+  items: GuaranteeItem[];
+  support: {
+    imageSrc: string;
+    text: string;
+    whatsAppUrl: string;
+  };
+}
+
 
 export interface FAQItem {
   question: string;
@@ -550,3 +579,73 @@ export const testimonials: TestimonialItem[] = [
     imageAlt: "Foto de Marcos T.",
   },
 ];
+
+// Main Landing Copy Repositioning Configs
+
+export const mainLandingHeroConfig = {
+  title: "Seu currículo está sendo eliminado antes de qualquer entrevista",
+  headline: "Seu currículo está sendo eliminado antes de qualquer entrevista",
+  subtitle: "Descubra o que falta para passar na triagem automática — e receba uma versão otimizada com as palavras-chave que o robô do RH procura.",
+  ctaLabel: "Analisar meu currículo gratuitamente",
+  ctaHelper: `Análise e preview gratuitos em ~2 min. Download PDF + DOCX opcional por ${MICRO_SAAS_PRICE_LABEL} — pagamento único.`,
+  subCta: "Veja sua Nota de Compatibilidade em ~2 min. Sem cartão de crédito para testar.",
+  secondaryLink: {
+    label: "Ver exemplo",
+    href: "#demo-preview",
+  },
+};
+
+export const mainLandingComoFuncionaSteps: ComoFuncionaStep[] = [
+  {
+    number: "01",
+    title: "Envie seu currículo",
+    description: "Faça upload do seu currículo atual em PDF ou Word — mesmo desatualizado.",
+  },
+  {
+    number: "02",
+    title: "Cole a vaga desejada",
+    description: "A IA analisa a descrição da vaga e extrai as palavras-chave críticas para o ATS.",
+  },
+  {
+    number: "03",
+    title: "Identificação de gaps",
+    description: "Comparamos seu currículo com os requisitos da vaga e mostramos o que está faltando.",
+  },
+  {
+    number: "04",
+    title: "Reescrita otimizada",
+    description: "Suas experiências são reescritas com as palavras-chave certas, sem inventar nada.",
+  },
+  {
+    number: "05",
+    title: "Score ATS + Download",
+    description: "Veja seu score de compatibilidade e baixe o PDF + DOCX prontos para enviar.",
+  },
+];
+
+export const authorityBlockConfig: AuthorityBlockConfig = {
+  heading: "Formato otimizado para os principais sistemas de triagem",
+  platforms: ["Gupy", "Workday", "Greenhouse"],
+  supportingText: "Layout e estrutura pensados para leitura automática nos sistemas usados por grandes empresas brasileiras.",
+  disclaimer: "A Applin não possui integração oficial com essas plataformas. Otimizamos formatação e palavras-chave para maximizar compatibilidade ATS.",
+};
+
+export const guaranteesBlockConfig: GuaranteesBlockConfig = {
+  items: [
+    { icon: "RefreshCw", text: "Reembolso integral em 7 dias — sem perguntas." },
+    { icon: "Shield", text: "Seus dados protegidos pela LGPD." },
+    { icon: "CreditCard", text: `Pagamento único de ${MICRO_SAAS_PRICE_LABEL} — sem assinatura ou renovação.` },
+  ],
+  support: {
+    imageSrc: "/images/support_assistant.jpg",
+    text: "Dúvidas? Fale com a Carol no WhatsApp. Atendimento em minutos.",
+    whatsAppUrl: SUPPORT_WHATSAPP_URL,
+  },
+};
+
+export const socialCounterConfig = {
+  count: 1999,
+  fallbackCount: 1999,
+  format: (count: number) => `${count.toLocaleString("pt-BR")} currículos analisados`,
+};
+
