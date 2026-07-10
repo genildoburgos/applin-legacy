@@ -6,6 +6,16 @@ This design describes the technical approach for repositioning the Applin main l
 
 The scope is limited to the **Main_Landing_Page** (`/curriculo-com-ia` default route via `LandingPageClient.tsx`). The 12 channel-variant LPs (`LpPageClient.tsx` + `landingPagesRegistry`) remain untouched.
 
+### Pricing Strategy (resolved)
+
+| Surface | Pricing table | Soft price anchor |
+|---|---|---|
+| Main_Landing_Page | Hidden (`PricingSection` removed) | Hero helper, Guarantees_Block, MicroSaasValueSection |
+| Canvas_Unlock_Screen | Full checkout CTA + investment copy | Shown after user sees value |
+| Channel_Variant_LPs | Unchanged | Unchanged |
+
+All price strings use `MICRO_SAAS_PRICE_LABEL` from `@/lib/billing` — never hardcode amounts in config or JSX.
+
 ## Architecture
 
 ### High-Level Approach
@@ -83,15 +93,29 @@ interface SocialCounterProps {
 
 Currently has a hardcoded 4-step `steps` array. Change:
 
-- Move `steps` to `config.ts` as an exported constant `comoFuncionaSteps`
-- Component imports and iterates over config data
-- Grid changes from `md:grid-cols-4` to `md:grid-cols-5` for 5 steps
+- Export `mainLandingComoFuncionaSteps` (5 steps) in `config.ts` — used only by `LandingPageClient.tsx`
+- Add optional `steps?: ComoFuncionaStep[]` prop; when omitted, component keeps existing 4-step defaults (channel-variant safety)
+- Grid uses a **static class map** (never dynamic interpolation — Tailwind requires literal strings for static extraction):
+
+```typescript
+// Safelist pattern — Tailwind cannot resolve `md:grid-cols-${n}`
+const gridColsMap: Record<number, string> = {
+  3: "md:grid-cols-3",
+  4: "md:grid-cols-4",
+  5: "md:grid-cols-5",
+};
+// Usage: className={`grid grid-cols-1 ${gridColsMap[steps.length]} gap-8`}
+```
 
 ```typescript
 export interface ComoFuncionaStep {
   number: string;
   title: string;
   description: string;
+}
+
+interface ComoFuncionaSectionProps {
+  steps?: ComoFuncionaStep[];
 }
 ```
 
@@ -104,10 +128,11 @@ interface AuthorityBlockConfig {
   heading: string;
   platforms: string[];
   supportingText: string;
+  disclaimer: string;  // Legal: no official ATS integration claim
 }
 ```
 
-**Visual structure:** Centered heading → horizontal row of platform names/badges → supporting text below.
+**Visual structure:** 2-column grid (desktop) → left: HR specialist image + quote → right: platform badges + supporting text + disclaimer in muted smaller text.
 
 ### 5. GuaranteesBlockSection (New)
 
@@ -124,7 +149,7 @@ interface GuaranteesBlockConfig {
 }
 ```
 
-**Visual structure:** Horizontal row (desktop) or vertical stack (mobile) of 3 guarantee cards, each with icon + text.
+**Visual structure:** Horizontal row (desktop) or vertical stack (mobile) of 3 guarantee cards, each with icon + text. Footer row: support agent avatar + WhatsApp CTA (moved from PricingSection since main LP removes pricing table).
 
 ### 6. DemoPreviewSection (New)
 
@@ -137,18 +162,25 @@ interface DemoPreviewData {
     role: string;           // "Assistente Administrativo"
     location: string;
   };
+  job: {
+    title: string;
+    company: string;        // Fictitious
+    requirements: string[]; // 2-3 bullets shown in "Vaga analisada" card
+  };
+  jobDescription: string; // Full text — used by "Usar vaga de exemplo" in CanvasFlow
   score: {
+    before: number;         // e.g., 41 — animated to `value`
     value: number;          // e.g., 84
     label: string;          // "Compatibilidade ATS"
   };
   keywords: {
-    matched: string[];      // Keywords found in the resume
-    missing: string[];      // Keywords from JD not in resume
+    matched: string[];
+    missing: string[];
   };
   beforeAfter: {
-    sectionTitle: string;   // e.g., "Resumo Profissional"
-    before: string;         // Original text
-    after: string;          // Optimized text
+    sectionTitle: string;
+    before: string;
+    after: string;
   }[];
 }
 ```
@@ -156,8 +188,10 @@ interface DemoPreviewData {
 **Behavior:**
 - Section has `id="demo-preview"` for scroll targeting
 - "Ver exemplo" link in Hero uses `href="#demo-preview"` with smooth scroll
-- All data is imported statically from `demoPreviewData.ts`
-- Zero network requests during render
+- Renders badge "Exemplo ilustrativo — nenhum dado seu é enviado"
+- Fires `trackEvent('visualizou_demo_preview')` on first viewport entry (IntersectionObserver)
+- All data imported statically from `demoPreviewData.ts` — zero network requests
+- Replaces `AnalysisPreviewSection` on main LP (avoid duplicate score-84 demo)
 
 ### 7. InlineCta (New)
 
@@ -166,7 +200,7 @@ Post-demo call-to-action, rendered directly after DemoPreviewSection.
 ```typescript
 interface InlineCtaProps {
   text: string;         // "Agora faça com seu currículo"
-  href: string;         // "/canvas" or "#hero"
+  buildHref: () => string;  // useUtmParams().buildCanvasUrl() — preserves attribution
 }
 ```
 
@@ -177,9 +211,9 @@ Notice banner component at the top of the landing pages.
 **Behavior:**
 - Remove any reference to downloading free templates.
 - Add copy triggering curiosity on compatibility score and highlighting simplicity (needs only a base resume + simple vacancy).
-- Desktop notice: `"🔍 Quer saber se seu currículo passa na triagem? Cole seu currículo base e a vaga desejada para ver a Nota de Compatibilidade do seu currículo gratuitamente! →"`
-- Mobile notice: `"🔍 Seu currículo passa na triagem? Descubra a Nota de Compatibilidade do seu currículo grátis →"`
-- Links to `/canvas` instead of `/lp/template-gratis`.
+- Desktop notice: `"🔍 Seu currículo passaria na triagem hoje? Descubra sua Nota de Compatibilidade em ~2 min — rápido, simples e gratuito →"`
+- Mobile notice: `"🔍 Seu currículo passa na triagem? Teste sua Nota grátis em ~2 min →"`
+- Links via `buildCanvasUrl()` instead of `/lp/template-gratis`.
 
 ### 9. FloatingCanvasButton (New)
 
@@ -190,7 +224,8 @@ Replaces `FloatingFeedbackButton` (which is imported in `apps/front/src/app/layo
 - Standard Next.js `usePathname` is used to hide the button on `/canvas`, `/admin`, and other system paths.
 - On desktop, displays the text: `"Nota do Currículo 🔍"`.
 - On mobile/tablet, displays a compact icon (e.g. `ScanSearch` or `FileText` or `Sparkles`).
-- Clicking the button directly navigates to `/canvas` instead of showing a feedback popover form.
+- Clicking the button navigates via `buildCanvasUrl()` instead of showing a feedback popover form.
+- Feedback path remains available via Footer and `/ajuda` (documented trade-off per Req 11.6).
 
 ### 10. BeforeAfterComparison (Modified)
 
@@ -208,23 +243,25 @@ Strategic component displaying original versus optimized resume text.
 ### Main Landing Hero Config (in `config.ts`)
 
 ```typescript
+import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
+
 export const mainLandingHeroConfig = {
   title: "Seu currículo está sendo eliminado antes de qualquer entrevista",
   subtitle: "Descubra o que falta para passar na triagem automática — e receba uma versão otimizada com as palavras-chave que o robô do RH procura.",
   ctaLabel: "Analisar meu currículo gratuitamente",
-  ctaHelper: "Análise e visualização gratuitas em menos de 2 minutos. Download opcional em PDF + DOCX disponível após a geração.",
+  ctaHelper: `Análise e preview gratuitos em ~2 min. Download PDF + DOCX opcional por ${MICRO_SAAS_PRICE_LABEL} — pagamento único.`,
+  subCta: "Veja sua Nota de Compatibilidade em ~2 min. Sem cartão de crédito para testar.",
   secondaryLink: {
     label: "Ver exemplo",
     href: "#demo-preview",
   },
 };
-
 ```
 
 ### ComoFunciona Steps Config (in `config.ts`)
 
 ```typescript
-export const comoFuncionaSteps: ComoFuncionaStep[] = [
+export const mainLandingComoFuncionaSteps: ComoFuncionaStep[] = [
   {
     number: "01",
     title: "Envie seu currículo",
@@ -257,21 +294,29 @@ export const comoFuncionaSteps: ComoFuncionaStep[] = [
 
 ```typescript
 export const authorityBlockConfig: AuthorityBlockConfig = {
-  heading: "Compatível com os principais sistemas de triagem",
+  heading: "Formato otimizado para os principais sistemas de triagem",
   platforms: ["Gupy", "Workday", "Greenhouse"],
-  supportingText: "Formato otimizado para passar na leitura automática dos sistemas usados por grandes empresas brasileiras.",
+  supportingText: "Layout e estrutura pensados para leitura automática nos sistemas usados por grandes empresas brasileiras.",
+  disclaimer: "A Applin não possui integração oficial com essas plataformas. Otimizamos formatação e palavras-chave para maximizar compatibilidade ATS.",
 };
 ```
 
 ### Guarantees Block Config (in `config.ts`)
 
 ```typescript
+import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
+
 export const guaranteesBlockConfig: GuaranteesBlockConfig = {
   items: [
     { icon: "RefreshCw", text: "Reembolso integral em 7 dias — sem perguntas." },
     { icon: "Shield", text: "Seus dados protegidos pela LGPD." },
-    { icon: "CreditCard", text: "Pagamento único de R$19 — sem assinatura ou renovação." },
+    { icon: "CreditCard", text: `Pagamento único de ${MICRO_SAAS_PRICE_LABEL} — sem assinatura ou renovação.` },
   ],
+  support: {
+    imageSrc: "/images/support_assistant.jpg",
+    text: "Dúvidas? Fale com a Carol no WhatsApp. Atendimento em minutos.",
+    whatsAppUrl: "SUPPORT_WHATSAPP_URL from @/lib/constants",
+  },
 };
 ```
 
@@ -279,7 +324,8 @@ export const guaranteesBlockConfig: GuaranteesBlockConfig = {
 
 ```typescript
 export const socialCounterConfig = {
-  fallbackCount: 1247,
+  count: 1999,           // Single source of truth — update manually; also sync Footer on main LP
+  fallbackCount: 1999,
   format: (count: number) => `${count.toLocaleString("pt-BR")} currículos analisados`,
 };
 ```
@@ -293,7 +339,18 @@ export const demoPreviewData: DemoPreviewData = {
     role: "Assistente Administrativo",
     location: "São Paulo, SP",
   },
+  job: {
+    title: "Assistente Administrativo",
+    company: "Empresa fictícia — Grupo Horizonte",
+    requirements: [
+      "Gestão de agenda executiva",
+      "Controle de planilhas e fluxo documental",
+      "Atendimento a clientes internos e externos",
+    ],
+  },
+  jobDescription: "...", // Full JD text for CanvasFlow "Usar vaga de exemplo"
   score: {
+    before: 41,
     value: 84,
     label: "Compatibilidade ATS",
   },
@@ -332,24 +389,25 @@ export const demoPreviewData: DemoPreviewData = {
 The new main landing page composition order:
 
 ```
-1.  HeroSection (new ATS-pain copy + "Ver exemplo" link)
-2.  SocialCounter ("X currículos analisados")
-3.  SocialProofBar (unchanged — companies marquee)
+1.  HeroSection (new ATS-pain copy + "Ver exemplo" link + subCta)
+2.  SocialCounter ("X currículos analisados" — same count as Footer)
+3.  SocialProofBar (unchanged)
 4.  DorSection (unchanged)
-5.  ComoFuncionaSection (5 steps from config)
-6.  AuthorityBlockSection (NEW — Gupy/Workday/Greenhouse)
-7.  GuaranteesBlockSection (NEW — refund, LGPD, no subscription)
-8.  BeforeAfterComparison (unchanged)
-9.  DemoPreviewSection (NEW — static demo with score/keywords/before-after)
-10. InlineCta (NEW — "Agora faça com seu currículo")
-11. AnalysisPreviewSection (unchanged)
-12. MicroSaasValueSection (unchanged)
-13. TestimonialsSection (unchanged)
-14. AudienceSection (unchanged)
-15. InterviewConversionSection (unchanged)
-16. MessageReinforcementSection (unchanged)
-17. FaqSection (unchanged)
-18. CtaFinalSection (unchanged)
+5.  ComoFuncionaSection (5 steps via mainLandingComoFuncionaSteps prop)
+6.  AuthorityBlockSection (NEW)
+7.  GuaranteesBlockSection (NEW — includes WhatsApp support footer)
+8.  BeforeAfterComparison (admin-sector bullets + score badges)
+9.  DemoPreviewSection (NEW — replaces AnalysisPreviewSection)
+10. InlineCta (NEW)
+11. MicroSaasValueSection (unchanged — soft price anchor pillar)
+12. TestimonialsSection (unchanged)
+13. AudienceSection (unchanged)
+14. InterviewConversionSection (unchanged)
+15. MessageReinforcementSection (unchanged)
+16. FaqSection (unchanged)
+17. CtaFinalSection (unchanged)
+
+REMOVED from main LP: PricingSection, AnalysisPreviewSection
 ```
 
 
@@ -362,7 +420,8 @@ Technical flow when a visitor clicks "Ver exemplo":
 3. `DemoPreviewSection` (id=`demo-preview`) comes into viewport
 4. Component renders pre-computed data from `demoPreviewData.ts` — no fetch, no loading state
 5. Content is immediately visible: profile card → score gauge → keyword chips → before/after diff
-6. Below the demo, `InlineCta` renders with "Agora faça com seu currículo" linking to `/canvas`
+5. Below the demo, `InlineCta` renders with "Agora faça com seu currículo" linking via `buildCanvasUrl()`
+6. Hero fires `trackEvent('clicou_ver_exemplo')` on secondary link click
 
 **Key constraint:** Zero API calls. All demo content is statically imported at build time.
 
@@ -374,13 +433,24 @@ The channel-variant LPs (`LpPageClient.tsx`) use `landingPagesRegistry` from `la
 2. **No changes** to `LpPageClient.tsx` — it continues assembling sections from its own config
 3. New config constants in `config.ts` are only consumed by `LandingPageClient.tsx`
 4. New components (AuthorityBlock, Guarantees, DemoPreview, InlineCta) are only imported in `LandingPageClient.tsx`
-5. The `ComoFuncionaSection` change reads steps from config — channel variants using this component would also get 5 steps, but channel variants use their own section assembly and don't import `ComoFuncionaSection` directly (they use the `LpSection` enum which maps to different section components)
+5. The `ComoFuncionaSection` accepts optional `steps` prop — channel variants that import it without props keep 4-step defaults
 
 ## Error Handling
 
-- **Social counter unavailable:** Falls back to `socialCounterConfig.fallbackCount` (static number)
-- **Demo data integrity:** Data is compile-time static — no runtime failure modes
-- **Smooth scroll unsupported:** Native anchor behavior (`#demo-preview`) still jumps to the section
+- **Social counter unavailable:** Uses `socialCounterConfig.fallbackCount`
+- **Demo data integrity:** Compile-time static — no runtime failure modes
+- **Smooth scroll unsupported:** Native anchor `#demo-preview` still works
+- **Missing image assets:** Components fall back to initials/placeholder (Req 13.6)
+- **Canvas 429 rate limit:** Toast with WhatsApp fallback (Req 22.1)
+- **Canvas generation timeout (>120s):** Recovery UI with retry (Req 22.2)
+- **Expired publicEditToken (401/403):** Session-expired message + reset CTA (Req 22.3)
+- **Pedido polling >2min pending:** Reassurance copy + WhatsApp after 5min (Req 23)
+
+## Price & Metadata Sync
+
+- `LandingPageClient.tsx` JSON-LD `offers.price` MUST import `MICRO_SAAS_PRICE` from `@/lib/billing`
+- `curriculo-com-ia/page.tsx` metadata descriptions MUST use `MICRO_SAAS_PRICE_LABEL`
+- Canvas unlock CTA already uses `formatCurrency(microSaasPrice)` — investment copy added there (Req 16)
 
 ## Performance Considerations
 
@@ -403,7 +473,7 @@ To increase credibility and conversion, four high-quality, professional image as
 All image files are stored in the public assets directory `apps/front/public/images/`:
 1. `/images/hr_specialist_smiling.jpg`: Used in `AuthorityBlockSection` to represent an HR recruiter.
 2. `/images/successful_candidate.jpg`: Used in `HeroSection` as a visual representation of career success.
-3. `/images/support_assistant.jpg`: Used in `PricingSection` next to the WhatsApp support CTA to humanize support.
+3. `/images/support_assistant.jpg`: Used in `GuaranteesBlockSection` footer (NOT PricingSection on main LP).
 4. `/images/candidate_avatar_female.jpg`: Used as a natural headshot inside `Testimonials` to replace generic text initials.
 
 ### Component Layout Changes (Mockup & Rendering)
@@ -417,21 +487,25 @@ All image files are stored in the public assets directory `apps/front/public/ima
 
 #### 2. HeroSection
 * **Layout:** A floating card positioned next to the hero copy on desktop.
-* **Content:** Displays the `/images/successful_candidate.jpg` image styled as a small success notification card with a green positive badge:
-  * Text: *"O Bruno otimizou seu currículo para Assistente de Vendas e conseguiu 3 entrevistas na mesma semana."*
+* **Content:** Displays `/images/successful_candidate.jpg` with admin-sector success card:
+  * Text: *"A Ana otimizou seu currículo para Assistente Administrativo e aumentou a Nota de Compatibilidade de 41% para 84%."*
+* **Fallback:** If image missing, render text-only card without broken image.
 
-#### 3. PricingSection
-* **Layout:** Inside the trust/guarantees block footer, next to the WhatsApp support link.
-* **Content:** A small 40x40px rounded avatar using `/images/support_assistant.jpg` with a green indicator dot (representing "Online").
+#### 3. GuaranteesBlockSection (support footer)
+* **Layout:** Below guarantee cards, inline row with avatar + WhatsApp link.
+* **Content:** 40×40px avatar `/images/support_assistant.jpg` with green online dot.
   * Text: *"Dúvidas? Fale com a Carol no WhatsApp. Atendimento em minutos."*
 
-#### 4. Testimonials
-* **Layout:** The standard testimonial cards list.
-* **Content:** Testimonial objects in config are updated to include a `photoUrl` field pointing to `/images/candidate_avatar_female.jpg` and other candidate assets, replacing the fallback avatar initials.
+#### 4. PricingSection (Channel LPs and /precos only)
+* Support avatar and investment copy apply here when PricingSection is rendered outside main LP.
 
-#### 5. GuidedHeroForm and CanvasFlow UX Enhancements
+#### 5. Testimonials
+* **Layout:** Standard testimonial cards list.
+* **Content:** Testimonial objects include `photoUrl` when available; fallback to initials if image missing.
+
+#### 6. GuidedHeroForm and CanvasFlow UX Enhancements
+* **"Usar vaga de exemplo" link:** Pre-fills textarea from `demoPreviewData.jobDescription`.
 * **Job Description Textarea Placeholder & Tooltip:**
-  - Update `placeholder` in `GuidedHeroForm.tsx` to: `"Cole aqui os detalhes da vaga (ex: Requisitos, Atribuições, Tecnologias desejadas)..."`.
   - Append a helper tip paragraph right below the textarea inside `GuidedHeroForm.tsx`:
     ```tsx
     <p className="text-[11px] text-muted-foreground/60">
@@ -465,24 +539,21 @@ All image files are stored in the public assets directory `apps/front/public/ima
     ```
   - Import `useToastStore` in `CanvasFlow.tsx` if not already imported to trigger standard error toasts.
 
-#### 6. Investment, Habit Loop, and Speed Copywriting Integration
-* **Investment Copywriting:**
-  - In `PricingSection.tsx` (Card 2: Paid Download), insert the following text directly below the price tag:
+#### 7. Investment, Habit Loop, and Speed Copywriting Integration
+* **Investment Copywriting (Canvas unlock + PricingSection on channel LPs):**
+  - In `CanvasFlow.tsx` unlock CTA area, below price:
     ```tsx
     <p className="mt-2 text-xs text-amber-500/90 max-w-[240px] mx-auto leading-relaxed">
-      R$ 19 não é um custo, é um investimento que se paga no primeiro dia de trabalho. Acelerar sua contratação em apenas um dia já economiza semanas de boletos acumulados.
+      {MICRO_SAAS_PRICE_LABEL} não é um custo, é um investimento que se paga no primeiro dia de trabalho...
     </p>
     ```
-  - In `config.ts` (`mainLandingHeroConfig`), update `ctaHelper` to focus on speed and transparency:
-    ```typescript
-    ctaHelper: "Análise e visualização gratuitas em menos de 2 minutos. Download opcional em PDF + DOCX disponível após a geração."
-    ```
+  - Same pattern in `PricingSection.tsx` for Channel_Variant_LPs (dynamic price, not hardcoded).
 * **Habit Loop Copywriting:**
-  - Append the habit block to `ComoFuncionaSection.tsx` below the steps grid (centered container):
+  - Append habit block to `ComoFuncionaSection` (main LP only via prop or wrapper) including fair-use: "Até 3 análises gratuitas por hora".
     ```tsx
     <div className="mt-12 text-center max-w-3xl mx-auto border border-brand/20 bg-brand/5 p-5 rounded-2xl">
       <p className="text-sm md:text-base font-medium text-foreground">
-        <strong>Crie o hábito da aprovação:</strong> Nunca submeta uma candidatura às cegas. Descubra a Nota de Compatibilidade do seu currículo base contra os requisitos da vaga antes de enviar. Adapte em 2 minutos e concorra com vantagem real.
+        <strong>Crie o hábito da aprovação:</strong> ... Adapte em ~2 minutos e concorra com vantagem real. Até 3 análises gratuitas por hora.
       </p>
     </div>
     ```
@@ -493,15 +564,21 @@ All image files are stored in the public assets directory `apps/front/public/ima
     </div>
     ```
 * **Speed and Ease Copywriting:**
-  - In `AnnouncementBanner.tsx`, update notice copies:
-    - Desktop: `"🔍 Seu currículo passaria na triagem hoje? Descubra sua Nota de Compatibilidade em menos de 2 minutos! É rápido, simples e gratuito →"`
-    - Mobile/Tablet: `"🔍 Seu currículo passa na triagem? Teste sua Nota de Compatibilidade grátis em 2 min →"`
-  - In `CanvasFlow.tsx` (above the input form title), render the timer badge:
+  - Use "~2 min" / "cerca de 2 minutos" everywhere (Req 18) — not absolute "menos de 2 minutos".
+  - In `CanvasFlow.tsx` (above form title):
     ```tsx
-    <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-400 uppercase tracking-wide mb-1">
-      ⏱️ Leva menos de 2 minutos
-    </div>
+    <div className="inline-flex ...">⏱️ Leva cerca de 2 minutos</div>
     ```
+
+#### 8. BeforeAfterComparison (main LP admin-sector copy)
+
+Replace marketing bullets with administrative assistant examples aligned with `demoPreviewData`:
+
+| Antes | Depois |
+|---|---|
+| "Responsável por organizar documentos e apoiar a equipe." | "Gerenciou fluxo documental de 200+ processos/mês com rastreabilidade via planilhas Excel." |
+| "Atendimento telefônico e recepção de visitantes." | "Conduziu atendimento multicanal (telefone, e-mail, presencial) para 50+ clientes/dia com SLA de 98%." |
+| "Apoio em tarefas administrativas do departamento." | "Estruturou agenda executiva e controle de prazos para diretoria, reduzindo conflitos de horário em 30%." |
 
 ---
 
@@ -512,7 +589,10 @@ All image files are stored in the public assets directory `apps/front/public/ima
 - **Hero copy verification:** Assert that `mainLandingHeroConfig` contains the exact headline, subtitle, CTA label, and helper text strings specified in Requirements 1.1–1.6
 - **ComoFunciona steps:** Assert `comoFuncionaSteps` has length 5, and each step matches the expected title/description from Requirements 2.1–2.6
 - **Authority block config:** Assert heading, platforms list (≥3 items including Gupy/Workday/Greenhouse), and supporting text match Requirements 3.2–3.4
-- **Guarantees block config:** Assert 3 guarantee items with exact text from Requirements 4.2–4.4
+- **Hero copy verification:** Assert `mainLandingHeroConfig` uses `MICRO_SAAS_PRICE_LABEL` in ctaHelper (Req 1.5, 20)
+- **Guarantees block config:** Assert price item interpolates `MICRO_SAAS_PRICE_LABEL` (Req 4.4, 20)
+- **Analytics events:** Assert demo section fires `clicou_ver_exemplo`, `visualizou_demo_preview`, `clicou_cta_pos_demo` (Req 21)
+- **Section removal:** Assert main LP does NOT render `PricingSection` or `AnalysisPreviewSection` (Req 19)
 - **Demo preview static data:** Assert the data file contains profile, score, keywords, and beforeAfter sections (Requirements 6.2–6.6)
 - **No API calls in demo:** Verify component renders without any fetch/axios mocks being triggered (Requirement 6.7)
 - **Inline CTA text:** Assert the CTA text matches "Agora faça com seu currículo" (Requirement 7.2)
@@ -547,8 +627,14 @@ For any channel variant key in `landingPagesRegistry` (instagram, whatsapp, goog
 
 **Validates: Requirements 8.1, 8.2, 8.3**
 
+### Property 4: Price label consistency
+
+For any surface rendering price copy in this feature (hero helper, guarantees, JSON-LD, canvas unlock), the displayed price SHALL equal `MICRO_SAAS_PRICE_LABEL` at build/runtime — no hardcoded currency strings.
+
+**Validates: Requirements 20.1, 20.4**
+
 ### Property 3: Demo preview data completeness
 
-For any valid `DemoPreviewData` object, it SHALL contain a non-empty `profile.role`, a numeric `score.value` between 0 and 100, at least one item in `keywords.matched`, at least one item in `keywords.missing`, and at least one entry in `beforeAfter` with non-empty `before` and `after` strings.
+For any valid `DemoPreviewData` object, it SHALL contain a non-empty `profile.role`, `job.title`, `jobDescription`, `score.before` and `score.value` between 0 and 100, at least one item in `keywords.matched` and `keywords.missing`, and at least one entry in `beforeAfter` with non-empty strings.
 
-**Validates: Requirements 6.2, 6.3, 6.4, 6.5**
+**Validates: Requirements 6.2, 6.4, 6.5, 6.7**
