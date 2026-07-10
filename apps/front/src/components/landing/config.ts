@@ -601,35 +601,25 @@ export const mainLandingComoFuncionaSteps: ComoFuncionaStep[] = [
   {
     number: "01",
     title: "Envie seu currículo",
-    description: "Faça upload do seu currículo atual em PDF ou Word — mesmo desatualizado.",
+    description: "Arraste o PDF ou Word — mesmo desatualizado.",
   },
   {
     number: "02",
     title: "Cole a vaga desejada",
-    description: "A IA analisa a descrição da vaga e extrai as palavras-chave críticas para o ATS.",
+    description: "A IA extrai as palavras-chave e compara com seu perfil.",
   },
   {
     number: "03",
-    title: "Identificação de gaps",
-    description: "Comparamos seu currículo com os requisitos da vaga e mostramos o que está faltando.",
-  },
-  {
-    number: "04",
-    title: "Reescrita otimizada",
-    description: "Suas experiências são reescritas com as palavras-chave certas, sem inventar nada.",
-  },
-  {
-    number: "05",
-    title: "Score ATS + Download",
-    description: "Veja seu score de compatibilidade e baixe o PDF + DOCX prontos para enviar.",
+    title: "Receba o currículo adaptado",
+    description: "Score de compatibilidade + PDF e DOCX prontos para enviar.",
   },
 ];
 
 export const authorityBlockConfig: AuthorityBlockConfig = {
-  heading: "Formato otimizado para os principais sistemas de triagem",
-  platforms: ["Gupy", "Workday", "Greenhouse"],
-  supportingText: "Layout e estrutura pensados para leitura automática nos sistemas usados por grandes empresas brasileiras.",
-  disclaimer: "A Applin não possui integração oficial com essas plataformas. Otimizamos formatação e palavras-chave para maximizar compatibilidade ATS.",
+  heading: "Compatível com as plataformas onde você aplica",
+  platforms: ["LinkedIn", "Gupy", "InfoJobs", "Catho", "Indeed", "Vagas.com", "Remotar"],
+  supportingText: "Formatação e palavras-chave otimizadas para passar nos filtros automáticos das maiores plataformas de vagas do Brasil.",
+  disclaimer: "A Applin não possui integração oficial com essas plataformas. Otimizamos formato e conteúdo para maximizar compatibilidade com sistemas ATS.",
 };
 
 export const guaranteesBlockConfig: GuaranteesBlockConfig = {

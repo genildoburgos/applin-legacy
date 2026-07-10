@@ -119,13 +119,7 @@ export default function ComoFuncionaSection({ steps = defaultSteps }: ComoFuncio
           })}
         </motion.div>
 
-        {steps.length === 5 && (
-          <div className="mt-12 text-center max-w-3xl mx-auto border border-brand/20 bg-brand/5 p-5 rounded-2xl">
-            <p className="text-sm md:text-base font-medium text-foreground">
-              <strong>Crie o hábito da aprovação:</strong> Sempre que encontrar uma nova vaga no LinkedIn, Gupy ou Indeed, não envie o mesmo arquivo. Passe aqui, adapte em ~2 minutos e concorra com vantagem real. Até 3 análises gratuitas por hora.
-            </p>
-          </div>
-        )}
+
 
         {/* CTA inferior */}
         <motion.div

@@ -39,7 +39,7 @@ export default function AnnouncementBanner({ autoDismissSeconds = 20 }: Announce
               href={buildCanvasUrl()} 
               className="hidden sm:inline-flex underline font-semibold hover:text-white transition-colors items-center gap-0.5"
             >
-              🔍 Seu currículo passaria na triagem hoje? Descubra sua Nota de Compatibilidade em ~2 min — rápido, simples e gratuito →
+              75% dos currículos são eliminados antes do RH. E o seu? →
             </Link>
 
             {/* Texto compacto para Mobile */}
@@ -47,7 +47,7 @@ export default function AnnouncementBanner({ autoDismissSeconds = 20 }: Announce
               href={buildCanvasUrl()} 
               className="sm:hidden inline-flex flex-wrap justify-center text-center items-center gap-1 underline font-semibold hover:text-white transition-colors"
             >
-              🔍 Seu currículo passa na triagem? Teste sua Nota grátis em ~2 min →
+              O seu currículo passa? Descubra →
             </Link>
             <button
               onClick={() => setShowBanner(false)}

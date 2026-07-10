@@ -1,8 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
@@ -30,6 +30,7 @@ export default function HeroSection({
   secondaryLink
 }: HeroSectionProps) {
   const [imageError, setImageError] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
   const shouldReduceMotion = useReducedMotion();
   const { buildCanvasUrl } = useUtmParams();
 
@@ -40,6 +41,15 @@ export default function HeroSection({
       landingVersion,
     });
   };
+
+  // Auto-alternate between slides every 6 seconds (only for main LP with secondaryLink)
+  useEffect(() => {
+    if (!secondaryLink || shouldReduceMotion) return;
+    const interval = setInterval(() => {
+      setActiveSlide((prev) => (prev === 0 ? 1 : 0));
+    }, 6000);
+    return () => clearInterval(interval);
+  }, [secondaryLink, shouldReduceMotion]);
 
   return (
     <section className="relative overflow-hidden pb-8 pt-6 md:pb-10 md:pt-4">
@@ -111,12 +121,7 @@ export default function HeroSection({
 
           {/* Coluna direita — Visual de Produto */}
           {secondaryLink ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.9, ease: "easeOut" }}
-              className="relative w-full flex items-start justify-center pt-1"
-            >
+            <div className="relative w-full min-h-[380px] sm:min-h-[420px] flex items-start justify-center pt-1">
               {/* Aura */}
               <motion.div
                 animate={
@@ -132,41 +137,184 @@ export default function HeroSection({
                 className="absolute inset-0 w-[82%] h-[82%] m-auto bg-linear-to-tr from-[#EAB308]/25 to-transparent blur-[80px] rounded-full pointer-events-none"
               />
 
-              {!imageError ? (
-                <div className="relative z-10 w-[85%] max-w-[360px] overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl">
-                  <div className="relative w-full aspect-[4/3] overflow-hidden">
-                    <Image
-                      src="/images/successful_candidate.jpg"
-                      alt="Candidata de sucesso"
-                      fill
-                      className="object-cover"
-                      priority
-                      onError={() => setImageError(true)}
-                    />
-                  </div>
-                  <div className="p-4 sm:p-5">
-                    <p className="text-xs sm:text-sm font-medium leading-relaxed text-slate-700 dark:text-slate-300">
-                      "A Ana otimizou seu currículo para <strong>Assistente Administrativo</strong> e aumentou a Nota de Compatibilidade de <strong>41% para 84%</strong>."
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <div className="relative z-10 w-[85%] max-w-[360px] overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl text-center">
-                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 uppercase tracking-wider text-amber-500">
-                    Sucesso na Otimização ATS
-                  </p>
-                  <p className="mt-3 text-xs sm:text-sm font-medium leading-relaxed text-slate-700 dark:text-slate-300">
-                    "A Ana otimizou seu currículo para <strong>Assistente Administrativo</strong> e aumentou a Nota de Compatibilidade de <strong>41% para 84%</strong>."
-                  </p>
-                </div>
-              )}
-            </motion.div>
+              <AnimatePresence mode="wait">
+                {activeSlide === 0 ? (
+                  <motion.div
+                    key="resume-mock"
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.5, ease: "easeOut" }}
+                    className="relative z-10 w-[80%] max-w-[380px] aspect-[1/1.414] overflow-hidden rounded-sm border border-slate-300 dark:border-slate-600 bg-white shadow-[0_20px_40px_-12px_rgba(0,0,0,0.4)] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)]"
+                  >
+                    <div className="h-full w-full bg-white px-8 py-7 text-slate-900 font-serif">
+                      {/* Header */}
+                      <header className="text-center border-b border-slate-200 pb-3 mb-4">
+                        <h3 className="text-[22px] leading-none font-bold tracking-[-0.04em] text-slate-900">
+                          Ana Martins
+                        </h3>
+                        <p className="mt-1 text-[12px] text-slate-700">
+                          Assistente Administrativo
+                        </p>
+                        <p className="mt-2 text-[8px] text-slate-500">
+                          São Paulo, SP | ana@email.com | linkedin.com/in/anamartins
+                        </p>
+                      </header>
+
+                      {/* Resumo */}
+                      <section className="mb-4">
+                        <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
+                          Resumo Profissional
+                        </h4>
+                        <p className="mt-2 text-[8.5px] leading-[1.45] text-justify text-slate-700">
+                          Profissional com experiência em atendimento, organização de
+                          documentos e apoio a rotinas administrativas. Perfil adaptado
+                          para vaga com foco em comunicação, controle de processos e
+                          suporte a equipes.
+                        </p>
+                      </section>
+
+                      {/* Experiência */}
+                      <section className="mb-4">
+                        <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
+                          Experiência
+                        </h4>
+                        <div className="mt-2">
+                          <div className="flex justify-between gap-3">
+                            <strong className="text-[9px] text-slate-900">Auxiliar Administrativo</strong>
+                            <span className="text-[8px] whitespace-nowrap text-slate-600">
+                              2022 – Atual
+                            </span>
+                          </div>
+                          <p className="mt-0.5 text-[8px] text-slate-500">
+                            Empresa Exemplo · São Paulo
+                          </p>
+                          <ul className="mt-1.5 list-disc pl-4 text-[8.5px] leading-[1.45] space-y-1 text-slate-700">
+                            <li>
+                              Organizou documentos e informações internas, facilitando o
+                              acompanhamento das demandas da equipe.
+                            </li>
+                            <li>
+                              Prestou suporte ao atendimento de clientes, mantendo clareza
+                              e agilidade na comunicação.
+                            </li>
+                            <li>
+                              Apoiou o controle de planilhas, prazos e processos
+                              administrativos da área.
+                            </li>
+                          </ul>
+                        </div>
+                      </section>
+
+                      {/* Competências */}
+                      <section>
+                        <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
+                          Competências
+                        </h4>
+                        <ul className="mt-2 grid grid-cols-2 gap-x-5 gap-y-1 list-disc pl-4 text-[8.5px] leading-[1.35] text-slate-700">
+                          <li>Organização</li>
+                          <li>Atendimento</li>
+                          <li>Comunicação</li>
+                          <li>Controle de prazos</li>
+                          <li>Planilhas</li>
+                          <li>Trabalho em equipe</li>
+                        </ul>
+                      </section>
+                    </div>
+
+                    {/* Degradê leve no final */}
+                    <div className="absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-[#0A0F14]/20 to-transparent pointer-events-none" />
+
+                    {/* Barra inferior */}
+                    <div className="absolute bottom-0 left-0 w-full border-t border-slate-800 bg-[#0A0F14]/90 backdrop-blur-md px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-[#EAB308]/20">
+                          <CheckCircle2 className="h-4 w-4 text-[#EAB308]" />
+                        </div>
+                        <div>
+                          <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#EAB308]">
+                            Currículo adaptado
+                          </p>
+                          <p className="text-xs font-medium leading-tight text-slate-200">
+                            Pronto para revisar e enviar
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="candidate-card"
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.5, ease: "easeOut" }}
+                    className="relative z-10 w-[85%] max-w-[360px]"
+                  >
+                    {!imageError ? (
+                      <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl">
+                        <div className="relative w-full aspect-4/3 overflow-hidden">
+                          <Image
+                            src="/images/successful_candidate.jpg"
+                            alt="Candidata de sucesso"
+                            fill
+                            className="object-cover"
+                            priority
+                            onError={() => setImageError(true)}
+                          />
+                        </div>
+                        <div className="p-4 sm:p-5">
+                          <p className="text-xs sm:text-sm font-medium leading-relaxed text-slate-700 dark:text-slate-300">
+                            &ldquo;A Ana otimizou seu currículo para <strong>Assistente Administrativo</strong> e aumentou a Nota de Compatibilidade de <strong>41% para 84%</strong>.&rdquo;
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl text-center">
+                        <p className="text-sm font-semibold text-amber-500 uppercase tracking-wider">
+                          Sucesso na Otimização ATS
+                        </p>
+                        <p className="mt-3 text-xs sm:text-sm font-medium leading-relaxed text-slate-700 dark:text-slate-300">
+                          &ldquo;A Ana otimizou seu currículo para <strong>Assistente Administrativo</strong> e aumentou a Nota de Compatibilidade de <strong>41% para 84%</strong>.&rdquo;
+                        </p>
+                      </div>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Slide indicators */}
+              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 flex gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setActiveSlide(0)}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${activeSlide === 0 ? "w-5 bg-brand" : "w-1.5 bg-muted-foreground/30"}`}
+                  aria-label="Ver currículo"
+                />
+                <button
+                  type="button"
+                  onClick={() => setActiveSlide(1)}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${activeSlide === 1 ? "w-5 bg-brand" : "w-1.5 bg-muted-foreground/30"}`}
+                  aria-label="Ver depoimento"
+                />
+              </div>
+
+              {/* Badge de compatibilidade — visible on both slides */}
+              <div className="absolute bottom-16 left-4 z-20 hidden sm:block rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md">
+                <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                  Compatibilidade com a vaga
+                </p>
+                <p className="text-lg font-bold text-emerald-600 leading-none mt-0.5">
+                  84%
+                </p>
+              </div>
+            </div>
           ) : (
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.9, ease: "easeOut" }}
-              className="relative w-full max-h-[420px] sm:max-h-none aspect-[4/5] md:aspect-square lg:aspect-[4/5] flex items-start justify-center pt-1"
+              className="relative w-full max-h-[420px] sm:max-h-none aspect-4/5 md:aspect-square lg:aspect-4/5 flex items-start justify-center pt-1"
             >
               {/* Aura */}
               <motion.div

@@ -19,6 +19,19 @@ import FaqSection from '@/components/landing/FaqSection';
 import CtaFinalSection from '@/components/landing/CtaFinalSection';
 import { trackEvent } from '@/lib/analytics';
 
+// Repositioning imports
+import { 
+  mainLandingHeroConfig, 
+  mainLandingComoFuncionaSteps, 
+  socialCounterConfig 
+} from '@/components/landing/config';
+import { MICRO_SAAS_PRICE } from '@/lib/billing';
+import SocialCounter from '@/components/landing/SocialCounter';
+import AuthorityBlockSection from '@/components/landing/AuthorityBlockSection';
+import GuaranteesBlockSection from '@/components/landing/GuaranteesBlockSection';
+import DemoPreviewSection from '@/components/landing/DemoPreviewSection';
+import InlineCta from '@/components/landing/InlineCta';
+
 const LANDING_VERSION = 'micro_saas_v1';
 
 const TestimonialsSection = dynamic(() => import('@/components/landing/Testimonials'), {
@@ -26,15 +39,6 @@ const TestimonialsSection = dynamic(() => import('@/components/landing/Testimoni
   loading: () => (
     <section className="py-20 md:py-32">
       <div className="mx-auto h-56 max-w-7xl animate-pulse rounded-xl bg-muted/35 px-4 sm:px-6 lg:px-8" />
-    </section>
-  ),
-});
-
-const PricingSection = dynamic(() => import('@/components/landing/PricingSection'), {
-  ssr: false,
-  loading: () => (
-    <section className="py-24 md:py-32">
-      <div className="mx-auto h-[400px] max-w-7xl animate-pulse rounded-xl bg-muted/35 px-4 sm:px-6 lg:px-8" />
     </section>
   ),
 });
@@ -49,7 +53,7 @@ const jsonLd = {
   "description": "Adapte seu currículo para cada vaga com IA. Score ATS gratuito, reescrita inteligente e download em PDF + DOCX.",
   "offers": {
     "@type": "Offer",
-    "price": "9.90",
+    "price": MICRO_SAAS_PRICE.toFixed(2),
     "priceCurrency": "BRL",
     "description": "Pagamento único por currículo. Preview e análise gratuitos."
   },
@@ -76,6 +80,9 @@ function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps
       trackEvent('visitou_landing', {
         landingVersion: LANDING_VERSION,
       });
+      trackEvent('landing_sem_pricing_table', {
+        landingVersion: LANDING_VERSION,
+      });
       hasTrackedVisitRef.current = true;
     }
   }, []);
@@ -93,52 +100,67 @@ function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps
       <RootHeader />
 
       <main>
-        {/* 1. Hero — proposta de valor imediata */}
+        {/* 1. Hero — proposta de valor imediata (ATS-pain centralizada) */}
         <HeroSection
           variant="A"
           landingVersion={LANDING_VERSION}
-          title={title}
-          subtitle={subtitle}
-          ctaHelper={ctaHelper}
+          title={title || mainLandingHeroConfig.title}
+          subtitle={subtitle || mainLandingHeroConfig.subtitle}
+          ctaLabel={mainLandingHeroConfig.ctaLabel}
+          ctaHelper={ctaHelper || mainLandingHeroConfig.ctaHelper}
+          subCta={mainLandingHeroConfig.subCta}
+          secondaryLink={mainLandingHeroConfig.secondaryLink}
         />
 
-        {/* 2. Social proof — empresas / credibilidade */}
+        {/* 2. Contador Social */}
+        <SocialCounter
+          count={socialCounterConfig.count}
+          fallback={socialCounterConfig.fallbackCount}
+        />
+
+        {/* 3. Social proof — empresas / credibilidade */}
         <SocialProofBar />
 
-        {/* 3. Dor — problema que o produto resolve */}
+        {/* 4. Dor — problema que o produto resolve */}
         <DorSection />
 
-        {/* 4. Como funciona — passo a passo simples */}
-        <ComoFuncionaSection />
+        {/* 5. Como funciona — passo a passo simples */}
+        <ComoFuncionaSection steps={mainLandingComoFuncionaSteps} />
 
-        {/* 5. Antes/Depois — prova visual do resultado */}
+        {/* 6. Autoridade (Badges ATS) */}
+        <AuthorityBlockSection />
+
+        {/* 7. Garantias */}
+        <GuaranteesBlockSection />
+
+        {/* 8. Antes/Depois — prova visual do resultado */}
         <BeforeAfterComparison />
 
-        {/* 6. Preview da análise ATS — demonstração do produto */}
+        {/* 9. Preview da análise ATS — demonstração do produto */}
         <AnalysisPreviewSection />
 
-        {/* 7. Modelo de negócio — "pague só se gostar" */}
+        {/* 10. Inline CTA */}
+        <InlineCta />
+
+        {/* 11. Modelo de negócio — "pague só se gostar" */}
         <MicroSaasValueSection />
 
-        {/* 8. Prova social — depoimentos de usuários */}
+        {/* 12. Prova social — depoimentos de usuários */}
         <TestimonialsSection />
 
-        {/* 9. Público-alvo — quem pode usar */}
+        {/* 13. Público-alvo — quem pode usar */}
         <AudienceSection />
 
-        {/* 10. Conversão entrevista — benefício final */}
+        {/* 14. Conversão entrevista — benefício final */}
         <InterviewConversionSection />
 
-        {/* 11. Preços — reforço do modelo transacional */}
-        <PricingSection />
-
-        {/* 12. Checklist + reforço de mensagem */}
+        {/* 15. Checklist + reforço de mensagem */}
         <MessageReinforcementSection />
 
-        {/* 13. FAQ */}
+        {/* 16. FAQ */}
         <FaqSection />
 
-        {/* 14. CTA Final */}
+        {/* 17. CTA Final */}
         <CtaFinalSection />
       </main>
 
