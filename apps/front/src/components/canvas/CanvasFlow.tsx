@@ -13,8 +13,10 @@ import { api } from '@/lib/api';
 import { billingService } from '@/services/billing.service';
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
-import { formatCurrency, MICRO_SAAS_PRICE } from '@/lib/billing';
+import { formatCurrency, MICRO_SAAS_PRICE, MICRO_SAAS_PRICE_LABEL } from '@/lib/billing';
 import type { ResumeAnalysis } from '@/types';
+import { useToastStore } from '@/store/toastStore';
+import { SUPPORT_WHATSAPP_URL } from '@/lib/constants';
 import {
   CANVAS_STATE_KEY,
   PUBLIC_RECOVERY_EXPIRED_MESSAGE,
@@ -78,6 +80,11 @@ export default function CanvasFlow() {
   const [analysisData, setAnalysisData] = useState<ResumeAnalysis | null>(null);
   const [publicEditToken, setPublicEditToken] = useState<string | null>(null);
   const [isLoadingSession, setIsLoadingSession] = useState(false);
+
+  const addToast = useToastStore((state) => state.addToast);
+  const [showTimeoutRecovery, setShowTimeoutRecovery] = useState(false);
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   // Edit / Payment State
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -246,9 +253,11 @@ export default function CanvasFlow() {
         router.replace(stripRecoveryParams(window.location.search), { scroll: false });
       } catch (err: unknown) {
         console.error('Failed to load recovery session', err);
-        if (isExpiredPublicRecoveryError(err)) {
+        const apiError = toApiError(err);
+        if (isExpiredPublicRecoveryError(err) || apiError.response?.status === 401 || apiError.response?.status === 403) {
           clearExpiredRecoveryState();
-          setError(PUBLIC_RECOVERY_EXPIRED_MESSAGE);
+          setSessionExpired(true);
+          setError('Sua sessão expirou. Gere novamente seu currículo — leva cerca de 2 minutos.');
           router.replace(stripRecoveryParams(window.location.search), { scroll: false });
           return;
         }
@@ -377,6 +386,19 @@ export default function CanvasFlow() {
 
     setIsGenerating(true);
     setError(null);
+    setShowTimeoutRecovery(false);
+
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    const timeoutId = setTimeout(() => {
+      controller.abort();
+      setShowTimeoutRecovery(true);
+      setError('A geração demorou muito para responder. Você pode tentar novamente ou pedir ajuda pelo WhatsApp.');
+    }, 120000);
 
     try {
       const formData = new FormData();
@@ -389,14 +411,14 @@ export default function CanvasFlow() {
       formData.append('consentGiven', 'true');
 
       // Chamada para o novo endpoint público
-      const { data } = await api.post<PublicGenerateResponse>('/resumes/public/generate', formData);
+      const { data } = await api.post<PublicGenerateResponse>('/resumes/public/generate', formData, {
+        signal: controller.signal,
+      });
       
       setResumeId(data.resumeId);
       setPreviewData(data.previewData);
       setAnalysisData(data.analysis ?? null);
       setPublicEditToken(data.publicEditToken ?? null);
-
-
 
       setTimeout(() => {
         resultsTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -422,6 +444,9 @@ export default function CanvasFlow() {
       }
       
     } catch (err: unknown) {
+      if (controller.signal.aborted) {
+        return;
+      }
       const apiError = toApiError(err);
       const originalMessage = apiError.response?.data?.message || apiError.message || '';
       let friendlyMessage = 'Falha ao gerar currículo otimizado. Tente novamente.';
@@ -431,12 +456,17 @@ export default function CanvasFlow() {
         originalMessage.includes('ThrottlerException') ||
         originalMessage.toLowerCase().includes('too many requests')
       ) {
-        friendlyMessage = 'Você atingiu o limite de gerações gratuitas por hora. Por favor, aguarde alguns minutos antes de tentar novamente.';
+        friendlyMessage = 'Você atingiu o limite de 3 análises por hora. Tente novamente mais tarde ou fale conosco no WhatsApp.';
+        addToast(friendlyMessage, 'error');
+      } else if (apiError.response?.status === 401 || apiError.response?.status === 403) {
+        friendlyMessage = 'Sua sessão expirou. Gere novamente seu currículo — leva cerca de 2 minutos.';
+        setSessionExpired(true);
       } else if (originalMessage) {
         friendlyMessage = originalMessage;
       }
       setError(friendlyMessage);
     } finally {
+      clearTimeout(timeoutId);
       setIsGenerating(false);
     }
   };
@@ -444,6 +474,24 @@ export default function CanvasFlow() {
 
 
   const handleFileChange = (newFile: File | null) => {
+    if (newFile) {
+      // Size validation: 5MB limit
+      if (newFile.size > 5 * 1024 * 1024) {
+        addToast('O currículo deve ter no máximo 5MB.', 'error');
+        setFile(null);
+        setFileName(null);
+        return;
+      }
+      // Format validation: pdf, doc, docx
+      const validExtensions = ['.pdf', '.doc', '.docx'];
+      const fileExtension = newFile.name.substring(newFile.name.lastIndexOf('.')).toLowerCase();
+      if (!validExtensions.includes(fileExtension)) {
+        addToast('Formato inválido. Envie um arquivo PDF ou Word (.doc, .docx).', 'error');
+        setFile(null);
+        setFileName(null);
+        return;
+      }
+    }
     setFile(newFile);
     setFileName(newFile?.name || null);
     if (newFile) setSourceMode('file');
@@ -502,9 +550,10 @@ export default function CanvasFlow() {
       }, 8000);
     } catch (err: unknown) {
       const apiError = toApiError(err);
-      if (isExpiredPublicRecoveryError(err)) {
+      if (isExpiredPublicRecoveryError(err) || apiError.response?.status === 401 || apiError.response?.status === 403) {
         clearExpiredRecoveryState();
-        setError(PUBLIC_RECOVERY_EXPIRED_MESSAGE);
+        setSessionExpired(true);
+        setError('Sua sessão expirou. Gere novamente seu currículo — leva cerca de 2 minutos.');
       } else if (activeCoupon) {
         // Se havia um cupom, exibe o erro no campo de cupom
         setCouponError(apiError.response?.data?.message || 'Cupom inválido ou erro ao processar.');
@@ -590,6 +639,13 @@ export default function CanvasFlow() {
                   </span>
                 ))}
         </Button>
+
+        {/* Investment Copy */}
+        {!couponCode.trim() && (
+          <p className="mt-2.5 text-center text-xs text-amber-500/90 max-w-sm mx-auto leading-relaxed">
+            {MICRO_SAAS_PRICE_LABEL} não é um custo, é um investimento que se paga no primeiro dia de trabalho. Acelerar sua contratação em um dia já economiza semanas de busca.
+          </p>
+        )}
 
         {/* 4. SELO DE PAGAMENTO SEGURO (Mercado Pago em destaque) */}
         {!couponCode.trim() && (
@@ -697,8 +753,42 @@ export default function CanvasFlow() {
     <div className="flex flex-col lg:grid lg:grid-cols-2 lg:items-start gap-8" ref={resultsTopRef}>
       {/* Left Column: Form or ATS Score */}
       <div className="flex flex-col gap-6 order-1 lg:order-none">
-        {!previewData ? (
+        {sessionExpired ? (
+          <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-6 text-center space-y-4">
+            <AlertCircle className="mx-auto h-12 w-12 text-destructive animate-pulse" />
+            <h3 className="text-lg font-bold text-foreground">Sua sessão expirou</h3>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Gere novamente seu currículo — leva cerca de 2 minutos.
+            </p>
+            <Button
+              variant="brand"
+              className="w-full h-11 cursor-pointer"
+              onClick={() => {
+                setSessionExpired(false);
+                handleStartOver();
+              }}
+            >
+              Gerar novamente
+            </Button>
+          </div>
+        ) : !previewData ? (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
+            <div className="mb-6 space-y-3">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-500">
+                ⏱️ Leva cerca de 2 minutos: basta arrastar seu currículo base e colar o texto da vaga.
+              </div>
+              <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
+                Otimizar Currículo para Vaga
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                Descubra sua Nota de Compatibilidade ATS e gere uma versão adaptada em instantes.
+              </p>
+            </div>
+
+            <div className="mb-4 text-xs bg-brand/10 border border-brand/20 text-foreground p-3.5 rounded-xl leading-relaxed">
+              💡 <strong>Dica de Hábito:</strong> Sempre que encontrar uma nova vaga no LinkedIn, Gupy ou Indeed, não envie o mesmo arquivo. Passe aqui, gere a versão com as palavras-chave certas daquela vaga e garanta que seu currículo passe no filtro.
+            </div>
+
             <div className="mb-6 space-y-2 rounded-2xl border border-border bg-surface/40 p-6 shadow-sm backdrop-blur-sm">
               <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
                 <Mail size={14} />
@@ -748,6 +838,31 @@ export default function CanvasFlow() {
               <div className="mt-4 flex items-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-4">
                 <AlertCircle className="h-5 w-5 text-destructive shrink-0" />
                 <p className="text-sm font-medium text-destructive">{error}</p>
+              </div>
+            )}
+
+            {showTimeoutRecovery && (
+              <div className="mt-4 p-5 rounded-2xl border border-amber-500/20 bg-amber-500/5 text-center space-y-4">
+                <p className="text-sm font-medium text-amber-700 dark:text-amber-400">
+                  A geração está demorando mais do que o esperado devido à alta demanda em nossos servidores.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  <Button
+                    variant="outline"
+                    className="border-amber-500/30 text-amber-700 dark:text-amber-400 hover:bg-amber-500/10 cursor-pointer"
+                    onClick={handleGenerate}
+                  >
+                    Tentar novamente
+                  </Button>
+                  <a
+                    href={SUPPORT_WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center h-10 px-4 py-2 rounded-md bg-green-600 hover:bg-green-700 text-white font-semibold text-sm transition-colors cursor-pointer"
+                  >
+                    Fale conosco no WhatsApp
+                  </a>
+                </div>
               </div>
             )}
           </div>
@@ -1085,6 +1200,12 @@ export default function CanvasFlow() {
                     );
                   } catch (err: unknown) {
                     console.error('Failed to save selected template publicly:', err);
+                    const apiError = toApiError(err);
+                    if (apiError.response?.status === 401 || apiError.response?.status === 403) {
+                      clearExpiredRecoveryState();
+                      setSessionExpired(true);
+                      setError('Sua sessão expirou. Gere novamente seu currículo — leva cerca de 2 minutos.');
+                    }
                   }
                 }
               }
@@ -1107,7 +1228,14 @@ export default function CanvasFlow() {
                   }
                 } catch (err: unknown) {
                   console.error('Failed to save edited resume publicly:', err);
-                  alert('Erro ao salvar as alterações no servidor. Suas alterações foram aplicadas apenas localmente.');
+                  const apiError = toApiError(err);
+                  if (apiError.response?.status === 401 || apiError.response?.status === 403) {
+                    clearExpiredRecoveryState();
+                    setSessionExpired(true);
+                    setError('Sua sessão expirou. Gere novamente seu currículo — leva cerca de 2 minutos.');
+                  } else {
+                    alert('Erro ao salvar as alterações no servidor. Suas alterações foram aplicadas apenas localmente.');
+                  }
                 }
               }
             }}
@@ -1145,7 +1273,14 @@ export default function CanvasFlow() {
                 }
               } catch (err: unknown) {
                 console.error('Failed to save edited resume publicly:', err);
-                alert('Erro ao salvar as alterações no servidor. Suas alterações foram aplicadas apenas localmente.');
+                const apiError = toApiError(err);
+                if (apiError.response?.status === 401 || apiError.response?.status === 403) {
+                  clearExpiredRecoveryState();
+                  setSessionExpired(true);
+                  setError('Sua sessão expirou. Gere novamente seu currículo — leva cerca de 2 minutos.');
+                } else {
+                  alert('Erro ao salvar as alterações no servidor. Suas alterações foram aplicadas apenas localmente.');
+                }
               }
             }
           }}

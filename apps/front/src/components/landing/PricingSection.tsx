@@ -138,6 +138,10 @@ export default function PricingSection() {
               Começar Otimização
               <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
+
+            <p className="mt-3 text-center text-[11px] text-amber-500 leading-relaxed font-medium">
+              {MICRO_SAAS_PRICE_LABEL} não é um custo, é um investimento que se paga no primeiro dia de trabalho. Acelerar sua contratação em um dia já economiza semanas de busca.
+            </p>
           </article>
 
         </div>

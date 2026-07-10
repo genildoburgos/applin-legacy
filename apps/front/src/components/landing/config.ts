@@ -66,6 +66,7 @@ export interface TestimonialItem {
   initials: string;
   text: string;
   imageSrc?: string;
+  photoUrl?: string;
   imageAlt?: string;
 }
 
@@ -446,6 +447,7 @@ export const testimonials: TestimonialItem[] = [
     initials: "CR",
     text: "Usei a Applin para adaptar meu currículo para uma vaga de estágio em marketing. O texto ficou mais alinhado com as responsabilidades da vaga e eu apliquei com mais segurança.",
     imageSrc: "/testimonials/camila-r.jpg",
+    photoUrl: "/images/candidate_avatar_female.jpg",
     imageAlt: "Foto de Camila R.",
   },
   {

@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ToastContainer } from "@/components/shared/ToastContainer";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
-import { FloatingFeedbackButton } from "@/components/shared/FloatingFeedbackButton";
+import { FloatingCanvasButton } from "@/components/shared/FloatingCanvasButton";
 import { DEFAULT_THEME, THEME_EXPLICIT_STORAGE_KEY, THEME_PRESET, THEME_STORAGE_KEY } from "@/lib/theme";
 import "./globals.css";
 
@@ -93,7 +94,9 @@ export default function RootLayout({
           <PostHogProvider>
             <TooltipProvider>
               {children}
-              <FloatingFeedbackButton />
+              <Suspense fallback={null}>
+                <FloatingCanvasButton />
+              </Suspense>
               <ToastContainer />
             </TooltipProvider>
           </PostHogProvider>

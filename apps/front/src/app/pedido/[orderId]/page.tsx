@@ -26,6 +26,7 @@ import {
 import Link from 'next/link';
 import RootHeader from '@/components/layout/RootHeader';
 import Footer from '@/components/layout/Footer';
+import { SUPPORT_WHATSAPP_URL } from '@/lib/constants';
 import type { ResumeAnalysis } from '@/types';
 
 const PENDING_ORDER_KEY = 'applin_pending_order_id';
@@ -357,6 +358,7 @@ function OrderStatusContent() {
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<OrderAnalysis | null>(null);
   const [loading, setLoading] = useState(true);
+  const [secondsElapsed, setSecondsElapsed] = useState(0);
 
   const fetchStatus = useCallback(async (currentAttempts: number) => {
     if (!orderId) return false;
@@ -409,6 +411,7 @@ function OrderStatusContent() {
         let localAttempts = 0;
         interval = setInterval(async () => {
           localAttempts++;
+          setSecondsElapsed(localAttempts * 4);
           const stop = await fetchStatus(localAttempts);
           if (stop) clearInterval(interval);
         }, 4000);
@@ -492,15 +495,30 @@ function OrderStatusContent() {
             {/* Pendente */}
             {isPending && (
               <div className="space-y-4">
-                <p className="text-sm text-muted-foreground">
-                  Estamos processando seu pagamento via Pix ou Cartão. Isso geralmente leva alguns segundos.
-                </p>
+                {secondsElapsed >= 120 ? (
+                  <div className="p-3 rounded-2xl border border-amber-500/20 bg-amber-500/5 text-amber-600 dark:text-amber-400 text-xs font-semibold leading-relaxed text-center animate-in fade-in">
+                    Pagamento em análise — Pix e cartão podem levar alguns minutos. Não feche esta página.
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Estamos processando seu pagamento via Pix ou Cartão. Isso geralmente leva alguns segundos.
+                  </p>
+                )}
                 {paymentUrl && (
                   <Button asChild variant="brand" className="w-full h-12 gap-2 text-sm font-bold shadow-lg shadow-brand/25">
                     <a href={paymentUrl} rel="noopener noreferrer">
                       Pagar agora
                     </a>
                   </Button>
+                )}
+                {secondsElapsed >= 300 && (
+                  <div className="pt-2 animate-in fade-in">
+                    <Button asChild variant="outline" className="w-full border-green-500/30 text-green-600 dark:text-green-400 hover:bg-green-500/10 h-11 font-semibold">
+                      <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+                        Precisa de ajuda? Fale conosco no WhatsApp
+                      </a>
+                    </Button>
+                  </div>
                 )}
                 <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground bg-muted/30 p-2.5 rounded-xl">
                   <RefreshCw className="h-3 w-3 animate-spin" />

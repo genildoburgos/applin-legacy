@@ -13,6 +13,7 @@ import {
 } from '@/lib/jobDescription';
 import { TemplatePickerModal } from './TemplatePickerModal';
 import { LanguagePickerModal, getLanguageLabel } from './LanguagePickerModal';
+import { demoPreviewData } from '@/components/landing/demoPreviewData';
 
 interface GuidedHeroFormProps {
   jobDescription: string;
@@ -123,9 +124,18 @@ export default function GuidedHeroForm({
         {/* Step 1: Job Context */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Contexto da vaga
-            </label>
+            <div className="flex items-center gap-2">
+              <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Contexto da vaga
+              </label>
+              <button
+                type="button"
+                onClick={() => handleJobDescriptionChange(demoPreviewData.jobDescription)}
+                className="text-[11px] font-medium text-brand hover:underline cursor-pointer"
+              >
+                (Usar vaga de exemplo)
+              </button>
+            </div>
             <span className="text-[11px] tabular-nums text-muted-foreground/60">
               {jobLength}/{MAX_JOB_DESCRIPTION_LENGTH}
             </span>
@@ -137,12 +147,15 @@ export default function GuidedHeroForm({
             maxLength={MAX_JOB_DESCRIPTION_LENGTH}
             onPaste={(e) => handleJobDescriptionPaste(e.clipboardData.getData('text'))}
             onChange={(e) => handleJobDescriptionChange(e.target.value)}
-            placeholder="Cole a descrição da vaga..."
+            placeholder="Cole aqui os detalhes da vaga (ex: Requisitos, Atribuições, Tecnologias desejadas)..."
             className={cn(
               "h-36 min-h-36 max-h-80 w-full resize-none border-border bg-white/[0.03] p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/50 focus:border-brand/40 focus:bg-white/[0.05]",
               isJobShort && "border-red-500/50"
             )}
           />
+          <p className="text-[11px] text-muted-foreground/60 leading-relaxed">
+            Dica: Quanto mais completa a descrição da vaga (incluindo competências e responsabilidades), melhor a IA irá identificar as palavras-chave necessárias.
+          </p>
           {isJobShort && (
             <p className="text-[11px] text-red-400">
               Mínimo de {MIN_JOB_DESCRIPTION_LENGTH} caracteres para uma boa otimização.
@@ -219,7 +232,7 @@ export default function GuidedHeroForm({
                         <FileUp className="text-muted-foreground/50" size={22} />
                         <div className="space-y-0.5">
                           <p className="text-sm text-muted-foreground">Arraste ou clique para adicionar</p>
-                          <p className="text-[11px] text-muted-foreground/60">PDF ou DOCX</p>
+                          <p className="text-[11px] text-muted-foreground/60">PDF ou DOCX (Até 5MB)</p>
                         </div>
                       </>
                     )}

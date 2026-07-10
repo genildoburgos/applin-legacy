@@ -12,7 +12,8 @@ import { testimonials, type TestimonialItem } from "./config";
 
 function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
   const [imageLoadFailed, setImageLoadFailed] = useState(false);
-  const shouldShowImage = Boolean(testimonial.imageSrc) && !imageLoadFailed;
+  const imageUrl = testimonial.photoUrl || testimonial.imageSrc;
+  const shouldShowImage = Boolean(imageUrl) && !imageLoadFailed;
 
   return (
     <article
@@ -39,7 +40,7 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
         {shouldShowImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={testimonial.imageSrc}
+            src={imageUrl}
             alt={testimonial.imageAlt ?? `Foto de ${testimonial.name}`}
             className="h-14 w-14 shrink-0 rounded-full object-cover ring-1 ring-border shadow-sm grayscale-[0.22] sepia-[0.2] saturate-[0.62] brightness-[1.02] contrast-[0.96]"
             loading="lazy"
