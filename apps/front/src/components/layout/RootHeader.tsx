@@ -24,6 +24,7 @@ export default function RootHeader() {
     const { setTheme } = useTheme();
     const pathname = usePathname();
     const isMainLanding = pathname === '/' || pathname === '/curriculo-com-ia';
+    const isCanvasPage = pathname === '/canvas';
 
     useEffect(() => {
         setTheme(THEME_PRESET.LIGHT);
@@ -42,17 +43,13 @@ export default function RootHeader() {
             <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                 <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center gap-8">
-                        <a
-                            href="#"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                window.location.reload();
-                            }}
+                        <Link
+                            href="/"
                             className="group flex items-center gap-2 cursor-pointer"
-                            aria-label="Recarregar página"
+                            aria-label="Página inicial"
                         >
-                            <Logo variant="curriculos" className="h-11 w-52 text-foreground transition-opacity group-hover:opacity-90" />
-                        </a>
+                            <Logo variant="curriculos" className="h-12 w-56 md:h-14 md:w-64 text-foreground transition-opacity group-hover:opacity-90" />
+                        </Link>
 
                         {/* <nav className="hidden items-center gap-6 md:flex" aria-label="Navegação de links">
                             <Link href="/lp/template-gratis" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground">
@@ -62,19 +59,17 @@ export default function RootHeader() {
                     </div>
 
                     <nav className="hidden items-center gap-6 md:flex" aria-label="Ações da conta">
-                        {isMainLanding ? (
-                            <>
-                                <Link href="#como-funciona" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-                                    Como funciona
-                                </Link>
-                                <Link href="#antes-depois" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-                                    Exemplo
-                                </Link>
-                                <Link href="#faq" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-                                    Dúvidas
-                                </Link>
-                            </>
-                        ) : (
+                        <Link href={isMainLanding ? "#como-funciona" : "/#como-funciona"} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                            Como funciona
+                        </Link>
+                        <Link href={isMainLanding ? "#antes-depois" : "/#antes-depois"} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                            Exemplo
+                        </Link>
+                        <Link href={isMainLanding ? "#faq" : "/#faq"} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                            Dúvidas
+                        </Link>
+
+                        {!isMainLanding && !isCanvasPage && (
                             <Suspense fallback={
                                 <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
                                     <Link href="/canvas">Criar currículo grátis</Link>
@@ -107,6 +102,27 @@ export default function RootHeader() {
             >
                 <div className="flex flex-col space-y-6">
                     <Link
+                        href={isMainLanding ? "#como-funciona" : "/#como-funciona"}
+                        className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
+                        onClick={() => setMobileMenuOpen(false)}
+                    >
+                        Como funciona
+                    </Link>
+                    <Link
+                        href={isMainLanding ? "#antes-depois" : "/#antes-depois"}
+                        className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
+                        onClick={() => setMobileMenuOpen(false)}
+                    >
+                        Exemplo
+                    </Link>
+                    <Link
+                        href={isMainLanding ? "#faq" : "/#faq"}
+                        className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
+                        onClick={() => setMobileMenuOpen(false)}
+                    >
+                        Dúvidas
+                    </Link>
+                    <Link
                         href="/lp/template-gratis"
                         className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
                         onClick={() => setMobileMenuOpen(false)}
@@ -114,13 +130,15 @@ export default function RootHeader() {
                         🎁 Template Grátis (Word)
                     </Link>
 
-                    <Suspense fallback={
-                        <Button asChild variant="brand" className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                            <Link href="/canvas">Criar currículo grátis</Link>
-                        </Button>
-                    }>
-                        <HeaderCTA className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)} />
-                    </Suspense>
+                    {!isCanvasPage && (
+                        <Suspense fallback={
+                            <Button asChild variant="brand" className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
+                                <Link href="/canvas">Criar currículo grátis</Link>
+                            </Button>
+                        }>
+                            <HeaderCTA className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)} />
+                        </Suspense>
+                    )}
                 </div>
             </div>
         </>

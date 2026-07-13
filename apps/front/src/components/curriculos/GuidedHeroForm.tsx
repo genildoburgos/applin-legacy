@@ -3,7 +3,7 @@
 import { ChangeEvent, DragEvent, useRef, useState } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { FileUp, ChevronRight, FileText, Loader2, Layout, Globe } from 'lucide-react';
+import { FileUp, ChevronRight, FileText, Loader2, Layout, Globe, Settings, ChevronDown, ChevronUp } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -34,6 +34,7 @@ interface GuidedHeroFormProps {
   widthVariant?: 'default' | 'wide';
   profileMode?: boolean;
   submitDisabled?: boolean;
+  emailNode?: React.ReactNode;
 }
 
 export default function GuidedHeroForm({
@@ -55,10 +56,12 @@ export default function GuidedHeroForm({
   widthVariant = 'default',
   profileMode = false,
   submitDisabled = false,
+  emailNode,
 }: GuidedHeroFormProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
   const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const hasTrackedExceededLimitRef = useRef(false);
 
   const jobLength = jobDescription.trim().length;
@@ -114,7 +117,7 @@ export default function GuidedHeroForm({
   const containerClasses = isFlat
     ? 'w-full'
     : cn(
-        'mx-auto w-full rounded-2xl border border-border bg-surface/40 p-6 shadow-2xl backdrop-blur-sm md:p-10',
+        'mx-auto w-full rounded-3xl border-2 border-brand/80 bg-surface/80 p-6 shadow-[0_0_40px_-10px_rgba(var(--brand),0.2)] backdrop-blur-md md:p-10',
         maxWidthClass
       );
 
@@ -125,8 +128,8 @@ export default function GuidedHeroForm({
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Contexto da vaga
+              <label className="text-sm font-bold text-foreground">
+                1. Cole a descrição da vaga
               </label>
               <button
                 type="button"
@@ -147,14 +150,14 @@ export default function GuidedHeroForm({
             maxLength={MAX_JOB_DESCRIPTION_LENGTH}
             onPaste={(e) => handleJobDescriptionPaste(e.clipboardData.getData('text'))}
             onChange={(e) => handleJobDescriptionChange(e.target.value)}
-            placeholder="Cole aqui os detalhes da vaga (ex: Requisitos, Atribuições, Tecnologias desejadas)..."
+            placeholder="Cole aqui a descrição completa da vaga contendo responsabilidades, requisitos, tecnologias e competências desejadas."
             className={cn(
-              "h-36 min-h-36 max-h-80 w-full resize-none border-border bg-white/[0.03] p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/50 focus:border-brand/40 focus:bg-white/[0.05]",
+              "h-36 min-h-36 max-h-80 w-full resize-none rounded-xl border-2 border-brand/50 bg-brand/5 p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 hover:bg-brand/10 focus:border-brand focus:ring-2 focus:ring-brand/30 focus:bg-background",
               isJobShort && "border-red-500/50"
             )}
           />
           <p className="text-[11px] text-muted-foreground/60 leading-relaxed">
-            Dica: Quanto mais completa a descrição da vaga (incluindo competências e responsabilidades), melhor a IA irá identificar as palavras-chave necessárias.
+            Quanto mais completa a descrição da vaga, melhor será a análise da IA.
           </p>
           {isJobShort && (
             <p className="text-[11px] text-red-400">
@@ -166,8 +169,8 @@ export default function GuidedHeroForm({
         {!profileMode ? (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Seu currículo base
+              <label className="text-sm font-bold text-foreground">
+                2. Envie seu currículo
               </label>
               <div className="flex gap-1 rounded-md border border-border p-0.5">
                 {(['file', 'rawText'] as const).map((mode) => (
@@ -196,7 +199,7 @@ export default function GuidedHeroForm({
                     onChange={(e) => onRawTextChange(e.target.value)}
                     placeholder="Cole o texto do seu currículo atual..."
                     className={cn(
-                      "h-48 min-h-48 max-h-80 w-full resize-none border-border bg-white/[0.03] p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/50 focus:border-brand/40 focus:bg-white/[0.05]",
+                      "h-48 min-h-48 max-h-80 w-full resize-none rounded-xl border-2 border-brand/50 bg-brand/5 p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 hover:bg-brand/10 focus:border-brand focus:ring-2 focus:ring-brand/30 focus:bg-background",
                       isRawTextShort && "border-red-500/50"
                     )}
                   />
@@ -208,9 +211,9 @@ export default function GuidedHeroForm({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   className={cn(
-                    "flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-border bg-white/[0.03] transition-all hover:border-muted-foreground/40 hover:bg-white/[0.05]",
-                    isDragging && "border-brand bg-brand/5",
-                    fileName && "border-emerald-500/30 bg-emerald-500/[0.03]"
+                    "flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-brand/60 bg-brand/5 transition-all hover:border-brand hover:bg-brand/10",
+                    isDragging && "border-brand bg-brand/20",
+                    fileName && "border-emerald-500/60 bg-emerald-500/10"
                   )}
                   onDragOver={(e) => {
                     e.preventDefault();
@@ -231,8 +234,9 @@ export default function GuidedHeroForm({
                       <>
                         <FileUp className="text-muted-foreground/50" size={22} />
                         <div className="space-y-0.5">
-                          <p className="text-sm text-muted-foreground">Arraste ou clique para adicionar</p>
-                          <p className="text-[11px] text-muted-foreground/60">PDF ou DOCX (Até 5MB)</p>
+                          <p className="text-sm font-medium text-muted-foreground">Envie seu currículo</p>
+                          <p className="text-[11px] text-muted-foreground/60">PDF ou DOCX</p>
+                          <p className="text-[11px] text-muted-foreground/60">Até 5 MB</p>
                         </div>
                       </>
                     )}
@@ -244,46 +248,69 @@ export default function GuidedHeroForm({
         ) : null}
 
         {/* Step 3 & 4: Language + Template (two columns) */}
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          {/* Language */}
-          <div className="space-y-3">
-            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Idioma final
-            </label>
-            <button
-              type="button"
-              onClick={() => setLanguagePickerOpen(true)}
-              className={cn(
-                "flex h-10 w-full items-center gap-3 rounded-md border px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5",
-                "border-border bg-white/[0.02]"
-              )}
-            >
-              <Globe className="h-4 w-4 shrink-0 text-brand/80" />
-              <span className="flex-1 truncate text-sm font-medium text-foreground">
-                {getLanguageLabel(targetLanguage)}
-              </span>
-              <ChevronRight className="h-4 w-4 text-muted-foreground/50" />
-            </button>
-          </div>
+        <div className="pt-2">
+          <button
+            type="button"
+            onClick={() => setShowSettings(!showSettings)}
+            className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <Settings className="h-3.5 w-3.5" />
+            Configurações avançadas
+            {showSettings ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+          </button>
+          
+          <AnimatePresence>
+            {showSettings && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                className="overflow-hidden"
+              >
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 pt-4 opacity-90 transition-opacity">
+                  {/* Language */}
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                      Idioma
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setLanguagePickerOpen(true)}
+                      className={cn(
+                        "flex h-9 w-full items-center gap-3 rounded-md border px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5",
+                        "border-border bg-white/[0.02]"
+                      )}
+                    >
+                      <Globe className="h-3.5 w-3.5 shrink-0 text-brand/80" />
+                      <span className="flex-1 truncate text-xs font-medium text-foreground">
+                        {getLanguageLabel(targetLanguage)}
+                      </span>
+                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
+                    </button>
+                  </div>
 
-          {/* Template */}
-          <div className="space-y-3">
-            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Modelo do currículo
-            </label>
-            <button
-              type="button"
-              onClick={() => setTemplatePickerOpen(true)}
-              className={cn(
-                "flex h-10 w-full items-center gap-3 rounded-md border px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5",
-                "border-border bg-white/[0.02]"
-              )}
-            >
-              <Layout className="h-4 w-4 shrink-0 text-brand/80" />
-              <span className="flex-1 truncate text-sm font-medium capitalize text-foreground">{selectedTemplate}</span>
-              <ChevronRight className="h-4 w-4 text-muted-foreground/50" />
-            </button>
-          </div>
+                  {/* Template */}
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                      Modelo
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setTemplatePickerOpen(true)}
+                      className={cn(
+                        "flex h-9 w-full items-center gap-3 rounded-md border px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5",
+                        "border-border bg-white/[0.02]"
+                      )}
+                    >
+                      <Layout className="h-3.5 w-3.5 shrink-0 text-brand/80" />
+                      <span className="flex-1 truncate text-xs font-medium capitalize text-foreground">{selectedTemplate}</span>
+                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         <TemplatePickerModal
@@ -300,22 +327,36 @@ export default function GuidedHeroForm({
           onSelect={onTargetLanguageChange}
         />
 
-        <div className="pt-4">
+        {emailNode && (
+          <div className="pt-2">
+            {emailNode}
+          </div>
+        )}
+
+        <div className="pt-2">
           <Button
             onClick={onSubmit}
             disabled={!canSubmit || isSubmitting || submitDisabled}
-            className="h-12 w-full rounded-xl text-xs font-bold uppercase tracking-[0.2em] transition-all disabled:opacity-50"
+            className="h-14 w-full rounded-xl text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-50 disabled:shadow-none text-zinc-900 dark:text-zinc-950"
             variant="brand"
           >
             {isSubmitting ? (
               <div className="flex items-center gap-2">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Processando</span>
+                <Loader2 className="h-5 w-5 animate-spin" />
+                <span>Analisando currículo...</span>
               </div>
             ) : (
-              <span>Desbloquear Minha Análise Grátis</span>
+              <span>Ver minha análise ATS grátis</span>
             )}
           </Button>
+
+          <div className="mt-4 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 text-[11px] font-medium text-muted-foreground/70">
+            <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> Sem cadastro</span>
+            <span className="hidden sm:inline opacity-30">|</span>
+            <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> Resultado em poucos segundos</span>
+            <span className="hidden sm:inline opacity-30">|</span>
+            <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> Pague apenas se quiser baixar PDF e DOCX</span>
+          </div>
         </div>
       </div>
     </div>

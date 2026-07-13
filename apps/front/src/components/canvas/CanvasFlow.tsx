@@ -773,46 +773,13 @@ export default function CanvasFlow() {
           </div>
         ) : !previewData ? (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
-            <div className="mb-6 space-y-3">
-              {/* <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-500">
-                ⏱️ Leva cerca de 2 minutos: basta arrastar seu currículo base e colar o texto da vaga.
-              </div> */}
-              <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
-                Otimizar Currículo para Vaga
+            <div className="mb-8 space-y-1">
+              <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
+                Quase lá!
               </h1>
-              <p className="text-sm text-muted-foreground">
-                Descubra sua Nota de Compatibilidade ATS e gere uma versão adaptada em instantes.
+              <p className="text-base font-medium text-muted-foreground">
+                Preencha os dados abaixo para receber sua análise ATS gratuita.
               </p>
-            </div>
-{/* 
-            <div className="mb-4 text-xs bg-brand/10 border border-brand/20 text-foreground p-3.5 rounded-xl leading-relaxed">
-              💡 <strong>Dica de Hábito:</strong> Sempre que encontrar uma nova vaga no LinkedIn, Gupy ou Indeed, não envie o mesmo arquivo. Passe aqui, gere a versão com as palavras-chave certas daquela vaga e garanta que seu currículo passe no filtro.
-            </div> */}
-
-            <div className="mb-6 space-y-2 rounded-2xl border border-border bg-surface/40 p-6 shadow-sm backdrop-blur-sm">
-              <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                <Mail size={14} />
-                Seu e-mail (para receber o currículo final)
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="seu@email.com"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  setError(null);
-                }}
-                className={`h-12 border-border/60 bg-white/[0.03] ${!emailValido && email.length > 0 ? 'border-red-500/50' : ''}`}
-              />
-              <div className="pt-2 text-center">
-                <p className="text-[11px] text-muted-foreground/70">
-                  Ao usar o Applin, você concorda com a nossa{' '}
-                  <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
-                    política de privacidade
-                  </a>.
-                </p>
-              </div>
             </div>
 
             <GuidedHeroForm
@@ -832,6 +799,32 @@ export default function CanvasFlow() {
               onSubmit={handleGenerate}
               submitDisabled={!canSubmit}
               isFlat
+              emailNode={
+                <div className="space-y-3 pt-2">
+                  <Label htmlFor="email" className="text-sm font-bold text-foreground flex items-center gap-2">
+                    3. Informe seu e-mail para receber o resultado
+                  </Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="seu@email.com"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setError(null);
+                    }}
+                    className={`h-12 rounded-xl border-2 border-brand/50 bg-brand/5 px-4 text-sm transition-all placeholder:text-muted-foreground/60 hover:bg-brand/10 focus:border-brand focus:ring-2 focus:ring-brand/30 focus:bg-background ${!emailValido && email.length > 0 ? 'border-red-500/50' : ''}`}
+                  />
+                  <div className="pt-1.5 text-center">
+                    <p className="text-[11px] text-muted-foreground/60">
+                      Ao gerar, você concorda com a nossa{' '}
+                      <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
+                        política de privacidade
+                      </a>.
+                    </p>
+                  </div>
+                </div>
+              }
             />
 
             {error && (
@@ -1153,9 +1146,9 @@ export default function CanvasFlow() {
       {/* Right Column: Preview */}
       <div className="order-2 w-full lg:order-none lg:sticky lg:top-24 z-10">
         {!previewData && !isGenerating ? (
-          <div className="hidden lg:flex aspect-[1/1.414] w-full flex-col items-center justify-center rounded-lg border-2 border-dashed border-border/50 bg-muted/10 p-8 text-center text-muted-foreground">
-            <Sparkles size={48} className="mb-4 opacity-20" />
-            <p className="font-medium">Pré-visualização do currículo</p>
+          <div className="hidden lg:flex aspect-[1/1.414] w-full flex-col items-center justify-center rounded-3xl border-2 border-dashed border-brand/60 bg-surface/80 p-8 text-center text-muted-foreground shadow-[0_0_40px_-10px_rgba(var(--brand),0.1)] backdrop-blur-md">
+            <Sparkles size={48} className="mb-4 opacity-20 text-brand" />
+            <p className="font-medium text-foreground">Pré-visualização do currículo</p>
             <p className="mt-2 text-sm opacity-70">
               Preencha os campos ao lado para gerar sua versão otimizada para a vaga.
             </p>
