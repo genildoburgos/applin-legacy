@@ -370,21 +370,7 @@ export default function ResumePreviewCanvas({
                   <Maximize2 className="h-3.5 w-3.5" />
                 </Button>
               )}
-              {/* Botão Baixar — scroll animado ao CTA de checkout */}
-              {onDownloadClick && (
-                <Button
-                  variant="brand"
-                  size="sm"
-                  onClick={onDownloadClick}
-                  className="h-7 gap-1 rounded-lg px-2.5 text-xs font-bold shadow-sm hover:scale-105 transition-transform"
-                  title="Baixar currículo"
-                  aria-label="Baixar currículo otimizado"
-                >
-                  <Download className="h-3 w-3" />
-                  <span className="hidden xs:inline">Baixar</span>
-                  <ArrowDown className="h-3 w-3 animate-bounce" />
-                </Button>
-              )}
+
             </div>
           </div>
         )}

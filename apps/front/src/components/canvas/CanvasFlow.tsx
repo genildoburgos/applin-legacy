@@ -12,6 +12,11 @@ import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, Ta
 import { api } from '@/lib/api';
 import { billingService } from '@/services/billing.service';
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
+import SkeletonPreview from '@/components/canvas/SkeletonPreview';
+import { TemplatePickerModal } from '@/components/curriculos/TemplatePickerModal';
+import { LanguagePickerModal, getLanguageLabel } from '@/components/curriculos/LanguagePickerModal';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Settings, Layout, Globe, ChevronDown, ChevronUp, ChevronRight } from 'lucide-react';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
 import { formatCurrency, MICRO_SAAS_PRICE, MICRO_SAAS_PRICE_LABEL } from '@/lib/billing';
 import type { ResumeAnalysis } from '@/types';
@@ -72,6 +77,9 @@ export default function CanvasFlow() {
   const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
   const [selectedTemplate, setSelectedTemplate] = useState('harvard');
 
+  const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
+  const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   // Generation State
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -750,7 +758,7 @@ export default function CanvasFlow() {
   );
 
   return (
-    <div className="flex flex-col lg:grid lg:grid-cols-2 lg:items-start gap-8" ref={resultsTopRef}>
+    <div className="flex flex-col lg:grid lg:grid-cols-[55%_45%] xl:grid-cols-[60%_40%] lg:items-start gap-8" ref={resultsTopRef}>
       {/* Left Column: Form or ATS Score */}
       <div className="flex flex-col gap-6 order-1 lg:order-none">
         {sessionExpired ? (
@@ -787,22 +795,15 @@ export default function CanvasFlow() {
               rawText={rawText}
               sourceMode={sourceMode}
               fileName={fileName}
-              targetLanguage={targetLanguage}
-              selectedTemplate={selectedTemplate}
-              isSubmitting={isGenerating}
               onJobDescriptionChange={setJobDescription}
               onRawTextChange={setRawText}
-              onTargetLanguageChange={setTargetLanguage}
-              onTemplateChange={setSelectedTemplate}
               onSourceModeChange={setSourceMode}
               onFileChange={handleFileChange}
-              onSubmit={handleGenerate}
-              submitDisabled={!canSubmit}
               isFlat
               emailNode={
                 <div className="space-y-3 pt-2">
                   <Label htmlFor="email" className="text-sm font-bold text-foreground flex items-center gap-2">
-                    3. Informe seu e-mail para receber o resultado
+                    Para onde enviamos sua análise?
                   </Label>
                   <Input
                     id="email"
@@ -1146,12 +1147,113 @@ export default function CanvasFlow() {
       {/* Right Column: Preview */}
       <div className="order-2 w-full lg:order-none lg:sticky lg:top-24 z-10">
         {!previewData && !isGenerating ? (
-          <div className="hidden lg:flex aspect-[1/1.414] w-full flex-col items-center justify-center rounded-3xl border-2 border-dashed border-brand/60 bg-surface/80 p-8 text-center text-muted-foreground shadow-[0_0_40px_-10px_rgba(var(--brand),0.1)] backdrop-blur-md">
-            <Sparkles size={48} className="mb-4 opacity-20 text-brand" />
-            <p className="font-medium text-foreground">Pré-visualização do currículo</p>
-            <p className="mt-2 text-sm opacity-70">
-              Preencha os campos ao lado para gerar sua versão otimizada para a vaga.
-            </p>
+          <div className="space-y-6">
+            <SkeletonPreview 
+              jobDescription={jobDescription} 
+              hasResume={sourceMode === 'rawText' ? rawText.trim().length > 0 : !!fileName}
+              rawText={rawText}
+              fileName={fileName}
+            />
+            
+            <TemplatePickerModal
+              open={templatePickerOpen}
+              onOpenChange={setTemplatePickerOpen}
+              selectedTemplate={selectedTemplate}
+              onSelect={setSelectedTemplate}
+            />
+
+            <LanguagePickerModal
+              open={languagePickerOpen}
+              onOpenChange={setLanguagePickerOpen}
+              selectedLanguage={targetLanguage}
+              onSelect={setTargetLanguage}
+            />
+
+            <div className="pt-2">
+              {/* Settings: Language + Template */}
+              <div className="pb-4">
+                <button
+                  type="button"
+                  onClick={() => setShowSettings(!showSettings)}
+                  className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors mx-auto sm:mx-0"
+                >
+                  <Settings className="h-3.5 w-3.5" />
+                  Personalizar modelo e idioma
+                  {showSettings ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                </button>
+                
+                <AnimatePresence>
+                  {showSettings && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 pt-4 opacity-90 transition-opacity">
+                        {/* Language */}
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                            Idioma
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setLanguagePickerOpen(true)}
+                            className="flex h-9 w-full items-center gap-3 rounded-md border border-border bg-white/[0.02] px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5"
+                          >
+                            <Globe className="h-3.5 w-3.5 shrink-0 text-brand/80" />
+                            <span className="flex-1 truncate text-xs font-medium text-foreground">
+                              {getLanguageLabel(targetLanguage)}
+                            </span>
+                            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
+                          </button>
+                        </div>
+
+                        {/* Template */}
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                            Modelo
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setTemplatePickerOpen(true)}
+                            className="flex h-9 w-full items-center gap-3 rounded-md border border-border bg-white/[0.02] px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5"
+                          >
+                            <Layout className="h-3.5 w-3.5 shrink-0 text-brand/80" />
+                            <span className="flex-1 truncate text-xs font-medium capitalize text-foreground">{selectedTemplate}</span>
+                            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <div className="mb-4 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 text-[11px] font-medium text-muted-foreground/70">
+                <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> Sem cadastro</span>
+                <span className="hidden sm:inline opacity-30">|</span>
+                <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> Resultado em poucos segundos</span>
+                <span className="hidden sm:inline opacity-30">|</span>
+                <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> Pague apenas se quiser</span>
+              </div>
+
+              <Button
+                onClick={handleGenerate}
+                disabled={!canSubmit || isGenerating}
+                className="h-14 w-full rounded-xl text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-50 disabled:shadow-none text-zinc-900 dark:text-zinc-950"
+                variant="brand"
+              >
+                {isGenerating ? (
+                  <div className="flex items-center gap-2">
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <span>Analisando currículo...</span>
+                  </div>
+                ) : (
+                  <span>Ver minha análise ATS grátis</span>
+                )}
+              </Button>
+            </div>
           </div>
         ) : isGenerating ? (
           <GeneratingSteps />
