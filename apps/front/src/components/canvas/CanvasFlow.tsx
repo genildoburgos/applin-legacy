@@ -758,7 +758,7 @@ export default function CanvasFlow() {
   );
 
   return (
-    <div className="flex flex-col lg:grid lg:grid-cols-[55%_45%] xl:grid-cols-[60%_40%] lg:items-start gap-8" ref={resultsTopRef}>
+    <div className="flex flex-col lg:grid lg:grid-cols-[50%_1fr] xl:grid-cols-[55%_1fr] lg:gap-6 xl:gap-8" ref={resultsTopRef}>
       {/* Left Column: Form or ATS Score */}
       <div className="flex flex-col gap-6 order-1 lg:order-none">
         {sessionExpired ? (
@@ -781,7 +781,7 @@ export default function CanvasFlow() {
           </div>
         ) : !previewData ? (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
-            <div className="mb-8 space-y-1">
+            <div className="mb-5 space-y-1">
               <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
                 Quase lá!
               </h1>
@@ -801,7 +801,7 @@ export default function CanvasFlow() {
               onFileChange={handleFileChange}
               isFlat
               emailNode={
-                <div className="space-y-3 pt-2">
+                <div className="space-y-2 pt-1">
                   <Label htmlFor="email" className="text-sm font-bold text-foreground flex items-center gap-2">
                     Para onde enviamos sua análise?
                   </Label>
@@ -816,7 +816,7 @@ export default function CanvasFlow() {
                     }}
                     className={`h-12 rounded-xl border-2 border-brand/50 bg-brand/5 px-4 text-sm transition-all placeholder:text-muted-foreground/60 hover:bg-brand/10 focus:border-brand focus:ring-2 focus:ring-brand/30 focus:bg-background ${!emailValido && email.length > 0 ? 'border-red-500/50' : ''}`}
                   />
-                  <div className="pt-1.5 text-center">
+                  <div className="text-center">
                     <p className="text-[11px] text-muted-foreground/60">
                       Ao gerar, você concorda com a nossa{' '}
                       <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
@@ -862,42 +862,42 @@ export default function CanvasFlow() {
           </div>
         ) : (
           <div className="animate-in fade-in zoom-in-95 duration-500 w-full space-y-6">
-            {/* Badge de estado restaurado do cache */}
-            {restoredFromCache && (
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-green-500/20 bg-green-500/5 px-4 py-2.5">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 size={14} className="text-green-500 shrink-0" />
-                  <span className="text-xs text-green-700 dark:text-green-400">
-                    {analysisData?.alignmentScore ? (
-                      <>
-                        Você já estava a <span className="font-semibold text-green-800 dark:text-green-300">{analysisData.alignmentScore}%</span> de compatibilidade.{' '}
-                        <button
-                          type="button"
-                          onClick={focusUnlockCTA}
-                          className="font-bold underline hover:text-green-800 dark:hover:text-green-300 transition-colors ml-1"
-                        >
-                          Continue de onde parou &rarr;
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        Currículo recuperado · <span className="font-medium">Seus dados foram salvos automaticamente</span>
-                      </>
-                    )}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleStartOver}
-                  className="text-xs text-muted-foreground hover:text-foreground transition-colors shrink-0 underline underline-offset-2"
-                >
-                  Gerar novo
-                </button>
-              </div>
-            )}
 
             {analysisData ? (
               <div className="space-y-3">
+                {/* Badge de estado restaurado do cache */}
+                {restoredFromCache && (
+                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-green-500/20 bg-green-500/5 p-4 shadow-soft">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 size={14} className="text-green-500 shrink-0" />
+                      <span className="text-xs text-green-700 dark:text-green-400">
+                        {analysisData?.alignmentScore ? (
+                          <>
+                            Você já estava a <span className="font-semibold text-green-800 dark:text-green-300">{analysisData.alignmentScore}%</span> de compatibilidade.{' '}
+                            <button
+                              type="button"
+                              onClick={focusUnlockCTA}
+                              className="font-bold underline hover:text-green-800 dark:hover:text-green-300 transition-colors ml-1"
+                            >
+                              Continue de onde parou &rarr;
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            Currículo recuperado · <span className="font-medium">Seus dados foram salvos automaticamente</span>
+                          </>
+                        )}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleStartOver}
+                      className="text-xs text-muted-foreground hover:text-foreground transition-colors shrink-0 underline underline-offset-2"
+                    >
+                      Gerar novo
+                    </button>
+                  </div>
+                )}
                 {/* Bloco 1: Compatibilidade com a vaga */}
                 <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
                   <div className="flex items-center justify-between mb-2">
@@ -1130,10 +1130,7 @@ export default function CanvasFlow() {
                   })()}
                 </div>
 
-                {/* CTA Desktop */}
-                <div className="hidden lg:block">
-                  {renderCTAs()}
-                </div>
+                {/* CTA Desktop movido para abaixo do preview na coluna direita */}
               </div>
             ) : (
               <div className="flex h-64 items-center justify-center">
@@ -1145,7 +1142,7 @@ export default function CanvasFlow() {
       </div>
 
       {/* Right Column: Preview */}
-      <div className="order-2 w-full lg:order-none lg:sticky lg:top-24 z-10">
+      <div className="order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start">
         {!previewData && !isGenerating ? (
           <div className="space-y-6">
             <SkeletonPreview 
@@ -1258,15 +1255,17 @@ export default function CanvasFlow() {
         ) : isGenerating ? (
           <GeneratingSteps />
         ) : (
-          <ResumePreviewCanvas
-            resumeId={resumeId}
-            resumeData={previewData}
-            selectedTemplate={selectedTemplate}
-            jobDescription={jobDescription}
-            isPublic
-            publicEditToken={publicEditToken}
-            onDownloadClick={focusUnlockCTA}
-            onTemplateChange={async (template) => {
+          <div className="flex flex-col gap-3">
+            <div className="lg:max-h-[500px] overflow-y-auto rounded-xl scrollbar-thin scrollbar-thumb-border/50 scrollbar-track-transparent">
+              <ResumePreviewCanvas
+                resumeId={resumeId}
+                resumeData={previewData}
+                selectedTemplate={selectedTemplate}
+                jobDescription={jobDescription}
+                isPublic
+                publicEditToken={publicEditToken}
+                onDownloadClick={focusUnlockCTA}
+                onTemplateChange={async (template) => {
               setSelectedTemplate(template);
               try {
                 const saved = localStorage.getItem(CANVAS_STATE_KEY);
@@ -1335,6 +1334,12 @@ export default function CanvasFlow() {
               }
             }}
           />
+            </div>
+            {/* CTA Desktop — abaixo do preview */}
+            <div className="hidden lg:block">
+              {renderCTAs()}
+            </div>
+          </div>
         )}
       </div>
 

@@ -68,32 +68,15 @@ export default function SkeletonPreview({
   return (
     <div className="hidden lg:flex flex-col w-full gap-5">
 
-      {/* Título do preview */}
-      <p className="text-sm font-semibold text-foreground/80 text-center">
-        Como vai ficar
-      </p>
-
-      {/* Card preview — estilo "browser mockup" */}
+      {/* Card preview */}
       <div className="relative w-full rounded-2xl border border-border bg-white dark:bg-zinc-900 shadow-sm overflow-hidden">
 
-        {/* Barra superior mockup */}
-        <div className="flex items-center gap-1.5 px-4 py-2.5 border-b border-border/60 bg-muted/30">
-          <div className="w-2.5 h-2.5 rounded-full bg-red-400/60" />
-          <div className="w-2.5 h-2.5 rounded-full bg-yellow-400/60" />
-          <div className="w-2.5 h-2.5 rounded-full bg-green-400/60" />
-          <div className="flex-1 flex justify-center">
-            <div className="px-4 py-0.5 rounded-md bg-muted/50 text-[9px] text-muted-foreground font-mono">
-              applin.com.br/curriculo
-            </div>
-          </div>
-        </div>
-
-        {/* Conteúdo do preview */}
-        <div className="px-6 py-6 flex flex-col gap-4 min-h-[260px]">
+        {/* Conteúdo */}
+        <div className="px-8 py-10 flex flex-col items-center justify-center min-h-[280px]">
 
           {hasLiveData ? (
-            <>
-              {/* Header com dados reais extraídos */}
+            /* Modo texto — dados reais extraídos */
+            <div className="w-full flex flex-col gap-4">
               <div className="flex flex-col items-center gap-1 w-full border-b border-muted-foreground/10 pb-3">
                 <p className="text-sm font-bold text-foreground tracking-tight">
                   {resumeData.name}
@@ -112,7 +95,6 @@ export default function SkeletonPreview({
                 </div>
               </div>
 
-              {/* Experiências */}
               {resumeData.jobTitles.length > 0 && (
                 <div className="space-y-1.5">
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 flex items-center gap-1">
@@ -126,7 +108,6 @@ export default function SkeletonPreview({
                 </div>
               )}
 
-              {/* Skills */}
               {resumeData.skills.length > 0 && (
                 <div className="space-y-1.5">
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 flex items-center gap-1">
@@ -141,97 +122,36 @@ export default function SkeletonPreview({
                   </div>
                 </div>
               )}
-            </>
-          ) : hasResume && fileName ? (
-            /* Estado intermediário — arquivo recebido */
-            <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
-              <FileText size={20} className="text-muted-foreground/40" />
-              <p className="text-sm font-medium text-foreground">{fileName}</p>
-              <p className="text-[11px] text-muted-foreground/60">
-                Preencha a vaga e gere para ver o resultado.
-              </p>
+            </div>
+          ) : hasResume ? (
+            /* Modo arquivo — PDF recebido */
+            <div className="flex flex-col items-center gap-3 text-center">
+              <FileText size={28} className="text-muted-foreground/30" />
+              <div className="space-y-1">
+                <p className="text-sm font-medium text-foreground">
+                  {fileName || 'Currículo recebido'}
+                </p>
+                <p className="text-xs text-muted-foreground/60">
+                  Será lido e otimizado pela IA ao gerar.
+                </p>
+              </div>
             </div>
           ) : (
-            /* Skeleton Harvard visual — estado vazio */
-            <div className="flex flex-col gap-4 pointer-events-none select-none">
-              {/* Header skeleton */}
-              <div className="flex flex-col items-center gap-2 w-full border-b border-muted-foreground/8 pb-3">
-                <div className="w-40 h-4 rounded bg-muted-foreground/10 animate-pulse" />
-                <div className="flex gap-3">
-                  <div className="w-20 h-2.5 rounded bg-muted-foreground/8 animate-pulse" />
-                  <div className="w-24 h-2.5 rounded bg-muted-foreground/8 animate-pulse" />
-                </div>
-              </div>
-
-              {/* Resumo skeleton */}
-              <div className="space-y-2">
-                <div className="w-16 h-2.5 rounded bg-muted-foreground/12 animate-pulse" />
-                <div className="w-full h-2 rounded bg-muted-foreground/6 animate-pulse" />
-                <div className="w-[90%] h-2 rounded bg-muted-foreground/6 animate-pulse" />
-                <div className="w-[75%] h-2 rounded bg-muted-foreground/6 animate-pulse" />
-              </div>
-
-              {/* Experiência skeleton */}
-              <div className="space-y-2">
-                <div className="w-24 h-2.5 rounded bg-muted-foreground/12 animate-pulse" />
-                <div className="flex justify-between">
-                  <div className="w-36 h-2.5 rounded bg-muted-foreground/10 animate-pulse" />
-                  <div className="w-16 h-2 rounded bg-muted-foreground/6 animate-pulse" />
-                </div>
-                <div className="w-28 h-2 rounded bg-muted-foreground/8 animate-pulse" />
-                <div className="pl-3 space-y-1.5">
-                  <div className="w-[88%] h-1.5 rounded bg-muted-foreground/5 animate-pulse" />
-                  <div className="w-[80%] h-1.5 rounded bg-muted-foreground/5 animate-pulse" />
-                </div>
-                <div className="flex justify-between pt-1">
-                  <div className="w-32 h-2.5 rounded bg-muted-foreground/10 animate-pulse" />
-                  <div className="w-14 h-2 rounded bg-muted-foreground/6 animate-pulse" />
-                </div>
-                <div className="w-24 h-2 rounded bg-muted-foreground/8 animate-pulse" />
-                <div className="pl-3 space-y-1.5">
-                  <div className="w-[85%] h-1.5 rounded bg-muted-foreground/5 animate-pulse" />
-                  <div className="w-[72%] h-1.5 rounded bg-muted-foreground/5 animate-pulse" />
-                </div>
-              </div>
-
-              {/* Skills skeleton */}
-              <div className="space-y-2">
-                <div className="w-20 h-2.5 rounded bg-muted-foreground/12 animate-pulse" />
-                <div className="flex gap-2">
-                  <div className="w-14 h-3.5 rounded-full bg-muted-foreground/6 animate-pulse" />
-                  <div className="w-18 h-3.5 rounded-full bg-muted-foreground/6 animate-pulse" />
-                  <div className="w-12 h-3.5 rounded-full bg-muted-foreground/6 animate-pulse" />
-                  <div className="w-16 h-3.5 rounded-full bg-muted-foreground/6 animate-pulse" />
-                </div>
-              </div>
+            /* Estado vazio */
+            <div className="flex flex-col items-center gap-2 text-center">
+              <p className="text-sm text-muted-foreground/50">
+                Seu currículo otimizado aparecerá aqui.
+              </p>
             </div>
           )}
         </div>
-
-        {/* Status dentro do card — bottom bar */}
-        {(hasResume || jobDescription.length > 20) && (
-          <div className="flex items-center justify-center gap-4 px-4 py-2.5 border-t border-border/60 bg-muted/20 text-[10px] text-muted-foreground">
-            {hasResume && (
-              <span className="flex items-center gap-1.5">
-                <FileText size={10} className="text-brand" />
-                {fileName ? fileName : 'Currículo recebido'}
-              </span>
-            )}
-            {jobDescription.length > 20 && (
-              <span className="flex items-center gap-1.5">
-                <Target size={10} className="text-brand" />
-                Vaga detectada
-              </span>
-            )}
-          </div>
-        )}
       </div>
 
-      {/* Palavras-chave — tom brand/amarelo minimalista */}
+      {/* Palavras-chave */}
       {extractedKeywords.length > 0 && (
         <div className="space-y-2">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 text-center">
-            Palavras-chave da vaga
+            Algumas palavras-chave da vaga
           </p>
           <div className="flex flex-wrap justify-center gap-1.5">
             {extractedKeywords.map((kw, i) => (

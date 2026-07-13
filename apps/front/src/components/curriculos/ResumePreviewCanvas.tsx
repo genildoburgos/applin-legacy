@@ -31,7 +31,7 @@ const TEMPLATE_LABELS: Record<string, string> = {
 };
 
 const IFRAME_BASE_WIDTH = 794; // ~A4 em 96dpi
-const DEFAULT_ZOOM = 75;
+const DEFAULT_ZOOM = 65;
 const FULLSCREEN_DEFAULT_ZOOM = 90;
 const MIN_ZOOM = 50;
 const MAX_ZOOM = 125;
@@ -131,6 +131,16 @@ export default function ResumePreviewCanvas({
           // Em modo público (pré-pagamento), injeta CSS que bloqueia seleção de texto
           // para evitar cópia do conteúdo otimizado antes da compra.
           let html = response.html;
+
+          // Remove o background cinza e padding do @media screen que os templates
+          // aplicam ao body — no iframe de preview o container externo já cuida do framing.
+          const previewOverrideStyles = `<style>@media screen{body{background:#fff!important;padding:0!important;margin:0!important}.resume-root,.page-shell{max-width:100%!important;margin:0!important;box-shadow:none!important}}</style>`;
+          if (html.includes('</head>')) {
+            html = html.replace('</head>', `${previewOverrideStyles}</head>`);
+          } else {
+            html = previewOverrideStyles + html;
+          }
+
           if (isPublic) {
             const antiCopyStyles = `<style>*{-webkit-user-select:none!important;-moz-user-select:none!important;-ms-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;}</style>`;
             // Injeta antes do </head> se existir, senão no início
@@ -281,21 +291,18 @@ export default function ResumePreviewCanvas({
   return (
     <>
       {/* Container único — sem camadas duplas */}
-      <div className="flex max-h-[calc(100vh-8rem)] flex-col overflow-hidden rounded-xl border border-border/60 bg-white shadow-md">
+      <div className="flex flex-col rounded-xl border border-border/60 bg-white shadow-md overflow-hidden">
         {/* ── Header de controles ── */}
         {!hideHeader && (
-          <div className="sticky top-0 z-20 flex items-center justify-between gap-2 border-t border-b border-border/50 bg-surface/40 px-3 py-2">
+          <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-1.5 border-t border-b border-border/50 bg-surface/40 px-2 py-1.5">
             {/* Esquerda: template badge/dropdown */}
             <button
               type="button"
               onClick={() => onTemplateChange && setTemplatePickerOpen(true)}
               disabled={!onTemplateChange}
-              className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground disabled:cursor-default disabled:opacity-60"
+              className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground disabled:cursor-default disabled:opacity-60 shrink-0"
               title={onTemplateChange ? 'Trocar template' : undefined}
             >
-              <span className="hidden sm:inline text-[10px] font-medium uppercase tracking-wider opacity-60 mr-0.5">
-                Template:
-              </span>
               {TEMPLATE_LABELS[safeTemplate] ?? safeTemplate}
               {onTemplateChange && (
                 <ChevronDown className="h-3 w-3 opacity-50" />
@@ -345,10 +352,10 @@ export default function ResumePreviewCanvas({
               )}
               {onSaveEdit && (
                 <Button
-                  variant="outline"
+                  variant="brand"
                   size="sm"
                   onClick={() => setEditModalOpen(true)}
-                  className="h-7 gap-1.5 rounded-lg border-border/70 px-2 text-xs font-semibold text-foreground hover:border-brand/50 hover:text-brand"
+                  className="h-7 gap-1.5 rounded-lg px-3 text-xs font-bold shadow-sm shadow-brand/20"
                 >
                   <Pencil className="h-3 w-3" />
                   <span className="hidden sm:inline">Editar</span>
@@ -375,10 +382,10 @@ export default function ResumePreviewCanvas({
           </div>
         )}
 
-        {/* ── Área de scroll do preview ── */}
+        {/* ── Área do preview ── */}
         <div
           ref={previewScrollRef}
-          className="relative w-full flex-1 overflow-auto scrollbar-subtle bg-slate-50"
+          className="relative w-full overflow-x-auto bg-white"
         >
           {/* Overlay de loading */}
           {isPreviewLoading && (
@@ -407,7 +414,7 @@ export default function ResumePreviewCanvas({
           ) : previewHtml ? (
             /* Wrapper que aplica o zoom via transform scale */
             <div
-              className="mx-auto py-6"
+              className="mx-auto py-0"
               style={{
                 width: `${scaledWidth}px`,
                 height: `${scaledHeight}px`,
@@ -505,17 +512,11 @@ export default function ResumePreviewCanvas({
                 onClick={() => setTemplatePickerOpen(true)}
                 className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
               >
-                <span className="text-[10px] font-medium uppercase tracking-wider opacity-60 mr-0.5">
-                  Template:
-                </span>
                 {TEMPLATE_LABELS[safeTemplate] ?? safeTemplate}
                 <ChevronDown className="h-3 w-3 opacity-50" />
               </button>
             ) : (
               <div className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-muted-foreground">
-                <span className="text-[10px] font-medium uppercase tracking-wider opacity-60">
-                  Template:
-                </span>
                 {TEMPLATE_LABELS[safeTemplate] ?? safeTemplate}
               </div>
             )}
@@ -554,6 +555,20 @@ export default function ResumePreviewCanvas({
 
             {/* Direita: ações */}
             <div className="flex items-center gap-2">
+              {onSaveEdit && (
+                <Button
+                  variant="brand"
+                  size="sm"
+                  onClick={() => {
+                    setIsFullscreenOpen(false);
+                    setEditModalOpen(true);
+                  }}
+                  className="h-7 gap-1.5 rounded-lg px-3 text-xs font-bold shadow-sm shadow-brand/20"
+                >
+                  <Pencil className="h-3 w-3" />
+                  Editar
+                </Button>
+              )}
               {jobDescription && (
                 <Button
                   variant="ghost"
@@ -585,14 +600,14 @@ export default function ResumePreviewCanvas({
           <DialogDescription className="sr-only">
             Preview em tela cheia do currículo gerado. Use os controles de zoom para ajustar a visualização.
           </DialogDescription>
-          <div className="flex-1 overflow-auto bg-slate-100">
+          <div className="flex-1 overflow-auto bg-white">
             {previewHtml && (() => {
               const fsScale = fullscreenZoom / 100;
               const fsScaledWidth = IFRAME_BASE_WIDTH * fsScale;
               const fsScaledHeight = fullscreenIframeHeight * fsScale;
               return (
                 <div
-                  className="mx-auto py-6"
+                  className="mx-auto py-0"
                   style={{
                     width: `${fsScaledWidth}px`,
                     height: `${fsScaledHeight}px`,

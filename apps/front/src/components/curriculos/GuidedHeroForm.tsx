@@ -103,10 +103,10 @@ export default function GuidedHeroForm({
 
   return (
     <div className={containerClasses}>
-      <div className="space-y-8">
+      <div className="space-y-5">
         {/* Step 1: CV Upload (Moved up) */}
         {!profileMode ? (
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="text-sm font-bold text-foreground">
                 Qual é o seu currículo atual?
@@ -150,7 +150,7 @@ export default function GuidedHeroForm({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   className={cn(
-                    "flex min-h-[100px] py-4 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-brand/40 bg-brand/5 transition-all hover:border-brand/60",
+                    "flex min-h-[80px] py-3 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-brand/40 bg-brand/5 transition-all hover:border-brand/60",
                     isDragging && "border-brand bg-brand/20",
                     fileName && "border-emerald-500/60 bg-emerald-500/10"
                   )}
@@ -162,7 +162,7 @@ export default function GuidedHeroForm({
                   onDrop={handleDrop}
                 >
                   <input type="file" accept=".pdf,.doc,.docx" onChange={handleFileInput} className="hidden" />
-                  <div className="flex flex-col items-center gap-2.5 p-6 text-center">
+                  <div className="flex flex-col items-center gap-2 p-4 text-center">
                     {fileName ? (
                       <>
                         <FileText className="text-brand" size={22} />
@@ -186,7 +186,7 @@ export default function GuidedHeroForm({
         ) : null}
 
         {/* Step 2: Job Context (Moved down) */}
-        <div className="space-y-3">
+        <div className="space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <label className="text-sm font-bold text-foreground">
