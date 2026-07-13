@@ -90,21 +90,21 @@ export interface DorVariantContent {
 
 export const dorVariants: Record<string, DorVariantContent> = {
   default: {
-    headline: "Seu currículo pode estar travando entrevistas.",
-    description: "Se ele não fala a linguagem da vaga, palavras-chave e resultados relevantes ficam invisíveis para o recrutador — e para o sistema ATS.",
-    closingPhrase: "Ele foi escrito para esta vaga ou só reaproveitado?",
+    headline: "Seu currículo pode estar sendo barrado.",
+    description: "Se você não usa as palavras-chave exatas da vaga, o sistema ATS (robô de triagem) descarta seu perfil antes mesmo de chegar ao recrutador.",
+    closingPhrase: "Por isso, cada vaga exige um currículo único.",
     pains: [
       {
-        title: "Cada vaga procura coisas diferentes",
-        description: "Duas vagas com o mesmo cargo podem pedir ferramentas, habilidades e responsabilidades completamente diferentes.",
+        title: "Filtros automáticos implacáveis",
+        description: "Sistemas de triagem descartam automaticamente currículos genéricos que não têm aderência imediata com a descrição da vaga.",
       },
       {
-        title: "O ATS procura sinais de compatibilidade",
-        description: "Sistemas de triagem podem analisar palavras-chave, estrutura e aderência entre seu currículo e a descrição da vaga.",
+        title: "Exigências sempre mudam",
+        description: "Duas vagas com o exato mesmo cargo podem exigir ferramentas e palavras-chave completamente distintas. O genérico não serve.",
       },
       {
-        title: "O recrutador decide rápido",
-        description: "Um currículo adaptado ajuda o recrutador a entender em poucos segundos por que você combina com aquela oportunidade.",
+        title: "A barreira dos 6 segundos",
+        description: "Quando o currículo finalmente chega ao recrutador humano, ele decide em apenas 6 segundos se você serve ou não para a vaga.",
       },
     ],
   },
@@ -257,9 +257,9 @@ export const audienceContent = {
   headline:
     "Funciona mesmo com pouca experiência.",
   description:
-    "Transforme cursos, projetos e estágios em frases claras e profissionais, sem inventar nada.",
+    "A IA ajuda você a organizar e valorizar o que você já construiu, sem precisar inventar informações irreais.",
   closingPhrase:
-    "Você só apresenta melhor o que já fez.",
+    "Você apenas apresenta melhor o que já fez.",
 };
 
 // MessageReinforcementSection Content (Seção 9)
@@ -268,7 +268,7 @@ export const reinforcementContent = {
   headline: "Checklist antes de enviar",
   description:
     "Confirme se seu currículo está alinhado à vaga e legível para o robô do RH (ATS). É grátis checar — você só paga para baixar.",
-  ctaLabel: "Ver meu Score ATS grátis",
+  ctaLabel: "Descobrir meu Score Grátis",
   ctaHref: "/canvas",
 };
 
@@ -310,7 +310,7 @@ export const ctaFinalContent = {
   headline: "Teste grátis. Pague só se gostar.",
   description:
     "Cole a vaga, envie seu currículo e veja o resultado antes de qualquer pagamento. Sem cadastro, sem assinatura.",
-  ctaLabel: "Testar grátis agora",
+  ctaLabel: "Descobrir meu Score Grátis",
   supportingText:
     `Preview e análise gratuitos. Apenas ${MICRO_SAAS_PRICE_LABEL} para liberar PDF + DOCX no seu e-mail.`,
 };
@@ -319,75 +319,25 @@ export const ctaFinalContent = {
 
 export const faqQuestions: FAQItem[] = [
   {
+    question: "É de graça?",
+    answer: "A otimização, a análise e a Nota ATS são 100% gratuitas. Você vê o resultado na tela antes de qualquer compromisso. Só existe custo se você decidir baixar os arquivos prontos no final.",
+  },
+  {
+    question: "E se eu não gostar do resultado?",
+    answer: "O teste e a visualização do Score são 100% gratuitos e não exigem cartão. Você sai sem pagar nada se decidir não baixar o currículo gerado.",
+  },
+  {
     question: "Preciso criar uma conta ou fazer cadastro?",
-    answer:
-      "Não. A Applin não exige criação de conta. Você informa seu e-mail para receber os arquivos, e é só isso. Sem senha, sem perfil, sem área de membros.",
+    answer: "Não. A Applin não exige criação de conta. Você informa seu e-mail para receber os resultados, e é só isso. Sem senha, sem perfil, sem área de membros.",
   },
-  {
-    question: "Como funciona a otimização grátis?",
-    answer:
-      "Você carrega seu currículo, informa a vaga desejada e vê toda a otimização da IA e o preview visual de forma 100% gratuita. Você só paga se gostar do resultado e quiser baixar os arquivos prontos.",
-  },
-  {
-    question: "Tem assinatura mensal ou renovação automática?",
-    answer:
-      `Não. O modelo da Applin é de pagamento único por uso: você paga ${MICRO_SAAS_PRICE_LABEL} apenas quando quiser baixar o currículo pronto. Não há mensalidade, renovação automática ou qualquer cobrança recorrente.`,
-  },
-  // {
-  //   question: "Por que preciso de um currículo específico para cada vaga?",
-  //   answer:
-  //     "Porque cada vaga valoriza habilidades, palavras-chave e experiências diferentes. Um currículo adaptado deixa mais claro por que você combina com aquela oportunidade — e passa mais facilmente pelos sistemas ATS.",
-  // },
   {
     question: "A Applin inventa experiências no meu currículo?",
-    answer:
-      "Não. A Applin usa apenas as informações que você fornece para melhorar a escrita, organizar suas experiências e destacar o que é mais relevante para a vaga. Nada é inventado.",
+    answer: "Não. A Applin usa apenas as informações que você fornece para organizar e destacar o que é relevante para a vaga. Nada é inventado.",
   },
   {
-    question: "O que é ATS?",
-    answer:
-      "ATS é um sistema usado por empresas para organizar, filtrar e analisar candidaturas. Um currículo bem estruturado e alinhado à vaga pode facilitar a leitura por esses sistemas e aumentar suas chances de avançar no processo.",
+    question: "Meus dados ficam seguros?",
+    answer: "Sim. Suas informações são usadas exclusivamente para a geração do currículo e ficam vinculadas apenas ao e-mail informado, sem bancos de dados abertos ou vendas de dados.",
   },
-  // {
-  //   question: "Posso usar mesmo sendo iniciante?",
-  //   answer:
-  //     "Sim. A Applin ajuda iniciantes, estagiários e profissionais com pouca experiência a organizar melhor projetos, cursos, habilidades e experiências simples de forma clara e profissional.",
-  // },
-  {
-    question: "Posso editar antes de baixar?",
-    answer:
-      "Sim. Você pode ajustar e editar os textos livremente na tela e ver as atualizações em tempo real no preview antes de realizar o pagamento.",
-  },
-  {
-    question: "Em que formato recebo os arquivos?",
-    answer:
-      `Ao desbloquear o download por ${MICRO_SAAS_PRICE_LABEL}, você recebe em seu e-mail: o currículo em PDF profissional de alta resolução (compatível com ATS) e uma versão totalmente editável em Word (DOCX).`,
-  },
-  // {
-  //   question: "Meus dados ficam seguros?",
-  //   answer:
-  //     "Sim. Suas informações são usadas exclusivamente para gerar seus currículos. Por não exigir criação de conta ou senha, seus dados ficam vinculados de forma segura apenas ao e-mail informado por você durante o processo.",
-  // },
-  // {
-  //   question: "Por que não adaptar o currículo manualmente?",
-  //   answer:
-  //     "Você pode, mas leva tempo. A Applin identifica automaticamente as palavras-chave da vaga, reorganiza suas experiências e reescreve os textos em minutos — algo que manualmente levaria horas por candidatura.",
-  // },
-  // {
-  //   question: "Funciona para vagas em inglês?",
-  //   answer:
-  //     "Sim. A Applin gera currículos em português e em inglês. Se a descrição da vaga estiver em inglês, o currículo será gerado no mesmo idioma.",
-  // },
-  // {
-  //   question: "Como funciona o suporte?",
-  //   answer:
-  //     "Oferecemos suporte direto via WhatsApp para ajudar com qualquer dúvida, dificuldade de acesso ou problemas com os arquivos gerados.",
-  // },
-  // {
-  //   question: "Posso pedir reembolso?",
-  //   answer:
-  //     `Sim. Oferecemos garantia incondicional de 7 dias. Se por qualquer motivo técnico ou de qualidade você não ficar satisfeito com os arquivos recebidos no e-mail, basta acionar nosso suporte via WhatsApp e faremos o estorno integral dos ${MICRO_SAAS_PRICE_LABEL} pagos.`,
-  // },
 ];
 
 // FAQ por variante (complementares ao FAQ principal)
@@ -445,7 +395,7 @@ export const testimonials: TestimonialItem[] = [
     role: "Estagiária de Marketing",
     context: "Adaptou currículo para vaga de estágio",
     initials: "CR",
-    text: "Usei a Applin para adaptar meu currículo para uma vaga de estágio em marketing. O texto ficou mais alinhado com as responsabilidades da vaga e eu apliquei com mais segurança.",
+    text: "Usei a Applin para adaptar meu currículo para uma vaga de estágio em marketing. **O texto ficou mais alinhado com as responsabilidades da vaga** e eu apliquei com mais segurança.",
     imageSrc: "/testimonials/camila-r.jpg",
     photoUrl: "/images/candidate_avatar_female.jpg",
     imageAlt: "Foto de Camila R.",
@@ -456,7 +406,7 @@ export const testimonials: TestimonialItem[] = [
     role: "Primeiro estágio em Administração",
     context: "Pouca experiência",
     initials: "LM",
-    text: "Para meu primeiro estágio, eu não sabia o que destacar. A Applin organizou cursos, projetos e atividades acadêmicas em um currículo mais claro e profissional.",
+    text: "Para meu primeiro estágio, eu não sabia o que destacar. **A Applin organizou cursos, projetos e atividades acadêmicas em um currículo mais claro** e profissional.",
     imageSrc: "/testimonials/lucas-m.jpg",
     imageAlt: "Foto de Lucas M.",
   },
@@ -466,29 +416,9 @@ export const testimonials: TestimonialItem[] = [
     role: "Analista de Dados Júnior",
     context: "Palavras-chave da vaga",
     initials: "RS",
-    text: "Adaptei para uma vaga de dados júnior e percebi que eu ignorava termos importantes da descrição. A Applin mostrou o que priorizar no resumo e nas experiências.",
+    text: "Adaptei para uma vaga de dados júnior e percebi que eu ignorava termos importantes da descrição. **A Applin mostrou o que priorizar** no resumo e nas experiências.",
     imageSrc: "/testimonials/rafael-s.jpg",
     imageAlt: "Foto de Rafael S.",
-  },
-  {
-    id: "diego-c",
-    name: "Diego C.",
-    role: "Desenvolvedor Backend",
-    context: "Chamado para 3 entrevistas em 1 semana",
-    initials: "DC",
-    text: "Estava há 2 meses aplicando sem retorno. Adaptei o currículo para 5 vagas com a Applin e na mesma semana fui chamado para 3 entrevistas técnicas. A diferença foi absurda.",
-    imageSrc: "/testimonials/diego-c.jpg",
-    imageAlt: "Foto de Diego C.",
-  },
-  {
-    id: "amanda-p",
-    name: "Amanda P.",
-    role: "Analista de CS",
-    context: "Passou na triagem da Gupy",
-    initials: "AP",
-    text: "Meu match na Gupy era sempre 40-50%. Depois de adaptar com a Applin, o match subiu para 82% e passei na triagem automática pela primeira vez. Consegui a entrevista no dia seguinte.",
-    imageSrc: "/testimonials/amanda-p.jpg",
-    imageAlt: "Foto de Amanda P.",
   },
   {
     id: "felipe-s",
@@ -496,7 +426,7 @@ export const testimonials: TestimonialItem[] = [
     role: "Engenheiro de software",
     context: "Buscando vagas remotas",
     initials: "FS",
-    text: "Em vagas remotas de engenharia, cada descrição pedia um foco diferente. Com a Applin, passei a ajustar o currículo por vaga sem reescrever tudo do zero.",
+    text: "Em vagas remotas de engenharia, cada descrição pedia um foco diferente. Com a Applin, **passei a ajustar o currículo por vaga sem reescrever tudo do zero**.",
     imageSrc: "/testimonials/felipe-s.jpg",
     imageAlt: "Foto de Felipe S.",
   },
@@ -506,7 +436,7 @@ export const testimonials: TestimonialItem[] = [
     role: "UX Researcher",
     context: "Reposicionamento profissional",
     initials: "CN",
-    text: "Eu estava em reposicionamento e meu currículo ficava genérico. A Applin me ajudou a conectar minha trajetória com a vaga e a enviar versões mais direcionadas.",
+    text: "Eu estava em reposicionamento e meu currículo ficava genérico. **A Applin me ajudou a conectar minha trajetória com a vaga** e a enviar versões mais direcionadas.",
     imageSrc: "/testimonials/caroline-n.jpg",
     imageAlt: "Foto de Caroline N.",
   },
@@ -516,69 +446,9 @@ export const testimonials: TestimonialItem[] = [
     role: "Marketing digital",
     context: "Transição de área",
     initials: "JA",
-    text: "Na transição de área, eu tinha dificuldade para escolher o que mostrar. A Applin destacou experiências transferíveis e deixou meu currículo mais coerente com a vaga.",
+    text: "Na transição de área, eu tinha dificuldade para escolher o que mostrar. **A Applin destacou experiências transferíveis** e deixou meu currículo mais coerente com a vaga.",
     imageSrc: "/testimonials/juliana-a.jpg",
     imageAlt: "Foto de Juliana A.",
-  },
-  {
-    id: "bruno-l",
-    name: "Bruno L.",
-    role: "Coordenador Comercial",
-    context: "Currículo desatualizado",
-    initials: "BL",
-    text: "Meu currículo estava desatualizado e muito descritivo. Depois da adaptação, ficou mais focado em resultados e no que era relevante para o cargo.",
-    imageSrc: "/testimonials/bruno-l.jpg",
-    imageAlt: "Foto de Bruno L.",
-  },
-  {
-    id: "marina-v",
-    name: "Marina V.",
-    role: "People analytics",
-    context: "Candidaturas semanais",
-    initials: "MV",
-    text: "Eu me candidatava para vagas de People Analytics toda semana. A Applin acelerou a adaptação sem perder clareza e me ajudou a manter um padrão profissional.",
-    imageSrc: "/testimonials/marina-v.jpg",
-    imageAlt: "Foto de Marina V.",
-  },
-  {
-    id: "thiago-o",
-    name: "Thiago O.",
-    role: "Desenvolvedor front-end",
-    context: "Buscando vaga remota sênior",
-    initials: "TO",
-    text: "Para vagas remotas sênior de front-end, eu precisava ajustar o foco técnico. A Applin reorganizou o que eu já tinha feito sem inventar experiência.",
-    imageSrc: "/testimonials/thiago-o.jpg",
-    imageAlt: "Foto de Thiago O.",
-  },
-  {
-    id: "patricia-r",
-    name: "Patricia R.",
-    role: "Analista Financeira",
-    context: "Retorno ao mercado",
-    initials: "PR",
-    text: "No retorno ao mercado, eu travava para começar o texto. Ter uma versão inicial adaptada me deu base para revisar com mais critério antes de enviar.",
-    imageSrc: "/testimonials/patricia-r.jpg",
-    imageAlt: "Foto de Patricia R.",
-  },
-  {
-    id: "andre-f",
-    name: "André F.",
-    role: "Gerente de Operações",
-    context: "Cargos de liderança",
-    initials: "AF",
-    text: "Em candidaturas para liderança, eu precisava destacar impacto e priorização. A Applin me ajudou a evidenciar resultados sem refazer todo o currículo.",
-    imageSrc: "/testimonials/andre-f.jpg",
-    imageAlt: "Foto de André F.",
-  },
-  {
-    id: "marcos-t",
-    name: "Marcos T.",
-    role: "Product Manager",
-    context: "4 propostas em 2 semanas",
-    initials: "MT",
-    text: "Comecei a adaptar o currículo para cada vaga de PM que eu aplicava. Em 2 semanas recebi 4 propostas de entrevista — antes eram 0 em um mês inteiro enviando o mesmo CV genérico.",
-    imageSrc: "/testimonials/marcos-t.jpg",
-    imageAlt: "Foto de Marcos T.",
   },
 ];
 
@@ -588,12 +458,12 @@ export const mainLandingHeroConfig = {
   title: "Seu currículo está sendo eliminado antes de qualquer entrevista",
   headline: "Seu currículo está sendo eliminado antes de qualquer entrevista",
   subtitle: "Descubra o que falta para passar na triagem automática e receba uma versão otimizada com as palavras-chave que o robô do RH procura.",
-  ctaLabel: "Analisar meu currículo gratuitamente",
+  ctaLabel: "Descobrir meu Score Grátis",
   // ctaHelper: `Análise e preview gratuitos em ~2 min. Download PDF + DOCX opcional por ${MICRO_SAAS_PRICE_LABEL} — pagamento único.`,
   subCta: "Veja sua Nota de Compatibilidade em ~2 min. Sem cartão de crédito para testar.",
   secondaryLink: {
     label: "Ver exemplo",
-    href: "#demo-preview",
+    href: "#antes-depois",
   },
 };
 
@@ -606,12 +476,17 @@ export const mainLandingComoFuncionaSteps: ComoFuncionaStep[] = [
   {
     number: "02",
     title: "Cole a vaga desejada",
-    description: "A IA extrai as palavras-chave e compara com seu perfil.",
+    description: "A IA extrai as palavras-chave da vaga em segundos.",
   },
   {
     number: "03",
+    title: "Veja sua Nota ATS",
+    description: "Análise imediata da compatibilidade do seu perfil com a vaga.",
+  },
+  {
+    number: "04",
     title: "Receba o currículo adaptado",
-    description: "Score de compatibilidade + PDF e DOCX prontos para enviar.",
+    description: "PDF e DOCX organizados e otimizados para o envio.",
   },
 ];
 
@@ -636,7 +511,7 @@ export const guaranteesBlockConfig: GuaranteesBlockConfig = {
 };
 
 export const socialCounterConfig = {
-  count: 1999,
+  count: 4516,
   fallbackCount: 1999,
   format: (count: number) => `${count.toLocaleString("pt-BR")} currículos analisados`,
 };

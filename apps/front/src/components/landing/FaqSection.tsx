@@ -24,12 +24,12 @@ export default function FaqSection({ variant }: FaqSectionProps) {
           Dúvidas frequentes
         </h2>
         <div className="w-full">
-          <Accordion.Root
+            <Accordion.Root
             type="single"
             collapsible
             value={selectedQuestion}
             onValueChange={(val) => setSelectedQuestion(val)}
-            className="overflow-hidden rounded-lg border border-border bg-card px-4 py-2 sm:px-6"
+            className="space-y-4"
           >
             {allQuestions.map((question) => (
               <Question
@@ -58,7 +58,7 @@ function Question({ question, answer, selectedQuestion }: QuestionProps) {
   return (
     <Accordion.Item
       value={question}
-      className="border-b border-border py-5 outline-none last:border-b-0"
+      className="rounded-lg border border-border bg-card px-5 py-5 outline-none shadow-sm transition-all hover:border-primary/30"
     >
       <Accordion.Header className="flex">
         <Accordion.Trigger className="group flex w-full items-center justify-between outline-none">

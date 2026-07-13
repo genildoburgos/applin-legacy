@@ -65,8 +65,8 @@ function SocialProofMarquee({ companies }: { companies: string[] }) {
         isPausedRef.current = false;
       }}
     >
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-amber-400 to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-amber-400 to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-background to-transparent" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-background to-transparent" />
       <motion.div
         className="flex w-max items-center gap-8 px-2 md:gap-12"
         style={{ x }}
@@ -78,7 +78,7 @@ function SocialProofMarquee({ companies }: { companies: string[] }) {
         {duplicatedCompanies.map((company, index) => (
           <span
             key={`${company}-${index}`}
-            className={`text-amber-950/80 select-none whitespace-nowrap ${companyStyles[company] ?? "text-base font-bold tracking-tight"}`}
+            className={`text-muted-foreground select-none whitespace-nowrap ${companyStyles[company] ?? "text-base font-bold tracking-tight"}`}
           >
             {company}
           </span>
@@ -92,13 +92,9 @@ export default function SocialProofBar() {
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <div className="relative z-10 bg-amber-400 py-10">
-      <div className="mx-auto flex max-w-7xl flex-col items-center gap-5 px-4 sm:px-6 lg:px-8">
-        <p className="text-center text-lg font-bold text-amber-950 md:text-xl">
-          Cada vaga pede foco.
-        </p>
-
-        <p className="text-center text-xs font-semibold uppercase tracking-[0.05em] text-amber-950/60">
+    <div className="relative z-10 border-y border-border/40 bg-muted/10 py-8">
+      <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 sm:px-6 lg:px-8">
+        <p className="text-center text-sm font-medium uppercase tracking-widest text-muted-foreground/80">
           {socialProofContent.label}
         </p>
 
@@ -107,7 +103,7 @@ export default function SocialProofBar() {
             {socialProofContent.companies.map((company) => (
               <span
                 key={company}
-                className={`text-amber-950/80 select-none ${companyStyles[company] ?? "text-base font-bold tracking-tight"}`}
+                className={`text-muted-foreground select-none ${companyStyles[company] ?? "text-base font-bold tracking-tight"}`}
               >
                 {company}
               </span>

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/Logo";
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { THEME_PRESET } from '@/lib/theme';
+import { usePathname } from 'next/navigation';
 
 function HeaderCTA({ className, onClick }: { className?: string; onClick?: () => void }) {
     const { buildCanvasUrl } = useUtmParams();
@@ -21,6 +22,9 @@ function HeaderCTA({ className, onClick }: { className?: string; onClick?: () =>
 export default function RootHeader() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const { setTheme } = useTheme();
+    const pathname = usePathname();
+    const isMainLanding = pathname === '/' || pathname === '/curriculo-com-ia';
+
     useEffect(() => {
         setTheme(THEME_PRESET.LIGHT);
     }, [setTheme]);
@@ -58,13 +62,27 @@ export default function RootHeader() {
                     </div>
 
                     <nav className="hidden items-center gap-6 md:flex" aria-label="Ações da conta">
-                        <Suspense fallback={
-                            <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
-                                <Link href="/canvas">Criar currículo grátis</Link>
-                            </Button>
-                        }>
-                            <HeaderCTA className="h-10 rounded-xl px-5 font-semibold" />
-                        </Suspense>
+                        {isMainLanding ? (
+                            <>
+                                <Link href="#como-funciona" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                                    Como funciona
+                                </Link>
+                                <Link href="#antes-depois" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                                    Exemplo
+                                </Link>
+                                <Link href="#faq" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                                    Dúvidas
+                                </Link>
+                            </>
+                        ) : (
+                            <Suspense fallback={
+                                <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
+                                    <Link href="/canvas">Criar currículo grátis</Link>
+                                </Button>
+                            }>
+                                <HeaderCTA className="h-10 rounded-xl px-5 font-semibold" />
+                            </Suspense>
+                        )}
                     </nav>
 
                     <button

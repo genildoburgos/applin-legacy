@@ -131,7 +131,7 @@ export default function ComoFuncionaSection({ steps = defaultSteps }: ComoFuncio
         >
           <Button asChild size="lg" className="h-12 px-8 text-base font-semibold group">
             <Link href={buildCanvasUrl()}>
-              Começar adaptação grátis
+              Descobrir meu Score Grátis
               <ArrowRight className="ml-2 h-4.5 w-4.5 transition-transform group-hover:translate-x-1" />
             </Link>
           </Button>

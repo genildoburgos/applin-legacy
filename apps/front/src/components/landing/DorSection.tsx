@@ -59,9 +59,7 @@ export default function DorSection({ variant }: DorSectionProps) {
           {content.closingPhrase}
         </p>
 
-        <p className="mt-2 text-center text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">
-          Cada vaga pede um currículo específico.
-        </p>
+       
       </div>
     </section>
   );

@@ -1,12 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import {
-  motion,
-  useAnimationFrame,
-  useMotionValue,
-  useReducedMotion,
-} from "framer-motion";
+import { useState } from "react";
 import { Star } from "lucide-react";
 import { testimonials, type TestimonialItem } from "./config";
 
@@ -17,7 +11,7 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
 
   return (
     <article
-      className="group relative flex h-[300px] w-[320px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm sm:w-[380px]"
+      className="group relative flex h-[300px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm"
       aria-label={`Depoimento de ${testimonial.name}`}
     >
       <div className="relative z-10">
@@ -32,7 +26,15 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
         </div>
 
         <p className="text-sm leading-relaxed text-foreground/90">
-          &ldquo;{testimonial.text}&rdquo;
+          &ldquo;{testimonial.text.split(/(\*\*.*?\*\*)/g).map((part, i) =>
+            part.startsWith("**") && part.endsWith("**") ? (
+              <strong key={i} className="text-foreground">
+                {part.slice(2, -2)}
+              </strong>
+            ) : (
+              part
+            )
+          )}&rdquo;
         </p>
       </div>
 
@@ -42,7 +44,7 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
           <img
             src={imageUrl}
             alt={testimonial.imageAlt ?? `Foto de ${testimonial.name}`}
-            className="h-14 w-14 shrink-0 rounded-full object-cover ring-1 ring-border shadow-sm grayscale-[0.22] sepia-[0.2] saturate-[0.62] brightness-[1.02] contrast-[0.96]"
+            className="h-14 w-14 shrink-0 rounded-full object-cover"
             loading="lazy"
             decoding="async"
             onError={() => setImageLoadFailed(true)}
@@ -67,101 +69,7 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
   );
 }
 
-function TestimonialMarquee({
-  items,
-  speed,
-}: {
-  items: TestimonialItem[];
-  speed: number;
-}) {
-  const x = useMotionValue(0);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const isPausedRef = useRef(false);
-  const isVisibleRef = useRef(true);
-  const [loopWidth, setLoopWidth] = useState(0);
-  const duplicatedItems = [...items, ...items];
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isVisibleRef.current = entry.isIntersecting;
-      },
-      { threshold: 0.1 },
-    );
-
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-
-    const updateWidth = () => {
-      const nextWidth = track.scrollWidth / 2;
-      setLoopWidth(nextWidth);
-      x.set(0);
-    };
-
-    updateWidth();
-
-    const resizeObserver = new ResizeObserver(updateWidth);
-    resizeObserver.observe(track);
-
-    return () => resizeObserver.disconnect();
-  }, [x]);
-
-  useAnimationFrame((_, delta) => {
-    if (!isVisibleRef.current || isPausedRef.current || loopWidth === 0) return;
-
-    const safeDelta = Math.min(delta, 40);
-    const distance = (speed * safeDelta) / 1000;
-    const current = x.get();
-    let next = current - distance;
-
-    if (Math.abs(next) >= loopWidth) {
-      next += loopWidth;
-    }
-
-    x.set(next);
-  });
-
-  const pause = () => {
-    isPausedRef.current = true;
-  };
-
-  const resume = () => {
-    isPausedRef.current = false;
-  };
-
-  return (
-    <div
-      ref={containerRef}
-      className="relative overflow-hidden py-2"
-      onMouseEnter={pause}
-      onMouseLeave={resume}
-      onFocusCapture={pause}
-      onBlurCapture={resume}
-    >
-      <motion.div ref={trackRef} className="flex w-max gap-6 px-3" style={{ x }}>
-        {duplicatedItems.map((testimonial, index) => (
-          <TestimonialCard
-            key={`${testimonial.id}-${index}`}
-            testimonial={testimonial}
-          />
-        ))}
-      </motion.div>
-    </div>
-  );
-}
-
 export default function TestimonialsSection() {
-  const shouldReduceMotion = useReducedMotion();
-
   return (
     <section id="depoimentos" className="bg-slate-50/50 py-20 dark:bg-slate-900/10 md:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -171,22 +79,14 @@ export default function TestimonialsSection() {
           </h2>
         </div>
 
-        {shouldReduceMotion ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {testimonials.map((testimonial) => (
-              <TestimonialCard
-                key={testimonial.id}
-                testimonial={testimonial}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="relative -mx-4 overflow-hidden px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-background to-transparent md:w-40" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-background to-transparent md:w-40" />
-            <TestimonialMarquee items={testimonials} speed={36} />
-          </div>
-        )}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {testimonials.map((testimonial) => (
+            <TestimonialCard
+              key={testimonial.id}
+              testimonial={testimonial}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

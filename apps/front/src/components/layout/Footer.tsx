@@ -99,7 +99,7 @@ export default function Footer({ hideCTA = false }: FooterProps) {
                   <Check className="h-4 w-4 text-primary" /> Seguro e privado
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Check className="h-4 w-4 text-primary" /> +1999 currículos criados
+                  <Check className="h-4 w-4 text-primary" /> +4516 currículos criados
                 </span>
               </div>
             </div>

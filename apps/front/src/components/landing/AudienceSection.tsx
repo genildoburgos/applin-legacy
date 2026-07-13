@@ -12,21 +12,21 @@ import { motion, Variants } from "framer-motion";
 const profiles: AudienceCard[] = [
   {
     icon: GraduationCap,
-    title: "Para estagiários",
+    title: "Estagiários e Juniores",
     description:
-      "Mostre projetos, cursos, habilidades e experiências acadêmicas de forma mais alinhada à vaga.",
+      "Transforme projetos de faculdade, cursos e trabalhos acadêmicos em experiências relevantes para o mercado.",
   },
   {
     icon: Rocket,
-    title: "Para primeiro emprego",
+    title: "Primeiro emprego",
     description:
-      "Organize experiências simples para comunicar potencial, responsabilidade e vontade de aprender.",
+      "Organize suas vivências para comunicar alto potencial, responsabilidade e muita vontade de aprender.",
   },
   {
     icon: ArrowRightLeft,
-    title: "Para transição de carreira",
+    title: "Transição de carreira",
     description:
-      "Destaque habilidades transferíveis e adapte sua trajetória para a nova área desejada.",
+      "Destaque suas habilidades transferíveis e conecte seu passado com as exigências da nova área profissional.",
   },
 ];
 
@@ -94,7 +94,7 @@ export default function AudienceSection() {
             size="lg"
             className="h-12 px-8 font-semibold"
           >
-            <Link href={buildCanvasUrl()}>Ver meu Score ATS grátis</Link>
+            <Link href={buildCanvasUrl()}>Descobrir meu Score Grátis</Link>
           </Button>
         </div>
       </div>

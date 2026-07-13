@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import RootHeader from '@/components/layout/RootHeader';
-import AnnouncementBanner from '@/components/shared/AnnouncementBanner';
+
 import Footer from '@/components/layout/Footer';
 import HeroSection from '@/components/landing/HeroSection';
 import SocialProofBar from '@/components/landing/SocialProofBar';
@@ -31,7 +31,7 @@ import AuthorityBlockSection from '@/components/landing/AuthorityBlockSection';
 import GuaranteesBlockSection from '@/components/landing/GuaranteesBlockSection';
 import DemoPreviewSection from '@/components/landing/DemoPreviewSection';
 import InlineCta from '@/components/landing/InlineCta';
-import PricingSection from '@/components/landing/PricingSection';
+
 
 const LANDING_VERSION = 'micro_saas_v1';
 
@@ -95,8 +95,7 @@ function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       
-      {/* Banner promocional para o Lead Magnet */}
-      <AnnouncementBanner autoDismissSeconds={20} />
+      {/* Banner promocional removido para simplificar o header */}
 
       <RootHeader />
 
@@ -105,10 +104,17 @@ function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps
         <HeroSection
           variant="A"
           landingVersion={LANDING_VERSION}
-          title={title || mainLandingHeroConfig.title}
+          title={
+            title || (
+              <>
+                Seu currículo está sendo eliminado <br className="hidden lg:block" />
+                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent drop-shadow-sm">antes de qualquer entrevista</span>
+              </>
+            )
+          }
           subtitle={subtitle || mainLandingHeroConfig.subtitle}
           ctaLabel={mainLandingHeroConfig.ctaLabel}
-          ctaHelper={ctaHelper || mainLandingHeroConfig.ctaHelper}
+          ctaHelper={ctaHelper}
           subCta={mainLandingHeroConfig.subCta}
           secondaryLink={mainLandingHeroConfig.secondaryLink}
         />
@@ -119,8 +125,8 @@ function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps
           fallback={socialCounterConfig.fallbackCount}
         />
 
-        {/* 3. Social proof — empresas / credibilidade
-        <SocialProofBar /> */}
+        {/* 3. Social proof — empresas / credibilidade */}
+        <SocialProofBar />
 
 {/* 5. Como funciona — passo a passo simples */}
         <ComoFuncionaSection steps={mainLandingComoFuncionaSteps} />
@@ -138,10 +144,10 @@ function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps
         {/* 8. Antes/Depois — prova visual do resultado */}
         <BeforeAfterComparison />
 
-        {/* 13. Público-alvo — quem pode usar
-        <AudienceSection /> */}
+        {/* 13. Público-alvo — quem pode usar */}
+        <AudienceSection />
 
-        <PricingSection />
+        {/* <PricingSection /> */}
 
          {/* 12. Prova social — depoimentos de usuários */}
         <TestimonialsSection />

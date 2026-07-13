@@ -2,16 +2,34 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
+import { motion, useReducedMotion, useMotionValue, useTransform, animate } from "framer-motion";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
 import { useUtmParams } from "@/hooks/useUtmParams";
 
+function AnimatedScore({ value }: { value: number }) {
+  const count = useMotionValue(0);
+  const text = useTransform(count, (latest) => `${Math.round(latest)}%`);
+  // Red (0) -> Yellow (42) -> Emerald Green (84)
+  const color = useTransform(count, [0, 42, 84], ["#ef4444", "#eab308", "#059669"]);
+
+  useEffect(() => {
+    const controls = animate(count, value, {
+      duration: 2.5,
+      ease: "easeOut",
+      delay: 1.2,
+    });
+    return controls.stop;
+  }, [value, count]);
+
+  return <motion.span style={{ color }}>{text}</motion.span>;
+}
+
 interface HeroSectionProps {
   variant: "A" | "B";
   landingVersion: string;
-  title?: string;
+  title?: React.ReactNode | string;
   subtitle?: string;
   ctaHelper?: string;
   ctaLabel?: string;
@@ -29,8 +47,6 @@ export default function HeroSection({
   subCta,
   secondaryLink
 }: HeroSectionProps) {
-  const [imageError, setImageError] = useState(false);
-  const [activeSlide, setActiveSlide] = useState(0);
   const shouldReduceMotion = useReducedMotion();
   const { buildCanvasUrl } = useUtmParams();
 
@@ -41,15 +57,6 @@ export default function HeroSection({
       landingVersion,
     });
   };
-
-  // Auto-alternate between slides every 6 seconds (only for main LP with secondaryLink)
-  useEffect(() => {
-    if (!secondaryLink || shouldReduceMotion) return;
-    const interval = setInterval(() => {
-      setActiveSlide((prev) => (prev === 0 ? 1 : 0));
-    }, 6000);
-    return () => clearInterval(interval);
-  }, [secondaryLink, shouldReduceMotion]);
 
   return (
     <section className="relative overflow-hidden pb-8 pt-6 md:pb-10 md:pt-4">
@@ -65,7 +72,7 @@ export default function HeroSection({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
-              <h1 className="mb-4 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-[3rem] lg:leading-[1.05]">
+              <h1 className="mb-4 text-4xl font-extrabold tracking-tighter text-foreground sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]">
                 {title}
               </h1>
               <p className="mb-6 max-w-md text-base leading-relaxed text-foreground/70 sm:text-lg lg:max-w-lg">
@@ -87,7 +94,7 @@ export default function HeroSection({
                   <Link
                     href={secondaryLink.href}
                     onClick={() => {
-                      if (secondaryLink.href === "#demo-preview") {
+                      if (secondaryLink.href === "#antes-depois") {
                         trackEvent("clicou_ver_exemplo", { landingVersion });
                       }
                     }}
@@ -112,6 +119,36 @@ export default function HeroSection({
                   {subCta}
                 </p>
               )}
+
+              {/* Trust Indicator - Avatars */}
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+                className="mt-6 flex flex-col sm:flex-row items-center lg:items-start gap-3 lg:justify-start sm:justify-center"
+              >
+                <div className="flex -space-x-2">
+                  <Image src="/images/candidate_avatar_female.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
+                  <Image src="/images/support_assistant.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
+                  <Image src="/images/successful_candidate.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
+                  <Image src="/images/hr_specialist_smiling.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full ring-2 ring-background bg-muted text-[10px] font-medium text-muted-foreground">
+                    +4k
+                  </div>
+                </div>
+                <div className="flex flex-col items-center sm:items-start">
+                  <div className="flex items-center gap-0.5">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <svg key={star} className="h-3.5 w-3.5 text-amber-500 fill-amber-500" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                      </svg>
+                    ))}
+                  </div>
+                  <span className="text-xs font-medium text-muted-foreground mt-0.5">
+                    <strong className="text-foreground">4.516+</strong> currículos analisados
+                  </span>
+                </div>
+              </motion.div>
             </motion.div>
           </div>
 
@@ -133,16 +170,18 @@ export default function HeroSection({
                 className="absolute inset-0 w-[82%] h-[82%] m-auto bg-linear-to-tr from-[#EAB308]/25 to-transparent blur-[80px] rounded-full pointer-events-none"
               />
 
-              <AnimatePresence mode="wait">
-                {activeSlide === 0 ? (
-                  <motion.div
-                    key="resume-mock"
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.96 }}
-                    transition={{ duration: 0.5, ease: "easeOut" }}
-                    className="relative z-10 w-[80%] max-w-[380px] aspect-[1/1.414] overflow-hidden rounded-sm border border-slate-300 dark:border-slate-600 bg-white shadow-[0_20px_40px_-12px_rgba(0,0,0,0.4)] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)]"
-                  >
+              <motion.div
+                key="resume-mock"
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, ease: "easeOut" }}
+                className="relative z-10 w-[80%] max-w-[380px]"
+              >
+                <motion.div
+                  animate={shouldReduceMotion ? undefined : { y: [-8, 8, -8] }}
+                  transition={shouldReduceMotion ? undefined : { duration: 8, repeat: Infinity, ease: "easeInOut" }}
+                  className="w-full aspect-[1/1.414] overflow-hidden rounded-sm border border-slate-300 dark:border-slate-600 bg-white shadow-[0_20px_40px_-12px_rgba(0,0,0,0.4)] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)]"
+                >
                     <div className="h-full w-full bg-white px-8 py-7 text-slate-900 font-serif">
                       {/* Header */}
                       <header className="text-center border-b border-slate-200 pb-3 mb-4">
@@ -237,73 +276,74 @@ export default function HeroSection({
                         </div>
                       </div>
                     </div>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="candidate-card"
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.96 }}
-                    transition={{ duration: 0.5, ease: "easeOut" }}
-                    className="relative z-10 w-[85%] max-w-[360px]"
-                  >
-                    {!imageError ? (
-                      <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl">
-                        <div className="relative w-full aspect-4/3 overflow-hidden">
-                          <Image
-                            src="/images/successful_candidate.jpg"
-                            alt="Candidata de sucesso"
-                            fill
-                            className="object-cover"
-                            priority
-                            onError={() => setImageError(true)}
-                          />
-                        </div>
-                        <div className="p-4 sm:p-5">
-                          <p className="text-xs sm:text-sm font-medium leading-relaxed text-slate-700 dark:text-slate-300">
-                            &ldquo;A Ana otimizou seu currículo para <strong>Assistente Administrativo</strong> e aumentou a Nota de Compatibilidade de <strong>41% para 84%</strong>.&rdquo;
-                          </p>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xl text-center">
-                        <p className="text-sm font-semibold text-amber-500 uppercase tracking-wider">
-                          Sucesso na Otimização ATS
-                        </p>
-                        <p className="mt-3 text-xs sm:text-sm font-medium leading-relaxed text-slate-700 dark:text-slate-300">
-                          &ldquo;A Ana otimizou seu currículo para <strong>Assistente Administrativo</strong> e aumentou a Nota de Compatibilidade de <strong>41% para 84%</strong>.&rdquo;
-                        </p>
-                      </div>
-                    )}
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                </motion.div>
+              </motion.div>
 
-              {/* Slide indicators */}
-              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 flex gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setActiveSlide(0)}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${activeSlide === 0 ? "w-5 bg-brand" : "w-1.5 bg-muted-foreground/30"}`}
-                  aria-label="Ver currículo"
-                />
-                <button
-                  type="button"
-                  onClick={() => setActiveSlide(1)}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${activeSlide === 1 ? "w-5 bg-brand" : "w-1.5 bg-muted-foreground/30"}`}
-                  aria-label="Ver depoimento"
-                />
-              </div>
+              {/* Card persuasivo */}
+              <motion.div 
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.6, delay: 0.8, ease: "easeOut" }}
+                className="hidden sm:block absolute top-16 right-[-12px] lg:right-[-24px] z-20"
+              >
+                <motion.div
+                  animate={shouldReduceMotion ? undefined : { y: [5, -5, 5] }}
+                  transition={shouldReduceMotion ? undefined : { duration: 6, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+                  className="w-[180px] sm:w-[210px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3.5 py-3 text-slate-900 dark:text-slate-100 shadow-2xl backdrop-blur-md"
+                >
+                <div className="mb-2 flex items-start gap-2">
+                  <div className="mt-1 h-2 w-2 rounded-full bg-emerald-500" />
+                  <div>
+                    <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-emerald-700">
+                      Vaga analisada
+                    </p>
+                    <p className="text-xs font-semibold leading-snug text-slate-900 dark:text-slate-100">
+                      Compatibilidade aumentada para esta oportunidade
+                    </p>
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  {[
+                    "Palavras-chave da vaga identificadas",
+                    "Experiências mais relevantes priorizadas",
+                    "Resumo profissional ajustado",
+                    "Pronto para revisar e baixar",
+                  ].map((item, index) => (
+                    <motion.div
+                      key={item}
+                      initial={{ opacity: 0, x: 10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.4, delay: 1.2 + index * 0.25, ease: "easeOut" }}
+                      className="flex items-center gap-1.5 text-[11px] text-slate-700 dark:text-slate-300"
+                    >
+                      <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-500" />
+                      <span>{item}</span>
+                    </motion.div>
+                  ))}
+                </div>
+                </motion.div>
+              </motion.div>
 
               {/* Badge de compatibilidade — visible on both slides */}
-              <div className="absolute bottom-16 left-4 z-20 hidden sm:block rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md">
-                <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
-                  Compatibilidade com a vaga
-                </p>
-                <p className="text-lg font-bold text-emerald-600 leading-none mt-0.5">
-                  84%
-                </p>
-              </div>
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.5, ease: "easeOut" }}
+                className="absolute bottom-16 left-4 z-20 hidden sm:block"
+              >
+                <motion.div
+                  animate={shouldReduceMotion ? undefined : { y: [-4, 4, -4] }}
+                  transition={shouldReduceMotion ? undefined : { duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+                  className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md"
+                >
+                  <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                    Compatibilidade com a vaga
+                  </p>
+                  <p className="text-lg font-bold leading-none mt-0.5">
+                    <AnimatedScore value={84} />
+                  </p>
+                </motion.div>
+              </motion.div>
             </div>
           ) : (
             <motion.div
@@ -329,14 +369,20 @@ export default function HeroSection({
 
               {/* Currículo HTML */}
               <motion.div
-                animate={shouldReduceMotion ? undefined : { y: [-8, 8, -8] }}
-                transition={
-                  shouldReduceMotion
-                    ? undefined
-                    : { duration: 8, repeat: Infinity, ease: "easeInOut" }
-                }
-                className="relative z-10 w-[80%] max-w-[380px] aspect-[1/1.414] overflow-hidden rounded-sm border border-slate-300 dark:border-slate-600 bg-white shadow-[0_20px_40px_-12px_rgba(0,0,0,0.4)] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)]"
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, ease: "easeOut" }}
+                className="relative z-10 w-[80%] max-w-[380px]"
               >
+                <motion.div
+                  animate={shouldReduceMotion ? undefined : { y: [-8, 8, -8] }}
+                  transition={
+                    shouldReduceMotion
+                      ? undefined
+                      : { duration: 8, repeat: Infinity, ease: "easeInOut" }
+                  }
+                  className="w-full aspect-[1/1.414] overflow-hidden rounded-sm border border-slate-300 dark:border-slate-600 bg-white shadow-[0_20px_40px_-12px_rgba(0,0,0,0.4)] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)]"
+                >
                 <div className="h-full w-full bg-white px-8 py-7 text-slate-900 font-serif">
                   {/* Header */}
                   <header className="text-center border-b border-slate-200 pb-3 mb-4">
@@ -447,10 +493,21 @@ export default function HeroSection({
                     </div>
                   </div>
                 </div>
+                </motion.div>
               </motion.div>
 
               {/* Card persuasivo */}
-              <div className="hidden sm:block absolute top-16 right-[-12px] lg:right-[-24px] z-20 w-[180px] sm:w-[210px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3.5 py-3 text-slate-900 dark:text-slate-100 shadow-2xl backdrop-blur-md">
+              <motion.div 
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.6, delay: 0.8, ease: "easeOut" }}
+                className="hidden sm:block absolute top-16 right-[-12px] lg:right-[-24px] z-20"
+              >
+                <motion.div
+                  animate={shouldReduceMotion ? undefined : { y: [5, -5, 5] }}
+                  transition={shouldReduceMotion ? undefined : { duration: 6, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+                  className="w-[180px] sm:w-[210px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3.5 py-3 text-slate-900 dark:text-slate-100 shadow-2xl backdrop-blur-md"
+                >
                 <div className="mb-2 flex items-start gap-2">
                   <div className="mt-1 h-2 w-2 rounded-full bg-emerald-500" />
                   <div>
@@ -468,27 +525,42 @@ export default function HeroSection({
                     "Experiências mais relevantes priorizadas",
                     "Resumo profissional ajustado",
                     "Pronto para revisar e baixar",
-                  ].map((item) => (
-                    <div
+                  ].map((item, index) => (
+                    <motion.div
                       key={item}
+                      initial={{ opacity: 0, x: 10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.4, delay: 1.2 + index * 0.25, ease: "easeOut" }}
                       className="flex items-center gap-1.5 text-[11px] text-slate-700 dark:text-slate-300"
                     >
                       <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-500" />
                       <span>{item}</span>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
-              </div>
+                </motion.div>
+              </motion.div>
 
               {/* Badge de compatibilidade */}
-              <div className="absolute bottom-75 left-6 md:left-4 z-20 hidden sm:block rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md">
-                <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
-                  Compatibilidade com a vaga
-                </p>
-                <p className="text-lg font-bold text-emerald-600 leading-none mt-0.5">
-                  84%
-                </p>
-              </div>
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.5, ease: "easeOut" }}
+                className="absolute bottom-75 left-6 md:left-4 z-20 hidden sm:block"
+              >
+                <motion.div
+                  animate={shouldReduceMotion ? undefined : { y: [-4, 4, -4] }}
+                  transition={shouldReduceMotion ? undefined : { duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+                  className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md"
+                >
+                  <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                    Compatibilidade com a vaga
+                  </p>
+                  <p className="text-lg font-bold leading-none mt-0.5">
+                    <AnimatedScore value={84} />
+                  </p>
+                </motion.div>
+              </motion.div>
             </motion.div>
           )}
         </div>
