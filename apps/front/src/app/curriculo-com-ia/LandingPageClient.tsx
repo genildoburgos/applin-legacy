@@ -31,6 +31,7 @@ import AuthorityBlockSection from '@/components/landing/AuthorityBlockSection';
 import GuaranteesBlockSection from '@/components/landing/GuaranteesBlockSection';
 import DemoPreviewSection from '@/components/landing/DemoPreviewSection';
 import InlineCta from '@/components/landing/InlineCta';
+import PricingSection from '@/components/landing/PricingSection';
 
 const LANDING_VERSION = 'micro_saas_v1';
 
@@ -118,50 +119,35 @@ function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps
           fallback={socialCounterConfig.fallbackCount}
         />
 
-        {/* 3. Social proof — empresas / credibilidade */}
-        <SocialProofBar />
+        {/* 3. Social proof — empresas / credibilidade
+        <SocialProofBar /> */}
+
+{/* 5. Como funciona — passo a passo simples */}
+        <ComoFuncionaSection steps={mainLandingComoFuncionaSteps} />
+
 
         {/* 4. Dor — problema que o produto resolve */}
         <DorSection />
 
-        {/* 5. Como funciona — passo a passo simples */}
-        <ComoFuncionaSection steps={mainLandingComoFuncionaSteps} />
+        
+        {/* 4. Dor — problema que o produto resolve
+        <DorSection /> */}
 
-        {/* 6. Autoridade (Badges ATS) */}
-        <AuthorityBlockSection />
-
-        {/* 7. Garantias */}
-        <GuaranteesBlockSection />
+        {/* <AnalysisPreviewSection />      */}
 
         {/* 8. Antes/Depois — prova visual do resultado */}
         <BeforeAfterComparison />
 
-        {/* 9. Preview da análise ATS — demonstração do produto */}
-        <AnalysisPreviewSection />
+        {/* 13. Público-alvo — quem pode usar
+        <AudienceSection /> */}
 
-        {/* 10. Inline CTA */}
-        <InlineCta />
+        <PricingSection />
 
-        {/* 11. Modelo de negócio — "pague só se gostar" */}
-        <MicroSaasValueSection />
-
-        {/* 12. Prova social — depoimentos de usuários */}
+         {/* 12. Prova social — depoimentos de usuários */}
         <TestimonialsSection />
-
-        {/* 13. Público-alvo — quem pode usar */}
-        <AudienceSection />
-
-        {/* 14. Conversão entrevista — benefício final */}
-        <InterviewConversionSection />
-
-        {/* 15. Checklist + reforço de mensagem */}
-        <MessageReinforcementSection />
-
+        <CtaFinalSection />
         {/* 16. FAQ */}
         <FaqSection />
-
-        {/* 17. CTA Final */}
-        <CtaFinalSection />
       </main>
 
       <Footer />

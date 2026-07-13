@@ -24,7 +24,7 @@ export default function HeroSection({
   landingVersion,
   title = "Adapte seu currículo para cada vaga.",
   subtitle = "Cole a vaga, envie seu currículo e receba uma versão alinhada às palavras-chave, com score do robô do RH (ATS).",
-  ctaHelper = "Primeiro currículo grátis. Pronto em minutos.",
+  // ctaHelper = "Primeiro currículo grátis. Pronto em minutos.",
   ctaLabel,
   subCta,
   secondaryLink
@@ -112,10 +112,6 @@ export default function HeroSection({
                   {subCta}
                 </p>
               )}
-
-              <p className="mt-4 text-sm text-muted-foreground">
-                {ctaHelper}
-              </p>
             </motion.div>
           </div>
 

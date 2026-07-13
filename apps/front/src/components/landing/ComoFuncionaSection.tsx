@@ -93,11 +93,11 @@ export default function ComoFuncionaSection({ steps = defaultSteps }: ComoFuncio
                   <span className="text-3xl font-black tracking-tight text-brand/20 group-hover:text-brand/40 transition-colors">
                     {step.number}
                   </span>
-                  {isLast ? (
+                  {/* {isLast ? (
                     <div className="flex size-7 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
                       <CheckCircle2 className="size-4" />
                     </div>
-                  ) : null}
+                  ) : null} */}
                 </div>
 
                 <h3 className="mb-2 text-base font-bold tracking-tight text-foreground">

@@ -774,9 +774,9 @@ export default function CanvasFlow() {
         ) : !previewData ? (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
             <div className="mb-6 space-y-3">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-500">
+              {/* <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-500">
                 ⏱️ Leva cerca de 2 minutos: basta arrastar seu currículo base e colar o texto da vaga.
-              </div>
+              </div> */}
               <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
                 Otimizar Currículo para Vaga
               </h1>
@@ -784,10 +784,10 @@ export default function CanvasFlow() {
                 Descubra sua Nota de Compatibilidade ATS e gere uma versão adaptada em instantes.
               </p>
             </div>
-
+{/* 
             <div className="mb-4 text-xs bg-brand/10 border border-brand/20 text-foreground p-3.5 rounded-xl leading-relaxed">
               💡 <strong>Dica de Hábito:</strong> Sempre que encontrar uma nova vaga no LinkedIn, Gupy ou Indeed, não envie o mesmo arquivo. Passe aqui, gere a versão com as palavras-chave certas daquela vaga e garanta que seu currículo passe no filtro.
-            </div>
+            </div> */}
 
             <div className="mb-6 space-y-2 rounded-2xl border border-border bg-surface/40 p-6 shadow-sm backdrop-blur-sm">
               <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">

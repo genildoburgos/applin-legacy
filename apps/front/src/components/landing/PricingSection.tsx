@@ -120,10 +120,10 @@ export default function PricingSection() {
                 <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
                 <span className="text-sm text-foreground/80">Relatório detalhado de Score ATS e palavras-chave</span>
               </li>
-              <li className="flex items-start gap-3">
+              {/* <li className="flex items-start gap-3">
                 <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
                 <span className="text-sm text-foreground/80">Dicas personalizadas de pontos fortes para a entrevista</span>
-              </li>
+              </li> */}
               <li className="flex items-start gap-3">
                 <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
                 <span className="text-sm text-foreground/80">Entrega rápida direto no seu e-mail</span>

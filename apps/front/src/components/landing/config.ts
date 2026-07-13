@@ -333,11 +333,11 @@ export const faqQuestions: FAQItem[] = [
     answer:
       `Não. O modelo da Applin é de pagamento único por uso: você paga ${MICRO_SAAS_PRICE_LABEL} apenas quando quiser baixar o currículo pronto. Não há mensalidade, renovação automática ou qualquer cobrança recorrente.`,
   },
-  {
-    question: "Por que preciso de um currículo específico para cada vaga?",
-    answer:
-      "Porque cada vaga valoriza habilidades, palavras-chave e experiências diferentes. Um currículo adaptado deixa mais claro por que você combina com aquela oportunidade — e passa mais facilmente pelos sistemas ATS.",
-  },
+  // {
+  //   question: "Por que preciso de um currículo específico para cada vaga?",
+  //   answer:
+  //     "Porque cada vaga valoriza habilidades, palavras-chave e experiências diferentes. Um currículo adaptado deixa mais claro por que você combina com aquela oportunidade — e passa mais facilmente pelos sistemas ATS.",
+  // },
   {
     question: "A Applin inventa experiências no meu currículo?",
     answer:
@@ -348,11 +348,11 @@ export const faqQuestions: FAQItem[] = [
     answer:
       "ATS é um sistema usado por empresas para organizar, filtrar e analisar candidaturas. Um currículo bem estruturado e alinhado à vaga pode facilitar a leitura por esses sistemas e aumentar suas chances de avançar no processo.",
   },
-  {
-    question: "Posso usar mesmo sendo iniciante?",
-    answer:
-      "Sim. A Applin ajuda iniciantes, estagiários e profissionais com pouca experiência a organizar melhor projetos, cursos, habilidades e experiências simples de forma clara e profissional.",
-  },
+  // {
+  //   question: "Posso usar mesmo sendo iniciante?",
+  //   answer:
+  //     "Sim. A Applin ajuda iniciantes, estagiários e profissionais com pouca experiência a organizar melhor projetos, cursos, habilidades e experiências simples de forma clara e profissional.",
+  // },
   {
     question: "Posso editar antes de baixar?",
     answer:
@@ -363,31 +363,31 @@ export const faqQuestions: FAQItem[] = [
     answer:
       `Ao desbloquear o download por ${MICRO_SAAS_PRICE_LABEL}, você recebe em seu e-mail: o currículo em PDF profissional de alta resolução (compatível com ATS) e uma versão totalmente editável em Word (DOCX).`,
   },
-  {
-    question: "Meus dados ficam seguros?",
-    answer:
-      "Sim. Suas informações são usadas exclusivamente para gerar seus currículos. Por não exigir criação de conta ou senha, seus dados ficam vinculados de forma segura apenas ao e-mail informado por você durante o processo.",
-  },
-  {
-    question: "Por que não adaptar o currículo manualmente?",
-    answer:
-      "Você pode, mas leva tempo. A Applin identifica automaticamente as palavras-chave da vaga, reorganiza suas experiências e reescreve os textos em minutos — algo que manualmente levaria horas por candidatura.",
-  },
-  {
-    question: "Funciona para vagas em inglês?",
-    answer:
-      "Sim. A Applin gera currículos em português e em inglês. Se a descrição da vaga estiver em inglês, o currículo será gerado no mesmo idioma.",
-  },
-  {
-    question: "Como funciona o suporte?",
-    answer:
-      "Oferecemos suporte direto via WhatsApp para ajudar com qualquer dúvida, dificuldade de acesso ou problemas com os arquivos gerados.",
-  },
-  {
-    question: "Posso pedir reembolso?",
-    answer:
-      `Sim. Oferecemos garantia incondicional de 7 dias. Se por qualquer motivo técnico ou de qualidade você não ficar satisfeito com os arquivos recebidos no e-mail, basta acionar nosso suporte via WhatsApp e faremos o estorno integral dos ${MICRO_SAAS_PRICE_LABEL} pagos.`,
-  },
+  // {
+  //   question: "Meus dados ficam seguros?",
+  //   answer:
+  //     "Sim. Suas informações são usadas exclusivamente para gerar seus currículos. Por não exigir criação de conta ou senha, seus dados ficam vinculados de forma segura apenas ao e-mail informado por você durante o processo.",
+  // },
+  // {
+  //   question: "Por que não adaptar o currículo manualmente?",
+  //   answer:
+  //     "Você pode, mas leva tempo. A Applin identifica automaticamente as palavras-chave da vaga, reorganiza suas experiências e reescreve os textos em minutos — algo que manualmente levaria horas por candidatura.",
+  // },
+  // {
+  //   question: "Funciona para vagas em inglês?",
+  //   answer:
+  //     "Sim. A Applin gera currículos em português e em inglês. Se a descrição da vaga estiver em inglês, o currículo será gerado no mesmo idioma.",
+  // },
+  // {
+  //   question: "Como funciona o suporte?",
+  //   answer:
+  //     "Oferecemos suporte direto via WhatsApp para ajudar com qualquer dúvida, dificuldade de acesso ou problemas com os arquivos gerados.",
+  // },
+  // {
+  //   question: "Posso pedir reembolso?",
+  //   answer:
+  //     `Sim. Oferecemos garantia incondicional de 7 dias. Se por qualquer motivo técnico ou de qualidade você não ficar satisfeito com os arquivos recebidos no e-mail, basta acionar nosso suporte via WhatsApp e faremos o estorno integral dos ${MICRO_SAAS_PRICE_LABEL} pagos.`,
+  // },
 ];
 
 // FAQ por variante (complementares ao FAQ principal)
@@ -587,9 +587,9 @@ export const testimonials: TestimonialItem[] = [
 export const mainLandingHeroConfig = {
   title: "Seu currículo está sendo eliminado antes de qualquer entrevista",
   headline: "Seu currículo está sendo eliminado antes de qualquer entrevista",
-  subtitle: "Descubra o que falta para passar na triagem automática — e receba uma versão otimizada com as palavras-chave que o robô do RH procura.",
+  subtitle: "Descubra o que falta para passar na triagem automática e receba uma versão otimizada com as palavras-chave que o robô do RH procura.",
   ctaLabel: "Analisar meu currículo gratuitamente",
-  ctaHelper: `Análise e preview gratuitos em ~2 min. Download PDF + DOCX opcional por ${MICRO_SAAS_PRICE_LABEL} — pagamento único.`,
+  // ctaHelper: `Análise e preview gratuitos em ~2 min. Download PDF + DOCX opcional por ${MICRO_SAAS_PRICE_LABEL} — pagamento único.`,
   subCta: "Veja sua Nota de Compatibilidade em ~2 min. Sem cartão de crédito para testar.",
   secondaryLink: {
     label: "Ver exemplo",
