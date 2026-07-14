@@ -43,7 +43,7 @@ const itemVariants: Variants = {
 export default function AudienceSection() {
   const { buildCanvasUrl } = useUtmParams();
   return (
-    <section id="para-quem" className="py-16 md:py-24 bg-muted/20 border-t border-border/50">
+    <section id="para-quem" className="py-20 md:py-28 bg-background">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
           <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">

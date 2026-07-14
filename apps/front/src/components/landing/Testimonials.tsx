@@ -71,7 +71,7 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
 
 export default function TestimonialsSection() {
   return (
-    <section id="depoimentos" className="bg-slate-50/50 py-20 dark:bg-slate-900/10 md:py-32">
+    <section id="depoimentos" className="py-20 md:py-28 bg-background">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-16 max-w-2xl text-center">
           <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">

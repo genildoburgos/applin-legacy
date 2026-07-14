@@ -42,7 +42,7 @@ function AnimatedNumber({ value }: { value: number }) {
 export default function BeforeAfterComparison() {
   const { buildCanvasUrl } = useUtmParams();
   return (
-    <section id="antes-depois" className="py-16 md:py-24">
+    <section id="antes-depois" className="py-20 md:py-28 bg-background">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
           <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">

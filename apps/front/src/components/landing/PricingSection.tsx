@@ -20,9 +20,7 @@ export default function PricingSection() {
   }, []);
 
   return (
-    <section className="relative overflow-hidden py-24 md:py-32 bg-slate-50/50 dark:bg-slate-950/50">
-      <div className="absolute inset-0 bg-grid-slate-200/50 dark:bg-grid-slate-800/25 [mask-image:linear-gradient(0deg,white,rgba(255,255,255,0.6))] dark:[mask-image:linear-gradient(0deg,rgba(0,0,0,1),rgba(0,0,0,0.4))]" />
-      
+    <section className="relative overflow-hidden py-20 md:py-28 bg-background">
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-16 text-center max-w-3xl mx-auto">
           <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">

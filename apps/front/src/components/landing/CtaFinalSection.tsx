@@ -7,7 +7,7 @@ import { trackEvent } from "@/lib/analytics";
 export default function CtaFinalSection() {
   const { buildCanvasUrl } = useUtmParams();
   return (
-    <section className="py-16 md:py-24">
+    <section className="py-20 md:py-28 bg-background">
       <div className="container mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center">
         <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
           Teste grátis.{' '}

@@ -18,7 +18,7 @@ export default function FaqSection({ variant }: FaqSectionProps) {
   );
 
   return (
-    <section id="faq" className="pb-10 pt-16 md:pb-12 md:pt-24">
+    <section id="faq" className="py-20 md:py-28 bg-background">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <h2 className="mb-4 text-center text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
           Dúvidas{' '}
