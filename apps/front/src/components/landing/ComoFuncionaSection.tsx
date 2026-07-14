@@ -60,11 +60,9 @@ export default function ComoFuncionaSection({ steps = defaultSteps }: ComoFuncio
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Cabeçalho */}
         <div className="text-center max-w-3xl mx-auto mb-16">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.05em] text-brand">
-            PASSO A PASSO
-          </p>
-          <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            Adapte em poucos minutos
+          <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
+            Adapte em{' '}
+            <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">poucos minutos</span>
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
             Envie o currículo, cole a vaga e receba uma versão pronta para revisar.

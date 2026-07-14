@@ -25,11 +25,12 @@ export default function PricingSection() {
       
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-16 text-center max-w-3xl mx-auto">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-            Sem assinatura. Pague só se gostar.
+          <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
+            Sem assinatura.{' '}
+            <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">Pague só se gostar.</span>
           </h2>
-          <p className="mt-4 text-lg text-muted-foreground">
-            Teste grátis, veja o resultado e só pague quando quiser baixar. Um único pagamento por currículo, sem nenhum compromisso.
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
+            Teste grátis, veja o resultado e só pague quando quiser baixar.
           </p>
         </div>
 

@@ -91,11 +91,11 @@ export default function SkeletonPreview({
   return (
     <div className="hidden lg:flex flex-col w-full">
       {/* Card preview único */}
-      <div className="relative w-full rounded-2xl border-2 border-dashed border-brand/35 bg-brand/[0.03] dark:bg-brand/[0.01] shadow-sm overflow-hidden flex flex-col">
+      <div className="relative w-full rounded-2xl border border-border bg-card shadow-sm overflow-hidden flex flex-col">
         
         {/* Header/Topo: Nome do arquivo ou título */}
-        <div className="w-full border-b border-brand/20 px-4 py-3 bg-brand/5 dark:bg-brand/[0.02] flex items-center justify-center">
-          <span className="text-xs font-bold text-brand tracking-wide uppercase truncate max-w-[90%]">
+        <div className="w-full border-b border-border px-4 py-3 bg-muted/50 flex items-center justify-center">
+          <span className="text-xs font-bold text-muted-foreground tracking-wide uppercase truncate max-w-[90%]">
             {headerTitle}
           </span>
         </div>
@@ -108,19 +108,19 @@ export default function SkeletonPreview({
           {hasLiveData ? (
             /* Modo texto — dados reais extraídos */
             <div className="w-full flex flex-col gap-4">
-              <div className="flex flex-col items-center gap-1 w-full border-b border-brand/20 pb-3">
+              <div className="flex flex-col items-center gap-1 w-full border-b border-border pb-3">
                 <p className="text-sm font-bold text-foreground tracking-tight">
                   {resumeData.name}
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-2.5 text-[10px] text-muted-foreground">
                   {resumeData.email && (
                     <span className="flex items-center gap-1">
-                      <Mail size={9} className="text-brand" /> {resumeData.email}
+                      <Mail size={9} className="text-muted-foreground" /> {resumeData.email}
                     </span>
                   )}
                   {resumeData.phone && (
                     <span className="flex items-center gap-1">
-                      <Phone size={9} className="text-brand" /> {resumeData.phone}
+                      <Phone size={9} className="text-muted-foreground" /> {resumeData.phone}
                     </span>
                   )}
                 </div>
@@ -128,11 +128,11 @@ export default function SkeletonPreview({
 
               {resumeData.jobTitles.length > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-brand/80 flex items-center gap-1">
-                    <Briefcase size={10} className="text-brand" /> Experiência
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                    <Briefcase size={10} className="text-muted-foreground" /> Experiência
                   </p>
                   {resumeData.jobTitles.map((title, i) => (
-                    <p key={i} className="text-[11px] text-foreground/80 pl-3 border-l-2 border-brand/40">
+                    <p key={i} className="text-[11px] text-foreground/80 pl-3 border-l-2 border-border">
                       {title}
                     </p>
                   ))}
@@ -141,12 +141,12 @@ export default function SkeletonPreview({
 
               {resumeData.skills.length > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-brand/80 flex items-center gap-1">
-                    <Target size={10} className="text-brand" /> Competências
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+                    <Target size={10} className="text-muted-foreground" /> Competências
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {resumeData.skills.map((skill, i) => (
-                      <span key={i} className="text-[9px] px-2 py-0.5 rounded-full bg-brand/10 text-brand font-medium border border-brand/30">
+                      <span key={i} className="text-[9px] px-2 py-0.5 rounded-full bg-muted text-foreground font-medium border border-border">
                         {skill}
                       </span>
                     ))}
@@ -161,15 +161,15 @@ export default function SkeletonPreview({
                 <PdfPagePreview file={file!} onError={handleRenderError} />
               ) : (
                 <div className="flex flex-col items-center justify-center gap-3 text-center py-6">
-                  <FileText size={32} className="text-brand/50 animate-pulse" />
-                  <span className="text-xs font-semibold text-brand/80">Arquivo carregado</span>
+                  <FileText size={32} className="text-muted-foreground/50 animate-pulse" />
+                  <span className="text-xs font-semibold text-muted-foreground">Arquivo carregado</span>
                 </div>
               )}
             </div>
           ) : (
             /* Estado vazio */
             <div className="flex flex-col items-center gap-2 text-center py-6">
-              <p className="text-sm text-brand/75 dark:text-brand/85 font-semibold">
+              <p className="text-sm text-muted-foreground font-semibold">
                 Seu currículo otimizado aparecerá aqui.
               </p>
             </div>
@@ -178,11 +178,11 @@ export default function SkeletonPreview({
 
         {/* Footer/Rodapé: Palavras-chave */}
         {extractedKeywords.length > 0 && (
-          <div className="w-full border-t border-brand/20 px-4 py-3.5 bg-brand/5 dark:bg-brand/[0.02] flex flex-wrap justify-center gap-1.5">
+          <div className="w-full border-t border-border px-4 py-3.5 bg-muted/50 flex flex-wrap justify-center gap-1.5">
             {extractedKeywords.map((kw, i) => (
               <span
                 key={i}
-                className="text-[10px] px-2.5 py-1 rounded-full bg-brand/10 text-brand font-semibold border border-brand/35 shadow-sm transition-all hover:bg-brand/20 cursor-default"
+                className="text-[10px] px-2.5 py-1 rounded-full bg-muted text-foreground font-semibold border border-border shadow-sm transition-all hover:bg-muted/80 cursor-default"
               >
                 {kw}
               </span>

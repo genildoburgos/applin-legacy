@@ -17,8 +17,9 @@ export default function PrecosContent() {
     <>
       {/* Hero */}
       <div className="mb-12 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-          Valores simples e transparentes
+        <h1 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
+          Valores simples e{' '}
+          <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">transparentes</span>
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-base text-muted-foreground">
           Otimize seu currículo gratuitamente com inteligência artificial e decida se quer baixar o resultado completo por um valor único.

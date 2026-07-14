@@ -46,8 +46,9 @@ export default function AudienceSection() {
     <section id="para-quem" className="py-16 md:py-24 bg-muted/20 border-t border-border/50">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
-          <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            {audienceContent.headline}
+          <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
+            Pouca experiência?{' '}
+            <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">Sem problema.</span>
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
             {audienceContent.description}

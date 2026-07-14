@@ -20,9 +20,13 @@ export default function FaqSection({ variant }: FaqSectionProps) {
   return (
     <section id="faq" className="pb-10 pt-16 md:pb-12 md:pt-24">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <h2 className="mb-12 text-center text-3xl font-semibold text-foreground md:text-5xl">
-          Dúvidas frequentes
+        <h2 className="mb-4 text-center text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
+          Dúvidas{' '}
+          <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">frequentes</span>
         </h2>
+        <p className="mb-12 text-center text-base leading-relaxed text-muted-foreground md:text-lg">
+          Respostas rápidas sobre como funciona e o que está incluso.
+        </p>
         <div className="w-full">
             <Accordion.Root
             type="single"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useEffect, useState, useCallback } from "react";
 import {
   motion,
   useAnimationFrame,
@@ -33,17 +33,49 @@ function SocialProofMarquee({ companies }: { companies: string[] }) {
   const speed = 30;
   const loopWidthRef = useRef(0);
   const isPausedRef = useRef(false);
-  const duplicatedCompanies = [...companies, ...companies];
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [ready, setReady] = useState(false);
+  // Triple the list to guarantee there's never empty space visible
+  const repeatedCompanies = [...companies, ...companies, ...companies];
+
+  const measure = useCallback(() => {
+    if (!trackRef.current) return;
+    // Each copy takes scrollWidth / 3 since we tripled
+    const singleSetWidth = trackRef.current.scrollWidth / 3;
+    if (singleSetWidth > 0) {
+      loopWidthRef.current = singleSetWidth;
+      setReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    // Measure after fonts load for accurate width
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(measure);
+    } else {
+      // Fallback: measure after a short delay
+      const timer = setTimeout(measure, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [measure]);
+
+  // Also re-measure on window resize
+  useEffect(() => {
+    const handleResize = () => measure();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [measure]);
 
   useAnimationFrame((_, delta) => {
-    if (loopWidthRef.current === 0 || isPausedRef.current) return;
+    if (loopWidthRef.current === 0 || isPausedRef.current || !ready) return;
 
     const distance = (speed * delta) / 1000;
     const current = x.get();
     let next = current - distance;
 
+    // When we've scrolled past one full copy, jump back seamlessly
     if (Math.abs(next) >= loopWidthRef.current) {
-      next += loopWidthRef.current;
+      next = next + loopWidthRef.current;
     }
 
     x.set(next);
@@ -70,12 +102,12 @@ function SocialProofMarquee({ companies }: { companies: string[] }) {
       <motion.div
         className="flex w-max items-center gap-8 px-2 md:gap-12"
         style={{ x }}
-        ref={(node) => {
-          if (!node) return;
-          loopWidthRef.current = node.scrollWidth / 2;
+        ref={(node: HTMLDivElement | null) => {
+          trackRef.current = node;
+          if (node) measure();
         }}
       >
-        {duplicatedCompanies.map((company, index) => (
+        {repeatedCompanies.map((company, index) => (
           <span
             key={`${company}-${index}`}
             className={`text-muted-foreground select-none whitespace-nowrap ${companyStyles[company] ?? "text-base font-bold tracking-tight"}`}

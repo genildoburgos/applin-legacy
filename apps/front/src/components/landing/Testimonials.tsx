@@ -28,7 +28,7 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
         <p className="text-sm leading-relaxed text-foreground/90">
           &ldquo;{testimonial.text.split(/(\*\*.*?\*\*)/g).map((part, i) =>
             part.startsWith("**") && part.endsWith("**") ? (
-              <strong key={i} className="text-foreground">
+              <strong key={i} className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent font-bold">
                 {part.slice(2, -2)}
               </strong>
             ) : (
@@ -74,9 +74,13 @@ export default function TestimonialsSection() {
     <section id="depoimentos" className="bg-slate-50/50 py-20 dark:bg-slate-900/10 md:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-16 max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-            Quem adaptou, aplicou melhor.
+          <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
+            Quem adaptou,{' '}
+            <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">aplicou melhor.</span>
           </h2>
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
+            Histórias de quem usou a Applin para a próxima candidatura.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

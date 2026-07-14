@@ -90,8 +90,8 @@ export interface DorVariantContent {
 
 export const dorVariants: Record<string, DorVariantContent> = {
   default: {
-    headline: "Seu currículo pode estar sendo barrado.",
-    description: "Se você não usa as palavras-chave exatas da vaga, o sistema ATS (robô de triagem) descarta seu perfil antes mesmo de chegar ao recrutador.",
+    headline: "Por que você não é chamado?",
+    description: "O robô de triagem (ATS) descarta seu perfil antes de chegar ao recrutador.",
     closingPhrase: "Por isso, cada vaga exige um currículo único.",
     pains: [
       {
@@ -255,9 +255,9 @@ export const metricItems: MetricItem[] = [
 
 export const audienceContent = {
   headline:
-    "Funciona mesmo com pouca experiência.",
+    "Pouca experiência? Sem problema.",
   description:
-    "A IA ajuda você a organizar e valorizar o que você já construiu, sem precisar inventar informações irreais.",
+    "A IA valoriza o que você já construiu, sem inventar nada.",
   closingPhrase:
     "Você apenas apresenta melhor o que já fez.",
 };

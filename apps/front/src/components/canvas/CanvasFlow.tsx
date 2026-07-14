@@ -794,7 +794,7 @@ export default function CanvasFlow() {
                       setEmail(e.target.value);
                       setError(null);
                     }}
-                    className={`h-12 rounded-xl border-2 border-brand/50 bg-brand/5 px-4 text-sm transition-all placeholder:text-muted-foreground/60 hover:bg-brand/10 focus:border-brand focus:ring-2 focus:ring-brand/30 focus:bg-background ${!emailValido && email.length > 0 ? 'border-red-500/50' : ''}`}
+                    className={`h-12 rounded-xl border border-border bg-background px-4 text-sm transition-all placeholder:text-muted-foreground/60 hover:border-border/80 focus:border-brand focus:ring-2 focus:ring-brand/30 ${!emailValido && email.length > 0 ? 'border-red-500/50' : ''}`}
                   />
                   <div className="text-center">
                     <p className="text-[11px] text-muted-foreground/60">

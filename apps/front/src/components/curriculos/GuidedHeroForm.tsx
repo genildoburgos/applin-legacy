@@ -138,7 +138,7 @@ export default function GuidedHeroForm({
                     onChange={(e) => onRawTextChange(e.target.value)}
                     placeholder="Cole o texto do seu currículo atual..."
                     className={cn(
-                      "h-32 min-h-[8rem] max-h-80 w-full resize-none rounded-xl border-2 border-brand/50 bg-brand/5 p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 focus:border-brand focus:ring-1 focus:ring-brand/30 focus:bg-background",
+                      "h-32 min-h-[8rem] max-h-80 w-full resize-none rounded-xl border border-border bg-background p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 focus:border-brand focus:ring-1 focus:ring-brand/30",
                       isRawTextShort && "border-red-500/50"
                     )}
                   />
@@ -150,8 +150,8 @@ export default function GuidedHeroForm({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   className={cn(
-                    "flex min-h-[80px] py-3 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-brand/40 bg-brand/5 transition-all hover:border-brand/60",
-                    isDragging && "border-brand bg-brand/20",
+                    "flex min-h-[80px] py-3 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-background transition-all hover:border-brand/50",
+                    isDragging && "border-brand bg-brand/10",
                     fileName && "border-emerald-500/60 bg-emerald-500/10"
                   )}
                   onDragOver={(e) => {
@@ -213,7 +213,7 @@ export default function GuidedHeroForm({
             onChange={(e) => handleJobDescriptionChange(e.target.value)}
             placeholder="Cole aqui a descrição completa da vaga contendo responsabilidades, requisitos, tecnologias e competências desejadas."
             className={cn(
-              "h-28 min-h-[7rem] max-h-80 w-full resize-none rounded-xl border-2 border-brand/50 bg-brand/5 p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 focus:border-brand focus:ring-1 focus:ring-brand/30 focus:bg-background",
+              "h-28 min-h-[7rem] max-h-80 w-full resize-none rounded-xl border border-border bg-background p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 focus:border-brand focus:ring-1 focus:ring-brand/30",
               isJobShort && "border-red-500/50"
             )}
           />

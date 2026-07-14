@@ -18,10 +18,42 @@ export default function DorSection({ variant }: DorSectionProps) {
     <section className="py-16 md:py-24 bg-background">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-12 md:mb-16">
-          <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            {content.headline}
+          <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
+            {content.headline.includes("não é chamado") ? (
+              <>
+                Por que você{' '}
+                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">não é chamado?</span>
+              </>
+            ) : content.headline.includes("travando") ? (
+              <>
+                Seu currículo pode estar{' '}
+                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">travando entrevistas.</span>
+              </>
+            ) : content.headline.includes("não geram retorno") ? (
+              <>
+                Por que suas candidaturas{' '}
+                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">não geram retorno?</span>
+              </>
+            ) : content.headline.includes("não é aleatória") ? (
+              <>
+                A Gupy{' '}
+                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">não é aleatória.</span>
+              </>
+            ) : content.headline.includes("formatação") ? (
+              <>
+                O problema não é você.{' '}
+                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">É a formatação.</span>
+              </>
+            ) : content.headline.includes("bolha Junior") ? (
+              <>
+                A bolha Junior é real.{' '}
+                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">Mas não é invencível.</span>
+              </>
+            ) : (
+              content.headline
+            )}
           </h2>
-          <p className="mt-6 text-base leading-relaxed text-muted-foreground md:text-lg">
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
             {content.description}
           </p>
         </div>

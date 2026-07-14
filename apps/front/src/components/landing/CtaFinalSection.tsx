@@ -9,14 +9,12 @@ export default function CtaFinalSection() {
   return (
     <section className="py-16 md:py-24">
       <div className="container mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center">
-        <p className="mb-4 text-sm font-semibold text-muted-foreground">
-          Ajuste seu currículo ao foco da vaga.
-        </p>
-        <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-          {ctaFinalContent.headline}
+        <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
+          Teste grátis.{' '}
+          <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">Pague só se gostar.</span>
         </h2>
-        <p className="mt-6 text-base leading-relaxed text-muted-foreground md:text-lg">
-          {ctaFinalContent.description}
+        <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
+          Sem cadastro, sem assinatura. Veja o resultado antes de pagar.
         </p>
 
         <div className="mt-10 flex justify-center">
