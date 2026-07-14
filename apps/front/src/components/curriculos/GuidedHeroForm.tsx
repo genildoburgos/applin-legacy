@@ -13,6 +13,7 @@ import {
 } from '@/lib/jobDescription';
 import { demoPreviewData } from '@/components/landing/demoPreviewData';
 import { useTranslation } from 'react-i18next';
+import { ExampleJobsModal } from '@/components/canvas/ExampleJobsModal';
 
 interface GuidedHeroFormProps {
   jobDescription: string;
@@ -44,6 +45,7 @@ export default function GuidedHeroForm({
   emailNode,
 }: GuidedHeroFormProps) {
   const [isDragging, setIsDragging] = useState(false);
+  const [isExampleJobsOpen, setIsExampleJobsOpen] = useState(false);
   const hasTrackedExceededLimitRef = useRef(false);
   const { t } = useTranslation();
 
@@ -196,7 +198,7 @@ export default function GuidedHeroForm({
               </label>
               <button
                 type="button"
-                onClick={() => handleJobDescriptionChange(demoPreviewData.jobDescription)}
+                onClick={() => setIsExampleJobsOpen(true)}
                 className="text-[11px] font-medium text-brand hover:underline cursor-pointer"
               >
                 {t('form.useExample')}
@@ -232,6 +234,12 @@ export default function GuidedHeroForm({
           </div>
         )}
       </div>
+
+      <ExampleJobsModal
+        open={isExampleJobsOpen}
+        onOpenChange={setIsExampleJobsOpen}
+        onSelect={handleJobDescriptionChange}
+      />
     </div>
   );
 }

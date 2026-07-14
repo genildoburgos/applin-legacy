@@ -186,7 +186,13 @@
     "targetJob": "What job are you targeting?",
     "useExample": "(Use example job)",
     "jobPlaceholder": "Paste here the full job description including responsibilities, requirements, technologies and desired skills.",
-    "minChars": "Minimum {{min}} characters for a good optimization."
+    "minChars": "Minimum {{min}} characters for a good optimization.",
+    "exampleModalTitle": "Choose example job",
+    "exampleModalDescription": "Select one of the jobs below according to your area to test your resume optimization.",
+    "exampleModalSearch": "Search jobs...",
+    "exampleModalUseJob": "Use this job",
+    "exampleModalBack": "Back",
+    "exampleModalNoJobs": "No jobs found for this search."
   },
   "order": {
     "paymentApproved": "Payment Approved!",

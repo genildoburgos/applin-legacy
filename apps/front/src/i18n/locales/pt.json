@@ -186,7 +186,13 @@
     "targetJob": "Qual vaga você quer conquistar?",
     "useExample": "(Usar vaga de exemplo)",
     "jobPlaceholder": "Cole aqui a descrição completa da vaga contendo responsabilidades, requisitos, tecnologias e competências desejadas.",
-    "minChars": "Mínimo de {{min}} caracteres para uma boa otimização."
+    "minChars": "Mínimo de {{min}} caracteres para uma boa otimização.",
+    "exampleModalTitle": "Escolher vaga de exemplo",
+    "exampleModalDescription": "Selecione uma das vagas abaixo de acordo com a sua área para testar a otimização do seu currículo.",
+    "exampleModalSearch": "Buscar vagas...",
+    "exampleModalUseJob": "Usar esta vaga",
+    "exampleModalBack": "Voltar",
+    "exampleModalNoJobs": "Nenhuma vaga encontrada para esta busca."
   },
   "order": {
     "paymentApproved": "Pagamento Aprovado!",

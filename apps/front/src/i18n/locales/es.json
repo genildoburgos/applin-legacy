@@ -186,7 +186,13 @@
     "targetJob": "¿A qué vacante quieres aplicar?",
     "useExample": "(Usar vacante de ejemplo)",
     "jobPlaceholder": "Pega aquí la descripción completa de la vacante incluyendo responsabilidades, requisitos, tecnologías y competencias deseadas.",
-    "minChars": "Mínimo de {{min}} caracteres para una buena optimización."
+    "minChars": "Mínimo de {{min}} caracteres para una buena optimización.",
+    "exampleModalTitle": "Elegir vacante de ejemplo",
+    "exampleModalDescription": "Seleccione una de las vacantes a continuación de acuerdo con su área para probar la optimización de su currículum.",
+    "exampleModalSearch": "Buscar vacantes...",
+    "exampleModalUseJob": "Usar esta vacante",
+    "exampleModalBack": "Volver",
+    "exampleModalNoJobs": "No se encontraron vacantes para esta búsqueda."
   },
   "order": {
     "paymentApproved": "¡Pago Aprobado!",
