@@ -738,7 +738,7 @@ export default function CanvasFlow() {
   );
 
   return (
-    <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[57%_1fr] xl:grid-cols-[61%_1fr] lg:gap-10 xl:gap-14" ref={resultsTopRef}>
+    <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[54%_1fr] xl:grid-cols-[56%_1fr] lg:gap-8 xl:gap-10" ref={resultsTopRef}>
       {/* Left Column: Form or ATS Score */}
       <div className="flex flex-col gap-6 order-1 lg:order-none">
         {sessionExpired ? (
@@ -935,6 +935,59 @@ export default function CanvasFlow() {
                         </span>
                       )}
                   </Button>
+                  {/* Cupom inline */}
+                  {!showCouponInput ? (
+                    <div className="flex justify-end pt-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowCouponInput(true)}
+                        className="text-[10px] text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                      >
+                        Possui um cupom?
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="pt-2 animate-in fade-in zoom-in-95 duration-200">
+                      <div className="relative group">
+                        <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+                          <Ticket size={13} className="text-muted-foreground/40 group-focus-within:text-brand transition-colors" />
+                        </div>
+                        <Input
+                          id="coupon-code-input"
+                          type="text"
+                          placeholder="CÓDIGO DO CUPOM"
+                          value={couponCode}
+                          className="h-9 pl-8 pr-8 text-[10px] font-medium text-center uppercase tracking-wider bg-surface/50 border-border/40 hover:border-border/80 focus-visible:ring-1 focus-visible:ring-brand/30 focus-visible:border-brand/50 transition-all rounded-lg placeholder:text-muted-foreground/30 shadow-sm"
+                          onChange={(e) => {
+                            setCouponCode(e.target.value.toUpperCase());
+                            setCouponError(null);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') void handleStartCheckout();
+                          }}
+                          autoFocus
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowCouponInput(false);
+                            setCouponCode('');
+                            setCouponError(null);
+                          }}
+                          className="absolute inset-y-0 right-1 flex items-center justify-center w-7 text-muted-foreground/40 hover:text-foreground transition-colors"
+                          aria-label="Cancelar cupom"
+                        >
+                          <X size={12} />
+                        </button>
+                      </div>
+                      {couponError && (
+                        <p className="mt-1 text-[10px] text-destructive flex items-center justify-center gap-1">
+                          <AlertCircle size={10} className="shrink-0" />
+                          {couponError}
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </motion.div>
 
                 {/* Bloco 2: O que foi melhorado */}
@@ -1195,7 +1248,7 @@ export default function CanvasFlow() {
           <GeneratingSteps />
         ) : (
           <div className="flex flex-col gap-3">
-            <div className="lg:max-h-[500px] overflow-y-auto rounded-xl scrollbar-thin scrollbar-thumb-border/50 scrollbar-track-transparent">
+            <div className="lg:max-h-[620px] overflow-y-auto rounded-xl scrollbar-thin scrollbar-thumb-border/50 scrollbar-track-transparent">
               <ResumePreviewCanvas
                 resumeId={resumeId}
                 resumeData={previewData}
