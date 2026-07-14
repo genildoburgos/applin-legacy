@@ -31,7 +31,7 @@ const TEMPLATE_LABELS: Record<string, string> = {
 };
 
 const IFRAME_BASE_WIDTH = 794; // ~A4 em 96dpi
-const DEFAULT_ZOOM = 65;
+const DEFAULT_ZOOM = 55;
 const FULLSCREEN_DEFAULT_ZOOM = 90;
 const MIN_ZOOM = 50;
 const MAX_ZOOM = 125;
@@ -198,9 +198,12 @@ export default function ResumePreviewCanvas({
 
       const updateHeight = () => {
         if (doc.body) {
-          const totalHeight = doc.body.scrollHeight;
-          if (totalHeight > 0) {
-            setIframeHeight(totalHeight);
+          const scrollHeight = doc.body.scrollHeight;
+          if (scrollHeight > 0) {
+            const A4_PAGE_HEIGHT = 1123;
+            // Calcula a quantidade de páginas A4 necessárias com uma tolerância de 10px
+            const pages = Math.max(Math.ceil((scrollHeight - 10) / A4_PAGE_HEIGHT), 1);
+            setIframeHeight(pages * A4_PAGE_HEIGHT);
           }
         }
       };
@@ -251,7 +254,10 @@ export default function ResumePreviewCanvas({
       }
       const update = () => {
         if (doc.body && doc.body.scrollHeight > 0) {
-          setFullscreenIframeHeight(doc.body.scrollHeight);
+          const A4_PAGE_HEIGHT = 1123;
+          // Calcula a quantidade de páginas A4 necessárias com uma tolerância de 10px
+          const pages = Math.max(Math.ceil((doc.body.scrollHeight - 10) / A4_PAGE_HEIGHT), 1);
+          setFullscreenIframeHeight(pages * A4_PAGE_HEIGHT);
         }
       };
       update();
@@ -385,7 +391,7 @@ export default function ResumePreviewCanvas({
         {/* ── Área do preview ── */}
         <div
           ref={previewScrollRef}
-          className="relative w-full overflow-x-auto bg-white"
+          className="relative w-full overflow-x-auto bg-slate-50 py-6"
         >
           {/* Overlay de loading */}
           {isPreviewLoading && (
@@ -414,7 +420,7 @@ export default function ResumePreviewCanvas({
           ) : previewHtml ? (
             /* Wrapper que aplica o zoom via transform scale */
             <div
-              className="mx-auto py-0"
+              className="mx-auto bg-white shadow-lg border border-slate-200/50 rounded-sm"
               style={{
                 width: `${scaledWidth}px`,
                 height: `${scaledHeight}px`,
@@ -600,14 +606,14 @@ export default function ResumePreviewCanvas({
           <DialogDescription className="sr-only">
             Preview em tela cheia do currículo gerado. Use os controles de zoom para ajustar a visualização.
           </DialogDescription>
-          <div className="flex-1 overflow-auto bg-white">
+          <div className="flex-1 overflow-auto bg-slate-50 py-6">
             {previewHtml && (() => {
               const fsScale = fullscreenZoom / 100;
               const fsScaledWidth = IFRAME_BASE_WIDTH * fsScale;
               const fsScaledHeight = fullscreenIframeHeight * fsScale;
               return (
                 <div
-                  className="mx-auto py-0"
+                  className="mx-auto bg-white shadow-xl border border-slate-200/50 rounded-sm"
                   style={{
                     width: `${fsScaledWidth}px`,
                     height: `${fsScaledHeight}px`,

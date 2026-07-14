@@ -2,13 +2,15 @@
 
 import { Target, Mail, Phone, Briefcase, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useMemo } from 'react';
+import { useMemo, useState, useCallback } from 'react';
+import PdfPagePreview from './PdfPagePreview';
 
 interface SkeletonPreviewProps {
   jobDescription?: string;
   hasResume?: boolean;
   rawText?: string;
   fileName?: string | null;
+  file?: File | null;
 }
 
 /** Extrai dados básicos do currículo via regex */
@@ -53,7 +55,22 @@ export default function SkeletonPreview({
   hasResume = false,
   rawText = '',
   fileName = null,
+  file = null,
 }: SkeletonPreviewProps) {
+  const [prevFile, setPrevFile] = useState<File | null>(null);
+  const [renderError, setRenderError] = useState(false);
+
+  if (file !== prevFile) {
+    setPrevFile(file);
+    setRenderError(false);
+  }
+
+  const handleRenderError = useCallback(() => {
+    setRenderError(true);
+  }, []);
+
+  const isPdf = !!(hasResume && !renderError && file && (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')));
+
   const extractedKeywords = useMemo(() => {
     if (!jobDescription || jobDescription.length < 20) return [];
     const stopWords = new Set(['através', 'também', 'durante', 'quando', 'porque', 'dentro', 'sempre', 'outras', 'outros', 'empresa', 'equipe', 'necessário', 'realizar']);
@@ -65,19 +82,33 @@ export default function SkeletonPreview({
   const resumeData = useMemo(() => extractResumeData(rawText), [rawText]);
   const hasLiveData = !!resumeData && (!!resumeData.name || !!resumeData.email);
 
+  const headerTitle = useMemo(() => {
+    if (file || fileName) return fileName || 'Currículo Recebido';
+    if (hasLiveData) return 'Dados do Currículo';
+    return 'Pré-visualização';
+  }, [file, fileName, hasLiveData]);
+
   return (
-    <div className="hidden lg:flex flex-col w-full gap-5">
+    <div className="hidden lg:flex flex-col w-full">
+      {/* Card preview único */}
+      <div className="relative w-full rounded-2xl border-2 border-dashed border-brand/35 bg-brand/[0.03] dark:bg-brand/[0.01] shadow-sm overflow-hidden flex flex-col">
+        
+        {/* Header/Topo: Nome do arquivo ou título */}
+        <div className="w-full border-b border-brand/20 px-4 py-3 bg-brand/5 dark:bg-brand/[0.02] flex items-center justify-center">
+          <span className="text-xs font-bold text-brand tracking-wide uppercase truncate max-w-[90%]">
+            {headerTitle}
+          </span>
+        </div>
 
-      {/* Card preview */}
-      <div className="relative w-full rounded-2xl border border-border bg-white dark:bg-zinc-900 shadow-sm overflow-hidden">
-
-        {/* Conteúdo */}
-        <div className="px-8 py-10 flex flex-col items-center justify-center min-h-[280px]">
-
+        {/* Body/Meio: Conteúdo do preview */}
+        <div className={cn(
+          "w-full flex-1 flex flex-col items-center justify-center",
+          isPdf ? "p-0" : "px-8 py-10 min-h-[220px]"
+        )}>
           {hasLiveData ? (
             /* Modo texto — dados reais extraídos */
             <div className="w-full flex flex-col gap-4">
-              <div className="flex flex-col items-center gap-1 w-full border-b border-muted-foreground/10 pb-3">
+              <div className="flex flex-col items-center gap-1 w-full border-b border-brand/20 pb-3">
                 <p className="text-sm font-bold text-foreground tracking-tight">
                   {resumeData.name}
                 </p>
@@ -97,11 +128,11 @@ export default function SkeletonPreview({
 
               {resumeData.jobTitles.length > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 flex items-center gap-1">
-                    <Briefcase size={10} /> Experiência
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-brand/80 flex items-center gap-1">
+                    <Briefcase size={10} className="text-brand" /> Experiência
                   </p>
                   {resumeData.jobTitles.map((title, i) => (
-                    <p key={i} className="text-[11px] text-foreground/80 pl-3 border-l-2 border-brand/30">
+                    <p key={i} className="text-[11px] text-foreground/80 pl-3 border-l-2 border-brand/40">
                       {title}
                     </p>
                   ))}
@@ -110,12 +141,12 @@ export default function SkeletonPreview({
 
               {resumeData.skills.length > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 flex items-center gap-1">
-                    <Target size={10} /> Competências
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-brand/80 flex items-center gap-1">
+                    <Target size={10} className="text-brand" /> Competências
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {resumeData.skills.map((skill, i) => (
-                      <span key={i} className="text-[9px] px-2 py-0.5 rounded-full bg-brand/10 text-foreground/70 font-medium border border-brand/20">
+                      <span key={i} className="text-[9px] px-2 py-0.5 rounded-full bg-brand/10 text-brand font-medium border border-brand/30">
                         {skill}
                       </span>
                     ))}
@@ -124,47 +155,42 @@ export default function SkeletonPreview({
               )}
             </div>
           ) : hasResume ? (
-            /* Modo arquivo — PDF recebido */
-            <div className="flex flex-col items-center gap-3 text-center">
-              <FileText size={28} className="text-muted-foreground/30" />
-              <div className="space-y-1">
-                <p className="text-sm font-medium text-foreground">
-                  {fileName || 'Currículo recebido'}
-                </p>
-                <p className="text-xs text-muted-foreground/60">
-                  Será lido e otimizado pela IA ao gerar.
-                </p>
-              </div>
+            /* Modo arquivo — PDF recebido ou outro */
+            <div className="w-full">
+              {isPdf ? (
+                <PdfPagePreview file={file!} onError={handleRenderError} />
+              ) : (
+                <div className="flex flex-col items-center justify-center gap-3 text-center py-6">
+                  <FileText size={32} className="text-brand/50 animate-pulse" />
+                  <span className="text-xs font-semibold text-brand/80">Arquivo carregado</span>
+                </div>
+              )}
             </div>
           ) : (
             /* Estado vazio */
-            <div className="flex flex-col items-center gap-2 text-center">
-              <p className="text-sm text-muted-foreground/50">
+            <div className="flex flex-col items-center gap-2 text-center py-6">
+              <p className="text-sm text-brand/75 dark:text-brand/85 font-semibold">
                 Seu currículo otimizado aparecerá aqui.
               </p>
             </div>
           )}
         </div>
-      </div>
 
-      {/* Palavras-chave */}
-      {extractedKeywords.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 text-center">
-            Algumas palavras-chave da vaga
-          </p>
-          <div className="flex flex-wrap justify-center gap-1.5">
+        {/* Footer/Rodapé: Palavras-chave */}
+        {extractedKeywords.length > 0 && (
+          <div className="w-full border-t border-brand/20 px-4 py-3.5 bg-brand/5 dark:bg-brand/[0.02] flex flex-wrap justify-center gap-1.5">
             {extractedKeywords.map((kw, i) => (
               <span
                 key={i}
-                className="text-[10px] px-2.5 py-1 rounded-full bg-brand/10 text-foreground/70 font-medium border border-brand/25"
+                className="text-[10px] px-2.5 py-1 rounded-full bg-brand/10 text-brand font-semibold border border-brand/35 shadow-sm transition-all hover:bg-brand/20 cursor-default"
               >
                 {kw}
               </span>
             ))}
           </div>
-        </div>
-      )}
+        )}
+
+      </div>
     </div>
   );
 }

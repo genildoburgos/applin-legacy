@@ -8,7 +8,7 @@ import GeneratingSteps from '@/components/canvas/GeneratingSteps';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, Target, TrendingUp, Lock, FileText, Ticket, ArrowDown, CreditCard } from 'lucide-react';
+import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, Target, TrendingUp, Lock, FileText, Ticket, ArrowDown, CreditCard, ShieldCheck } from 'lucide-react';
 import { api } from '@/lib/api';
 import { billingService } from '@/services/billing.service';
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
@@ -107,6 +107,11 @@ export default function CanvasFlow() {
   const [showCouponInput, setShowCouponInput] = useState(false);
   const [couponCode, setCouponCode] = useState('');
   const [couponError, setCouponError] = useState<string | null>(null);
+
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Tempo investido (em minutos) desde que o currículo foi gerado/restaurado
   const [minutesInvested, setMinutesInvested] = useState(0);
@@ -592,21 +597,11 @@ export default function CanvasFlow() {
   };
 
   const renderCTAs = () => (
-    <div className="space-y-0 pt-1">
-
-      {/* ── 1. BENEFÍCIOS & GARANTIA ── */}
-      <div className="flex items-center justify-center gap-3 py-2 text-[11px] text-muted-foreground/60">
-        <span>Entrega imediata por e-mail</span>
-        <span className="opacity-30">·</span>
-        <span>Garantia de 7 dias</span>
-      </div>
-
-      {/* Divisor sutil */}
-      <div className="border-t border-border/20 my-2" />
+    <div className="space-y-4 pt-1">
 
       {/* ── ZONA DE DECISÃO ── */}
-      <div className="space-y-3">
-        {/* 2. TEXTOS DE AÇÃO & PROMOÇÃO */}
+      <div className="space-y-4">
+        {/* 1. TEXTOS DE AÇÃO & PROMOÇÃO */}
         <div className="text-center space-y-1">
           <p className="text-sm font-bold text-foreground flex items-center justify-center gap-1.5">
             <Lock size={12} className="text-brand" /> 
@@ -617,7 +612,7 @@ export default function CanvasFlow() {
           </p>
         </div>
 
-        {/* 3. CTA (BOTÃO DE CHECKOUT) */}
+        {/* 2. CTA (BOTÃO DE CHECKOUT) */}
         <Button
           variant={couponCode.trim() ? 'outline' : 'brand'}
           size="lg"
@@ -648,46 +643,31 @@ export default function CanvasFlow() {
                 ))}
         </Button>
 
-        {/* Investment Copy */}
+        {/* 3. ELEMENTOS DE CONFIANÇA CONSOLIDADOS */}
         {!couponCode.trim() && (
-          <p className="mt-2.5 text-center text-xs text-amber-500/90 max-w-sm mx-auto leading-relaxed">
-            {MICRO_SAAS_PRICE_LABEL} não é um custo, é um investimento que se paga no primeiro dia de trabalho. Acelerar sua contratação em um dia já economiza semanas de busca.
-          </p>
-        )}
-
-        {/* 4. SELO DE PAGAMENTO SEGURO (Mercado Pago em destaque) */}
-        {!couponCode.trim() && (
-          <div className="flex flex-col items-center justify-center gap-1 mt-2.5 animate-in fade-in duration-300">
-            <div className="flex items-center gap-2 text-[11.5px] text-muted-foreground/80 font-medium">
-              <span>Pagamento seguro via</span>
-              <span className="text-foreground font-bold flex items-center gap-1">
-                Mercado Pago
-                <img 
-                  src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg" 
-                  alt="Mercado Pago" 
-                  className="h-6 object-contain dark:brightness-125 select-none" 
-                />
-              </span>
+          <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60">
+            <div className="flex items-center gap-1.5 text-[11px]">
+              <ShieldCheck size={13} className="text-emerald-500 shrink-0" />
+              <span>Pagamento seguro via <strong>Mercado Pago</strong></span>
+              <img 
+                src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg" 
+                alt="Mercado Pago" 
+                className="h-4 object-contain select-none opacity-90 dark:brightness-125" 
+              />
             </div>
-            <div className="flex items-center gap-2 text-[10px] text-muted-foreground/60">
-              <span className="inline-flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
-                Pix
-              </span>
+            <div className="flex items-center gap-2 text-[10px] text-muted-foreground/50">
+              <span>Pix ou Cartão</span>
               <span>·</span>
-              <span className="inline-flex items-center gap-1">
-                <CreditCard size={10} className="text-amber-500" />
-                Cartão de Crédito
-              </span>
+              <span>Acesso vitalício</span>
               <span>·</span>
-              <span className="italic">pagamento único</span>
+              <span>Garantia de 7 dias</span>
             </div>
           </div>
         )}
 
-        {/* 5. CUPOM */}
+        {/* 4. CUPOM */}
         {!showCouponInput ? (
-          <div className="flex justify-center pt-1.5">
+          <div className="flex justify-center pt-0.5">
             <button
               type="button"
               onClick={() => setShowCouponInput(true)}
@@ -758,7 +738,7 @@ export default function CanvasFlow() {
   );
 
   return (
-    <div className="flex flex-col lg:grid lg:grid-cols-[50%_1fr] xl:grid-cols-[55%_1fr] lg:gap-6 xl:gap-8" ref={resultsTopRef}>
+    <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[57%_1fr] xl:grid-cols-[61%_1fr] lg:gap-10 xl:gap-14" ref={resultsTopRef}>
       {/* Left Column: Form or ATS Score */}
       <div className="flex flex-col gap-6 order-1 lg:order-none">
         {sessionExpired ? (
@@ -1150,6 +1130,7 @@ export default function CanvasFlow() {
               hasResume={sourceMode === 'rawText' ? rawText.trim().length > 0 : !!fileName}
               rawText={rawText}
               fileName={fileName}
+              file={file}
             />
             
             <TemplatePickerModal
@@ -1237,7 +1218,7 @@ export default function CanvasFlow() {
 
               <Button
                 onClick={handleGenerate}
-                disabled={!canSubmit || isGenerating}
+                disabled={!mounted || !canSubmit || isGenerating}
                 className="h-14 w-full rounded-xl text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-50 disabled:shadow-none text-zinc-900 dark:text-zinc-950"
                 variant="brand"
               >
