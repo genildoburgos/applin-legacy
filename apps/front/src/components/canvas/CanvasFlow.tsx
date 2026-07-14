@@ -1168,7 +1168,7 @@ export default function CanvasFlow() {
 
             <div>
               {/* Settings: Language + Template */}
-              <div className="pb-2">
+              <div className="pb-3">
                 <button
                   type="button"
                   onClick={() => setShowSettings(!showSettings)}
@@ -1227,7 +1227,7 @@ export default function CanvasFlow() {
                 </AnimatePresence>
               </div>
 
-              <div className="mb-2 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 text-[11px] font-medium text-muted-foreground/70">
+              <div className="mb-3 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 text-[11px] font-medium text-muted-foreground/70">
                 <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> Sem cadastro</span>
                 <span className="hidden sm:inline opacity-30">|</span>
                 <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> Resultado em poucos segundos</span>
