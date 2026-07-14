@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
+import { FlagIcon } from './FlagIcon';
 
 type Locale = 'pt' | 'en' | 'es';
 
@@ -51,8 +52,8 @@ export function LanguageSwitcher() {
         aria-label="Selecionar idioma"
         aria-expanded={open}
       >
-        <span className="text-xs text-muted-foreground">{currentLang.country}</span>
-        <span className="font-semibold">{currentLang.code}</span>
+        <FlagIcon country={currentLang.country as 'BR' | 'US' | 'ES'} className="h-3.5 w-5 rounded-xs border border-border/10 shadow-xs shrink-0" />
+        <span className="font-semibold text-xs tracking-tight">{currentLang.code}</span>
         <ChevronDown className={cn('h-3.5 w-3.5 text-muted-foreground transition-transform', open && 'rotate-180')} />
       </button>
 
@@ -70,8 +71,8 @@ export function LanguageSwitcher() {
                   : 'text-muted-foreground hover:bg-muted/30 hover:text-foreground'
               )}
             >
-              <span className="text-xs">{lang.country}</span>
-              <span className="font-semibold">{lang.code}</span>
+              <FlagIcon country={lang.country as 'BR' | 'US' | 'ES'} className="h-3.5 w-5 rounded-xs border border-border/10 shadow-xs shrink-0" />
+              <span className="font-semibold text-xs tracking-tight">{lang.code}</span>
             </button>
           ))}
         </div>

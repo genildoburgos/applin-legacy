@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
+import { FlagIcon } from '@/components/ui/FlagIcon';
 
 type Language = 'pt' | 'en' | 'es';
 
@@ -19,9 +20,9 @@ interface LanguageOption {
 }
 
 const LANGUAGES: LanguageOption[] = [
-  { id: 'pt', label: 'Português', flag: '🇧🇷', description: 'Currículo gerado em português brasileiro' },
-  { id: 'en', label: 'English', flag: '🇺🇸', description: 'Resume generated in American English' },
-  { id: 'es', label: 'Español', flag: '🇪🇸', description: 'Currículum generado en español' },
+  { id: 'pt', label: 'Português', flag: 'BR', description: 'Currículo gerado em português brasileiro' },
+  { id: 'en', label: 'English', flag: 'US', description: 'Resume generated in American English' },
+  { id: 'es', label: 'Español', flag: 'ES', description: 'Currículum generado en español' },
 ];
 
 interface LanguagePickerModalProps {
@@ -66,7 +67,7 @@ export function LanguagePickerModal({
                   : 'border-border bg-white/[0.02] hover:border-muted-foreground/40 hover:bg-white/[0.05]'
               )}
             >
-              <span className="text-2xl">{lang.flag}</span>
+              <FlagIcon country={lang.flag as 'BR' | 'US' | 'ES'} className="h-5 w-7 rounded-sm shadow-sm border border-border/20 shrink-0" />
               <div className="flex-1">
                 <p className={cn(
                   'text-sm font-semibold',
@@ -92,5 +93,5 @@ export function getLanguageLabel(lang: Language): string {
 }
 
 export function getLanguageFlag(lang: Language): string {
-  return LANGUAGES.find((l) => l.id === lang)?.flag ?? '🇧🇷';
+  return LANGUAGES.find((l) => l.id === lang)?.flag ?? 'BR';
 }
