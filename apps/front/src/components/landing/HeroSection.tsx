@@ -7,6 +7,7 @@ import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
 import { useUtmParams } from "@/hooks/useUtmParams";
+import { GeminiIcon } from "@/components/ui/gemini-icon";
 
 function AnimatedScore({ value }: { value: number }) {
   const count = useMotionValue(0);
@@ -72,6 +73,17 @@ export default function HeroSection({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
+              {/* Option A: Discrete floating badge above H1 */}
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-border/80 bg-muted/30 px-3 py-1 text-xs font-medium text-muted-foreground transition-all hover:border-brand/30">
+                <GeminiIcon className="size-3.5" />
+                <span>
+                  Impulsionado por{" "}
+                  <span className="bg-linear-to-r from-[#4285F4] via-[#9B72CB] to-[#D96AAE] bg-clip-text font-bold text-transparent">
+                    Google Gemini™
+                  </span>
+                </span>
+              </div>
+
               <h1 className="mb-4 text-4xl font-extrabold tracking-tighter text-foreground sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]">
                 {title}
               </h1>
@@ -125,27 +137,45 @@ export default function HeroSection({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
-                className="mt-6 flex flex-col sm:flex-row items-center lg:items-start gap-3 lg:justify-start sm:justify-center"
+                className="mt-6 flex flex-col sm:flex-row items-center lg:items-start gap-4 lg:justify-start sm:justify-center"
               >
-                <div className="flex -space-x-2">
-                  <Image src="/images/candidate_avatar_female.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
-                  <Image src="/images/support_assistant.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
-                  <Image src="/images/successful_candidate.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
-                  <Image src="/images/hr_specialist_smiling.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full ring-2 ring-background bg-muted text-[10px] font-medium text-muted-foreground">
-                    +4k
+                <div className="flex items-center gap-3">
+                  <div className="flex -space-x-2">
+                    <Image src="/images/candidate_avatar_female.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
+                    <Image src="/images/support_assistant.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
+                    <Image src="/images/successful_candidate.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
+                    <Image src="/images/hr_specialist_smiling.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full ring-2 ring-background bg-muted text-[10px] font-medium text-muted-foreground">
+                      +4k
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-center sm:items-start">
+                    <div className="flex items-center gap-0.5">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <svg key={star} className="h-3.5 w-3.5 text-amber-500 fill-amber-500" viewBox="0 0 20 20">
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                        </svg>
+                      ))}
+                    </div>
+                    <span className="text-xs font-medium text-muted-foreground mt-0.5 whitespace-nowrap">
+                      <strong className="text-foreground">4.516+</strong> currículos analisados
+                    </span>
                   </div>
                 </div>
-                <div className="flex flex-col items-center sm:items-start">
-                  <div className="flex items-center gap-0.5">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <svg key={star} className="h-3.5 w-3.5 text-amber-500 fill-amber-500" viewBox="0 0 20 20">
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                      </svg>
-                    ))}
-                  </div>
-                  <span className="text-xs font-medium text-muted-foreground mt-0.5">
-                    <strong className="text-foreground">4.516+</strong> currículos analisados
+
+                {/* Option B: Desktop Technology Divider & Label */}
+                <div className="hidden sm:flex items-center gap-2 border-l border-border/85 pl-4 h-8 text-xs text-muted-foreground/80">
+                  <GeminiIcon className="size-3.5 shrink-0" />
+                  <span>
+                    Powered by <strong className="text-foreground/90 font-semibold">Gemini™ AI</strong>
+                  </span>
+                </div>
+
+                {/* Option B: Mobile Technology Label */}
+                <div className="flex sm:hidden items-center gap-1.5 mt-1 text-xs text-muted-foreground/75">
+                  <GeminiIcon className="size-3.5 shrink-0" />
+                  <span>
+                    Powered by <strong className="text-foreground/90 font-semibold">Gemini™ AI</strong>
                   </span>
                 </div>
               </motion.div>

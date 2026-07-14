@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useUtmParams } from '@/hooks/useUtmParams';
 import { ArrowRight, CheckCircle2, ChevronRight } from "lucide-react";
+import { GeminiIcon } from "@/components/ui/gemini-icon";
 
 const defaultSteps = [
   {
@@ -91,11 +92,12 @@ export default function ComoFuncionaSection({ steps = defaultSteps }: ComoFuncio
                   <span className="text-3xl font-black tracking-tight text-brand/20 group-hover:text-brand/40 transition-colors">
                     {step.number}
                   </span>
-                  {/* {isLast ? (
-                    <div className="flex size-7 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-                      <CheckCircle2 className="size-4" />
+                  {(step.number === "02" || step.number === "03") && (
+                    <div className="flex items-center gap-1 rounded-full bg-blue-500/5 dark:bg-purple-500/5 border border-border/80 px-2.5 py-0.5 text-[10px] font-semibold text-muted-foreground select-none">
+                      <GeminiIcon className="size-3 shrink-0" />
+                      <span>Gemini™ AI</span>
                     </div>
-                  ) : null} */}
+                  )}
                 </div>
 
                 <h3 className="mb-2 text-base font-bold tracking-tight text-foreground">

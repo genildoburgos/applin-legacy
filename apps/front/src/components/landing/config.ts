@@ -476,12 +476,12 @@ export const mainLandingComoFuncionaSteps: ComoFuncionaStep[] = [
   {
     number: "02",
     title: "Cole a vaga desejada",
-    description: "A IA extrai as palavras-chave da vaga em segundos.",
+    description: "A IA do Google Gemini extrai as palavras-chave em segundos.",
   },
   {
     number: "03",
     title: "Veja sua Nota ATS",
-    description: "Análise imediata da compatibilidade do seu perfil com a vaga.",
+    description: "Análise imediata via Gemini™ AI da compatibilidade do perfil com a vaga.",
   },
   {
     number: "04",
