@@ -158,7 +158,7 @@ export default function SkeletonPreview({
 
         {/* Footer/Rodapé: Palavras-chave */}
         {extractedKeywords.length > 0 && (
-          <div className="w-full pt-3 flex flex-wrap justify-center gap-1.5">
+          <div className="w-full pt-4 pb-1 flex flex-wrap justify-center gap-1.5">
             {extractedKeywords.map((kw, i) => (
               <span
                 key={i}

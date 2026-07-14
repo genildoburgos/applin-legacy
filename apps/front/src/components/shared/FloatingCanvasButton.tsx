@@ -26,7 +26,7 @@ export function FloatingCanvasButton() {
       >
         <Link href={buildCanvasUrl()}>
           {/* Desktop Text */}
-          <span className="hidden md:inline">Testar meu currículo →</span>
+          <span className="hidden md:inline">Receber Analise→</span>
           {/* Mobile Icon */}
           <Sparkles className="h-5 w-5 md:hidden" />
         </Link>

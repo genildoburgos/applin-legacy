@@ -1143,7 +1143,7 @@ export default function CanvasFlow() {
       {/* Right Column: Preview */}
       <div className="order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start">
         {!previewData && !isGenerating ? (
-          <div className="space-y-2">
+          <div className="space-y-3">
             <SkeletonPreview 
               jobDescription={jobDescription} 
               hasResume={sourceMode === 'rawText' ? rawText.trim().length > 0 : !!fileName}
@@ -1237,7 +1237,7 @@ export default function CanvasFlow() {
 
               <Button
                 onClick={handleGenerate}
-                disabled={!mounted || isGenerating}
+                disabled={!mounted || !canSubmit || isGenerating}
                 className="h-14 w-full rounded-xl text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-50 disabled:shadow-none text-zinc-900 dark:text-zinc-950"
                 variant="brand"
               >
