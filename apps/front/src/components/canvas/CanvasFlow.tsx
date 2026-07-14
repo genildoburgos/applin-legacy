@@ -608,7 +608,7 @@ export default function CanvasFlow() {
             Seu currículo está {analysisData?.alignmentScore ?? 0}% alinhado com a vaga
           </p>
           <p className="text-[11px] text-muted-foreground max-w-xs mx-auto leading-relaxed">
-            Baixe a versão final em PDF e Word, com o relatório completo de melhorias aplicadas.
+            Baixe a versão final em PDF e Word, com o relatório completo.
           </p>
         </div>
 
@@ -879,73 +879,74 @@ export default function CanvasFlow() {
                   </div>
                 )}
                 {/* Bloco 1: Compatibilidade com a vaga */}
-                <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <Target size={16} className="text-brand" />
-                      <h3 className="text-base font-medium tracking-tight text-foreground">Compatibilidade com a vaga</h3>
-                    </div>
-                    <Button 
-                      variant="brand" 
-                      size="sm" 
-                      className={`h-7 text-[11px] font-bold px-3 shadow-sm transition-all ${isUnlocking ? 'bg-brand/80' : 'hover:scale-105'}`}
-                      onClick={focusUnlockCTA}
-                      disabled={isUnlocking}
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, ease: "easeOut" }}
+                  className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
+                >
+                  <h3 className="text-sm font-medium text-muted-foreground mb-1">Compatibilidade com a vaga</h3>
+                  <div className="flex items-baseline gap-3 mb-2">
+                    <motion.span
+                      className="text-4xl font-extrabold tracking-tighter text-foreground"
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
                     >
-                      {isUnlocking ? (
-                        <>
-                          <Loader2 size={12} className="mr-1.5 animate-spin" />
-                          Levando você...
-                        </>
-                      ) : (
-                        <>
-                          Ver oferta
-                          <ArrowDown size={12} className="ml-1 animate-bounce" />
-                        </>
+                      {analysisData.alignmentScore}%
+                    </motion.span>
+                    <span className="text-xs font-medium text-muted-foreground">
+                      {analysisData.alignmentScore >= 75
+                        ? 'Alta compatibilidade'
+                        : analysisData.alignmentScore >= 50
+                          ? 'Boa aderência'
+                          : 'Aderência moderada'}
+                    </span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-muted/50 overflow-hidden mb-4">
+                    <motion.div
+                      className="h-full rounded-full bg-brand"
+                      initial={{ width: 0 }}
+                      animate={{ width: `${analysisData.alignmentScore}%` }}
+                      transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
+                    />
+                  </div>
+                  {/* CTA inline no card de score */}
+                  <Button
+                    variant="brand"
+                    size="lg"
+                    className={`w-full h-12 text-sm font-bold shadow-lg transition-all duration-300 shadow-brand/25 hover:shadow-brand/40 hover:scale-[1.01] ${highlightCTA ? 'scale-[1.03] shadow-brand/50 ring-2 ring-brand ring-offset-2 ring-offset-background' : ''}`}
+                    onClick={handleStartCheckout}
+                    disabled={isCheckoutProcessing}
+                    id="checkout-btn"
+                  >
+                    {isCheckoutProcessing ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <FileText size={16} className="mr-2 shrink-0" />
+                    )}
+                    {isCheckoutProcessing
+                      ? 'Preparando pagamento...'
+                      : (
+                        <span className="flex items-center justify-center gap-1.5 flex-wrap">
+                          <span>Baixar PDF + DOCX —</span>
+                          <span className="line-through opacity-50 font-normal">{formatCurrency(microSaasPrice * 2)}</span>
+                          <span className="text-white dark:text-foreground">{formatCurrency(microSaasPrice)}</span>
+                        </span>
                       )}
-                    </Button>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-2xl font-bold text-foreground">{analysisData.alignmentScore}%</span>
-                      <span className="text-xs font-medium text-muted-foreground">
-                        {analysisData.alignmentScore >= 75
-                          ? 'Alta compatibilidade'
-                          : analysisData.alignmentScore >= 50
-                            ? 'Boa aderência'
-                            : 'Aderência moderada'}
-                      </span>
-                    </div>
-                    <div className="h-2 w-full rounded-full bg-muted/50 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-brand transition-[width] duration-500"
-                        style={{ width: `${analysisData.alignmentScore}%` }}
-                      />
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      Score calculado pela IA comparando seu currículo com os requisitos da vaga.
-                    </p>
-                  </div>
-                </div>
+                  </Button>
+                </motion.div>
 
                 {/* Bloco 2: O que foi melhorado */}
                 <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
-                  <div className="flex items-center gap-2 mb-3">
-                    <TrendingUp size={16} className="text-brand" />
-                    <h3 className="text-base font-medium tracking-tight text-foreground">O que foi melhorado</h3>
-                  </div>
+                  <h3 className="text-base font-medium tracking-tight text-foreground mb-3">O que foi melhorado</h3>
                   <div className="space-y-2">
                     {/* Primeiro item: visível com conteúdo real */}
                     {analysisData.improvements.length > 0 && (
                       <div className="flex items-start gap-3">
-                        <CheckCircle2 size={16} className="text-green-500 shrink-0 mt-0.5" />
+                        <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <p className="text-sm font-semibold text-foreground">{analysisData.improvements[0].title}</p>
-                            <span className="rounded-full bg-green-100 dark:bg-green-900/30 px-2 py-0.5 text-[9px] font-bold uppercase text-green-700 dark:text-green-400 shrink-0">
-                              Visível
-                            </span>
-                          </div>
+                          <p className="text-sm font-semibold text-foreground">{analysisData.improvements[0].title}</p>
                           <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">{analysisData.improvements[0].description}</p>
                         </div>
                       </div>
@@ -981,10 +982,7 @@ export default function CanvasFlow() {
 
                   return (
                     <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
-                      <div className="flex items-center gap-2 mb-3">
-                        <Sparkles size={16} className="text-brand" />
-                        <h3 className="text-base font-medium tracking-tight text-foreground">Palavras-chave incorporadas</h3>
-                      </div>
+                      <h3 className="text-base font-medium tracking-tight text-foreground mb-3">Palavras-chave incorporadas</h3>
                       <div className="flex flex-wrap gap-2">
                         {visibleKeywords.map((kw, idx) => (
                           <span
@@ -1013,10 +1011,7 @@ export default function CanvasFlow() {
 
                 {/* Bloco 4: Relatório completo bloqueado */}
                 <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Lock size={16} className="text-muted-foreground" />
-                    <h3 className="text-base font-medium tracking-tight text-foreground">Relatório completo</h3>
-                  </div>
+                  <h3 className="text-base font-medium tracking-tight text-foreground mb-3">Relatório completo</h3>
 
                   {/* Frase-resumo consolidada de itens bloqueados */}
                   {(() => {
@@ -1039,9 +1034,6 @@ export default function CanvasFlow() {
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-medium text-foreground leading-relaxed">{analysisData.strengths[0]}</p>
                       </div>
-                      <span className="rounded-full bg-green-100 dark:bg-green-900/30 px-2 py-0.5 text-[9px] font-bold uppercase text-green-700 dark:text-green-400 shrink-0">
-                        Visível
-                      </span>
                     </div>
                   )}
                   {/* Itens bloqueados — resumo compacto inline */}
@@ -1282,18 +1274,40 @@ export default function CanvasFlow() {
             }}
           />
             </div>
-            {/* CTA Desktop — abaixo do preview */}
-            <div className="hidden lg:block">
-              {renderCTAs()}
+            {/* Trust indicators abaixo do preview (Desktop) */}
+            <div className="hidden lg:flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60 pt-2">
+              <div className="flex items-center gap-1.5 text-[11px]">
+                <ShieldCheck size={13} className="text-emerald-500 shrink-0" />
+                <span>Pagamento seguro via <strong>Mercado Pago</strong></span>
+              </div>
+              <div className="flex items-center gap-2 text-[10px] text-muted-foreground/50">
+                <span>Pix ou Cartão</span>
+                <span>·</span>
+                <span>Acesso vitalício</span>
+                <span>·</span>
+                <span>Garantia de 7 dias</span>
+              </div>
             </div>
           </div>
         )}
       </div>
 
-      {/* CTA Mobile */}
+      {/* CTA Mobile — trust indicators only (CTA is in the score card) */}
       {previewData && (
-        <div className="order-3 lg:hidden mt-4 pt-4 border-t border-border">
-          {renderCTAs()}
+        <div className="order-3 lg:hidden mt-4 pt-4">
+          <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60">
+            <div className="flex items-center gap-1.5 text-[11px]">
+              <ShieldCheck size={13} className="text-emerald-500 shrink-0" />
+              <span>Pagamento seguro via <strong>Mercado Pago</strong></span>
+            </div>
+            <div className="flex items-center gap-2 text-[10px] text-muted-foreground/50">
+              <span>Pix ou Cartão</span>
+              <span>·</span>
+              <span>Acesso vitalício</span>
+              <span>·</span>
+              <span>Garantia de 7 dias</span>
+            </div>
+          </div>
         </div>
       )}
 
