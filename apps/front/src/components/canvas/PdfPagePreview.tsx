@@ -146,16 +146,19 @@ export default function PdfPagePreview({ file, onError }: PdfPagePreviewProps) {
   }, [file]);
 
   return (
-    <div className="relative flex items-start justify-center w-full h-[320px] overflow-hidden select-none bg-zinc-50 dark:bg-zinc-950 border-b border-border transition-all duration-300">
-      {loading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-white/90 dark:bg-zinc-900/90 z-10">
-          <Loader2 className="h-6 w-6 animate-spin text-brand" />
-        </div>
-      )}
-      <canvas
-        ref={canvasRef}
-        className="w-full block select-none"
-      />
+    <div className="relative flex items-start justify-center w-full overflow-hidden select-none p-5 transition-all duration-300">
+      {/* A4 paper frame */}
+      <div className="relative w-full max-w-[280px] aspect-[1/1.414] rounded-sm bg-white dark:bg-zinc-50 shadow-md border border-border/50 overflow-hidden">
+        {loading && (
+          <div className="absolute inset-0 flex items-center justify-center bg-white/90 dark:bg-zinc-50/90 z-10">
+            <Loader2 className="h-6 w-6 animate-spin text-brand" />
+          </div>
+        )}
+        <canvas
+          ref={canvasRef}
+          className="w-full block select-none"
+        />
+      </div>
     </div>
   );
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import { Target, Mail, Phone, Briefcase, FileText } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { useMemo, useState, useCallback } from 'react';
 import PdfPagePreview from './PdfPagePreview';
 
@@ -91,48 +90,44 @@ export default function SkeletonPreview({
   return (
     <div className="hidden lg:flex flex-col w-full">
       {/* Card preview único */}
-      <div className="relative w-full rounded-2xl border border-border bg-card shadow-sm overflow-hidden flex flex-col">
+      <div className="relative w-full rounded-2xl overflow-hidden flex flex-col">
         
         {/* Header/Topo: Nome do arquivo ou título */}
-        <div className="w-full border-b border-border px-4 py-3 bg-muted/50 flex items-center justify-center">
+        <div className="w-full px-4 py-3 flex items-center justify-center">
           <span className="text-xs font-bold text-muted-foreground tracking-wide uppercase truncate max-w-[90%]">
             {headerTitle}
           </span>
         </div>
 
         {/* Body/Meio: Conteúdo do preview */}
-        <div className={cn(
-          "w-full flex-1 flex flex-col items-center justify-center",
-          isPdf ? "p-0" : "px-8 py-10 min-h-[220px]"
-        )}>
-          {hasLiveData ? (
-            /* Modo texto — dados reais extraídos */
-            <div className="w-full flex flex-col gap-4">
-              <div className="flex flex-col items-center gap-1 w-full border-b border-border pb-3">
-                <p className="text-sm font-bold text-foreground tracking-tight">
+        <div className="w-full flex-1 flex items-center justify-center px-5 pb-5">
+          {hasLiveData && resumeData ? (
+            <div className="w-full max-w-[280px] aspect-[1/1.414] rounded-sm bg-white dark:bg-zinc-50 shadow-md border border-border/50 overflow-hidden flex flex-col px-5 py-5">
+              <div className="flex flex-col items-center gap-1 w-full border-b border-slate-200 pb-2.5">
+                <p className="text-xs font-bold text-slate-900 tracking-tight">
                   {resumeData.name}
                 </p>
-                <div className="flex flex-wrap items-center justify-center gap-2.5 text-[10px] text-muted-foreground">
+                <div className="flex flex-wrap items-center justify-center gap-2 text-[9px] text-slate-500">
                   {resumeData.email && (
-                    <span className="flex items-center gap-1">
-                      <Mail size={9} className="text-muted-foreground" /> {resumeData.email}
+                    <span className="flex items-center gap-0.5">
+                      <Mail size={8} className="text-slate-400" /> {resumeData.email}
                     </span>
                   )}
                   {resumeData.phone && (
-                    <span className="flex items-center gap-1">
-                      <Phone size={9} className="text-muted-foreground" /> {resumeData.phone}
+                    <span className="flex items-center gap-0.5">
+                      <Phone size={8} className="text-slate-400" /> {resumeData.phone}
                     </span>
                   )}
                 </div>
               </div>
 
               {resumeData.jobTitles.length > 0 && (
-                <div className="space-y-1.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                    <Briefcase size={10} className="text-muted-foreground" /> Experiência
+                <div className="mt-3 space-y-1">
+                  <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                    <Briefcase size={9} className="text-slate-400" /> Experiência
                   </p>
                   {resumeData.jobTitles.map((title, i) => (
-                    <p key={i} className="text-[11px] text-foreground/80 pl-3 border-l-2 border-border">
+                    <p key={i} className="text-[10px] text-slate-700 pl-2.5 border-l-2 border-slate-200">
                       {title}
                     </p>
                   ))}
@@ -140,13 +135,13 @@ export default function SkeletonPreview({
               )}
 
               {resumeData.skills.length > 0 && (
-                <div className="space-y-1.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
-                    <Target size={10} className="text-muted-foreground" /> Competências
+                <div className="mt-3 space-y-1">
+                  <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                    <Target size={9} className="text-slate-400" /> Competências
                   </p>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-1">
                     {resumeData.skills.map((skill, i) => (
-                      <span key={i} className="text-[9px] px-2 py-0.5 rounded-full bg-muted text-foreground font-medium border border-border">
+                      <span key={i} className="text-[8px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">
                         {skill}
                       </span>
                     ))}
@@ -156,20 +151,18 @@ export default function SkeletonPreview({
             </div>
           ) : hasResume ? (
             /* Modo arquivo — PDF recebido ou outro */
-            <div className="w-full">
-              {isPdf ? (
-                <PdfPagePreview file={file!} onError={handleRenderError} />
-              ) : (
-                <div className="flex flex-col items-center justify-center gap-3 text-center py-6">
-                  <FileText size={32} className="text-muted-foreground/50 animate-pulse" />
-                  <span className="text-xs font-semibold text-muted-foreground">Arquivo carregado</span>
-                </div>
-              )}
-            </div>
+            isPdf ? (
+              <PdfPagePreview file={file!} onError={handleRenderError} />
+            ) : (
+              <div className="w-full max-w-[280px] aspect-[1/1.414] rounded-sm bg-white dark:bg-zinc-50 shadow-md border border-border/50 flex flex-col items-center justify-center gap-3">
+                <FileText size={28} className="text-slate-300 animate-pulse" />
+                <span className="text-[10px] font-semibold text-slate-400">Arquivo carregado</span>
+              </div>
+            )
           ) : (
-            /* Estado vazio */
-            <div className="flex flex-col items-center gap-2 text-center py-6">
-              <p className="text-sm text-muted-foreground font-semibold">
+            /* Estado vazio — folha em branco */
+            <div className="w-full max-w-[280px] aspect-[1/1.414] rounded-sm bg-white dark:bg-zinc-50 shadow-md border border-border/50 flex flex-col items-center justify-center gap-2">
+              <p className="text-xs text-slate-400 font-semibold text-center px-4">
                 Seu currículo otimizado aparecerá aqui.
               </p>
             </div>
@@ -178,7 +171,7 @@ export default function SkeletonPreview({
 
         {/* Footer/Rodapé: Palavras-chave */}
         {extractedKeywords.length > 0 && (
-          <div className="w-full border-t border-border px-4 py-3.5 bg-muted/50 flex flex-wrap justify-center gap-1.5">
+          <div className="w-full px-4 py-3.5 flex flex-wrap justify-center gap-1.5">
             {extractedKeywords.map((kw, i) => (
               <span
                 key={i}
