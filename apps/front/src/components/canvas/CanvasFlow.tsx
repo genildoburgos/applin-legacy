@@ -935,45 +935,36 @@ export default function CanvasFlow() {
                     <h3 className="text-base font-medium tracking-tight text-foreground">O que foi melhorado</h3>
                   </div>
                   <div className="space-y-2">
-                    {analysisData.improvements.map((item, idx) => (
-                      <div key={idx}>
-                        {idx === 0 ? (
-                          /* Primeiro item: visível com conteúdo real */
-                          <div className="flex items-start gap-3">
-                            <CheckCircle2 size={16} className="text-green-500 shrink-0 mt-0.5" />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2">
-                                <p className="text-sm font-semibold text-foreground">{item.title}</p>
-                                <span className="rounded-full bg-green-100 dark:bg-green-900/30 px-2 py-0.5 text-[9px] font-bold uppercase text-green-700 dark:text-green-400 shrink-0">
-                                  Visível
-                                </span>
-                              </div>
-                              <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">{item.description}</p>
-                            </div>
+                    {/* Primeiro item: visível com conteúdo real */}
+                    {analysisData.improvements.length > 0 && (
+                      <div className="flex items-start gap-3">
+                        <CheckCircle2 size={16} className="text-green-500 shrink-0 mt-0.5" />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm font-semibold text-foreground">{analysisData.improvements[0].title}</p>
+                            <span className="rounded-full bg-green-100 dark:bg-green-900/30 px-2 py-0.5 text-[9px] font-bold uppercase text-green-700 dark:text-green-400 shrink-0">
+                              Visível
+                            </span>
                           </div>
-                        ) : (
-                          /* Demais itens: bloqueados com blur + badge Pro */
-                          <>
-                            <div className="border-t border-border/50 my-2" />
-                            <div 
-                              className="flex items-start gap-3 cursor-pointer group hover:bg-surface-hover/50 p-2 rounded-xl transition-colors -mx-2"
-                              onClick={focusUnlockCTA}
-                            >
-                              <Lock size={14} className="text-muted-foreground/50 shrink-0 mt-0.5 group-hover:text-brand/70 transition-colors" />
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between gap-2">
-                                  <p className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">{item.title}</p>
-                                  <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0">
-                                    <Lock size={10} /> Pro
-                                  </span>
-                                </div>
-                                <p className="text-[11px] text-muted-foreground/60 group-hover:text-brand transition-colors">Desbloqueie para ver os detalhes</p>
-                              </div>
-                            </div>
-                          </>
-                        )}
+                          <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">{analysisData.improvements[0].description}</p>
+                        </div>
                       </div>
-                    ))}
+                    )}
+                    {/* Itens bloqueados colapsados em uma única linha */}
+                    {analysisData.improvements.length > 1 && (
+                      <div 
+                        className="flex items-center gap-2.5 pt-2 cursor-pointer group"
+                        onClick={focusUnlockCTA}
+                      >
+                        <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
+                        <p className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">
+                          + {analysisData.improvements.length - 1} melhoria{analysisData.improvements.length - 1 > 1 ? 's' : ''} bloqueada{analysisData.improvements.length - 1 > 1 ? 's' : ''}
+                        </p>
+                        <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0 ml-auto">
+                          <Lock size={10} /> Pro
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -1053,58 +1044,33 @@ export default function CanvasFlow() {
                       </span>
                     </div>
                   )}
-                  {/* Itens bloqueados — copy dinâmico com urgência + badge Pro */}
+                  {/* Itens bloqueados — resumo compacto inline */}
                   {(() => {
                     const skills = Array.isArray((previewData as Record<string, unknown>)?.skills)
                       ? ((previewData as Record<string, unknown>).skills as { items: string[] }[]).flatMap(g => g.items ?? [])
                       : [];
                     const hiddenKeywords = Math.max(0, skills.length - 3);
 
-                    const lockedItems = [
-                      {
-                        title: analysisData.strengths.length > 1
-                          ? `${analysisData.strengths.length - 1} ponto${analysisData.strengths.length - 1 > 1 ? 's' : ''} forte${analysisData.strengths.length - 1 > 1 ? 's' : ''} que diferenciam seu perfil`
-                          : 'Pontos fortes detalhados do seu perfil',
-                        subtitle: 'Desbloqueie para ver os detalhes',
-                      },
-                      {
-                        title: analysisData.attentionPoints.length > 0
-                          ? `${analysisData.attentionPoints.length} falha${analysisData.attentionPoints.length > 1 ? 's' : ''} crítica${analysisData.attentionPoints.length > 1 ? 's' : ''} que ${analysisData.attentionPoints.length > 1 ? 'podem reprovar' : 'pode reprovar'} seu currículo`
-                          : 'Lacunas identificadas em relação à vaga',
-                        subtitle: 'Desbloqueie para ver os detalhes',
-                      },
-                      {
-                        title: analysisData.recommendations.length > 0
-                          ? `${analysisData.recommendations.length} recomendaç${analysisData.recommendations.length > 1 ? 'ões personalizadas' : 'ão personalizada'} para esta vaga`
-                          : 'Recomendações de melhoria para a vaga',
-                        subtitle: 'Desbloqueie para ver os detalhes',
-                      },
-                      ...(hiddenKeywords > 0
-                        ? [{
-                            title: `${hiddenKeywords} termo${hiddenKeywords > 1 ? 's' : ''} obrigatório${hiddenKeywords > 1 ? 's' : ''} que a vaga exige`,
-                            subtitle: 'Desbloqueie para ver os detalhes',
-                          }]
-                        : []),
-                    ];
+                    const parts: string[] = [];
+                    if (analysisData.strengths.length > 1) parts.push(`${analysisData.strengths.length - 1} ponto${analysisData.strengths.length - 1 > 1 ? 's' : ''} forte${analysisData.strengths.length - 1 > 1 ? 's' : ''}`);
+                    if (analysisData.attentionPoints.length > 0) parts.push(`${analysisData.attentionPoints.length} falha${analysisData.attentionPoints.length > 1 ? 's' : ''} crítica${analysisData.attentionPoints.length > 1 ? 's' : ''}`);
+                    if (analysisData.recommendations.length > 0) parts.push(`${analysisData.recommendations.length} recomendaç${analysisData.recommendations.length > 1 ? 'ões' : 'ão'}`);
+                    if (hiddenKeywords > 0) parts.push(`${hiddenKeywords} termo${hiddenKeywords > 1 ? 's' : ''}`);
+
+                    if (parts.length === 0) return null;
 
                     return (
-                      <div className="space-y-0 divide-y divide-border/50">
-                        {lockedItems.map((item, idx) => (
-                          <div 
-                            key={idx} 
-                            className="flex items-center gap-3 py-2.5 px-2 first:pt-2 last:pb-2 cursor-pointer group hover:bg-surface-hover/50 rounded-xl transition-colors -mx-2 my-0.5 border-transparent"
-                            onClick={focusUnlockCTA}
-                          >
-                            <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
-                            <div className="flex-1 min-w-0">
-                              <p className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">{item.title}</p>
-                              <p className="text-[10px] text-muted-foreground/50 group-hover:text-brand transition-colors">{item.subtitle}</p>
-                            </div>
-                            <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0">
-                              <Lock size={10} /> Pro
-                            </span>
-                          </div>
-                        ))}
+                      <div 
+                        className="flex items-center gap-2.5 cursor-pointer group"
+                        onClick={focusUnlockCTA}
+                      >
+                        <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
+                        <p className="text-[11px] text-muted-foreground group-hover:text-foreground transition-colors">
+                          {parts.join(' · ')}
+                        </p>
+                        <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0 ml-auto">
+                          <Lock size={10} /> Pro
+                        </span>
                       </div>
                     );
                   })()}
