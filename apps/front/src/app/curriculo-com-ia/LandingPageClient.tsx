@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import TestimonialsSection from '@/components/landing/Testimonials';
 import RootHeader from '@/components/layout/RootHeader';
 
@@ -63,6 +64,7 @@ interface LandingPageClientProps {
 function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps) {
   const hasTrackedVisitRef = useRef(false);
   const [layoutVariant, setLayoutVariant] = useState<'A' | 'B'>('A');
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -72,6 +74,7 @@ function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps
       activeVariant = Math.random() < 0.5 ? 'A' : 'B';
       localStorage.setItem('landing_layout_variant', activeVariant);
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLayoutVariant(activeVariant);
 
     if (!hasTrackedVisitRef.current) {
@@ -106,16 +109,16 @@ function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps
           title={
             title || (
               <>
-                Seu currículo está sendo eliminado <br className="hidden lg:block" />
-                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent drop-shadow-sm">antes de qualquer entrevista</span>
+                {t('hero.title').split('<br/>')[0]} <br className="hidden lg:block" />
+                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent drop-shadow-sm">{t('hero.titleHighlight')}</span>
               </>
             )
           }
-          subtitle={subtitle || mainLandingHeroConfig.subtitle}
-          ctaLabel={mainLandingHeroConfig.ctaLabel}
+          subtitle={subtitle || t('hero.subtitle')}
+          ctaLabel={t('hero.cta')}
           ctaHelper={ctaHelper}
-          subCta={mainLandingHeroConfig.subCta}
-          secondaryLink={mainLandingHeroConfig.secondaryLink}
+          subCta={t('hero.subCta')}
+          secondaryLink={{ label: t('hero.seeExample'), href: '#antes-depois' }}
         />
 
         {/* 3. Social proof — empresas / credibilidade */}
@@ -125,7 +128,12 @@ function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps
         <div className="flex flex-col">
           <div className={layoutVariant === 'B' ? 'order-2' : 'order-1'}>
             {/* 5. Como funciona — passo a passo simples */}
-            <ComoFuncionaSection steps={mainLandingComoFuncionaSteps} />
+            <ComoFuncionaSection steps={[
+              { number: '01', title: t('comoFunciona.step1Title'), description: t('comoFunciona.step1Desc') },
+              { number: '02', title: t('comoFunciona.step2Title'), description: t('comoFunciona.step2Desc') },
+              { number: '03', title: t('comoFunciona.step3Title'), description: t('comoFunciona.step3Desc') },
+              { number: '04', title: t('comoFunciona.step4Title'), description: t('comoFunciona.step4Desc') },
+            ]} />
           </div>
           <div className={layoutVariant === 'B' ? 'order-1' : 'order-2'}>
             {/* 4. Dor — problema que o produto resolve */}

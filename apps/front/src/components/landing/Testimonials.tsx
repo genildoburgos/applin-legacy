@@ -3,11 +3,18 @@
 import { useState } from "react";
 import { Star } from "lucide-react";
 import { testimonials, type TestimonialItem } from "./config";
+import { useTranslation } from "react-i18next";
 
 function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
   const [imageLoadFailed, setImageLoadFailed] = useState(false);
   const imageUrl = testimonial.photoUrl || testimonial.imageSrc;
   const shouldShowImage = Boolean(imageUrl) && !imageLoadFailed;
+  const { t } = useTranslation();
+
+  const key = testimonial.id.split('-')[0];
+  const translatedText = t(`testimonials.${key}.text`, { defaultValue: testimonial.text });
+  const translatedRole = t(`testimonials.${key}.role`, { defaultValue: testimonial.role });
+  const translatedContext = t(`testimonials.${key}.context`, { defaultValue: testimonial.context });
 
   return (
     <article
@@ -26,7 +33,7 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
         </div>
 
         <p className="text-sm leading-relaxed text-foreground/90">
-          &ldquo;{testimonial.text.split(/(\*\*.*?\*\*)/g).map((part, i) =>
+          &ldquo;{translatedText.split(/(\*\*.*?\*\*)/g).map((part, i) =>
             part.startsWith("**") && part.endsWith("**") ? (
               <strong key={i} className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent font-bold">
                 {part.slice(2, -2)}
@@ -58,10 +65,10 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
         <div className="min-w-0">
           <h3 className="text-sm font-bold text-foreground">{testimonial.name}</h3>
           <p className="truncate text-xs font-medium text-foreground/80">
-            {testimonial.role}
+            {translatedRole}
           </p>
           <p className="truncate text-xs text-muted-foreground">
-            {testimonial.context}
+            {translatedContext}
           </p>
         </div>
       </div>
@@ -70,16 +77,18 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
 }
 
 export default function TestimonialsSection() {
+  const { t } = useTranslation();
+
   return (
     <section id="depoimentos" className="py-20 md:py-28 bg-background">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-16 max-w-2xl text-center">
           <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
-            Quem adaptou,{' '}
-            <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">aplicou melhor.</span>
+            {t('testimonials.titlePrefix')}{' '}
+            <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">{t('testimonials.titleHighlight')}</span>
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-            Histórias de quem usou a Applin para a próxima candidatura.
+            {t('testimonials.subtitle')}
           </p>
         </div>
 

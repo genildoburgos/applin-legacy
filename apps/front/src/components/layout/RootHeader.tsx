@@ -9,12 +9,15 @@ import { Logo } from "@/components/brand/Logo";
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { THEME_PRESET } from '@/lib/theme';
 import { usePathname } from 'next/navigation';
+import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
+import { useTranslation } from 'react-i18next';
 
 function HeaderCTA({ className, onClick }: { className?: string; onClick?: () => void }) {
     const { buildCanvasUrl } = useUtmParams();
+    const { t } = useTranslation();
     return (
         <Button asChild variant="brand" className={className} onClick={onClick}>
-            <Link href={buildCanvasUrl()}>Criar currículo grátis</Link>
+            <Link href={buildCanvasUrl()}>{t('header.cta')}</Link>
         </Button>
     );
 }
@@ -22,6 +25,7 @@ function HeaderCTA({ className, onClick }: { className?: string; onClick?: () =>
 export default function RootHeader() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const { setTheme } = useTheme();
+    const { t } = useTranslation();
     const pathname = usePathname();
     const isMainLanding = pathname === '/' || pathname === '/curriculo-com-ia';
     const isCanvasPage = pathname === '/canvas';
@@ -60,24 +64,26 @@ export default function RootHeader() {
 
                     <nav className="hidden items-center gap-6 md:flex" aria-label="Ações da conta">
                         <Link href={isMainLanding ? "#como-funciona" : "/#como-funciona"} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-                            Como funciona
+                            {t('header.howItWorks')}
                         </Link>
                         <Link href={isMainLanding ? "#antes-depois" : "/#antes-depois"} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-                            Exemplo
+                            {t('header.example')}
                         </Link>
                         <Link href={isMainLanding ? "#faq" : "/#faq"} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-                            Dúvidas
+                            {t('header.faq')}
                         </Link>
 
                         {!isMainLanding && !isCanvasPage && (
                             <Suspense fallback={
                                 <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
-                                    <Link href="/canvas">Criar currículo grátis</Link>
+                                    <Link href="/canvas">{t('header.cta')}</Link>
                                 </Button>
                             }>
                                 <HeaderCTA className="h-10 rounded-xl px-5 font-semibold" />
                             </Suspense>
                         )}
+
+                        <LanguageSwitcher />
                     </nav>
 
                     <button
@@ -106,34 +112,38 @@ export default function RootHeader() {
                         className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
                         onClick={() => setMobileMenuOpen(false)}
                     >
-                        Como funciona
+                        {t('header.howItWorks')}
                     </Link>
                     <Link
                         href={isMainLanding ? "#antes-depois" : "/#antes-depois"}
                         className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
                         onClick={() => setMobileMenuOpen(false)}
                     >
-                        Exemplo
+                        {t('header.example')}
                     </Link>
                     <Link
                         href={isMainLanding ? "#faq" : "/#faq"}
                         className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
                         onClick={() => setMobileMenuOpen(false)}
                     >
-                        Dúvidas
+                        {t('header.faq')}
                     </Link>
                     <Link
                         href="/lp/template-gratis"
                         className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
                         onClick={() => setMobileMenuOpen(false)}
                     >
-                        🎁 Template Grátis (Word)
+                        {t('header.freeTemplate')}
                     </Link>
+
+                    <div className="border-b border-border/60 py-2">
+                        <LanguageSwitcher />
+                    </div>
 
                     {!isCanvasPage && (
                         <Suspense fallback={
                             <Button asChild variant="brand" className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                                <Link href="/canvas">Criar currículo grátis</Link>
+                                <Link href="/canvas">{t('header.cta')}</Link>
                             </Button>
                         }>
                             <HeaderCTA className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)} />

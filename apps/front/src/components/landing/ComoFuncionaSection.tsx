@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useUtmParams } from '@/hooks/useUtmParams';
 import { ArrowRight, CheckCircle2, ChevronRight } from "lucide-react";
 import { GeminiIcon } from "@/components/ui/gemini-icon";
+import { useTranslation } from "react-i18next";
 
 const defaultSteps = [
   {
@@ -56,18 +57,16 @@ const gridColsMap: Record<number, string> = {
 
 export default function ComoFuncionaSection({ steps = defaultSteps }: ComoFuncionaSectionProps) {
   const { buildCanvasUrl } = useUtmParams();
+  const { t } = useTranslation();
   return (
     <section id="como-funciona" className="py-20 md:py-28 bg-background">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Cabeçalho */}
         <div className="text-center max-w-3xl mx-auto mb-16">
           <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
-            Adapte em{' '}
-            <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">poucos minutos</span>
+            {t('comoFunciona.sectionTitle')}{' '}
+            <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">{t('comoFunciona.sectionSubtitle')}</span>
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-            Envie o currículo, cole a vaga e receba uma versão pronta para revisar.
-          </p>
         </div>
 
         {/* Linha de Passos Horizontal no Desktop, Vertical no Mobile */}

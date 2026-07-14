@@ -3,44 +3,52 @@
 import * as Accordion from "@radix-ui/react-accordion";
 import { MinusCircle, PlusCircle } from "lucide-react";
 import { useState } from "react";
-import { faqQuestions, faqVariantExtras } from "./config";
+import { faqVariantExtras } from "./config";
+import { useTranslation } from "react-i18next";
 
 interface FaqSectionProps {
   variant?: string;
 }
 
 export default function FaqSection({ variant }: FaqSectionProps) {
+  const { t } = useTranslation();
   const extraQuestions = variant ? (faqVariantExtras[variant] ?? []) : [];
-  const allQuestions = [...extraQuestions, ...faqQuestions];
+  
+  // Re-map default questions dynamically via locales (faq.q1 to faq.q5 and faq.a1 to faq.a5)
+  const defaultQuestions = [1, 2, 3, 4, 5].map((num) => ({
+    question: t(`faq.q${num}`),
+    answer: t(`faq.a${num}`),
+  }));
 
-  const [selectedQuestion, setSelectedQuestion] = useState(
-    allQuestions[0]?.question ?? "",
-  );
+  const allQuestions = [...extraQuestions, ...defaultQuestions];
+
+  const [selectedIndex, setSelectedIndex] = useState("0");
 
   return (
     <section id="faq" className="py-20 md:py-28 bg-background">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <h2 className="mb-4 text-center text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
-          Dúvidas{' '}
-          <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">frequentes</span>
+          {t('faq.title')}{' '}
+          <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">{t('faq.titleHighlight')}</span>
         </h2>
         <p className="mb-12 text-center text-base leading-relaxed text-muted-foreground md:text-lg">
-          Respostas rápidas sobre como funciona e o que está incluso.
+          {t('faq.subtitle')}
         </p>
         <div className="w-full">
-            <Accordion.Root
+          <Accordion.Root
             type="single"
             collapsible
-            value={selectedQuestion}
-            onValueChange={(val) => setSelectedQuestion(val)}
+            value={selectedIndex}
+            onValueChange={(val) => setSelectedIndex(val)}
             className="space-y-4"
           >
-            {allQuestions.map((question) => (
+            {allQuestions.map((item, index) => (
               <Question
-                key={question.question}
-                question={question.question}
-                answer={question.answer}
-                selectedQuestion={selectedQuestion}
+                key={index}
+                value={String(index)}
+                question={item.question}
+                answer={item.answer}
+                selectedIndex={selectedIndex}
               />
             ))}
           </Accordion.Root>
@@ -51,17 +59,18 @@ export default function FaqSection({ variant }: FaqSectionProps) {
 }
 
 interface QuestionProps {
+  value: string;
   question: string;
   answer: string;
-  selectedQuestion: string;
+  selectedIndex: string;
 }
 
-function Question({ question, answer, selectedQuestion }: QuestionProps) {
-  const isOpen = selectedQuestion === question;
+function Question({ value, question, answer, selectedIndex }: QuestionProps) {
+  const isOpen = selectedIndex === value;
 
   return (
     <Accordion.Item
-      value={question}
+      value={value}
       className="rounded-lg border border-border bg-card px-5 py-5 outline-none shadow-sm transition-all hover:border-primary/30"
     >
       <Accordion.Header className="flex">

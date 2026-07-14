@@ -1,24 +1,24 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Progressive loading messages shown during resume generation.
  * Purely time-based (no API dependency) — messages rotate to keep the user engaged.
- * Timings are calibrated to the real pipeline:
- *   Extract (~12s) → Optimize (~17s) → done (~30s total)
  */
 
-const STEPS = [
-  { label: 'Extraindo dados do currículo', durationMs: 5000 },
-  { label: 'Mapeando requisitos da vaga', durationMs: 5000 },
-  { label: 'Otimizando para sistemas ATS', durationMs: 7000 },
-  { label: 'Adaptando linguagem e métricas', durationMs: 7000 },
-  { label: 'Finalizando currículo otimizado', durationMs: 10000 },
-];
-
 export default function GeneratingSteps() {
+  const { t } = useTranslation();
   const [currentStep, setCurrentStep] = useState(0);
+
+  const STEPS = [
+    { label: t('generating.step1'), durationMs: 5000 },
+    { label: t('generating.step2'), durationMs: 5000 },
+    { label: t('generating.step3'), durationMs: 7000 },
+    { label: t('generating.step4'), durationMs: 7000 },
+    { label: t('generating.step5'), durationMs: 10000 },
+  ];
 
   useEffect(() => {
     if (currentStep >= STEPS.length - 1) return;
@@ -28,6 +28,7 @@ export default function GeneratingSteps() {
     }, STEPS[currentStep].durationMs);
 
     return () => clearTimeout(timer);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentStep]);
 
   return (
@@ -58,7 +59,7 @@ export default function GeneratingSteps() {
         </svg>
       </div>
 
-      {/* Step atual — apenas uma linha visível por vez */}
+      {/* Step atual */}
       <p
         key={currentStep}
         className="text-sm text-muted-foreground animate-in fade-in duration-500"

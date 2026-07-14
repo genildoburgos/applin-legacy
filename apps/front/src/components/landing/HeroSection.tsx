@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
 import { useUtmParams } from "@/hooks/useUtmParams";
 import { GeminiIcon } from "@/components/ui/gemini-icon";
+import { useTranslation } from "react-i18next";
 
 function AnimatedScore({ value }: { value: number }) {
   const count = useMotionValue(0);
@@ -50,6 +51,7 @@ export default function HeroSection({
 }: HeroSectionProps) {
   const shouldReduceMotion = useReducedMotion();
   const { buildCanvasUrl } = useUtmParams();
+  const { t } = useTranslation();
 
   const handlePrimaryCtaClick = () => {
     trackEvent("clicou_cta_gratis", {
@@ -77,7 +79,7 @@ export default function HeroSection({
               <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-border/80 bg-muted/30 px-3 py-1 text-xs font-medium text-muted-foreground transition-all hover:border-brand/30">
                 <GeminiIcon className="size-3.5" />
                 <span>
-                  Impulsionado por{" "}
+                  {t('hero.badge')}{" "}
                   <span className="bg-linear-to-r from-[#4285F4] via-[#9B72CB] to-[#D96AAE] bg-clip-text font-bold text-transparent">
                     Google Gemini™
                   </span>
@@ -158,7 +160,7 @@ export default function HeroSection({
                       ))}
                     </div>
                     <span className="text-xs font-medium text-muted-foreground mt-0.5 whitespace-nowrap">
-                      <strong className="text-foreground">4.516+</strong> currículos analisados
+                      <strong className="text-foreground">4.516+</strong> {t('hero.analyzedResumes')}
                     </span>
                   </div>
                 </div>
@@ -325,22 +327,22 @@ export default function HeroSection({
                   <div className="mt-1 h-2 w-2 rounded-full bg-emerald-500" />
                   <div>
                     <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-emerald-700">
-                      Vaga analisada
+                      {t('hero.jobAnalyzed')}
                     </p>
                     <p className="text-xs font-semibold leading-snug text-slate-900 dark:text-slate-100">
-                      Compatibilidade aumentada para esta oportunidade
+                      {t('hero.compatibilityIncreased')}
                     </p>
                   </div>
                 </div>
                 <div className="space-y-1">
                   {[
-                    "Palavras-chave da vaga identificadas",
+                    t('hero.keywordsIdentified'),
                     "Experiências mais relevantes priorizadas",
-                    "Resumo profissional ajustado",
-                    "Pronto para revisar e baixar",
+                    t('hero.summaryAdjusted'),
+                    t('hero.readyToDownload'),
                   ].map((item, index) => (
                     <motion.div
-                      key={item}
+                      key={index}
                       initial={{ opacity: 0, x: 10 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.4, delay: 1.2 + index * 0.25, ease: "easeOut" }}
@@ -367,7 +369,7 @@ export default function HeroSection({
                   className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md"
                 >
                   <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
-                    Compatibilidade com a vaga
+                    {t('hero.jobCompatibility')}
                   </p>
                   <p className="text-lg font-bold leading-none mt-0.5">
                     <AnimatedScore value={84} />
@@ -542,22 +544,22 @@ export default function HeroSection({
                   <div className="mt-1 h-2 w-2 rounded-full bg-emerald-500" />
                   <div>
                     <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-emerald-700">
-                      Vaga analisada
+                      {t('hero.jobAnalyzed')}
                     </p>
                     <p className="text-xs font-semibold leading-snug text-slate-900 dark:text-slate-100">
-                      Compatibilidade aumentada para esta oportunidade
+                      {t('hero.compatibilityIncreased')}
                     </p>
                   </div>
                 </div>
                 <div className="space-y-1">
                   {[
-                    "Palavras-chave da vaga identificadas",
+                    t('hero.keywordsIdentified'),
                     "Experiências mais relevantes priorizadas",
-                    "Resumo profissional ajustado",
-                    "Pronto para revisar e baixar",
+                    t('hero.summaryAdjusted'),
+                    t('hero.readyToDownload'),
                   ].map((item, index) => (
                     <motion.div
-                      key={item}
+                      key={index}
                       initial={{ opacity: 0, x: 10 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.4, delay: 1.2 + index * 0.25, ease: "easeOut" }}
@@ -584,7 +586,7 @@ export default function HeroSection({
                   className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md"
                 >
                   <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
-                    Compatibilidade com a vaga
+                    {t('hero.jobCompatibility')}
                   </p>
                   <p className="text-lg font-bold leading-none mt-0.5">
                     <AnimatedScore value={84} />

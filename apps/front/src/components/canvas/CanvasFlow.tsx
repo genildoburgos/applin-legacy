@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
 import GeneratingSteps from '@/components/canvas/GeneratingSteps';
@@ -64,6 +65,7 @@ interface CanvasPersistedState {
 
 export default function CanvasFlow() {
   const router = useRouter();
+  const { t } = useTranslation();
   const toApiError = (error: unknown): ApiErrorShape =>
     typeof error === 'object' && error !== null ? (error as ApiErrorShape) : {};
   
@@ -393,15 +395,15 @@ export default function CanvasFlow() {
 
   const handleGenerate = async () => {
     if (!emailValido) {
-      setError('Informe um e-mail válido para receber sua análise.');
+      setError(t('canvas.errorInvalidEmail'));
       return;
     }
     if (!jobDescription.trim()) {
-      setError('Cole a descrição da vaga que deseja conquistar.');
+      setError(t('canvas.errorNoJob'));
       return;
     }
     if (!file && !rawText.trim()) {
-      setError('Envie seu currículo (arquivo ou texto) para continuar.');
+      setError(t('canvas.errorNoResume'));
       return;
     }
 
@@ -470,17 +472,17 @@ export default function CanvasFlow() {
       }
       const apiError = toApiError(err);
       const originalMessage = apiError.response?.data?.message || apiError.message || '';
-      let friendlyMessage = 'Falha ao gerar currículo otimizado. Tente novamente.';
+      let friendlyMessage = t('canvas.errorGeneric');
       
       if (
         apiError.response?.status === 429 ||
         originalMessage.includes('ThrottlerException') ||
         originalMessage.toLowerCase().includes('too many requests')
       ) {
-        friendlyMessage = 'Você atingiu o limite de 3 análises por hora. Tente novamente mais tarde ou fale conosco no WhatsApp.';
+        friendlyMessage = t('canvas.errorThrottle');
         addToast(friendlyMessage, 'error');
       } else if (apiError.response?.status === 401 || apiError.response?.status === 403) {
-        friendlyMessage = 'Sua sessão expirou. Gere novamente seu currículo — leva cerca de 2 minutos.';
+        friendlyMessage = t('canvas.sessionExpiredDesc');
         setSessionExpired(true);
       } else if (originalMessage) {
         friendlyMessage = originalMessage;
@@ -752,9 +754,9 @@ export default function CanvasFlow() {
         {sessionExpired ? (
           <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-6 text-center space-y-4">
             <AlertCircle className="mx-auto h-12 w-12 text-destructive animate-pulse" />
-            <h3 className="text-lg font-bold text-foreground">Sua sessão expirou</h3>
+            <h3 className="text-lg font-bold text-foreground">{t('canvas.sessionExpired')}</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Gere novamente seu currículo — leva cerca de 2 minutos.
+              {t('canvas.sessionExpiredDesc')}
             </p>
             <Button
               variant="brand"
@@ -764,17 +766,17 @@ export default function CanvasFlow() {
                 handleStartOver();
               }}
             >
-              Gerar novamente
+              {t('canvas.regenerate')}
             </Button>
           </div>
         ) : !previewData ? (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
             <div className="mb-5 space-y-1">
               <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
-                Quase lá!
+                {t('canvas.pageTitle')}
               </h1>
               <p className="text-base font-medium text-muted-foreground">
-                Preencha os dados abaixo para receber sua análise ATS gratuita.
+                {t('canvas.pageSubtitle')}
               </p>
             </div>
 
@@ -791,12 +793,12 @@ export default function CanvasFlow() {
               emailNode={
                 <div className="space-y-2 pt-1">
                   <Label htmlFor="email" className="text-sm font-bold text-foreground flex items-center gap-2">
-                    Para onde enviamos sua análise?
+                    {t('canvas.emailLabel')}
                   </Label>
                   <Input
                     id="email"
                     type="email"
-                    placeholder="seu@email.com"
+                    placeholder={t('canvas.emailPlaceholder')}
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
@@ -806,9 +808,9 @@ export default function CanvasFlow() {
                   />
                   <div className="text-center">
                     <p className="text-[11px] text-muted-foreground/60">
-                      Ao gerar, você concorda com a nossa{' '}
+                      {t('canvas.privacyConsent')}{' '}
                       <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
-                        política de privacidade
+                        {t('canvas.privacyLink')}
                       </a>.
                     </p>
                   </div>
@@ -893,7 +895,7 @@ export default function CanvasFlow() {
                   transition={{ duration: 0.5, ease: "easeOut" }}
                   className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
                 >
-                  <h3 className="text-sm font-medium text-muted-foreground mb-1">Compatibilidade com a vaga</h3>
+                  <h3 className="text-sm font-medium text-muted-foreground mb-1">{t('canvas.compatibility')}</h3>
                   <div className="flex items-baseline gap-3 mb-2">
                     <motion.span
                       className="text-4xl font-extrabold tracking-tighter text-foreground"
@@ -905,10 +907,10 @@ export default function CanvasFlow() {
                     </motion.span>
                     <span className="text-xs font-medium text-muted-foreground">
                       {analysisData.alignmentScore >= 75
-                        ? 'Seu currículo está forte para essa vaga'
+                        ? t('canvas.strongForJob')
                         : analysisData.alignmentScore >= 50
-                          ? 'Bom encaixe, mas há espaço para melhorar'
-                          : 'Precisa de ajustes para competir nesta vaga'}
+                          ? t('canvas.goodFit')
+                          : t('canvas.needsAdjustments')}
                     </span>
                   </div>
                   <div className="h-2 w-full rounded-full bg-muted/50 overflow-hidden mb-4">
@@ -1000,7 +1002,7 @@ export default function CanvasFlow() {
 
                 {/* Bloco 2: O que foi melhorado */}
                 <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
-                  <h3 className="text-base font-medium tracking-tight text-foreground mb-3">O que foi melhorado</h3>
+                  <h3 className="text-base font-medium tracking-tight text-foreground mb-3">{t('canvas.whatImproved')}</h3>
                   <div className="space-y-2">
                     {/* Primeiro item: visível com conteúdo real */}
                     {analysisData.improvements.length > 0 && (
@@ -1043,7 +1045,7 @@ export default function CanvasFlow() {
 
                   return (
                     <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
-                      <h3 className="text-base font-medium tracking-tight text-foreground mb-3">Palavras-chave incorporadas</h3>
+                      <h3 className="text-base font-medium tracking-tight text-foreground mb-3">{t('canvas.keywordsIncorporated')}</h3>
                       <div className="flex flex-wrap gap-2">
                         {visibleKeywords.map((kw, idx) => (
                           <span
@@ -1072,7 +1074,7 @@ export default function CanvasFlow() {
 
                 {/* Bloco 4: Relatório completo bloqueado */}
                 <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
-                  <h3 className="text-base font-medium tracking-tight text-foreground mb-3">Relatório completo</h3>
+                  <h3 className="text-base font-medium tracking-tight text-foreground mb-3">{t('canvas.fullReport')}</h3>
 
                   {/* Frase-resumo consolidada de itens bloqueados */}
                   {(() => {
@@ -1175,7 +1177,7 @@ export default function CanvasFlow() {
                   className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors mx-auto sm:mx-0"
                 >
                   <Settings className="h-3.5 w-3.5" />
-                  Personalizar modelo e idioma
+                  {t('canvas.customizeSettings')}
                   {showSettings ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
                 </button>
                 
@@ -1191,7 +1193,7 @@ export default function CanvasFlow() {
                         {/* Language */}
                         <div className="space-y-2">
                           <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-                            Idioma
+                            {t('canvas.language')}
                           </label>
                           <button
                             type="button"
@@ -1209,7 +1211,7 @@ export default function CanvasFlow() {
                         {/* Template */}
                         <div className="space-y-2">
                           <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-                            Modelo
+                            {t('canvas.template')}
                           </label>
                           <button
                             type="button"
@@ -1228,11 +1230,11 @@ export default function CanvasFlow() {
               </div>
 
               <div className="mb-3 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 text-[11px] font-medium text-muted-foreground/70">
-                <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> Sem cadastro</span>
+                <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> {t('canvas.noSignup')}</span>
                 <span className="hidden sm:inline opacity-30">|</span>
-                <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> Resultado em poucos segundos</span>
+                <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> {t('canvas.fastResult')}</span>
                 <span className="hidden sm:inline opacity-30">|</span>
-                <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> Pague apenas se quiser</span>
+                <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> {t('canvas.payOnlyIfWant')}</span>
               </div>
 
               <Button
@@ -1244,10 +1246,10 @@ export default function CanvasFlow() {
                 {isGenerating ? (
                   <div className="flex items-center gap-2">
                     <Loader2 className="h-5 w-5 animate-spin" />
-                    <span>Analisando currículo...</span>
+                    <span>{t('canvas.generating')}</span>
                   </div>
                 ) : (
-                  <span>Ver minha análise ATS grátis</span>
+                  <span>{t('canvas.generateBtn')}</span>
                 )}
               </Button>
             </div>

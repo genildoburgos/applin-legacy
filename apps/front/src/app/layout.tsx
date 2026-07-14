@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ToastContainer } from "@/components/shared/ToastContainer";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
+import { I18nProvider } from "@/components/providers/I18nProvider";
 import { FloatingCanvasButton } from "@/components/shared/FloatingCanvasButton";
 import { DEFAULT_THEME, THEME_EXPLICIT_STORAGE_KEY, THEME_PRESET, THEME_STORAGE_KEY } from "@/lib/theme";
 import "./globals.css";
@@ -91,15 +92,17 @@ export default function RootLayout({
           </>
         )}
         <ThemeProvider>
-          <PostHogProvider>
-            <TooltipProvider>
-              {children}
-              <Suspense fallback={null}>
-                <FloatingCanvasButton />
-              </Suspense>
-              <ToastContainer />
-            </TooltipProvider>
-          </PostHogProvider>
+          <I18nProvider>
+            <PostHogProvider>
+              <TooltipProvider>
+                {children}
+                <Suspense fallback={null}>
+                  <FloatingCanvasButton />
+                </Suspense>
+                <ToastContainer />
+              </TooltipProvider>
+            </PostHogProvider>
+          </I18nProvider>
         </ThemeProvider>
       </body>
     </html>

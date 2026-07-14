@@ -2,6 +2,7 @@
 
 import { Target, Mail, Phone, Briefcase, FileText } from 'lucide-react';
 import { useMemo, useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import PdfPagePreview from './PdfPagePreview';
 
 interface SkeletonPreviewProps {
@@ -56,6 +57,7 @@ export default function SkeletonPreview({
   fileName = null,
   file = null,
 }: SkeletonPreviewProps) {
+  const { t } = useTranslation();
   const [prevFile, setPrevFile] = useState<File | null>(null);
   const [renderError, setRenderError] = useState(false);
 
@@ -111,7 +113,7 @@ export default function SkeletonPreview({
               {resumeData.jobTitles.length > 0 && (
                 <div className="mt-3 space-y-1">
                   <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
-                    <Briefcase size={9} className="text-slate-400" /> Experiência
+                    <Briefcase size={9} className="text-slate-400" /> {t('skeleton.experience')}
                   </p>
                   {resumeData.jobTitles.map((title, i) => (
                     <p key={i} className="text-[10px] text-slate-700 pl-2.5 border-l-2 border-slate-200">
@@ -124,7 +126,7 @@ export default function SkeletonPreview({
               {resumeData.skills.length > 0 && (
                 <div className="mt-3 space-y-1">
                   <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
-                    <Target size={9} className="text-slate-400" /> Competências
+                    <Target size={9} className="text-slate-400" /> {t('skeleton.skills')}
                   </p>
                   <div className="flex flex-wrap gap-1">
                     {resumeData.skills.map((skill, i) => (
@@ -143,14 +145,14 @@ export default function SkeletonPreview({
             ) : (
               <div className="w-full max-w-[280px] aspect-[1/1.414] rounded-sm bg-white dark:bg-zinc-50 shadow-md border border-border/50 flex flex-col items-center justify-center gap-3">
                 <FileText size={28} className="text-slate-300 animate-pulse" />
-                <span className="text-[10px] font-semibold text-slate-400">Arquivo carregado</span>
+                <span className="text-[10px] font-semibold text-slate-400">{t('skeleton.fileLoaded')}</span>
               </div>
             )
           ) : (
             /* Estado vazio — folha em branco */
             <div className="w-full max-w-[280px] aspect-[1/1.414] rounded-sm bg-white dark:bg-zinc-50 shadow-md border border-border/50 flex flex-col items-center justify-center gap-2">
               <p className="text-xs text-slate-400 font-semibold text-center px-4">
-                Seu currículo otimizado aparecerá aqui.
+                {t('skeleton.placeholder')}
               </p>
             </div>
           )}
