@@ -392,8 +392,16 @@ export default function CanvasFlow() {
   });
 
   const handleGenerate = async () => {
-    if (!canSubmit) {
-      setError('Preencha o e-mail, envie seu currículo e informe a vaga.');
+    if (!emailValido) {
+      setError('Informe um e-mail válido para receber sua análise.');
+      return;
+    }
+    if (!jobDescription.trim()) {
+      setError('Cole a descrição da vaga que deseja conquistar.');
+      return;
+    }
+    if (!file && !rawText.trim()) {
+      setError('Envie seu currículo (arquivo ou texto) para continuar.');
       return;
     }
 
@@ -897,10 +905,10 @@ export default function CanvasFlow() {
                     </motion.span>
                     <span className="text-xs font-medium text-muted-foreground">
                       {analysisData.alignmentScore >= 75
-                        ? 'Alta compatibilidade'
+                        ? 'Seu currículo está forte para essa vaga'
                         : analysisData.alignmentScore >= 50
-                          ? 'Boa aderência'
-                          : 'Aderência moderada'}
+                          ? 'Bom encaixe, mas há espaço para melhorar'
+                          : 'Precisa de ajustes para competir nesta vaga'}
                     </span>
                   </div>
                   <div className="h-2 w-full rounded-full bg-muted/50 overflow-hidden mb-4">
@@ -1229,7 +1237,7 @@ export default function CanvasFlow() {
 
               <Button
                 onClick={handleGenerate}
-                disabled={!mounted || !canSubmit || isGenerating}
+                disabled={!mounted || isGenerating}
                 className="h-14 w-full rounded-xl text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-50 disabled:shadow-none text-zinc-900 dark:text-zinc-950"
                 variant="brand"
               >
