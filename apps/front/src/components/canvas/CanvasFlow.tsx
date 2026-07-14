@@ -1090,7 +1090,7 @@ export default function CanvasFlow() {
       {/* Right Column: Preview */}
       <div className="order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start">
         {!previewData && !isGenerating ? (
-          <div className="space-y-6">
+          <div className="space-y-2">
             <SkeletonPreview 
               jobDescription={jobDescription} 
               hasResume={sourceMode === 'rawText' ? rawText.trim().length > 0 : !!fileName}
@@ -1113,9 +1113,9 @@ export default function CanvasFlow() {
               onSelect={setTargetLanguage}
             />
 
-            <div className="pt-2">
+            <div>
               {/* Settings: Language + Template */}
-              <div className="pb-4">
+              <div className="pb-2">
                 <button
                   type="button"
                   onClick={() => setShowSettings(!showSettings)}
@@ -1134,7 +1134,7 @@ export default function CanvasFlow() {
                       exit={{ height: 0, opacity: 0 }}
                       className="overflow-hidden"
                     >
-                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 pt-4 opacity-90 transition-opacity">
+                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 pt-3 opacity-90 transition-opacity">
                         {/* Language */}
                         <div className="space-y-2">
                           <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
@@ -1174,7 +1174,7 @@ export default function CanvasFlow() {
                 </AnimatePresence>
               </div>
 
-              <div className="mb-4 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 text-[11px] font-medium text-muted-foreground/70">
+              <div className="mb-2 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 text-[11px] font-medium text-muted-foreground/70">
                 <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> Sem cadastro</span>
                 <span className="hidden sm:inline opacity-30">|</span>
                 <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> Resultado em poucos segundos</span>

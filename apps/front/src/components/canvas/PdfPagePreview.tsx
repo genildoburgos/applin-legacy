@@ -146,7 +146,7 @@ export default function PdfPagePreview({ file, onError }: PdfPagePreviewProps) {
   }, [file]);
 
   return (
-    <div className="relative flex items-start justify-center w-full overflow-hidden select-none p-5 transition-all duration-300">
+    <div className="relative flex items-start justify-center w-full overflow-hidden select-none p-4 transition-all duration-300">
       {/* A4 paper frame */}
       <div className="relative w-full max-w-[280px] aspect-[1/1.414] rounded-sm bg-white dark:bg-zinc-50 shadow-md border border-border/50 overflow-hidden">
         {loading && (

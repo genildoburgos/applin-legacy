@@ -213,7 +213,7 @@ export default function GuidedHeroForm({
             onChange={(e) => handleJobDescriptionChange(e.target.value)}
             placeholder="Cole aqui a descrição completa da vaga contendo responsabilidades, requisitos, tecnologias e competências desejadas."
             className={cn(
-              "h-28 min-h-[7rem] max-h-80 w-full resize-none rounded-xl border border-border bg-background p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 focus:border-brand focus:ring-1 focus:ring-brand/30",
+              "h-36 min-h-[9rem] max-h-80 w-full resize-none rounded-xl border border-border bg-background p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 focus:border-brand focus:ring-1 focus:ring-brand/30",
               isJobShort && "border-red-500/50"
             )}
           />

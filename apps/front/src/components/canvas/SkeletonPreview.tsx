@@ -75,7 +75,7 @@ export default function SkeletonPreview({
     const stopWords = new Set(['através', 'também', 'durante', 'quando', 'porque', 'dentro', 'sempre', 'outras', 'outros', 'empresa', 'equipe', 'necessário', 'realizar']);
     const words = jobDescription.match(/\b[a-zA-Zá-úÁ-Ú]{6,}\b/g) || [];
     const unique = Array.from(new Set(words.map(w => w.toLowerCase()))).filter(w => !stopWords.has(w));
-    return unique.slice(0, 5).map(w => w.charAt(0).toUpperCase() + w.slice(1));
+    return unique.slice(0, 4).map(w => w.charAt(0).toUpperCase() + w.slice(1));
   }, [jobDescription]);
 
   const resumeData = useMemo(() => extractResumeData(rawText), [rawText]);
@@ -93,14 +93,14 @@ export default function SkeletonPreview({
       <div className="relative w-full rounded-2xl overflow-hidden flex flex-col">
         
         {/* Header/Topo: Nome do arquivo ou título */}
-        <div className="w-full px-4 py-3 flex items-center justify-center">
+        <div className="w-full px-4 py-2 flex items-center justify-center">
           <span className="text-xs font-bold text-muted-foreground tracking-wide uppercase truncate max-w-[90%]">
             {headerTitle}
           </span>
         </div>
 
         {/* Body/Meio: Conteúdo do preview */}
-        <div className="w-full flex-1 flex items-center justify-center px-5 pb-5">
+        <div className="w-full flex-1 flex items-center justify-center px-4 pb-4">
           {hasLiveData && resumeData ? (
             <div className="w-full max-w-[280px] aspect-[1/1.414] rounded-sm bg-white dark:bg-zinc-50 shadow-md border border-border/50 overflow-hidden flex flex-col px-5 py-5">
               <div className="flex flex-col items-center gap-1 w-full border-b border-slate-200 pb-2.5">
@@ -171,7 +171,7 @@ export default function SkeletonPreview({
 
         {/* Footer/Rodapé: Palavras-chave */}
         {extractedKeywords.length > 0 && (
-          <div className="w-full px-4 py-3.5 flex flex-wrap justify-center gap-1.5">
+          <div className="w-full px-4 py-2.5 flex flex-wrap justify-center gap-1.5">
             {extractedKeywords.map((kw, i) => (
               <span
                 key={i}
