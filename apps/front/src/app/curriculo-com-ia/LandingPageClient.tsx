@@ -1,7 +1,7 @@
 'use client';
 
-import { Suspense, useEffect, useRef } from 'react';
-import dynamic from 'next/dynamic';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import TestimonialsSection from '@/components/landing/Testimonials';
 import RootHeader from '@/components/layout/RootHeader';
 
 import Footer from '@/components/layout/Footer';
@@ -22,11 +22,9 @@ import { trackEvent } from '@/lib/analytics';
 // Repositioning imports
 import { 
   mainLandingHeroConfig, 
-  mainLandingComoFuncionaSteps, 
-  socialCounterConfig 
+  mainLandingComoFuncionaSteps
 } from '@/components/landing/config';
 import { MICRO_SAAS_PRICE } from '@/lib/billing';
-import SocialCounter from '@/components/landing/SocialCounter';
 import AuthorityBlockSection from '@/components/landing/AuthorityBlockSection';
 import GuaranteesBlockSection from '@/components/landing/GuaranteesBlockSection';
 import DemoPreviewSection from '@/components/landing/DemoPreviewSection';
@@ -34,15 +32,6 @@ import InlineCta from '@/components/landing/InlineCta';
 
 
 const LANDING_VERSION = 'micro_saas_v1';
-
-const TestimonialsSection = dynamic(() => import('@/components/landing/Testimonials'), {
-  ssr: false,
-  loading: () => (
-    <section className="py-20 md:py-32">
-      <div className="mx-auto h-56 max-w-7xl animate-pulse rounded-xl bg-muted/35 px-4 sm:px-6 lg:px-8" />
-    </section>
-  ),
-});
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -73,16 +62,26 @@ interface LandingPageClientProps {
 
 function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps) {
   const hasTrackedVisitRef = useRef(false);
+  const [layoutVariant, setLayoutVariant] = useState<'A' | 'B'>('A');
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
+    let activeVariant = localStorage.getItem('landing_layout_variant') as 'A' | 'B';
+    if (!activeVariant || (activeVariant !== 'A' && activeVariant !== 'B')) {
+      activeVariant = Math.random() < 0.5 ? 'A' : 'B';
+      localStorage.setItem('landing_layout_variant', activeVariant);
+    }
+    setLayoutVariant(activeVariant);
+
     if (!hasTrackedVisitRef.current) {
       trackEvent('visitou_landing', {
         landingVersion: LANDING_VERSION,
+        layoutVariant: activeVariant,
       });
       trackEvent('landing_sem_pricing_table', {
         landingVersion: LANDING_VERSION,
+        layoutVariant: activeVariant,
       });
       hasTrackedVisitRef.current = true;
     }
@@ -119,25 +118,20 @@ function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps
           secondaryLink={mainLandingHeroConfig.secondaryLink}
         />
 
-        {/* 2. Contador Social */}
-        <SocialCounter
-          count={socialCounterConfig.count}
-          fallback={socialCounterConfig.fallbackCount}
-        />
-
         {/* 3. Social proof — empresas / credibilidade */}
         <SocialProofBar />
 
-{/* 5. Como funciona — passo a passo simples */}
-        <ComoFuncionaSection steps={mainLandingComoFuncionaSteps} />
-
-
-        {/* 4. Dor — problema que o produto resolve */}
-        <DorSection />
-
-        
-        {/* 4. Dor — problema que o produto resolve
-        <DorSection /> */}
+        {/* Container Flex-Col para reordenar via CSS order sem causar Hydration Mismatch */}
+        <div className="flex flex-col">
+          <div className={layoutVariant === 'B' ? 'order-2' : 'order-1'}>
+            {/* 5. Como funciona — passo a passo simples */}
+            <ComoFuncionaSection steps={mainLandingComoFuncionaSteps} />
+          </div>
+          <div className={layoutVariant === 'B' ? 'order-1' : 'order-2'}>
+            {/* 4. Dor — problema que o produto resolve */}
+            <DorSection />
+          </div>
+        </div>
 
         {/* <AnalysisPreviewSection />      */}
 
