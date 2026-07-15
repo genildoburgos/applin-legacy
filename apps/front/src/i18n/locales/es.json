@@ -394,6 +394,115 @@
     "adapted": "Currículum adaptado",
     "ready": "Listo para revisar y enviar"
   },
+  "termos": {
+    "pageTitle": "Términos de Uso | Applin",
+    "pageDescription": "Términos y condiciones de uso de la plataforma Applin.",
+    "title": "Términos de Uso",
+    "lastUpdated": "Última actualización: 28 de abril de 2026",
+    "s1Title": "1. Aceptación",
+    "s1Text": "Al usar Applin, aceptas estos términos y las políticas aplicables de la plataforma.",
+    "s2Title": "2. Uso permitido",
+    "s2Text": "Debes usar el servicio de manera lícita, sin violar derechos de terceros ni comprometer la seguridad de la aplicación.",
+    "s3Title": "3. Cuenta y acceso",
+    "s3Text": "Eres responsable de la información de tu cuenta y la confidencialidad de tus credenciales de acceso.",
+    "s4Title": "4. Límites y disponibilidad",
+    "s4Text": "La plataforma puede evolucionar, tener mantenimientos y límites operativos sin previo aviso para preservar la estabilidad y calidad del servicio.",
+    "s5Title": "5. Contacto",
+    "s5Text": "Para preguntas sobre estos términos, envía un correo electrónico a"
+  },
+  "privacidade": {
+    "pageTitle": "Política de Privacidad | Applin",
+    "pageDescription": "Conoce cómo Applin recopila, usa y protege tus datos.",
+    "title": "Política de Privacidad",
+    "lastUpdated": "Última actualización: 28 de abril de 2026",
+    "s1Title": "1. Recolección de datos",
+    "s1Text": "Recopilamos datos que proporcionas durante el uso de la plataforma, como información de cuenta, currículum y preferencias de uso.",
+    "s2Title": "2. Uso de la información y Comunicación",
+    "s2Intro": "Usamos estos datos para autenticación, generación de currículum, mejora de la experiencia y soporte técnico. Al usar Applin, aceptas recibir correos en las siguientes categorías:",
+    "s2Li1Strong": "Transaccionales:",
+    "s2Li1": " Entrega de archivos generados (PDF/DOCX) y actualizaciones sobre tu pedido.",
+    "s2Li2Strong": "Marketing y Recuperación:",
+    "s2Li2": " Correos informativos sobre el análisis de tu currículum, con opción de cancelar suscripción (opt-out) garantizada en cualquier momento.",
+    "s2Li3Strong": "Posventa y Calidad:",
+    "s2Li3": " Encuesta de satisfacción (NPS), comentarios y reenganche para nuevas postulaciones.",
+    "s3Title": "3. Compartir",
+    "s3Text": "No vendemos tus datos personales. Solo compartimos cuando es necesario para la operación del servicio u obligación legal.",
+    "s4Title": "4. Seguridad",
+    "s4Text": "Aplicamos medidas técnicas y organizacionales para proteger tu información contra accesos no autorizados y uso indebido.",
+    "s5Title": "5. Contacto",
+    "s5Text": "Para dudas sobre privacidad, contáctanos por correo electrónico en"
+  },
+  "reembolso": {
+    "pageTitle": "Política de Reembolso | Applin",
+    "pageDescription": "Conoce la política de reembolso de Applin. Garantía incondicional de 7 días para todas las compras de optimización de currículum.",
+    "title": "Política de Reembolso",
+    "lastUpdated": "Última actualización: 4 de julio de 2026",
+    "bannerTitle": "Garantía incondicional de 7 días",
+    "bannerText": "Si el currículum generado o el análisis de compatibilidad no cumple tus expectativas, puedes solicitar el reembolso total del monto pagado dentro de los 7 días corridos posteriores a la compra. Sin trámites.",
+    "s1Title": "1. Nuestra garantía",
+    "s1TextPre": "Applin ofrece una garantía incondicional de",
+    "s1TextStrong": "7 días corridos",
+    "s1TextPost": "a partir de la fecha de compra. Si por cualquier motivo el servicio no cumple tus expectativas o no funciona como se espera, tienes el derecho de solicitar la devolución total del monto pagado.",
+    "s2Title": "2. Cómo solicitar el reembolso",
+    "s2TextPre": "Para solicitar tu reembolso, simplemente envía un correo electrónico a",
+    "s2TextPost": "indicando el correo utilizado en la compra y, si es posible, el ID de transacción o el comprobante de pago. Responderemos en hasta 24 horas hábiles.",
+    "s3Title": "3. Plazo de procesamiento",
+    "s3TextPre": "Tras la aprobación del reembolso, el monto será procesado y devuelto en hasta",
+    "s3TextStrong": "5 días hábiles",
+    "s3TextPost": ". El cargo revertido se aplicará directamente en el mismo método de pago utilizado en la compra (Pix o Tarjeta de Crédito).",
+    "s4Title": "4. Casos no cubiertos",
+    "s4TextPre": "Esta política no cubre casos de uso indebido de la plataforma, violación de los",
+    "s4TextLink": "Términos de Uso",
+    "s4TextPost": ", o intentos de fraude comprobados. Nos reservamos el derecho de rechazar solicitudes que constituyan abuso de este beneficio.",
+    "s5Title": "5. Contacto y dudas",
+    "s5Text": "Para cualquier otra pregunta sobre reembolsos o facturación, contáctanos directamente por correo electrónico en"
+  },
+  "ajuda": {
+    "pageTitle": "Centro de Ayuda | Applin",
+    "pageDescription": "Ayuda rápida para usar Applin y resolver preguntas frecuentes.",
+    "title": "Centro de Ayuda",
+    "subtitle": "Resuelve tus dudas rápidas sobre cómo funciona el optimizador ATS de Applin, entrega de archivos y términos.",
+    "stillNeedHelp": "¿Aún tienes dudas?",
+    "stillNeedHelpText": "¿No encontraste la respuesta que buscabas? Habla directamente con nuestro soporte técnico por correo electrónico en",
+    "replyTime": ". Respondemos en hasta 24 horas hábiles. Si prefieres, vuelve a",
+    "canvasLink": "comenzar en el canvas",
+    "faq": [
+      {
+        "question": "¿Qué es Applin y cómo funciona?",
+        "answer": "Applin es un optimizador inteligente de currículums para sistemas de selección automática (ATS - como Gupy, Kenoby, etc.). El sistema analiza el texto de tu currículum y la descripción del puesto objetivo, identificando las palabras clave necesarias y reestructurando el contenido en menos de 2 minutos para aumentar tu compatibilidad, sin alterar tu trayectoria real."
+      },
+      {
+        "question": "¿Necesito crear una contraseña o cuenta para usarlo?",
+        "answer": "No. Para eliminar burocracia, creamos un sistema sin contraseña basado en tu correo electrónico. Cuando inicias una optimización, generamos una clave de acceso segura enviada directamente a tu correo. Así, puedes regresar y editar tu currículum cuando quieras sin necesidad de recordar contraseñas."
+      },
+      {
+        "question": "¿Por qué parte del informe y del análisis aparece borroso?",
+        "answer": "La evaluación inicial del score de alineación y la vista previa del currículum son gratuitas. La información detallada (como la lista de palabras clave faltantes, correcciones sugeridas por sección y la descarga de archivos en PDF y DOCX editable) forma parte de nuestro paquete de desbloqueo único, que se cobra una sola vez, sin suscripciones mensuales."
+      },
+      {
+        "question": "¿Cómo descargo los archivos después del pago?",
+        "answer": "La entrega es automática y ocurre segundos después de la confirmación del pago (vía Pix o Tarjeta) procesado por Mercado Pago. Podrás descargar directamente en la página del pedido y también recibirás una copia de los enlaces de descarga directamente en tu correo registrado."
+      },
+      {
+        "question": "¿Los enlaces de descarga expiran?",
+        "answer": "Sí. Por razones de seguridad de tus datos personales, los enlaces de descarga de tu currículum optimizado (PDF y DOCX) expiran 7 días después de la compra. Si necesitas recuperar los archivos después de ese plazo, envía un mensaje a nuestro soporte."
+      },
+      {
+        "question": "¿Puedo adaptar el mismo currículum para más de una oferta?",
+        "answer": "Los sistemas ATS buscan términos muy específicos para cada puesto. Un currículum con un score del 90% para 'Analista de Marketing' puede puntuar solo un 45% para 'Growth Hacker', incluso en la misma empresa. Lo ideal es calibrar y generar un archivo personalizado para cada oferta a la que te postules. Puedes iniciar una nueva adaptación en cualquier momento en nuestra página principal."
+      },
+      {
+        "question": "¿Cómo funciona la garantía y la política de reembolso?",
+        "answer": "Tenemos una política de garantía incondicional de 7 días. Si el currículum generado o el análisis de compatibilidad no cumple tus expectativas, simplemente envía un correo a suporte@applin.com.br solicitando el reembolso. El reembolso se realiza de forma completa y sin trámites en el mismo método de pago original."
+      }
+    ]
+  },
+  "templateGratis": {
+    "pageTitle": "Template de Currículum Gratis Optimizado para ATS | Applin",
+    "pageDescription": "Descarga gratis el modelo de currículum que los robots de RRHH (ATS) pueden leer. Formato Word editable, estructura simple y fuentes optimizadas para selección automática.",
+    "ogTitle": "Template de Currículum Gratis Optimizado para ATS | Applin",
+    "ogDescription": "Olvida los modelos bonitos de Canva. El 70% de los currículums son rechazados por formato. Descarga el template ATS-safe gratis."
+  },
   "pricing": {
     "titlePrefix": "Sin suscripción. ",
     "titleHighlight": "Paga solo si te gusta.",

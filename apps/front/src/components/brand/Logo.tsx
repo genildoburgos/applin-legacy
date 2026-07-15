@@ -109,7 +109,8 @@ export function Logo({ variant = 'applin', className, ...props }: LogoProps) {
         applin
       </text>
 
-      {/* Optional sub-brand text */}
+      {/* Optional sub-brand text — suppressHydrationWarning prevents mismatch
+          when the client language (from localStorage) differs from the SSR default (pt). */}
       {isCurriculos && (
         <text
           x="128"
@@ -119,6 +120,7 @@ export function Logo({ variant = 'applin', className, ...props }: LogoProps) {
           fontWeight="400"
           style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}
           className="opacity-70"
+          suppressHydrationWarning
         >
           {t("header.logoSub")}
         </text>

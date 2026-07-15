@@ -394,6 +394,115 @@
     "adapted": "Adapted resume",
     "ready": "Ready to review and submit"
   },
+  "termos": {
+    "pageTitle": "Terms of Use | Applin",
+    "pageDescription": "Terms and conditions for using the Applin platform.",
+    "title": "Terms of Use",
+    "lastUpdated": "Last updated: April 28, 2026",
+    "s1Title": "1. Acceptance",
+    "s1Text": "By using Applin, you agree to these terms and to the applicable policies of the platform.",
+    "s2Title": "2. Permitted use",
+    "s2Text": "You must use the service lawfully, without violating third-party rights or compromising application security.",
+    "s3Title": "3. Account and access",
+    "s3Text": "You are responsible for your account information and the confidentiality of your access credentials.",
+    "s4Title": "4. Limits and availability",
+    "s4Text": "The platform may evolve, undergo maintenance, and have operational limits without prior notice to preserve stability and service quality.",
+    "s5Title": "5. Contact",
+    "s5Text": "For questions about these terms, send an email to"
+  },
+  "privacidade": {
+    "pageTitle": "Privacy Policy | Applin",
+    "pageDescription": "Learn how Applin collects, uses, and protects your data.",
+    "title": "Privacy Policy",
+    "lastUpdated": "Last updated: April 28, 2026",
+    "s1Title": "1. Data collection",
+    "s1Text": "We collect data you provide while using the platform, such as account information, resume content, and usage preferences.",
+    "s2Title": "2. Use of information and Communication",
+    "s2Intro": "We use this data for authentication, resume generation, experience improvement, and technical support. By using Applin, you agree to receiving emails in the following categories:",
+    "s2Li1Strong": "Transactional:",
+    "s2Li1": " Delivery of generated files (PDF/DOCX) and updates about your order.",
+    "s2Li2Strong": "Marketing & Recovery:",
+    "s2Li2": " Informational emails about your resume analysis, with guaranteed opt-out at any time.",
+    "s2Li3Strong": "Post-purchase & Quality:",
+    "s2Li3": " Satisfaction survey (NPS), feedback, and re-engagement for new job applications.",
+    "s3Title": "3. Sharing",
+    "s3Text": "We do not sell your personal data. Sharing only occurs when necessary for service operation or legal obligations.",
+    "s4Title": "4. Security",
+    "s4Text": "We apply technical and organizational measures to protect your information against unauthorized access and misuse.",
+    "s5Title": "5. Contact",
+    "s5Text": "For privacy questions, contact us by email at"
+  },
+  "reembolso": {
+    "pageTitle": "Refund Policy | Applin",
+    "pageDescription": "Learn about Applin's refund policy. Unconditional 7-day guarantee for all resume optimization purchases.",
+    "title": "Refund Policy",
+    "lastUpdated": "Last updated: July 4, 2026",
+    "bannerTitle": "Unconditional 7-day guarantee",
+    "bannerText": "If the generated resume or compatibility analysis does not meet your expectations, you can request a full refund within 7 calendar days of purchase. No hassle.",
+    "s1Title": "1. Our guarantee",
+    "s1TextPre": "Applin offers an unconditional guarantee of",
+    "s1TextStrong": "7 calendar days",
+    "s1TextPost": "from the date of purchase. If for any reason the service does not meet your expectations or does not work as expected, you have the right to request a full refund of the amount paid.",
+    "s2Title": "2. How to request a refund",
+    "s2TextPre": "To request your refund, simply send an email to",
+    "s2TextPost": "informing the email used for the purchase and, if possible, the transaction ID or payment receipt. We will respond within 24 business hours.",
+    "s3Title": "3. Processing timeline",
+    "s3TextPre": "After refund approval, the amount will be processed and returned within",
+    "s3TextStrong": "5 business days",
+    "s3TextPost": ". The refund will be applied directly to the same payment method used for the purchase (Pix or Credit Card).",
+    "s4Title": "4. Cases not covered",
+    "s4TextPre": "This policy does not cover cases of platform misuse, violation of the",
+    "s4TextLink": "Terms of Use",
+    "s4TextPost": ", or proven fraud attempts. We reserve the right to refuse requests that constitute abuse of this benefit.",
+    "s5Title": "5. Contact & questions",
+    "s5Text": "For any other questions about refunds or billing, contact us directly by email at"
+  },
+  "ajuda": {
+    "pageTitle": "Help Center | Applin",
+    "pageDescription": "Quick help for using Applin and answering frequently asked questions.",
+    "title": "Help Center",
+    "subtitle": "Get quick answers about how Applin's ATS optimizer works, file delivery, and terms.",
+    "stillNeedHelp": "Still have questions?",
+    "stillNeedHelpText": "Didn't find the answer you were looking for? Contact our technical support directly by email at",
+    "replyTime": ". We respond within 24 business hours. If you prefer, go back to",
+    "canvasLink": "start in the canvas",
+    "faq": [
+      {
+        "question": "What is Applin and how does it work?",
+        "answer": "Applin is an intelligent resume optimizer for automated screening systems (ATS - such as Gupy, Kenoby, etc.). The system analyzes your resume text and the target job description, identifying the necessary keywords and restructuring the content in less than 2 minutes to increase your compatibility, without changing your actual background."
+      },
+      {
+        "question": "Do I need to create a password or account to use it?",
+        "answer": "No. To remove bureaucracy, we created a password-free system based on your email. When you start an optimization, we generate a secure access key sent directly to your email. This way, you can return and edit your resume whenever you want without needing to remember passwords."
+      },
+      {
+        "question": "Why is part of the report and analysis blurred?",
+        "answer": "The initial alignment score assessment and the resume preview are free. The in-depth information (such as the list of missing keywords, section-by-section suggested corrections, and the download of PDF and editable DOCX files) is part of our one-time unlock package (R$ 9.90 or R$ 19.00 depending on the offer), which is charged once, with no monthly subscriptions."
+      },
+      {
+        "question": "How do I download the files after payment?",
+        "answer": "The release is automatic and happens seconds after payment confirmation (via Pix or Card) processed by Mercado Pago. You can download directly on the order page and will also receive a copy of the download links directly to your registered email."
+      },
+      {
+        "question": "Do the download links expire?",
+        "answer": "Yes. For security reasons regarding your personal data, the download links for your optimized resume (PDF and DOCX) expire 7 days after purchase. If you need to retrieve the files after that period, send a message to our support."
+      },
+      {
+        "question": "Can I adapt the same resume for more than one job?",
+        "answer": "ATS systems look for very specific terms for each position. A resume with a 90% score for 'Marketing Analyst' may score only 45% for 'Growth Hacker', even at the same company. Ideally, calibrate and generate a customized file for each job you apply for. You can start a new adaptation at any time on our home page."
+      },
+      {
+        "question": "How does the guarantee and refund policy work?",
+        "answer": "We have an unconditional 7-day guarantee policy. If the generated resume or compatibility analysis does not meet your expectations, simply send an email to suporte@applin.com.br requesting a refund. The refund is made in full and without hassle in the same original payment method."
+      }
+    ]
+  },
+  "templateGratis": {
+    "pageTitle": "Free ATS-Optimized Resume Template | Applin",
+    "pageDescription": "Download the free resume template that HR robots (ATS) can actually read. Editable Word format, simple structure, and fonts optimized for automated screening.",
+    "ogTitle": "Free ATS-Optimized Resume Template | Applin",
+    "ogDescription": "Forget the pretty Canva templates. 70% of resumes are rejected due to formatting. Download the ATS-safe template for free."
+  },
   "pricing": {
     "titlePrefix": "No subscription. ",
     "titleHighlight": "Pay only if you like it.",

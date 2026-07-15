@@ -1,10 +1,12 @@
 'use client';
 
 import { Suspense, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import dynamic from 'next/dynamic';
 import Footer from '@/components/layout/Footer';
 import AnnouncementBanner from '@/components/shared/AnnouncementBanner';
 import LpMinimalHeader from '@/components/layout/LpMinimalHeader';
+import RootHeader from '@/components/layout/RootHeader';
 import LpHeroSection from '@/components/landing/LpHeroSection';
 import SocialProofBar from '@/components/landing/SocialProofBar';
 import DorSection from '@/components/landing/DorSection';
@@ -42,6 +44,7 @@ interface LpPageClientProps {
 }
 
 function LpPageClientInner({ variant }: LpPageClientProps) {
+  const { t } = useTranslation();
   const { buildCanvasUrl, utmParams } = useUtmParams();
   const canvasUrl = buildCanvasUrl();
   const hasTrackedRef = useRef(false);
@@ -67,7 +70,11 @@ function LpPageClientInner({ variant }: LpPageClientProps) {
         <AnnouncementBanner autoDismissSeconds={20} />
       )}
       
-      <LpMinimalHeader ctaLabel="Testar grátis agora" />
+      {variant === 'template-gratis' ? (
+        <RootHeader />
+      ) : (
+        <LpMinimalHeader ctaLabel={t('hero.cta')} />
+      )}
 
       <main>
         <LpHeroSection variant={variant} canvasUrl={canvasUrl} />
@@ -87,10 +94,10 @@ function LpPageClientInner({ variant }: LpPageClientProps) {
         <section className="py-16 md:py-24">
           <div className="container mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center">
             <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              Teste grátis. Pague só se gostar.
+              {t('ctaFinal.headline')} {t('ctaFinal.headlineHighlight')}
             </h2>
             <p className="mt-4 text-base text-muted-foreground md:text-lg">
-              Sem cadastro. Sem assinatura. Resultado em minutos.
+              {t('ctaFinal.description')}
             </p>
             <div className="mt-8 flex justify-center">
               <a
@@ -103,7 +110,7 @@ function LpPageClientInner({ variant }: LpPageClientProps) {
                 }
                 className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-primary px-8 text-sm font-bold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:brightness-95 sm:w-auto sm:text-base"
               >
-                Adaptar meu currículo agora
+                {t('ctaFinal.cta')}
               </a>
             </div>
           </div>
