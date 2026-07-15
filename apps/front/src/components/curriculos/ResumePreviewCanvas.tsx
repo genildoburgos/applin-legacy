@@ -33,7 +33,7 @@ const TEMPLATE_LABELS: Record<string, string> = {
 const IFRAME_BASE_WIDTH = 794; // ~A4 em 96dpi
 const DEFAULT_ZOOM = 55;
 const FULLSCREEN_DEFAULT_ZOOM = 90;
-const MIN_ZOOM = 50;
+const MIN_ZOOM = 35;
 const MAX_ZOOM = 125;
 const ZOOM_STEP = 10;
 
@@ -81,6 +81,13 @@ export default function ResumePreviewCanvas({
   const [retryCount, setRetryCount] = useState(0);
   const [iframeHeight, setIframeHeight] = useState(1050);
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
+
+  // Set lower initial zoom on mobile to prevent horizontal overflow scrollbars
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 640) {
+      setZoom(40);
+    }
+  }, []);
 
   // Estado do modal fullscreen
   const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);

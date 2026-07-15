@@ -64,11 +64,13 @@ export default function BeforeAfterComparison() {
           className="mx-auto mb-12 grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2"
         >
           <div className="relative h-full rounded-2xl border border-border bg-card p-8 text-left shadow-(--shadow-soft)">
-            <div className="mb-6 text-xs font-bold tracking-[0.05em] text-muted-foreground/70 uppercase">
-              {t('beforeAfter.beforeLabel')}
-            </div>
-            <div className="absolute top-6 right-6 text-4xl font-black tracking-tighter text-red-500/80 dark:text-red-400/80">
-              <AnimatedNumber value={34} /><span className="text-2xl text-red-500/60 dark:text-red-400/60">%</span>
+            <div className="flex items-start justify-between gap-4 mb-6">
+              <div className="text-xs font-bold tracking-[0.05em] text-muted-foreground/70 uppercase">
+                {t('beforeAfter.beforeLabel')}
+              </div>
+              <div className="text-4xl font-black tracking-tighter text-red-500/80 dark:text-red-400/80 leading-none shrink-0">
+                <AnimatedNumber value={34} /><span className="text-2xl text-red-500/60 dark:text-red-400/60">%</span>
+              </div>
             </div>
             <ul className="space-y-6">
               <motion.li variants={itemVariants} className="text-sm leading-relaxed text-foreground/80 md:text-base">
@@ -85,11 +87,13 @@ export default function BeforeAfterComparison() {
           <div className="relative h-full overflow-hidden rounded-2xl border border-primary/30 bg-card p-8 text-left">
             <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-accent-cyan/10 blur-xl" />
             <div className="relative z-10">
-              <div className="mb-6 text-xs font-bold tracking-[0.05em] text-primary uppercase">
-                {t('beforeAfter.afterLabel')}
-              </div>
-              <div className="absolute -top-2 -right-2 text-4xl font-black tracking-tighter text-emerald-500/90 dark:text-emerald-400/90">
-                <AnimatedNumber value={89} /><span className="text-2xl text-emerald-500/70 dark:text-emerald-400/70">%</span>
+              <div className="flex items-start justify-between gap-4 mb-6">
+                <div className="text-xs font-bold tracking-[0.05em] text-primary uppercase">
+                  {t('beforeAfter.afterLabel')}
+                </div>
+                <div className="text-4xl font-black tracking-tighter text-emerald-500/90 dark:text-emerald-400/90 leading-none shrink-0">
+                  <AnimatedNumber value={89} /><span className="text-2xl text-emerald-500/70 dark:text-emerald-400/70">%</span>
+                </div>
               </div>
               <ul className="space-y-6">
                 <motion.li variants={itemVariants} className="text-sm font-semibold leading-relaxed text-foreground md:text-base">

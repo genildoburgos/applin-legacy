@@ -243,7 +243,7 @@ function DeliveryLayout({
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.4fr_1fr] items-start">
 
         {/* ── Coluna esquerda: relatório ATS ── */}
-        <div>
+        <div className="order-2 lg:order-none">
           {analysis ? (
             <div className="space-y-3">
               <div className="flex items-center gap-2 pb-2 border-b border-border/40">
@@ -262,7 +262,7 @@ function DeliveryLayout({
         </div>
 
         {/* ── Coluna direita: downloads + avisos ── */}
-        <div className="space-y-4">
+        <div className="space-y-4 order-1 lg:order-none">
 
           {/* Cabeçalho espelho — alinha com o header da coluna esquerda */}
           <div className="flex items-center gap-2 pb-2 border-b border-border/40">
