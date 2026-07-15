@@ -120,13 +120,13 @@
     "q6": "O que é ATS?",
     "a6": "ATS (Applicant Tracking System) é o sistema de triagem automática que grandes empresas usam para filtrar currículos. Plataformas como Gupy, Kenoby e SuccessFactors escaneiam os arquivos em busca de palavras-chave específicas e de uma formatação limpa. Se o seu currículo contiver tabelas, gráficos ou não tiver os termos corretos da vaga, ele é descartado antes mesmo de ser lido por um recrutador.",
     "q7": "Quanto custa para desbloquear meu currículo?",
-    "a7": "R$ 9,90 — pagamento único, sem mensalidade e sem surpresas. Você testa de graça, vê o Score ATS e o preview completo. Só paga se quiser baixar o PDF e o DOCX finalizados no seu e-mail. Uma vaga melhor cobre esse investimento no primeiro dia de trabalho.",
+    "a7": "__PRICE_BRL_COMMA__ — pagamento único, sem mensalidade e sem surpresas. Você testa de graça, vê o Score ATS e o preview completo. Só paga se quiser baixar o PDF e o DOCX finalizados no seu e-mail. Uma vaga melhor cobre esse investimento no primeiro dia de trabalho.",
     "q8": "O conteúdo gerado é genérico ou é feito para a minha vaga específica?",
     "a8": "É feito especificamente para a sua vaga. A IA faz uma análise semântica profunda do texto da descrição da vaga: extrai os requisitos explícitos e implícitos, identifica as keywords que o ATS vai rastrear e reescreve os seus bullet points para espelhar exatamente essa linguagem. O resultado é um currículo que fala a língua daquele recrutador — não um template genérico com verbos de ação aleatórios.",
     "q9": "Recrutadores ou sistemas de ATS conseguem identificar que usei IA?",
     "a9": "ATS (Applicant Tracking System) é o software que empresas usam para triar currículos automaticamente, antes de qualquer humano ver. Ele funciona rastreando keywords e lendo estrutura — não analisando se o texto foi escrito por IA. Por isso: não detecta, não penaliza e nem sinaliza conteúdo gerado por IA. Quanto aos recrutadores humanos, o que importa é a substância: se o currículo reflete com precisão a sua experiência real e está alinhado à vaga, ele passa. A Applin nunca inventa informações — ela reescreve o que você já tem com a linguagem certa.",
     "q10": "Preciso assinar algum plano mensal?",
-    "a10": "Não. A Applin funciona no modelo pay-per-use: você paga R$ 9,90 por currículo desbloqueado, apenas quando quiser. Sem assinatura, sem cobrança recorrente, sem fidelidade. Você tem controle total — usa quando precisar e só gasta o que decide gastar.",
+    "a10": "Não. A Applin funciona no modelo pay-per-use: você paga __PRICE_BRL_COMMA__ por currículo desbloqueado, apenas quando quiser. Sem assinatura, sem cobrança recorrente, sem fidelidade. Você tem controle total — usa quando precisar e só gasta o que decide gastar.",
     "q11": "Se eu não gostar do resultado, tem reembolso ou nova tentativa?",
     "a11": "Sim. Se o currículo gerado não atender às suas expectativas, entre em contato pelo suporte dentro de 7 dias e avaliamos caso a caso. Nossa prioridade é que você saia com um currículo melhor do que o que tinha — não apenas com um arquivo. Se necessário, refazemos a análise com ajustes.",
     "q12": "Posso usar o mesmo currículo desbloqueado para me candidatar a outras vagas?",
@@ -509,7 +509,7 @@
       },
       {
         "question": "Por que parte do relatório e da análise aparece borrada?",
-        "answer": "A avaliação inicial do score de alinhamento e a prévia do currículo são gratuitas. As informações aprofundadas (como a lista de palavras-chave ausentes, correções sugeridas por seção e o download dos arquivos em PDF e DOCX editável) fazem parte do nosso pacote de liberação única (R$ 9,90 ou R$ 19,00 conforme a oferta), que é cobrado de forma única, sem assinaturas mensais."
+        "answer": "A avaliação inicial do score de alinhamento e a prévia do currículo são gratuitas. As informações aprofundadas (como a lista de palavras-chave ausentes, correções sugeridas por seção e o download dos arquivos em PDF e DOCX editável) fazem parte do nosso pacote de liberação única (__PRICE_BRL_COMMA__ ou R$ 19,00 conforme a oferta), que é cobrado de forma única, sem assinaturas mensais."
       },
       {
         "question": "Como faço para baixar os arquivos após o pagamento?",
@@ -723,7 +723,7 @@
         "headline": "Seu currículo pode estar <br/>travando suas entrevistas.",
         "subheadline": "Cole a vaga, envie seu currículo e a IA adapta tudo em menos de 3 minutos — com score ATS, palavras-chave e PDF profissional. Grátis para testar.",
         "ctaLabel": "Testar grátis agora",
-        "trustLine": "Preview e análise gratuitos. Pague apenas R$ 9,90 se gostar.",
+        "trustLine": "Preview e análise gratuitos. Pague apenas __PRICE_BRL_COMMA__ se gostar.",
         "bullets": [
           "Score ATS grátis antes de pagar",
           "Sem cadastro ou senha",
@@ -737,7 +737,7 @@
         "headline": "Currículo pronto para essa vaga. <br/>Sem cadastro.",
         "subheadline": "Envie seu currículo, cole a descrição da vaga e receba uma versão adaptada antes de fechar o WhatsApp. Veja o resultado antes de pagar qualquer coisa.",
         "ctaLabel": "Adaptar meu currículo",
-        "trustLine": "Resultado em minutos. R$ 9,90 para baixar PDF + DOCX.",
+        "trustLine": "Resultado em minutos. __PRICE_BRL_COMMA__ para baixar PDF + DOCX.",
         "bullets": [
           "Resultado antes de sair do WhatsApp",
           "Pague só se gostar do resultado",
@@ -748,10 +748,10 @@
     "google": {
       "hero": {
         "badge": "🎯 Currículo otimizado para ATS",
-        "headline": "Score ATS grátis. <br/>Download por R$ 9,90.",
+        "headline": "Score ATS grátis. <br/>Download por __PRICE_BRL_COMMA__.",
         "subheadline": "A IA analisa a vaga, identifica palavras-chave críticas e adapta seu currículo para passar na triagem automática (ATS). Veja o score completo antes de pagar.",
         "ctaLabel": "Ver meu Score ATS grátis",
-        "trustLine": "Preview 100% gratuito. Pague R$ 9,90 apenas para baixar.",
+        "trustLine": "Preview 100% gratuito. Pague __PRICE_BRL_COMMA__ apenas para baixar.",
         "bullets": [
           "Score ATS com detalhes completos",
           "Pagamento único, sem assinatura",
@@ -765,7 +765,7 @@
         "headline": "Currículo aprovado ou seu dinheiro de volta. <br/>Simples assim.",
         "subheadline": "Nossa IA reescreve seu currículo para a vaga exata que você quer. Teste grátis, veja o resultado e pague só se gostar. Não gostou? Reembolso integral em 7 dias.",
         "ctaLabel": "Refazer meu currículo agora",
-        "trustLine": "Satisfação garantida ou estorno completo. Apenas R$ 9,90.",
+        "trustLine": "Satisfação garantida ou estorno completo. Apenas __PRICE_BRL_COMMA__.",
         "bullets": [
           "Garantia incondicional de 7 dias",
           "Pagamento seguro via Mercado Pago",
@@ -779,7 +779,7 @@
         "headline": "Seu CV bom está sendo filtrado por um regex ruim. <br/>Conserte isso.",
         "subheadline": "Suba o PDF, cole a Job Description e a engine injeta as keywords com contexto semântico correto. Preview grátis, sem login.",
         "ctaLabel": "Testar a engine",
-        "trustLine": "Sem bullshit. Preview de graça, R$ 9,90 no download.",
+        "trustLine": "Sem bullshit. Preview de graça, __PRICE_BRL_COMMA__ no download.",
         "bullets": [
           "Keyword extraction da JD via LLM",
           "Preview HTML imediato sem login",
@@ -793,7 +793,7 @@
         "headline": "Você vê vagas incríveis no LinkedIn. <br/>Mas o ATS não vê você.",
         "subheadline": "Cole a vaga, envie seu CV e veja exatamente por que você não passa na triagem — com score ATS detalhado e reescrita automática.",
         "ctaLabel": "Analisar meu currículo grátis",
-        "trustLine": "Preview gratuito. Pague apenas R$ 9,90 para baixar PDF + DOCX.",
+        "trustLine": "Preview gratuito. Pague apenas __PRICE_BRL_COMMA__ para baixar PDF + DOCX.",
         "bullets": [
           "Score ATS: veja onde perde pontos",
           "Reescrita baseada nas keywords da vaga",
@@ -807,7 +807,7 @@
         "headline": "Sem experiência? <br/>Destaque seu potencial no currículo.",
         "subheadline": "Nossa IA sabe exatamente como traduzir projetos acadêmicos e habilidades comportamentais na linguagem que o RH procura para vagas de estágio e trainee.",
         "ctaLabel": "Criar currículo de estágio",
-        "trustLine": "Otimize e veja o resultado de graça. Pague apenas R$ 9,90 para baixar.",
+        "trustLine": "Otimize e veja o resultado de graça. Pague apenas __PRICE_BRL_COMMA__ para baixar.",
         "bullets": [
           "Foco em habilidades e potencial",
           "Realce de projetos da faculdade",
@@ -821,7 +821,7 @@
         "headline": "O currículo tech perfeito para <br/>furar a bolha Junior.",
         "subheadline": "Destacar as stacks corretas é o que te separa da entrevista técnica. A IA adapta seu perfil exatamente para as exigências da stack da vaga desejada.",
         "ctaLabel": "Otimizar perfil tech",
-        "trustLine": "Veja seu ATS Score gratuitamente. Faça o download por apenas R$ 9,90.",
+        "trustLine": "Veja seu ATS Score gratuitamente. Faça o download por apenas __PRICE_BRL_COMMA__.",
         "bullets": [
           "Ajuste fino de Hard e Soft Skills",
           "Score ATS detalhado por tecnologia",
@@ -835,7 +835,7 @@
         "headline": "Passe na triagem da Gupy <br/>sem depender da sorte.",
         "subheadline": "O segredo da Gupy é o mapeamento exato de palavras-chave. Nossa IA analisa a descrição da vaga e reescreve suas experiências para dar match na inteligência artificial do RH.",
         "ctaLabel": "Aumentar meu Match na Gupy",
-        "trustLine": "Teste o match gratuitamente. Baixe o PDF final por só R$ 9,90.",
+        "trustLine": "Teste o match gratuitamente. Baixe o PDF final por só __PRICE_BRL_COMMA__.",
         "bullets": [
           "Aumento drástico de Match/Aderência",
           "Injeção inteligente de palavras-chave",
@@ -849,7 +849,7 @@
         "headline": "ATS Score Engine: como a IA calcula <br/>a aderência do seu currículo à vaga.",
         "subheadline": "Extração de keywords via NLP, matching semântico e reescrita contextual. Veja o score em tempo real — sem cadastro, sem paywall no preview.",
         "ctaLabel": "Testar a engine agora",
-        "trustLine": "Open preview. Pagamento único de R$ 9,90 apenas no download.",
+        "trustLine": "Open preview. Pagamento único de __PRICE_BRL_COMMA__ apenas no download.",
         "bullets": [
           "Keyword extraction da Job Description via LLM",
           "Score de aderência com breakdown por seção",
@@ -877,7 +877,7 @@
         "headline": "O template já está <br/>no seu e-mail.",
         "subheadline": "Agora você tem a estrutura certa. Mas o verdadeiro segredo para passar na triagem é usar as palavras-chave exatas da vaga que você quer. Nossa IA pode fazer isso por você em 3 minutos.",
         "ctaLabel": "Otimizar meu currículo com IA agora",
-        "trustLine": "Preview e Score ATS gratuitos. Pague apenas R$ 9,90 se gostar.",
+        "trustLine": "Preview e Score ATS gratuitos. Pague apenas __PRICE_BRL_COMMA__ se gostar.",
         "bullets": [
           "Análise da Job Description vs Seu CV",
           "Injeção inteligente de palavras-chave",

@@ -120,7 +120,7 @@
     "q6": "What is an ATS?",
     "a6": "An ATS (Applicant Tracking System) is automated screening software that large companies use to filter resumes. Platforms like Gupy, Kenoby, and SuccessFactors scan files searching for specific keywords and a clean, linear layout. If your resume contains tables, charts, or lacks the right terms matching the job, it gets filtered out before a recruiter ever reads it.",
     "q7": "How much does it cost to unlock my resume?",
-    "a7": "$9.90 USD — a one-time payment, no subscription, no surprises. You test for free, see your ATS Score and full preview. You only pay if you want to download the finalized PDF and DOCX to your email. One better job offer will pay for itself on day one.",
+    "a7": "__PRICE_USD_DOT__ — a one-time payment, no subscription, no surprises. You test for free, see your ATS Score and full preview. You only pay if you want to download the finalized PDF and DOCX to your email. One better job offer will pay for itself on day one.",
     "q8": "Is the generated content generic or tailored to my specific job?",
     "a8": "It’s made specifically for your job. The AI performs a deep semantic analysis of the job description text: it extracts explicit and implicit requirements, identifies the keywords the ATS will track, and rewrites your bullet points to mirror that exact language. The result is a resume that speaks the language of that recruiter — not a generic template filled with random action verbs.",
     "q9": "Can recruiters or ATS systems detect that I used AI?",
@@ -509,7 +509,7 @@
       },
       {
         "question": "Why is part of the report and analysis blurred?",
-        "answer": "The initial alignment score assessment and the resume preview are free. The in-depth information (such as the list of missing keywords, section-by-section suggested corrections, and the download of PDF and editable DOCX files) is part of our one-time unlock package (R$ 9.90 or R$ 19.00 depending on the offer), which is charged once, with no monthly subscriptions."
+        "answer": "The initial alignment score assessment and the resume preview are free. The in-depth information (such as the list of missing keywords, section-by-section suggested corrections, and the download of PDF and editable DOCX files) is part of our one-time unlock package (__PRICE_BRL_DOT__ or R$ 19.00 depending on the offer), which is charged once, with no monthly subscriptions."
       },
       {
         "question": "How do I download the files after payment?",
@@ -748,7 +748,7 @@
     "google": {
       "hero": {
         "badge": "🎯 ATS-optimized resume",
-        "headline": "Free ATS Score. <br/>Download for R$ 9.90.",
+        "headline": "Free ATS Score. <br/>Download for __PRICE_BRL_DOT__.",
         "subheadline": "AI analyzes the job description, identifies critical keywords, and adapts your resume to pass the automated screening (ATS). See the full score before paying.",
         "ctaLabel": "See my free ATS Score",
         "trustLine": "100% free preview. Pay {{price}} only to download.",

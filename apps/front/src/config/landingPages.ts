@@ -64,7 +64,7 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
     slug: 'google',
     hero: {
       badge: '🎯 Currículo otimizado para ATS',
-      headline: 'Score ATS grátis. <br/>Download por R$ 9,90.',
+      headline: `Score ATS grátis. <br/>Download por ${MICRO_SAAS_PRICE_LABEL}.`,
       subheadline: 'A IA analisa a vaga, identifica palavras-chave críticas e adapta seu currículo para passar na triagem automática (ATS). Veja o score completo antes de pagar.',
       ctaLabel: 'Ver meu Score ATS grátis',
       trustLine: `Preview 100% gratuito. Pague ${MICRO_SAAS_PRICE_LABEL} apenas para baixar.`,

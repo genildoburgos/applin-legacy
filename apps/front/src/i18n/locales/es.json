@@ -120,7 +120,7 @@
     "q6": "¿Qué es un ATS?",
     "a6": "Un ATS (Applicant Tracking System) es un sistema de cribado automático que las grandes empresas utilizan para filtrar currículums. Plataformas como Gupy, Kenoby y SuccessFactors escanean los archivos en busca de palabras clave específicas y una estructura lineal limpia. Si tu currículum contiene tablas, gráficos o carece de los términos correctos del puesto, se descarta antes de llegar a un reclutador.",
     "q7": "¿Cuánto cuesta desbloquear mi currículum?",
-    "a7": "USD 9,90 — pago único, sin mensualidad y sin sorpresas. Pruebas gratis, ves tu Score ATS y la vista previa completa. Solo pagas si quieres descargar el PDF y el DOCX finalizados en tu correo. Una mejor oferta laboral cubre esa inversión desde el primer día de trabajo.",
+    "a7": "__PRICE_USD_COMMA__ — pago único, sin mensualidad y sin sorpresas. Pruebas gratis, ves tu Score ATS y la vista previa completa. Solo pagas si quieres descargar el PDF y el DOCX finalizados en tu correo. Una mejor oferta laboral cubre esa inversión desde el primer día de trabajo.",
     "q8": "¿El contenido generado es genérico o está hecho para mi vacante específica?",
     "a8": "Está hecho específicamente para tu vacante. La IA realiza un análisis semántico profundo del texto de la descripción del puesto: extrae los requisitos explícitos e implícitos, identifica las palabras clave que el ATS rastreará y reescribe tus vietas para reflejar exactamente ese lenguaje. El resultado es un currículum que habla el idioma de ese reclutador, no una plantilla genérica con verbos de acción aleatorios.",
     "q9": "¿Los reclutadores o sistemas ATS pueden detectar que usé IA?",
@@ -723,7 +723,7 @@
         "headline": "Tu currículum podría estar <br/>bloqueando tus entrevistas.",
         "subheadline": "Pega la vacante, sube tu currículum y la IA adapta todo en menos de 3 minutos — con puntaje ATS, palabras clave y PDF profesional. Gratis para probar.",
         "ctaLabel": "Probar gratis ahora",
-        "trustLine": "Análisis y preview gratuitos. Paga solo R$ 9,90 si te gusta.",
+        "trustLine": "Análisis y preview gratuitos. Paga solo __PRICE_BRL_COMMA__ si te gusta.",
         "bullets": [
           "Puntaje ATS gratis antes de pagar",
           "Sin registro ni contraseña",
@@ -737,7 +737,7 @@
         "headline": "Currículum listo para esta vacante. <br/>Sin registro.",
         "subheadline": "Sube tu currículum, pega la descripción del puesto y recibe una versión adaptada antes de cerrar WhatsApp. Mira el resultado antes de pagar nada.",
         "ctaLabel": "Adaptar mi currículum",
-        "trustLine": "Resultado en minutos. R$ 9,90 para descargar PDF + DOCX.",
+        "trustLine": "Resultado en minutos. __PRICE_BRL_COMMA__ para descargar PDF + DOCX.",
         "bullets": [
           "Resultado antes de salir de WhatsApp",
           "Paga solo si te gusta el resultado",
@@ -748,10 +748,10 @@
     "google": {
       "hero": {
         "badge": "🎯 Currículum optimizado para ATS",
-        "headline": "Score ATS gratis. <br/>Descarga por R$ 9,90.",
+        "headline": "Score ATS gratis. <br/>Descarga por __PRICE_BRL_COMMA__.",
         "subheadline": "La IA analiza la vacante, identifica palabras clave críticas y adapta tu currículum para pasar la selección automática (ATS). Mira el puntaje completo antes de pagar.",
         "ctaLabel": "Ver mi Score ATS gratis",
-        "trustLine": "Preview 100% gratuito. Paga R$ 9,90 solo para descargar.",
+        "trustLine": "Preview 100% gratuito. Paga __PRICE_BRL_COMMA__ solo para descargar.",
         "bullets": [
           "Score ATS con detalles completos",
           "Pago único, sin suscripción",
@@ -765,7 +765,7 @@
         "headline": "Currículum aprobado o te devolvemos tu dinero. <br/>Así de simple.",
         "subheadline": "Nuestra IA reescribe tu currículum para la vacante exacta que deseas. Pruébalo gratis, mira el resultado y paga solo si te gusta. ¿No te gustó? Reembolso completo en 7 días.",
         "ctaLabel": "Rehacer mi currículum ahora",
-        "trustLine": "Satisfacción garantizada o reembolso completo. Solo R$ 9,90.",
+        "trustLine": "Satisfacción garantizada o reembolso completo. Solo __PRICE_BRL_COMMA__.",
         "bullets": [
           "Garantía incondicional de 7 días",
           "Pago seguro a través de Mercado Pago",
@@ -779,7 +779,7 @@
         "headline": "Tu buen CV está siendo filtrado por una mala expresión regular. <br/>Corrígelo.",
         "subheadline": "Sube el PDF, pega la Job Description y el motor inyecta las palabras clave con el contexto semántico correcto. Preview gratis, sin login.",
         "ctaLabel": "Probar el motor",
-        "trustLine": "Sin rodeos. Preview gratis, R$ 9,90 en la descarga.",
+        "trustLine": "Sin rodeos. Preview gratis, __PRICE_BRL_COMMA__ en la descarga.",
         "bullets": [
           "Keyword extraction de la JD vía LLM",
           "Preview HTML inmediato sin login",
@@ -793,7 +793,7 @@
         "headline": "Ves vacantes increíbles en LinkedIn. <br/>Pero el ATS no te ve a ti.",
         "subheadline": "Pega la vacante, envía tu CV y mira exactamente por qué no pasas la selección — con puntaje ATS detallado y reescrita automática.",
         "ctaLabel": "Analizar mi currículum gratis",
-        "trustLine": "Preview gratuito. Paga solo R$ 9,90 para descargar PDF + DOCX profesional.",
+        "trustLine": "Preview gratuito. Paga solo __PRICE_BRL_COMMA__ para descargar PDF + DOCX profesional.",
         "bullets": [
           "Score ATS: mira dónde pierdes puntos",
           "Reescritura basada en las palabras clave del puesto",
@@ -807,7 +807,7 @@
         "headline": "¿Sin experiencia? <br/>Destaca tu potencial en el currículum.",
         "subheadline": "Nuestra IA sabe exactamente cómo traducir proyectos académicos y habilidades interpersonales al lenguaje que busca RRHH para puestos de prácticas y trainees.",
         "ctaLabel": "Crear currículum de prácticas",
-        "trustLine": "Optimiza y mira el resultado gratis. Paga solo R$ 9,90 para descargar.",
+        "trustLine": "Optimiza y mira el resultado gratis. Paga solo __PRICE_BRL_COMMA__ para descargar.",
         "bullets": [
           "Enfoque en habilidades y potencial",
           "Resaltar proyectos universitarios",
@@ -821,7 +821,7 @@
         "headline": "El currículum tech perfecto para <br/>romper la burbuja Junior.",
         "subheadline": "Destacar las stacks correctas es lo que te separa de la entrevista técnica. La IA adapta tu perfil exactamente a las exigencias de la stack del puesto deseado.",
         "ctaLabel": "Optimizar perfil tech",
-        "trustLine": "Mira tu ATS Score gratis. Descárgalo por solo R$ 9,90.",
+        "trustLine": "Mira tu ATS Score gratis. Descárgalo por solo __PRICE_BRL_COMMA__.",
         "bullets": [
           "Ajuste fino de Hard y Soft Skills",
           "Score ATS detallado por tecnología",
@@ -835,7 +835,7 @@
         "headline": "Pasa la selección de Gupy <br/>sin depender de la suerte.",
         "subheadline": "El secreto de Gupy es el mapeo exacto de palabras clave. Nuestra IA analiza la descripción del puesto y reescribe tus experiencias para coincidir con la inteligencia artificial de RRHH.",
         "ctaLabel": "Aumentar mi Match en Gupy",
-        "trustLine": "Prueba la coincidencia gratis. Descarga el PDF final por solo R$ 9,90.",
+        "trustLine": "Prueba la coincidencia gratis. Descarga el PDF final por solo __PRICE_BRL_COMMA__.",
         "bullets": [
           "Incremento drástico de Match/Coincidencia",
           "Inyección inteligente de palabras clave",
@@ -849,7 +849,7 @@
         "headline": "ATS Score Engine: cómo la IA calcula <br/>la coincidencia de tu currículum con la vacante.",
         "subheadline": "Extracción de palabras clave mediante NLP, matching semántico y reescritura contextual. Mira la puntuación en tiempo real — sin registro, sin paywall en el preview.",
         "ctaLabel": "Probar el motor ahora",
-        "trustLine": "Preview abierto. Pago único de R$ 9,90 solo en la descarga.",
+        "trustLine": "Preview abierto. Pago único de __PRICE_BRL_COMMA__ solo en la descarga.",
         "bullets": [
           "Extracción de keywords de la vacante vía LLM",
           "Puntuación de coincidencia con desglose por sección",
@@ -877,7 +877,7 @@
         "headline": "La plantilla ya está <br/>en tu correo.",
         "subheadline": "Ahora tienes la estructura correcta. Pero el verdadero secreto para pasar la selección es usar las palabras clave exactas de la vacante que deseas. Nuestra IA puede hacer eso por ti en 3 minutos.",
         "ctaLabel": "Optimizar mi currículum con IA ahora",
-        "trustLine": "Preview y Score ATS gratuitos. Paga solo R$ 9,90 si te gusta.",
+        "trustLine": "Preview y Score ATS gratuitos. Paga solo __PRICE_BRL_COMMA__ si te gusta.",
         "bullets": [
           "Análisis de Job Description vs Tu CV",
           "Inyección inteligente de palabras clave",
