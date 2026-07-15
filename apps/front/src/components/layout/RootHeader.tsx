@@ -22,13 +22,31 @@ function HeaderCTA({ className, onClick }: { className?: string; onClick?: () =>
     );
 }
 
-export default function RootHeader() {
+interface RootHeaderProps {
+    activeSections?: string[];
+}
+
+export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const { setTheme } = useTheme();
     const { t } = useTranslation();
     const pathname = usePathname();
     const isMainLanding = pathname === '/' || pathname === '/curriculo-com-ia';
+    const isLpPage = pathname.startsWith('/lp/') || pathname.startsWith('/curriculo-');
+    const isLandingOrLp = isMainLanding || isLpPage;
     const isCanvasPage = pathname === '/canvas';
+
+    const navLinks = activeSections ? [
+        { href: '#como-funciona', labelKey: 'header.howItWorks', show: activeSections.includes('comoFunciona') },
+        { href: '#depoimentos', labelKey: 'header.testimonials', show: activeSections.includes('testimonials') },
+        { href: '#precos', labelKey: 'header.pricing', show: activeSections.includes('pricing') },
+        { href: '#faq', labelKey: 'header.faq', show: activeSections.includes('faq') },
+    ].filter(link => link.show) : [
+        { href: isLandingOrLp ? '#precos' : '/#precos', labelKey: 'header.pricing' },
+        { href: isLandingOrLp ? '#faq' : '/#faq', labelKey: 'header.faq' },
+        { href: isLandingOrLp ? '#como-funciona' : '/#como-funciona', labelKey: 'header.howItWorks' },
+        { href: isLandingOrLp ? '#antes-depois' : '/#antes-depois', labelKey: 'header.seeResult' },
+    ];
 
     useEffect(() => {
         setTheme(THEME_PRESET.LIGHT);
@@ -63,21 +81,14 @@ export default function RootHeader() {
                     </div>
 
                     <nav className="hidden items-center gap-6 md:flex" aria-label="Ações da conta">
-                         <Link href={isMainLanding ? "#precos" : "/#precos"} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-                            {t('header.pricing')}
-                        </Link>
-                        <Link href={isMainLanding ? "#faq" : "/#faq"} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-                            {t('header.faq')}
-                        </Link>
-                        <Link href={isMainLanding ? "#como-funciona" : "/#como-funciona"} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-                            {t('header.howItWorks')}
-                        </Link>
-                        <Link href={isMainLanding ? "#antes-depois" : "/#antes-depois"} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-                            {t('header.seeResult')}
-                        </Link>
+                        {navLinks.map((link) => (
+                            <Link key={link.href} href={link.href} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                                {t(link.labelKey)}
+                            </Link>
+                        ))}
                         
 
-                        {!isMainLanding && !isCanvasPage && (
+                        {!isLandingOrLp && !isCanvasPage && (
                             <Suspense fallback={
                                 <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
                                     <Link href="/canvas">{t('header.cta')}</Link>
@@ -111,47 +122,31 @@ export default function RootHeader() {
                 className={`fixed right-0 top-0 z-50 flex h-full w-[82%] max-w-sm transform flex-col border-l border-border/80 bg-surface px-6 pt-24 shadow-sm transition-transform duration-200 ease-in-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
             >
                 <div className="flex flex-col space-y-6">
-                    <Link
-                        href={isMainLanding ? "#como-funciona" : "/#como-funciona"}
-                        className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
-                        onClick={() => setMobileMenuOpen(false)}
-                    >
-                        {t('header.howItWorks')}
-                    </Link>
-                    <Link
-                        href={isMainLanding ? "#antes-depois" : "/#antes-depois"}
-                        className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
-                        onClick={() => setMobileMenuOpen(false)}
-                    >
-                        {t('header.seeResult')}
-                    </Link>
-                    <Link
-                        href={isMainLanding ? "#precos" : "/#precos"}
-                        className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
-                        onClick={() => setMobileMenuOpen(false)}
-                    >
-                        {t('header.pricing')}
-                    </Link>
-                    <Link
-                        href={isMainLanding ? "#faq" : "/#faq"}
-                        className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
-                        onClick={() => setMobileMenuOpen(false)}
-                    >
-                        {t('header.faq')}
-                    </Link>
-                    <Link
-                        href="/lp/template-gratis"
-                        className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
-                        onClick={() => setMobileMenuOpen(false)}
-                    >
-                        {t('header.freeTemplate')}
-                    </Link>
+                    {navLinks.map((link) => (
+                        <Link
+                            key={link.href}
+                            href={link.href}
+                            className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
+                            onClick={() => setMobileMenuOpen(false)}
+                        >
+                            {t(link.labelKey)}
+                        </Link>
+                    ))}
+                    {!isLpPage && (
+                        <Link
+                            href="/lp/template-gratis"
+                            className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
+                            onClick={() => setMobileMenuOpen(false)}
+                        >
+                            {t('header.freeTemplate')}
+                        </Link>
+                    )}
 
                     <div className="border-b border-border/60 py-2">
                         <LanguageSwitcher />
                     </div>
 
-                    {!isCanvasPage && (
+                    {!isLandingOrLp && !isCanvasPage && (
                         <Suspense fallback={
                             <Button asChild variant="brand" className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
                                 <Link href="/canvas">{t('header.cta')}</Link>

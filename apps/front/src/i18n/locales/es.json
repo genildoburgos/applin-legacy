@@ -7,7 +7,9 @@
     "freeTemplate": "🎁 Template Gratis (Word)",
     "cta": "Crear currículum gratis",
     "logoSub": "currículos con IA",
-    "pricing": "Precios"
+    "pricing": "Precios",
+    "ctaMobile": "Probar gratis",
+    "testimonials": "Testimonios"
   },
   "hero": {
     "badge": "Impulsado por",
@@ -116,7 +118,25 @@
     "q5": "¿Están protegidos mis datos?",
     "a5": "Sí. Tus datos son confidenciales y se utilizan estrictamente para analizar y optimizar tu currículum. No compartimos ni vendemos tu información con terceros, garantizando tu total privacidad.",
     "q6": "¿Qué es un ATS?",
-    "a6": "Un ATS (Applicant Tracking System) es un sistema de cribado automático que las grandes empresas utilizan para filtrar currículums. Plataformas como Gupy, Kenoby y SuccessFactors escanean los archivos en busca de palabras clave específicas y una estructura lineal limpia. Si tu currículum contiene tablas, gráficos o carece de los términos correctos del puesto, se descarta antes de llegar a un reclutador."
+    "a6": "Un ATS (Applicant Tracking System) es un sistema de cribado automático que las grandes empresas utilizan para filtrar currículums. Plataformas como Gupy, Kenoby y SuccessFactors escanean los archivos en busca de palabras clave específicas y una estructura lineal limpia. Si tu currículum contiene tablas, gráficos o carece de los términos correctos del puesto, se descarta antes de llegar a un reclutador.",
+    "variant": {
+      "estagio": {
+        "q0": "¿Funciona sin experiencia profesional?",
+        "a0": "Sí. Applin transforma proyectos académicos, trabajo voluntario, cursos y actividades extracurriculares en puntos clave profesionales que muestran tu potencial para el puesto de prácticas."
+      },
+      "junior": {
+        "q0": "¿Funciona para quienes solo tienen proyectos personales?",
+        "a0": "Sí. La IA sabe formatear proyectos personales, contribuciones de código abierto y freelancing como experiencia técnica relevante — usando el lenguaje que los reclutadores técnicos esperan ver."
+      },
+      "gupy": {
+        "q0": "¿Applin funciona específicamente para Gupy?",
+        "a0": "Sí. El formato de salida de Applin está optimizado para parsers de ATS como Gupy y Kenoby: texto limpio, sin tablas, sin imágenes, sin columnas complejas que rompan la extracción. Además, la IA mapea las palabras clave exactas."
+      },
+      "tech": {
+        "q0": "¿Qué modelo de IA se utiliza?",
+        "a0": "El motor utiliza Google Gemini para la extracción semántica de palabras clave, la clasificación de requisitos y la reescritura contextual. La puntuación es patentada y combina la coincidencia de palabras clave, la cobertura de secciones y la relevancia semántica."
+      }
+    }
   },
   "canvas": {
     "pageTitle": "¡Casi listo!",
@@ -519,5 +539,339 @@
     "guarantee": "Garantía de <0>7 días</0>",
     "support": "Soporte vía <0>WhatsApp</0>",
     "secure": "Pago <0>seguro</0>"
+  },
+  "value": {
+    "badge": "Cómo funciona el pago",
+    "titlePrefix": "Sin suscripción. ",
+    "titleHighlight": "Paga solo si te gusta.",
+    "subtitle": "El modelo más sencillo posible: lo pruebas gratis y solo pagas cuando quieras descargarlo.",
+    "footerNote": "Cada generación es independiente. Puedes generar un currículum para cada oferta de trabajo que quieras.",
+    "pillar1": {
+      "tag": "Gratis",
+      "title": "Míralo antes de pagar",
+      "description": "Pega tu vacante, sube tu currículum y recibe la versión optimizada con el puntaje ATS completo — todo sin gastar nada. Tú decides solo después de ver el resultado.",
+      "highlight": "Sin tarjeta. Sin registro."
+    },
+    "pillar2": {
+      "tag": "Pago único",
+      "title": "{{price}} por currículum",
+      "description": "¿Te gustó el resultado? Desbloquea la descarga con un pago único por Pix o tarjeta. Sin suscripción mensual, sin renovación automática, sin sorpresas.",
+      "highlight": "Sin mensualidad. Sin compromiso."
+    },
+    "pillar3": {
+      "tag": "Entrega inmediata",
+      "title": "PDF + DOCX en tu correo",
+      "description": "Confirmado el pago, el currículum profesional en PDF y la versión editable en Word se envían directamente a tu correo electrónico en minutos.",
+      "highlight": "Sin esperas. Sin área de miembros."
+    }
+  },
+  "capture": {
+    "badge": "Plantilla Optimizada ATS",
+    "title": "Asegura tu plantilla lista para rellenar",
+    "description": "Introduce tus datos a continuación para recibir la plantilla en formato DOCX editable directamente en tu correo y WhatsApp.",
+    "emailLabel": "Correo electrónico",
+    "emailPlaceholder": "Tu mejor correo",
+    "phoneLabel": "WhatsApp",
+    "phonePlaceholder": "(11) 99999-9999",
+    "submit": "Descargar Plantilla Gratis",
+    "submitting": "Enviando...",
+    "trustLine": "Tus datos están protegidos. No enviamos spam.",
+    "modalTitle": "Descargar Plantilla Gratis",
+    "modalDescription": "Rellena tus datos para recibir la plantilla de currículum optimizada directamente en tu correo y WhatsApp.",
+    "modalEmailPlaceholder": "nombre@ejemplo.com",
+    "modalSubmitting": "Enviando plantilla...",
+    "modalSubmit": "Enviar y Descargar Plantilla"
+  },
+  "dor": {
+    "facebook": {
+      "headlinePrefix": "¿Por qué ",
+      "headlineHighlight": "no te llaman para entrevistas?",
+      "description": "No es falta de experiencia. Es que tu currículum no está comunicando lo que la empresa necesita escuchar.",
+      "closingPhrase": "La buena noticia: adaptarlo toma menos de 3 minutos.",
+      "pains": [
+        {
+          "title": "Los currículums genéricos son ignorados",
+          "description": "Las empresas reciben cientos de candidaturas iguales. Sin personalización, te conviertes en uno más del montón."
+        },
+        {
+          "title": "Los robots filtran antes de que el reclutador lea",
+          "description": "La mayoría de las empresas usan sistemas automáticos (ATS) que descartan currículums sin las palabras clave correctas."
+        },
+        {
+          "title": "Puedes resolver esto ahora",
+          "description": "Adaptar tu currículum para cada puesto es el paso más sencillo para salir de la invisibilidad — y toma minutos."
+        }
+      ]
+    },
+    "instagram": {
+      "headlinePrefix": "Tu currículum podría estar ",
+      "headlineHighlight": "bloqueando tus entrevistas.",
+      "description": "Si no habla el lenguaje de la vacante, las palabras clave y resultados relevantes se vuelven invisibles para el reclutador — y para el sistema ATS.",
+      "closingPhrase": "¿Fue escrito para este puesto o solo reutilizado?",
+      "pains": [
+        {
+          "title": "Cada puesto busca cosas distintas",
+          "description": "Dos vacantes con el mismo título pueden pedir herramientas, habilidades y responsabilidades completamente diferentes."
+        },
+        {
+          "title": "El ATS busca señales de compatibilidad",
+          "description": "Los sistemas de selección pueden analizar palabras clave, estructura y coincidencia entre tu currículum y la descripción de la vacante."
+        },
+        {
+          "title": "El reclutador decide rápido",
+          "description": "Un currículum adaptado ayuda al reclutador a entender en pocos segundos por qué encajas en esa oportunidad."
+        }
+      ]
+    },
+    "linkedin": {
+      "headlinePrefix": "¿Por qué tus candidaturas en LinkedIn ",
+      "headlineHighlight": "no obtienen respuesta?",
+      "description": "La vacante existe, tu perfil es compatible, pero el ATS no logra mapear la compatibilidad — porque tu currículum fue escrito para otra vacante.",
+      "closingPhrase": "Cada puesto de LinkedIn merece un currículum dedicado.",
+      "pains": [
+        {
+          "title": "LinkedIn facilita postularse — pero no garantiza ser visto",
+          "description": "El botón 'Solicitud Sencilla' fomenta el volumen, pero las empresas usan ATS para filtrar a quienes realmente encajan."
+        },
+        {
+          "title": "Las palabras clave cambian de vacante a vacante",
+          "description": "Incluso roles idénticos en diferentes empresas piden términos, herramientas y competencias distintas."
+        },
+        {
+          "title": "El reclutador ve docenas de perfiles similares",
+          "description": "Tu currículum necesita evidenciar compatibilidad específica desde los primeros segundos de lectura."
+        }
+      ]
+    },
+    "reddit": {
+      "headlinePrefix": "El problema no eres tú. ",
+      "headlineHighlight": "Es el formato.",
+      "description": "Tu CV puede ser excelente y aún así ser filtrado si el parser del ATS no logra extraer los campos correctamente.",
+      "closingPhrase": "Solución rápida: alineación de keywords + formato limpio.",
+      "pains": [
+        {
+          "title": "Los parsers de ATS son primitivos",
+          "description": "La mayoría de los sistemas usan expresiones regulares y heurísticas simples. Los diseños complejos, columnas e iconos rompen la extracción."
+        },
+        {
+          "title": "Keywords ausentes = puntaje cero",
+          "description": "Si la vacante pide 'Python' y tu CV dice 'desarrollo en lenguaje interpretado', la coincidencia no ocurre."
+        },
+        {
+          "title": "Pierdes frente a candidatos peores",
+          "description": "Quien optimiza las palabras clave y el formato pasa adelante — incluso con menos experiencia real que tú."
+        }
+      ]
+    },
+    "gupy": {
+      "headlinePrefix": "Gupy no es aleatoria. ",
+      "headlineHighlight": "Es algorítmica.",
+      "description": "La compatibilidad que ves en el panel se calcula mediante NLP. Si tu currículum no usa los mismos términos de la vacante, el puntaje baja — independientemente de tu experiencia.",
+      "closingPhrase": "No es suerte. Es alineación de keywords.",
+      "pains": [
+        {
+          "title": "Baja compatibilidad = invisibilidad en el ranking",
+          "description": "Gupy ordena a los candidatos por coincidencia. Con un 40-50% de match, estás al final de la cola del reclutador."
+        },
+        {
+          "title": "Cada vacante tiene un vocabulario diferente",
+          "description": "Incluso empresas del mismo sector describen los requisitos de formas distintas. Copiar el mismo CV no funciona."
+        },
+        {
+          "title": "El formato incorrecto destruye tu puntaje",
+          "description": "Las tablas, imágenes y diseños de Canva confunden al parser de Gupy. Pierdes puntos antes del análisis de contenido."
+        }
+      ]
+    },
+    "junior": {
+      "headlinePrefix": "La burbuja Junior es real. ",
+      "headlineHighlight": "Pero no es invencible.",
+      "description": "Las empresas piden 'experiencia' incluso para puestos iniciales. El secreto es demostrar que dominas la stack — usando el lenguaje exacto que el reclutador técnico busca.",
+      "closingPhrase": "La diferencia entre ser llamado o no radica en cómo presentas lo que ya sabes.",
+      "pains": [
+        {
+          "title": "Las vacantes Junior piden Senior",
+          "description": "La descripción parece imposible, pero el reclutador sabe que no todo es obligatorio. El truco es mostrar una alineación parcial bien formateada."
+        },
+        {
+          "title": "El portafolio no reemplaza al currículum",
+          "description": "El ATS no accede a enlaces externos. Las palabras clave de la stack deben estar explícitas en el cuerpo del currículum. Applin garantiza que tus tecnologías aparezcan en el formato correcto."
+        },
+        {
+          "title": "Lo genérico no compite con lo específico",
+          "description": "Otros candidatos están adaptando su CV para cada vacante. Si envías el mismo para todas, pierdes en la selección."
+        }
+      ]
+    }
+  },
+  "landingPages": {
+    "instagram": {
+      "hero": {
+        "badge": "📲 ¿Visto en Instagram?",
+        "headline": "Tu currículum podría estar <br/>bloqueando tus entrevistas.",
+        "subheadline": "Pega la vacante, sube tu currículum y la IA adapta todo en menos de 3 minutos — con puntaje ATS, palabras clave y PDF profesional. Gratis para probar.",
+        "ctaLabel": "Probar gratis ahora",
+        "trustLine": "Análisis y preview gratuitos. Paga solo R$ 9,90 si te gusta.",
+        "bullets": [
+          "Puntaje ATS gratis antes de pagar",
+          "Sin registro ni contraseña",
+          "PDF + DOCX en tu correo"
+        ]
+      }
+    },
+    "whatsapp": {
+      "hero": {
+        "badge": "💬 ¿Te mandaron esta recomendación?",
+        "headline": "Currículum listo para esta vacante. <br/>Sin registro.",
+        "subheadline": "Sube tu currículum, pega la descripción del puesto y recibe una versión adaptada antes de cerrar WhatsApp. Mira el resultado antes de pagar nada.",
+        "ctaLabel": "Adaptar mi currículum",
+        "trustLine": "Resultado en minutos. R$ 9,90 para descargar PDF + DOCX.",
+        "bullets": [
+          "Resultado antes de salir de WhatsApp",
+          "Paga solo si te gusta el resultado",
+          "Sin suscripción ni mensualidad"
+        ]
+      }
+    },
+    "google": {
+      "hero": {
+        "badge": "🎯 Currículum optimizado para ATS",
+        "headline": "Score ATS gratis. <br/>Descarga por R$ 9,90.",
+        "subheadline": "La IA analiza la vacante, identifica palabras clave críticas y adapta tu currículum para pasar la selección automática (ATS). Mira el puntaje completo antes de pagar.",
+        "ctaLabel": "Ver mi Score ATS gratis",
+        "trustLine": "Preview 100% gratuito. Paga R$ 9,90 solo para descargar.",
+        "bullets": [
+          "Score ATS con detalles completos",
+          "Pago único, sin suscripción",
+          "Entrega por correo en minutos"
+        ]
+      }
+    },
+    "facebook": {
+      "hero": {
+        "badge": "🔒 Garantía Incondicional",
+        "headline": "Currículum aprobado o te devolvemos tu dinero. <br/>Así de simple.",
+        "subheadline": "Nuestra IA reescribe tu currículum para la vacante exacta que deseas. Pruébalo gratis, mira el resultado y paga solo si te gusta. ¿No te gustó? Reembolso completo en 7 días.",
+        "ctaLabel": "Rehacer mi currículum ahora",
+        "trustLine": "Satisfacción garantizada o reembolso completo. Solo R$ 9,90.",
+        "bullets": [
+          "Garantía incondicional de 7 días",
+          "Pago seguro a través de Mercado Pago",
+          "Sin suscripciones ni sorpresas"
+        ]
+      }
+    },
+    "reddit": {
+      "hero": {
+        "badge": "⚡ ATS Keyword Matching",
+        "headline": "Tu buen CV está siendo filtrado por una mala expresión regular. <br/>Corrígelo.",
+        "subheadline": "Sube el PDF, pega la Job Description y el motor inyecta las palabras clave con el contexto semántico correcto. Preview gratis, sin login.",
+        "ctaLabel": "Probar el motor",
+        "trustLine": "Sin rodeos. Preview gratis, R$ 9,90 en la descarga.",
+        "bullets": [
+          "Keyword extraction de la JD vía LLM",
+          "Preview HTML inmediato sin login",
+          "Salida limpia en PDF y DOCX"
+        ]
+      }
+    },
+    "linkedin": {
+      "hero": {
+        "badge": "🔵 ¿Viste esta vacante en LinkedIn?",
+        "headline": "Ves vacantes increíbles en LinkedIn. <br/>Pero el ATS no te ve a ti.",
+        "subheadline": "Pega la vacante, envía tu CV y mira exactamente por qué no pasas la selección — con puntaje ATS detallado y reescrita automática.",
+        "ctaLabel": "Analizar mi currículum gratis",
+        "trustLine": "Preview gratuito. Paga solo R$ 9,90 para descargar PDF + DOCX profesional.",
+        "bullets": [
+          "Score ATS: mira dónde pierdes puntos",
+          "Reescritura basada en las palabras clave del puesto",
+          "Pago único solo si decides descargar"
+        ]
+      }
+    },
+    "estagio": {
+      "hero": {
+        "badge": "🎓 Oportunidad: Prácticas",
+        "headline": "¿Sin experiencia? <br/>Destaca tu potencial en el currículum.",
+        "subheadline": "Nuestra IA sabe exactamente cómo traducir proyectos académicos y habilidades interpersonales al lenguaje que busca RRHH para puestos de prácticas y trainees.",
+        "ctaLabel": "Crear currículum de prácticas",
+        "trustLine": "Optimiza y mira el resultado gratis. Paga solo R$ 9,90 para descargar.",
+        "bullets": [
+          "Enfoque en habilidades y potencial",
+          "Resaltar proyectos universitarios",
+          "Sin necesidad de experiencia previa"
+        ]
+      }
+    },
+    "junior": {
+      "hero": {
+        "badge": "💻 Puestos Junior y Semi-Senior",
+        "headline": "El currículum tech perfecto para <br/>romper la burbuja Junior.",
+        "subheadline": "Destacar las stacks correctas es lo que te separa de la entrevista técnica. La IA adapta tu perfil exactamente a las exigencias de la stack del puesto deseado.",
+        "ctaLabel": "Optimizar perfil tech",
+        "trustLine": "Mira tu ATS Score gratis. Descárgalo por solo R$ 9,90.",
+        "bullets": [
+          "Ajuste fino de Hard y Soft Skills",
+          "Score ATS detallado por tecnología",
+          "Formato aprobado por reclutadores técnicos"
+        ]
+      }
+    },
+    "gupy": {
+      "hero": {
+        "badge": "🎯 Vacantes Gupy / Kenoby",
+        "headline": "Pasa la selección de Gupy <br/>sin depender de la suerte.",
+        "subheadline": "El secreto de Gupy es el mapeo exacto de palabras clave. Nuestra IA analiza la descripción del puesto y reescribe tus experiencias para coincidir con la inteligencia artificial de RRHH.",
+        "ctaLabel": "Aumentar mi Match en Gupy",
+        "trustLine": "Prueba la coincidencia gratis. Descarga el PDF final por solo R$ 9,90.",
+        "bullets": [
+          "Incremento drástico de Match/Coincidencia",
+          "Inyección inteligente de palabras clave",
+          "Plantilla sin formatos que rompan el parser"
+        ]
+      }
+    },
+    "tech": {
+      "hero": {
+        "badge": "🧠 Cómo funciona por dentro",
+        "headline": "ATS Score Engine: cómo la IA calcula <br/>la coincidencia de tu currículum con la vacante.",
+        "subheadline": "Extracción de palabras clave mediante NLP, matching semántico y reescritura contextual. Mira la puntuación en tiempo real — sin registro, sin paywall en el preview.",
+        "ctaLabel": "Probar el motor ahora",
+        "trustLine": "Preview abierto. Pago único de R$ 9,90 solo en la descarga.",
+        "bullets": [
+          "Extracción de keywords de la vacante vía LLM",
+          "Puntuación de coincidencia con desglose por sección",
+          "Salida en PDF ATS-safe + DOCX editable"
+        ]
+      }
+    },
+    "template-gratis": {
+      "hero": {
+        "badge": "🎁 Descarga Gratuita",
+        "headline": "La plantilla de currículum que la inteligencia artificial de Gupy <br/>sí puede leer.",
+        "subheadline": "Olvida los diseños bonitos de Canva. El 70% de los currículos se descartan porque los robots de RRHH no pueden extraer el texto. Descarga la plantilla en Word optimizada para sistemas ATS.",
+        "ctaLabel": "Descargar Plantilla Gratis",
+        "trustLine": "100% Gratis. Sin spam.",
+        "bullets": [
+          "Estructura simple de columnas",
+          "Fuentes optimizadas para lectura de máquina",
+          "Formato DOCX editable"
+        ]
+      }
+    },
+    "template-gratis-obrigado": {
+      "hero": {
+        "badge": "✅ ¡Éxito!",
+        "headline": "La plantilla ya está <br/>en tu correo.",
+        "subheadline": "Ahora tienes la estructura correcta. Pero el verdadero secreto para pasar la selección es usar las palabras clave exactas de la vacante que deseas. Nuestra IA puede hacer eso por ti en 3 minutos.",
+        "ctaLabel": "Optimizar mi currículum con IA ahora",
+        "trustLine": "Preview y Score ATS gratuitos. Paga solo R$ 9,90 si te gusta.",
+        "bullets": [
+          "Análisis de Job Description vs Tu CV",
+          "Inyección inteligente de palabras clave",
+          "Preview instantáneo sin registro"
+        ]
+      }
+    }
   }
 }

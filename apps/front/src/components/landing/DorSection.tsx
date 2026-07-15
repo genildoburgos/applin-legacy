@@ -16,30 +16,30 @@ export default function DorSection({ variant }: DorSectionProps) {
   const { t } = useTranslation();
   const configContent = dorVariants[variant ?? "default"] ?? dorVariants.default;
   
-  // For the default variant, use translated content
   const isDefault = !variant || variant === 'default';
-  const content = isDefault ? {
-    ...configContent,
-    headline: t('dor.headline'),
-    description: t('dor.description'),
-    closingPhrase: t('dor.closingPhrase'),
-    pains: [
-      { title: t('dor.pain1Title'), description: t('dor.pain1Desc') },
-      { title: t('dor.pain2Title'), description: t('dor.pain2Desc') },
-      { title: t('dor.pain3Title'), description: t('dor.pain3Desc') },
-    ],
-  } : configContent;
+  const prefixKey = isDefault ? 'dor.headlinePrefix' : `dor.${variant}.headlinePrefix`;
+  const highlightKey = isDefault ? 'dor.headlineHighlight' : `dor.${variant}.headlineHighlight`;
+
+  const content = {
+    headline: t(`dor.${variant ?? 'default'}.headline`, { defaultValue: configContent.headline }),
+    description: t(`dor.${variant ?? 'default'}.description`, { defaultValue: configContent.description }),
+    closingPhrase: t(`dor.${variant ?? 'default'}.closingPhrase`, { defaultValue: configContent.closingPhrase }),
+    pains: configContent.pains.map((pain, idx) => ({
+      title: t(`dor.${variant ?? 'default'}.pains.${idx}.title`, { defaultValue: pain.title }),
+      description: t(`dor.${variant ?? 'default'}.pains.${idx}.description`, { defaultValue: pain.description }),
+    })),
+  };
 
   return (
     <section className="py-20 md:py-28 bg-background">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-3xl mx-auto mb-12 md:mb-16">
           <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
-            {isDefault ? (
+            {t(highlightKey, { defaultValue: '' }) ? (
               <>
-                {t('dor.headlinePrefix')}
+                {t(prefixKey)}{' '}
                 <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">
-                  {t('dor.headlineHighlight')}
+                  {t(highlightKey)}
                 </span>
               </>
             ) : content.headline.includes("não é chamado") ? (

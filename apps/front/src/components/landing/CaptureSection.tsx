@@ -3,12 +3,14 @@
 import { useLeadCapture } from '@/hooks/useLeadCapture';
 import { Button } from '@/components/ui/button';
 import { Mail, Phone, Loader2, Sparkles, ShieldCheck } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface CaptureSectionProps {
   variant: string;
 }
 
 export default function CaptureSection({ variant }: CaptureSectionProps) {
+  const { t } = useTranslation();
   const {
     email,
     setEmail,
@@ -28,14 +30,14 @@ export default function CaptureSection({ variant }: CaptureSectionProps) {
       <div className="container relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3.5 py-1.5 text-xs font-semibold text-primary mb-6">
           <Sparkles className="h-3.5 w-3.5" />
-          Template Otimizado ATS
+          {t('capture.badge', { defaultValue: 'Template Otimizado ATS' })}
         </div>
 
         <h2 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl md:text-4xl">
-          Garanta o seu modelo pronto para preencher
+          {t('capture.title', { defaultValue: 'Garanta o seu modelo pronto para preencher' })}
         </h2>
         <p className="mt-4 text-base text-muted-foreground max-w-xl mx-auto">
-          Insira seus dados abaixo para receber o template em formato DOCX editável diretamente em seu e-mail e WhatsApp.
+          {t('capture.description', { defaultValue: 'Insira seus dados abaixo para receber o template em formato DOCX editável diretamente em seu e-mail e WhatsApp.' })}
         </p>
 
         <form onSubmit={handleSubmit} className="mt-8 max-w-3xl mx-auto space-y-4">
@@ -43,7 +45,7 @@ export default function CaptureSection({ variant }: CaptureSectionProps) {
             {/* E-mail Input */}
             <div className="flex-1 text-left space-y-3">
               <label htmlFor="section-email" className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5 ml-1">
-                E-mail
+                {t('capture.emailLabel', { defaultValue: 'E-mail' })}
               </label>
               <div className="relative">
                 <Mail className="absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-muted-foreground" />
@@ -51,7 +53,7 @@ export default function CaptureSection({ variant }: CaptureSectionProps) {
                   id="section-email"
                   type="email"
                   required
-                  placeholder="Seu melhor e-mail"
+                  placeholder={t('capture.emailPlaceholder', { defaultValue: 'Seu melhor e-mail' })}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-sm outline-hidden ring-offset-background transition-all placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50"
@@ -63,7 +65,7 @@ export default function CaptureSection({ variant }: CaptureSectionProps) {
             {/* Phone Input */}
             <div className="flex-1 text-left space-y-3">
               <label htmlFor="section-phone" className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5 ml-1">
-                WhatsApp
+                {t('capture.phoneLabel', { defaultValue: 'WhatsApp' })}
               </label>
               <div className="relative">
                 <Phone className="absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-muted-foreground" />
@@ -71,7 +73,7 @@ export default function CaptureSection({ variant }: CaptureSectionProps) {
                   id="section-phone"
                   type="tel"
                   required
-                  placeholder="(11) 99999-9999"
+                  placeholder={t('capture.phonePlaceholder', { defaultValue: '(11) 99999-9999' })}
                   value={phone}
                   onChange={handlePhoneChange}
                   className="h-12 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-sm outline-hidden ring-offset-background transition-all placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50"
@@ -89,10 +91,10 @@ export default function CaptureSection({ variant }: CaptureSectionProps) {
               {isSubmitting ? (
                 <>
                   <Loader2 className="h-4.5 w-4.5 animate-spin" />
-                  Enviando...
+                  {t('capture.submitting', { defaultValue: 'Enviando...' })}
                 </>
               ) : (
-                'Baixar Template Grátis'
+                t('capture.submit', { defaultValue: 'Baixar Template Grátis' })
               )}
             </Button>
           </div>
@@ -112,7 +114,7 @@ export default function CaptureSection({ variant }: CaptureSectionProps) {
 
         <div className="mt-6 flex items-center justify-center gap-2 text-xs text-muted-foreground">
           <ShieldCheck className="h-4 w-4 text-emerald-500" />
-          Seus dados estão protegidos. Não enviamos spam.
+          {t('capture.trustLine', { defaultValue: 'Seus dados estão protegidos. Não enviamos spam.' })}
         </div>
       </div>
     </section>

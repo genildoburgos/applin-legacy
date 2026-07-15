@@ -8,11 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "Central de Ajuda | Applin",
     description: "Ajuda rápida para usar o Applin e tirar dúvidas frequentes.",
     alternates: {
-      languages: {
-        "pt-BR": { title: "Central de Ajuda | Applin" },
-        "en-US": { title: "Help Center | Applin" },
-        "es-ES": { title: "Centro de Ayuda | Applin" },
-      },
+      canonical: "/ajuda",
     },
   };
 }

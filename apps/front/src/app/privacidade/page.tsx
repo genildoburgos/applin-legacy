@@ -8,11 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "Política de Privacidade | Applin",
     description: "Saiba como o Applin coleta, usa e protege seus dados.",
     alternates: {
-      languages: {
-        "pt-BR": { title: "Política de Privacidade | Applin" },
-        "en-US": { title: "Privacy Policy | Applin" },
-        "es-ES": { title: "Política de Privacidad | Applin" },
-      },
+      canonical: "/privacidade",
     },
   };
 }

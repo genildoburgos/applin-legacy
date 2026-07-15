@@ -10,11 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Conheça a política de reembolso do Applin. Garantia incondicional de 7 dias para todas as compras de otimização de currículo.",
     alternates: {
-      languages: {
-        "pt-BR": { title: "Política de Reembolso | Applin" },
-        "en-US": { title: "Refund Policy | Applin" },
-        "es-ES": { title: "Política de Reembolso | Applin" },
-      },
+      canonical: "/reembolso",
     },
   };
 }

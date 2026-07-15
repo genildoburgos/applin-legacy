@@ -1,15 +1,43 @@
 'use client';
 
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, Shield, Zap } from 'lucide-react';
+import { motion, useReducedMotion, useMotionValue, useTransform, animate } from 'framer-motion';
+import { ArrowRight, CheckCircle2, Shield, Zap, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/lib/analytics';
 import { landingPagesRegistry } from '@/config/landingPages';
-
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import LeadCaptureModal from '@/components/landing/LeadCaptureModal';
+import { useTranslation, Trans } from 'react-i18next';
+
+function AnimatedScore({ value, from = 32 }: { value: number; from?: number }) {
+  const count = useMotionValue(0);
+  const text = useTransform(count, (latest) => `${Math.round(latest)}%`);
+  // Red (0) -> Yellow (42) -> Emerald Green (84)
+  const color = useTransform(count, [0, 42, 84], ["#ef4444", "#eab308", "#059669"]);
+
+  useEffect(() => {
+    const controls = animate(count, value, {
+      duration: 2.5,
+      ease: "easeOut",
+      delay: 1.2,
+    });
+    return controls.stop;
+  }, [value, count]);
+
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="text-base font-bold text-[#ef4444]">
+        {from}%
+      </span>
+      <span className="text-muted-foreground text-xs font-medium">→</span>
+      <motion.span style={{ color }} className="text-lg font-bold leading-none">
+        {text}
+      </motion.span>
+    </div>
+  );
+}
 
 interface LpHeroSectionProps {
   variant: string;
@@ -20,12 +48,31 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
   const shouldReduceMotion = useReducedMotion();
   const searchParams = useSearchParams();
   const status = searchParams.get('status');
+  const { t } = useTranslation();
   
   const [isModalOpen, setIsModalOpen] = useState(false);
   
   // Fallback para 'google' se a variante não existir no registro
   const config = landingPagesRegistry[variant] || landingPagesRegistry.google;
   const content = config.hero;
+
+  const badge = t(`landingPages.${variant}.hero.badge`, { defaultValue: content.badge });
+  const headline = t(`landingPages.${variant}.hero.headline`, { defaultValue: content.headline });
+  const headlineParts = headline.split('<br/>');
+  const renderedHeadline = headlineParts.length > 1 ? (
+    <>
+      {headlineParts[0]} <br className="hidden lg:block" />
+      <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent drop-shadow-sm">
+        {headlineParts[1]}
+      </span>
+    </>
+  ) : headline;
+  const subheadline = t(`landingPages.${variant}.hero.subheadline`, { defaultValue: content.subheadline });
+  const ctaLabel = t(`landingPages.${variant}.hero.ctaLabel`, { defaultValue: content.ctaLabel });
+  const trustLine = t(`landingPages.${variant}.hero.trustLine`, { defaultValue: content.trustLine });
+  const bullets = content.bullets.map((bullet, idx) =>
+    t(`landingPages.${variant}.hero.bullets.${idx}`, { defaultValue: bullet })
+  );
 
   const handleCtaClick = () => {
     trackEvent('clicou_cta_lp_segmentada', {
@@ -54,10 +101,10 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                 <div className="mb-6 text-left max-w-md mx-auto lg:mx-0">
                   <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-800 dark:text-emerald-300">
                     <p className="font-semibold flex items-center gap-2">
-                      <span>Template enviado com sucesso! 🚀</span>
+                      <span>{t('templates.successAlert', { defaultValue: 'Template enviado com sucesso! 🚀' })}</span>
                     </p>
                     <p className="mt-1 text-xs opacity-90 leading-relaxed">
-                      Verifique sua Caixa de Entrada. Caso não o encontre em alguns minutos, dê uma olhada nas abas de Promoções, Social ou na pasta de Spam.
+                      {t('templates.successDesc', { defaultValue: 'Verifique sua Caixa de Entrada. Caso não o encontre em alguns minutos, dê uma olhada nas abas de Promoções, Social ou na pasta de Spam.' })}
                     </p>
                   </div>
                 </div>
@@ -65,17 +112,17 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
 
               {/* Badge */}
               <span className="mb-4 hidden sm:inline-flex items-center rounded-full border border-border bg-card px-4 py-1.5 text-sm font-semibold text-foreground shadow-sm">
-                {content.badge}
+                {badge}
               </span>
 
               {/* Headline */}
-              <h1 className="mb-4 text-2xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-[3rem] lg:leading-[1.05]">
-                {content.headline}
+              <h1 className="mb-4 text-4xl font-extrabold tracking-tighter text-foreground sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]">
+                {renderedHeadline}
               </h1>
 
               {/* Subheadline */}
               <p className="mb-6 max-w-md text-base leading-relaxed text-foreground/70 sm:text-lg lg:max-w-lg mx-auto lg:mx-0">
-                {content.subheadline}
+                {subheadline}
               </p>
 
               {/* CTA / Lead Capture */}
@@ -93,7 +140,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                     size="lg"
                     className="h-10 px-4 text-xs sm:h-12 sm:px-6 sm:text-sm font-semibold hover:brightness-90 transition-all cursor-pointer"
                   >
-                    {content.ctaLabel}
+                    {ctaLabel}
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Button>
                 </div>
@@ -105,7 +152,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                     className="h-10 px-4 text-xs sm:h-12 sm:px-6 sm:text-sm font-semibold hover:brightness-90 transition-all"
                   >
                     <Link href={canvasUrl} onClick={handleCtaClick}>
-                      {content.ctaLabel}
+                      {ctaLabel}
                       <ArrowRight className="ml-2 h-5 w-5" />
                     </Link>
                   </Button>
@@ -113,18 +160,18 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                     href="#como-funciona"
                     className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline transition-colors"
                   >
-                    Ver como funciona
+                    {t('hero.seeHowItWorks')}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               )}
 
               {/* Trust line */}
-              <p className="mt-4 text-sm text-muted-foreground">{content.trustLine}</p>
+              <p className="mt-4 text-sm text-muted-foreground">{trustLine}</p>
 
               {/* Bullets */}
               <div className="mt-6 flex flex-col items-center gap-2 sm:flex-row sm:gap-5 lg:justify-start sm:justify-center">
-                {content.bullets.map((bullet) => (
+                {bullets.map((bullet) => (
                   <span
                     key={bullet}
                     className="flex items-center gap-1.5 text-xs font-medium text-foreground/65"
@@ -139,12 +186,12 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
               <div className="mt-5 flex items-center gap-4 lg:justify-start justify-center">
                 <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Shield className="h-3.5 w-3.5 text-emerald-500" />
-                  Garantia de 7 dias
+                  {t('hero.guaranteeDays', { defaultValue: 'Garantia de 7 dias' })}
                 </span>
                 <span className="h-4 w-px bg-border" aria-hidden />
                 <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Zap className="h-3.5 w-3.5 text-amber-500" />
-                  Resultado em minutos
+                  {t('hero.resultMinutes', { defaultValue: 'Resultado em minutos' })}
                 </span>
               </div>
             </motion.div>
@@ -186,41 +233,46 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                 {/* Header */}
                 <header className="text-center border-b border-slate-200 pb-3 mb-4">
                   <h3 className="text-[22px] leading-none font-bold tracking-[-0.04em] text-slate-900">
-                    Ana Martins
+                    {t("mockResume.name")}
                   </h3>
-                  <p className="mt-1 text-[12px] text-slate-700">Assistente Administrativo</p>
+                  <p className="mt-1 text-[12px] text-slate-700">{t("mockResume.title")}</p>
                   <p className="mt-2 text-[8px] text-slate-500">
-                    São Paulo, SP | ana@email.com | linkedin.com/in/anamartins
+                    {t("mockResume.contact")}
                   </p>
                 </header>
 
                 {/* Resumo */}
                 <section className="mb-4">
                   <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
-                    Resumo Profissional
+                    {t("mockResume.summaryTitle")}
                   </h4>
                   <p className="mt-2 text-[8.5px] leading-[1.45] text-justify text-slate-700">
-                    Profissional com experiência em atendimento, organização de documentos e apoio
-                    a rotinas administrativas. Perfil adaptado para vaga com foco em comunicação,
-                    controle de processos e suporte a equipes.
+                    <Trans
+                      i18nKey="mockResume.summaryText"
+                      components={[
+                        <mark key="0" className="bg-yellow-100 text-yellow-800 rounded-[2px] px-0.5 not-italic" />,
+                        <mark key="1" className="bg-yellow-100 text-yellow-800 rounded-[2px] px-0.5 not-italic" />,
+                        <mark key="2" className="bg-yellow-100 text-yellow-800 rounded-[2px] px-0.5 not-italic" />
+                      ]}
+                    />
                   </p>
                 </section>
 
                 {/* Experiência */}
                 <section className="mb-4">
                   <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
-                    Experiência
+                    {t("mockResume.experienceTitle")}
                   </h4>
                   <div className="mt-2">
                     <div className="flex justify-between gap-3">
-                      <strong className="text-[9px] text-slate-900">Auxiliar Administrativo</strong>
-                      <span className="text-[8px] whitespace-nowrap text-slate-600">2022 – Atual</span>
+                      <strong className="text-[9px] text-slate-900">{t("mockResume.jobTitle")}</strong>
+                      <span className="text-[8px] whitespace-nowrap text-slate-600">{t("mockResume.jobPeriod")}</span>
                     </div>
-                    <p className="mt-0.5 text-[8px] text-slate-500">Empresa Exemplo · São Paulo</p>
+                    <p className="mt-0.5 text-[8px] text-slate-500">{t("mockResume.jobCompany")}</p>
                     <ul className="mt-1.5 list-disc pl-4 text-[8.5px] leading-[1.45] space-y-1 text-slate-700">
-                      <li>Organizou documentos e informações internas, facilitando o acompanhamento das demandas da equipe.</li>
-                      <li>Prestou suporte ao atendimento de clientes, mantendo clareza e agilidade na comunicação.</li>
-                      <li>Apoiou o controle de planilhas, prazos e processos administrativos da área.</li>
+                      <li>{t("mockResume.bullet1")}</li>
+                      <li>{t("mockResume.bullet2")}</li>
+                      <li>{t("mockResume.bullet3")}</li>
                     </ul>
                   </div>
                 </section>
@@ -228,27 +280,24 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                 {/* Formação */}
                 <section className="mb-4">
                   <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
-                    Formação
+                    {t("mockResume.educationTitle")}
                   </h4>
                   <div className="mt-2 flex justify-between gap-3">
-                    <strong className="text-[9px] text-slate-900">Administração</strong>
-                    <span className="text-[8px] whitespace-nowrap text-slate-600">2021 – 2025</span>
+                    <strong className="text-[9px] text-slate-900">{t("mockResume.educationDegree")}</strong>
+                    <span className="text-[8px] whitespace-nowrap text-slate-600">{t("mockResume.educationPeriod")}</span>
                   </div>
-                  <p className="mt-0.5 text-[8px] text-slate-500">Universidade Exemplo</p>
+                  <p className="mt-0.5 text-[8px] text-slate-500">{t("mockResume.educationInstitution")}</p>
                 </section>
 
                 {/* Competências */}
                 <section>
                   <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
-                    Competências
+                    {t("mockResume.skillsTitle")}
                   </h4>
                   <ul className="mt-2 grid grid-cols-2 gap-x-5 gap-y-1 list-disc pl-4 text-[8.5px] leading-[1.35] text-slate-700">
-                    <li>Organização</li>
-                    <li>Atendimento</li>
-                    <li>Comunicação</li>
-                    <li>Controle de prazos</li>
-                    <li>Planilhas</li>
-                    <li>Trabalho em equipe</li>
+                    {(t("mockResume.skills", { returnObjects: true }) as string[] || []).map((skill, idx) => (
+                      <li key={idx}>{skill}</li>
+                    ))}
                   </ul>
                 </section>
               </div>
@@ -264,10 +313,10 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                   </div>
                   <div>
                     <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#EAB308]">
-                      Currículo adaptado
+                      {t("mockResume.adapted")}
                     </p>
                     <p className="text-xs font-medium leading-tight text-slate-200">
-                      Pronto para revisar e enviar
+                      {t("mockResume.ready")}
                     </p>
                   </div>
                 </div>
@@ -280,37 +329,46 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                 <div className="mt-1 h-2 w-2 rounded-full bg-emerald-500" />
                 <div>
                   <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-emerald-700">
-                    Vaga analisada
+                    {t('hero.jobAnalyzed')}
                   </p>
                   <p className="text-xs font-semibold leading-snug text-slate-900 dark:text-slate-100">
-                    Compatibilidade aumentada para esta oportunidade
+                    {t('hero.compatibilityIncreased')}
                   </p>
                 </div>
               </div>
               <div className="space-y-1">
-                {[
-                  'Palavras-chave da vaga identificadas',
-                  'Experiências mais relevantes priorizadas',
-                  'Resumo profissional ajustado',
-                  'Pronto para revisar e baixar',
-                ].map((item) => (
+                {([
+                  { label: t('hero.keywordsIdentified'), icon: 'check' },
+                  { label: t('hero.experiencesPrioritized') || "Experiências mais relevantes priorizadas", icon: 'check' },
+                  { label: t('hero.summaryAdjusted'), icon: 'check' },
+                  { label: t('hero.readyToDownload'), icon: 'check' },
+                  { label: t('hero.readyInMinutes'), icon: 'clock' },
+                ] as { label: string; icon: 'check' | 'clock' }[]).map((item, index) => (
                   <div
-                    key={item}
-                    className="flex items-center gap-1.5 text-[11px] text-slate-700 dark:text-slate-300"
+                    key={index}
+                    className={`flex items-center gap-1.5 text-[11px] ${
+                      item.icon === 'clock'
+                        ? 'text-amber-600 dark:text-amber-400 font-semibold'
+                        : 'text-slate-700 dark:text-slate-300'
+                    }`}
                   >
-                    <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-500" />
-                    <span>{item}</span>
+                    {item.icon === 'clock'
+                      ? <Clock className="h-3 w-3 shrink-0 text-amber-500" />
+                      : <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-500" />
+                    }
+                    <span>{item.label}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Badge de compatibilidade — oculto em mobile para evitar sobreposição */}
+            {/* Badge de compatibilidade */}
             <div className="absolute bottom-[18rem] left-6 md:left-4 z-20 hidden sm:block rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md">
               <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
-                Compatibilidade com a vaga
+                {t('hero.atsScore')}
               </p>
-              <p className="text-lg font-bold text-emerald-600 leading-none mt-0.5">84%</p>
+              <p className="text-[8px] text-slate-400 dark:text-slate-500 mb-1">antes → depois</p>
+              <AnimatedScore value={84} from={32} />
             </div>
           </motion.div>
         </div>

@@ -8,11 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "Termos de Uso | Applin",
     description: "Termos e condições para uso da plataforma Applin.",
     alternates: {
-      languages: {
-        "pt-BR": { title: "Termos de Uso | Applin" },
-        "en-US": { title: "Terms of Use | Applin" },
-        "es-ES": { title: "Términos de Uso | Applin" },
-      },
+      canonical: "/termos",
     },
   };
 }

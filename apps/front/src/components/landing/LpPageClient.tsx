@@ -4,8 +4,6 @@ import { Suspense, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import dynamic from 'next/dynamic';
 import Footer from '@/components/layout/Footer';
-import AnnouncementBanner from '@/components/shared/AnnouncementBanner';
-import LpMinimalHeader from '@/components/layout/LpMinimalHeader';
 import RootHeader from '@/components/layout/RootHeader';
 import LpHeroSection from '@/components/landing/LpHeroSection';
 import SocialProofBar from '@/components/landing/SocialProofBar';
@@ -66,24 +64,25 @@ function LpPageClientInner({ variant }: LpPageClientProps) {
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
-      {variant !== 'template-gratis' && variant !== 'template-gratis-obrigado' && (
-        <AnnouncementBanner autoDismissSeconds={20} />
-      )}
+
       
-      {variant === 'template-gratis' ? (
-        <RootHeader />
-      ) : (
-        <LpMinimalHeader ctaLabel={t('hero.cta')} />
-      )}
+      <RootHeader activeSections={sections} />
 
       <main>
         <LpHeroSection variant={variant} canvasUrl={canvasUrl} />
 
         {sections.includes('socialProof') && <SocialProofBar />}
         {sections.includes('dor') && <DorSection variant={variant} />}
-        {sections.includes('comoFunciona') && <ComoFuncionaSection />}
-        {sections.includes('analysisPreview') && <AnalysisPreviewSection />}
-        {sections.includes('value') && <MicroSaasValueSection />}
+        {sections.includes('comoFunciona') && (
+          <ComoFuncionaSection steps={[
+            { number: '01', title: t('comoFunciona.step1Title'), description: t('comoFunciona.step1Desc') },
+            { number: '02', title: t('comoFunciona.step2Title'), description: t('comoFunciona.step2Desc') },
+            { number: '03', title: t('comoFunciona.step3Title'), description: t('comoFunciona.step3Desc') },
+            { number: '04', title: t('comoFunciona.step4Title'), description: t('comoFunciona.step4Desc') },
+          ]} />
+        )}
+        {/* {sections.includes('analysisPreview') && <AnalysisPreviewSection />} */}
+        {/* {sections.includes('value') && <MicroSaasValueSection />} */}
         {sections.includes('testimonials') && <TestimonialsSection />}
         {sections.includes('pricing') && <PricingSection />}
         {sections.includes('faq') && <FaqSection variant={variant} />}
