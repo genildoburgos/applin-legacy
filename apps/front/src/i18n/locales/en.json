@@ -250,7 +250,7 @@
     "optimizedAts": "ATS optimized",
     "ai": "Artificial Intelligence",
     "secure": "Secure and private",
-    "resumesCreated": "+4516 resumes created",
+    "resumesCreated": "+167 resumes analyzed",
     "ctaBtn": "Create resume for free",
     "noCreditCard": "No credit card · Ready in 2 minutes",
     "tagline": "AI-optimized resumes to land more interviews.",
@@ -296,35 +296,35 @@
     "titlePrefix": "Who adapted, ",
     "titleHighlight": "applied better.",
     "subtitle": "Stories of those who used Applin for their next application.",
-    "camila": {
-      "role": "Marketing Intern",
-      "context": "Adapted resume for internship role",
-      "text": "I used Applin to adapt my resume for a marketing internship. **The text was more aligned with the job responsibilities** and I applied with more confidence!"
-    },
-    "lucas": {
-      "role": "First job in Administration",
-      "context": "Young Apprentice",
-      "text": "For my first internship, I didn't know what to highlight. **Applin organized courses, projects, and academic activities into a clearer, more professional resume.**"
-    },
-    "rafael": {
-      "role": "Junior Data Analyst",
-      "context": "Migrated from IT Support",
-      "text": "I applied for a data role. I was surprised that I already had the important terms from the description. **Applin showed what to prioritize in the summary and experiences.**"
-    },
-    "felipe": {
-      "role": "Software Engineer",
-      "context": "Transition to Fullstack role",
+    "dimas": {
+      "role": "",
+      "context": "Backend Developer",
       "text": "In engineering roles, every description asks for a different stack. With Applin, **I managed to adjust the resume per job without rewriting everything from scratch.**"
     },
-    "caroline": {
-      "role": "SDR Salesforce",
-      "context": "Professional sales transition",
+    "gabriel": {
+      "role": "",
+      "context": "Software Developer",
+      "text": "For my first internship, I didn't know what to highlight. **Applin organized courses, projects, and academic activities into a clearer, more professional resume.**"
+    },
+    "genildo": {
+      "role": "",
+      "context": "Applin Creator",
+      "text": "I created Applin because I was tired of rewriting my own resume for every different vacancy. Today, I use the exact same tool I built for all my applications."
+    },
+    "patricia": {
+      "role": "",
+      "context": "Physical Education Teacher",
+      "text": "I used Applin to adapt my resume for a marketing internship. **The text was more aligned with the job responsibilities** and I applied with more confidence!"
+    },
+    "paula": {
+      "role": "",
+      "context": "Food Engineer",
       "text": "I was in transition and my resume was too generic. **Applin helped me connect my career path with the job description** and send more targeted versions."
     },
-    "juliana": {
-      "role": "Digital Marketing",
-      "context": "Career field transition",
-      "text": "In career field transition, I had difficulty highlighting what matters. **Applin highlighted transferable experiences** and made my resume more dynamic for the role."
+    "vitor": {
+      "role": "",
+      "context": "Data Engineering Intern",
+      "text": "I applied for a data role. I was surprised that I already had the important terms from the description. **Applin showed what to prioritize in the summary and experiences.**"
     }
   },
   "improvements": {

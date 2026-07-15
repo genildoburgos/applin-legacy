@@ -250,7 +250,7 @@
     "optimizedAts": "Otimizado para ATS",
     "ai": "Inteligência Artificial",
     "secure": "Seguro e privado",
-    "resumesCreated": "+4516 currículos criados",
+    "resumesCreated": "+167 currículos analisados",
     "ctaBtn": "Criar currículo gratuitamente",
     "noCreditCard": "Sem cartão de crédito · Pronto em 3 minutos",
     "tagline": "Currículos otimizados por IA para conquistar mais entrevistas.",
@@ -296,35 +296,35 @@
     "titlePrefix": "Quem adaptou, ",
     "titleHighlight": "aplicou melhor.",
     "subtitle": "Histórias de quem usou a Applin para a próxima candidatura.",
-    "camila": {
-      "role": "Estagiária de Marketing",
-      "context": "Adaptou currículo para vaga de estágio",
-      "text": "Usei a Applin para adaptar meu currículo para uma vaga de estágio em marketing. **O texto ficou mais alinhado com as responsabilidades da vaga** e eu apliquei com mais segurança!"
-    },
-    "lucas": {
-      "role": "Primeiro emprego em Administração",
-      "context": "Jovem Aprendiz",
-      "text": "Para meu primeiro estágio, eu não sabia o que destacar. **A Applin organizou cursos, projetos e atividades acadêmicas em um currículo mais claro e profissional.**"
-    },
-    "rafael": {
-      "role": "Analista de Dados Júnior",
-      "context": "Migrou de TI Suporte",
-      "text": "Apliquei para uma vaga de dados. Fiquei surpreso que eu tinha os termos importantes da descrição. **A Applin mostrou o que priorizar no resumo e nas experiências.**"
-    },
-    "felipe": {
-      "role": "Engenheiro de Software",
-      "context": "Transição vaga Fullstack",
+    "dimas": {
+      "role": "",
+      "context": "Desenvolvedor Backend",
       "text": "Em vagas de engenharia, cada descrição pede um stack diferente. Com a Applin, **consegui ajustar o currículo por vaga sem reescrever tudo do zero.**"
     },
-    "caroline": {
-      "role": "SDR Salesforce",
-      "context": "Transição comercial profissional",
+    "gabriel": {
+      "role": "",
+      "context": "Desenvolvedor de Software",
+      "text": "Para meu primeiro estágio, eu não sabia o que destacar. **A Applin organizou cursos, projetos e atividades acadêmicas em um currículo mais claro e profissional.**"
+    },
+    "genildo": {
+      "role": "",
+      "context": "Criador do Applin",
+      "text": "Eu criei o Applin porque estava cansado de reescrever meu próprio currículo pra cada vaga diferente. Hoje uso a mesma ferramenta que construí em toda candidatura minha."
+    },
+    "patricia": {
+      "role": "",
+      "context": "Professora de Educação Física",
+      "text": "Usei a Applin para adaptar meu currículo para uma vaga de estágio em marketing. **O texto ficou mais alinhado com as responsabilidades da vaga** e eu apliquei com mais segurança!"
+    },
+    "paula": {
+      "role": "",
+      "context": "Engenheira de Alimentos",
       "text": "Eu estava em transição e o meu currículo tinha focos genéricos. **A Applin me ajudou a conectar minha trajetória com a vaga** e a enviar versões mais direcionadas."
     },
-    "juliana": {
-      "role": "Marketing Digital",
-      "context": "Transição de área",
-      "text": "Na transição de área, eu tinha dificuldade para destacar o que importar. **A Applin destacou experiências transferíveis** e deixou meu currículo mais dinâmico para a vaga."
+    "vitor": {
+      "role": "",
+      "context": "Estagiário de Engenharia de Dados",
+      "text": "Apliquei para uma vaga de dados. Fiquei surpreso que eu tinha os termos importantes da descrição. **A Applin mostrou o que priorizar no resumo e nas experiências.**"
     }
   },
   "improvements": {

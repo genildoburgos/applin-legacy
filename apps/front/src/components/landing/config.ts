@@ -68,6 +68,7 @@ export interface TestimonialItem {
   imageSrc?: string;
   photoUrl?: string;
   imageAlt?: string;
+  linkedinUrl?: string;
 }
 
 // DorSection Content (Seção 3)
@@ -380,67 +381,51 @@ export const faqVariantExtras: Record<string, FAQItem[]> = {
   ],
 };
 
+export const featuredTestimonial: TestimonialItem = {
+  id: "genildo-burgos",
+  name: "Genildo Burgos",
+  role: "",
+  context: "Criador do Applin",
+  initials: "GB",
+  text: "Eu criei o Applin porque estava cansado de reescrever meu próprio currículo pra cada vaga diferente. Hoje uso a mesma ferramenta que construí em toda candidatura minha.",
+  imageSrc: "/testimonials/prova-applin/Genildo-Burgos-Analista-De-Automacao.png",
+  imageAlt: "Foto de Genildo Burgos",
+  linkedinUrl: "https://www.linkedin.com/in/genildo-burgos/",
+};
+
 export const testimonials: TestimonialItem[] = [
   {
-    id: "camila-r",
-    name: "Camila R.",
-    role: "Estagiária de Marketing",
-    context: "Adaptou currículo para vaga de estágio",
-    initials: "CR",
+    id: "dimas-casemiro",
+    name: "Dimas Casemiro",
+    role: "",
+    context: "Desenvolvedor Backend",
+    initials: "DC",
     text: "Usei a Applin para adaptar meu currículo para uma vaga de estágio em marketing. **O texto ficou mais alinhado com as responsabilidades da vaga** e eu apliquei com mais segurança.",
-    imageSrc: "/testimonials/camila-r.jpg",
-    photoUrl: "/images/candidate_avatar_female.jpg",
-    imageAlt: "Foto de Camila R.",
+    imageSrc: "/testimonials/prova-applin/dimas-casemiro-desenvolvedor-backedn.jpeg",
+    imageAlt: "Foto de Dimas Casemiro",
+    linkedinUrl: "https://www.linkedin.com/in/dimasnet/",
   },
   {
-    id: "lucas-m",
-    name: "Lucas M.",
-    role: "Primeiro estágio em Administração",
-    context: "Pouca experiência",
-    initials: "LM",
+    id: "gabriel-silva",
+    name: "Gabriel Silva",
+    role: "",
+    context: "Desenvolvedor de Software",
+    initials: "GS",
     text: "Para meu primeiro estágio, eu não sabia o que destacar. **A Applin organizou cursos, projetos e atividades acadêmicas em um currículo mais claro** e profissional.",
-    imageSrc: "/testimonials/lucas-m.jpg",
-    imageAlt: "Foto de Lucas M.",
+    imageSrc: "/testimonials/prova-applin/gabriel-silva-desenvolvedor-de-software.jpeg",
+    imageAlt: "Foto de Gabriel Silva",
+    linkedinUrl: "https://www.linkedin.com/in/gabriel-silva-software/",
   },
   {
-    id: "rafael-s",
-    name: "Rafael S.",
-    role: "Analista de Dados Júnior",
-    context: "Palavras-chave da vaga",
-    initials: "RS",
+    id: "vitor-silvestre",
+    name: "Vitor Silvestre",
+    role: "",
+    context: "Estagiário de Engenharia de Dados",
+    initials: "VS",
     text: "Adaptei para uma vaga de dados júnior e percebi que eu ignorava termos importantes da descrição. **A Applin mostrou o que priorizar** no resumo e nas experiências.",
-    imageSrc: "/testimonials/rafael-s.jpg",
-    imageAlt: "Foto de Rafael S.",
-  },
-  {
-    id: "felipe-s",
-    name: "Felipe S.",
-    role: "Engenheiro de software",
-    context: "Buscando vagas remotas",
-    initials: "FS",
-    text: "Em vagas remotas de engenharia, cada descrição pedia um foco diferente. Com a Applin, **passei a ajustar o currículo por vaga sem reescrever tudo do zero**.",
-    imageSrc: "/testimonials/felipe-s.jpg",
-    imageAlt: "Foto de Felipe S.",
-  },
-  {
-    id: "caroline-n",
-    name: "Caroline N.",
-    role: "UX Researcher",
-    context: "Reposicionamento profissional",
-    initials: "CN",
-    text: "Eu estava em reposicionamento e meu currículo ficava genérico. **A Applin me ajudou a conectar minha trajetória com a vaga** e a enviar versões mais direcionadas.",
-    imageSrc: "/testimonials/caroline-n.jpg",
-    imageAlt: "Foto de Caroline N.",
-  },
-  {
-    id: "juliana-a",
-    name: "Juliana A.",
-    role: "Marketing digital",
-    context: "Transição de área",
-    initials: "JA",
-    text: "Na transição de área, eu tinha dificuldade para escolher o que mostrar. **A Applin destacou experiências transferíveis** e deixou meu currículo mais coerente com a vaga.",
-    imageSrc: "/testimonials/juliana-a.jpg",
-    imageAlt: "Foto de Juliana A.",
+    imageSrc: "/testimonials/prova-applin/vitor-silvestre-estagiagio-engenharia-de-dados.jpeg",
+    imageAlt: "Foto de Vitor Silvestre",
+    linkedinUrl: "https://www.linkedin.com/in/vitorsilvestre1/",
   },
 ];
 
@@ -503,8 +488,8 @@ export const guaranteesBlockConfig: GuaranteesBlockConfig = {
 };
 
 export const socialCounterConfig = {
-  count: 4516,
-  fallbackCount: 1999,
-  format: (count: number) => `${count.toLocaleString("pt-BR")} currículos analisados`,
+  count: 167,
+  fallbackCount: 120,
+  format: (count: number) => `+${count.toLocaleString("pt-BR")} currículos analisados`,
 };
 

@@ -250,7 +250,7 @@
     "optimizedAts": "Optimizado para ATS",
     "ai": "Inteligencia Artificial",
     "secure": "Seguro y privado",
-    "resumesCreated": "+4516 currículums creados",
+    "resumesCreated": "+167 currículums analizados",
     "ctaBtn": "Crear currículum gratuitamente",
     "noCreditCard": "Sin tarjeta de crédito · Listo en 2 minutos",
     "tagline": "Currículos optimizados por IA para conseguir más entrevistas.",
@@ -296,35 +296,35 @@
     "titlePrefix": "Quien adaptó, ",
     "titleHighlight": "aplicó mejor.",
     "subtitle": "Historias de quienes usaron Applin para su próxima candidatura.",
-    "camila": {
-      "role": "Becaria de Marketing",
-      "context": "Adaptó currículum para vacante de prácticas",
-      "text": "Usé Applin para adaptar mi currículum para una vacante de prácticas en marketing. **El texto quedó más alineado con las responsabilidades de la vacante** y ¡postulé con más seguridad!"
-    },
-    "lucas": {
-      "role": "Primer empleo en Administración",
-      "context": "Joven Aprendiz",
-      "text": "Para mis primeras prácticas, no sabía qué destacar. **Applin organizó cursos, proyectos y actividades académicas en un currículum más claro y profesional.**"
-    },
-    "rafael": {
-      "role": "Analista de Datos Junior",
-      "context": "Migró de Soporte TI",
-      "text": "Postulé para un puesto de datos. Me sorprendió ver que ya tenía los términos importantes de la descripción. **Applin mostró qué priorizar en el resumen y experiencias.**"
-    },
-    "felipe": {
-      "role": "Ingeniero de Software",
-      "context": "Transición a puesto Fullstack",
+    "dimas": {
+      "role": "",
+      "context": "Desarrollador Backend",
       "text": "En ingeniería, cada vacante pide un stack diferente. Con Applin, **logré ajustar el currículum por vacante sin reescribir todo desde cero.**"
     },
-    "caroline": {
-      "role": "SDR Salesforce",
-      "context": "Transición comercial profesional",
+    "gabriel": {
+      "role": "",
+      "context": "Desarrollador de Software",
+      "text": "Para mis primeras prácticas, no sabía qué destacar. **Applin organizó cursos, proyectos y actividades académicas en un currículum más claro y profesional.**"
+    },
+    "genildo": {
+      "role": "",
+      "context": "Creador de Applin",
+      "text": "Creé Applin porque estaba cansado de reescribir mi propio currículum para cada puesto diferente. Hoy uso la misma herramienta que construí en todas mis postulaciones."
+    },
+    "patricia": {
+      "role": "",
+      "context": "Profesora de Educación Física",
+      "text": "Usé Applin para adaptar mi currículum para una vacante de prácticas en marketing. **El texto quedó más alineado con las responsabilidades de la vacante** y ¡postulé con más segurança!"
+    },
+    "paula": {
+      "role": "",
+      "context": "Ingeniera de Alimentos",
       "text": "Estaba en transición y mi currículum tenía enfoques genéricos. **Applin me ayudó a conectar mi trayectoria con la vacante** y a enviar versiones más dirigidas."
     },
-    "juliana": {
-      "role": "Marketing Digital",
-      "context": "Transición de área",
-      "text": "En la transición de área, me costaba destacar lo que importaba. **Applin destacó experiencias transferibles** y dejó mi currículum más dinámico para la vacante."
+    "vitor": {
+      "role": "",
+      "context": "Becario de Ingeniería de Datos",
+      "text": "Postulé para un puesto de datos. Me sorprendió ver que ya tenía los términos importantes de la descripción. **Applin mostró qué priorizar en el resumen y experiencias.**"
     }
   },
   "improvements": {
