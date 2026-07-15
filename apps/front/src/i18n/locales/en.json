@@ -14,7 +14,7 @@
     "title": "Your resume is being rejected <br/>before any interview",
     "titleHighlight": "before any interview",
     "subtitle": "Paste your resume and the job description. In 2 minutes the AI rewrites your resume, adds the right keywords and delivers a PDF — no Canva, no manual reformatting.",
-    "cta": "Get my free ATS Score",
+    "cta": "Try it free now →",
     "subCta": "See your Compatibility Score in lees than 2 min. No credit card required.",
     "seeExample": "See example",
     "seeHowItWorks": "See how it works",
@@ -34,7 +34,7 @@
     "seeBeforeAfter": "See resume before and after"
   },
   "socialProof": {
-    "label": "Used by candidates who applied for jobs at:"
+    "label": "Our users apply for jobs at companies like:"
   },
   "comoFunciona": {
     "sectionTitle": "How it works",
@@ -46,7 +46,19 @@
     "step3Title": "See your ATS Score",
     "step3Desc": "Instant analysis via Gemini™ AI of your profile's compatibility with the job.",
     "step4Title": "Get your adapted resume",
-    "step4Desc": "PDF and DOCX organized and optimized for submission."
+    "step4Desc": "PDF and DOCX organized and optimized for submission.",
+    "mock1Filename": "old_resume.pdf",
+    "mock1Status": "Completed",
+    "mock2Label": "Job of Interest",
+    "mock2Title": "Job Title or Position",
+    "mock2Tag1": "Skills",
+    "mock2Tag2": "Requirements",
+    "mock2Tag3": "Keywords",
+    "mock3Label1": "Initial Score",
+    "mock3Label2": "Optimized ATS",
+    "mock4Filename": "final_resume.pdf",
+    "mock4Status": "PDF Ready",
+    "mock4Btn": "Download"
   },
   "dor": {
     "headline": "Why aren't you getting interviews?",
@@ -86,14 +98,14 @@
     "headline": "Try it free.",
     "headlineHighlight": "Pay only if you like it.",
     "description": "No signup, no subscription. See the result before paying.",
-    "cta": "Get my free ATS Score",
+    "cta": "Try it free now →",
     "supportingText": "Free preview and analysis. Only {{price}} to unlock PDF + DOCX delivered to your email."
   },
   "faq": {
     "title": "Frequently",
     "titleHighlight": "asked questions",
     "subtitle": "Quick answers about how it works and what's included.",
-    "q1": "Is it free to try?",
+    "q1": "Is it free to try Applin?",
     "a1": "Yes! The analysis, AI optimization, and ATS Score of your resume are 100% free. You can preview the result on your screen before making any decision.",
     "q2": "What file formats will I receive?",
     "a2": "You receive the final version in PDF (generated with a clean semantic structure to pass ATS scanners) and DOCX (Word), allowing you to make any manual edits in the future.",
@@ -102,7 +114,9 @@
     "q4": "Is the generated resume compatible with ATS systems like Gupy, Kenoby, and others?",
     "a4": "Yes, absolutely. Applin was designed under the strict rules of ATS parsers: the AI organizes content linearly and eliminates tables, complex columns, images, and graphics that disrupt parsing by recruitment systems.",
     "q5": "Is my data protected?",
-    "a5": "Yes. Your data is confidential and used strictly to analyze and optimize your resume. We do not share or sell your information to third parties, ensuring your privacy is guaranteed."
+    "a5": "Yes. Your data is confidential and used strictly to analyze and optimize your resume. We do not share or sell your information to third parties, ensuring your privacy is guaranteed.",
+    "q6": "What is an ATS?",
+    "a6": "An ATS (Applicant Tracking System) is automated screening software that large companies use to filter resumes. Platforms like Gupy, Kenoby, and SuccessFactors scan files searching for specific keywords and a clean, linear layout. If your resume contains tables, charts, or lacks the right terms matching the job, it gets filtered out before a recruiter ever reads it."
   },
   "canvas": {
     "pageTitle": "Almost there!",
@@ -290,7 +304,7 @@
     "afterBullet3": "Structured executive calendar and deadline control for board, reducing scheduling conflicts by 30%.",
     "footnotePrefix": "Note:",
     "footnoteText": " Applin does not invent experiences. It organizes, improves, and highlights what you've already done.",
-    "cta": "Get my free ATS Score"
+    "cta": "Try it free now →"
   },
   "testimonials": {
     "titlePrefix": "Who adapted, ",
@@ -331,7 +345,7 @@
     "titlePrefix": "What Applin ",
     "titleHighlight": "improves in your resume",
     "subtitle": "Applin doesn't invent experiences. It uses your real information to create a clearer, more objective version tailored to the selected vacancy.",
-    "cta": "Generate my free resume",
+    "cta": "Try it free now →",
     "features": {
       "templates": {
         "title": "Organized professional templates",
@@ -379,5 +393,22 @@
     ],
     "adapted": "Adapted resume",
     "ready": "Ready to review and submit"
+  },
+  "pricing": {
+    "titlePrefix": "No subscription. ",
+    "titleHighlight": "Pay only if you like it.",
+    "subtitle": "Try it free, see the result, and only pay when you want to download.",
+    "badge": "One-Time Payment",
+    "planTitle": "Complete Download",
+    "planSubtitle": "One-time payment per resume",
+    "cta": "Download my resume — {{price}} →",
+    "investmentText": "{{price}} is not a cost, it's an investment that pays for itself on your first day of work. Accelerating your hiring by even one day saves weeks of searching.",
+    "feature1": "Official high-resolution PDF download",
+    "feature2": "Editable DOCX version download (Word)",
+    "feature3": "Detailed ATS Score and keywords report",
+    "feature4": "Fast delivery straight to your email",
+    "guarantee": "Guarantee of <0>7 days</0>",
+    "support": "Support via <0>WhatsApp</0>",
+    "secure": "Secure <0>payment</0>"
   }
 }

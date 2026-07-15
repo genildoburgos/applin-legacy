@@ -30,6 +30,7 @@ export default function ImprovementsSection() {
       description: t("improvements.features.templates.desc", {
         defaultValue: "Não é um Word solto, é design pronto e diagramado profissionalmente para capturar a atenção.",
       }),
+      iconBg: "bg-blue-500/10 dark:bg-blue-500/20 border-blue-500/20 text-blue-600 dark:text-blue-400 group-hover:bg-blue-500/15 group-hover:border-blue-500/40",
     },
     {
       icon: GeminiIcon,
@@ -38,6 +39,8 @@ export default function ImprovementsSection() {
       description: t("improvements.features.ai.desc", {
         defaultValue: "IA avançada personalizando seu currículo especificamente para as exigências da vaga escolhida.",
       }),
+      iconBg: "bg-amber-500/15 dark:bg-amber-500/25 border-amber-500/30 text-amber-600 dark:text-amber-500 group-hover:bg-amber-500/20 group-hover:border-amber-500/50",
+      highlighted: true,
     },
     {
       icon: Timer,
@@ -45,6 +48,7 @@ export default function ImprovementsSection() {
       description: t("improvements.features.speed.desc", {
         defaultValue: "Esqueça as horas que você passaria brigando com a formatação no Canva ou no Word.",
       }),
+      iconBg: "bg-indigo-500/10 dark:bg-indigo-500/20 border-indigo-500/20 text-indigo-600 dark:text-indigo-400 group-hover:bg-indigo-500/15 group-hover:border-indigo-500/40",
     },
     {
       icon: ScanSearch,
@@ -52,6 +56,8 @@ export default function ImprovementsSection() {
       description: t("improvements.features.ats.desc", {
         defaultValue: "Descubra seu score de aderência imediato — algo que ferramentas comuns não oferecem.",
       }),
+      iconBg: "bg-emerald-500/10 dark:bg-emerald-500/20 border-emerald-500/20 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-500/15 group-hover:border-emerald-500/40",
+      isAts: true,
     },
   ];
 
@@ -74,9 +80,9 @@ export default function ImprovementsSection() {
           </p>
         </div>
 
-        {/* Grid de Diferenciais animado */}
+        {/* Grid de Diferenciais animado - layout 4x1 (lg:grid-cols-4) no desktop */}
         <motion.div
-          className="grid gap-6 sm:grid-cols-2 max-w-5xl mx-auto"
+          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 max-w-6xl mx-auto"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -91,18 +97,43 @@ export default function ImprovementsSection() {
                 whileHover={{ y: -4 }}
                 className="flex flex-col h-full"
               >
-                <Card className="h-full rounded-2xl border border-border/80 bg-card/60 p-6 shadow-sm hover:border-brand/30 hover:shadow-md transition-all duration-300 group flex flex-col justify-between">
-                  <div>
-                    {/* Icon wrapper padronizado */}
-                    <div className="mb-5 flex size-11 items-center justify-center rounded-xl border border-border bg-muted/50 text-brand group-hover:text-brand/80 group-hover:border-brand/30 transition-all duration-300">
-                      <IconComponent className="size-5 shrink-0" />
+                <Card className={`h-full rounded-2xl border transition-all duration-300 group flex flex-col justify-between p-6 relative overflow-hidden ${
+                  feature.highlighted
+                    ? "border-amber-500/30 dark:border-amber-500/20 bg-linear-to-b from-amber-500/[0.04] to-card/60 shadow-[0_0_15px_rgba(245,158,11,0.06)] hover:border-amber-500/50 hover:shadow-[0_0_20px_rgba(245,158,11,0.1)]"
+                    : "border-border/80 bg-card/60 shadow-sm hover:border-brand/30 hover:shadow-md"
+                }`}>
+                  {feature.highlighted && (
+                    <span className="absolute top-3 right-3 text-[9px] font-bold tracking-wider uppercase text-amber-600 dark:text-amber-400 bg-amber-500/10 dark:bg-amber-500/20 px-2 py-0.5 rounded-full border border-amber-500/20">
+                      {t("improvements.features.ai.badge", { defaultValue: "Tecnologia Principal" })}
+                    </span>
+                  )}
+                  <div className="flex flex-col h-full justify-between">
+                    <div>
+                      {/* Icon wrapper personalizado com as cores diferenciadas */}
+                      <div className={`mb-5 flex size-11 items-center justify-center rounded-xl border transition-all duration-300 ${feature.iconBg}`}>
+                        <IconComponent className="size-5 shrink-0" />
+                      </div>
+                      <h3 className="text-lg font-bold tracking-tight text-foreground">
+                        {feature.title}
+                      </h3>
+                      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                        {feature.description}
+                      </p>
                     </div>
-                    <h3 className="text-lg font-bold tracking-tight text-foreground">
-                      {feature.title}
-                    </h3>
-                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                      {feature.description}
-                    </p>
+
+                    {/* Mini-visual de prova para o card de ATS */}
+                    {feature.isAts && (
+                      <div className="mt-4 flex items-center gap-1.5 bg-muted/30 dark:bg-muted/15 rounded-lg p-2 border border-border/40 w-fit">
+                        <div className="text-center">
+                          <span className="text-[9px] font-bold text-red-500 bg-red-500/10 px-1 py-0.5 rounded border border-red-500/20">32%</span>
+                        </div>
+                        <span className="text-muted-foreground text-[10px] font-semibold">→</span>
+                        <div className="text-center">
+                          <span className="text-[9px] font-bold text-emerald-500 bg-emerald-500/10 px-1 py-0.5 rounded border border-emerald-500/20 shadow-[0_0_6px_rgba(16,185,129,0.15)]">84%</span>
+                        </div>
+                        <span className="text-[10px] text-muted-foreground font-semibold ml-1">Score ATS</span>
+                      </div>
+                    )}
                   </div>
                 </Card>
               </motion.div>
@@ -127,8 +158,7 @@ export default function ImprovementsSection() {
               href={buildCanvasUrl()}
               className="flex items-center gap-2"
             >
-              {t("improvements.cta", { defaultValue: "Gerar meu currículo grátis" })}
-              <ArrowRight className="ml-1 h-4.5 w-4.5 transition-transform group-hover:translate-x-1" />
+              {t("improvements.cta", { defaultValue: "Testar grátis agora →" })}
             </Link>
           </Button>
         </motion.div>

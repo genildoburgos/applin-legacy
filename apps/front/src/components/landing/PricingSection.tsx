@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { CheckCircle, Lock, MessageCircle, ShieldCheck, ArrowRight } from "lucide-react";
+import { useTranslation, Trans } from "react-i18next";
 import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
 import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
 import { trackEvent } from "@/lib/analytics";
@@ -11,6 +12,7 @@ import { useUtmParams } from "@/hooks/useUtmParams";
 export default function PricingSection() {
   const hasTrackedRef = useRef(false);
   const { buildCanvasUrl } = useUtmParams();
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (!hasTrackedRef.current) {
@@ -24,11 +26,11 @@ export default function PricingSection() {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-16 text-center max-w-3xl mx-auto">
           <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
-            Sem assinatura.{' '}
-            <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">Pague só se gostar.</span>
+            {t("pricing.titlePrefix")}{' '}
+            <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">{t("pricing.titleHighlight")}</span>
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-            Teste grátis, veja o resultado e só pague quando quiser baixar.
+            {t("pricing.subtitle")}
           </p>
         </div>
 
@@ -37,14 +39,14 @@ export default function PricingSection() {
           {/* Card 2: Paid Download */}
           <article className="relative flex flex-col md:flex-row rounded-2xl border border-amber-400 bg-card shadow-lg ring-2 ring-amber-300/60 z-10 p-6 md:p-8 transition-transform hover:-translate-y-1 w-full gap-6 md:gap-8 items-center md:items-stretch">
             <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap rounded-full bg-amber-400 text-amber-950 px-4 py-1 text-[11px] font-extrabold uppercase tracking-widest shadow-sm">
-              Pagamento Único
+              {t("pricing.badge")}
             </span>
 
             {/* Left Content */}
             <div className="flex-1 flex flex-col justify-between w-full">
               <div>
                 <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mt-2">
-                  Download Completo
+                  {t("pricing.planTitle")}
                 </p>
                 
                 <div className="mt-4">
@@ -52,7 +54,7 @@ export default function PricingSection() {
                     {MICRO_SAAS_PRICE_LABEL}
                   </p>
                   <p className="mt-2 text-sm text-muted-foreground">
-                    Pagamento único por currículo
+                    {t("pricing.planSubtitle")}
                   </p>
                 </div>
               </div>
@@ -63,14 +65,13 @@ export default function PricingSection() {
                   onClick={() => trackEvent("clicou_comprar", { click_location: "landing-page_pricing", plan: "pago" })}
                   className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-bold uppercase tracking-wide transition-all shadow-md hover:shadow-lg"
                 >
-                  Começar Otimização
-                  <ArrowRight className="ml-2 h-4 w-4" />
+                  {t("pricing.cta", { price: MICRO_SAAS_PRICE_LABEL })}
                 </Link>
 
                 
               </div>
               <p className="mt-3 text-center text-[11px] text-amber-500 leading-relaxed font-medium">
-                  {MICRO_SAAS_PRICE_LABEL} não é um custo, é um investimento que se paga no primeiro dia de trabalho. Acelerar sua contratação em um dia já economiza semanas de busca.
+                  {t("pricing.investmentText", { price: MICRO_SAAS_PRICE_LABEL })}
               </p>
             </div>
 
@@ -82,15 +83,15 @@ export default function PricingSection() {
               <ul className="space-y-4">
                 <li className="flex items-start gap-3">
                   <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-                  <span className="text-sm text-foreground/80">Download do PDF oficial em alta resolução</span>
+                  <span className="text-sm text-foreground/80">{t("pricing.feature1")}</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-                  <span className="text-sm text-foreground/80">Download da versão DOCX editável (Word)</span>
+                  <span className="text-sm text-foreground/80">{t("pricing.feature2")}</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-                  <span className="text-sm text-foreground/80">Relatório detalhado de Score ATS e palavras-chave</span>
+                  <span className="text-sm text-foreground/80">{t("pricing.feature3")}</span>
                 </li>
                 {/* <li className="flex items-start gap-3">
                   <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
@@ -98,7 +99,7 @@ export default function PricingSection() {
                 </li> */}
                 <li className="flex items-start gap-3">
                   <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-                  <span className="text-sm text-foreground/80">Entrega rápida direto no seu e-mail</span>
+                  <span className="text-sm text-foreground/80">{t("pricing.feature4")}</span>
                 </li>
               </ul>
             </div>
@@ -116,7 +117,12 @@ export default function PricingSection() {
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/20">
                 <ShieldCheck className="h-5 w-5 text-primary" />
               </div>
-              <span>Garantia de <strong className="font-semibold text-foreground">7 dias</strong></span>
+              <span>
+                <Trans
+                  i18nKey="pricing.guarantee"
+                  components={[<strong key="0" className="font-semibold text-foreground" />]}
+                />
+              </span>
             </Link>
 
             <span className="hidden h-8 w-px bg-border md:block" aria-hidden />
@@ -130,7 +136,12 @@ export default function PricingSection() {
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#25D366]/10 transition-colors group-hover:bg-[#25D366]/20">
                 <MessageCircle className="h-5 w-5 text-[#25D366]" />
               </div>
-              <span>Suporte via <strong className="font-semibold text-foreground">WhatsApp</strong></span>
+              <span>
+                <Trans
+                  i18nKey="pricing.support"
+                  components={[<strong key="0" className="font-semibold text-foreground" />]}
+                />
+              </span>
             </a>
 
             <span className="hidden h-8 w-px bg-border md:block" aria-hidden />
@@ -139,7 +150,12 @@ export default function PricingSection() {
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
                 <Lock className="h-5 w-5 text-foreground/70" />
               </div>
-              <span>Pagamento <strong className="font-semibold text-foreground">seguro</strong></span>
+              <span>
+                <Trans
+                  i18nKey="pricing.secure"
+                  components={[<strong key="0" className="font-semibold text-foreground" />]}
+                />
+              </span>
             </span>
           </div>
         </div>

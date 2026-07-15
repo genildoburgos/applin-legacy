@@ -14,7 +14,7 @@
     "title": "Seu currículo está sendo eliminado <br/>antes de qualquer entrevista",
     "titleHighlight": "antes de qualquer entrevista",
     "subtitle": "Cole seu currículo e a descrição da vaga. Em 2 minutos a IA adapta o texto, insere as palavras-chave certas e entrega o PDF — sem Canva, sem reformatar.",
-    "cta": "Descobrir meu Score Grátis",
+    "cta": "Testar grátis agora →",
     "subCta": "Veja sua Nota de Compatibilidade em menos de 2 min. Sem cartão de crédito para testar.",
     "seeExample": "Ver exemplo",
     "seeHowItWorks": "Ver como funciona",
@@ -34,7 +34,7 @@
     "seeBeforeAfter": "Ver currículo antes e depois"
   },
   "socialProof": {
-    "label": "Usado por candidatos que aplicaram para vagas em:"
+    "label": "Nossos usuários aplicam para vagas em empresas como:"
   },
   "comoFunciona": {
     "sectionTitle": "Como funciona",
@@ -46,7 +46,19 @@
     "step3Title": "Veja sua Nota ATS",
     "step3Desc": "Análise imediata via Gemini™ AI da compatibilidade do perfil com a vaga.",
     "step4Title": "Receba o currículo adaptado",
-    "step4Desc": "PDF e DOCX organizados e otimizados para o envio."
+    "step4Desc": "PDF e DOCX organizados e otimizados para o envio.",
+    "mock1Filename": "curriculo_antigo.pdf",
+    "mock1Status": "Concluído",
+    "mock2Label": "Vaga de Interesse",
+    "mock2Title": "Título da Vaga ou Cargo",
+    "mock2Tag1": "Habilidades",
+    "mock2Tag2": "Requisitos",
+    "mock2Tag3": "Palavras-chave",
+    "mock3Label1": "Score Inicial",
+    "mock3Label2": "ATS Otimizado",
+    "mock4Filename": "curriculo_final.pdf",
+    "mock4Status": "PDF Pronto",
+    "mock4Btn": "Baixar"
   },
   "dor": {
     "headline": "Por que você não é chamado?",
@@ -86,14 +98,14 @@
     "headline": "Teste grátis.",
     "headlineHighlight": "Pague só se gostar.",
     "description": "Sem cadastro, sem assinatura. Veja o resultado antes de pagar.",
-    "cta": "Descobrir meu Score Grátis",
+    "cta": "Testar grátis agora →",
     "supportingText": "Preview e análise gratuitos. Apenas {{price}} para liberar PDF + DOCX no seu e-mail."
   },
   "faq": {
     "title": "Perguntas",
     "titleHighlight": "frequentes",
     "subtitle": "Respostas rápidas sobre como funciona e o que está incluso.",
-    "q1": "É de graça para testar?",
+    "q1": "É de graça para testar o Applin?",
     "a1": "Sim! Toda a análise, otimização por IA e o Score ATS do seu currículo são 100% gratuitos. Você vê a prévia na tela antes de tomar qualquer decisão.",
     "q2": "Quais formatos de arquivo eu recebo?",
     "a2": "Você recebe a versão final em PDF (gerado com estrutura semântica limpa para passar nos scanners ATS) e em DOCX (Word), permitindo que você faça qualquer edição manual futura se desejar.",
@@ -102,7 +114,9 @@
     "q4": "O currículo gerado é compatível com a Gupy, Kenoby e outros sistemas (ATS)?",
     "a4": "Sim, com certeza. A Applin foi desenhada sob as regras rígidas dos parsers de ATS: a IA organiza o conteúdo de forma linear, elimina tabelas, colunas complexas, imagens e gráficos que quebram a leitura das plataformas de recrutamento.",
     "q5": "Meus dados estão protegidos?",
-    "a5": "Sim. Seus dados são confidenciais e utilizados estritamente para analisar e otimizar o seu currículo. Não compartilhamos nem vendemos suas informações com terceiros, mantendo sua privacidade garantida."
+    "a5": "Sim. Seus dados são confidenciais e utilizados estritamente para analisar e otimizar o seu currículo. Não compartilhamos nem vendemos suas informações com terceiros, mantendo sua privacidade garantida.",
+    "q6": "O que é ATS?",
+    "a6": "ATS (Applicant Tracking System) é o sistema de triagem automática que grandes empresas usam para filtrar currículos. Plataformas como Gupy, Kenoby e SuccessFactors escaneiam os arquivos em busca de palavras-chave específicas e de uma formatação limpa. Se o seu currículo contiver tabelas, gráficos ou não tiver os termos corretos da vaga, ele é descartado antes mesmo de ser lido por um recrutador."
   },
   "canvas": {
     "pageTitle": "Quase lá!",
@@ -290,7 +304,7 @@
     "afterBullet3": "Estruturou agenda executiva e controle de prazos para diretoria, reduzindo conflitos de horário em 30%.",
     "footnotePrefix": "Nota:",
     "footnoteText": " A Applin não inventa experiências. Ela organiza, melhora e destaca o que você já fez.",
-    "cta": "Ver meu Score ATS grátis"
+    "cta": "Testar grátis agora →"
   },
   "testimonials": {
     "titlePrefix": "Quem adaptou, ",
@@ -331,7 +345,7 @@
     "titlePrefix": "O que o Applin ",
     "titleHighlight": "melhora no seu currículo",
     "subtitle": "O Applin não inventa experiências. Ele usa suas informações reais para criar uma versão mais clara, objetiva e direcionada para a vaga escolhida.",
-    "cta": "Gerar meu currículo grátis",
+    "cta": "Testar grátis agora →",
     "features": {
       "templates": {
         "title": "Modelos profissionais organizados",
@@ -379,5 +393,22 @@
     ],
     "adapted": "Currículo adaptado",
     "ready": "Pronto para revisar e enviar"
+  },
+  "pricing": {
+    "titlePrefix": "Sem assinatura. ",
+    "titleHighlight": "Pague só se gostar.",
+    "subtitle": "Teste grátis, veja o resultado e só pague quando quiser baixar.",
+    "badge": "Pagamento Único",
+    "planTitle": "Download Completo",
+    "planSubtitle": "Pagamento único por currículo",
+    "cta": "Baixar meu currículo — {{price}} →",
+    "investmentText": "{{price}} não é um custo, é um investimento que se paga no primeiro dia de trabalho. Acelerar sua contratação em um dia já economiza semanas de busca.",
+    "feature1": "Download do PDF oficial em alta resolução",
+    "feature2": "Download da versão DOCX editável (Word)",
+    "feature3": "Relatório detalhado de Score ATS e palavras-chave",
+    "feature4": "Entrega rápida direto no seu e-mail",
+    "guarantee": "Garantia de <0>7 dias</0>",
+    "support": "Suporte via <0>WhatsApp</0>",
+    "secure": "Pagamento <0>seguro</0>"
   }
 }

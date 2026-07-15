@@ -155,16 +155,6 @@ export default function Footer({ hideCTA = false }: FooterProps) {
                   {t('footer.freeTemplate')}
                 </Link>
               </li>
-              <li>
-                <Link href="/modelos" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
-                  {t('footer.models')}
-                </Link>
-              </li>
-              <li>
-                <Link href="/precos" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
-                  {t('footer.pricing')}
-                </Link>
-              </li>
             </ul>
           </div>
 

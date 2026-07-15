@@ -14,8 +14,8 @@ export default function FaqSection({ variant }: FaqSectionProps) {
   const { t } = useTranslation();
   const extraQuestions = variant ? (faqVariantExtras[variant] ?? []) : [];
   
-  // Re-map default questions dynamically via locales (faq.q1 to faq.q5 and faq.a1 to faq.a5)
-  const defaultQuestions = [1, 2, 3, 4, 5].map((num) => ({
+  // Re-map default questions dynamically via locales (faq.q1 to faq.q6 and faq.a1 to faq.a6)
+  const defaultQuestions = [1, 6, 2, 3, 4, 5].map((num) => ({
     question: t(`faq.q${num}`),
     answer: t(`faq.a${num}`),
   }));

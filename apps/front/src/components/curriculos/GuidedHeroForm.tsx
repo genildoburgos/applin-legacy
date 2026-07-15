@@ -3,7 +3,7 @@
 import { ChangeEvent, DragEvent, useRef, useState } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { FileUp, ChevronRight, FileText, Loader2, Layout, Globe, Settings, ChevronDown, ChevronUp } from 'lucide-react';
+import { FileUp, ChevronRight, FileText, Loader2, Layout, Globe, Settings, ChevronDown, ChevronUp, Maximize2, Minimize2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -46,6 +46,7 @@ export default function GuidedHeroForm({
 }: GuidedHeroFormProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [isExampleJobsOpen, setIsExampleJobsOpen] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const hasTrackedExceededLimitRef = useRef(false);
   const { t } = useTranslation();
 
@@ -191,18 +192,40 @@ export default function GuidedHeroForm({
 
         {/* Step 2: Job Context (Moved down) */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <label className="text-sm font-bold text-foreground">
                 {t('form.targetJob')}
               </label>
-              <button
-                type="button"
-                onClick={() => setIsExampleJobsOpen(true)}
-                className="text-[11px] font-medium text-brand hover:underline cursor-pointer"
-              >
-                {t('form.useExample')}
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsExampleJobsOpen(true)}
+                  className="text-[11px] font-medium text-brand hover:underline cursor-pointer"
+                >
+                  {t('form.useExample')}
+                </button>
+                {jobLength > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setIsExpanded(!isExpanded)}
+                    className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+                    title={isExpanded ? 'Recolher campo' : 'Expandir campo'}
+                  >
+                    {isExpanded ? (
+                      <>
+                        <Minimize2 size={12} />
+                        <span>Recolher</span>
+                      </>
+                    ) : (
+                      <>
+                        <Maximize2 size={12} />
+                        <span>Expandir</span>
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
             </div>
             <span className="text-[11px] tabular-nums text-muted-foreground/60">
               {jobLength}/{MAX_JOB_DESCRIPTION_LENGTH}
@@ -217,7 +240,8 @@ export default function GuidedHeroForm({
             onChange={(e) => handleJobDescriptionChange(e.target.value)}
             placeholder={t('form.jobPlaceholder')}
             className={cn(
-              "h-36 min-h-[9rem] max-h-80 w-full resize-none rounded-xl border border-border bg-background p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 focus:border-brand focus:ring-1 focus:ring-brand/30",
+              "w-full resize-none rounded-xl border border-border bg-background p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 focus:border-brand focus:ring-1 focus:ring-brand/30",
+              isExpanded ? "h-[320px] sm:h-[500px] min-h-[250px] sm:min-h-[400px] max-h-[800px]" : "h-36 min-h-[9rem] max-h-80",
               isJobShort && "border-red-500/50"
             )}
           />
