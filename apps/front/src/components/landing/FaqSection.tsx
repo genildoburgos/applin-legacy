@@ -2,7 +2,6 @@
 
 import * as Accordion from "@radix-ui/react-accordion";
 import { MinusCircle, PlusCircle } from "lucide-react";
-import { useState } from "react";
 import { faqVariantExtras } from "./config";
 import { useTranslation } from "react-i18next";
 
@@ -17,15 +16,16 @@ export default function FaqSection({ variant }: FaqSectionProps) {
     answer: t(`faq.variant.${variant}.a${idx}`, { defaultValue: item.answer }),
   })) : [];
   
-  // Re-map default questions dynamically via locales (faq.q1 to faq.q6 and faq.a1 to faq.a6)
-  const defaultQuestions = [1, 6, 2, 3, 4, 5].map((num) => ({
+  // Grouped by reading intent:
+  // [1, 7, 11] Commitment/Free, Price/Single Payment, No-risk Refund
+  // [8, 9, 4] Specific Content, IA Detection/ATS Definition, ATS Compatibility (Gupy, Kenoby)
+  // [3, 2, 12] Controls (Editable before download), Formats (PDF/DOCX), Reusability (1 vaga = 1 currículo)
+  const defaultQuestions = [1, 7, 11, 8, 9, 4, 3, 2, 12].map((num) => ({
     question: t(`faq.q${num}`),
     answer: t(`faq.a${num}`),
   }));
 
   const allQuestions = [...extraQuestions, ...defaultQuestions];
-
-  const [selectedIndex, setSelectedIndex] = useState("");
 
   return (
     <section id="faq" className="py-20 md:py-28 bg-background">
@@ -42,8 +42,6 @@ export default function FaqSection({ variant }: FaqSectionProps) {
           <Accordion.Root
             type="single"
             collapsible
-            value={selectedIndex}
-            onValueChange={(val) => setSelectedIndex(val)}
             className="w-full"
           >
             {allQuestions.map((item, index) => (
@@ -52,7 +50,6 @@ export default function FaqSection({ variant }: FaqSectionProps) {
                 value={String(index)}
                 question={item.question}
                 answer={item.answer}
-                isOpen={selectedIndex === String(index)}
               />
             ))}
           </Accordion.Root>
@@ -66,10 +63,9 @@ interface QuestionProps {
   value: string;
   question: string;
   answer: string;
-  isOpen: boolean;
 }
 
-function Question({ value, question, answer, isOpen }: QuestionProps) {
+function Question({ value, question, answer }: QuestionProps) {
   return (
     <Accordion.Item
       value={value}
@@ -78,31 +74,22 @@ function Question({ value, question, answer, isOpen }: QuestionProps) {
       <Accordion.Header className="flex">
         <Accordion.Trigger className="group flex w-full items-center justify-between py-3 outline-none">
           <span
-            className={`text-left text-base font-semibold tracking-tight transition-colors md:text-lg ${
-              isOpen
-                ? "text-primary"
-                : "text-foreground group-hover:text-primary"
-            }`}
+            className="text-left text-base font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary group-data-[state=open]:text-primary md:text-lg"
           >
             {question}
           </span>
           <div
-            className={`ml-4 shrink-0 transition-colors ${
-              isOpen
-                ? "text-primary"
-                : "text-muted-foreground group-hover:text-foreground"
-            }`}
+            className="ml-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground group-data-[state=open]:text-primary"
           >
-            {isOpen ? (
-              <MinusCircle className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-            ) : (
-              <PlusCircle className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-            )}
+            <MinusCircle className="h-5 w-5 hidden group-data-[state=open]:block" strokeWidth={1.5} aria-hidden="true" />
+            <PlusCircle className="h-5 w-5 block group-data-[state=open]:hidden" strokeWidth={1.5} aria-hidden="true" />
           </div>
         </Accordion.Trigger>
       </Accordion.Header>
-      <Accordion.Content className="pb-4 pt-1 text-sm font-medium leading-relaxed text-muted-foreground outline-none md:text-base">
-        {answer}
+      <Accordion.Content className="overflow-hidden text-sm font-medium leading-relaxed text-muted-foreground outline-none data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down md:text-base">
+        <div className="pb-4 pt-1">
+          {answer}
+        </div>
       </Accordion.Content>
     </Accordion.Item>
   );

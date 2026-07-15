@@ -119,6 +119,18 @@
     "a5": "Sim. Seus dados são confidenciais e utilizados estritamente para analisar e otimizar o seu currículo. Não compartilhamos nem vendemos suas informações com terceiros, mantendo sua privacidade garantida.",
     "q6": "O que é ATS?",
     "a6": "ATS (Applicant Tracking System) é o sistema de triagem automática que grandes empresas usam para filtrar currículos. Plataformas como Gupy, Kenoby e SuccessFactors escaneiam os arquivos em busca de palavras-chave específicas e de uma formatação limpa. Se o seu currículo contiver tabelas, gráficos ou não tiver os termos corretos da vaga, ele é descartado antes mesmo de ser lido por um recrutador.",
+    "q7": "Quanto custa para desbloquear meu currículo?",
+    "a7": "R$ 9,90 — pagamento único, sem mensalidade e sem surpresas. Você testa de graça, vê o Score ATS e o preview completo. Só paga se quiser baixar o PDF e o DOCX finalizados no seu e-mail. Uma vaga melhor cobre esse investimento no primeiro dia de trabalho.",
+    "q8": "O conteúdo gerado é genérico ou é feito para a minha vaga específica?",
+    "a8": "É feito especificamente para a sua vaga. A IA faz uma análise semântica profunda do texto da descrição da vaga: extrai os requisitos explícitos e implícitos, identifica as keywords que o ATS vai rastrear e reescreve os seus bullet points para espelhar exatamente essa linguagem. O resultado é um currículo que fala a língua daquele recrutador — não um template genérico com verbos de ação aleatórios.",
+    "q9": "Recrutadores ou sistemas de ATS conseguem identificar que usei IA?",
+    "a9": "ATS (Applicant Tracking System) é o software que empresas usam para triar currículos automaticamente, antes de qualquer humano ver. Ele funciona rastreando keywords e lendo estrutura — não analisando se o texto foi escrito por IA. Por isso: não detecta, não penaliza e nem sinaliza conteúdo gerado por IA. Quanto aos recrutadores humanos, o que importa é a substância: se o currículo reflete com precisão a sua experiência real e está alinhado à vaga, ele passa. A Applin nunca inventa informações — ela reescreve o que você já tem com a linguagem certa.",
+    "q10": "Preciso assinar algum plano mensal?",
+    "a10": "Não. A Applin funciona no modelo pay-per-use: você paga R$ 9,90 por currículo desbloqueado, apenas quando quiser. Sem assinatura, sem cobrança recorrente, sem fidelidade. Você tem controle total — usa quando precisar e só gasta o que decide gastar.",
+    "q11": "Se eu não gostar do resultado, tem reembolso ou nova tentativa?",
+    "a11": "Sim. Se o currículo gerado não atender às suas expectativas, entre em contato pelo suporte dentro de 7 dias e avaliamos caso a caso. Nossa prioridade é que você saia com um currículo melhor do que o que tinha — não apenas com um arquivo. Se necessário, refazemos a análise com ajustes.",
+    "q12": "Posso usar o mesmo currículo desbloqueado para me candidatar a outras vagas?",
+    "a12": "Tecnicamente sim, mas não recomendamos — e há uma razão estratégica para isso. Cada currículo gerado pela Applin é calibrado para os requisitos e as keywords daquela vaga específica. Usar o mesmo arquivo para uma vaga diferente significa perder o alinhamento semântico que faz a diferença no ranking do ATS. Para maximizar suas chances em cada candidatura, gere uma versão nova para cada oportunidade relevante.",
     "variant": {
       "estagio": {
         "q0": "Funciona sem experiência profissional?",

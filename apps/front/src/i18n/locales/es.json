@@ -119,6 +119,18 @@
     "a5": "Sí. Tus datos son confidenciales y se utilizan estrictamente para analizar y optimizar tu currículum. No compartimos ni vendemos tu información con terceros, garantizando tu total privacidad.",
     "q6": "¿Qué es un ATS?",
     "a6": "Un ATS (Applicant Tracking System) es un sistema de cribado automático que las grandes empresas utilizan para filtrar currículums. Plataformas como Gupy, Kenoby y SuccessFactors escanean los archivos en busca de palabras clave específicas y una estructura lineal limpia. Si tu currículum contiene tablas, gráficos o carece de los términos correctos del puesto, se descarta antes de llegar a un reclutador.",
+    "q7": "¿Cuánto cuesta desbloquear mi currículum?",
+    "a7": "USD 9,90 — pago único, sin mensualidad y sin sorpresas. Pruebas gratis, ves tu Score ATS y la vista previa completa. Solo pagas si quieres descargar el PDF y el DOCX finalizados en tu correo. Una mejor oferta laboral cubre esa inversión desde el primer día de trabajo.",
+    "q8": "¿El contenido generado es genérico o está hecho para mi vacante específica?",
+    "a8": "Está hecho específicamente para tu vacante. La IA realiza un análisis semántico profundo del texto de la descripción del puesto: extrae los requisitos explícitos e implícitos, identifica las palabras clave que el ATS rastreará y reescribe tus vietas para reflejar exactamente ese lenguaje. El resultado es un currículum que habla el idioma de ese reclutador, no una plantilla genérica con verbos de acción aleatorios.",
+    "q9": "¿Los reclutadores o sistemas ATS pueden detectar que usé IA?",
+    "a9": "El ATS (Applicant Tracking System) es el software que las empresas usan para cribar currículums automáticamente, antes de que ningún humano los vea. Funciona rastreando palabras clave y leyendo la estructura — no analizando si el texto fue escrito por IA. Por eso: no detecta, no penaliza ni marca el contenido generado por IA. En cuanto a los reclutadores humanos, lo que importa es la sustancia: si el currículum refleja con precisión tu experiencia real y está alineado con el puesto, pasa. Applin nunca inventa información — reescribe lo que ya tienes con el lenguaje correcto.",
+    "q10": "¿Necesito suscribirme a un plan mensual?",
+    "a10": "No. Applin funciona en el modelo de pago por uso: pagas por currículum desbloqueado, solo cuando quieras. Sin suscripción, sin cargos recurrentes, sin permanencia. Tienes control total — úsalo cuando lo necesites y gasta solo lo que decides gastar.",
+    "q11": "¿Si no me gusta el resultado, hay reembolso o un nuevo intento?",
+    "a11": "Sí. Si el currículum generado no cumple tus expectativas, contacta con soporte dentro de los 7 días y lo evaluamos caso por caso. Nuestra prioridad es que salgas con un currículum mejor del que tenías — no solo con un archivo. Si es necesario, rehacemos el análisis con ajustes.",
+    "q12": "¿Puedo usar el mismo currículum desbloqueado para postularme a otras vacantes?",
+    "a12": "Técnicamente sí, pero no lo recomendamos — y hay una razón estratégica para ello. Cada currículum generado por Applin está calibrado para los requisitos y las palabras clave de esa vacante específica. Usar el mismo archivo para un puesto diferente implica perder el alineamiento semántico que marca la diferencia en el ranking del ATS. Para maximizar tus probabilidades en cada candidatura, genera una versión nueva para cada oportunidad relevante.",
     "variant": {
       "estagio": {
         "q0": "¿Funciona sin experiencia profesional?",
