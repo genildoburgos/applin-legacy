@@ -20,7 +20,7 @@ export default function PricingSection() {
   }, []);
 
   return (
-    <section className="relative overflow-hidden py-20 md:py-28 bg-background">
+    <section id="precos" className="relative overflow-hidden py-20 md:py-28 bg-background">
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-16 text-center max-w-3xl mx-auto">
           <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
@@ -33,114 +33,75 @@ export default function PricingSection() {
         </div>
 
         {/* Pricing Grid */}
-        <div className="mx-auto grid max-w-5xl grid-cols-1 gap-8 md:grid-cols-2 lg:gap-12 items-stretch">
-          
-          {/* Card 1: Free Preview */}
-          <article className="relative flex flex-col rounded-2xl border border-border/70 bg-card/80 p-6 md:p-8 shadow-sm transition-transform hover:-translate-y-1">
-            <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              Etapa 1 — Gratuito
-            </p>
-            
-            <div className="mt-4">
-              <p className="text-4xl md:text-5xl font-black tracking-tight text-foreground">
-                R$ 0
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                100% gratuito para testar
-              </p>
-            </div>
-
-            <div className="my-6 h-px w-full bg-border" />
-
-            <ul className="mb-8 flex-1 space-y-4">
-              <li className="flex items-start gap-3">
-                <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                <span className="text-sm text-foreground/80">Carregamento de currículo e descrição da vaga</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                <span className="text-sm text-foreground/80">Otimização completa por inteligência artificial</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                <span className="text-sm text-foreground/80">Visualização do preview em tempo real (Template Harvard)</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                <span className="text-sm text-foreground/80">Análise de score ATS básico</span>
-              </li>
-            </ul>
-
-            <Link
-              href={buildCanvasUrl()}
-              onClick={() => trackEvent("clicou_comprar", { click_location: "landing-page_pricing", plan: "gratis" })}
-              className="mt-auto inline-flex h-12 w-full items-center justify-center rounded-xl border border-border bg-background text-foreground hover:bg-muted text-sm font-bold uppercase tracking-wide transition-all shadow-sm"
-            >
-              Testar Gratuitamente
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </article>
-
+        <div className="mx-auto flex max-w-3xl justify-center items-stretch w-full">
           {/* Card 2: Paid Download */}
-          <article className="relative flex flex-col rounded-2xl border border-amber-400 bg-card shadow-lg ring-2 ring-amber-300/60 z-10 p-6 md:p-8 transition-transform hover:-translate-y-1">
+          <article className="relative flex flex-col md:flex-row rounded-2xl border border-amber-400 bg-card shadow-lg ring-2 ring-amber-300/60 z-10 p-6 md:p-8 transition-transform hover:-translate-y-1 w-full gap-6 md:gap-8 items-center md:items-stretch">
             <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap rounded-full bg-amber-400 text-amber-950 px-4 py-1 text-[11px] font-extrabold uppercase tracking-widest shadow-sm">
               Pagamento Único
             </span>
 
-            <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mt-2">
-              Etapa 2 — Download Completo
-            </p>
-            
-            <div className="mt-4">
-              <p className="text-4xl md:text-5xl font-black tracking-tight text-foreground">
-                {MICRO_SAAS_PRICE_LABEL}
-              </p>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Pagamento único por currículo
+            {/* Left Content */}
+            <div className="flex-1 flex flex-col justify-between w-full">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mt-2">
+                  Download Completo
+                </p>
+                
+                <div className="mt-4">
+                  <p className="text-4xl md:text-5xl font-black tracking-tight text-foreground">
+                    {MICRO_SAAS_PRICE_LABEL}
+                  </p>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Pagamento único por currículo
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-6">
+                <Link
+                  href={buildCanvasUrl()}
+                  onClick={() => trackEvent("clicou_comprar", { click_location: "landing-page_pricing", plan: "pago" })}
+                  className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-bold uppercase tracking-wide transition-all shadow-md hover:shadow-lg"
+                >
+                  Começar Otimização
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+
+                
+              </div>
+              <p className="mt-3 text-center text-[11px] text-amber-500 leading-relaxed font-medium">
+                  {MICRO_SAAS_PRICE_LABEL} não é um custo, é um investimento que se paga no primeiro dia de trabalho. Acelerar sua contratação em um dia já economiza semanas de busca.
               </p>
             </div>
 
-            <div className="my-6 h-px w-full bg-border" />
+            {/* Divider */}
+            <div className="my-6 md:my-0 h-px md:h-auto w-full md:w-px bg-border" aria-hidden="true" />
 
-            <ul className="mb-8 flex-1 space-y-4">
-              <li className="flex items-start gap-3">
-                <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-                <span className="text-sm text-foreground/80 font-medium">Tudo do plano gratuito</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-                <span className="text-sm text-foreground/80">Download do PDF oficial em alta resolução</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-                <span className="text-sm text-foreground/80">Download da versão DOCX editável (Word)</span>
-              </li>
-              <li className="flex items-start gap-3">
-                <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-                <span className="text-sm text-foreground/80">Relatório detalhado de Score ATS e palavras-chave</span>
-              </li>
-              {/* <li className="flex items-start gap-3">
-                <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-                <span className="text-sm text-foreground/80">Dicas personalizadas de pontos fortes para a entrevista</span>
-              </li> */}
-              <li className="flex items-start gap-3">
-                <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-                <span className="text-sm text-foreground/80">Entrega rápida direto no seu e-mail</span>
-              </li>
-            </ul>
-
-            <Link
-              href={buildCanvasUrl()}
-              onClick={() => trackEvent("clicou_comprar", { click_location: "landing-page_pricing", plan: "pago" })}
-              className="mt-auto inline-flex h-12 w-full items-center justify-center rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-bold uppercase tracking-wide transition-all shadow-md hover:shadow-lg"
-            >
-              Começar Otimização
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-
-            <p className="mt-3 text-center text-[11px] text-amber-500 leading-relaxed font-medium">
-              {MICRO_SAAS_PRICE_LABEL} não é um custo, é um investimento que se paga no primeiro dia de trabalho. Acelerar sua contratação em um dia já economiza semanas de busca.
-            </p>
+            {/* Right Content */}
+            <div className="flex-1 flex flex-col justify-center w-full">
+              <ul className="space-y-4">
+                <li className="flex items-start gap-3">
+                  <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+                  <span className="text-sm text-foreground/80">Download do PDF oficial em alta resolução</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+                  <span className="text-sm text-foreground/80">Download da versão DOCX editável (Word)</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+                  <span className="text-sm text-foreground/80">Relatório detalhado de Score ATS e palavras-chave</span>
+                </li>
+                {/* <li className="flex items-start gap-3">
+                  <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+                  <span className="text-sm text-foreground/80">Dicas personalizadas de pontos fortes para a entrevista</span>
+                </li> */}
+                <li className="flex items-start gap-3">
+                  <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+                  <span className="text-sm text-foreground/80">Entrega rápida direto no seu e-mail</span>
+                </li>
+              </ul>
+            </div>
           </article>
 
         </div>

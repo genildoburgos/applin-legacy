@@ -22,7 +22,7 @@ export default function FaqSection({ variant }: FaqSectionProps) {
 
   const allQuestions = [...extraQuestions, ...defaultQuestions];
 
-  const [selectedIndex, setSelectedIndex] = useState("0");
+  const [selectedIndex, setSelectedIndex] = useState("");
 
   return (
     <section id="faq" className="py-20 md:py-28 bg-background">
@@ -34,13 +34,14 @@ export default function FaqSection({ variant }: FaqSectionProps) {
         <p className="mb-12 text-center text-base leading-relaxed text-muted-foreground md:text-lg">
           {t('faq.subtitle')}
         </p>
+        
         <div className="w-full">
           <Accordion.Root
             type="single"
             collapsible
             value={selectedIndex}
             onValueChange={(val) => setSelectedIndex(val)}
-            className="space-y-4"
+            className="w-full"
           >
             {allQuestions.map((item, index) => (
               <Question
@@ -48,7 +49,7 @@ export default function FaqSection({ variant }: FaqSectionProps) {
                 value={String(index)}
                 question={item.question}
                 answer={item.answer}
-                selectedIndex={selectedIndex}
+                isOpen={selectedIndex === String(index)}
               />
             ))}
           </Accordion.Root>
@@ -62,21 +63,19 @@ interface QuestionProps {
   value: string;
   question: string;
   answer: string;
-  selectedIndex: string;
+  isOpen: boolean;
 }
 
-function Question({ value, question, answer, selectedIndex }: QuestionProps) {
-  const isOpen = selectedIndex === value;
-
+function Question({ value, question, answer, isOpen }: QuestionProps) {
   return (
     <Accordion.Item
       value={value}
-      className="rounded-lg border border-border bg-card px-5 py-5 outline-none shadow-sm transition-all hover:border-primary/30"
+      className="border-b border-border/60 py-4 outline-none transition-all"
     >
       <Accordion.Header className="flex">
-        <Accordion.Trigger className="group flex w-full items-center justify-between outline-none">
+        <Accordion.Trigger className="group flex w-full items-center justify-between py-3 outline-none">
           <span
-            className={`text-left font-semibold transition-colors ${
+            className={`text-left text-base font-semibold tracking-tight transition-colors md:text-lg ${
               isOpen
                 ? "text-primary"
                 : "text-foreground group-hover:text-primary"
@@ -92,14 +91,14 @@ function Question({ value, question, answer, selectedIndex }: QuestionProps) {
             }`}
           >
             {isOpen ? (
-              <MinusCircle className="h-5 w-5" aria-hidden="true" />
+              <MinusCircle className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             ) : (
-              <PlusCircle className="h-5 w-5" aria-hidden="true" />
+              <PlusCircle className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
             )}
           </div>
         </Accordion.Trigger>
       </Accordion.Header>
-      <Accordion.Content className="mt-3 text-sm font-medium leading-relaxed text-muted-foreground outline-none">
+      <Accordion.Content className="pb-4 pt-1 text-sm font-medium leading-relaxed text-muted-foreground outline-none md:text-base">
         {answer}
       </Accordion.Content>
     </Accordion.Item>

@@ -2,17 +2,20 @@
   "header": {
     "howItWorks": "Cómo funciona",
     "example": "Ejemplo",
-    "faq": "Preguntas",
+    "seeResult": "Ver resultado",
+    "faq": "Preguntas Frecuentes",
     "freeTemplate": "🎁 Template Gratis (Word)",
-    "cta": "Crear currículum gratis"
+    "cta": "Crear currículum gratis",
+    "logoSub": "currículos con IA",
+    "pricing": "Precios"
   },
   "hero": {
     "badge": "Impulsado por",
     "title": "Tu currículum está siendo eliminado <br/>antes de cualquier entrevista",
     "titleHighlight": "antes de cualquier entrevista",
-    "subtitle": "Descubre qué falta para pasar la selección automática y recibe una versión optimizada con las palabras clave que buscan los reclutadores.",
+    "subtitle": "Pega tu currículum y la descripción del puesto. En 2 minutos la IA adapta el texto, añade las palabras clave correctas y entrega el PDF — sin Canva, sin reformatear.",
     "cta": "Ver mi Score ATS gratis",
-    "subCta": "Mira tu Nota de Compatibilidad en ~2 min. Sin tarjeta de crédito.",
+    "subCta": "Mira tu Nota de Compatibilidad en menos de 2 min. Sin tarjeta de crédito.",
     "seeExample": "Ver ejemplo",
     "seeHowItWorks": "Ver cómo funciona",
     "analyzedResumes": "currículums analizados",
@@ -25,7 +28,10 @@
     "readyToDownload": "Listo para revisar y descargar",
     "adaptedResume": "Currículum adaptado",
     "readyToReview": "Listo para revisar y enviar",
-    "jobCompatibility": "Compatibilidad con la vacante"
+    "atsScore": "ATS Score",
+    "readyInMinutes": "Listo en menos de 2 minutos",
+    "priceMicrocopy": "✓ Análisis gratuito + PDF + DOCX por {{price}} — sin suscripción.",
+    "seeBeforeAfter": "Ver currículum antes y después"
   },
   "socialProof": {
     "label": "Usado por candidatos que aplicaron a vacantes en:"
@@ -87,16 +93,16 @@
     "title": "Preguntas",
     "titleHighlight": "frecuentes",
     "subtitle": "Respuestas rápidas sobre cómo funciona y qué incluye.",
-    "q1": "¿Es gratis?",
-    "a1": "La optimización, el análisis y la Nota ATS son 100% gratuitos. Ves el resultado en pantalla antes de cualquier compromiso. Solo hay costo si decides descargar los archivos al final.",
-    "q2": "¿Y si no me gusta el resultado?",
-    "a2": "La prueba y la visualización del Score son 100% gratuitas y no requieren tarjeta. Sales sin pagar nada si decides no descargar el currículum generado.",
-    "q3": "¿Necesito crear una cuenta?",
-    "a3": "No. Applin no requiere crear cuenta. Proporcionas tu email para recibir los resultados, y eso es todo. Sin contraseña, sin perfil, sin área de miembros.",
-    "q4": "¿Applin inventa experiencias en mi currículum?",
-    "a4": "No. Applin solo usa la información que proporcionas para organizar y destacar lo relevante para la vacante. Nada es inventado.",
-    "q5": "¿Mis datos están seguros?",
-    "a5": "Sí. Tu información se usa exclusivamente para la generación del currículum y está vinculada solo al email proporcionado, sin bases de datos abiertas ni ventas de datos."
+    "q1": "¿Es gratis para probar?",
+    "a1": "¡Sí! Todo el análisis, la optimización por IA y la Nota ATS de tu currículum son 100% gratuitos. Ves la vista previa en pantalla antes de tomar cualquier decisión.",
+    "q2": "¿Qué formatos de archivo recibiré?",
+    "a2": "Recibes la versión final en PDF (generado con una estructura semántica limpia para pasar los escáneres ATS) y en DOCX (Word), lo que te permite realizar cualquier edición manual en el futuro si lo deseas.",
+    "q3": "¿Puedo editar la información antes de descargar?",
+    "a3": "¡Sí! Tienes control total sobre los datos. En la pantalla de vista previa del Score ATS, puedes revisar toda la información extraída por la IA y realizar cualquier cambio o ajuste fino que desees antes de finalizar la descarga.",
+    "q4": "¿El currículo generado es compatible con ATS como Gupy, Kenoby y otros?",
+    "a4": "Sí, absolutamente. Applin fue diseñado bajo las reglas estrictas de los parsers de ATS: la IA organiza el contenido de forma lineal, eliminando tablas, columnas complejas, imágenes y gráficos que interrumpen la lectura de las plataformas de reclutamiento.",
+    "q5": "¿Están protegidos mis datos?",
+    "a5": "Sí. Tus datos son confidenciales y se utilizan estrictamente para analizar y optimizar tu currículum. No compartimos ni vendemos tu información con terceros, garantizando tu total privacidad."
   },
   "canvas": {
     "pageTitle": "¡Casi listo!",
@@ -246,7 +252,7 @@
     "secure": "Seguro y privado",
     "resumesCreated": "+4516 currículums creados",
     "ctaBtn": "Crear currículum gratuitamente",
-    "noCreditCard": "Sin tarjeta de crédito · Listo en 5 minutos",
+    "noCreditCard": "Sin tarjeta de crédito · Listo en 2 minutos",
     "tagline": "Currículos optimizados por IA para conseguir más entrevistas.",
     "rights": "© 2026 Applin. Todos los derechos reservados.",
     "refund": "Reembolso garantizado · Soporte por email",
@@ -320,5 +326,58 @@
       "context": "Transición de área",
       "text": "En la transición de área, me costaba destacar lo que importaba. **Applin destacó experiencias transferibles** y dejó mi currículum más dinámico para la vacante."
     }
+  },
+  "improvements": {
+    "titlePrefix": "Lo que Applin ",
+    "titleHighlight": "mejora en tu currículum",
+    "subtitle": "Applin no inventa experiencias. Utiliza tu información real para crear una versión más clara, objetiva y adaptada a la vacante elegida.",
+    "cta": "Generar mi currículum gratis",
+    "features": {
+      "templates": {
+        "title": "Plantillas profesionales organizadas",
+        "desc": "No es un documento Word suelto, es diseño listo y diagramado profesionalmente para capturar la atención."
+      },
+      "ai": {
+        "title": "IA con Google Gemini™",
+        "desc": "IA avanzada personalizando tu currículum específicamente para las exigencias de la vacante elegida."
+      },
+      "speed": {
+        "title": "Listo en 2 minutos",
+        "desc": "Olvídate de las horas que pasarías luchando con el formato en Canva o Word."
+      },
+      "ats": {
+        "title": "Reporte de Compatibilidad ATS",
+        "desc": "Descubre tu puntuación de compatibilidad inmediata, algo que las herramientas comunes no ofrecen."
+      }
+    }
+  },
+  "mockResume": {
+    "name": "Ana Martins",
+    "title": "Asistente Administrativo",
+    "contact": "São Paulo, SP | ana@email.com | linkedin.com/in/anamartins",
+    "summaryTitle": "Resumen Profesional",
+    "summaryText": "Profesional con experiencia en <0>servicio al cliente</0> y organización de documentos. Perfil orientado a la <1>comunicación clara</1> y al <2>control de procesos</2> administrativos.",
+    "experienceTitle": "Experiencia",
+    "jobTitle": "Auxiliar Administrativo",
+    "jobPeriod": "2022 – Actualidad",
+    "jobCompany": "Empresa Ejemplo · São Paulo",
+    "bullet1": "Organizó documentos e información interna, facilitando el seguimiento de las demandas del equipo.",
+    "bullet2": "Brindó soporte en la atención al cliente, manteniendo claridad y agilidad en la comunicación.",
+    "bullet3": "Apoyó en el control de planillas, plazos y procesos administrativos del área.",
+    "educationTitle": "Educación",
+    "educationDegree": "Administración de Empresas",
+    "educationPeriod": "2021 – 2025",
+    "educationInstitution": "Universidad Ejemplo",
+    "skillsTitle": "Competencias",
+    "skills": [
+      "Organización",
+      "Atención al cliente",
+      "Comunicación",
+      "Control de plazos",
+      "Planillas",
+      "Trabajo en equipo"
+    ],
+    "adapted": "Currículum adaptado",
+    "ready": "Listo para revisar y enviar"
   }
 }

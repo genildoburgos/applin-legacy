@@ -2,17 +2,20 @@
   "header": {
     "howItWorks": "How it works",
     "example": "Example",
+    "seeResult": "See result",
     "faq": "FAQ",
     "freeTemplate": "🎁 Free Template (Word)",
-    "cta": "Create resume free"
+    "cta": "Create resume free",
+    "logoSub": "resumes with AI",
+    "pricing": "Pricing"
   },
   "hero": {
     "badge": "Powered by",
     "title": "Your resume is being rejected <br/>before any interview",
     "titleHighlight": "before any interview",
-    "subtitle": "Find out what's missing to pass the automated screening and get an optimized version with the keywords recruiters are looking for.",
+    "subtitle": "Paste your resume and the job description. In 2 minutes the AI rewrites your resume, adds the right keywords and delivers a PDF — no Canva, no manual reformatting.",
     "cta": "Get my free ATS Score",
-    "subCta": "See your Compatibility Score in ~2 min. No credit card required.",
+    "subCta": "See your Compatibility Score in lees than 2 min. No credit card required.",
     "seeExample": "See example",
     "seeHowItWorks": "See how it works",
     "analyzedResumes": "resumes analyzed",
@@ -25,7 +28,10 @@
     "readyToDownload": "Ready to review and download",
     "adaptedResume": "Adapted resume",
     "readyToReview": "Ready to review and submit",
-    "jobCompatibility": "Job compatibility"
+    "atsScore": "ATS Score",
+    "readyInMinutes": "Ready in less than 2 minutes",
+    "priceMicrocopy": "✓ Free analysis + PDF + DOCX for {{price}} — no subscription.",
+    "seeBeforeAfter": "See resume before and after"
   },
   "socialProof": {
     "label": "Used by candidates who applied for jobs at:"
@@ -87,16 +93,16 @@
     "title": "Frequently",
     "titleHighlight": "asked questions",
     "subtitle": "Quick answers about how it works and what's included.",
-    "q1": "Is it free?",
-    "a1": "The optimization, analysis, and ATS Score are 100% free. You see the result on screen before any commitment. There's only a cost if you decide to download the ready files at the end.",
-    "q2": "What if I don't like the result?",
-    "a2": "The test and Score preview are 100% free and don't require a card. You leave without paying anything if you decide not to download the generated resume.",
-    "q3": "Do I need to create an account?",
-    "a3": "No. Applin doesn't require account creation. You provide your email to receive the results, and that's it. No password, no profile, no member area.",
-    "q4": "Does Applin make up experiences on my resume?",
-    "a4": "No. Applin only uses the information you provide to organize and highlight what's relevant for the job. Nothing is invented.",
-    "q5": "Is my data secure?",
-    "a5": "Yes. Your information is used exclusively for resume generation and is linked only to the email provided, with no open databases or data sales."
+    "q1": "Is it free to try?",
+    "a1": "Yes! The analysis, AI optimization, and ATS Score of your resume are 100% free. You can preview the result on your screen before making any decision.",
+    "q2": "What file formats will I receive?",
+    "a2": "You receive the final version in PDF (generated with a clean semantic structure to pass ATS scanners) and DOCX (Word), allowing you to make any manual edits in the future.",
+    "q3": "Can I edit the information before downloading?",
+    "a3": "Yes! You have full control over the data. On the ATS Score preview screen, you can review all information extracted by the AI and make any changes or fine-tuning you want before finalizing the download.",
+    "q4": "Is the generated resume compatible with ATS systems like Gupy, Kenoby, and others?",
+    "a4": "Yes, absolutely. Applin was designed under the strict rules of ATS parsers: the AI organizes content linearly and eliminates tables, complex columns, images, and graphics that disrupt parsing by recruitment systems.",
+    "q5": "Is my data protected?",
+    "a5": "Yes. Your data is confidential and used strictly to analyze and optimize your resume. We do not share or sell your information to third parties, ensuring your privacy is guaranteed."
   },
   "canvas": {
     "pageTitle": "Almost there!",
@@ -246,7 +252,7 @@
     "secure": "Secure and private",
     "resumesCreated": "+4516 resumes created",
     "ctaBtn": "Create resume for free",
-    "noCreditCard": "No credit card · Ready in 5 minutes",
+    "noCreditCard": "No credit card · Ready in 2 minutes",
     "tagline": "AI-optimized resumes to land more interviews.",
     "rights": "© 2026 Applin. All rights reserved.",
     "refund": "Guaranteed refund · Email support",
@@ -320,5 +326,58 @@
       "context": "Career field transition",
       "text": "In career field transition, I had difficulty highlighting what matters. **Applin highlighted transferable experiences** and made my resume more dynamic for the role."
     }
+  },
+  "improvements": {
+    "titlePrefix": "What Applin ",
+    "titleHighlight": "improves in your resume",
+    "subtitle": "Applin doesn't invent experiences. It uses your real information to create a clearer, more objective version tailored to the selected vacancy.",
+    "cta": "Generate my free resume",
+    "features": {
+      "templates": {
+        "title": "Organized professional templates",
+        "desc": "It is not a loose Word document, it is ready-made and professionally designed to capture attention."
+      },
+      "ai": {
+        "title": "AI with Google Gemini™",
+        "desc": "Advanced AI tailoring your resume specifically to the requirements of the selected vacancy."
+      },
+      "speed": {
+        "title": "Ready in 2 minutes",
+        "desc": "Forget the hours you would spend struggling with formatting in Canva or Word."
+      },
+      "ats": {
+        "title": "ATS Compatibility Report",
+        "desc": "Discover your immediate compatibility score — something common tools don't offer."
+      }
+    }
+  },
+  "mockResume": {
+    "name": "Ana Martins",
+    "title": "Administrative Assistant",
+    "contact": "São Paulo, SP | ana@email.com | linkedin.com/in/anamartins",
+    "summaryTitle": "Professional Summary",
+    "summaryText": "Professional with experience in <0>customer service</0> and document organization. Profile oriented to <1>clear communication</1> and administrative <2>process control</2>.",
+    "experienceTitle": "Experience",
+    "jobTitle": "Administrative Assistant",
+    "jobPeriod": "2022 – Present",
+    "jobCompany": "Example Company · London",
+    "bullet1": "Organized internal documents and information, facilitating the tracking of team demands.",
+    "bullet2": "Provided support for customer service, maintaining clarity and agility in communication.",
+    "bullet3": "Supported the control of spreadsheets, deadlines, and administrative processes of the department.",
+    "educationTitle": "Education",
+    "educationDegree": "Business Administration",
+    "educationPeriod": "2021 – 2025",
+    "educationInstitution": "Example University",
+    "skillsTitle": "Skills",
+    "skills": [
+      "Organization",
+      "Customer Service",
+      "Communication",
+      "Deadline Control",
+      "Spreadsheets",
+      "Teamwork"
+    ],
+    "adapted": "Adapted resume",
+    "ready": "Ready to review and submit"
   }
 }

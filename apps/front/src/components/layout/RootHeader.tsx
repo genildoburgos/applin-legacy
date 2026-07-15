@@ -63,15 +63,19 @@ export default function RootHeader() {
                     </div>
 
                     <nav className="hidden items-center gap-6 md:flex" aria-label="Ações da conta">
-                        <Link href={isMainLanding ? "#como-funciona" : "/#como-funciona"} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-                            {t('header.howItWorks')}
-                        </Link>
-                        <Link href={isMainLanding ? "#antes-depois" : "/#antes-depois"} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
-                            {t('header.example')}
+                         <Link href={isMainLanding ? "#precos" : "/#precos"} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                            {t('header.pricing')}
                         </Link>
                         <Link href={isMainLanding ? "#faq" : "/#faq"} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
                             {t('header.faq')}
                         </Link>
+                        <Link href={isMainLanding ? "#como-funciona" : "/#como-funciona"} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                            {t('header.howItWorks')}
+                        </Link>
+                        <Link href={isMainLanding ? "#antes-depois" : "/#antes-depois"} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                            {t('header.seeResult')}
+                        </Link>
+                        
 
                         {!isMainLanding && !isCanvasPage && (
                             <Suspense fallback={
@@ -119,7 +123,14 @@ export default function RootHeader() {
                         className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
                         onClick={() => setMobileMenuOpen(false)}
                     >
-                        {t('header.example')}
+                        {t('header.seeResult')}
+                    </Link>
+                    <Link
+                        href={isMainLanding ? "#precos" : "/#precos"}
+                        className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
+                        onClick={() => setMobileMenuOpen(false)}
+                    >
+                        {t('header.pricing')}
                     </Link>
                     <Link
                         href={isMainLanding ? "#faq" : "/#faq"}

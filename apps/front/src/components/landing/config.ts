@@ -291,16 +291,8 @@ export const socialProofContent = {
     "iFood",
     "Mercado Livre",
     "Itaú",
-    "Ambev",
-    "Accenture",
-    "Microsoft",
-    "Amazon",
-    "Meta",
-    "Spotify",
-    "VTEX",
-    "Stone",
-    "PicPay",
-    "XP Inc.",
+    "AMBEV",
+    "Petrobras",
   ],
 };
 
@@ -460,7 +452,7 @@ export const mainLandingHeroConfig = {
   subtitle: "Descubra o que falta para passar na triagem automática e receba uma versão otimizada com as palavras-chave que o robô do RH procura.",
   ctaLabel: "Descobrir meu Score Grátis",
   // ctaHelper: `Análise e preview gratuitos em ~2 min. Download PDF + DOCX opcional por ${MICRO_SAAS_PRICE_LABEL} — pagamento único.`,
-  subCta: "Veja sua Nota de Compatibilidade em ~2 min. Sem cartão de crédito para testar.",
+  subCta: "Veja sua Nota de Compatibilidade em menos de 2 min. Sem cartão de crédito para testar.",
   secondaryLink: {
     label: "Ver exemplo",
     href: "#antes-depois",

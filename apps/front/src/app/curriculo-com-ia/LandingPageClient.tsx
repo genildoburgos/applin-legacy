@@ -4,33 +4,19 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import TestimonialsSection from '@/components/landing/Testimonials';
 import RootHeader from '@/components/layout/RootHeader';
-
 import Footer from '@/components/layout/Footer';
 import HeroSection from '@/components/landing/HeroSection';
 import SocialProofBar from '@/components/landing/SocialProofBar';
 import DorSection from '@/components/landing/DorSection';
 import BeforeAfterComparison from '@/components/landing/BeforeAfterComparison';
-import AnalysisPreviewSection from '@/components/landing/AnalysisPreviewSection';
-import InterviewConversionSection from '@/components/landing/InterviewConversionSection';
-import MicroSaasValueSection from '@/components/landing/MicroSaasValueSection';
 import ComoFuncionaSection from '@/components/landing/ComoFuncionaSection';
 import AudienceSection from '@/components/landing/AudienceSection';
-import MessageReinforcementSection from '@/components/landing/MessageReinforcementSection';
 import FaqSection from '@/components/landing/FaqSection';
 import CtaFinalSection from '@/components/landing/CtaFinalSection';
 import { trackEvent } from '@/lib/analytics';
-
-// Repositioning imports
-import { 
-  mainLandingHeroConfig, 
-  mainLandingComoFuncionaSteps
-} from '@/components/landing/config';
 import { MICRO_SAAS_PRICE } from '@/lib/billing';
-import AuthorityBlockSection from '@/components/landing/AuthorityBlockSection';
-import GuaranteesBlockSection from '@/components/landing/GuaranteesBlockSection';
-import DemoPreviewSection from '@/components/landing/DemoPreviewSection';
-import InlineCta from '@/components/landing/InlineCta';
-
+import PricingSection from '@/components/landing/PricingSection';
+import ImprovementsSection from '@/components/landing/ImprovementsSection';
 
 const LANDING_VERSION = 'micro_saas_v1';
 
@@ -141,19 +127,19 @@ function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps
           </div>
         </div>
 
+        < ImprovementsSection/>
+
         {/* <AnalysisPreviewSection />      */}
 
         {/* 8. Antes/Depois — prova visual do resultado */}
         <BeforeAfterComparison />
 
-        {/* 13. Público-alvo — quem pode usar */}
-        <AudienceSection />
+        {/* 12. Prova social — depoimentos de usuários */}
+        <TestimonialsSection />
 
         {/* <PricingSection /> */}
-
-         {/* 12. Prova social — depoimentos de usuários */}
-        <TestimonialsSection />
-        <CtaFinalSection />
+        < PricingSection />
+        
         {/* 16. FAQ */}
         <FaqSection />
       </main>

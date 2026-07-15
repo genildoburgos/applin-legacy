@@ -1,36 +1,42 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useUtmParams } from "@/hooks/useUtmParams";
-import { Sparkles } from "lucide-react";
+import { Plus } from "lucide-react";
 
 export function FloatingCanvasButton() {
   const pathname = usePathname();
   const { buildCanvasUrl } = useUtmParams();
 
   const hiddenPaths = ["/canvas", "/admin", "/pedido", "/dashboard"];
-  // Check if current pathname starts with any of the hidden paths
   const isHidden = hiddenPaths.some((p) => pathname?.startsWith(p));
 
   if (isHidden) return null;
 
   return (
-    <div className="fixed bottom-6 right-6 z-50">
-      <Button
-        asChild
-        size="lg"
-        className="rounded-full shadow-lg shadow-brand/25 transition-transform hover:scale-105 active:scale-95 px-4 md:px-6 h-12 font-semibold"
-        variant="brand"
+    <div className="fixed bottom-8 right-8 z-50">
+      <Link
+        href={buildCanvasUrl()}
+        aria-label="Criar análise"
+        className="
+          group
+          flex items-center justify-center
+          w-16 h-16
+          rounded-full
+          bg-white/70 backdrop-blur-sm
+          border border-black/10
+          text-neutral-400
+          shadow-sm
+          hover:bg-brand hover:text-white hover:border-brand/0 hover:shadow-lg hover:shadow-brand/25
+          hover:scale-110
+          active:scale-95
+          transition-all duration-300 ease-out
+          focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2
+        "
       >
-        <Link href={buildCanvasUrl()}>
-          {/* Desktop Text */}
-          <span className="hidden md:inline">Receber Analise→</span>
-          {/* Mobile Icon */}
-          <Sparkles className="h-5 w-5 md:hidden" />
-        </Link>
-      </Button>
+        <Plus className="h-6 w-6 stroke-[2] group-hover:rotate-90 transition-transform duration-300" />
+      </Link>
     </div>
   );
 }

@@ -3,16 +3,21 @@ import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, useReducedMotion, useMotionValue, useTransform, animate } from "framer-motion";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
 import { useUtmParams } from "@/hooks/useUtmParams";
 import { GeminiIcon } from "@/components/ui/gemini-icon";
-import { useTranslation } from "react-i18next";
+import { useTranslation, Trans } from "react-i18next";
+import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
 
-function AnimatedScore({ value }: { value: number }) {
+function AnimatedScore({ value, from = 32 }: { value: number; from?: number }) {
   const count = useMotionValue(0);
   const text = useTransform(count, (latest) => `${Math.round(latest)}%`);
+  const textFrom = useTransform(
+    useMotionValue(from),
+    (latest) => `${Math.round(latest)}%`
+  );
   // Red (0) -> Yellow (42) -> Emerald Green (84)
   const color = useTransform(count, [0, 42, 84], ["#ef4444", "#eab308", "#059669"]);
 
@@ -25,7 +30,17 @@ function AnimatedScore({ value }: { value: number }) {
     return controls.stop;
   }, [value, count]);
 
-  return <motion.span style={{ color }}>{text}</motion.span>;
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="text-base font-bold text-[#ef4444]">
+        {from}%
+      </span>
+      <span className="text-muted-foreground text-xs font-medium">→</span>
+      <motion.span style={{ color }} className="text-lg font-bold leading-none">
+        {text}
+      </motion.span>
+    </div>
+  );
 }
 
 interface HeroSectionProps {
@@ -119,10 +134,11 @@ export default function HeroSection({
                   </Link>
                 ) : (
                   <Link
-                    href="#como-funciona"
+                    href="#antes-depois"
+                    onClick={() => trackEvent("clicou_ver_exemplo", { landingVersion })}
                     className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline transition-colors"
                   >
-                    Ver como funciona
+                    {t('hero.seeBeforeAfter')}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 )}
@@ -133,6 +149,11 @@ export default function HeroSection({
                   {subCta}
                 </p>
               )}
+
+              {/* Microcopy de preço — remove ansiedade antes do clique */}
+              <p className="mt-2 text-[11px] text-muted-foreground/55 text-center lg:text-left">
+                {t('hero.priceMicrocopy', { price: MICRO_SAAS_PRICE_LABEL })}
+              </p>
 
               {/* Trust Indicator - Avatars */}
               <motion.div 
@@ -218,57 +239,52 @@ export default function HeroSection({
                       {/* Header */}
                       <header className="text-center border-b border-slate-200 pb-3 mb-4">
                         <h3 className="text-[22px] leading-none font-bold tracking-[-0.04em] text-slate-900">
-                          Ana Martins
+                          {t("mockResume.name")}
                         </h3>
                         <p className="mt-1 text-[12px] text-slate-700">
-                          Assistente Administrativo
+                          {t("mockResume.title")}
                         </p>
                         <p className="mt-2 text-[8px] text-slate-500">
-                          São Paulo, SP | ana@email.com | linkedin.com/in/anamartins
+                          {t("mockResume.contact")}
                         </p>
                       </header>
 
                       {/* Resumo */}
                       <section className="mb-4">
                         <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
-                          Resumo Profissional
+                          {t("mockResume.summaryTitle")}
                         </h4>
                         <p className="mt-2 text-[8.5px] leading-[1.45] text-justify text-slate-700">
-                          Profissional com experiência em atendimento, organização de
-                          documentos e apoio a rotinas administrativas. Perfil adaptado
-                          para vaga com foco em comunicação, controle de processos e
-                          suporte a equipes.
+                          <Trans
+                            i18nKey="mockResume.summaryText"
+                            components={[
+                              <mark key="0" className="bg-yellow-100 text-yellow-800 rounded-[2px] px-0.5 not-italic" />,
+                              <mark key="1" className="bg-yellow-100 text-yellow-800 rounded-[2px] px-0.5 not-italic" />,
+                              <mark key="2" className="bg-yellow-100 text-yellow-800 rounded-[2px] px-0.5 not-italic" />
+                            ]}
+                          />
                         </p>
                       </section>
 
                       {/* Experiência */}
                       <section className="mb-4">
                         <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
-                          Experiência
+                          {t("mockResume.experienceTitle")}
                         </h4>
                         <div className="mt-2">
                           <div className="flex justify-between gap-3">
-                            <strong className="text-[9px] text-slate-900">Auxiliar Administrativo</strong>
+                            <strong className="text-[9px] text-slate-900">{t("mockResume.jobTitle")}</strong>
                             <span className="text-[8px] whitespace-nowrap text-slate-600">
-                              2022 – Atual
+                              {t("mockResume.jobPeriod")}
                             </span>
                           </div>
                           <p className="mt-0.5 text-[8px] text-slate-500">
-                            Empresa Exemplo · São Paulo
+                            {t("mockResume.jobCompany")}
                           </p>
                           <ul className="mt-1.5 list-disc pl-4 text-[8.5px] leading-[1.45] space-y-1 text-slate-700">
-                            <li>
-                              Organizou documentos e informações internas, facilitando o
-                              acompanhamento das demandas da equipe.
-                            </li>
-                            <li>
-                              Prestou suporte ao atendimento de clientes, mantendo clareza
-                              e agilidade na comunicação.
-                            </li>
-                            <li>
-                              Apoiou o controle de planilhas, prazos e processos
-                              administrativos da área.
-                            </li>
+                            <li>{t("mockResume.bullet1")}</li>
+                            <li>{t("mockResume.bullet2")}</li>
+                            <li>{t("mockResume.bullet3")}</li>
                           </ul>
                         </div>
                       </section>
@@ -276,15 +292,12 @@ export default function HeroSection({
                       {/* Competências */}
                       <section>
                         <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
-                          Competências
+                          {t("mockResume.skillsTitle")}
                         </h4>
                         <ul className="mt-2 grid grid-cols-2 gap-x-5 gap-y-1 list-disc pl-4 text-[8.5px] leading-[1.35] text-slate-700">
-                          <li>Organização</li>
-                          <li>Atendimento</li>
-                          <li>Comunicação</li>
-                          <li>Controle de prazos</li>
-                          <li>Planilhas</li>
-                          <li>Trabalho em equipe</li>
+                          {(t("mockResume.skills", { returnObjects: true }) as string[] || []).map((skill, idx) => (
+                            <li key={idx}>{skill}</li>
+                          ))}
                         </ul>
                       </section>
                     </div>
@@ -300,10 +313,10 @@ export default function HeroSection({
                         </div>
                         <div>
                           <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#EAB308]">
-                            Currículo adaptado
+                            {t("mockResume.adapted")}
                           </p>
                           <p className="text-xs font-medium leading-tight text-slate-200">
-                            Pronto para revisar e enviar
+                            {t("mockResume.ready")}
                           </p>
                         </div>
                       </div>
@@ -335,21 +348,29 @@ export default function HeroSection({
                   </div>
                 </div>
                 <div className="space-y-1">
-                  {[
-                    t('hero.keywordsIdentified'),
-                    "Experiências mais relevantes priorizadas",
-                    t('hero.summaryAdjusted'),
-                    t('hero.readyToDownload'),
-                  ].map((item, index) => (
+                  {([
+                    { label: t('hero.keywordsIdentified'), icon: 'check' },
+                    { label: t('hero.experiencesPrioritized') || "Experiências mais relevantes priorizadas", icon: 'check' },
+                    { label: t('hero.summaryAdjusted'), icon: 'check' },
+                    { label: t('hero.readyToDownload'), icon: 'check' },
+                    { label: t('hero.readyInMinutes'), icon: 'clock' },
+                  ] as { label: string; icon: 'check' | 'clock' }[]).map((item, index) => (
                     <motion.div
                       key={index}
                       initial={{ opacity: 0, x: 10 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.4, delay: 1.2 + index * 0.25, ease: "easeOut" }}
-                      className="flex items-center gap-1.5 text-[11px] text-slate-700 dark:text-slate-300"
+                      className={`flex items-center gap-1.5 text-[11px] ${
+                        item.icon === 'clock'
+                          ? 'text-amber-600 dark:text-amber-400 font-semibold'
+                          : 'text-slate-700 dark:text-slate-300'
+                      }`}
                     >
-                      <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-500" />
-                      <span>{item}</span>
+                      {item.icon === 'clock'
+                        ? <Clock className="h-3 w-3 shrink-0 text-amber-500" />
+                        : <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-500" />
+                      }
+                      <span>{item.label}</span>
                     </motion.div>
                   ))}
                 </div>
@@ -369,11 +390,9 @@ export default function HeroSection({
                   className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md"
                 >
                   <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
-                    {t('hero.jobCompatibility')}
+                    {t('hero.atsScore')}
                   </p>
-                  <p className="text-lg font-bold leading-none mt-0.5">
-                    <AnimatedScore value={84} />
-                  </p>
+                  <AnimatedScore value={84} from={32} />
                 </motion.div>
               </motion.div>
             </div>
@@ -415,116 +434,108 @@ export default function HeroSection({
                   }
                   className="w-full aspect-[1/1.414] overflow-hidden rounded-sm border border-slate-300 dark:border-slate-600 bg-white shadow-[0_20px_40px_-12px_rgba(0,0,0,0.4)] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.7)]"
                 >
-                <div className="h-full w-full bg-white px-8 py-7 text-slate-900 font-serif">
-                  {/* Header */}
-                  <header className="text-center border-b border-slate-200 pb-3 mb-4">
-                    <h3 className="text-[22px] leading-none font-bold tracking-[-0.04em] text-slate-900">
-                      Ana Martins
-                    </h3>
-                    <p className="mt-1 text-[12px] text-slate-700">
-                      Assistente Administrativo
-                    </p>
-                    <p className="mt-2 text-[8px] text-slate-500">
-                      São Paulo, SP | ana@email.com | linkedin.com/in/anamartins
-                    </p>
-                  </header>
+                  <div className="h-full w-full bg-white px-8 py-7 text-slate-900 font-serif">
+                    {/* Header */}
+                    <header className="text-center border-b border-slate-200 pb-3 mb-4">
+                      <h3 className="text-[22px] leading-none font-bold tracking-[-0.04em] text-slate-900">
+                        {t("mockResume.name")}
+                      </h3>
+                      <p className="mt-1 text-[12px] text-slate-700">
+                        {t("mockResume.title")}
+                      </p>
+                      <p className="mt-2 text-[8px] text-slate-500">
+                        {t("mockResume.contact")}
+                      </p>
+                    </header>
 
-                  {/* Resumo */}
-                  <section className="mb-4">
-                    <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
-                      Resumo Profissional
-                    </h4>
-                    <p className="mt-2 text-[8.5px] leading-[1.45] text-justify text-slate-700">
-                      Profissional com experiência em atendimento, organização de
-                      documentos e apoio a rotinas administrativas. Perfil adaptado
-                      para vaga com foco em comunicação, controle de processos e
-                      suporte a equipes.
-                    </p>
-                  </section>
+                    {/* Resumo */}
+                    <section className="mb-4">
+                      <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
+                        {t("mockResume.summaryTitle")}
+                      </h4>
+                      <p className="mt-2 text-[8.5px] leading-[1.45] text-justify text-slate-700">
+                        <Trans
+                          i18nKey="mockResume.summaryText"
+                          components={[
+                            <mark key="0" className="bg-yellow-100 text-yellow-800 rounded-[2px] px-0.5 not-italic" />,
+                            <mark key="1" className="bg-yellow-100 text-yellow-800 rounded-[2px] px-0.5 not-italic" />,
+                            <mark key="2" className="bg-yellow-100 text-yellow-800 rounded-[2px] px-0.5 not-italic" />
+                          ]}
+                        />
+                      </p>
+                    </section>
 
-                  {/* Experiência */}
-                  <section className="mb-4">
-                    <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
-                      Experiência
-                    </h4>
-                    <div className="mt-2">
-                      <div className="flex justify-between gap-3">
-                        <strong className="text-[9px] text-slate-900">Auxiliar Administrativo</strong>
+                    {/* Experiência */}
+                    <section className="mb-4">
+                      <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
+                        {t("mockResume.experienceTitle")}
+                      </h4>
+                      <div className="mt-2">
+                        <div className="flex justify-between gap-3">
+                          <strong className="text-[9px] text-slate-900">{t("mockResume.jobTitle")}</strong>
+                          <span className="text-[8px] whitespace-nowrap text-slate-600">
+                            {t("mockResume.jobPeriod")}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-[8px] text-slate-500">
+                          {t("mockResume.jobCompany")}
+                        </p>
+                        <ul className="mt-1.5 list-disc pl-4 text-[8.5px] leading-[1.45] space-y-1 text-slate-700">
+                          <li>{t("mockResume.bullet1")}</li>
+                          <li>{t("mockResume.bullet2")}</li>
+                          <li>{t("mockResume.bullet3")}</li>
+                        </ul>
+                      </div>
+                    </section>
+
+                    {/* Formação */}
+                    <section className="mb-4">
+                      <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
+                        {t("mockResume.educationTitle")}
+                      </h4>
+                      <div className="mt-2 flex justify-between gap-3">
+                        <strong className="text-[9px] text-slate-900">{t("mockResume.educationDegree")}</strong>
                         <span className="text-[8px] whitespace-nowrap text-slate-600">
-                          2022 – Atual
+                          {t("mockResume.educationPeriod")}
                         </span>
                       </div>
                       <p className="mt-0.5 text-[8px] text-slate-500">
-                        Empresa Exemplo · São Paulo
+                        {t("mockResume.educationInstitution")}
                       </p>
-                      <ul className="mt-1.5 list-disc pl-4 text-[8.5px] leading-[1.45] space-y-1 text-slate-700">
-                        <li>
-                          Organizou documentos e informações internas, facilitando o
-                          acompanhamento das demandas da equipe.
-                        </li>
-                        <li>
-                          Prestou suporte ao atendimento de clientes, mantendo clareza
-                          e agilidade na comunicação.
-                        </li>
-                        <li>
-                          Apoiou o controle de planilhas, prazos e processos
-                          administrativos da área.
-                        </li>
+                    </section>
+
+                    {/* Competências */}
+                    <section>
+                      <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
+                        {t("mockResume.skillsTitle")}
+                      </h4>
+                      <ul className="mt-2 grid grid-cols-2 gap-x-5 gap-y-1 list-disc pl-4 text-[8.5px] leading-[1.35] text-slate-700">
+                        {(t("mockResume.skills", { returnObjects: true }) as string[] || []).map((skill, idx) => (
+                          <li key={idx}>{skill}</li>
+                        ))}
                       </ul>
-                    </div>
-                  </section>
+                    </section>
+                  </div>
 
-                  {/* Formação */}
-                  <section className="mb-4">
-                    <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
-                      Formação
-                    </h4>
-                    <div className="mt-2 flex justify-between gap-3">
-                      <strong className="text-[9px] text-slate-900">Administração</strong>
-                      <span className="text-[8px] whitespace-nowrap text-slate-600">
-                        2021 – 2025
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-[8px] text-slate-500">
-                      Universidade Exemplo
-                    </p>
-                  </section>
+                  {/* Degradê leve no final */}
+                  <div className="absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-[#0A0F14]/20 to-transparent pointer-events-none" />
 
-                  {/* Competências */}
-                  <section>
-                    <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
-                      Competências
-                    </h4>
-                    <ul className="mt-2 grid grid-cols-2 gap-x-5 gap-y-1 list-disc pl-4 text-[8.5px] leading-[1.35] text-slate-700">
-                      <li>Organização</li>
-                      <li>Atendimento</li>
-                      <li>Comunicação</li>
-                      <li>Controle de prazos</li>
-                      <li>Planilhas</li>
-                      <li>Trabalho em equipe</li>
-                    </ul>
-                  </section>
-                </div>
-
-                {/* Degradê leve no final */}
-                <div className="absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-[#0A0F14]/20 to-transparent pointer-events-none" />
-
-                {/* Barra inferior */}
-                <div className="absolute bottom-0 left-0 w-full border-t border-slate-800 bg-[#0A0F14]/90 backdrop-blur-md px-4 py-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-[#EAB308]/20">
-                      <CheckCircle2 className="h-4 w-4 text-[#EAB308]" />
-                    </div>
-                    <div>
-                      <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#EAB308]">
-                        Currículo adaptado
-                      </p>
-                      <p className="text-xs font-medium leading-tight text-slate-200">
-                        Pronto para revisar e enviar
-                      </p>
+                  {/* Barra inferior */}
+                  <div className="absolute bottom-0 left-0 w-full border-t border-slate-800 bg-[#0A0F14]/90 backdrop-blur-md px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-[#EAB308]/20">
+                        <CheckCircle2 className="h-4 w-4 text-[#EAB308]" />
+                      </div>
+                      <div>
+                        <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#EAB308]">
+                          {t("mockResume.adapted")}
+                        </p>
+                        <p className="text-xs font-medium leading-tight text-slate-200">
+                          {t("mockResume.ready")}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
                 </motion.div>
               </motion.div>
 
@@ -552,21 +563,29 @@ export default function HeroSection({
                   </div>
                 </div>
                 <div className="space-y-1">
-                  {[
-                    t('hero.keywordsIdentified'),
-                    "Experiências mais relevantes priorizadas",
-                    t('hero.summaryAdjusted'),
-                    t('hero.readyToDownload'),
-                  ].map((item, index) => (
+                  {([
+                    { label: t('hero.keywordsIdentified'), icon: 'check' },
+                    { label: t('hero.experiencesPrioritized') || "Experiências mais relevantes priorizadas", icon: 'check' },
+                    { label: t('hero.summaryAdjusted'), icon: 'check' },
+                    { label: t('hero.readyToDownload'), icon: 'check' },
+                    { label: t('hero.readyInMinutes'), icon: 'clock' },
+                  ] as { label: string; icon: 'check' | 'clock' }[]).map((item, index) => (
                     <motion.div
                       key={index}
                       initial={{ opacity: 0, x: 10 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.4, delay: 1.2 + index * 0.25, ease: "easeOut" }}
-                      className="flex items-center gap-1.5 text-[11px] text-slate-700 dark:text-slate-300"
+                      className={`flex items-center gap-1.5 text-[11px] ${
+                        item.icon === 'clock'
+                          ? 'text-amber-600 dark:text-amber-400 font-semibold'
+                          : 'text-slate-700 dark:text-slate-300'
+                      }`}
                     >
-                      <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-500" />
-                      <span>{item}</span>
+                      {item.icon === 'clock'
+                        ? <Clock className="h-3 w-3 shrink-0 text-amber-500" />
+                        : <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-500" />
+                      }
+                      <span>{item.label}</span>
                     </motion.div>
                   ))}
                 </div>
@@ -586,11 +605,10 @@ export default function HeroSection({
                   className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md"
                 >
                   <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
-                    {t('hero.jobCompatibility')}
+                    ATS Score
                   </p>
-                  <p className="text-lg font-bold leading-none mt-0.5">
-                    <AnimatedScore value={84} />
-                  </p>
+                  <p className="text-[8px] text-slate-400 dark:text-slate-500 mb-1">antes → depois</p>
+                  <AnimatedScore value={84} from={32} />
                 </motion.div>
               </motion.div>
             </motion.div>
