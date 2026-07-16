@@ -1,0 +1,1363 @@
+'use client';
+
+import { useState, useEffect, useRef } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useTranslation, Trans } from 'react-i18next';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  AlertCircle, CheckCircle2, Lock, Loader2, FileText, 
+  Ticket, X, ShieldCheck, ChevronRight, ChevronDown, 
+  ChevronUp, Settings, Layout, Globe, ExternalLink 
+} from 'lucide-react';
+
+import { api } from '@/lib/api';
+import { billingService } from '@/services/billing.service';
+import { trackEvent } from '@/lib/analytics';
+import { useToastStore, toast } from '@/store/toastStore';
+import { useBillingCatalog } from '@/hooks/useBillingCatalog';
+import { formatCurrency, MICRO_SAAS_PRICE, MICRO_SAAS_PRICE_LABEL } from '@/lib/billing';
+import { SUPPORT_WHATSAPP_URL } from '@/lib/constants';
+
+import { 
+  InputPayload, ResultPageStatus, ResultError, 
+  REVEAL_ORDER, RevealSection 
+} from './resultTypes';
+import { base64ToFile } from './fileEncoding';
+import { 
+  readInputPayload, clearInputPayload, 
+  CANVAS_STATE_KEY 
+} from './canvasRecovery';
+
+import EditResumeModal from '@/components/curriculos/EditResumeModal';
+import { TemplatePickerModal } from '@/components/curriculos/TemplatePickerModal';
+import { LanguagePickerModal, getLanguageLabel } from '@/components/curriculos/LanguagePickerModal';
+import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
+import GeneratingSteps from '@/components/canvas/GeneratingSteps';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import type { ResumeAnalysis } from '@/types';
+
+interface PublicGenerateResponse {
+  resumeId: string;
+  previewData: Record<string, unknown>;
+  analysis?: ResumeAnalysis | null;
+  publicEditToken?: string | null;
+}
+
+interface CanvasPersistedState {
+  email: string;
+  resumeId: string;
+  publicEditToken: string;
+  previewData: Record<string, unknown>;
+  analysisData: ResumeAnalysis | null;
+  selectedTemplate: string;
+  targetLanguage: 'pt' | 'en' | 'es';
+  jobDescription?: string;
+  savedAt: number;
+}
+
+const PENDING_ORDER_KEY = 'applin_pending_order_id';
+const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000;
+
+// Skeletons
+function SkeletonScore() {
+  return (
+    <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft animate-pulse">
+      <div className="h-4 w-32 rounded bg-muted/60 mb-3" />
+      <div className="flex items-baseline gap-3 mb-3">
+        <div className="h-10 w-20 rounded bg-muted/60" />
+        <div className="h-4 w-40 rounded bg-muted/60" />
+      </div>
+      <div className="h-2 w-full rounded-full bg-muted/40 mb-4" />
+      <div className="h-12 w-full rounded-xl bg-muted/60" />
+    </div>
+  );
+}
+
+function SkeletonImprovements() {
+  return (
+    <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft space-y-4 animate-pulse">
+      <div className="h-5 w-40 rounded bg-muted/60 mb-2" />
+      <div className="flex items-start gap-3">
+        <div className="h-4 w-4 rounded-full bg-muted/60 mt-0.5 shrink-0" />
+        <div className="flex-1 space-y-2">
+          <div className="h-4 w-2/3 rounded bg-muted/60" />
+          <div className="h-3 w-5/6 rounded bg-muted/60" />
+        </div>
+      </div>
+      <div className="flex items-center gap-2 pt-2">
+        <div className="h-3.5 w-44 rounded bg-muted/60" />
+      </div>
+    </div>
+  );
+}
+
+function SkeletonKeywords() {
+  return (
+    <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft animate-pulse">
+      <div className="h-5 w-44 rounded bg-muted/60 mb-4" />
+      <div className="flex flex-wrap gap-2">
+        <div className="h-7 w-20 rounded-lg bg-muted/60" />
+        <div className="h-7 w-24 rounded-lg bg-muted/60" />
+        <div className="h-7 w-16 rounded-lg bg-muted/60" />
+        <div className="h-7 w-28 rounded-lg bg-muted/60" />
+      </div>
+    </div>
+  );
+}
+
+function SkeletonReport() {
+  return (
+    <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft space-y-4 animate-pulse">
+      <div className="h-5 w-32 rounded bg-muted/60 mb-2" />
+      <div className="h-7 w-full rounded-xl bg-muted/30 border border-border/20" />
+      <div className="flex items-start gap-3 rounded-xl border border-border/10 bg-muted/10 px-4 py-2">
+        <div className="h-4 w-4 rounded-full bg-muted/60 mt-0.5 shrink-0" />
+        <div className="flex-1 h-4 rounded bg-muted/60" />
+      </div>
+      <div className="flex items-center gap-2">
+        <div className="h-3.5 w-48 rounded bg-muted/60" />
+      </div>
+    </div>
+  );
+}
+
+function SkeletonPreviewPane() {
+  return (
+    <div className="w-full max-w-[280px] mx-auto aspect-[1/1.414] rounded-sm bg-muted/20 dark:bg-zinc-800 shadow-md border border-border/50 flex flex-col items-center justify-center gap-3 animate-pulse">
+      <Loader2 size={28} className="text-muted-foreground/30 animate-spin" />
+      <span className="text-[10px] font-semibold text-muted-foreground/40">Carregando preview...</span>
+    </div>
+  );
+}
+
+// Framer Motion reveal variants
+const sectionVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.4, ease: 'easeOut' as const },
+  },
+};
+
+export default function ResultFlow() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { t, i18n } = useTranslation();
+  
+  // Page Lifecycle Status
+  const [status, setStatus] = useState<ResultPageStatus>('loading');
+  const [error, setError] = useState<ResultError | null>(null);
+  const [revealedSections, setRevealedSections] = useState<RevealSection[]>([]);
+  
+  // Form/Generated Data State
+  const [email, setEmail] = useState('');
+  const [jobDescription, setJobDescription] = useState('');
+  const [resumeId, setResumeId] = useState<string | null>(null);
+  const [previewData, setPreviewData] = useState<Record<string, unknown> | null>(null);
+  const [analysisData, setAnalysisData] = useState<ResumeAnalysis | null>(null);
+  const [publicEditToken, setPublicEditToken] = useState<string | null>(null);
+  const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
+  const [selectedTemplate, setSelectedTemplate] = useState('harvard');
+
+  // Modals & Settings State
+  const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
+  const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isJobDescriptionModalOpen, setIsJobDescriptionModalOpen] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+
+  // Billing State
+  const [isCheckoutProcessing, setIsCheckoutProcessing] = useState(false);
+  const [showCouponInput, setShowCouponInput] = useState(false);
+  const [couponCode, setCouponCode] = useState('');
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [pendingOrderId, setPendingOrderId] = useState<string | null>(null);
+  const [restoredFromCache, setRestoredFromCache] = useState(false);
+  const [highlightCTA, setHighlightCTA] = useState(false);
+  const [isUnlocking, setIsUnlocking] = useState(false);
+  
+  const addToast = useToastStore((state) => state.addToast);
+  const { config } = useBillingCatalog();
+  const microSaasPrice = config?.microSaasPrice ?? MICRO_SAAS_PRICE;
+
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const checkoutFallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const resultsTopRef = useRef<HTMLDivElement>(null);
+
+  // Stagger reveal animation sequence
+  const startRevealSequence = () => {
+    setStatus('revealing');
+    setRevealedSections([]);
+
+    REVEAL_ORDER.forEach((section, index) => {
+      setTimeout(() => {
+        setRevealedSections((prev) => [...prev, section]);
+        if (index === REVEAL_ORDER.length - 1) {
+          setStatus('complete');
+        }
+      }, index * 300); // 300ms delay between sections
+    });
+  };
+
+  // Dispatch Generate API call
+  const generateResume = async (payload: InputPayload) => {
+    setStatus('loading');
+    setError(null);
+
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    const timeoutId = setTimeout(() => {
+      controller.abort();
+      setStatus('error');
+      setError({
+        type: 'timeout',
+        message: t('canvas.errorTimeout'),
+      });
+    }, 120000); // 120s timeout
+
+    trackEvent('cv_optimization_started', {
+      sourceMode: payload.fileBase64 ? 'file' : 'rawText',
+      language: payload.targetLanguage,
+      template: payload.selectedTemplate,
+      jobDescriptionLength: payload.jobDescription.length,
+    });
+
+    try {
+      const formData = new FormData();
+      if (payload.fileBase64 && payload.fileName && payload.fileMimeType) {
+        const fileObj = base64ToFile(payload.fileBase64, payload.fileName, payload.fileMimeType);
+        formData.append('file', fileObj);
+      }
+      if (payload.rawText.trim()) {
+        formData.append('rawText', payload.rawText);
+      }
+      formData.append('email', payload.email);
+      formData.append('jobDescription', payload.jobDescription);
+      formData.append('targetLanguage', payload.targetLanguage);
+      formData.append('selectedTemplate', payload.selectedTemplate);
+      formData.append('consentGiven', 'true');
+
+      const { data } = await api.post<PublicGenerateResponse>('/resumes/public/generate', formData, {
+        signal: controller.signal,
+      });
+
+      // Populate local states
+      setEmail(payload.email);
+      setJobDescription(payload.jobDescription);
+      setResumeId(data.resumeId);
+      setPreviewData(data.previewData);
+      setAnalysisData(data.analysis ?? null);
+      setPublicEditToken(data.publicEditToken ?? null);
+      setTargetLanguage(payload.targetLanguage);
+      setSelectedTemplate(payload.selectedTemplate);
+
+      trackEvent('cv_optimization_success', {
+        resumeId: data.resumeId,
+        atsScore: data.analysis?.alignmentScore ?? null,
+      });
+
+      // Persist state to localStorage for subsequent page refreshes (24h TTL)
+      try {
+        const stateToSave: CanvasPersistedState = {
+          email: payload.email,
+          resumeId: data.resumeId,
+          publicEditToken: data.publicEditToken ?? '',
+          previewData: data.previewData,
+          analysisData: data.analysis ?? null,
+          selectedTemplate: payload.selectedTemplate,
+          targetLanguage: payload.targetLanguage,
+          jobDescription: payload.jobDescription,
+          savedAt: Date.now(),
+        };
+        localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(stateToSave));
+      } catch (e) {
+        console.error('Failed to save canvas state to localStorage', e);
+      }
+
+      // Success cleanup of input payload
+      clearInputPayload();
+
+      // Trigger animation sequence
+      startRevealSequence();
+
+    } catch (err: any) {
+      if (controller.signal.aborted) return;
+
+      const originalMessage = err.response?.data?.message || err.message || '';
+      let friendlyMessage = t('canvas.errorGeneric');
+      let errorType: ResultError['type'] = 'generic';
+
+      if (
+        err.response?.status === 429 ||
+        originalMessage.includes('ThrottlerException') ||
+        originalMessage.toLowerCase().includes('too many requests')
+      ) {
+        friendlyMessage = t('canvas.errorThrottle');
+        errorType = 'throttle';
+      } else if (originalMessage) {
+        friendlyMessage = originalMessage;
+      }
+
+      setStatus('error');
+      setError({
+        type: errorType,
+        message: friendlyMessage,
+      });
+
+      trackEvent('cv_optimization_failed', {
+        errorMessage: friendlyMessage,
+        statusCode: err.response?.status ?? null,
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  };
+
+  // Dispatch Recovery Session API Call
+  const recoverSession = async (urlResumeId: string, urlToken: string) => {
+    setStatus('recovering');
+    setError(null);
+
+    try {
+      const { data } = await api.get<{
+        resumeId: string;
+        candidateId: string;
+        email: string;
+        previewData: Record<string, unknown>;
+        analysis: ResumeAnalysis | null;
+        jobDescription?: string;
+        targetLanguage?: 'pt' | 'en' | 'es';
+      }>(`/resumes/public/${urlResumeId}`, {
+        headers: {
+          'x-resume-edit-token': urlToken,
+        },
+      });
+
+      setEmail(data.email);
+      setResumeId(data.resumeId);
+      setPublicEditToken(urlToken);
+      setPreviewData(data.previewData);
+      setAnalysisData(data.analysis ?? null);
+      if (data.jobDescription) setJobDescription(data.jobDescription);
+      if (data.targetLanguage) setTargetLanguage(data.targetLanguage);
+      if (data.previewData?.template_key && typeof data.previewData.template_key === 'string') {
+        setSelectedTemplate(data.previewData.template_key);
+      }
+
+      // Persist successfully recovered data to Canvas_State (24h TTL)
+      try {
+        const stateToSave: CanvasPersistedState = {
+          email: data.email,
+          resumeId: data.resumeId,
+          publicEditToken: urlToken,
+          previewData: data.previewData,
+          analysisData: data.analysis ?? null,
+          selectedTemplate: (data.previewData?.template_key as string) || 'harvard',
+          targetLanguage: data.targetLanguage || 'pt',
+          jobDescription: data.jobDescription || '',
+          savedAt: Date.now(),
+        };
+        localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(stateToSave));
+      } catch (e) {
+        console.error('Failed to save recovered state to localStorage', e);
+      }
+
+      setRestoredFromCache(true);
+
+      // Remove query parameters from address bar to normalize URL
+      const cleanUrl = window.location.pathname + (window.location.search ? '?' + new URLSearchParams(window.location.search).toString() : '');
+      const cleanQuery = new URLSearchParams(window.location.search);
+      cleanQuery.delete('resumeId');
+      cleanQuery.delete('token');
+      router.replace(window.location.pathname + (cleanQuery.toString() ? '?' + cleanQuery.toString() : ''), { scroll: false });
+
+      // Start reveal sequence
+      startRevealSequence();
+
+    } catch (err: any) {
+      console.error('Failed to load recovery session', err);
+      if (err.response?.status === 410 || err.response?.status === 401 || err.response?.status === 403) {
+        setStatus('error');
+        setError({
+          type: 'session_expired',
+          message: t('canvas.sessionExpiredDesc'),
+        });
+        
+        // Auto redirect to canvas after 3 seconds
+        setTimeout(() => {
+          router.replace('/canvas');
+        }, 3000);
+      } else {
+        setStatus('error');
+        setError({
+          type: 'generic',
+          message: 'Não foi possível carregar o currículo de recuperação. O link pode ser inválido ou expirado.',
+        });
+      }
+    }
+  };
+
+  // Mount Lifecycle hooks
+  useEffect(() => {
+    const urlResumeId = searchParams.get('resumeId');
+    const urlToken = searchParams.get('token');
+
+    // Restore pending checkout orderId
+    const savedOrderId = localStorage.getItem(PENDING_ORDER_KEY);
+    if (savedOrderId) setPendingOrderId(savedOrderId);
+
+    if (urlResumeId && urlToken) {
+      void recoverSession(urlResumeId, urlToken);
+    } else {
+      const payload = readInputPayload();
+      if (!payload) {
+        // Guard check: redirect to input form if no session found
+        router.replace('/canvas');
+        return;
+      }
+      void generateResume(payload);
+    }
+  }, []);
+
+  // Cleanup effect
+  useEffect(() => {
+    return () => {
+      if (checkoutFallbackRef.current !== null) {
+        clearTimeout(checkoutFallbackRef.current);
+      }
+    };
+  }, []);
+
+  // Unlocking focus hook
+  const focusUnlockCTA = () => {
+    if (isUnlocking || isCheckoutProcessing) return;
+    setIsUnlocking(true);
+    
+    setTimeout(() => {
+      const cta = document.getElementById('checkout-btn');
+      if (cta) {
+        cta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      
+      setTimeout(() => {
+        setIsUnlocking(false);
+      }, 500);
+      
+      setTimeout(() => {
+        setHighlightCTA(true);
+        setTimeout(() => setHighlightCTA(false), 1000);
+      }, 700);
+    }, 150);
+  };
+
+  // Discard local session and start over
+  const handleStartOver = () => {
+    localStorage.removeItem(CANVAS_STATE_KEY);
+    localStorage.removeItem(PENDING_ORDER_KEY);
+    clearInputPayload();
+    router.push('/canvas');
+  };
+
+  // Checkout Initiation
+  const handleStartCheckout = async () => {
+    if (!email || !resumeId || !publicEditToken) return;
+    setIsCheckoutProcessing(true);
+    setCouponError(null);
+
+    const utmSource = (typeof window !== 'undefined' ? sessionStorage.getItem('utm_source') : null) || undefined;
+    const utmMedium = (typeof window !== 'undefined' ? sessionStorage.getItem('utm_medium') : null) || undefined;
+    const utmCampaign = (typeof window !== 'undefined' ? sessionStorage.getItem('utm_campaign') : null) || undefined;
+    const activeCoupon = couponCode.trim() || undefined;
+
+    if (activeCoupon) {
+      trackEvent('coupon_applied', {
+        coupon: activeCoupon,
+        resumeId,
+      });
+    }
+
+    try {
+      const data = await billingService.createPublicCheckout(
+        email,
+        resumeId,
+        publicEditToken,
+        '/canvas/resultado',
+        utmSource,
+        utmMedium,
+        utmCampaign,
+        activeCoupon
+      );
+
+      if (data.orderId) {
+        localStorage.setItem(PENDING_ORDER_KEY, data.orderId);
+      }
+
+      const isInternalRedirect =
+        data.initPoint.startsWith('/') ||
+        (typeof window !== 'undefined' && data.initPoint.startsWith(window.location.origin));
+
+      trackEvent('checkout_started', {
+        resumeId,
+        orderId: data.orderId ?? null,
+        utmSource,
+        utmMedium,
+        utmCampaign,
+        coupon: activeCoupon,
+        isFree: isInternalRedirect,
+      });
+
+      if (isInternalRedirect) {
+        if (activeCoupon) {
+          trackEvent('coupon_success', {
+            coupon: activeCoupon,
+            resumeId,
+          });
+        }
+        const path = data.initPoint.startsWith('/')
+          ? data.initPoint
+          : data.initPoint.replace(window.location.origin, '');
+        router.push(path);
+        return;
+      }
+
+      if (checkoutFallbackRef.current !== null) {
+        clearTimeout(checkoutFallbackRef.current);
+      }
+      window.location.href = data.initPoint;
+      checkoutFallbackRef.current = setTimeout(() => {
+        checkoutFallbackRef.current = null;
+        setIsCheckoutProcessing(false);
+      }, 8000);
+    } catch (err: any) {
+      const errorMessage = err.response?.data?.message || 'Cupom inválido ou erro ao processar.';
+
+      if (activeCoupon) {
+        trackEvent('coupon_failed', {
+          coupon: activeCoupon,
+          resumeId,
+          errorMessage,
+        });
+      }
+
+      if (err.response?.status === 401 || err.response?.status === 403) {
+        localStorage.removeItem(CANVAS_STATE_KEY);
+        setStatus('error');
+        setError({
+          type: 'session_expired',
+          message: t('canvas.sessionExpiredDesc'),
+        });
+      } else if (activeCoupon) {
+        setCouponError(errorMessage);
+      } else {
+        alert(errorMessage);
+      }
+      setIsCheckoutProcessing(false);
+    }
+  };
+
+  const handleDismissPendingOrder = () => {
+    localStorage.removeItem(PENDING_ORDER_KEY);
+    setPendingOrderId(null);
+  };
+
+  const withTemplateKey = (data: Record<string, unknown>) => ({
+    ...data,
+    template_key:
+      typeof data.template_key === 'string' && data.template_key.trim().length > 0
+        ? data.template_key
+        : selectedTemplate,
+  });
+
+  // Render Skeletons / Rotating Steps Loading Page
+  if (status === 'loading' || status === 'recovering') {
+    return (
+      <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[54%_1fr] xl:grid-cols-[56%_1fr] lg:gap-8 xl:gap-10">
+        {/* Left Column: Skeletons */}
+        <div className="flex flex-col gap-6 order-1 lg:order-none">
+          <div className="mb-5 space-y-1">
+            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground animate-pulse">
+              Processando sua análise...
+            </h1>
+            <p className="text-base font-medium text-muted-foreground animate-pulse">
+              Aguarde enquanto nossa inteligência artificial calibra seu perfil para a vaga.
+            </p>
+          </div>
+          <SkeletonScore />
+          <SkeletonImprovements />
+          <SkeletonKeywords />
+          <SkeletonReport />
+        </div>
+        {/* Right Column: Loading Steps */}
+        <div className="order-2 w-full min-w-0 lg:order-none">
+          <GeneratingSteps />
+        </div>
+      </div>
+    );
+  }
+
+  // Render Errors Page
+  if (status === 'error' && error) {
+    return (
+      <div className="max-w-xl mx-auto py-12 px-6 text-center space-y-6 rounded-3xl border border-border/40 bg-surface/50 p-8 shadow-soft">
+        <AlertCircle className="mx-auto h-16 w-16 text-destructive animate-pulse" />
+        <h2 className="text-2xl font-extrabold tracking-tight text-foreground">
+          {error.type === 'session_expired' ? t('canvas.sessionExpired') : 'Ocorreu um erro'}
+        </h2>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          {error.message}
+        </p>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
+          <Button
+            variant="brand"
+            className="h-12 px-6 font-bold cursor-pointer"
+            onClick={() => {
+              if (error.type === 'session_expired') {
+                handleStartOver();
+              } else {
+                router.push('/canvas');
+              }
+            }}
+          >
+            Voltar ao formulário
+          </Button>
+          {error.type === 'timeout' && (
+            <a
+              href={SUPPORT_WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center h-12 px-6 rounded-md bg-green-600 hover:bg-green-700 text-white font-bold text-sm transition-colors cursor-pointer"
+            >
+              {t('canvas.whatsappHelp')}
+            </a>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Main results layout with staggered reveal (or skeleton overlay)
+  const scoreRevealed = revealedSections.includes('score');
+  const improvementsRevealed = revealedSections.includes('improvements');
+  const keywordsRevealed = revealedSections.includes('keywords');
+  const previewRevealed = revealedSections.includes('preview');
+
+  return (
+    <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[54%_1fr] xl:grid-cols-[56%_1fr] lg:gap-8 xl:gap-10" ref={resultsTopRef}>
+      {/* Left Column: ATS Analytics & Actions */}
+      <div className="flex flex-col gap-6 order-1 lg:order-none">
+        
+        {/* Session Recovery Banner */}
+        {restoredFromCache && (
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-green-500/20 bg-green-500/5 p-4 shadow-soft">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 size={14} className="text-green-500 shrink-0" />
+              <span className="text-xs text-green-700 dark:text-green-400">
+                {analysisData?.alignmentScore ? (
+                  <>
+                    <Trans
+                      i18nKey="canvas.alreadyHadScore"
+                      values={{ score: analysisData.alignmentScore }}
+                      components={[
+                        <span className="font-semibold text-green-800 dark:text-green-300" key="0" />
+                      ]}
+                    />{' '}
+                    <button
+                      type="button"
+                      onClick={focusUnlockCTA}
+                      className="font-bold underline hover:text-green-800 dark:hover:text-green-300 transition-colors ml-1"
+                    >
+                      {t('canvas.continueWhereLeft')} &rarr;
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {t('canvas.resumeRecovered')} · <span className="font-medium">{t('canvas.dataSavedAuto')}</span>
+                  </>
+                )}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleStartOver}
+              className="text-xs text-muted-foreground hover:text-foreground transition-colors shrink-0 underline underline-offset-2"
+            >
+              {t('canvas.generateNew')}
+            </button>
+          </div>
+        )}
+
+        {/* Card 1: Score & CTA */}
+        <AnimatePresence mode="wait">
+          {!scoreRevealed ? (
+            <motion.div key="skeleton-score" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <SkeletonScore />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="real-score"
+              variants={sectionVariants}
+              initial="hidden"
+              animate="visible"
+              className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
+            >
+              <h3 className="text-sm font-medium text-muted-foreground mb-1">{t('canvas.compatibility')}</h3>
+              <div className="flex items-baseline gap-3 mb-2">
+                <span className="text-4xl font-extrabold tracking-tighter text-foreground">
+                  {analysisData?.alignmentScore}%
+                </span>
+                <span className="text-xs font-medium text-muted-foreground">
+                  {analysisData && analysisData.alignmentScore >= 75
+                    ? t('canvas.strongForJob')
+                    : analysisData && analysisData.alignmentScore >= 50
+                      ? t('canvas.goodFit')
+                      : t('canvas.needsAdjustments')}
+                </span>
+              </div>
+              <div className="h-2 w-full rounded-full bg-muted/50 overflow-hidden mb-4">
+                <div
+                  className="h-full rounded-full bg-brand"
+                  style={{ width: `${analysisData?.alignmentScore}%` }}
+                />
+              </div>
+
+              {/* Checkout CTA shown only after animation complete */}
+              {status === 'complete' && (
+                <>
+                  <Button
+                    variant="brand"
+                    size="lg"
+                    className={`w-full h-12 text-sm font-bold shadow-lg transition-all duration-300 shadow-brand/25 hover:shadow-brand/40 hover:scale-[1.01] ${highlightCTA ? 'scale-[1.03] shadow-brand/50 ring-2 ring-brand ring-offset-2 ring-offset-background' : ''}`}
+                    onClick={handleStartCheckout}
+                    disabled={isCheckoutProcessing}
+                    id="checkout-btn"
+                  >
+                    {isCheckoutProcessing ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <FileText size={16} className="mr-2 shrink-0" />
+                    )}
+                    {isCheckoutProcessing ? (
+                      t('canvas.preparingPayment')
+                    ) : (
+                      <span className="flex items-center justify-center gap-1.5 flex-wrap">
+                        <span>{t('canvas.downloadBtnShort')} —</span>
+                        <span className="line-through opacity-50 font-normal">{formatCurrency(microSaasPrice * 2)}</span>
+                        <span className="text-white dark:text-foreground">{formatCurrency(microSaasPrice)}</span>
+                      </span>
+                    )}
+                  </Button>
+
+                  {/* Coupon inline */}
+                  {!showCouponInput ? (
+                    <div className="flex justify-end pt-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowCouponInput(true)}
+                        className="text-[10px] text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                      >
+                        {t('canvas.hasCoupon')}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="pt-2 animate-in fade-in zoom-in-95 duration-200">
+                      <div className="relative group">
+                        <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+                          <Ticket size={13} className="text-muted-foreground/40 group-focus-within:text-brand transition-colors" />
+                        </div>
+                        <Input
+                          id="coupon-code-input"
+                          type="text"
+                          placeholder={t('canvas.couponPlaceholder')}
+                          value={couponCode}
+                          className="h-9 pl-8 pr-8 text-[10px] font-medium text-center uppercase tracking-wider bg-surface/50 border-border/40 hover:border-border/80 focus-visible:ring-1 focus-visible:ring-brand/30 focus-visible:border-brand/50 transition-all rounded-lg placeholder:text-muted-foreground/30 shadow-sm"
+                          onChange={(e) => {
+                            setCouponCode(e.target.value.toUpperCase());
+                            setCouponError(null);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') void handleStartCheckout();
+                          }}
+                          autoFocus
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowCouponInput(false);
+                            setCouponCode('');
+                            setCouponError(null);
+                          }}
+                          className="absolute inset-y-0 right-1 flex items-center justify-center w-7 text-muted-foreground/40 hover:text-foreground transition-colors"
+                          aria-label="Cancelar cupom"
+                        >
+                          <X size={12} />
+                        </button>
+                      </div>
+                      {couponError && (
+                        <p className="mt-1 text-[10px] text-destructive flex items-center justify-center gap-1">
+                          <AlertCircle size={10} className="shrink-0" />
+                          {couponError}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Card 2: Improvements */}
+        <AnimatePresence mode="wait">
+          {!improvementsRevealed ? (
+            <motion.div key="skeleton-improvements" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <SkeletonImprovements />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="real-improvements"
+              variants={sectionVariants}
+              initial="hidden"
+              animate="visible"
+              className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
+            >
+              <h3 className="text-base font-medium tracking-tight text-foreground mb-3">{t('canvas.whatImproved')}</h3>
+              <div className="space-y-2">
+                {analysisData && analysisData.improvements.length > 0 && (
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-semibold text-foreground">{analysisData.improvements[0].title}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">{analysisData.improvements[0].description}</p>
+                    </div>
+                  </div>
+                )}
+                {analysisData && analysisData.improvements.length > 1 && (
+                  <div 
+                    className="flex items-center gap-2.5 pt-2 cursor-pointer group animate-in fade-in duration-300"
+                    onClick={focusUnlockCTA}
+                  >
+                    <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
+                    <p className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">
+                      {t('canvas.blockedImprovements', { count: analysisData.improvements.length - 1 })}
+                    </p>
+                    <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0 ml-auto">
+                      <Lock size={10} /> Pro
+                    </span>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Card 3: Keywords */}
+        <AnimatePresence mode="wait">
+          {!keywordsRevealed ? (
+            <motion.div key="skeleton-keywords" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <SkeletonKeywords />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="real-keywords"
+              variants={sectionVariants}
+              initial="hidden"
+              animate="visible"
+              className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
+            >
+              <h3 className="text-base font-medium tracking-tight text-foreground mb-3">{t('canvas.keywordsIncorporated')}</h3>
+              {(() => {
+                const skills = Array.isArray((previewData as Record<string, unknown>)?.skills)
+                  ? ((previewData as Record<string, unknown>).skills as { group: string; items: string[] }[])
+                  : [];
+                const allKeywords = skills.flatMap((g) => g.items ?? []);
+                const visibleKeywords = allKeywords.slice(0, 3);
+                const remainingCount = Math.max(0, allKeywords.length - 3);
+
+                if (visibleKeywords.length === 0) return <p className="text-xs text-muted-foreground">Nenhuma palavra-chave identificada.</p>;
+
+                return (
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap gap-2">
+                      {visibleKeywords.map((kw, idx) => (
+                        <span
+                          key={idx}
+                          className="inline-flex items-center rounded-lg border border-border bg-muted/50 px-3 py-1 text-xs font-semibold text-foreground"
+                        >
+                          {kw}
+                        </span>
+                      ))}
+                      {remainingCount > 0 && (
+                        <span 
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-surface-hover/50 px-3 py-1 text-[11px] font-medium text-muted-foreground/70 border border-transparent cursor-pointer hover:bg-brand/10 hover:text-brand hover:border-brand/30 transition-colors"
+                          onClick={focusUnlockCTA}
+                        >
+                          <Lock size={10} />
+                          {t('canvas.blockedKeywords', { count: remainingCount })}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">
+                      {t('canvas.keywordsInReport', { count: allKeywords.length })}
+                    </p>
+                  </div>
+                );
+              })()}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Card 4: Full Report blocked */}
+        <AnimatePresence mode="wait">
+          {!keywordsRevealed ? (
+            <motion.div key="skeleton-report" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <SkeletonReport />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="real-report"
+              variants={sectionVariants}
+              initial="hidden"
+              animate="visible"
+              className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
+            >
+              <h3 className="text-base font-medium tracking-tight text-foreground mb-3">{t('canvas.fullReport')}</h3>
+              
+              {analysisData && (() => {
+                const blockedImprovementsCount = Math.max(0, analysisData.improvements.length - 1);
+                const blockedStrengthsCount = Math.max(0, (analysisData.strengths?.length || 0) - 1);
+                const blockedAttentionCount = analysisData.attentionPoints?.length || 0;
+                const blockedRecsCount = analysisData.recommendations?.length || 0;
+                const totalBlockedCount = blockedImprovementsCount + blockedStrengthsCount + blockedAttentionCount + blockedRecsCount;
+
+                return (
+                  <div className="mb-3 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs font-semibold text-amber-700 dark:text-amber-400">
+                    {t('canvas.blockedReport', { count: totalBlockedCount })}
+                  </div>
+                );
+              })()}
+
+              {analysisData && analysisData.strengths.length > 0 && (
+                <div className="mb-3 flex items-start gap-3 rounded-xl border border-green-500/15 bg-green-500/5 px-4 py-2">
+                  <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-medium text-foreground leading-relaxed">{analysisData.strengths[0]}</p>
+                  </div>
+                </div>
+              )}
+
+              {analysisData && (() => {
+                const skills = Array.isArray((previewData as Record<string, unknown>)?.skills)
+                  ? ((previewData as Record<string, unknown>).skills as { items: string[] }[]).flatMap(g => g.items ?? [])
+                  : [];
+                const hiddenKeywords = Math.max(0, skills.length - 3);
+
+                const parts: string[] = [];
+                if (analysisData.strengths.length > 1) {
+                  parts.push(t('canvas.strengthsCount', { count: analysisData.strengths.length - 1 }));
+                }
+                if (analysisData.attentionPoints.length > 0) {
+                  parts.push(t('canvas.attentionPointsCount', { count: analysisData.attentionPoints.length }));
+                }
+                if (analysisData.recommendations.length > 0) {
+                  parts.push(t('canvas.recommendationsCount', { count: analysisData.recommendations.length }));
+                }
+                if (hiddenKeywords > 0) {
+                  parts.push(t('canvas.termsCount', { count: hiddenKeywords }));
+                }
+
+                if (parts.length === 0) return null;
+
+                return (
+                  <div 
+                    className="flex items-center gap-2.5 cursor-pointer group"
+                    onClick={focusUnlockCTA}
+                  >
+                    <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
+                    <p className="text-[11px] text-muted-foreground group-hover:text-foreground transition-colors">
+                      {parts.join(' · ')}
+                    </p>
+                    <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0 ml-auto">
+                      <Lock size={10} /> Pro
+                    </span>
+                  </div>
+                );
+              })()}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Start over action */}
+        {status === 'complete' && (
+          <div className="pt-8 pb-1 flex justify-center">
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm('Tem certeza? Isso descartará o currículo gerado e você precisará voltar ao início.')) {
+                  handleStartOver();
+                }
+              }}
+              className="text-[9px] text-muted-foreground/25 hover:text-muted-foreground/40 transition-colors font-normal cursor-pointer"
+            >
+              Descartar e começar do zero
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Right Column: PDF Preview / Customizer */}
+      <div className="order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start">
+        <AnimatePresence mode="wait">
+          {!previewRevealed ? (
+            <motion.div key="skeleton-preview" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <SkeletonPreviewPane />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="real-preview"
+              variants={sectionVariants}
+              initial="hidden"
+              animate="visible"
+              className="flex flex-col gap-3"
+            >
+              {/* Settings customize button */}
+              <div className="pb-1 text-center lg:text-left">
+                <button
+                  type="button"
+                  onClick={() => setShowSettings(!showSettings)}
+                  className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors mx-auto lg:mx-0"
+                >
+                  <Settings className="h-3.5 w-3.5" />
+                  {t('canvas.customizeSettings')}
+                  {showSettings ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                </button>
+
+                <AnimatePresence>
+                  {showSettings && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 pt-3 opacity-90 transition-opacity">
+                        {/* Language switcher */}
+                        <div className="space-y-2 text-left">
+                          <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                            {t('canvas.language')}
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setLanguagePickerOpen(true)}
+                            className="flex h-9 w-full items-center gap-3 rounded-md border border-border bg-white/[0.02] px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5"
+                          >
+                            <Globe className="h-3.5 w-3.5 shrink-0 text-brand/80" />
+                            <span className="flex-1 truncate text-xs font-medium text-foreground">
+                              {getLanguageLabel(targetLanguage)}
+                            </span>
+                            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
+                          </button>
+                        </div>
+
+                        {/* Template switcher */}
+                        <div className="space-y-2 text-left">
+                          <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                            {t('canvas.template')}
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setTemplatePickerOpen(true)}
+                            className="flex h-9 w-full items-center gap-3 rounded-md border border-border bg-white/[0.02] px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5"
+                          >
+                            <Layout className="h-3.5 w-3.5 shrink-0 text-brand/80" />
+                            <span className="flex-1 truncate text-xs font-medium capitalize text-foreground">{selectedTemplate}</span>
+                            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {/* PDF Preview rendering */}
+              <div className="lg:max-h-[620px] overflow-y-auto rounded-xl scrollbar-thin scrollbar-thumb-border/50 scrollbar-track-transparent">
+                <ResumePreviewCanvas
+                  resumeId={resumeId}
+                  resumeData={previewData}
+                  selectedTemplate={selectedTemplate}
+                  jobDescription={jobDescription}
+                  isPublic
+                  publicEditToken={publicEditToken}
+                  onDownloadClick={focusUnlockCTA}
+                  onTemplateChange={async (template) => {
+                    setSelectedTemplate(template);
+                    try {
+                      const saved = localStorage.getItem(CANVAS_STATE_KEY);
+                      if (saved) {
+                        const parsed = JSON.parse(saved);
+                        parsed.selectedTemplate = template;
+                        if (previewData) {
+                          parsed.previewData = { ...previewData, template_key: template };
+                        }
+                        localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
+                      }
+                    } catch (e) {
+                      console.error(e);
+                    }
+
+                    if (previewData) {
+                      const updatedData = { ...previewData, template_key: template };
+                      setPreviewData(updatedData);
+
+                      if (resumeId && publicEditToken) {
+                        try {
+                          await api.patch(
+                            `/resumes/public/${resumeId}`,
+                            { data: updatedData },
+                            { headers: { 'x-resume-edit-token': publicEditToken } },
+                          );
+                        } catch (err: any) {
+                          console.error('Failed to save selected template publicly:', err);
+                          if (err.response?.status === 401 || err.response?.status === 403) {
+                            localStorage.removeItem(CANVAS_STATE_KEY);
+                            setStatus('error');
+                            setError({
+                              type: 'session_expired',
+                              message: t('canvas.sessionExpiredDesc'),
+                            });
+                          }
+                        }
+                      }
+                    }
+                  }}
+                  onSaveEdit={async (updatedData) => {
+                    const normalizedData = withTemplateKey(updatedData);
+                    setPreviewData(normalizedData);
+                    if (resumeId && publicEditToken) {
+                      try {
+                        await api.patch(
+                          `/resumes/public/${resumeId}`,
+                          { data: normalizedData },
+                          { headers: { 'x-resume-edit-token': publicEditToken } },
+                        );
+                        const saved = localStorage.getItem(CANVAS_STATE_KEY);
+                        if (saved) {
+                          const parsed = JSON.parse(saved);
+                          parsed.previewData = normalizedData;
+                          localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
+                        }
+                      } catch (err: any) {
+                        console.error('Failed to save edited resume publicly:', err);
+                        if (err.response?.status === 401 || err.response?.status === 403) {
+                          localStorage.removeItem(CANVAS_STATE_KEY);
+                          setStatus('error');
+                          setError({
+                            type: 'session_expired',
+                            message: t('canvas.sessionExpiredDesc'),
+                          });
+                        } else {
+                          alert(t('canvas.errorSaveServer'));
+                        }
+                      }
+                    }
+                  }}
+                />
+              </div>
+
+              {/* Secure payment checkout trust badges (Desktop) */}
+              <div className="hidden lg:flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60 pt-2">
+                <div className="flex items-center gap-1.5 text-[11px]">
+                  <ShieldCheck size={13} className="text-emerald-500 shrink-0" />
+                  <span>{t('canvas.securePayment')} <strong>Mercado Pago</strong></span>
+                </div>
+                <div className="flex items-center gap-2 text-[10px] text-muted-foreground/50">
+                  <span>{t('canvas.pixOrCard')}</span>
+                  <span>·</span>
+                  <span>{t('canvas.lifetimeAccess')}</span>
+                  <span>·</span>
+                  <span>{t('canvas.guarantee7days')}</span>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Checkout badges (Mobile) */}
+      {status === 'complete' && previewData && (
+        <div className="order-3 lg:hidden mt-4 pt-4">
+          <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60">
+            <div className="flex items-center gap-1.5 text-[11px]">
+              <ShieldCheck size={13} className="text-emerald-500 shrink-0" />
+              <span>{t('canvas.securePayment')} <strong>Mercado Pago</strong></span>
+            </div>
+            <div className="flex items-center gap-2 text-[10px] text-muted-foreground/50">
+              <span>{t('canvas.pixOrCard')}</span>
+              <span>·</span>
+              <span>{t('canvas.lifetimeAccess')}</span>
+              <span>·</span>
+              <span>{t('canvas.guarantee7days')}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Settings Modals */}
+      <TemplatePickerModal
+        open={templatePickerOpen}
+        onOpenChange={setTemplatePickerOpen}
+        selectedTemplate={selectedTemplate}
+        onSelect={(template) => {
+          setSelectedTemplate(template);
+          setTemplatePickerOpen(false);
+          // Trigger the ResumePreviewCanvas template change handling
+          const previewEl = document.querySelector('[data-template-select-trigger]');
+          if (previewEl) {
+            (previewEl as HTMLElement).click();
+          }
+        }}
+      />
+
+      <LanguagePickerModal
+        open={languagePickerOpen}
+        onOpenChange={setLanguagePickerOpen}
+        selectedLanguage={targetLanguage}
+        onSelect={async (lang) => {
+          setTargetLanguage(lang);
+          setLanguagePickerOpen(false);
+          // If we want to change language, we re-run generation or trigger standard update
+          // For simplicity, we update canvas state and force a refresh of the page with the new lang parameter if needed,
+          // or just update target language state. The user can recover or regenerate with that language.
+          // Let's patch on the backend as well if we have resumeId
+          if (resumeId && publicEditToken) {
+            try {
+              await api.patch(
+                `/resumes/public/${resumeId}`,
+                { targetLanguage: lang },
+                { headers: { 'x-resume-edit-token': publicEditToken } },
+              );
+              const saved = localStorage.getItem(CANVAS_STATE_KEY);
+              if (saved) {
+                const parsed = JSON.parse(saved);
+                parsed.targetLanguage = lang;
+                localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
+              }
+            } catch (err) {
+              console.error('Failed to update target language publicly:', err);
+            }
+          }
+        }}
+      />
+
+      {isEditModalOpen && previewData && (
+        <EditResumeModal
+          isOpen={isEditModalOpen}
+          onClose={() => setIsEditModalOpen(false)}
+          initialData={previewData}
+          onSave={async (updatedData) => {
+            const normalizedData = withTemplateKey(updatedData);
+            setPreviewData(normalizedData);
+            if (resumeId && publicEditToken) {
+              try {
+                await api.patch(
+                  `/resumes/public/${resumeId}`,
+                  { data: normalizedData },
+                  { headers: { 'x-resume-edit-token': publicEditToken } },
+                );
+                const saved = localStorage.getItem(CANVAS_STATE_KEY);
+                if (saved) {
+                  const parsed = JSON.parse(saved);
+                  parsed.previewData = normalizedData;
+                  localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
+                }
+              } catch (err: any) {
+                console.error('Failed to save edited resume publicly:', err);
+                if (err.response?.status === 401 || err.response?.status === 403) {
+                  localStorage.removeItem(CANVAS_STATE_KEY);
+                  setStatus('error');
+                  setError({
+                    type: 'session_expired',
+                    message: t('canvas.sessionExpiredDesc'),
+                  });
+                } else {
+                  alert(t('canvas.errorSaveServer'));
+                }
+              }
+            }
+          }}
+          title={t('canvas.reviewResume')}
+          saveLabel={t('canvas.applyChanges')}
+        />
+      )}
+
+      {/* Modal: Job Description Used */}
+      {isJobDescriptionModalOpen && jobDescription && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
+          <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-lg w-full shadow-sm animate-in zoom-in-95 max-h-[80vh] flex flex-col">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-bold text-foreground">{t('canvas.jobUsed')}</h2>
+              <button
+                type="button"
+                onClick={() => setIsJobDescriptionModalOpen(false)}
+                className="rounded-lg p-1.5 hover:bg-surface-hover transition-colors cursor-pointer"
+                aria-label={t('canvas.close')}
+              >
+                <X size={18} className="text-muted-foreground" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto rounded-xl border border-border bg-surface p-4">
+              <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">{jobDescription}</p>
+            </div>
+            <div className="mt-4">
+              <Button
+                variant="outline"
+                className="w-full cursor-pointer"
+                onClick={() => setIsJobDescriptionModalOpen(false)}
+              >
+                {t('canvas.close')}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Pending Order Banner */}
+      {pendingOrderId && (
+        <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 w-[calc(100%-2rem)] max-w-lg">
+          <div className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 backdrop-blur-md px-4 py-3 shadow-xl">
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">
+                {t('canvas.pendingOrder')}
+              </p>
+              <p className="text-xs text-amber-600/80 dark:text-amber-400/80 mt-0.5">
+                {t('canvas.pendingOrderDesc')}
+              </p>
+            </div>
+            <a
+              href={`/pedido/${pendingOrderId}`}
+              className="flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3 py-2 text-xs font-bold text-white transition-colors shrink-0"
+            >
+              {t('canvas.viewOrder')}
+              <ExternalLink size={12} />
+            </a>
+            <button
+              type="button"
+              onClick={handleDismissPendingOrder}
+              className="rounded-lg p-1 text-amber-600/60 hover:text-amber-700 transition-colors shrink-0 cursor-pointer"
+              aria-label="Dispensar"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

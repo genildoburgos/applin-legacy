@@ -307,7 +307,13 @@
     "exampleModalSearch": "Buscar vagas...",
     "exampleModalUseJob": "Usar esta vaga",
     "exampleModalBack": "Voltar",
-    "exampleModalNoJobs": "Nenhuma vaga encontrada para esta busca."
+    "exampleModalNoJobs": "Nenhuma vaga encontrada para esta busca.",
+    "jobPrint": "Print da vaga",
+    "ocrExtracting": "Extraindo texto da imagem...",
+    "ocrSuccess": "Texto identificado e preenchido automaticamente.",
+    "ocrTooShort": "Texto insuficiente identificado na imagem. Tente uma imagem mais clara ou digite manualmente.",
+    "ocrConfirmOverwrite": "Você já alterou o texto da vaga. Deseja sobrescrever com a nova extração?",
+    "ocrInvalidFormat": "Formato inválido. Envie uma imagem PNG, JPG, JPEG ou WEBP."
   },
   "order": {
     "paymentApproved": "Pagamento Aprovado!",

@@ -308,7 +308,13 @@
     "exampleModalSearch": "Search jobs...",
     "exampleModalUseJob": "Use this job",
     "exampleModalBack": "Back",
-    "exampleModalNoJobs": "No jobs found for this search."
+    "exampleModalNoJobs": "No jobs found for this search.",
+    "jobPrint": "Job print",
+    "ocrExtracting": "Extracting text from image...",
+    "ocrSuccess": "Text identified and filled automatically.",
+    "ocrTooShort": "Insufficient text identified in the image. Try a clearer image or enter manually.",
+    "ocrConfirmOverwrite": "You have already modified the job description. Do you want to overwrite it with the new extraction?",
+    "ocrInvalidFormat": "Invalid format. Send a PNG, JPG, JPEG, or WEBP image."
   },
   "order": {
     "paymentApproved": "Payment Approved!",

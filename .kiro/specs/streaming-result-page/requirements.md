@@ -119,14 +119,13 @@ Additionally, this feature introduces an OCR-based job description input mode. U
 
 ### Requirement 10: Job Description Input Mode Selector
 
-**User Story:** As a user, I want to choose between typing, uploading a file, or uploading a screenshot of the job description, so that I can use whichever method is most convenient for me.
+**User Story:** As a user, I want to choose between typing or uploading a screenshot of the job description, so that I can use whichever method is most convenient for me.
 
 #### Acceptance Criteria
 
-1. THE Canvas_Form SHALL display a Job_Input_Mode_Selector with three options: "Arquivo", "Texto", and "Print da vaga".
+1. THE Canvas_Form SHALL display a Job_Input_Mode_Selector with two options: "Texto" and "Print da vaga".
 2. WHEN the user selects "Print da vaga" in the Job_Input_Mode_Selector, THE Canvas_Form SHALL replace the job description textarea with the OCR_Upload_Area component.
 3. WHEN the user selects "Texto" in the Job_Input_Mode_Selector, THE Canvas_Form SHALL display the standard job description textarea.
-4. WHEN the user selects "Arquivo" in the Job_Input_Mode_Selector, THE Canvas_Form SHALL display the file upload interface for the job description.
 
 ### Requirement 11: Image Upload for OCR
 
@@ -181,3 +180,13 @@ Additionally, this feature introduces an OCR-based job description input mode. U
 2. THE OCR_Engine SHALL expose an image pre-processing step in its pipeline where OpenCV.js integration can be added in the future without modifying the recognition logic.
 3. THE OCR_Engine SHALL perform all processing on the client side without invoking any backend API endpoints.
 4. THE OCR_Engine SHALL be implemented as an isolated service module that can be unit-tested independently from the Canvas_Form component.
+
+### Requirement 16: Auto-Redirect on Active Session
+
+**User Story:** As a user, I want to see my previous results directly when opening `/canvas` if they are still valid, so that I don't have to fill the form again.
+
+#### Acceptance Criteria
+
+1. WHEN the Canvas_Form mounts and a valid Canvas_State exists in localStorage, THE Canvas_Form SHALL immediately redirect the browser to the Result_Page `/canvas/resultado`.
+2. THE redirect SHALL only happen if the URL does not contain explicit parameters indicating that the user wants to start a new form or reset.
+

@@ -1,31 +1,54 @@
-# Design Document: Streaming Result Page
+# Design Document: Streaming Result Page & client-side OCR
 
 ## Overview
 
-This feature transforms the Canvas resume optimization UX from a single-page loading pattern into a two-page flow with simulated streaming. Upon form submission, the user is immediately redirected to `/canvas/resultado`, where animated skeletons fill the screen and sections progressively reveal once the API responds. The backend `POST /resumes/public/generate` endpoint remains unchanged — all changes are frontend-only.
+This feature transforms the Canvas resume optimization UX from a single-page loading pattern into a two-page flow with simulated streaming and introduces a client-side OCR option for screenshots (prints) of job descriptions. 
+Upon form submission, the user is immediately redirected to `/canvas/resultado`, where skeletons matching the final results layout are displayed, and sections progressively reveal (Score, Improvements, Keywords, PDF Preview) using Framer Motion stagger animations once the API responds.
+Additionally, when a user accesses `/canvas` and already has a valid generated resume cached, they are automatically redirected to `/canvas/resultado` to review their results.
 
 ## Architecture
 
+### Overall Data & Routing Flow
+
 ```
-┌──────────────────┐         localStorage          ┌─────────────────────────┐
-│   /canvas        │  ──── Input_Payload ────────▶  │  /canvas/resultado      │
-│   (CanvasFlow)   │        + File (base64)         │  (ResultPage)           │
-│                  │                                │                         │
-│  1. Validate     │                                │  1. Read payload        │
-│  2. Persist      │                                │  2. POST /generate      │
-│  3. Redirect     │                                │  3. Show skeletons      │
-└──────────────────┘                                │  4. Reveal sections     │
-                                                    │  5. Show CTA            │
-                                                    └─────────────────────────┘
+┌────────────────────────────────────────────────────────┐
+│                        /canvas                         │
+│                    (CanvasFlow.tsx)                    │
+└────────────────────────────────────────────────────────┘
+       │                                           ▲
+       │ 1. Validate & Save Payload                │ 5. Redirect on Mount
+       │    (email, resume file base64,             │    if Canvas_State
+       │    job description text)                  │    exists (24h TTL)
+       ▼                                           │
+┌────────────────────────────────────────────────────────┐
+│                   /canvas/resultado                    │
+│            (page.tsx / ResultFlow.tsx)                 │
+└────────────────────────────────────────────────────────┘
+       │
+       │ 2. Dispatches POST /generate
+       │ 3. Displays Skeleton of final result layout
+       │ 4. Staggered reveal of cards (Framer Motion)
 ```
 
-### Data Flow
+### OCR Flow (Tesseract.js client-side)
 
-1. **Canvas_Form** validates inputs, serializes Input_Payload (including File as base64) to localStorage, and calls `router.push('/canvas/resultado')`.
-2. **Result_Page** mounts, reads Input_Payload from localStorage, reconstructs FormData, dispatches `POST /resumes/public/generate`.
-3. While the request is in-flight, skeletons + rotating progress messages keep the user engaged.
-4. On success, sections reveal sequentially with Framer Motion stagger. On error, skeleton is replaced with error UI.
-5. After successful generation, Input_Payload is cleaned from localStorage and Canvas_State is persisted.
+```
+┌────────────────────────────────────────────────────────┐
+│                   Job Description Input                │
+│                 (GuidedHeroForm.tsx)                   │
+└────────────────────────────────────────────────────────┘
+       │                                           ▲
+       │ A. Switch to "Print da vaga"              │ D. Text populated,
+       │    or Ctrl+V image paste                  │    auto-switches
+       ▼                                           │    back to "Texto"
+┌────────────────────────────────────────────────────────┐
+│                   OcrUploadArea.tsx                    │
+│            (Tesseract.js Client Processing)            │
+└────────────────────────────────────────────────────────┘
+       │
+       │ B. Run Tesseract.js worker in browser
+       │ C. Show progress: "Extraindo texto..."
+```
 
 ## Components and Interfaces
 
@@ -34,26 +57,18 @@ This feature transforms the Canvas resume optimization UX from a single-page loa
 | Component | Path | Responsibility |
 |-----------|------|----------------|
 | `ResultPage` | `apps/front/src/app/canvas/resultado/page.tsx` | Next.js App Router page — static metadata, wraps `ResultFlow` |
-| `ResultFlow` | `apps/front/src/components/canvas/ResultFlow.tsx` | Client component orchestrating API call, state machine, reveal |
-| `ResultSkeleton` | `apps/front/src/components/canvas/ResultSkeleton.tsx` | Skeleton layout mirroring all 4 final sections |
-| `SectionReveal` | `apps/front/src/components/canvas/SectionReveal.tsx` | Framer Motion wrapper for staggered reveal of a single section |
-| `ScoreSection` | `apps/front/src/components/canvas/sections/ScoreSection.tsx` | Renders alignment score with circular progress |
-| `ImprovementsSection` | `apps/front/src/components/canvas/sections/ImprovementsSection.tsx` | Renders improvement list |
-| `KeywordsSection` | `apps/front/src/components/canvas/sections/KeywordsSection.tsx` | Renders strengths / keywords |
-| `PreviewSection` | `apps/front/src/components/canvas/sections/PreviewSection.tsx` | Renders resume preview + checkout CTA |
+| `ResultFlow` | `apps/front/src/components/canvas/ResultFlow.tsx` | Client component orchestrating API call, loading skeletons, staggered reveal, and results layout |
+| `OcrUploadArea` | `apps/front/src/components/canvas/OcrUploadArea.tsx` | Drag-and-drop zone + file picker + paste container for OCR print files |
+
+*Scope Reduction Note:* To make the implementation as fast as possible and maintain maximum styling agility, all the final cards (Score, Improvements, Keywords, Preview) are rendered inside `ResultFlow.tsx` or using simple local helper components in the same folder, reusing the exact same HTML structure and Tailwind classes from the original `CanvasFlow.tsx`.
 
 ### Modified Components
 
 | Component | Change |
 |-----------|--------|
-| `CanvasFlow.tsx` | Remove `GeneratingSteps` import, remove `SkeletonPreview` during `isGenerating`. Add payload persistence + redirect logic. |
-| `canvasRecovery.ts` | Export new `INPUT_PAYLOAD_KEY` constant and helper functions for Input_Payload management. |
-
-### Reused Components
-
-- `GeneratingSteps` — reused inside `ResultFlow` for rotating progress messages during loading.
-- `ResumePreviewCanvas` — reused inside `PreviewSection` for PDF preview rendering.
-- Existing checkout CTA markup — extracted from `CanvasFlow` and reused in `PreviewSection`.
+| `CanvasFlow.tsx` | Remove the results visual presentation, keeping ONLY the input form. Add `useEffect` to auto-redirect to `/canvas/resultado` if a valid `applin_canvas_resume_state` exists in localStorage. |
+| `GuidedHeroForm.tsx` | Add mode selector ("Texto" vs "Print da vaga"). Integrate the `OcrUploadArea` component. Add a global/local listener for `paste` events to automatically capture images from the clipboard and trigger OCR. |
+| `canvasRecovery.ts` | Export `INPUT_PAYLOAD_KEY` constant and payload persistence helpers. |
 
 ### Interfaces
 
@@ -84,9 +99,9 @@ export interface InputPayload {
  * State machine for the Result_Page lifecycle.
  */
 export type ResultPageStatus =
-  | 'loading'       // API call in progress, showing skeletons
-  | 'revealing'     // Data received, sections animating in
-  | 'complete'      // All sections visible, CTA shown
+  | 'loading'       // API call in progress, showing skeletons in-place
+  | 'revealing'     // Data received, sections animating in sequentially
+  | 'complete'      // All sections visible, checkout CTA shown
   | 'error'         // API error occurred
   | 'recovering';   // Loading from recovery URL params
 

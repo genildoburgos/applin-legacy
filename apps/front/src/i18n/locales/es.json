@@ -307,8 +307,14 @@
     "exampleModalDescription": "Seleccione una de las vacantes a continuación de acuerdo con su área para probar la optimización de su currículum.",
     "exampleModalSearch": "Buscar vacantes...",
     "exampleModalUseJob": "Usar esta vacante",
-    "exampleModalBack": "Volver",
-    "exampleModalNoJobs": "No se encontraron vacantes para esta búsqueda."
+    "exampleModalBack": "Voltar",
+    "exampleModalNoJobs": "No se encontraron vacantes para esta búsqueda.",
+    "jobPrint": "Captura de vacante",
+    "ocrExtracting": "Extrayendo texto de la imagen...",
+    "ocrSuccess": "Texto identificado y rellenado automáticamente.",
+    "ocrTooShort": "Texto insuficiente identificado en la imagen. Intente con una imagen más clara o ingrese manualmente.",
+    "ocrConfirmOverwrite": "Ya ha modificado la descripción de la vacante. ¿Desea sobrescribir con la nueva extracción?",
+    "ocrInvalidFormat": "Formato no válido. Envíe una imagen PNG, JPG, JPEG o WEBP."
   },
   "order": {
     "paymentApproved": "¡Pago Aprobado!",

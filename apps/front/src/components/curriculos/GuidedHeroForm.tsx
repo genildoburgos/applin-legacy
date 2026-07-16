@@ -1,6 +1,6 @@
 'use client';
 
-import { ChangeEvent, DragEvent, useRef, useState } from 'react';
+import { ChangeEvent, DragEvent, useRef, useState, useEffect } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { FileUp, ChevronRight, FileText, Loader2, Layout, Globe, Settings, ChevronDown, ChevronUp, Maximize2, Minimize2 } from 'lucide-react';
@@ -14,6 +14,8 @@ import {
 import { demoPreviewData } from '@/components/landing/demoPreviewData';
 import { useTranslation } from 'react-i18next';
 import { ExampleJobsModal } from '@/components/canvas/ExampleJobsModal';
+import OcrUploadArea, { OcrUploadAreaRef } from '@/components/canvas/OcrUploadArea';
+import { toast } from '@/store/toastStore';
 
 interface GuidedHeroFormProps {
   jobDescription: string;
@@ -47,8 +49,76 @@ export default function GuidedHeroForm({
   const [isDragging, setIsDragging] = useState(false);
   const [isExampleJobsOpen, setIsExampleJobsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [jobMode, setJobMode] = useState<'text' | 'ocr'>('text');
+  const [isOcrLoading, setIsOcrLoading] = useState(false);
   const hasTrackedExceededLimitRef = useRef(false);
-  const { t } = useTranslation();
+  const ocrUploadAreaRef = useRef<OcrUploadAreaRef>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const { t, i18n } = useTranslation();
+
+  const handleOcrPreCheck = () => {
+    if (jobDescription.trim().length > 0) {
+      return window.confirm(t('form.ocrConfirmOverwrite'));
+    }
+    return true;
+  };
+
+  const handleTextExtracted = (text: string) => {
+    if (text.trim().length < 20) {
+      toast.error(t('form.ocrTooShort'));
+    } else {
+      toast.success(t('form.ocrSuccess'));
+    }
+
+    onJobDescriptionChange(text);
+    setJobMode('text');
+
+    setTimeout(() => {
+      if (textareaRef.current) {
+        textareaRef.current.focus();
+        textareaRef.current.setSelectionRange(0, 0);
+      }
+    }, 50);
+  };
+
+  useEffect(() => {
+    const handleGlobalPaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        if (item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) {
+            e.preventDefault();
+
+            if (isOcrLoading) return;
+
+            if (jobDescription.trim().length > 0) {
+              const proceed = window.confirm(t('form.ocrConfirmOverwrite'));
+              if (!proceed) return;
+            }
+
+            setJobMode('ocr');
+
+            // Wait a tick for OcrUploadArea to mount, then process
+            setTimeout(() => {
+              if (ocrUploadAreaRef.current) {
+                void ocrUploadAreaRef.current.processFile(file);
+              }
+            }, 50);
+          }
+          break;
+        }
+      }
+    };
+
+    window.addEventListener('paste', handleGlobalPaste);
+    return () => {
+      window.removeEventListener('paste', handleGlobalPaste);
+    };
+  }, [jobDescription, isOcrLoading, t]);
 
   const jobLength = jobDescription.trim().length;
   const isJobShort = jobLength > 0 && jobLength < MIN_JOB_DESCRIPTION_LENGTH;
@@ -205,7 +275,7 @@ export default function GuidedHeroForm({
                 >
                   {t('form.useExample')}
                 </button>
-                {jobLength > 0 && (
+                {jobLength > 0 && jobMode === 'text' && (
                   <button
                     type="button"
                     onClick={() => setIsExpanded(!isExpanded)}
@@ -227,29 +297,83 @@ export default function GuidedHeroForm({
                 )}
               </div>
             </div>
-            <span className="text-[11px] tabular-nums text-muted-foreground/60">
-              {jobLength}/{MAX_JOB_DESCRIPTION_LENGTH}
-            </span>
+
+            <div className="flex items-center gap-3">
+              {jobMode === 'text' && (
+                <span className="text-[11px] tabular-nums text-muted-foreground/60">
+                  {jobLength}/{MAX_JOB_DESCRIPTION_LENGTH}
+                </span>
+              )}
+              <div className="flex gap-1 rounded-md border border-border p-0.5">
+                {(['text', 'ocr'] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => {
+                      if (isOcrLoading) return;
+                      setJobMode(mode);
+                    }}
+                    className={cn(
+                      "rounded px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition-all",
+                      jobMode === mode
+                        ? "bg-brand/10 text-brand"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                    disabled={isOcrLoading}
+                  >
+                    {mode === 'text' ? t('form.text') : t('form.jobPrint')}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
-          <Textarea
-            id="formulario-geracao"
-            value={jobDescription}
-            maxLength={MAX_JOB_DESCRIPTION_LENGTH}
-            onPaste={(e) => handleJobDescriptionPaste(e.clipboardData.getData('text'))}
-            onChange={(e) => handleJobDescriptionChange(e.target.value)}
-            placeholder={t('form.jobPlaceholder')}
-            className={cn(
-              "w-full resize-none rounded-xl border border-border bg-background p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 focus:border-brand focus:ring-1 focus:ring-brand/30",
-              isExpanded ? "h-[320px] sm:h-[500px] min-h-[250px] sm:min-h-[400px] max-h-[800px]" : "h-36 min-h-[9rem] max-h-80",
-              isJobShort && "border-red-500/50"
+          <AnimatePresence mode="wait">
+            {jobMode === 'ocr' ? (
+              <motion.div
+                key="job-ocr"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+              >
+                <OcrUploadArea
+                  ref={ocrUploadAreaRef}
+                  onTextExtracted={handleTextExtracted}
+                  targetLanguage={(i18n.language as 'pt' | 'en' | 'es') || 'pt'}
+                  onLoadingChange={setIsOcrLoading}
+                  onFilePreCheck={handleOcrPreCheck}
+                />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="job-text"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="space-y-2"
+              >
+                <Textarea
+                  ref={textareaRef}
+                  id="formulario-geracao"
+                  value={jobDescription}
+                  maxLength={MAX_JOB_DESCRIPTION_LENGTH}
+                  onPaste={(e) => handleJobDescriptionPaste(e.clipboardData.getData('text'))}
+                  onChange={(e) => handleJobDescriptionChange(e.target.value)}
+                  placeholder={t('form.jobPlaceholder')}
+                  className={cn(
+                    "w-full resize-none rounded-xl border border-border bg-background p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 focus:border-brand focus:ring-1 focus:ring-brand/30",
+                    isExpanded ? "h-[320px] sm:h-[500px] min-h-[250px] sm:min-h-[400px] max-h-[800px]" : "h-36 min-h-[9rem] max-h-80",
+                    isJobShort && "border-red-500/50"
+                  )}
+                />
+                {isJobShort && (
+                  <p className="text-[11px] text-red-400">
+                    {t('form.minChars', { min: MIN_JOB_DESCRIPTION_LENGTH })}
+                  </p>
+                )}
+              </motion.div>
             )}
-          />
-          {isJobShort && (
-            <p className="text-[11px] text-red-400">
-              {t('form.minChars', { min: MIN_JOB_DESCRIPTION_LENGTH })}
-            </p>
-          )}
+          </AnimatePresence>
         </div>
 
         {emailNode && (
