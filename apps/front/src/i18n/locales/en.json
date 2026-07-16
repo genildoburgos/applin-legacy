@@ -134,7 +134,9 @@
     "variant": {
       "estagio": {
         "q0": "Does it work without professional experience?",
-        "a0": "Yes. Applin turns academic projects, volunteer work, courses, and extracurricular activities into professional bullet points that show your potential for the internship position."
+        "a0": "Yes. Applin turns academic projects, volunteer work, courses, and extracurricular activities into professional bullet points that show your potential for the internship position.",
+        "q1": "Can I use college projects?",
+        "a1": "Absolutely. Academic projects, theses, research, and even relevant course assignments can be formatted as relevant experience for internship roles."
       },
       "junior": {
         "q0": "Does it work for those who only have personal projects?",
@@ -142,11 +144,29 @@
       },
       "gupy": {
         "q0": "Does Applin work specifically for Gupy?",
-        "a0": "Yes. Applin's output format is optimized for ATS parsers like Gupy and Kenoby: clean text, no tables, no images, no CSS columns that break extraction. Additionally, the AI maps the exact keywords of the vacancy."
+        "a0": "Yes. Applin's output format is optimized for ATS formats like Gupy and Kenoby: clean text, no tables, no images, no CSS columns that break extraction. Additionally, the AI maps the exact keywords of the vacancy."
       },
       "tech": {
         "q0": "Which AI model is used?",
         "a0": "The engine uses Google Gemini for semantic keyword extraction, requirement classification, and contextual rewriting. The scoring is proprietary and combines keyword matching, section coverage, and semantic relevance."
+      },
+      "primeiro-emprego": {
+        "q0": "How does the AI help if I have never worked before?",
+        "a0": "Applin highlights your school projects, courses, volunteer work, and relevant soft and hard skills, organizing them into a professional format that highlights your potential for entry-level positions.",
+        "q1": "How does the AI find the job keywords?",
+        "a1": "It analyzes the provided job description in detail, extracting the most important technical terms and skills, and correlates them directly with the activities you completed in your studies."
+      },
+      "transicao": {
+        "q0": "How does the AI help if I don't have experience in the new field?",
+        "a0": "It analyzes your career path, highlights your transferable skills (such as leadership, organization, and projects), and rewrites your old job descriptions using terms that make sense for the new field.",
+        "q1": "Will the screening robot (ATS) discard me due to my old background?",
+        "a1": "No, because the AI translates old technical vocabulary into the updated terminology of your new profession, aligning your past achievements with the requirements of the new market."
+      },
+      "ingles": {
+        "q0": "Is the English resume just literally translated?",
+        "a0": "No. The AI performs a deep technical adaptation of job titles and achievements into native business terms (action verbs) common in the international market, adjusting the entire layout to global standards.",
+        "q1": "Does the resume follow hiring regulations in countries like the US and UK?",
+        "a1": "Yes. The generated format removes personal details that violate international compliance and discrimination regulations (such as photo, marital status, age, or gender), preventing automatic rejection by foreign companies."
       }
     }
   },
@@ -562,6 +582,93 @@
     "adapted": "Optimized resume",
     "ready": "Ready to beat the ATS"
   },
+  "mockResume_transicao": {
+    "name": "Marina Vieira",
+    "title": "Operations Analyst",
+    "contact": "Belo Horizonte, MG | marina@email.com",
+    "summaryTitle": "Professional Summary",
+    "summaryText": "Professional in career transition focusing on <0>process optimization</0> and customer support. Organized profile focused on <1>routine management</1> and <2>problem solving</2>.",
+    "experienceTitle": "Experience",
+    "jobTitle": "Customer Service Supervisor",
+    "jobPeriod": "2021 – 2024",
+    "jobCompany": "Example Retail Network · Belo Horizonte",
+    "bullet1": "Led an 8-person customer service team, reducing complaint resolution time by 20%.",
+    "bullet2": "Coordinated the weekly shift schedule, ensuring 100% coverage during peak hours.",
+    "bullet3": "Implemented a customer feedback tracking spreadsheet, improving internal satisfaction scores by 15%.",
+    "educationTitle": "Education",
+    "educationDegree": "Bachelor's Degree in Business Administration",
+    "educationPeriod": "2017 – 2021",
+    "educationInstitution": "Example College",
+    "skillsTitle": "Skills",
+    "skills": [
+      "Organization",
+      "Team Leadership",
+      "Process Management",
+      "Spreadsheets (Excel)",
+      "Problem Solving",
+      "Clear Communication"
+    ],
+    "adapted": "Adapted resume",
+    "ready": "Ready to review and submit"
+  },
+  "mockResume_primeiro_emprego": {
+    "name": "Mariana Souza",
+    "title": "Administrative Assistant",
+    "contact": "Rio de Janeiro, RJ | mariana@email.com",
+    "summaryTitle": "Professional Summary",
+    "summaryText": "Student seeking first job opportunity, focused on <0>office support</0> and customer service. Proactive profile with strong skills in <1>teamwork</1> and <2>quick learning</2>.",
+    "experienceTitle": "Projects & Volunteer Work",
+    "jobTitle": "School Project Organizer",
+    "jobPeriod": "2024 – Present",
+    "jobCompany": "Example High School · Rio de Janeiro",
+    "bullet1": "Coordinated the organization of 2 charity events, leading a team of 6 students and serving over 200 visitors.",
+    "bullet2": "Supported book inventory control in the school library, organizing over 1,500 volumes in the system.",
+    "bullet3": "Developed outstanding presentations and reports in business classes, obtaining maximum grades in 4 group projects.",
+    "educationTitle": "Education",
+    "educationDegree": "High School Student",
+    "educationPeriod": "2023 – 2025",
+    "educationInstitution": "Example High School",
+    "skillsTitle": "Skills",
+    "skills": [
+      "Office Suite",
+      "File Organization",
+      "Customer Service",
+      "Teamwork",
+      "Communication",
+      "Quick Learning"
+    ],
+    "adapted": "Adapted resume",
+    "ready": "Ready to review and submit"
+  },
+  "mockResume_ingles": {
+    "name": "Lucas Silva",
+    "title": "Junior Software Engineer",
+    "contact": "São Paulo, SP | lucas@email.com | github.com/lucassilva",
+    "summaryTitle": "Professional Summary",
+    "summaryText": "Junior Software Engineer focused on <0>responsive interfaces</0> and performance optimization. Hands-on experience with <1>JavaScript</1> and <2>Git</2> version control.",
+    "experienceTitle": "Experience",
+    "jobTitle": "Junior Frontend Developer",
+    "jobPeriod": "2023 – Present",
+    "jobCompany": "Tech Solutions Corp · São Paulo",
+    "bullet1": "Developed 5 responsive web interfaces using React.js and Tailwind CSS, improving load speeds by 25%.",
+    "bullet2": "Integrated RESTful APIs into 3 web applications, improving user data processing speeds by 15%.",
+    "bullet3": "Collaborated on code quality and version control using Git in project teams of up to 4 developers.",
+    "educationTitle": "Education",
+    "educationDegree": "A.S. in Systems Analysis and Development",
+    "educationPeriod": "2022 – 2025",
+    "educationInstitution": "Example Tech College",
+    "skillsTitle": "Skills",
+    "skills": [
+      "JavaScript",
+      "HTML5 & CSS3",
+      "Git & GitHub",
+      "React.js",
+      "Tailwind CSS",
+      "Problem Solving"
+    ],
+    "adapted": "Adapted resume",
+    "ready": "Ready to review and submit"
+  },
   "termos": {
     "pageTitle": "Terms of Use | Applin",
     "pageDescription": "Terms and conditions for using the Applin platform.",
@@ -850,6 +957,86 @@
           "description": "Other candidates are adapting their CVs for each vacancy. If you send the same to all, you lose in the screening."
         }
       ]
+    },
+    "estagio": {
+      "headlinePrefix": "The first step ",
+      "headlineHighlight": "is the hardest.",
+      "description": "Without prior professional experience, your resume competes with dozens of generic profiles. AI helps change the game.",
+      "closingPhrase": "Highlight your potential and pass the HR robot.",
+      "pains": [
+        {
+          "title": "No formal experience",
+          "description": "It seems impossible to compete without prior experience, but recruiters heavily evaluate your technical and academic potential."
+        },
+        {
+          "title": "Invisible academic projects",
+          "description": "College work, courses, and volunteer work have great value, but if they are not described as achievements, the ATS ignores them."
+        },
+        {
+          "title": "The generic trap",
+          "description": "Trying to shoot in all directions with a generic resume gets you discarded in the first screening."
+        }
+      ]
+    },
+    "primeiro-emprego": {
+      "headlinePrefix": "The first step ",
+      "headlineHighlight": "is the hardest.",
+      "description": "Without prior professional experience, your resume competes with dozens of generic profiles. AI helps change the game.",
+      "closingPhrase": "Highlight your potential and pass the HR robot.",
+      "pains": [
+        {
+          "title": "No formal experience",
+          "description": "It seems impossible to compete without prior experience, but recruiters heavily evaluate your technical and academic potential."
+        },
+        {
+          "title": "Invisible projects",
+          "description": "School work, courses, and volunteer work have great value, but if they are not described as achievements, the ATS ignores them."
+        },
+        {
+          "title": "The generic trap",
+          "description": "Trying to shoot in all directions with a generic resume gets you discarded in the first screening."
+        }
+      ]
+    },
+    "transicao": {
+      "headlinePrefix": "Changing fields ",
+      "headlineHighlight": "requires strategy.",
+      "description": "The screening robot doesn't read intentions, only keywords. If your resume only talks about your old field, you are discarded.",
+      "closingPhrase": "Translate your background and get noticed in the new field.",
+      "pains": [
+        {
+          "title": "Disconnected background",
+          "description": "Your past achievements use terminology from your previous profession, resulting in a low ATS score for the new target job."
+        },
+        {
+          "title": "Hidden skills",
+          "description": "You possess skills that fit perfectly in the new field, but they remain hidden under old industry technical terms."
+        },
+        {
+          "title": "The screening barrier",
+          "description": "Without adapting the vocabulary of your previous experiences, the recruiter assumes you don't have the ideal profile."
+        }
+      ]
+    },
+    "ingles": {
+      "headlinePrefix": "The global market ",
+      "headlineHighlight": "is highly competitive.",
+      "description": "Applying for international or multinational roles using literal translation or local formats causes automatic rejection.",
+      "closingPhrase": "Adapt your resume to the international standard and earn in USD/EUR.",
+      "pains": [
+        {
+          "title": "Literal job title translation",
+          "description": "Word-for-word translations do not match what foreign search engines (ATS) are looking for."
+        },
+        {
+          "title": "Compliance errors",
+          "description": "Including personal details like photo, age, marital status, or gender violates US/UK labor laws, leading to immediate rejection."
+        },
+        {
+          "title": "Lack of business terms",
+          "description": "International resumes require native corporate terminology (action verbs) to demonstrate fluency and real impact."
+        }
+      ]
     }
   },
   "landingPages": {
@@ -1018,6 +1205,48 @@
           "Analysis of Job Description vs Your CV",
           "Smart injection of keywords",
           "Instant preview without registration"
+        ]
+      }
+    },
+    "transicao": {
+      "hero": {
+        "badge": "🔄 Career Pivot",
+        "headline": "Change careers <br/>without starting from scratch.",
+        "subheadline": "Our AI identifies your transferable skills and adapts your background into the language of the new desired role. Show your potential to the ATS and secure interviews in the new field.",
+        "ctaLabel": "Adapt my resume for new field",
+        "trustLine": "See your Match score for free. Pay only __PRICE_BRL_COMMA__ to download.",
+        "bullets": [
+          "Highlight transferable soft and hard skills",
+          "Rewrite focused on target role language",
+          "Free ATS Score for the new vacancy"
+        ]
+      }
+    },
+    "ingles": {
+      "hero": {
+        "badge": "🌎 Global Jobs",
+        "headline": "Adapt your resume <br/>for the international standard.",
+        "subheadline": "The AI translates your experience into professional business English, adjusts the layout to international compliance standards (US/UK), and injects job keywords for dollar or euro roles.",
+        "ctaLabel": "Create my English resume",
+        "trustLine": "Free translation and preview. Pay only __PRICE_BRL_COMMA__ to download.",
+        "bullets": [
+          "Professional translation to business English",
+          "Layout free from fields prohibited internationally",
+          "ATS Score aligned with foreign systems"
+        ]
+      }
+    },
+    "primeiro-emprego": {
+      "hero": {
+        "badge": "🎓 Start Your Career",
+        "headline": "No experience? <br/>Turn your potential into a resume.",
+        "subheadline": "Applin's AI translates college projects, courses, volunteer work, and your academic background into the professional language that recruiters and the ATS demand for entry-level roles.",
+        "ctaLabel": "Create my first professional resume",
+        "trustLine": "Create for free. Pay only __PRICE_BRL_COMMA__ if you like the result.",
+        "bullets": [
+          "Focus on practical skills and projects",
+          "Substitute lack of experience with potential and courses",
+          "ATS-safe model approved by recruiters"
         ]
       }
     }

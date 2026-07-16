@@ -66,6 +66,12 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
     mockPrefix = 'mockResume_estagio';
   } else if (variant === 'gupy') {
     mockPrefix = 'mockResume_gupy';
+  } else if (variant === 'transicao') {
+    mockPrefix = 'mockResume_transicao';
+  } else if (variant === 'ingles') {
+    mockPrefix = 'mockResume_ingles';
+  } else if (variant === 'primeiro-emprego') {
+    mockPrefix = 'mockResume_primeiro_emprego';
   }
 
   const badge = t(`landingPages.${variant}.hero.badge`, { defaultValue: content.badge });

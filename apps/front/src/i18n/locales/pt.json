@@ -134,7 +134,9 @@
     "variant": {
       "estagio": {
         "q0": "Funciona sem experiência profissional?",
-        "a0": "Sim. A Applin transforma projetos acadêmicos, trabalhos voluntários, cursos e atividades extracurriculares em bullet points profissionais que mostram seu potencial para a vaga de estágio."
+        "a0": "Sim. A Applin transforma projetos acadêmicos, trabalhos voluntários, cursos e atividades extracurriculares em bullet points profissionais que mostram seu potencial para a vaga de estágio.",
+        "q1": "Posso usar projetos da faculdade?",
+        "a1": "Com certeza. Projetos acadêmicos, TCCs, iniciação científica e até trabalhos relevantes de disciplinas podem ser formatados como experiência relevante para vagas de estágio."
       },
       "junior": {
         "q0": "Funciona para quem só tem projetos pessoais?",
@@ -147,6 +149,24 @@
       "tech": {
         "q0": "Qual modelo de IA é usado?",
         "a0": "A engine usa Google Gemini para extração semântica de keywords, classificação de requisitos e reescrita contextual. O scoring é proprietário e combina keyword match, cobertura de seções e relevância semântica."
+      },
+      "primeiro-emprego": {
+        "q0": "Como a IA ajuda se eu nunca trabalhei antes?",
+        "a0": "A Applin destaca seus projetos escolares, cursos, voluntariados e competências técnicas e comportamentais relevantes, organizando-os em um formato profissional que valoriza seu potencial para vagas de entrada.",
+        "q1": "Como a IA descobre as palavras-chave da vaga?",
+        "a1": "Ela analisa detalhadamente a descrição da vaga fornecida e extrai os termos técnicos e competências mais importantes, correlacionando-os diretamente com as atividades que você já realizou nos seus estudos."
+      },
+      "transicao": {
+        "q0": "Como a IA ajuda se eu não tenho experiência na nova área?",
+        "a0": "Ela analisa sua trajetória e destaca suas competências transferíveis (como liderança, organização e projetos) e reformula as descrições dos seus cargos antigos usando termos que façam sentido para o novo setor.",
+        "q1": "O robô de triagem (ATS) vai me descartar pelo meu histórico antigo?",
+        "a1": "Não, pois a IA traduz o vocabulário técnico antigo para a terminologia atualizada da sua nova profissão, alinhando suas conquistas anteriores aos requisitos exigidos no novo mercado."
+      },
+      "ingles": {
+        "q0": "O currículo em inglês é apenas traduzido literalmente?",
+        "a0": "Não. A IA faz uma adaptação técnica profunda de cargos e realizações para termos corporativos nativos (action verbs) comuns no mercado internacional, além de ajustar todo o formato ao padrão exigido fora do Brasil.",
+        "q1": "O currículo segue as normas de contratação de países como EUA e UK?",
+        "a1": "Sim. O formato gerado remove campos pessoais que violam as regras de compliance e discriminação internacionais (como foto, estado civil, idade ou gênero), evitando descarte automático pelas empresas estrangeiras."
       }
     }
   },
@@ -562,6 +582,93 @@
     "adapted": "Currículo otimizado",
     "ready": "Pronto para vencer o ATS"
   },
+  "mockResume_transicao": {
+    "name": "Marina Vieira",
+    "title": "Analista de Operações",
+    "contact": "Belo Horizonte, MG | marina@email.com",
+    "summaryTitle": "Resumo Profissional",
+    "summaryText": "Profissional em transição de carreira com foco em <0>otimização de processos</0> e atendimento. Perfil organizado, focado em <1>gestão de rotinas</1> e <2>resolução de problemas</2>.",
+    "experienceTitle": "Experiência",
+    "jobTitle": "Supervisora de Atendimento",
+    "jobPeriod": "2021 – 2024",
+    "jobCompany": "Rede Varejista Exemplo · Belo Horizonte",
+    "bullet1": "Liderou equipe de 8 pessoas no setor de atendimento, reduzindo o tempo de resolução de reclamações em 20%.",
+    "bullet2": "Coordenou o cronograma e a rotina semanal de escalas, garantindo 100% de cobertura nos horários de maior fluxo.",
+    "bullet3": "Implementou planilha de controle de feedback de clientes, melhorando o índice de satisfação interna em 15%.",
+    "educationTitle": "Formação",
+    "educationDegree": "Graduação em Administração de Empresas",
+    "educationPeriod": "2017 – 2021",
+    "educationInstitution": "Faculdade Exemplo",
+    "skillsTitle": "Competências",
+    "skills": [
+      "Organização",
+      "Liderança de equipes",
+      "Gestão de processos",
+      "Planilhas (Excel)",
+      "Resolução de problemas",
+      "Comunicação clara"
+    ],
+    "adapted": "Currículo adaptado",
+    "ready": "Pronto para revisar e enviar"
+  },
+  "mockResume_primeiro_emprego": {
+    "name": "Mariana Souza",
+    "title": "Auxiliar Administrativo",
+    "contact": "Rio de Janeiro, RJ | mariana@email.com",
+    "summaryTitle": "Resumo Profissional",
+    "summaryText": "Estudante em busca do primeiro emprego, focada em <0>suporte de escritório</0> e atendimento. Perfil proativo com facilidade em <1>trabalho em equipe</1> e <2>aprendizado rápido</2>.",
+    "experienceTitle": "Projetos e Voluntariado",
+    "jobTitle": "Organização de Projetos Escolares",
+    "jobPeriod": "2024 – Atual",
+    "jobCompany": "Colégio Exemplo · Rio de Janeiro",
+    "bullet1": "Coordenou a organização de 2 eventos beneficentes, liderando uma equipe de 6 alunos e atendendo mais de 200 visitantes.",
+    "bullet2": "Apoiou o controle de inventário de livros da biblioteca acadêmica, organizando mais de 1.500 volumes no sistema.",
+    "bullet3": "Desenvolveu apresentações e relatórios de destaque em disciplinas de gestão, obtendo nota máxima em 4 projetos em grupo.",
+    "educationTitle": "Formação",
+    "educationDegree": "Ensino Médio Cursando",
+    "educationPeriod": "2023 – 2025",
+    "educationInstitution": "Colégio Exemplo",
+    "skillsTitle": "Habilidades",
+    "skills": [
+      "Pacote Office",
+      "Organização de arquivos",
+      "Atendimento",
+      "Trabalho em grupo",
+      "Comunicação",
+      "Aprendizado rápido"
+    ],
+    "adapted": "Currículo adaptado",
+    "ready": "Pronto para revisar e enviar"
+  },
+  "mockResume_ingles": {
+    "name": "Lucas Silva",
+    "title": "Junior Software Engineer",
+    "contact": "São Paulo, SP | lucas@email.com | github.com/lucassilva",
+    "summaryTitle": "Professional Summary",
+    "summaryText": "Junior Software Engineer focused on <0>responsive interfaces</0> and performance optimization. Hands-on experience with <1>JavaScript</1> and <2>Git</2> version control.",
+    "experienceTitle": "Experience",
+    "jobTitle": "Junior Frontend Developer",
+    "jobPeriod": "2023 – Present",
+    "jobCompany": "Tech Solutions Corp · São Paulo",
+    "bullet1": "Developed 5 responsive web interfaces using React.js and Tailwind CSS, improving load speeds by 25%.",
+    "bullet2": "Integrated RESTful APIs into 3 web applications, improving user data processing speeds by 15%.",
+    "bullet3": "Collaborated on code quality and version control using Git in project teams of up to 4 developers.",
+    "educationTitle": "Education",
+    "educationDegree": "A.S. in Systems Analysis and Development",
+    "educationPeriod": "2022 – 2025",
+    "educationInstitution": "Example Tech College",
+    "skillsTitle": "Skills",
+    "skills": [
+      "JavaScript",
+      "HTML5 & CSS3",
+      "Git & GitHub",
+      "React.js",
+      "Tailwind CSS",
+      "Problem Solving"
+    ],
+    "adapted": "Adapted resume",
+    "ready": "Ready to review and submit"
+  },
   "termos": {
     "pageTitle": "Termos de Uso | Applin",
     "pageDescription": "Termos e condições para uso da plataforma Applin.",
@@ -850,6 +957,86 @@
           "description": "Outros candidatos estão adaptando o CV para cada vaga. Se você envia o mesmo para todas, perde na triagem."
         }
       ]
+    },
+    "estagio": {
+      "headlinePrefix": "O primeiro passo ",
+      "headlineHighlight": "é o mais difícil.",
+      "description": "Sem experiência profissional prévia, seu currículo concorre com dezenas de perfis genéricos. A IA ajuda a mudar o jogo.",
+      "closingPhrase": "Destaque seu potencial e passe no robô do RH.",
+      "pains": [
+        {
+          "title": "Sem carteira assinada",
+          "description": "Parece impossível competir sem ter experiência anterior, mas recrutadores avaliam muito o seu potencial técnico e acadêmico."
+        },
+        {
+          "title": "Projetos acadêmicos invisíveis",
+          "description": "Trabalhos da faculdade, cursos e voluntariados têm grande valor, mas se não forem descritos como realizações, o ATS os ignora."
+        },
+        {
+          "title": "A armadilha do genérico",
+          "description": "Tentar atirar para todos os lados com um currículo geral faz você ser descartado na primeira triagem."
+        }
+      ]
+    },
+    "primeiro-emprego": {
+      "headlinePrefix": "O primeiro passo ",
+      "headlineHighlight": "é o mais difícil.",
+      "description": "Sem experiência profissional prévia, seu currículo concorre com dezenas de perfis genéricos. A IA ajuda a mudar o jogo.",
+      "closingPhrase": "Destaque seu potencial e passe no robô do RH.",
+      "pains": [
+        {
+          "title": "Sem carteira assinada",
+          "description": "Parece impossível competir sem ter experiência anterior, mas recrutadores avaliam muito o seu potencial técnico e acadêmico."
+        },
+        {
+          "title": "Projetos invisíveis",
+          "description": "Trabalhos escolares, cursos e voluntariados têm grande valor, mas se não forem descritos como realizações, o ATS os ignora."
+        },
+        {
+          "title": "A armadilha do genérico",
+          "description": "Tentar atirar para todos os lados com um currículo geral faz você ser descartado na primeira triagem."
+        }
+      ]
+    },
+    "transicao": {
+      "headlinePrefix": "Mudar de área ",
+      "headlineHighlight": "exige estratégia.",
+      "description": "O robô de triagem não lê intenções, apenas palavras-chave. Se seu currículo só fala da área antiga, você é descartado.",
+      "closingPhrase": "Traduza seu histórico e seja notado na nova área.",
+      "pains": [
+        {
+          "title": "Histórico desconectado",
+          "description": "Suas realizações antigas usam termos da outra profissão, fazendo o ATS dar um score baixo para a nova vaga desejada."
+        },
+        {
+          "title": "Habilidades ocultas",
+          "description": "Você possui competências que servem perfeitamente na nova área, mas elas ficam escondidas sob termos técnicos do setor antigo."
+        },
+        {
+          "title": "A barreira da triagem",
+          "description": "Sem adaptar o vocabulário das experiências anteriores, o recrutador assume que você não tem o perfil ideal."
+        }
+      ]
+    },
+    "ingles": {
+      "headlinePrefix": "O mercado global ",
+      "headlineHighlight": "é altamente competitivo.",
+      "description": "Candidatar-se para vagas internacionais ou multinacionais usando tradução literal ou formatos locais causa descarte automático.",
+      "closingPhrase": "Adapte seu currículo ao padrão internacional e ganhe em dólar.",
+      "pains": [
+        {
+          "title": "Tradução literal de cargos",
+          "description": "Termos traduzidos ao pé da letra não batem com o que as ferramentas de busca (ATS) estrangeiras procuram."
+        },
+        {
+          "title": "Erros de compliance",
+          "description": "Incluir dados pessoais como foto, idade, estado civil ou gênero viola leis trabalhistas nos EUA/Reino Unido, gerando descarte imediato."
+        },
+        {
+          "title": "Falta de termos de negócios",
+          "description": "O currículo internacional exige terminologia corporativa nativa (action verbs) para demonstrar fluência e impacto real."
+        }
+      ]
     }
   },
   "landingPages": {
@@ -1018,6 +1205,48 @@
           "Análise da Job Description vs Seu CV",
           "Injeção inteligente de palavras-chave",
           "Preview instantâneo sem cadastro"
+        ]
+      }
+    },
+    "transicao": {
+      "hero": {
+        "badge": "🔄 Mudança de Rumo",
+        "headline": "Mude de carreira <br/>sem começar do zero.",
+        "subheadline": "Nossa IA identifica suas habilidades transferíveis e adapta seu histórico para a linguagem do novo cargo desejado. Mostre seu potencial para o ATS e garanta entrevistas na nova área.",
+        "ctaLabel": "Adaptar meu currículo para nova área",
+        "trustLine": "Veja seu Match de graça. Pague apenas __PRICE_BRL_COMMA__ para baixar.",
+        "bullets": [
+          "Destaque de soft e hard skills transferíveis",
+          "Reescrita focada na linguagem do cargo-alvo",
+          "Score ATS grátis para a nova vaga"
+        ]
+      }
+    },
+    "ingles": {
+      "hero": {
+        "badge": "🌎 Vagas Globais",
+        "headline": "Adapte seu currículo <br/>para o padrão internacional.",
+        "subheadline": "A IA traduz suas experiências para o inglês técnico de negócios, ajusta o formato para os padrões internacionais de compliance (US/UK) e injeta as palavras-chave da vaga em dólar ou euro.",
+        "ctaLabel": "Criar meu currículo em Inglês",
+        "trustLine": "Tradução e preview gratuitos. Pague apenas __PRICE_BRL_COMMA__ para baixar.",
+        "bullets": [
+          "Tradução profissional para Inglês de negócios",
+          "Layout livre de campos proibidos internacionalmente",
+          "Score ATS alinhado a sistemas estrangeiros"
+        ]
+      }
+    },
+    "primeiro-emprego": {
+      "hero": {
+        "badge": "🎓 Início de Carreira",
+        "headline": "Sem experiência? <br/>Transforme seu potencial em currículo.",
+        "subheadline": "A IA do Applin traduz projetos de faculdade, cursos, voluntariados e sua formação acadêmica na linguagem profissional que os recrutadores e o ATS exigem para vagas de entrada.",
+        "ctaLabel": "Criar meu primeiro currículo profissional",
+        "trustLine": "Crie de graça. Pague apenas __PRICE_BRL_COMMA__ se gostar do resultado.",
+        "bullets": [
+          "Foco em habilidades e projetos práticos",
+          "Substituição de falta de XP por potencial e cursos",
+          "Modelo ATS-safe aprovado por recrutadores"
         ]
       }
     }

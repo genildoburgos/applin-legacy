@@ -9,6 +9,8 @@ import LpHeroSection from '@/components/landing/LpHeroSection';
 import SocialProofBar from '@/components/landing/SocialProofBar';
 import DorSection from '@/components/landing/DorSection';
 import ComoFuncionaSection from '@/components/landing/ComoFuncionaSection';
+import ImprovementsSection from '@/components/landing/ImprovementsSection';
+import BeforeAfterComparison from '@/components/landing/BeforeAfterComparison';
 import AnalysisPreviewSection from '@/components/landing/AnalysisPreviewSection';
 import MicroSaasValueSection from '@/components/landing/MicroSaasValueSection';
 import { landingPagesRegistry } from '@/config/landingPages';
@@ -81,6 +83,8 @@ function LpPageClientInner({ variant }: LpPageClientProps) {
             { number: '04', title: t('comoFunciona.step4Title'), description: t('comoFunciona.step4Desc') },
           ]} />
         )}
+        {sections.includes('improvements') && <ImprovementsSection />}
+        {sections.includes('beforeAfter') && <BeforeAfterComparison />}
         {/* {sections.includes('analysisPreview') && <AnalysisPreviewSection />} */}
         {/* {sections.includes('value') && <MicroSaasValueSection />} */}
         {sections.includes('testimonials') && <TestimonialsSection variant={variant} />}

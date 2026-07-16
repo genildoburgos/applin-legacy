@@ -208,23 +208,23 @@ export default function TestimonialsSection({ variant }: TestimonialsSectionProp
   const { t } = useTranslation();
 
   const orderedTestimonials = useMemo(() => {
-    if (variant === 'junior' || variant === 'tech') {
-      // Priorizar perfis tech
+    if (variant === 'junior' || variant === 'tech' || variant === 'ingles') {
+      // Priorizar perfis tech / vagas globais
       const techIds = ['dimas-casemiro', 'gabriel-silva', 'vitor-silvestre'];
       const tech = testimonials.filter(t => techIds.includes(t.id));
       const rest = testimonials.filter(t => !techIds.includes(t.id));
       return [...tech, ...rest];
     }
     
-    if (variant === 'estagio') {
-      // Priorizar perfis de estágio/estudantes
+    if (variant === 'estagio' || variant === 'primeiro-emprego') {
+      // Priorizar perfis de estágio/estudantes / primeiro emprego
       const studentIds = ['gabriel-silva', 'vitor-silvestre', 'paula-andreza'];
       const students = testimonials.filter(t => studentIds.includes(t.id));
       const rest = testimonials.filter(t => !studentIds.includes(t.id));
       return [...students, ...rest];
     }
     
-    if (variant === 'gupy') {
+    if (variant === 'gupy' || variant === 'transicao') {
       // Priorizar Gupy (Camila) e transição/administrativo (Marina, Paula)
       const gupyIds = ['camila-rocha', 'marina-v', 'paula-andreza'];
       const gupy = testimonials.filter(t => gupyIds.includes(t.id));

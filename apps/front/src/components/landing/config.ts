@@ -362,7 +362,7 @@ export const faqVariantExtras: Record<string, FAQItem[]> = {
     },
     {
       question: "Meu match na Gupy vai subir?",
-      answer: "O match da Gupy é calculado pela aderência entre seu currículo e a descrição da vaga. Ao alinhar keywords e reformular experiências para a linguagem da vaga, a tendência é de aumento significativo no score.",
+      answer: "O match da Gupy é calculated pela aderência entre seu currículo e a descrição da vaga. Ao alinhar keywords e reformular experiências para a linguagem da vaga, a tendência é de aumento significativo no score.",
     },
   ],
   tech: [
@@ -377,6 +377,36 @@ export const faqVariantExtras: Record<string, FAQItem[]> = {
     {
       question: "Posso integrar via API?",
       answer: "No momento a Applin opera como produto end-user. Uma API pública para integração com ATS ou plataformas de recrutamento está no roadmap, mas sem data definida.",
+    },
+  ],
+  transicao: [
+    {
+      question: "Como a IA ajuda se eu não tenho experiência na nova área?",
+      answer: "Ela analisa sua trajetória e destaca suas competências transferíveis (como liderança, organização e projetos) e reformula as descrições dos seus cargos antigos usando termos que façam sentido para o novo setor.",
+    },
+    {
+      question: "O robô de triagem (ATS) vai me descartar pelo meu histórico antigo?",
+      answer: "Não, pois a IA traduz o vocabulário técnico antigo para a terminologia atualizada da sua nova profissão, alinhando suas conquistas anteriores aos requisitos exigidos no novo mercado.",
+    },
+  ],
+  ingles: [
+    {
+      question: "O currículo em inglês é apenas traduzido literalmente?",
+      answer: "Não. A IA faz uma adaptação técnica profunda de cargos e realizações para termos corporativos nativos (action verbs) comuns no mercado internacional, além de ajustar todo o formato ao padrão exigido fora do Brasil.",
+    },
+    {
+      question: "O currículo segue as normas de contratação de países como EUA e UK?",
+      answer: "Sim. O formato gerado remove campos pessoais que violam as regras de compliance e discriminação internacionais (como foto, estado civil, idade ou gênero), evitando descarte automático pelas empresas estrangeiras.",
+    },
+  ],
+  'primeiro-emprego': [
+    {
+      question: "Como a IA ajuda se eu nunca trabalhei antes?",
+      answer: "A Applin destaca seus projetos escolares, cursos, voluntariados e competências técnicas e comportamentais relevantes, organizando-os em um formato profissional que valoriza seu potencial para vagas de entrada.",
+    },
+    {
+      question: "Como a IA descobre as palavras-chave da vaga?",
+      answer: "Ela analisa detalhadamente a descrição da vaga fornecida e extrai os termos técnicos e competências mais importantes, correlacionando-os diretamente com as atividades que você já realizou nos seus estudos.",
     },
   ],
 };
