@@ -872,14 +872,6 @@ export default function CanvasFlow() {
               fileName={fileName}
               onJobDescriptionChange={setJobDescription}
               onRawTextChange={setRawText}
-              onTargetLanguageChange={(lang) => {
-                setTargetLanguage(lang);
-                trackEvent('language_changed', { language: lang });
-              }}
-              onTemplateChange={(template) => {
-                setSelectedTemplate(template);
-                trackEvent('template_changed', { template });
-              }}
               onSourceModeChange={(mode) => {
                 setSourceMode(mode);
                 trackEvent('cv_source_selected', { mode });
