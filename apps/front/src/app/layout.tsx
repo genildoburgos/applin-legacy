@@ -8,6 +8,8 @@ import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import { I18nProvider } from "@/components/providers/I18nProvider";
 import { FloatingCanvasButton } from "@/components/shared/FloatingCanvasButton";
+import { FloatingFeedbackButton } from "@/components/shared/FloatingFeedbackButton";
+import { GoogleAnalyticsTracker } from "@/components/providers/GoogleAnalyticsTracker";
 import { DEFAULT_THEME, THEME_EXPLICIT_STORAGE_KEY, THEME_PRESET, THEME_STORAGE_KEY } from "@/lib/theme";
 import "./globals.css";
 
@@ -86,7 +88,7 @@ export default function RootLayout({
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
-                gtag('config', '${gaId}');
+                gtag('config', '${gaId}', { send_page_view: false });
               `}
             </Script>
           </>
@@ -95,10 +97,12 @@ export default function RootLayout({
           <I18nProvider>
             <PostHogProvider>
               <TooltipProvider>
+                <GoogleAnalyticsTracker />
                 {children}
                 <Suspense fallback={null}>
                   <FloatingCanvasButton />
                 </Suspense>
+                <FloatingFeedbackButton />
                 <ToastContainer />
               </TooltipProvider>
             </PostHogProvider>

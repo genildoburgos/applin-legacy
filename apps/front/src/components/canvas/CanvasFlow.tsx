@@ -18,6 +18,7 @@ import { TemplatePickerModal } from '@/components/curriculos/TemplatePickerModal
 import { LanguagePickerModal, getLanguageLabel } from '@/components/curriculos/LanguagePickerModal';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Settings, Layout, Globe, ChevronDown, ChevronUp, ChevronRight } from 'lucide-react';
+import { trackEvent } from '@/lib/analytics';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
 import { formatCurrency, MICRO_SAAS_PRICE, MICRO_SAAS_PRICE_LABEL } from '@/lib/billing';
 import type { ResumeAnalysis } from '@/types';
@@ -118,6 +119,8 @@ export default function CanvasFlow() {
   // Tempo investido (em minutos) desde que o currículo foi gerado/restaurado
   const [minutesInvested, setMinutesInvested] = useState(0);
   const generatedAtRef = useRef<number | null>(null);
+  const lastTrackedPreviewResumeIdRef = useRef<string | null>(null);
+  const hasTrackedCanvasViewRef = useRef(false);
 
   // Controle de UX do CTA de Desbloqueio
   const [isUnlocking, setIsUnlocking] = useState(false);
@@ -203,6 +206,28 @@ export default function CanvasFlow() {
       localStorage.removeItem(CANVAS_STATE_KEY);
     }
   }, []);
+
+  // Track canvas viewed on mount
+  useEffect(() => {
+    if (!hasTrackedCanvasViewRef.current) {
+      trackEvent('canvas_viewed', {
+        hasResumeInUrl: typeof window !== 'undefined' ? Boolean(new URLSearchParams(window.location.search).get('resumeId')) : false,
+        restoredFromCache: typeof window !== 'undefined' ? Boolean(localStorage.getItem(CANVAS_STATE_KEY)) : false,
+      });
+      hasTrackedCanvasViewRef.current = true;
+    }
+  }, []);
+
+  // Track paywall and preview view when previewData is loaded
+  useEffect(() => {
+    if (previewData && resumeId && lastTrackedPreviewResumeIdRef.current !== resumeId) {
+      trackEvent('paywall_viewed', {
+        resumeId,
+        atsScore: analysisData?.alignmentScore ?? null,
+      });
+      lastTrackedPreviewResumeIdRef.current = resumeId;
+    }
+  }, [previewData, resumeId, analysisData]);
 
   // Restaura sessão através do link de e-mail de recuperação (query params)
   useEffect(() => {
@@ -423,6 +448,14 @@ export default function CanvasFlow() {
       setError('A geração demorou muito para responder. Você pode tentar novamente ou pedir ajuda pelo WhatsApp.');
     }, 120000);
 
+    trackEvent('cv_optimization_started', {
+      sourceMode,
+      language: targetLanguage,
+      template: selectedTemplate,
+      jobDescriptionLength: jobDescription.length,
+      rawTextLength: rawText.length,
+    });
+
     try {
       const formData = new FormData();
       if (file) formData.append('file', file);
@@ -442,6 +475,11 @@ export default function CanvasFlow() {
       setPreviewData(data.previewData);
       setAnalysisData(data.analysis ?? null);
       setPublicEditToken(data.publicEditToken ?? null);
+
+      trackEvent('cv_optimization_success', {
+        resumeId: data.resumeId,
+        atsScore: data.analysis?.alignmentScore ?? null,
+      });
 
       setTimeout(() => {
         resultsTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -488,6 +526,11 @@ export default function CanvasFlow() {
         friendlyMessage = originalMessage;
       }
       setError(friendlyMessage);
+
+      trackEvent('cv_optimization_failed', {
+        errorMessage: friendlyMessage,
+        statusCode: apiError.response?.status ?? null,
+      });
     } finally {
       clearTimeout(timeoutId);
       setIsGenerating(false);
@@ -517,7 +560,14 @@ export default function CanvasFlow() {
     }
     setFile(newFile);
     setFileName(newFile?.name || null);
-    if (newFile) setSourceMode('file');
+    if (newFile) {
+      setSourceMode('file');
+      const ext = newFile.name.split('.').pop() || 'unknown';
+      trackEvent('cv_file_uploaded', {
+        fileExtension: ext.toLowerCase(),
+        fileSize: newFile.size,
+      });
+    }
   };
 
   const handleStartCheckout = async () => {
@@ -530,6 +580,13 @@ export default function CanvasFlow() {
     const utmCampaign = (typeof window !== 'undefined' ? sessionStorage.getItem('utm_campaign') : null) || undefined;
 
     const activeCoupon = couponCode.trim() || undefined;
+
+    if (activeCoupon) {
+      trackEvent('coupon_applied', {
+        coupon: activeCoupon,
+        resumeId,
+      });
+    }
 
     try {
       const data = await billingService.createPublicCheckout(
@@ -553,7 +610,25 @@ export default function CanvasFlow() {
         data.initPoint.startsWith('/') ||
         (typeof window !== 'undefined' && data.initPoint.startsWith(window.location.origin));
 
+      // Track checkout start success
+      trackEvent('checkout_started', {
+        resumeId,
+        orderId: data.orderId ?? null,
+        utmSource,
+        utmMedium,
+        utmCampaign,
+        coupon: activeCoupon,
+        isFree: isInternalRedirect,
+        minutesInvested,
+      });
+
       if (isInternalRedirect) {
+        if (activeCoupon) {
+          trackEvent('coupon_success', {
+            coupon: activeCoupon,
+            resumeId,
+          });
+        }
         // Cupom válido: entrega iniciada, redireciona para a página de status do pedido
         const path = data.initPoint.startsWith('/')
           ? data.initPoint
@@ -573,13 +648,23 @@ export default function CanvasFlow() {
       }, 8000);
     } catch (err: unknown) {
       const apiError = toApiError(err);
+      const errorMessage = apiError.response?.data?.message || 'Cupom inválido ou erro ao processar.';
+
+      if (activeCoupon) {
+        trackEvent('coupon_failed', {
+          coupon: activeCoupon,
+          resumeId,
+          errorMessage,
+        });
+      }
+
       if (isExpiredPublicRecoveryError(err) || apiError.response?.status === 401 || apiError.response?.status === 403) {
         clearExpiredRecoveryState();
         setSessionExpired(true);
         setError('Sua sessão expirou. Gere novamente seu currículo — leva cerca de 2 minutos.');
       } else if (activeCoupon) {
         // Se havia um cupom, exibe o erro no campo de cupom
-        setCouponError(apiError.response?.data?.message || 'Cupom inválido ou erro ao processar.');
+        setCouponError(errorMessage);
       } else {
         alert(apiError.response?.data?.message || 'Erro ao abrir pagamento.');
       }
@@ -787,7 +872,18 @@ export default function CanvasFlow() {
               fileName={fileName}
               onJobDescriptionChange={setJobDescription}
               onRawTextChange={setRawText}
-              onSourceModeChange={setSourceMode}
+              onTargetLanguageChange={(lang) => {
+                setTargetLanguage(lang);
+                trackEvent('language_changed', { language: lang });
+              }}
+              onTemplateChange={(template) => {
+                setSelectedTemplate(template);
+                trackEvent('template_changed', { template });
+              }}
+              onSourceModeChange={(mode) => {
+                setSourceMode(mode);
+                trackEvent('cv_source_selected', { mode });
+              }}
               onFileChange={handleFileChange}
               isFlat
               emailNode={

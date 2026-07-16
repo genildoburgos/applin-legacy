@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState, useCallback, Suspense } from 'react';
+import { useEffect, useState, useCallback, Suspense, useRef } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { billingService } from '@/services/billing.service';
+import { trackEvent } from '@/lib/analytics';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -282,7 +283,17 @@ function DeliveryLayout({
             </p>
             <div className="flex flex-col gap-2.5">
               {downloadUrl && (
-                <Button asChild size="lg" variant="brand" className="w-full h-12 gap-2 font-bold shadow-lg shadow-brand/25 hover:shadow-brand/40 hover:scale-[1.01] transition-all" id="btn-download-pdf">
+                <Button 
+                  asChild 
+                  size="lg" 
+                  variant="brand" 
+                  className="w-full h-12 gap-2 font-bold shadow-lg shadow-brand/25 hover:shadow-brand/40 hover:scale-[1.01] transition-all" 
+                  id="btn-download-pdf"
+                  onClick={() => {
+                    trackEvent('clicou_baixar_pdf', { orderId, origin: 'order_page', fileType: 'pdf' });
+                    trackEvent('download_concluido', { stage: 'order_page_pdf_download', orderId });
+                  }}
+                >
                   <a href={downloadUrl} target="_blank" rel="noopener noreferrer">
                     <Download size={17} />
                     {t('order.downloadPdf')}
@@ -290,7 +301,17 @@ function DeliveryLayout({
                 </Button>
               )}
               {docxUrl && (
-                <Button asChild variant="outline" size="lg" className="w-full h-11 gap-2 font-medium border-border/60 hover:bg-surface-hover/50 hover:border-border transition-all" id="btn-download-docx">
+                <Button 
+                  asChild 
+                  variant="outline" 
+                  size="lg" 
+                  className="w-full h-11 gap-2 font-medium border-border/60 hover:bg-surface-hover/50 hover:border-border transition-all" 
+                  id="btn-download-docx"
+                  onClick={() => {
+                    trackEvent('clicou_baixar_pdf', { orderId, origin: 'order_page', fileType: 'docx' });
+                    trackEvent('download_concluido', { stage: 'order_page_docx_download', orderId });
+                  }}
+                >
                   <a href={docxUrl} target="_blank" rel="noopener noreferrer">
                     <FileText size={16} />
                     {t('order.downloadDocx')}
@@ -366,6 +387,23 @@ function OrderStatusContent() {
   const [analysis, setAnalysis] = useState<OrderAnalysis | null>(null);
   const [loading, setLoading] = useState(true);
   const [secondsElapsed, setSecondsElapsed] = useState(0);
+
+  const lastTrackedStatusRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (orderId && status) {
+      const currentTrackKey = `${orderId}_${status}_${productStatus}`;
+      if (lastTrackedStatusRef.current !== currentTrackKey) {
+        trackEvent('order_status_viewed', {
+          orderId,
+          status,
+          productStatus,
+          isMicroSaas,
+        });
+        lastTrackedStatusRef.current = currentTrackKey;
+      }
+    }
+  }, [orderId, status, productStatus, isMicroSaas]);
 
   const fetchStatus = useCallback(async (currentAttempts: number) => {
     if (!orderId) return false;
