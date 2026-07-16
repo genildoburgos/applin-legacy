@@ -39,7 +39,7 @@ export default function LpMinimalHeader({ ctaLabel = 'Testar grátis agora' }: L
           {/* Mobile Logo: Compact, only 'applin' */}
           <Logo variant="applin" className="h-9 w-auto text-foreground transition-opacity group-hover:opacity-90 md:hidden" />
           {/* Desktop Logo: Full brand 'applin currículos com IA' */}
-          <Logo variant="curriculos" className="hidden md:block h-14 w-auto text-foreground transition-opacity group-hover:opacity-90" />
+          <Logo variant="curriculos" className="hidden md:block h-10 w-auto text-foreground transition-opacity group-hover:opacity-90" />
         </a>
 
         {/* CTA e Language Switcher */}

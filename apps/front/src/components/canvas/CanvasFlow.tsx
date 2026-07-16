@@ -13,6 +13,7 @@ import { trackEvent } from '@/lib/analytics';
 import { useToastStore } from '@/store/toastStore';
 import { TemplatePickerModal } from '@/components/curriculos/TemplatePickerModal';
 import { LanguagePickerModal, getLanguageLabel } from '@/components/curriculos/LanguagePickerModal';
+import SkeletonPreview from './SkeletonPreview';
 
 import { InputPayload } from './resultTypes';
 import { fileToBase64 } from './fileEncoding';
@@ -168,72 +169,86 @@ export default function CanvasFlow() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[600px]">
-      <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
-        <div className="mb-5 space-y-1">
-          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
-            {t('canvas.pageTitle')}
-          </h1>
-          <p className="text-base font-medium text-muted-foreground">
-            {t('canvas.pageSubtitle')}
-          </p>
-        </div>
+    <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[54%_1fr] xl:grid-cols-[56%_1fr] lg:gap-8 xl:gap-10">
+      {/* Left Column: Form */}
+      <div className="flex flex-col gap-6 order-1 lg:order-none">
+        <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
+          <div className="mb-5 space-y-1">
+            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
+              {t('canvas.pageTitle')}
+            </h1>
+            <p className="text-base font-medium text-muted-foreground">
+              {t('canvas.pageSubtitle')}
+            </p>
+          </div>
 
-        <GuidedHeroForm
-          jobDescription={jobDescription}
-          rawText={rawText}
-          sourceMode={sourceMode}
-          fileName={fileName}
-          onJobDescriptionChange={setJobDescription}
-          onRawTextChange={setRawText}
-          onSourceModeChange={(mode) => {
-            setSourceMode(mode);
-            trackEvent('cv_source_selected', { mode });
-          }}
-          onFileChange={handleFileChange}
-          isFlat
-          emailNode={
-            <div className="space-y-2 pt-1">
-              <Label htmlFor="email" className="text-sm font-bold text-foreground flex items-center gap-2">
-                {t('canvas.emailLabel')}
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder={t('canvas.emailPlaceholder')}
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  setError(null);
-                }}
-                className={`h-12 rounded-xl border border-border bg-background px-4 text-sm transition-all placeholder:text-muted-foreground/60 hover:border-border/80 focus:border-brand focus:ring-2 focus:ring-brand/30 ${!emailValido && email.length > 0 ? 'border-red-500/50' : ''}`}
-              />
-              <div className="text-center">
-                <p className="text-[11px] text-muted-foreground/60">
-                  {t('canvas.privacyConsent')}{' '}
-                  <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
-                    {t('canvas.privacyLink')}
-                  </a>.
-                </p>
+          <GuidedHeroForm
+            jobDescription={jobDescription}
+            rawText={rawText}
+            sourceMode={sourceMode}
+            fileName={fileName}
+            onJobDescriptionChange={setJobDescription}
+            onRawTextChange={setRawText}
+            onSourceModeChange={(mode) => {
+              setSourceMode(mode);
+              trackEvent('cv_source_selected', { mode });
+            }}
+            onFileChange={handleFileChange}
+            isFlat
+            emailNode={
+              <div className="space-y-2 pt-1">
+                <Label htmlFor="email" className="text-sm font-bold text-foreground flex items-center gap-2">
+                  {t('canvas.emailLabel')}
+                </Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder={t('canvas.emailPlaceholder')}
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setError(null);
+                  }}
+                  className={`h-12 rounded-xl border border-border bg-background px-4 text-sm transition-all placeholder:text-muted-foreground/60 hover:border-border/80 focus:border-brand focus:ring-2 focus:ring-brand/30 ${!emailValido && email.length > 0 ? 'border-red-500/50' : ''}`}
+                />
+                <div className="text-center">
+                  <p className="text-[11px] text-muted-foreground/60">
+                    {t('canvas.privacyConsent')}{' '}
+                    <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
+                      {t('canvas.privacyLink')}
+                    </a>.
+                  </p>
+                </div>
               </div>
+            }
+          />
+
+          {error && (
+            <div className="mt-4 flex items-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-4">
+              <AlertCircle className="h-5 w-5 text-destructive shrink-0" />
+              <p className="text-sm font-medium text-destructive">{error}</p>
             </div>
-          }
+          )}
+        </div>
+      </div>
+
+      {/* Right Column: Preview & Submit */}
+      <div className="order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start space-y-4">
+        <SkeletonPreview
+          jobDescription={jobDescription}
+          hasResume={sourceMode === 'rawText' ? rawText.trim().length > 0 : !!fileName}
+          rawText={rawText}
+          fileName={fileName}
+          file={file}
         />
 
-        {error && (
-          <div className="mt-4 flex items-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-4">
-            <AlertCircle className="h-5 w-5 text-destructive shrink-0" />
-            <p className="text-sm font-medium text-destructive">{error}</p>
-          </div>
-        )}
-
-        <div className="mt-6 space-y-4">
+        <div className="space-y-4">
           {/* Customize Settings toggler */}
           <div>
             <button
               type="button"
               onClick={() => setShowSettings(!showSettings)}
-              className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors mx-auto sm:mx-0"
+              className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors mx-auto sm:mx-0 cursor-pointer"
             >
               <Settings className="h-3.5 w-3.5" />
               {t('canvas.customizeSettings')}
@@ -288,6 +303,10 @@ export default function CanvasFlow() {
             </AnimatePresence>
           </div>
 
+          <div className="flex items-center justify-center text-[11px] font-medium text-muted-foreground/60">
+            <span>{t('canvas.discreetHelper', { defaultValue: 'Sem cadastro ou cartão de crédito' })}</span>
+          </div>
+
           <Button
             onClick={handleGenerate}
             disabled={!mounted || !canSubmit || isGenerating}
@@ -303,14 +322,6 @@ export default function CanvasFlow() {
               <span>{t('canvas.generateBtn')}</span>
             )}
           </Button>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 text-[11px] font-medium text-muted-foreground/70 pt-2">
-            <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> {t('canvas.noSignup')}</span>
-            <span className="hidden sm:inline opacity-30">|</span>
-            <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> {t('canvas.fastResult')}</span>
-            <span className="hidden sm:inline opacity-30">|</span>
-            <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> {t('canvas.payOnlyIfWant')}</span>
-          </div>
         </div>
       </div>
 

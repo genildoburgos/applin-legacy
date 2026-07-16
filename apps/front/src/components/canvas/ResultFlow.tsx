@@ -416,6 +416,30 @@ export default function ResultFlow() {
     if (urlResumeId && urlToken) {
       void recoverSession(urlResumeId, urlToken);
     } else {
+      // First try to restore an active session from local cache
+      try {
+        const cached = localStorage.getItem(CANVAS_STATE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached) as CanvasPersistedState;
+          if (parsed.savedAt && Date.now() - parsed.savedAt <= CANVAS_STATE_TTL_MS) {
+            setEmail(parsed.email);
+            setJobDescription(parsed.jobDescription || '');
+            setResumeId(parsed.resumeId);
+            setPreviewData(parsed.previewData);
+            setAnalysisData(parsed.analysisData);
+            setPublicEditToken(parsed.publicEditToken);
+            setTargetLanguage(parsed.targetLanguage || 'pt');
+            setSelectedTemplate(parsed.selectedTemplate || 'harvard');
+            setRestoredFromCache(true);
+            setStatus('complete');
+            setRevealedSections([...REVEAL_ORDER]);
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to parse cached canvas state', e);
+      }
+
       const payload = readInputPayload();
       if (!payload) {
         // Guard check: redirect to input form if no session found

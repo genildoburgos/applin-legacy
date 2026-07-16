@@ -73,7 +73,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                             {/* Mobile Logo: Compact, only 'applin' */}
                             <Logo variant="applin" className="h-9 w-auto text-foreground transition-opacity group-hover:opacity-90 md:hidden" />
                             {/* Desktop Logo: Full brand 'applin currículos com IA' */}
-                            <Logo variant="curriculos" className="hidden md:block h-14 w-auto text-foreground transition-opacity group-hover:opacity-90" />
+                            <Logo variant="curriculos" className="hidden md:block h-10 w-auto text-foreground transition-opacity group-hover:opacity-90" />
                         </Link>
 
                         {/* <nav className="hidden items-center gap-6 md:flex" aria-label="Navegação de links">

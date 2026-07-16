@@ -262,69 +262,30 @@ export default function GuidedHeroForm({
 
         {/* Step 2: Job Context (Moved down) */}
         <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <label className="text-sm font-bold text-foreground">
-                {t('form.targetJob')}
-              </label>
-              <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between">
+            <label className="text-sm font-bold text-foreground">
+              {t('form.targetJob')}
+            </label>
+            <div className="flex gap-1 rounded-md border border-border p-0.5">
+              {(['text', 'ocr'] as const).map((mode) => (
                 <button
+                  key={mode}
                   type="button"
-                  onClick={() => setIsExampleJobsOpen(true)}
-                  className="text-[11px] font-medium text-brand hover:underline cursor-pointer"
+                  onClick={() => {
+                    if (isOcrLoading) return;
+                    setJobMode(mode);
+                  }}
+                  className={cn(
+                    "rounded px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition-all",
+                    jobMode === mode
+                      ? "bg-brand/10 text-brand"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                  disabled={isOcrLoading}
                 >
-                  {t('form.useExample')}
+                  {mode === 'text' ? t('form.text') : t('form.jobPrint')}
                 </button>
-                {jobLength > 0 && jobMode === 'text' && (
-                  <button
-                    type="button"
-                    onClick={() => setIsExpanded(!isExpanded)}
-                    className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
-                    title={isExpanded ? 'Recolher campo' : 'Expandir campo'}
-                  >
-                    {isExpanded ? (
-                      <>
-                        <Minimize2 size={12} />
-                        <span>Recolher</span>
-                      </>
-                    ) : (
-                      <>
-                        <Maximize2 size={12} />
-                        <span>Expandir</span>
-                      </>
-                    )}
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              {jobMode === 'text' && (
-                <span className="text-[11px] tabular-nums text-muted-foreground/60">
-                  {jobLength}/{MAX_JOB_DESCRIPTION_LENGTH}
-                </span>
-              )}
-              <div className="flex gap-1 rounded-md border border-border p-0.5">
-                {(['text', 'ocr'] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => {
-                      if (isOcrLoading) return;
-                      setJobMode(mode);
-                    }}
-                    className={cn(
-                      "rounded px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition-all",
-                      jobMode === mode
-                        ? "bg-brand/10 text-brand"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                    disabled={isOcrLoading}
-                  >
-                    {mode === 'text' ? t('form.text') : t('form.jobPrint')}
-                  </button>
-                ))}
-              </div>
+              ))}
             </div>
           </div>
 
@@ -352,6 +313,41 @@ export default function GuidedHeroForm({
                 exit={{ opacity: 0 }}
                 className="space-y-2"
               >
+                <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setIsExampleJobsOpen(true)}
+                      className="text-[11px] font-medium text-brand hover:underline cursor-pointer"
+                    >
+                      {t('form.useExample')}
+                    </button>
+                    {jobLength > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setIsExpanded(!isExpanded)}
+                        className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+                        title={isExpanded ? 'Recolher campo' : 'Expandir campo'}
+                      >
+                        {isExpanded ? (
+                          <>
+                            <Minimize2 size={12} />
+                            <span>Recolher</span>
+                          </>
+                        ) : (
+                          <>
+                            <Maximize2 size={12} />
+                            <span>Expandir</span>
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </div>
+                  <span className="text-[11px] tabular-nums text-muted-foreground/60">
+                    {jobLength}/{MAX_JOB_DESCRIPTION_LENGTH}
+                  </span>
+                </div>
+
                 <Textarea
                   ref={textareaRef}
                   id="formulario-geracao"

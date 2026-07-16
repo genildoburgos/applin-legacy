@@ -384,7 +384,7 @@
     "experience": "Experience",
     "skills": "Skills",
     "fileLoaded": "File loaded",
-    "placeholder": "Your optimized resume will appear here."
+    "placeholder": "The preview of your current resume will appear here."
   },
   "beforeAfter": {
     "titlePrefix": "Generic vs. ",
