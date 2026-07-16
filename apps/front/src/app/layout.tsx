@@ -8,7 +8,6 @@ import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import { I18nProvider } from "@/components/providers/I18nProvider";
 import { FloatingCanvasButton } from "@/components/shared/FloatingCanvasButton";
-import { FloatingFeedbackButton } from "@/components/shared/FloatingFeedbackButton";
 import { GoogleAnalyticsTracker } from "@/components/providers/GoogleAnalyticsTracker";
 import { DEFAULT_THEME, THEME_EXPLICIT_STORAGE_KEY, THEME_PRESET, THEME_STORAGE_KEY } from "@/lib/theme";
 import "./globals.css";
@@ -102,7 +101,6 @@ export default function RootLayout({
                 <Suspense fallback={null}>
                   <FloatingCanvasButton />
                 </Suspense>
-                <FloatingFeedbackButton />
                 <ToastContainer />
               </TooltipProvider>
             </PostHogProvider>
