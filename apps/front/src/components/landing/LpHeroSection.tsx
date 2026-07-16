@@ -217,7 +217,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
               >
                 <div className="flex items-center gap-3">
                   <div className="flex -space-x-2">
-                    <Image src="/testimonials/prova-applin/Paula-Andreza-Engenheira-de-Alimentos.jpeg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
+                    <Image src="/testimonials/andre-f.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
                     <Image src="/testimonials/prova-applin/Patricia-Paz-Professora-Educação-Fisica.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
                     <Image src="/testimonials/camila-r.webp" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
                     <Image src="/testimonials/lucas-m.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
