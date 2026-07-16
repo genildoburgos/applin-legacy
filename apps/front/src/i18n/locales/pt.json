@@ -401,20 +401,25 @@
       "context": "Criador do Applin",
       "text": "Eu criei o Applin porque estava cansado de reescrever meu próprio currículo pra cada vaga diferente. Hoje uso a mesma ferramenta que construí em toda candidatura minha."
     },
-    "patricia": {
+    "marina": {
       "role": "",
-      "context": "Professora de Educação Física",
-      "text": "Usei a Applin para adaptar meu currículo para uma vaga de estágio em marketing. **O texto ficou mais alinhado com as responsabilidades da vaga** e eu apliquei com mais segurança!"
+      "context": "Transição de Carreira",
+      "text": "Eu estava tentando mudar de área e meu currículo antigo não ajudava. **A Applin reorganizou minhas competências para a nova vaga,** o que me rendeu minha primeira entrevista após meses tentando."
     },
     "paula": {
       "role": "",
       "context": "Engenheira de Alimentos",
-      "text": "Eu estava em transição e o meu currículo tinha focos genéricos. **A Applin me ajudou a conectar minha trajetória com a vaga** e a enviar versões mais direcionadas."
+      "text": "Eu estava em transição da área de saúde para engenharia de alimentos e o meu currículo tinha focos genéricos. **A Applin me ajudou a conectar minha trajetória com a vaga** e a enviar versões mais direcionadas."
     },
     "vitor": {
       "role": "",
       "context": "Estagiário de Engenharia de Dados",
       "text": "Apliquei para uma vaga de dados. Fiquei surpreso que eu tinha os termos importantes da descrição. **A Applin mostrou o que priorizar no resumo e nas experiências.**"
+    },
+    "camila": {
+      "role": "",
+      "context": "Assistente Administrativo",
+      "text": "Eu enviava dezenas de currículos na Gupy e nunca passava da triagem automática. **Depois que usei a Applin para otimizar as palavras-chave da vaga,** meu match subiu para 90% e fui selecionada para a entrevista."
     }
   },
   "improvements": {
@@ -469,6 +474,93 @@
     ],
     "adapted": "Currículo adaptado",
     "ready": "Pronto para revisar e enviar"
+  },
+  "mockResume_junior": {
+    "name": "Lucas Silva",
+    "title": "Desenvolvedor Frontend Júnior",
+    "contact": "São Paulo, SP | lucas@email.com | github.com/lucassilva",
+    "summaryTitle": "Resumo Profissional",
+    "summaryText": "Desenvolvedor Frontend Júnior focado em criar <0>interfaces responsivas</0> e otimização de performance. Experiência prática com <1>JavaScript</1> e controle de versão <2>Git</2>.",
+    "experienceTitle": "Experiência",
+    "jobTitle": "Desenvolvedor Frontend Júnior",
+    "jobPeriod": "2023 – Atual",
+    "jobCompany": "Projetos e Freelancer",
+    "bullet1": "Desenvolveu 5 interfaces web responsivas utilizando HTML, CSS e JavaScript, reduzindo o tempo de carregamento em 25%.",
+    "bullet2": "Integrou APIs RESTful em aplicações web, garantindo a entrega de dados e melhorando a usabilidade em 15%.",
+    "bullet3": "Colaborou no controle de versão e deploy contínuo de projetos no GitHub com equipes de até 3 pessoas.",
+    "educationTitle": "Formação",
+    "educationDegree": "Análise e Desenvolvimento de Sistemas",
+    "educationPeriod": "2022 – 2025",
+    "educationInstitution": "Faculdade de Tecnologia Exemplo",
+    "skillsTitle": "Competências",
+    "skills": [
+      "JavaScript",
+      "HTML5 & CSS3",
+      "Git & GitHub",
+      "React.js",
+      "Tailwind CSS",
+      "Lógica de Programação"
+    ],
+    "adapted": "Currículo adaptado",
+    "ready": "Pronto para revisar e enviar"
+  },
+  "mockResume_estagio": {
+    "name": "Mariana Souza",
+    "title": "Estudante (Candidata a Estágio)",
+    "contact": "Rio de Janeiro, RJ | mariana@email.com",
+    "summaryTitle": "Resumo Profissional",
+    "summaryText": "Estudante de graduação dedicada em busca da primeira oportunidade de <0>estágio</0>. Perfil analítico com foco em <1>trabalho em equipe</1> e <2>resolução de problemas</2>.",
+    "experienceTitle": "Projetos e Atividades",
+    "jobTitle": "Projetos Acadêmicos e Extensão",
+    "jobPeriod": "2024 – Atual",
+    "jobCompany": "Universidade Federal Exemplo",
+    "bullet1": "Coordenou a organização de 2 eventos acadêmicos, gerenciando cronogramas e a comunicação com mais de 150 participantes.",
+    "bullet2": "Colaborou em grupo de estudos práticos na faculdade, auxiliando na elaboração de 4 relatórios de gestão.",
+    "bullet3": "Otimizou o arquivo de documentos do diretório acadêmico, reduzindo em 30% o tempo de busca por relatórios.",
+    "educationTitle": "Formação",
+    "educationDegree": "Administração de Empresas",
+    "educationPeriod": "2023 – 2027 (Previsão)",
+    "educationInstitution": "Universidade Federal Exemplo",
+    "skillsTitle": "Habilidades",
+    "skills": [
+      "Pacote Office",
+      "Organização",
+      "Trabalho em equipe",
+      "Resolução de problemas",
+      "Excel básico",
+      "Comunicação"
+    ],
+    "adapted": "Currículo adaptado",
+    "ready": "Pronto para revisar e enviar"
+  },
+  "mockResume_gupy": {
+    "name": "Ana Martins",
+    "title": "Assistente Administrativo",
+    "contact": "São Paulo, SP | ana@email.com | linkedin.com/in/anamartins",
+    "summaryTitle": "Resumo Profissional",
+    "summaryText": "Profissional focada em <0>suporte administrativo</0> e rotinas de escritório. Perfil organizado e orientado a <1>controle de prazos</1> e <2>organização de processos</2> internos.",
+    "experienceTitle": "Experiência",
+    "jobTitle": "Auxiliar Administrativo",
+    "jobPeriod": "2022 – Atual",
+    "jobCompany": "Empresa Exemplo · São Paulo",
+    "bullet1": "Organizou mais de 2.000 documentos e arquivos internos, reduzindo o tempo de acesso da equipe em 20%.",
+    "bullet2": "Prestou suporte no atendimento a clientes e fornecedores, mantendo o nível de satisfação em 95%.",
+    "bullet3": "Controlou planilhas de prazos e fluxo de caixa, eliminando atrasos em 100% dos processos administrativos semanais.",
+    "educationTitle": "Formação",
+    "educationDegree": "Administração / Relações Públicas",
+    "educationPeriod": "2018 – 2022",
+    "educationInstitution": "Universidade Exemplo",
+    "skillsTitle": "Competências",
+    "skills": [
+      "Organização",
+      "Atendimento",
+      "Planilhas (Excel)",
+      "Controle de prazos",
+      "Comunicação",
+      "Rotinas de escritório"
+    ],
+    "adapted": "Currículo otimizado",
+    "ready": "Pronto para vencer o ATS"
   },
   "termos": {
     "pageTitle": "Termos de Uso | Applin",

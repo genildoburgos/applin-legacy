@@ -58,6 +58,16 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
   const config = landingPagesRegistry[variant] || landingPagesRegistry.google;
   const content = config.hero;
 
+  // Determina o prefixo do mock do currículo com base na variante
+  let mockPrefix = 'mockResume';
+  if (variant === 'junior' || variant === 'tech') {
+    mockPrefix = 'mockResume_junior';
+  } else if (variant === 'estagio') {
+    mockPrefix = 'mockResume_estagio';
+  } else if (variant === 'gupy') {
+    mockPrefix = 'mockResume_gupy';
+  }
+
   const badge = t(`landingPages.${variant}.hero.badge`, { defaultValue: content.badge });
   const headline = t(`landingPages.${variant}.hero.headline`, { defaultValue: content.headline });
   const headlineParts = headline.split('<br/>');
@@ -272,22 +282,22 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                 {/* Header */}
                 <header className="text-center border-b border-slate-200 pb-3 mb-4">
                   <h3 className="text-[22px] leading-none font-bold tracking-[-0.04em] text-slate-900">
-                    {t("mockResume.name")}
+                    {t(`${mockPrefix}.name`)}
                   </h3>
-                  <p className="mt-1 text-[12px] text-slate-700">{t("mockResume.title")}</p>
+                  <p className="mt-1 text-[12px] text-slate-700">{t(`${mockPrefix}.title`)}</p>
                   <p className="mt-2 text-[8px] text-slate-500">
-                    {t("mockResume.contact")}
+                    {t(`${mockPrefix}.contact`)}
                   </p>
                 </header>
-
+ 
                 {/* Resumo */}
                 <section className="mb-4">
                   <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
-                    {t("mockResume.summaryTitle")}
+                    {t(`${mockPrefix}.summaryTitle`)}
                   </h4>
                   <p className="mt-2 text-[8.5px] leading-[1.45] text-justify text-slate-700">
                     <Trans
-                      i18nKey="mockResume.summaryText"
+                      i18nKey={`${mockPrefix}.summaryText`}
                       components={[
                         <mark key="0" className="bg-yellow-100 text-yellow-800 rounded-[2px] px-0.5 not-italic" />,
                         <mark key="1" className="bg-yellow-100 text-yellow-800 rounded-[2px] px-0.5 not-italic" />,
@@ -296,54 +306,54 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                     />
                   </p>
                 </section>
-
+ 
                 {/* Experiência */}
                 <section className="mb-4">
                   <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
-                    {t("mockResume.experienceTitle")}
+                    {t(`${mockPrefix}.experienceTitle`)}
                   </h4>
                   <div className="mt-2">
                     <div className="flex justify-between gap-3">
-                      <strong className="text-[9px] text-slate-900">{t("mockResume.jobTitle")}</strong>
-                      <span className="text-[8px] whitespace-nowrap text-slate-600">{t("mockResume.jobPeriod")}</span>
+                      <strong className="text-[9px] text-slate-900">{t(`${mockPrefix}.jobTitle`)}</strong>
+                      <span className="text-[8px] whitespace-nowrap text-slate-600">{t(`${mockPrefix}.jobPeriod`)}</span>
                     </div>
-                    <p className="mt-0.5 text-[8px] text-slate-500">{t("mockResume.jobCompany")}</p>
+                    <p className="mt-0.5 text-[8px] text-slate-500">{t(`${mockPrefix}.jobCompany`)}</p>
                     <ul className="mt-1.5 list-disc pl-4 text-[8.5px] leading-[1.45] space-y-1 text-slate-700">
-                      <li>{t("mockResume.bullet1")}</li>
-                      <li>{t("mockResume.bullet2")}</li>
-                      <li>{t("mockResume.bullet3")}</li>
+                      <li>{t(`${mockPrefix}.bullet1`)}</li>
+                      <li>{t(`${mockPrefix}.bullet2`)}</li>
+                      <li>{t(`${mockPrefix}.bullet3`)}</li>
                     </ul>
                   </div>
                 </section>
-
+ 
                 {/* Formação */}
                 <section className="mb-4">
                   <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
-                    {t("mockResume.educationTitle")}
+                    {t(`${mockPrefix}.educationTitle`)}
                   </h4>
                   <div className="mt-2 flex justify-between gap-3">
-                    <strong className="text-[9px] text-slate-900">{t("mockResume.educationDegree")}</strong>
-                    <span className="text-[8px] whitespace-nowrap text-slate-600">{t("mockResume.educationPeriod")}</span>
+                    <strong className="text-[9px] text-slate-900">{t(`${mockPrefix}.educationDegree`)}</strong>
+                    <span className="text-[8px] whitespace-nowrap text-slate-600">{t(`${mockPrefix}.educationPeriod`)}</span>
                   </div>
-                  <p className="mt-0.5 text-[8px] text-slate-500">{t("mockResume.educationInstitution")}</p>
+                  <p className="mt-0.5 text-[8px] text-slate-500">{t(`${mockPrefix}.educationInstitution`)}</p>
                 </section>
-
+ 
                 {/* Competências */}
                 <section>
                   <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
-                    {t("mockResume.skillsTitle")}
+                    {t(`${mockPrefix}.skillsTitle`)}
                   </h4>
                   <ul className="mt-2 grid grid-cols-2 gap-x-5 gap-y-1 list-disc pl-4 text-[8.5px] leading-[1.35] text-slate-700">
-                    {(t("mockResume.skills", { returnObjects: true }) as string[] || []).map((skill, idx) => (
+                    {(t(`${mockPrefix}.skills`, { returnObjects: true }) as string[] || []).map((skill, idx) => (
                       <li key={idx}>{skill}</li>
                     ))}
                   </ul>
                 </section>
               </div>
-
+ 
               {/* Degradê no final */}
               <div className="absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-[#0A0F14]/20 to-transparent pointer-events-none" />
-
+ 
               {/* Barra inferior */}
               <div className="absolute bottom-0 left-0 w-full border-t border-slate-800 bg-[#0A0F14]/90 backdrop-blur-md px-4 py-3">
                 <div className="flex items-center gap-3">
@@ -352,10 +362,10 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                   </div>
                   <div>
                     <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#EAB308]">
-                      {t("mockResume.adapted")}
+                      {t(`${mockPrefix}.adapted`)}
                     </p>
                     <p className="text-xs font-medium leading-tight text-slate-200">
-                      {t("mockResume.ready")}
+                      {t(`${mockPrefix}.ready`)}
                     </p>
                   </div>
                 </div>

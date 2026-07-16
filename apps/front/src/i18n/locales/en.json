@@ -401,20 +401,25 @@
       "context": "Applin Creator",
       "text": "I created Applin because I was tired of rewriting my own resume for every different vacancy. Today, I use the exact same tool I built for all my applications."
     },
-    "patricia": {
+    "marina": {
       "role": "",
-      "context": "Physical Education Teacher",
-      "text": "I used Applin to adapt my resume for a marketing internship. **The text was more aligned with the job responsibilities** and I applied with more confidence!"
+      "context": "Career Transition",
+      "text": "I was trying to change career fields and my old resume wasn't helping. **Applin reorganized my skills for the new job,** which got me my first interview after months of trying."
     },
     "paula": {
       "role": "",
       "context": "Food Engineer",
-      "text": "I was in transition and my resume was too generic. **Applin helped me connect my career path with the job description** and send more targeted versions."
+      "text": "I was transitioning from the health field to food engineering and my resume was too generic. **Applin helped me connect my career path with the job description** and send more targeted versions."
     },
     "vitor": {
       "role": "",
       "context": "Data Engineering Intern",
       "text": "I applied for a data role. I was surprised that I already had the important terms from the description. **Applin showed what to prioritize in the summary and experiences.**"
+    },
+    "camila": {
+      "role": "",
+      "context": "Administrative Assistant",
+      "text": "I used to send dozens of resumes on Gupy and never passed the automatic screening. **After using Applin to optimize the job keywords,** my match score went up to 90% and I was selected for the interview."
     }
   },
   "improvements": {
@@ -469,6 +474,93 @@
     ],
     "adapted": "Adapted resume",
     "ready": "Ready to review and submit"
+  },
+  "mockResume_junior": {
+    "name": "Lucas Silva",
+    "title": "Junior Frontend Developer",
+    "contact": "São Paulo, SP | lucas@email.com | github.com/lucassilva",
+    "summaryTitle": "Professional Summary",
+    "summaryText": "Junior Frontend Developer focused on creating <0>responsive interfaces</0> and performance optimization. Practical experience with <1>JavaScript</1> and <2>Git</2> version control.",
+    "experienceTitle": "Experience",
+    "jobTitle": "Junior Frontend Developer",
+    "jobPeriod": "2023 – Present",
+    "jobCompany": "Independent Projects & Freelance",
+    "bullet1": "Developed 5 responsive web interfaces using HTML, CSS, and JavaScript, reducing page load time by 25%.",
+    "bullet2": "Integrated RESTful APIs into web applications, ensuring reliable data delivery and improving usability by 15%.",
+    "bullet3": "Collaborated on version control and continuous deployment of projects on GitHub with teams of up to 3 people.",
+    "educationTitle": "Education",
+    "educationDegree": "Systems Analysis and Development",
+    "educationPeriod": "2022 – 2025",
+    "educationInstitution": "Example Tech College",
+    "skillsTitle": "Skills",
+    "skills": [
+      "JavaScript",
+      "HTML5 & CSS3",
+      "Git & GitHub",
+      "React.js",
+      "Tailwind CSS",
+      "Programming Logic"
+    ],
+    "adapted": "Adapted resume",
+    "ready": "Ready to review and submit"
+  },
+  "mockResume_estagio": {
+    "name": "Mariana Souza",
+    "title": "Student (Internship Candidate)",
+    "contact": "Rio de Janeiro, RJ | mariana@email.com",
+    "summaryTitle": "Professional Summary",
+    "summaryText": "Dedicated undergraduate student seeking their first <0>internship</0> opportunity. Analytical profile focused on <1>teamwork</1> and <2>problem solving</2>.",
+    "experienceTitle": "Projects & Activities",
+    "jobTitle": "Academic & Extension Projects",
+    "jobPeriod": "2024 – Present",
+    "jobCompany": "Example Federal University",
+    "bullet1": "Coordinated the organization of 2 academic events, managing activity schedules and communication with over 150 participants.",
+    "bullet2": "Collaborated in practical university study groups, assisting in the development of 4 management reports.",
+    "bullet3": "Optimized document archiving in the student directory, reducing search time for reports by 30%.",
+    "educationTitle": "Education",
+    "educationDegree": "Business Administration",
+    "educationPeriod": "2023 – 2027 (Expected)",
+    "educationInstitution": "Example Federal University",
+    "skillsTitle": "Skills",
+    "skills": [
+      "Office Suite",
+      "Organization",
+      "Teamwork",
+      "Problem Solving",
+      "Basic Excel",
+      "Communication"
+    ],
+    "adapted": "Adapted resume",
+    "ready": "Ready to review and submit"
+  },
+  "mockResume_gupy": {
+    "name": "Ana Martins",
+    "title": "Administrative Assistant",
+    "contact": "São Paulo, SP | ana@email.com | linkedin.com/in/anamartins",
+    "summaryTitle": "Professional Summary",
+    "summaryText": "Professional focused on <0>administrative support</0> and office routines. Organized profile oriented to <1>deadline control</1> and internal <2>process organization</2>.",
+    "experienceTitle": "Experience",
+    "jobTitle": "Administrative Assistant",
+    "jobPeriod": "2022 – Present",
+    "jobCompany": "Example Company · São Paulo",
+    "bullet1": "Organized over 2,000 internal files and documents, reducing team search time by 20%.",
+    "bullet2": "Provided support in customer and vendor service, maintaining a 95% satisfaction rating.",
+    "bullet3": "Monitored spreadsheet deadlines and cash flow, eliminating delays in 100% of weekly administrative tasks.",
+    "educationTitle": "Education",
+    "educationDegree": "Business Administration / Public Relations",
+    "educationPeriod": "2018 – 2022",
+    "educationInstitution": "Example University",
+    "skillsTitle": "Skills",
+    "skills": [
+      "Organization",
+      "Customer Service",
+      "Spreadsheets (Excel)",
+      "Deadline Control",
+      "Communication",
+      "Office Routines"
+    ],
+    "adapted": "Optimized resume",
+    "ready": "Ready to beat the ATS"
   },
   "termos": {
     "pageTitle": "Terms of Use | Applin",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Star } from "lucide-react";
 import { testimonials, featuredTestimonial, type TestimonialItem } from "./config";
 import { useTranslation } from "react-i18next";
@@ -200,8 +200,52 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
   );
 }
 
-export default function TestimonialsSection() {
+interface TestimonialsSectionProps {
+  variant?: string;
+}
+
+export default function TestimonialsSection({ variant }: TestimonialsSectionProps = {}) {
   const { t } = useTranslation();
+
+  const orderedTestimonials = useMemo(() => {
+    if (variant === 'junior' || variant === 'tech') {
+      // Priorizar perfis tech
+      const techIds = ['dimas-casemiro', 'gabriel-silva', 'vitor-silvestre'];
+      const tech = testimonials.filter(t => techIds.includes(t.id));
+      const rest = testimonials.filter(t => !techIds.includes(t.id));
+      return [...tech, ...rest];
+    }
+    
+    if (variant === 'estagio') {
+      // Priorizar perfis de estágio/estudantes
+      const studentIds = ['gabriel-silva', 'vitor-silvestre', 'paula-andreza'];
+      const students = testimonials.filter(t => studentIds.includes(t.id));
+      const rest = testimonials.filter(t => !studentIds.includes(t.id));
+      return [...students, ...rest];
+    }
+    
+    if (variant === 'gupy') {
+      // Priorizar Gupy (Camila) e transição/administrativo (Marina, Paula)
+      const gupyIds = ['camila-rocha', 'marina-v', 'paula-andreza'];
+      const gupy = testimonials.filter(t => gupyIds.includes(t.id));
+      const rest = testimonials.filter(t => !gupyIds.includes(t.id));
+      return [...gupy, ...rest];
+    }
+
+    // Default (Página principal e LPs genéricas): Distribuição equilibrada / espalhada
+    const defaultOrder = [
+      'dimas-casemiro',
+      'marina-v',
+      'gabriel-silva',
+      'camila-rocha',
+      'paula-andreza',
+      'vitor-silvestre'
+    ];
+    
+    return [...testimonials].sort((a, b) => {
+      return defaultOrder.indexOf(a.id) - defaultOrder.indexOf(b.id);
+    });
+  }, [variant]);
 
   return (
     <section id="depoimentos" className="py-20 md:py-28 bg-background">
@@ -221,7 +265,7 @@ export default function TestimonialsSection() {
 
         {/* Grid remanescente */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {testimonials.map((testimonial) => (
+          {orderedTestimonials.map((testimonial) => (
             <TestimonialCard
               key={testimonial.id}
               testimonial={testimonial}

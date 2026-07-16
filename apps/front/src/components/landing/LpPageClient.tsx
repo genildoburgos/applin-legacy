@@ -83,7 +83,7 @@ function LpPageClientInner({ variant }: LpPageClientProps) {
         )}
         {/* {sections.includes('analysisPreview') && <AnalysisPreviewSection />} */}
         {/* {sections.includes('value') && <MicroSaasValueSection />} */}
-        {sections.includes('testimonials') && <TestimonialsSection />}
+        {sections.includes('testimonials') && <TestimonialsSection variant={variant} />}
         {sections.includes('pricing') && <PricingSection />}
         {sections.includes('faq') && <FaqSection variant={variant} />}
 

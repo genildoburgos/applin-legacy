@@ -17,7 +17,7 @@ function HeaderCTA({ className, onClick }: { className?: string; onClick?: () =>
     const { t } = useTranslation();
     return (
         <Button asChild variant="brand" className={className} onClick={onClick}>
-            <Link href={buildCanvasUrl()}>{t('header.cta')}</Link>
+            <Link href={buildCanvasUrl()} suppressHydrationWarning>{t('header.cta')}</Link>
         </Button>
     );
 }
@@ -82,7 +82,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
 
                     <nav className="hidden items-center gap-6 md:flex" aria-label="Ações da conta">
                         {navLinks.map((link) => (
-                            <Link key={link.href} href={link.href} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+                            <Link key={link.href} href={link.href} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" suppressHydrationWarning>
                                 {t(link.labelKey)}
                             </Link>
                         ))}
@@ -91,7 +91,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                         {!isLandingOrLp && !isCanvasPage && (
                             <Suspense fallback={
                                 <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
-                                    <Link href="/canvas">{t('header.cta')}</Link>
+                                    <Link href="/canvas" suppressHydrationWarning>{t('header.cta')}</Link>
                                 </Button>
                             }>
                                 <HeaderCTA className="h-10 rounded-xl px-5 font-semibold" />
@@ -128,6 +128,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                             href={link.href}
                             className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
                             onClick={() => setMobileMenuOpen(false)}
+                            suppressHydrationWarning
                         >
                             {t(link.labelKey)}
                         </Link>
@@ -137,6 +138,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                             href="/lp/template-gratis"
                             className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
                             onClick={() => setMobileMenuOpen(false)}
+                            suppressHydrationWarning
                         >
                             {t('header.freeTemplate')}
                         </Link>

@@ -427,6 +427,38 @@ export const testimonials: TestimonialItem[] = [
     imageAlt: "Foto de Vitor Silvestre",
     linkedinUrl: "https://www.linkedin.com/in/vitorsilvestre1/",
   },
+  {
+    id: "paula-andreza",
+    name: "Paula Andreza",
+    role: "",
+    context: "Engenheira de Alimentos",
+    initials: "PA",
+    text: "Eu estava em transição da área de saúde para engenharia de alimentos e o meu currículo tinha focos genéricos. **A Applin me ajudou a conectar minha trajetória com a vaga** e a enviar versões mais direcionadas.",
+    imageSrc: "/testimonials/prova-applin/Paula-Andreza-Engenheira-de-Alimentos.jpeg",
+    imageAlt: "Foto de Paula Andreza",
+    linkedinUrl: "https://www.linkedin.com/in/paula-andreza-6536ab310/",
+  },
+  {
+    id: "marina-v",
+    name: "Marina V.",
+    role: "",
+    context: "Transição de Carreira",
+    initials: "MV",
+    text: "Eu estava tentando mudar de área e meu currículo antigo não ajudava. **A Applin reorganizou minhas competências para a nova vaga,** o que me rendeu minha primeira entrevista após meses tentando.",
+    imageSrc: "/testimonials/marina-v.jpg",
+    imageAlt: "Foto de Marina V.",
+  },
+  {
+    id: "camila-rocha",
+    name: "Camila Rocha",
+    role: "",
+    context: "Assistente Administrativo",
+    initials: "CR",
+    text: "Eu enviava dezenas de currículos na Gupy e nunca passava da triagem automática. **Depois que usei a Applin para otimizar as palavras-chave da vaga,** meu match subiu para 90% e fui selecionada para a entrevista.",
+    imageSrc: "/testimonials/camila-r.webp",
+    imageAlt: "Foto de Camila Rocha",
+    linkedinUrl: "",
+  },
 ];
 
 // Main Landing Copy Repositioning Configs
