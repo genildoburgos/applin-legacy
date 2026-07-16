@@ -284,16 +284,15 @@ export const reinforcementChecklist: ChecklistItem[] = [
 
 export const socialProofContent = {
   label:
-    "Nossos usuários aplicam para vagas em empresas como:",
-  companies: [
-    "Google",
+    "Currículo pronto para passar pelos sistemas mais usados no Brasil:",
+  platforms: [
+    "Gupy",
     "LinkedIn",
-    "Nubank",
-    "iFood",
-    "Mercado Livre",
-    "Itaú",
-    "Ambev",
-    "Petrobras",
+    "InfoJobs",
+    "Kenoby",
+    "Catho",
+    "Vagas.com",
+    "Sólides",
   ],
 };
 

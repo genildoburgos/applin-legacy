@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutGrid, Timer, ScanSearch, ArrowRight } from "lucide-react";
+import { LayoutGrid, Timer, ScanSearch, ArrowRight, ShieldCheck } from "lucide-react";
 import { GeminiIcon } from "@/components/ui/gemini-icon";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -41,6 +41,7 @@ export default function ImprovementsSection() {
       }),
       iconBg: "bg-amber-500/15 dark:bg-amber-500/25 border-amber-500/30 text-amber-600 dark:text-amber-500 group-hover:bg-amber-500/20 group-hover:border-amber-500/50",
       highlighted: true,
+      badge: t("improvements.features.ai.badge", { defaultValue: "Tecnologia Principal" }),
     },
     {
       icon: Timer,
@@ -58,6 +59,14 @@ export default function ImprovementsSection() {
       }),
       iconBg: "bg-emerald-500/10 dark:bg-emerald-500/20 border-emerald-500/20 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-500/15 group-hover:border-emerald-500/40",
       isAts: true,
+    },
+    {
+      icon: ShieldCheck,
+      title: t("improvements.features.noRiskAi.title", { defaultValue: "Sem risco de ser descartado por usar IA" }),
+      description: t("improvements.features.noRiskAi.desc", {
+        defaultValue: "Nenhum ATS sinaliza texto gerado por IA. O motivo real de descarte é falta de aderência à vaga — não o uso da ferramenta.",
+      }),
+      iconBg: "bg-purple-500/10 dark:bg-purple-500/20 border-purple-500/20 text-purple-600 dark:text-purple-400 group-hover:bg-purple-500/15 group-hover:border-purple-500/40",
     },
   ];
 
@@ -80,9 +89,9 @@ export default function ImprovementsSection() {
           </p>
         </div>
 
-        {/* Grid de Diferenciais animado - layout 4x1 (lg:grid-cols-4) no desktop */}
+        {/* Grid de Diferenciais animado - layout 5x1 (xl:grid-cols-5) no desktop */}
         <motion.div
-          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4 max-w-6xl mx-auto"
+          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 max-w-7xl mx-auto"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -102,9 +111,13 @@ export default function ImprovementsSection() {
                     ? "border-amber-500/30 dark:border-amber-500/20 bg-linear-to-b from-amber-500/[0.04] to-card/60 shadow-[0_0_15px_rgba(245,158,11,0.06)] hover:border-amber-500/50 hover:shadow-[0_0_20px_rgba(245,158,11,0.1)]"
                     : "border-border/80 bg-card/60 shadow-sm hover:border-brand/30 hover:shadow-md"
                 }`}>
-                  {feature.highlighted && (
-                    <span className="absolute top-3 right-3 text-[9px] font-bold tracking-wider uppercase text-amber-600 dark:text-amber-400 bg-amber-500/10 dark:bg-amber-500/20 px-2 py-0.5 rounded-full border border-amber-500/20">
-                      {t("improvements.features.ai.badge", { defaultValue: "Tecnologia Principal" })}
+                  {feature.badge && (
+                    <span className={`absolute top-3 right-3 text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border ${
+                      feature.highlighted
+                        ? "text-amber-600 dark:text-amber-400 bg-amber-500/10 dark:bg-amber-500/20 border-amber-500/20"
+                        : "text-muted-foreground bg-muted border-border"
+                    }`}>
+                      {feature.badge}
                     </span>
                   )}
                   <div className="flex flex-col h-full justify-between">

@@ -142,7 +142,7 @@ export default function PrecosContent() {
           className="flex items-center gap-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <ShieldCheck className="h-5 w-5 text-primary" />
-          <span>Garantia de <strong className="font-semibold text-foreground">7 dias</strong></span>
+          <span>Garantia de <strong className="font-semibold text-foreground">7 dias</strong> — reembolso total se não ficar satisfeito</span>
         </Link>
 
         <span className="hidden h-4 w-px bg-border sm:block" aria-hidden />

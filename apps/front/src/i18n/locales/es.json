@@ -15,7 +15,7 @@
     "badge": "Impulsado por",
     "title": "Tu currículum está siendo eliminado <br/>antes de cualquier entrevista",
     "titleHighlight": "antes de cualquier entrevista",
-    "subtitle": "Pega tu currículum y la descripción del puesto. En 2 minutos la IA adapta el texto, añade las palabras clave correctas y entrega el PDF — sin Canva, sin reformatear.",
+    "subtitle": "Pega tu currículum y la descripción del puesto. En 2 minutos la IA adapta el texto, prioriza tus experiencias más relevantes y entrega el PDF — sin Canva, sin reformatear.",
     "cta": "Pruébalo gratis ahora →",
     "subCta": "Mira tu Nota de Compatibilidad en menos de 2 min. Sin tarjeta de crédito.",
     "seeExample": "Ver ejemplo",
@@ -36,7 +36,7 @@
     "seeBeforeAfter": "Ver currículum antes y después"
   },
   "socialProof": {
-    "label": "Nuestros usuarios postulan a vacantes en empresas como:"
+    "label": "Currículum listo para pasar por los sistemas más utilizados en Brasil:"
   },
   "comoFunciona": {
     "sectionTitle": "Cómo funciona",
@@ -463,6 +463,10 @@
       "ats": {
         "title": "Reporte de Compatibilidad ATS",
         "desc": "Descubre tu puntuación de compatibilidad inmediata, algo que las herramientas comunes no ofrecen."
+      },
+      "noRiskAi": {
+        "title": "Sin riesgo de ser rechazado por usar IA",
+        "desc": "Ningún ATS penaliza el texto generado por IA. El motivo real de descarte es la falta de adecuación a la vacante, no el uso de la herramienta."
       }
     }
   },
@@ -791,7 +795,7 @@
     "feature2": "Descarga de la versión DOCX editable (Word)",
     "feature3": "Informe detallado de ATS Score y palabras clave",
     "feature4": "Entrega rápida directa a tu correo electrónico",
-    "guarantee": "Garantía de <0>7 días</0>",
+    "guarantee": "Garantía de <0>7 días</0> — reembolso total si no estás satisfecho",
     "support": "Soporte vía <0>WhatsApp</0>",
     "secure": "Pago <0>seguro</0>"
   },

@@ -15,7 +15,7 @@
     "badge": "Powered by",
     "title": "Your resume is being rejected <br/>before any interview",
     "titleHighlight": "before any interview",
-    "subtitle": "Paste your resume and the job description. In 2 minutes the AI rewrites your resume, adds the right keywords and delivers a PDF — no Canva, no manual reformatting.",
+    "subtitle": "Paste your resume and the job description. In 2 minutes the AI rewrites your resume, prioritizing your most relevant experiences and delivers a PDF — no Canva, no manual reformatting.",
     "cta": "Try it free now →",
     "subCta": "See your Compatibility Score in lees than 2 min. No credit card required.",
     "seeExample": "See example",
@@ -36,7 +36,7 @@
     "seeBeforeAfter": "See resume before and after"
   },
   "socialProof": {
-    "label": "Our users apply for jobs at companies like:"
+    "label": "Resume ready to pass through the most used systems in Brazil:"
   },
   "comoFunciona": {
     "sectionTitle": "How it works",
@@ -463,6 +463,10 @@
       "ats": {
         "title": "ATS Compatibility Report",
         "desc": "Discover your immediate compatibility score — something common tools don't offer."
+      },
+      "noRiskAi": {
+        "title": "No risk of being rejected for using AI",
+        "desc": "No ATS flags AI-generated text. The real reason for rejection is lack of alignment with the job description — not the use of the tool."
       }
     }
   },
@@ -791,7 +795,7 @@
     "feature2": "Editable DOCX version download (Word)",
     "feature3": "Detailed ATS Score and keywords report",
     "feature4": "Fast delivery straight to your email",
-    "guarantee": "Guarantee of <0>7 days</0>",
+    "guarantee": "Guarantee of <0>7 days</0> — full refund if not satisfied",
     "support": "Support via <0>WhatsApp</0>",
     "secure": "Secure <0>payment</0>"
   },

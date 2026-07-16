@@ -14,12 +14,12 @@ export default function SocialProofBar() {
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-4 md:gap-x-12">
-          {socialProofContent.companies.map((company) => (
+          {socialProofContent.platforms.map((platform) => (
             <span
-              key={company}
+              key={platform}
               className="select-none text-base font-semibold tracking-wide text-muted-foreground/50 transition-colors duration-200 hover:text-muted-foreground/80"
             >
-              {company}
+              {platform}
             </span>
           ))}
         </div>

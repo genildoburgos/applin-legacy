@@ -58,7 +58,7 @@ export default function HeroSection({
   variant,
   landingVersion,
   title = "Adapte seu currículo para cada vaga.",
-  subtitle = "Cole a vaga, envie seu currículo e receba uma versão alinhada às palavras-chave, com score do robô do RH (ATS).",
+  subtitle = "Cole a vaga, envie seu currículo e receba uma versão com as experiências mais relevantes priorizadas, com score do robô do RH (ATS).",
   // ctaHelper = "Primeiro currículo grátis. Pronto em minutos.",
   ctaLabel,
   subCta,

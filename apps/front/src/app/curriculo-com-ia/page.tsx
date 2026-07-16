@@ -47,7 +47,7 @@ export default function CurriculoComIaPage() {
   return (
     <LandingPageClient
       title="Pare de ser rejeitado pelos robôs do RH. Adapte seu currículo com IA."
-      subtitle="Cole a descrição da vaga, envie seu currículo atual e receba em segundos uma versão otimizada com as palavras-chave certas para passar na triagem (ATS)."
+      subtitle="Cole a descrição da vaga, envie seu currículo atual e receba em segundos uma versão otimizada priorizando suas experiências mais relevantes para passar na triagem (ATS)."
       ctaHelper="Primeiro teste 100% grátis. Sem cadastro ou cartão."
     />
   );
