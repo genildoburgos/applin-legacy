@@ -90,28 +90,28 @@ export interface DorVariantContent {
 }
 
 export const dorVariants: Record<string, DorVariantContent> = {
-  default: {
+    default: {
     headline: "Por que você não é chamado?",
     description: "O robô de triagem (ATS) descarta seu perfil antes de chegar ao recrutador.",
-    closingPhrase: "Por isso, cada vaga exige um currículo único.",
+    closingPhrase: "Adapte seu currículo para falar a mesma língua da vaga.",
     pains: [
       {
-        title: "Filtros automáticos implacáveis",
+        title: "O filtro do robô do RH",
         description: "Sistemas de triagem descartam automaticamente currículos genéricos que não têm aderência imediata com a descrição da vaga.",
       },
       {
-        title: "Exigências sempre mudam",
+        title: "Vagas iguais pedem termos diferentes",
         description: "Duas vagas com o exato mesmo cargo podem exigir ferramentas e palavras-chave completamente distintas. O genérico não serve.",
       },
       {
-        title: "A barreira dos 6 segundos",
+        title: "O recrutador decide em 6 segundos",
         description: "Quando o currículo finalmente chega ao recrutador humano, ele decide em apenas 6 segundos se você serve ou não para a vaga.",
       },
     ],
   },
   facebook: {
     headline: "Por que você não é chamado para entrevistas?",
-    description: "Não é falta de experiência. É que seu currículo não está comunicando o que a empresa precisa ouvir.",
+    description: "Seu currículo atual pode não estar comunicando o que a empresa precisa ouvir para te contratar.",
     closingPhrase: "A boa notícia: adaptar leva menos de 3 minutos.",
     pains: [
       {
@@ -167,31 +167,31 @@ export const dorVariants: Record<string, DorVariantContent> = {
     ],
   },
   reddit: {
-    headline: "O problema não é você. É a formatação.",
+    headline: "O principal vilão das candidaturas é a formatação.",
     description: "Seu CV pode ser excelente e ainda ser filtrado se o parser do ATS não conseguir extrair os campos corretamente.",
     closingPhrase: "Fix rápido: keyword alignment + formato clean.",
     pains: [
       {
-        title: "ATS parsers são primitivos",
+        title: "A leitura dos robôs é simples",
         description: "A maioria dos sistemas usa regex e heurísticas simples. Layouts complexos, colunas e ícones quebram a extração.",
       },
       {
-        title: "Keywords ausentes = score zero",
+        title: "Sem palavras-chave, sem entrevista",
         description: "Se a JD pede 'Python' e seu CV diz 'desenvolvimento em linguagem interpretada', o match não acontece.",
       },
       {
-        title: "Você perde para candidatos piores",
+        title: "Candidatos menos experientes passam na frente",
         description: "Quem otimiza keywords e formato passa na frente — mesmo com menos experiência real que você.",
       },
     ],
   },
   gupy: {
-    headline: "A Gupy não é aleatória. É algorítmica.",
+    headline: "A triagem da Gupy segue critérios algorítmicos.",
     description: "O match que você vê no painel é calculado por NLP. Se seu currículo não usa os mesmos termos da vaga, o score cai — independente da sua experiência.",
-    closingPhrase: "Não é sorte. É alignment de keywords.",
+    closingPhrase: "Passe na triagem alinhando as palavras-chave certas.",
     pains: [
       {
-        title: "Match baixo = invisibilidade no ranking",
+        title: "Score baixo te deixa no fim da fila",
         description: "A Gupy ordena candidatos por aderência. Com 40-50% de match, você está no final da fila do recrutador.",
       },
       {
@@ -199,18 +199,18 @@ export const dorVariants: Record<string, DorVariantContent> = {
         description: "Mesmo empresas do mesmo setor descrevem requisitos de formas distintas. Copiar o mesmo CV não funciona.",
       },
       {
-        title: "Formatação errada destrói seu score",
+        title: "Formatos complexos quebram o sistema",
         description: "Tabelas, imagens e layouts do Canva confundem o parser da Gupy. Você perde pontos antes mesmo da análise de conteúdo.",
       },
     ],
   },
   junior: {
-    headline: "A bolha Junior é real. Mas não é invencível.",
+    headline: "A bolha Junior é real, mas você pode superá-la.",
     description: "Empresas pedem 'experiência' até para vagas iniciais. O segredo é mostrar que você domina a stack — usando a linguagem exata que o tech recruiter procura.",
     closingPhrase: "A diferença entre ser chamado ou não está na forma como você apresenta o que já sabe.",
     pains: [
       {
-        title: "Vagas Junior pedem Senior",
+        title: "Exigências altas para vagas iniciais",
         description: "A descrição parece impossível, mas o recrutador sabe que nem tudo é obrigatório. O truque é mostrar alinhamento parcial bem formatado.",
       },
       {
@@ -218,7 +218,7 @@ export const dorVariants: Record<string, DorVariantContent> = {
         description: "O ATS não lê seu GitHub. Se as keywords da stack não estiverem no CV, você é filtrado antes de alguém ver seus projetos.",
       },
       {
-        title: "Genérico não compete com específico",
+        title: "O currículo genérico perde espaço",
         description: "Outros candidatos estão adaptando o CV para cada vaga. Se você envia o mesmo para todas, perde na triagem.",
       },
     ],
@@ -260,7 +260,7 @@ export const audienceContent = {
   description:
     "A IA valoriza o que você já construiu, sem inventar nada.",
   closingPhrase:
-    "Você apenas apresenta melhor o que já fez.",
+    "Apresente suas conquistas reais da melhor forma.",
 };
 
 // MessageReinforcementSection Content (Seção 9)
@@ -312,7 +312,7 @@ export const ctaFinalContent = {
 export const faqQuestions: FAQItem[] = [
   {
     question: "É de graça?",
-    answer: "A otimização, a análise e a Nota ATS são 100% gratuitas. Você vê o resultado na tela antes de qualquer compromisso. Só existe custo se você decidir baixar os arquivos prontos no final.",
+    answer: "A análise completa e a otimização por IA são gratuitas. Você vê o resultado na tela antes de qualquer compromisso. Só existe custo se você decidir baixar os arquivos prontos no final.",
   },
   {
     question: "E se eu não gostar do resultado?",
@@ -320,7 +320,7 @@ export const faqQuestions: FAQItem[] = [
   },
   {
     question: "Preciso criar uma conta ou fazer cadastro?",
-    answer: "Não. A Applin não exige criação de conta. Você informa seu e-mail para receber os resultados, e é só isso. Sem senha, sem perfil, sem área de membros.",
+    answer: "Não. A Applin não exige criação de conta. Você informa seu e-mail para receber os resultados, e é só isso. Sem senha ou área de membros.",
   },
   {
     question: "A Applin inventa experiências no meu currículo?",
@@ -357,7 +357,7 @@ export const faqVariantExtras: Record<string, FAQItem[]> = {
   gupy: [
     {
       question: "A Applin funciona especificamente para a Gupy?",
-      answer: "Sim. O formato de output da Applin é otimizado para parsers de ATS como Gupy e Kenoby: texto limpo, sem tabelas, sem imagens, sem colunas que quebram a extração. Além disso, a IA mapeia as keywords exatas da vaga.",
+      answer: "Sim. A Applin gera um currículo com texto limpo, livre de tabelas, imagens ou colunas complexas que costumam travar os parsers da Gupy e Kenoby. A IA também mapeia as palavras-chave exatas da descrição da vaga.",
     },
     {
       question: "Meu match na Gupy vai subir?",

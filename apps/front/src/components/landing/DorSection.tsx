@@ -4,7 +4,7 @@ import { Briefcase, ScanSearch, Timer } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { dorVariants } from "./config";
 import { motion } from "framer-motion";
-import { useTranslation } from "react-i18next";
+import { useTranslation, Trans } from "react-i18next";
 
 const defaultIcons = [Briefcase, ScanSearch, Timer];
 
@@ -57,27 +57,33 @@ export default function DorSection({ variant }: DorSectionProps) {
                 Por que suas candidaturas{' '}
                 <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">não geram retorno?</span>
               </>
-            ) : content.headline.includes("não é aleatória") ? (
+            ) : content.headline.includes("critérios algorítmicos") ? (
               <>
-                A Gupy{' '}
-                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">não é aleatória.</span>
+                A triagem da Gupy segue{' '}
+                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">critérios algorítmicos.</span>
               </>
             ) : content.headline.includes("formatação") ? (
               <>
-                O problema não é você.{' '}
-                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">É a formatação.</span>
+                O principal vilão das candidaturas{' '}
+                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">é a formatação.</span>
               </>
             ) : content.headline.includes("bolha Junior") ? (
               <>
-                A bolha Junior é real.{' '}
-                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">Mas não é invencível.</span>
+                A bolha Junior é real,{' '}
+                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">mas você pode superá-la.</span>
               </>
             ) : (
               content.headline
             )}
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-            {content.description}
+            <Trans
+              i18nKey={`dor.${variant ?? 'default'}.description`}
+              defaultValue={configContent.description}
+              components={[
+                <span key="0" className="text-primary font-semibold" />
+              ]}
+            />
           </p>
         </div>
 

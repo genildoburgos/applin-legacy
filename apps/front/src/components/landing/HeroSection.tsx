@@ -47,7 +47,7 @@ interface HeroSectionProps {
   variant: "A" | "B";
   landingVersion: string;
   title?: React.ReactNode | string;
-  subtitle?: string;
+  subtitle?: React.ReactNode;
   ctaHelper?: string;
   ctaLabel?: string;
   subCta?: string;

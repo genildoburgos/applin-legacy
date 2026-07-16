@@ -140,7 +140,13 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
 
               {/* Subheadline */}
               <p className="mb-4 max-w-md text-base leading-relaxed text-foreground/70 sm:text-lg lg:max-w-lg mx-auto lg:mx-0">
-                {subheadline}
+                <Trans
+                  i18nKey={`landingPages.${variant}.hero.subheadline`}
+                  defaultValue={content.subheadline}
+                  components={[
+                    <span key="0" className="text-primary font-semibold" />
+                  ]}
+                />
               </p>
 
               {/* CTA / Lead Capture */}

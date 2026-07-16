@@ -15,7 +15,7 @@
     "badge": "Powered by",
     "title": "Your resume is being rejected <br/>before any interview",
     "titleHighlight": "before any interview",
-    "subtitle": "Paste your resume and the job description. In 2 minutes the AI rewrites your resume, prioritizing your most relevant experiences and delivers a PDF — no Canva, no manual reformatting.",
+    "subtitle": "Paste your resume and the job description. In 2 minutes the AI rewrites your resume, prioritizing your most relevant experiences and delivers a PDF — <0>no Canva, no manual reformatting</0>.",
     "cta": "Try it free now →",
     "subCta": "See your Compatibility Score in lees than 2 min. No credit card required.",
     "seeExample": "See example",
@@ -66,13 +66,13 @@
     "headline": "Why aren't you getting interviews?",
     "headlinePrefix": "Why aren't you getting ",
     "headlineHighlight": "interviews?",
-    "description": "The screening robot (ATS) discards your profile before it reaches the recruiter.",
-    "closingPhrase": "That's why each job requires a unique resume.",
-    "pain1Title": "Relentless automated filters",
-    "pain1Desc": "Screening systems automatically discard generic resumes that don't immediately match the job description.",
-    "pain2Title": "Requirements always change",
-    "pain2Desc": "Two jobs with the exact same title can require completely different tools and keywords. Generic doesn't work.",
-    "pain3Title": "The 6-second barrier",
+    "description": "The screening robot (ATS) discards your profile <0>before it reaches the recruiter</0>.",
+    "closingPhrase": "Tailor your resume to speak the same language as the job description.",
+    "pain1Title": "The screening robot's filter",
+    "pain1Desc": "Screening systems automatically discard generic resumes that do not have immediate alignment with the job description.",
+    "pain2Title": "Similar jobs request different keywords",
+    "pain2Desc": "Two positions with the exact same title can require completely different tools and keywords. Generic resumes won't work.",
+    "pain3Title": "The recruiter decides in 6 seconds",
     "pain3Desc": "When your resume finally reaches a human recruiter, they decide in just 6 seconds whether you fit the job or not."
   },
   "audience": {
@@ -80,7 +80,7 @@
     "headlinePrefix": "Little experience? ",
     "headlineHighlight": "No problem.",
     "description": "AI highlights what you've already built, without making things up.",
-    "closingPhrase": "You simply present better what you've already done.",
+    "closingPhrase": "Present your real achievements in the best way.",
     "profiles": {
       "students": {
         "title": "Interns & Juniors",
@@ -108,7 +108,7 @@
     "titleHighlight": "asked questions",
     "subtitle": "Quick answers about how it works and what's included.",
     "q1": "Is it free to try Applin?",
-    "a1": "Yes! The analysis, AI optimization, and ATS Score of your resume are 100% free. You can preview the result on your screen before making any decision.",
+    "a1": "Yes! The complete analysis and AI optimization are free. You see the preview with the ATS Score on the screen before deciding.",
     "q2": "What file formats will I receive?",
     "a2": "You receive the final version in PDF (generated with a clean semantic structure to pass ATS scanners) and DOCX (Word), allowing you to make any manual edits in the future.",
     "q3": "Can I edit the information before downloading?",
@@ -120,13 +120,13 @@
     "q6": "What is an ATS?",
     "a6": "An ATS (Applicant Tracking System) is automated screening software that large companies use to filter resumes. Platforms like Gupy, Kenoby, and SuccessFactors scan files searching for specific keywords and a clean, linear layout. If your resume contains tables, charts, or lacks the right terms matching the job, it gets filtered out before a recruiter ever reads it.",
     "q7": "How much does it cost to unlock my resume?",
-    "a7": "__PRICE_USD_DOT__ — a one-time payment, no subscription, no surprises. You test for free, see your ATS Score and full preview. You only pay if you want to download the finalized PDF and DOCX to your email. One better job offer will pay for itself on day one.",
+    "a7": "__PRICE_BRL_COMMA__ — one-time payment, no subscription, no surprises. You can test for free and analyze the ATS Score in the preview. You only pay if you want to download the finalized PDF and DOCX in your email. A better job covers this investment on the first day of work.",
     "q8": "Is the generated content generic or tailored to my specific job?",
-    "a8": "It’s made specifically for your job. The AI performs a deep semantic analysis of the job description text: it extracts explicit and implicit requirements, identifies the keywords the ATS will track, and rewrites your bullet points to mirror that exact language. The result is a resume that speaks the language of that recruiter — not a generic template filled with random action verbs.",
+    "a8": "It is made specifically for your job vacancy. The AI analyzes the job description to identify critical keywords and rewrite your bullet points with the language that the recruiter expects. The result is a resume that speaks that recruiter's language — not a generic template with random action verbs.",
     "q9": "Can recruiters or ATS systems detect that I used AI?",
-    "a9": "ATS (Applicant Tracking System) is the software companies use to automatically screen resumes before any human sees them. It works by tracking keywords and reading structure — not analyzing whether the text was written by AI. So: it doesn’t detect, penalize, or flag AI-generated content. As for human recruiters, what matters is substance: if the resume accurately reflects your real experience and is aligned with the job, it passes. Applin never fabricates information — it rewrites what you already have with the right language.",
+    "a9": "ATS (Applicant Tracking System) is the screening software that companies use to filter resumes automatically, before any human sees them. It works by tracking keywords and reading structure — not by analyzing if the text was written by AI. Therefore: it does not detect or penalize resumes optimized with AI. For human recruiters, what matters is substance: if the resume accurately reflects your real experience and aligns with the job, it passes. Applin never invents information — it rewrites what you already have with the right language.",
     "q10": "Do I need to sign up for a monthly plan?",
-    "a10": "No. Applin works on a pay-per-use model: you pay per unlocked resume, only when you want to. No subscription, no recurring charges, no lock-in. You’re in full control — use it when you need it and spend only what you decide to spend.",
+    "a10": "No. Applin operates on a pay-per-use model: you pay __PRICE_BRL_COMMA__ per unlocked resume, only when you want to. No subscription or recurring charges. You have total control — use it when you need to and only spend what you decide to spend.",
     "q11": "If I don’t like the result, is there a refund or a retry?",
     "a11": "Yes. If the generated resume doesn’t meet your expectations, contact support within 7 days and we’ll evaluate it case by case. Our priority is that you walk away with a better resume than the one you had — not just a file. If needed, we’ll redo the analysis with adjustments.",
     "q12": "Can I use the same unlocked resume to apply to other jobs?",
@@ -144,7 +144,7 @@
       },
       "gupy": {
         "q0": "Does Applin work specifically for Gupy?",
-        "a0": "Yes. Applin's output format is optimized for ATS formats like Gupy and Kenoby: clean text, no tables, no images, no CSS columns that break extraction. Additionally, the AI maps the exact keywords of the vacancy."
+        "a0": "Yes. Applin's output format is optimized for ATS parsers like Gupy and Kenoby: clean text, no tables, no images, no columns that break extraction. The AI also maps the exact keywords of the job."
       },
       "tech": {
         "q0": "Which AI model is used?",
@@ -399,7 +399,7 @@
     "afterBullet2": "Conducted multi-channel service (telephone, email, face-to-face) for 50+ clients/day with a 98% SLA.",
     "afterBullet3": "Structured executive calendar and deadline control for board, reducing scheduling conflicts by 30%.",
     "footnotePrefix": "Note:",
-    "footnoteText": " Applin does not invent experiences. It organizes, improves, and highlights what you've already done.",
+    "footnoteText": " Applin does not invent experiences. It organizes and highlights what you've already done.",
     "cta": "Try it free now →"
   },
   "testimonials": {
@@ -445,12 +445,12 @@
   "improvements": {
     "titlePrefix": "What Applin ",
     "titleHighlight": "improves in your resume",
-    "subtitle": "Applin doesn't invent experiences. It uses your real information to create a clearer, more objective version tailored to the selected vacancy.",
-    "cta": "Try it free now →",
+    "subtitle": "Applin structures your real information to create a clear, objective version tailored to the chosen position.",
+    "cta": "Test for free now →",
     "features": {
       "templates": {
         "title": "Organized professional templates",
-        "desc": "It is not a loose Word document, it is ready-made and professionally designed to capture attention."
+        "desc": "You receive a structured and professionally laid out layout, ready to capture attention."
       },
       "ai": {
         "title": "AI with Google Gemini™",
@@ -844,8 +844,8 @@
   "dor": {
     "facebook": {
       "headlinePrefix": "Why are you ",
-      "headlineHighlight": "not being called for interviews?",
-      "description": "It is not lack of experience. It is that your resume is not communicating what the company needs to hear.",
+      "headlineHighlight": "not getting called for interviews?",
+      "description": "Your current resume might not be communicating what the company needs to hear to hire you.",
       "closingPhrase": "The good news: adapting takes less than 3 minutes.",
       "pains": [
         {
@@ -870,7 +870,7 @@
       "pains": [
         {
           "title": "Each job looks for different things",
-          "description": "Two jobs with the same title can ask for completely different tools, skills, and responsibilities."
+          "description": "Two jobs with the same title can require completely different tools, skills, and responsibilities."
         },
         {
           "title": "ATS looks for compatibility signals",
@@ -903,18 +903,18 @@
       ]
     },
     "reddit": {
-      "headlinePrefix": "The problem is not you. ",
-      "headlineHighlight": "It's the formatting.",
-      "description": "Your CV can be excellent and still get filtered out if the ATS parser cannot extract the fields correctly.",
+      "headlinePrefix": "The main challenge of your applications ",
+      "headlineHighlight": "is the formatting.",
+      "description": "Your CV can be excellent and still be filtered if the ATS parser cannot extract the fields correctly.",
       "closingPhrase": "Quick fix: keyword alignment + clean format.",
       "pains": [
         {
-          "title": "ATS parsers are primitive",
+          "title": "How robots read your resume",
           "description": "Most systems use simple regex and heuristics. Complex layouts, columns, and icons break the extraction."
         },
         {
-          "title": "Missing keywords = zero score",
-          "description": "If the JD asks for 'Python' and your CV says 'development in interpreted language', the match doesn't happen."
+          "title": "No keywords, no interviews",
+          "description": "If the JD asks for 'Python' and your CV says 'development in interpreted language', the match does not happen."
         },
         {
           "title": "You lose to worse candidates",
@@ -923,18 +923,18 @@
       ]
     },
     "gupy": {
-      "headlinePrefix": "Gupy is not random. ",
-      "headlineHighlight": "It is algorithmic.",
-      "description": "The match you see in the panel is calculated by NLP. If your resume doesn't use the same terms of the job description, the score drops — regardless of your experience.",
-      "closingPhrase": "It is not luck. It is keyword alignment.",
+      "headlinePrefix": "Gupy screening follows ",
+      "headlineHighlight": "algorithmic criteria.",
+      "description": "The match you see on the dashboard is calculated by NLP. If your resume does not use the same terms as the vacancy, the score drops — regardless of your experience.",
+      "closingPhrase": "Pass the screening by aligning the right keywords.",
       "pains": [
         {
-          "title": "Low match = invisible in the ranking",
-          "description": "Gupy orders candidates by match. With 40-50% match, you are at the end of the recruiter's queue."
+          "title": "Low score puts you at the back of the queue",
+          "description": "Gupy orders candidates by adherence. With a 40-50% match, you are at the end of the recruiter's line."
         },
         {
-          "title": "Each job has a different vocabulary",
-          "description": "Even companies in the same sector describe requirements differently. Copying the same CV doesn't work."
+          "title": "Each vacancy has a different vocabulary",
+          "description": "Even companies in the same sector describe requirements in different ways. Copying the same CV does not work."
         },
         {
           "title": "Wrong formatting destroys your score",
@@ -943,18 +943,18 @@
       ]
     },
     "junior": {
-      "headlinePrefix": "The Junior bubble is real. ",
-      "headlineHighlight": "But it is not invincible.",
-      "description": "Companies ask for 'experience' even for entry-level jobs. The secret is to show you master the stack — using the exact language the tech recruiter is looking for.",
-      "closingPhrase": "The difference between being called or not lies in how you present what you already know.",
+      "headlinePrefix": "The Junior bubble is real, ",
+      "headlineHighlight": "but you can overcome it.",
+      "description": "Companies ask for 'experience' even for entry-level roles. The secret is to show you master the stack — using the exact language the tech recruiter is looking for.",
+      "closingPhrase": "The difference between getting called or not is in how you present what you already know.",
       "pains": [
         {
-          "title": "Junior jobs ask for Senior",
+          "title": "Junior positions ask for Senior",
           "description": "The description seems impossible, but the recruiter knows not everything is mandatory. The trick is to show well-formatted partial alignment."
         },
         {
-          "title": "Portfolio doesn't replace resume",
-          "description": "ATS doesn't access external links. The stack's keywords must be explicit in the resume body. Applin ensures your tech stack appears in the correct format."
+          "title": "Portfolio does not replace resume",
+          "description": "The ATS does not read your GitHub. If the stack keywords are not in the CV, you are filtered before anyone sees your projects."
         },
         {
           "title": "Generic doesn't compete with specific",
@@ -973,11 +973,11 @@
           "description": "It seems impossible to compete without prior experience, but recruiters heavily evaluate your technical and academic potential."
         },
         {
-          "title": "Invisible academic projects",
-          "description": "College work, courses, and volunteer work have great value, but if they are not described as achievements, the ATS ignores them."
+          "title": "College projects go unnoticed",
+          "description": "College papers, courses, and volunteering have great value, but if they are not described as achievements, the ATS ignores them."
         },
         {
-          "title": "The generic trap",
+          "title": "Sending the same resume everywhere",
           "description": "Trying to shoot in all directions with a generic resume gets you discarded in the first screening."
         }
       ]
@@ -993,11 +993,11 @@
           "description": "It seems impossible to compete without prior experience, but recruiters heavily evaluate your technical and academic potential."
         },
         {
-          "title": "Invisible projects",
-          "description": "School work, courses, and volunteer work have great value, but if they are not described as achievements, the ATS ignores them."
+          "title": "School projects go unnoticed",
+          "description": "School papers, courses, and volunteering have great value, but if they are not described as achievements, the ATS ignores them."
         },
         {
-          "title": "The generic trap",
+          "title": "Sending the same resume everywhere",
           "description": "Trying to shoot in all directions with a generic resume gets you discarded in the first screening."
         }
       ]
@@ -1048,7 +1048,7 @@
       "hero": {
         "badge": "📲 Seen on Instagram?",
         "headline": "Your resume might be <br/>blocking your interviews.",
-        "subheadline": "Paste the job description, upload your resume, and AI adapts everything in less than 3 minutes — with ATS score, keywords, and professional PDF. Free to try.",
+        "subheadline": "Paste the job description, upload your resume, and AI adapts everything in less than 3 minutes — with ATS score, keywords, and professional PDF. <0>Free to try</0>.",
         "ctaLabel": "Try it free now",
         "trustLine": "Free analysis and preview. Pay only {{price}} if you like it.",
         "bullets": [
@@ -1062,7 +1062,7 @@
       "hero": {
         "badge": "💬 Did they send you this link?",
         "headline": "Resume ready for this job. <br/>No registration.",
-        "subheadline": "Upload your resume, paste the job description, and receive an adapted version before you close WhatsApp. See the result before paying anything.",
+        "subheadline": "Upload your resume, paste the job description, and receive an adapted version before you close WhatsApp. <0>See the result before paying</0> anything.",
         "ctaLabel": "Adapt my resume",
         "trustLine": "Result in minutes. {{price}} to download PDF + DOCX.",
         "bullets": [
@@ -1076,7 +1076,7 @@
       "hero": {
         "badge": "🎯 ATS-optimized resume",
         "headline": "Free ATS Score. <br/>Download for __PRICE_BRL_DOT__.",
-        "subheadline": "AI analyzes the job description, identifies critical keywords, and adapts your resume to pass the automated screening (ATS). See the full score before paying.",
+        "subheadline": "AI analyzes the job description, identifies critical keywords, and adapts your resume to pass the automated screening (ATS). <0>See the full score before paying</0>.",
         "ctaLabel": "See my free ATS Score",
         "trustLine": "100% free preview. Pay {{price}} only to download.",
         "bullets": [
@@ -1090,7 +1090,7 @@
       "hero": {
         "badge": "🔒 Unconditional Guarantee",
         "headline": "Approved resume or your money back. <br/>Simple as that.",
-        "subheadline": "Our AI rewrites your resume for the exact job you want. Try it for free, see the result, and pay only if you like it. Don't like it? Full refund in 7 days.",
+        "subheadline": "Our AI rewrites your resume for the exact job you want. Try it for free, see the result, and <0>pay only if you like it</0>. Don't like it? Full refund in 7 days.",
         "ctaLabel": "Rebuild my resume now",
         "trustLine": "Satisfaction guaranteed or full refund. Only {{price}}.",
         "bullets": [
@@ -1104,7 +1104,7 @@
       "hero": {
         "badge": "⚡ ATS Keyword Matching",
         "headline": "Your good CV is being filtered by a bad regex. <br/>Fix it.",
-        "subheadline": "Upload the PDF, paste the Job Description, and the engine injects keywords with the correct semantic context. Free preview, no login.",
+        "subheadline": "Upload the PDF, paste the Job Description, and the engine injects keywords with the correct semantic context. <0>Free preview, no login</0>.",
         "ctaLabel": "Test the engine",
         "trustLine": "No bullshit. Free preview, {{price}} to download.",
         "bullets": [
@@ -1117,8 +1117,8 @@
     "linkedin": {
       "hero": {
         "badge": "🔵 Did you see this job on LinkedIn?",
-        "headline": "You see amazing jobs on LinkedIn. <br/>But the ATS doesn't see you.",
-        "subheadline": "Paste the job description, upload your resume, and see exactly why you are not passing the screening — with a detailed ATS score and automatic rewriting.",
+        "headline": "You see great jobs on LinkedIn. <br/>But the ATS doesn't see you.",
+        "subheadline": "Paste the job description, upload your resume, and see exactly why you are not passing the screening — with a detailed ATS score and <0>automatic rewriting</0>.",
         "ctaLabel": "Analyze my resume free",
         "trustLine": "Free preview. Pay only {{price}} to download professional PDF + DOCX.",
         "bullets": [
@@ -1132,7 +1132,7 @@
       "hero": {
         "badge": "🎓 Opportunity: Internship",
         "headline": "No experience? <br/>Highlight your potential in your resume.",
-        "subheadline": "Our AI knows exactly how to translate academic projects and soft skills into the language HR looks for in internship and trainee positions.",
+        "subheadline": "Our AI knows exactly how to translate academic projects and soft skills into the language HR looks for in <0>internship and trainee positions</0>.",
         "ctaLabel": "Create internship resume",
         "trustLine": "Optimize and see the result for free. Pay only {{price}} to download.",
         "bullets": [
@@ -1146,7 +1146,7 @@
       "hero": {
         "badge": "💻 Junior & Mid-level Jobs",
         "headline": "The perfect tech resume to <br/>break the Junior bubble.",
-        "subheadline": "Highlighting the right stacks is what separates you from the tech interview. AI adapts your profile exactly to the demands of the desired job stack.",
+        "subheadline": "Highlighting the right stacks is what separates you from the tech interview. AI adapts your profile exactly to the <0>demands of the desired job stack</0>.",
         "ctaLabel": "Optimize tech profile",
         "trustLine": "See your ATS Score for free. Download for only {{price}}.",
         "bullets": [
@@ -1160,7 +1160,7 @@
       "hero": {
         "badge": "🎯 Gupy / Kenoby Jobs",
         "headline": "Pass Gupy's screening <br/>without relying on luck.",
-        "subheadline": "Gupy's secret is exact keyword mapping. Our AI analyzes the job description and rewrites your experiences to match the HR's artificial intelligence.",
+        "subheadline": "Gupy's secret is exact keyword mapping. Our AI analyzes the job description and rewrites your experiences to <0>match the HR's artificial intelligence</0>.",
         "ctaLabel": "Increase my Match on Gupy",
         "trustLine": "Test the match for free. Download the final PDF for only {{price}}.",
         "bullets": [
@@ -1174,7 +1174,7 @@
       "hero": {
         "badge": "🧠 How it works inside",
         "headline": "ATS Score Engine: how AI calculates <br/>your resume's job match.",
-        "subheadline": "Keyword extraction via NLP, semantic matching, and contextual rewriting. See the score in real-time — no registration, no paywall on preview.",
+        "subheadline": "Keyword extraction via NLP, semantic matching, and contextual rewriting. See the score in real-time — <0>no registration, no paywall on preview</0>.",
         "ctaLabel": "Test the engine now",
         "trustLine": "Open preview. One-time payment of {{price}} only on download.",
         "bullets": [
@@ -1188,7 +1188,7 @@
       "hero": {
         "badge": "🎁 Free Download",
         "headline": "The Resume Template that Gupy's Artificial Intelligence <br/>can actually read.",
-        "subheadline": "Forget the pretty Canva templates. 70% of resumes are discarded because HR robots cannot extract the text. Download the Word template optimized for ATS systems.",
+        "subheadline": "Forget the pretty Canva templates. 70% of resumes are discarded because HR robots cannot extract the text. Download the Word template <0>optimized for ATS systems</0>.",
         "ctaLabel": "Download Free Template",
         "trustLine": "100% Free. No spam.",
         "bullets": [
@@ -1202,7 +1202,7 @@
       "hero": {
         "badge": "✅ Success!",
         "headline": "The template is already <br/>in your email.",
-        "subheadline": "Now you have the right structure. But the real secret to passing the screening is using the exact keywords of the job you want. Our AI can do that for you in 3 minutes.",
+        "subheadline": "Now you have the right structure. But the real secret to passing the screening is using the exact keywords of the job you want. Our AI can do that for you <0>in 3 minutes</0>.",
         "ctaLabel": "Optimize my resume with AI now",
         "trustLine": "Free preview and ATS Score. Pay only {{price}} if you like it.",
         "bullets": [
@@ -1216,7 +1216,7 @@
       "hero": {
         "badge": "🔄 Career Pivot",
         "headline": "Change careers <br/>without starting from scratch.",
-        "subheadline": "Our AI identifies your transferable skills and adapts your background into the language of the new desired role. Show your potential to the ATS and secure interviews in the new field.",
+        "subheadline": "Our AI identifies your transferable skills and adapts your background into the language of the new desired role. Show your potential to the ATS and <0>secure interviews in the new field</0>.",
         "ctaLabel": "Adapt my resume for new field",
         "trustLine": "See your Match score for free. Pay only __PRICE_BRL_COMMA__ to download.",
         "bullets": [
@@ -1230,7 +1230,7 @@
       "hero": {
         "badge": "🌎 Global Jobs",
         "headline": "Adapt your resume <br/>for the international standard.",
-        "subheadline": "The AI translates your experience into professional business English, adjusts the layout to international compliance standards (US/UK), and injects job keywords for dollar or euro roles.",
+        "subheadline": "The AI translates your experience into professional business English, adjusts the layout to <0>international compliance standards</0> (US/UK), and injects job keywords for dollar or euro roles.",
         "ctaLabel": "Create my English resume",
         "trustLine": "Free translation and preview. Pay only __PRICE_BRL_COMMA__ to download.",
         "bullets": [
@@ -1244,7 +1244,7 @@
       "hero": {
         "badge": "🎓 Start Your Career",
         "headline": "No experience? <br/>Turn your potential into a resume.",
-        "subheadline": "Applin's AI translates college projects, courses, volunteer work, and your academic background into the professional language that recruiters and the ATS demand for entry-level roles.",
+        "subheadline": "Applin's AI translates college projects, courses, volunteer work, and your academic background into the professional language that recruiters and the ATS demand for <0>entry-level roles</0>.",
         "ctaLabel": "Create my first professional resume",
         "trustLine": "Create for free. Pay only __PRICE_BRL_COMMA__ if you like the result.",
         "bullets": [

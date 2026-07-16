@@ -114,7 +114,7 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
     slug: 'linkedin',
     hero: {
       badge: '🔵 Viu essa vaga no LinkedIn?',
-      headline: 'Você vê vagas incríveis no LinkedIn. <br/>Mas o ATS não vê você.',
+      headline: 'Você vê ótimas vagas no LinkedIn. <br/>Mas o ATS não vê você.',
       subheadline: 'Cole a vaga, envie seu CV e veja exatamente por que você não passa na triagem — com score ATS detalhado e reescrita automática.',
       ctaLabel: 'Analisar meu currículo grátis',
       trustLine: `Preview gratuito. Pague apenas ${MICRO_SAAS_PRICE_LABEL} para baixar PDF + DOCX.`,
@@ -148,7 +148,7 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
     slug: 'junior',
     hero: {
       badge: '💻 Vagas Junior e Pleno',
-      headline: 'O currículo tech perfeito para <br/>furar a bolha Junior.',
+      headline: 'O currículo tech ideal para <br/>furar a bolha Junior.',
       subheadline: 'Destacar as stacks corretas é o que te separa da entrevista técnica. A IA adapta seu perfil exatamente para as exigências da stack da vaga desejada.',
       ctaLabel: 'Otimizar perfil tech',
       trustLine: `Veja seu ATS Score gratuitamente. Faça o download por apenas ${MICRO_SAAS_PRICE_LABEL}.`,

@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation, Trans } from 'react-i18next';
 import TestimonialsSection from '@/components/landing/Testimonials';
 import RootHeader from '@/components/layout/RootHeader';
 import Footer from '@/components/layout/Footer';
@@ -43,7 +43,7 @@ const jsonLd = {
 
 interface LandingPageClientProps {
   title?: string;
-  subtitle?: string;
+  subtitle?: React.ReactNode;
   ctaHelper?: string;
 }
 
@@ -100,7 +100,16 @@ function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps
               </>
             )
           }
-          subtitle={subtitle || t('hero.subtitle')}
+          subtitle={
+            subtitle || (
+              <Trans
+                i18nKey="hero.subtitle"
+                components={[
+                  <span key="0" className="text-primary font-semibold" />
+                ]}
+              />
+            )
+          }
           ctaLabel={t('hero.cta')}
           ctaHelper={ctaHelper}
           subCta={t('hero.subCta')}
