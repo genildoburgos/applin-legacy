@@ -141,7 +141,7 @@ const OcrUploadArea = forwardRef<OcrUploadAreaRef, OcrUploadAreaProps>(
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
           className={cn(
-            "flex min-h-[144px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-background transition-all hover:border-brand/50 select-none p-4 text-center focus-visible:ring-2 focus-visible:ring-brand/35 focus-visible:border-brand",
+            "group flex min-h-[144px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-background transition-all hover:border-brand/50 select-none p-4 text-center focus-visible:ring-2 focus-visible:ring-brand/35 focus-visible:border-brand",
             isDragging && "border-brand bg-brand/10",
             loading && "cursor-not-allowed border-muted-foreground/30 bg-muted/5 hover:border-muted-foreground/30"
           )}
@@ -163,17 +163,24 @@ const OcrUploadArea = forwardRef<OcrUploadAreaRef, OcrUploadAreaProps>(
               </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center gap-2 p-2">
-              <div className="flex items-center gap-1.5 justify-center">
-                <FileImage className="text-muted-foreground/50" size={24} />
-                <Clipboard className="text-muted-foreground/45" size={18} />
+            <div className="flex flex-col items-center gap-3 p-2">
+              <div className="relative flex h-12 w-12 items-center justify-center rounded-full bg-brand/5 text-brand border border-brand/10 transition-all duration-300 group-hover:scale-105 group-hover:bg-brand/10 group-hover:border-brand/20 shadow-sm">
+                <FileImage className="h-6 w-6 stroke-[1.5] text-brand/80" />
+                <div className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-background border border-border text-muted-foreground shadow-sm">
+                  <Clipboard className="h-3 w-3 stroke-[2] text-muted-foreground/70" />
+                </div>
               </div>
-              <div className="space-y-0.5">
-                <p className="text-sm font-medium text-muted-foreground">
-                  {t('form.dragOrClick')} ou <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border border-border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">Ctrl+V</kbd> para colar o print
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-foreground/85 leading-relaxed flex items-center justify-center flex-wrap gap-x-1">
+                  <span>{t('form.dragOrClick')}</span>
+                  <span className="text-muted-foreground/60 font-normal text-xs">{t('form.ocrPastePre')}</span>
+                  <kbd className="pointer-events-none inline-flex h-5 select-none items-center rounded border border-border bg-muted/60 px-1.5 align-middle font-mono text-[9px] font-bold text-muted-foreground shadow-sm leading-none">
+                    Ctrl + V
+                  </kbd>
+                  <span className="text-muted-foreground/60 font-normal text-xs">{t('form.ocrPastePost')}</span>
                 </p>
-                <p className="text-[11px] text-muted-foreground/60">
-                  Formatos suportados: PNG, JPG, JPEG, WEBP
+                <p className="text-[10px] tracking-wider text-muted-foreground/45 uppercase font-bold">
+                  {t('form.ocrSupportedFormats')}
                 </p>
               </div>
             </div>

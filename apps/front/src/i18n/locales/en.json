@@ -308,7 +308,10 @@
     "ocrSuccess": "Text identified and filled automatically.",
     "ocrTooShort": "Insufficient text identified in the image. Try a clearer image or enter manually.",
     "ocrConfirmOverwrite": "You have already modified the job description. Do you want to overwrite it with the new extraction?",
-    "ocrInvalidFormat": "Invalid format. Send a PNG, JPG, JPEG, or WEBP image."
+    "ocrInvalidFormat": "Invalid format. Send a PNG, JPG, JPEG, or WEBP image.",
+    "ocrPastePre": "or",
+    "ocrPastePost": "to paste the screenshot",
+    "ocrSupportedFormats": "Supported formats: PNG, JPG, JPEG, WEBP"
   },
   "order": {
     "paymentApproved": "Payment Approved!",

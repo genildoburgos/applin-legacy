@@ -307,7 +307,10 @@
     "ocrSuccess": "Texto identificado e preenchido automaticamente.",
     "ocrTooShort": "Texto insuficiente identificado na imagem. Tente uma imagem mais clara ou digite manualmente.",
     "ocrConfirmOverwrite": "Você já alterou o texto da vaga. Deseja sobrescrever com a nova extração?",
-    "ocrInvalidFormat": "Formato inválido. Envie uma imagem PNG, JPG, JPEG ou WEBP."
+    "ocrInvalidFormat": "Formato inválido. Envie uma imagem PNG, JPG, JPEG ou WEBP.",
+    "ocrPastePre": "ou",
+    "ocrPastePost": "para colar o print",
+    "ocrSupportedFormats": "Formatos suportados: PNG, JPG, JPEG, WEBP"
   },
   "order": {
     "paymentApproved": "Pagamento Aprovado!",
