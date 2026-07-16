@@ -1331,12 +1331,8 @@ export default function CanvasFlow() {
                 </AnimatePresence>
               </div>
 
-              <div className="mb-3 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 text-[11px] font-medium text-muted-foreground/70">
-                <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> {t('canvas.noSignup')}</span>
-                <span className="hidden sm:inline opacity-30">|</span>
-                <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> {t('canvas.fastResult')}</span>
-                <span className="hidden sm:inline opacity-30">|</span>
-                <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> {t('canvas.payOnlyIfWant')}</span>
+              <div className="mb-3 flex items-center justify-center text-[11px] font-medium text-muted-foreground/60">
+                <span>{t('canvas.discreetHelper', { defaultValue: 'Sem cadastro ou cartão de crédito' })}</span>
               </div>
 
               <Button
