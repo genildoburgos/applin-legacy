@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion, useReducedMotion, useMotionValue, useTransform, animate } from 'framer-motion';
-import { ArrowRight, CheckCircle2, Shield, Zap, Clock } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock } from 'lucide-react';
+import { GeminiIcon } from '@/components/ui/gemini-icon';
 import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/lib/analytics';
 import { landingPagesRegistry } from '@/config/landingPages';
@@ -111,17 +113,17 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
               )}
 
               {/* Badge */}
-              <span className="mb-4 hidden sm:inline-flex items-center rounded-full border border-border bg-card px-4 py-1.5 text-sm font-semibold text-foreground shadow-sm">
+              <span className="mb-3 hidden sm:inline-flex items-center rounded-full border border-border bg-card px-4 py-1.5 text-sm font-semibold text-foreground shadow-sm">
                 {badge}
               </span>
 
               {/* Headline */}
-              <h1 className="mb-4 text-4xl font-extrabold tracking-tighter text-foreground sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]">
+              <h1 className="mb-3 text-4xl font-extrabold tracking-tighter text-foreground sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]">
                 {renderedHeadline}
               </h1>
 
               {/* Subheadline */}
-              <p className="mb-6 max-w-md text-base leading-relaxed text-foreground/70 sm:text-lg lg:max-w-lg mx-auto lg:mx-0">
+              <p className="mb-4 max-w-md text-base leading-relaxed text-foreground/70 sm:text-lg lg:max-w-lg mx-auto lg:mx-0">
                 {subheadline}
               </p>
 
@@ -167,10 +169,10 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
               )}
 
               {/* Trust line */}
-              <p className="mt-4 text-sm text-muted-foreground">{trustLine}</p>
+              <p className="mt-2 text-xs text-muted-foreground/75">{trustLine}</p>
 
               {/* Bullets */}
-              <div className="mt-6 flex flex-col items-center gap-2 sm:flex-row sm:gap-5 lg:justify-start sm:justify-center">
+              <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:gap-5 lg:justify-start sm:justify-center">
                 {bullets.map((bullet) => (
                   <span
                     key={bullet}
@@ -182,18 +184,55 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                 ))}
               </div>
 
-              {/* Trust badges */}
-              <div className="mt-5 flex items-center gap-4 lg:justify-start justify-center">
-                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <Shield className="h-3.5 w-3.5 text-emerald-500" />
-                  {t('hero.guaranteeDays', { defaultValue: 'Garantia de 7 dias' })}
-                </span>
-                <span className="h-4 w-px bg-border" aria-hidden />
-                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <Zap className="h-3.5 w-3.5 text-amber-500" />
-                  {t('hero.resultMinutes', { defaultValue: 'Resultado em minutos' })}
-                </span>
-              </div>
+
+
+              {/* Trust Indicator - Avatars */}
+              <motion.div 
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+                className="mt-4 flex flex-col sm:flex-row items-center lg:items-start gap-4 lg:justify-start sm:justify-center"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="flex -space-x-2">
+                    <Image src="/testimonials/prova-applin/Paula-Andreza-Engenheira-de-Alimentos.jpeg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
+                    <Image src="/testimonials/prova-applin/Patricia-Paz-Professora-Educação-Fisica.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
+                    <Image src="/testimonials/camila-r.webp" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
+                    <Image src="/testimonials/lucas-m.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full ring-2 ring-background bg-muted text-[10px] font-medium text-muted-foreground">
+                      +32
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-center sm:items-start">
+                    <div className="flex items-center gap-0.5">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <svg key={star} className="h-3.5 w-3.5 text-amber-500 fill-amber-500" viewBox="0 0 20 20">
+                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                        </svg>
+                      ))}
+                    </div>
+                    <span className="text-xs font-medium text-muted-foreground mt-0.5 whitespace-nowrap">
+                      <strong className="text-foreground">+167</strong> {t('hero.analyzedResumes')}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Option B: Desktop Technology Divider & Label */}
+                <div className="hidden sm:flex items-center gap-2 border-l border-border/85 pl-4 h-8 text-xs text-muted-foreground/80">
+                  <GeminiIcon className="size-3.5 shrink-0" />
+                  <span>
+                    Powered by <strong className="text-foreground/90 font-semibold">Gemini™ AI</strong>
+                  </span>
+                </div>
+
+                {/* Option B: Mobile Technology Label */}
+                <div className="flex sm:hidden items-center gap-1.5 mt-1 text-xs text-muted-foreground/75">
+                  <GeminiIcon className="size-3.5 shrink-0" />
+                  <span>
+                    Powered by <strong className="text-foreground/90 font-semibold">Gemini™ AI</strong>
+                  </span>
+                </div>
+              </motion.div>
             </motion.div>
           </div>
 
@@ -202,7 +241,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.9, ease: 'easeOut' }}
-            className="relative w-full max-h-[420px] sm:max-h-none aspect-[4/5] md:aspect-square lg:aspect-[4/5] flex items-start justify-center pt-1"
+            className="relative w-full min-h-[380px] sm:min-h-[420px] flex items-start justify-center pt-1"
           >
             {/* Aura */}
             <motion.div
@@ -363,7 +402,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
             </div>
 
             {/* Badge de compatibilidade */}
-            <div className="absolute bottom-[18rem] left-6 md:left-4 z-20 hidden sm:block rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md">
+            <div className="absolute bottom-16 left-6 md:left-4 z-20 hidden sm:block rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md">
               <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
                 {t('hero.atsScore')}
               </p>

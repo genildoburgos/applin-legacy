@@ -71,7 +71,7 @@ function LpPageClientInner({ variant }: LpPageClientProps) {
       <main>
         <LpHeroSection variant={variant} canvasUrl={canvasUrl} />
 
-        {sections.includes('socialProof') && <SocialProofBar />}
+        <SocialProofBar />
         {sections.includes('dor') && <DorSection variant={variant} />}
         {sections.includes('comoFunciona') && (
           <ComoFuncionaSection steps={[

@@ -1,6 +1,7 @@
 'use client';
 
 import { Globe } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import {
   Dialog,
   DialogContent,
@@ -16,13 +17,13 @@ interface LanguageOption {
   id: Language;
   label: string;
   flag: string;
-  description: string;
+  descKey: string;
 }
 
 const LANGUAGES: LanguageOption[] = [
-  { id: 'pt', label: 'Português', flag: 'BR', description: 'Currículo gerado em português brasileiro' },
-  { id: 'en', label: 'English', flag: 'US', description: 'Resume generated in American English' },
-  { id: 'es', label: 'Español', flag: 'ES', description: 'Currículum generado en español' },
+  { id: 'pt', label: 'Português', flag: 'BR', descKey: 'canvas.langDescPt' },
+  { id: 'en', label: 'English', flag: 'US', descKey: 'canvas.langDescEn' },
+  { id: 'es', label: 'Español', flag: 'ES', descKey: 'canvas.langDescEs' },
 ];
 
 interface LanguagePickerModalProps {
@@ -38,16 +39,18 @@ export function LanguagePickerModal({
   selectedLanguage,
   onSelect,
 }: LanguagePickerModalProps) {
+  const { t } = useTranslation();
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-sm border-border bg-elevated p-6 shadow-2xl">
         <DialogHeader className="space-y-2">
           <DialogTitle className="flex items-center gap-2 text-lg font-semibold tracking-tight">
             <Globe className="h-5 w-5 text-brand" />
-            Idioma do currículo
+            {t('canvas.languageModalTitle')}
           </DialogTitle>
           <p className="text-sm text-muted-foreground">
-            Escolha o idioma em que seu currículo será gerado.
+            {t('canvas.languageModalDesc')}
           </p>
         </DialogHeader>
 
@@ -75,7 +78,7 @@ export function LanguagePickerModal({
                 )}>
                   {lang.label}
                 </p>
-                <p className="text-xs text-muted-foreground">{lang.description}</p>
+                <p className="text-xs text-muted-foreground">{t(lang.descKey)}</p>
               </div>
               {selectedLanguage === lang.id && (
                 <div className="h-2 w-2 rounded-full bg-brand" />

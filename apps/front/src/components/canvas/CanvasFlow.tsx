@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslation } from 'react-i18next';
+import { useTranslation, Trans } from 'react-i18next';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
 import GeneratingSteps from '@/components/canvas/GeneratingSteps';
@@ -863,18 +863,24 @@ export default function CanvasFlow() {
                       <span className="text-xs text-green-700 dark:text-green-400">
                         {analysisData?.alignmentScore ? (
                           <>
-                            Você já estava a <span className="font-semibold text-green-800 dark:text-green-300">{analysisData.alignmentScore}%</span> de compatibilidade.{' '}
+                            <Trans
+                              i18nKey="canvas.alreadyHadScore"
+                              values={{ score: analysisData.alignmentScore }}
+                              components={[
+                                <span className="font-semibold text-green-800 dark:text-green-300" key="0" />
+                              ]}
+                            />{' '}
                             <button
                               type="button"
                               onClick={focusUnlockCTA}
                               className="font-bold underline hover:text-green-800 dark:hover:text-green-300 transition-colors ml-1"
                             >
-                              Continue de onde parou &rarr;
+                              {t('canvas.continueWhereLeft')} &rarr;
                             </button>
                           </>
                         ) : (
                           <>
-                            Currículo recuperado · <span className="font-medium">Seus dados foram salvos automaticamente</span>
+                            {t('canvas.resumeRecovered')} · <span className="font-medium">{t('canvas.dataSavedAuto')}</span>
                           </>
                         )}
                       </span>
@@ -884,7 +890,7 @@ export default function CanvasFlow() {
                       onClick={handleStartOver}
                       className="text-xs text-muted-foreground hover:text-foreground transition-colors shrink-0 underline underline-offset-2"
                     >
-                      Gerar novo
+                      {t('canvas.generateNew')}
                     </button>
                   </div>
                 )}
@@ -936,10 +942,10 @@ export default function CanvasFlow() {
                       <FileText size={16} className="mr-2 shrink-0" />
                     )}
                     {isCheckoutProcessing
-                      ? 'Preparando pagamento...'
+                      ? t('canvas.preparingPayment')
                       : (
                         <span className="flex items-center justify-center gap-1.5 flex-wrap">
-                          <span>Baixar PDF + DOCX —</span>
+                          <span>{t('canvas.downloadBtnShort')} —</span>
                           <span className="line-through opacity-50 font-normal">{formatCurrency(microSaasPrice * 2)}</span>
                           <span className="text-white dark:text-foreground">{formatCurrency(microSaasPrice)}</span>
                         </span>
@@ -953,7 +959,7 @@ export default function CanvasFlow() {
                         onClick={() => setShowCouponInput(true)}
                         className="text-[10px] text-muted-foreground/50 hover:text-muted-foreground transition-colors"
                       >
-                        Possui um cupom?
+                        {t('canvas.hasCoupon')}
                       </button>
                     </div>
                   ) : (
@@ -965,7 +971,7 @@ export default function CanvasFlow() {
                         <Input
                           id="coupon-code-input"
                           type="text"
-                          placeholder="CÓDIGO DO CUPOM"
+                          placeholder={t('canvas.couponPlaceholder')}
                           value={couponCode}
                           className="h-9 pl-8 pr-8 text-[10px] font-medium text-center uppercase tracking-wider bg-surface/50 border-border/40 hover:border-border/80 focus-visible:ring-1 focus-visible:ring-brand/30 focus-visible:border-brand/50 transition-all rounded-lg placeholder:text-muted-foreground/30 shadow-sm"
                           onChange={(e) => {
@@ -1022,7 +1028,7 @@ export default function CanvasFlow() {
                       >
                         <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
                         <p className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">
-                          + {analysisData.improvements.length - 1} melhoria{analysisData.improvements.length - 1 > 1 ? 's' : ''} bloqueada{analysisData.improvements.length - 1 > 1 ? 's' : ''}
+                          {t('canvas.blockedImprovements', { count: analysisData.improvements.length - 1 })}
                         </p>
                         <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0 ml-auto">
                           <Lock size={10} /> Pro
@@ -1061,12 +1067,12 @@ export default function CanvasFlow() {
                             onClick={focusUnlockCTA}
                           >
                             <Lock size={10} />
-                            +{remainingCount} bloqueadas
+                            {t('canvas.blockedKeywords', { count: remainingCount })}
                           </span>
                         )}
                       </div>
                       <p className="mt-2 text-[11px] text-muted-foreground">
-                        {allKeywords.length} palavras-chave no relatório completo
+                        {t('canvas.keywordsInReport', { count: allKeywords.length })}
                       </p>
                     </div>
                   );
@@ -1086,7 +1092,7 @@ export default function CanvasFlow() {
 
                     return (
                       <div className="mb-3 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs font-semibold text-amber-700 dark:text-amber-400">
-                        {totalBlockedCount} melhorias e o relatório completo estão bloqueados
+                        {t('canvas.blockedReport', { count: totalBlockedCount })}
                       </div>
                     );
                   })()}
@@ -1107,10 +1113,18 @@ export default function CanvasFlow() {
                     const hiddenKeywords = Math.max(0, skills.length - 3);
 
                     const parts: string[] = [];
-                    if (analysisData.strengths.length > 1) parts.push(`${analysisData.strengths.length - 1} ponto${analysisData.strengths.length - 1 > 1 ? 's' : ''} forte${analysisData.strengths.length - 1 > 1 ? 's' : ''}`);
-                    if (analysisData.attentionPoints.length > 0) parts.push(`${analysisData.attentionPoints.length} falha${analysisData.attentionPoints.length > 1 ? 's' : ''} crítica${analysisData.attentionPoints.length > 1 ? 's' : ''}`);
-                    if (analysisData.recommendations.length > 0) parts.push(`${analysisData.recommendations.length} recomendaç${analysisData.recommendations.length > 1 ? 'ões' : 'ão'}`);
-                    if (hiddenKeywords > 0) parts.push(`${hiddenKeywords} termo${hiddenKeywords > 1 ? 's' : ''}`);
+                    if (analysisData.strengths.length > 1) {
+                      parts.push(t('canvas.strengthsCount', { count: analysisData.strengths.length - 1 }));
+                    }
+                    if (analysisData.attentionPoints.length > 0) {
+                      parts.push(t('canvas.attentionPointsCount', { count: analysisData.attentionPoints.length }));
+                    }
+                    if (analysisData.recommendations.length > 0) {
+                      parts.push(t('canvas.recommendationsCount', { count: analysisData.recommendations.length }));
+                    }
+                    if (hiddenKeywords > 0) {
+                      parts.push(t('canvas.termsCount', { count: hiddenKeywords }));
+                    }
 
                     if (parts.length === 0) return null;
 
@@ -1135,7 +1149,7 @@ export default function CanvasFlow() {
               </div>
             ) : (
               <div className="flex h-64 items-center justify-center">
-                <p className="text-muted-foreground">Processando análise...</p>
+                <p className="text-muted-foreground">{t('canvas.processingAnalysis')}</p>
               </div>
             )}
           </div>
@@ -1300,7 +1314,7 @@ export default function CanvasFlow() {
                     if (apiError.response?.status === 401 || apiError.response?.status === 403) {
                       clearExpiredRecoveryState();
                       setSessionExpired(true);
-                      setError('Sua sessão expirou. Gere novamente seu currículo — leva cerca de 2 minutos.');
+                      setError(t('canvas.sessionExpired') + '. ' + t('canvas.sessionExpiredDesc'));
                     }
                   }
                 }
@@ -1328,9 +1342,9 @@ export default function CanvasFlow() {
                   if (apiError.response?.status === 401 || apiError.response?.status === 403) {
                     clearExpiredRecoveryState();
                     setSessionExpired(true);
-                    setError('Sua sessão expirou. Gere novamente seu currículo — leva cerca de 2 minutos.');
+                    setError(t('canvas.sessionExpired') + '. ' + t('canvas.sessionExpiredDesc'));
                   } else {
-                    alert('Erro ao salvar as alterações no servidor. Suas alterações foram aplicadas apenas localmente.');
+                    alert(t('canvas.errorSaveServer'));
                   }
                 }
               }
@@ -1341,14 +1355,14 @@ export default function CanvasFlow() {
             <div className="hidden lg:flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60 pt-2">
               <div className="flex items-center gap-1.5 text-[11px]">
                 <ShieldCheck size={13} className="text-emerald-500 shrink-0" />
-                <span>Pagamento seguro via <strong>Mercado Pago</strong></span>
+                <span>{t('canvas.securePayment')} <strong>Mercado Pago</strong></span>
               </div>
               <div className="flex items-center gap-2 text-[10px] text-muted-foreground/50">
-                <span>Pix ou Cartão</span>
+                <span>{t('canvas.pixOrCard')}</span>
                 <span>·</span>
-                <span>Acesso vitalício</span>
+                <span>{t('canvas.lifetimeAccess')}</span>
                 <span>·</span>
-                <span>Garantia de 7 dias</span>
+                <span>{t('canvas.guarantee7days')}</span>
               </div>
             </div>
           </div>
@@ -1361,14 +1375,14 @@ export default function CanvasFlow() {
           <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60">
             <div className="flex items-center gap-1.5 text-[11px]">
               <ShieldCheck size={13} className="text-emerald-500 shrink-0" />
-              <span>Pagamento seguro via <strong>Mercado Pago</strong></span>
+              <span>{t('canvas.securePayment')} <strong>Mercado Pago</strong></span>
             </div>
             <div className="flex items-center gap-2 text-[10px] text-muted-foreground/50">
-              <span>Pix ou Cartão</span>
+              <span>{t('canvas.pixOrCard')}</span>
               <span>·</span>
-              <span>Acesso vitalício</span>
+              <span>{t('canvas.lifetimeAccess')}</span>
               <span>·</span>
-              <span>Garantia de 7 dias</span>
+              <span>{t('canvas.guarantee7days')}</span>
             </div>
           </div>
         </div>
@@ -1401,15 +1415,15 @@ export default function CanvasFlow() {
                 if (apiError.response?.status === 401 || apiError.response?.status === 403) {
                   clearExpiredRecoveryState();
                   setSessionExpired(true);
-                  setError('Sua sessão expirou. Gere novamente seu currículo — leva cerca de 2 minutos.');
+                  setError(t('canvas.sessionExpired') + '. ' + t('canvas.sessionExpiredDesc'));
                 } else {
-                  alert('Erro ao salvar as alterações no servidor. Suas alterações foram aplicadas apenas localmente.');
+                  alert(t('canvas.errorSaveServer'));
                 }
               }
             }
           }}
-          title="Revisar Currículo"
-          saveLabel="Aplicar Alterações"
+          title={t('canvas.reviewResume')}
+          saveLabel={t('canvas.applyChanges')}
         />
       )}
 
@@ -1418,12 +1432,12 @@ export default function CanvasFlow() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
           <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-lg w-full shadow-sm animate-in zoom-in-95 max-h-[80vh] flex flex-col">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-bold text-foreground">Vaga usada na otimização</h2>
+              <h2 className="text-lg font-bold text-foreground">{t('canvas.jobUsed')}</h2>
               <button
                 type="button"
                 onClick={() => setIsJobDescriptionModalOpen(false)}
                 className="rounded-lg p-1.5 hover:bg-surface-hover transition-colors"
-                aria-label="Fechar"
+                aria-label={t('canvas.close')}
               >
                 <X size={18} className="text-muted-foreground" />
               </button>
@@ -1437,7 +1451,7 @@ export default function CanvasFlow() {
                 className="w-full"
                 onClick={() => setIsJobDescriptionModalOpen(false)}
               >
-                Fechar
+                {t('canvas.close')}
               </Button>
             </div>
           </div>
@@ -1450,17 +1464,17 @@ export default function CanvasFlow() {
           <div className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 backdrop-blur-md px-4 py-3 shadow-xl">
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">
-                Você tem um pedido em andamento
+                {t('canvas.pendingOrder')}
               </p>
               <p className="text-xs text-amber-600/80 dark:text-amber-400/80 mt-0.5">
-                Clique para ver o status e baixar seus arquivos.
+                {t('canvas.pendingOrderDesc')}
               </p>
             </div>
             <a
               href={`/pedido/${pendingOrderId}`}
               className="flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3 py-2 text-xs font-bold text-white transition-colors shrink-0"
             >
-              Ver pedido
+              {t('canvas.viewOrder')}
               <ExternalLink size={12} />
             </a>
             <button
@@ -1482,22 +1496,22 @@ export default function CanvasFlow() {
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10 mb-6">
               <CheckCircle2 className="h-8 w-8 text-emerald-500" />
             </div>
-            <h2 className="text-2xl font-bold mb-2">Pagamento confirmado!</h2>
+            <h2 className="text-2xl font-bold mb-2">{t('canvas.paymentConfirmed')}</h2>
             <p className="text-sm text-muted-foreground mb-6">
-              Seu currículo otimizado em PDF, a versão em Word e o relatório ATS completo foram enviados para:
+              {t('canvas.paymentConfirmedDesc')}
             </p>
             <div className="bg-muted/30 border border-border/50 rounded-xl p-3 mb-6 font-medium text-foreground">
               {email}
             </div>
             <p className="text-xs text-muted-foreground mb-6">
-              Verifique sua caixa de entrada (e spam) nos próximos minutos.
+              {t('canvas.checkInbox')}
             </p>
             <Button
               variant="brand"
               className="w-full h-12 font-bold text-sm"
               onClick={() => setIsSuccessModalOpen(false)}
             >
-              Entendi
+              {t('canvas.understood')}
             </Button>
           </div>
         </div>
@@ -1508,9 +1522,9 @@ export default function CanvasFlow() {
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background/90 backdrop-blur-sm p-4">
           <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-md w-full shadow-2xl animate-in zoom-in-95 text-center flex flex-col items-center">
             <Loader2 className="h-12 w-12 text-brand animate-spin mb-6" />
-            <h2 className="text-xl font-bold mb-2">Recuperando sua Sessão...</h2>
+            <h2 className="text-xl font-bold mb-2">{t('canvas.recoveringSession')}</h2>
             <p className="text-sm text-muted-foreground mb-4">
-              Aguarde enquanto carregamos os dados do seu currículo otimizado com segurança.
+              {t('canvas.recoveringSessionDesc')}
             </p>
           </div>
         </div>

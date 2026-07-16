@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
   Loader2,
@@ -75,6 +76,7 @@ export default function ResumePreviewCanvas({
   publicEditToken,
   onDownloadClick,
 }: ResumePreviewCanvasProps) {
+  const { t } = useTranslation();
   const [previewHtml, setPreviewHtml] = useState('');
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
@@ -314,9 +316,9 @@ export default function ResumePreviewCanvas({
               onClick={() => onTemplateChange && setTemplatePickerOpen(true)}
               disabled={!onTemplateChange}
               className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground disabled:cursor-default disabled:opacity-60 shrink-0"
-              title={onTemplateChange ? 'Trocar template' : undefined}
+              title={onTemplateChange ? t('canvas.templateModalTitle') : undefined}
             >
-              {TEMPLATE_LABELS[safeTemplate] ?? safeTemplate}
+              {t(`canvas.template_${safeTemplate}`)}
               {onTemplateChange && (
                 <ChevronDown className="h-3 w-3 opacity-50" />
               )}
@@ -330,7 +332,7 @@ export default function ResumePreviewCanvas({
                 className="h-6 w-6 text-muted-foreground hover:text-foreground"
                 onClick={() => handleZoom('out')}
                 disabled={zoom <= MIN_ZOOM}
-                aria-label="Diminuir zoom"
+                aria-label={t('canvas.zoomOut')}
               >
                 <ZoomOut className="h-3 w-3" />
               </Button>
@@ -343,7 +345,7 @@ export default function ResumePreviewCanvas({
                 className="h-6 w-6 text-muted-foreground hover:text-foreground"
                 onClick={() => handleZoom('in')}
                 disabled={zoom >= MAX_ZOOM}
-                aria-label="Aumentar zoom"
+                aria-label={t('canvas.zoomIn')}
               >
                 <ZoomIn className="h-3 w-3" />
               </Button>
@@ -357,10 +359,10 @@ export default function ResumePreviewCanvas({
                   size="sm"
                   onClick={() => setIsJobDescModalOpen(true)}
                   className="h-7 gap-1.5 rounded-lg px-2 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
-                  title="Ver vaga usada na otimização"
+                  title={t('canvas.jobUsedTooltip')}
                 >
                   <FileText className="h-3 w-3" />
-                  <span className="hidden sm:inline">Vaga</span>
+                  <span className="hidden sm:inline">{t('canvas.job')}</span>
                 </Button>
               )}
               {onSaveEdit && (
@@ -371,7 +373,7 @@ export default function ResumePreviewCanvas({
                   className="h-7 gap-1.5 rounded-lg px-3 text-xs font-bold shadow-sm shadow-brand/20"
                 >
                   <Pencil className="h-3 w-3" />
-                  <span className="hidden sm:inline">Editar</span>
+                  <span className="hidden sm:inline">{t('canvas.edit')}</span>
                 </Button>
               )}
               {/* Botão Expandir — abre modal fullscreen (somente ícone) */}
@@ -384,8 +386,8 @@ export default function ResumePreviewCanvas({
                     setIsFullscreenOpen(true);
                   }}
                   className="h-7 w-7 rounded-lg p-0 text-muted-foreground hover:text-foreground hover:bg-muted"
-                  title="Expandir preview"
-                  aria-label="Expandir preview em tela cheia"
+                  title={t('canvas.expandPreview')}
+                  aria-label={t('canvas.expandPreviewFull')}
                 >
                   <Maximize2 className="h-3.5 w-3.5" />
                 </Button>
@@ -405,7 +407,7 @@ export default function ResumePreviewCanvas({
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm">
               <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
               <span className="mt-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                Renderizando
+                {t('canvas.rendering')}
               </span>
             </div>
           )}
@@ -484,9 +486,9 @@ export default function ResumePreviewCanvas({
           onSave={async (data) => {
             await onSaveEdit(data);
           }}
-          title="Editar Currículo"
-          saveLabel="Salvar e Fechar"
-          footerHint="As alterações serão refletidas no preview após salvar."
+          title={t('canvas.editResumeTitle')}
+          saveLabel={t('canvas.saveAndClose')}
+          footerHint={t('canvas.saveHint')}
         />
       )}
 
@@ -494,12 +496,11 @@ export default function ResumePreviewCanvas({
       <Dialog open={isJobDescModalOpen} onOpenChange={setIsJobDescModalOpen}>
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5 text-brand" />
-              Contexto da vaga
+            <DialogTitle>
+              {t('canvas.jobOptimized')}
             </DialogTitle>
             <DialogDescription>
-              Esta foi a descrição da vaga usada para otimizar seu currículo.
+              {t('canvas.jobUsedDescription')}
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4 p-4 rounded-xl bg-muted/30 border border-border/50 text-sm whitespace-pre-wrap text-foreground/90">
@@ -507,7 +508,7 @@ export default function ResumePreviewCanvas({
           </div>
           <div className="mt-6 flex justify-end">
             <Button onClick={() => setIsJobDescModalOpen(false)} variant="outline">
-              Fechar
+              {t('canvas.close')}
             </Button>
           </div>
         </DialogContent>
@@ -525,19 +526,19 @@ export default function ResumePreviewCanvas({
                 onClick={() => setTemplatePickerOpen(true)}
                 className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
               >
-                {TEMPLATE_LABELS[safeTemplate] ?? safeTemplate}
+                {t(`canvas.template_${safeTemplate}`)}
                 <ChevronDown className="h-3 w-3 opacity-50" />
               </button>
             ) : (
               <div className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-muted-foreground">
-                {TEMPLATE_LABELS[safeTemplate] ?? safeTemplate}
+                {t(`canvas.template_${safeTemplate}`)}
               </div>
             )}
 
             {/* Centro: zoom + título */}
             <div className="flex items-center gap-3">
               <DialogTitle className="text-sm font-semibold text-foreground hidden sm:block">
-                Preview do Currículo
+                {t('canvas.previewResume')}
               </DialogTitle>
               <div className="flex items-center gap-0.5 rounded-lg border border-border/50 bg-background/60 px-1 py-0.5">
                 <Button
@@ -546,7 +547,7 @@ export default function ResumePreviewCanvas({
                   className="h-6 w-6 text-muted-foreground hover:text-foreground"
                   onClick={() => handleFullscreenZoom('out')}
                   disabled={fullscreenZoom <= MIN_ZOOM}
-                  aria-label="Diminuir zoom"
+                  aria-label={t('canvas.zoomOut')}
                 >
                   <ZoomOut className="h-3 w-3" />
                 </Button>
@@ -559,7 +560,7 @@ export default function ResumePreviewCanvas({
                   className="h-6 w-6 text-muted-foreground hover:text-foreground"
                   onClick={() => handleFullscreenZoom('in')}
                   disabled={fullscreenZoom >= MAX_ZOOM}
-                  aria-label="Aumentar zoom"
+                  aria-label={t('canvas.zoomIn')}
                 >
                   <ZoomIn className="h-3 w-3" />
                 </Button>
@@ -579,7 +580,7 @@ export default function ResumePreviewCanvas({
                   className="h-7 gap-1.5 rounded-lg px-3 text-xs font-bold shadow-sm shadow-brand/20"
                 >
                   <Pencil className="h-3 w-3" />
-                  Editar
+                  {t('canvas.edit')}
                 </Button>
               )}
               {jobDescription && (
@@ -593,7 +594,7 @@ export default function ResumePreviewCanvas({
                   className="h-7 gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
                 >
                   <FileText className="h-3 w-3" />
-                  <span className="hidden sm:inline">Vaga</span>
+                  <span className="hidden sm:inline">{t('canvas.job')}</span>
                 </Button>
               )}
               <Button
@@ -601,17 +602,17 @@ export default function ResumePreviewCanvas({
                 size="sm"
                 onClick={() => setIsFullscreenOpen(false)}
                 className="h-7 gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
-                aria-label="Fechar preview expandido"
+                aria-label={t('canvas.closeExpandedPreview')}
               >
                 <Minimize2 className="h-3 w-3" />
-                <span className="hidden sm:inline">Fechar</span>
+                <span className="hidden sm:inline">{t('canvas.close')}</span>
               </Button>
             </div>
           </div>
 
           {/* Área de scroll do preview fullscreen */}
           <DialogDescription className="sr-only">
-            Preview em tela cheia do currículo gerado. Use os controles de zoom para ajustar a visualização.
+            {t('canvas.fullscreenPreviewDesc')}
           </DialogDescription>
           <div className="flex-1 overflow-auto bg-slate-50 py-6">
             {previewHtml && (() => {

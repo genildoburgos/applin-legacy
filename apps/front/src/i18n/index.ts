@@ -6,7 +6,7 @@ import en from './locales/en.json';
 import es from './locales/es.json';
 import { MICRO_SAAS_PRICE } from '@/lib/billing';
 
-function injectPrice(localeData: any): any {
+function injectPrice<T>(localeData: T): T {
   const price = MICRO_SAAS_PRICE;
 
   const priceBrlComma = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(price);
@@ -14,7 +14,7 @@ function injectPrice(localeData: any): any {
   const priceUsdDot = `$${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2 }).format(price)} USD`;
   const priceUsdComma = `USD ${new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2 }).format(price)}`;
 
-  const replacer = (val: string) => {
+  const replacer = (val: string): string => {
     return val
       .replace(/__PRICE_BRL_COMMA__/g, priceBrlComma)
       .replace(/__PRICE_BRL_DOT__/g, priceBrlDot)
@@ -22,7 +22,7 @@ function injectPrice(localeData: any): any {
       .replace(/__PRICE_USD_COMMA__/g, priceUsdComma);
   };
 
-  const walk = (obj: any): any => {
+  const walk = (obj: unknown): unknown => {
     if (typeof obj === 'string') {
       return replacer(obj);
     }
@@ -30,16 +30,19 @@ function injectPrice(localeData: any): any {
       return obj.map(walk);
     }
     if (typeof obj === 'object' && obj !== null) {
-      const res: any = {};
-      for (const k in obj) {
-        res[k] = walk(obj[k]);
+      const res: Record<string, unknown> = {};
+      const record = obj as Record<string, unknown>;
+      for (const k in record) {
+        if (Object.prototype.hasOwnProperty.call(record, k)) {
+          res[k] = walk(record[k]);
+        }
       }
       return res;
     }
     return obj;
   };
 
-  return walk(localeData);
+  return walk(localeData) as T;
 }
 
 const resources = {
