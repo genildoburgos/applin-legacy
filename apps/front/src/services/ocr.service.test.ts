@@ -49,8 +49,8 @@ describe('ocrService', () => {
       return {
         recognize: vi.fn().mockImplementation(async () => {
           if (logger) {
-            logger({ status: 'recognizing text', progress: 0.5 });
-            logger({ status: 'done', progress: 1.0 });
+            logger({ status: 'recognizing text', progress: 0.5, jobId: 'job-1', userJobId: 'user-1', workerId: 'worker-1' });
+            logger({ status: 'done', progress: 1.0, jobId: 'job-1', userJobId: 'user-1', workerId: 'worker-1' });
           }
           return { data: { text: 'Mock Text' } };
         }),

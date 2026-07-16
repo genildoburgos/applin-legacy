@@ -4,12 +4,16 @@
     "example": "Exemplo",
     "seeResult": "Ver resultado",
     "faq": "Perguntas Frequentes",
-    "freeTemplate": "🎁 Template Grátis (Word)",
+    "freeTemplate": "Template Grátis (Word)",
     "cta": "Criar currículo grátis",
     "logoSub": "currículos com IA",
     "pricing": "Preços",
     "ctaMobile": "Testar grátis",
     "testimonials": "Depoimentos"
+  },
+  "floatingButton": {
+    "optimizeResume": "Otimizar currículo gratuitamente ✨",
+    "tooltip": "Otimizar currículo ✨"
   },
   "hero": {
     "badge": "Impulsionado por",
@@ -61,19 +65,6 @@
     "mock4Filename": "curriculo_final.pdf",
     "mock4Status": "PDF Pronto",
     "mock4Btn": "Baixar"
-  },
-  "dor": {
-    "headline": "Por que você não é chamado?",
-    "headlinePrefix": "Por que você ",
-    "headlineHighlight": "não é chamado?",
-    "description": "O robô de triagem (ATS) descarta seu perfil <0>antes de chegar ao recrutador</0>.",
-    "closingPhrase": "Adapte seu currículo para falar a mesma língua da vaga.",
-    "pain1Title": "O filtro do robô do RH",
-    "pain1Desc": "Sistemas de triagem descartam automaticamente currículos genéricos que não têm aderência imediata com a descrição da vaga.",
-    "pain2Title": "Vagas iguais pedem termos diferentes",
-    "pain2Desc": "Duas vagas com o exato mesmo cargo podem exigir ferramentas e palavras-chave completamente distintas. O genérico não serve.",
-    "pain3Title": "O recrutador decide em 6 segundos",
-    "pain3Desc": "Quando o currículo finalmente chega ao recrutador humano, ele decide em apenas 6 segundos se você serve ou não para a vaga."
   },
   "audience": {
     "headline": "Pouca experiência? Sem problema.",
@@ -178,6 +169,7 @@
     "privacyLink": "política de privacidade",
     "generateBtn": "Ver minha análise ATS grátis",
     "generating": "Analisando currículo...",
+    "discreetHelper": "Sem cadastro ou cartão de crédito",
     "noSignup": "Sem cadastro",
     "fastResult": "Resultado em poucos segundos",
     "payOnlyIfWant": "Pague apenas se quiser",
@@ -281,7 +273,9 @@
     "jobUsedTooltip": "Ver vaga usada na otimização",
     "saveAndClose": "Salvar e Fechar",
     "editResumeTitle": "Editar Currículo",
-    "saveHint": "As alterações serão refletidas no preview após salvar."
+    "saveHint": "As alterações serão refletidas no preview após salvar.",
+    "pages": "{{count}} página",
+    "pages_plural": "{{count}} páginas"
   },
   "generating": {
     "step1": "Extraindo dados do currículo",
@@ -847,6 +841,27 @@
     "modalSubmit": "Enviar e Baixar Template"
   },
   "dor": {
+    "default": {
+      "headlinePrefix": "Por que você ",
+      "headlineHighlight": "não é chamado?",
+      "headline": "Por que você não é chamado?",
+      "description": "O robô de triagem (ATS) descarta seu perfil <0>antes de chegar ao recrutador</0>.",
+      "closingPhrase": "Adapte seu currículo para falar a mesma língua da vaga.",
+      "pains": [
+        {
+          "title": "O filtro do robô do RH",
+          "description": "Sistemas de triagem descartam automaticamente currículos genéricos que não têm aderência imediata com a descrição da vaga."
+        },
+        {
+          "title": "Vagas iguais pedem termos diferentes",
+          "description": "Duas vagas com o exato mesmo cargo podem exigir ferramentas e palavras-chave completamente distintas. O genérico não serve."
+        },
+        {
+          "title": "O recrutador decide em 6 segundos",
+          "description": "Quando o currículo finalmente chega ao recrutador humano, ele decide em apenas 6 segundos se você serve ou não para a vaga."
+        }
+      ]
+    },
     "facebook": {
       "headlinePrefix": "Por que você ",
       "headlineHighlight": "não é chamado para entrevistas?",

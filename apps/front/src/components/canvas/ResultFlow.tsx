@@ -754,6 +754,10 @@ export default function ResultFlow() {
                     )}
                   </Button>
 
+                  <div className="mt-2.5 mb-1.5 flex items-center justify-center text-[11px] font-medium text-muted-foreground/60">
+                    <span>{t('canvas.discreetHelper', { defaultValue: 'Sem cadastro ou cartão de crédito' })}</span>
+                  </div>
+
                   {/* Coupon inline */}
                   {!showCouponInput ? (
                     <div className="flex justify-end pt-1.5">

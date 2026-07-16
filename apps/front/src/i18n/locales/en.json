@@ -4,12 +4,16 @@
     "example": "Example",
     "seeResult": "See result",
     "faq": "FAQ",
-    "freeTemplate": "🎁 Free Template (Word)",
+    "freeTemplate": "Free Template (Word)",
     "cta": "Create resume free",
     "logoSub": "resumes with AI",
     "pricing": "Pricing",
     "ctaMobile": "Try free",
     "testimonials": "Testimonials"
+  },
+  "floatingButton": {
+    "optimizeResume": "Optimize resume for free ✨",
+    "tooltip": "Optimize resume ✨"
   },
   "hero": {
     "badge": "Powered by",
@@ -61,19 +65,6 @@
     "mock4Filename": "final_resume.pdf",
     "mock4Status": "PDF Ready",
     "mock4Btn": "Download"
-  },
-  "dor": {
-    "headline": "Why aren't you getting interviews?",
-    "headlinePrefix": "Why aren't you getting ",
-    "headlineHighlight": "interviews?",
-    "description": "The screening robot (ATS) discards your profile <0>before it reaches the recruiter</0>.",
-    "closingPhrase": "Tailor your resume to speak the same language as the job description.",
-    "pain1Title": "The screening robot's filter",
-    "pain1Desc": "Screening systems automatically discard generic resumes that do not have immediate alignment with the job description.",
-    "pain2Title": "Similar jobs request different keywords",
-    "pain2Desc": "Two positions with the exact same title can require completely different tools and keywords. Generic resumes won't work.",
-    "pain3Title": "The recruiter decides in 6 seconds",
-    "pain3Desc": "When your resume finally reaches a human recruiter, they decide in just 6 seconds whether you fit the job or not."
   },
   "audience": {
     "headline": "Little experience? No problem.",
@@ -179,6 +170,7 @@
     "privacyLink": "privacy policy",
     "generateBtn": "Get my free ATS analysis",
     "generating": "Analyzing resume...",
+    "discreetHelper": "No signup or credit card required",
     "noSignup": "No signup",
     "fastResult": "Result in seconds",
     "payOnlyIfWant": "Pay only if you want",
@@ -282,7 +274,9 @@
     "jobUsedTooltip": "View job used for optimization",
     "saveAndClose": "Save and Close",
     "editResumeTitle": "Edit Resume",
-    "saveHint": "Changes will be reflected in the preview after saving."
+    "saveHint": "Changes will be reflected in the preview after saving.",
+    "pages": "{{count}} page",
+    "pages_plural": "{{count}} pages"
   },
   "generating": {
     "step1": "Extracting resume data",
@@ -848,6 +842,27 @@
     "modalSubmit": "Send and Download Template"
   },
   "dor": {
+    "default": {
+      "headlinePrefix": "Why aren't you getting ",
+      "headlineHighlight": "interviews?",
+      "headline": "Why aren't you getting interviews?",
+      "description": "The screening robot (ATS) discards your profile <0>before it reaches the recruiter</0>.",
+      "closingPhrase": "Tailor your resume to speak the same language as the job description.",
+      "pains": [
+        {
+          "title": "The screening robot's filter",
+          "description": "Screening systems automatically discard generic resumes that do not have immediate alignment with the job description."
+        },
+        {
+          "title": "Similar jobs request different keywords",
+          "description": "Two positions with the exact same title can require completely different tools and keywords. Generic resumes won't work."
+        },
+        {
+          "title": "The recruiter decides in 6 seconds",
+          "description": "When your resume finally reaches a human recruiter, they decide in just 6 seconds whether you fit the job or not."
+        }
+      ]
+    },
     "facebook": {
       "headlinePrefix": "Why are you ",
       "headlineHighlight": "not getting called for interviews?",

@@ -70,7 +70,10 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                             className="group flex items-center gap-2 cursor-pointer"
                             aria-label="Página inicial"
                         >
-                            <Logo variant="curriculos" className="h-12 w-56 md:h-14 md:w-64 text-foreground transition-opacity group-hover:opacity-90" />
+                            {/* Mobile Logo: Compact, only 'applin' */}
+                            <Logo variant="applin" className="h-9 w-auto text-foreground transition-opacity group-hover:opacity-90 md:hidden" />
+                            {/* Desktop Logo: Full brand 'applin currículos com IA' */}
+                            <Logo variant="curriculos" className="hidden md:block h-14 w-auto text-foreground transition-opacity group-hover:opacity-90" />
                         </Link>
 
                         {/* <nav className="hidden items-center gap-6 md:flex" aria-label="Navegação de links">
@@ -101,32 +104,35 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                         <LanguageSwitcher />
                     </nav>
 
-                    <button
-                        className="relative z-50 rounded-md border border-border/80 bg-surface/70 p-2 text-muted-foreground transition-colors hover:bg-surface-hover/50 hover:text-foreground md:hidden"
-                        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                        aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
-                        aria-expanded={mobileMenuOpen}
-                    >
-                        {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-                    </button>
+                    <div className="flex items-center gap-3 md:hidden">
+                        <LanguageSwitcher />
+                        <button
+                            className="relative z-50 p-1.5 text-muted-foreground transition-colors hover:text-foreground focus:outline-none"
+                            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                            aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
+                            aria-expanded={mobileMenuOpen}
+                        >
+                            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+                        </button>
+                    </div>
                 </div>
             </header>
 
             <div
-                className={`fixed inset-0 z-40 bg-background/70 backdrop-blur-sm transition-opacity duration-200 md:hidden ${mobileMenuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}
+                className={`fixed inset-0 z-30 bg-background/70 backdrop-blur-sm transition-opacity duration-200 md:hidden ${mobileMenuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}
                 aria-hidden="true"
                 onClick={() => setMobileMenuOpen(false)}
             />
 
             <div
-                className={`fixed right-0 top-0 z-50 flex h-full w-[82%] max-w-sm transform flex-col border-l border-border/80 bg-surface px-6 pt-24 shadow-sm transition-transform duration-200 ease-in-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
+                className={`fixed right-0 top-16 z-40 flex h-[calc(100vh-4rem)] w-[82%] max-w-sm transform flex-col border-l border-border/80 bg-surface px-6 pt-8 shadow-sm transition-transform duration-200 ease-in-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
             >
-                <div className="flex flex-col space-y-6">
+                <div className="flex flex-col space-y-4">
                     {navLinks.map((link) => (
                         <Link
                             key={link.href}
                             href={link.href}
-                            className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
+                            className="py-1.5 text-base font-semibold text-muted-foreground transition-colors hover:text-foreground tracking-tight"
                             onClick={() => setMobileMenuOpen(false)}
                             suppressHydrationWarning
                         >
@@ -136,7 +142,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                     {!isLpPage && (
                         <Link
                             href="/lp/template-gratis"
-                            className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
+                            className="py-1.5 text-base font-semibold text-muted-foreground transition-colors hover:text-foreground tracking-tight"
                             onClick={() => setMobileMenuOpen(false)}
                             suppressHydrationWarning
                         >
@@ -144,17 +150,13 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                         </Link>
                     )}
 
-                    <div className="border-b border-border/60 py-2">
-                        <LanguageSwitcher />
-                    </div>
-
                     {!isLandingOrLp && !isCanvasPage && (
                         <Suspense fallback={
-                            <Button asChild variant="brand" className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
+                            <Button asChild variant="brand" className="mt-4 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
                                 <Link href="/canvas">{t('header.cta')}</Link>
                             </Button>
                         }>
-                            <HeaderCTA className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)} />
+                            <HeaderCTA className="mt-4 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)} />
                         </Suspense>
                     )}
                 </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef, SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,8 +13,6 @@ import {
   FileText,
   Maximize2,
   Minimize2,
-  Download,
-  ArrowDown,
 } from 'lucide-react';
 import { resumesService } from '@/services/resumes.service';
 import { ALL_TEMPLATES } from './PaywallGuard';
@@ -32,6 +30,7 @@ const TEMPLATE_LABELS: Record<string, string> = {
 };
 
 const IFRAME_BASE_WIDTH = 794; // ~A4 em 96dpi
+const A4_PAGE_HEIGHT = 1123; // ~A4 altura em 96dpi
 const DEFAULT_ZOOM = 55;
 const FULLSCREEN_DEFAULT_ZOOM = 90;
 const MIN_ZOOM = 35;
@@ -82,6 +81,7 @@ export default function ResumePreviewCanvas({
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const [iframeHeight, setIframeHeight] = useState(1050);
+  const [pageCount, setPageCount] = useState(1);
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
 
   // Set lower initial zoom on mobile to prevent horizontal overflow scrollbars
@@ -190,11 +190,11 @@ export default function ResumePreviewCanvas({
     };
   }, []);
 
-  // Ajusta altura do iframe ao conteúdo renderizado
-  const handleIframeLoad = useCallback(() => {
-    if (!iframeRef.current) return;
+  // Ajusta altura do iframe ao conteúdo renderizado e aplica quebras de página
+  const handleIframeLoad = useCallback((pageIndex: number, e: SyntheticEvent<HTMLIFrameElement>) => {
+    const iframe = e.currentTarget;
     try {
-      const doc = iframeRef.current.contentDocument;
+      const doc = iframe.contentDocument;
       if (!doc) return;
 
       // Em modo público, bloqueia copy/paste e menu de contexto dentro do iframe
@@ -205,34 +205,92 @@ export default function ResumePreviewCanvas({
         doc.addEventListener('dragstart', (e) => e.preventDefault());
       }
 
-      const updateHeight = () => {
-        if (doc.body) {
+      const updateHeightAndPagination = () => {
+        if (!doc.body) return;
+
+        // 1. Remove os spacers existentes para realizar medições limpas
+        const existingSpacers = doc.querySelectorAll('.preview-page-spacer');
+        existingSpacers.forEach((el) => el.remove());
+
+        const PAGE_MARGIN_TOP = 32; // ~8.5mm em pixels
+        const PAGE_MARGIN_BOTTOM = 32; // ~8.5mm em pixels
+
+        // 2. Encontra elementos que não devem ser quebrados no meio
+        const targets = Array.from(doc.querySelectorAll('.avoid-break'));
+        
+        for (let i = 0; i < targets.length; i++) {
+          const el = targets[i] as HTMLElement;
+          
+          const rect = el.getBoundingClientRect();
+          const scrollTop = doc.documentElement.scrollTop || doc.body.scrollTop;
+          const yTop = rect.top + scrollTop;
+          const yBottom = rect.bottom + scrollTop;
+          
+          const elPageIndex = Math.floor(yTop / A4_PAGE_HEIGHT);
+          const pageBoundary = (elPageIndex + 1) * A4_PAGE_HEIGHT;
+          
+          // Se o elemento cruza o limite da margem inferior da página
+          if (yBottom > pageBoundary - PAGE_MARGIN_BOTTOM) {
+            let elementToPush = el;
+            
+            // Se for um item de experiência/educação/projeto (.entry) e for o primeiro
+            // item daquela seção, empurra a seção inteira para o cabeçalho não ficar órfão.
+            const sectionBlock = el.closest('.section-block');
+            if (sectionBlock) {
+              const firstEntry = sectionBlock.querySelector('.entry.avoid-break');
+              if (firstEntry === el) {
+                elementToPush = sectionBlock as HTMLElement;
+              }
+            }
+            
+            const pushRect = elementToPush.getBoundingClientRect();
+            const pushYTop = pushRect.top + scrollTop;
+            
+            const pushPageIndex = Math.floor(pushYTop / A4_PAGE_HEIGHT);
+            const pushPageBoundary = (pushPageIndex + 1) * A4_PAGE_HEIGHT;
+            
+            const spacerHeight = (pushPageBoundary + PAGE_MARGIN_TOP) - pushYTop;
+            
+            if (spacerHeight > 0 && spacerHeight < A4_PAGE_HEIGHT) {
+              const spacer = doc.createElement('div');
+              spacer.className = 'preview-page-spacer';
+              spacer.style.height = `${spacerHeight}px`;
+              spacer.style.width = '100%';
+              spacer.style.clear = 'both';
+              
+              elementToPush.parentNode?.insertBefore(spacer, elementToPush);
+            }
+          }
+        }
+
+        // 3. Mede a altura final e atualiza o estado apenas para o primeiro iframe (página 0)
+        if (pageIndex === 0) {
           const scrollHeight = doc.body.scrollHeight;
           if (scrollHeight > 0) {
-            const A4_PAGE_HEIGHT = 1123;
-            // Calcula a quantidade de páginas A4 necessárias com uma tolerância de 10px
+            setIframeHeight(scrollHeight);
             const pages = Math.max(Math.ceil((scrollHeight - 10) / A4_PAGE_HEIGHT), 1);
-            setIframeHeight(pages * A4_PAGE_HEIGHT);
+            setPageCount(pages);
           }
         }
       };
 
-      // Executa a primeira medição
-      updateHeight();
+      // Executa a primeira paginação
+      updateHeightAndPagination();
 
       // Configura ResizeObserver para detectar mudanças dinâmicas (ex: fontes carregando)
       const target = doc.body;
       if (target && typeof window !== 'undefined' && 'ResizeObserver' in window) {
-        const iframe = iframeRef.current as IframeWithResizeObserver | null;
-        if (!iframe) return;
-        if (iframe._resizeObserver) {
-          iframe._resizeObserver.disconnect();
+        const customIframe = iframe as IframeWithResizeObserver;
+        if (customIframe._resizeObserver) {
+          customIframe._resizeObserver.disconnect();
         }
         const observer = new ResizeObserver(() => {
-          updateHeight();
+          observer.disconnect();
+          updateHeightAndPagination();
+          observer.observe(target);
         });
         observer.observe(target);
-        iframe._resizeObserver = observer;
+        customIframe._resizeObserver = observer;
       }
     } catch (e) {
       console.error('Erro ao ajustar iframe:', e);
@@ -250,10 +308,10 @@ export default function ResumePreviewCanvas({
   };
 
   // Ajusta altura do iframe fullscreen ao conteúdo
-  const handleFullscreenIframeLoad = useCallback(() => {
-    if (!fullscreenIframeRef.current) return;
+  const handleFullscreenIframeLoad = useCallback((pageIndex: number, e: SyntheticEvent<HTMLIFrameElement>) => {
+    const iframe = e.currentTarget;
     try {
-      const doc = fullscreenIframeRef.current.contentDocument;
+      const doc = iframe.contentDocument;
       if (!doc) return;
       if (isPublic) {
         doc.addEventListener('copy', (e) => e.preventDefault());
@@ -261,18 +319,86 @@ export default function ResumePreviewCanvas({
         doc.addEventListener('contextmenu', (e) => e.preventDefault());
         doc.addEventListener('dragstart', (e) => e.preventDefault());
       }
-      const update = () => {
-        if (doc.body && doc.body.scrollHeight > 0) {
-          const A4_PAGE_HEIGHT = 1123;
-          // Calcula a quantidade de páginas A4 necessárias com uma tolerância de 10px
-          const pages = Math.max(Math.ceil((doc.body.scrollHeight - 10) / A4_PAGE_HEIGHT), 1);
-          setFullscreenIframeHeight(pages * A4_PAGE_HEIGHT);
+      
+      const updateHeightAndPagination = () => {
+        if (!doc.body) return;
+
+        // 1. Remove os spacers existentes para realizar medições limpas
+        const existingSpacers = doc.querySelectorAll('.preview-page-spacer');
+        existingSpacers.forEach((el) => el.remove());
+
+        const PAGE_MARGIN_TOP = 32; // ~8.5mm em pixels
+        const PAGE_MARGIN_BOTTOM = 32; // ~8.5mm em pixels
+
+        // 2. Encontra elementos que não devem ser quebrados no meio
+        const targets = Array.from(doc.querySelectorAll('.avoid-break'));
+        
+        for (let i = 0; i < targets.length; i++) {
+          const el = targets[i] as HTMLElement;
+          
+          const rect = el.getBoundingClientRect();
+          const scrollTop = doc.documentElement.scrollTop || doc.body.scrollTop;
+          const yTop = rect.top + scrollTop;
+          const yBottom = rect.bottom + scrollTop;
+          
+          const elPageIndex = Math.floor(yTop / A4_PAGE_HEIGHT);
+          const pageBoundary = (elPageIndex + 1) * A4_PAGE_HEIGHT;
+          
+          if (yBottom > pageBoundary - PAGE_MARGIN_BOTTOM) {
+            let elementToPush = el;
+            
+            const sectionBlock = el.closest('.section-block');
+            if (sectionBlock) {
+              const firstEntry = sectionBlock.querySelector('.entry.avoid-break');
+              if (firstEntry === el) {
+                elementToPush = sectionBlock as HTMLElement;
+              }
+            }
+            
+            const pushRect = elementToPush.getBoundingClientRect();
+            const pushYTop = pushRect.top + scrollTop;
+            
+            const pushPageIndex = Math.floor(pushYTop / A4_PAGE_HEIGHT);
+            const pushPageBoundary = (pushPageIndex + 1) * A4_PAGE_HEIGHT;
+            
+            const spacerHeight = (pushPageBoundary + PAGE_MARGIN_TOP) - pushYTop;
+            
+            if (spacerHeight > 0 && spacerHeight < A4_PAGE_HEIGHT) {
+              const spacer = doc.createElement('div');
+              spacer.className = 'preview-page-spacer';
+              spacer.style.height = `${spacerHeight}px`;
+              spacer.style.width = '100%';
+              spacer.style.clear = 'both';
+              
+              elementToPush.parentNode?.insertBefore(spacer, elementToPush);
+            }
+          }
+        }
+
+        // 3. Mede a altura final
+        if (pageIndex === 0) {
+          const scrollHeight = doc.body.scrollHeight;
+          if (scrollHeight > 0) {
+            setFullscreenIframeHeight(scrollHeight);
+          }
         }
       };
-      update();
-      if (typeof window !== 'undefined' && 'ResizeObserver' in window) {
-        const observer = new ResizeObserver(update);
-        observer.observe(doc.body);
+
+      updateHeightAndPagination();
+
+      const target = doc.body;
+      if (target && typeof window !== 'undefined' && 'ResizeObserver' in window) {
+        const customIframe = iframe as IframeWithResizeObserver;
+        if (customIframe._resizeObserver) {
+          customIframe._resizeObserver.disconnect();
+        }
+        const observer = new ResizeObserver(() => {
+          observer.disconnect();
+          updateHeightAndPagination();
+          observer.observe(target);
+        });
+        observer.observe(target);
+        customIframe._resizeObserver = observer;
       }
     } catch (e) {
       console.error('Erro ao ajustar iframe fullscreen:', e);
@@ -301,7 +427,6 @@ export default function ResumePreviewCanvas({
 
   const scale = zoom / 100;
   const scaledWidth = IFRAME_BASE_WIDTH * scale;
-  const scaledHeight = iframeHeight * scale;
 
   return (
     <>
@@ -427,37 +552,66 @@ export default function ResumePreviewCanvas({
               </Button>
             </div>
           ) : previewHtml ? (
-            /* Wrapper que aplica o zoom via transform scale */
-            <div
-              className="mx-auto bg-white shadow-lg border border-slate-200/50 rounded-sm"
-              style={{
-                width: `${scaledWidth}px`,
-                height: `${scaledHeight}px`,
-                overflow: 'hidden',
-                boxSizing: 'content-box',
-              }}
-            >
-              <div
-                style={{
-                  width: `${IFRAME_BASE_WIDTH}px`,
-                  height: `${iframeHeight}px`,
-                  transform: `scale(${scale})`,
-                  transformOrigin: 'top left',
-                }}
-              >
-                <iframe
-                  ref={iframeRef}
-                  title="Resume Preview"
-                  srcDoc={previewHtml}
-                  onLoad={handleIframeLoad}
-                  className="border-none bg-white"
-                  style={{
-                    width: `${IFRAME_BASE_WIDTH}px`,
-                    height: `${iframeHeight}px`,
-                  }}
-                  sandbox="allow-same-origin"
-                />
-              </div>
+            /* Renderiza cada página A4 como uma "folha" separada com gap entre elas */
+            <div className="flex flex-col items-center gap-6">
+              {Array.from({ length: pageCount }, (_, pageIndex) => {
+                // Todas as páginas têm altura fixa A4 para simular folhas reais
+                const scaledPageHeight = A4_PAGE_HEIGHT * scale;
+
+                return (
+                  <div
+                    key={pageIndex}
+                    className="mx-auto bg-white shadow-lg border border-slate-200/50 rounded-sm"
+                    style={{
+                      width: `${scaledWidth}px`,
+                      height: `${scaledPageHeight}px`,
+                      overflow: 'hidden',
+                      boxSizing: 'content-box',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: `${IFRAME_BASE_WIDTH}px`,
+                        height: `${A4_PAGE_HEIGHT}px`,
+                        transform: `scale(${scale})`,
+                        transformOrigin: 'top left',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      {/* Desloca o iframe para cima para mostrar a fatia correta */}
+                      <div
+                        style={{
+                          width: `${IFRAME_BASE_WIDTH}px`,
+                          height: `${iframeHeight}px`,
+                          marginTop: `-${pageIndex * A4_PAGE_HEIGHT}px`,
+                        }}
+                      >
+                        <iframe
+                          ref={pageIndex === 0 ? iframeRef : undefined}
+                          title={`Resume Preview Page ${pageIndex + 1}`}
+                          srcDoc={previewHtml}
+                          onLoad={(e) => handleIframeLoad(pageIndex, e)}
+                          className="border-none bg-white pointer-events-none"
+                          style={{
+                            width: `${IFRAME_BASE_WIDTH}px`,
+                            height: `${iframeHeight}px`,
+                          }}
+                          sandbox="allow-same-origin"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+              {/* Indicador de páginas */}
+              {pageCount > 1 && (
+                <div className="flex items-center justify-center gap-1.5">
+                  <FileText className="h-3.5 w-3.5 text-muted-foreground/60" />
+                  <span className="text-[11px] font-medium text-muted-foreground/70">
+                    {t('canvas.pages', { count: pageCount })}
+                  </span>
+                </div>
+              )}
             </div>
           ) : (
             <div className="flex h-[500px] items-center justify-center text-sm text-muted-foreground">
@@ -618,38 +772,65 @@ export default function ResumePreviewCanvas({
             {previewHtml && (() => {
               const fsScale = fullscreenZoom / 100;
               const fsScaledWidth = IFRAME_BASE_WIDTH * fsScale;
-              const fsScaledHeight = fullscreenIframeHeight * fsScale;
+              const fsPageCount = Math.max(Math.ceil((fullscreenIframeHeight - 10) / A4_PAGE_HEIGHT), 1);
               return (
-                <div
-                  className="mx-auto bg-white shadow-xl border border-slate-200/50 rounded-sm"
-                  style={{
-                    width: `${fsScaledWidth}px`,
-                    height: `${fsScaledHeight}px`,
-                    overflow: 'hidden',
-                    boxSizing: 'content-box',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: `${IFRAME_BASE_WIDTH}px`,
-                      height: `${fullscreenIframeHeight}px`,
-                      transform: `scale(${fsScale})`,
-                      transformOrigin: 'top left',
-                    }}
-                  >
-                    <iframe
-                      ref={fullscreenIframeRef}
-                      title="Resume Preview Fullscreen"
-                      srcDoc={previewHtml}
-                      onLoad={handleFullscreenIframeLoad}
-                      className="border-none bg-white"
-                      style={{
-                        width: `${IFRAME_BASE_WIDTH}px`,
-                        height: `${fullscreenIframeHeight}px`,
-                      }}
-                      sandbox="allow-same-origin"
-                    />
-                  </div>
+                <div className="flex flex-col items-center gap-6">
+                  {Array.from({ length: fsPageCount }, (_, pageIndex) => {
+                    // Todas as páginas têm altura fixa A4
+                    const fsScaledPageHeight = A4_PAGE_HEIGHT * fsScale;
+
+                    return (
+                      <div
+                        key={pageIndex}
+                        className="mx-auto bg-white shadow-xl border border-slate-200/50 rounded-sm"
+                        style={{
+                          width: `${fsScaledWidth}px`,
+                          height: `${fsScaledPageHeight}px`,
+                          overflow: 'hidden',
+                          boxSizing: 'content-box',
+                        }}
+                      >
+                        <div
+                          style={{
+                            width: `${IFRAME_BASE_WIDTH}px`,
+                            height: `${A4_PAGE_HEIGHT}px`,
+                            transform: `scale(${fsScale})`,
+                            transformOrigin: 'top left',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: `${IFRAME_BASE_WIDTH}px`,
+                              height: `${fullscreenIframeHeight}px`,
+                              marginTop: `-${pageIndex * A4_PAGE_HEIGHT}px`,
+                            }}
+                          >
+                            <iframe
+                              ref={pageIndex === 0 ? fullscreenIframeRef : undefined}
+                              title={`Resume Preview Fullscreen Page ${pageIndex + 1}`}
+                              srcDoc={previewHtml}
+                              onLoad={(e) => handleFullscreenIframeLoad(pageIndex, e)}
+                              className="border-none bg-white pointer-events-none"
+                              style={{
+                                width: `${IFRAME_BASE_WIDTH}px`,
+                                height: `${fullscreenIframeHeight}px`,
+                              }}
+                              sandbox="allow-same-origin"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {fsPageCount > 1 && (
+                    <div className="flex items-center justify-center gap-1.5 pb-2">
+                      <FileText className="h-3.5 w-3.5 text-muted-foreground/60" />
+                      <span className="text-[11px] font-medium text-muted-foreground/70">
+                        {t('canvas.pages', { count: fsPageCount })}
+                      </span>
+                    </div>
+                  )}
                 </div>
               );
             })()}
