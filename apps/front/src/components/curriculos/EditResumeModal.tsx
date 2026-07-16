@@ -116,6 +116,7 @@ export default function EditResumeModal({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleDismissAttempt()}>
       <DialogContent
+        showCloseButton={false}
         className="flex h-[90vh] w-[95vw] max-h-[90vh] flex-col overflow-hidden border-border bg-background p-0 sm:max-w-[95vw] md:max-w-[1200px]"
         onInteractOutside={(event) => {
           event.preventDefault();
@@ -153,8 +154,8 @@ export default function EditResumeModal({
           <p className="text-xs text-muted-foreground sm:mr-auto text-left">
             {footerHint}
           </p>
-          <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
-            <Button variant="ghost" size="sm" onClick={onClose} className="w-full sm:w-auto" disabled={isSaving}>
+          <div className="flex w-full flex-col-reverse gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-2">
+            <Button variant="outline" size="sm" onClick={onClose} className="w-full sm:w-auto" disabled={isSaving}>
               {cancelLabel}
             </Button>
             <Button variant="brand" size="sm" onClick={() => void handleSave()} className="w-full sm:w-auto" disabled={isSaving}>

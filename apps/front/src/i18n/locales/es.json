@@ -4,12 +4,16 @@
     "example": "Ejemplo",
     "seeResult": "Ver resultado",
     "faq": "Preguntas Frecuentes",
-    "freeTemplate": "🎁 Template Gratis (Word)",
+    "freeTemplate": "Template Gratis (Word)",
     "cta": "Crear currículum gratis",
     "logoSub": "currículos con IA",
     "pricing": "Precios",
     "ctaMobile": "Probar gratis",
     "testimonials": "Testimonios"
+  },
+  "floatingButton": {
+    "optimizeResume": "Optimizar currículum gratis ✨",
+    "tooltip": "Optimizar currículum ✨"
   },
   "hero": {
     "badge": "Impulsado por",
@@ -61,19 +65,6 @@
     "mock4Filename": "curriculum_final.pdf",
     "mock4Status": "PDF Listo",
     "mock4Btn": "Descargar"
-  },
-  "dor": {
-    "headline": "¿Por qué no te llaman?",
-    "headlinePrefix": "¿Por qué ",
-    "headlineHighlight": "no te llaman?",
-    "description": "El robot de selección (ATS) descarta tu perfil <0>antes de que llegue al reclutador</0>.",
-    "closingPhrase": "Adapta tu currículum para hablar el mismo idioma de la vacante.",
-    "pain1Title": "El filtro del robot de recursos humanos",
-    "pain1Desc": "Los sistemas de cribado descartan automáticamente currículums genéricos que no tienen una correspondencia inmediata con la descripción del puesto.",
-    "pain2Title": "Vacantes iguales piden términos diferentes",
-    "pain2Desc": "Dos puestos con el mismo cargo exacto pueden requerir herramientas y palabras clave completamente distintas. Las opciones genéricas no funcionan.",
-    "pain3Title": "La barrera de los 6 segundos",
-    "pain3Desc": "Cuando tu currículum finalmente llega al reclutador humano, decide en solo 6 segundos si eres apto o no para la vacante."
   },
   "audience": {
     "headline": "¿Poca experiencia? Sin problema.",
@@ -282,7 +273,9 @@
     "jobUsedTooltip": "Ver vacante usada en la optimización",
     "saveAndClose": "Guardar y Cerrar",
     "editResumeTitle": "Editar Currículum",
-    "saveHint": "Los cambios se reflejarán en la vista previa después de guardar."
+    "saveHint": "Los cambios se reflejarán en la vista previa después de guardar.",
+    "pages": "{{count}} página",
+    "pages_plural": "{{count}} páginas"
   },
   "generating": {
     "step1": "Extrayendo datos del currículum",
@@ -842,6 +835,27 @@
     "modalSubmit": "Enviar y Descargar Plantilla"
   },
   "dor": {
+    "default": {
+      "headlinePrefix": "¿Por qué ",
+      "headlineHighlight": "no te llaman?",
+      "headline": "¿Por qué no te llaman?",
+      "description": "El robot de selección (ATS) descarta tu perfil <0>antes de que llegue al reclutador</0>.",
+      "closingPhrase": "Adapta tu currículum para hablar el mismo idioma de la vacante.",
+      "pains": [
+        {
+          "title": "El filtro del robot de recursos humanos",
+          "description": "Los sistemas de cribado descartan automáticamente currículos genéricos que no tienen una correspondencia inmediata con la descripción del puesto."
+        },
+        {
+          "title": "Vacantes iguales piden términos diferentes",
+          "description": "Dos puestos con el mismo cargo exacto pueden requerir herramientas y palabras clave completamente distintas. Las opciones genéricas no funcionan."
+        },
+        {
+          "title": "La barrera de los 6 segundos",
+          "description": "Cuando tu currículum finalmente llega al reclutador humano, decide en solo 6 segundos si eres apto o no para la vacante."
+        }
+      ]
+    },
     "facebook": {
       "headlinePrefix": "¿Por qué ",
       "headlineHighlight": "no te llaman para entrevistas?",

@@ -17,8 +17,8 @@ export default function DorSection({ variant }: DorSectionProps) {
   const configContent = dorVariants[variant ?? "default"] ?? dorVariants.default;
   
   const isDefault = !variant || variant === 'default';
-  const prefixKey = isDefault ? 'dor.headlinePrefix' : `dor.${variant}.headlinePrefix`;
-  const highlightKey = isDefault ? 'dor.headlineHighlight' : `dor.${variant}.headlineHighlight`;
+  const prefixKey = isDefault ? 'dor.default.headlinePrefix' : `dor.${variant}.headlinePrefix`;
+  const highlightKey = isDefault ? 'dor.default.headlineHighlight' : `dor.${variant}.headlineHighlight`;
 
   const content = {
     headline: t(`dor.${variant ?? 'default'}.headline`, { defaultValue: configContent.headline }),

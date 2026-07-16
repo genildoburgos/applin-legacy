@@ -124,7 +124,7 @@ export default function Footer({ hideCTA = false }: FooterProps) {
         {/* Main Footer Content */}
         <div className={`mt-16 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-12 lg:gap-8 ${hideCTA ? "pt-0 mt-0" : ""}`}>
           <div className="col-span-2 lg:col-span-2 flex flex-col gap-4">
-            <Logo variant="curriculos" className="h-[44px] w-auto text-foreground" />
+            <Logo variant="curriculos" className="h-[32px] sm:h-[44px] w-auto text-foreground" />
             <p className="max-w-[200px] text-sm leading-relaxed text-muted-foreground/80">
               {t('footer.tagline')}
             </p>

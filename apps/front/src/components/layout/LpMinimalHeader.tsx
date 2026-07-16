@@ -36,7 +36,10 @@ export default function LpMinimalHeader({ ctaLabel = 'Testar grátis agora' }: L
           className="group flex items-center gap-2 cursor-pointer"
           aria-label="Recarregar página"
         >
-          <Logo variant="curriculos" className="h-12 w-56 md:h-14 md:w-64 text-foreground transition-opacity group-hover:opacity-90" />
+          {/* Mobile Logo: Compact, only 'applin' */}
+          <Logo variant="applin" className="h-9 w-auto text-foreground transition-opacity group-hover:opacity-90 md:hidden" />
+          {/* Desktop Logo: Full brand 'applin currículos com IA' */}
+          <Logo variant="curriculos" className="hidden md:block h-14 w-auto text-foreground transition-opacity group-hover:opacity-90" />
         </a>
 
         {/* CTA e Language Switcher */}

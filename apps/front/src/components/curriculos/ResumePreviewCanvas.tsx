@@ -13,8 +13,6 @@ import {
   FileText,
   Maximize2,
   Minimize2,
-  Download,
-  ArrowDown,
 } from 'lucide-react';
 import { resumesService } from '@/services/resumes.service';
 import { ALL_TEMPLATES } from './PaywallGuard';
@@ -32,6 +30,7 @@ const TEMPLATE_LABELS: Record<string, string> = {
 };
 
 const IFRAME_BASE_WIDTH = 794; // ~A4 em 96dpi
+const A4_PAGE_HEIGHT = 1123; // ~A4 altura em 96dpi
 const DEFAULT_ZOOM = 55;
 const FULLSCREEN_DEFAULT_ZOOM = 90;
 const MIN_ZOOM = 35;
@@ -82,6 +81,7 @@ export default function ResumePreviewCanvas({
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const [iframeHeight, setIframeHeight] = useState(1050);
+  const [pageCount, setPageCount] = useState(1);
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
 
   // Set lower initial zoom on mobile to prevent horizontal overflow scrollbars
@@ -209,10 +209,11 @@ export default function ResumePreviewCanvas({
         if (doc.body) {
           const scrollHeight = doc.body.scrollHeight;
           if (scrollHeight > 0) {
-            const A4_PAGE_HEIGHT = 1123;
-            // Calcula a quantidade de páginas A4 necessárias com uma tolerância de 10px
+            // Usa a altura real do conteúdo para evitar espaço vazio
+            setIframeHeight(scrollHeight);
+            // Calcula a quantidade de páginas A4 apenas para os separadores
             const pages = Math.max(Math.ceil((scrollHeight - 10) / A4_PAGE_HEIGHT), 1);
-            setIframeHeight(pages * A4_PAGE_HEIGHT);
+            setPageCount(pages);
           }
         }
       };
@@ -263,10 +264,8 @@ export default function ResumePreviewCanvas({
       }
       const update = () => {
         if (doc.body && doc.body.scrollHeight > 0) {
-          const A4_PAGE_HEIGHT = 1123;
-          // Calcula a quantidade de páginas A4 necessárias com uma tolerância de 10px
-          const pages = Math.max(Math.ceil((doc.body.scrollHeight - 10) / A4_PAGE_HEIGHT), 1);
-          setFullscreenIframeHeight(pages * A4_PAGE_HEIGHT);
+          // Usa a altura real do conteúdo para evitar espaço vazio
+          setFullscreenIframeHeight(doc.body.scrollHeight);
         }
       };
       update();
@@ -301,7 +300,6 @@ export default function ResumePreviewCanvas({
 
   const scale = zoom / 100;
   const scaledWidth = IFRAME_BASE_WIDTH * scale;
-  const scaledHeight = iframeHeight * scale;
 
   return (
     <>
@@ -427,37 +425,66 @@ export default function ResumePreviewCanvas({
               </Button>
             </div>
           ) : previewHtml ? (
-            /* Wrapper que aplica o zoom via transform scale */
-            <div
-              className="mx-auto bg-white shadow-lg border border-slate-200/50 rounded-sm"
-              style={{
-                width: `${scaledWidth}px`,
-                height: `${scaledHeight}px`,
-                overflow: 'hidden',
-                boxSizing: 'content-box',
-              }}
-            >
-              <div
-                style={{
-                  width: `${IFRAME_BASE_WIDTH}px`,
-                  height: `${iframeHeight}px`,
-                  transform: `scale(${scale})`,
-                  transformOrigin: 'top left',
-                }}
-              >
-                <iframe
-                  ref={iframeRef}
-                  title="Resume Preview"
-                  srcDoc={previewHtml}
-                  onLoad={handleIframeLoad}
-                  className="border-none bg-white"
-                  style={{
-                    width: `${IFRAME_BASE_WIDTH}px`,
-                    height: `${iframeHeight}px`,
-                  }}
-                  sandbox="allow-same-origin"
-                />
-              </div>
+            /* Renderiza cada página A4 como uma "folha" separada com gap entre elas */
+            <div className="flex flex-col items-center gap-6">
+              {Array.from({ length: pageCount }, (_, pageIndex) => {
+                // Todas as páginas têm altura fixa A4 para simular folhas reais
+                const scaledPageHeight = A4_PAGE_HEIGHT * scale;
+
+                return (
+                  <div
+                    key={pageIndex}
+                    className="mx-auto bg-white shadow-lg border border-slate-200/50 rounded-sm"
+                    style={{
+                      width: `${scaledWidth}px`,
+                      height: `${scaledPageHeight}px`,
+                      overflow: 'hidden',
+                      boxSizing: 'content-box',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: `${IFRAME_BASE_WIDTH}px`,
+                        height: `${A4_PAGE_HEIGHT}px`,
+                        transform: `scale(${scale})`,
+                        transformOrigin: 'top left',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      {/* Desloca o iframe para cima para mostrar a fatia correta */}
+                      <div
+                        style={{
+                          width: `${IFRAME_BASE_WIDTH}px`,
+                          height: `${iframeHeight}px`,
+                          marginTop: `-${pageIndex * A4_PAGE_HEIGHT}px`,
+                        }}
+                      >
+                        <iframe
+                          ref={pageIndex === 0 ? iframeRef : undefined}
+                          title={`Resume Preview Page ${pageIndex + 1}`}
+                          srcDoc={previewHtml}
+                          onLoad={pageIndex === 0 ? handleIframeLoad : undefined}
+                          className="border-none bg-white pointer-events-none"
+                          style={{
+                            width: `${IFRAME_BASE_WIDTH}px`,
+                            height: `${iframeHeight}px`,
+                          }}
+                          sandbox="allow-same-origin"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+              {/* Indicador de páginas */}
+              {pageCount > 1 && (
+                <div className="flex items-center justify-center gap-1.5">
+                  <FileText className="h-3.5 w-3.5 text-muted-foreground/60" />
+                  <span className="text-[11px] font-medium text-muted-foreground/70">
+                    {t('canvas.pages', { count: pageCount })}
+                  </span>
+                </div>
+              )}
             </div>
           ) : (
             <div className="flex h-[500px] items-center justify-center text-sm text-muted-foreground">
@@ -618,38 +645,65 @@ export default function ResumePreviewCanvas({
             {previewHtml && (() => {
               const fsScale = fullscreenZoom / 100;
               const fsScaledWidth = IFRAME_BASE_WIDTH * fsScale;
-              const fsScaledHeight = fullscreenIframeHeight * fsScale;
+              const fsPageCount = Math.max(Math.ceil((fullscreenIframeHeight - 10) / A4_PAGE_HEIGHT), 1);
               return (
-                <div
-                  className="mx-auto bg-white shadow-xl border border-slate-200/50 rounded-sm"
-                  style={{
-                    width: `${fsScaledWidth}px`,
-                    height: `${fsScaledHeight}px`,
-                    overflow: 'hidden',
-                    boxSizing: 'content-box',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: `${IFRAME_BASE_WIDTH}px`,
-                      height: `${fullscreenIframeHeight}px`,
-                      transform: `scale(${fsScale})`,
-                      transformOrigin: 'top left',
-                    }}
-                  >
-                    <iframe
-                      ref={fullscreenIframeRef}
-                      title="Resume Preview Fullscreen"
-                      srcDoc={previewHtml}
-                      onLoad={handleFullscreenIframeLoad}
-                      className="border-none bg-white"
-                      style={{
-                        width: `${IFRAME_BASE_WIDTH}px`,
-                        height: `${fullscreenIframeHeight}px`,
-                      }}
-                      sandbox="allow-same-origin"
-                    />
-                  </div>
+                <div className="flex flex-col items-center gap-6">
+                  {Array.from({ length: fsPageCount }, (_, pageIndex) => {
+                    // Todas as páginas têm altura fixa A4
+                    const fsScaledPageHeight = A4_PAGE_HEIGHT * fsScale;
+
+                    return (
+                      <div
+                        key={pageIndex}
+                        className="mx-auto bg-white shadow-xl border border-slate-200/50 rounded-sm"
+                        style={{
+                          width: `${fsScaledWidth}px`,
+                          height: `${fsScaledPageHeight}px`,
+                          overflow: 'hidden',
+                          boxSizing: 'content-box',
+                        }}
+                      >
+                        <div
+                          style={{
+                            width: `${IFRAME_BASE_WIDTH}px`,
+                            height: `${A4_PAGE_HEIGHT}px`,
+                            transform: `scale(${fsScale})`,
+                            transformOrigin: 'top left',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: `${IFRAME_BASE_WIDTH}px`,
+                              height: `${fullscreenIframeHeight}px`,
+                              marginTop: `-${pageIndex * A4_PAGE_HEIGHT}px`,
+                            }}
+                          >
+                            <iframe
+                              ref={pageIndex === 0 ? fullscreenIframeRef : undefined}
+                              title={`Resume Preview Fullscreen Page ${pageIndex + 1}`}
+                              srcDoc={previewHtml}
+                              onLoad={pageIndex === 0 ? handleFullscreenIframeLoad : undefined}
+                              className="border-none bg-white pointer-events-none"
+                              style={{
+                                width: `${IFRAME_BASE_WIDTH}px`,
+                                height: `${fullscreenIframeHeight}px`,
+                              }}
+                              sandbox="allow-same-origin"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {fsPageCount > 1 && (
+                    <div className="flex items-center justify-center gap-1.5 pb-2">
+                      <FileText className="h-3.5 w-3.5 text-muted-foreground/60" />
+                      <span className="text-[11px] font-medium text-muted-foreground/70">
+                        {t('canvas.pages', { count: fsPageCount })}
+                      </span>
+                    </div>
+                  )}
                 </div>
               );
             })()}
