@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://app.applin.com.br'),
   title: 'Currículo para Estágio Otimizado com IA | Applin',
   description:
-    'Sem experiência? Crie o currículo perfeito para sua vaga de estágio ou trainee. A IA traduz seus projetos e potencial no formato ideal para o RH.',
+    'Sem experiência? Crie o currículo ideal para sua vaga de estágio ou trainee. A IA traduz seus projetos e potencial no formato ideal para o RH.',
   alternates: {
     canonical: '/curriculo-para-estagio',
   },

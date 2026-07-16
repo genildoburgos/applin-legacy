@@ -8,19 +8,46 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/Logo";
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { THEME_PRESET } from '@/lib/theme';
+import { usePathname } from 'next/navigation';
+import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
+import { useTranslation } from 'react-i18next';
 
 function HeaderCTA({ className, onClick }: { className?: string; onClick?: () => void }) {
     const { buildCanvasUrl } = useUtmParams();
+    const { t } = useTranslation();
     return (
         <Button asChild variant="brand" className={className} onClick={onClick}>
-            <Link href={buildCanvasUrl()}>Criar currículo grátis</Link>
+            <Link href={buildCanvasUrl()} suppressHydrationWarning>{t('header.cta')}</Link>
         </Button>
     );
 }
 
-export default function RootHeader() {
+interface RootHeaderProps {
+    activeSections?: string[];
+}
+
+export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const { setTheme } = useTheme();
+    const { t } = useTranslation();
+    const pathname = usePathname();
+    const isMainLanding = pathname === '/' || pathname === '/curriculo-com-ia';
+    const isLpPage = pathname.startsWith('/lp/') || pathname.startsWith('/curriculo-');
+    const isLandingOrLp = isMainLanding || isLpPage;
+    const isCanvasPage = pathname === '/canvas';
+
+    const navLinks = activeSections ? [
+        { href: '#como-funciona', labelKey: 'header.howItWorks', show: activeSections.includes('comoFunciona') },
+        { href: '#depoimentos', labelKey: 'header.testimonials', show: activeSections.includes('testimonials') },
+        { href: '#precos', labelKey: 'header.pricing', show: activeSections.includes('pricing') },
+        { href: '#faq', labelKey: 'header.faq', show: activeSections.includes('faq') },
+    ].filter(link => link.show) : [
+        { href: isLandingOrLp ? '#precos' : '/#precos', labelKey: 'header.pricing' },
+        { href: isLandingOrLp ? '#faq' : '/#faq', labelKey: 'header.faq' },
+        { href: isLandingOrLp ? '#como-funciona' : '/#como-funciona', labelKey: 'header.howItWorks' },
+        { href: isLandingOrLp ? '#antes-depois' : '/#antes-depois', labelKey: 'header.seeResult' },
+    ];
+
     useEffect(() => {
         setTheme(THEME_PRESET.LIGHT);
     }, [setTheme]);
@@ -35,20 +62,16 @@ export default function RootHeader() {
 
     return (
         <>
-            <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+            <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                 <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center gap-8">
-                        <a
-                            href="#"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                window.location.reload();
-                            }}
+                        <Link
+                            href="/"
                             className="group flex items-center gap-2 cursor-pointer"
-                            aria-label="Recarregar página"
+                            aria-label="Página inicial"
                         >
-                            <Logo variant="curriculos" className="h-11 w-52 text-foreground transition-opacity group-hover:opacity-90" />
-                        </a>
+                            <Logo variant="curriculos" className="h-12 w-56 md:h-14 md:w-64 text-foreground transition-opacity group-hover:opacity-90" />
+                        </Link>
 
                         {/* <nav className="hidden items-center gap-6 md:flex" aria-label="Navegação de links">
                             <Link href="/lp/template-gratis" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground">
@@ -58,13 +81,24 @@ export default function RootHeader() {
                     </div>
 
                     <nav className="hidden items-center gap-6 md:flex" aria-label="Ações da conta">
-                        <Suspense fallback={
-                            <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
-                                <Link href="/canvas">Criar currículo grátis</Link>
-                            </Button>
-                        }>
-                            <HeaderCTA className="h-10 rounded-xl px-5 font-semibold" />
-                        </Suspense>
+                        {navLinks.map((link) => (
+                            <Link key={link.href} href={link.href} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" suppressHydrationWarning>
+                                {t(link.labelKey)}
+                            </Link>
+                        ))}
+                        
+
+                        {!isLandingOrLp && !isCanvasPage && (
+                            <Suspense fallback={
+                                <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
+                                    <Link href="/canvas" suppressHydrationWarning>{t('header.cta')}</Link>
+                                </Button>
+                            }>
+                                <HeaderCTA className="h-10 rounded-xl px-5 font-semibold" />
+                            </Suspense>
+                        )}
+
+                        <LanguageSwitcher />
                     </nav>
 
                     <button
@@ -88,21 +122,41 @@ export default function RootHeader() {
                 className={`fixed right-0 top-0 z-50 flex h-full w-[82%] max-w-sm transform flex-col border-l border-border/80 bg-surface px-6 pt-24 shadow-sm transition-transform duration-200 ease-in-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
             >
                 <div className="flex flex-col space-y-6">
-                    <Link
-                        href="/lp/template-gratis"
-                        className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
-                        onClick={() => setMobileMenuOpen(false)}
-                    >
-                        🎁 Template Grátis (Word)
-                    </Link>
+                    {navLinks.map((link) => (
+                        <Link
+                            key={link.href}
+                            href={link.href}
+                            className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
+                            onClick={() => setMobileMenuOpen(false)}
+                            suppressHydrationWarning
+                        >
+                            {t(link.labelKey)}
+                        </Link>
+                    ))}
+                    {!isLpPage && (
+                        <Link
+                            href="/lp/template-gratis"
+                            className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
+                            onClick={() => setMobileMenuOpen(false)}
+                            suppressHydrationWarning
+                        >
+                            {t('header.freeTemplate')}
+                        </Link>
+                    )}
 
-                    <Suspense fallback={
-                        <Button asChild variant="brand" className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                            <Link href="/canvas">Criar currículo grátis</Link>
-                        </Button>
-                    }>
-                        <HeaderCTA className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)} />
-                    </Suspense>
+                    <div className="border-b border-border/60 py-2">
+                        <LanguageSwitcher />
+                    </div>
+
+                    {!isLandingOrLp && !isCanvasPage && (
+                        <Suspense fallback={
+                            <Button asChild variant="brand" className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
+                                <Link href="/canvas">{t('header.cta')}</Link>
+                            </Button>
+                        }>
+                            <HeaderCTA className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)} />
+                        </Suspense>
+                    )}
                 </div>
             </div>
         </>

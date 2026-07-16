@@ -1,0 +1,1258 @@
+{
+  "header": {
+    "howItWorks": "How it works",
+    "example": "Example",
+    "seeResult": "See result",
+    "faq": "FAQ",
+    "freeTemplate": "🎁 Free Template (Word)",
+    "cta": "Create resume free",
+    "logoSub": "resumes with AI",
+    "pricing": "Pricing",
+    "ctaMobile": "Try free",
+    "testimonials": "Testimonials"
+  },
+  "hero": {
+    "badge": "Powered by",
+    "title": "Your resume is being rejected <br/>before any interview",
+    "titleHighlight": "before any interview",
+    "subtitle": "Paste your resume and the job description. In 2 minutes the AI rewrites your resume, prioritizing your most relevant experiences and delivers a PDF — <0>no Canva, no manual reformatting</0>.",
+    "cta": "Try it free now →",
+    "subCta": "See your Compatibility Score in lees than 2 min. No credit card required.",
+    "seeExample": "See example",
+    "seeHowItWorks": "See how it works",
+    "analyzedResumes": "resumes analyzed",
+    "poweredBy": "Powered by",
+    "jobAnalyzed": "Job analyzed",
+    "compatibilityIncreased": "Compatibility increased for this opportunity",
+    "keywordsIdentified": "Job keywords identified",
+    "experiencesPrioritized": "Most relevant experiences prioritized",
+    "summaryAdjusted": "Professional summary adjusted",
+    "readyToDownload": "Ready to review and download",
+    "adaptedResume": "Adapted resume",
+    "readyToReview": "Ready to review and submit",
+    "atsScore": "ATS Score",
+    "readyInMinutes": "Ready in less than 2 minutes",
+    "priceMicrocopy": "✓ Free analysis + PDF + DOCX for {{price}} — no subscription.",
+    "seeBeforeAfter": "See resume before and after"
+  },
+  "socialProof": {
+    "label": "Resume ready to pass through the most used systems in Brazil:"
+  },
+  "comoFunciona": {
+    "sectionTitle": "How it works",
+    "sectionSubtitle": "In 4 simple steps",
+    "step1Title": "Upload your resume",
+    "step1Desc": "Drag the PDF or Word file — even if outdated.",
+    "step2Title": "Paste the job description",
+    "step2Desc": "Google Gemini AI extracts the keywords in seconds.",
+    "step3Title": "See your ATS Score",
+    "step3Desc": "Instant analysis via Gemini™ AI of your profile's compatibility with the job.",
+    "step4Title": "Get your adapted resume",
+    "step4Desc": "PDF and DOCX organized and optimized for submission.",
+    "mock1Filename": "old_resume.pdf",
+    "mock1Status": "Completed",
+    "mock2Label": "Job of Interest",
+    "mock2Title": "Job Title or Position",
+    "mock2Tag1": "Skills",
+    "mock2Tag2": "Requirements",
+    "mock2Tag3": "Keywords",
+    "mock3Label1": "Initial Score",
+    "mock3Label2": "Optimized ATS",
+    "mock4Filename": "final_resume.pdf",
+    "mock4Status": "PDF Ready",
+    "mock4Btn": "Download"
+  },
+  "dor": {
+    "headline": "Why aren't you getting interviews?",
+    "headlinePrefix": "Why aren't you getting ",
+    "headlineHighlight": "interviews?",
+    "description": "The screening robot (ATS) discards your profile <0>before it reaches the recruiter</0>.",
+    "closingPhrase": "Tailor your resume to speak the same language as the job description.",
+    "pain1Title": "The screening robot's filter",
+    "pain1Desc": "Screening systems automatically discard generic resumes that do not have immediate alignment with the job description.",
+    "pain2Title": "Similar jobs request different keywords",
+    "pain2Desc": "Two positions with the exact same title can require completely different tools and keywords. Generic resumes won't work.",
+    "pain3Title": "The recruiter decides in 6 seconds",
+    "pain3Desc": "When your resume finally reaches a human recruiter, they decide in just 6 seconds whether you fit the job or not."
+  },
+  "audience": {
+    "headline": "Little experience? No problem.",
+    "headlinePrefix": "Little experience? ",
+    "headlineHighlight": "No problem.",
+    "description": "AI highlights what you've already built, without making things up.",
+    "closingPhrase": "Present your real achievements in the best way.",
+    "profiles": {
+      "students": {
+        "title": "Interns & Juniors",
+        "desc": "Turn college projects, courses, and academic work into relevant market experience."
+      },
+      "firstJob": {
+        "title": "First Job",
+        "desc": "Organize your life experiences to convey high potential, responsibility, and eagerness to learn."
+      },
+      "transition": {
+        "title": "Career Transition",
+        "desc": "Highlight your transferable skills and connect your past with the requirements of the new professional area."
+      }
+    }
+  },
+  "ctaFinal": {
+    "headline": "Try it free.",
+    "headlineHighlight": "Pay only if you like it.",
+    "description": "No signup, no subscription. See the result before paying.",
+    "cta": "Try it free now →",
+    "supportingText": "Free preview and analysis. Only {{price}} to unlock PDF + DOCX delivered to your email."
+  },
+  "faq": {
+    "title": "Frequently",
+    "titleHighlight": "asked questions",
+    "subtitle": "Quick answers about how it works and what's included.",
+    "q1": "Is it free to try Applin?",
+    "a1": "Yes! The complete analysis and AI optimization are free. You see the preview with the ATS Score on the screen before deciding.",
+    "q2": "What file formats will I receive?",
+    "a2": "You receive the final version in PDF (generated with a clean semantic structure to pass ATS scanners) and DOCX (Word), allowing you to make any manual edits in the future.",
+    "q3": "Can I edit the information before downloading?",
+    "a3": "Yes! You have full control over the data. On the ATS Score preview screen, you can review all information extracted by the AI and make any changes or fine-tuning you want before finalizing the download.",
+    "q4": "Is the generated resume compatible with ATS systems like Gupy, Kenoby, and others?",
+    "a4": "Yes, absolutely. Applin was designed under the strict rules of ATS parsers: the AI organizes content linearly and eliminates tables, complex columns, images, and graphics that disrupt parsing by recruitment systems.",
+    "q5": "Is my data protected?",
+    "a5": "Yes. Your data is confidential and used strictly to analyze and optimize your resume. We do not share or sell your information to third parties, ensuring your privacy is guaranteed.",
+    "q6": "What is an ATS?",
+    "a6": "An ATS (Applicant Tracking System) is automated screening software that large companies use to filter resumes. Platforms like Gupy, Kenoby, and SuccessFactors scan files searching for specific keywords and a clean, linear layout. If your resume contains tables, charts, or lacks the right terms matching the job, it gets filtered out before a recruiter ever reads it.",
+    "q7": "How much does it cost to unlock my resume?",
+    "a7": "__PRICE_BRL_COMMA__ — one-time payment, no subscription, no surprises. You can test for free and analyze the ATS Score in the preview. You only pay if you want to download the finalized PDF and DOCX in your email. A better job covers this investment on the first day of work.",
+    "q8": "Is the generated content generic or tailored to my specific job?",
+    "a8": "It is made specifically for your job vacancy. The AI analyzes the job description to identify critical keywords and rewrite your bullet points with the language that the recruiter expects. The result is a resume that speaks that recruiter's language — not a generic template with random action verbs.",
+    "q9": "Can recruiters or ATS systems detect that I used AI?",
+    "a9": "ATS (Applicant Tracking System) is the screening software that companies use to filter resumes automatically, before any human sees them. It works by tracking keywords and reading structure — not by analyzing if the text was written by AI. Therefore: it does not detect or penalize resumes optimized with AI. For human recruiters, what matters is substance: if the resume accurately reflects your real experience and aligns with the job, it passes. Applin never invents information — it rewrites what you already have with the right language.",
+    "q10": "Do I need to sign up for a monthly plan?",
+    "a10": "No. Applin operates on a pay-per-use model: you pay __PRICE_BRL_COMMA__ per unlocked resume, only when you want to. No subscription or recurring charges. You have total control — use it when you need to and only spend what you decide to spend.",
+    "q11": "If I don’t like the result, is there a refund or a retry?",
+    "a11": "Yes. If the generated resume doesn’t meet your expectations, contact support within 7 days and we’ll evaluate it case by case. Our priority is that you walk away with a better resume than the one you had — not just a file. If needed, we’ll redo the analysis with adjustments.",
+    "q12": "Can I use the same unlocked resume to apply to other jobs?",
+    "a12": "Technically yes, but we don’t recommend it — and there’s a strategic reason for that. Each resume generated by Applin is calibrated to the requirements and keywords of that specific job posting. Using the same file for a different role means losing the semantic alignment that makes the difference in ATS ranking. To maximize your chances in each application, generate a new version for each relevant opportunity.",
+    "variant": {
+      "estagio": {
+        "q0": "Does it work without professional experience?",
+        "a0": "Yes. Applin turns academic projects, volunteer work, courses, and extracurricular activities into professional bullet points that show your potential for the internship position.",
+        "q1": "Can I use college projects?",
+        "a1": "Absolutely. Academic projects, theses, research, and even relevant course assignments can be formatted as relevant experience for internship roles."
+      },
+      "junior": {
+        "q0": "Does it work for those who only have personal projects?",
+        "a0": "Yes. The AI knows how to format personal projects, open-source contributions, and freelancing as relevant technical experience — using the language tech recruiters expect to see."
+      },
+      "gupy": {
+        "q0": "Does Applin work specifically for Gupy?",
+        "a0": "Yes. Applin's output format is optimized for ATS parsers like Gupy and Kenoby: clean text, no tables, no images, no columns that break extraction. The AI also maps the exact keywords of the job."
+      },
+      "tech": {
+        "q0": "Which AI model is used?",
+        "a0": "The engine uses Google Gemini for semantic keyword extraction, requirement classification, and contextual rewriting. The scoring is proprietary and combines keyword matching, section coverage, and semantic relevance."
+      },
+      "primeiro-emprego": {
+        "q0": "How does the AI help if I have never worked before?",
+        "a0": "Applin highlights your school projects, courses, volunteer work, and relevant soft and hard skills, organizing them into a professional format that highlights your potential for entry-level positions.",
+        "q1": "How does the AI find the job keywords?",
+        "a1": "It analyzes the provided job description in detail, extracting the most important technical terms and skills, and correlates them directly with the activities you completed in your studies."
+      },
+      "transicao": {
+        "q0": "How does the AI help if I don't have experience in the new field?",
+        "a0": "It analyzes your career path, highlights your transferable skills (such as leadership, organization, and projects), and rewrites your old job descriptions using terms that make sense for the new field.",
+        "q1": "Will the screening robot (ATS) discard me due to my old background?",
+        "a1": "No, because the AI translates old technical vocabulary into the updated terminology of your new profession, aligning your past achievements with the requirements of the new market."
+      },
+      "ingles": {
+        "q0": "Is the English resume just literally translated?",
+        "a0": "No. The AI performs a deep technical adaptation of job titles and achievements into native business terms (action verbs) common in the international market, adjusting the entire layout to global standards.",
+        "q1": "Does the resume follow hiring regulations in countries like the US and UK?",
+        "a1": "Yes. The generated format removes personal details that violate international compliance and discrimination regulations (such as photo, marital status, age, or gender), preventing automatic rejection by foreign companies."
+      }
+    }
+  },
+  "canvas": {
+    "pageTitle": "Almost there!",
+    "pageSubtitle": "Fill in the details below to get your free ATS analysis.",
+    "emailLabel": "Where should we send your analysis?",
+    "emailPlaceholder": "your@email.com",
+    "privacyConsent": "By generating, you agree to our",
+    "privacyLink": "privacy policy",
+    "generateBtn": "Get my free ATS analysis",
+    "generating": "Analyzing resume...",
+    "noSignup": "No signup",
+    "fastResult": "Result in seconds",
+    "payOnlyIfWant": "Pay only if you want",
+    "sessionExpired": "Your session has expired",
+    "sessionExpiredDesc": "Generate your resume again — it takes about 2 minutes.",
+    "regenerate": "Generate again",
+    "generateNew": "Generate new",
+    "continueWhereLeft": "Continue where you left off",
+    "resumeRecovered": "Resume recovered",
+    "dataSavedAuto": "Your data was saved automatically",
+    "compatibility": "Job compatibility",
+    "strongForJob": "Your resume is strong for this job",
+    "goodFit": "Good fit, but there's room for improvement",
+    "needsAdjustments": "Needs adjustments to compete for this job",
+    "whatImproved": "What was improved",
+    "blockedImprovements": "+ {{count}} blocked improvement",
+    "blockedImprovements_plural": "+ {{count}} blocked improvements",
+    "keywordsIncorporated": "Keywords incorporated",
+    "blockedKeywords": "+{{count}} blocked",
+    "keywordsInReport": "{{count}} keywords in the full report",
+    "fullReport": "Full report",
+    "blockedReport": "{{count}} improvements and the full report are locked",
+    "alignedPercent": "Your resume is {{score}}% aligned with the job",
+    "downloadDesc": "Download the final version in PDF and Word, with the full report.",
+    "downloadBtn": "Download PDF, DOCX & Report",
+    "downloadBtnShort": "Download PDF + DOCX",
+    "preparingPayment": "Preparing payment...",
+    "processingCoupon": "Processing coupon...",
+    "generateWithCoupon": "Generate with coupon — Free",
+    "hasCoupon": "Have a coupon?",
+    "couponPlaceholder": "COUPON CODE",
+    "couponInvalid": "Invalid coupon or processing error.",
+    "securePayment": "Secure payment via",
+    "pixOrCard": "Pix or Card",
+    "lifetimeAccess": "Lifetime access",
+    "guarantee7days": "7-day guarantee",
+    "discardAndRestart": "Discard and start over",
+    "discardConfirm": "Are you sure? This will discard the generated resume and you'll need to generate a new one.",
+    "pendingOrder": "You have a pending order",
+    "pendingOrderDesc": "Click to check the status and download your files.",
+    "viewOrder": "View order",
+    "paymentConfirmed": "Payment confirmed!",
+    "paymentConfirmedDesc": "Your optimized resume in PDF, Word version and complete ATS report have been sent to:",
+    "checkInbox": "Check your inbox (and spam) in the next few minutes.",
+    "understood": "Got it",
+    "recoveringSession": "Recovering your session...",
+    "recoveringSessionDesc": "Please wait while we securely load your optimized resume data.",
+    "errorInvalidEmail": "Please enter a valid email to receive your analysis.",
+    "errorNoJob": "Paste the job description you want to apply for.",
+    "errorNoResume": "Upload your resume (file or text) to continue.",
+    "errorGeneric": "Failed to generate optimized resume. Please try again.",
+    "errorThrottle": "You've reached the limit of 3 analyses per hour. Try again later or contact us on WhatsApp.",
+    "errorTimeout": "Generation took too long to respond. You can try again or ask for help on WhatsApp.",
+    "errorTimeoutHighDemand": "Generation is taking longer than expected due to high demand on our servers.",
+    "tryAgain": "Try again",
+    "whatsappHelp": "Contact us on WhatsApp",
+    "jobUsed": "Job used for optimization",
+    "customizeSettings": "Customize template and language",
+    "language": "Language",
+    "template": "Template",
+    "alreadyHadScore": "You were already at <0>{{score}}%</0> compatibility.",
+    "strengthsCount": "{{count}} strength",
+    "strengthsCount_plural": "{{count}} strengths",
+    "attentionPointsCount": "{{count}} critical flaw",
+    "attentionPointsCount_plural": "{{count}} critical flaws",
+    "recommendationsCount": "{{count}} recommendation",
+    "recommendationsCount_plural": "{{count}} recommendations",
+    "termsCount": "{{count}} term",
+    "termsCount_plural": "{{count}} terms",
+    "reviewResume": "Review Resume",
+    "applyChanges": "Apply Changes",
+    "close": "Close",
+    "processingAnalysis": "Processing analysis...",
+    "errorSaveServer": "Error saving changes on the server. Your changes were applied only locally.",
+    "languageModalTitle": "Resume language",
+    "languageModalDesc": "Choose the language in which your resume will be generated.",
+    "langDescPt": "Resume generated in Brazilian Portuguese",
+    "langDescEn": "Resume generated in American English",
+    "langDescEs": "Resume generated in Spanish",
+    "templateModalTitle": "Choose the template",
+    "templateModalDesc": "Select the layout of your resume. You can change it later on the edit screen.",
+    "templatePreviewAlt": "Preview of template {{name}}",
+    "confirmTemplate": "Confirm template",
+    "template_harvard": "Harvard",
+    "template_minimalist": "Minimalist",
+    "template_professional": "Professional",
+    "template_linkedin": "LinkedIn",
+    "template_modern": "Modern",
+    "edit": "Edit",
+    "job": "Job",
+    "jobOptimized": "Optimized Job",
+    "jobUsedDescription": "This was the job description used to optimize your resume.",
+    "previewResume": "Resume Preview",
+    "expandPreview": "Expand preview",
+    "expandPreviewFull": "Expand preview in full screen",
+    "closeExpandedPreview": "Close expanded preview",
+    "fullscreenPreviewDesc": "Full screen preview of the generated resume. Use zoom controls to adjust view.",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "rendering": "Rendering",
+    "jobUsedTooltip": "View job used for optimization",
+    "saveAndClose": "Save and Close",
+    "editResumeTitle": "Edit Resume",
+    "saveHint": "Changes will be reflected in the preview after saving."
+  },
+  "generating": {
+    "step1": "Extracting resume data",
+    "step2": "Mapping job requirements",
+    "step3": "Optimizing for ATS systems",
+    "step4": "Adapting language and metrics",
+    "step5": "Finalizing optimized resume"
+  },
+  "form": {
+    "currentResume": "What's your current resume?",
+    "file": "File",
+    "text": "Text",
+    "pasteResume": "Paste your current resume text...",
+    "dragOrClick": "Drag or click to upload",
+    "fileFormat": "PDF or DOCX (up to 5 MB)",
+    "ready": "Ready",
+    "targetJob": "What job are you targeting?",
+    "useExample": "(Use example job)",
+    "jobPlaceholder": "Paste here the full job description including responsibilities, requirements, technologies and desired skills.",
+    "minChars": "Minimum {{min}} characters for a good optimization.",
+    "exampleModalTitle": "Choose example job",
+    "exampleModalDescription": "Select one of the jobs below according to your area to test your resume optimization.",
+    "exampleModalSearch": "Search jobs...",
+    "exampleModalUseJob": "Use this job",
+    "exampleModalBack": "Back",
+    "exampleModalNoJobs": "No jobs found for this search."
+  },
+  "order": {
+    "paymentApproved": "Payment Approved!",
+    "orderLabel": "Order",
+    "highCompatibility": "High compatibility",
+    "goodAdherence": "Good adherence",
+    "moderateAdherence": "Moderate adherence",
+    "scoreDescription": "Score calculated by AI comparing your resume with the job requirements.",
+    "jobCompatibility": "Job compatibility",
+    "whatImproved": "What was improved",
+    "profileStrengths": "Profile strengths",
+    "attentionPoints": "Attention points",
+    "recommendations": "Recommendations",
+    "atsReport": "ATS Analysis Report",
+    "reportUnavailable": "ATS report not available for this order.",
+    "yourFiles": "Your files",
+    "resumeReady": "Your optimized resume is ready!",
+    "downloadNow": "Download the PDF and editable DOCX to apply now.",
+    "downloadPdf": "Download Resume (PDF)",
+    "downloadDocx": "Download Resume (DOCX)",
+    "linksExpire": "Links expire in 7 days for security reasons.",
+    "emailCopy": "Copy sent by email",
+    "emailCopyDesc": "We also sent a copy of the files and ATS Report to your email.",
+    "anotherJob": "Applying to another job?",
+    "anotherJobDesc": "Generate a new optimized version for your next opportunity.",
+    "newVersion": "Generate new version",
+    "backHome": "Back to home page",
+    "loading": "Loading order...",
+    "awaitingPayment": "Awaiting Payment",
+    "paymentFailed": "Payment not confirmed",
+    "processing": "We're processing your payment via Pix or Card. This usually takes a few seconds.",
+    "analysisDelay": "Payment under review — Pix and card may take a few minutes. Don't close this page.",
+    "payNow": "Pay now",
+    "needHelp": "Need help? Contact us on WhatsApp",
+    "autoUpdating": "Updating status automatically...",
+    "emailNotice": "Once confirmed, we'll send the files to your email — even if you close this page.",
+    "creditsAdded": "Your credits have been successfully added to your account.",
+    "accessApp": "Access the App",
+    "generatingFiles": "Generating files",
+    "paymentConfirmedGenerating": "Payment confirmed! We're generating your resume now...",
+    "paymentFailedDesc": "We couldn't confirm your payment. If you already paid, wait a few minutes — confirmation may take time.",
+    "checkAgain": "Check again",
+    "backAndRetry": "Go back and try again",
+    "persistError": "If the problem persists, please contact our support."
+  },
+  "footer": {
+    "ctaTitle": "Ready to land more interviews?",
+    "ctaDesc": "Create your AI-optimized resume for free and increase your chances of passing ATS screening.",
+    "optimizedAts": "ATS optimized",
+    "ai": "Artificial Intelligence",
+    "secure": "Secure and private",
+    "resumesCreated": "+167 resumes analyzed",
+    "ctaBtn": "Create resume for free",
+    "noCreditCard": "No credit card · Ready in 2 minutes",
+    "tagline": "AI-optimized resumes to land more interviews.",
+    "rights": "© 2026 Applin. All rights reserved.",
+    "refund": "Guaranteed refund · Email support",
+    "product": "Product",
+    "createResume": "Create resume",
+    "freeTemplate": "Free Template",
+    "models": "Templates",
+    "pricing": "Pricing",
+    "support": "Support",
+    "helpCenter": "Help Center",
+    "emailSupport": "Email support",
+    "legal": "Legal",
+    "terms": "Terms of Use",
+    "privacy": "Privacy Policy",
+    "refundPolicy": "Refund Policy",
+    "social": "Social Media"
+  },
+  "skeleton": {
+    "experience": "Experience",
+    "skills": "Skills",
+    "fileLoaded": "File loaded",
+    "placeholder": "Your optimized resume will appear here."
+  },
+  "beforeAfter": {
+    "titlePrefix": "Generic vs. ",
+    "titleHighlight": "adapted",
+    "subtitle": "See how the same experience changes when aligned to the job.",
+    "beforeLabel": "BEFORE - Generic",
+    "afterLabel": "AFTER - Adapted for the job",
+    "beforeBullet1": "Responsible for organizing documents and supporting the team.",
+    "beforeBullet2": "Telephone service and reception of visitors.",
+    "beforeBullet3": "Support in administrative tasks of the department.",
+    "afterBullet1": "Managed document flow of 200+ processes/month with traceability via Excel spreadsheets.",
+    "afterBullet2": "Conducted multi-channel service (telephone, email, face-to-face) for 50+ clients/day with a 98% SLA.",
+    "afterBullet3": "Structured executive calendar and deadline control for board, reducing scheduling conflicts by 30%.",
+    "footnotePrefix": "Note:",
+    "footnoteText": " Applin does not invent experiences. It organizes and highlights what you've already done.",
+    "cta": "Try it free now →"
+  },
+  "testimonials": {
+    "titlePrefix": "Who adapted, ",
+    "titleHighlight": "applied better.",
+    "subtitle": "Stories of those who used Applin for their next application.",
+    "dimas": {
+      "role": "",
+      "context": "Backend Developer",
+      "text": "In engineering roles, every description asks for a different stack. With Applin, **I managed to adjust the resume per job without rewriting everything from scratch.**"
+    },
+    "gabriel": {
+      "role": "",
+      "context": "Software Developer",
+      "text": "For my first internship, I didn't know what to highlight. **Applin organized courses, projects, and academic activities into a clearer, more professional resume.**"
+    },
+    "genildo": {
+      "role": "",
+      "context": "Applin Creator",
+      "text": "I created Applin because I was tired of rewriting my own resume for every different vacancy. Today, I use the exact same tool I built for all my applications."
+    },
+    "marina": {
+      "role": "",
+      "context": "Career Transition",
+      "text": "I was trying to change career fields and my old resume wasn't helping. **Applin reorganized my skills for the new job,** which got me my first interview after months of trying."
+    },
+    "paula": {
+      "role": "",
+      "context": "Food Engineer",
+      "text": "I was transitioning from the health field to food engineering and my resume was too generic. **Applin helped me connect my career path with the job description** and send more targeted versions."
+    },
+    "vitor": {
+      "role": "",
+      "context": "Data Engineering Intern",
+      "text": "I applied for a data role. I was surprised that I already had the important terms from the description. **Applin showed what to prioritize in the summary and experiences.**"
+    },
+    "camila": {
+      "role": "",
+      "context": "Administrative Assistant",
+      "text": "I used to send dozens of resumes on Gupy and never passed the automatic screening. **After using Applin to optimize the job keywords,** my match score went up to 90% and I was selected for the interview."
+    }
+  },
+  "improvements": {
+    "titlePrefix": "What Applin ",
+    "titleHighlight": "improves in your resume",
+    "subtitle": "Applin structures your real information to create a clear, objective version tailored to the chosen position.",
+    "cta": "Test for free now →",
+    "features": {
+      "templates": {
+        "title": "Organized professional templates",
+        "desc": "You receive a structured and professionally laid out layout, ready to capture attention."
+      },
+      "ai": {
+        "title": "AI with Google Gemini™",
+        "desc": "Advanced AI tailoring your resume specifically to the requirements of the selected vacancy."
+      },
+      "speed": {
+        "title": "Ready in 2 minutes",
+        "desc": "Forget the hours you would spend struggling with formatting in Canva or Word."
+      },
+      "ats": {
+        "title": "ATS Compatibility Report",
+        "desc": "Discover your immediate compatibility score — something common tools don't offer."
+      },
+      "noRiskAi": {
+        "title": "No risk of being rejected for using AI",
+        "desc": "No ATS flags AI-generated text. The real reason for rejection is lack of alignment with the job description — not the use of the tool."
+      }
+    }
+  },
+  "mockResume": {
+    "name": "Ana Martins",
+    "title": "Administrative Assistant",
+    "contact": "São Paulo, SP | ana@email.com | linkedin.com/in/anamartins",
+    "summaryTitle": "Professional Summary",
+    "summaryText": "Professional with experience in <0>customer service</0> and document organization. Profile oriented to <1>clear communication</1> and administrative <2>process control</2>.",
+    "experienceTitle": "Experience",
+    "jobTitle": "Administrative Assistant",
+    "jobPeriod": "2022 – Present",
+    "jobCompany": "Example Company · London",
+    "bullet1": "Organized internal documents and information, facilitating the tracking of team demands.",
+    "bullet2": "Provided support for customer service, maintaining clarity and agility in communication.",
+    "bullet3": "Supported the control of spreadsheets, deadlines, and administrative processes of the department.",
+    "educationTitle": "Education",
+    "educationDegree": "Business Administration",
+    "educationPeriod": "2021 – 2025",
+    "educationInstitution": "Example University",
+    "skillsTitle": "Skills",
+    "skills": [
+      "Organization",
+      "Customer Service",
+      "Communication",
+      "Deadline Control",
+      "Spreadsheets",
+      "Teamwork"
+    ],
+    "adapted": "Adapted resume",
+    "ready": "Ready to review and submit"
+  },
+  "mockResume_junior": {
+    "name": "Lucas Silva",
+    "title": "Junior Frontend Developer",
+    "contact": "São Paulo, SP | lucas@email.com | github.com/lucassilva",
+    "summaryTitle": "Professional Summary",
+    "summaryText": "Junior Frontend Developer focused on creating <0>responsive interfaces</0> and performance optimization. Practical experience with <1>JavaScript</1> and <2>Git</2> version control.",
+    "experienceTitle": "Experience",
+    "jobTitle": "Junior Frontend Developer",
+    "jobPeriod": "2023 – Present",
+    "jobCompany": "Independent Projects & Freelance",
+    "bullet1": "Developed 5 responsive web interfaces using HTML, CSS, and JavaScript, reducing page load time by 25%.",
+    "bullet2": "Integrated RESTful APIs into web applications, ensuring reliable data delivery and improving usability by 15%.",
+    "bullet3": "Collaborated on version control and continuous deployment of projects on GitHub with teams of up to 3 people.",
+    "educationTitle": "Education",
+    "educationDegree": "Systems Analysis and Development",
+    "educationPeriod": "2022 – 2025",
+    "educationInstitution": "Example Tech College",
+    "skillsTitle": "Skills",
+    "skills": [
+      "JavaScript",
+      "HTML5 & CSS3",
+      "Git & GitHub",
+      "React.js",
+      "Tailwind CSS",
+      "Programming Logic"
+    ],
+    "adapted": "Adapted resume",
+    "ready": "Ready to review and submit"
+  },
+  "mockResume_estagio": {
+    "name": "Mariana Souza",
+    "title": "Student (Internship Candidate)",
+    "contact": "Rio de Janeiro, RJ | mariana@email.com",
+    "summaryTitle": "Professional Summary",
+    "summaryText": "Dedicated undergraduate student seeking their first <0>internship</0> opportunity. Analytical profile focused on <1>teamwork</1> and <2>problem solving</2>.",
+    "experienceTitle": "Projects & Activities",
+    "jobTitle": "Academic & Extension Projects",
+    "jobPeriod": "2024 – Present",
+    "jobCompany": "Example Federal University",
+    "bullet1": "Coordinated the organization of 2 academic events, managing activity schedules and communication with over 150 participants.",
+    "bullet2": "Collaborated in practical university study groups, assisting in the development of 4 management reports.",
+    "bullet3": "Optimized document archiving in the student directory, reducing search time for reports by 30%.",
+    "educationTitle": "Education",
+    "educationDegree": "Business Administration",
+    "educationPeriod": "2023 – 2027 (Expected)",
+    "educationInstitution": "Example Federal University",
+    "skillsTitle": "Skills",
+    "skills": [
+      "Office Suite",
+      "Organization",
+      "Teamwork",
+      "Problem Solving",
+      "Basic Excel",
+      "Communication"
+    ],
+    "adapted": "Adapted resume",
+    "ready": "Ready to review and submit"
+  },
+  "mockResume_gupy": {
+    "name": "Ana Martins",
+    "title": "Administrative Assistant",
+    "contact": "São Paulo, SP | ana@email.com | linkedin.com/in/anamartins",
+    "summaryTitle": "Professional Summary",
+    "summaryText": "Professional focused on <0>administrative support</0> and office routines. Organized profile oriented to <1>deadline control</1> and internal <2>process organization</2>.",
+    "experienceTitle": "Experience",
+    "jobTitle": "Administrative Assistant",
+    "jobPeriod": "2022 – Present",
+    "jobCompany": "Example Company · São Paulo",
+    "bullet1": "Organized over 2,000 internal files and documents, reducing team search time by 20%.",
+    "bullet2": "Provided support in customer and vendor service, maintaining a 95% satisfaction rating.",
+    "bullet3": "Monitored spreadsheet deadlines and cash flow, eliminating delays in 100% of weekly administrative tasks.",
+    "educationTitle": "Education",
+    "educationDegree": "Business Administration / Public Relations",
+    "educationPeriod": "2018 – 2022",
+    "educationInstitution": "Example University",
+    "skillsTitle": "Skills",
+    "skills": [
+      "Organization",
+      "Customer Service",
+      "Spreadsheets (Excel)",
+      "Deadline Control",
+      "Communication",
+      "Office Routines"
+    ],
+    "adapted": "Optimized resume",
+    "ready": "Ready to beat the ATS"
+  },
+  "mockResume_transicao": {
+    "name": "Marina Vieira",
+    "title": "Operations Analyst",
+    "contact": "Belo Horizonte, MG | marina@email.com",
+    "summaryTitle": "Professional Summary",
+    "summaryText": "Professional in career transition focusing on <0>process optimization</0> and customer support. Organized profile focused on <1>routine management</1> and <2>problem solving</2>.",
+    "experienceTitle": "Experience",
+    "jobTitle": "Customer Service Supervisor",
+    "jobPeriod": "2021 – 2024",
+    "jobCompany": "Example Retail Network · Belo Horizonte",
+    "bullet1": "Led an 8-person customer service team, reducing complaint resolution time by 20%.",
+    "bullet2": "Coordinated the weekly shift schedule, ensuring 100% coverage during peak hours.",
+    "bullet3": "Implemented a customer feedback tracking spreadsheet, improving internal satisfaction scores by 15%.",
+    "educationTitle": "Education",
+    "educationDegree": "Bachelor's Degree in Business Administration",
+    "educationPeriod": "2017 – 2021",
+    "educationInstitution": "Example College",
+    "skillsTitle": "Skills",
+    "skills": [
+      "Organization",
+      "Team Leadership",
+      "Process Management",
+      "Spreadsheets (Excel)",
+      "Problem Solving",
+      "Clear Communication"
+    ],
+    "adapted": "Adapted resume",
+    "ready": "Ready to review and submit"
+  },
+  "mockResume_primeiro_emprego": {
+    "name": "Mariana Souza",
+    "title": "Administrative Assistant",
+    "contact": "Rio de Janeiro, RJ | mariana@email.com",
+    "summaryTitle": "Professional Summary",
+    "summaryText": "Student seeking first job opportunity, focused on <0>office support</0> and customer service. Proactive profile with strong skills in <1>teamwork</1> and <2>quick learning</2>.",
+    "experienceTitle": "Projects & Volunteer Work",
+    "jobTitle": "School Project Organizer",
+    "jobPeriod": "2024 – Present",
+    "jobCompany": "Example High School · Rio de Janeiro",
+    "bullet1": "Coordinated the organization of 2 charity events, leading a team of 6 students and serving over 200 visitors.",
+    "bullet2": "Supported book inventory control in the school library, organizing over 1,500 volumes in the system.",
+    "bullet3": "Developed outstanding presentations and reports in business classes, obtaining maximum grades in 4 group projects.",
+    "educationTitle": "Education",
+    "educationDegree": "High School Student",
+    "educationPeriod": "2023 – 2025",
+    "educationInstitution": "Example High School",
+    "skillsTitle": "Skills",
+    "skills": [
+      "Office Suite",
+      "File Organization",
+      "Customer Service",
+      "Teamwork",
+      "Communication",
+      "Quick Learning"
+    ],
+    "adapted": "Adapted resume",
+    "ready": "Ready to review and submit"
+  },
+  "mockResume_ingles": {
+    "name": "Lucas Silva",
+    "title": "Junior Software Engineer",
+    "contact": "São Paulo, SP | lucas@email.com | github.com/lucassilva",
+    "summaryTitle": "Professional Summary",
+    "summaryText": "Junior Software Engineer focused on <0>responsive interfaces</0> and performance optimization. Hands-on experience with <1>JavaScript</1> and <2>Git</2> version control.",
+    "experienceTitle": "Experience",
+    "jobTitle": "Junior Frontend Developer",
+    "jobPeriod": "2023 – Present",
+    "jobCompany": "Tech Solutions Corp · São Paulo",
+    "bullet1": "Developed 5 responsive web interfaces using React.js and Tailwind CSS, improving load speeds by 25%.",
+    "bullet2": "Integrated RESTful APIs into 3 web applications, improving user data processing speeds by 15%.",
+    "bullet3": "Collaborated on code quality and version control using Git in project teams of up to 4 developers.",
+    "educationTitle": "Education",
+    "educationDegree": "A.S. in Systems Analysis and Development",
+    "educationPeriod": "2022 – 2025",
+    "educationInstitution": "Example Tech College",
+    "skillsTitle": "Skills",
+    "skills": [
+      "JavaScript",
+      "HTML5 & CSS3",
+      "Git & GitHub",
+      "React.js",
+      "Tailwind CSS",
+      "Problem Solving"
+    ],
+    "adapted": "Adapted resume",
+    "ready": "Ready to review and submit"
+  },
+  "termos": {
+    "pageTitle": "Terms of Use | Applin",
+    "pageDescription": "Terms and conditions for using the Applin platform.",
+    "title": "Terms of Use",
+    "lastUpdated": "Last updated: April 28, 2026",
+    "s1Title": "1. Acceptance",
+    "s1Text": "By using Applin, you agree to these terms and to the applicable policies of the platform.",
+    "s2Title": "2. Permitted use",
+    "s2Text": "You must use the service lawfully, without violating third-party rights or compromising application security.",
+    "s3Title": "3. Account and access",
+    "s3Text": "You are responsible for your account information and the confidentiality of your access credentials.",
+    "s4Title": "4. Limits and availability",
+    "s4Text": "The platform may evolve, undergo maintenance, and have operational limits without prior notice to preserve stability and service quality.",
+    "s5Title": "5. Contact",
+    "s5Text": "For questions about these terms, send an email to"
+  },
+  "privacidade": {
+    "pageTitle": "Privacy Policy | Applin",
+    "pageDescription": "Learn how Applin collects, uses, and protects your data.",
+    "title": "Privacy Policy",
+    "lastUpdated": "Last updated: April 28, 2026",
+    "s1Title": "1. Data collection",
+    "s1Text": "We collect data you provide while using the platform, such as account information, resume content, and usage preferences.",
+    "s2Title": "2. Use of information and Communication",
+    "s2Intro": "We use this data for authentication, resume generation, experience improvement, and technical support. By using Applin, you agree to receiving emails in the following categories:",
+    "s2Li1Strong": "Transactional:",
+    "s2Li1": " Delivery of generated files (PDF/DOCX) and updates about your order.",
+    "s2Li2Strong": "Marketing & Recovery:",
+    "s2Li2": " Informational emails about your resume analysis, with guaranteed opt-out at any time.",
+    "s2Li3Strong": "Post-purchase & Quality:",
+    "s2Li3": " Satisfaction survey (NPS), feedback, and re-engagement for new job applications.",
+    "s3Title": "3. Sharing",
+    "s3Text": "We do not sell your personal data. Sharing only occurs when necessary for service operation or legal obligations.",
+    "s4Title": "4. Security",
+    "s4Text": "We apply technical and organizational measures to protect your information against unauthorized access and misuse.",
+    "s5Title": "5. Contact",
+    "s5Text": "For privacy questions, contact us by email at"
+  },
+  "reembolso": {
+    "pageTitle": "Refund Policy | Applin",
+    "pageDescription": "Learn about Applin's refund policy. Unconditional 7-day guarantee for all resume optimization purchases.",
+    "title": "Refund Policy",
+    "lastUpdated": "Last updated: July 4, 2026",
+    "bannerTitle": "Unconditional 7-day guarantee",
+    "bannerText": "If the generated resume or compatibility analysis does not meet your expectations, you can request a full refund within 7 calendar days of purchase. No hassle.",
+    "s1Title": "1. Our guarantee",
+    "s1TextPre": "Applin offers an unconditional guarantee of",
+    "s1TextStrong": "7 calendar days",
+    "s1TextPost": "from the date of purchase. If for any reason the service does not meet your expectations or does not work as expected, you have the right to request a full refund of the amount paid.",
+    "s2Title": "2. How to request a refund",
+    "s2TextPre": "To request your refund, simply send an email to",
+    "s2TextPost": "informing the email used for the purchase and, if possible, the transaction ID or payment receipt. We will respond within 24 business hours.",
+    "s3Title": "3. Processing timeline",
+    "s3TextPre": "After refund approval, the amount will be processed and returned within",
+    "s3TextStrong": "5 business days",
+    "s3TextPost": ". The refund will be applied directly to the same payment method used for the purchase (Pix or Credit Card).",
+    "s4Title": "4. Cases not covered",
+    "s4TextPre": "This policy does not cover cases of platform misuse, violation of the",
+    "s4TextLink": "Terms of Use",
+    "s4TextPost": ", or proven fraud attempts. We reserve the right to refuse requests that constitute abuse of this benefit.",
+    "s5Title": "5. Contact & questions",
+    "s5Text": "For any other questions about refunds or billing, contact us directly by email at"
+  },
+  "ajuda": {
+    "pageTitle": "Help Center | Applin",
+    "pageDescription": "Quick help for using Applin and answering frequently asked questions.",
+    "title": "Help Center",
+    "subtitle": "Get quick answers about how Applin's ATS optimizer works, file delivery, and terms.",
+    "stillNeedHelp": "Still have questions?",
+    "stillNeedHelpText": "Didn't find the answer you were looking for? Contact our technical support directly by email at",
+    "replyTime": ". We respond within 24 business hours. If you prefer, go back to",
+    "canvasLink": "start in the canvas",
+    "faq": [
+      {
+        "question": "What is Applin and how does it work?",
+        "answer": "Applin is an intelligent resume optimizer for automated screening systems (ATS - such as Gupy, Kenoby, etc.). The system analyzes your resume text and the target job description, identifying the necessary keywords and restructuring the content in less than 2 minutes to increase your compatibility, without changing your actual background."
+      },
+      {
+        "question": "Do I need to create a password or account to use it?",
+        "answer": "No. To remove bureaucracy, we created a password-free system based on your email. When you start an optimization, we generate a secure access key sent directly to your email. This way, you can return and edit your resume whenever you want without needing to remember passwords."
+      },
+      {
+        "question": "Why is part of the report and analysis blurred?",
+        "answer": "The initial alignment score assessment and the resume preview are free. The in-depth information (such as the list of missing keywords, section-by-section suggested corrections, and the download of PDF and editable DOCX files) is part of our one-time unlock package (__PRICE_BRL_DOT__ or R$ 19.00 depending on the offer), which is charged once, with no monthly subscriptions."
+      },
+      {
+        "question": "How do I download the files after payment?",
+        "answer": "The release is automatic and happens seconds after payment confirmation (via Pix or Card) processed by Mercado Pago. You can download directly on the order page and will also receive a copy of the download links directly to your registered email."
+      },
+      {
+        "question": "Do the download links expire?",
+        "answer": "Yes. For security reasons regarding your personal data, the download links for your optimized resume (PDF and DOCX) expire 7 days after purchase. If you need to retrieve the files after that period, send a message to our support."
+      },
+      {
+        "question": "Can I adapt the same resume for more than one job?",
+        "answer": "ATS systems look for very specific terms for each position. A resume with a 90% score for 'Marketing Analyst' may score only 45% for 'Growth Hacker', even at the same company. Ideally, calibrate and generate a customized file for each job you apply for. You can start a new adaptation at any time on our home page."
+      },
+      {
+        "question": "How does the guarantee and refund policy work?",
+        "answer": "We have an unconditional 7-day guarantee policy. If the generated resume or compatibility analysis does not meet your expectations, simply send an email to suporte@applin.com.br requesting a refund. The refund is made in full and without hassle in the same original payment method."
+      }
+    ]
+  },
+  "templateGratis": {
+    "pageTitle": "Free ATS-Optimized Resume Template | Applin",
+    "pageDescription": "Download the free resume template that HR robots (ATS) can actually read. Editable Word format, simple structure, and fonts optimized for automated screening.",
+    "ogTitle": "Free ATS-Optimized Resume Template | Applin",
+    "ogDescription": "Forget the pretty Canva templates. 70% of resumes are rejected due to formatting. Download the ATS-safe template for free."
+  },
+  "pricing": {
+    "titlePrefix": "No subscription. ",
+    "titleHighlight": "Pay only if you like it.",
+    "subtitle": "Try it free, see the result, and only pay when you want to download.",
+    "badge": "One-Time Payment",
+    "planTitle": "Complete Download",
+    "planSubtitle": "One-time payment per resume",
+    "cta": "Download my resume — {{price}} →",
+    "investmentText": "{{price}} is not a cost, it's an investment that pays for itself on your first day of work. Accelerating your hiring by even one day saves weeks of searching.",
+    "feature1": "Official high-resolution PDF download",
+    "feature2": "Editable DOCX version download (Word)",
+    "feature3": "Detailed ATS Score and keywords report",
+    "feature4": "Fast delivery straight to your email",
+    "guarantee": "Guarantee of <0>7 days</0> — full refund if not satisfied",
+    "support": "Support via <0>WhatsApp</0>",
+    "secure": "Secure <0>payment</0>"
+  },
+  "value": {
+    "badge": "How payment works",
+    "titlePrefix": "No subscription. ",
+    "titleHighlight": "Pay only if you like it.",
+    "subtitle": "The simplest model possible: you test for free and only pay when you want to download.",
+    "footerNote": "Each generation is independent. You can generate a resume for every job description you want.",
+    "pillar1": {
+      "tag": "Free",
+      "title": "See before paying",
+      "description": "Paste the job description, upload your resume, and get the optimized version with the full ATS score — all for free. You only decide after seeing the result.",
+      "highlight": "No credit card. No sign-up."
+    },
+    "pillar2": {
+      "tag": "One-time payment",
+      "title": "{{price}} per resume",
+      "description": "Liked the result? Unlock the download with a one-time payment via Pix or card. No monthly subscription, no auto-renewal, no surprises.",
+      "highlight": "No monthly fees. No commitment."
+    },
+    "pillar3": {
+      "tag": "Instant delivery",
+      "title": "PDF + DOCX in your email",
+      "description": "Once payment is confirmed, the professional PDF resume and the editable Word version are sent directly to your email in minutes.",
+      "highlight": "No waiting. No members area."
+    }
+  },
+  "capture": {
+    "badge": "ATS Optimized Template",
+    "title": "Get your ready-to-fill template",
+    "description": "Enter your details below to receive the editable DOCX template directly in your email and WhatsApp.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "Your best email",
+    "phoneLabel": "WhatsApp",
+    "phonePlaceholder": "(11) 99999-9999",
+    "submit": "Download Free Template",
+    "submitting": "Sending...",
+    "trustLine": "Your data is protected. We do not send spam.",
+    "modalTitle": "Download Free Template",
+    "modalDescription": "Fill in your details to receive the optimized resume template directly in your email and WhatsApp.",
+    "modalEmailPlaceholder": "name@example.com",
+    "modalSubmitting": "Sending template...",
+    "modalSubmit": "Send and Download Template"
+  },
+  "dor": {
+    "facebook": {
+      "headlinePrefix": "Why are you ",
+      "headlineHighlight": "not getting called for interviews?",
+      "description": "Your current resume might not be communicating what the company needs to hear to hire you.",
+      "closingPhrase": "The good news: adapting takes less than 3 minutes.",
+      "pains": [
+        {
+          "title": "Generic resumes are ignored",
+          "description": "Companies receive hundreds of identical applications. Without personalization, you become just another one in the pile."
+        },
+        {
+          "title": "Robots filter before HR reads",
+          "description": "Most companies use automated systems (ATS) that discard resumes without the right keywords."
+        },
+        {
+          "title": "You can solve this now",
+          "description": "Adapting your resume for each job is the simplest way to get noticed — and it takes minutes."
+        }
+      ]
+    },
+    "instagram": {
+      "headlinePrefix": "Your resume might be ",
+      "headlineHighlight": "blocking your interviews.",
+      "description": "If it doesn't speak the job's language, keywords and relevant results remain invisible to the recruiter — and to the ATS system.",
+      "closingPhrase": "Was it written for this job or just reused?",
+      "pains": [
+        {
+          "title": "Each job looks for different things",
+          "description": "Two jobs with the same title can require completely different tools, skills, and responsibilities."
+        },
+        {
+          "title": "ATS looks for compatibility signals",
+          "description": "Screening systems can analyze keywords, structure, and match between your resume and the job description."
+        },
+        {
+          "title": "Recruiters decide fast",
+          "description": "An adapted resume helps the recruiter understand in a few seconds why you fit that opportunity."
+        }
+      ]
+    },
+    "linkedin": {
+      "headlinePrefix": "Why are your LinkedIn applications ",
+      "headlineHighlight": "not getting a response?",
+      "description": "The job exists, your profile fits, but the ATS cannot map the match — because your resume was written for another job.",
+      "closingPhrase": "Every job on LinkedIn deserves a dedicated resume.",
+      "pains": [
+        {
+          "title": "LinkedIn makes applying easy — but doesn't guarantee being seen",
+          "description": "'Easy Apply' encourages volume, but companies use ATS to filter who really fits."
+        },
+        {
+          "title": "Keywords change from job to job",
+          "description": "Even identical roles at different companies ask for different terms, tools, and skills."
+        },
+        {
+          "title": "Recruiters see dozens of similar profiles",
+          "description": "Your resume needs to show specific match in the first few seconds of reading."
+        }
+      ]
+    },
+    "reddit": {
+      "headlinePrefix": "The main challenge of your applications ",
+      "headlineHighlight": "is the formatting.",
+      "description": "Your CV can be excellent and still be filtered if the ATS parser cannot extract the fields correctly.",
+      "closingPhrase": "Quick fix: keyword alignment + clean format.",
+      "pains": [
+        {
+          "title": "How robots read your resume",
+          "description": "Most systems use simple regex and heuristics. Complex layouts, columns, and icons break the extraction."
+        },
+        {
+          "title": "No keywords, no interviews",
+          "description": "If the JD asks for 'Python' and your CV says 'development in interpreted language', the match does not happen."
+        },
+        {
+          "title": "You lose to worse candidates",
+          "description": "Whoever optimizes keywords and format passes ahead — even with less real experience than you."
+        }
+      ]
+    },
+    "gupy": {
+      "headlinePrefix": "Gupy screening follows ",
+      "headlineHighlight": "algorithmic criteria.",
+      "description": "The match you see on the dashboard is calculated by NLP. If your resume does not use the same terms as the vacancy, the score drops — regardless of your experience.",
+      "closingPhrase": "Pass the screening by aligning the right keywords.",
+      "pains": [
+        {
+          "title": "Low score puts you at the back of the queue",
+          "description": "Gupy orders candidates by adherence. With a 40-50% match, you are at the end of the recruiter's line."
+        },
+        {
+          "title": "Each vacancy has a different vocabulary",
+          "description": "Even companies in the same sector describe requirements in different ways. Copying the same CV does not work."
+        },
+        {
+          "title": "Wrong formatting destroys your score",
+          "description": "Tables, images, and Canva layouts confuse Gupy's parser. You lose points before the content is even analyzed."
+        }
+      ]
+    },
+    "junior": {
+      "headlinePrefix": "The Junior bubble is real, ",
+      "headlineHighlight": "but you can overcome it.",
+      "description": "Companies ask for 'experience' even for entry-level roles. The secret is to show you master the stack — using the exact language the tech recruiter is looking for.",
+      "closingPhrase": "The difference between getting called or not is in how you present what you already know.",
+      "pains": [
+        {
+          "title": "Junior positions ask for Senior",
+          "description": "The description seems impossible, but the recruiter knows not everything is mandatory. The trick is to show well-formatted partial alignment."
+        },
+        {
+          "title": "Portfolio does not replace resume",
+          "description": "The ATS does not read your GitHub. If the stack keywords are not in the CV, you are filtered before anyone sees your projects."
+        },
+        {
+          "title": "Generic doesn't compete with specific",
+          "description": "Other candidates are adapting their CVs for each vacancy. If you send the same to all, you lose in the screening."
+        }
+      ]
+    },
+    "estagio": {
+      "headlinePrefix": "The first step ",
+      "headlineHighlight": "is the hardest.",
+      "description": "Without prior professional experience, your resume competes with dozens of generic profiles. AI helps change the game.",
+      "closingPhrase": "Highlight your potential and pass the HR robot.",
+      "pains": [
+        {
+          "title": "No formal experience",
+          "description": "It seems impossible to compete without prior experience, but recruiters heavily evaluate your technical and academic potential."
+        },
+        {
+          "title": "College projects go unnoticed",
+          "description": "College papers, courses, and volunteering have great value, but if they are not described as achievements, the ATS ignores them."
+        },
+        {
+          "title": "Sending the same resume everywhere",
+          "description": "Trying to shoot in all directions with a generic resume gets you discarded in the first screening."
+        }
+      ]
+    },
+    "primeiro-emprego": {
+      "headlinePrefix": "The first step ",
+      "headlineHighlight": "is the hardest.",
+      "description": "Without prior professional experience, your resume competes with dozens of generic profiles. AI helps change the game.",
+      "closingPhrase": "Highlight your potential and pass the HR robot.",
+      "pains": [
+        {
+          "title": "No formal experience",
+          "description": "It seems impossible to compete without prior experience, but recruiters heavily evaluate your technical and academic potential."
+        },
+        {
+          "title": "School projects go unnoticed",
+          "description": "School papers, courses, and volunteering have great value, but if they are not described as achievements, the ATS ignores them."
+        },
+        {
+          "title": "Sending the same resume everywhere",
+          "description": "Trying to shoot in all directions with a generic resume gets you discarded in the first screening."
+        }
+      ]
+    },
+    "transicao": {
+      "headlinePrefix": "Changing fields ",
+      "headlineHighlight": "requires strategy.",
+      "description": "The screening robot doesn't read intentions, only keywords. If your resume only talks about your old field, you are discarded.",
+      "closingPhrase": "Translate your background and get noticed in the new field.",
+      "pains": [
+        {
+          "title": "Disconnected background",
+          "description": "Your past achievements use terminology from your previous profession, resulting in a low ATS score for the new target job."
+        },
+        {
+          "title": "Hidden skills",
+          "description": "You possess skills that fit perfectly in the new field, but they remain hidden under old industry technical terms."
+        },
+        {
+          "title": "The screening barrier",
+          "description": "Without adapting the vocabulary of your previous experiences, the recruiter assumes you don't have the ideal profile."
+        }
+      ]
+    },
+    "ingles": {
+      "headlinePrefix": "The global market ",
+      "headlineHighlight": "is highly competitive.",
+      "description": "Applying for international or multinational roles using literal translation or local formats causes automatic rejection.",
+      "closingPhrase": "Adapt your resume to the international standard and earn in USD/EUR.",
+      "pains": [
+        {
+          "title": "Literal job title translation",
+          "description": "Word-for-word translations do not match what foreign search engines (ATS) are looking for."
+        },
+        {
+          "title": "Compliance errors",
+          "description": "Including personal details like photo, age, marital status, or gender violates US/UK labor laws, leading to immediate rejection."
+        },
+        {
+          "title": "Lack of business terms",
+          "description": "International resumes require native corporate terminology (action verbs) to demonstrate fluency and real impact."
+        }
+      ]
+    }
+  },
+  "landingPages": {
+    "instagram": {
+      "hero": {
+        "badge": "📲 Seen on Instagram?",
+        "headline": "Your resume might be <br/>blocking your interviews.",
+        "subheadline": "Paste the job description, upload your resume, and AI adapts everything in less than 3 minutes — with ATS score, keywords, and professional PDF. <0>Free to try</0>.",
+        "ctaLabel": "Try it free now",
+        "trustLine": "Free analysis and preview. Pay only {{price}} if you like it.",
+        "bullets": [
+          "Free ATS score before paying",
+          "No registration or password",
+          "PDF + DOCX in your email"
+        ]
+      }
+    },
+    "whatsapp": {
+      "hero": {
+        "badge": "💬 Did they send you this link?",
+        "headline": "Resume ready for this job. <br/>No registration.",
+        "subheadline": "Upload your resume, paste the job description, and receive an adapted version before you close WhatsApp. <0>See the result before paying</0> anything.",
+        "ctaLabel": "Adapt my resume",
+        "trustLine": "Result in minutes. {{price}} to download PDF + DOCX.",
+        "bullets": [
+          "Result before leaving WhatsApp",
+          "Pay only if you like the result",
+          "No subscription or monthly fees"
+        ]
+      }
+    },
+    "google": {
+      "hero": {
+        "badge": "🎯 ATS-optimized resume",
+        "headline": "Free ATS Score. <br/>Download for __PRICE_BRL_DOT__.",
+        "subheadline": "AI analyzes the job description, identifies critical keywords, and adapts your resume to pass the automated screening (ATS). <0>See the full score before paying</0>.",
+        "ctaLabel": "See my free ATS Score",
+        "trustLine": "100% free preview. Pay {{price}} only to download.",
+        "bullets": [
+          "ATS score with full details",
+          "One-time payment, no subscription",
+          "Delivery by email in minutes"
+        ]
+      }
+    },
+    "facebook": {
+      "hero": {
+        "badge": "🔒 Unconditional Guarantee",
+        "headline": "Approved resume or your money back. <br/>Simple as that.",
+        "subheadline": "Our AI rewrites your resume for the exact job you want. Try it for free, see the result, and <0>pay only if you like it</0>. Don't like it? Full refund in 7 days.",
+        "ctaLabel": "Rebuild my resume now",
+        "trustLine": "Satisfaction guaranteed or full refund. Only {{price}}.",
+        "bullets": [
+          "7-day unconditional guarantee",
+          "Secure payment via Mercado Pago",
+          "No subscriptions or surprises"
+        ]
+      }
+    },
+    "reddit": {
+      "hero": {
+        "badge": "⚡ ATS Keyword Matching",
+        "headline": "Your good CV is being filtered by a bad regex. <br/>Fix it.",
+        "subheadline": "Upload the PDF, paste the Job Description, and the engine injects keywords with the correct semantic context. <0>Free preview, no login</0>.",
+        "ctaLabel": "Test the engine",
+        "trustLine": "No bullshit. Free preview, {{price}} to download.",
+        "bullets": [
+          "Keyword extraction from JD via LLM",
+          "Immediate HTML preview without login",
+          "Output clean in PDF and DOCX"
+        ]
+      }
+    },
+    "linkedin": {
+      "hero": {
+        "badge": "🔵 Did you see this job on LinkedIn?",
+        "headline": "You see great jobs on LinkedIn. <br/>But the ATS doesn't see you.",
+        "subheadline": "Paste the job description, upload your resume, and see exactly why you are not passing the screening — with a detailed ATS score and <0>automatic rewriting</0>.",
+        "ctaLabel": "Analyze my resume free",
+        "trustLine": "Free preview. Pay only {{price}} to download professional PDF + DOCX.",
+        "bullets": [
+          "ATS Score: see where you lose points",
+          "Rewriting based on job keywords",
+          "One-time payment only if you download"
+        ]
+      }
+    },
+    "estagio": {
+      "hero": {
+        "badge": "🎓 Opportunity: Internship",
+        "headline": "No experience? <br/>Highlight your potential in your resume.",
+        "subheadline": "Our AI knows exactly how to translate academic projects and soft skills into the language HR looks for in <0>internship and trainee positions</0>.",
+        "ctaLabel": "Create internship resume",
+        "trustLine": "Optimize and see the result for free. Pay only {{price}} to download.",
+        "bullets": [
+          "Focus on skills and potential",
+          "Highlight college projects",
+          "No previous experience needed"
+        ]
+      }
+    },
+    "junior": {
+      "hero": {
+        "badge": "💻 Junior & Mid-level Jobs",
+        "headline": "The perfect tech resume to <br/>break the Junior bubble.",
+        "subheadline": "Highlighting the right stacks is what separates you from the tech interview. AI adapts your profile exactly to the <0>demands of the desired job stack</0>.",
+        "ctaLabel": "Optimize tech profile",
+        "trustLine": "See your ATS Score for free. Download for only {{price}}.",
+        "bullets": [
+          "Fine-tuning of Hard and Soft Skills",
+          "Detailed ATS Score by technology",
+          "Format approved by tech recruiters"
+        ]
+      }
+    },
+    "gupy": {
+      "hero": {
+        "badge": "🎯 Gupy / Kenoby Jobs",
+        "headline": "Pass Gupy's screening <br/>without relying on luck.",
+        "subheadline": "Gupy's secret is exact keyword mapping. Our AI analyzes the job description and rewrites your experiences to <0>match the HR's artificial intelligence</0>.",
+        "ctaLabel": "Increase my Match on Gupy",
+        "trustLine": "Test the match for free. Download the final PDF for only {{price}}.",
+        "bullets": [
+          "Drastic increase in Match/Adherence",
+          "Smart injection of keywords",
+          "Template without formatting that breaks the parser"
+        ]
+      }
+    },
+    "tech": {
+      "hero": {
+        "badge": "🧠 How it works inside",
+        "headline": "ATS Score Engine: how AI calculates <br/>your resume's job match.",
+        "subheadline": "Keyword extraction via NLP, semantic matching, and contextual rewriting. See the score in real-time — <0>no registration, no paywall on preview</0>.",
+        "ctaLabel": "Test the engine now",
+        "trustLine": "Open preview. One-time payment of {{price}} only on download.",
+        "bullets": [
+          "Keyword extraction from Job Description via LLM",
+          "Score of match with breakdown by section",
+          "Output in ATS-safe PDF + editable DOCX"
+        ]
+      }
+    },
+    "template-gratis": {
+      "hero": {
+        "badge": "🎁 Free Download",
+        "headline": "The Resume Template that Gupy's Artificial Intelligence <br/>can actually read.",
+        "subheadline": "Forget the pretty Canva templates. 70% of resumes are discarded because HR robots cannot extract the text. Download the Word template <0>optimized for ATS systems</0>.",
+        "ctaLabel": "Download Free Template",
+        "trustLine": "100% Free. No spam.",
+        "bullets": [
+          "Simple column layout",
+          "Fonts optimized for machine reading",
+          "Editable DOCX format"
+        ]
+      }
+    },
+    "template-gratis-obrigado": {
+      "hero": {
+        "badge": "✅ Success!",
+        "headline": "The template is already <br/>in your email.",
+        "subheadline": "Now you have the right structure. But the real secret to passing the screening is using the exact keywords of the job you want. Our AI can do that for you <0>in 3 minutes</0>.",
+        "ctaLabel": "Optimize my resume with AI now",
+        "trustLine": "Free preview and ATS Score. Pay only {{price}} if you like it.",
+        "bullets": [
+          "Analysis of Job Description vs Your CV",
+          "Smart injection of keywords",
+          "Instant preview without registration"
+        ]
+      }
+    },
+    "transicao": {
+      "hero": {
+        "badge": "🔄 Career Pivot",
+        "headline": "Change careers <br/>without starting from scratch.",
+        "subheadline": "Our AI identifies your transferable skills and adapts your background into the language of the new desired role. Show your potential to the ATS and <0>secure interviews in the new field</0>.",
+        "ctaLabel": "Adapt my resume for new field",
+        "trustLine": "See your Match score for free. Pay only __PRICE_BRL_COMMA__ to download.",
+        "bullets": [
+          "Highlight transferable soft and hard skills",
+          "Rewrite focused on target role language",
+          "Free ATS Score for the new vacancy"
+        ]
+      }
+    },
+    "ingles": {
+      "hero": {
+        "badge": "🌎 Global Jobs",
+        "headline": "Adapt your resume <br/>for the international standard.",
+        "subheadline": "The AI translates your experience into professional business English, adjusts the layout to <0>international compliance standards</0> (US/UK), and injects job keywords for dollar or euro roles.",
+        "ctaLabel": "Create my English resume",
+        "trustLine": "Free translation and preview. Pay only __PRICE_BRL_COMMA__ to download.",
+        "bullets": [
+          "Professional translation to business English",
+          "Layout free from fields prohibited internationally",
+          "ATS Score aligned with foreign systems"
+        ]
+      }
+    },
+    "primeiro-emprego": {
+      "hero": {
+        "badge": "🎓 Start Your Career",
+        "headline": "No experience? <br/>Turn your potential into a resume.",
+        "subheadline": "Applin's AI translates college projects, courses, volunteer work, and your academic background into the professional language that recruiters and the ATS demand for <0>entry-level roles</0>.",
+        "ctaLabel": "Create my first professional resume",
+        "trustLine": "Create for free. Pay only __PRICE_BRL_COMMA__ if you like the result.",
+        "bullets": [
+          "Focus on practical skills and projects",
+          "Substitute lack of experience with potential and courses",
+          "ATS-safe model approved by recruiters"
+        ]
+      }
+    }
+  }
+}

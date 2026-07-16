@@ -27,7 +27,9 @@ import {
 import Link from 'next/link';
 import RootHeader from '@/components/layout/RootHeader';
 import Footer from '@/components/layout/Footer';
+import { SUPPORT_WHATSAPP_URL } from '@/lib/constants';
 import type { ResumeAnalysis } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 const PENDING_ORDER_KEY = 'applin_pending_order_id';
 const CANVAS_STATE_KEY = 'applin_canvas_resume_state';
@@ -40,16 +42,17 @@ type OrderAnalysis = Pick<
 // ─── Barra de score ATS — padrão canvas ───────────────────────────────────
 function AtsScoreBar({ score }: { score: number }) {
   const [animated, setAnimated] = useState(false);
+  const { t } = useTranslation();
 
   useEffect(() => {
-    const t = setTimeout(() => setAnimated(true), 300);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setAnimated(true), 300);
+    return () => clearTimeout(timer);
   }, []);
 
   const label =
-    score >= 75 ? 'Alta compatibilidade' :
-    score >= 50 ? 'Boa aderência' :
-    'Aderência moderada';
+    score >= 75 ? t('order.highCompatibility') :
+    score >= 50 ? t('order.goodAdherence') :
+    t('order.moderateAdherence');
 
   return (
     <div className="space-y-2">
@@ -64,7 +67,7 @@ function AtsScoreBar({ score }: { score: number }) {
         />
       </div>
       <p className="text-xs text-muted-foreground">
-        Score calculado pela IA comparando seu currículo com os requisitos da vaga.
+        {t('order.scoreDescription')}
       </p>
     </div>
   );
@@ -113,13 +116,15 @@ function ReportSection({
 
 // ─── Painel de relatório ATS — padrão canvas ──────────────────────────────
 function AtsReportPanel({ analysis }: { analysis: OrderAnalysis }) {
+  const { t } = useTranslation();
+
   return (
     <div className="space-y-3">
       {/* Compatibilidade com a vaga */}
       <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
         <div className="flex items-center gap-2 mb-2">
           <Target size={16} className="text-brand" />
-          <h3 className="text-base font-medium tracking-tight text-foreground">Compatibilidade com a vaga</h3>
+          <h3 className="text-base font-medium tracking-tight text-foreground">{t('order.jobCompatibility')}</h3>
         </div>
         <AtsScoreBar score={analysis.alignmentScore} />
       </div>
@@ -127,7 +132,7 @@ function AtsReportPanel({ analysis }: { analysis: OrderAnalysis }) {
       {/* O que foi melhorado */}
       {analysis.improvements.length > 0 && (
         <ReportSection
-          title="O que foi melhorado"
+          title={t('order.whatImproved')}
           icon={<TrendingUp size={16} className="text-brand" />}
           defaultOpen={true}
         >
@@ -150,7 +155,7 @@ function AtsReportPanel({ analysis }: { analysis: OrderAnalysis }) {
       {/* Pontos fortes */}
       {analysis.strengths.length > 0 && (
         <ReportSection
-          title="Pontos fortes do perfil"
+          title={t('order.profileStrengths')}
           icon={<ShieldCheck size={16} className="text-success" />}
           defaultOpen={false}
         >
@@ -168,7 +173,7 @@ function AtsReportPanel({ analysis }: { analysis: OrderAnalysis }) {
       {/* Pontos de atenção */}
       {analysis.attentionPoints.length > 0 && (
         <ReportSection
-          title="Pontos de atenção"
+          title={t('order.attentionPoints')}
           icon={<AlertTriangle size={16} className="text-warning" />}
           defaultOpen={false}
         >
@@ -186,7 +191,7 @@ function AtsReportPanel({ analysis }: { analysis: OrderAnalysis }) {
       {/* Recomendações */}
       {analysis.recommendations.length > 0 && (
         <ReportSection
-          title="Recomendações"
+          title={t('order.recommendations')}
           icon={<Lightbulb size={16} className="text-info" />}
           defaultOpen={false}
         >
@@ -218,6 +223,8 @@ function DeliveryLayout({
   analysis: OrderAnalysis | null;
   returnUrl: string | null;
 }) {
+  const { t } = useTranslation();
+
   return (
     <div className="w-full max-w-5xl mx-auto px-4 py-10 md:py-16">
 
@@ -227,52 +234,52 @@ function DeliveryLayout({
           <CheckCircle2 className="h-9 w-9 text-success" />
         </div>
         <h1 className="text-3xl font-bold tracking-tight text-foreground">
-          Pagamento Aprovado!
+          {t('order.paymentApproved')}
         </h1>
         <p className="mt-1.5 text-sm text-muted-foreground">
-          Pedido: <span className="font-mono text-xs">{orderId}</span>
+          {t('order.orderLabel')}: <span className="font-mono text-xs">{orderId}</span>
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.4fr_1fr] items-start">
 
         {/* ── Coluna esquerda: relatório ATS ── */}
-        <div>
+        <div className="order-2 lg:order-none">
           {analysis ? (
             <div className="space-y-3">
               <div className="flex items-center gap-2 pb-2 border-b border-border/40">
                 <ShieldCheck className="h-4 w-4 text-brand" />
                 <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                  Relatório de Análise ATS
+                  {t('order.atsReport')}
                 </h2>
               </div>
               <AtsReportPanel analysis={analysis} />
             </div>
           ) : (
             <div className="flex h-full min-h-[200px] items-center justify-center rounded-2xl border border-dashed border-border/50 bg-muted/20 p-8 text-center">
-              <p className="text-sm text-muted-foreground">Relatório ATS não disponível para este pedido.</p>
+              <p className="text-sm text-muted-foreground">{t('order.reportUnavailable')}</p>
             </div>
           )}
         </div>
 
         {/* ── Coluna direita: downloads + avisos ── */}
-        <div className="space-y-4">
+        <div className="space-y-4 order-1 lg:order-none">
 
           {/* Cabeçalho espelho — alinha com o header da coluna esquerda */}
           <div className="flex items-center gap-2 pb-2 border-b border-border/40">
             <Download className="h-4 w-4 text-brand" />
             <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              Seus arquivos
+              {t('order.yourFiles')}
             </h2>
           </div>
 
           {/* Card de downloads */}
           <div className="rounded-2xl border border-border/40 bg-surface/50 p-5 shadow-soft">
             <p className="text-sm font-semibold text-foreground mb-1">
-              Seu currículo otimizado está pronto!
+              {t('order.resumeReady')}
             </p>
             <p className="text-xs text-muted-foreground mb-4">
-              Baixe o PDF e o DOCX editável para candidatar agora.
+              {t('order.downloadNow')}
             </p>
             <div className="flex flex-col gap-2.5">
               {downloadUrl && (
@@ -289,7 +296,7 @@ function DeliveryLayout({
                 >
                   <a href={downloadUrl} target="_blank" rel="noopener noreferrer">
                     <Download size={17} />
-                    Baixar Currículo (PDF)
+                    {t('order.downloadPdf')}
                   </a>
                 </Button>
               )}
@@ -307,13 +314,13 @@ function DeliveryLayout({
                 >
                   <a href={docxUrl} target="_blank" rel="noopener noreferrer">
                     <FileText size={16} />
-                    Baixar Currículo (DOCX)
+                    {t('order.downloadDocx')}
                   </a>
                 </Button>
               )}
             </div>
             <p className="mt-4 text-[11px] text-center text-muted-foreground/70">
-              Os links expiram em 7 dias por motivos de segurança.
+              {t('order.linksExpire')}
             </p>
           </div>
 
@@ -323,9 +330,9 @@ function DeliveryLayout({
               <Mail className="h-3.5 w-3.5 text-info" />
             </div>
             <div>
-              <p className="text-xs font-semibold text-foreground mb-0.5">Cópia enviada por e-mail</p>
+              <p className="text-xs font-semibold text-foreground mb-0.5">{t('order.emailCopy')}</p>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Enviamos também uma cópia dos arquivos e o Relatório ATS para o seu e-mail.
+                {t('order.emailCopyDesc')}
               </p>
             </div>
           </div>
@@ -334,14 +341,14 @@ function DeliveryLayout({
           <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
             <div className="flex items-center gap-2 mb-2">
               <Sparkles className="h-4 w-4 text-brand shrink-0" />
-              <p className="text-sm font-semibold text-foreground">Candidatando para outra vaga?</p>
+              <p className="text-sm font-semibold text-foreground">{t('order.anotherJob')}</p>
             </div>
             <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
-              Gere uma nova versão otimizada para a próxima oportunidade.
+              {t('order.anotherJobDesc')}
             </p>
             <Button asChild variant="outline" size="sm" className="w-full gap-1.5 border-border/60 hover:bg-surface-hover/50 transition-all" id="btn-new-version">
               <Link href="/canvas">
-                Gerar nova versão <ArrowRight size={13} />
+                {t('order.newVersion')} <ArrowRight size={13} />
               </Link>
             </Button>
           </div>
@@ -353,7 +360,7 @@ function DeliveryLayout({
               className="inline-flex items-center gap-1.5 text-xs text-muted-foreground/60 hover:text-muted-foreground transition-colors"
             >
               <ArrowLeft size={12} />
-              Voltar para a página inicial
+              {t('order.backHome')}
             </Link>
           </div>
         </div>
@@ -364,6 +371,7 @@ function DeliveryLayout({
 
 // ─── Conteúdo principal ────────────────────────────────────────────────────
 function OrderStatusContent() {
+  const { t } = useTranslation();
   const params = useParams();
   const orderId = params?.orderId as string;
   const searchParams = useSearchParams();
@@ -378,6 +386,7 @@ function OrderStatusContent() {
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<OrderAnalysis | null>(null);
   const [loading, setLoading] = useState(true);
+  const [secondsElapsed, setSecondsElapsed] = useState(0);
 
   const lastTrackedStatusRef = useRef<string | null>(null);
 
@@ -447,6 +456,7 @@ function OrderStatusContent() {
         let localAttempts = 0;
         interval = setInterval(async () => {
           localAttempts++;
+          setSecondsElapsed(localAttempts * 4);
           const stop = await fetchStatus(localAttempts);
           if (stop) clearInterval(interval);
         }, 4000);
@@ -513,15 +523,15 @@ function OrderStatusContent() {
             </div>
             <CardTitle className="text-2xl font-bold tracking-tight text-foreground">
               {loading
-                ? 'Carregando pedido...'
+                ? t('order.loading')
                 : isApproved
-                  ? 'Pagamento Aprovado!'
+                  ? t('order.paymentApproved')
                   : isFailed
-                    ? 'Pagamento não confirmado'
-                    : 'Aguardando Pagamento'}
+                    ? t('order.paymentFailed')
+                    : t('order.awaitingPayment')}
             </CardTitle>
             <CardDescription className="text-sm mt-2 text-muted-foreground">
-              {orderId && `Pedido: ${orderId}`}
+              {orderId && `${t('order.orderLabel')}: ${orderId}`}
             </CardDescription>
           </CardHeader>
 
@@ -530,24 +540,39 @@ function OrderStatusContent() {
             {/* Pendente */}
             {isPending && (
               <div className="space-y-4">
-                <p className="text-sm text-muted-foreground">
-                  Estamos processando seu pagamento via Pix ou Cartão. Isso geralmente leva alguns segundos.
-                </p>
+                {secondsElapsed >= 120 ? (
+                  <div className="p-3 rounded-2xl border border-amber-500/20 bg-amber-500/5 text-amber-600 dark:text-amber-400 text-xs font-semibold leading-relaxed text-center animate-in fade-in">
+                    {t('order.analysisDelay')}
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    {t('order.processing')}
+                  </p>
+                )}
                 {paymentUrl && (
                   <Button asChild variant="brand" className="w-full h-12 gap-2 text-sm font-bold shadow-lg shadow-brand/25">
                     <a href={paymentUrl} rel="noopener noreferrer">
-                      Pagar agora
+                      {t('order.payNow')}
                     </a>
                   </Button>
                 )}
+                {secondsElapsed >= 300 && (
+                  <div className="pt-2 animate-in fade-in">
+                    <Button asChild variant="outline" className="w-full border-green-500/30 text-green-600 dark:text-green-400 hover:bg-green-500/10 h-11 font-semibold">
+                      <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+                        {t('order.needHelp')}
+                      </a>
+                    </Button>
+                  </div>
+                )}
                 <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground bg-muted/30 p-2.5 rounded-xl">
                   <RefreshCw className="h-3 w-3 animate-spin" />
-                  <span>Atualizando status automaticamente...</span>
+                  <span>{t('order.autoUpdating')}</span>
                 </div>
                 <div className="p-3 rounded-2xl border border-border/40 bg-surface/50 flex items-start gap-3 text-left">
                   <Mail className="h-4 w-4 text-info mt-0.5 shrink-0" />
                   <p className="text-xs text-muted-foreground leading-relaxed">
-                    Assim que confirmado, enviaremos os arquivos para o seu e-mail — mesmo que você feche esta página.
+                    {t('order.emailNotice')}
                   </p>
                 </div>
               </div>
@@ -557,10 +582,10 @@ function OrderStatusContent() {
             {isApproved && !isMicroSaas && (
               <div className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                  Seus créditos foram adicionados com sucesso à sua conta.
+                  {t('order.creditsAdded')}
                 </p>
                 <Button asChild variant="brand" className="w-full h-12 gap-2 text-sm font-bold">
-                  <Link href={returnUrl || '/canvas'}>Acessar o Aplicativo</Link>
+                  <Link href={returnUrl || '/canvas'}>{t('order.accessApp')}</Link>
                 </Button>
               </div>
             )}
@@ -569,12 +594,12 @@ function OrderStatusContent() {
             {isApproved && isMicroSaas && !isProductReady && (
               <div className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                  Pagamento confirmado! Estamos gerando seu currículo agora...
+                  {t('order.paymentConfirmedGenerating')}
                 </p>
                 <div className="flex flex-col items-center gap-2 py-2">
                   <Loader2 className="h-8 w-8 text-brand animate-spin" />
                   <span className="text-xs font-medium text-brand animate-pulse uppercase tracking-wider">
-                    Gerando arquivos
+                    {t('order.generatingFiles')}
                   </span>
                 </div>
               </div>
@@ -584,7 +609,7 @@ function OrderStatusContent() {
             {isFailed && (
               <div className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                  Não conseguimos confirmar seu pagamento. Se você já pagou, aguarde alguns minutos — a confirmação pode demorar.
+                  {t('order.paymentFailedDesc')}
                 </p>
                 <div className="grid grid-cols-1 gap-2.5">
                   <Button
@@ -593,17 +618,17 @@ function OrderStatusContent() {
                     onClick={() => window.location.reload()}
                   >
                     <RefreshCw size={15} className="mr-2" />
-                    Verificar novamente
+                    {t('order.checkAgain')}
                   </Button>
                   <Button asChild variant="outline" className="w-full border-border/60">
                     <Link href={returnUrl || '/canvas'}>
                       <ArrowLeft size={14} className="mr-2" />
-                      Voltar e tentar novamente
+                      {t('order.backAndRetry')}
                     </Link>
                   </Button>
                 </div>
                 <p className="text-xs text-muted-foreground/70 pt-1">
-                  Se o problema persistir, entre em contato com nosso suporte.
+                  {t('order.persistError')}
                 </p>
               </div>
             )}
@@ -615,7 +640,7 @@ function OrderStatusContent() {
               className="text-xs text-muted-foreground/60 hover:text-muted-foreground flex items-center gap-1 transition-colors"
             >
               <ArrowLeft size={13} />
-              Voltar para a página inicial
+              {t('order.backHome')}
             </Link>
           </CardFooter>
         </Card>

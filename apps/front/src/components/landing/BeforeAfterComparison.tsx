@@ -1,76 +1,122 @@
 "use client";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useTransform, animate, useInView } from "framer-motion";
+import { useRef, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useUtmParams } from '@/hooks/useUtmParams';
+import { useTranslation } from "react-i18next";
+
+const containerVariants = {
+  hidden: { opacity: 0, y: 30 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.6,
+      when: "beforeChildren",
+      staggerChildren: 0.15,
+    },
+  },
+};
+
+const itemVariants: import("framer-motion").Variants = {
+  hidden: { opacity: 0, x: 15 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.4, ease: "easeOut" } },
+};
+
+function AnimatedNumber({ value }: { value: number }) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true });
+  const count = useMotionValue(0);
+  const rounded = useTransform(count, Math.round);
+
+  useEffect(() => {
+    if (isInView) {
+      const controls = animate(count, value, { duration: 2, ease: "easeOut", delay: 0.3 });
+      return controls.stop;
+    }
+  }, [isInView, value, count]);
+
+  return <motion.span ref={ref}>{rounded}</motion.span>;
+}
 
 export default function BeforeAfterComparison() {
   const { buildCanvasUrl } = useUtmParams();
+  const { t } = useTranslation();
+
   return (
-    <section id="antes-depois" className="py-16 md:py-24">
+    <section id="antes-depois" className="py-20 md:py-28 bg-background">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
-          <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            Genérico vs. adaptado
+          <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
+            {t('beforeAfter.titlePrefix')}{' '}
+            <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">{t('beforeAfter.titleHighlight')}</span>
           </h2>
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
+            {t('beforeAfter.subtitle')}
+          </p>
         </div>
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          variants={containerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-100px" }}
           className="mx-auto mb-12 grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2"
         >
-          <div className="h-full rounded-2xl border border-border bg-card p-8 text-left shadow-(--shadow-soft)">
-            <div className="mb-8 text-xs font-bold tracking-[0.05em] text-muted-foreground/70 uppercase">
-              ANTES - Genérico
+          <div className="relative h-full rounded-2xl border border-border bg-card p-8 text-left shadow-(--shadow-soft)">
+            <div className="flex items-start justify-between gap-4 mb-6">
+              <div className="text-xs font-bold tracking-[0.05em] text-muted-foreground/70 uppercase">
+                {t('beforeAfter.beforeLabel')}
+              </div>
+              <div className="text-4xl font-black tracking-tighter text-red-500/80 dark:text-red-400/80 leading-none shrink-0">
+                <AnimatedNumber value={34} /><span className="text-2xl text-red-500/60 dark:text-red-400/60">%</span>
+              </div>
             </div>
             <ul className="space-y-6">
-              <li className="text-sm leading-relaxed text-foreground/80 md:text-base">
-                &quot;Responsável por gerenciar campanhas digitais e criação de
-                relatórios de marketing.&quot;
-              </li>
-              <li className="text-sm leading-relaxed text-foreground/80 md:text-base">
-                &quot;Apoio ao time comercial no fechamento de novos negócios e
-                prospecção.&quot;
-              </li>
-              <li className="text-sm leading-relaxed text-foreground/80 md:text-base">
-                &quot;Execução de tarefas administrativas do departamento.&quot;
-              </li>
+              <motion.li variants={itemVariants} className="text-sm leading-relaxed text-foreground/80 md:text-base">
+                &quot;{t('beforeAfter.beforeBullet1')}&quot;
+              </motion.li>
+              <motion.li variants={itemVariants} className="text-sm leading-relaxed text-foreground/80 md:text-base">
+                &quot;{t('beforeAfter.beforeBullet2')}&quot;
+              </motion.li>
+              <motion.li variants={itemVariants} className="text-sm leading-relaxed text-foreground/80 md:text-base">
+                &quot;{t('beforeAfter.beforeBullet3')}&quot;
+              </motion.li>
             </ul>
           </div>
           <div className="relative h-full overflow-hidden rounded-2xl border border-primary/30 bg-card p-8 text-left">
             <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-accent-cyan/10 blur-xl" />
             <div className="relative z-10">
-              <div className="mb-8 text-xs font-bold tracking-[0.05em] text-primary uppercase">
-                DEPOIS - Adaptado para a vaga
+              <div className="flex items-start justify-between gap-4 mb-6">
+                <div className="text-xs font-bold tracking-[0.05em] text-primary uppercase">
+                  {t('beforeAfter.afterLabel')}
+                </div>
+                <div className="text-4xl font-black tracking-tighter text-emerald-500/90 dark:text-emerald-400/90 leading-none shrink-0">
+                  <AnimatedNumber value={89} /><span className="text-2xl text-emerald-500/70 dark:text-emerald-400/70">%</span>
+                </div>
               </div>
               <ul className="space-y-6">
-                <li className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
-                  &quot;Liderou campanhas digitais focadas em ROI, otimizando
-                  investimentos em busca das metas de conversão da vaga.&quot;
-                </li>
-                <li className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
-                  &quot;Atuou em parceria direta com o time comercial,
-                  estruturando dados para acelerar o ciclo de vendas.&quot;
-                </li>
-                <li className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
-                  &quot;Monitorou KPIs críticos de marketing e vendas para
-                  identificar oportunidades reais de crescimento.&quot;
-                </li>
+                <motion.li variants={itemVariants} className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
+                  &quot;{t('beforeAfter.afterBullet1')}&quot;
+                </motion.li>
+                <motion.li variants={itemVariants} className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
+                  &quot;{t('beforeAfter.afterBullet2')}&quot;
+                </motion.li>
+                <motion.li variants={itemVariants} className="text-sm font-semibold leading-relaxed text-foreground md:text-base">
+                  &quot;{t('beforeAfter.afterBullet3')}&quot;
+                </motion.li>
               </ul>
             </div>
           </div>
         </motion.div>
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm italic text-muted-foreground">
-            <strong>Nota:</strong> A Applin não inventa experiências. Ela
-            organiza, melhora e destaca o que você já fez.
+            <strong>{t('beforeAfter.footnotePrefix')}</strong>{t('beforeAfter.footnoteText')}
           </p>
         </div>
         <div className="mt-10 flex justify-center">
           <Button asChild variant="brand" size="lg" className="h-12 px-8 font-semibold">
-            <Link href={buildCanvasUrl()}>Ver meu Score ATS grátis</Link>
+            <Link href={buildCanvasUrl()}>{t('beforeAfter.cta')}</Link>
           </Button>
         </div>
       </div>

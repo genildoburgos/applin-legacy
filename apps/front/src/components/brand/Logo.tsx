@@ -1,5 +1,8 @@
+'use client';
+
 import React, { useId } from 'react';
 import { cn } from '@/lib/utils';
+import { useTranslation } from 'react-i18next';
 
 export interface LogoProps extends React.SVGProps<SVGSVGElement> {
   variant?: 'applin' | 'curriculos';
@@ -77,10 +80,10 @@ export function LogoIcon({ className, style, ...props }: React.SVGProps<SVGSVGEl
 
 export function Logo({ variant = 'applin', className, ...props }: LogoProps) {
   const isCurriculos = variant === 'curriculos';
+  const { t } = useTranslation();
 
-  // applin: icon(40) + gap(12) + text(~80) = ~132
-  // curriculos: icon(40) + gap(12) + applin(~80) + gap(4) + "currículos com IA" (~150) = ~266
-  const viewBoxWidth = isCurriculos ? 266 : 132;
+  // curriculos: icon(40) + gap(12) + applin(~80) + gap(4) + "currículos com IA" (~150) = ~266 (increased to 280 for safety margin)
+  const viewBoxWidth = isCurriculos ? 280 : 132;
 
   return (
     <svg
@@ -106,7 +109,8 @@ export function Logo({ variant = 'applin', className, ...props }: LogoProps) {
         applin
       </text>
 
-      {/* Optional sub-brand text */}
+      {/* Optional sub-brand text — suppressHydrationWarning prevents mismatch
+          when the client language (from localStorage) differs from the SSR default (pt). */}
       {isCurriculos && (
         <text
           x="128"
@@ -116,8 +120,9 @@ export function Logo({ variant = 'applin', className, ...props }: LogoProps) {
           fontWeight="400"
           style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}
           className="opacity-70"
+          suppressHydrationWarning
         >
-          currículos com IA
+          {t("header.logoSub")}
         </text>
       )}
     </svg>

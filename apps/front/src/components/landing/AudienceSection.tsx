@@ -5,30 +5,8 @@ import { GraduationCap, Rocket, ArrowRightLeft } from "lucide-react";
 import { useUtmParams } from '@/hooks/useUtmParams';
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { audienceContent } from "./config";
-import type { AudienceCard } from "./config";
 import { motion, Variants } from "framer-motion";
-
-const profiles: AudienceCard[] = [
-  {
-    icon: GraduationCap,
-    title: "Para estagiários",
-    description:
-      "Mostre projetos, cursos, habilidades e experiências acadêmicas de forma mais alinhada à vaga.",
-  },
-  {
-    icon: Rocket,
-    title: "Para primeiro emprego",
-    description:
-      "Organize experiências simples para comunicar potencial, responsabilidade e vontade de aprender.",
-  },
-  {
-    icon: ArrowRightLeft,
-    title: "Para transição de carreira",
-    description:
-      "Destaque habilidades transferíveis e adapte sua trajetória para a nova área desejada.",
-  },
-];
+import { useTranslation } from "react-i18next";
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -42,15 +20,38 @@ const itemVariants: Variants = {
 
 export default function AudienceSection() {
   const { buildCanvasUrl } = useUtmParams();
+  const { t } = useTranslation();
+
+  const profiles = [
+    {
+      icon: GraduationCap,
+      titleKey: "audience.profiles.students.title",
+      descKey: "audience.profiles.students.desc",
+    },
+    {
+      icon: Rocket,
+      titleKey: "audience.profiles.firstJob.title",
+      descKey: "audience.profiles.firstJob.desc",
+    },
+    {
+      icon: ArrowRightLeft,
+      titleKey: "audience.profiles.transition.title",
+      descKey: "audience.profiles.transition.desc",
+    },
+  ];
+
   return (
-    <section id="para-quem" className="py-16 md:py-24 bg-muted/20 border-t border-border/50">
+    <section id="para-quem" className="py-20 md:py-28 bg-background">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
-          <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            {audienceContent.headline}
+          <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
+            {t('audience.headlinePrefix')}{' '}
+            <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">
+              {t('audience.headlineHighlight')}
+            </span>
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-            {audienceContent.description}
+            {t('audience.description')}
           </p>
         </div>
 
@@ -73,10 +74,10 @@ export default function AudienceSection() {
                   <profile.icon className="size-5" />
                 </div>
                 <h3 className="text-lg font-bold tracking-tight text-foreground">
-                  {profile.title}
+                  {t(profile.titleKey)}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {profile.description}
+                  {t(profile.descKey)}
                 </p>
               </Card>
             </motion.div>
@@ -84,7 +85,7 @@ export default function AudienceSection() {
         </motion.div>
 
         <p className="mt-12 text-center text-base font-semibold text-foreground md:text-lg">
-          {audienceContent.closingPhrase}
+          {t('audience.closingPhrase')}
         </p>
 
         <div className="mt-8 flex justify-center">
@@ -94,7 +95,7 @@ export default function AudienceSection() {
             size="lg"
             className="h-12 px-8 font-semibold"
           >
-            <Link href={buildCanvasUrl()}>Ver meu Score ATS grátis</Link>
+            <Link href={buildCanvasUrl()}>{t('hero.cta')}</Link>
           </Button>
         </div>
       </div>

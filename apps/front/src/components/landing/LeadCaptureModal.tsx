@@ -10,6 +10,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { useLeadCapture } from '@/hooks/useLeadCapture';
 import { Mail, Phone, Loader2, Gift } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface LeadCaptureModalProps {
   open: boolean;
@@ -22,6 +23,7 @@ export default function LeadCaptureModal({
   onOpenChange,
   variant,
 }: LeadCaptureModalProps) {
+  const { t } = useTranslation();
   const {
     email,
     setEmail,
@@ -41,17 +43,17 @@ export default function LeadCaptureModal({
             <Gift className="h-6 w-6" />
           </div>
           <DialogTitle className="text-xl font-bold tracking-tight text-foreground">
-            Baixar Template Grátis
+            {t('capture.modalTitle', { defaultValue: 'Baixar Template Grátis' })}
           </DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground mt-1">
-            Preencha seus dados para receber o modelo de currículo otimizado direto no seu e-mail e WhatsApp.
+            {t('capture.modalDescription', { defaultValue: 'Preencha seus dados para receber o modelo de currículo otimizado direto no seu e-mail e WhatsApp.' })}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div className="space-y-3">
             <label htmlFor="modal-email" className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5 ml-1">
-              Seu melhor e-mail
+              {t('capture.emailLabel', { defaultValue: 'E-mail' })}
             </label>
             <div className="relative">
               <Mail className="absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-muted-foreground" />
@@ -59,7 +61,7 @@ export default function LeadCaptureModal({
                 id="modal-email"
                 type="email"
                 required
-                placeholder="nome@exemplo.com"
+                placeholder={t('capture.modalEmailPlaceholder', { defaultValue: 'nome@exemplo.com' })}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="h-11 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-sm outline-hidden ring-offset-background transition-all placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50"
@@ -70,7 +72,7 @@ export default function LeadCaptureModal({
 
           <div className="space-y-3">
             <label htmlFor="modal-phone" className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5 ml-1">
-              Seu WhatsApp
+              {t('capture.phoneLabel', { defaultValue: 'WhatsApp' })}
             </label>
             <div className="relative">
               <Phone className="absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-muted-foreground" />
@@ -78,7 +80,7 @@ export default function LeadCaptureModal({
                 id="modal-phone"
                 type="tel"
                 required
-                placeholder="(11) 99999-9999"
+                placeholder={t('capture.phonePlaceholder', { defaultValue: '(11) 99999-9999' })}
                 value={phone}
                 onChange={handlePhoneChange}
                 className="h-11 w-full rounded-xl border border-input bg-background pl-11 pr-4 text-sm outline-hidden ring-offset-background transition-all placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50"
@@ -107,10 +109,10 @@ export default function LeadCaptureModal({
             {isSubmitting ? (
               <>
                 <Loader2 className="h-4.5 w-4.5 animate-spin" />
-                Enviando template...
+                {t('capture.modalSubmitting', { defaultValue: 'Enviando template...' })}
               </>
             ) : (
-              'Enviar e Baixar Template'
+              t('capture.modalSubmit', { defaultValue: 'Enviar e Baixar Template' })
             )}
           </Button>
         </form>

@@ -2,41 +2,54 @@
 
 import * as Accordion from "@radix-ui/react-accordion";
 import { MinusCircle, PlusCircle } from "lucide-react";
-import { useState } from "react";
-import { faqQuestions, faqVariantExtras } from "./config";
+import { faqVariantExtras } from "./config";
+import { useTranslation } from "react-i18next";
 
 interface FaqSectionProps {
   variant?: string;
 }
 
 export default function FaqSection({ variant }: FaqSectionProps) {
-  const extraQuestions = variant ? (faqVariantExtras[variant] ?? []) : [];
-  const allQuestions = [...extraQuestions, ...faqQuestions];
+  const { t } = useTranslation();
+  const extraQuestions = variant ? (faqVariantExtras[variant] ?? []).map((item, idx) => ({
+    question: t(`faq.variant.${variant}.q${idx}`, { defaultValue: item.question }),
+    answer: t(`faq.variant.${variant}.a${idx}`, { defaultValue: item.answer }),
+  })) : [];
+  
+  // Grouped by reading intent:
+  // [1, 7, 11] Commitment/Free, Price/Single Payment, No-risk Refund
+  // [8, 9, 4] Specific Content, IA Detection/ATS Definition, ATS Compatibility (Gupy, Kenoby)
+  // [3, 2, 12] Controls (Editable before download), Formats (PDF/DOCX), Reusability (1 vaga = 1 currículo)
+  const defaultQuestions = [1, 7, 11, 8, 9, 4, 3, 2, 12].map((num) => ({
+    question: t(`faq.q${num}`),
+    answer: t(`faq.a${num}`),
+  }));
 
-  const [selectedQuestion, setSelectedQuestion] = useState(
-    allQuestions[0]?.question ?? "",
-  );
+  const allQuestions = [...extraQuestions, ...defaultQuestions];
 
   return (
-    <section id="faq" className="pb-10 pt-16 md:pb-12 md:pt-24">
+    <section id="faq" className="py-20 md:py-28 bg-background">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <h2 className="mb-12 text-center text-3xl font-semibold text-foreground md:text-5xl">
-          Dúvidas frequentes
+        <h2 className="mb-4 text-center text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
+          {t('faq.title')}{' '}
+          <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">{t('faq.titleHighlight')}</span>
         </h2>
+        <p className="mb-12 text-center text-base leading-relaxed text-muted-foreground md:text-lg">
+          {t('faq.subtitle')}
+        </p>
+        
         <div className="w-full">
           <Accordion.Root
             type="single"
             collapsible
-            value={selectedQuestion}
-            onValueChange={(val) => setSelectedQuestion(val)}
-            className="overflow-hidden rounded-lg border border-border bg-card px-4 py-2 sm:px-6"
+            className="w-full"
           >
-            {allQuestions.map((question) => (
+            {allQuestions.map((item, index) => (
               <Question
-                key={question.question}
-                question={question.question}
-                answer={question.answer}
-                selectedQuestion={selectedQuestion}
+                key={index}
+                value={String(index)}
+                question={item.question}
+                answer={item.answer}
               />
             ))}
           </Accordion.Root>
@@ -47,47 +60,36 @@ export default function FaqSection({ variant }: FaqSectionProps) {
 }
 
 interface QuestionProps {
+  value: string;
   question: string;
   answer: string;
-  selectedQuestion: string;
 }
 
-function Question({ question, answer, selectedQuestion }: QuestionProps) {
-  const isOpen = selectedQuestion === question;
-
+function Question({ value, question, answer }: QuestionProps) {
   return (
     <Accordion.Item
-      value={question}
-      className="border-b border-border py-5 outline-none last:border-b-0"
+      value={value}
+      className="border-b border-border/60 py-4 outline-none transition-all"
     >
       <Accordion.Header className="flex">
-        <Accordion.Trigger className="group flex w-full items-center justify-between outline-none">
+        <Accordion.Trigger className="group flex w-full items-center justify-between py-3 outline-none">
           <span
-            className={`text-left font-semibold transition-colors ${
-              isOpen
-                ? "text-primary"
-                : "text-foreground group-hover:text-primary"
-            }`}
+            className="text-left text-base font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary group-data-[state=open]:text-primary md:text-lg"
           >
             {question}
           </span>
           <div
-            className={`ml-4 shrink-0 transition-colors ${
-              isOpen
-                ? "text-primary"
-                : "text-muted-foreground group-hover:text-foreground"
-            }`}
+            className="ml-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground group-data-[state=open]:text-primary"
           >
-            {isOpen ? (
-              <MinusCircle className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <PlusCircle className="h-5 w-5" aria-hidden="true" />
-            )}
+            <MinusCircle className="h-5 w-5 hidden group-data-[state=open]:block" strokeWidth={1.5} aria-hidden="true" />
+            <PlusCircle className="h-5 w-5 block group-data-[state=open]:hidden" strokeWidth={1.5} aria-hidden="true" />
           </div>
         </Accordion.Trigger>
       </Accordion.Header>
-      <Accordion.Content className="mt-3 text-sm font-medium leading-relaxed text-muted-foreground outline-none">
-        {answer}
+      <Accordion.Content className="overflow-hidden text-sm font-medium leading-relaxed text-muted-foreground outline-none data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down md:text-base">
+        <div className="pb-4 pt-1">
+          {answer}
+        </div>
       </Accordion.Content>
     </Accordion.Item>
   );

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
+import { useTranslation } from 'react-i18next';
 import {
   Dialog,
   DialogContent,
@@ -26,6 +27,7 @@ export function TemplatePickerModal({
   selectedTemplate,
   onSelect,
 }: TemplatePickerModalProps) {
+  const { t } = useTranslation();
   const selectedData = TEMPLATE_REGISTRY.find((t) => t.id === selectedTemplate) ?? TEMPLATE_REGISTRY[0];
   const [thumbErrors, setThumbErrors] = useState<Set<string>>(new Set());
   const [largeError, setLargeError] = useState(false);
@@ -39,10 +41,10 @@ export function TemplatePickerModal({
         <div className="shrink-0 px-6 pt-6 pb-2">
           <DialogHeader className="space-y-1">
             <DialogTitle className="text-base font-semibold tracking-tight">
-              Escolha o modelo
+              {t('canvas.templateModalTitle')}
             </DialogTitle>
             <DialogDescription className="text-xs text-muted-foreground">
-              Selecione o layout do seu currículo. Você pode trocar depois na tela de edição.
+              {t('canvas.templateModalDesc')}
             </DialogDescription>
           </DialogHeader>
         </div>
@@ -110,7 +112,7 @@ export function TemplatePickerModal({
                 <Image
                   key={selectedData.id}
                   src={selectedData.largePath}
-                  alt={`Preview do template ${selectedData.displayName}`}
+                  alt={t('canvas.templatePreviewAlt', { name: selectedData.displayName })}
                   width={240}
                   height={340}
                   className="h-full w-full object-cover object-top"
@@ -132,7 +134,7 @@ export function TemplatePickerModal({
             onClick={() => onOpenChange(false)}
             className="h-10 w-full rounded-md bg-brand text-xs font-bold uppercase tracking-widest text-white transition-colors hover:bg-brand/90"
           >
-            Confirmar modelo
+            {t('canvas.confirmTemplate')}
           </button>
         </div>
       </DialogContent>

@@ -17,8 +17,9 @@ export default function PrecosContent() {
     <>
       {/* Hero */}
       <div className="mb-12 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-          Valores simples e transparentes
+        <h1 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
+          Valores simples e{' '}
+          <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">transparentes</span>
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-base text-muted-foreground">
           Otimize seu currículo gratuitamente com inteligência artificial e decida se quer baixar o resultado completo por um valor único.
@@ -112,10 +113,10 @@ export default function PrecosContent() {
               <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
               <span className="text-sm text-foreground/80">Relatório detalhado de Score ATS e palavras-chave</span>
             </li>
-            <li className="flex items-start gap-3">
+            {/* <li className="flex items-start gap-3">
               <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
               <span className="text-sm text-foreground/80">Dicas personalizadas de pontos fortes para a entrevista</span>
-            </li>
+            </li> */}
             <li className="flex items-start gap-3">
               <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
               <span className="text-sm text-foreground/80">Entrega rápida direto no seu e-mail</span>
@@ -141,7 +142,7 @@ export default function PrecosContent() {
           className="flex items-center gap-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <ShieldCheck className="h-5 w-5 text-primary" />
-          <span>Garantia de <strong className="font-semibold text-foreground">7 dias</strong></span>
+          <span>Garantia de <strong className="font-semibold text-foreground">7 dias</strong> — reembolso total se não ficar satisfeito</span>
         </Link>
 
         <span className="hidden h-4 w-px bg-border sm:block" aria-hidden />

@@ -2,20 +2,28 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslation, Trans } from 'react-i18next';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
 import GeneratingSteps from '@/components/canvas/GeneratingSteps';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, Target, TrendingUp, Lock, FileText, Ticket, ArrowDown, CreditCard } from 'lucide-react';
+import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, Target, TrendingUp, Lock, FileText, Ticket, ArrowDown, CreditCard, ShieldCheck } from 'lucide-react';
 import { api } from '@/lib/api';
 import { billingService } from '@/services/billing.service';
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
+import SkeletonPreview from '@/components/canvas/SkeletonPreview';
+import { TemplatePickerModal } from '@/components/curriculos/TemplatePickerModal';
+import { LanguagePickerModal, getLanguageLabel } from '@/components/curriculos/LanguagePickerModal';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Settings, Layout, Globe, ChevronDown, ChevronUp, ChevronRight } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
-import { formatCurrency, MICRO_SAAS_PRICE } from '@/lib/billing';
+import { formatCurrency, MICRO_SAAS_PRICE, MICRO_SAAS_PRICE_LABEL } from '@/lib/billing';
 import type { ResumeAnalysis } from '@/types';
+import { useToastStore } from '@/store/toastStore';
+import { SUPPORT_WHATSAPP_URL } from '@/lib/constants';
 import {
   CANVAS_STATE_KEY,
   PUBLIC_RECOVERY_EXPIRED_MESSAGE,
@@ -58,6 +66,7 @@ interface CanvasPersistedState {
 
 export default function CanvasFlow() {
   const router = useRouter();
+  const { t } = useTranslation();
   const toApiError = (error: unknown): ApiErrorShape =>
     typeof error === 'object' && error !== null ? (error as ApiErrorShape) : {};
   
@@ -71,6 +80,9 @@ export default function CanvasFlow() {
   const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
   const [selectedTemplate, setSelectedTemplate] = useState('harvard');
 
+  const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
+  const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   // Generation State
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,6 +91,11 @@ export default function CanvasFlow() {
   const [analysisData, setAnalysisData] = useState<ResumeAnalysis | null>(null);
   const [publicEditToken, setPublicEditToken] = useState<string | null>(null);
   const [isLoadingSession, setIsLoadingSession] = useState(false);
+
+  const addToast = useToastStore((state) => state.addToast);
+  const [showTimeoutRecovery, setShowTimeoutRecovery] = useState(false);
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   // Edit / Payment State
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -93,6 +110,11 @@ export default function CanvasFlow() {
   const [showCouponInput, setShowCouponInput] = useState(false);
   const [couponCode, setCouponCode] = useState('');
   const [couponError, setCouponError] = useState<string | null>(null);
+
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Tempo investido (em minutos) desde que o currículo foi gerado/restaurado
   const [minutesInvested, setMinutesInvested] = useState(0);
@@ -271,9 +293,11 @@ export default function CanvasFlow() {
         router.replace(stripRecoveryParams(window.location.search), { scroll: false });
       } catch (err: unknown) {
         console.error('Failed to load recovery session', err);
-        if (isExpiredPublicRecoveryError(err)) {
+        const apiError = toApiError(err);
+        if (isExpiredPublicRecoveryError(err) || apiError.response?.status === 401 || apiError.response?.status === 403) {
           clearExpiredRecoveryState();
-          setError(PUBLIC_RECOVERY_EXPIRED_MESSAGE);
+          setSessionExpired(true);
+          setError('Sua sessão expirou. Gere novamente seu currículo — leva cerca de 2 minutos.');
           router.replace(stripRecoveryParams(window.location.search), { scroll: false });
           return;
         }
@@ -395,13 +419,34 @@ export default function CanvasFlow() {
   });
 
   const handleGenerate = async () => {
-    if (!canSubmit) {
-      setError('Preencha o e-mail, envie seu currículo e informe a vaga.');
+    if (!emailValido) {
+      setError(t('canvas.errorInvalidEmail'));
+      return;
+    }
+    if (!jobDescription.trim()) {
+      setError(t('canvas.errorNoJob'));
+      return;
+    }
+    if (!file && !rawText.trim()) {
+      setError(t('canvas.errorNoResume'));
       return;
     }
 
     setIsGenerating(true);
     setError(null);
+    setShowTimeoutRecovery(false);
+
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    const timeoutId = setTimeout(() => {
+      controller.abort();
+      setShowTimeoutRecovery(true);
+      setError('A geração demorou muito para responder. Você pode tentar novamente ou pedir ajuda pelo WhatsApp.');
+    }, 120000);
 
     trackEvent('cv_optimization_started', {
       sourceMode,
@@ -422,7 +467,9 @@ export default function CanvasFlow() {
       formData.append('consentGiven', 'true');
 
       // Chamada para o novo endpoint público
-      const { data } = await api.post<PublicGenerateResponse>('/resumes/public/generate', formData);
+      const { data } = await api.post<PublicGenerateResponse>('/resumes/public/generate', formData, {
+        signal: controller.signal,
+      });
       
       setResumeId(data.resumeId);
       setPreviewData(data.previewData);
@@ -458,16 +505,23 @@ export default function CanvasFlow() {
       }
       
     } catch (err: unknown) {
+      if (controller.signal.aborted) {
+        return;
+      }
       const apiError = toApiError(err);
       const originalMessage = apiError.response?.data?.message || apiError.message || '';
-      let friendlyMessage = 'Falha ao gerar currículo otimizado. Tente novamente.';
+      let friendlyMessage = t('canvas.errorGeneric');
       
       if (
         apiError.response?.status === 429 ||
         originalMessage.includes('ThrottlerException') ||
         originalMessage.toLowerCase().includes('too many requests')
       ) {
-        friendlyMessage = 'Você atingiu o limite de gerações gratuitas por hora. Por favor, aguarde alguns minutos antes de tentar novamente.';
+        friendlyMessage = t('canvas.errorThrottle');
+        addToast(friendlyMessage, 'error');
+      } else if (apiError.response?.status === 401 || apiError.response?.status === 403) {
+        friendlyMessage = t('canvas.sessionExpiredDesc');
+        setSessionExpired(true);
       } else if (originalMessage) {
         friendlyMessage = originalMessage;
       }
@@ -478,6 +532,7 @@ export default function CanvasFlow() {
         statusCode: apiError.response?.status ?? null,
       });
     } finally {
+      clearTimeout(timeoutId);
       setIsGenerating(false);
     }
   };
@@ -485,6 +540,24 @@ export default function CanvasFlow() {
 
 
   const handleFileChange = (newFile: File | null) => {
+    if (newFile) {
+      // Size validation: 5MB limit
+      if (newFile.size > 5 * 1024 * 1024) {
+        addToast('O currículo deve ter no máximo 5MB.', 'error');
+        setFile(null);
+        setFileName(null);
+        return;
+      }
+      // Format validation: pdf, doc, docx
+      const validExtensions = ['.pdf', '.doc', '.docx'];
+      const fileExtension = newFile.name.substring(newFile.name.lastIndexOf('.')).toLowerCase();
+      if (!validExtensions.includes(fileExtension)) {
+        addToast('Formato inválido. Envie um arquivo PDF ou Word (.doc, .docx).', 'error');
+        setFile(null);
+        setFileName(null);
+        return;
+      }
+    }
     setFile(newFile);
     setFileName(newFile?.name || null);
     if (newFile) {
@@ -585,9 +658,10 @@ export default function CanvasFlow() {
         });
       }
 
-      if (isExpiredPublicRecoveryError(err)) {
+      if (isExpiredPublicRecoveryError(err) || apiError.response?.status === 401 || apiError.response?.status === 403) {
         clearExpiredRecoveryState();
-        setError(PUBLIC_RECOVERY_EXPIRED_MESSAGE);
+        setSessionExpired(true);
+        setError('Sua sessão expirou. Gere novamente seu currículo — leva cerca de 2 minutos.');
       } else if (activeCoupon) {
         // Se havia um cupom, exibe o erro no campo de cupom
         setCouponError(errorMessage);
@@ -618,32 +692,22 @@ export default function CanvasFlow() {
   };
 
   const renderCTAs = () => (
-    <div className="space-y-0 pt-1">
-
-      {/* ── 1. BENEFÍCIOS & GARANTIA ── */}
-      <div className="flex items-center justify-center gap-3 py-2 text-[11px] text-muted-foreground/60">
-        <span>Entrega imediata por e-mail</span>
-        <span className="opacity-30">·</span>
-        <span>Garantia de 7 dias</span>
-      </div>
-
-      {/* Divisor sutil */}
-      <div className="border-t border-border/20 my-2" />
+    <div className="space-y-4 pt-1">
 
       {/* ── ZONA DE DECISÃO ── */}
-      <div className="space-y-3">
-        {/* 2. TEXTOS DE AÇÃO & PROMOÇÃO */}
+      <div className="space-y-4">
+        {/* 1. TEXTOS DE AÇÃO & PROMOÇÃO */}
         <div className="text-center space-y-1">
           <p className="text-sm font-bold text-foreground flex items-center justify-center gap-1.5">
             <Lock size={12} className="text-brand" /> 
             Seu currículo está {analysisData?.alignmentScore ?? 0}% alinhado com a vaga
           </p>
           <p className="text-[11px] text-muted-foreground max-w-xs mx-auto leading-relaxed">
-            Baixe a versão final em PDF e Word, com o relatório completo de melhorias aplicadas.
+            Baixe a versão final em PDF e Word, com o relatório completo.
           </p>
         </div>
 
-        {/* 3. CTA (BOTÃO DE CHECKOUT) */}
+        {/* 2. CTA (BOTÃO DE CHECKOUT) */}
         <Button
           variant={couponCode.trim() ? 'outline' : 'brand'}
           size="lg"
@@ -674,39 +738,31 @@ export default function CanvasFlow() {
                 ))}
         </Button>
 
-        {/* 4. SELO DE PAGAMENTO SEGURO (Mercado Pago em destaque) */}
+        {/* 3. ELEMENTOS DE CONFIANÇA CONSOLIDADOS */}
         {!couponCode.trim() && (
-          <div className="flex flex-col items-center justify-center gap-1 mt-2.5 animate-in fade-in duration-300">
-            <div className="flex items-center gap-2 text-[11.5px] text-muted-foreground/80 font-medium">
-              <span>Pagamento seguro via</span>
-              <span className="text-foreground font-bold flex items-center gap-1">
-                Mercado Pago
-                <img 
-                  src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg" 
-                  alt="Mercado Pago" 
-                  className="h-6 object-contain dark:brightness-125 select-none" 
-                />
-              </span>
+          <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60">
+            <div className="flex items-center gap-1.5 text-[11px]">
+              <ShieldCheck size={13} className="text-emerald-500 shrink-0" />
+              <span>Pagamento seguro via <strong>Mercado Pago</strong></span>
+              <img 
+                src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg" 
+                alt="Mercado Pago" 
+                className="h-4 object-contain select-none opacity-90 dark:brightness-125" 
+              />
             </div>
-            <div className="flex items-center gap-2 text-[10px] text-muted-foreground/60">
-              <span className="inline-flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
-                Pix
-              </span>
+            <div className="flex items-center gap-2 text-[10px] text-muted-foreground/50">
+              <span>Pix ou Cartão</span>
               <span>·</span>
-              <span className="inline-flex items-center gap-1">
-                <CreditCard size={10} className="text-amber-500" />
-                Cartão de Crédito
-              </span>
+              <span>Acesso vitalício</span>
               <span>·</span>
-              <span className="italic">pagamento único</span>
+              <span>Garantia de 7 dias</span>
             </div>
           </div>
         )}
 
-        {/* 5. CUPOM */}
+        {/* 4. CUPOM */}
         {!showCouponInput ? (
-          <div className="flex justify-center pt-1.5">
+          <div className="flex justify-center pt-0.5">
             <button
               type="button"
               onClick={() => setShowCouponInput(true)}
@@ -777,35 +833,36 @@ export default function CanvasFlow() {
   );
 
   return (
-    <div className="flex flex-col lg:grid lg:grid-cols-2 lg:items-start gap-8" ref={resultsTopRef}>
+    <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[54%_1fr] xl:grid-cols-[56%_1fr] lg:gap-8 xl:gap-10" ref={resultsTopRef}>
       {/* Left Column: Form or ATS Score */}
       <div className="flex flex-col gap-6 order-1 lg:order-none">
-        {!previewData ? (
+        {sessionExpired ? (
+          <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-6 text-center space-y-4">
+            <AlertCircle className="mx-auto h-12 w-12 text-destructive animate-pulse" />
+            <h3 className="text-lg font-bold text-foreground">{t('canvas.sessionExpired')}</h3>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              {t('canvas.sessionExpiredDesc')}
+            </p>
+            <Button
+              variant="brand"
+              className="w-full h-11 cursor-pointer"
+              onClick={() => {
+                setSessionExpired(false);
+                handleStartOver();
+              }}
+            >
+              {t('canvas.regenerate')}
+            </Button>
+          </div>
+        ) : !previewData ? (
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
-            <div className="mb-6 space-y-2 rounded-2xl border border-border bg-surface/40 p-6 shadow-sm backdrop-blur-sm">
-              <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                <Mail size={14} />
-                Seu e-mail (para receber o currículo final)
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="seu@email.com"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  setError(null);
-                }}
-                className={`h-12 border-border/60 bg-white/[0.03] ${!emailValido && email.length > 0 ? 'border-red-500/50' : ''}`}
-              />
-              <div className="pt-2 text-center">
-                <p className="text-[11px] text-muted-foreground/70">
-                  Ao usar o Applin, você concorda com a nossa{' '}
-                  <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
-                    política de privacidade
-                  </a>.
-                </p>
-              </div>
+            <div className="mb-5 space-y-1">
+              <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
+                {t('canvas.pageTitle')}
+              </h1>
+              <p className="text-base font-medium text-muted-foreground">
+                {t('canvas.pageSubtitle')}
+              </p>
             </div>
 
             <GuidedHeroForm
@@ -813,9 +870,6 @@ export default function CanvasFlow() {
               rawText={rawText}
               sourceMode={sourceMode}
               fileName={fileName}
-              targetLanguage={targetLanguage}
-              selectedTemplate={selectedTemplate}
-              isSubmitting={isGenerating}
               onJobDescriptionChange={setJobDescription}
               onRawTextChange={setRawText}
               onTargetLanguageChange={(lang) => {
@@ -831,9 +885,33 @@ export default function CanvasFlow() {
                 trackEvent('cv_source_selected', { mode });
               }}
               onFileChange={handleFileChange}
-              onSubmit={handleGenerate}
-              submitDisabled={!canSubmit}
               isFlat
+              emailNode={
+                <div className="space-y-2 pt-1">
+                  <Label htmlFor="email" className="text-sm font-bold text-foreground flex items-center gap-2">
+                    {t('canvas.emailLabel')}
+                  </Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder={t('canvas.emailPlaceholder')}
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setError(null);
+                    }}
+                    className={`h-12 rounded-xl border border-border bg-background px-4 text-sm transition-all placeholder:text-muted-foreground/60 hover:border-border/80 focus:border-brand focus:ring-2 focus:ring-brand/30 ${!emailValido && email.length > 0 ? 'border-red-500/50' : ''}`}
+                  />
+                  <div className="text-center">
+                    <p className="text-[11px] text-muted-foreground/60">
+                      {t('canvas.privacyConsent')}{' '}
+                      <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
+                        {t('canvas.privacyLink')}
+                      </a>.
+                    </p>
+                  </div>
+                </div>
+              }
             />
 
             {error && (
@@ -842,141 +920,217 @@ export default function CanvasFlow() {
                 <p className="text-sm font-medium text-destructive">{error}</p>
               </div>
             )}
+
+            {showTimeoutRecovery && (
+              <div className="mt-4 p-5 rounded-2xl border border-amber-500/20 bg-amber-500/5 text-center space-y-4">
+                <p className="text-sm font-medium text-amber-700 dark:text-amber-400">
+                  A geração está demorando mais do que o esperado devido à alta demanda em nossos servidores.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                  <Button
+                    variant="outline"
+                    className="border-amber-500/30 text-amber-700 dark:text-amber-400 hover:bg-amber-500/10 cursor-pointer"
+                    onClick={handleGenerate}
+                  >
+                    Tentar novamente
+                  </Button>
+                  <a
+                    href={SUPPORT_WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center h-10 px-4 py-2 rounded-md bg-green-600 hover:bg-green-700 text-white font-semibold text-sm transition-colors cursor-pointer"
+                  >
+                    Fale conosco no WhatsApp
+                  </a>
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           <div className="animate-in fade-in zoom-in-95 duration-500 w-full space-y-6">
-            {/* Badge de estado restaurado do cache */}
-            {restoredFromCache && (
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-green-500/20 bg-green-500/5 px-4 py-2.5">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 size={14} className="text-green-500 shrink-0" />
-                  <span className="text-xs text-green-700 dark:text-green-400">
-                    {analysisData?.alignmentScore ? (
-                      <>
-                        Você já estava a <span className="font-semibold text-green-800 dark:text-green-300">{analysisData.alignmentScore}%</span> de compatibilidade.{' '}
-                        <button
-                          type="button"
-                          onClick={focusUnlockCTA}
-                          className="font-bold underline hover:text-green-800 dark:hover:text-green-300 transition-colors ml-1"
-                        >
-                          Continue de onde parou &rarr;
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        Currículo recuperado · <span className="font-medium">Seus dados foram salvos automaticamente</span>
-                      </>
-                    )}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleStartOver}
-                  className="text-xs text-muted-foreground hover:text-foreground transition-colors shrink-0 underline underline-offset-2"
-                >
-                  Gerar novo
-                </button>
-              </div>
-            )}
 
             {analysisData ? (
               <div className="space-y-3">
-                {/* Bloco 1: Compatibilidade com a vaga */}
-                <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
-                  <div className="flex items-center justify-between mb-2">
+                {/* Badge de estado restaurado do cache */}
+                {restoredFromCache && (
+                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-green-500/20 bg-green-500/5 p-4 shadow-soft">
                     <div className="flex items-center gap-2">
-                      <Target size={16} className="text-brand" />
-                      <h3 className="text-base font-medium tracking-tight text-foreground">Compatibilidade com a vaga</h3>
-                    </div>
-                    <Button 
-                      variant="brand" 
-                      size="sm" 
-                      className={`h-7 text-[11px] font-bold px-3 shadow-sm transition-all ${isUnlocking ? 'bg-brand/80' : 'hover:scale-105'}`}
-                      onClick={focusUnlockCTA}
-                      disabled={isUnlocking}
-                    >
-                      {isUnlocking ? (
-                        <>
-                          <Loader2 size={12} className="mr-1.5 animate-spin" />
-                          Levando você...
-                        </>
-                      ) : (
-                        <>
-                          Ver oferta
-                          <ArrowDown size={12} className="ml-1 animate-bounce" />
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-2xl font-bold text-foreground">{analysisData.alignmentScore}%</span>
-                      <span className="text-xs font-medium text-muted-foreground">
-                        {analysisData.alignmentScore >= 75
-                          ? 'Alta compatibilidade'
-                          : analysisData.alignmentScore >= 50
-                            ? 'Boa aderência'
-                            : 'Aderência moderada'}
+                      <CheckCircle2 size={14} className="text-green-500 shrink-0" />
+                      <span className="text-xs text-green-700 dark:text-green-400">
+                        {analysisData?.alignmentScore ? (
+                          <>
+                            <Trans
+                              i18nKey="canvas.alreadyHadScore"
+                              values={{ score: analysisData.alignmentScore }}
+                              components={[
+                                <span className="font-semibold text-green-800 dark:text-green-300" key="0" />
+                              ]}
+                            />{' '}
+                            <button
+                              type="button"
+                              onClick={focusUnlockCTA}
+                              className="font-bold underline hover:text-green-800 dark:hover:text-green-300 transition-colors ml-1"
+                            >
+                              {t('canvas.continueWhereLeft')} &rarr;
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            {t('canvas.resumeRecovered')} · <span className="font-medium">{t('canvas.dataSavedAuto')}</span>
+                          </>
+                        )}
                       </span>
                     </div>
-                    <div className="h-2 w-full rounded-full bg-muted/50 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-brand transition-[width] duration-500"
-                        style={{ width: `${analysisData.alignmentScore}%` }}
-                      />
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      Score calculado pela IA comparando seu currículo com os requisitos da vaga.
-                    </p>
+                    <button
+                      type="button"
+                      onClick={handleStartOver}
+                      className="text-xs text-muted-foreground hover:text-foreground transition-colors shrink-0 underline underline-offset-2"
+                    >
+                      {t('canvas.generateNew')}
+                    </button>
                   </div>
-                </div>
+                )}
+                {/* Bloco 1: Compatibilidade com a vaga */}
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, ease: "easeOut" }}
+                  className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
+                >
+                  <h3 className="text-sm font-medium text-muted-foreground mb-1">{t('canvas.compatibility')}</h3>
+                  <div className="flex items-baseline gap-3 mb-2">
+                    <motion.span
+                      className="text-4xl font-extrabold tracking-tighter text-foreground"
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
+                    >
+                      {analysisData.alignmentScore}%
+                    </motion.span>
+                    <span className="text-xs font-medium text-muted-foreground">
+                      {analysisData.alignmentScore >= 75
+                        ? t('canvas.strongForJob')
+                        : analysisData.alignmentScore >= 50
+                          ? t('canvas.goodFit')
+                          : t('canvas.needsAdjustments')}
+                    </span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-muted/50 overflow-hidden mb-4">
+                    <motion.div
+                      className="h-full rounded-full bg-brand"
+                      initial={{ width: 0 }}
+                      animate={{ width: `${analysisData.alignmentScore}%` }}
+                      transition={{ duration: 0.8, delay: 0.3, ease: "easeOut" }}
+                    />
+                  </div>
+                  {/* CTA inline no card de score */}
+                  <Button
+                    variant="brand"
+                    size="lg"
+                    className={`w-full h-12 text-sm font-bold shadow-lg transition-all duration-300 shadow-brand/25 hover:shadow-brand/40 hover:scale-[1.01] ${highlightCTA ? 'scale-[1.03] shadow-brand/50 ring-2 ring-brand ring-offset-2 ring-offset-background' : ''}`}
+                    onClick={handleStartCheckout}
+                    disabled={isCheckoutProcessing}
+                    id="checkout-btn"
+                  >
+                    {isCheckoutProcessing ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <FileText size={16} className="mr-2 shrink-0" />
+                    )}
+                    {isCheckoutProcessing
+                      ? t('canvas.preparingPayment')
+                      : (
+                        <span className="flex items-center justify-center gap-1.5 flex-wrap">
+                          <span>{t('canvas.downloadBtnShort')} —</span>
+                          <span className="line-through opacity-50 font-normal">{formatCurrency(microSaasPrice * 2)}</span>
+                          <span className="text-white dark:text-foreground">{formatCurrency(microSaasPrice)}</span>
+                        </span>
+                      )}
+                  </Button>
+                  {/* Cupom inline */}
+                  {!showCouponInput ? (
+                    <div className="flex justify-end pt-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowCouponInput(true)}
+                        className="text-[10px] text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                      >
+                        {t('canvas.hasCoupon')}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="pt-2 animate-in fade-in zoom-in-95 duration-200">
+                      <div className="relative group">
+                        <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
+                          <Ticket size={13} className="text-muted-foreground/40 group-focus-within:text-brand transition-colors" />
+                        </div>
+                        <Input
+                          id="coupon-code-input"
+                          type="text"
+                          placeholder={t('canvas.couponPlaceholder')}
+                          value={couponCode}
+                          className="h-9 pl-8 pr-8 text-[10px] font-medium text-center uppercase tracking-wider bg-surface/50 border-border/40 hover:border-border/80 focus-visible:ring-1 focus-visible:ring-brand/30 focus-visible:border-brand/50 transition-all rounded-lg placeholder:text-muted-foreground/30 shadow-sm"
+                          onChange={(e) => {
+                            setCouponCode(e.target.value.toUpperCase());
+                            setCouponError(null);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') void handleStartCheckout();
+                          }}
+                          autoFocus
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowCouponInput(false);
+                            setCouponCode('');
+                            setCouponError(null);
+                          }}
+                          className="absolute inset-y-0 right-1 flex items-center justify-center w-7 text-muted-foreground/40 hover:text-foreground transition-colors"
+                          aria-label="Cancelar cupom"
+                        >
+                          <X size={12} />
+                        </button>
+                      </div>
+                      {couponError && (
+                        <p className="mt-1 text-[10px] text-destructive flex items-center justify-center gap-1">
+                          <AlertCircle size={10} className="shrink-0" />
+                          {couponError}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </motion.div>
 
                 {/* Bloco 2: O que foi melhorado */}
                 <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
-                  <div className="flex items-center gap-2 mb-3">
-                    <TrendingUp size={16} className="text-brand" />
-                    <h3 className="text-base font-medium tracking-tight text-foreground">O que foi melhorado</h3>
-                  </div>
+                  <h3 className="text-base font-medium tracking-tight text-foreground mb-3">{t('canvas.whatImproved')}</h3>
                   <div className="space-y-2">
-                    {analysisData.improvements.map((item, idx) => (
-                      <div key={idx}>
-                        {idx === 0 ? (
-                          /* Primeiro item: visível com conteúdo real */
-                          <div className="flex items-start gap-3">
-                            <CheckCircle2 size={16} className="text-green-500 shrink-0 mt-0.5" />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2">
-                                <p className="text-sm font-semibold text-foreground">{item.title}</p>
-                                <span className="rounded-full bg-green-100 dark:bg-green-900/30 px-2 py-0.5 text-[9px] font-bold uppercase text-green-700 dark:text-green-400 shrink-0">
-                                  Visível
-                                </span>
-                              </div>
-                              <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">{item.description}</p>
-                            </div>
-                          </div>
-                        ) : (
-                          /* Demais itens: bloqueados com blur + badge Pro */
-                          <>
-                            <div className="border-t border-border/50 my-2" />
-                            <div 
-                              className="flex items-start gap-3 cursor-pointer group hover:bg-surface-hover/50 p-2 rounded-xl transition-colors -mx-2"
-                              onClick={focusUnlockCTA}
-                            >
-                              <Lock size={14} className="text-muted-foreground/50 shrink-0 mt-0.5 group-hover:text-brand/70 transition-colors" />
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between gap-2">
-                                  <p className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">{item.title}</p>
-                                  <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0">
-                                    <Lock size={10} /> Pro
-                                  </span>
-                                </div>
-                                <p className="text-[11px] text-muted-foreground/60 group-hover:text-brand transition-colors">Desbloqueie para ver os detalhes</p>
-                              </div>
-                            </div>
-                          </>
-                        )}
+                    {/* Primeiro item: visível com conteúdo real */}
+                    {analysisData.improvements.length > 0 && (
+                      <div className="flex items-start gap-3">
+                        <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-semibold text-foreground">{analysisData.improvements[0].title}</p>
+                          <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">{analysisData.improvements[0].description}</p>
+                        </div>
                       </div>
-                    ))}
+                    )}
+                    {/* Itens bloqueados colapsados em uma única linha */}
+                    {analysisData.improvements.length > 1 && (
+                      <div 
+                        className="flex items-center gap-2.5 pt-2 cursor-pointer group"
+                        onClick={focusUnlockCTA}
+                      >
+                        <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
+                        <p className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">
+                          {t('canvas.blockedImprovements', { count: analysisData.improvements.length - 1 })}
+                        </p>
+                        <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0 ml-auto">
+                          <Lock size={10} /> Pro
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -993,10 +1147,7 @@ export default function CanvasFlow() {
 
                   return (
                     <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
-                      <div className="flex items-center gap-2 mb-3">
-                        <Sparkles size={16} className="text-brand" />
-                        <h3 className="text-base font-medium tracking-tight text-foreground">Palavras-chave incorporadas</h3>
-                      </div>
+                      <h3 className="text-base font-medium tracking-tight text-foreground mb-3">{t('canvas.keywordsIncorporated')}</h3>
                       <div className="flex flex-wrap gap-2">
                         {visibleKeywords.map((kw, idx) => (
                           <span
@@ -1012,12 +1163,12 @@ export default function CanvasFlow() {
                             onClick={focusUnlockCTA}
                           >
                             <Lock size={10} />
-                            +{remainingCount} bloqueadas
+                            {t('canvas.blockedKeywords', { count: remainingCount })}
                           </span>
                         )}
                       </div>
                       <p className="mt-2 text-[11px] text-muted-foreground">
-                        {allKeywords.length} palavras-chave no relatório completo
+                        {t('canvas.keywordsInReport', { count: allKeywords.length })}
                       </p>
                     </div>
                   );
@@ -1025,10 +1176,7 @@ export default function CanvasFlow() {
 
                 {/* Bloco 4: Relatório completo bloqueado */}
                 <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Lock size={16} className="text-muted-foreground" />
-                    <h3 className="text-base font-medium tracking-tight text-foreground">Relatório completo</h3>
-                  </div>
+                  <h3 className="text-base font-medium tracking-tight text-foreground mb-3">{t('canvas.fullReport')}</h3>
 
                   {/* Frase-resumo consolidada de itens bloqueados */}
                   {(() => {
@@ -1040,7 +1188,7 @@ export default function CanvasFlow() {
 
                     return (
                       <div className="mb-3 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs font-semibold text-amber-700 dark:text-amber-400">
-                        {totalBlockedCount} melhorias e o relatório completo estão bloqueados
+                        {t('canvas.blockedReport', { count: totalBlockedCount })}
                       </div>
                     );
                   })()}
@@ -1051,76 +1199,53 @@ export default function CanvasFlow() {
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-medium text-foreground leading-relaxed">{analysisData.strengths[0]}</p>
                       </div>
-                      <span className="rounded-full bg-green-100 dark:bg-green-900/30 px-2 py-0.5 text-[9px] font-bold uppercase text-green-700 dark:text-green-400 shrink-0">
-                        Visível
-                      </span>
                     </div>
                   )}
-                  {/* Itens bloqueados — copy dinâmico com urgência + badge Pro */}
+                  {/* Itens bloqueados — resumo compacto inline */}
                   {(() => {
                     const skills = Array.isArray((previewData as Record<string, unknown>)?.skills)
                       ? ((previewData as Record<string, unknown>).skills as { items: string[] }[]).flatMap(g => g.items ?? [])
                       : [];
                     const hiddenKeywords = Math.max(0, skills.length - 3);
 
-                    const lockedItems = [
-                      {
-                        title: analysisData.strengths.length > 1
-                          ? `${analysisData.strengths.length - 1} ponto${analysisData.strengths.length - 1 > 1 ? 's' : ''} forte${analysisData.strengths.length - 1 > 1 ? 's' : ''} que diferenciam seu perfil`
-                          : 'Pontos fortes detalhados do seu perfil',
-                        subtitle: 'Desbloqueie para ver os detalhes',
-                      },
-                      {
-                        title: analysisData.attentionPoints.length > 0
-                          ? `${analysisData.attentionPoints.length} falha${analysisData.attentionPoints.length > 1 ? 's' : ''} crítica${analysisData.attentionPoints.length > 1 ? 's' : ''} que ${analysisData.attentionPoints.length > 1 ? 'podem reprovar' : 'pode reprovar'} seu currículo`
-                          : 'Lacunas identificadas em relação à vaga',
-                        subtitle: 'Desbloqueie para ver os detalhes',
-                      },
-                      {
-                        title: analysisData.recommendations.length > 0
-                          ? `${analysisData.recommendations.length} recomendaç${analysisData.recommendations.length > 1 ? 'ões personalizadas' : 'ão personalizada'} para esta vaga`
-                          : 'Recomendações de melhoria para a vaga',
-                        subtitle: 'Desbloqueie para ver os detalhes',
-                      },
-                      ...(hiddenKeywords > 0
-                        ? [{
-                            title: `${hiddenKeywords} termo${hiddenKeywords > 1 ? 's' : ''} obrigatório${hiddenKeywords > 1 ? 's' : ''} que a vaga exige`,
-                            subtitle: 'Desbloqueie para ver os detalhes',
-                          }]
-                        : []),
-                    ];
+                    const parts: string[] = [];
+                    if (analysisData.strengths.length > 1) {
+                      parts.push(t('canvas.strengthsCount', { count: analysisData.strengths.length - 1 }));
+                    }
+                    if (analysisData.attentionPoints.length > 0) {
+                      parts.push(t('canvas.attentionPointsCount', { count: analysisData.attentionPoints.length }));
+                    }
+                    if (analysisData.recommendations.length > 0) {
+                      parts.push(t('canvas.recommendationsCount', { count: analysisData.recommendations.length }));
+                    }
+                    if (hiddenKeywords > 0) {
+                      parts.push(t('canvas.termsCount', { count: hiddenKeywords }));
+                    }
+
+                    if (parts.length === 0) return null;
 
                     return (
-                      <div className="space-y-0 divide-y divide-border/50">
-                        {lockedItems.map((item, idx) => (
-                          <div 
-                            key={idx} 
-                            className="flex items-center gap-3 py-2.5 px-2 first:pt-2 last:pb-2 cursor-pointer group hover:bg-surface-hover/50 rounded-xl transition-colors -mx-2 my-0.5 border-transparent"
-                            onClick={focusUnlockCTA}
-                          >
-                            <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
-                            <div className="flex-1 min-w-0">
-                              <p className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">{item.title}</p>
-                              <p className="text-[10px] text-muted-foreground/50 group-hover:text-brand transition-colors">{item.subtitle}</p>
-                            </div>
-                            <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0">
-                              <Lock size={10} /> Pro
-                            </span>
-                          </div>
-                        ))}
+                      <div 
+                        className="flex items-center gap-2.5 cursor-pointer group"
+                        onClick={focusUnlockCTA}
+                      >
+                        <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
+                        <p className="text-[11px] text-muted-foreground group-hover:text-foreground transition-colors">
+                          {parts.join(' · ')}
+                        </p>
+                        <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0 ml-auto">
+                          <Lock size={10} /> Pro
+                        </span>
                       </div>
                     );
                   })()}
                 </div>
 
-                {/* CTA Desktop */}
-                <div className="hidden lg:block">
-                  {renderCTAs()}
-                </div>
+                {/* CTA Desktop movido para abaixo do preview na coluna direita */}
               </div>
             ) : (
               <div className="flex h-64 items-center justify-center">
-                <p className="text-muted-foreground">Processando análise...</p>
+                <p className="text-muted-foreground">{t('canvas.processingAnalysis')}</p>
               </div>
             )}
           </div>
@@ -1128,27 +1253,131 @@ export default function CanvasFlow() {
       </div>
 
       {/* Right Column: Preview */}
-      <div className="order-2 w-full lg:order-none lg:sticky lg:top-24 z-10">
+      <div className="order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start">
         {!previewData && !isGenerating ? (
-          <div className="hidden lg:flex aspect-[1/1.414] w-full flex-col items-center justify-center rounded-lg border-2 border-dashed border-border/50 bg-muted/10 p-8 text-center text-muted-foreground">
-            <Sparkles size={48} className="mb-4 opacity-20" />
-            <p className="font-medium">Pré-visualização do currículo</p>
-            <p className="mt-2 text-sm opacity-70">
-              Preencha os campos ao lado para gerar sua versão otimizada para a vaga.
-            </p>
+          <div className="space-y-3">
+            <SkeletonPreview 
+              jobDescription={jobDescription} 
+              hasResume={sourceMode === 'rawText' ? rawText.trim().length > 0 : !!fileName}
+              rawText={rawText}
+              fileName={fileName}
+              file={file}
+            />
+            
+            <TemplatePickerModal
+              open={templatePickerOpen}
+              onOpenChange={setTemplatePickerOpen}
+              selectedTemplate={selectedTemplate}
+              onSelect={setSelectedTemplate}
+            />
+
+            <LanguagePickerModal
+              open={languagePickerOpen}
+              onOpenChange={setLanguagePickerOpen}
+              selectedLanguage={targetLanguage}
+              onSelect={setTargetLanguage}
+            />
+
+            <div>
+              {/* Settings: Language + Template */}
+              <div className="pb-3">
+                <button
+                  type="button"
+                  onClick={() => setShowSettings(!showSettings)}
+                  className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors mx-auto sm:mx-0"
+                >
+                  <Settings className="h-3.5 w-3.5" />
+                  {t('canvas.customizeSettings')}
+                  {showSettings ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                </button>
+                
+                <AnimatePresence>
+                  {showSettings && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 pt-3 opacity-90 transition-opacity">
+                        {/* Language */}
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                            {t('canvas.language')}
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setLanguagePickerOpen(true)}
+                            className="flex h-9 w-full items-center gap-3 rounded-md border border-border bg-white/[0.02] px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5"
+                          >
+                            <Globe className="h-3.5 w-3.5 shrink-0 text-brand/80" />
+                            <span className="flex-1 truncate text-xs font-medium text-foreground">
+                              {getLanguageLabel(targetLanguage)}
+                            </span>
+                            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
+                          </button>
+                        </div>
+
+                        {/* Template */}
+                        <div className="space-y-2">
+                          <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                            {t('canvas.template')}
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setTemplatePickerOpen(true)}
+                            className="flex h-9 w-full items-center gap-3 rounded-md border border-border bg-white/[0.02] px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5"
+                          >
+                            <Layout className="h-3.5 w-3.5 shrink-0 text-brand/80" />
+                            <span className="flex-1 truncate text-xs font-medium capitalize text-foreground">{selectedTemplate}</span>
+                            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <div className="mb-3 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 text-[11px] font-medium text-muted-foreground/70">
+                <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> {t('canvas.noSignup')}</span>
+                <span className="hidden sm:inline opacity-30">|</span>
+                <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> {t('canvas.fastResult')}</span>
+                <span className="hidden sm:inline opacity-30">|</span>
+                <span className="flex items-center gap-1.5"><span className="text-emerald-500">✓</span> {t('canvas.payOnlyIfWant')}</span>
+              </div>
+
+              <Button
+                onClick={handleGenerate}
+                disabled={!mounted || !canSubmit || isGenerating}
+                className="h-14 w-full rounded-xl text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-50 disabled:shadow-none text-zinc-900 dark:text-zinc-950"
+                variant="brand"
+              >
+                {isGenerating ? (
+                  <div className="flex items-center gap-2">
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <span>{t('canvas.generating')}</span>
+                  </div>
+                ) : (
+                  <span>{t('canvas.generateBtn')}</span>
+                )}
+              </Button>
+            </div>
           </div>
         ) : isGenerating ? (
           <GeneratingSteps />
         ) : (
-          <ResumePreviewCanvas
-            resumeId={resumeId}
-            resumeData={previewData}
-            selectedTemplate={selectedTemplate}
-            jobDescription={jobDescription}
-            isPublic
-            publicEditToken={publicEditToken}
-            onDownloadClick={focusUnlockCTA}
-            onTemplateChange={async (template) => {
+          <div className="flex flex-col gap-3">
+            <div className="lg:max-h-[620px] overflow-y-auto rounded-xl scrollbar-thin scrollbar-thumb-border/50 scrollbar-track-transparent">
+              <ResumePreviewCanvas
+                resumeId={resumeId}
+                resumeData={previewData}
+                selectedTemplate={selectedTemplate}
+                jobDescription={jobDescription}
+                isPublic
+                publicEditToken={publicEditToken}
+                onDownloadClick={focusUnlockCTA}
+                onTemplateChange={async (template) => {
               setSelectedTemplate(template);
               try {
                 const saved = localStorage.getItem(CANVAS_STATE_KEY);
@@ -1177,6 +1406,12 @@ export default function CanvasFlow() {
                     );
                   } catch (err: unknown) {
                     console.error('Failed to save selected template publicly:', err);
+                    const apiError = toApiError(err);
+                    if (apiError.response?.status === 401 || apiError.response?.status === 403) {
+                      clearExpiredRecoveryState();
+                      setSessionExpired(true);
+                      setError(t('canvas.sessionExpired') + '. ' + t('canvas.sessionExpiredDesc'));
+                    }
                   }
                 }
               }
@@ -1199,18 +1434,53 @@ export default function CanvasFlow() {
                   }
                 } catch (err: unknown) {
                   console.error('Failed to save edited resume publicly:', err);
-                  alert('Erro ao salvar as alterações no servidor. Suas alterações foram aplicadas apenas localmente.');
+                  const apiError = toApiError(err);
+                  if (apiError.response?.status === 401 || apiError.response?.status === 403) {
+                    clearExpiredRecoveryState();
+                    setSessionExpired(true);
+                    setError(t('canvas.sessionExpired') + '. ' + t('canvas.sessionExpiredDesc'));
+                  } else {
+                    alert(t('canvas.errorSaveServer'));
+                  }
                 }
               }
             }}
           />
+            </div>
+            {/* Trust indicators abaixo do preview (Desktop) */}
+            <div className="hidden lg:flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60 pt-2">
+              <div className="flex items-center gap-1.5 text-[11px]">
+                <ShieldCheck size={13} className="text-emerald-500 shrink-0" />
+                <span>{t('canvas.securePayment')} <strong>Mercado Pago</strong></span>
+              </div>
+              <div className="flex items-center gap-2 text-[10px] text-muted-foreground/50">
+                <span>{t('canvas.pixOrCard')}</span>
+                <span>·</span>
+                <span>{t('canvas.lifetimeAccess')}</span>
+                <span>·</span>
+                <span>{t('canvas.guarantee7days')}</span>
+              </div>
+            </div>
+          </div>
         )}
       </div>
 
-      {/* CTA Mobile */}
+      {/* CTA Mobile — trust indicators only (CTA is in the score card) */}
       {previewData && (
-        <div className="order-3 lg:hidden mt-4 pt-4 border-t border-border">
-          {renderCTAs()}
+        <div className="order-3 lg:hidden mt-4 pt-4">
+          <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60">
+            <div className="flex items-center gap-1.5 text-[11px]">
+              <ShieldCheck size={13} className="text-emerald-500 shrink-0" />
+              <span>{t('canvas.securePayment')} <strong>Mercado Pago</strong></span>
+            </div>
+            <div className="flex items-center gap-2 text-[10px] text-muted-foreground/50">
+              <span>{t('canvas.pixOrCard')}</span>
+              <span>·</span>
+              <span>{t('canvas.lifetimeAccess')}</span>
+              <span>·</span>
+              <span>{t('canvas.guarantee7days')}</span>
+            </div>
+          </div>
         </div>
       )}
 
@@ -1237,12 +1507,19 @@ export default function CanvasFlow() {
                 }
               } catch (err: unknown) {
                 console.error('Failed to save edited resume publicly:', err);
-                alert('Erro ao salvar as alterações no servidor. Suas alterações foram aplicadas apenas localmente.');
+                const apiError = toApiError(err);
+                if (apiError.response?.status === 401 || apiError.response?.status === 403) {
+                  clearExpiredRecoveryState();
+                  setSessionExpired(true);
+                  setError(t('canvas.sessionExpired') + '. ' + t('canvas.sessionExpiredDesc'));
+                } else {
+                  alert(t('canvas.errorSaveServer'));
+                }
               }
             }
           }}
-          title="Revisar Currículo"
-          saveLabel="Aplicar Alterações"
+          title={t('canvas.reviewResume')}
+          saveLabel={t('canvas.applyChanges')}
         />
       )}
 
@@ -1251,12 +1528,12 @@ export default function CanvasFlow() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
           <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-lg w-full shadow-sm animate-in zoom-in-95 max-h-[80vh] flex flex-col">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-bold text-foreground">Vaga usada na otimização</h2>
+              <h2 className="text-lg font-bold text-foreground">{t('canvas.jobUsed')}</h2>
               <button
                 type="button"
                 onClick={() => setIsJobDescriptionModalOpen(false)}
                 className="rounded-lg p-1.5 hover:bg-surface-hover transition-colors"
-                aria-label="Fechar"
+                aria-label={t('canvas.close')}
               >
                 <X size={18} className="text-muted-foreground" />
               </button>
@@ -1270,7 +1547,7 @@ export default function CanvasFlow() {
                 className="w-full"
                 onClick={() => setIsJobDescriptionModalOpen(false)}
               >
-                Fechar
+                {t('canvas.close')}
               </Button>
             </div>
           </div>
@@ -1283,17 +1560,17 @@ export default function CanvasFlow() {
           <div className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 backdrop-blur-md px-4 py-3 shadow-xl">
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">
-                Você tem um pedido em andamento
+                {t('canvas.pendingOrder')}
               </p>
               <p className="text-xs text-amber-600/80 dark:text-amber-400/80 mt-0.5">
-                Clique para ver o status e baixar seus arquivos.
+                {t('canvas.pendingOrderDesc')}
               </p>
             </div>
             <a
               href={`/pedido/${pendingOrderId}`}
               className="flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3 py-2 text-xs font-bold text-white transition-colors shrink-0"
             >
-              Ver pedido
+              {t('canvas.viewOrder')}
               <ExternalLink size={12} />
             </a>
             <button
@@ -1315,22 +1592,22 @@ export default function CanvasFlow() {
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10 mb-6">
               <CheckCircle2 className="h-8 w-8 text-emerald-500" />
             </div>
-            <h2 className="text-2xl font-bold mb-2">Pagamento confirmado!</h2>
+            <h2 className="text-2xl font-bold mb-2">{t('canvas.paymentConfirmed')}</h2>
             <p className="text-sm text-muted-foreground mb-6">
-              Seu currículo otimizado em PDF, a versão em Word e o relatório ATS completo foram enviados para:
+              {t('canvas.paymentConfirmedDesc')}
             </p>
             <div className="bg-muted/30 border border-border/50 rounded-xl p-3 mb-6 font-medium text-foreground">
               {email}
             </div>
             <p className="text-xs text-muted-foreground mb-6">
-              Verifique sua caixa de entrada (e spam) nos próximos minutos.
+              {t('canvas.checkInbox')}
             </p>
             <Button
               variant="brand"
               className="w-full h-12 font-bold text-sm"
               onClick={() => setIsSuccessModalOpen(false)}
             >
-              Entendi
+              {t('canvas.understood')}
             </Button>
           </div>
         </div>
@@ -1341,9 +1618,9 @@ export default function CanvasFlow() {
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background/90 backdrop-blur-sm p-4">
           <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-md w-full shadow-2xl animate-in zoom-in-95 text-center flex flex-col items-center">
             <Loader2 className="h-12 w-12 text-brand animate-spin mb-6" />
-            <h2 className="text-xl font-bold mb-2">Recuperando sua Sessão...</h2>
+            <h2 className="text-xl font-bold mb-2">{t('canvas.recoveringSession')}</h2>
             <p className="text-sm text-muted-foreground mb-4">
-              Aguarde enquanto carregamos os dados do seu currículo otimizado com segurança.
+              {t('canvas.recoveringSessionDesc')}
             </p>
           </div>
         </div>
