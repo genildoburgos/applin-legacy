@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutGrid, Timer, ScanSearch, ArrowRight, ShieldCheck } from "lucide-react";
+import { LayoutGrid, Timer, ScanSearch, ShieldCheck } from "lucide-react";
 import { GeminiIcon } from "@/components/ui/gemini-icon";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";

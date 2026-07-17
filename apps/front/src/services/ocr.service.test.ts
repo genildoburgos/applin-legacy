@@ -55,11 +55,11 @@ describe('ocrService', () => {
           return { data: { text: 'Mock Text' } };
         }),
         terminate: vi.fn().mockResolvedValue(null),
-      } as any;
+      } as unknown as Awaited<ReturnType<typeof createWorker>>;
     });
 
     const mockFile = new File([''], 'test.png', { type: 'image/png' });
-    const progressUpdates: any[] = [];
+    const progressUpdates: Array<{ status: string; progress: number }> = [];
     
     const text = await ocrService.extractText(mockFile, 'pt', (p) => {
       progressUpdates.push(p);

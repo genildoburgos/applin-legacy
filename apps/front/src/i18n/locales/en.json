@@ -482,10 +482,10 @@
       "context": "Applin Creator",
       "text": "I created Applin because I was tired of rewriting my own resume for every different vacancy. Today, I use the exact same tool I built for all my applications."
     },
-    "marina": {
+    "mariana": {
       "role": "",
       "context": "Career Transition",
-      "text": "I was trying to change career fields and my old resume wasn't helping. **Applin reorganized my skills for the new job,** which got me my first interview after months of trying."
+      "text": "I was lost trying to change careers, and my old resume wasn't catching anyone's attention. With Applin, I managed to **showcase my skills in a way that fit the new field's requirements**. After months of being stuck, I finally got called for an interview!"
     },
     "paula": {
       "role": "",
@@ -500,7 +500,7 @@
     "camila": {
       "role": "",
       "context": "Administrative Assistant",
-      "text": "I used to send dozens of resumes on Gupy and never passed the automatic screening. **After using Applin to optimize the job keywords,** my match score went up to 90% and I was selected for the interview."
+      "text": "Anyone who uses Gupy knows how frustrating it is to send dozens of resumes and only get automatic rejections. The game changed when I used Applin to **adjust the keywords that the system was looking for**. My resume passed the screening and they called me in!"
     }
   },
   "improvements": {

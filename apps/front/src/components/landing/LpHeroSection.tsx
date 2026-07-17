@@ -85,7 +85,6 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
       </span>
     </>
   ) : headline;
-  const subheadline = t(`landingPages.${variant}.hero.subheadline`, { defaultValue: content.subheadline });
   const ctaLabel = t(`landingPages.${variant}.hero.ctaLabel`, { defaultValue: content.ctaLabel });
   const trustLine = t(`landingPages.${variant}.hero.trustLine`, { defaultValue: content.trustLine });
   const bullets = content.bullets.map((bullet, idx) =>

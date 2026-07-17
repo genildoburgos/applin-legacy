@@ -6,15 +6,15 @@ import { useTranslation, Trans } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   AlertCircle, CheckCircle2, Lock, Loader2, FileText, 
-  Ticket, X, ShieldCheck, ChevronRight, ExternalLink, TrendingUp
+  Ticket, X, ExternalLink, TrendingUp
 } from 'lucide-react';
 
 import { api } from '@/lib/api';
 import { billingService } from '@/services/billing.service';
 import { trackEvent } from '@/lib/analytics';
-import { useToastStore, toast } from '@/store/toastStore';
+import { useToastStore } from '@/store/toastStore';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
-import { formatCurrency, MICRO_SAAS_PRICE, MICRO_SAAS_PRICE_LABEL } from '@/lib/billing';
+import { formatCurrency, MICRO_SAAS_PRICE } from '@/lib/billing';
 import { SUPPORT_WHATSAPP_URL } from '@/lib/constants';
 
 import { 
@@ -34,7 +34,6 @@ import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
 import GeneratingSteps from '@/components/canvas/GeneratingSteps';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import type { ResumeAnalysis } from '@/types';
 import { MOCK_JOBS } from '@/lib/mockJobs';
 
@@ -145,7 +144,7 @@ const sectionVariants = {
 export default function ResultFlow() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   
   // Page Lifecycle Status
   const [status, setStatus] = useState<ResultPageStatus>('loading');
@@ -311,15 +310,16 @@ export default function ResultFlow() {
       // Trigger animation sequence
       startRevealSequence();
 
-    } catch (err: any) {
+    } catch (err) {
       if (controller.signal.aborted) return;
 
-      const originalMessage = err.response?.data?.message || err.message || '';
+      const errorObj = err as { response?: { status?: number; data?: { message?: string } }; message?: string };
+      const originalMessage = errorObj.response?.data?.message || errorObj.message || '';
       let friendlyMessage = 'canvas.errorGeneric';
       let errorType: ResultError['type'] = 'generic';
 
       if (
-        err.response?.status === 429 ||
+        errorObj.response?.status === 429 ||
         originalMessage.includes('ThrottlerException') ||
         originalMessage.toLowerCase().includes('too many requests')
       ) {
@@ -337,7 +337,7 @@ export default function ResultFlow() {
 
       trackEvent('cv_optimization_failed', {
         errorMessage: friendlyMessage,
-        statusCode: err.response?.status ?? null,
+        statusCode: errorObj.response?.status ?? null,
       });
     } finally {
       clearTimeout(timeoutId);
@@ -400,7 +400,6 @@ export default function ResultFlow() {
       setRestoredFromCache(true);
 
       // Remove query parameters from address bar to normalize URL
-      const cleanUrl = window.location.pathname + (window.location.search ? '?' + new URLSearchParams(window.location.search).toString() : '');
       const cleanQuery = new URLSearchParams(window.location.search);
       cleanQuery.delete('resumeId');
       cleanQuery.delete('token');
@@ -409,9 +408,10 @@ export default function ResultFlow() {
       // Start reveal sequence
       startRevealSequence();
 
-    } catch (err: any) {
+    } catch (err) {
       console.error('Failed to load recovery session', err);
-      if (err.response?.status === 410 || err.response?.status === 401 || err.response?.status === 403) {
+      const errorObj = err as { response?: { status?: number } };
+      if (errorObj.response?.status === 410 || errorObj.response?.status === 401 || errorObj.response?.status === 403) {
         setStatus('error');
         setError({
           type: 'session_expired',
@@ -476,6 +476,7 @@ export default function ResultFlow() {
       }
       void generateResume(payload);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Cleanup effect
@@ -603,8 +604,9 @@ export default function ResultFlow() {
         checkoutFallbackRef.current = null;
         setIsCheckoutProcessing(false);
       }, 8000);
-    } catch (err: any) {
-      const errorMessage = err.response?.data?.message || 'Cupom inválido ou erro ao processar.';
+    } catch (err) {
+      const errorObj = err as { response?: { status?: number; data?: { message?: string } } };
+      const errorMessage = errorObj.response?.data?.message || 'Cupom inválido ou erro ao processar.';
 
       if (activeCoupon) {
         trackEvent('coupon_failed', {
@@ -614,7 +616,7 @@ export default function ResultFlow() {
         });
       }
 
-      if (err.response?.status === 401 || err.response?.status === 403) {
+      if (errorObj.response?.status === 401 || errorObj.response?.status === 403) {
         localStorage.removeItem(CANVAS_STATE_KEY);
         setStatus('error');
         setError({
@@ -1239,9 +1241,10 @@ export default function ResultFlow() {
                             { data: updatedData },
                             { headers: { 'x-resume-edit-token': publicEditToken } },
                           );
-                        } catch (err: any) {
+                        } catch (err) {
                           console.error('Failed to save selected template publicly:', err);
-                          if (err.response?.status === 401 || err.response?.status === 403) {
+                          const errorObj = err as { response?: { status?: number } };
+                          if (errorObj.response?.status === 401 || errorObj.response?.status === 403) {
                             localStorage.removeItem(CANVAS_STATE_KEY);
                             setStatus('error');
                             setError({
@@ -1269,9 +1272,10 @@ export default function ResultFlow() {
                           parsed.previewData = normalizedData;
                           localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
                         }
-                      } catch (err: any) {
+                      } catch (err) {
                         console.error('Failed to save edited resume publicly:', err);
-                        if (err.response?.status === 401 || err.response?.status === 403) {
+                        const errorObj = err as { response?: { status?: number } };
+                        if (errorObj.response?.status === 401 || errorObj.response?.status === 403) {
                           localStorage.removeItem(CANVAS_STATE_KEY);
                           setStatus('error');
                           setError({
@@ -1307,6 +1311,7 @@ export default function ResultFlow() {
               <div className="hidden lg:flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60 pt-2.5">
                 <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/50">
                   <span>{t('canvas.securePayment')} <strong className="font-semibold text-muted-foreground/80">Mercado Pago</strong></span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img 
                     src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg" 
                     alt="Mercado Pago" 
@@ -1349,6 +1354,7 @@ export default function ResultFlow() {
           <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60">
             <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/50">
               <span>{t('canvas.securePayment')} <strong className="font-semibold text-muted-foreground/80">Mercado Pago</strong></span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img 
                 src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg" 
                 alt="Mercado Pago" 
@@ -1435,9 +1441,10 @@ export default function ResultFlow() {
                   parsed.previewData = normalizedData;
                   localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
                 }
-              } catch (err: any) {
+              } catch (err) {
                 console.error('Failed to save edited resume publicly:', err);
-                if (err.response?.status === 401 || err.response?.status === 403) {
+                const errorObj = err as { response?: { status?: number } };
+                if (errorObj.response?.status === 401 || errorObj.response?.status === 403) {
                   localStorage.removeItem(CANVAS_STATE_KEY);
                   setStatus('error');
                   setError({

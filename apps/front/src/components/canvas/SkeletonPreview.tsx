@@ -9,7 +9,6 @@ interface SkeletonPreviewProps {
   jobDescription?: string;
   hasResume?: boolean;
   rawText?: string;
-  fileName?: string | null;
   file?: File | null;
 }
 
@@ -54,7 +53,6 @@ export default function SkeletonPreview({
   jobDescription = '',
   hasResume = false,
   rawText = '',
-  fileName = null,
   file = null,
 }: SkeletonPreviewProps) {
   const { t } = useTranslation();

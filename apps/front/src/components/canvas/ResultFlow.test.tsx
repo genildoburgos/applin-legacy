@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ResultFlow from './ResultFlow';
-import { readInputPayload, CANVAS_STATE_KEY } from './canvasRecovery';
+import { readInputPayload } from './canvasRecovery';
 
 const pushMock = vi.fn();
 const replaceMock = vi.fn();
@@ -20,7 +20,7 @@ vi.mock('next/navigation', () => ({
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string, options?: any) => {
+    t: (key: string, options?: { count?: number }) => {
       if (options && options.count !== undefined) {
         return `${key}_count_${options.count}`;
       }
@@ -30,7 +30,7 @@ vi.mock('react-i18next', () => ({
       language: 'pt',
     },
   }),
-  Trans: ({ children }: any) => children,
+  Trans: ({ children }: { children: React.ReactNode }) => children,
 }));
 
 vi.mock('@/lib/api', () => ({

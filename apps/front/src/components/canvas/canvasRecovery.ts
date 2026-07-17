@@ -73,7 +73,7 @@ export function saveCanvasFormDraft(draft: Omit<CanvasFormDraft, 'savedAt'>): vo
       savedAt: Date.now(),
     };
     localStorage.setItem(CANVAS_DRAFT_KEY, JSON.stringify(data));
-  } catch (err) {
+  } catch {
     // Treat LocalStorage errors silently
   }
 }
@@ -91,7 +91,7 @@ export function loadCanvasFormDraft(): CanvasFormDraft | null {
       return null;
     }
     return parsed;
-  } catch (err) {
+  } catch {
     return null;
   }
 }
@@ -140,20 +140,28 @@ export async function saveDraftFile(file: File): Promise<void> {
       request.onerror = () => reject(request.error);
       request.onsuccess = () => resolve();
     });
-  } catch (err) {
+  } catch {
     // Treat IndexedDB errors silently
   }
+}
+
+interface DraftFileRecord {
+  arrayBuffer?: ArrayBuffer;
+  blob?: Blob;
+  name: string;
+  type: string;
+  lastModified?: number;
 }
 
 export async function loadDraftFile(): Promise<File | null> {
   try {
     const db = await getDB();
-    const result = await new Promise<any>((resolve, reject) => {
+    const result = await new Promise<DraftFileRecord | File | Blob | null>((resolve, reject) => {
       const transaction = db.transaction(STORE_NAME, 'readonly');
       const store = transaction.objectStore(STORE_NAME);
       const request = store.get('resume-file');
       request.onerror = () => reject(request.error);
-      request.onsuccess = () => resolve(request.result || null);
+      request.onsuccess = () => resolve((request.result as DraftFileRecord | File | Blob) || null);
     });
 
     if (!result) return null;
@@ -169,22 +177,23 @@ export async function loadDraftFile(): Promise<File | null> {
     }
 
     if (result && typeof result === 'object') {
-      if (result.arrayBuffer) {
-        return new File([result.arrayBuffer], result.name, {
-          type: result.type,
-          lastModified: result.lastModified || Date.now(),
+      const record = result as DraftFileRecord;
+      if (record.arrayBuffer) {
+        return new File([record.arrayBuffer], record.name, {
+          type: record.type,
+          lastModified: record.lastModified || Date.now(),
         });
       }
-      if (result.blob) {
-        return new File([result.blob], result.name, {
-          type: result.type,
-          lastModified: result.lastModified || Date.now(),
+      if (record.blob) {
+        return new File([record.blob], record.name, {
+          type: record.type,
+          lastModified: record.lastModified || Date.now(),
         });
       }
     }
 
     return null;
-  } catch (err) {
+  } catch {
     return null;
   }
 }
@@ -199,7 +208,7 @@ export async function clearDraftFile(): Promise<void> {
       request.onerror = () => reject(request.error);
       request.onsuccess = () => resolve();
     });
-  } catch (err) {
+  } catch {
     // Treat IndexedDB errors silently
   }
 }
@@ -209,7 +218,7 @@ export function clearCanvasFormDraft(): void {
     if (typeof window === 'undefined') return;
     localStorage.removeItem(CANVAS_DRAFT_KEY);
     clearDraftFile();
-  } catch (err) {
+  } catch {
     // Treat LocalStorage/IndexedDB errors silently
   }
 }

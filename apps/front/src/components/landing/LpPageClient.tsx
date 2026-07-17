@@ -11,8 +11,6 @@ import DorSection from '@/components/landing/DorSection';
 import ComoFuncionaSection from '@/components/landing/ComoFuncionaSection';
 import ImprovementsSection from '@/components/landing/ImprovementsSection';
 import BeforeAfterComparison from '@/components/landing/BeforeAfterComparison';
-import AnalysisPreviewSection from '@/components/landing/AnalysisPreviewSection';
-import MicroSaasValueSection from '@/components/landing/MicroSaasValueSection';
 import { landingPagesRegistry } from '@/config/landingPages';
 import { useUtmParams } from '@/hooks/useUtmParams';
 import { trackEvent } from '@/lib/analytics';

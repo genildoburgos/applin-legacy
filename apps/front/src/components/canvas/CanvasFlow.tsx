@@ -24,8 +24,7 @@ import {
 import { InputPayload } from './resultTypes';
 import { fileToBase64 } from './fileEncoding';
 import { persistInputPayload, CANVAS_STATE_KEY, saveCanvasFormDraft, loadCanvasFormDraft, saveDraftFile, loadDraftFile, clearDraftFile } from './canvasRecovery';
-import { MOCK_JOBS, type SupportedLang } from '@/lib/mockJobs';
-import i18n from '@/i18n';
+import { MOCK_JOBS } from '@/lib/mockJobs';
 
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
@@ -56,15 +55,13 @@ export default function CanvasFlow() {
 
   const activeMockJob = useMemo(() => {
     if (!jobDescription) return null;
-    const langCode = (i18n.language?.substring(0, 2) || 'pt') as SupportedLang;
-    const currentLang: SupportedLang = ['pt', 'en', 'es'].includes(langCode) ? langCode : 'pt';
     return MOCK_JOBS.find(
       (job) =>
         job.description.pt === jobDescription ||
         job.description.en === jobDescription ||
         job.description.es === jobDescription
     );
-  }, [jobDescription, i18n.language]);
+  }, [jobDescription]);
 
   useEffect(() => {
     if (!activeMockJob) {
@@ -102,7 +99,7 @@ export default function CanvasFlow() {
             }
           }
         }
-      } catch (e) {
+      } catch {
         // Silently ignore recovery load failures
       } finally {
         setMounted(true);
@@ -225,12 +222,13 @@ export default function CanvasFlow() {
 
       persistInputPayload(payload);
       router.push('/canvas/resultado');
-    } catch (err: any) {
+    } catch (err) {
       console.error('Failed to prepare redirect payload:', err);
-      const isQuotaError = err && (
-        err.name === 'QuotaExceededError' ||
-        err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
-        (err.message && err.message.toLowerCase().includes('quota'))
+      const errorObj = err as Error;
+      const isQuotaError = errorObj && (
+        errorObj.name === 'QuotaExceededError' ||
+        errorObj.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+        (errorObj.message && errorObj.message.toLowerCase().includes('quota'))
       );
 
       if (file && !isQuotaError) {

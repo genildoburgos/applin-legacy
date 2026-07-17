@@ -2,8 +2,7 @@
 
 import { ChangeEvent, DragEvent, useRef, useState, useEffect, useMemo } from 'react';
 import { Textarea } from '@/components/ui/textarea';
-import { Button } from '@/components/ui/button';
-import { FileUp, ChevronRight, FileText, Loader2, Layout, Globe, Settings, ChevronDown, ChevronUp, Maximize2, Minimize2 } from 'lucide-react';
+import { FileUp, FileText, Maximize2, Minimize2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -11,7 +10,6 @@ import {
   MAX_JOB_DESCRIPTION_LENGTH,
   MIN_JOB_DESCRIPTION_LENGTH,
 } from '@/lib/jobDescription';
-import { demoPreviewData } from '@/components/landing/demoPreviewData';
 import { useTranslation } from 'react-i18next';
 import { ExampleJobsModal } from '@/components/canvas/ExampleJobsModal';
 import OcrUploadArea, { OcrUploadAreaRef } from '@/components/canvas/OcrUploadArea';
@@ -136,16 +134,9 @@ export default function GuidedHeroForm({
 
   const jobLength = jobDescription.trim().length;
   const isJobShort = jobLength > 0 && jobLength < MIN_JOB_DESCRIPTION_LENGTH;
-  const isStep1Complete = jobLength >= MIN_JOB_DESCRIPTION_LENGTH;
-  const rawTextLength = rawText.trim().length;
   const isRawTextShort = false;
-  const isStep2Complete = profileMode
-    ? true
-    : sourceMode === 'rawText'
-      ? rawTextLength > 0
-      : !!fileName;
 
-  const canSubmit = isStep1Complete && isStep2Complete;
+
 
   const handleJobDescriptionChange = (value: string) => {
     if (value.length > MAX_JOB_DESCRIPTION_LENGTH && !hasTrackedExceededLimitRef.current) {

@@ -20,15 +20,6 @@ import { TemplatePickerModal } from './TemplatePickerModal';
 import EditResumeModal from './EditResumeModal';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
-// Mapa de nomes legíveis para os templates
-const TEMPLATE_LABELS: Record<string, string> = {
-  harvard: 'Harvard',
-  minimalist: 'Minimalista',
-  professional: 'Profissional',
-  linkedin: 'LinkedIn',
-  modern: 'Moderno',
-};
-
 const IFRAME_BASE_WIDTH = 794; // ~A4 em 96dpi
 const A4_PAGE_HEIGHT = 1123; // ~A4 altura em 96dpi
 const DEFAULT_ZOOM = 55;
@@ -58,8 +49,6 @@ interface ResumePreviewCanvasProps {
   hideEditOverlay?: boolean;
   isPublic?: boolean;
   publicEditToken?: string | null;
-  /** Callback para o botão de Download na toolbar (leva ao CTA de checkout) */
-  onDownloadClick?: () => void;
 }
 
 export default function ResumePreviewCanvas({
@@ -73,7 +62,6 @@ export default function ResumePreviewCanvas({
   hideHeader = false,
   isPublic = false,
   publicEditToken,
-  onDownloadClick,
 }: ResumePreviewCanvasProps) {
   const { t } = useTranslation();
   const [previewHtml, setPreviewHtml] = useState('');

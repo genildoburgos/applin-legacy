@@ -157,14 +157,16 @@ describe('canvasRecovery', () => {
     
     const fakeStore = {
       put: vi.fn().mockImplementation(() => {
-        const req: any = { onerror: null };
+        const req = { onerror: null, onsuccess: null } as unknown as IDBRequest<IDBValidKey>;
         setTimeout(() => {
-          if (req.onsuccess) req.onsuccess();
+          if (req.onsuccess) {
+            (req.onsuccess as unknown as () => void)();
+          }
         }, 0);
         return req;
       }),
       get: vi.fn().mockImplementation(() => {
-        const req: any = {
+        const req = {
           result: {
             blob: new Blob(['test'], { type: 'application/pdf' }),
             name: 'resume.pdf',
@@ -172,16 +174,21 @@ describe('canvasRecovery', () => {
             lastModified: fakeFile.lastModified,
           },
           onerror: null,
-        };
+          onsuccess: null,
+        } as unknown as IDBRequest;
         setTimeout(() => {
-          if (req.onsuccess) req.onsuccess();
+          if (req.onsuccess) {
+            (req.onsuccess as unknown as () => void)();
+          }
         }, 0);
         return req;
       }),
       delete: vi.fn().mockImplementation(() => {
-        const req: any = { onerror: null };
+        const req = { onerror: null, onsuccess: null } as unknown as IDBRequest<undefined>;
         setTimeout(() => {
-          if (req.onsuccess) req.onsuccess();
+          if (req.onsuccess) {
+            (req.onsuccess as unknown as () => void)();
+          }
         }, 0);
         return req;
       }),
@@ -201,13 +208,15 @@ describe('canvasRecovery', () => {
     const originalIndexedDB = global.indexedDB;
     global.indexedDB = {
       open: vi.fn().mockImplementation(() => {
-        const req: any = { result: fakeDb, onerror: null };
+        const req = { result: fakeDb, onerror: null, onsuccess: null } as unknown as IDBOpenDBRequest;
         setTimeout(() => {
-          if (req.onsuccess) req.onsuccess();
+          if (req.onsuccess) {
+            (req.onsuccess as unknown as () => void)();
+          }
         }, 0);
         return req;
       }),
-    } as any;
+    } as unknown as IDBFactory;
 
     // Test saving
     await saveDraftFile(fakeFile);
@@ -240,7 +249,7 @@ describe('canvasRecovery', () => {
     
     const fakeStore = {
       get: vi.fn().mockImplementation(() => {
-        const req: any = {
+        const req = {
           result: {
             arrayBuffer: buffer,
             name: 'resume.pdf',
@@ -248,9 +257,12 @@ describe('canvasRecovery', () => {
             lastModified: fakeFile.lastModified,
           },
           onerror: null,
-        };
+          onsuccess: null,
+        } as unknown as IDBRequest;
         setTimeout(() => {
-          if (req.onsuccess) req.onsuccess();
+          if (req.onsuccess) {
+            (req.onsuccess as unknown as () => void)();
+          }
         }, 0);
         return req;
       }),
@@ -270,13 +282,15 @@ describe('canvasRecovery', () => {
     const originalIndexedDB = global.indexedDB;
     global.indexedDB = {
       open: vi.fn().mockImplementation(() => {
-        const req: any = { result: fakeDb, onerror: null };
+        const req = { result: fakeDb, onerror: null, onsuccess: null } as unknown as IDBOpenDBRequest;
         setTimeout(() => {
-          if (req.onsuccess) req.onsuccess();
+          if (req.onsuccess) {
+            (req.onsuccess as unknown as () => void)();
+          }
         }, 0);
         return req;
       }),
-    } as any;
+    } as unknown as IDBFactory;
 
     const loaded = await loadDraftFile();
     expect(loaded).toBeDefined();

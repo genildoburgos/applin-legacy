@@ -110,11 +110,12 @@
     "a5": "Sim. Seus dados são confidenciais e utilizados estritamente para analisar e otimizar o seu currículo. Não compartilhamos nem vendemos suas informações com terceiros, mantendo sua privacidade garantida.",
     "q6": "O que é ATS?",
     "a6": "ATS (Applicant Tracking System) é o sistema de triagem automática que grandes empresas usam para filtrar currículos. Plataformas como Gupy, Kenoby e SuccessFactors escaneiam os arquivos em busca de palavras-chave específicas e de uma formatação limpa. Se o seu currículo contiver tabelas, gráficos ou não tiver os termos corretos da vaga, ele é descartado antes mesmo de ser lido por um recrutador.",
-    "q7": "__PRICE_BRL_COMMA__ — pagamento único, sem mensalidade e sem surpresas. Você pode testar de graça e analisar o Score ATS na prévia. Só paga se quiser baixar o PDF e o DOCX finalizados no seu e-mail. Uma vaga melhor cobre esse investimento no primeiro dia de trabalho.",
+    "q7": "Quanto custa para desbloquear o meu currículo?",
+    "a7": "__PRICE_BRL_COMMA__ — pagamento único, sem mensalidade e sem surpresas. Você pode testar de graça e analisar o Score ATS na prévia. Só paga se quiser baixar o PDF e o DOCX finalizados no seu e-mail. Uma vaga melhor cobre esse investimento no primeiro dia de trabalho.",
     "q8": "O conteúdo gerado é genérico ou é feito para a minha vaga específica?",
     "a8": "É feito especificamente para a sua vaga. A IA analisa a vaga para identificar as palavras-chave críticas e reescrever suas experiências com o vocabulário que o recrutador espera. O resultado é um currículo que fala a língua daquele recrutador — não um template genérico com verbos de ação aleatórios.",
     "q9": "Recrutadores ou sistemas de ATS conseguem identificar que usei IA?",
-    "a9": "ATS (Applicant Tracking System) é o software que empresas usam para triar currículos automaticamente, antes de qualquer humano ver. Ele funciona rastreando keywords e lendo estrutura — não analisando se o texto foi escrito por IA. Por isso: não detecta e nem penaliza currículos otimizados com IA. Quanto aos recrutadores humanos, o que importa é a substância: se o currículo reflete com precisão a sua experiência real e está alinhado à vaga, ele passa. A Applin nunca inventa informações — ela reescreve o que você já tem com a linguagem certa.",
+    "a9": "Não. Os sistemas de triagem (ATS) analisam apenas palavras-chave e formatação, sem ferramentas de detecção de IA. Para os recrutadores, o que importa é a qualidade do conteúdo: se o seu currículo está alinhado com a vaga e reflete suas experiências reais, ele será aprovado. O Applin não inventa dados, apenas organiza as informações na linguagem que o mercado busca.",
     "q10": "Preciso assinar algum plano mensal?",
     "a10": "Não. A Applin funciona no modelo pay-per-use: você paga __PRICE_BRL_COMMA__ por currículo desbloqueado, apenas quando quiser. Sem assinatura ou cobrança recorrente. Você tem controle total — usa quando precisar e só gasta o que decide gastar.",
     "q11": "Se eu não gostar do resultado, tem reembolso ou nova tentativa?",
@@ -481,10 +482,10 @@
       "context": "Criador do Applin",
       "text": "Eu criei o Applin porque estava cansado de reescrever meu próprio currículo pra cada vaga diferente. Hoje uso a mesma ferramenta que construí em toda candidatura minha."
     },
-    "marina": {
+    "mariana": {
       "role": "",
       "context": "Transição de Carreira",
-      "text": "Eu estava tentando mudar de área e meu currículo antigo não ajudava. **A Applin reorganizou minhas competências para a nova vaga,** o que me rendeu minha primeira entrevista após meses tentando."
+      "text": "Eu estava perdida tentando mudar de área, meu currículo antigo não chamava atenção de ninguém. Com o Applin, consegui **mostrar o que eu já sabia fazer de um jeito que a nova área pedia**. Depois de meses travada, finalmente fui chamada pra uma entrevista!"
     },
     "paula": {
       "role": "",
@@ -499,7 +500,7 @@
     "camila": {
       "role": "",
       "context": "Assistente Administrativo",
-      "text": "Eu enviava dezenas de currículos na Gupy e nunca passava da triagem automática. **Depois que usei a Applin para otimizar as palavras-chave da vaga,** meu match subiu para 90% e fui selecionada para a entrevista."
+      "text": "Quem usa a Gupy sabe a frustração que é enviar dezenas de currículos e só receber reprovação automática. O jogo mudou quando usei o Applin para **ajustar as palavras-chave que o sistema procurava**. Meu currículo passou da triagem e me ligaram pra entrevista!"
     }
   },
   "improvements": {
