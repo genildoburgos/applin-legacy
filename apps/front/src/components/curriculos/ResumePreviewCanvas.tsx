@@ -43,6 +43,8 @@ interface ResumePreviewCanvasProps {
   onTemplateAttempt?: (template: string) => Promise<boolean> | boolean;
   /** Quando fornecido, exibe botão "Editar" que abre o EditResumeModal */
   onSaveEdit?: (data: Record<string, unknown>) => Promise<void> | void;
+  /** Triggered when the user clicks the download button */
+  onDownloadClick?: () => void;
   /** Oculta o header de controles (usado no CanvasFlow público) */
   hideHeader?: boolean;
   /** @deprecated use hideHeader */
@@ -59,6 +61,7 @@ export default function ResumePreviewCanvas({
   onTemplateChange,
   onTemplateAttempt,
   onSaveEdit,
+  onDownloadClick,
   hideHeader = false,
   isPublic = false,
   publicEditToken,
