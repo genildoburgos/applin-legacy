@@ -226,10 +226,10 @@ function DeliveryLayout({
   const { t } = useTranslation();
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 py-10 md:py-16">
+    <div className="w-full space-y-10">
 
       {/* ── Hero de confirmação ── */}
-      <div className="text-center mb-10">
+      <div className="text-center">
         <div className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-success-bg mb-4">
           <CheckCircle2 className="h-9 w-9 text-success" />
         </div>
@@ -241,7 +241,7 @@ function DeliveryLayout({
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.4fr_1fr] items-start">
+      <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[54%_1fr] xl:grid-cols-[56%_1fr] lg:gap-8 xl:gap-10 items-start">
 
         {/* ── Coluna esquerda: relatório ATS ── */}
         <div className="order-2 lg:order-none">
@@ -471,16 +471,16 @@ function OrderStatusContent() {
   }, [fetchStatus]);
 
   const isApproved = status === 'APPROVED_CREDITED';
-  const isFailed = status === 'CREDIT_FAILED' || status === 'failure' || urlStatus === 'failure';
+  const isFailed = status === 'CREDIT_FAILED' || status === 'failure' || status === 'NOT_FOUND' || urlStatus === 'failure';
   const isPending = !isApproved && !isFailed;
   const isProductReady = productStatus === 'READY';
 
   // ── Estado APROVADO + READY → layout de entrega em 2 colunas ──────────
   if (isApproved && isMicroSaas && isProductReady && !loading) {
     return (
-      <div className="flex flex-col min-h-screen app-shell-wah">
+      <div className="flex min-h-screen flex-col bg-background font-sans">
         <RootHeader />
-        <main className="grow">
+        <main className="flex-1 container mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <DeliveryLayout
             orderId={orderId}
             downloadUrl={downloadUrl}
@@ -489,17 +489,17 @@ function OrderStatusContent() {
             returnUrl={returnUrl}
           />
         </main>
-        <Footer />
+        <Footer hideCTA />
       </div>
     );
   }
 
   // ── Demais estados → card centralizado ────────────────────────────────
   return (
-    <div className="flex flex-col min-h-screen app-shell-wah">
+    <div className="flex min-h-screen flex-col bg-background font-sans">
       <RootHeader />
 
-      <main className="grow flex items-center justify-center p-4 py-12 md:py-24">
+      <main className="flex-1 container mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 flex items-center justify-center">
         <Card className="w-full max-w-md border-border/60 shadow-interactive bg-surface/80 backdrop-blur-sm">
           <CardHeader className="text-center pb-2">
             <div className="flex justify-center mb-4">
@@ -526,9 +526,11 @@ function OrderStatusContent() {
                 ? t('order.loading')
                 : isApproved
                   ? t('order.paymentApproved')
-                  : isFailed
-                    ? t('order.paymentFailed')
-                    : t('order.awaitingPayment')}
+                  : status === 'NOT_FOUND'
+                    ? t('order.orderNotFound')
+                    : isFailed
+                      ? t('order.paymentFailed')
+                      : t('order.awaitingPayment')}
             </CardTitle>
             <CardDescription className="text-sm mt-2 text-muted-foreground">
               {orderId && `${t('order.orderLabel')}: ${orderId}`}
@@ -609,7 +611,9 @@ function OrderStatusContent() {
             {isFailed && (
               <div className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                  {t('order.paymentFailedDesc')}
+                  {status === 'NOT_FOUND'
+                    ? t('order.notFoundDesc')
+                    : t('order.paymentFailedDesc')}
                 </p>
                 <div className="grid grid-cols-1 gap-2.5">
                   <Button
@@ -627,9 +631,11 @@ function OrderStatusContent() {
                     </Link>
                   </Button>
                 </div>
-                <p className="text-xs text-muted-foreground/70 pt-1">
-                  {t('order.persistError')}
-                </p>
+                {status !== 'NOT_FOUND' && (
+                  <p className="text-xs text-muted-foreground/70 pt-1">
+                    {t('order.persistError')}
+                  </p>
+                )}
               </div>
             )}
           </CardContent>
@@ -646,7 +652,7 @@ function OrderStatusContent() {
         </Card>
       </main>
 
-      <Footer />
+      <Footer hideCTA />
     </div>
   );
 }
@@ -655,12 +661,12 @@ export default function OrderStatusPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex flex-col min-h-screen app-shell-wah">
+        <div className="flex min-h-screen flex-col bg-background font-sans">
           <RootHeader />
-          <main className="grow flex items-center justify-center p-4">
+          <main className="flex-1 container mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 flex items-center justify-center">
             <Loader2 className="h-10 w-10 text-brand animate-spin" />
           </main>
-          <Footer />
+          <Footer hideCTA />
         </div>
       }
     >

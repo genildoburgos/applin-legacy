@@ -12,8 +12,8 @@
     "testimonials": "Depoimentos"
   },
   "floatingButton": {
-    "optimizeResume": "Otimizar currículo gratuitamente ✨",
-    "tooltip": "Otimizar currículo ✨"
+    "optimizeResume": "Otimizar currículo gratuitamente",
+    "tooltip": "Otimizar currículo"
   },
   "hero": {
     "badge": "Impulsionado por",
@@ -36,7 +36,7 @@
     "readyToReview": "Pronto para revisar e enviar",
     "atsScore": "ATS Score",
     "readyInMinutes": "Pronto em menos de 2 minutos",
-    "priceMicrocopy": "✓ Análise gratuita + PDF + DOCX por {{price}} — sem assinatura.",
+    "priceMicrocopy": "Análise gratuita + PDF + DOCX por {{price}} — sem assinatura.",
     "seeBeforeAfter": "Ver currículo antes e depois"
   },
   "socialProof": {
@@ -68,7 +68,7 @@
   },
   "audience": {
     "headline": "Pouca experiência? Sem problema.",
-    "headlinePrefix": "Pouca experiência? ",
+    "headlinePrefix": "Pouca experiência?",
     "headlineHighlight": "Sem problema.",
     "description": "A IA valoriza o que você já construiu, sem inventar nada.",
     "closingPhrase": "Apresente suas conquistas reais da melhor forma.",
@@ -170,6 +170,7 @@
     "generateBtn": "Ver minha análise ATS grátis",
     "generating": "Analisando currículo...",
     "discreetHelper": "Sem cadastro ou cartão de crédito",
+    "deliveryHelper": "Entregue no seu e-mail em segundos",
     "noSignup": "Sem cadastro",
     "fastResult": "Resultado em poucos segundos",
     "payOnlyIfWant": "Pague apenas se quiser",
@@ -221,11 +222,19 @@
     "errorNoJob": "Cole a descrição da vaga que deseja conquistar.",
     "errorNoResume": "Envie seu currículo (arquivo ou texto) para continuar.",
     "errorGeneric": "Falha ao gerar currículo otimizado. Tente novamente.",
+    "errorPrepareRedirect": "Erro ao preparar os dados para o redirecionamento. Tente novamente.",
+    "errorFileRead": "Não foi possível ler o arquivo do currículo restaurado. Por favor, envie ou selecione o arquivo novamente.",
+    "errorLoadRecovery": "Não foi possível carregar o currículo de recuperação. O link pode ser inválido ou expirado.",
+    "errorFileTooLarge": "O currículo deve ter no máximo 5MB.",
+    "errorInvalidFileFormat": "Formato inválido. Envie um arquivo PDF ou Word (.doc, .docx).",
     "errorThrottle": "Você atingiu o limite de 3 análises por hora. Tente novamente mais tarde ou fale conosco no WhatsApp.",
     "errorTimeout": "A geração demorou muito para responder. Você pode tentar novamente ou pedir ajuda pelo WhatsApp.",
     "errorTimeoutHighDemand": "A geração está demorando mais do que o esperado devido à alta demanda em nossos servidores.",
     "tryAgain": "Tentar novamente",
     "whatsappHelp": "Fale conosco no WhatsApp",
+    "errorGenericTitle": "Ocorreu um erro",
+    "backToForm": "Voltar ao formulário",
+    "noKeywordsFound": "Nenhuma palavra-chave identificada.",
     "jobUsed": "Vaga usada na otimização",
     "customizeSettings": "Personalizar modelo e idioma",
     "language": "Idioma",
@@ -282,7 +291,16 @@
     "step2": "Mapeando requisitos da vaga",
     "step3": "Otimizando para sistemas ATS",
     "step4": "Adaptando linguagem e métricas",
-    "step5": "Finalizando currículo otimizado"
+    "step5": "Finalizando currículo otimizado",
+    "takingLong": "Está demorando um pouco mais que o normal, mas ainda processando...",
+    "calibrating": "Nossa IA está calibrando seu currículo para a vaga",
+    "stepCounter": "Passo {{current}} de {{total}}",
+    "loadingTitle": "Processando sua análise",
+    "loadingSubtitle": "Mapeando requisitos, ajustando palavras-chave e otimizando seu currículo para a vaga...",
+    "timeWarning": "Isso pode levar até 1 minuto. Não feche esta página.",
+    "cancelButton": "Cancelar Geração",
+    "cancelWarning": "*O cancelamento ainda consome 1 tentativa do seu limite por hora.",
+    "cancelledToast": "Geração cancelada."
   },
   "form": {
     "currentResume": "Qual é o seu currículo atual?",
@@ -354,7 +372,9 @@
     "paymentFailedDesc": "Não conseguimos confirmar seu pagamento. Se você já pagou, aguarde alguns minutos — a confirmação pode demorar.",
     "checkAgain": "Verificar novamente",
     "backAndRetry": "Voltar e tentar novamente",
-    "persistError": "Se o problema persistir, entre em contato com nosso suporte."
+    "persistError": "Se o problema persistir, entre em contato com nosso suporte.",
+    "orderNotFound": "Pedido não encontrado",
+    "notFoundDesc": "Não encontramos este pedido no nosso sistema. Verifique o link ou tente novamente."
   },
   "footer": {
     "ctaTitle": "Pronto para conquistar mais entrevistas?",
@@ -389,7 +409,7 @@
     "placeholder": "A prévia do seu currículo atual aparecerá aqui."
   },
   "beforeAfter": {
-    "titlePrefix": "Genérico vs. ",
+    "titlePrefix": "Genérico vs.",
     "titleHighlight": "adaptado",
     "subtitle": "Veja como a mesma experiência muda quando alinhada à vaga.",
     "beforeLabel": "ANTES - Genérico",
@@ -401,11 +421,11 @@
     "afterBullet2": "Conduziu atendimento multicanal (telefone, e-mail, presencial) para 50+ clientes/dia com SLA de 98%.",
     "afterBullet3": "Estruturou agenda executiva e controle de prazos para diretoria, reduzindo conflitos de horário em 30%.",
     "footnotePrefix": "Nota:",
-    "footnoteText": " A Applin não inventa experiências. Ela organiza e destaca o que você já fez.",
+    "footnoteText": "A Applin não inventa experiências. Ela organiza e destaca o que você já fez.",
     "cta": "Testar grátis agora →"
   },
   "testimonials": {
-    "titlePrefix": "Quem adaptou, ",
+    "titlePrefix": "Quem adaptou,",
     "titleHighlight": "aplicou melhor.",
     "subtitle": "Histórias de quem usou a Applin para a próxima candidatura.",
     "dimas": {
@@ -445,7 +465,7 @@
     }
   },
   "improvements": {
-    "titlePrefix": "O que o Applin ",
+    "titlePrefix": "O que o Applin",
     "titleHighlight": "melhora no seu currículo",
     "subtitle": "O Applin estrutura suas informações reais para criar uma versão clara, objetiva e direcionada para a vaga escolhida.",
     "cta": "Testar grátis agora →",
@@ -701,11 +721,11 @@
     "s2Title": "2. Uso das informações e Comunicação",
     "s2Intro": "Usamos esses dados para autenticação, geração de currículos, melhoria da experiência e suporte técnico. Ao utilizar o Applin, você concorda com o envio de e-mails nas seguintes categorias:",
     "s2Li1Strong": "Transacionais:",
-    "s2Li1": " Entrega dos arquivos gerados (PDF/DOCX) e atualizações sobre o seu pedido.",
+    "s2Li1": "Entrega dos arquivos gerados (PDF/DOCX) e atualizações sobre o seu pedido.",
     "s2Li2Strong": "Marketing e Recuperação:",
-    "s2Li2": " E-mails informativos sobre a análise do currículo, com descadastro (opt-out) garantido a qualquer momento.",
+    "s2Li2": "E-mails informativos sobre a análise do currículo, com descadastro (opt-out) garantido a qualquer momento.",
     "s2Li3Strong": "Pós-compra e Qualidade:",
-    "s2Li3": " Pesquisa de satisfação (NPS), feedbacks e reengajamento para novas vagas.",
+    "s2Li3": "Pesquisa de satisfação (NPS), feedbacks e reengajamento para novas vagas.",
     "s3Title": "3. Compartilhamento",
     "s3Text": "Não vendemos seus dados pessoais. Compartilhamentos ocorrem apenas quando necessários para operação do serviço ou obrigação legal.",
     "s4Title": "4. Segurança",
@@ -785,7 +805,7 @@
     "ogDescription": "Esqueça os modelos bonitos do Canva. 70% dos currículos são descartados por formatação. Baixe o template ATS-safe grátis."
   },
   "pricing": {
-    "titlePrefix": "Sem assinatura. ",
+    "titlePrefix": "Sem assinatura.",
     "titleHighlight": "Pague só se gostar.",
     "subtitle": "Teste grátis, veja o resultado e só pague quando quiser baixar.",
     "badge": "Pagamento Único",
@@ -803,7 +823,7 @@
   },
   "value": {
     "badge": "Como funciona o pagamento",
-    "titlePrefix": "Sem assinatura. ",
+    "titlePrefix": "Sem assinatura.",
     "titleHighlight": "Pague só se gostar.",
     "subtitle": "O modelo mais simples possível: você testa de graça e só paga quando quiser baixar.",
     "footerNote": "Cada geração é independente. Você pode gerar um currículo para cada vaga que quiser.",
@@ -845,7 +865,7 @@
   },
   "dor": {
     "default": {
-      "headlinePrefix": "Por que você ",
+      "headlinePrefix": "Por que você",
       "headlineHighlight": "não é chamado?",
       "headline": "Por que você não é chamado?",
       "description": "O robô de triagem (ATS) descarta seu perfil <0>antes de chegar ao recrutador</0>.",
@@ -866,7 +886,7 @@
       ]
     },
     "facebook": {
-      "headlinePrefix": "Por que você ",
+      "headlinePrefix": "Por que você",
       "headlineHighlight": "não é chamado para entrevistas?",
       "description": "Seu currículo atual pode não estar comunicando o que a empresa precisa ouvir para te contratar.",
       "closingPhrase": "A boa notícia: adaptar leva menos de 3 minutos.",
@@ -886,7 +906,7 @@
       ]
     },
     "instagram": {
-      "headlinePrefix": "Seu currículo pode estar ",
+      "headlinePrefix": "Seu currículo pode estar",
       "headlineHighlight": "travando entrevistas.",
       "description": "Se e-mail não fala a linguagem da vaga, palavras-chave e resultados relevantes ficam invisíveis para o recrutador — e para o sistema ATS.",
       "closingPhrase": "Ele foi escrito para esta vaga ou só reaproveitado?",
@@ -906,7 +926,7 @@
       ]
     },
     "linkedin": {
-      "headlinePrefix": "Por que suas candidaturas no LinkedIn ",
+      "headlinePrefix": "Por que suas candidaturas no LinkedIn",
       "headlineHighlight": "não geram retorno?",
       "description": "A vaga existe, seu perfil é compatível, mas o ATS não consegue mapear a aderência — porque seu currículo foi escrito para outra vaga.",
       "closingPhrase": "Cada vaga do LinkedIn merece um currículo dedicado.",
@@ -926,7 +946,7 @@
       ]
     },
     "reddit": {
-      "headlinePrefix": "O principal vilão das candidaturas ",
+      "headlinePrefix": "O principal vilão das candidaturas",
       "headlineHighlight": "é a formatação.",
       "description": "Seu CV pode ser excelente e ainda ser filtrado se o parser do ATS não conseguir extrair os campos corretamente.",
       "closingPhrase": "Fix rápido: keyword alignment + formato clean.",
@@ -946,7 +966,7 @@
       ]
     },
     "gupy": {
-      "headlinePrefix": "A triagem da Gupy segue ",
+      "headlinePrefix": "A triagem da Gupy segue",
       "headlineHighlight": "critérios algorítmicos.",
       "description": "O match que você vê no painel é calculado por NLP. Se seu currículo não usa os mesmos termos da vaga, o score cai — independente da sua experiência.",
       "closingPhrase": "Passe na triagem alinhando as palavras-chave certas.",
@@ -966,7 +986,7 @@
       ]
     },
     "junior": {
-      "headlinePrefix": "A bolha Junior é real, ",
+      "headlinePrefix": "A bolha Junior é real,",
       "headlineHighlight": "mas você pode superá-la.",
       "description": "Empresas pedem 'experiência' até para vagas iniciais. O segredo é mostrar que você domina a stack — usando a linguagem exata que o tech recruiter procura.",
       "closingPhrase": "A diferença entre ser chamado ou não está na forma como você apresenta o que já sabe.",
@@ -986,7 +1006,7 @@
       ]
     },
     "estagio": {
-      "headlinePrefix": "O primeiro passo ",
+      "headlinePrefix": "O primeiro passo",
       "headlineHighlight": "é o mais difícil.",
       "description": "Sem experiência profissional prévia, seu currículo concorre com dezenas de perfis genéricos. A IA ajuda a mudar o jogo.",
       "closingPhrase": "Destaque seu potencial e passe no robô do RH.",
@@ -1006,7 +1026,7 @@
       ]
     },
     "primeiro-emprego": {
-      "headlinePrefix": "O primeiro passo ",
+      "headlinePrefix": "O primeiro passo",
       "headlineHighlight": "é o mais difícil.",
       "description": "Sem experiência profissional prévia, seu currículo concorre com dezenas de perfis genéricos. A IA ajuda a mudar o jogo.",
       "closingPhrase": "Destaque seu potencial e passe no robô do RH.",
@@ -1026,7 +1046,7 @@
       ]
     },
     "transicao": {
-      "headlinePrefix": "Mudar de área ",
+      "headlinePrefix": "Mudar de área",
       "headlineHighlight": "exige estratégia.",
       "description": "O robô de triagem não lê intenções, apenas palavras-chave. Se seu currículo só fala da área antiga, você é descartado.",
       "closingPhrase": "Traduza seu histórico e seja notado na nova área.",
@@ -1046,7 +1066,7 @@
       ]
     },
     "ingles": {
-      "headlinePrefix": "O mercado global ",
+      "headlinePrefix": "O mercado global",
       "headlineHighlight": "é altamente competitivo.",
       "description": "Candidatar-se para vagas internacionais ou multinacionais usando tradução literal ou formatos locais causa descarte automático.",
       "closingPhrase": "Adapte seu currículo ao padrão internacional e ganhe em dólar.",
@@ -1069,7 +1089,7 @@
   "landingPages": {
     "instagram": {
       "hero": {
-        "badge": "📲 Viu no Instagram?",
+        "badge": "Viu no Instagram?",
         "headline": "Seu currículo pode estar <br/>travando suas entrevistas.",
         "subheadline": "Cole a vaga, envie seu currículo e a IA adapta tudo em menos de 3 minutos — com score ATS, palavras-chave e PDF profissional. <0>Grátis para testar</0>.",
         "ctaLabel": "Testar grátis agora",
@@ -1083,7 +1103,7 @@
     },
     "whatsapp": {
       "hero": {
-        "badge": "💬 Te mandaram essa dica?",
+        "badge": "Te mandaram essa dica?",
         "headline": "Currículo pronto para essa vaga. <br/>Sem cadastro.",
         "subheadline": "Envie seu currículo, cole a descrição da vaga e receba uma versão adaptada antes de fechar o WhatsApp. <0>Veja o resultado antes de pagar</0> qualquer coisa.",
         "ctaLabel": "Adaptar meu currículo",
@@ -1097,7 +1117,7 @@
     },
     "google": {
       "hero": {
-        "badge": "🎯 Currículo otimizado para ATS",
+        "badge": "Currículo otimizado para ATS",
         "headline": "Score ATS grátis. <br/>Download por __PRICE_BRL_COMMA__.",
         "subheadline": "A IA analisa a vaga, identifica palavras-chave críticas e adapta seu currículo para passar na triagem automática (ATS). <0>Veja o score completo antes de pagar</0>.",
         "ctaLabel": "Ver meu Score ATS grátis",
@@ -1111,7 +1131,7 @@
     },
     "facebook": {
       "hero": {
-        "badge": "🔒 Garantia Incondicional",
+        "badge": "Garantia Incondicional",
         "headline": "Currículo aprovado ou seu dinheiro de volta. <br/>Simples assim.",
         "subheadline": "Nossa IA reescreve seu currículo para a vaga exata que você quer. Teste grátis, veja o resultado e <0>pague só se gostar</0>. Não gostou? Reembolso integral em 7 dias.",
         "ctaLabel": "Refazer meu currículo agora",
@@ -1125,7 +1145,7 @@
     },
     "reddit": {
       "hero": {
-        "badge": "⚡ ATS Keyword Matching",
+        "badge": "ATS Keyword Matching",
         "headline": "Seu CV bom está sendo filtrado por um regex ruim. <br/>Conserte isso.",
         "subheadline": "Suba o PDF, cole a Job Description e a engine injeta as keywords com contexto semântico correto. <0>Preview grátis, sem login</0>.",
         "ctaLabel": "Testar a engine",
@@ -1139,7 +1159,7 @@
     },
     "linkedin": {
       "hero": {
-        "badge": "🔵 Viu essa vaga no LinkedIn?",
+        "badge": "Viu essa vaga no LinkedIn?",
         "headline": "Você vê ótimas vagas no LinkedIn. <br/>Mas o ATS não vê você.",
         "subheadline": "Cole a vaga, envie seu CV e veja exatamente por que você não passa na triagem — com score ATS detalhado e <0>reescrita automática</0>.",
         "ctaLabel": "Analisar meu currículo grátis",
@@ -1153,7 +1173,7 @@
     },
     "estagio": {
       "hero": {
-        "badge": "🎓 Oportunidade: Estágio",
+        "badge": "Oportunidade: Estágio",
         "headline": "Sem experiência? <br/>Destaque seu potencial no currículo.",
         "subheadline": "Nossa IA sabe exatamente como traduzir projetos acadêmicos e habilidades comportamentais na linguagem que o RH procura para <0>vagas de estágio e trainee</0>.",
         "ctaLabel": "Criar currículo de estágio",
@@ -1167,7 +1187,7 @@
     },
     "junior": {
       "hero": {
-        "badge": "💻 Vagas Junior e Pleno",
+        "badge": "Vagas Junior e Pleno",
         "headline": "O currículo tech ideal para <br/>furar a bolha Junior.",
         "subheadline": "Destacar as stacks corretas é o que te separa da entrevista técnica. A IA adapta seu perfil exatamente para as <0>exigências da stack</0> da vaga desejada.",
         "ctaLabel": "Otimizar perfil tech",
@@ -1181,7 +1201,7 @@
     },
     "gupy": {
       "hero": {
-        "badge": "🎯 Vagas Gupy / Kenoby",
+        "badge": "Vagas Gupy / Kenoby",
         "headline": "Passe na triagem da Gupy <br/>sem depender da sorte.",
         "subheadline": "O segredo da Gupy é o mapeamento exato de palavras-chave. Nossa IA analisa a descrição da vaga e reescreve suas experiências para <0>dar match na inteligência artificial</0> do RH.",
         "ctaLabel": "Aumentar meu Match na Gupy",
@@ -1195,7 +1215,7 @@
     },
     "tech": {
       "hero": {
-        "badge": "🧠 Como funciona por dentro",
+        "badge": "Como funciona por dentro",
         "headline": "ATS Score Engine: como a IA calcula <br/>a aderência do seu currículo à vaga.",
         "subheadline": "Extração de keywords via NLP, matching semântico e reescrita contextual. Veja o score em tempo real — <0>sem cadastro, sem paywall no preview</0>.",
         "ctaLabel": "Testar a engine agora",
@@ -1209,7 +1229,7 @@
     },
     "template-gratis": {
       "hero": {
-        "badge": "🎁 Download Gratuito",
+        "badge": "Download Gratuito",
         "headline": "O Modelo de Currículo que a Inteligência Artificial da Gupy <br/>consegue ler.",
         "subheadline": "Esqueça os modelos bonitinhos do Canva. 70% dos currículos são descartados porque os robôs de RH não conseguem extrair o texto. Baixe o template em Word <0>otimizado para sistemas ATS</0>.",
         "ctaLabel": "Baixar Template Grátis",
@@ -1223,7 +1243,7 @@
     },
     "template-gratis-obrigado": {
       "hero": {
-        "badge": "✅ Sucesso!",
+        "badge": "Sucesso!",
         "headline": "O template já está <br/>no seu e-mail.",
         "subheadline": "Agora você tem a estrutura certa. Mas o verdadeiro segredo para passar na triagem é usar as palavras-chave exatas da vaga que você quer. Nossa IA pode fazer isso por você <0>em 3 minutos</0>.",
         "ctaLabel": "Otimizar meu currículo com IA agora",
@@ -1237,7 +1257,7 @@
     },
     "transicao": {
       "hero": {
-        "badge": "🔄 Mudança de Rumo",
+        "badge": "Mudança de Rumo",
         "headline": "Mude de carreira <br/>sem começar do zero.",
         "subheadline": "Nossa IA identifica suas habilidades transferíveis e adapta seu histórico para a linguagem do novo cargo desejado. Mostre seu potencial para o ATS e <0>garanta entrevistas na nova área</0>.",
         "ctaLabel": "Adaptar meu currículo para nova área",
@@ -1251,7 +1271,7 @@
     },
     "ingles": {
       "hero": {
-        "badge": "🌎 Vagas Globais",
+        "badge": "Vagas Globais",
         "headline": "Adapte seu currículo <br/>para o padrão internacional.",
         "subheadline": "A IA traduz suas experiências para o inglês técnico de negócios, ajusta o formato para os <0>padrões internacionais de compliance</0> (US/UK) e injeta as palavras-chave da vaga em dólar ou euro.",
         "ctaLabel": "Criar meu currículo em Inglês",
@@ -1265,7 +1285,7 @@
     },
     "primeiro-emprego": {
       "hero": {
-        "badge": "🎓 Início de Carreira",
+        "badge": "Início de Carreira",
         "headline": "Sem experiência? <br/>Transforme seu potencial em currículo.",
         "subheadline": "A IA do Applin traduz projetos de faculdade, cursos, voluntariados e sua formação acadêmica na linguagem profissional que os recrutadores e o ATS exigem para <0>vagas de entrada</0>.",
         "ctaLabel": "Criar meu primeiro currículo profissional",

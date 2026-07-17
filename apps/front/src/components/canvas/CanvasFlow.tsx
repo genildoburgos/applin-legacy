@@ -17,7 +17,7 @@ import SkeletonPreview from './SkeletonPreview';
 
 import { InputPayload } from './resultTypes';
 import { fileToBase64 } from './fileEncoding';
-import { persistInputPayload, CANVAS_STATE_KEY } from './canvasRecovery';
+import { persistInputPayload, CANVAS_STATE_KEY, saveCanvasFormDraft, loadCanvasFormDraft, saveDraftFile, loadDraftFile, clearDraftFile } from './canvasRecovery';
 
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
@@ -46,8 +46,66 @@ export default function CanvasFlow() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
+    const initDraft = async () => {
+      try {
+        const draft = loadCanvasFormDraft();
+        if (draft) {
+          if (draft.email) setEmail(draft.email);
+          if (draft.jobDescription) setJobDescription(draft.jobDescription);
+          if (draft.selectedTemplate) setSelectedTemplate(draft.selectedTemplate);
+          if (draft.selectedLanguage) {
+            const lang = draft.selectedLanguage as 'pt' | 'en' | 'es';
+            if (['pt', 'en', 'es'].includes(lang)) {
+              setTargetLanguage(lang);
+            }
+          }
+          if (draft.sourceMode) {
+            setSourceMode(draft.sourceMode as 'file' | 'rawText' | null);
+          }
+          if (draft.rawText) {
+            setRawText(draft.rawText);
+          }
+
+          // Restore file if sourceMode is 'file'
+          if (draft.sourceMode === 'file') {
+            const savedFile = await loadDraftFile();
+            if (savedFile) {
+              setFile(savedFile);
+              setFileName(savedFile.name);
+            }
+          }
+        }
+      } catch (e) {
+        // Silently ignore recovery load failures
+      } finally {
+        setMounted(true);
+      }
+    };
+    initDraft();
   }, []);
+
+  // Form Draft Persistence
+  useEffect(() => {
+    if (!mounted) return;
+    saveCanvasFormDraft({
+      jobDescription,
+      email,
+      selectedTemplate,
+      selectedLanguage: targetLanguage,
+      sourceMode,
+      rawText,
+    });
+  }, [jobDescription, email, selectedTemplate, targetLanguage, sourceMode, rawText, mounted]);
+
+  // File Draft Persistence (IndexedDB)
+  useEffect(() => {
+    if (!mounted) return;
+    if (file) {
+      saveDraftFile(file);
+    } else {
+      clearDraftFile();
+    }
+  }, [file, mounted]);
 
   // Active Session Auto-Redirect
   useEffect(() => {
@@ -89,15 +147,15 @@ export default function CanvasFlow() {
 
   const handleGenerate = async () => {
     if (!emailValido) {
-      setError(t('canvas.errorInvalidEmail'));
+      setError('canvas.errorInvalidEmail');
       return;
     }
     if (!jobDescription.trim()) {
-      setError(t('canvas.errorNoJob'));
+      setError('canvas.errorNoJob');
       return;
     }
     if (!file && !rawText.trim()) {
-      setError(t('canvas.errorNoResume'));
+      setError('canvas.errorNoResume');
       return;
     }
 
@@ -130,9 +188,19 @@ export default function CanvasFlow() {
 
       persistInputPayload(payload);
       router.push('/canvas/resultado');
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to prepare redirect payload:', err);
-      setError('Erro ao preparar os dados para o redirecionamento. Tente novamente.');
+      const isQuotaError = err && (
+        err.name === 'QuotaExceededError' ||
+        err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+        (err.message && err.message.toLowerCase().includes('quota'))
+      );
+
+      if (file && !isQuotaError) {
+        setError('canvas.errorFileRead');
+      } else {
+        setError('canvas.errorPrepareRedirect');
+      }
       setIsGenerating(false);
     }
   };
@@ -141,7 +209,7 @@ export default function CanvasFlow() {
     if (newFile) {
       // Size validation: 5MB limit
       if (newFile.size > 5 * 1024 * 1024) {
-        addToast('O currículo deve ter no máximo 5MB.', 'error');
+        addToast(t('canvas.errorFileTooLarge'), 'error');
         setFile(null);
         setFileName(null);
         return;
@@ -150,7 +218,7 @@ export default function CanvasFlow() {
       const validExtensions = ['.pdf', '.doc', '.docx'];
       const fileExtension = newFile.name.substring(newFile.name.lastIndexOf('.')).toLowerCase();
       if (!validExtensions.includes(fileExtension)) {
-        addToast('Formato inválido. Envie um arquivo PDF ou Word (.doc, .docx).', 'error');
+        addToast(t('canvas.errorInvalidFileFormat'), 'error');
         setFile(null);
         setFileName(null);
         return;
@@ -226,7 +294,7 @@ export default function CanvasFlow() {
           {error && (
             <div className="mt-4 flex items-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-4">
               <AlertCircle className="h-5 w-5 text-destructive shrink-0" />
-              <p className="text-sm font-medium text-destructive">{error}</p>
+              <p className="text-sm font-medium text-destructive">{t(error)}</p>
             </div>
           )}
         </div>

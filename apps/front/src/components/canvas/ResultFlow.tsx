@@ -6,8 +6,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   AlertCircle, CheckCircle2, Lock, Loader2, FileText, 
-  Ticket, X, ShieldCheck, ChevronRight, ChevronDown, 
-  ChevronUp, Settings, Layout, Globe, ExternalLink 
+  Ticket, X, ShieldCheck, ChevronRight, ExternalLink 
 } from 'lucide-react';
 
 import { api } from '@/lib/api';
@@ -30,7 +29,7 @@ import {
 
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
 import { TemplatePickerModal } from '@/components/curriculos/TemplatePickerModal';
-import { LanguagePickerModal, getLanguageLabel } from '@/components/curriculos/LanguagePickerModal';
+import { LanguagePickerModal } from '@/components/curriculos/LanguagePickerModal';
 import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
 import GeneratingSteps from '@/components/canvas/GeneratingSteps';
 import { Button } from '@/components/ui/button';
@@ -167,7 +166,6 @@ export default function ResultFlow() {
   const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isJobDescriptionModalOpen, setIsJobDescriptionModalOpen] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
 
   // Billing State
   const [isCheckoutProcessing, setIsCheckoutProcessing] = useState(false);
@@ -186,6 +184,11 @@ export default function ResultFlow() {
   const abortControllerRef = useRef<AbortController | null>(null);
   const checkoutFallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resultsTopRef = useRef<HTMLDivElement>(null);
+  const loadingStartedAt = useRef<number | null>(null);
+
+  // Track elapsed loading time for UX ("taking longer" message)
+  const [loadingElapsedSeconds, setLoadingElapsedSeconds] = useState(0);
+  const elapsedTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Stagger reveal animation sequence
   const startRevealSequence = () => {
@@ -207,6 +210,16 @@ export default function ResultFlow() {
     setStatus('loading');
     setError(null);
 
+    // Start elapsed timer for loading UX
+    loadingStartedAt.current = Date.now();
+    setLoadingElapsedSeconds(0);
+    if (elapsedTimerRef.current) clearInterval(elapsedTimerRef.current);
+    elapsedTimerRef.current = setInterval(() => {
+      if (loadingStartedAt.current) {
+        setLoadingElapsedSeconds(Math.floor((Date.now() - loadingStartedAt.current) / 1000));
+      }
+    }, 1000);
+
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
     }
@@ -218,7 +231,7 @@ export default function ResultFlow() {
       setStatus('error');
       setError({
         type: 'timeout',
-        message: t('canvas.errorTimeout'),
+        message: 'canvas.errorTimeout',
       });
     }, 120000); // 120s timeout
 
@@ -291,7 +304,7 @@ export default function ResultFlow() {
       if (controller.signal.aborted) return;
 
       const originalMessage = err.response?.data?.message || err.message || '';
-      let friendlyMessage = t('canvas.errorGeneric');
+      let friendlyMessage = 'canvas.errorGeneric';
       let errorType: ResultError['type'] = 'generic';
 
       if (
@@ -299,7 +312,7 @@ export default function ResultFlow() {
         originalMessage.includes('ThrottlerException') ||
         originalMessage.toLowerCase().includes('too many requests')
       ) {
-        friendlyMessage = t('canvas.errorThrottle');
+        friendlyMessage = 'canvas.errorThrottle';
         errorType = 'throttle';
       } else if (originalMessage) {
         friendlyMessage = originalMessage;
@@ -317,6 +330,10 @@ export default function ResultFlow() {
       });
     } finally {
       clearTimeout(timeoutId);
+      if (elapsedTimerRef.current) {
+        clearInterval(elapsedTimerRef.current);
+        elapsedTimerRef.current = null;
+      }
     }
   };
 
@@ -387,7 +404,7 @@ export default function ResultFlow() {
         setStatus('error');
         setError({
           type: 'session_expired',
-          message: t('canvas.sessionExpiredDesc'),
+          message: 'canvas.sessionExpiredDesc',
         });
         
         // Auto redirect to canvas after 3 seconds
@@ -398,7 +415,7 @@ export default function ResultFlow() {
         setStatus('error');
         setError({
           type: 'generic',
-          message: 'Não foi possível carregar o currículo de recuperação. O link pode ser inválido ou expirado.',
+          message: 'canvas.errorLoadRecovery',
         });
       }
     }
@@ -456,6 +473,9 @@ export default function ResultFlow() {
       if (checkoutFallbackRef.current !== null) {
         clearTimeout(checkoutFallbackRef.current);
       }
+      if (elapsedTimerRef.current !== null) {
+        clearInterval(elapsedTimerRef.current);
+      }
     };
   }, []);
 
@@ -487,6 +507,19 @@ export default function ResultFlow() {
     localStorage.removeItem(PENDING_ORDER_KEY);
     clearInputPayload();
     router.push('/canvas');
+  };
+
+  // Cancel generation request and return to form
+  const handleCancelGeneration = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    if (elapsedTimerRef.current) {
+      clearInterval(elapsedTimerRef.current);
+      elapsedTimerRef.current = null;
+    }
+    addToast(t('generating.cancelledToast'), 'info');
+    router.replace('/canvas');
   };
 
   // Checkout Initiation
@@ -575,7 +608,7 @@ export default function ResultFlow() {
         setStatus('error');
         setError({
           type: 'session_expired',
-          message: t('canvas.sessionExpiredDesc'),
+          message: 'canvas.sessionExpiredDesc',
         });
       } else if (activeCoupon) {
         setCouponError(errorMessage);
@@ -599,28 +632,100 @@ export default function ResultFlow() {
         : selectedTemplate,
   });
 
-  // Render Skeletons / Rotating Steps Loading Page
+  // Render Loading Page — mantém o grid de 2 colunas igual ao resto do fluxo
   if (status === 'loading' || status === 'recovering') {
     return (
-      <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[54%_1fr] xl:grid-cols-[56%_1fr] lg:gap-8 xl:gap-10">
-        {/* Left Column: Skeletons */}
-        <div className="flex flex-col gap-6 order-1 lg:order-none">
+      <div className="flex flex-col justify-center min-h-[55vh] lg:min-h-0 py-8 lg:py-0 gap-10 lg:grid lg:grid-cols-[54%_1fr] xl:grid-cols-[56%_1fr] lg:gap-8 xl:gap-10">
+
+        {/* Left Column: Skeleton placeholders (desktop) / hidden on mobile */}
+        <div className="hidden lg:flex flex-col gap-6 relative overflow-hidden">
+
+          {/* Shimmer strip — varre a coluna sinalizando processamento ativo */}
+          <motion.div
+            className="absolute top-0 bottom-0 w-24 pointer-events-none z-10"
+            style={{
+              background: 'linear-gradient(to right, transparent, rgba(var(--brand-rgb, 180,140,60), 0.06), transparent)',
+            }}
+            initial={{ left: '-15%' }}
+            animate={{ left: '115%' }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut', repeatDelay: 1 }}
+          />
+
+          {/* Título real — tamanho e peso idênticos ao CanvasFlow */}
           <div className="mb-5 space-y-1">
-            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground animate-pulse">
-              Processando sua análise...
-            </h1>
-            <p className="text-base font-medium text-muted-foreground animate-pulse">
-              Aguarde enquanto nossa inteligência artificial calibra seu perfil para a vaga.
-            </p>
+            <motion.h1
+              className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground"
+              animate={{ opacity: [0.6, 1, 0.6] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+            >
+              {t('generating.loadingTitle')}
+            </motion.h1>
+            <motion.p
+              className="text-base font-medium text-muted-foreground"
+              animate={{ opacity: [0.45, 0.85, 0.45] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
+            >
+              {t('generating.loadingSubtitle')}
+            </motion.p>
           </div>
-          <SkeletonScore />
-          <SkeletonImprovements />
-          <SkeletonKeywords />
-          <SkeletonReport />
+
+          {/* Skeletons com pulse mais forte */}
+          <div className="rounded-2xl border border-border/50 bg-surface/70 p-4 shadow-soft animate-pulse">
+            <div className="h-4 w-32 rounded bg-muted/80 mb-3" />
+            <div className="flex items-baseline gap-3 mb-3">
+              <div className="h-10 w-20 rounded bg-muted/80" />
+              <div className="h-4 w-40 rounded bg-muted/70" />
+            </div>
+            <div className="h-2 w-full rounded-full bg-muted/60 mb-4" />
+            <div className="h-12 w-full rounded-xl bg-muted/75" />
+          </div>
+
+          <div className="rounded-2xl border border-border/50 bg-surface/70 p-4 shadow-soft space-y-4 animate-pulse">
+            <div className="h-5 w-40 rounded bg-muted/80 mb-2" />
+            <div className="flex items-start gap-3">
+              <div className="h-4 w-4 rounded-full bg-muted/80 mt-0.5 shrink-0" />
+              <div className="flex-1 space-y-2">
+                <div className="h-4 w-2/3 rounded bg-muted/80" />
+                <div className="h-3 w-5/6 rounded bg-muted/70" />
+              </div>
+            </div>
+            <div className="h-3.5 w-44 rounded bg-muted/60" />
+          </div>
+
+          <div className="rounded-2xl border border-border/50 bg-surface/70 p-4 shadow-soft animate-pulse">
+            <div className="h-5 w-44 rounded bg-muted/80 mb-4" />
+            <div className="flex flex-wrap gap-2">
+              <div className="h-7 w-20 rounded-lg bg-muted/75" />
+              <div className="h-7 w-24 rounded-lg bg-muted/75" />
+              <div className="h-7 w-16 rounded-lg bg-muted/75" />
+              <div className="h-7 w-28 rounded-lg bg-muted/65" />
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-border/50 bg-surface/70 p-4 shadow-soft space-y-4 animate-pulse">
+            <div className="h-5 w-32 rounded bg-muted/80 mb-2" />
+            <div className="h-7 w-full rounded-xl bg-muted/50 border border-border/30" />
+            <div className="flex items-start gap-3 rounded-xl border border-border/20 bg-muted/20 px-4 py-2">
+              <div className="h-4 w-4 rounded-full bg-muted/80 mt-0.5 shrink-0" />
+              <div className="flex-1 h-4 rounded bg-muted/75" />
+            </div>
+            <div className="h-3.5 w-48 rounded bg-muted/60" />
+          </div>
         </div>
-        {/* Right Column: Loading Steps */}
-        <div className="order-2 w-full min-w-0 lg:order-none">
-          <GeneratingSteps />
+
+
+        {/* Right Column: GeneratingSteps — renderizado direto no fundo da página */}
+        <div className="w-full lg:sticky lg:top-4 lg:self-start">
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
+          >
+            <GeneratingSteps
+              elapsedSeconds={loadingElapsedSeconds}
+              onCancel={status === 'loading' ? handleCancelGeneration : undefined}
+            />
+          </motion.div>
         </div>
       </div>
     );
@@ -632,10 +737,10 @@ export default function ResultFlow() {
       <div className="max-w-xl mx-auto py-12 px-6 text-center space-y-6 rounded-3xl border border-border/40 bg-surface/50 p-8 shadow-soft">
         <AlertCircle className="mx-auto h-16 w-16 text-destructive animate-pulse" />
         <h2 className="text-2xl font-extrabold tracking-tight text-foreground">
-          {error.type === 'session_expired' ? t('canvas.sessionExpired') : 'Ocorreu um erro'}
+          {error.type === 'session_expired' ? t('canvas.sessionExpired') : t('canvas.errorGenericTitle')}
         </h2>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          {error.message}
+          {t(error.message)}
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
           <Button
@@ -649,7 +754,7 @@ export default function ResultFlow() {
               }
             }}
           >
-            Voltar ao formulário
+            {t('canvas.backToForm')}
           </Button>
           {error.type === 'timeout' && (
             <a
@@ -779,7 +884,7 @@ export default function ResultFlow() {
                   </Button>
 
                   <div className="mt-2.5 mb-1.5 flex items-center justify-center text-[11px] font-medium text-muted-foreground/60">
-                    <span>{t('canvas.discreetHelper', { defaultValue: 'Sem cadastro ou cartão de crédito' })}</span>
+                    <span>{t('canvas.deliveryHelper', { defaultValue: 'Entregue no seu e-mail em segundos' })}</span>
                   </div>
 
                   {/* Coupon inline */}
@@ -908,7 +1013,7 @@ export default function ResultFlow() {
                 const visibleKeywords = allKeywords.slice(0, 3);
                 const remainingCount = Math.max(0, allKeywords.length - 3);
 
-                if (visibleKeywords.length === 0) return <p className="text-xs text-muted-foreground">Nenhuma palavra-chave identificada.</p>;
+                if (visibleKeywords.length === 0) return <p className="text-xs text-muted-foreground">{t('canvas.noKeywordsFound')}</p>;
 
                 return (
                   <div className="space-y-3">
@@ -1020,23 +1125,6 @@ export default function ResultFlow() {
             </motion.div>
           )}
         </AnimatePresence>
-
-        {/* Start over action */}
-        {status === 'complete' && (
-          <div className="pt-8 pb-1 flex justify-center">
-            <button
-              type="button"
-              onClick={() => {
-                if (window.confirm('Tem certeza? Isso descartará o currículo gerado e você precisará voltar ao início.')) {
-                  handleStartOver();
-                }
-              }}
-              className="text-[9px] text-muted-foreground/25 hover:text-muted-foreground/40 transition-colors font-normal cursor-pointer"
-            >
-              Descartar e começar do zero
-            </button>
-          </div>
-        )}
       </div>
 
       {/* Right Column: PDF Preview / Customizer */}
@@ -1054,65 +1142,6 @@ export default function ResultFlow() {
               animate="visible"
               className="flex flex-col gap-3"
             >
-              {/* Settings customize button */}
-              <div className="pb-1 text-center lg:text-left">
-                <button
-                  type="button"
-                  onClick={() => setShowSettings(!showSettings)}
-                  className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors mx-auto lg:mx-0"
-                >
-                  <Settings className="h-3.5 w-3.5" />
-                  {t('canvas.customizeSettings')}
-                  {showSettings ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-                </button>
-
-                <AnimatePresence>
-                  {showSettings && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      className="overflow-hidden"
-                    >
-                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 pt-3 opacity-90 transition-opacity">
-                        {/* Language switcher */}
-                        <div className="space-y-2 text-left">
-                          <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-                            {t('canvas.language')}
-                          </label>
-                          <button
-                            type="button"
-                            onClick={() => setLanguagePickerOpen(true)}
-                            className="flex h-9 w-full items-center gap-3 rounded-md border border-border bg-white/[0.02] px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5"
-                          >
-                            <Globe className="h-3.5 w-3.5 shrink-0 text-brand/80" />
-                            <span className="flex-1 truncate text-xs font-medium text-foreground">
-                              {getLanguageLabel(targetLanguage)}
-                            </span>
-                            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
-                          </button>
-                        </div>
-
-                        {/* Template switcher */}
-                        <div className="space-y-2 text-left">
-                          <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-                            {t('canvas.template')}
-                          </label>
-                          <button
-                            type="button"
-                            onClick={() => setTemplatePickerOpen(true)}
-                            className="flex h-9 w-full items-center gap-3 rounded-md border border-border bg-white/[0.02] px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5"
-                          >
-                            <Layout className="h-3.5 w-3.5 shrink-0 text-brand/80" />
-                            <span className="flex-1 truncate text-xs font-medium capitalize text-foreground">{selectedTemplate}</span>
-                            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
-                          </button>
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
 
               {/* PDF Preview rendering */}
               <div className="lg:max-h-[620px] overflow-y-auto rounded-xl scrollbar-thin scrollbar-thumb-border/50 scrollbar-track-transparent">
@@ -1158,7 +1187,7 @@ export default function ResultFlow() {
                             setStatus('error');
                             setError({
                               type: 'session_expired',
-                              message: t('canvas.sessionExpiredDesc'),
+                              message: 'canvas.sessionExpiredDesc',
                             });
                           }
                         }
@@ -1188,7 +1217,7 @@ export default function ResultFlow() {
                           setStatus('error');
                           setError({
                             type: 'session_expired',
-                            message: t('canvas.sessionExpiredDesc'),
+                            message: 'canvas.sessionExpiredDesc',
                           });
                         } else {
                           alert(t('canvas.errorSaveServer'));
@@ -1312,7 +1341,7 @@ export default function ResultFlow() {
                   setStatus('error');
                   setError({
                     type: 'session_expired',
-                    message: t('canvas.sessionExpiredDesc'),
+                    message: 'canvas.sessionExpiredDesc',
                   });
                 } else {
                   alert(t('canvas.errorSaveServer'));

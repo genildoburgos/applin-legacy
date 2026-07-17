@@ -96,6 +96,34 @@ describe('ResultFlow Component', () => {
     render(<ResultFlow />);
 
     // Skeletons are visible during loading
-    expect(screen.getByText('Processando sua análise...')).toBeInTheDocument();
+    expect(screen.getByText('generating.loadingTitle')).toBeInTheDocument();
+  });
+
+  it('allows canceling the resume generation', async () => {
+    vi.mocked(readInputPayload).mockReturnValueOnce({
+      email: 'user@example.com',
+      rawText: 'Resume content',
+      fileBase64: null,
+      fileName: null,
+      fileMimeType: null,
+      jobDescription: 'Job requirements',
+      selectedTemplate: 'harvard',
+      targetLanguage: 'pt',
+      savedAt: Date.now(),
+    });
+
+    render(<ResultFlow />);
+
+    // Cancel button should be rendered
+    const cancelButton = screen.getByRole('button', { name: 'generating.cancelButton' });
+    expect(cancelButton).toBeInTheDocument();
+
+    // Click cancel button
+    cancelButton.click();
+
+    // Verify router replacement to '/canvas'
+    await waitFor(() => {
+      expect(replaceMock).toHaveBeenCalledWith('/canvas');
+    });
   });
 });

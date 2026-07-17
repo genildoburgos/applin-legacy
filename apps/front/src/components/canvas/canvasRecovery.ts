@@ -52,7 +52,171 @@ export function readInputPayload(): InputPayload | null {
   return parsed;
 }
 
+export const CANVAS_DRAFT_KEY = 'applin-form-draft';
+const DRAFT_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+export interface CanvasFormDraft {
+  jobDescription: string;
+  email: string;
+  selectedTemplate: string;
+  selectedLanguage: string;
+  sourceMode: string | null;
+  rawText: string;
+  savedAt: number;
+}
+
+export function saveCanvasFormDraft(draft: Omit<CanvasFormDraft, 'savedAt'>): void {
+  try {
+    if (typeof window === 'undefined') return;
+    const data: CanvasFormDraft = {
+      ...draft,
+      savedAt: Date.now(),
+    };
+    localStorage.setItem(CANVAS_DRAFT_KEY, JSON.stringify(data));
+  } catch (err) {
+    // Treat LocalStorage errors silently
+  }
+}
+
+export function loadCanvasFormDraft(): CanvasFormDraft | null {
+  try {
+    if (typeof window === 'undefined') return null;
+    const raw = localStorage.getItem(CANVAS_DRAFT_KEY);
+    if (!raw) return null;
+    const parsed: CanvasFormDraft = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+
+    if (!parsed.savedAt || Date.now() - parsed.savedAt > DRAFT_TTL_MS) {
+      localStorage.removeItem(CANVAS_DRAFT_KEY);
+      return null;
+    }
+    return parsed;
+  } catch (err) {
+    return null;
+  }
+}
+
+const DB_NAME = 'applin-draft-db';
+const STORE_NAME = 'files';
+const DB_VERSION = 1;
+
+function getDB(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    if (typeof window === 'undefined' || !window.indexedDB) {
+      reject(new Error('IndexedDB is not available'));
+      return;
+    }
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve(request.result);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME);
+      }
+    };
+  });
+}
+
+export async function saveDraftFile(file: File): Promise<void> {
+  try {
+    const db = await getDB();
+    const arrayBuffer = await new Promise<ArrayBuffer>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as ArrayBuffer);
+      reader.onerror = () => reject(reader.error || new Error('Failed to read file as array buffer'));
+      reader.readAsArrayBuffer(file);
+    });
+
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction(STORE_NAME, 'readwrite');
+      const store = transaction.objectStore(STORE_NAME);
+      const request = store.put({
+        arrayBuffer,
+        name: file.name,
+        type: file.type,
+        lastModified: file.lastModified,
+      }, 'resume-file');
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => resolve();
+    });
+  } catch (err) {
+    // Treat IndexedDB errors silently
+  }
+}
+
+export async function loadDraftFile(): Promise<File | null> {
+  try {
+    const db = await getDB();
+    const result = await new Promise<any>((resolve, reject) => {
+      const transaction = db.transaction(STORE_NAME, 'readonly');
+      const store = transaction.objectStore(STORE_NAME);
+      const request = store.get('resume-file');
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => resolve(request.result || null);
+    });
+
+    if (!result) return null;
+
+    // Handle legacy database states gracefully (backward compatibility)
+    if (typeof window !== 'undefined') {
+      if (window.File && result instanceof window.File) {
+        return result;
+      }
+      if (window.Blob && result instanceof window.Blob) {
+        return new File([result], 'resume.pdf', { type: result.type });
+      }
+    }
+
+    if (result && typeof result === 'object') {
+      if (result.arrayBuffer) {
+        return new File([result.arrayBuffer], result.name, {
+          type: result.type,
+          lastModified: result.lastModified || Date.now(),
+        });
+      }
+      if (result.blob) {
+        return new File([result.blob], result.name, {
+          type: result.type,
+          lastModified: result.lastModified || Date.now(),
+        });
+      }
+    }
+
+    return null;
+  } catch (err) {
+    return null;
+  }
+}
+
+export async function clearDraftFile(): Promise<void> {
+  try {
+    const db = await getDB();
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction(STORE_NAME, 'readwrite');
+      const store = transaction.objectStore(STORE_NAME);
+      const request = store.delete('resume-file');
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => resolve();
+    });
+  } catch (err) {
+    // Treat IndexedDB errors silently
+  }
+}
+
+export function clearCanvasFormDraft(): void {
+  try {
+    if (typeof window === 'undefined') return;
+    localStorage.removeItem(CANVAS_DRAFT_KEY);
+    clearDraftFile();
+  } catch (err) {
+    // Treat LocalStorage/IndexedDB errors silently
+  }
+}
+
 // Cleanup (after successful generation)
 export function clearInputPayload(): void {
   localStorage.removeItem(INPUT_PAYLOAD_KEY);
 }
+
+
