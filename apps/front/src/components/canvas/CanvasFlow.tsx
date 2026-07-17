@@ -1,23 +1,31 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, Loader2, Settings, Layout, Globe, ChevronDown, ChevronUp, ChevronRight } from 'lucide-react';
+import { AlertCircle, Loader2, Settings, Layout, Globe, ChevronDown, ChevronUp, ChevronRight, AlertTriangle } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { trackEvent } from '@/lib/analytics';
 import { useToastStore } from '@/store/toastStore';
 import { TemplatePickerModal } from '@/components/curriculos/TemplatePickerModal';
 import { LanguagePickerModal, getLanguageLabel } from '@/components/curriculos/LanguagePickerModal';
 import SkeletonPreview from './SkeletonPreview';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 import { InputPayload } from './resultTypes';
 import { fileToBase64 } from './fileEncoding';
 import { persistInputPayload, CANVAS_STATE_KEY, saveCanvasFormDraft, loadCanvasFormDraft, saveDraftFile, loadDraftFile, clearDraftFile } from './canvasRecovery';
+import { MOCK_JOBS, type SupportedLang } from '@/lib/mockJobs';
+import i18n from '@/i18n';
 
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
@@ -44,6 +52,25 @@ export default function CanvasFlow() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [showMockConfirm, setShowMockConfirm] = useState(false);
+
+  const activeMockJob = useMemo(() => {
+    if (!jobDescription) return null;
+    const langCode = (i18n.language?.substring(0, 2) || 'pt') as SupportedLang;
+    const currentLang: SupportedLang = ['pt', 'en', 'es'].includes(langCode) ? langCode : 'pt';
+    return MOCK_JOBS.find(
+      (job) =>
+        job.description.pt === jobDescription ||
+        job.description.en === jobDescription ||
+        job.description.es === jobDescription
+    );
+  }, [jobDescription, i18n.language]);
+
+  useEffect(() => {
+    if (!activeMockJob) {
+      setShowMockConfirm(false);
+    }
+  }, [activeMockJob]);
 
   useEffect(() => {
     const initDraft = async () => {
@@ -159,8 +186,18 @@ export default function CanvasFlow() {
       return;
     }
 
+    if (activeMockJob && !showMockConfirm) {
+      setShowMockConfirm(true);
+      return;
+    }
+
+    await handleGenerateActual();
+  };
+
+  const handleGenerateActual = async () => {
     setIsGenerating(true);
     setError(null);
+    setShowMockConfirm(false);
 
     trackEvent('cv_optimization_started_form', {
       sourceMode,
@@ -301,7 +338,7 @@ export default function CanvasFlow() {
       </div>
 
       {/* Right Column: Preview & Submit */}
-      <div className="order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start space-y-4">
+      <div className="order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start space-y-6">
         <SkeletonPreview
           jobDescription={jobDescription}
           hasResume={sourceMode === 'rawText' ? rawText.trim().length > 0 : !!fileName}
@@ -371,9 +408,51 @@ export default function CanvasFlow() {
             </AnimatePresence>
           </div>
 
-          <div className="flex items-center justify-center text-[11px] font-medium text-muted-foreground/60">
-            <span>{t('canvas.discreetHelper', { defaultValue: 'Sem cadastro ou cartão de crédito' })}</span>
-          </div>
+          {/* Mock confirm modal — same style as Language/Template picker */}
+          <Dialog open={showMockConfirm} onOpenChange={setShowMockConfirm}>
+            <DialogContent className="max-w-sm border-border bg-elevated p-6 shadow-2xl">
+              <DialogHeader className="space-y-2">
+                <DialogTitle className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+                  <AlertTriangle className="h-5 w-5 text-brand" />
+                  {t('canvas.mockConfirmTitle', { defaultValue: 'Vaga de exemplo' })}
+                </DialogTitle>
+                <p className="text-sm text-muted-foreground">
+                  {t('canvas.mockConfirmText')}
+                </p>
+              </DialogHeader>
+
+              <div className="mt-4 flex gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setShowMockConfirm(false);
+                    setJobDescription('');
+                    setTimeout(() => {
+                      const element = document.getElementById('formulario-geracao') as HTMLTextAreaElement | null;
+                      if (element) {
+                        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        element.focus();
+                        element.select();
+                      }
+                    }, 100);
+                  }}
+                  className="flex-1 h-10 rounded-xl cursor-pointer"
+                >
+                  {t('canvas.mockConfirmEdit')}
+                </Button>
+                <Button
+                  variant="brand"
+                  onClick={() => {
+                    setShowMockConfirm(false);
+                    void handleGenerateActual();
+                  }}
+                  className="flex-1 h-10 rounded-xl font-bold cursor-pointer text-white"
+                >
+                  {t('canvas.mockConfirmContinue')}
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
 
           <Button
             onClick={handleGenerate}
@@ -390,6 +469,10 @@ export default function CanvasFlow() {
               <span>{t('canvas.generateBtn')}</span>
             )}
           </Button>
+
+          <div className="flex items-center justify-center text-[11px] font-medium text-muted-foreground/60">
+            <span>{t('canvas.discreetHelper', { defaultValue: 'Sem cadastro ou cartão de crédito' })}</span>
+          </div>
         </div>
       </div>
 

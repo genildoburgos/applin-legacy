@@ -8,7 +8,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { MOCK_JOBS, type SupportedLang } from '@/lib/mockJobs';
@@ -24,7 +23,7 @@ export function ExampleJobsModal({
   onOpenChange,
   onSelect,
 }: ExampleJobsModalProps) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const langCode = (i18n.language?.substring(0, 2) || 'pt') as SupportedLang;
   const currentLang: SupportedLang = ['pt', 'en', 'es'].includes(langCode)
     ? langCode
@@ -42,7 +41,6 @@ export function ExampleJobsModal({
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Filtra jobs pela busca
   const filteredJobs = useMemo(() => {
     const query = search.trim().toLowerCase();
     if (!query) return MOCK_JOBS;
@@ -64,66 +62,40 @@ export function ExampleJobsModal({
       open={open}
       onOpenChange={(val) => {
         onOpenChange(val);
-        if (!val) {
-          setSearch('');
-        }
+        if (!val) setSearch('');
       }}
     >
-      <DialogContent
-        showCloseButton={true}
-        className="flex w-[calc(100%-2rem)] max-w-md max-h-[85vh] flex-col rounded-2xl border-border bg-card p-0 shadow-2xl overflow-hidden"
-      >
-        {/* Header */}
-        <div className="shrink-0 px-5 pt-5 pb-3 border-b border-border/50 space-y-3">
-          <DialogHeader className="space-y-1">
-            <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
-              <Briefcase className="h-4 w-4 text-brand" />
-              {currentLang === 'pt'
-                ? 'Escolha uma vaga de exemplo'
-                : currentLang === 'es'
-                  ? 'Elige una vacante de ejemplo'
-                  : 'Choose an example job'}
-            </DialogTitle>
-            <DialogDescription className="text-xs text-muted-foreground">
-              {currentLang === 'pt'
-                ? 'Selecione para preencher automaticamente o campo de vaga.'
-                : currentLang === 'es'
-                  ? 'Selecciona para completar automáticamente el campo de vacante.'
-                  : 'Select to auto-fill the job description field.'}
-            </DialogDescription>
-          </DialogHeader>
+      <DialogContent className="max-w-sm border-border bg-elevated p-6 shadow-2xl max-h-[85vh] flex flex-col overflow-hidden">
+        <DialogHeader className="space-y-2 shrink-0">
+          <DialogTitle className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+            <Briefcase className="h-5 w-5 text-brand" />
+            {t('canvas.exampleJobsTitle', { defaultValue: 'Escolha uma vaga de exemplo' })}
+          </DialogTitle>
+          <p className="text-sm text-muted-foreground">
+            {t('canvas.exampleJobsDesc', { defaultValue: 'Selecione para preencher automaticamente o campo de vaga.' })}
+          </p>
+        </DialogHeader>
 
-          {/* Search */}
-          <div className="relative">
-            <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground/50 pointer-events-none" />
-            <Input
-              type="text"
-              placeholder={
-                currentLang === 'pt'
-                  ? 'Buscar profissão...'
-                  : currentLang === 'es'
-                    ? 'Buscar profesión...'
-                    : 'Search profession...'
-              }
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="h-10 pl-9 pr-4 rounded-xl text-sm"
-              autoFocus={!isMobile}
-            />
-          </div>
+        {/* Search */}
+        <div className="relative mt-4 shrink-0">
+          <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground/50 pointer-events-none" />
+          <Input
+            type="text"
+            placeholder={t('canvas.exampleJobsSearch', { defaultValue: 'Buscar profissão...' })}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="h-10 pl-9 pr-4 rounded-xl text-sm"
+            autoFocus={!isMobile}
+          />
         </div>
 
         {/* Job List */}
-        <div className="flex-1 overflow-y-auto p-2 space-y-0.5">
+        <div className="mt-4 flex-1 overflow-y-auto space-y-1 -mx-2 px-2">
           {filteredJobs.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground/50 space-y-2">
               <Briefcase className="h-8 w-8 opacity-30" />
               <p className="text-xs">
-                {currentLang === 'pt'
-                  ? 'Nenhuma profissão encontrada.'
-                  : currentLang === 'es'
-                    ? 'Ninguna profesión encontrada.'
-                    : 'No profession found.'}
+                {t('canvas.exampleJobsEmpty', { defaultValue: 'Nenhuma profissão encontrada.' })}
               </p>
             </div>
           ) : (
@@ -132,13 +104,13 @@ export function ExampleJobsModal({
                 key={job.id}
                 type="button"
                 onClick={() => handleSelect(job.description[currentLang])}
-                className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-all hover:bg-brand/5 active:scale-[0.98] group"
+                className="flex w-full items-center gap-3 rounded-xl border border-border bg-white/[0.02] p-3 text-left transition-all hover:border-muted-foreground/40 hover:bg-white/[0.05] active:scale-[0.98]"
               >
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-foreground truncate group-hover:text-brand transition-colors">
+                  <p className="text-sm font-semibold text-foreground truncate">
                     {job.title[currentLang]}
                   </p>
-                  <p className="text-[11px] text-muted-foreground/60 truncate">
+                  <p className="text-xs text-muted-foreground truncate">
                     {job.company}
                   </p>
                 </div>

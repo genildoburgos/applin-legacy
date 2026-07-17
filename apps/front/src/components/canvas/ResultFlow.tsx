@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation, Trans } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   AlertCircle, CheckCircle2, Lock, Loader2, FileText, 
-  Ticket, X, ShieldCheck, ChevronRight, ExternalLink 
+  Ticket, X, ShieldCheck, ChevronRight, ExternalLink, TrendingUp
 } from 'lucide-react';
 
 import { api } from '@/lib/api';
@@ -36,6 +36,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ResumeAnalysis } from '@/types';
+import { MOCK_JOBS } from '@/lib/mockJobs';
 
 interface PublicGenerateResponse {
   resumeId: string;
@@ -124,7 +125,7 @@ function SkeletonReport() {
 
 function SkeletonPreviewPane() {
   return (
-    <div className="w-full max-w-[280px] mx-auto aspect-[1/1.414] rounded-sm bg-muted/20 dark:bg-zinc-800 shadow-md border border-border/50 flex flex-col items-center justify-center gap-3 animate-pulse">
+    <div className="w-full max-w-[450px] mx-auto aspect-[1/1.414] rounded-sm bg-muted/20 dark:bg-zinc-800 shadow-md border border-border/50 flex flex-col items-center justify-center gap-3 animate-pulse">
       <Loader2 size={28} className="text-muted-foreground/30 animate-spin" />
       <span className="text-[10px] font-semibold text-muted-foreground/40">Carregando preview...</span>
     </div>
@@ -155,6 +156,16 @@ export default function ResultFlow() {
   const [email, setEmail] = useState('');
   const [jobDescription, setJobDescription] = useState('');
   const [resumeId, setResumeId] = useState<string | null>(null);
+
+  const isMockJob = useMemo(() => {
+    if (!jobDescription) return false;
+    return MOCK_JOBS.some(
+      (job) =>
+        job.description.pt === jobDescription ||
+        job.description.en === jobDescription ||
+        job.description.es === jobDescription
+    );
+  }, [jobDescription]);
   const [previewData, setPreviewData] = useState<Record<string, unknown> | null>(null);
   const [analysisData, setAnalysisData] = useState<ResumeAnalysis | null>(null);
   const [publicEditToken, setPublicEditToken] = useState<string | null>(null);
@@ -635,7 +646,7 @@ export default function ResultFlow() {
   // Render Loading Page — mantém o grid de 2 colunas igual ao resto do fluxo
   if (status === 'loading' || status === 'recovering') {
     return (
-      <div className="flex flex-col justify-center min-h-[55vh] lg:min-h-0 py-8 lg:py-0 gap-10 lg:grid lg:grid-cols-[54%_1fr] xl:grid-cols-[56%_1fr] lg:gap-8 xl:gap-10">
+      <div className="flex flex-col justify-center min-h-[55vh] lg:min-h-0 py-8 lg:py-0 gap-10 lg:grid lg:grid-cols-[48%_1fr] xl:grid-cols-[46%_1fr] lg:gap-8 xl:gap-10">
 
         {/* Left Column: Skeleton placeholders (desktop) / hidden on mobile */}
         <div className="hidden lg:flex flex-col gap-6 relative overflow-hidden">
@@ -778,7 +789,7 @@ export default function ResultFlow() {
   const previewRevealed = revealedSections.includes('preview');
 
   return (
-    <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[54%_1fr] xl:grid-cols-[56%_1fr] lg:gap-8 xl:gap-10" ref={resultsTopRef}>
+    <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[48%_1fr] xl:grid-cols-[46%_1fr] lg:gap-8 xl:gap-10" ref={resultsTopRef}>
       {/* Left Column: ATS Analytics & Actions */}
       <div className="flex flex-col gap-6 order-1 lg:order-none">
         
@@ -834,8 +845,14 @@ export default function ResultFlow() {
               variants={sectionVariants}
               initial="hidden"
               animate="visible"
-              className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
+              className="relative rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
             >
+              {isMockJob && (
+                <div className="absolute top-4 right-4 inline-flex items-center gap-1 rounded-full bg-blue-500/10 dark:bg-blue-400/10 px-2 py-0.5 text-[9px] font-semibold text-blue-600 dark:text-blue-400 border border-blue-500/20 dark:border-blue-400/20">
+                  <span>🧪</span>
+                  <span>{t('canvas.mockAnalysisBadge')}</span>
+                </div>
+              )}
               <h3 className="text-sm font-medium text-muted-foreground mb-1">{t('canvas.compatibility')}</h3>
               <div className="flex items-baseline gap-3 mb-2">
                 <span className="text-4xl font-extrabold tracking-tighter text-foreground">
@@ -876,15 +893,15 @@ export default function ResultFlow() {
                       t('canvas.preparingPayment')
                     ) : (
                       <span className="flex items-center justify-center gap-1.5 flex-wrap">
-                        <span>{t('canvas.downloadBtnShort')} —</span>
+                        <span>{t('canvas.downloadBtn')} —</span>
                         <span className="line-through opacity-50 font-normal">{formatCurrency(microSaasPrice * 2)}</span>
                         <span className="text-white dark:text-foreground">{formatCurrency(microSaasPrice)}</span>
                       </span>
                     )}
                   </Button>
 
-                  <div className="mt-2.5 mb-1.5 flex items-center justify-center text-[11px] font-medium text-muted-foreground/60">
-                    <span>{t('canvas.deliveryHelper', { defaultValue: 'Entregue no seu e-mail em segundos' })}</span>
+                  <div className="mt-2.5 mb-1 text-center text-[10px] font-medium text-muted-foreground/50 leading-normal">
+                    <span>{t('canvas.checkoutFooterHelper')}</span>
                   </div>
 
                   {/* Coupon inline */}
@@ -960,31 +977,47 @@ export default function ResultFlow() {
               animate="visible"
               className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
             >
-              <h3 className="text-base font-medium tracking-tight text-foreground mb-3">{t('canvas.whatImproved')}</h3>
-              <div className="space-y-2">
+              <h3 className="text-base font-medium tracking-tight text-foreground mb-3 flex items-center gap-2">
+                <TrendingUp size={16} className="text-brand shrink-0" />
+                {t('canvas.whatImproved')}
+              </h3>
+              <div className="space-y-3">
                 {analysisData && analysisData.improvements.length > 0 && (
-                  <div className="flex items-start gap-3">
-                    <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-foreground">{analysisData.improvements[0].title}</p>
-                      <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">{analysisData.improvements[0].description}</p>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3 flex-1 min-w-0">
+                      <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-foreground">{analysisData.improvements[0].title}</p>
+                        <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">{analysisData.improvements[0].description}</p>
+                      </div>
                     </div>
-                  </div>
-                )}
-                {analysisData && analysisData.improvements.length > 1 && (
-                  <div 
-                    className="flex items-center gap-2.5 pt-2 cursor-pointer group animate-in fade-in duration-300"
-                    onClick={focusUnlockCTA}
-                  >
-                    <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
-                    <p className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">
-                      {t('canvas.blockedImprovements', { count: analysisData.improvements.length - 1 })}
-                    </p>
-                    <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0 ml-auto">
-                      <Lock size={10} /> Pro
+                    <span className="bg-green-500/10 text-green-600 dark:text-green-400 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0 mt-0.5">
+                      {t('canvas.visible', { defaultValue: 'VISÍVEL' })}
                     </span>
                   </div>
                 )}
+                
+                {analysisData && analysisData.improvements.slice(1).map((imp, idx) => (
+                  <div key={idx} className="border-t border-border/10 pt-3 mt-3">
+                    <div 
+                      className="flex items-center gap-2.5 cursor-pointer group"
+                      onClick={focusUnlockCTA}
+                    >
+                      <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
+                          {imp.title}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground/50 mt-0.5">
+                          {t('canvas.unlockToSeeDetails')}
+                        </p>
+                      </div>
+                      <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0 ml-auto">
+                        <Lock size={10} /> Pro
+                      </span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </motion.div>
           )}
@@ -1060,7 +1093,10 @@ export default function ResultFlow() {
               animate="visible"
               className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
             >
-              <h3 className="text-base font-medium tracking-tight text-foreground mb-3">{t('canvas.fullReport')}</h3>
+              <h3 className="text-base font-medium tracking-tight text-foreground mb-3 flex items-center gap-2">
+                <Lock size={15} className="text-muted-foreground/60 shrink-0" />
+                {t('canvas.fullReport')}
+              </h3>
               
               {analysisData && (() => {
                 const blockedImprovementsCount = Math.max(0, analysisData.improvements.length - 1);
@@ -1077,11 +1113,16 @@ export default function ResultFlow() {
               })()}
 
               {analysisData && analysisData.strengths.length > 0 && (
-                <div className="mb-3 flex items-start gap-3 rounded-xl border border-green-500/15 bg-green-500/5 px-4 py-2">
-                  <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-medium text-foreground leading-relaxed">{analysisData.strengths[0]}</p>
+                <div className="mb-3 flex items-start justify-between gap-3 rounded-xl border border-green-500/15 bg-green-500/5 px-4 py-2">
+                  <div className="flex items-start gap-3 flex-1 min-w-0">
+                    <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-medium text-foreground leading-relaxed">{analysisData.strengths[0]}</p>
+                    </div>
                   </div>
+                  <span className="bg-green-500/10 text-green-600 dark:text-green-400 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0 mt-0.5">
+                    {t('canvas.visible', { defaultValue: 'VISÍVEL' })}
+                  </span>
                 </div>
               )}
 
@@ -1091,34 +1132,52 @@ export default function ResultFlow() {
                   : [];
                 const hiddenKeywords = Math.max(0, skills.length - 3);
 
-                const parts: string[] = [];
-                if (analysisData.strengths.length > 1) {
-                  parts.push(t('canvas.strengthsCount', { count: analysisData.strengths.length - 1 }));
-                }
-                if (analysisData.attentionPoints.length > 0) {
-                  parts.push(t('canvas.attentionPointsCount', { count: analysisData.attentionPoints.length }));
-                }
-                if (analysisData.recommendations.length > 0) {
-                  parts.push(t('canvas.recommendationsCount', { count: analysisData.recommendations.length }));
-                }
-                if (hiddenKeywords > 0) {
-                  parts.push(t('canvas.termsCount', { count: hiddenKeywords }));
-                }
+                const rows = [
+                  {
+                    show: analysisData.strengths.length > 1,
+                    text: t('canvas.blockedStrengths', { count: analysisData.strengths.length - 1 }),
+                  },
+                  {
+                    show: analysisData.attentionPoints.length > 0,
+                    text: t('canvas.blockedAttentionPoints', { count: analysisData.attentionPoints.length }),
+                  },
+                  {
+                    show: analysisData.recommendations.length > 0,
+                    text: t('canvas.blockedRecommendations', { count: analysisData.recommendations.length }),
+                  },
+                  {
+                    show: hiddenKeywords > 0,
+                    text: t('canvas.blockedTerms', { count: hiddenKeywords }),
+                  },
+                ];
 
-                if (parts.length === 0) return null;
+                const activeRows = rows.filter(r => r.show);
+
+                if (activeRows.length === 0) return null;
 
                 return (
-                  <div 
-                    className="flex items-center gap-2.5 cursor-pointer group"
-                    onClick={focusUnlockCTA}
-                  >
-                    <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
-                    <p className="text-[11px] text-muted-foreground group-hover:text-foreground transition-colors">
-                      {parts.join(' · ')}
-                    </p>
-                    <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0 ml-auto">
-                      <Lock size={10} /> Pro
-                    </span>
+                  <div className="space-y-3 mt-4">
+                    {activeRows.map((row, idx) => (
+                      <div key={idx} className="border-t border-border/10 pt-3">
+                        <div 
+                          className="flex items-center gap-2.5 cursor-pointer group"
+                          onClick={focusUnlockCTA}
+                        >
+                          <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
+                              {row.text}
+                            </p>
+                            <p className="text-[10px] text-muted-foreground/50 mt-0.5">
+                              {t('canvas.unlockToSeeDetails')}
+                            </p>
+                          </div>
+                          <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0 ml-auto">
+                            <Lock size={10} /> Pro
+                          </span>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 );
               })()}
@@ -1144,7 +1203,7 @@ export default function ResultFlow() {
             >
 
               {/* PDF Preview rendering */}
-              <div className="lg:max-h-[620px] overflow-y-auto rounded-xl scrollbar-thin scrollbar-thumb-border/50 scrollbar-track-transparent">
+              <div className="lg:max-h-[690px] overflow-y-auto rounded-xl scrollbar-thin scrollbar-thumb-border/50 scrollbar-track-transparent">
                 <ResumePreviewCanvas
                   resumeId={resumeId}
                   resumeData={previewData}
@@ -1228,18 +1287,39 @@ export default function ResultFlow() {
                 />
               </div>
 
+              {/* Value proposition alignment box (Desktop) */}
+              <div 
+                className="hidden lg:block mt-3 text-center cursor-pointer group select-none"
+                onClick={focusUnlockCTA}
+              >
+                <p className="text-xs font-semibold text-brand flex items-center justify-center gap-1.5 group-hover:opacity-85 transition-opacity">
+                  <Lock size={12} className="shrink-0 group-hover:scale-105 transition-transform" />
+                  <span className="group-hover:underline underline-offset-2">
+                    {t('canvas.alignedPercent', { score: analysisData?.alignmentScore ?? 90 })}
+                  </span>
+                </p>
+                <p className="mt-1 text-[10px] text-muted-foreground leading-relaxed group-hover:text-muted-foreground/80 transition-colors">
+                  {t('canvas.downloadDescLong')}
+                </p>
+              </div>
+
               {/* Secure payment checkout trust badges (Desktop) */}
-              <div className="hidden lg:flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60 pt-2">
-                <div className="flex items-center gap-1.5 text-[11px]">
-                  <ShieldCheck size={13} className="text-emerald-500 shrink-0" />
-                  <span>{t('canvas.securePayment')} <strong>Mercado Pago</strong></span>
+              <div className="hidden lg:flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60 pt-2.5">
+                <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/50">
+                  <span>{t('canvas.securePayment')} <strong className="font-semibold text-muted-foreground/80">Mercado Pago</strong></span>
+                  <img 
+                    src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg" 
+                    alt="Mercado Pago" 
+                    className="h-3.5 w-auto object-contain opacity-95 shrink-0"
+                  />
                 </div>
-                <div className="flex items-center gap-2 text-[10px] text-muted-foreground/50">
-                  <span>{t('canvas.pixOrCard')}</span>
-                  <span>·</span>
-                  <span>{t('canvas.lifetimeAccess')}</span>
-                  <span>·</span>
-                  <span>{t('canvas.guarantee7days')}</span>
+                <div className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground/50">
+                  <span className="text-[#00B1EA] leading-none text-[8px]">●</span>
+                  <span>{t('canvas.pix')}</span>
+                  <span className="opacity-60">·</span>
+                  <span>💳 {t('canvas.creditCard')}</span>
+                  <span className="opacity-60">·</span>
+                  <span className="italic">{t('canvas.singlePayment')}</span>
                 </div>
               </div>
             </motion.div>
@@ -1247,20 +1327,41 @@ export default function ResultFlow() {
         </AnimatePresence>
       </div>
 
-      {/* Checkout badges (Mobile) */}
+      {/* Checkout & Value badges (Mobile) */}
       {status === 'complete' && previewData && (
-        <div className="order-3 lg:hidden mt-4 pt-4">
+        <div className="order-3 lg:hidden mt-4 pt-4 flex flex-col gap-4">
+          {/* Value proposition alignment box */}
+          <div 
+            className="text-center cursor-pointer group select-none"
+            onClick={focusUnlockCTA}
+          >
+            <p className="text-xs font-semibold text-brand flex items-center justify-center gap-1.5 group-hover:opacity-85 transition-opacity">
+              <Lock size={12} className="shrink-0 group-hover:scale-105 transition-transform" />
+              <span className="group-hover:underline underline-offset-2">
+                {t('canvas.alignedPercent', { score: analysisData?.alignmentScore ?? 90 })}
+              </span>
+            </p>
+            <p className="mt-1 text-[10px] text-muted-foreground leading-relaxed group-hover:text-muted-foreground/80 transition-colors">
+              {t('canvas.downloadDescLong')}
+            </p>
+          </div>
+
           <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60">
-            <div className="flex items-center gap-1.5 text-[11px]">
-              <ShieldCheck size={13} className="text-emerald-500 shrink-0" />
-              <span>{t('canvas.securePayment')} <strong>Mercado Pago</strong></span>
+            <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/50">
+              <span>{t('canvas.securePayment')} <strong className="font-semibold text-muted-foreground/80">Mercado Pago</strong></span>
+              <img 
+                src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg" 
+                alt="Mercado Pago" 
+                className="h-3.5 w-auto object-contain opacity-95 shrink-0"
+              />
             </div>
-            <div className="flex items-center gap-2 text-[10px] text-muted-foreground/50">
-              <span>{t('canvas.pixOrCard')}</span>
-              <span>·</span>
-              <span>{t('canvas.lifetimeAccess')}</span>
-              <span>·</span>
-              <span>{t('canvas.guarantee7days')}</span>
+            <div className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground/50">
+              <span className="text-[#00B1EA] leading-none text-[8px]">●</span>
+              <span>{t('canvas.pix')}</span>
+              <span className="opacity-60">·</span>
+              <span>💳 {t('canvas.creditCard')}</span>
+              <span className="opacity-60">·</span>
+              <span className="italic">{t('canvas.singlePayment')}</span>
             </div>
           </div>
         </div>

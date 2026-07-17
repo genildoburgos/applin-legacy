@@ -84,10 +84,16 @@ export default function ResumePreviewCanvas({
   const [pageCount, setPageCount] = useState(1);
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
 
-  // Set lower initial zoom on mobile to prevent horizontal overflow scrollbars
+  // Set responsive initial zoom based on screen width to optimize readability and perceived value
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.innerWidth < 640) {
-      setZoom(40);
+    if (typeof window !== 'undefined') {
+      if (window.innerWidth < 640) {
+        setZoom(40);
+      } else if (window.innerWidth >= 1280) {
+        setZoom(65);
+      } else if (window.innerWidth >= 1024) {
+        setZoom(60);
+      }
     }
   }, []);
 

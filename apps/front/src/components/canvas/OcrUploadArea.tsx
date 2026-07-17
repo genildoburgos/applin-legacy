@@ -171,13 +171,18 @@ const OcrUploadArea = forwardRef<OcrUploadAreaRef, OcrUploadAreaProps>(
                 </div>
               </div>
               <div className="space-y-1">
-                <p className="text-sm font-semibold text-foreground/85 leading-relaxed flex items-center justify-center flex-wrap gap-x-1">
+                {/* Desktop: drag + Ctrl+V instructions */}
+                <p className="hidden sm:flex text-sm font-semibold text-foreground/85 leading-relaxed items-center justify-center flex-wrap gap-x-1">
                   <span>{t('form.dragOrClick')}</span>
                   <span className="text-muted-foreground/60 font-normal text-xs">{t('form.ocrPastePre')}</span>
                   <kbd className="pointer-events-none inline-flex h-5 select-none items-center rounded border border-border bg-muted/60 px-1.5 align-middle font-mono text-[9px] font-bold text-muted-foreground shadow-sm leading-none">
                     Ctrl + V
                   </kbd>
                   <span className="text-muted-foreground/60 font-normal text-xs">{t('form.ocrPastePost')}</span>
+                </p>
+                {/* Mobile: simplified tap instruction */}
+                <p className="flex sm:hidden text-sm font-semibold text-foreground/85 leading-relaxed items-center justify-center">
+                  <span>{t('form.ocrTapToUpload')}</span>
                 </p>
                 <p className="text-[10px] tracking-wider text-muted-foreground/45 uppercase font-bold">
                   {t('form.ocrSupportedFormats')}

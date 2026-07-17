@@ -1,6 +1,6 @@
 'use client';
 
-import { ChangeEvent, DragEvent, useRef, useState, useEffect } from 'react';
+import { ChangeEvent, DragEvent, useRef, useState, useEffect, useMemo } from 'react';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { FileUp, ChevronRight, FileText, Loader2, Layout, Globe, Settings, ChevronDown, ChevronUp, Maximize2, Minimize2 } from 'lucide-react';
@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { ExampleJobsModal } from '@/components/canvas/ExampleJobsModal';
 import OcrUploadArea, { OcrUploadAreaRef } from '@/components/canvas/OcrUploadArea';
 import { toast } from '@/store/toastStore';
+import { MOCK_JOBS, type SupportedLang } from '@/lib/mockJobs';
 
 interface GuidedHeroFormProps {
   jobDescription: string;
@@ -55,6 +56,19 @@ export default function GuidedHeroForm({
   const ocrUploadAreaRef = useRef<OcrUploadAreaRef>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { t, i18n } = useTranslation();
+
+  const langCode = (i18n.language?.substring(0, 2) || 'pt') as SupportedLang;
+  const currentLang: SupportedLang = ['pt', 'en', 'es'].includes(langCode) ? langCode : 'pt';
+
+  const activeMockJob = useMemo(() => {
+    if (!jobDescription) return null;
+    return MOCK_JOBS.find(
+      (job) =>
+        job.description.pt === jobDescription ||
+        job.description.en === jobDescription ||
+        job.description.es === jobDescription
+    );
+  }, [jobDescription]);
 
   const handleOcrPreCheck = () => {
     if (jobDescription.trim().length > 0) {
@@ -266,26 +280,55 @@ export default function GuidedHeroForm({
             <label className="text-sm font-bold text-foreground">
               {t('form.targetJob')}
             </label>
-            <div className="flex gap-1 rounded-md border border-border p-0.5">
-              {(['text', 'ocr'] as const).map((mode) => (
+            <div className="flex items-center gap-2">
+              {/* Expand/collapse icon — subtle, outside the button group */}
+              {jobLength > 0 && jobMode === 'text' && (
                 <button
-                  key={mode}
                   type="button"
-                  onClick={() => {
-                    if (isOcrLoading) return;
-                    setJobMode(mode);
-                  }}
+                  onClick={() => setIsExpanded(!isExpanded)}
+                  className="text-muted-foreground/50 hover:text-foreground transition-colors"
+                  title={isExpanded ? 'Recolher campo' : 'Expandir campo'}
+                  disabled={isOcrLoading}
+                >
+                  {isExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                </button>
+              )}
+
+              <div className="flex gap-1 rounded-md border border-border p-0.5">
+                {/* Mode toggle: TEXTO | PRINT DA VAGA */}
+                {(['text', 'ocr'] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => {
+                      if (isOcrLoading) return;
+                      setJobMode(mode);
+                    }}
+                    className={cn(
+                      "rounded px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition-all",
+                      jobMode === mode
+                        ? "bg-brand/10 text-brand"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                    disabled={isOcrLoading}
+                  >
+                    {mode === 'text' ? t('form.text') : t('form.jobPrint')}
+                  </button>
+                ))}
+
+                {/* Example job button */}
+                <button
+                  type="button"
+                  onClick={() => setIsExampleJobsOpen(true)}
                   className={cn(
                     "rounded px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition-all",
-                    jobMode === mode
-                      ? "bg-brand/10 text-brand"
-                      : "text-muted-foreground hover:text-foreground"
+                    "text-muted-foreground hover:text-foreground"
                   )}
                   disabled={isOcrLoading}
                 >
-                  {mode === 'text' ? t('form.text') : t('form.jobPrint')}
+                  {t('form.useExample')}
                 </button>
-              ))}
+              </div>
             </div>
           </div>
 
@@ -311,38 +354,10 @@ export default function GuidedHeroForm({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="space-y-2"
+                className="space-y-1"
               >
-                <div className="flex items-center justify-between text-xs text-muted-foreground px-1">
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setIsExampleJobsOpen(true)}
-                      className="text-[11px] font-medium text-brand hover:underline cursor-pointer"
-                    >
-                      {t('form.useExample')}
-                    </button>
-                    {jobLength > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setIsExpanded(!isExpanded)}
-                        className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
-                        title={isExpanded ? 'Recolher campo' : 'Expandir campo'}
-                      >
-                        {isExpanded ? (
-                          <>
-                            <Minimize2 size={12} />
-                            <span>Recolher</span>
-                          </>
-                        ) : (
-                          <>
-                            <Maximize2 size={12} />
-                            <span>Expandir</span>
-                          </>
-                        )}
-                      </button>
-                    )}
-                  </div>
+                {/* Counter row */}
+                <div className="flex items-center justify-end px-1">
                   <span className="text-[11px] tabular-nums text-muted-foreground/60">
                     {jobLength}/{MAX_JOB_DESCRIPTION_LENGTH}
                   </span>
@@ -362,6 +377,14 @@ export default function GuidedHeroForm({
                     isJobShort && "border-red-500/50"
                   )}
                 />
+
+                {/* Mock job indicator — orange highlight, disappears when user edits */}
+                {activeMockJob && (
+                  <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium px-1 animate-in fade-in duration-200">
+                    {t('form.exampleJobBadge', { title: activeMockJob.title[currentLang], company: activeMockJob.company })}
+                  </p>
+                )}
+
                 {isJobShort && (
                   <p className="text-[11px] text-red-400">
                     {t('form.minChars', { min: MIN_JOB_DESCRIPTION_LENGTH })}
@@ -382,7 +405,10 @@ export default function GuidedHeroForm({
       <ExampleJobsModal
         open={isExampleJobsOpen}
         onOpenChange={setIsExampleJobsOpen}
-        onSelect={handleJobDescriptionChange}
+        onSelect={(value) => {
+          handleJobDescriptionChange(value);
+          setJobMode('text');
+        }}
       />
     </div>
   );
