@@ -22,11 +22,31 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Read saved language preference from localStorage
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved && saved !== i18n.language && ['pt', 'en', 'es'].includes(saved)) {
-      i18n.changeLanguage(saved);
+    let targetLang = 'pt';
+
+    if (saved && ['pt', 'en', 'es'].includes(saved)) {
+      targetLang = saved;
+    } else if (typeof navigator !== 'undefined') {
+      // Auto-detect browser language if no preference is stored
+      const browserLang = navigator.language || (navigator.languages && navigator.languages[0]) || '';
+      const cleanLang = browserLang.toLowerCase().split('-')[0];
+      const supported = ['pt', 'en', 'es'];
+      if (supported.includes(cleanLang)) {
+        targetLang = cleanLang;
+      }
     }
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setHydrated(true);
+
+    if (targetLang !== i18n.language) {
+      // Defer the language change to the next tick to ensure the entire page
+      // finishes its initial React hydration pass in 'pt' first.
+      setTimeout(() => {
+        i18n.changeLanguage(targetLang);
+        setHydrated(true);
+      }, 0);
+    } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setHydrated(true);
+    }
   }, []);
 
   // Listen to language changes and persist to localStorage

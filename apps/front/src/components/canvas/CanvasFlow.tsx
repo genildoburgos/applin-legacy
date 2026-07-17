@@ -30,7 +30,7 @@ const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 export default function CanvasFlow() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const addToast = useToastStore((state) => state.addToast);
 
   // Form State
@@ -41,6 +41,7 @@ export default function CanvasFlow() {
   const [fileName, setFileName] = useState<string | null>(null);
   const [sourceMode, setSourceMode] = useState<'file' | 'rawText' | null>(null);
   const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
+  const [isLangManual, setIsLangManual] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState('harvard');
 
   const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
@@ -83,6 +84,9 @@ export default function CanvasFlow() {
               setTargetLanguage(lang);
             }
           }
+          if (draft.selectedLanguageManual !== undefined) {
+            setIsLangManual(draft.selectedLanguageManual);
+          }
           if (draft.sourceMode) {
             setSourceMode(draft.sourceMode as 'file' | 'rawText' | null);
           }
@@ -108,6 +112,16 @@ export default function CanvasFlow() {
     initDraft();
   }, []);
 
+  // Dynamic language sync based on i18n UI language (unless manually overridden by user)
+  useEffect(() => {
+    if (!mounted || isLangManual) return;
+
+    const currentUiLang = i18n.language;
+    if (['pt', 'en', 'es'].includes(currentUiLang)) {
+      setTargetLanguage(currentUiLang as 'pt' | 'en' | 'es');
+    }
+  }, [i18n.language, mounted, isLangManual]);
+
   // Form Draft Persistence
   useEffect(() => {
     if (!mounted) return;
@@ -116,10 +130,11 @@ export default function CanvasFlow() {
       email,
       selectedTemplate,
       selectedLanguage: targetLanguage,
+      selectedLanguageManual: isLangManual,
       sourceMode,
       rawText,
     });
-  }, [jobDescription, email, selectedTemplate, targetLanguage, sourceMode, rawText, mounted]);
+  }, [jobDescription, email, selectedTemplate, targetLanguage, isLangManual, sourceMode, rawText, mounted]);
 
   // File Draft Persistence (IndexedDB)
   useEffect(() => {
@@ -490,6 +505,7 @@ export default function CanvasFlow() {
         selectedLanguage={targetLanguage}
         onSelect={(lang) => {
           setTargetLanguage(lang);
+          setIsLangManual(true);
           setLanguagePickerOpen(false);
         }}
       />

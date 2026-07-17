@@ -60,6 +60,7 @@ export interface CanvasFormDraft {
   email: string;
   selectedTemplate: string;
   selectedLanguage: string;
+  selectedLanguageManual?: boolean;
   sourceMode: string | null;
   rawText: string;
   savedAt: number;
