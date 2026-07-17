@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsEmail, MinLength, IsOptional } from 'class-validator';
+import { IsString, IsEmail, MinLength, IsOptional, IsIn } from 'class-validator';
 
 export class CreatePublicCheckoutDto {
   @ApiProperty({
@@ -58,9 +58,11 @@ export class CreatePublicCheckoutDto {
 
   @IsOptional()
   @IsString()
+  @IsIn(['BR', 'US'])
   billingRegion?: string;
 
   @IsOptional()
   @IsString()
+  @IsIn(['pt', 'en', 'es'])
   uiLanguage?: string;
 }

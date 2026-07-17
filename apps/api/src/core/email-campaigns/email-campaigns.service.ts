@@ -299,6 +299,7 @@ export class EmailCampaignsService {
     publicEditToken?: string;
     consentGiven: boolean;
     candidateName?: string;
+    lang?: string;
   }): Promise<void> {
     if (!input.consentGiven) {
       return;
@@ -370,6 +371,7 @@ export class EmailCampaignsService {
         scheduledFor,
         consentGiven: true,
         candidateName: input.candidateName,
+        lang: input.lang,
         createdAt: now,
         updatedAt: now,
       };
@@ -457,6 +459,7 @@ export class EmailCampaignsService {
         scheduledFor,
         consentGiven: true,
         candidateName: input.candidateName,
+        lang: input.lang,
         createdAt: now,
         updatedAt: now,
       };
@@ -623,6 +626,7 @@ export class EmailCampaignsService {
             generatedAt: new Date(now),
             type: campaign.type,
             personalizedData,
+            lang: campaign.lang,
           });
 
           await this.updateCampaignStatus(

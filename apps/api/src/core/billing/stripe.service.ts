@@ -25,9 +25,7 @@ export class StripeService {
     if (!secretKey) {
       this.logger.warn('STRIPE_SECRET_KEY is not configured');
     }
-    this.stripe = new Stripe(secretKey ?? 'dummy_key', {
-      apiVersion: '2025-01-27.acacia' as any,
-    });
+    this.stripe = new Stripe(secretKey ?? 'dummy_key');
   }
 
   private generateOrderId(): string {
@@ -61,6 +59,7 @@ export class StripeService {
       status: 'PENDING',
       resumeId: dto.resumeId,
       isMicroSaas: true,
+      provider: 'stripe',
       email: ownerEmail,
       amount: usdPriceCents / 100,
       utmSource: dto.utmSource,
@@ -201,8 +200,13 @@ export class StripeService {
               requestId: `stripe_webhook_${session.id}`,
               templateId: resolvedTemplateId,
             });
-          } catch (err) {
-            this.logger.error('Stripe webhook processing error', err);
+          } catch (err: any) {
+            if (err.name === 'ConditionalCheckFailedException') {
+              this.logger.warn(`Stripe webhook: Transaction ${orderId} is already processing or processed.`);
+            } else {
+              this.logger.error('Stripe webhook processing error', err);
+              throw err;
+            }
           }
         }
       }

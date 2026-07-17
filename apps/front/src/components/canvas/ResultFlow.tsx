@@ -192,7 +192,7 @@ export default function ResultFlow() {
   
   const addToast = useToastStore((state) => state.addToast);
   const { config } = useBillingCatalog();
-  const microSaasPrice = config?.microSaasPrice ?? MICRO_SAAS_PRICE;
+
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const checkoutFallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null);

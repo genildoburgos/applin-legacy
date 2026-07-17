@@ -364,6 +364,7 @@ export class BillingService {
         orderId,
         orderPageUrl,
         paymentUrl: created.init_point,
+        lang: uiLanguage,
       })
       .catch((err: unknown) => {
         this.logger.error(
@@ -989,6 +990,7 @@ export class BillingService {
     utmCampaign?: string;
     templateId?: ResumeTemplateId;
     uiLanguage?: string;
+    provider?: string;
   }): Promise<boolean> {
     try {
       await this.dynamoClient.send(
@@ -996,7 +998,7 @@ export class BillingService {
           TableName: this.transactionsTable,
           Item: {
             paymentId: input.paymentId,
-            provider: 'mercado_pago',
+            provider: input.provider || 'mercado_pago',
             userId: input.userId,
             credits: input.credits,
             packageId: input.packageId ?? null,
