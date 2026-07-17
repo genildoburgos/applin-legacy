@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { Check, ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useSupportChannel } from "@/hooks/useSupportChannel";
 
 const FacebookIcon = ({ className }: { className?: string }) => (
   <svg
@@ -77,6 +78,7 @@ export interface FooterProps {
 
 export default function Footer({ hideCTA = false }: FooterProps) {
   const { t } = useTranslation();
+  const support = useSupportChannel();
   return (
     <footer className="border-t border-border/60 bg-background/40 pb-12 pt-16 text-muted-foreground backdrop-blur-sm">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -171,7 +173,12 @@ export default function Footer({ hideCTA = false }: FooterProps) {
                 </Link>
               </li>
               <li>
-                <a href="mailto:suporte@applin.com.br" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+                <a 
+                  href={support.link} 
+                  target={support.type === "whatsapp" ? "_blank" : undefined}
+                  rel={support.type === "whatsapp" ? "noopener noreferrer" : undefined}
+                  className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
+                >
                   {t('footer.emailSupport')}
                 </a>
               </li>

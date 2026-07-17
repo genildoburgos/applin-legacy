@@ -390,6 +390,7 @@ export class EmailCampaignsService {
     email: string;
     resumeId: string;
     candidateName?: string;
+    lang?: string;
   }): Promise<void> {
     const email = input.email.trim().toLowerCase();
     const now = Date.now();

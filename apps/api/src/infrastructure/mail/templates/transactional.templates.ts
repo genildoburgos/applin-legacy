@@ -3,7 +3,7 @@ import {
   buildBrandedCta,
   buildPlainCta,
   buildPersonalSignature,
-  buildMercadoPagoNote,
+  buildPaymentProviderNote,
   escapeHtml,
   getScoreColor,
 } from './master-layout';
@@ -24,6 +24,7 @@ export interface MicroSaasDeliveryInput {
     improvements: { title: string; description: string }[];
     recommendations: string[];
   };
+  lang?: string;
 }
 
 export interface OrderCreatedEmailInput {
@@ -31,6 +32,7 @@ export interface OrderCreatedEmailInput {
   orderId: string;
   orderPageUrl: string;
   paymentUrl: string;
+  lang?: string;
 }
 
 export interface LeadCaptureEmailInput {
@@ -38,6 +40,7 @@ export interface LeadCaptureEmailInput {
   downloadUrl: string;
   canvasUrl: string;
   unsubscribeUrl?: string;
+  lang?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -165,42 +168,111 @@ export function buildMicroSaasDeliveryText(input: MicroSaasDeliveryInput): strin
 // ---------------------------------------------------------------------------
 
 export function buildOrderCreatedHtml(input: OrderCreatedEmailInput): string {
+  const lang = input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt';
+  const i18n = {
+    pt: {
+      title: 'Seu pedido foi criado',
+      desc: 'Seu currículo otimizado está quase pronto. Após o pagamento, seus arquivos serão liberados automaticamente.',
+      cta: 'Ir para o pagamento',
+      accessLink: 'Acessar página de download',
+      footerDesc: 'Após pagar, volte à sua página de download — seus arquivos serão liberados automaticamente.',
+      order: 'Pedido:',
+      preheader: 'Seu pedido foi criado. Acesse sua página para liberar os arquivos.',
+      footerExplanation: 'Você recebeu este e-mail porque gerou um pedido na Applin.'
+    },
+    en: {
+      title: 'Your order was created',
+      desc: 'Your optimized resume is almost ready. After payment, your files will be released automatically.',
+      cta: 'Go to payment',
+      accessLink: 'Access download page',
+      footerDesc: 'After paying, return to your download page — your files will be released automatically.',
+      order: 'Order:',
+      preheader: 'Your order was created. Access your page to release the files.',
+      footerExplanation: 'You received this email because you generated an order at Applin.'
+    },
+    es: {
+      title: 'Tu pedido ha sido creado',
+      desc: 'Tu currículum optimizado está casi listo. Después del pago, tus archivos se liberarán automáticamente.',
+      cta: 'Ir al pago',
+      accessLink: 'Acceder a la página de descarga',
+      footerDesc: 'Después de pagar, vuelve a tu página de descarga — tus archivos se liberarán automáticamente.',
+      order: 'Pedido:',
+      preheader: 'Tu pedido ha sido creado. Accede a tu página para liberar los archivos.',
+      footerExplanation: 'Recibiste este correo porque generaste un pedido en Applin.'
+    }
+  };
+  const t = i18n[lang];
+
   const bodyContent = `
-    <p style="font-weight: 600; margin-bottom: 16px;">Seu pedido foi criado</p>
+    <p style="font-weight: 600; margin-bottom: 16px;">${t.title}</p>
     <p style="color: #4a5568; margin-bottom: 24px;">
-      Seu currículo otimizado está quase pronto. Após o pagamento, seus arquivos serão liberados automaticamente.
+      ${t.desc}
     </p>
     <div style="margin: 24px 0; text-align: center;">
-      ${buildBrandedCta(input.paymentUrl, 'Ir para o pagamento')}
+      ${buildBrandedCta(input.paymentUrl, t.cta)}
     </div>
     <p style="text-align: center; margin-bottom: 20px;">
-      <a href="${input.orderPageUrl}" style="color: #4a5568; text-decoration: underline; font-size: 14px;">Acessar página de download</a>
+      <a href="${input.orderPageUrl}" style="color: #4a5568; text-decoration: underline; font-size: 14px;">${t.accessLink}</a>
     </p>
-    ${buildMercadoPagoNote()}
+    ${buildPaymentProviderNote(input.paymentUrl, lang)}
     <p style="font-size: 14px; color: #718096; margin-top: 20px;">
-      Após pagar, volte à sua página de download — seus arquivos serão liberados automaticamente.
+      ${t.footerDesc}
     </p>
     <p style="font-size: 13px; color: #a0aec0; margin-top: 12px;">
-      Pedido: ${escapeHtml(input.orderId)}
+      ${t.order} ${escapeHtml(input.orderId)}
     </p>
   `;
 
   return buildMasterLayoutHtml({
     layoutMode: 'BRANDED_TRANSACTIONAL',
-    preheader: 'Seu pedido foi criado. Acesse sua página para liberar os arquivos.',
+    preheader: t.preheader,
     bodyContent,
-    footerExplanation: 'Você recebeu este e-mail porque gerou um pedido na Applin.',
+    footerExplanation: t.footerExplanation,
   });
 }
 
 export function buildOrderCreatedText(input: OrderCreatedEmailInput): string {
+  const lang = input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt';
+  const i18n = {
+    pt: {
+      title: 'Seu pedido foi criado.',
+      desc: 'Seu currículo otimizado está quase pronto. Após o pagamento, seus arquivos serão liberados automaticamente.',
+      cta: 'Ir para o pagamento',
+      accessLink: 'Acessar página de download',
+      footerDesc: 'Após pagar, volte à sua página de download — seus arquivos serão liberados automaticamente.',
+      order: 'Pedido:'
+    },
+    en: {
+      title: 'Your order was created.',
+      desc: 'Your optimized resume is almost ready. After payment, your files will be released automatically.',
+      cta: 'Go to payment',
+      accessLink: 'Access download page',
+      footerDesc: 'After paying, return to your download page — your files will be released automatically.',
+      order: 'Order:'
+    },
+    es: {
+      title: 'Tu pedido ha sido creado.',
+      desc: 'Tu currículum optimizado está casi listo. Después del pago, tus archivos se liberarán automáticamente.',
+      cta: 'Ir al pago',
+      accessLink: 'Acceder a la página de descarga',
+      footerDesc: 'Después de pagar, vuelve a tu página de descarga — tus archivos se liberarán automáticamente.',
+      order: 'Pedido:'
+    }
+  };
+  const t = i18n[lang];
+  const isStripe = input.paymentUrl.includes('stripe.com');
+  const providerText = isStripe 
+    ? (lang === 'en' ? 'Payment processed securely by Stripe.' : lang === 'es' ? 'Pago procesado de forma segura por Stripe.' : 'Pagamento processado de forma segura pelo Stripe.')
+    : (lang === 'en' ? 'Payment processed securely by Mercado Pago.' : lang === 'es' ? 'Pago procesado de forma segura por Mercado Pago.' : 'Pagamento processado de forma segura pelo Mercado Pago.');
+
   return [
-    'Seu pedido foi criado.\n',
-    'Seu currículo otimizado está quase pronto. Após o pagamento, seus arquivos serão liberados automaticamente.\n',
-    `Ir para o pagamento: ${input.paymentUrl}`,
-    `Acessar página de download: ${input.orderPageUrl}\n`,
-    'Após pagar, volte à sua página de download — seus arquivos serão liberados automaticamente.\n',
-    `Pedido: ${input.orderId}\n\n`,
+    t.title + '\n',
+    t.desc + '\n',
+    `${t.cta}: ${input.paymentUrl}`,
+    `${t.accessLink}: ${input.orderPageUrl}\n`,
+    providerText + '\n',
+    t.footerDesc + '\n',
+    `${t.order} ${input.orderId}\n\n`,
     'Equipe Applin\nsuporte@applin.com.br | applin.com.br',
   ].join('\n');
 }

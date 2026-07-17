@@ -14,8 +14,9 @@ import { billingService } from '@/services/billing.service';
 import { trackEvent } from '@/lib/analytics';
 import { useToastStore } from '@/store/toastStore';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
-import { formatCurrency, MICRO_SAAS_PRICE } from '@/lib/billing';
-import { SUPPORT_WHATSAPP_URL } from '@/lib/constants';
+import { formatDynamicCurrency, MICRO_SAAS_PRICE } from '@/lib/billing';
+import { useSupportChannel } from '@/hooks/useSupportChannel';
+import { useBillingRegion } from '@/hooks/useBillingRegion';
 
 import { 
   InputPayload, ResultPageStatus, ResultError, 
@@ -144,7 +145,9 @@ const sectionVariants = {
 export default function ResultFlow() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const support = useSupportChannel();
+  const billingRegion = useBillingRegion();
   
   // Page Lifecycle Status
   const [status, setStatus] = useState<ResultPageStatus>('loading');
@@ -552,6 +555,8 @@ export default function ResultFlow() {
       });
     }
 
+    const uiLanguage = i18n.language;
+
     try {
       const data = await billingService.createPublicCheckout(
         email,
@@ -561,7 +566,9 @@ export default function ResultFlow() {
         utmSource,
         utmMedium,
         utmCampaign,
-        activeCoupon
+        activeCoupon,
+        billingRegion,
+        uiLanguage
       );
 
       if (data.orderId) {
@@ -605,8 +612,8 @@ export default function ResultFlow() {
         setIsCheckoutProcessing(false);
       }, 8000);
     } catch (err) {
-      const errorObj = err as { response?: { status?: number; data?: { message?: string } } };
-      const errorMessage = errorObj.response?.data?.message || 'Cupom inválido ou erro ao processar.';
+      const errorObj = err as any;
+      const errorMessage = errorObj.response?.data?.message || errorObj.message || 'Erro de conexão. Tente novamente.';
 
       if (activeCoupon) {
         trackEvent('coupon_failed', {
@@ -623,10 +630,10 @@ export default function ResultFlow() {
           type: 'session_expired',
           message: 'canvas.sessionExpiredDesc',
         });
-      } else if (activeCoupon) {
+      } else if (activeCoupon && errorObj.response?.status !== undefined) {
         setCouponError(errorMessage);
       } else {
-        alert(errorMessage);
+        addToast(errorMessage, 'error');
       }
       setIsCheckoutProcessing(false);
     }
@@ -771,12 +778,12 @@ export default function ResultFlow() {
           </Button>
           {error.type === 'timeout' && (
             <a
-              href={SUPPORT_WHATSAPP_URL}
+              href={support.link}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center h-12 px-6 rounded-md bg-green-600 hover:bg-green-700 text-white font-bold text-sm transition-colors cursor-pointer"
             >
-              {t('canvas.whatsappHelp')}
+              {t('canvas.helpBtn', { defaultValue: 'Ajuda' })} {support.label}
             </a>
           )}
         </div>
@@ -896,8 +903,8 @@ export default function ResultFlow() {
                     ) : (
                       <span className="flex items-center justify-center gap-1.5 flex-wrap">
                         <span>{t('canvas.downloadBtn')} —</span>
-                        <span className="line-through opacity-50 font-normal">{formatCurrency(microSaasPrice * 2)}</span>
-                        <span className="text-white dark:text-foreground">{formatCurrency(microSaasPrice)}</span>
+                        <span className="line-through opacity-50 font-normal">{formatDynamicCurrency(billingRegion, i18n.language, 2)}</span>
+                        <span className="text-white dark:text-foreground">{formatDynamicCurrency(billingRegion, i18n.language)}</span>
                       </span>
                     )}
                   </Button>

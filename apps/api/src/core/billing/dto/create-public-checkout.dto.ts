@@ -55,4 +55,12 @@ export class CreatePublicCheckoutDto {
   @IsOptional()
   @IsString()
   couponCode?: string;
+
+  @IsOptional()
+  @IsString()
+  billingRegion?: string;
+
+  @IsOptional()
+  @IsString()
+  uiLanguage?: string;
 }

@@ -112,15 +112,28 @@ export default function CanvasFlow() {
     initDraft();
   }, []);
 
-  // Dynamic language sync based on i18n UI language (unless manually overridden by user)
+  // Dynamic language sync based on Job Description or i18n UI language (unless manually overridden by user)
   useEffect(() => {
     if (!mounted || isLangManual) return;
 
-    const currentUiLang = i18n.language;
-    if (['pt', 'en', 'es'].includes(currentUiLang)) {
-      setTargetLanguage(currentUiLang as 'pt' | 'en' | 'es');
+    const text = jobDescription.toLowerCase();
+    const isEn = /\b(requirements|responsibilities|experience|skills)\b/i.test(text);
+    const isPt = /\b(requisitos|responsabilidades|experiência|conhecimentos)\b/i.test(text);
+    const isEs = /\b(requisitos|responsabilidades|experiencia|conocimientos)\b/i.test(text);
+
+    if (isEn && !isPt && !isEs) {
+      setTargetLanguage('en');
+    } else if (isEs && !isPt && !isEn) {
+      setTargetLanguage('es');
+    } else if (isPt) {
+      setTargetLanguage('pt');
+    } else {
+      const currentUiLang = i18n.language;
+      if (['pt', 'en', 'es'].includes(currentUiLang)) {
+        setTargetLanguage(currentUiLang as 'pt' | 'en' | 'es');
+      }
     }
-  }, [i18n.language, mounted, isLangManual]);
+  }, [jobDescription, i18n.language, mounted, isLangManual]);
 
   // Form Draft Persistence
   useEffect(() => {

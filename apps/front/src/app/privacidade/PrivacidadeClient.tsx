@@ -1,9 +1,11 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
+import { useSupportChannel } from "@/hooks/useSupportChannel";
 
 export default function PrivacidadeClient() {
   const { t } = useTranslation();
+  const support = useSupportChannel();
 
   return (
     <>
@@ -64,10 +66,12 @@ export default function PrivacidadeClient() {
           <p>
             {t("privacidade.s5Text")}{" "}
             <a
-              href="mailto:suporte@applin.com.br"
+              href={support.link}
+              target={support.type === "whatsapp" ? "_blank" : undefined}
+              rel={support.type === "whatsapp" ? "noopener noreferrer" : undefined}
               className="font-medium text-foreground underline transition-colors hover:text-brand"
             >
-              suporte@applin.com.br
+              {support.type === 'email' ? 'suporte@applin.com.br' : support.label}
             </a>
             .
           </p>

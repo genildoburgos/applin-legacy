@@ -857,7 +857,7 @@
     "feature3": "Informe detallado de ATS Score y palabras clave",
     "feature4": "Entrega rápida directa a tu correo electrónico",
     "guarantee": "Garantía de <0>7 días</0> — reembolso total si no estás satisfecho",
-    "support": "Soporte vía <0>WhatsApp</0>",
+    "support": "Soporte vía <0>{{channel}}</0>",
     "secure": "Pago <0>seguro</0>"
   },
   "value": {

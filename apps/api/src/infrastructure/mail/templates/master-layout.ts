@@ -163,11 +163,22 @@ export function getScoreColor(score: number): string {
   return '#f56565';
 }
 
-/** Bloco de info Mercado Pago — versão minimalista */
-export function buildMercadoPagoNote(): string {
+/** Bloco de info de provedor de pagamento */
+export function buildPaymentProviderNote(paymentUrl: string, lang: string = 'pt'): string {
+  const isStripe = paymentUrl.includes('stripe.com');
+  const provider = isStripe ? 'Stripe' : 'Mercado Pago';
+  
+  const texts = {
+    pt: `Pagamento processado de forma segura pelo <strong>${provider}</strong>.`,
+    en: `Payment processed securely by <strong>${provider}</strong>.`,
+    es: `Pago procesado de forma segura por <strong>${provider}</strong>.`
+  };
+  
+  const text = texts[lang as keyof typeof texts] || texts.pt;
+
   return `
     <p style="font-size: 13px; color: ${COLOR_MUTED}; margin: 16px 0; padding: 12px 16px; background-color: #f7fafc; border-radius: 6px;">
-      Pagamento processado pelo <strong>Mercado Pago</strong>.
+      ${text}
     </p>
   `;
 }

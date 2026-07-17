@@ -857,7 +857,7 @@
     "feature3": "Detailed ATS Score and keywords report",
     "feature4": "Fast delivery straight to your email",
     "guarantee": "Guarantee of <0>7 days</0> — full refund if not satisfied",
-    "support": "Support via <0>WhatsApp</0>",
+    "support": "Support via <0>{{channel}}</0>",
     "secure": "Secure <0>payment</0>"
   },
   "value": {

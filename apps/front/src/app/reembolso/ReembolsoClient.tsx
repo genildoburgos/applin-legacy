@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
+import { useSupportChannel } from "@/hooks/useSupportChannel";
 
 export default function ReembolsoClient() {
   const { t } = useTranslation();
+  const support = useSupportChannel();
 
   return (
     <>
@@ -48,10 +50,12 @@ export default function ReembolsoClient() {
           <p>
             {t("reembolso.s2TextPre")}{" "}
             <a
-              href="mailto:suporte@applin.com.br"
+              href={support.link}
+              target={support.type === "whatsapp" ? "_blank" : undefined}
+              rel={support.type === "whatsapp" ? "noopener noreferrer" : undefined}
               className="font-medium text-foreground underline transition-colors hover:text-brand"
             >
-              suporte@applin.com.br
+              {support.type === 'email' ? 'suporte@applin.com.br' : support.label}
             </a>{" "}
             {t("reembolso.s2TextPost")}
           </p>
@@ -93,10 +97,12 @@ export default function ReembolsoClient() {
           <p>
             {t("reembolso.s5Text")}{" "}
             <a
-              href="mailto:suporte@applin.com.br"
+              href={support.link}
+              target={support.type === "whatsapp" ? "_blank" : undefined}
+              rel={support.type === "whatsapp" ? "noopener noreferrer" : undefined}
               className="font-medium text-foreground underline transition-colors hover:text-brand"
             >
-              suporte@applin.com.br
+              {support.type === 'email' ? 'suporte@applin.com.br' : support.label}
             </a>
             .
           </p>

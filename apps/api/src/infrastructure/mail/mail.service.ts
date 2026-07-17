@@ -277,9 +277,15 @@ export class MailService {
   }
 
   async sendMicroSaasDeliveryEmail(input: MicroSaasDeliveryInput): Promise<void> {
+    const lang = input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt';
+    const subjects = {
+      pt: 'Seu currículo otimizado chegou! - Applin',
+      en: 'Your optimized resume has arrived! - Applin',
+      es: '¡Tu currículum optimizado ha llegado! - Applin'
+    };
     await this.sendEmail({
       to: input.to,
-      subject: 'Seu currículo otimizado chegou! - Applin',
+      subject: subjects[lang],
       type: 'micro_saas_delivery',
       html: buildMicroSaasDeliveryHtml(input),
       text: buildMicroSaasDeliveryText(input),
@@ -287,10 +293,16 @@ export class MailService {
   }
 
   async sendOrderCreatedEmail(input: OrderCreatedEmailInput): Promise<void> {
+    const lang = input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt';
+    const subjects = {
+      pt: 'Seu pedido foi criado — acesse aqui para baixar',
+      en: 'Your order was created — access here to download',
+      es: 'Tu pedido ha sido creado — accede aquí para descargar'
+    };
     await this.sendEmail({
       to: input.to,
       type: 'order_created',
-      subject: 'Seu pedido foi criado — acesse aqui para baixar',
+      subject: subjects[lang],
       html: buildOrderCreatedHtml(input),
       text: buildOrderCreatedText(input),
     });
@@ -303,10 +315,17 @@ export class MailService {
     const unsubscribeToken = generateUnsubscribeToken(input.to, unsubscribeSecret);
     const unsubscribeUrl = `${apiUrl}/email-campaigns/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
 
+    const lang = input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt';
+    const subjects = {
+      pt: 'Aqui está o modelo que você pediu',
+      en: 'Here is the template you requested',
+      es: 'Aquí está la plantilla que solicitaste'
+    };
+
     await this.sendEmail({
       to: input.to,
       type: 'marketing_lead_capture',
-      subject: 'Aqui está o modelo que você pediu',
+      subject: subjects[lang],
       html: buildLeadCaptureHtml({ ...input, unsubscribeUrl }),
       text: buildLeadCaptureText({ ...input, unsubscribeUrl }),
       headers: {
@@ -318,7 +337,7 @@ export class MailService {
 
   async sendPaywallRecoveryEmail(input: PaywallRecoveryEmailInput): Promise<void> {
     const campaignType = input.type || 'paywall_recovery_1';
-    const subject = buildPaywallRecoverySubject(campaignType, input.candidateName);
+    const subject = buildPaywallRecoverySubject(campaignType, input.candidateName, input.lang);
     const frontendUrl = this.configService.get<string>('FRONTEND_URL') ?? 'https://applin.com.br';
     const apiUrl = this.configService.get<string>('NEXT_PUBLIC_API_URL') ?? 'https://api.applin.com.br';
     const checkoutUrl = `${frontendUrl}/canvas?resumeId=${input.resumeId}${
@@ -377,4 +396,5 @@ export interface PaywallRecoveryEmailInput {
   type?: EmailCampaignType;
   /** Dados personalizados pré-enriquecidos. Se null, template usa conteúdo genérico. */
   personalizedData?: PersonalizedRecoveryData | null;
+  lang?: string;
 }

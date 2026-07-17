@@ -10,6 +10,7 @@ interface SkeletonPreviewProps {
   hasResume?: boolean;
   rawText?: string;
   file?: File | null;
+  fileName?: string | null;
 }
 
 /** Extrai dados básicos do currículo via regex */
