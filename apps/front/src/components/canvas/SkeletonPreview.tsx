@@ -9,7 +9,6 @@ interface SkeletonPreviewProps {
   jobDescription?: string;
   hasResume?: boolean;
   rawText?: string;
-  fileName?: string | null;
   file?: File | null;
 }
 
@@ -54,7 +53,6 @@ export default function SkeletonPreview({
   jobDescription = '',
   hasResume = false,
   rawText = '',
-  fileName = null,
   file = null,
 }: SkeletonPreviewProps) {
   const { t } = useTranslation();
@@ -85,6 +83,9 @@ export default function SkeletonPreview({
 
   return (
     <div className="hidden lg:flex flex-col w-full">
+      <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-2 text-center">
+        {t('skeleton.currentResumePreview')}
+      </div>
       {/* Card preview único */}
       <div className="relative w-full rounded-2xl overflow-hidden flex flex-col">
 
@@ -150,9 +151,12 @@ export default function SkeletonPreview({
             )
           ) : (
             /* Estado vazio — folha em branco */
-            <div className="w-full max-w-[280px] aspect-[1/1.414] rounded-sm bg-white dark:bg-zinc-50 shadow-md border border-border/50 flex flex-col items-center justify-center gap-2">
-              <p className="text-xs text-slate-400 font-semibold text-center px-4">
+            <div className="w-full max-w-[280px] aspect-[1/1.414] rounded-sm bg-white dark:bg-zinc-50 shadow-md border border-border/50 flex flex-col items-center justify-center gap-2 px-4 text-center">
+              <p className="text-xs text-slate-400 font-semibold">
                 {t('skeleton.placeholder')}
+              </p>
+              <p className="text-[10px] text-slate-400/80 font-medium leading-relaxed">
+                {t('skeleton.placeholderSecondary')}
               </p>
             </div>
           )}
@@ -160,15 +164,20 @@ export default function SkeletonPreview({
 
         {/* Footer/Rodapé: Palavras-chave */}
         {extractedKeywords.length > 0 && (
-          <div className="w-full pt-4 pb-1 flex flex-wrap justify-center gap-1.5">
-            {extractedKeywords.map((kw, i) => (
-              <span
-                key={i}
-                className="text-[10px] px-2.5 py-1 rounded-full bg-muted text-foreground font-semibold border border-border shadow-sm transition-all hover:bg-muted/80 cursor-default"
-              >
-                {kw}
-              </span>
-            ))}
+          <div className="w-full pt-4 pb-1 flex flex-col items-center gap-1.5">
+            <span className="text-[10px] font-semibold text-muted-foreground">
+              {t('skeleton.keywordsLegend')}
+            </span>
+            <div className="flex flex-wrap justify-center gap-1.5">
+              {extractedKeywords.map((kw, i) => (
+                <span
+                  key={i}
+                  className="text-[10px] px-2.5 py-1 rounded-full bg-muted text-foreground font-semibold border border-border shadow-sm transition-all hover:bg-muted/80 cursor-default"
+                >
+                  {kw}
+                </span>
+              ))}
+            </div>
           </div>
         )}
 

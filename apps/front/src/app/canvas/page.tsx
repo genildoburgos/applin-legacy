@@ -1,6 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { Logo } from '@/components/brand/Logo';
 import Footer from '@/components/layout/Footer';
 import CanvasFlow from '@/components/canvas/CanvasFlow';
 import RootHeader from '@/components/layout/RootHeader';

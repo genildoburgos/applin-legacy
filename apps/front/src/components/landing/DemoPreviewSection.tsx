@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { animate, motion } from "framer-motion";
+import { animate } from "framer-motion";
 import { CheckCircle2, XCircle, Lock, AlertCircle } from "lucide-react";
 import { demoPreviewData } from "./demoPreviewData";
 import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";

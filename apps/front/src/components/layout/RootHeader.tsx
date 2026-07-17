@@ -34,7 +34,9 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
     const isMainLanding = pathname === '/' || pathname === '/curriculo-com-ia';
     const isLpPage = pathname.startsWith('/lp/') || pathname.startsWith('/curriculo-');
     const isLandingOrLp = isMainLanding || isLpPage;
-    const isCanvasPage = pathname === '/canvas';
+    const isCanvasPage = pathname === '/canvas' || pathname.startsWith('/canvas/');
+    const isPedidoPage = pathname?.startsWith('/pedido');
+    const hideCTA = isCanvasPage || isPedidoPage;
 
     const navLinks = activeSections ? [
         { href: '#como-funciona', labelKey: 'header.howItWorks', show: activeSections.includes('comoFunciona') },
@@ -73,7 +75,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                             {/* Mobile Logo: Compact, only 'applin' */}
                             <Logo variant="applin" className="h-9 w-auto text-foreground transition-opacity group-hover:opacity-90 md:hidden" />
                             {/* Desktop Logo: Full brand 'applin currículos com IA' */}
-                            <Logo variant="curriculos" className="hidden md:block h-14 w-auto text-foreground transition-opacity group-hover:opacity-90" />
+                            <Logo variant="curriculos" className="hidden md:block h-10 w-auto text-foreground transition-opacity group-hover:opacity-90" />
                         </Link>
 
                         {/* <nav className="hidden items-center gap-6 md:flex" aria-label="Navegação de links">
@@ -91,7 +93,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                         ))}
                         
 
-                        {!isLandingOrLp && !isCanvasPage && (
+                        {!isLandingOrLp && !hideCTA && (
                             <Suspense fallback={
                                 <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
                                     <Link href="/canvas" suppressHydrationWarning>{t('header.cta')}</Link>
@@ -150,7 +152,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                         </Link>
                     )}
 
-                    {!isLandingOrLp && !isCanvasPage && (
+                    {!isLandingOrLp && !hideCTA && (
                         <Suspense fallback={
                             <Button asChild variant="brand" className="mt-4 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
                                 <Link href="/canvas">{t('header.cta')}</Link>

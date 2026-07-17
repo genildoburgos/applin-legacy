@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { CheckCircle, Lock, MessageCircle, ShieldCheck, ArrowRight } from "lucide-react";
+import { CheckCircle, Lock, MessageCircle, ShieldCheck } from "lucide-react";
 import { useTranslation, Trans } from "react-i18next";
 import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
 import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";

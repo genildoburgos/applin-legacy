@@ -85,7 +85,6 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
       </span>
     </>
   ) : headline;
-  const subheadline = t(`landingPages.${variant}.hero.subheadline`, { defaultValue: content.subheadline });
   const ctaLabel = t(`landingPages.${variant}.hero.ctaLabel`, { defaultValue: content.ctaLabel });
   const trustLine = t(`landingPages.${variant}.hero.trustLine`, { defaultValue: content.trustLine });
   const bullets = content.bullets.map((bullet, idx) =>
@@ -119,7 +118,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                 <div className="mb-6 text-left max-w-md mx-auto lg:mx-0">
                   <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-800 dark:text-emerald-300">
                     <p className="font-semibold flex items-center gap-2">
-                      <span>{t('templates.successAlert', { defaultValue: 'Template enviado com sucesso! 🚀' })}</span>
+                      <span>{t('templates.successAlert', { defaultValue: 'Template enviado com sucesso!' })}</span>
                     </p>
                     <p className="mt-1 text-xs opacity-90 leading-relaxed">
                       {t('templates.successDesc', { defaultValue: 'Verifique sua Caixa de Entrada. Caso não o encontre em alguns minutos, dê uma olhada nas abas de Promoções, Social ou na pasta de Spam.' })}
@@ -129,7 +128,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
               )}
 
               {/* Badge */}
-              <span className="mb-3 hidden sm:inline-flex items-center rounded-full border border-border bg-card px-4 py-1.5 text-sm font-semibold text-foreground shadow-sm">
+              <span className="mb-3 inline-flex items-center rounded-full border border-border bg-card px-4 py-1.5 text-sm font-semibold text-foreground shadow-sm">
                 {badge}
               </span>
 

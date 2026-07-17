@@ -12,8 +12,8 @@
     "testimonials": "Testimonials"
   },
   "floatingButton": {
-    "optimizeResume": "Optimize resume for free ✨",
-    "tooltip": "Optimize resume ✨"
+    "optimizeResume": "Optimize resume for free",
+    "tooltip": "Optimize resume"
   },
   "hero": {
     "badge": "Powered by",
@@ -36,7 +36,7 @@
     "readyToReview": "Ready to review and submit",
     "atsScore": "ATS Score",
     "readyInMinutes": "Ready in less than 2 minutes",
-    "priceMicrocopy": "✓ Free analysis + PDF + DOCX for {{price}} — no subscription.",
+    "priceMicrocopy": "Free analysis + PDF + DOCX for {{price}} — no subscription.",
     "seeBeforeAfter": "See resume before and after"
   },
   "socialProof": {
@@ -68,7 +68,7 @@
   },
   "audience": {
     "headline": "Little experience? No problem.",
-    "headlinePrefix": "Little experience? ",
+    "headlinePrefix": "Little experience?",
     "headlineHighlight": "No problem.",
     "description": "AI highlights what you've already built, without making things up.",
     "closingPhrase": "Present your real achievements in the best way.",
@@ -169,8 +169,19 @@
     "privacyConsent": "By generating, you agree to our",
     "privacyLink": "privacy policy",
     "generateBtn": "Get my free ATS analysis",
+    "mockConfirmTitle": "Example job",
+    "mockConfirmText": "You are using an example job description. Do you want to continue or paste a real job?",
+    "mockConfirmEdit": "Paste real job",
+    "mockConfirmContinue": "Continue with example",
+    "exampleJobsTitle": "Choose an example job",
+    "exampleJobsDesc": "Select to auto-fill the job description field.",
+    "exampleJobsSearch": "Search profession...",
+    "exampleJobsEmpty": "No profession found.",
+    "mockAnalysisBadge": "Example analysis",
     "generating": "Analyzing resume...",
     "discreetHelper": "No signup or credit card required",
+    "deliveryHelper": "Delivered to your e-mail in seconds",
+    "deliveryAndGuarantee": "Immediate email delivery · 7-day guarantee",
     "noSignup": "No signup",
     "fastResult": "Result in seconds",
     "payOnlyIfWant": "Pay only if you want",
@@ -186,13 +197,13 @@
     "goodFit": "Good fit, but there's room for improvement",
     "needsAdjustments": "Needs adjustments to compete for this job",
     "whatImproved": "What was improved",
-    "blockedImprovements": "+ {{count}} blocked improvement",
-    "blockedImprovements_plural": "+ {{count}} blocked improvements",
+    "blockedImprovements": "+{{count}} improvement available",
+    "blockedImprovements_plural": "+{{count}} improvements available",
     "keywordsIncorporated": "Keywords incorporated",
     "blockedKeywords": "+{{count}} blocked",
     "keywordsInReport": "{{count}} keywords in the full report",
     "fullReport": "Full report",
-    "blockedReport": "{{count}} improvements and the full report are locked",
+    "blockedReport": "{{count}} improvements unlocked in the complete version",
     "alignedPercent": "Your resume is {{score}}% aligned with the job",
     "downloadDesc": "Download the final version in PDF and Word, with the full report.",
     "downloadBtn": "Download PDF, DOCX & Report",
@@ -205,9 +216,28 @@
     "couponInvalid": "Invalid coupon or processing error.",
     "securePayment": "Secure payment via",
     "pixOrCard": "Pix or Card",
+    "pix": "Pix",
+    "creditCard": "Credit Card",
+    "singlePayment": "one-time payment",
     "lifetimeAccess": "Lifetime access",
     "guarantee7days": "7-day guarantee",
+    "visible": "VISIBLE",
+    "unlockToSeeDetails": "Unlock to see details",
+    "blockedStrengths": "{{count}} strength that differentiates your profile",
+    "blockedStrengths_plural": "{{count}} strengths that differentiate your profile",
+    "blockedStrengths_other": "{{count}} strengths that differentiate your profile",
+    "blockedAttentionPoints": "{{count}} critical flaw that can reject your resume",
+    "blockedAttentionPoints_plural": "{{count}} critical flaws that can reject your resume",
+    "blockedAttentionPoints_other": "{{count}} critical flaws that can reject your resume",
+    "blockedRecommendations": "{{count}} personalized recommendation for this job",
+    "blockedRecommendations_plural": "{{count}} personalized recommendations for this job",
+    "blockedRecommendations_other": "{{count}} personalized recommendations for this job",
+    "blockedTerms": "{{count}} required term that the job demands",
+    "blockedTerms_plural": "{{count}} required terms that the job demands",
+    "blockedTerms_other": "{{count}} required terms that the job demands",
     "discardAndRestart": "Discard and start over",
+    "checkoutFooterHelper": "Immediate email delivery · 7-day guarantee · Secure Payment",
+    "downloadDescLong": "Download the final version in PDF and Word, with the full report of improvements applied.",
     "discardConfirm": "Are you sure? This will discard the generated resume and you'll need to generate a new one.",
     "pendingOrder": "You have a pending order",
     "pendingOrderDesc": "Click to check the status and download your files.",
@@ -222,11 +252,19 @@
     "errorNoJob": "Paste the job description you want to apply for.",
     "errorNoResume": "Upload your resume (file or text) to continue.",
     "errorGeneric": "Failed to generate optimized resume. Please try again.",
+    "errorPrepareRedirect": "Error preparing data for redirection. Please try again.",
+    "errorFileRead": "Could not read the restored resume file. Please upload or select the file again.",
+    "errorLoadRecovery": "Could not load the recovery resume. The link might be invalid or expired.",
+    "errorFileTooLarge": "The resume must be 5MB or less.",
+    "errorInvalidFileFormat": "Invalid format. Please send a PDF or Word file (.doc, .docx).",
     "errorThrottle": "You've reached the limit of 3 analyses per hour. Try again later or contact us on WhatsApp.",
     "errorTimeout": "Generation took too long to respond. You can try again or ask for help on WhatsApp.",
     "errorTimeoutHighDemand": "Generation is taking longer than expected due to high demand on our servers.",
     "tryAgain": "Try again",
     "whatsappHelp": "Contact us on WhatsApp",
+    "errorGenericTitle": "An error occurred",
+    "backToForm": "Back to the form",
+    "noKeywordsFound": "No keywords identified.",
     "jobUsed": "Job used for optimization",
     "customizeSettings": "Customize template and language",
     "language": "Language",
@@ -234,12 +272,16 @@
     "alreadyHadScore": "You were already at <0>{{score}}%</0> compatibility.",
     "strengthsCount": "{{count}} strength",
     "strengthsCount_plural": "{{count}} strengths",
+    "strengthsCount_other": "{{count}} strengths",
     "attentionPointsCount": "{{count}} critical flaw",
     "attentionPointsCount_plural": "{{count}} critical flaws",
+    "attentionPointsCount_other": "{{count}} critical flaws",
     "recommendationsCount": "{{count}} recommendation",
     "recommendationsCount_plural": "{{count}} recommendations",
+    "recommendationsCount_other": "{{count}} recommendations",
     "termsCount": "{{count}} term",
     "termsCount_plural": "{{count}} terms",
+    "termsCount_other": "{{count}} terms",
     "reviewResume": "Review Resume",
     "applyChanges": "Apply Changes",
     "close": "Close",
@@ -283,7 +325,16 @@
     "step2": "Mapping job requirements",
     "step3": "Optimizing for ATS systems",
     "step4": "Adapting language and metrics",
-    "step5": "Finalizing optimized resume"
+    "step5": "Finalizing optimized resume",
+    "takingLong": "It's taking a little longer than usual, but still processing...",
+    "calibrating": "Our AI is calibrating your resume for the job",
+    "stepCounter": "Step {{current}} of {{total}}",
+    "loadingTitle": "Processing your analysis",
+    "loadingSubtitle": "Mapping requirements, adjusting keywords, and optimizing your resume for the job...",
+    "timeWarning": "This may take up to 1 minute. Do not close this page.",
+    "cancelButton": "Cancel Generation",
+    "cancelWarning": "*Cancelling still consumes 1 attempt of your hourly limit.",
+    "cancelledToast": "Generation cancelled."
   },
   "form": {
     "currentResume": "What's your current resume?",
@@ -294,7 +345,8 @@
     "fileFormat": "PDF or DOCX (up to 5 MB)",
     "ready": "Ready",
     "targetJob": "What job are you targeting?",
-    "useExample": "(Use example job)",
+    "useExample": "Use example job",
+    "exampleJobBadge": "🧪 Using example job — {{title}} · {{company}}",
     "jobPlaceholder": "Paste here the full job description including responsibilities, requirements, technologies and desired skills.",
     "minChars": "Minimum {{min}} characters for a good optimization.",
     "exampleModalTitle": "Choose example job",
@@ -302,7 +354,17 @@
     "exampleModalSearch": "Search jobs...",
     "exampleModalUseJob": "Use this job",
     "exampleModalBack": "Back",
-    "exampleModalNoJobs": "No jobs found for this search."
+    "exampleModalNoJobs": "No jobs found for this search.",
+    "jobPrint": "Job print",
+    "ocrExtracting": "Extracting text from image...",
+    "ocrSuccess": "Text identified and filled automatically.",
+    "ocrTooShort": "Insufficient text identified in the image. Try a clearer image or enter manually.",
+    "ocrConfirmOverwrite": "You have already modified the job description. Do you want to overwrite it with the new extraction?",
+    "ocrInvalidFormat": "Invalid format. Send a PNG, JPG, JPEG, or WEBP image.",
+    "ocrPastePre": "or",
+    "ocrPastePost": "to paste the screenshot",
+    "ocrSupportedFormats": "Supported formats: PNG, JPG, JPEG, WEBP",
+    "ocrTapToUpload": "Tap to upload the job screenshot"
   },
   "order": {
     "paymentApproved": "Payment Approved!",
@@ -346,7 +408,9 @@
     "paymentFailedDesc": "We couldn't confirm your payment. If you already paid, wait a few minutes — confirmation may take time.",
     "checkAgain": "Check again",
     "backAndRetry": "Go back and try again",
-    "persistError": "If the problem persists, please contact our support."
+    "persistError": "If the problem persists, please contact our support.",
+    "orderNotFound": "Order not found",
+    "notFoundDesc": "We could not find this order in our system. Please check the link or try again."
   },
   "footer": {
     "ctaTitle": "Ready to land more interviews?",
@@ -378,10 +442,13 @@
     "experience": "Experience",
     "skills": "Skills",
     "fileLoaded": "File loaded",
-    "placeholder": "Your optimized resume will appear here."
+    "placeholder": "The preview of your current resume will appear here.",
+    "currentResumePreview": "Preview of your current resume",
+    "keywordsLegend": "Keywords identified in the job",
+    "placeholderSecondary": "the optimized version will be generated in the next step"
   },
   "beforeAfter": {
-    "titlePrefix": "Generic vs. ",
+    "titlePrefix": "Generic vs.",
     "titleHighlight": "adapted",
     "subtitle": "See how the same experience changes when aligned to the job.",
     "beforeLabel": "BEFORE - Generic",
@@ -393,11 +460,11 @@
     "afterBullet2": "Conducted multi-channel service (telephone, email, face-to-face) for 50+ clients/day with a 98% SLA.",
     "afterBullet3": "Structured executive calendar and deadline control for board, reducing scheduling conflicts by 30%.",
     "footnotePrefix": "Note:",
-    "footnoteText": " Applin does not invent experiences. It organizes and highlights what you've already done.",
+    "footnoteText": "Applin does not invent experiences. It organizes and highlights what you've already done.",
     "cta": "Try it free now →"
   },
   "testimonials": {
-    "titlePrefix": "Who adapted, ",
+    "titlePrefix": "Who adapted,",
     "titleHighlight": "applied better.",
     "subtitle": "Stories of those who used Applin for their next application.",
     "dimas": {
@@ -415,10 +482,10 @@
       "context": "Applin Creator",
       "text": "I created Applin because I was tired of rewriting my own resume for every different vacancy. Today, I use the exact same tool I built for all my applications."
     },
-    "marina": {
+    "mariana": {
       "role": "",
       "context": "Career Transition",
-      "text": "I was trying to change career fields and my old resume wasn't helping. **Applin reorganized my skills for the new job,** which got me my first interview after months of trying."
+      "text": "I was lost trying to change careers, and my old resume wasn't catching anyone's attention. With Applin, I managed to **showcase my skills in a way that fit the new field's requirements**. After months of being stuck, I finally got called for an interview!"
     },
     "paula": {
       "role": "",
@@ -433,11 +500,11 @@
     "camila": {
       "role": "",
       "context": "Administrative Assistant",
-      "text": "I used to send dozens of resumes on Gupy and never passed the automatic screening. **After using Applin to optimize the job keywords,** my match score went up to 90% and I was selected for the interview."
+      "text": "Anyone who uses Gupy knows how frustrating it is to send dozens of resumes and only get automatic rejections. The game changed when I used Applin to **adjust the keywords that the system was looking for**. My resume passed the screening and they called me in!"
     }
   },
   "improvements": {
-    "titlePrefix": "What Applin ",
+    "titlePrefix": "What Applin",
     "titleHighlight": "improves in your resume",
     "subtitle": "Applin structures your real information to create a clear, objective version tailored to the chosen position.",
     "cta": "Test for free now →",
@@ -693,11 +760,11 @@
     "s2Title": "2. Use of information and Communication",
     "s2Intro": "We use this data for authentication, resume generation, experience improvement, and technical support. By using Applin, you agree to receiving emails in the following categories:",
     "s2Li1Strong": "Transactional:",
-    "s2Li1": " Delivery of generated files (PDF/DOCX) and updates about your order.",
+    "s2Li1": "Delivery of generated files (PDF/DOCX) and updates about your order.",
     "s2Li2Strong": "Marketing & Recovery:",
-    "s2Li2": " Informational emails about your resume analysis, with guaranteed opt-out at any time.",
+    "s2Li2": "Informational emails about your resume analysis, with guaranteed opt-out at any time.",
     "s2Li3Strong": "Post-purchase & Quality:",
-    "s2Li3": " Satisfaction survey (NPS), feedback, and re-engagement for new job applications.",
+    "s2Li3": "Satisfaction survey (NPS), feedback, and re-engagement for new job applications.",
     "s3Title": "3. Sharing",
     "s3Text": "We do not sell your personal data. Sharing only occurs when necessary for service operation or legal obligations.",
     "s4Title": "4. Security",
@@ -777,7 +844,7 @@
     "ogDescription": "Forget the pretty Canva templates. 70% of resumes are rejected due to formatting. Download the ATS-safe template for free."
   },
   "pricing": {
-    "titlePrefix": "No subscription. ",
+    "titlePrefix": "No subscription.",
     "titleHighlight": "Pay only if you like it.",
     "subtitle": "Try it free, see the result, and only pay when you want to download.",
     "badge": "One-Time Payment",
@@ -795,7 +862,7 @@
   },
   "value": {
     "badge": "How payment works",
-    "titlePrefix": "No subscription. ",
+    "titlePrefix": "No subscription.",
     "titleHighlight": "Pay only if you like it.",
     "subtitle": "The simplest model possible: you test for free and only pay when you want to download.",
     "footerNote": "Each generation is independent. You can generate a resume for every job description you want.",
@@ -837,7 +904,7 @@
   },
   "dor": {
     "default": {
-      "headlinePrefix": "Why aren't you getting ",
+      "headlinePrefix": "Why aren't you getting",
       "headlineHighlight": "interviews?",
       "headline": "Why aren't you getting interviews?",
       "description": "The screening robot (ATS) discards your profile <0>before it reaches the recruiter</0>.",
@@ -858,7 +925,7 @@
       ]
     },
     "facebook": {
-      "headlinePrefix": "Why are you ",
+      "headlinePrefix": "Why are you",
       "headlineHighlight": "not getting called for interviews?",
       "description": "Your current resume might not be communicating what the company needs to hear to hire you.",
       "closingPhrase": "The good news: adapting takes less than 3 minutes.",
@@ -878,7 +945,7 @@
       ]
     },
     "instagram": {
-      "headlinePrefix": "Your resume might be ",
+      "headlinePrefix": "Your resume might be",
       "headlineHighlight": "blocking your interviews.",
       "description": "If it doesn't speak the job's language, keywords and relevant results remain invisible to the recruiter — and to the ATS system.",
       "closingPhrase": "Was it written for this job or just reused?",
@@ -898,7 +965,7 @@
       ]
     },
     "linkedin": {
-      "headlinePrefix": "Why are your LinkedIn applications ",
+      "headlinePrefix": "Why are your LinkedIn applications",
       "headlineHighlight": "not getting a response?",
       "description": "The job exists, your profile fits, but the ATS cannot map the match — because your resume was written for another job.",
       "closingPhrase": "Every job on LinkedIn deserves a dedicated resume.",
@@ -918,7 +985,7 @@
       ]
     },
     "reddit": {
-      "headlinePrefix": "The main challenge of your applications ",
+      "headlinePrefix": "The main challenge of your applications",
       "headlineHighlight": "is the formatting.",
       "description": "Your CV can be excellent and still be filtered if the ATS parser cannot extract the fields correctly.",
       "closingPhrase": "Quick fix: keyword alignment + clean format.",
@@ -938,7 +1005,7 @@
       ]
     },
     "gupy": {
-      "headlinePrefix": "Gupy screening follows ",
+      "headlinePrefix": "Gupy screening follows",
       "headlineHighlight": "algorithmic criteria.",
       "description": "The match you see on the dashboard is calculated by NLP. If your resume does not use the same terms as the vacancy, the score drops — regardless of your experience.",
       "closingPhrase": "Pass the screening by aligning the right keywords.",
@@ -958,7 +1025,7 @@
       ]
     },
     "junior": {
-      "headlinePrefix": "The Junior bubble is real, ",
+      "headlinePrefix": "The Junior bubble is real,",
       "headlineHighlight": "but you can overcome it.",
       "description": "Companies ask for 'experience' even for entry-level roles. The secret is to show you master the stack — using the exact language the tech recruiter is looking for.",
       "closingPhrase": "The difference between getting called or not is in how you present what you already know.",
@@ -978,7 +1045,7 @@
       ]
     },
     "estagio": {
-      "headlinePrefix": "The first step ",
+      "headlinePrefix": "The first step",
       "headlineHighlight": "is the hardest.",
       "description": "Without prior professional experience, your resume competes with dozens of generic profiles. AI helps change the game.",
       "closingPhrase": "Highlight your potential and pass the HR robot.",
@@ -998,7 +1065,7 @@
       ]
     },
     "primeiro-emprego": {
-      "headlinePrefix": "The first step ",
+      "headlinePrefix": "The first step",
       "headlineHighlight": "is the hardest.",
       "description": "Without prior professional experience, your resume competes with dozens of generic profiles. AI helps change the game.",
       "closingPhrase": "Highlight your potential and pass the HR robot.",
@@ -1018,7 +1085,7 @@
       ]
     },
     "transicao": {
-      "headlinePrefix": "Changing fields ",
+      "headlinePrefix": "Changing fields",
       "headlineHighlight": "requires strategy.",
       "description": "The screening robot doesn't read intentions, only keywords. If your resume only talks about your old field, you are discarded.",
       "closingPhrase": "Translate your background and get noticed in the new field.",
@@ -1038,7 +1105,7 @@
       ]
     },
     "ingles": {
-      "headlinePrefix": "The global market ",
+      "headlinePrefix": "The global market",
       "headlineHighlight": "is highly competitive.",
       "description": "Applying for international or multinational roles using literal translation or local formats causes automatic rejection.",
       "closingPhrase": "Adapt your resume to the international standard and earn in USD/EUR.",
@@ -1061,7 +1128,7 @@
   "landingPages": {
     "instagram": {
       "hero": {
-        "badge": "📲 Seen on Instagram?",
+        "badge": "Seen on Instagram?",
         "headline": "Your resume might be <br/>blocking your interviews.",
         "subheadline": "Paste the job description, upload your resume, and AI adapts everything in less than 3 minutes — with ATS score, keywords, and professional PDF. <0>Free to try</0>.",
         "ctaLabel": "Try it free now",
@@ -1075,7 +1142,7 @@
     },
     "whatsapp": {
       "hero": {
-        "badge": "💬 Did they send you this link?",
+        "badge": "Did they send you this link?",
         "headline": "Resume ready for this job. <br/>No registration.",
         "subheadline": "Upload your resume, paste the job description, and receive an adapted version before you close WhatsApp. <0>See the result before paying</0> anything.",
         "ctaLabel": "Adapt my resume",
@@ -1089,7 +1156,7 @@
     },
     "google": {
       "hero": {
-        "badge": "🎯 ATS-optimized resume",
+        "badge": "ATS-optimized resume",
         "headline": "Free ATS Score. <br/>Download for __PRICE_BRL_DOT__.",
         "subheadline": "AI analyzes the job description, identifies critical keywords, and adapts your resume to pass the automated screening (ATS). <0>See the full score before paying</0>.",
         "ctaLabel": "See my free ATS Score",
@@ -1103,7 +1170,7 @@
     },
     "facebook": {
       "hero": {
-        "badge": "🔒 Unconditional Guarantee",
+        "badge": "Unconditional Guarantee",
         "headline": "Approved resume or your money back. <br/>Simple as that.",
         "subheadline": "Our AI rewrites your resume for the exact job you want. Try it for free, see the result, and <0>pay only if you like it</0>. Don't like it? Full refund in 7 days.",
         "ctaLabel": "Rebuild my resume now",
@@ -1117,7 +1184,7 @@
     },
     "reddit": {
       "hero": {
-        "badge": "⚡ ATS Keyword Matching",
+        "badge": "ATS Keyword Matching",
         "headline": "Your good CV is being filtered by a bad regex. <br/>Fix it.",
         "subheadline": "Upload the PDF, paste the Job Description, and the engine injects keywords with the correct semantic context. <0>Free preview, no login</0>.",
         "ctaLabel": "Test the engine",
@@ -1131,7 +1198,7 @@
     },
     "linkedin": {
       "hero": {
-        "badge": "🔵 Did you see this job on LinkedIn?",
+        "badge": "Did you see this job on LinkedIn?",
         "headline": "You see great jobs on LinkedIn. <br/>But the ATS doesn't see you.",
         "subheadline": "Paste the job description, upload your resume, and see exactly why you are not passing the screening — with a detailed ATS score and <0>automatic rewriting</0>.",
         "ctaLabel": "Analyze my resume free",
@@ -1145,7 +1212,7 @@
     },
     "estagio": {
       "hero": {
-        "badge": "🎓 Opportunity: Internship",
+        "badge": "Opportunity: Internship",
         "headline": "No experience? <br/>Highlight your potential in your resume.",
         "subheadline": "Our AI knows exactly how to translate academic projects and soft skills into the language HR looks for in <0>internship and trainee positions</0>.",
         "ctaLabel": "Create internship resume",
@@ -1159,7 +1226,7 @@
     },
     "junior": {
       "hero": {
-        "badge": "💻 Junior & Mid-level Jobs",
+        "badge": "Junior & Mid-level Jobs",
         "headline": "The perfect tech resume to <br/>break the Junior bubble.",
         "subheadline": "Highlighting the right stacks is what separates you from the tech interview. AI adapts your profile exactly to the <0>demands of the desired job stack</0>.",
         "ctaLabel": "Optimize tech profile",
@@ -1173,7 +1240,7 @@
     },
     "gupy": {
       "hero": {
-        "badge": "🎯 Gupy / Kenoby Jobs",
+        "badge": "Gupy / Kenoby Jobs",
         "headline": "Pass Gupy's screening <br/>without relying on luck.",
         "subheadline": "Gupy's secret is exact keyword mapping. Our AI analyzes the job description and rewrites your experiences to <0>match the HR's artificial intelligence</0>.",
         "ctaLabel": "Increase my Match on Gupy",
@@ -1187,7 +1254,7 @@
     },
     "tech": {
       "hero": {
-        "badge": "🧠 How it works inside",
+        "badge": "How it works inside",
         "headline": "ATS Score Engine: how AI calculates <br/>your resume's job match.",
         "subheadline": "Keyword extraction via NLP, semantic matching, and contextual rewriting. See the score in real-time — <0>no registration, no paywall on preview</0>.",
         "ctaLabel": "Test the engine now",
@@ -1201,7 +1268,7 @@
     },
     "template-gratis": {
       "hero": {
-        "badge": "🎁 Free Download",
+        "badge": "Free Download",
         "headline": "The Resume Template that Gupy's Artificial Intelligence <br/>can actually read.",
         "subheadline": "Forget the pretty Canva templates. 70% of resumes are discarded because HR robots cannot extract the text. Download the Word template <0>optimized for ATS systems</0>.",
         "ctaLabel": "Download Free Template",
@@ -1215,7 +1282,7 @@
     },
     "template-gratis-obrigado": {
       "hero": {
-        "badge": "✅ Success!",
+        "badge": "Success!",
         "headline": "The template is already <br/>in your email.",
         "subheadline": "Now you have the right structure. But the real secret to passing the screening is using the exact keywords of the job you want. Our AI can do that for you <0>in 3 minutes</0>.",
         "ctaLabel": "Optimize my resume with AI now",
@@ -1229,7 +1296,7 @@
     },
     "transicao": {
       "hero": {
-        "badge": "🔄 Career Pivot",
+        "badge": "Career Pivot",
         "headline": "Change careers <br/>without starting from scratch.",
         "subheadline": "Our AI identifies your transferable skills and adapts your background into the language of the new desired role. Show your potential to the ATS and <0>secure interviews in the new field</0>.",
         "ctaLabel": "Adapt my resume for new field",
@@ -1243,7 +1310,7 @@
     },
     "ingles": {
       "hero": {
-        "badge": "🌎 Global Jobs",
+        "badge": "Global Jobs",
         "headline": "Adapt your resume <br/>for the international standard.",
         "subheadline": "The AI translates your experience into professional business English, adjusts the layout to <0>international compliance standards</0> (US/UK), and injects job keywords for dollar or euro roles.",
         "ctaLabel": "Create my English resume",
@@ -1257,7 +1324,7 @@
     },
     "primeiro-emprego": {
       "hero": {
-        "badge": "🎓 Start Your Career",
+        "badge": "Start Your Career",
         "headline": "No experience? <br/>Turn your potential into a resume.",
         "subheadline": "Applin's AI translates college projects, courses, volunteer work, and your academic background into the professional language that recruiters and the ATS demand for <0>entry-level roles</0>.",
         "ctaLabel": "Create my first professional resume",

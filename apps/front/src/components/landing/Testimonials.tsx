@@ -226,7 +226,7 @@ export default function TestimonialsSection({ variant }: TestimonialsSectionProp
     
     if (variant === 'gupy' || variant === 'transicao') {
       // Priorizar Gupy (Camila) e transição/administrativo (Marina, Paula)
-      const gupyIds = ['camila-rocha', 'marina-v', 'paula-andreza'];
+      const gupyIds = ['camila-rocha', 'mariana-v', 'paula-andreza'];
       const gupy = testimonials.filter(t => gupyIds.includes(t.id));
       const rest = testimonials.filter(t => !gupyIds.includes(t.id));
       return [...gupy, ...rest];
@@ -235,7 +235,7 @@ export default function TestimonialsSection({ variant }: TestimonialsSectionProp
     // Default (Página principal e LPs genéricas): Distribuição equilibrada / espalhada
     const defaultOrder = [
       'dimas-casemiro',
-      'marina-v',
+      'mariana-v',
       'gabriel-silva',
       'camila-rocha',
       'paula-andreza',
