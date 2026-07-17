@@ -9,6 +9,7 @@ interface SkeletonPreviewProps {
   jobDescription?: string;
   hasResume?: boolean;
   rawText?: string;
+  fileName?: string | null;
   file?: File | null;
 }
 
