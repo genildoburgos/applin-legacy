@@ -14,7 +14,7 @@ import { billingService } from '@/services/billing.service';
 import { trackEvent } from '@/lib/analytics';
 import { useToastStore } from '@/store/toastStore';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
-import { formatDynamicCurrency, MICRO_SAAS_PRICE } from '@/lib/billing';
+import { formatDynamicCurrency } from '@/lib/billing';
 import { useSupportChannel } from '@/hooks/useSupportChannel';
 import { useBillingRegion } from '@/hooks/useBillingRegion';
 
@@ -191,7 +191,7 @@ export default function ResultFlow() {
   const [isUnlocking, setIsUnlocking] = useState(false);
   
   const addToast = useToastStore((state) => state.addToast);
-  const { config } = useBillingCatalog();
+  useBillingCatalog();
 
 
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -612,7 +612,7 @@ export default function ResultFlow() {
         setIsCheckoutProcessing(false);
       }, 8000);
     } catch (err) {
-      const errorObj = err as any;
+      const errorObj = err as { response?: { status?: number; data?: { message?: string } }; message?: string };
       const errorMessage = errorObj.response?.data?.message || errorObj.message || 'Erro de conexão. Tente novamente.';
 
       if (activeCoupon) {

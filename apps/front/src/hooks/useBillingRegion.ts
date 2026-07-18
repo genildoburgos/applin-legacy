@@ -14,7 +14,10 @@ export function useBillingRegion() {
     } else if (navigator.language.startsWith('pt')) {
       billingRegion = 'BR';
     }
-    setRegion(billingRegion);
+    if (billingRegion !== 'BR') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setRegion(billingRegion);
+    }
   }, []);
 
   return region;

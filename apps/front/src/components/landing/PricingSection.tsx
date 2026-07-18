@@ -5,7 +5,7 @@ import Link from "next/link";
 import { CheckCircle, Lock, MessageCircle, ShieldCheck, Mail } from "lucide-react";
 import { useTranslation, Trans } from "react-i18next";
 import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
-import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
+
 import { trackEvent } from "@/lib/analytics";
 import { useUtmParams } from "@/hooks/useUtmParams";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
