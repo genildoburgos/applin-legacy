@@ -13,6 +13,7 @@ import {
   FileText,
   Maximize2,
   Minimize2,
+  Download,
 } from 'lucide-react';
 import { resumesService } from '@/services/resumes.service';
 import { ALL_TEMPLATES } from './PaywallGuard';
@@ -61,6 +62,7 @@ export default function ResumePreviewCanvas({
   onTemplateChange,
   onTemplateAttempt,
   onSaveEdit,
+  onDownloadClick,
   hideHeader = false,
   isPublic = false,
   publicEditToken,
@@ -430,90 +432,104 @@ export default function ResumePreviewCanvas({
       <div className="flex flex-col rounded-xl border border-border/60 bg-white shadow-md overflow-hidden">
         {/* ── Header de controles ── */}
         {!hideHeader && (
-          <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-1.5 border-t border-b border-border/50 bg-surface/40 px-2 py-1.5">
+          <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-t border-b border-border/50 bg-surface/40 px-2 py-1.5">
             {/* Esquerda: template badge/dropdown */}
-            <button
-              type="button"
-              onClick={() => onTemplateChange && setTemplatePickerOpen(true)}
-              disabled={!onTemplateChange}
-              className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground disabled:cursor-default disabled:opacity-60 shrink-0"
-              title={onTemplateChange ? t('canvas.templateModalTitle') : undefined}
-            >
-              {t(`canvas.template_${safeTemplate}`)}
-              {onTemplateChange && (
-                <ChevronDown className="h-3 w-3 opacity-50" />
-              )}
-            </button>
-
-            {/* Centro: controles de zoom */}
-            <div className="flex items-center gap-0.5 rounded-lg border border-border/50 bg-background/60 px-1 py-0.5">
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                className="h-6 w-6 text-muted-foreground hover:text-foreground"
-                onClick={() => handleZoom('out')}
-                disabled={zoom <= MIN_ZOOM}
-                aria-label={t('canvas.zoomOut')}
+            <div className="flex items-center shrink-0">
+              <button
+                type="button"
+                onClick={() => onTemplateChange && setTemplatePickerOpen(true)}
+                disabled={!onTemplateChange}
+                className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground disabled:cursor-default disabled:opacity-60"
+                title={onTemplateChange ? t('canvas.templateModalTitle') : undefined}
               >
-                <ZoomOut className="h-3 w-3" />
-              </Button>
-              <span className="min-w-[36px] select-none text-center text-[11px] font-bold tabular-nums text-muted-foreground">
-                {zoom}%
-              </span>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                className="h-6 w-6 text-muted-foreground hover:text-foreground"
-                onClick={() => handleZoom('in')}
-                disabled={zoom >= MAX_ZOOM}
-                aria-label={t('canvas.zoomIn')}
-              >
-                <ZoomIn className="h-3 w-3" />
-              </Button>
+                {t(`canvas.template_${safeTemplate}`)}
+                {onTemplateChange && (
+                  <ChevronDown className="h-3 w-3 opacity-50" />
+                )}
+              </button>
             </div>
 
-            {/* Direita: ações */}
-            <div className="flex items-center gap-1.5">
-              {jobDescription && (
+            {/* Direita: agrupa Zoom e Ações para evitar quebras feias */}
+            <div className="flex flex-wrap items-center justify-end gap-2 flex-1 min-w-0">
+              {/* Controles de zoom */}
+              <div className="flex items-center gap-0.5 rounded-lg border border-border/50 bg-background/60 px-1 py-0.5 shrink-0">
                 <Button
                   variant="ghost"
-                  size="sm"
-                  onClick={() => setIsJobDescModalOpen(true)}
-                  className="h-7 gap-1.5 rounded-lg px-2 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
-                  title={t('canvas.jobUsedTooltip')}
+                  size="icon-xs"
+                  className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                  onClick={() => handleZoom('out')}
+                  disabled={zoom <= MIN_ZOOM}
+                  aria-label={t('canvas.zoomOut')}
                 >
-                  <FileText className="h-3 w-3" />
-                  <span className="hidden sm:inline">{t('canvas.job')}</span>
+                  <ZoomOut className="h-3 w-3" />
                 </Button>
-              )}
-              {onSaveEdit && (
-                <Button
-                  variant="brand"
-                  size="sm"
-                  onClick={() => setEditModalOpen(true)}
-                  className="h-7 gap-1.5 rounded-lg px-3 text-xs font-bold shadow-sm shadow-brand/20"
-                >
-                  <Pencil className="h-3 w-3" />
-                  <span className="hidden sm:inline">{t('canvas.edit')}</span>
-                </Button>
-              )}
-              {/* Botão Expandir — abre modal fullscreen (somente ícone) */}
-              {previewHtml && (
+                <span className="min-w-[36px] select-none text-center text-[11px] font-bold tabular-nums text-muted-foreground">
+                  {zoom}%
+                </span>
                 <Button
                   variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setFullscreenZoom(FULLSCREEN_DEFAULT_ZOOM);
-                    setIsFullscreenOpen(true);
-                  }}
-                  className="h-7 w-7 rounded-lg p-0 text-muted-foreground hover:text-foreground hover:bg-muted"
-                  title={t('canvas.expandPreview')}
-                  aria-label={t('canvas.expandPreviewFull')}
+                  size="icon-xs"
+                  className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                  onClick={() => handleZoom('in')}
+                  disabled={zoom >= MAX_ZOOM}
+                  aria-label={t('canvas.zoomIn')}
                 >
-                  <Maximize2 className="h-3.5 w-3.5" />
+                  <ZoomIn className="h-3 w-3" />
                 </Button>
-              )}
+              </div>
 
+              {/* Ações */}
+              <div className="flex items-center gap-1.5 shrink-0">
+                {previewHtml && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setFullscreenZoom(FULLSCREEN_DEFAULT_ZOOM);
+                      setIsFullscreenOpen(true);
+                    }}
+                    className="h-7 gap-1.5 rounded-lg px-2 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
+                    title={t('canvas.expandPreview')}
+                  >
+                    <Maximize2 className="h-3.5 w-3.5" />
+                    <span className="hidden xl:inline">{t('canvas.expand', 'Expandir')}</span>
+                  </Button>
+                )}
+                {jobDescription && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setIsJobDescModalOpen(true)}
+                    className="h-7 gap-1.5 rounded-lg px-2 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
+                    title={t('canvas.jobUsedTooltip')}
+                  >
+                    <FileText className="h-3 w-3" />
+                    <span className="hidden xl:inline">{t('canvas.job')}</span>
+                  </Button>
+                )}
+                {onSaveEdit && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setEditModalOpen(true)}
+                    className="h-7 gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
+                  >
+                    <Pencil className="h-3 w-3" />
+                    <span className="hidden xl:inline">{t('canvas.edit')}</span>
+                  </Button>
+                )}
+                {onDownloadClick && (
+                  <Button
+                    variant="brand"
+                    size="sm"
+                    onClick={onDownloadClick}
+                    className="h-7 gap-1.5 rounded-lg px-3 text-xs font-bold shadow-sm shadow-brand/20 hover:shadow-brand/40 transition-all"
+                  >
+                    <Download className="h-3 w-3 animate-bounce" />
+                    <span className="hidden xl:inline">{t('canvas.download', 'Baixar')}</span>
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         )}
@@ -521,7 +537,7 @@ export default function ResumePreviewCanvas({
         {/* ── Área do preview ── */}
         <div
           ref={previewScrollRef}
-          className="relative w-full overflow-x-auto bg-slate-50 py-6"
+          className="relative w-full overflow-x-auto bg-slate-50 py-3 lg:py-6"
         >
           {/* Overlay de loading */}
           {isPreviewLoading && (
@@ -719,20 +735,6 @@ export default function ResumePreviewCanvas({
 
             {/* Direita: ações */}
             <div className="flex items-center gap-2">
-              {onSaveEdit && (
-                <Button
-                  variant="brand"
-                  size="sm"
-                  onClick={() => {
-                    setIsFullscreenOpen(false);
-                    setEditModalOpen(true);
-                  }}
-                  className="h-7 gap-1.5 rounded-lg px-3 text-xs font-bold shadow-sm shadow-brand/20"
-                >
-                  <Pencil className="h-3 w-3" />
-                  {t('canvas.edit')}
-                </Button>
-              )}
               {jobDescription && (
                 <Button
                   variant="ghost"
@@ -745,6 +747,34 @@ export default function ResumePreviewCanvas({
                 >
                   <FileText className="h-3 w-3" />
                   <span className="hidden sm:inline">{t('canvas.job')}</span>
+                </Button>
+              )}
+              {onSaveEdit && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setIsFullscreenOpen(false);
+                    setEditModalOpen(true);
+                  }}
+                  className="h-7 gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
+                >
+                  <Pencil className="h-3 w-3" />
+                  <span className="hidden sm:inline">{t('canvas.edit')}</span>
+                </Button>
+              )}
+              {onDownloadClick && (
+                <Button
+                  variant="brand"
+                  size="sm"
+                  onClick={() => {
+                    setIsFullscreenOpen(false);
+                    onDownloadClick();
+                  }}
+                  className="h-7 gap-1.5 rounded-lg px-3 text-xs font-bold shadow-sm shadow-brand/20 hover:shadow-brand/40 transition-all"
+                >
+                  <Download className="h-3 w-3 animate-bounce" />
+                  <span className="hidden xl:inline">{t('canvas.download', 'Baixar')}</span>
                 </Button>
               )}
               <Button

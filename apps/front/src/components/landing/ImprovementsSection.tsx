@@ -89,9 +89,9 @@ export default function ImprovementsSection() {
           </p>
         </div>
 
-        {/* Grid de Diferenciais animado - layout 5x1 (xl:grid-cols-5) no desktop */}
+        {/* Grid de Diferenciais animado - layout centralizado para linhas incompletas */}
         <motion.div
-          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 max-w-7xl mx-auto"
+          className="grid gap-6 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-5 max-w-7xl mx-auto"
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
@@ -104,7 +104,9 @@ export default function ImprovementsSection() {
                 key={index}
                 variants={itemVariants}
                 whileHover={{ y: -4 }}
-                className="flex flex-col h-full"
+                className={`flex flex-col h-full col-span-1 sm:col-span-2 lg:col-span-2 xl:col-span-1 ${
+                  index === 3 ? "lg:col-start-2 xl:col-start-auto" : ""
+                } ${index === 4 ? "sm:col-start-2 lg:col-start-auto" : ""}`}
               >
                 <Card className={`h-full rounded-2xl border transition-all duration-300 group flex flex-col justify-between p-6 relative overflow-hidden ${
                   feature.highlighted

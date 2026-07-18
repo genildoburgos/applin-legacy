@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import LandingPageClient from "./LandingPageClient";
+
 import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
 
 export const metadata: Metadata = {
@@ -43,16 +43,8 @@ export const metadata: Metadata = {
   },
 };
 
+import CurriculoComIaClient from "./CurriculoComIaClient";
+
 export default function CurriculoComIaPage() {
-  return (
-    <LandingPageClient
-      title="Pare de ser rejeitado pelos robôs do RH. Adapte seu currículo com IA."
-      subtitle={
-        <>
-          Cole a descrição da vaga, envie seu currículo atual e receba em segundos uma versão otimizada <span className="text-primary font-semibold">priorizando suas experiências mais relevantes</span> para passar na triagem (ATS).
-        </>
-      }
-      ctaHelper="Primeiro teste 100% grátis. Sem cadastro ou cartão."
-    />
-  );
+  return <CurriculoComIaClient />;
 }

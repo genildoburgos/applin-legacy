@@ -162,6 +162,8 @@
     }
   },
   "canvas": {
+    "download": "Baixar",
+    "expand": "Expandir",
     "pageTitle": "Quase lá!",
     "pageSubtitle": "Preencha os dados abaixo para receber sua análise ATS gratuita.",
     "emailLabel": "Para onde enviamos sua análise?",
@@ -485,12 +487,12 @@
     "mariana": {
       "role": "",
       "context": "Transição de Carreira",
-      "text": "Eu estava perdida tentando mudar de área, meu currículo antigo não chamava atenção de ninguém. Com o Applin, consegui **mostrar o que eu já sabia fazer de um jeito que a nova área pedia**. Depois de meses travada, finalmente fui chamada pra uma entrevista!"
+      "text": "Tentando mudar de área, meu currículo não chamava atenção. Com o Applin, consegui **mostrar o que já sabia do jeito que a nova área pedia**. Logo fui chamada pra entrevista!"
     },
     "paula": {
       "role": "",
       "context": "Engenheira de Alimentos",
-      "text": "Eu estava em transição da área de saúde para engenharia de alimentos e o meu currículo tinha focos genéricos. **A Applin me ajudou a conectar minha trajetória com a vaga** e a enviar versões mais direcionadas."
+      "text": "Na transição de carreira, meu currículo era muito genérico. **A Applin me ajudou a conectar minha trajetória com a vaga** e a enviar versões mais direcionadas."
     },
     "vitor": {
       "role": "",
@@ -500,7 +502,7 @@
     "camila": {
       "role": "",
       "context": "Assistente Administrativo",
-      "text": "Quem usa a Gupy sabe a frustração que é enviar dezenas de currículos e só receber reprovação automática. O jogo mudou quando usei o Applin para **ajustar as palavras-chave que o sistema procurava**. Meu currículo passou da triagem e me ligaram pra entrevista!"
+      "text": "Cansada de reprovações automáticas na Gupy, usei o Applin para **ajustar as palavras-chave que o sistema procurava**. Passei na triagem e me ligaram pra entrevista!"
     }
   },
   "improvements": {
@@ -1336,5 +1338,11 @@
         ]
       }
     }
+  },
+  "curriculoComIa": {
+    "titlePrefix": "Pare de ser rejeitado pelos robôs do RH.",
+    "titleHighlight": "Adapte seu currículo com IA.",
+    "subtitle": "Cole a descrição da vaga, envie seu currículo atual e receba em segundos uma versão otimizada <0>priorizando suas experiências mais relevantes</0> para passar na triagem (ATS).",
+    "ctaHelper": "Primeiro teste 100% grátis. Sem cadastro ou cartão."
   }
 }

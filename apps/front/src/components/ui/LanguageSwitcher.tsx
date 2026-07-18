@@ -25,8 +25,16 @@ export function LanguageSwitcher() {
   const { i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
 
-  const currentLang = LANGUAGES.find((l) => l.id === i18n.language) ?? LANGUAGES[0];
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMounted(true);
+  }, []);
+
+  const currentLang = mounted 
+    ? (LANGUAGES.find((l) => l.id === i18n.language) ?? LANGUAGES[0])
+    : LANGUAGES[0];
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {

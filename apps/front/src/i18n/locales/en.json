@@ -115,7 +115,7 @@
     "q8": "Is the generated content generic or tailored to my specific job?",
     "a8": "It is made specifically for your job vacancy. The AI analyzes the job description to identify critical keywords and rewrite your bullet points with the language that the recruiter expects. The result is a resume that speaks that recruiter's language — not a generic template with random action verbs.",
     "q9": "Can recruiters or ATS systems detect that I used AI?",
-    "a9": "ATS (Applicant Tracking System) is the screening software that companies use to filter resumes automatically, before any human sees them. It works by tracking keywords and reading structure — not by analyzing if the text was written by AI. Therefore: it does not detect or penalize resumes optimized with AI. For human recruiters, what matters is substance: if the resume accurately reflects your real experience and aligns with the job, it passes. Applin never invents information — it rewrites what you already have with the right language.",
+    "a9": "No. Screening systems (ATS) only analyze keywords and formatting, with no AI detection tools. For recruiters, what matters is the quality of the content: if your resume is aligned with the job and reflects your real experiences, it will be approved. Applin does not invent data, it just organizes the information in the language the market is looking for.",
     "q10": "Do I need to sign up for a monthly plan?",
     "a10": "No. Applin operates on a pay-per-use model: you pay __PRICE_BRL_COMMA__ per unlocked resume, only when you want to. No subscription or recurring charges. You have total control — use it when you need to and only spend what you decide to spend.",
     "q11": "If I don’t like the result, is there a refund or a retry?",
@@ -162,6 +162,8 @@
     }
   },
   "canvas": {
+    "download": "Download",
+    "expand": "Expand",
     "pageTitle": "Almost there!",
     "pageSubtitle": "Fill in the details below to get your free ATS analysis.",
     "emailLabel": "Where should we send your analysis?",
@@ -485,12 +487,12 @@
     "mariana": {
       "role": "",
       "context": "Career Transition",
-      "text": "I was lost trying to change careers, and my old resume wasn't catching anyone's attention. With Applin, I managed to **showcase my skills in a way that fit the new field's requirements**. After months of being stuck, I finally got called for an interview!"
+      "text": "Trying to change careers, my resume wasn't catching attention. With Applin, I managed to **showcase my skills the way the new field required**. I got called for an interview!"
     },
     "paula": {
       "role": "",
       "context": "Food Engineer",
-      "text": "I was transitioning from the health field to food engineering and my resume was too generic. **Applin helped me connect my career path with the job description** and send more targeted versions."
+      "text": "In my career transition, my resume was too generic. **Applin helped me connect my trajectory with the job** and send more targeted versions."
     },
     "vitor": {
       "role": "",
@@ -500,7 +502,7 @@
     "camila": {
       "role": "",
       "context": "Administrative Assistant",
-      "text": "Anyone who uses Gupy knows how frustrating it is to send dozens of resumes and only get automatic rejections. The game changed when I used Applin to **adjust the keywords that the system was looking for**. My resume passed the screening and they called me in!"
+      "text": "Tired of automatic rejections in ATS, I used Applin to **adjust the keywords the system was looking for**. I passed the screening and got an interview!"
     }
   },
   "improvements": {
@@ -1336,5 +1338,11 @@
         ]
       }
     }
+  },
+  "curriculoComIa": {
+    "titlePrefix": "Stop getting rejected by HR robots.",
+    "titleHighlight": "Tailor your resume with AI.",
+    "subtitle": "Paste the job description, upload your current resume and receive an optimized version in seconds, <0>prioritizing your most relevant experiences</0> to pass the ATS screening.",
+    "ctaHelper": "First test 100% free. No sign-up or credit card."
   }
 }
