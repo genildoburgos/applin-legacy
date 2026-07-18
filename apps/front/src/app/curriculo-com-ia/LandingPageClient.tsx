@@ -40,7 +40,7 @@ const jsonLd = {
 };
 
 interface LandingPageClientProps {
-  title?: string;
+  title?: React.ReactNode;
   subtitle?: React.ReactNode;
   ctaHelper?: string;
 }
