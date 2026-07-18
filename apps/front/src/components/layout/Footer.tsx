@@ -223,6 +223,18 @@ export default function Footer({ hideCTA = false }: FooterProps) {
             <ul className="flex flex-col space-y-3.5 items-center sm:items-start text-sm font-medium">
               <li>
                 <a 
+                  href="https://www.linkedin.com/company/applin-ia" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  aria-label="LinkedIn"
+                  className="group flex items-center gap-2 transition-all duration-200 hover:text-primary hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm p-1 -m-1"
+                >
+                  <LinkedinIcon className="h-4 w-4" />
+                  LinkedIn
+                </a>
+              </li>
+              <li>
+                <a 
                   href="https://www.instagram.com/applin.ia/" 
                   target="_blank" 
                   rel="noopener noreferrer" 
@@ -267,18 +279,6 @@ export default function Footer({ hideCTA = false }: FooterProps) {
                 >
                   <FacebookIcon className="h-4 w-4" />
                   Facebook
-                </a>
-              </li>
-              <li>
-                <a 
-                  href="https://www.linkedin.com/company/applin-ia" 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  aria-label="LinkedIn"
-                  className="group flex items-center gap-2 transition-all duration-200 hover:text-primary hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm p-1 -m-1"
-                >
-                  <LinkedinIcon className="h-4 w-4" />
-                  LinkedIn
                 </a>
               </li>
             </ul>

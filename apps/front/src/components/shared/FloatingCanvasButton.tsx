@@ -35,6 +35,7 @@ export function FloatingCanvasButton() {
           hidden sm:block
         "
         aria-hidden="true"
+        suppressHydrationWarning
       >
         {t('floatingButton.tooltip', { defaultValue: 'Otimizar currículo ✨' })}
       </span>

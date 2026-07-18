@@ -115,7 +115,7 @@
     "q8": "¿El contenido generado es genérico o está hecho para mi vacante específica?",
     "a8": "Se hace específicamente para tu vacante. La IA analiza la vacante para identificar las palabras clave críticas y reescribir tus viñetas con el vocabulario que el reclutador espera. El resultado es un currículum que habla el idioma de ese reclutador, no una plantilla genérica con verbos de acción aleatorios.",
     "q9": "¿Los reclutadores o sistemas ATS pueden detectar que usé IA?",
-    "a9": "El ATS (Applicant Tracking System) es el software que las empresas usan para filtrar currículums automáticamente antes de que un humano los vea. Funciona rastreando palabras clave y leyendo la estructura, no analizando si el texto fue escrito por IA. Por lo tanto: no detecta ni penaliza currículums optimizados con IA. En cuanto a los reclutadores humanos, lo que importa es la sustancia: si el currículum refleja con precisión tu experiencia real y está alineado con la vacante, pasa. Applin nunca inventa información, reescribe lo que ya tienes con el lenguaje adecuado.",
+    "a9": "No. Los sistemas de selección (ATS) analizan únicamente palabras clave y formato, sin herramientas de detección de IA. Para los reclutadores, lo que importa es la calidad del contenido: si tu currículum está alineado con la vacante y refleja tus experiencias reales, será aprobado. Applin no inventa datos, solo organiza la información en el lenguaje que busca el mercado.",
     "q10": "¿Necesito suscribirme a un plan mensual?",
     "a10": "No. Applin funciona con un modelo de pago por uso: pagas __PRICE_BRL_COMMA__ por currículum desbloqueado, solo cuando quieras. Sin suscripción ni cargos recurrentes. Tienes control total: lo usas cuando lo necesitas y solo gastas lo que decides gastar.",
     "q11": "¿Si no me gusta el resultado, hay reembolso o un nuevo intento?",
@@ -162,6 +162,8 @@
     }
   },
   "canvas": {
+    "download": "Descargar",
+    "expand": "Expandir",
     "pageTitle": "¡Casi listo!",
     "pageSubtitle": "Completa los datos para recibir tu análisis ATS gratuito.",
     "emailLabel": "¿A dónde enviamos tu análisis?",
@@ -485,12 +487,12 @@
     "mariana": {
       "role": "",
       "context": "Transición de Carrera",
-      "text": "Estaba perdida tratando de cambiar de área y mi currículum viejo no llamaba la atención de nadie. Con Applin, logré **mostrar lo que ya sabía hacer de la forma en que el nuevo puesto lo pedía**. ¡Después de meses estancada, finalmente me llamaron para una entrevista!"
+      "text": "Tratando de cambiar de área, mi currículum no llamaba la atención. Con Applin, logré **mostrar lo que sabía hacer como el nuevo puesto lo pedía**. ¡Me llamaron para una entrevista!"
     },
     "paula": {
       "role": "",
       "context": "Ingeniera de Alimentos",
-      "text": "Estaba en transición del área de la salud a la ingeniería de alimentos y mi currículum tenía enfoques genéricos. **Applin me ayudó a conectar mi trayectoria con la vacante** y a enviar versiones más dirigidas."
+      "text": "En mi transición de carrera, mi currículum era muy genérico. **Applin me ayudó a conectar mi trayectoria con la vacante** y a enviar versiones más dirigidas."
     },
     "vitor": {
       "role": "",
@@ -500,7 +502,7 @@
     "camila": {
       "role": "",
       "context": "Asistente Administrativo",
-      "text": "Quien usa Gupy sabe lo frustrante que es enviar docenas de currículums y solo recibir rechazos automáticos. El juego cambió cuando usé Applin para **ajustar las palabras clave que el sistema buscaba**. ¡Mi currículum pasó el filtro y me llamaron para una entrevista!"
+      "text": "Cansada de los rechazos automáticos, usé Applin para **ajustar las palabras clave que el sistema buscaba**. ¡Pasé el filtro y me llamaron para una entrevista!"
     }
   },
   "improvements": {

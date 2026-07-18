@@ -1334,7 +1334,7 @@ export default function ResultFlow() {
 
       {/* Checkout & Value badges (Mobile) */}
       {status === 'complete' && previewData && (
-        <div className="order-3 lg:hidden mt-4 pt-4 flex flex-col gap-4">
+        <div className="order-3 lg:hidden flex flex-col gap-4">
           {/* Value proposition alignment box */}
           <div 
             className="text-center cursor-pointer group select-none"
