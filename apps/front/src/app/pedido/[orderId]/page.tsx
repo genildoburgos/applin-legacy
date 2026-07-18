@@ -27,9 +27,9 @@ import {
 import Link from 'next/link';
 import RootHeader from '@/components/layout/RootHeader';
 import Footer from '@/components/layout/Footer';
-import { SUPPORT_WHATSAPP_URL } from '@/lib/constants';
+import { useSupportChannel } from '@/hooks/useSupportChannel';
 import type { ResumeAnalysis } from '@/types';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 
 const PENDING_ORDER_KEY = 'applin_pending_order_id';
 const CANVAS_STATE_KEY = 'applin_canvas_resume_state';
@@ -42,7 +42,7 @@ type OrderAnalysis = Pick<
 // ─── Barra de score ATS — padrão canvas ───────────────────────────────────
 function AtsScoreBar({ score }: { score: number }) {
   const [animated, setAnimated] = useState(false);
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   useEffect(() => {
     const timer = setTimeout(() => setAnimated(true), 300);
@@ -116,7 +116,7 @@ function ReportSection({
 
 // ─── Painel de relatório ATS — padrão canvas ──────────────────────────────
 function AtsReportPanel({ analysis }: { analysis: OrderAnalysis }) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   return (
     <div className="space-y-3">
@@ -223,7 +223,7 @@ function DeliveryLayout({
   analysis: OrderAnalysis | null;
   returnUrl: string | null;
 }) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   return (
     <div className="w-full space-y-10">
@@ -371,7 +371,8 @@ function DeliveryLayout({
 
 // ─── Conteúdo principal ────────────────────────────────────────────────────
 function OrderStatusContent() {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
+  const support = useSupportChannel();
   const params = useParams();
   const orderId = params?.orderId as string;
   const searchParams = useSearchParams();
@@ -561,8 +562,8 @@ function OrderStatusContent() {
                 {secondsElapsed >= 300 && (
                   <div className="pt-2 animate-in fade-in">
                     <Button asChild variant="outline" className="w-full border-green-500/30 text-green-600 dark:text-green-400 hover:bg-green-500/10 h-11 font-semibold">
-                      <a href={SUPPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                        {t('order.needHelp')}
+                      <a href={support.link} target="_blank" rel="noopener noreferrer">
+                        {t('order.needHelp')} ({support.label})
                       </a>
                     </Button>
                   </div>

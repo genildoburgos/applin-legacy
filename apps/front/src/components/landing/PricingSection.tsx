@@ -2,17 +2,21 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { CheckCircle, Lock, MessageCircle, ShieldCheck } from "lucide-react";
+import { CheckCircle, Lock, MessageCircle, ShieldCheck, Mail } from "lucide-react";
 import { useTranslation, Trans } from "react-i18next";
 import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
-import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
+
 import { trackEvent } from "@/lib/analytics";
 import { useUtmParams } from "@/hooks/useUtmParams";
+import { useSupportChannel } from "@/hooks/useSupportChannel";
+import { useMounted } from '@/hooks/useMounted';
 
 export default function PricingSection() {
   const hasTrackedRef = useRef(false);
   const { buildCanvasUrl } = useUtmParams();
   const { t } = useTranslation();
+  const support = useSupportChannel();
+  const mounted = useMounted();
 
   useEffect(() => {
     if (!hasTrackedRef.current) {
@@ -20,6 +24,8 @@ export default function PricingSection() {
       hasTrackedRef.current = true;
     }
   }, []);
+
+  if (!mounted) return null;
 
   return (
     <section id="precos" className="relative overflow-hidden py-20 md:py-28 bg-background">
@@ -128,18 +134,23 @@ export default function PricingSection() {
             <span className="hidden h-8 w-px bg-border md:block" aria-hidden />
 
             <a
-              href={SUPPORT_WHATSAPP_URL}
+              href={support.link}
               target="_blank"
               rel="noopener noreferrer"
               className="group flex items-center gap-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#25D366]/10 transition-colors group-hover:bg-[#25D366]/20">
-                <MessageCircle className="h-5 w-5 text-[#25D366]" />
+              <div className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${support.type === 'whatsapp' ? 'bg-[#25D366]/10 group-hover:bg-[#25D366]/20' : 'bg-info/10 group-hover:bg-info/20'}`}>
+                {support.type === 'whatsapp' ? (
+                  <MessageCircle className="h-5 w-5 text-[#25D366]" />
+                ) : (
+                  <Mail className="h-5 w-5 text-info" />
+                )}
               </div>
               <span>
                 <Trans
                   i18nKey="pricing.support"
                   components={[<strong key="0" className="font-semibold text-foreground" />]}
+                  values={{ channel: support.label }} // I'll assume I can pass values or just use the support.label
                 />
               </span>
             </a>

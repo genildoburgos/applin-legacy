@@ -3,14 +3,14 @@
 import { useLeadCapture } from '@/hooks/useLeadCapture';
 import { Button } from '@/components/ui/button';
 import { Mail, Phone, Loader2, Sparkles, ShieldCheck } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 
 interface CaptureSectionProps {
   variant: string;
 }
 
 export default function CaptureSection({ variant }: CaptureSectionProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const {
     email,
     setEmail,

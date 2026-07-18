@@ -1,6 +1,7 @@
 "use client";
 import { motion, useMotionValue, useTransform, animate, useInView } from "framer-motion";
 import { useRef, useEffect } from "react";
+import { useMounted } from '@/hooks/useMounted';
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useUtmParams } from '@/hooks/useUtmParams';
@@ -43,6 +44,9 @@ function AnimatedNumber({ value }: { value: number }) {
 export default function BeforeAfterComparison() {
   const { buildCanvasUrl } = useUtmParams();
   const { t } = useTranslation();
+  const mounted = useMounted();
+
+  if (!mounted) return null;
 
   return (
     <section id="antes-depois" className="py-20 md:py-28 bg-background">

@@ -6,6 +6,7 @@ import { useUtmParams } from '@/hooks/useUtmParams';
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { motion, Variants } from "framer-motion";
+import { useMounted } from '@/hooks/useMounted';
 import { useTranslation } from "react-i18next";
 
 const containerVariants: Variants = {
@@ -21,6 +22,7 @@ const itemVariants: Variants = {
 export default function AudienceSection() {
   const { buildCanvasUrl } = useUtmParams();
   const { t } = useTranslation();
+  const mounted = useMounted();
 
   const profiles = [
     {
@@ -39,6 +41,8 @@ export default function AudienceSection() {
       descKey: "audience.profiles.transition.desc",
     },
   ];
+
+  if (!mounted) return null;
 
   return (
     <section id="para-quem" className="py-20 md:py-28 bg-background">

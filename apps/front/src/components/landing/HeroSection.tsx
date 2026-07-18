@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { useMounted } from '@/hooks/useMounted';
 import Link from "next/link";
 import Image from "next/image";
 import { motion, useReducedMotion, useMotionValue, useTransform, animate } from "framer-motion";
@@ -63,6 +64,7 @@ export default function HeroSection({
   const shouldReduceMotion = useReducedMotion();
   const { buildCanvasUrl } = useUtmParams();
   const { t } = useTranslation();
+  const mounted = useMounted();
 
   const handlePrimaryCtaClick = () => {
     trackEvent("clicou_cta_gratis", {
@@ -71,6 +73,8 @@ export default function HeroSection({
       landingVersion,
     });
   };
+
+  if (!mounted) return null;
 
   return (
     <section className="relative overflow-hidden pb-8 pt-6 md:pb-10 md:pt-4">
@@ -185,7 +189,7 @@ export default function HeroSection({
                 <div className="hidden sm:flex items-center gap-2 border-l border-border/85 pl-4 h-8 text-xs text-muted-foreground/80">
                   <GeminiIcon className="size-3.5 shrink-0" />
                   <span>
-                    Powered by <strong className="text-foreground/90 font-semibold">Gemini™ AI</strong>
+                    {t('hero.poweredBy')} <strong className="text-foreground/90 font-semibold">Gemini™ AI</strong>
                   </span>
                 </div>
 
@@ -193,7 +197,7 @@ export default function HeroSection({
                 <div className="flex sm:hidden items-center gap-1.5 mt-1 text-xs text-muted-foreground/75">
                   <GeminiIcon className="size-3.5 shrink-0" />
                   <span>
-                    Powered by <strong className="text-foreground/90 font-semibold">Gemini™ AI</strong>
+                    {t('hero.poweredBy')} <strong className="text-foreground/90 font-semibold">Gemini™ AI</strong>
                   </span>
                 </div>
               </motion.div>

@@ -8,7 +8,7 @@ import { useTheme } from '@/components/providers/ThemeProvider';
 import { THEME_PRESET } from '@/lib/theme';
 import { useUtmParams } from '@/hooks/useUtmParams';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 
 interface LpMinimalHeaderProps {
   ctaLabel?: string;
@@ -17,7 +17,7 @@ interface LpMinimalHeaderProps {
 export default function LpMinimalHeader({ ctaLabel = 'Testar grátis agora' }: LpMinimalHeaderProps) {
   const { setTheme } = useTheme();
   const { buildCanvasUrl } = useUtmParams();
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   useEffect(() => {
     setTheme(THEME_PRESET.LIGHT);

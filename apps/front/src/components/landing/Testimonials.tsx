@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import { Star } from "lucide-react";
 import { testimonials, featuredTestimonial, type TestimonialItem } from "./config";
-import { useTranslation } from "react-i18next";
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 
 function LinkedinIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
@@ -27,7 +27,7 @@ function FeaturedTestimonialCard({ testimonial }: { testimonial: TestimonialItem
   const [imageLoadFailed, setImageLoadFailed] = useState(false);
   const imageUrl = testimonial.photoUrl || testimonial.imageSrc;
   const shouldShowImage = Boolean(imageUrl) && !imageLoadFailed;
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   const key = testimonial.id.split('-')[0];
   const translatedText = t(`testimonials.${key}.text`, { defaultValue: testimonial.text });
@@ -116,7 +116,7 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
   const [imageLoadFailed, setImageLoadFailed] = useState(false);
   const imageUrl = testimonial.photoUrl || testimonial.imageSrc;
   const shouldShowImage = Boolean(imageUrl) && !imageLoadFailed;
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   const key = testimonial.id.split('-')[0];
   const translatedText = t(`testimonials.${key}.text`, { defaultValue: testimonial.text });
@@ -205,7 +205,7 @@ interface TestimonialsSectionProps {
 }
 
 export default function TestimonialsSection({ variant }: TestimonialsSectionProps = {}) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   const orderedTestimonials = useMemo(() => {
     if (variant === 'junior' || variant === 'tech' || variant === 'ingles') {

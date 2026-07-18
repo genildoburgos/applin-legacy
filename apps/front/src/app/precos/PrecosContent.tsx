@@ -2,13 +2,15 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { CheckCircle, Lock, MessageCircle, ShieldCheck, ArrowRight } from "lucide-react";
+import { CheckCircle, Lock, MessageCircle, ShieldCheck, ArrowRight, Mail } from "lucide-react";
 import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
-import { SUPPORT_WHATSAPP_URL } from "@/lib/constants";
 import { trackEvent } from "@/lib/analytics";
+import { useSupportChannel } from "@/hooks/useSupportChannel";
 import PricingFaqSection from "./PricingFaqSection";
 
 export default function PrecosContent() {
+  const support = useSupportChannel();
+
   useEffect(() => {
     trackEvent("visualizou_precos_page", { page_location: "pricing-page" });
   }, []);
@@ -148,13 +150,17 @@ export default function PrecosContent() {
         <span className="hidden h-4 w-px bg-border sm:block" aria-hidden />
 
         <a
-          href={SUPPORT_WHATSAPP_URL}
+          href={support.link}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center gap-2.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          <MessageCircle className="h-5 w-5 text-[#25D366]" />
-          <span>Suporte via <strong className="font-semibold text-foreground">WhatsApp</strong></span>
+          {support.type === 'whatsapp' ? (
+            <MessageCircle className="h-5 w-5 text-[#25D366]" />
+          ) : (
+            <Mail className="h-5 w-5 text-info" />
+          )}
+          <span>Suporte via <strong className="font-semibold text-foreground">{support.label}</strong></span>
         </a>
 
         <span className="hidden h-4 w-px bg-border sm:block" aria-hidden />

@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useTranslation } from "react-i18next";
+import { useSupportChannel } from "@/hooks/useSupportChannel";
 
 export default function AjudaClient() {
   const { t } = useTranslation();
+  const support = useSupportChannel();
 
   const faqs = t("ajuda.faq", { returnObjects: true }) as Array<{
     question: string;
@@ -42,10 +44,12 @@ export default function AjudaClient() {
         </p>
         {t("ajuda.stillNeedHelpText")}{" "}
         <a
-          href="mailto:suporte@applin.com.br"
+          href={support.link}
+          target={support.type === "whatsapp" ? "_blank" : undefined}
+          rel={support.type === "whatsapp" ? "noopener noreferrer" : undefined}
           className="font-medium text-foreground underline transition-colors hover:text-brand"
         >
-          suporte@applin.com.br
+          {support.type === 'email' ? 'suporte@applin.com.br' : support.label}
         </a>
         {t("ajuda.replyTime")}{" "}
         <Link

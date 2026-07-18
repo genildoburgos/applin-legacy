@@ -730,6 +730,7 @@ export class ResumesService {
             publicEditToken,
             consentGiven: true,
             candidateName,
+            lang: enforcedLanguage,
           })
           .catch((err: unknown) =>
             this.logger.error(

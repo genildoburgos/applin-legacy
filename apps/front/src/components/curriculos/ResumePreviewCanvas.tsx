@@ -44,7 +44,7 @@ interface ResumePreviewCanvasProps {
   onTemplateAttempt?: (template: string) => Promise<boolean> | boolean;
   /** Quando fornecido, exibe botão "Editar" que abre o EditResumeModal */
   onSaveEdit?: (data: Record<string, unknown>) => Promise<void> | void;
-  /** Triggered when the user clicks the download button */
+  /** Triggered when the lock overlay or download buttons are clicked */
   onDownloadClick?: () => void;
   /** Oculta o header de controles (usado no CanvasFlow público) */
   hideHeader?: boolean;

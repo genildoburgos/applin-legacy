@@ -20,8 +20,15 @@ interface GeneratingStepsProps {
 
 export default function GeneratingSteps({ elapsedSeconds = 0, onCancel }: GeneratingStepsProps) {
   const { t } = useTranslation();
+  const [mounted, setMounted] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [progress, setProgress] = useState(0);
+
+  // Prevent hydration mismatch: translated text differs between SSR (pt) and
+  // client (user's locale). Show nothing until client has mounted & i18n synced.
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const STEPS = [
     { label: t('generating.step1'), durationMs: 5000, targetProgress: 20 },
@@ -63,6 +70,8 @@ export default function GeneratingSteps({ elapsedSeconds = 0, onCancel }: Genera
   }, [currentStep]);
 
   const isTakingLong = elapsedSeconds > 50;
+
+  if (!mounted) return null;
 
   return (
     <div className="flex flex-col items-center justify-center w-full py-6 lg:py-4 px-4 gap-6 md:gap-8">

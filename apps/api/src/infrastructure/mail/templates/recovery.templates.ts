@@ -23,6 +23,8 @@ export interface PaywallRecoveryTemplateInput {
   unsubscribeUrl?: string;
   /** Dados personalizados da análise. null = fallback para template genérico. */
   personalizedData?: PersonalizedRecoveryData | null;
+  /** Idioma do e-mail para tradução do footer ('pt' | 'en' | 'es') */
+  lang?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -71,26 +73,54 @@ function buildPersonalizedText(pd: PersonalizedRecoveryData | null | undefined):
 export function buildPaywallRecoverySubject(
   type: EmailCampaignType = 'paywall_recovery_1',
   candidateName?: string,
+  lang?: string,
 ): string {
   const name = candidateName?.split(' ')[0];
   const prefix = name ? `${name}, ` : '';
   const cap = (text: string): string =>
     prefix ? text : text.charAt(0).toUpperCase() + text.slice(1);
 
-  const subjects: Partial<Record<EmailCampaignType, string>> = {
-    paywall_recovery_1: 'a IA encontrou 3 ajustes no seu currículo',
-    paywall_recovery_2: 'como os filtros automáticos analisam seu currículo',
-    paywall_recovery_3: 'seu score de compatibilidade ficou pronto',
-    paywall_recovery_4: 'seu currículo editado está salvo aqui',
-    paywall_recovery_5: 'lembrete sobre seu currículo',
-    paid_customer_usage_check: 'você já usou seu currículo em alguma vaga?',
-    paid_customer_feedback: 'como foi a experiência com o currículo?',
-    paid_customer_testimonial_request: 'posso compartilhar sua experiência?',
-    paid_customer_repurchase_soft: 'precisa de outra versão do currículo?',
-    paid_customer_reactivation: 'posso ajudar com a próxima vaga?',
+  const l = lang === 'en' ? 'en' : lang === 'es' ? 'es' : 'pt';
+  const subjects = {
+    pt: {
+      paywall_recovery_1: 'a IA encontrou 3 ajustes no seu currículo',
+      paywall_recovery_2: 'como os filtros automáticos analisam seu currículo',
+      paywall_recovery_3: 'seu score de compatibilidade ficou pronto',
+      paywall_recovery_4: 'seu currículo editado está salvo aqui',
+      paywall_recovery_5: 'lembrete sobre seu currículo',
+      paid_customer_usage_check: 'você já usou seu currículo em alguma vaga?',
+      paid_customer_feedback: 'como foi a experiência com o currículo?',
+      paid_customer_testimonial_request: 'posso compartilhar sua experiência?',
+      paid_customer_repurchase_soft: 'precisa de outra versão do currículo?',
+      paid_customer_reactivation: 'posso ajudar com a próxima vaga?',
+    },
+    en: {
+      paywall_recovery_1: 'the AI found 3 adjustments for your resume',
+      paywall_recovery_2: 'how automatic filters analyze your resume',
+      paywall_recovery_3: 'your compatibility score is ready',
+      paywall_recovery_4: 'your edited resume is saved here',
+      paywall_recovery_5: 'reminder about your resume',
+      paid_customer_usage_check: 'have you used your resume for any job yet?',
+      paid_customer_feedback: 'how was your experience with the resume?',
+      paid_customer_testimonial_request: 'can I share your experience?',
+      paid_customer_repurchase_soft: 'need another version of the resume?',
+      paid_customer_reactivation: 'can I help with the next job?',
+    },
+    es: {
+      paywall_recovery_1: 'la IA encontró 3 ajustes en tu currículum',
+      paywall_recovery_2: 'cómo los filtros automáticos analizan tu currículum',
+      paywall_recovery_3: 'tu puntuación de compatibilidad está lista',
+      paywall_recovery_4: 'tu currículum editado está guardado aquí',
+      paywall_recovery_5: 'recordatorio sobre tu currículum',
+      paid_customer_usage_check: '¿ya usaste tu currículum en alguna oferta?',
+      paid_customer_feedback: '¿cómo fue tu experiencia con el currículum?',
+      paid_customer_testimonial_request: '¿puedo compartir tu experiencia?',
+      paid_customer_repurchase_soft: '¿necesitas otra versión del currículum?',
+      paid_customer_reactivation: '¿puedo ayudarte con la próxima oferta?',
+    }
   };
 
-  const text = subjects[type] || 'a IA encontrou 3 ajustes no seu currículo';
+  const text = (subjects[l] as any)[type] || subjects[l]['paywall_recovery_1'];
   return `${prefix}${cap(text)}`;
 }
 
@@ -286,6 +316,7 @@ export function buildPaywallRecoveryHtml(
     bodyContent,
     footerExplanation,
     unsubscribeUrl,
+    lang: input.lang,
   });
 }
 

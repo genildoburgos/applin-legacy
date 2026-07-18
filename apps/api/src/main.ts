@@ -33,7 +33,7 @@ async function bootstrap() {
     process.exit(1);
   });
 
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, { rawBody: true });
   const nodeEnv = (process.env.NODE_ENV ?? 'development').toLowerCase();
   const isProduction = nodeEnv === 'production';
   const corsOrigins = (process.env.CORS_ORIGINS ?? '')

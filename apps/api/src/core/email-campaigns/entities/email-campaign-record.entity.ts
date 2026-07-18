@@ -25,6 +25,7 @@ export interface EmailCampaignRecord {
   scheduledFor: number;
   consentGiven: boolean;
   candidateName?: string;
+  lang?: string;
   publicEditToken?: string;
   sentAt?: number;
   cancelReason?: EmailCampaignCancelReason;
