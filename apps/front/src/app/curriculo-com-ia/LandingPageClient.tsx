@@ -1,7 +1,8 @@
 'use client';
 
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { useTranslation, Trans } from 'react-i18next';
+import { Trans } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import TestimonialsSection from '@/components/landing/Testimonials';
 import RootHeader from '@/components/layout/RootHeader';
 import Footer from '@/components/layout/Footer';
@@ -48,7 +49,7 @@ interface LandingPageClientProps {
 function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps) {
   const hasTrackedVisitRef = useRef(false);
   const [layoutVariant, setLayoutVariant] = useState<'A' | 'B'>('A');
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   useEffect(() => {
     if (typeof window === 'undefined') return;

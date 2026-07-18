@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { SUPPORT_WHATSAPP_URL, SUPPORT_EMAIL } from '@/lib/constants';
 
 interface SupportChannel {
@@ -8,7 +8,7 @@ interface SupportChannel {
 }
 
 export function useSupportChannel(): SupportChannel {
-  const { i18n } = useTranslation();
+  const { i18n } = useSafeTranslation();
 
   if (i18n.language && i18n.language.startsWith('en')) {
     return {

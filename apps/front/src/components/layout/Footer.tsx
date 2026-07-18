@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { Check, ArrowRight } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
 
 const FacebookIcon = ({ className }: { className?: string }) => (
@@ -94,7 +94,7 @@ export interface FooterProps {
 }
 
 export default function Footer({ hideCTA = false }: FooterProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const support = useSupportChannel();
   return (
     <footer className="border-t border-border/60 bg-background/40 pb-12 pt-16 text-muted-foreground backdrop-blur-sm">

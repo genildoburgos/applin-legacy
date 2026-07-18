@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useRef } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import dynamic from 'next/dynamic';
 import Footer from '@/components/layout/Footer';
 import RootHeader from '@/components/layout/RootHeader';
@@ -42,7 +42,7 @@ interface LpPageClientProps {
 }
 
 function LpPageClientInner({ variant }: LpPageClientProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const { buildCanvasUrl, utmParams } = useUtmParams();
   const canvasUrl = buildCanvasUrl();
   const hasTrackedRef = useRef(false);

@@ -1,10 +1,10 @@
 "use client";
 
-import { useTranslation } from "react-i18next";
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { socialProofContent } from "./config";
 
 export default function SocialProofBar() {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   return (
     <div className="relative z-10 bg-background py-8">

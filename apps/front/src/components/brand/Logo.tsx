@@ -2,7 +2,7 @@
 
 import React, { useId } from 'react';
 import { cn } from '@/lib/utils';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 
 export interface LogoProps extends React.SVGProps<SVGSVGElement> {
   variant?: 'applin' | 'curriculos';
@@ -80,7 +80,7 @@ export function LogoIcon({ className, style, ...props }: React.SVGProps<SVGSVGEl
 
 export function Logo({ variant = 'applin', className, ...props }: LogoProps) {
   const isCurriculos = variant === 'curriculos';
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   // curriculos: icon(40) + gap(12) + applin(~80) + gap(4) + "currículos com IA" (~150) = ~266 (increased to 280 for safety margin)
   const viewBoxWidth = isCurriculos ? 280 : 132;

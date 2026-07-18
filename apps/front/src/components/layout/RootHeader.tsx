@@ -10,11 +10,11 @@ import { useTheme } from '@/components/providers/ThemeProvider';
 import { THEME_PRESET } from '@/lib/theme';
 import { usePathname } from 'next/navigation';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 
 function HeaderCTA({ className, onClick }: { className?: string; onClick?: () => void }) {
     const { buildCanvasUrl } = useUtmParams();
-    const { t } = useTranslation();
+    const { t } = useSafeTranslation();
     return (
         <Button asChild variant="brand" className={className} onClick={onClick}>
             <Link href={buildCanvasUrl()} suppressHydrationWarning>{t('header.cta')}</Link>
@@ -29,7 +29,7 @@ interface RootHeaderProps {
 export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const { setTheme } = useTheme();
-    const { t } = useTranslation();
+    const { t } = useSafeTranslation();
     const pathname = usePathname();
     const isMainLanding = pathname === '/' || pathname === '/curriculo-com-ia';
     const isLpPage = pathname.startsWith('/lp/') || pathname.startsWith('/curriculo-');
