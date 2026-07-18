@@ -1,6 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { useTranslation as useI18nTranslation, type UseTranslationResponse } from 'react-i18next';
 import i18n from '@/i18n';
+
+const subscribe = () => () => {};
+const getSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 /**
  * Drop-in replacement for `useTranslation` that prevents hydration mismatches.
@@ -19,12 +23,7 @@ import i18n from '@/i18n';
  */
 export function useSafeTranslation(): UseTranslationResponse<'translation', undefined> {
   const result = useI18nTranslation();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   if (!mounted && i18n.language !== 'pt') {
     // Return a proxy that:
