@@ -1,10 +1,14 @@
 "use client";
 
+import { useMounted } from '@/hooks/useMounted';
 import { useTranslation, Trans } from "react-i18next";
 import LandingPageClient from "./LandingPageClient";
 
 export default function CurriculoComIaClient() {
   const { t } = useTranslation();
+  const mounted = useMounted();
+
+  if (!mounted) return null;
 
   return (
     <LandingPageClient

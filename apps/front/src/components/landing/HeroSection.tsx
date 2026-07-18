@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { useMounted } from '@/hooks/useMounted';
 import Link from "next/link";
 import Image from "next/image";
 import { motion, useReducedMotion, useMotionValue, useTransform, animate } from "framer-motion";
@@ -63,6 +64,7 @@ export default function HeroSection({
   const shouldReduceMotion = useReducedMotion();
   const { buildCanvasUrl } = useUtmParams();
   const { t } = useTranslation();
+  const mounted = useMounted();
 
   const handlePrimaryCtaClick = () => {
     trackEvent("clicou_cta_gratis", {
@@ -71,6 +73,8 @@ export default function HeroSection({
       landingVersion,
     });
   };
+
+  if (!mounted) return null;
 
   return (
     <section className="relative overflow-hidden pb-8 pt-6 md:pb-10 md:pt-4">

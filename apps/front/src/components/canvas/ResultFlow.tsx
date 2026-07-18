@@ -677,6 +677,7 @@ export default function ResultFlow() {
               className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground"
               animate={{ opacity: [0.6, 1, 0.6] }}
               transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+              suppressHydrationWarning
             >
               {t('generating.loadingTitle')}
             </motion.h1>
@@ -684,6 +685,7 @@ export default function ResultFlow() {
               className="text-base font-medium text-muted-foreground"
               animate={{ opacity: [0.45, 0.85, 0.45] }}
               transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
+              suppressHydrationWarning
             >
               {t('generating.loadingSubtitle')}
             </motion.p>

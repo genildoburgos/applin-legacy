@@ -4,6 +4,7 @@ import { Briefcase, ScanSearch, Timer } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { dorVariants } from "./config";
 import { motion } from "framer-motion";
+import { useMounted } from '@/hooks/useMounted';
 import { useTranslation, Trans } from "react-i18next";
 
 const defaultIcons = [Briefcase, ScanSearch, Timer];
@@ -14,6 +15,8 @@ interface DorSectionProps {
 
 export default function DorSection({ variant }: DorSectionProps) {
   const { t } = useTranslation();
+  const mounted = useMounted();
+
   const configContent = dorVariants[variant ?? "default"] ?? dorVariants.default;
   
   const isDefault = !variant || variant === 'default';
@@ -29,6 +32,8 @@ export default function DorSection({ variant }: DorSectionProps) {
       description: t(`dor.${variant ?? 'default'}.pains.${idx}.description`, { defaultValue: pain.description }),
     })),
   };
+
+  if (!mounted) return null;
 
   return (
     <section className="py-20 md:py-28 bg-background">

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useUtmParams } from "@/hooks/useUtmParams";
 import { useTranslation } from "react-i18next";
+import { useMounted } from '@/hooks/useMounted';
 import { motion, Variants } from "framer-motion";
 
 const containerVariants: Variants = {
@@ -22,6 +23,7 @@ const itemVariants: Variants = {
 export default function ImprovementsSection() {
   const { buildCanvasUrl } = useUtmParams();
   const { t } = useTranslation();
+  const mounted = useMounted();
 
   const improvements = [
     {
@@ -69,6 +71,8 @@ export default function ImprovementsSection() {
       iconBg: "bg-purple-500/10 dark:bg-purple-500/20 border-purple-500/20 text-purple-600 dark:text-purple-400 group-hover:bg-purple-500/15 group-hover:border-purple-500/40",
     },
   ];
+
+  if (!mounted) return null;
 
   return (
     <section id="melhorias" className="py-20 md:py-28 bg-background">

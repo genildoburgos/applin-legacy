@@ -184,6 +184,7 @@ export function buildMicroSaasDeliveryHtml(input: MicroSaasDeliveryInput): strin
     preheader: t.preheader,
     bodyContent,
     footerExplanation: t.footerExplanation,
+    lang,
   });
 }
 
@@ -322,6 +323,7 @@ export function buildOrderCreatedHtml(input: OrderCreatedEmailInput): string {
     preheader: t.preheader,
     bodyContent,
     footerExplanation: t.footerExplanation,
+    lang,
   });
 }
 
@@ -434,6 +436,7 @@ export function buildLeadCaptureHtml(input: LeadCaptureEmailInput): string {
     bodyContent,
     footerExplanation: t.footerExplanation,
     unsubscribeUrl: input.unsubscribeUrl,
+    lang,
   });
 }
 

@@ -35,6 +35,8 @@ export interface MasterLayoutInput {
   layoutMode: EmailLayoutMode;
   /** URL de cancelamento de inscrição (obrigatório para marketing) */
   unsubscribeUrl?: string;
+  /** Idioma para tradução do tagline do logo ('pt' | 'en' | 'es') */
+  lang?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -53,15 +55,49 @@ const COLOR_BRAND = '#d99a00';
 // Layout Builder
 // ---------------------------------------------------------------------------
 
+// ---------------------------------------------------------------------------
+// Logo tagline i18n
+// ---------------------------------------------------------------------------
+
+const LOGO_TAGLINES: Record<string, string> = {
+  pt: 'currículos com IA',
+  en: 'resumes with AI',
+  es: 'currículums con IA',
+};
+
+const FOOTER_UNSUBSCRIBE_LABEL: Record<string, string> = {
+  pt: 'Cancelar inscrição',
+  en: 'Unsubscribe',
+  es: 'Cancelar suscripción',
+};
+
+const FOOTER_PRIVACY_LABEL: Record<string, string> = {
+  pt: 'Privacidade',
+  en: 'Privacy',
+  es: 'Privacidad',
+};
+
+const TEAM_LABEL: Record<string, string> = {
+  pt: 'Equipe Applin',
+  en: 'Applin Team',
+  es: 'Equipo Applin',
+};
+
 export function buildMasterLayoutHtml(input: MasterLayoutInput): string {
   const { layoutMode, preheader, bodyContent, footerExplanation, unsubscribeUrl } = input;
+  const lang = (input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt') as 'pt' | 'en' | 'es';
+
+  const tagline = LOGO_TAGLINES[lang];
+  const unsubscribeLabel = FOOTER_UNSUBSCRIBE_LABEL[lang];
+  const privacyLabel = FOOTER_PRIVACY_LABEL[lang];
+  const teamLabel = TEAM_LABEL[lang];
 
   const preheaderBlock = preheader
     ? `<span style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${preheader}&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;</span>`
     : '';
 
   const unsubscribeLink = unsubscribeUrl
-    ? `<a href="${unsubscribeUrl}" style="color: ${COLOR_FOOTER}; text-decoration: underline;">Cancelar inscrição</a>&nbsp;&middot;&nbsp;`
+    ? `<a href="${unsubscribeUrl}" style="color: ${COLOR_FOOTER}; text-decoration: underline;">${unsubscribeLabel}</a>&nbsp;&middot;&nbsp;`
     : '';
 
   const footer = `
@@ -69,7 +105,7 @@ export function buildMasterLayoutHtml(input: MasterLayoutInput): string {
     <div style="font-size: 11px; color: ${COLOR_FOOTER}; text-align: center; line-height: 1.8;">
       <p style="margin: 0 0 6px 0;">${footerExplanation}</p>
       <p style="margin: 0 0 6px 0;">
-        ${unsubscribeLink}<a href="https://applin.com.br/privacidade" style="color: ${COLOR_FOOTER}; text-decoration: underline;">Privacidade</a>
+        ${unsubscribeLink}<a href="https://applin.com.br/privacidade" style="color: ${COLOR_FOOTER}; text-decoration: underline;">${privacyLabel}</a>
       </p>
       <p style="margin: 0; color: #cbd5e0;">&copy; ${new Date().getFullYear()} Applin</p>
     </div>
@@ -86,16 +122,26 @@ export function buildMasterLayoutHtml(input: MasterLayoutInput): string {
     `;
   }
 
-  // BRANDED_TRANSACTIONAL — Logo + borda sutil
+  // BRANDED_TRANSACTIONAL — Logo icon + brand name + tagline as HTML text (i18n-aware)
   return `
     <div style="font-family: ${FONT_STACK}; max-width: 600px; margin: 0 auto; color: ${COLOR_TEXT}; font-size: 15px; line-height: 1.6; padding: 24px; border: 1px solid ${COLOR_BORDER}; border-radius: 8px;">
       ${preheaderBlock}
       <div style="margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid ${COLOR_BORDER};">
-        <img src="https://applin.com.br/images/logo-full.png" alt="Applin" height="32" style="height: 32px; border: 0;" />
+        <table cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse;">
+          <tr>
+            <td style="vertical-align: middle; padding-right: 8px;">
+              <img src="https://applin.com.br/images/logo-icon.png" alt="Applin" height="32" width="32" style="height: 32px; width: 32px; border: 0; display: block;" />
+            </td>
+            <td style="vertical-align: middle;">
+              <span style="font-size: 18px; font-weight: 700; color: ${COLOR_TEXT}; letter-spacing: -0.3px;">applin</span>
+              <span style="font-size: 13px; color: ${COLOR_MUTED}; margin-left: 6px;">${tagline}</span>
+            </td>
+          </tr>
+        </table>
       </div>
       ${bodyContent}
       <p style="font-size: 14px; color: ${COLOR_TEXT_SECONDARY}; margin-top: 32px; line-height: 1.8;">
-        Equipe Applin<br>
+        ${teamLabel}<br>
         <a href="mailto:suporte@applin.com.br" style="color: ${COLOR_MUTED}; text-decoration: none; font-size: 13px;">suporte@applin.com.br</a>
       </p>
       ${footer}

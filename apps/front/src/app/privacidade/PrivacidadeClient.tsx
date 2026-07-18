@@ -1,11 +1,15 @@
 "use client";
 
+import { useMounted } from '@/hooks/useMounted';
 import { useTranslation } from "react-i18next";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
 
 export default function PrivacidadeClient() {
   const { t } = useTranslation();
   const support = useSupportChannel();
+  const mounted = useMounted();
+
+  if (!mounted) return null;
 
   return (
     <>

@@ -23,6 +23,8 @@ export interface PaywallRecoveryTemplateInput {
   unsubscribeUrl?: string;
   /** Dados personalizados da análise. null = fallback para template genérico. */
   personalizedData?: PersonalizedRecoveryData | null;
+  /** Idioma do e-mail para tradução do footer ('pt' | 'en' | 'es') */
+  lang?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -314,6 +316,7 @@ export function buildPaywallRecoveryHtml(
     bodyContent,
     footerExplanation,
     unsubscribeUrl,
+    lang: input.lang,
   });
 }
 

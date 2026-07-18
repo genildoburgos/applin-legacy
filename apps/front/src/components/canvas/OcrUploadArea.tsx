@@ -152,7 +152,7 @@ const OcrUploadArea = forwardRef<OcrUploadAreaRef, OcrUploadAreaProps>(
             <div className="flex flex-col items-center gap-3 p-2">
               <Loader2 className="text-brand animate-spin" size={28} />
               <div className="space-y-1">
-                <p className="text-sm font-semibold text-foreground">
+                <p className="text-sm font-semibold text-foreground" suppressHydrationWarning>
                   {t('form.ocrExtracting')}
                 </p>
                 {progress && progress.progress > 0 && (
@@ -172,7 +172,7 @@ const OcrUploadArea = forwardRef<OcrUploadAreaRef, OcrUploadAreaProps>(
               </div>
               <div className="space-y-1">
                 {/* Desktop: drag + Ctrl+V instructions */}
-                <p className="hidden sm:flex text-sm font-semibold text-foreground/85 leading-relaxed items-center justify-center flex-wrap gap-x-1">
+                <p className="hidden sm:flex text-sm font-semibold text-foreground/85 leading-relaxed items-center justify-center flex-wrap gap-x-1" suppressHydrationWarning>
                   <span>{t('form.dragOrClick')}</span>
                   <span className="text-muted-foreground/60 font-normal text-xs">{t('form.ocrPastePre')}</span>
                   <kbd className="pointer-events-none inline-flex h-5 select-none items-center rounded border border-border bg-muted/60 px-1.5 align-middle font-mono text-[9px] font-bold text-muted-foreground shadow-sm leading-none">
@@ -181,10 +181,10 @@ const OcrUploadArea = forwardRef<OcrUploadAreaRef, OcrUploadAreaProps>(
                   <span className="text-muted-foreground/60 font-normal text-xs">{t('form.ocrPastePost')}</span>
                 </p>
                 {/* Mobile: simplified tap instruction */}
-                <p className="flex sm:hidden text-sm font-semibold text-foreground/85 leading-relaxed items-center justify-center">
+                <p className="flex sm:hidden text-sm font-semibold text-foreground/85 leading-relaxed items-center justify-center" suppressHydrationWarning>
                   <span>{t('form.ocrTapToUpload')}</span>
                 </p>
-                <p className="text-[10px] tracking-wider text-muted-foreground/45 uppercase font-bold">
+                <p className="text-[10px] tracking-wider text-muted-foreground/45 uppercase font-bold" suppressHydrationWarning>
                   {t('form.ocrSupportedFormats')}
                 </p>
               </div>

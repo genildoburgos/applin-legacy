@@ -128,12 +128,12 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
               )}
 
               {/* Badge */}
-              <span className="mb-3 inline-flex items-center rounded-full border border-border bg-card px-4 py-1.5 text-sm font-semibold text-foreground shadow-sm">
+              <span className="mb-3 inline-flex items-center rounded-full border border-border bg-card px-4 py-1.5 text-sm font-semibold text-foreground shadow-sm" suppressHydrationWarning>
                 {badge}
               </span>
 
               {/* Headline */}
-              <h1 className="mb-3 text-4xl font-extrabold tracking-tighter text-foreground sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]">
+              <h1 className="mb-3 text-4xl font-extrabold tracking-tighter text-foreground sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]" suppressHydrationWarning>
                 {renderedHeadline}
               </h1>
 
@@ -190,7 +190,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
               )}
 
               {/* Trust line */}
-              <p className="mt-2 text-xs text-muted-foreground/75">{trustLine}</p>
+              <p className="mt-2 text-xs text-muted-foreground/75" suppressHydrationWarning>{trustLine}</p>
 
               {/* Bullets */}
               <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:gap-5 lg:justify-start sm:justify-center">
@@ -198,6 +198,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                   <span
                     key={bullet}
                     className="flex items-center gap-1.5 text-xs font-medium text-foreground/65"
+                    suppressHydrationWarning
                   >
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
                     {bullet}
@@ -232,7 +233,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                         </svg>
                       ))}
                     </div>
-                    <span className="text-xs font-medium text-muted-foreground mt-0.5 whitespace-nowrap">
+                    <span className="text-xs font-medium text-muted-foreground mt-0.5 whitespace-nowrap" suppressHydrationWarning>
                       <strong className="text-foreground">+167</strong> {t('hero.analyzedResumes')}
                     </span>
                   </div>
@@ -292,21 +293,21 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
               <div className="h-full w-full bg-white px-8 py-7 text-slate-900 font-serif">
                 {/* Header */}
                 <header className="text-center border-b border-slate-200 pb-3 mb-4">
-                  <h3 className="text-[22px] leading-none font-bold tracking-[-0.04em] text-slate-900">
+                  <h3 className="text-[22px] leading-none font-bold tracking-[-0.04em] text-slate-900" suppressHydrationWarning>
                     {t(`${mockPrefix}.name`)}
                   </h3>
-                  <p className="mt-1 text-[12px] text-slate-700">{t(`${mockPrefix}.title`)}</p>
-                  <p className="mt-2 text-[8px] text-slate-500">
+                  <p className="mt-1 text-[12px] text-slate-700" suppressHydrationWarning>{t(`${mockPrefix}.title`)}</p>
+                  <p className="mt-2 text-[8px] text-slate-500" suppressHydrationWarning>
                     {t(`${mockPrefix}.contact`)}
                   </p>
                 </header>
  
                 {/* Resumo */}
                 <section className="mb-4">
-                  <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
+                  <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900" suppressHydrationWarning>
                     {t(`${mockPrefix}.summaryTitle`)}
                   </h4>
-                  <p className="mt-2 text-[8.5px] leading-[1.45] text-justify text-slate-700">
+                  <p className="mt-2 text-[8.5px] leading-[1.45] text-justify text-slate-700" suppressHydrationWarning>
                     <Trans
                       i18nKey={`${mockPrefix}.summaryText`}
                       components={[
@@ -320,43 +321,43 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
  
                 {/* Experiência */}
                 <section className="mb-4">
-                  <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
+                  <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900" suppressHydrationWarning>
                     {t(`${mockPrefix}.experienceTitle`)}
                   </h4>
                   <div className="mt-2">
                     <div className="flex justify-between gap-3">
-                      <strong className="text-[9px] text-slate-900">{t(`${mockPrefix}.jobTitle`)}</strong>
-                      <span className="text-[8px] whitespace-nowrap text-slate-600">{t(`${mockPrefix}.jobPeriod`)}</span>
+                      <strong className="text-[9px] text-slate-900" suppressHydrationWarning>{t(`${mockPrefix}.jobTitle`)}</strong>
+                      <span className="text-[8px] whitespace-nowrap text-slate-600" suppressHydrationWarning>{t(`${mockPrefix}.jobPeriod`)}</span>
                     </div>
-                    <p className="mt-0.5 text-[8px] text-slate-500">{t(`${mockPrefix}.jobCompany`)}</p>
+                    <p className="mt-0.5 text-[8px] text-slate-500" suppressHydrationWarning>{t(`${mockPrefix}.jobCompany`)}</p>
                     <ul className="mt-1.5 list-disc pl-4 text-[8.5px] leading-[1.45] space-y-1 text-slate-700">
-                      <li>{t(`${mockPrefix}.bullet1`)}</li>
-                      <li>{t(`${mockPrefix}.bullet2`)}</li>
-                      <li>{t(`${mockPrefix}.bullet3`)}</li>
+                      <li suppressHydrationWarning>{t(`${mockPrefix}.bullet1`)}</li>
+                      <li suppressHydrationWarning>{t(`${mockPrefix}.bullet2`)}</li>
+                      <li suppressHydrationWarning>{t(`${mockPrefix}.bullet3`)}</li>
                     </ul>
                   </div>
                 </section>
  
                 {/* Formação */}
                 <section className="mb-4">
-                  <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
+                  <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900" suppressHydrationWarning>
                     {t(`${mockPrefix}.educationTitle`)}
                   </h4>
                   <div className="mt-2 flex justify-between gap-3">
-                    <strong className="text-[9px] text-slate-900">{t(`${mockPrefix}.educationDegree`)}</strong>
-                    <span className="text-[8px] whitespace-nowrap text-slate-600">{t(`${mockPrefix}.educationPeriod`)}</span>
+                    <strong className="text-[9px] text-slate-900" suppressHydrationWarning>{t(`${mockPrefix}.educationDegree`)}</strong>
+                    <span className="text-[8px] whitespace-nowrap text-slate-600" suppressHydrationWarning>{t(`${mockPrefix}.educationPeriod`)}</span>
                   </div>
-                  <p className="mt-0.5 text-[8px] text-slate-500">{t(`${mockPrefix}.educationInstitution`)}</p>
+                  <p className="mt-0.5 text-[8px] text-slate-500" suppressHydrationWarning>{t(`${mockPrefix}.educationInstitution`)}</p>
                 </section>
  
                 {/* Competências */}
                 <section>
-                  <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900">
+                  <h4 className="border-b border-slate-200 pb-1 text-[10px] font-bold uppercase tracking-[-0.02em] text-slate-900" suppressHydrationWarning>
                     {t(`${mockPrefix}.skillsTitle`)}
                   </h4>
                   <ul className="mt-2 grid grid-cols-2 gap-x-5 gap-y-1 list-disc pl-4 text-[8.5px] leading-[1.35] text-slate-700">
                     {(t(`${mockPrefix}.skills`, { returnObjects: true }) as string[] || []).map((skill, idx) => (
-                      <li key={idx}>{skill}</li>
+                      <li key={idx} suppressHydrationWarning>{skill}</li>
                     ))}
                   </ul>
                 </section>
@@ -372,10 +373,10 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                     <CheckCircle2 className="h-4 w-4 text-[#EAB308]" />
                   </div>
                   <div>
-                    <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#EAB308]">
+                    <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#EAB308]" suppressHydrationWarning>
                       {t(`${mockPrefix}.adapted`)}
                     </p>
-                    <p className="text-xs font-medium leading-tight text-slate-200">
+                    <p className="text-xs font-medium leading-tight text-slate-200" suppressHydrationWarning>
                       {t(`${mockPrefix}.ready`)}
                     </p>
                   </div>
@@ -388,10 +389,10 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
               <div className="mb-2 flex items-start gap-2">
                 <div className="mt-1 h-2 w-2 rounded-full bg-emerald-500" />
                 <div>
-                  <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-emerald-700">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-emerald-700" suppressHydrationWarning>
                     {t('hero.jobAnalyzed')}
                   </p>
-                  <p className="text-xs font-semibold leading-snug text-slate-900 dark:text-slate-100">
+                  <p className="text-xs font-semibold leading-snug text-slate-900 dark:text-slate-100" suppressHydrationWarning>
                     {t('hero.compatibilityIncreased')}
                   </p>
                 </div>
@@ -411,12 +412,13 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                         ? 'text-amber-600 dark:text-amber-400 font-semibold'
                         : 'text-slate-700 dark:text-slate-300'
                     }`}
+                    suppressHydrationWarning
                   >
                     {item.icon === 'clock'
                       ? <Clock className="h-3 w-3 shrink-0 text-amber-500" />
                       : <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-500" />
                     }
-                    <span>{item.label}</span>
+                    <span suppressHydrationWarning>{item.label}</span>
                   </div>
                 ))}
               </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMounted } from '@/hooks/useMounted';
 import { motion, Variants } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -58,6 +59,9 @@ const gridColsMap: Record<number, string> = {
 export default function ComoFuncionaSection({ steps = defaultSteps }: ComoFuncionaSectionProps) {
   const { buildCanvasUrl } = useUtmParams();
   const { t } = useTranslation();
+  const mounted = useMounted();
+
+  if (!mounted) return null;
 
   const getStepMockup = (number: string) => {
     const containerClass = "relative w-full h-32 mb-5 rounded-xl bg-secondary/15 dark:bg-muted/5 overflow-hidden flex items-center justify-center p-4 transition-all duration-300 group-hover:bg-secondary/25";

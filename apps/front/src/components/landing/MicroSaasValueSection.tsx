@@ -3,6 +3,7 @@
 import { motion, Variants } from "framer-motion";
 import { Eye, CreditCard, Mail } from "lucide-react";
 import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
+import { useMounted } from '@/hooks/useMounted';
 import { useTranslation } from "react-i18next";
 
 interface Pillar {
@@ -64,6 +65,7 @@ const itemVariants: Variants = {
 
 export default function MicroSaasValueSection() {
   const { t } = useTranslation();
+  const mounted = useMounted();
 
   const translatedPillars = [
     {
@@ -88,6 +90,8 @@ export default function MicroSaasValueSection() {
       highlight: t('value.pillar3.highlight', { defaultValue: pillars[2].highlight }),
     },
   ];
+
+  if (!mounted) return null;
 
   return (
     <section className="py-16 md:py-24 bg-slate-50/60 dark:bg-slate-950/40">

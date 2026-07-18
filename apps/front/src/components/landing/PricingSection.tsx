@@ -9,12 +9,14 @@ import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
 import { trackEvent } from "@/lib/analytics";
 import { useUtmParams } from "@/hooks/useUtmParams";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
+import { useMounted } from '@/hooks/useMounted';
 
 export default function PricingSection() {
   const hasTrackedRef = useRef(false);
   const { buildCanvasUrl } = useUtmParams();
   const { t } = useTranslation();
   const support = useSupportChannel();
+  const mounted = useMounted();
 
   useEffect(() => {
     if (!hasTrackedRef.current) {
@@ -22,6 +24,8 @@ export default function PricingSection() {
       hasTrackedRef.current = true;
     }
   }, []);
+
+  if (!mounted) return null;
 
   return (
     <section id="precos" className="relative overflow-hidden py-20 md:py-28 bg-background">

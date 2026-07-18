@@ -305,10 +305,10 @@ export default function CanvasFlow() {
       <div className="flex flex-col gap-6 order-1 lg:order-none">
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
           <div className="mb-5 space-y-1">
-            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
+            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
               {t('canvas.pageTitle')}
             </h1>
-            <p className="text-base font-medium text-muted-foreground">
+            <p className="text-base font-medium text-muted-foreground" suppressHydrationWarning>
               {t('canvas.pageSubtitle')}
             </p>
           </div>
@@ -328,13 +328,14 @@ export default function CanvasFlow() {
             isFlat
             emailNode={
               <div className="space-y-2 pt-1">
-                <Label htmlFor="email" className="text-sm font-bold text-foreground flex items-center gap-2">
+                <Label htmlFor="email" className="text-sm font-bold text-foreground flex items-center gap-2" suppressHydrationWarning>
                   {t('canvas.emailLabel')}
                 </Label>
                 <Input
                   id="email"
                   type="email"
                   placeholder={t('canvas.emailPlaceholder')}
+                  suppressHydrationWarning
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
@@ -343,7 +344,7 @@ export default function CanvasFlow() {
                   className={`h-12 rounded-xl border border-border bg-background px-4 text-sm transition-all placeholder:text-muted-foreground/60 hover:border-border/80 focus:border-brand focus:ring-2 focus:ring-brand/30 ${!emailValido && email.length > 0 ? 'border-red-500/50' : ''}`}
                 />
                 <div className="text-center">
-                  <p className="text-[11px] text-muted-foreground/60">
+                  <p className="text-[11px] text-muted-foreground/60" suppressHydrationWarning>
                     {t('canvas.privacyConsent')}{' '}
                     <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
                       {t('canvas.privacyLink')}
@@ -380,9 +381,10 @@ export default function CanvasFlow() {
               type="button"
               onClick={() => setShowSettings(!showSettings)}
               className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors mx-auto sm:mx-0 cursor-pointer"
+              suppressHydrationWarning
             >
               <Settings className="h-3.5 w-3.5" />
-              {t('canvas.customizeSettings')}
+              <span suppressHydrationWarning>{t('canvas.customizeSettings')}</span>
               {showSettings ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
             </button>
             
@@ -397,7 +399,7 @@ export default function CanvasFlow() {
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 pt-3 opacity-90 transition-opacity">
                     {/* Language */}
                     <div className="space-y-2">
-                      <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                      <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70" suppressHydrationWarning>
                         {t('canvas.language')}
                       </label>
                       <button
@@ -415,7 +417,7 @@ export default function CanvasFlow() {
 
                     {/* Template */}
                     <div className="space-y-2">
-                      <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                      <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70" suppressHydrationWarning>
                         {t('canvas.template')}
                       </label>
                       <button
@@ -438,11 +440,11 @@ export default function CanvasFlow() {
           <Dialog open={showMockConfirm} onOpenChange={setShowMockConfirm}>
             <DialogContent className="max-w-sm border-border bg-elevated p-6 shadow-2xl">
               <DialogHeader className="space-y-2">
-                <DialogTitle className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+                <DialogTitle className="flex items-center gap-2 text-lg font-semibold tracking-tight" suppressHydrationWarning>
                   <AlertTriangle className="h-5 w-5 text-brand" />
                   {t('canvas.mockConfirmTitle', { defaultValue: 'Vaga de exemplo' })}
                 </DialogTitle>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-muted-foreground" suppressHydrationWarning>
                   {t('canvas.mockConfirmText')}
                 </p>
               </DialogHeader>
@@ -464,7 +466,7 @@ export default function CanvasFlow() {
                   }}
                   className="flex-1 h-10 rounded-xl cursor-pointer"
                 >
-                  {t('canvas.mockConfirmEdit')}
+                  <span suppressHydrationWarning>{t('canvas.mockConfirmEdit')}</span>
                 </Button>
                 <Button
                   variant="brand"
@@ -474,7 +476,7 @@ export default function CanvasFlow() {
                   }}
                   className="flex-1 h-10 rounded-xl font-bold cursor-pointer text-white"
                 >
-                  {t('canvas.mockConfirmContinue')}
+                  <span suppressHydrationWarning>{t('canvas.mockConfirmContinue')}</span>
                 </Button>
               </div>
             </DialogContent>
@@ -483,21 +485,22 @@ export default function CanvasFlow() {
           <Button
             onClick={handleGenerate}
             disabled={!mounted || !canSubmit || isGenerating}
+            suppressHydrationWarning
             className="h-14 w-full rounded-xl text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-50 disabled:shadow-none text-zinc-900 dark:text-zinc-950 cursor-pointer"
             variant="brand"
           >
             {isGenerating ? (
               <div className="flex items-center gap-2 justify-center">
                 <Loader2 className="h-5 w-5 animate-spin" />
-                <span>{t('canvas.generating')}</span>
+                <span suppressHydrationWarning>{t('canvas.generating')}</span>
               </div>
             ) : (
-              <span>{t('canvas.generateBtn')}</span>
+              <span suppressHydrationWarning>{t('canvas.generateBtn')}</span>
             )}
           </Button>
 
           <div className="flex items-center justify-center text-[11px] font-medium text-muted-foreground/60">
-            <span>{t('canvas.discreetHelper', { defaultValue: 'Sem cadastro ou cartão de crédito' })}</span>
+            <span suppressHydrationWarning>{t('canvas.discreetHelper', { defaultValue: 'Sem cadastro ou cartão de crédito' })}</span>
           </div>
         </div>
       </div>

@@ -84,7 +84,7 @@ export default function SkeletonPreview({
 
   return (
     <div className="hidden lg:flex flex-col w-full">
-      <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-2 text-center">
+      <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-2 text-center" suppressHydrationWarning>
         {t('skeleton.currentResumePreview')}
       </div>
       {/* Card preview único */}
@@ -114,7 +114,7 @@ export default function SkeletonPreview({
 
               {resumeData.jobTitles.length > 0 && (
                 <div className="mt-3 space-y-1">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                  <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1" suppressHydrationWarning>
                     <Briefcase size={9} className="text-slate-400" /> {t('skeleton.experience')}
                   </p>
                   {resumeData.jobTitles.map((title, i) => (
@@ -127,7 +127,7 @@ export default function SkeletonPreview({
 
               {resumeData.skills.length > 0 && (
                 <div className="mt-3 space-y-1">
-                  <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                  <p className="text-[9px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1" suppressHydrationWarning>
                     <Target size={9} className="text-slate-400" /> {t('skeleton.skills')}
                   </p>
                   <div className="flex flex-wrap gap-1">
@@ -147,16 +147,16 @@ export default function SkeletonPreview({
             ) : (
               <div className="w-full max-w-[280px] aspect-[1/1.414] rounded-sm bg-white dark:bg-zinc-50 shadow-md border border-border/50 flex flex-col items-center justify-center gap-3">
                 <FileText size={28} className="text-slate-300 animate-pulse" />
-                <span className="text-[10px] font-semibold text-slate-400">{t('skeleton.fileLoaded')}</span>
+                <span className="text-[10px] font-semibold text-slate-400" suppressHydrationWarning>{t('skeleton.fileLoaded')}</span>
               </div>
             )
           ) : (
             /* Estado vazio — folha em branco */
             <div className="w-full max-w-[280px] aspect-[1/1.414] rounded-sm bg-white dark:bg-zinc-50 shadow-md border border-border/50 flex flex-col items-center justify-center gap-2 px-4 text-center">
-              <p className="text-xs text-slate-400 font-semibold">
+              <p className="text-xs text-slate-400 font-semibold" suppressHydrationWarning>
                 {t('skeleton.placeholder')}
               </p>
-              <p className="text-[10px] text-slate-400/80 font-medium leading-relaxed">
+              <p className="text-[10px] text-slate-400/80 font-medium leading-relaxed" suppressHydrationWarning>
                 {t('skeleton.placeholderSecondary')}
               </p>
             </div>
@@ -166,7 +166,7 @@ export default function SkeletonPreview({
         {/* Footer/Rodapé: Palavras-chave */}
         {extractedKeywords.length > 0 && (
           <div className="w-full pt-4 pb-1 flex flex-col items-center gap-1.5">
-            <span className="text-[10px] font-semibold text-muted-foreground">
+            <span className="text-[10px] font-semibold text-muted-foreground" suppressHydrationWarning>
               {t('skeleton.keywordsLegend')}
             </span>
             <div className="flex flex-wrap justify-center gap-1.5">
