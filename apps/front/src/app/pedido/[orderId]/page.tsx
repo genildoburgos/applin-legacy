@@ -29,7 +29,7 @@ import RootHeader from '@/components/layout/RootHeader';
 import Footer from '@/components/layout/Footer';
 import { useSupportChannel } from '@/hooks/useSupportChannel';
 import type { ResumeAnalysis } from '@/types';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 
 const PENDING_ORDER_KEY = 'applin_pending_order_id';
 const CANVAS_STATE_KEY = 'applin_canvas_resume_state';
@@ -42,7 +42,7 @@ type OrderAnalysis = Pick<
 // ─── Barra de score ATS — padrão canvas ───────────────────────────────────
 function AtsScoreBar({ score }: { score: number }) {
   const [animated, setAnimated] = useState(false);
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   useEffect(() => {
     const timer = setTimeout(() => setAnimated(true), 300);
@@ -116,7 +116,7 @@ function ReportSection({
 
 // ─── Painel de relatório ATS — padrão canvas ──────────────────────────────
 function AtsReportPanel({ analysis }: { analysis: OrderAnalysis }) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   return (
     <div className="space-y-3">
@@ -223,7 +223,7 @@ function DeliveryLayout({
   analysis: OrderAnalysis | null;
   returnUrl: string | null;
 }) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   return (
     <div className="w-full space-y-10">
@@ -371,7 +371,7 @@ function DeliveryLayout({
 
 // ─── Conteúdo principal ────────────────────────────────────────────────────
 function OrderStatusContent() {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const support = useSupportChannel();
   const params = useParams();
   const orderId = params?.orderId as string;

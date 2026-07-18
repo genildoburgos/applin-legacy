@@ -10,7 +10,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { useLeadCapture } from '@/hooks/useLeadCapture';
 import { Mail, Phone, Loader2, Gift } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 
 interface LeadCaptureModalProps {
   open: boolean;
@@ -23,7 +23,7 @@ export default function LeadCaptureModal({
   onOpenChange,
   variant,
 }: LeadCaptureModalProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const {
     email,
     setEmail,

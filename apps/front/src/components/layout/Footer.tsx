@@ -1,11 +1,11 @@
 'use client';
 
-import React from "react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { Check, ArrowRight } from "lucide-react";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
+import { useMounted } from "@/hooks/useMounted";
 
 const FacebookIcon = ({ className }: { className?: string }) => (
   <svg
@@ -96,9 +96,11 @@ export interface FooterProps {
 export default function Footer({ hideCTA = false }: FooterProps) {
   const { t } = useSafeTranslation();
   const support = useSupportChannel();
+  const mounted = useMounted();
+
   return (
     <footer className="border-t border-border/60 bg-background/40 pb-12 pt-16 text-muted-foreground backdrop-blur-sm">
-      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className={`container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 transition-opacity duration-150 ${mounted ? 'opacity-100' : 'opacity-0'}`}>
         
         {/* CTA Section at the Top */}
         {!hideCTA && (

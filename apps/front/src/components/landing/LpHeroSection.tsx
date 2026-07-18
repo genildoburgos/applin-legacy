@@ -11,7 +11,9 @@ import { landingPagesRegistry } from '@/config/landingPages';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import LeadCaptureModal from '@/components/landing/LeadCaptureModal';
-import { useTranslation, Trans } from 'react-i18next';
+import { Trans } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
+import { useMounted } from '@/hooks/useMounted';
 
 function AnimatedScore({ value, from = 32 }: { value: number; from?: number }) {
   const count = useMotionValue(0);
@@ -50,7 +52,8 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
   const shouldReduceMotion = useReducedMotion();
   const searchParams = useSearchParams();
   const status = searchParams.get('status');
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
+  const mounted = useMounted();
   
   const [isModalOpen, setIsModalOpen] = useState(false);
   
@@ -107,7 +110,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-10">
 
           {/* Coluna esquerda — Texto */}
-          <div className="text-center lg:text-left">
+          <div className={`text-center lg:text-left transition-opacity duration-150 ${mounted ? 'opacity-100' : 'opacity-0'}`}>
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
