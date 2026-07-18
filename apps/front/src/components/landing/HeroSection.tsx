@@ -185,7 +185,7 @@ export default function HeroSection({
                 <div className="hidden sm:flex items-center gap-2 border-l border-border/85 pl-4 h-8 text-xs text-muted-foreground/80">
                   <GeminiIcon className="size-3.5 shrink-0" />
                   <span>
-                    Powered by <strong className="text-foreground/90 font-semibold">Gemini™ AI</strong>
+                    {t('hero.poweredBy')} <strong className="text-foreground/90 font-semibold">Gemini™ AI</strong>
                   </span>
                 </div>
 
@@ -193,7 +193,7 @@ export default function HeroSection({
                 <div className="flex sm:hidden items-center gap-1.5 mt-1 text-xs text-muted-foreground/75">
                   <GeminiIcon className="size-3.5 shrink-0" />
                   <span>
-                    Powered by <strong className="text-foreground/90 font-semibold">Gemini™ AI</strong>
+                    {t('hero.poweredBy')} <strong className="text-foreground/90 font-semibold">Gemini™ AI</strong>
                   </span>
                 </div>
               </motion.div>
