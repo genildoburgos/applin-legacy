@@ -78,9 +78,9 @@ export default function HeroSection({
       <div className="pointer-events-none absolute inset-0 hero-grid opacity-[0.04]" />
 
       <div className="container relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-center text-center gap-12 lg:gap-16 mt-4 md:mt-8">
-          {/* Topo — Conteúdo em texto */}
-          <div className="flex flex-col items-center max-w-4xl mx-auto w-full">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-10">
+          {/* Coluna esquerda — Conteúdo em texto */}
+          <div className="text-center lg:text-left">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -97,14 +97,14 @@ export default function HeroSection({
                 </span>
               </div>
 
-              <h1 className="mb-6 text-4xl font-extrabold tracking-tighter text-foreground sm:text-5xl lg:text-[4rem] lg:leading-[1.1] max-w-4xl mx-auto">
+              <h1 className="mb-4 text-4xl font-extrabold tracking-tighter text-foreground sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]">
                 {title}
               </h1>
-              <p className="mb-8 max-w-2xl text-base leading-relaxed text-foreground/70 sm:text-lg mx-auto">
+              <p className="mb-6 max-w-md text-base leading-relaxed text-foreground/70 sm:text-lg lg:max-w-lg mx-auto lg:mx-0 text-center lg:text-left">
                 {subtitle}
               </p>
 
-              <div className="flex flex-col items-center gap-4 sm:flex-row justify-center w-full">
+              <div className="flex flex-col items-center gap-3 sm:flex-row lg:justify-start sm:justify-center">
                 <Button
                   asChild
                   size="lg"
@@ -146,7 +146,7 @@ export default function HeroSection({
               )}
 
               {/* Microcopy de preço — remove ansiedade antes do clique */}
-              <p className="mt-4 text-[11px] text-muted-foreground/55 text-center">
+              <p className="mt-2 text-[11px] text-muted-foreground/55 text-center lg:text-left">
                 {t('hero.priceMicrocopy', { price: MICRO_SAAS_PRICE_LABEL })}
               </p>
 
@@ -155,7 +155,7 @@ export default function HeroSection({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
-                className="mt-8 flex flex-col sm:flex-row items-center gap-5 justify-center"
+                className="mt-6 flex flex-col sm:flex-row items-center lg:items-start gap-4 lg:justify-start sm:justify-center"
               >
                 <div className="flex items-center gap-3">
                   <div className="flex -space-x-2">
@@ -167,7 +167,7 @@ export default function HeroSection({
                       +32
                     </div>
                   </div>
-                  <div className="flex flex-col items-center sm:items-start text-left">
+                  <div className="flex flex-col items-center sm:items-start">
                     <div className="flex items-center gap-0.5">
                       {[1, 2, 3, 4, 5].map((star) => (
                         <svg key={star} className="h-3.5 w-3.5 text-amber-500 fill-amber-500" viewBox="0 0 20 20">
@@ -200,9 +200,9 @@ export default function HeroSection({
             </motion.div>
           </div>
 
-          {/* Base — Visual de Produto */}
+          {/* Coluna direita — Visual de Produto */}
           {secondaryLink ? (
-            <div className="relative w-full max-w-4xl mx-auto min-h-[380px] sm:min-h-[420px] flex items-start justify-center pt-4 lg:pt-8">
+            <div className="relative w-full min-h-[380px] sm:min-h-[420px] flex items-start justify-center pt-1">
               {/* Aura */}
               <motion.div
                 animate={
@@ -396,7 +396,7 @@ export default function HeroSection({
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.9, ease: "easeOut" }}
-              className="relative w-full max-w-4xl mx-auto max-h-[420px] sm:max-h-none aspect-4/5 md:aspect-square lg:aspect-video flex items-start justify-center pt-4 lg:pt-8"
+              className="relative w-full max-h-[420px] sm:max-h-none aspect-4/5 md:aspect-square lg:aspect-4/5 flex items-start justify-center pt-1"
             >
               {/* Aura */}
               <motion.div

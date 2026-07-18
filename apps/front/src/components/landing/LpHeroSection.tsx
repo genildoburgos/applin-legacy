@@ -104,10 +104,10 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
       <div className="pointer-events-none absolute inset-0 hero-grid opacity-[0.04]" />
 
       <div className="container relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-center text-center gap-12 lg:gap-16 mt-4 md:mt-8">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-10">
 
-          {/* Topo — Texto */}
-          <div className="flex flex-col items-center max-w-4xl mx-auto w-full">
+          {/* Coluna esquerda — Texto */}
+          <div className="text-center lg:text-left">
             <motion.div
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
@@ -115,8 +115,8 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
             >
               {/* Status Alert Box */}
               {variant === 'template-gratis-obrigado' && status === 'success' && (
-                <div className="mb-6 max-w-md mx-auto">
-                  <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-800 dark:text-emerald-300 text-left">
+                <div className="mb-6 text-left max-w-md mx-auto lg:mx-0">
+                  <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-800 dark:text-emerald-300">
                     <p className="font-semibold flex items-center gap-2">
                       <span>{t('templates.successAlert', { defaultValue: 'Template enviado com sucesso!' })}</span>
                     </p>
@@ -133,12 +133,12 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
               </span>
 
               {/* Headline */}
-              <h1 className="mb-5 text-4xl font-extrabold tracking-tighter text-foreground sm:text-5xl lg:text-[4rem] lg:leading-[1.1] max-w-4xl mx-auto">
+              <h1 className="mb-3 text-4xl font-extrabold tracking-tighter text-foreground sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]">
                 {renderedHeadline}
               </h1>
 
               {/* Subheadline */}
-              <p className="mb-8 max-w-2xl text-base leading-relaxed text-foreground/70 sm:text-lg mx-auto">
+              <p className="mb-4 max-w-md text-base leading-relaxed text-foreground/70 sm:text-lg lg:max-w-lg mx-auto lg:mx-0 text-center lg:text-left">
                 <Trans
                   i18nKey={`landingPages.${variant}.hero.subheadline`}
                   defaultValue={content.subheadline}
@@ -150,7 +150,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
 
               {/* CTA / Lead Capture */}
               {config.isLeadCapture ? (
-                <div className="flex flex-col items-center gap-4 sm:flex-row justify-center w-full">
+                <div className="flex flex-col items-center gap-3 sm:flex-row lg:justify-start sm:justify-center">
                   <Button
                     type="button"
                     onClick={() => {
@@ -168,7 +168,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                   </Button>
                 </div>
               ) : (
-                <div className="flex flex-col items-center gap-4 sm:flex-row justify-center w-full">
+                <div className="flex flex-col items-center gap-3 sm:flex-row lg:justify-start sm:justify-center">
                   <Button
                     asChild
                     size="lg"
@@ -190,10 +190,10 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
               )}
 
               {/* Trust line */}
-              <p className="mt-4 text-xs text-muted-foreground/75">{trustLine}</p>
+              <p className="mt-2 text-xs text-muted-foreground/75">{trustLine}</p>
 
               {/* Bullets */}
-              <div className="mt-6 flex flex-col items-center gap-2 sm:flex-row sm:gap-5 justify-center">
+              <div className="mt-4 flex flex-col items-center gap-2 sm:flex-row sm:gap-5 lg:justify-start sm:justify-center">
                 {bullets.map((bullet) => (
                   <span
                     key={bullet}
@@ -212,7 +212,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
-                className="mt-8 flex flex-col sm:flex-row items-center gap-5 justify-center"
+                className="mt-4 flex flex-col sm:flex-row items-center lg:items-start gap-4 lg:justify-start sm:justify-center"
               >
                 <div className="flex items-center gap-3">
                   <div className="flex -space-x-2">
@@ -224,7 +224,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                       +32
                     </div>
                   </div>
-                  <div className="flex flex-col items-center sm:items-start text-left">
+                  <div className="flex flex-col items-center sm:items-start">
                     <div className="flex items-center gap-0.5">
                       {[1, 2, 3, 4, 5].map((star) => (
                         <svg key={star} className="h-3.5 w-3.5 text-amber-500 fill-amber-500" viewBox="0 0 20 20">
@@ -257,12 +257,12 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
             </motion.div>
           </div>
 
-          {/* Base — Visual de Produto (idêntico ao HeroSection principal) */}
+          {/* Coluna direita — Visual de Produto (idêntico ao HeroSection principal) */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.9, ease: 'easeOut' }}
-            className="relative w-full max-w-4xl mx-auto min-h-[380px] sm:min-h-[420px] flex items-start justify-center pt-4 lg:pt-8"
+            className="relative w-full min-h-[380px] sm:min-h-[420px] flex items-start justify-center pt-1"
           >
             {/* Aura */}
             <motion.div
