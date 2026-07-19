@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useCallback, useRef, SyntheticEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
   Loader2,
@@ -13,7 +14,6 @@ import {
   Maximize2,
   Minimize2,
   Download,
-  ArrowDown,
 } from 'lucide-react';
 import { resumesService } from '@/services/resumes.service';
 import { ALL_TEMPLATES } from './PaywallGuard';
@@ -21,19 +21,11 @@ import { TemplatePickerModal } from './TemplatePickerModal';
 import EditResumeModal from './EditResumeModal';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
-// Mapa de nomes legíveis para os templates
-const TEMPLATE_LABELS: Record<string, string> = {
-  harvard: 'Harvard',
-  minimalist: 'Minimalista',
-  professional: 'Profissional',
-  linkedin: 'LinkedIn',
-  modern: 'Moderno',
-};
-
 const IFRAME_BASE_WIDTH = 794; // ~A4 em 96dpi
-const DEFAULT_ZOOM = 75;
+const A4_PAGE_HEIGHT = 1123; // ~A4 altura em 96dpi
+const DEFAULT_ZOOM = 55;
 const FULLSCREEN_DEFAULT_ZOOM = 90;
-const MIN_ZOOM = 50;
+const MIN_ZOOM = 35;
 const MAX_ZOOM = 125;
 const ZOOM_STEP = 10;
 
@@ -52,14 +44,14 @@ interface ResumePreviewCanvasProps {
   onTemplateAttempt?: (template: string) => Promise<boolean> | boolean;
   /** Quando fornecido, exibe botão "Editar" que abre o EditResumeModal */
   onSaveEdit?: (data: Record<string, unknown>) => Promise<void> | void;
+  /** Triggered when the lock overlay or download buttons are clicked */
+  onDownloadClick?: () => void;
   /** Oculta o header de controles (usado no CanvasFlow público) */
   hideHeader?: boolean;
   /** @deprecated use hideHeader */
   hideEditOverlay?: boolean;
   isPublic?: boolean;
   publicEditToken?: string | null;
-  /** Callback para o botão de Download na toolbar (leva ao CTA de checkout) */
-  onDownloadClick?: () => void;
 }
 
 export default function ResumePreviewCanvas({
@@ -70,17 +62,32 @@ export default function ResumePreviewCanvas({
   onTemplateChange,
   onTemplateAttempt,
   onSaveEdit,
+  onDownloadClick,
   hideHeader = false,
   isPublic = false,
   publicEditToken,
-  onDownloadClick,
 }: ResumePreviewCanvasProps) {
+  const { t } = useTranslation();
   const [previewHtml, setPreviewHtml] = useState('');
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const [iframeHeight, setIframeHeight] = useState(1050);
+  const [pageCount, setPageCount] = useState(1);
   const [zoom, setZoom] = useState(DEFAULT_ZOOM);
+
+  // Set responsive initial zoom based on screen width to optimize readability and perceived value
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      if (window.innerWidth < 640) {
+        setZoom(40);
+      } else if (window.innerWidth >= 1280) {
+        setZoom(65);
+      } else if (window.innerWidth >= 1024) {
+        setZoom(60);
+      }
+    }
+  }, []);
 
   // Estado do modal fullscreen
   const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
@@ -131,6 +138,16 @@ export default function ResumePreviewCanvas({
           // Em modo público (pré-pagamento), injeta CSS que bloqueia seleção de texto
           // para evitar cópia do conteúdo otimizado antes da compra.
           let html = response.html;
+
+          // Remove o background cinza e padding do @media screen que os templates
+          // aplicam ao body — no iframe de preview o container externo já cuida do framing.
+          const previewOverrideStyles = `<style>@media screen{body{background:#fff!important;padding:0!important;margin:0!important}.resume-root,.page-shell{max-width:100%!important;margin:0!important;box-shadow:none!important}}</style>`;
+          if (html.includes('</head>')) {
+            html = html.replace('</head>', `${previewOverrideStyles}</head>`);
+          } else {
+            html = previewOverrideStyles + html;
+          }
+
           if (isPublic) {
             const antiCopyStyles = `<style>*{-webkit-user-select:none!important;-moz-user-select:none!important;-ms-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;}</style>`;
             // Injeta antes do </head> se existir, senão no início
@@ -171,11 +188,11 @@ export default function ResumePreviewCanvas({
     };
   }, []);
 
-  // Ajusta altura do iframe ao conteúdo renderizado
-  const handleIframeLoad = useCallback(() => {
-    if (!iframeRef.current) return;
+  // Ajusta altura do iframe ao conteúdo renderizado e aplica quebras de página
+  const handleIframeLoad = useCallback((pageIndex: number, e: SyntheticEvent<HTMLIFrameElement>) => {
+    const iframe = e.currentTarget;
     try {
-      const doc = iframeRef.current.contentDocument;
+      const doc = iframe.contentDocument;
       if (!doc) return;
 
       // Em modo público, bloqueia copy/paste e menu de contexto dentro do iframe
@@ -186,31 +203,92 @@ export default function ResumePreviewCanvas({
         doc.addEventListener('dragstart', (e) => e.preventDefault());
       }
 
-      const updateHeight = () => {
-        if (doc.body) {
-          const totalHeight = doc.body.scrollHeight;
-          if (totalHeight > 0) {
-            setIframeHeight(totalHeight);
+      const updateHeightAndPagination = () => {
+        if (!doc.body) return;
+
+        // 1. Remove os spacers existentes para realizar medições limpas
+        const existingSpacers = doc.querySelectorAll('.preview-page-spacer');
+        existingSpacers.forEach((el) => el.remove());
+
+        const PAGE_MARGIN_TOP = 32; // ~8.5mm em pixels
+        const PAGE_MARGIN_BOTTOM = 32; // ~8.5mm em pixels
+
+        // 2. Encontra elementos que não devem ser quebrados no meio
+        const targets = Array.from(doc.querySelectorAll('.avoid-break'));
+        
+        for (let i = 0; i < targets.length; i++) {
+          const el = targets[i] as HTMLElement;
+          
+          const rect = el.getBoundingClientRect();
+          const scrollTop = doc.documentElement.scrollTop || doc.body.scrollTop;
+          const yTop = rect.top + scrollTop;
+          const yBottom = rect.bottom + scrollTop;
+          
+          const elPageIndex = Math.floor(yTop / A4_PAGE_HEIGHT);
+          const pageBoundary = (elPageIndex + 1) * A4_PAGE_HEIGHT;
+          
+          // Se o elemento cruza o limite da margem inferior da página
+          if (yBottom > pageBoundary - PAGE_MARGIN_BOTTOM) {
+            let elementToPush = el;
+            
+            // Se for um item de experiência/educação/projeto (.entry) e for o primeiro
+            // item daquela seção, empurra a seção inteira para o cabeçalho não ficar órfão.
+            const sectionBlock = el.closest('.section-block');
+            if (sectionBlock) {
+              const firstEntry = sectionBlock.querySelector('.entry.avoid-break');
+              if (firstEntry === el) {
+                elementToPush = sectionBlock as HTMLElement;
+              }
+            }
+            
+            const pushRect = elementToPush.getBoundingClientRect();
+            const pushYTop = pushRect.top + scrollTop;
+            
+            const pushPageIndex = Math.floor(pushYTop / A4_PAGE_HEIGHT);
+            const pushPageBoundary = (pushPageIndex + 1) * A4_PAGE_HEIGHT;
+            
+            const spacerHeight = (pushPageBoundary + PAGE_MARGIN_TOP) - pushYTop;
+            
+            if (spacerHeight > 0 && spacerHeight < A4_PAGE_HEIGHT) {
+              const spacer = doc.createElement('div');
+              spacer.className = 'preview-page-spacer';
+              spacer.style.height = `${spacerHeight}px`;
+              spacer.style.width = '100%';
+              spacer.style.clear = 'both';
+              
+              elementToPush.parentNode?.insertBefore(spacer, elementToPush);
+            }
+          }
+        }
+
+        // 3. Mede a altura final e atualiza o estado apenas para o primeiro iframe (página 0)
+        if (pageIndex === 0) {
+          const scrollHeight = doc.body.scrollHeight;
+          if (scrollHeight > 0) {
+            setIframeHeight(scrollHeight);
+            const pages = Math.max(Math.ceil((scrollHeight - 10) / A4_PAGE_HEIGHT), 1);
+            setPageCount(pages);
           }
         }
       };
 
-      // Executa a primeira medição
-      updateHeight();
+      // Executa a primeira paginação
+      updateHeightAndPagination();
 
       // Configura ResizeObserver para detectar mudanças dinâmicas (ex: fontes carregando)
       const target = doc.body;
       if (target && typeof window !== 'undefined' && 'ResizeObserver' in window) {
-        const iframe = iframeRef.current as IframeWithResizeObserver | null;
-        if (!iframe) return;
-        if (iframe._resizeObserver) {
-          iframe._resizeObserver.disconnect();
+        const customIframe = iframe as IframeWithResizeObserver;
+        if (customIframe._resizeObserver) {
+          customIframe._resizeObserver.disconnect();
         }
         const observer = new ResizeObserver(() => {
-          updateHeight();
+          observer.disconnect();
+          updateHeightAndPagination();
+          observer.observe(target);
         });
         observer.observe(target);
-        iframe._resizeObserver = observer;
+        customIframe._resizeObserver = observer;
       }
     } catch (e) {
       console.error('Erro ao ajustar iframe:', e);
@@ -228,10 +306,10 @@ export default function ResumePreviewCanvas({
   };
 
   // Ajusta altura do iframe fullscreen ao conteúdo
-  const handleFullscreenIframeLoad = useCallback(() => {
-    if (!fullscreenIframeRef.current) return;
+  const handleFullscreenIframeLoad = useCallback((pageIndex: number, e: SyntheticEvent<HTMLIFrameElement>) => {
+    const iframe = e.currentTarget;
     try {
-      const doc = fullscreenIframeRef.current.contentDocument;
+      const doc = iframe.contentDocument;
       if (!doc) return;
       if (isPublic) {
         doc.addEventListener('copy', (e) => e.preventDefault());
@@ -239,15 +317,86 @@ export default function ResumePreviewCanvas({
         doc.addEventListener('contextmenu', (e) => e.preventDefault());
         doc.addEventListener('dragstart', (e) => e.preventDefault());
       }
-      const update = () => {
-        if (doc.body && doc.body.scrollHeight > 0) {
-          setFullscreenIframeHeight(doc.body.scrollHeight);
+      
+      const updateHeightAndPagination = () => {
+        if (!doc.body) return;
+
+        // 1. Remove os spacers existentes para realizar medições limpas
+        const existingSpacers = doc.querySelectorAll('.preview-page-spacer');
+        existingSpacers.forEach((el) => el.remove());
+
+        const PAGE_MARGIN_TOP = 32; // ~8.5mm em pixels
+        const PAGE_MARGIN_BOTTOM = 32; // ~8.5mm em pixels
+
+        // 2. Encontra elementos que não devem ser quebrados no meio
+        const targets = Array.from(doc.querySelectorAll('.avoid-break'));
+        
+        for (let i = 0; i < targets.length; i++) {
+          const el = targets[i] as HTMLElement;
+          
+          const rect = el.getBoundingClientRect();
+          const scrollTop = doc.documentElement.scrollTop || doc.body.scrollTop;
+          const yTop = rect.top + scrollTop;
+          const yBottom = rect.bottom + scrollTop;
+          
+          const elPageIndex = Math.floor(yTop / A4_PAGE_HEIGHT);
+          const pageBoundary = (elPageIndex + 1) * A4_PAGE_HEIGHT;
+          
+          if (yBottom > pageBoundary - PAGE_MARGIN_BOTTOM) {
+            let elementToPush = el;
+            
+            const sectionBlock = el.closest('.section-block');
+            if (sectionBlock) {
+              const firstEntry = sectionBlock.querySelector('.entry.avoid-break');
+              if (firstEntry === el) {
+                elementToPush = sectionBlock as HTMLElement;
+              }
+            }
+            
+            const pushRect = elementToPush.getBoundingClientRect();
+            const pushYTop = pushRect.top + scrollTop;
+            
+            const pushPageIndex = Math.floor(pushYTop / A4_PAGE_HEIGHT);
+            const pushPageBoundary = (pushPageIndex + 1) * A4_PAGE_HEIGHT;
+            
+            const spacerHeight = (pushPageBoundary + PAGE_MARGIN_TOP) - pushYTop;
+            
+            if (spacerHeight > 0 && spacerHeight < A4_PAGE_HEIGHT) {
+              const spacer = doc.createElement('div');
+              spacer.className = 'preview-page-spacer';
+              spacer.style.height = `${spacerHeight}px`;
+              spacer.style.width = '100%';
+              spacer.style.clear = 'both';
+              
+              elementToPush.parentNode?.insertBefore(spacer, elementToPush);
+            }
+          }
+        }
+
+        // 3. Mede a altura final
+        if (pageIndex === 0) {
+          const scrollHeight = doc.body.scrollHeight;
+          if (scrollHeight > 0) {
+            setFullscreenIframeHeight(scrollHeight);
+          }
         }
       };
-      update();
-      if (typeof window !== 'undefined' && 'ResizeObserver' in window) {
-        const observer = new ResizeObserver(update);
-        observer.observe(doc.body);
+
+      updateHeightAndPagination();
+
+      const target = doc.body;
+      if (target && typeof window !== 'undefined' && 'ResizeObserver' in window) {
+        const customIframe = iframe as IframeWithResizeObserver;
+        if (customIframe._resizeObserver) {
+          customIframe._resizeObserver.disconnect();
+        }
+        const observer = new ResizeObserver(() => {
+          observer.disconnect();
+          updateHeightAndPagination();
+          observer.observe(target);
+        });
+        observer.observe(target);
+        customIframe._resizeObserver = observer;
       }
     } catch (e) {
       console.error('Erro ao ajustar iframe fullscreen:', e);
@@ -276,130 +425,126 @@ export default function ResumePreviewCanvas({
 
   const scale = zoom / 100;
   const scaledWidth = IFRAME_BASE_WIDTH * scale;
-  const scaledHeight = iframeHeight * scale;
 
   return (
     <>
       {/* Container único — sem camadas duplas */}
-      <div className="flex max-h-[calc(100vh-8rem)] flex-col overflow-hidden rounded-xl border border-border/60 bg-white shadow-md">
+      <div className="flex flex-col rounded-xl border border-border/60 bg-white shadow-md overflow-hidden">
         {/* ── Header de controles ── */}
         {!hideHeader && (
-          <div className="sticky top-0 z-20 flex items-center justify-between gap-2 border-t border-b border-border/50 bg-surface/40 px-3 py-2">
+          <div className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-t border-b border-border/50 bg-surface/40 px-2 py-1.5">
             {/* Esquerda: template badge/dropdown */}
-            <button
-              type="button"
-              onClick={() => onTemplateChange && setTemplatePickerOpen(true)}
-              disabled={!onTemplateChange}
-              className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground disabled:cursor-default disabled:opacity-60"
-              title={onTemplateChange ? 'Trocar template' : undefined}
-            >
-              <span className="hidden sm:inline text-[10px] font-medium uppercase tracking-wider opacity-60 mr-0.5">
-                Template:
-              </span>
-              {TEMPLATE_LABELS[safeTemplate] ?? safeTemplate}
-              {onTemplateChange && (
-                <ChevronDown className="h-3 w-3 opacity-50" />
-              )}
-            </button>
-
-            {/* Centro: controles de zoom */}
-            <div className="flex items-center gap-0.5 rounded-lg border border-border/50 bg-background/60 px-1 py-0.5">
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                className="h-6 w-6 text-muted-foreground hover:text-foreground"
-                onClick={() => handleZoom('out')}
-                disabled={zoom <= MIN_ZOOM}
-                aria-label="Diminuir zoom"
+            <div className="flex items-center shrink-0">
+              <button
+                type="button"
+                onClick={() => onTemplateChange && setTemplatePickerOpen(true)}
+                disabled={!onTemplateChange}
+                className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground disabled:cursor-default disabled:opacity-60"
+                title={onTemplateChange ? t('canvas.templateModalTitle') : undefined}
               >
-                <ZoomOut className="h-3 w-3" />
-              </Button>
-              <span className="min-w-[36px] select-none text-center text-[11px] font-bold tabular-nums text-muted-foreground">
-                {zoom}%
-              </span>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                className="h-6 w-6 text-muted-foreground hover:text-foreground"
-                onClick={() => handleZoom('in')}
-                disabled={zoom >= MAX_ZOOM}
-                aria-label="Aumentar zoom"
-              >
-                <ZoomIn className="h-3 w-3" />
-              </Button>
+                {t(`canvas.template_${safeTemplate}`)}
+                {onTemplateChange && (
+                  <ChevronDown className="h-3 w-3 opacity-50" />
+                )}
+              </button>
             </div>
 
-            {/* Direita: ações */}
-            <div className="flex items-center gap-1.5">
-              {jobDescription && (
+            {/* Direita: agrupa Zoom e Ações para evitar quebras feias */}
+            <div className="flex flex-wrap items-center justify-end gap-2 flex-1 min-w-0">
+              {/* Controles de zoom */}
+              <div className="flex items-center gap-0.5 rounded-lg border border-border/50 bg-background/60 px-1 py-0.5 shrink-0">
                 <Button
                   variant="ghost"
-                  size="sm"
-                  onClick={() => setIsJobDescModalOpen(true)}
-                  className="h-7 gap-1.5 rounded-lg px-2 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
-                  title="Ver vaga usada na otimização"
+                  size="icon-xs"
+                  className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                  onClick={() => handleZoom('out')}
+                  disabled={zoom <= MIN_ZOOM}
+                  aria-label={t('canvas.zoomOut')}
                 >
-                  <FileText className="h-3 w-3" />
-                  <span className="hidden sm:inline">Vaga</span>
+                  <ZoomOut className="h-3 w-3" />
                 </Button>
-              )}
-              {onSaveEdit && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setEditModalOpen(true)}
-                  className="h-7 gap-1.5 rounded-lg border-border/70 px-2 text-xs font-semibold text-foreground hover:border-brand/50 hover:text-brand"
-                >
-                  <Pencil className="h-3 w-3" />
-                  <span className="hidden sm:inline">Editar</span>
-                </Button>
-              )}
-              {/* Botão Expandir — abre modal fullscreen (somente ícone) */}
-              {previewHtml && (
+                <span className="min-w-[36px] select-none text-center text-[11px] font-bold tabular-nums text-muted-foreground">
+                  {zoom}%
+                </span>
                 <Button
                   variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setFullscreenZoom(FULLSCREEN_DEFAULT_ZOOM);
-                    setIsFullscreenOpen(true);
-                  }}
-                  className="h-7 w-7 rounded-lg p-0 text-muted-foreground hover:text-foreground hover:bg-muted"
-                  title="Expandir preview"
-                  aria-label="Expandir preview em tela cheia"
+                  size="icon-xs"
+                  className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                  onClick={() => handleZoom('in')}
+                  disabled={zoom >= MAX_ZOOM}
+                  aria-label={t('canvas.zoomIn')}
                 >
-                  <Maximize2 className="h-3.5 w-3.5" />
+                  <ZoomIn className="h-3 w-3" />
                 </Button>
-              )}
-              {/* Botão Baixar — scroll animado ao CTA de checkout */}
-              {onDownloadClick && (
-                <Button
-                  variant="brand"
-                  size="sm"
-                  onClick={onDownloadClick}
-                  className="h-7 gap-1 rounded-lg px-2.5 text-xs font-bold shadow-sm hover:scale-105 transition-transform"
-                  title="Baixar currículo"
-                  aria-label="Baixar currículo otimizado"
-                >
-                  <Download className="h-3 w-3" />
-                  <span className="hidden xs:inline">Baixar</span>
-                  <ArrowDown className="h-3 w-3 animate-bounce" />
-                </Button>
-              )}
+              </div>
+
+              {/* Ações */}
+              <div className="flex items-center gap-1.5 shrink-0">
+                {previewHtml && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setFullscreenZoom(FULLSCREEN_DEFAULT_ZOOM);
+                      setIsFullscreenOpen(true);
+                    }}
+                    className="h-7 gap-1.5 rounded-lg px-2 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
+                    title={t('canvas.expandPreview')}
+                  >
+                    <Maximize2 className="h-3.5 w-3.5" />
+                    <span className="hidden xl:inline">{t('canvas.expand', 'Expandir')}</span>
+                  </Button>
+                )}
+                {jobDescription && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setIsJobDescModalOpen(true)}
+                    className="h-7 gap-1.5 rounded-lg px-2 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
+                    title={t('canvas.jobUsedTooltip')}
+                  >
+                    <FileText className="h-3 w-3" />
+                    <span className="hidden xl:inline">{t('canvas.job')}</span>
+                  </Button>
+                )}
+                {onSaveEdit && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setEditModalOpen(true)}
+                    className="h-7 gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
+                  >
+                    <Pencil className="h-3 w-3" />
+                    <span className="hidden xl:inline">{t('canvas.edit')}</span>
+                  </Button>
+                )}
+                {onDownloadClick && (
+                  <Button
+                    variant="brand"
+                    size="sm"
+                    onClick={onDownloadClick}
+                    className="h-7 gap-1.5 rounded-lg px-3 text-xs font-bold shadow-sm shadow-brand/20 hover:shadow-brand/40 transition-all"
+                  >
+                    <Download className="h-3 w-3 animate-bounce" />
+                    <span className="hidden xl:inline">{t('canvas.download', 'Baixar')}</span>
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         )}
 
-        {/* ── Área de scroll do preview ── */}
+        {/* ── Área do preview ── */}
         <div
           ref={previewScrollRef}
-          className="relative w-full flex-1 overflow-auto scrollbar-subtle bg-slate-50"
+          className="relative w-full overflow-x-auto bg-slate-50 py-3 lg:py-6"
         >
           {/* Overlay de loading */}
           {isPreviewLoading && (
             <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm">
               <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
               <span className="mt-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                Renderizando
+                {t('canvas.rendering')}
               </span>
             </div>
           )}
@@ -419,37 +564,66 @@ export default function ResumePreviewCanvas({
               </Button>
             </div>
           ) : previewHtml ? (
-            /* Wrapper que aplica o zoom via transform scale */
-            <div
-              className="mx-auto py-6"
-              style={{
-                width: `${scaledWidth}px`,
-                height: `${scaledHeight}px`,
-                overflow: 'hidden',
-                boxSizing: 'content-box',
-              }}
-            >
-              <div
-                style={{
-                  width: `${IFRAME_BASE_WIDTH}px`,
-                  height: `${iframeHeight}px`,
-                  transform: `scale(${scale})`,
-                  transformOrigin: 'top left',
-                }}
-              >
-                <iframe
-                  ref={iframeRef}
-                  title="Resume Preview"
-                  srcDoc={previewHtml}
-                  onLoad={handleIframeLoad}
-                  className="border-none bg-white"
-                  style={{
-                    width: `${IFRAME_BASE_WIDTH}px`,
-                    height: `${iframeHeight}px`,
-                  }}
-                  sandbox="allow-same-origin"
-                />
-              </div>
+            /* Renderiza cada página A4 como uma "folha" separada com gap entre elas */
+            <div className="flex flex-col items-center gap-6">
+              {Array.from({ length: pageCount }, (_, pageIndex) => {
+                // Todas as páginas têm altura fixa A4 para simular folhas reais
+                const scaledPageHeight = A4_PAGE_HEIGHT * scale;
+
+                return (
+                  <div
+                    key={pageIndex}
+                    className="mx-auto bg-white shadow-lg border border-slate-200/50 rounded-sm"
+                    style={{
+                      width: `${scaledWidth}px`,
+                      height: `${scaledPageHeight}px`,
+                      overflow: 'hidden',
+                      boxSizing: 'content-box',
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: `${IFRAME_BASE_WIDTH}px`,
+                        height: `${A4_PAGE_HEIGHT}px`,
+                        transform: `scale(${scale})`,
+                        transformOrigin: 'top left',
+                        overflow: 'hidden',
+                      }}
+                    >
+                      {/* Desloca o iframe para cima para mostrar a fatia correta */}
+                      <div
+                        style={{
+                          width: `${IFRAME_BASE_WIDTH}px`,
+                          height: `${iframeHeight}px`,
+                          marginTop: `-${pageIndex * A4_PAGE_HEIGHT}px`,
+                        }}
+                      >
+                        <iframe
+                          ref={pageIndex === 0 ? iframeRef : undefined}
+                          title={`Resume Preview Page ${pageIndex + 1}`}
+                          srcDoc={previewHtml}
+                          onLoad={(e) => handleIframeLoad(pageIndex, e)}
+                          className="border-none bg-white pointer-events-none"
+                          style={{
+                            width: `${IFRAME_BASE_WIDTH}px`,
+                            height: `${iframeHeight}px`,
+                          }}
+                          sandbox="allow-same-origin"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+              {/* Indicador de páginas */}
+              {pageCount > 1 && (
+                <div className="flex items-center justify-center gap-1.5">
+                  <FileText className="h-3.5 w-3.5 text-muted-foreground/60" />
+                  <span className="text-[11px] font-medium text-muted-foreground/70">
+                    {t('canvas.pages', { count: pageCount })}
+                  </span>
+                </div>
+              )}
             </div>
           ) : (
             <div className="flex h-[500px] items-center justify-center text-sm text-muted-foreground">
@@ -478,9 +652,9 @@ export default function ResumePreviewCanvas({
           onSave={async (data) => {
             await onSaveEdit(data);
           }}
-          title="Editar Currículo"
-          saveLabel="Salvar e Fechar"
-          footerHint="As alterações serão refletidas no preview após salvar."
+          title={t('canvas.editResumeTitle')}
+          saveLabel={t('canvas.saveAndClose')}
+          footerHint={t('canvas.saveHint')}
         />
       )}
 
@@ -488,12 +662,11 @@ export default function ResumePreviewCanvas({
       <Dialog open={isJobDescModalOpen} onOpenChange={setIsJobDescModalOpen}>
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5 text-brand" />
-              Contexto da vaga
+            <DialogTitle>
+              {t('canvas.jobOptimized')}
             </DialogTitle>
             <DialogDescription>
-              Esta foi a descrição da vaga usada para otimizar seu currículo.
+              {t('canvas.jobUsedDescription')}
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4 p-4 rounded-xl bg-muted/30 border border-border/50 text-sm whitespace-pre-wrap text-foreground/90">
@@ -501,7 +674,7 @@ export default function ResumePreviewCanvas({
           </div>
           <div className="mt-6 flex justify-end">
             <Button onClick={() => setIsJobDescModalOpen(false)} variant="outline">
-              Fechar
+              {t('canvas.close')}
             </Button>
           </div>
         </DialogContent>
@@ -519,25 +692,19 @@ export default function ResumePreviewCanvas({
                 onClick={() => setTemplatePickerOpen(true)}
                 className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
               >
-                <span className="text-[10px] font-medium uppercase tracking-wider opacity-60 mr-0.5">
-                  Template:
-                </span>
-                {TEMPLATE_LABELS[safeTemplate] ?? safeTemplate}
+                {t(`canvas.template_${safeTemplate}`)}
                 <ChevronDown className="h-3 w-3 opacity-50" />
               </button>
             ) : (
               <div className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold text-muted-foreground">
-                <span className="text-[10px] font-medium uppercase tracking-wider opacity-60">
-                  Template:
-                </span>
-                {TEMPLATE_LABELS[safeTemplate] ?? safeTemplate}
+                {t(`canvas.template_${safeTemplate}`)}
               </div>
             )}
 
             {/* Centro: zoom + título */}
             <div className="flex items-center gap-3">
               <DialogTitle className="text-sm font-semibold text-foreground hidden sm:block">
-                Preview do Currículo
+                {t('canvas.previewResume')}
               </DialogTitle>
               <div className="flex items-center gap-0.5 rounded-lg border border-border/50 bg-background/60 px-1 py-0.5">
                 <Button
@@ -546,7 +713,7 @@ export default function ResumePreviewCanvas({
                   className="h-6 w-6 text-muted-foreground hover:text-foreground"
                   onClick={() => handleFullscreenZoom('out')}
                   disabled={fullscreenZoom <= MIN_ZOOM}
-                  aria-label="Diminuir zoom"
+                  aria-label={t('canvas.zoomOut')}
                 >
                   <ZoomOut className="h-3 w-3" />
                 </Button>
@@ -559,7 +726,7 @@ export default function ResumePreviewCanvas({
                   className="h-6 w-6 text-muted-foreground hover:text-foreground"
                   onClick={() => handleFullscreenZoom('in')}
                   disabled={fullscreenZoom >= MAX_ZOOM}
-                  aria-label="Aumentar zoom"
+                  aria-label={t('canvas.zoomIn')}
                 >
                   <ZoomIn className="h-3 w-3" />
                 </Button>
@@ -579,7 +746,35 @@ export default function ResumePreviewCanvas({
                   className="h-7 gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
                 >
                   <FileText className="h-3 w-3" />
-                  <span className="hidden sm:inline">Vaga</span>
+                  <span className="hidden sm:inline">{t('canvas.job')}</span>
+                </Button>
+              )}
+              {onSaveEdit && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setIsFullscreenOpen(false);
+                    setEditModalOpen(true);
+                  }}
+                  className="h-7 gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
+                >
+                  <Pencil className="h-3 w-3" />
+                  <span className="hidden sm:inline">{t('canvas.edit')}</span>
+                </Button>
+              )}
+              {onDownloadClick && (
+                <Button
+                  variant="brand"
+                  size="sm"
+                  onClick={() => {
+                    setIsFullscreenOpen(false);
+                    onDownloadClick();
+                  }}
+                  className="h-7 gap-1.5 rounded-lg px-3 text-xs font-bold shadow-sm shadow-brand/20 hover:shadow-brand/40 transition-all"
+                >
+                  <Download className="h-3 w-3 animate-bounce" />
+                  <span className="hidden xl:inline">{t('canvas.download', 'Baixar')}</span>
                 </Button>
               )}
               <Button
@@ -587,54 +782,81 @@ export default function ResumePreviewCanvas({
                 size="sm"
                 onClick={() => setIsFullscreenOpen(false)}
                 className="h-7 gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
-                aria-label="Fechar preview expandido"
+                aria-label={t('canvas.closeExpandedPreview')}
               >
                 <Minimize2 className="h-3 w-3" />
-                <span className="hidden sm:inline">Fechar</span>
+                <span className="hidden sm:inline">{t('canvas.close')}</span>
               </Button>
             </div>
           </div>
 
           {/* Área de scroll do preview fullscreen */}
           <DialogDescription className="sr-only">
-            Preview em tela cheia do currículo gerado. Use os controles de zoom para ajustar a visualização.
+            {t('canvas.fullscreenPreviewDesc')}
           </DialogDescription>
-          <div className="flex-1 overflow-auto bg-slate-100">
+          <div className="flex-1 overflow-auto bg-slate-50 py-6">
             {previewHtml && (() => {
               const fsScale = fullscreenZoom / 100;
               const fsScaledWidth = IFRAME_BASE_WIDTH * fsScale;
-              const fsScaledHeight = fullscreenIframeHeight * fsScale;
+              const fsPageCount = Math.max(Math.ceil((fullscreenIframeHeight - 10) / A4_PAGE_HEIGHT), 1);
               return (
-                <div
-                  className="mx-auto py-6"
-                  style={{
-                    width: `${fsScaledWidth}px`,
-                    height: `${fsScaledHeight}px`,
-                    overflow: 'hidden',
-                    boxSizing: 'content-box',
-                  }}
-                >
-                  <div
-                    style={{
-                      width: `${IFRAME_BASE_WIDTH}px`,
-                      height: `${fullscreenIframeHeight}px`,
-                      transform: `scale(${fsScale})`,
-                      transformOrigin: 'top left',
-                    }}
-                  >
-                    <iframe
-                      ref={fullscreenIframeRef}
-                      title="Resume Preview Fullscreen"
-                      srcDoc={previewHtml}
-                      onLoad={handleFullscreenIframeLoad}
-                      className="border-none bg-white"
-                      style={{
-                        width: `${IFRAME_BASE_WIDTH}px`,
-                        height: `${fullscreenIframeHeight}px`,
-                      }}
-                      sandbox="allow-same-origin"
-                    />
-                  </div>
+                <div className="flex flex-col items-center gap-6">
+                  {Array.from({ length: fsPageCount }, (_, pageIndex) => {
+                    // Todas as páginas têm altura fixa A4
+                    const fsScaledPageHeight = A4_PAGE_HEIGHT * fsScale;
+
+                    return (
+                      <div
+                        key={pageIndex}
+                        className="mx-auto bg-white shadow-xl border border-slate-200/50 rounded-sm"
+                        style={{
+                          width: `${fsScaledWidth}px`,
+                          height: `${fsScaledPageHeight}px`,
+                          overflow: 'hidden',
+                          boxSizing: 'content-box',
+                        }}
+                      >
+                        <div
+                          style={{
+                            width: `${IFRAME_BASE_WIDTH}px`,
+                            height: `${A4_PAGE_HEIGHT}px`,
+                            transform: `scale(${fsScale})`,
+                            transformOrigin: 'top left',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          <div
+                            style={{
+                              width: `${IFRAME_BASE_WIDTH}px`,
+                              height: `${fullscreenIframeHeight}px`,
+                              marginTop: `-${pageIndex * A4_PAGE_HEIGHT}px`,
+                            }}
+                          >
+                            <iframe
+                              ref={pageIndex === 0 ? fullscreenIframeRef : undefined}
+                              title={`Resume Preview Fullscreen Page ${pageIndex + 1}`}
+                              srcDoc={previewHtml}
+                              onLoad={(e) => handleFullscreenIframeLoad(pageIndex, e)}
+                              className="border-none bg-white pointer-events-none"
+                              style={{
+                                width: `${IFRAME_BASE_WIDTH}px`,
+                                height: `${fullscreenIframeHeight}px`,
+                              }}
+                              sandbox="allow-same-origin"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {fsPageCount > 1 && (
+                    <div className="flex items-center justify-center gap-1.5 pb-2">
+                      <FileText className="h-3.5 w-3.5 text-muted-foreground/60" />
+                      <span className="text-[11px] font-medium text-muted-foreground/70">
+                        {t('canvas.pages', { count: fsPageCount })}
+                      </span>
+                    </div>
+                  )}
                 </div>
               );
             })()}

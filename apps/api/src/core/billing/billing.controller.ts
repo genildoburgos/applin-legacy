@@ -18,12 +18,16 @@ import {
 } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { BillingService } from './billing.service';
+import { StripeService } from './stripe.service';
 import { CreatePublicCheckoutDto } from './dto/create-public-checkout.dto';
 
 @ApiTags('billing')
 @Controller('billing')
 export class BillingController {
-  constructor(private readonly billingService: BillingService) {}
+  constructor(
+    private readonly billingService: BillingService,
+    private readonly stripeService: StripeService,
+  ) {}
 
   @Post('public-checkout')
   @ApiOperation({ summary: 'Criar preferência de pagamento no Mercado Pago para o micro-saas' })
@@ -35,16 +39,23 @@ export class BillingController {
       hasPublicEditToken: Boolean(dto.publicEditToken),
       returnUrl: dto.returnUrl ?? null,
       hasCoupon: Boolean(dto.couponCode),
+      billingRegion: dto.billingRegion,
     });
+
+    if (dto.billingRegion === 'US') {
+      return this.stripeService.createStripeCheckoutSession(dto);
+    }
+
     return this.billingService.createMicroSaasPreference(
       dto.email,
       dto.resumeId,
-      dto.publicEditToken,
+      dto.publicEditToken ?? '',
       dto.returnUrl,
       dto.utmSource,
       dto.utmMedium,
       dto.utmCampaign,
       dto.couponCode,
+      dto.uiLanguage,
     );
   }
 
@@ -66,6 +77,24 @@ export class BillingController {
       throw new BadRequestException('orderId is required');
     }
     return this.billingService.getTransactionStatus(orderId);
+  }
+
+  @Post('stripe-webhook')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Webhook público do Stripe' })
+  @ApiResponse({ status: 200, description: 'Webhook processado' })
+  async stripeWebhook(
+    @Req() req: any,
+    @Headers('stripe-signature') signature?: string,
+  ) {
+    if (!signature) {
+      throw new BadRequestException('Missing stripe-signature header');
+    }
+    const rawBody = req.rawBody;
+    if (!rawBody) {
+      throw new BadRequestException('Missing raw body');
+    }
+    return this.stripeService.handleStripeWebhook(signature, rawBody);
   }
 
   @Post('webhook')

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useUtmParams } from '@/hooks/useUtmParams';
 import { Menu, X } from "lucide-react";
@@ -8,19 +8,50 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/brand/Logo";
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { THEME_PRESET } from '@/lib/theme';
+import { usePathname } from 'next/navigation';
+import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
+import { useMounted } from '@/hooks/useMounted';
 
 function HeaderCTA({ className, onClick }: { className?: string; onClick?: () => void }) {
     const { buildCanvasUrl } = useUtmParams();
+    const { t } = useSafeTranslation();
     return (
         <Button asChild variant="brand" className={className} onClick={onClick}>
-            <Link href={buildCanvasUrl()}>Criar currículo grátis</Link>
+            <Link href={buildCanvasUrl()} suppressHydrationWarning>{t('header.cta')}</Link>
         </Button>
     );
 }
 
-export default function RootHeader() {
+interface RootHeaderProps {
+    activeSections?: string[];
+}
+
+export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const { setTheme } = useTheme();
+    const { t } = useSafeTranslation();
+    const mounted = useMounted();
+    const pathname = usePathname();
+    const isMainLanding = pathname === '/' || pathname === '/curriculo-com-ia';
+    const isLpPage = pathname.startsWith('/lp/') || pathname.startsWith('/curriculo-');
+    const isLandingOrLp = isMainLanding || isLpPage;
+    const isCanvasPage = pathname === '/canvas' || pathname.startsWith('/canvas/');
+    const isPedidoPage = pathname?.startsWith('/pedido');
+    const hideCTA = isCanvasPage || isPedidoPage;
+
+    const navLinks = activeSections ? [
+        { href: '#como-funciona', labelKey: 'header.howItWorks', show: activeSections.includes('comoFunciona') },
+        { href: '#depoimentos', labelKey: 'header.testimonials', show: activeSections.includes('testimonials') },
+        { href: '#precos', labelKey: 'header.pricing', show: activeSections.includes('pricing') },
+        { href: '#faq', labelKey: 'header.faq', show: activeSections.includes('faq') },
+    ].filter(link => link.show) : [
+        { href: isLandingOrLp ? '#precos' : '/#precos', labelKey: 'header.pricing' },
+        { href: isLandingOrLp ? '#faq' : '/#faq', labelKey: 'header.faq' },
+        { href: isLandingOrLp ? '#como-funciona' : '/#como-funciona', labelKey: 'header.howItWorks' },
+        { href: isLandingOrLp ? '#antes-depois' : '/#antes-depois', labelKey: 'header.seeResult' },
+    ];
+
     useEffect(() => {
         setTheme(THEME_PRESET.LIGHT);
     }, [setTheme]);
@@ -35,74 +66,102 @@ export default function RootHeader() {
 
     return (
         <>
-            <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+            <header className="sticky top-0 z-50 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
                 <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center gap-8">
-                        <a
-                            href="#"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                window.location.reload();
-                            }}
+                        <Link
+                            href="/"
                             className="group flex items-center gap-2 cursor-pointer"
-                            aria-label="Recarregar página"
+                            aria-label="Página inicial"
                         >
-                            <Logo variant="curriculos" className="h-11 w-52 text-foreground transition-opacity group-hover:opacity-90" />
-                        </a>
-
-                        {/* <nav className="hidden items-center gap-6 md:flex" aria-label="Navegação de links">
-                            <Link href="/lp/template-gratis" className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground">
-                                Template Grátis (ATS)
-                            </Link>
-                        </nav> */}
+                            {/* Mobile Logo: Compact, only 'applin' */}
+                            <Logo variant="applin" className="h-9 w-auto text-foreground transition-opacity group-hover:opacity-90 md:hidden" />
+                            {/* Desktop Logo: full brand — fade in after mount so the tagline
+                                never visibly flashes from pt → correct language */}
+                            <Logo
+                                variant="curriculos"
+                                className={`hidden md:block h-10 w-auto text-foreground transition-opacity group-hover:opacity-90 ${mounted ? 'opacity-100' : 'opacity-0'}`}
+                            />
+                        </Link>
                     </div>
 
                     <nav className="hidden items-center gap-6 md:flex" aria-label="Ações da conta">
-                        <Suspense fallback={
-                            <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
-                                <Link href="/canvas">Criar currículo grátis</Link>
-                            </Button>
-                        }>
-                            <HeaderCTA className="h-10 rounded-xl px-5 font-semibold" />
-                        </Suspense>
+                        <div className={`flex items-center gap-6 transition-opacity duration-150 ${mounted ? 'opacity-100' : 'opacity-0'}`}>
+                            {navLinks.map((link) => (
+                                <Link key={link.href} href={link.href} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" suppressHydrationWarning>
+                                    {t(link.labelKey)}
+                                </Link>
+                            ))}
+
+                            {!isLandingOrLp && !hideCTA && (
+                                <Suspense fallback={
+                                    <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
+                                        <Link href="/canvas" suppressHydrationWarning>{t('header.cta')}</Link>
+                                    </Button>
+                                }>
+                                    <HeaderCTA className="h-10 rounded-xl px-5 font-semibold" />
+                                </Suspense>
+                            )}
+                        </div>
+
+                        <LanguageSwitcher />
                     </nav>
 
-                    <button
-                        className="relative z-50 rounded-md border border-border/80 bg-surface/70 p-2 text-muted-foreground transition-colors hover:bg-surface-hover/50 hover:text-foreground md:hidden"
-                        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                        aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
-                        aria-expanded={mobileMenuOpen}
-                    >
-                        {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-                    </button>
+                    <div className="flex items-center gap-3 md:hidden">
+                        <LanguageSwitcher />
+                        <button
+                            className="relative z-50 p-1.5 text-muted-foreground transition-colors hover:text-foreground focus:outline-none"
+                            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                            aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
+                            aria-expanded={mobileMenuOpen}
+                        >
+                            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+                        </button>
+                    </div>
                 </div>
             </header>
 
             <div
-                className={`fixed inset-0 z-40 bg-background/70 backdrop-blur-sm transition-opacity duration-200 md:hidden ${mobileMenuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}
+                className={`fixed inset-0 z-30 bg-background/70 backdrop-blur-sm transition-opacity duration-200 md:hidden ${mobileMenuOpen ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'}`}
                 aria-hidden="true"
                 onClick={() => setMobileMenuOpen(false)}
             />
 
             <div
-                className={`fixed right-0 top-0 z-50 flex h-full w-[82%] max-w-sm transform flex-col border-l border-border/80 bg-surface px-6 pt-24 shadow-sm transition-transform duration-200 ease-in-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
+                className={`fixed right-0 top-16 z-40 flex h-[calc(100vh-4rem)] w-[82%] max-w-sm transform flex-col border-l border-border/80 bg-surface px-6 pt-8 shadow-sm transition-transform duration-200 ease-in-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
             >
-                <div className="flex flex-col space-y-6">
-                    <Link
-                        href="/lp/template-gratis"
-                        className="border-b border-border/60 py-2 text-lg font-medium text-muted-foreground transition-colors hover:text-foreground"
-                        onClick={() => setMobileMenuOpen(false)}
-                    >
-                        🎁 Template Grátis (Word)
-                    </Link>
+                <div className={`flex flex-col space-y-4 transition-opacity duration-150 ${mounted ? 'opacity-100' : 'opacity-0'}`}>
+                    {navLinks.map((link) => (
+                        <Link
+                            key={link.href}
+                            href={link.href}
+                            className="py-1.5 text-base font-semibold text-muted-foreground transition-colors hover:text-foreground tracking-tight"
+                            onClick={() => setMobileMenuOpen(false)}
+                            suppressHydrationWarning
+                        >
+                            {t(link.labelKey)}
+                        </Link>
+                    ))}
+                    {!isLpPage && (
+                        <Link
+                            href="/lp/template-gratis"
+                            className="py-1.5 text-base font-semibold text-muted-foreground transition-colors hover:text-foreground tracking-tight"
+                            onClick={() => setMobileMenuOpen(false)}
+                            suppressHydrationWarning
+                        >
+                            {t('header.freeTemplate')}
+                        </Link>
+                    )}
 
-                    <Suspense fallback={
-                        <Button asChild variant="brand" className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
-                            <Link href="/canvas">Criar currículo grátis</Link>
-                        </Button>
-                    }>
-                        <HeaderCTA className="mt-6 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)} />
-                    </Suspense>
+                    {!isLandingOrLp && !hideCTA && (
+                        <Suspense fallback={
+                            <Button asChild variant="brand" className="mt-4 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
+                                <Link href="/canvas">{t('header.cta')}</Link>
+                            </Button>
+                        }>
+                            <HeaderCTA className="mt-4 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)} />
+                        </Suspense>
+                    )}
                 </div>
             </div>
         </>

@@ -1,34 +1,12 @@
 "use client";
 
 import { Card } from "@/components/ui/card";
-import { GraduationCap, Rocket, ArrowRightLeft } from "lucide-react";
+import { GraduationCap, Rocket, ArrowRightLeft, ArrowRight } from "lucide-react";
 import { useUtmParams } from '@/hooks/useUtmParams';
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { audienceContent } from "./config";
-import type { AudienceCard } from "./config";
 import { motion, Variants } from "framer-motion";
-
-const profiles: AudienceCard[] = [
-  {
-    icon: GraduationCap,
-    title: "Para estagiários",
-    description:
-      "Mostre projetos, cursos, habilidades e experiências acadêmicas de forma mais alinhada à vaga.",
-  },
-  {
-    icon: Rocket,
-    title: "Para primeiro emprego",
-    description:
-      "Organize experiências simples para comunicar potencial, responsabilidade e vontade de aprender.",
-  },
-  {
-    icon: ArrowRightLeft,
-    title: "Para transição de carreira",
-    description:
-      "Destaque habilidades transferíveis e adapte sua trajetória para a nova área desejada.",
-  },
-];
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -40,17 +18,46 @@ const itemVariants: Variants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" } },
 };
 
+const iconStyles = [
+  "border-amber-500/20 bg-amber-500/10 text-amber-500 dark:text-amber-400",
+  "border-primary/20 bg-primary/10 text-primary",
+  "border-violet-500/20 bg-violet-500/10 text-violet-500 dark:text-violet-400",
+];
+
 export default function AudienceSection() {
   const { buildCanvasUrl } = useUtmParams();
+  const { t } = useSafeTranslation();
+
+  const profiles = [
+    {
+      icon: GraduationCap,
+      titleKey: "audience.profiles.students.title",
+      descKey: "audience.profiles.students.desc",
+    },
+    {
+      icon: Rocket,
+      titleKey: "audience.profiles.firstJob.title",
+      descKey: "audience.profiles.firstJob.desc",
+    },
+    {
+      icon: ArrowRightLeft,
+      titleKey: "audience.profiles.transition.title",
+      descKey: "audience.profiles.transition.desc",
+    },
+  ];
+
   return (
-    <section id="para-quem" className="py-16 md:py-24 bg-muted/20 border-t border-border/50">
+    <section id="para-quem" className="py-20 md:py-28 bg-background">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
-          <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-5xl">
-            {audienceContent.headline}
+          <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
+            {t('audience.headlinePrefix')}{' '}
+            <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">
+              {t('audience.headlineHighlight')}
+            </span>
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-            {audienceContent.description}
+            {t('audience.description')}
           </p>
         </div>
 
@@ -68,15 +75,15 @@ export default function AudienceSection() {
               whileHover={{ y: -4 }}
               className="flex flex-col h-full"
             >
-              <Card className="rounded-2xl border-border bg-card p-6 shadow-sm hover:shadow-md hover:border-indigo-500/20 transition-all duration-300 flex-1">
-                <div className="mb-5 flex size-11 items-center justify-center rounded-xl border border-indigo-500/20 bg-indigo-500/10 text-indigo-500 dark:text-indigo-400">
+              <Card className="rounded-2xl border-border/80 bg-card/60 p-6 shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-300 flex-1">
+                <div className={`mb-5 flex size-11 items-center justify-center rounded-xl border ${iconStyles[index]}`}>
                   <profile.icon className="size-5" />
                 </div>
                 <h3 className="text-lg font-bold tracking-tight text-foreground">
-                  {profile.title}
+                  {t(profile.titleKey)}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {profile.description}
+                  {t(profile.descKey)}
                 </p>
               </Card>
             </motion.div>
@@ -84,7 +91,7 @@ export default function AudienceSection() {
         </motion.div>
 
         <p className="mt-12 text-center text-base font-semibold text-foreground md:text-lg">
-          {audienceContent.closingPhrase}
+          {t('audience.closingPhrase')}
         </p>
 
         <div className="mt-8 flex justify-center">
@@ -94,7 +101,10 @@ export default function AudienceSection() {
             size="lg"
             className="h-12 px-8 font-semibold"
           >
-            <Link href={buildCanvasUrl()}>Ver meu Score ATS grátis</Link>
+            <Link href={buildCanvasUrl()}>
+              {t('hero.cta')}
+              <ArrowRight className="ml-2 size-4" />
+            </Link>
           </Button>
         </div>
       </div>

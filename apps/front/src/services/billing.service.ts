@@ -22,6 +22,8 @@ export const billingService = {
     utmMedium?: string,
     utmCampaign?: string,
     couponCode?: string,
+    billingRegion?: string,
+    uiLanguage?: string,
   ): Promise<CheckoutResponse> => {
     const { data } = await api.post<CheckoutResponse>('/billing/public-checkout', {
       email,
@@ -32,6 +34,8 @@ export const billingService = {
       utmMedium,
       utmCampaign,
       ...(couponCode ? { couponCode } : {}),
+      ...(billingRegion ? { billingRegion } : {}),
+      ...(uiLanguage ? { uiLanguage } : {}),
     });
     return data;
   },

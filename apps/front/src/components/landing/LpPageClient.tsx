@@ -1,21 +1,24 @@
 'use client';
 
 import { Suspense, useEffect, useRef } from 'react';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import dynamic from 'next/dynamic';
 import Footer from '@/components/layout/Footer';
-import AnnouncementBanner from '@/components/shared/AnnouncementBanner';
-import LpMinimalHeader from '@/components/layout/LpMinimalHeader';
+import RootHeader from '@/components/layout/RootHeader';
 import LpHeroSection from '@/components/landing/LpHeroSection';
 import SocialProofBar from '@/components/landing/SocialProofBar';
 import DorSection from '@/components/landing/DorSection';
 import ComoFuncionaSection from '@/components/landing/ComoFuncionaSection';
-import AnalysisPreviewSection from '@/components/landing/AnalysisPreviewSection';
-import MicroSaasValueSection from '@/components/landing/MicroSaasValueSection';
+import ImprovementsSection from '@/components/landing/ImprovementsSection';
+import BeforeAfterComparison from '@/components/landing/BeforeAfterComparison';
 import { landingPagesRegistry } from '@/config/landingPages';
 import { useUtmParams } from '@/hooks/useUtmParams';
 import { trackEvent } from '@/lib/analytics';
 import FaqSection from '@/components/landing/FaqSection';
 import CaptureSection from '@/components/landing/CaptureSection';
+import AudienceSection from '@/components/landing/AudienceSection';
+import InterviewConversionSection from '@/components/landing/InterviewConversionSection';
+import MessageReinforcementSection from '@/components/landing/MessageReinforcementSection';
 
 const TestimonialsSection = dynamic(() => import('@/components/landing/Testimonials'), {
   ssr: false,
@@ -42,6 +45,7 @@ interface LpPageClientProps {
 }
 
 function LpPageClientInner({ variant }: LpPageClientProps) {
+  const { t } = useSafeTranslation();
   const { buildCanvasUrl, utmParams } = useUtmParams();
   const canvasUrl = buildCanvasUrl();
   const hasTrackedRef = useRef(false);
@@ -63,22 +67,32 @@ function LpPageClientInner({ variant }: LpPageClientProps) {
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
-      {variant !== 'template-gratis' && variant !== 'template-gratis-obrigado' && (
-        <AnnouncementBanner autoDismissSeconds={20} />
-      )}
+
       
-      <LpMinimalHeader ctaLabel="Testar grátis agora" />
+      <RootHeader activeSections={sections} />
 
       <main>
         <LpHeroSection variant={variant} canvasUrl={canvasUrl} />
 
-        {sections.includes('socialProof') && <SocialProofBar />}
+        <SocialProofBar />
         {sections.includes('dor') && <DorSection variant={variant} />}
-        {sections.includes('comoFunciona') && <ComoFuncionaSection />}
-        {sections.includes('analysisPreview') && <AnalysisPreviewSection />}
-        {sections.includes('value') && <MicroSaasValueSection />}
-        {sections.includes('testimonials') && <TestimonialsSection />}
+        {sections.includes('comoFunciona') && (
+          <ComoFuncionaSection steps={[
+            { number: '01', title: t('comoFunciona.step1Title'), description: t('comoFunciona.step1Desc') },
+            { number: '02', title: t('comoFunciona.step2Title'), description: t('comoFunciona.step2Desc') },
+            { number: '03', title: t('comoFunciona.step3Title'), description: t('comoFunciona.step3Desc') },
+            { number: '04', title: t('comoFunciona.step4Title'), description: t('comoFunciona.step4Desc') },
+          ]} />
+        )}
+        {sections.includes('improvements') && <ImprovementsSection />}
+        {sections.includes('audience') && <AudienceSection />}
+        {sections.includes('beforeAfter') && <BeforeAfterComparison />}
+        {sections.includes('metrics') && <InterviewConversionSection />}
+        {/* {sections.includes('analysisPreview') && <AnalysisPreviewSection />} */}
+        {/* {sections.includes('value') && <MicroSaasValueSection />} */}
+        {sections.includes('testimonials') && <TestimonialsSection variant={variant} />}
         {sections.includes('pricing') && <PricingSection />}
+        {sections.includes('checklist') && <MessageReinforcementSection />}
         {sections.includes('faq') && <FaqSection variant={variant} />}
 
         {config.isLeadCapture && <CaptureSection variant={variant} />}
@@ -87,10 +101,10 @@ function LpPageClientInner({ variant }: LpPageClientProps) {
         <section className="py-16 md:py-24">
           <div className="container mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center">
             <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-              Teste grátis. Pague só se gostar.
+              {t('ctaFinal.headline')} {t('ctaFinal.headlineHighlight')}
             </h2>
             <p className="mt-4 text-base text-muted-foreground md:text-lg">
-              Sem cadastro. Sem assinatura. Resultado em minutos.
+              {t('ctaFinal.description')}
             </p>
             <div className="mt-8 flex justify-center">
               <a
@@ -103,7 +117,7 @@ function LpPageClientInner({ variant }: LpPageClientProps) {
                 }
                 className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-primary px-8 text-sm font-bold text-primary-foreground shadow-md shadow-primary/20 transition-all hover:brightness-95 sm:w-auto sm:text-base"
               >
-                Adaptar meu currículo agora
+                {t('ctaFinal.cta')}
               </a>
             </div>
           </div>

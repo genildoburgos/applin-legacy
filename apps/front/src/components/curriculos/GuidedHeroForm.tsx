@@ -1,9 +1,8 @@
 'use client';
 
-import { ChangeEvent, DragEvent, useRef, useState } from 'react';
+import { ChangeEvent, DragEvent, useRef, useState, useEffect, useMemo } from 'react';
 import { Textarea } from '@/components/ui/textarea';
-import { Button } from '@/components/ui/button';
-import { FileUp, ChevronRight, FileText, Loader2, Layout, Globe } from 'lucide-react';
+import { FileUp, FileText, Maximize2, Minimize2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -11,28 +10,25 @@ import {
   MAX_JOB_DESCRIPTION_LENGTH,
   MIN_JOB_DESCRIPTION_LENGTH,
 } from '@/lib/jobDescription';
-import { TemplatePickerModal } from './TemplatePickerModal';
-import { LanguagePickerModal, getLanguageLabel } from './LanguagePickerModal';
+import { useTranslation } from 'react-i18next';
+import { ExampleJobsModal } from '@/components/canvas/ExampleJobsModal';
+import OcrUploadArea, { OcrUploadAreaRef } from '@/components/canvas/OcrUploadArea';
+import { toast } from '@/store/toastStore';
+import { MOCK_JOBS, type SupportedLang } from '@/lib/mockJobs';
 
 interface GuidedHeroFormProps {
   jobDescription: string;
   rawText: string;
   sourceMode: 'file' | 'rawText' | null;
   fileName: string | null;
-  targetLanguage: 'pt' | 'en' | 'es';
-  selectedTemplate: string;
-  isSubmitting: boolean;
   onJobDescriptionChange: (value: string) => void;
   onRawTextChange: (value: string) => void;
-  onTargetLanguageChange: (value: 'pt' | 'en' | 'es') => void;
-  onTemplateChange: (value: string) => void;
   onSourceModeChange?: (mode: 'file' | 'rawText') => void;
   onFileChange: (file: File | null) => void;
-  onSubmit: () => void;
   isFlat?: boolean;
   widthVariant?: 'default' | 'wide';
   profileMode?: boolean;
-  submitDisabled?: boolean;
+  emailNode?: React.ReactNode;
 }
 
 export default function GuidedHeroForm({
@@ -40,39 +36,107 @@ export default function GuidedHeroForm({
   rawText,
   sourceMode,
   fileName,
-  targetLanguage,
-  selectedTemplate,
-  isSubmitting,
   onJobDescriptionChange,
   onRawTextChange,
-  onTargetLanguageChange,
-  onTemplateChange,
   onSourceModeChange,
   onFileChange,
-  onSubmit,
   isFlat = false,
   widthVariant = 'default',
   profileMode = false,
-  submitDisabled = false,
+  emailNode,
 }: GuidedHeroFormProps) {
   const [isDragging, setIsDragging] = useState(false);
-  const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
-  const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
+  const [isExampleJobsOpen, setIsExampleJobsOpen] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [jobMode, setJobMode] = useState<'text' | 'ocr'>('text');
+  const [isOcrLoading, setIsOcrLoading] = useState(false);
   const hasTrackedExceededLimitRef = useRef(false);
+  const ocrUploadAreaRef = useRef<OcrUploadAreaRef>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const { t, i18n } = useTranslation();
+
+  const langCode = (i18n.language?.substring(0, 2) || 'pt') as SupportedLang;
+  const currentLang: SupportedLang = ['pt', 'en', 'es'].includes(langCode) ? langCode : 'pt';
+
+  const activeMockJob = useMemo(() => {
+    if (!jobDescription) return null;
+    return MOCK_JOBS.find(
+      (job) =>
+        job.description.pt === jobDescription ||
+        job.description.en === jobDescription ||
+        job.description.es === jobDescription
+    );
+  }, [jobDescription]);
+
+  const handleOcrPreCheck = () => {
+    if (jobDescription.trim().length > 0) {
+      return window.confirm(t('form.ocrConfirmOverwrite'));
+    }
+    return true;
+  };
+
+  const handleTextExtracted = (text: string) => {
+    if (text.trim().length < 20) {
+      toast.error(t('form.ocrTooShort'));
+    } else {
+      toast.success(t('form.ocrSuccess'));
+    }
+
+    onJobDescriptionChange(text);
+    setJobMode('text');
+
+    setTimeout(() => {
+      if (textareaRef.current) {
+        textareaRef.current.focus();
+        textareaRef.current.setSelectionRange(0, 0);
+      }
+    }, 50);
+  };
+
+  useEffect(() => {
+    const handleGlobalPaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        if (item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) {
+            e.preventDefault();
+
+            if (isOcrLoading) return;
+
+            if (jobDescription.trim().length > 0) {
+              const proceed = window.confirm(t('form.ocrConfirmOverwrite'));
+              if (!proceed) return;
+            }
+
+            setJobMode('ocr');
+
+            // Wait a tick for OcrUploadArea to mount, then process
+            setTimeout(() => {
+              if (ocrUploadAreaRef.current) {
+                void ocrUploadAreaRef.current.processFile(file);
+              }
+            }, 50);
+          }
+          break;
+        }
+      }
+    };
+
+    window.addEventListener('paste', handleGlobalPaste);
+    return () => {
+      window.removeEventListener('paste', handleGlobalPaste);
+    };
+  }, [jobDescription, isOcrLoading, t]);
 
   const jobLength = jobDescription.trim().length;
   const isJobShort = jobLength > 0 && jobLength < MIN_JOB_DESCRIPTION_LENGTH;
-  const isStep1Complete = jobLength >= MIN_JOB_DESCRIPTION_LENGTH;
-
-  const rawTextLength = rawText.trim().length;
   const isRawTextShort = false;
-  const isStep2Complete = profileMode
-    ? true
-    : sourceMode === 'rawText'
-      ? rawTextLength > 0
-      : !!fileName;
 
-  const canSubmit = isStep1Complete && isStep2Complete;
+
 
   const handleJobDescriptionChange = (value: string) => {
     if (value.length > MAX_JOB_DESCRIPTION_LENGTH && !hasTrackedExceededLimitRef.current) {
@@ -113,48 +177,19 @@ export default function GuidedHeroForm({
   const containerClasses = isFlat
     ? 'w-full'
     : cn(
-        'mx-auto w-full rounded-2xl border border-border bg-surface/40 p-6 shadow-2xl backdrop-blur-sm md:p-10',
+        'mx-auto w-full rounded-3xl border-2 border-brand/80 bg-surface/80 p-6 shadow-[0_0_40px_-10px_rgba(var(--brand),0.2)] backdrop-blur-md md:p-10',
         maxWidthClass
       );
 
   return (
     <div className={containerClasses}>
-      <div className="space-y-8">
-        {/* Step 1: Job Context */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Contexto da vaga
-            </label>
-            <span className="text-[11px] tabular-nums text-muted-foreground/60">
-              {jobLength}/{MAX_JOB_DESCRIPTION_LENGTH}
-            </span>
-          </div>
-
-          <Textarea
-            id="formulario-geracao"
-            value={jobDescription}
-            maxLength={MAX_JOB_DESCRIPTION_LENGTH}
-            onPaste={(e) => handleJobDescriptionPaste(e.clipboardData.getData('text'))}
-            onChange={(e) => handleJobDescriptionChange(e.target.value)}
-            placeholder="Cole a descrição da vaga..."
-            className={cn(
-              "h-36 min-h-36 max-h-80 w-full resize-none border-border bg-white/[0.03] p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/50 focus:border-brand/40 focus:bg-white/[0.05]",
-              isJobShort && "border-red-500/50"
-            )}
-          />
-          {isJobShort && (
-            <p className="text-[11px] text-red-400">
-              Mínimo de {MIN_JOB_DESCRIPTION_LENGTH} caracteres para uma boa otimização.
-            </p>
-          )}
-        </div>
-
+      <div className="space-y-5">
+        {/* Step 1: CV Upload (Moved up) */}
         {!profileMode ? (
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Seu currículo base
+              <label className="text-sm font-bold text-foreground">
+                {t('form.currentResume')}
               </label>
               <div className="flex gap-1 rounded-md border border-border p-0.5">
                 {(['file', 'rawText'] as const).map((mode) => (
@@ -169,7 +204,7 @@ export default function GuidedHeroForm({
                         : "text-muted-foreground hover:text-foreground"
                     )}
                   >
-                    {mode === 'file' ? 'Arquivo' : 'Texto'}
+                    {mode === 'file' ? t('form.file') : t('form.text')}
                   </button>
                 ))}
               </div>
@@ -181,9 +216,9 @@ export default function GuidedHeroForm({
                   <Textarea
                     value={rawText}
                     onChange={(e) => onRawTextChange(e.target.value)}
-                    placeholder="Cole o texto do seu currículo atual..."
+                    placeholder={t('form.pasteResume')}
                     className={cn(
-                      "h-48 min-h-48 max-h-80 w-full resize-none border-border bg-white/[0.03] p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/50 focus:border-brand/40 focus:bg-white/[0.05]",
+                      "h-32 min-h-[8rem] max-h-80 w-full resize-none rounded-xl border border-border bg-background p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 focus:border-brand focus:ring-1 focus:ring-brand/30",
                       isRawTextShort && "border-red-500/50"
                     )}
                   />
@@ -195,9 +230,9 @@ export default function GuidedHeroForm({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   className={cn(
-                    "flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-border bg-white/[0.03] transition-all hover:border-muted-foreground/40 hover:bg-white/[0.05]",
-                    isDragging && "border-brand bg-brand/5",
-                    fileName && "border-emerald-500/30 bg-emerald-500/[0.03]"
+                    "flex min-h-[80px] py-3 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-background transition-all hover:border-brand/50",
+                    isDragging && "border-brand bg-brand/10",
+                    fileName && "border-emerald-500/60 bg-emerald-500/10"
                   )}
                   onDragOver={(e) => {
                     e.preventDefault();
@@ -207,19 +242,19 @@ export default function GuidedHeroForm({
                   onDrop={handleDrop}
                 >
                   <input type="file" accept=".pdf,.doc,.docx" onChange={handleFileInput} className="hidden" />
-                  <div className="flex flex-col items-center gap-2.5 p-6 text-center">
+                  <div className="flex flex-col items-center gap-2 p-4 text-center">
                     {fileName ? (
                       <>
                         <FileText className="text-brand" size={22} />
                         <span className="max-w-[260px] truncate text-sm font-medium text-foreground">{fileName}</span>
-                        <span className="text-[11px] font-semibold uppercase tracking-wide text-emerald-400">Pronto</span>
+                        <span className="text-[11px] font-semibold uppercase tracking-wide text-emerald-400">{t('form.ready')}</span>
                       </>
                     ) : (
                       <>
                         <FileUp className="text-muted-foreground/50" size={22} />
                         <div className="space-y-0.5">
-                          <p className="text-sm text-muted-foreground">Arraste ou clique para adicionar</p>
-                          <p className="text-[11px] text-muted-foreground/60">PDF ou DOCX</p>
+                          <p className="text-sm font-medium text-muted-foreground">{t('form.dragOrClick')}</p>
+                          <p className="text-[11px] text-muted-foreground/60">{t('form.fileFormat')}</p>
                         </div>
                       </>
                     )}
@@ -230,81 +265,142 @@ export default function GuidedHeroForm({
           </div>
         ) : null}
 
-        {/* Step 3 & 4: Language + Template (two columns) */}
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          {/* Language */}
-          <div className="space-y-3">
-            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Idioma final
+        {/* Step 2: Job Context (Moved down) */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <label className="text-sm font-bold text-foreground">
+              {t('form.targetJob')}
             </label>
-            <button
-              type="button"
-              onClick={() => setLanguagePickerOpen(true)}
-              className={cn(
-                "flex h-10 w-full items-center gap-3 rounded-md border px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5",
-                "border-border bg-white/[0.02]"
+            <div className="flex items-center gap-2">
+              {/* Expand/collapse icon — subtle, outside the button group */}
+              {jobLength > 0 && jobMode === 'text' && (
+                <button
+                  type="button"
+                  onClick={() => setIsExpanded(!isExpanded)}
+                  className="text-muted-foreground/50 hover:text-foreground transition-colors"
+                  title={isExpanded ? 'Recolher campo' : 'Expandir campo'}
+                  disabled={isOcrLoading}
+                >
+                  {isExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                </button>
               )}
-            >
-              <Globe className="h-4 w-4 shrink-0 text-brand/80" />
-              <span className="flex-1 truncate text-sm font-medium text-foreground">
-                {getLanguageLabel(targetLanguage)}
-              </span>
-              <ChevronRight className="h-4 w-4 text-muted-foreground/50" />
-            </button>
-          </div>
 
-          {/* Template */}
-          <div className="space-y-3">
-            <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Modelo do currículo
-            </label>
-            <button
-              type="button"
-              onClick={() => setTemplatePickerOpen(true)}
-              className={cn(
-                "flex h-10 w-full items-center gap-3 rounded-md border px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5",
-                "border-border bg-white/[0.02]"
-              )}
-            >
-              <Layout className="h-4 w-4 shrink-0 text-brand/80" />
-              <span className="flex-1 truncate text-sm font-medium capitalize text-foreground">{selectedTemplate}</span>
-              <ChevronRight className="h-4 w-4 text-muted-foreground/50" />
-            </button>
-          </div>
-        </div>
+              <div className="flex gap-1 rounded-md border border-border p-0.5">
+                {/* Mode toggle: TEXTO | PRINT DA VAGA */}
+                {(['text', 'ocr'] as const).map((mode) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => {
+                      if (isOcrLoading) return;
+                      setJobMode(mode);
+                    }}
+                    className={cn(
+                      "rounded px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition-all",
+                      jobMode === mode
+                        ? "bg-brand/10 text-brand"
+                        : "text-muted-foreground hover:text-foreground"
+                    )}
+                    disabled={isOcrLoading}
+                  >
+                    {mode === 'text' ? t('form.text') : t('form.jobPrint')}
+                  </button>
+                ))}
 
-        <TemplatePickerModal
-          open={templatePickerOpen}
-          onOpenChange={setTemplatePickerOpen}
-          selectedTemplate={selectedTemplate}
-          onSelect={onTemplateChange}
-        />
-
-        <LanguagePickerModal
-          open={languagePickerOpen}
-          onOpenChange={setLanguagePickerOpen}
-          selectedLanguage={targetLanguage}
-          onSelect={onTargetLanguageChange}
-        />
-
-        <div className="pt-4">
-          <Button
-            onClick={onSubmit}
-            disabled={!canSubmit || isSubmitting || submitDisabled}
-            className="h-12 w-full rounded-xl text-xs font-bold uppercase tracking-[0.2em] transition-all disabled:opacity-50"
-            variant="brand"
-          >
-            {isSubmitting ? (
-              <div className="flex items-center gap-2">
-                <Loader2 className="h-4 w-4 animate-spin" />
-                <span>Processando</span>
+                {/* Example job button */}
+                <button
+                  type="button"
+                  onClick={() => setIsExampleJobsOpen(true)}
+                  className={cn(
+                    "rounded px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition-all",
+                    "text-muted-foreground hover:text-foreground"
+                  )}
+                  disabled={isOcrLoading}
+                >
+                  {t('form.useExample')}
+                </button>
               </div>
+            </div>
+          </div>
+
+          <AnimatePresence mode="wait">
+            {jobMode === 'ocr' ? (
+              <motion.div
+                key="job-ocr"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+              >
+                <OcrUploadArea
+                  ref={ocrUploadAreaRef}
+                  onTextExtracted={handleTextExtracted}
+                  targetLanguage={(i18n.language as 'pt' | 'en' | 'es') || 'pt'}
+                  onLoadingChange={setIsOcrLoading}
+                  onFilePreCheck={handleOcrPreCheck}
+                />
+              </motion.div>
             ) : (
-              <span>Desbloquear Minha Análise Grátis</span>
+              <motion.div
+                key="job-text"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="space-y-1"
+              >
+                {/* Counter row */}
+                <div className="flex items-center justify-end px-1">
+                  <span className="text-[11px] tabular-nums text-muted-foreground/60">
+                    {jobLength}/{MAX_JOB_DESCRIPTION_LENGTH}
+                  </span>
+                </div>
+
+                <Textarea
+                  ref={textareaRef}
+                  id="formulario-geracao"
+                  value={jobDescription}
+                  maxLength={MAX_JOB_DESCRIPTION_LENGTH}
+                  onPaste={(e) => handleJobDescriptionPaste(e.clipboardData.getData('text'))}
+                  onChange={(e) => handleJobDescriptionChange(e.target.value)}
+                  placeholder={t('form.jobPlaceholder')}
+                  className={cn(
+                    "w-full resize-none rounded-xl border border-border bg-background p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 focus:border-brand focus:ring-1 focus:ring-brand/30",
+                    isExpanded ? "h-[320px] sm:h-[500px] min-h-[250px] sm:min-h-[400px] max-h-[800px]" : "h-36 min-h-[9rem] max-h-80",
+                    isJobShort && "border-red-500/50"
+                  )}
+                />
+
+                {/* Mock job indicator — orange highlight, disappears when user edits */}
+                {activeMockJob && (
+                  <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium px-1 animate-in fade-in duration-200">
+                    {t('form.exampleJobBadge', { title: activeMockJob.title[currentLang], company: activeMockJob.company })}
+                  </p>
+                )}
+
+                {isJobShort && (
+                  <p className="text-[11px] text-red-400">
+                    {t('form.minChars', { min: MIN_JOB_DESCRIPTION_LENGTH })}
+                  </p>
+                )}
+              </motion.div>
             )}
-          </Button>
+          </AnimatePresence>
         </div>
+
+        {emailNode && (
+          <div className="pt-2">
+            {emailNode}
+          </div>
+        )}
       </div>
+
+      <ExampleJobsModal
+        open={isExampleJobsOpen}
+        onOpenChange={setIsExampleJobsOpen}
+        onSelect={(value) => {
+          handleJobDescriptionChange(value);
+          setJobMode('text');
+        }}
+      />
     </div>
   );
 }

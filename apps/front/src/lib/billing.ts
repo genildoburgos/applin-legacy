@@ -4,24 +4,49 @@ const currencyFormatter = new Intl.NumberFormat('pt-BR', {
   minimumFractionDigits: 2,
 });
 
-/**
- * Preço do micro-saas lido da env NEXT_PUBLIC_MICRO_SAAS_PRICE.
- * Fallback: 9.90
- */
-function parseMicroSaasPrice(): number {
-  const raw = process.env.NEXT_PUBLIC_MICRO_SAAS_PRICE;
-  if (raw) {
-    const parsed = parseFloat(raw);
-    if (!isNaN(parsed) && parsed > 0) return parsed;
-  }
-  return 9.90;
-}
+const MICRO_SAAS_PRICE_ENV = parseFloat(process.env.NEXT_PUBLIC_MICRO_SAAS_PRICE ?? '');
+const MICRO_SAAS_PRICE_BR = Number.isFinite(MICRO_SAAS_PRICE_ENV) && MICRO_SAAS_PRICE_ENV > 0
+  ? MICRO_SAAS_PRICE_ENV
+  : 9.90;
 
-export const MICRO_SAAS_PRICE = parseMicroSaasPrice();
+const MICRO_SAAS_PRICE_USD_ENV = parseFloat(process.env.NEXT_PUBLIC_MICRO_SAAS_PRICE_USD ?? '');
+const MICRO_SAAS_PRICE_USD = Number.isFinite(MICRO_SAAS_PRICE_USD_ENV) && MICRO_SAAS_PRICE_USD_ENV > 0
+  ? MICRO_SAAS_PRICE_USD_ENV
+  : 9.90;
+
+export const PRICING_CONFIG = {
+  BR: {
+    currency: 'BRL',
+    amount: MICRO_SAAS_PRICE_BR,
+    provider: 'mercadopago',
+  },
+  US: {
+    currency: 'USD',
+    amount: MICRO_SAAS_PRICE_USD,
+    provider: 'stripe',
+  },
+};
+
+export const MICRO_SAAS_PRICE = PRICING_CONFIG.BR.amount;
 export const MICRO_SAAS_PRICE_LABEL = formatCurrency(MICRO_SAAS_PRICE);
 
 export function formatCurrency(value: number): string {
   return currencyFormatter.format(value);
+}
+
+export function formatDynamicCurrency(region: 'BR' | 'US', lang: string, multiplier: number = 1): string {
+  const config = PRICING_CONFIG[region];
+  const value = config.amount * multiplier;
+
+  if (config.currency === 'USD') {
+    return lang.startsWith('es') 
+      ? `USD ${new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2 }).format(value)}`
+      : `$${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2 }).format(value)} USD`;
+  }
+  
+  return lang.startsWith('en')
+    ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'BRL' }).format(value)
+    : new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 }
 
 export function formatCreditsExpiry(creditsExpiry: string | null): string {

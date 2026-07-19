@@ -8,12 +8,13 @@ import { EmailCampaignsModule } from '../email-campaigns/email-campaigns.module'
 import { BillingController } from './billing.controller';
 import { AdminTransactionsController } from './admin-transactions.controller';
 import { BillingService } from './billing.service';
+import { StripeService } from './stripe.service';
 
 @Module({
   imports: [DynamoDBModule, MailModule, RendererModule, ResumesModule, AuthModule, EmailCampaignsModule],
   controllers: [BillingController, AdminTransactionsController],
-  providers: [BillingService],
-  exports: [BillingService],
+  providers: [BillingService, StripeService],
+  exports: [BillingService, StripeService],
 })
 export class BillingModule {}
 

@@ -3,6 +3,8 @@
 import { motion, Variants } from "framer-motion";
 import { Eye, CreditCard, Mail } from "lucide-react";
 import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
+import { useMounted } from '@/hooks/useMounted';
+import { useTranslation } from "react-i18next";
 
 interface Pillar {
   icon: React.ElementType;
@@ -62,21 +64,49 @@ const itemVariants: Variants = {
 };
 
 export default function MicroSaasValueSection() {
+  const { t } = useTranslation();
+  const mounted = useMounted();
+
+  const translatedPillars = [
+    {
+      ...pillars[0],
+      tag: t('value.pillar1.tag', { defaultValue: pillars[0].tag }),
+      title: t('value.pillar1.title', { defaultValue: pillars[0].title }),
+      description: t('value.pillar1.description', { defaultValue: pillars[0].description }),
+      highlight: t('value.pillar1.highlight', { defaultValue: pillars[0].highlight }),
+    },
+    {
+      ...pillars[1],
+      tag: t('value.pillar2.tag', { defaultValue: pillars[1].tag }),
+      title: t('value.pillar2.title', { price: MICRO_SAAS_PRICE_LABEL, defaultValue: pillars[1].title }),
+      description: t('value.pillar2.description', { defaultValue: pillars[1].description }),
+      highlight: t('value.pillar2.highlight', { defaultValue: pillars[1].highlight }),
+    },
+    {
+      ...pillars[2],
+      tag: t('value.pillar3.tag', { defaultValue: pillars[2].tag }),
+      title: t('value.pillar3.title', { defaultValue: pillars[2].title }),
+      description: t('value.pillar3.description', { defaultValue: pillars[2].description }),
+      highlight: t('value.pillar3.highlight', { defaultValue: pillars[2].highlight }),
+    },
+  ];
+
+  if (!mounted) return null;
+
   return (
     <section className="py-16 md:py-24 bg-slate-50/60 dark:bg-slate-950/40">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-14">
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.06em] text-brand">
-            Como funciona o pagamento
+            {t('value.badge', { defaultValue: 'Como funciona o pagamento' })}
           </p>
           <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl lg:text-5xl">
-            Sem assinatura.{" "}
-            <span className="text-brand">Pague só se gostar.</span>
+            {t('value.titlePrefix', { defaultValue: 'Sem assinatura. ' })}
+            <span className="text-brand">{t('value.titleHighlight', { defaultValue: 'Pague só se gostar.' })}</span>
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-            O modelo mais simples possível: você testa de graça e só paga quando
-            quiser baixar.
+            {t('value.subtitle', { defaultValue: 'O modelo mais simples possível: você testa de graça e só paga quando quiser baixar.' })}
           </p>
         </div>
 
@@ -88,7 +118,7 @@ export default function MicroSaasValueSection() {
           whileInView="visible"
           viewport={{ once: true, margin: "-80px" }}
         >
-          {pillars.map((pillar, idx) => (
+          {translatedPillars.map((pillar, idx) => (
             <motion.div
               key={idx}
               variants={itemVariants}
@@ -109,14 +139,17 @@ export default function MicroSaasValueSection() {
                 <pillar.icon className="size-5" />
               </div>
 
+              {/* Title */}
               <h3 className="mb-3 text-xl font-bold tracking-tight text-foreground">
                 {pillar.title}
               </h3>
 
+              {/* Description */}
               <p className="flex-1 text-sm leading-relaxed text-muted-foreground">
                 {pillar.description}
               </p>
 
+              {/* Highlight */}
               <p className={`mt-4 text-xs font-bold uppercase tracking-wider ${pillar.colorClass}`}>
                 {pillar.highlight}
               </p>
@@ -126,8 +159,7 @@ export default function MicroSaasValueSection() {
 
         {/* Bottom note */}
         <p className="mt-10 text-center text-sm text-muted-foreground">
-          Cada geração é independente. Você pode gerar um currículo para cada
-          vaga que quiser.
+          {t('value.footerNote', { defaultValue: 'Cada geração é independente. Você pode gerar um currículo para cada vaga que quiser.' })}
         </p>
       </div>
     </section>

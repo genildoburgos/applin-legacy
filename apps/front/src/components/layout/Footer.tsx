@@ -1,7 +1,11 @@
-import React from "react";
+'use client';
+
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { Check, ArrowRight } from "lucide-react";
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
+import { useSupportChannel } from "@/hooks/useSupportChannel";
+import { useMounted } from "@/hooks/useMounted";
 
 const FacebookIcon = ({ className }: { className?: string }) => (
   <svg
@@ -66,6 +70,23 @@ const YoutubeIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
+const LinkedinIcon = ({ className }: { className?: string }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+    <rect width="4" height="12" x="2" y="9" />
+    <circle cx="4" cy="4" r="2" />
+  </svg>
+);
+
 
 
 export interface FooterProps {
@@ -73,33 +94,37 @@ export interface FooterProps {
 }
 
 export default function Footer({ hideCTA = false }: FooterProps) {
+  const { t } = useSafeTranslation();
+  const support = useSupportChannel();
+  const mounted = useMounted();
+
   return (
     <footer className="border-t border-border/60 bg-background/40 pb-12 pt-16 text-muted-foreground backdrop-blur-sm">
-      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className={`container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 transition-opacity duration-150 ${mounted ? 'opacity-100' : 'opacity-0'}`}>
         
         {/* CTA Section at the Top */}
         {!hideCTA && (
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8 pb-16 border-b border-border/30">
             <div className="max-w-2xl text-left">
               <h2 className="text-2xl font-bold text-foreground sm:text-3xl tracking-tight">
-                Pronto para conquistar mais entrevistas?
+                {t('footer.ctaTitle')}
               </h2>
               <p className="mt-3 text-sm sm:text-base text-muted-foreground/80 leading-relaxed max-w-xl">
-                Crie gratuitamente seu currículo otimizado por IA e aumente suas chances de passar na triagem ATS.
+                {t('footer.ctaDesc')}
               </p>
               {/* Trust Badges */}
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-muted-foreground/70">
                 <span className="flex items-center gap-1.5">
-                  <Check className="h-4 w-4 text-primary" /> Otimizado para ATS
+                  <Check className="h-4 w-4 text-primary" /> {t('footer.optimizedAts')}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Check className="h-4 w-4 text-primary" /> Inteligência Artificial
+                  <Check className="h-4 w-4 text-primary" /> {t('footer.ai')}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Check className="h-4 w-4 text-primary" /> Seguro e privado
+                  <Check className="h-4 w-4 text-primary" /> {t('footer.secure')}
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Check className="h-4 w-4 text-primary" /> +1999 currículos criados
+                  <Check className="h-4 w-4 text-primary" /> {t('footer.resumesCreated')}
                 </span>
               </div>
             </div>
@@ -108,110 +133,115 @@ export default function Footer({ hideCTA = false }: FooterProps) {
                 href="/canvas" 
                 className="inline-flex h-14 w-full md:w-auto min-w-[240px] items-center justify-center gap-2 rounded-full bg-primary px-8 text-base font-semibold text-primary-foreground shadow-sm transition-all duration-200 hover:bg-primary/95 hover:scale-[1.01] active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
               >
-                Criar currículo gratuitamente <ArrowRight className="h-4 w-4" />
+                {t('footer.ctaBtn')} <ArrowRight className="h-4 w-4" />
               </Link>
               <span className="text-xs text-muted-foreground/60 text-center">
-                Sem cartão de crédito · Pronto em 5 minutos
+                {t('footer.noCreditCard')}
               </span>
             </div>
           </div>
         )}
 
         {/* Main Footer Content */}
-        <div className={`mt-16 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-12 lg:gap-8 ${hideCTA ? "pt-0 mt-0" : ""}`}>
-          <div className="col-span-2 lg:col-span-2 flex flex-col gap-4">
-            <Logo variant="curriculos" className="h-[44px] w-auto text-foreground" />
+        <div className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 sm:gap-12 lg:gap-8 ${hideCTA ? "mt-0" : "mt-16"}`}>
+          <div className="col-span-1 sm:col-span-2 lg:col-span-2 flex flex-col gap-4 items-center sm:items-start text-center sm:text-left">
+            {/* Mobile Logo: Compact, only 'applin' */}
+            <Logo variant="applin" className="h-[32px] w-auto text-foreground md:hidden" />
+            {/* Desktop Logo: Full brand 'applin currículos com IA' */}
+            <Logo variant="curriculos" className="hidden md:block h-[44px] w-auto text-foreground" />
             <p className="max-w-[200px] text-sm leading-relaxed text-muted-foreground/80">
-              Currículos otimizados por IA para conquistar mais entrevistas.
+              {t('footer.tagline')}
             </p>
-            <div className="flex flex-col space-y-1 pt-2">
+            <div className="flex flex-col space-y-1 pt-2 items-center sm:items-start">
               <p className="text-xs text-muted-foreground/50 font-medium">
-                © 2026 Applin. Todos os direitos reservados.
+                {t('footer.rights')}
               </p>
               <p className="text-xs text-muted-foreground/50">
-                Reembolso garantido · Suporte via e-mail
+                {t('footer.refund')}
               </p>
             </div>
           </div>
 
           {/* Product Column */}
-          <div className="flex flex-col space-y-5 sm:items-start">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-foreground">Produto</h3>
-            <ul className="flex flex-col space-y-3 sm:items-start text-sm font-medium">
+          <div className="flex flex-col space-y-5 items-center sm:items-start text-center sm:text-left">
+            <h3 className="text-xs font-bold uppercase tracking-widest text-foreground">{t('footer.product')}</h3>
+            <ul className="flex flex-col space-y-3 items-center sm:items-start text-sm font-medium">
               <li>
                 <Link 
                   href="/canvas" 
                   className="inline-block text-primary transition-colors duration-200 hover:text-primary/80 font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
                 >
-                  Criar currículo
+                  {t('footer.createResume')}
                 </Link>
               </li>
               <li>
                 <Link href="/lp/template-gratis" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm text-foreground/80 hover:text-primary">
-                  Template Grátis
-                </Link>
-              </li>
-              <li>
-                <Link href="/modelos" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
-                  Modelos
-                </Link>
-              </li>
-              <li>
-                <Link href="/precos" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
-                  Preços
+                  {t('footer.freeTemplate')}
                 </Link>
               </li>
             </ul>
           </div>
 
           {/* Support Column */}
-          <div className="flex flex-col space-y-5 sm:items-start">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-foreground">Suporte</h3>
-            <ul className="flex flex-col space-y-3 sm:items-start text-sm font-medium">
+          <div className="flex flex-col space-y-5 items-center sm:items-start text-center sm:text-left">
+            <h3 className="text-xs font-bold uppercase tracking-widest text-foreground">{t('footer.support')}</h3>
+            <ul className="flex flex-col space-y-3 items-center sm:items-start text-sm font-medium">
               <li>
                 <Link href="/ajuda" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
-                  Central de Ajuda
+                  {t('footer.helpCenter')}
                 </Link>
               </li>
               <li>
-                <a href="mailto:suporte@applin.com.br" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
-                  E-mail de suporte
+                <a 
+                  href={support.link} 
+                  target={support.type === "whatsapp" ? "_blank" : undefined}
+                  rel={support.type === "whatsapp" ? "noopener noreferrer" : undefined}
+                  className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
+                >
+                  {t('footer.emailSupport')}
                 </a>
               </li>
             </ul>
           </div>
 
           {/* Legal Column */}
-          <div className="flex flex-col space-y-5 sm:items-start">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-foreground">Legal</h3>
-            <ul className="flex flex-col space-y-3 sm:items-start text-sm font-medium">
+          <div className="flex flex-col space-y-5 items-center sm:items-start text-center sm:text-left">
+            <h3 className="text-xs font-bold uppercase tracking-widest text-foreground">{t('footer.legal')}</h3>
+            <ul className="flex flex-col space-y-3 items-center sm:items-start text-sm font-medium">
               <li>
                 <Link href="/termos" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
-                  Termos de Uso
+                  {t('footer.terms')}
                 </Link>
               </li>
               <li>
                 <Link href="/privacidade" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
-                  Política de Privacidade
+                  {t('footer.privacy')}
                 </Link>
               </li>
-              {/* <li>
-                <Link href="/cookies" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
-                  Política de Cookies
-                </Link>
-              </li> */}
               <li>
                 <Link href="/reembolso" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
-                  Política de Reembolso
+                  {t('footer.refundPolicy')}
                 </Link>
               </li>
             </ul>
           </div>
 
           {/* Social Media Column */}
-          <div className="flex flex-col space-y-5 sm:items-start">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-foreground">Redes Sociais</h3>
-            <ul className="flex flex-col space-y-3.5 sm:items-start text-sm font-medium">
+          <div className="flex flex-col space-y-5 items-center sm:items-start text-center sm:text-left">
+            <h3 className="text-xs font-bold uppercase tracking-widest text-foreground">{t('footer.social')}</h3>
+            <ul className="flex flex-col space-y-3.5 items-center sm:items-start text-sm font-medium">
+              <li>
+                <a 
+                  href="https://www.linkedin.com/company/applin-ia" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  aria-label="LinkedIn"
+                  className="group flex items-center gap-2 transition-all duration-200 hover:text-primary hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm p-1 -m-1"
+                >
+                  <LinkedinIcon className="h-4 w-4" />
+                  LinkedIn
+                </a>
+              </li>
               <li>
                 <a 
                   href="https://www.instagram.com/applin.ia/" 

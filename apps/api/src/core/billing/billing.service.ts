@@ -102,6 +102,7 @@ export interface TransactionRecord {
   utmMedium?: string;
   utmCampaign?: string;
   templateId?: ResumeTemplateId;
+  uiLanguage?: string;
 }
 
 @Injectable()
@@ -136,14 +137,9 @@ export class BillingService {
   }
 
   public getMicroSaasPrice(): number {
-    const rawPrice = process.env.BILLING_MICRO_SAAS_PRICE;
-    if (rawPrice) {
-      const parsed = parseFloat(rawPrice);
-      if (!isNaN(parsed) && parsed > 0) {
-        return parsed;
-      }
-    }
-    return 9.90;
+    const raw = process.env.BILLING_MICRO_SAAS_PRICE;
+    const parsed = raw ? parseFloat(raw) : NaN;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 9.90;
   }
 
   private amountToCents(amount: number | null | undefined): number {
@@ -174,6 +170,7 @@ export class BillingService {
     utmMedium?: string,
     utmCampaign?: string,
     couponCode?: string,
+    uiLanguage?: string,
   ): Promise<{
     initPoint: string;
     preferenceId: string;
@@ -217,6 +214,7 @@ export class BillingService {
         utmMedium,
         utmCampaign,
         templateId,
+        uiLanguage,
       });
 
       this.trace('BILLING_ADMIN_COUPON_BYPASS', {
@@ -310,6 +308,7 @@ export class BillingService {
       utmMedium,
       utmCampaign,
       templateId,
+      uiLanguage,
     });
 
     let created: Awaited<ReturnType<typeof preference.create>>;
@@ -367,6 +366,7 @@ export class BillingService {
         orderId,
         orderPageUrl,
         paymentUrl: created.init_point,
+        lang: uiLanguage,
       })
       .catch((err: unknown) => {
         this.logger.error(
@@ -802,7 +802,7 @@ export class BillingService {
     }
   }
 
-  private async deliverMicroSaasProduct(input: {
+  public async deliverMicroSaasProduct(input: {
     orderId: string;
     mpPaymentId: string;
     userId: string;
@@ -874,6 +874,15 @@ export class BillingService {
       // Busca dados do currículo
       const resume = await this.resumesService.findOne(resumeId);
 
+      // Fetch transaction to get lang
+      const orderResult = await this.dynamoClient.send(
+        new GetCommand({
+          TableName: this.transactionsTable,
+          Key: { paymentId: orderId },
+        }),
+      );
+      const lang = orderResult.Item?.uiLanguage;
+
       // Busca o relatório ATS (se houver)
       let atsReport: any = undefined;
       try {
@@ -898,6 +907,7 @@ export class BillingService {
         docxDownloadUrl,
         jobDescription: resume.jobDescription,
         atsReport,
+        lang,
       });
 
       await this.markTransactionStatus(orderId, 'APPROVED_CREDITED', {
@@ -911,6 +921,7 @@ export class BillingService {
           email,
           resumeId,
           candidateName,
+          lang,
         });
       } catch (funnelErr) {
         this.logger.error(
@@ -964,7 +975,7 @@ export class BillingService {
 
   // Métodos legados de pacotes e créditos removidos
 
-  private async tryCreateTransactionRecord(input: {
+  public async tryCreateTransactionRecord(input: {
     paymentId: string;
     userId: string;
     credits: number;
@@ -980,6 +991,8 @@ export class BillingService {
     utmMedium?: string;
     utmCampaign?: string;
     templateId?: ResumeTemplateId;
+    uiLanguage?: string;
+    provider?: string;
   }): Promise<boolean> {
     try {
       await this.dynamoClient.send(
@@ -987,7 +1000,7 @@ export class BillingService {
           TableName: this.transactionsTable,
           Item: {
             paymentId: input.paymentId,
-            provider: 'mercado_pago',
+            provider: input.provider || 'mercado_pago',
             userId: input.userId,
             credits: input.credits,
             packageId: input.packageId ?? null,
@@ -1002,6 +1015,7 @@ export class BillingService {
             utmMedium: input.utmMedium ?? null,
             utmCampaign: input.utmCampaign ?? null,
             templateId: input.templateId ?? null,
+            uiLanguage: input.uiLanguage ?? null,
             createdAt: Date.now(),
             updatedAt: Date.now(),
           },
@@ -1058,8 +1072,13 @@ export class BillingService {
       isMicroSaas: !!order.isMicroSaas,
     };
 
-    // Retorna o link de pagamento se o pedido ainda está pendente
-    if (order.status === 'PENDING' && order.paymentUrl) {
+    // Retorna o link de pagamento se o pedido está pendente ou falhou (para nova tentativa)
+    if (
+      (order.status === 'PENDING' ||
+        order.status === 'CREDIT_FAILED' ||
+        order.status === 'failure') &&
+      order.paymentUrl
+    ) {
       response.paymentUrl = order.paymentUrl;
     }
 
@@ -1246,7 +1265,7 @@ export class BillingService {
     return undefined;
   }
 
-  private async resolveDeliveryTemplateId(
+  public async resolveDeliveryTemplateId(
     resumeId: string | undefined,
     snapshotTemplateId: unknown,
   ): Promise<ResumeTemplateId> {

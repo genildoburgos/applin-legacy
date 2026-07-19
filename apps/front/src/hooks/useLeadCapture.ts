@@ -69,10 +69,10 @@ export function useLeadCapture({ variant }: UseLeadCaptureProps) {
       // Se for 429 por "Template já enviado", tratamos como soft success informativo no próprio formulário (sem redirect)
       if (statusCode === 429 && (message.includes('já enviado') || message.includes('enviado'))) {
         trackEvent('lead_capture_already_registered', { origin_page: `lp_${variant}` });
-        setInfo('Identificamos que este e-mail já havia sido cadastrado antes. O template já foi enviado! 🚀 Verifique sua Caixa de Entrada. Caso não o encontre, dê uma olhada em Promoções, Social ou Spam.');
+        setInfo('Identificamos que este e-mail já havia sido cadastrado antes. O template já foi enviado! Verifique sua Caixa de Entrada. Caso não o encontre, dê uma olhada em Promoções, Social ou Spam.');
         setError('');
       } else if (statusCode === 429 || message.includes('ThrottlerException') || message.includes('Too Many Requests')) {
-        setError('Você realizou muitas tentativas em pouco tempo. Por favor, aguarde alguns minutos antes de tentar novamente. ⏳');
+        setError('Você realizou muitas tentativas em pouco tempo. Por favor, aguarde alguns minutos antes de tentar novamente.');
         setInfo('');
         trackEvent('lead_capture_failed', {
           origin_page: `lp_${variant}`,

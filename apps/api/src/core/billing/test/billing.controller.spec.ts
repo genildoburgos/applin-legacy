@@ -1,5 +1,6 @@
 import { BillingController } from '../billing.controller';
 import { BillingService } from '../billing.service';
+import { StripeService } from '../stripe.service';
 
 describe('BillingController', () => {
   const billingServiceMock = {
@@ -10,8 +11,14 @@ describe('BillingController', () => {
     shouldSkipWebhookSignatureValidation: jest.fn(),
   };
 
+  const stripeServiceMock = {
+    createStripeCheckoutSession: jest.fn(),
+    handleStripeWebhook: jest.fn(),
+  };
+
   const controller = new BillingController(
     billingServiceMock as unknown as BillingService,
+    stripeServiceMock as unknown as StripeService,
   );
 
   beforeEach(() => {

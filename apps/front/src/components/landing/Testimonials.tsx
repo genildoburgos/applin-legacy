@@ -1,22 +1,131 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import {
-  motion,
-  useAnimationFrame,
-  useMotionValue,
-  useReducedMotion,
-} from "framer-motion";
+import { useState, useMemo } from "react";
 import { Star } from "lucide-react";
-import { testimonials, type TestimonialItem } from "./config";
+import { testimonials, featuredTestimonial, type TestimonialItem } from "./config";
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 
-function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
+function LinkedinIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect x="2" y="9" width="4" height="12" />
+      <circle cx="4" cy="4" r="2" />
+    </svg>
+  );
+}
+
+function FeaturedTestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
   const [imageLoadFailed, setImageLoadFailed] = useState(false);
-  const shouldShowImage = Boolean(testimonial.imageSrc) && !imageLoadFailed;
+  const imageUrl = testimonial.photoUrl || testimonial.imageSrc;
+  const shouldShowImage = Boolean(imageUrl) && !imageLoadFailed;
+  const { t } = useSafeTranslation();
+
+  const key = testimonial.id.split('-')[0];
+  const translatedText = t(`testimonials.${key}.text`, { defaultValue: testimonial.text });
+  const translatedRole = t(`testimonials.${key}.role`, { defaultValue: testimonial.role });
+  const translatedContext = t(`testimonials.${key}.context`, { defaultValue: testimonial.context });
 
   return (
     <article
-      className="group relative flex h-[300px] w-[320px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm sm:w-[380px]"
+      className="group relative mb-8 flex w-full flex-col md:flex-row overflow-hidden rounded-2xl border border-border bg-card p-6 md:p-8 shadow-sm justify-between gap-6 md:gap-8"
+      aria-label={`Depoimento em destaque de ${testimonial.name}`}
+    >
+      {/* Left side (30% on desktop) */}
+      <div className="flex md:w-[30%] shrink-0 flex-col items-center justify-center text-center border-b md:border-b-0 md:border-r border-border/50 pb-6 md:pb-0 md:pr-8">
+        {shouldShowImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={imageUrl}
+            alt={testimonial.imageAlt ?? `Foto de ${testimonial.name}`}
+            className="h-24 w-24 rounded-full object-cover shadow-sm ring-2 ring-primary/10 transition-transform group-hover:scale-[1.02]"
+            loading="lazy"
+            decoding="async"
+            onError={() => setImageLoadFailed(true)}
+          />
+        ) : (
+          <div className="flex h-24 w-24 items-center justify-center rounded-full bg-muted text-2xl font-bold text-foreground ring-1 ring-border shadow-sm">
+            {testimonial.initials}
+          </div>
+        )}
+        <div className="mt-4 w-full">
+          <div className="flex items-center justify-center gap-1.5">
+            <h3 className="text-lg font-bold text-foreground">{testimonial.name}</h3>
+            {testimonial.linkedinUrl && (
+              <a
+                href={testimonial.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-muted-foreground hover:text-[#0a66c2] transition-colors shrink-0"
+                aria-label={`LinkedIn de ${testimonial.name}`}
+              >
+                <LinkedinIcon className="h-4 w-4" />
+              </a>
+            )}
+          </div>
+          {translatedRole && (
+            <p className="mt-1 text-xs font-semibold text-foreground/80">
+              {translatedRole}
+            </p>
+          )}
+          {translatedContext && (
+            <p className="text-xs font-medium text-primary">
+              {translatedContext}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {/* Right side (70% on desktop) */}
+      <div className="flex flex-1 flex-col justify-center">
+        <div className="mb-4 flex justify-center md:justify-start gap-1" aria-label="Avaliacao de 5 estrelas">
+          {Array.from({ length: 5 }).map((_, index) => (
+            <Star
+              key={index}
+              className="h-5 w-5 fill-amber-400/70 text-amber-400/70"
+              aria-hidden="true"
+            />
+          ))}
+        </div>
+
+        <p className="text-center md:text-left text-base md:text-lg leading-relaxed text-foreground/90 italic font-medium">
+          &ldquo;{translatedText.split(/(\*\*.*?\*\*)/g).map((part, i) =>
+            part.startsWith("**") && part.endsWith("**") ? (
+              <strong key={i} className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent font-bold">
+                {part.slice(2, -2)}
+              </strong>
+            ) : (
+              part
+            )
+          )}&rdquo;
+        </p>
+      </div>
+    </article>
+  );
+}
+
+function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
+  const [imageLoadFailed, setImageLoadFailed] = useState(false);
+  const imageUrl = testimonial.photoUrl || testimonial.imageSrc;
+  const shouldShowImage = Boolean(imageUrl) && !imageLoadFailed;
+  const { t } = useSafeTranslation();
+
+  const key = testimonial.id.split('-')[0];
+  const translatedText = t(`testimonials.${key}.text`, { defaultValue: testimonial.text });
+  const translatedRole = t(`testimonials.${key}.role`, { defaultValue: testimonial.role });
+  const translatedContext = t(`testimonials.${key}.context`, { defaultValue: testimonial.context });
+
+  return (
+    <article
+      className="group relative flex h-[300px] w-full flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm"
       aria-label={`Depoimento de ${testimonial.name}`}
     >
       <div className="relative z-10">
@@ -31,7 +140,15 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
         </div>
 
         <p className="text-sm leading-relaxed text-foreground/90">
-          &ldquo;{testimonial.text}&rdquo;
+          &ldquo;{translatedText.split(/(\*\*.*?\*\*)/g).map((part, i) =>
+            part.startsWith("**") && part.endsWith("**") ? (
+              <strong key={i} className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent font-bold">
+                {part.slice(2, -2)}
+              </strong>
+            ) : (
+              part
+            )
+          )}&rdquo;
         </p>
       </div>
 
@@ -39,9 +156,9 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
         {shouldShowImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={testimonial.imageSrc}
+            src={imageUrl}
             alt={testimonial.imageAlt ?? `Foto de ${testimonial.name}`}
-            className="h-14 w-14 shrink-0 rounded-full object-cover ring-1 ring-border shadow-sm grayscale-[0.22] sepia-[0.2] saturate-[0.62] brightness-[1.02] contrast-[0.96]"
+            className="h-14 w-14 shrink-0 rounded-full object-cover"
             loading="lazy"
             decoding="async"
             onError={() => setImageLoadFailed(true)}
@@ -53,139 +170,108 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
         )}
 
         <div className="min-w-0">
-          <h3 className="text-sm font-bold text-foreground">{testimonial.name}</h3>
-          <p className="truncate text-xs font-medium text-foreground/80">
-            {testimonial.role}
-          </p>
-          <p className="truncate text-xs text-muted-foreground">
-            {testimonial.context}
-          </p>
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-sm font-bold text-foreground">{testimonial.name}</h3>
+            {testimonial.linkedinUrl && (
+              <a
+                href={testimonial.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-muted-foreground hover:text-[#0a66c2] transition-colors shrink-0"
+                aria-label={`LinkedIn de ${testimonial.name}`}
+              >
+                <LinkedinIcon className="h-3.5 w-3.5" />
+              </a>
+            )}
+          </div>
+          {translatedRole && (
+            <p className="truncate text-xs font-medium text-foreground/80">
+              {translatedRole}
+            </p>
+          )}
+          {translatedContext && (
+            <p className="truncate text-xs text-muted-foreground">
+              {translatedContext}
+            </p>
+          )}
         </div>
       </div>
     </article>
   );
 }
 
-function TestimonialMarquee({
-  items,
-  speed,
-}: {
-  items: TestimonialItem[];
-  speed: number;
-}) {
-  const x = useMotionValue(0);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const isPausedRef = useRef(false);
-  const isVisibleRef = useRef(true);
-  const [loopWidth, setLoopWidth] = useState(0);
-  const duplicatedItems = [...items, ...items];
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isVisibleRef.current = entry.isIntersecting;
-      },
-      { threshold: 0.1 },
-    );
-
-    observer.observe(container);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-
-    const updateWidth = () => {
-      const nextWidth = track.scrollWidth / 2;
-      setLoopWidth(nextWidth);
-      x.set(0);
-    };
-
-    updateWidth();
-
-    const resizeObserver = new ResizeObserver(updateWidth);
-    resizeObserver.observe(track);
-
-    return () => resizeObserver.disconnect();
-  }, [x]);
-
-  useAnimationFrame((_, delta) => {
-    if (!isVisibleRef.current || isPausedRef.current || loopWidth === 0) return;
-
-    const safeDelta = Math.min(delta, 40);
-    const distance = (speed * safeDelta) / 1000;
-    const current = x.get();
-    let next = current - distance;
-
-    if (Math.abs(next) >= loopWidth) {
-      next += loopWidth;
-    }
-
-    x.set(next);
-  });
-
-  const pause = () => {
-    isPausedRef.current = true;
-  };
-
-  const resume = () => {
-    isPausedRef.current = false;
-  };
-
-  return (
-    <div
-      ref={containerRef}
-      className="relative overflow-hidden py-2"
-      onMouseEnter={pause}
-      onMouseLeave={resume}
-      onFocusCapture={pause}
-      onBlurCapture={resume}
-    >
-      <motion.div ref={trackRef} className="flex w-max gap-6 px-3" style={{ x }}>
-        {duplicatedItems.map((testimonial, index) => (
-          <TestimonialCard
-            key={`${testimonial.id}-${index}`}
-            testimonial={testimonial}
-          />
-        ))}
-      </motion.div>
-    </div>
-  );
+interface TestimonialsSectionProps {
+  variant?: string;
 }
 
-export default function TestimonialsSection() {
-  const shouldReduceMotion = useReducedMotion();
+export default function TestimonialsSection({ variant }: TestimonialsSectionProps = {}) {
+  const { t } = useSafeTranslation();
+
+  const orderedTestimonials = useMemo(() => {
+    if (variant === 'junior' || variant === 'tech' || variant === 'ingles') {
+      // Priorizar perfis tech / vagas globais
+      const techIds = ['dimas-casemiro', 'gabriel-silva', 'vitor-silvestre'];
+      const tech = testimonials.filter(t => techIds.includes(t.id));
+      const rest = testimonials.filter(t => !techIds.includes(t.id));
+      return [...tech, ...rest];
+    }
+    
+    if (variant === 'estagio' || variant === 'primeiro-emprego') {
+      // Priorizar perfis de estágio/estudantes / primeiro emprego
+      const studentIds = ['gabriel-silva', 'vitor-silvestre', 'paula-andreza'];
+      const students = testimonials.filter(t => studentIds.includes(t.id));
+      const rest = testimonials.filter(t => !studentIds.includes(t.id));
+      return [...students, ...rest];
+    }
+    
+    if (variant === 'gupy' || variant === 'transicao') {
+      // Priorizar Gupy (Camila) e transição/administrativo (Marina, Paula)
+      const gupyIds = ['camila-rocha', 'mariana-v', 'paula-andreza'];
+      const gupy = testimonials.filter(t => gupyIds.includes(t.id));
+      const rest = testimonials.filter(t => !gupyIds.includes(t.id));
+      return [...gupy, ...rest];
+    }
+
+    // Default (Página principal e LPs genéricas): Distribuição equilibrada / espalhada
+    const defaultOrder = [
+      'dimas-casemiro',
+      'mariana-v',
+      'gabriel-silva',
+      'camila-rocha',
+      'paula-andreza',
+      'vitor-silvestre'
+    ];
+    
+    return [...testimonials].sort((a, b) => {
+      return defaultOrder.indexOf(a.id) - defaultOrder.indexOf(b.id);
+    });
+  }, [variant]);
 
   return (
-    <section id="depoimentos" className="bg-slate-50/50 py-20 dark:bg-slate-900/10 md:py-32">
+    <section id="depoimentos" className="py-20 md:py-28 bg-background">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-16 max-w-2xl text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-5xl">
-            Quem adaptou, aplicou melhor.
+          <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
+            {t('testimonials.titlePrefix')}{' '}
+            <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">{t('testimonials.titleHighlight')}</span>
           </h2>
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
+            {t('testimonials.subtitle')}
+          </p>
         </div>
 
-        {shouldReduceMotion ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {testimonials.map((testimonial) => (
-              <TestimonialCard
-                key={testimonial.id}
-                testimonial={testimonial}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="relative -mx-4 overflow-hidden px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-24 bg-gradient-to-r from-background to-transparent md:w-40" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-24 bg-gradient-to-l from-background to-transparent md:w-40" />
-            <TestimonialMarquee items={testimonials} speed={36} />
-          </div>
-        )}
+        {/* Featured Testimonial Card */}
+        <FeaturedTestimonialCard testimonial={featuredTestimonial} />
+
+        {/* Grid remanescente */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {orderedTestimonials.map((testimonial) => (
+            <TestimonialCard
+              key={testimonial.id}
+              testimonial={testimonial}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

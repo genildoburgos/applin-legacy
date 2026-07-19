@@ -1,66 +1,38 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
-import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
-import GeneratingSteps from '@/components/canvas/GeneratingSteps';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Mail, Sparkles, AlertCircle, Loader2, CheckCircle2, ExternalLink, X, Target, TrendingUp, Lock, FileText, Ticket, ArrowDown, CreditCard } from 'lucide-react';
-import { api } from '@/lib/api';
-import { billingService } from '@/services/billing.service';
-import EditResumeModal from '@/components/curriculos/EditResumeModal';
+import { AlertCircle, Loader2, Settings, Layout, Globe, ChevronDown, ChevronUp, ChevronRight, AlertTriangle } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { trackEvent } from '@/lib/analytics';
-import { useBillingCatalog } from '@/hooks/useBillingCatalog';
-import { formatCurrency, MICRO_SAAS_PRICE } from '@/lib/billing';
-import type { ResumeAnalysis } from '@/types';
+import { useToastStore } from '@/store/toastStore';
+import { TemplatePickerModal } from '@/components/curriculos/TemplatePickerModal';
+import { LanguagePickerModal, getLanguageLabel } from '@/components/curriculos/LanguagePickerModal';
+import SkeletonPreview from './SkeletonPreview';
 import {
-  CANVAS_STATE_KEY,
-  PUBLIC_RECOVERY_EXPIRED_MESSAGE,
-  clearPersistedCanvasRecoveryState,
-  isExpiredPublicRecoveryError,
-  stripRecoveryParams,
-} from './canvasRecovery';
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
-interface PublicGenerateResponse {
-  resumeId: string;
-  previewData: Record<string, unknown>;
-  analysis?: ResumeAnalysis | null;
-  publicEditToken?: string | null;
-}
+import { InputPayload } from './resultTypes';
+import { fileToBase64 } from './fileEncoding';
+import { persistInputPayload, CANVAS_STATE_KEY, saveCanvasFormDraft, loadCanvasFormDraft, saveDraftFile, loadDraftFile, clearDraftFile } from './canvasRecovery';
+import { MOCK_JOBS } from '@/lib/mockJobs';
 
-interface ApiErrorShape {
-  response?: {
-    status?: number;
-    data?: {
-      message?: string;
-    };
-  };
-  message?: string;
-}
-
-const PENDING_ORDER_KEY = 'applin_pending_order_id';
-const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 horas
-
-interface CanvasPersistedState {
-  email: string;
-  resumeId: string;
-  publicEditToken: string;
-  previewData: Record<string, unknown>;
-  analysisData: import('@/types').ResumeAnalysis | null;
-  selectedTemplate: string;
-  targetLanguage: 'pt' | 'en' | 'es';
-  jobDescription?: string;
-  savedAt: number;
-}
+const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 export default function CanvasFlow() {
   const router = useRouter();
-  const toApiError = (error: unknown): ApiErrorShape =>
-    typeof error === 'object' && error !== null ? (error as ApiErrorShape) : {};
-  
+  const { t, i18n } = useTranslation();
+  const addToast = useToastStore((state) => state.addToast);
+
   // Form State
   const [email, setEmail] = useState('');
   const [jobDescription, setJobDescription] = useState('');
@@ -69,422 +41,252 @@ export default function CanvasFlow() {
   const [fileName, setFileName] = useState<string | null>(null);
   const [sourceMode, setSourceMode] = useState<'file' | 'rawText' | null>(null);
   const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
+  const [isLangManual, setIsLangManual] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState('harvard');
 
-  // Generation State
+  const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
+  const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  
+  // Encoding/Redirect State
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [resumeId, setResumeId] = useState<string | null>(null);
-  const [previewData, setPreviewData] = useState<Record<string, unknown> | null>(null);
-  const [analysisData, setAnalysisData] = useState<ResumeAnalysis | null>(null);
-  const [publicEditToken, setPublicEditToken] = useState<string | null>(null);
-  const [isLoadingSession, setIsLoadingSession] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [showMockConfirm, setShowMockConfirm] = useState(false);
 
-  // Edit / Payment State
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isCheckoutProcessing, setIsCheckoutProcessing] = useState(false);
-  const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
-  const [pendingOrderId, setPendingOrderId] = useState<string | null>(null);
-  // Indica que o estado foi restaurado do cache (mostra aviso ao usuário)
-  const [restoredFromCache, setRestoredFromCache] = useState(false);
-  // Modal para ver a vaga usada na otimização
-  const [isJobDescriptionModalOpen, setIsJobDescriptionModalOpen] = useState(false);
-  // Cupom administrativo de gratuidade
-  const [showCouponInput, setShowCouponInput] = useState(false);
-  const [couponCode, setCouponCode] = useState('');
-  const [couponError, setCouponError] = useState<string | null>(null);
+  const activeMockJob = useMemo(() => {
+    if (!jobDescription) return null;
+    return MOCK_JOBS.find(
+      (job) =>
+        job.description.pt === jobDescription ||
+        job.description.en === jobDescription ||
+        job.description.es === jobDescription
+    );
+  }, [jobDescription]);
 
-  // Tempo investido (em minutos) desde que o currículo foi gerado/restaurado
-  const [minutesInvested, setMinutesInvested] = useState(0);
-  const generatedAtRef = useRef<number | null>(null);
-  const lastTrackedPreviewResumeIdRef = useRef<string | null>(null);
-  const hasTrackedCanvasViewRef = useRef(false);
+  useEffect(() => {
+    if (!activeMockJob) {
+      setShowMockConfirm(false);
+    }
+  }, [activeMockJob]);
 
-  // Controle de UX do CTA de Desbloqueio
-  const [isUnlocking, setIsUnlocking] = useState(false);
-  const [highlightCTA, setHighlightCTA] = useState(false);
+  useEffect(() => {
+    const initDraft = async () => {
+      try {
+        const draft = loadCanvasFormDraft();
+        if (draft) {
+          if (draft.email) setEmail(draft.email);
+          if (draft.jobDescription) setJobDescription(draft.jobDescription);
+          if (draft.selectedTemplate) setSelectedTemplate(draft.selectedTemplate);
+          if (draft.selectedLanguage) {
+            const lang = draft.selectedLanguage as 'pt' | 'en' | 'es';
+            if (['pt', 'en', 'es'].includes(lang)) {
+              setTargetLanguage(lang);
+            }
+          }
+          if (draft.selectedLanguageManual !== undefined) {
+            setIsLangManual(draft.selectedLanguageManual);
+          }
+          if (draft.sourceMode) {
+            setSourceMode(draft.sourceMode as 'file' | 'rawText' | null);
+          }
+          if (draft.rawText) {
+            setRawText(draft.rawText);
+          }
 
-  const focusUnlockCTA = () => {
-    if (isUnlocking || isCheckoutProcessing) return;
-    setIsUnlocking(true);
-    
-    setTimeout(() => {
-      const cta = document.getElementById('checkout-btn');
-      if (cta) {
-        cta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          // Restore file if sourceMode is 'file'
+          if (draft.sourceMode === 'file') {
+            const savedFile = await loadDraftFile();
+            if (savedFile) {
+              setFile(savedFile);
+              setFileName(savedFile.name);
+            }
+          }
+        }
+      } catch {
+        // Silently ignore recovery load failures
+      } finally {
+        setMounted(true);
       }
-      
-      setTimeout(() => {
-        setIsUnlocking(false);
-      }, 500);
-      
-      setTimeout(() => {
-        setHighlightCTA(true);
-        setTimeout(() => setHighlightCTA(false), 1000);
-      }, 700);
-    }, 150);
-  };
+    };
+    initDraft();
+  }, []);
 
-  // Ref para o timeout de fallback do redirect do checkout.
-  // Permite cancelar um timer anterior se o usuário tentar pagar novamente
-  // antes do timeout expirar, evitando que um timer fantasma libere o botão
-  // no meio de um novo checkout.
-  const checkoutFallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const resultsTopRef = useRef<HTMLDivElement>(null);
+  // Dynamic language sync based on Job Description or i18n UI language (unless manually overridden by user)
+  useEffect(() => {
+    if (!mounted || isLangManual) return;
 
-  const { config } = useBillingCatalog();
-  const microSaasPrice = config?.microSaasPrice ?? MICRO_SAAS_PRICE;
+    const text = jobDescription.toLowerCase();
+    const isEn = /\b(requirements|responsibilities|experience|skills)\b/i.test(text);
+    const isPt = /\b(requisitos|responsabilidades|experiência|conhecimentos)\b/i.test(text);
+    const isEs = /\b(requisitos|responsabilidades|experiencia|conocimientos)\b/i.test(text);
 
-  const clearExpiredRecoveryState = () => {
-    if (typeof window === 'undefined') return;
+    if (isEn && !isPt && !isEs) {
+      setTargetLanguage('en');
+    } else if (isEs && !isPt && !isEn) {
+      setTargetLanguage('es');
+    } else if (isPt) {
+      setTargetLanguage('pt');
+    } else {
+      const currentUiLang = i18n.language;
+      if (['pt', 'en', 'es'].includes(currentUiLang)) {
+        setTargetLanguage(currentUiLang as 'pt' | 'en' | 'es');
+      }
+    }
+  }, [jobDescription, i18n.language, mounted, isLangManual]);
 
-    clearPersistedCanvasRecoveryState(window.localStorage);
-    setResumeId(null);
-    setPublicEditToken(null);
-    setPreviewData(null);
-    setAnalysisData(null);
-    setRestoredFromCache(false);
-  };
+  // Form Draft Persistence
+  useEffect(() => {
+    if (!mounted) return;
+    saveCanvasFormDraft({
+      jobDescription,
+      email,
+      selectedTemplate,
+      selectedLanguage: targetLanguage,
+      selectedLanguageManual: isLangManual,
+      sourceMode,
+      rawText,
+    });
+  }, [jobDescription, email, selectedTemplate, targetLanguage, isLangManual, sourceMode, rawText, mounted]);
 
-  // Restaura currículo gerado do localStorage ao montar (persiste entre F5 e navegações)
+  // File Draft Persistence (IndexedDB)
+  useEffect(() => {
+    if (!mounted) return;
+    if (file) {
+      saveDraftFile(file);
+    } else {
+      clearDraftFile();
+    }
+  }, [file, mounted]);
+
+  // Active Session Auto-Redirect
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    // Se houver parâmetros de recuperação na URL, não carrega do localStorage (prioriza a recuperação oficial)
     const params = new URLSearchParams(window.location.search);
+    // Bypasses redirect if URL indicates recovery/session parameters
     if (params.get('resumeId') && params.get('token')) {
+      router.replace(`/canvas/resultado${window.location.search}`);
       return;
     }
 
-    // Restaura orderId pendente
-    const savedOrderId = localStorage.getItem(PENDING_ORDER_KEY);
-    if (savedOrderId) setPendingOrderId(savedOrderId);
-
-    // Restaura estado do currículo gerado
     try {
       const raw = localStorage.getItem(CANVAS_STATE_KEY);
       if (!raw) return;
-      const parsed = JSON.parse(raw) as CanvasPersistedState;
-      // Verifica expiração de 24h
+      
+      const parsed = JSON.parse(raw);
+      // Verify TTL
       if (!parsed.savedAt || Date.now() - parsed.savedAt > CANVAS_STATE_TTL_MS) {
         localStorage.removeItem(CANVAS_STATE_KEY);
         return;
       }
-      // Restaura todos os campos
-      if (parsed.email) setEmail(parsed.email);
-      if (parsed.resumeId) setResumeId(parsed.resumeId);
-      if (parsed.publicEditToken) setPublicEditToken(parsed.publicEditToken);
-      if (parsed.previewData) setPreviewData(parsed.previewData);
-      if (parsed.analysisData) setAnalysisData(parsed.analysisData);
-      if (parsed.selectedTemplate) setSelectedTemplate(parsed.selectedTemplate);
-      if (parsed.targetLanguage) setTargetLanguage(parsed.targetLanguage);
-      if (parsed.jobDescription) setJobDescription(parsed.jobDescription);
-      setRestoredFromCache(true);
-    } catch {
-      localStorage.removeItem(CANVAS_STATE_KEY);
-    }
-  }, []);
 
-  // Track canvas viewed on mount
-  useEffect(() => {
-    if (!hasTrackedCanvasViewRef.current) {
-      trackEvent('canvas_viewed', {
-        hasResumeInUrl: typeof window !== 'undefined' ? Boolean(new URLSearchParams(window.location.search).get('resumeId')) : false,
-        restoredFromCache: typeof window !== 'undefined' ? Boolean(localStorage.getItem(CANVAS_STATE_KEY)) : false,
-      });
-      hasTrackedCanvasViewRef.current = true;
-    }
-  }, []);
-
-  // Track paywall and preview view when previewData is loaded
-  useEffect(() => {
-    if (previewData && resumeId && lastTrackedPreviewResumeIdRef.current !== resumeId) {
-      trackEvent('paywall_viewed', {
-        resumeId,
-        atsScore: analysisData?.alignmentScore ?? null,
-      });
-      lastTrackedPreviewResumeIdRef.current = resumeId;
-    }
-  }, [previewData, resumeId, analysisData]);
-
-  // Restaura sessão através do link de e-mail de recuperação (query params)
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const params = new URLSearchParams(window.location.search);
-    const urlResumeId = params.get('resumeId');
-    const urlToken = params.get('token');
-
-    if (!urlResumeId || !urlToken) return;
-
-    const loadSession = async () => {
-      setIsLoadingSession(true);
-      setError(null);
-      try {
-        const { data } = await api.get<{
-          resumeId: string;
-          candidateId: string;
-          email: string;
-          previewData: Record<string, unknown>;
-          analysis: ResumeAnalysis | null;
-          jobDescription?: string;
-          targetLanguage?: 'pt' | 'en' | 'es';
-        }>(`/resumes/public/${urlResumeId}`, {
-          headers: {
-            'x-resume-edit-token': urlToken,
-          },
-        });
-
-        // Atualiza os estados locais
-        if (data.email) setEmail(data.email);
-        setResumeId(data.resumeId);
-        setPublicEditToken(urlToken);
-        setPreviewData(data.previewData);
-        setAnalysisData(data.analysis ?? null);
-        if (data.jobDescription) setJobDescription(data.jobDescription);
-        if (data.targetLanguage) setTargetLanguage(data.targetLanguage);
-        if (data.previewData?.template_key && typeof data.previewData.template_key === 'string') {
-          setSelectedTemplate(data.previewData.template_key);
-        }
-
-        // Persiste o estado restaurado no localStorage (24h)
-        try {
-          const stateToSave: CanvasPersistedState = {
-            email: data.email,
-            resumeId: data.resumeId,
-            publicEditToken: urlToken,
-            previewData: data.previewData,
-            analysisData: data.analysis ?? null,
-            selectedTemplate: (data.previewData?.template_key as string) || 'harvard',
-            targetLanguage: data.targetLanguage || 'pt',
-            jobDescription: data.jobDescription || '',
-            savedAt: Date.now(),
-          };
-          localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(stateToSave));
-        } catch (e) {
-          console.error('Failed to save restored state to localStorage', e);
-        }
-
-        setRestoredFromCache(true);
-
-        // Limpa apenas resumeId e token da URL
-        router.replace(stripRecoveryParams(window.location.search), { scroll: false });
-      } catch (err: unknown) {
-        console.error('Failed to load recovery session', err);
-        if (isExpiredPublicRecoveryError(err)) {
-          clearExpiredRecoveryState();
-          setError(PUBLIC_RECOVERY_EXPIRED_MESSAGE);
-          router.replace(stripRecoveryParams(window.location.search), { scroll: false });
-          return;
-        }
-        setError('Não foi possível carregar o currículo de recuperação. O link pode ser inválido ou expirado.');
-        // Limpa os parâmetros inválidos da URL para evitar loops
-        router.replace(stripRecoveryParams(window.location.search), { scroll: false });
-      } finally {
-        setIsLoadingSession(false);
-      }
-    };
-
-    loadSession();
-  }, [router]);
-
-  // Capture UTM parameters from URL search query on mount
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const utmSource = params.get('utm_source');
-      const utmMedium = params.get('utm_medium');
-      const utmCampaign = params.get('utm_campaign');
-
-      if (utmSource) {
-        sessionStorage.setItem('utm_source', utmSource);
-      }
-      if (utmMedium) {
-        sessionStorage.setItem('utm_medium', utmMedium);
-      }
-      if (utmCampaign) {
-        sessionStorage.setItem('utm_campaign', utmCampaign);
-      }
-    } catch (e) {
-      console.error('Failed to capture UTM params', e);
-    }
-  }, []);
-
-  // Iframe breakout and notification handler — redirects from MP callback
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const isIframe = window.self !== window.top;
-    if (isIframe) return; // Não faz nada em contexto de iframe
-
-    return () => {};
-  }, []);
-
-  // Limpa o timeout de fallback do checkout ao desmontar o componente
-  // para evitar setState em componente já desmontado.
-  useEffect(() => {
-    return () => {
-      if (checkoutFallbackRef.current !== null) {
-        clearTimeout(checkoutFallbackRef.current);
-      }
-    };
-  }, []);
-
-  // Payment result handler — redirect to /pedido page for clean status tracking
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    const params = new URLSearchParams(window.location.search);
-    const status = params.get('payment_status');
-    const isIframe = window.self !== window.top;
-    
-    if (!isIframe && (status === 'success' || status === 'pending' || status === 'failure')) {
-      const savedOrderId = localStorage.getItem(PENDING_ORDER_KEY);
-
-      // Redireciona para a tela oficial de pedido com status
-      if (savedOrderId) {
-        const suffix = status === 'failure' ? '?status=failure' : '';
-        router.replace(`/pedido/${savedOrderId}${suffix}`);
+      // Bypass redirect if new=true is explicitly set in query
+      if (params.get('new') === 'true') {
+        localStorage.removeItem(CANVAS_STATE_KEY);
         return;
       }
 
-      // Limpa query params do MP da barra de endereços (caso de fallback sem orderId)
-      const newParams = new URLSearchParams(window.location.search);
-      ['payment_status','payment_id','collection_id','collection_status','status',
-       'external_reference','payment_type','merchant_order_id','preference_id'].forEach(p => newParams.delete(p));
-      const queryStr = newParams.toString();
-      router.replace(`/canvas${queryStr ? `?${queryStr}` : ''}`, { scroll: false });
-
-      if (status === 'success') {
-        setIsSuccessModalOpen(true);
-      }
+      // Auto-redirect to result page if active session is still valid
+      router.replace('/canvas/resultado');
+    } catch {
+      localStorage.removeItem(CANVAS_STATE_KEY);
     }
   }, [router]);
 
-  // Timer: conta minutos investidos desde a geração/restauração do currículo
-  useEffect(() => {
-    if (!previewData) {
-      generatedAtRef.current = null;
-      setMinutesInvested(0);
-      return;
-    }
-
-    if (!generatedAtRef.current) {
-      generatedAtRef.current = Date.now();
-    }
-
-    const interval = setInterval(() => {
-      if (generatedAtRef.current) {
-        const mins = Math.floor((Date.now() - generatedAtRef.current) / 60000);
-        setMinutesInvested(mins);
-      }
-    }, 30000); // Atualiza a cada 30s
-
-    return () => clearInterval(interval);
-  }, [previewData]);
-
   const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const canSubmit = emailValido && jobDescription.trim() && (file || rawText.trim());
-  const withTemplateKey = (data: Record<string, unknown>) => ({
-    ...data,
-    template_key:
-      typeof data.template_key === 'string' && data.template_key.trim().length > 0
-        ? data.template_key
-        : selectedTemplate,
-  });
 
   const handleGenerate = async () => {
-    if (!canSubmit) {
-      setError('Preencha o e-mail, envie seu currículo e informe a vaga.');
+    if (!emailValido) {
+      setError('canvas.errorInvalidEmail');
+      return;
+    }
+    if (!jobDescription.trim()) {
+      setError('canvas.errorNoJob');
+      return;
+    }
+    if (!file && !rawText.trim()) {
+      setError('canvas.errorNoResume');
       return;
     }
 
+    if (activeMockJob && !showMockConfirm) {
+      setShowMockConfirm(true);
+      return;
+    }
+
+    await handleGenerateActual();
+  };
+
+  const handleGenerateActual = async () => {
     setIsGenerating(true);
     setError(null);
+    setShowMockConfirm(false);
 
-    trackEvent('cv_optimization_started', {
+    trackEvent('cv_optimization_started_form', {
       sourceMode,
       language: targetLanguage,
       template: selectedTemplate,
-      jobDescriptionLength: jobDescription.length,
-      rawTextLength: rawText.length,
     });
 
     try {
-      const formData = new FormData();
-      if (file) formData.append('file', file);
-      if (rawText.trim()) formData.append('rawText', rawText);
-      formData.append('email', email);
-      formData.append('jobDescription', jobDescription);
-      formData.append('targetLanguage', targetLanguage);
-      formData.append('selectedTemplate', selectedTemplate);
-      formData.append('consentGiven', 'true');
-
-      // Chamada para o novo endpoint público
-      const { data } = await api.post<PublicGenerateResponse>('/resumes/public/generate', formData);
-      
-      setResumeId(data.resumeId);
-      setPreviewData(data.previewData);
-      setAnalysisData(data.analysis ?? null);
-      setPublicEditToken(data.publicEditToken ?? null);
-
-      trackEvent('cv_optimization_success', {
-        resumeId: data.resumeId,
-        atsScore: data.analysis?.alignmentScore ?? null,
-      });
-
-      setTimeout(() => {
-        resultsTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 100);
-
-      // Persiste o estado gerado no localStorage (24h)
-      // Impede que o usuário perca o currículo ao trocar de página, dar F5 ou ir ao MP
-      try {
-        const stateToSave: CanvasPersistedState = {
-          email,
-          resumeId: data.resumeId,
-          publicEditToken: data.publicEditToken ?? '',
-          previewData: data.previewData,
-          analysisData: data.analysis ?? null,
-          selectedTemplate,
-          targetLanguage,
-          jobDescription,
-          savedAt: Date.now(),
-        };
-        localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(stateToSave));
-      } catch {
-        // localStorage cheio ou indisponível: ignora silenciosamente
+      let fileBase64: string | null = null;
+      if (file) {
+        fileBase64 = await fileToBase64(file);
       }
-      
-    } catch (err: unknown) {
-      const apiError = toApiError(err);
-      const originalMessage = apiError.response?.data?.message || apiError.message || '';
-      let friendlyMessage = 'Falha ao gerar currículo otimizado. Tente novamente.';
-      
-      if (
-        apiError.response?.status === 429 ||
-        originalMessage.includes('ThrottlerException') ||
-        originalMessage.toLowerCase().includes('too many requests')
-      ) {
-        friendlyMessage = 'Você atingiu o limite de gerações gratuitas por hora. Por favor, aguarde alguns minutos antes de tentar novamente.';
-      } else if (originalMessage) {
-        friendlyMessage = originalMessage;
-      }
-      setError(friendlyMessage);
 
-      trackEvent('cv_optimization_failed', {
-        errorMessage: friendlyMessage,
-        statusCode: apiError.response?.status ?? null,
-      });
-    } finally {
+      const payload: InputPayload = {
+        email,
+        rawText,
+        fileBase64,
+        fileName: file ? file.name : null,
+        fileMimeType: file ? file.type : null,
+        jobDescription,
+        selectedTemplate,
+        targetLanguage,
+        savedAt: Date.now(),
+      };
+
+      persistInputPayload(payload);
+      router.push('/canvas/resultado');
+    } catch (err) {
+      console.error('Failed to prepare redirect payload:', err);
+      const errorObj = err as Error;
+      const isQuotaError = errorObj && (
+        errorObj.name === 'QuotaExceededError' ||
+        errorObj.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+        (errorObj.message && errorObj.message.toLowerCase().includes('quota'))
+      );
+
+      if (file && !isQuotaError) {
+        setError('canvas.errorFileRead');
+      } else {
+        setError('canvas.errorPrepareRedirect');
+      }
       setIsGenerating(false);
     }
   };
 
-
-
   const handleFileChange = (newFile: File | null) => {
+    if (newFile) {
+      // Size validation: 5MB limit
+      if (newFile.size > 5 * 1024 * 1024) {
+        addToast(t('canvas.errorFileTooLarge'), 'error');
+        setFile(null);
+        setFileName(null);
+        return;
+      }
+      // Format validation: pdf, doc, docx
+      const validExtensions = ['.pdf', '.doc', '.docx'];
+      const fileExtension = newFile.name.substring(newFile.name.lastIndexOf('.')).toLowerCase();
+      if (!validExtensions.includes(fileExtension)) {
+        addToast(t('canvas.errorInvalidFileFormat'), 'error');
+        setFile(null);
+        setFileName(null);
+        return;
+      }
+    }
     setFile(newFile);
     setFileName(newFile?.name || null);
     if (newFile) {
@@ -497,857 +299,232 @@ export default function CanvasFlow() {
     }
   };
 
-  const handleStartCheckout = async () => {
-    if (!email || !resumeId || !publicEditToken) return;
-    setIsCheckoutProcessing(true);
-    setCouponError(null);
+  return (
+    <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[54%_1fr] xl:grid-cols-[56%_1fr] lg:gap-8 xl:gap-10">
+      {/* Left Column: Form */}
+      <div className="flex flex-col gap-6 order-1 lg:order-none">
+        <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
+          <div className="mb-5 space-y-1">
+            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
+              {t('canvas.pageTitle')}
+            </h1>
+            <p className="text-base font-medium text-muted-foreground" suppressHydrationWarning>
+              {t('canvas.pageSubtitle')}
+            </p>
+          </div>
 
-    const utmSource = (typeof window !== 'undefined' ? sessionStorage.getItem('utm_source') : null) || undefined;
-    const utmMedium = (typeof window !== 'undefined' ? sessionStorage.getItem('utm_medium') : null) || undefined;
-    const utmCampaign = (typeof window !== 'undefined' ? sessionStorage.getItem('utm_campaign') : null) || undefined;
+          <GuidedHeroForm
+            jobDescription={jobDescription}
+            rawText={rawText}
+            sourceMode={sourceMode}
+            fileName={fileName}
+            onJobDescriptionChange={setJobDescription}
+            onRawTextChange={setRawText}
+            onSourceModeChange={(mode) => {
+              setSourceMode(mode);
+              trackEvent('cv_source_selected', { mode });
+            }}
+            onFileChange={handleFileChange}
+            isFlat
+            emailNode={
+              <div className="space-y-2 pt-1">
+                <Label htmlFor="email" className="text-sm font-bold text-foreground flex items-center gap-2" suppressHydrationWarning>
+                  {t('canvas.emailLabel')}
+                </Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder={t('canvas.emailPlaceholder')}
+                  suppressHydrationWarning
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setError(null);
+                  }}
+                  className={`h-12 rounded-xl border border-border bg-background px-4 text-sm transition-all placeholder:text-muted-foreground/60 hover:border-border/80 focus:border-brand focus:ring-2 focus:ring-brand/30 ${!emailValido && email.length > 0 ? 'border-red-500/50' : ''}`}
+                />
+                <div className="text-center">
+                  <p className="text-[11px] text-muted-foreground/60" suppressHydrationWarning>
+                    {t('canvas.privacyConsent')}{' '}
+                    <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
+                      {t('canvas.privacyLink')}
+                    </a>.
+                  </p>
+                </div>
+              </div>
+            }
+          />
 
-    const activeCoupon = couponCode.trim() || undefined;
-
-    if (activeCoupon) {
-      trackEvent('coupon_applied', {
-        coupon: activeCoupon,
-        resumeId,
-      });
-    }
-
-    try {
-      const data = await billingService.createPublicCheckout(
-        email,
-        resumeId,
-        publicEditToken,
-        '/canvas',
-        utmSource,
-        utmMedium,
-        utmCampaign,
-        activeCoupon,
-      );
-
-      if (data.orderId) {
-        // Persiste o orderId no localStorage ANTES do redirect (para o banner de recuperação)
-        localStorage.setItem(PENDING_ORDER_KEY, data.orderId);
-      }
-
-      // Se o initPoint for uma URL interna (cupom de gratuidade: redireciona para /pedido/...)
-      const isInternalRedirect =
-        data.initPoint.startsWith('/') ||
-        (typeof window !== 'undefined' && data.initPoint.startsWith(window.location.origin));
-
-      // Track checkout start success
-      trackEvent('checkout_started', {
-        resumeId,
-        orderId: data.orderId ?? null,
-        utmSource,
-        utmMedium,
-        utmCampaign,
-        coupon: activeCoupon,
-        isFree: isInternalRedirect,
-        minutesInvested,
-      });
-
-      if (isInternalRedirect) {
-        if (activeCoupon) {
-          trackEvent('coupon_success', {
-            coupon: activeCoupon,
-            resumeId,
-          });
-        }
-        // Cupom válido: entrega iniciada, redireciona para a página de status do pedido
-        const path = data.initPoint.startsWith('/')
-          ? data.initPoint
-          : data.initPoint.replace(window.location.origin, '');
-        router.push(path);
-        return;
-      }
-
-      // Redireciona para o Mercado Pago normalmente
-      if (checkoutFallbackRef.current !== null) {
-        clearTimeout(checkoutFallbackRef.current);
-      }
-      window.location.href = data.initPoint;
-      checkoutFallbackRef.current = setTimeout(() => {
-        checkoutFallbackRef.current = null;
-        setIsCheckoutProcessing(false);
-      }, 8000);
-    } catch (err: unknown) {
-      const apiError = toApiError(err);
-      const errorMessage = apiError.response?.data?.message || 'Cupom inválido ou erro ao processar.';
-
-      if (activeCoupon) {
-        trackEvent('coupon_failed', {
-          coupon: activeCoupon,
-          resumeId,
-          errorMessage,
-        });
-      }
-
-      if (isExpiredPublicRecoveryError(err)) {
-        clearExpiredRecoveryState();
-        setError(PUBLIC_RECOVERY_EXPIRED_MESSAGE);
-      } else if (activeCoupon) {
-        // Se havia um cupom, exibe o erro no campo de cupom
-        setCouponError(errorMessage);
-      } else {
-        alert(apiError.response?.data?.message || 'Erro ao abrir pagamento.');
-      }
-      setIsCheckoutProcessing(false);
-    }
-  };
-
-
-  const handleDismissPendingOrder = () => {
-    localStorage.removeItem(PENDING_ORDER_KEY);
-    setPendingOrderId(null);
-  };
-
-  // Descarta o currículo gerado e volta para o formulário inicial
-  const handleStartOver = () => {
-    localStorage.removeItem(CANVAS_STATE_KEY);
-    localStorage.removeItem(PENDING_ORDER_KEY);
-    setResumeId(null);
-    setPreviewData(null);
-    setAnalysisData(null);
-    setPublicEditToken(null);
-    setRestoredFromCache(false);
-    setPendingOrderId(null);
-    setEmail('');
-  };
-
-  const renderCTAs = () => (
-    <div className="space-y-0 pt-1">
-
-      {/* ── 1. BENEFÍCIOS & GARANTIA ── */}
-      <div className="flex items-center justify-center gap-3 py-2 text-[11px] text-muted-foreground/60">
-        <span>Entrega imediata por e-mail</span>
-        <span className="opacity-30">·</span>
-        <span>Garantia de 7 dias</span>
+          {error && (
+            <div className="mt-4 flex items-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-4">
+              <AlertCircle className="h-5 w-5 text-destructive shrink-0" />
+              <p className="text-sm font-medium text-destructive">{t(error)}</p>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Divisor sutil */}
-      <div className="border-t border-border/20 my-2" />
+      {/* Right Column: Preview & Submit */}
+      <div className="order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start space-y-6">
+        <SkeletonPreview
+          jobDescription={jobDescription}
+          hasResume={sourceMode === 'rawText' ? rawText.trim().length > 0 : !!fileName}
+          rawText={rawText}
+          fileName={fileName}
+          file={file}
+        />
 
-      {/* ── ZONA DE DECISÃO ── */}
-      <div className="space-y-3">
-        {/* 2. TEXTOS DE AÇÃO & PROMOÇÃO */}
-        <div className="text-center space-y-1">
-          <p className="text-sm font-bold text-foreground flex items-center justify-center gap-1.5">
-            <Lock size={12} className="text-brand" /> 
-            Seu currículo está {analysisData?.alignmentScore ?? 0}% alinhado com a vaga
-          </p>
-          <p className="text-[11px] text-muted-foreground max-w-xs mx-auto leading-relaxed">
-            Baixe a versão final em PDF e Word, com o relatório completo de melhorias aplicadas.
-          </p>
-        </div>
-
-        {/* 3. CTA (BOTÃO DE CHECKOUT) */}
-        <Button
-          variant={couponCode.trim() ? 'outline' : 'brand'}
-          size="lg"
-          className={`w-full h-13 text-sm font-bold shadow-lg transition-all duration-300 ${
-            couponCode.trim()
-              ? 'border-brand/50 text-brand hover:bg-brand/5 shadow-brand/10'
-              : 'shadow-brand/25 hover:shadow-brand/40 hover:scale-[1.01]'
-          } ${highlightCTA ? 'scale-[1.03] shadow-brand/50 ring-2 ring-brand ring-offset-2 ring-offset-background' : ''}`}
-          onClick={handleStartCheckout}
-          disabled={isCheckoutProcessing}
-          id="checkout-btn"
-        >
-          {isCheckoutProcessing ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            <FileText size={16} className="mr-2 shrink-0" />
-          )}
-          {isCheckoutProcessing
-            ? (couponCode.trim() ? 'Processando cupom...' : 'Preparando pagamento...')
-            : (couponCode.trim()
-                ? 'Gerar com cupom — Grátis'
-                : (
-                  <span className="flex items-center justify-center gap-1.5 flex-wrap">
-                    <span>Baixar PDF, DOCX e Relatório —</span>
-                    <span className="line-through opacity-50 font-normal">{formatCurrency(microSaasPrice * 2)}</span>
-                    <span className="text-white dark:text-foreground">{formatCurrency(microSaasPrice)}</span>
-                  </span>
-                ))}
-        </Button>
-
-        {/* 4. SELO DE PAGAMENTO SEGURO (Mercado Pago em destaque) */}
-        {!couponCode.trim() && (
-          <div className="flex flex-col items-center justify-center gap-1 mt-2.5 animate-in fade-in duration-300">
-            <div className="flex items-center gap-2 text-[11.5px] text-muted-foreground/80 font-medium">
-              <span>Pagamento seguro via</span>
-              <span className="text-foreground font-bold flex items-center gap-1">
-                Mercado Pago
-                <img 
-                  src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg" 
-                  alt="Mercado Pago" 
-                  className="h-6 object-contain dark:brightness-125 select-none" 
-                />
-              </span>
-            </div>
-            <div className="flex items-center gap-2 text-[10px] text-muted-foreground/60">
-              <span className="inline-flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
-                Pix
-              </span>
-              <span>·</span>
-              <span className="inline-flex items-center gap-1">
-                <CreditCard size={10} className="text-amber-500" />
-                Cartão de Crédito
-              </span>
-              <span>·</span>
-              <span className="italic">pagamento único</span>
-            </div>
-          </div>
-        )}
-
-        {/* 5. CUPOM */}
-        {!showCouponInput ? (
-          <div className="flex justify-center pt-1.5">
+        <div className="space-y-4">
+          {/* Customize Settings toggler */}
+          <div>
             <button
               type="button"
-              onClick={() => setShowCouponInput(true)}
-              className="text-[11px] text-muted-foreground/50 hover:text-muted-foreground transition-colors underline underline-offset-2"
+              onClick={() => setShowSettings(!showSettings)}
+              className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors mx-auto sm:mx-0 cursor-pointer"
+              suppressHydrationWarning
             >
-              Possui um cupom?
+              <Settings className="h-3.5 w-3.5" />
+              <span suppressHydrationWarning>{t('canvas.customizeSettings')}</span>
+              {showSettings ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
             </button>
-          </div>
-        ) : (
-          <div className="animate-in fade-in zoom-in-95 duration-200">
-            <div className="relative group">
-              <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                <Ticket size={14} className="text-muted-foreground/40 group-focus-within:text-brand transition-colors" />
-              </div>
-              <Input
-                id="coupon-code-input"
-                type="text"
-                placeholder="CÓDIGO DO CUPOM"
-                value={couponCode}
-                className="h-10 pl-9 pr-9 text-[11px] font-medium text-center uppercase tracking-wider bg-surface/50 border-border/40 hover:border-border/80 focus-visible:ring-1 focus-visible:ring-brand/30 focus-visible:border-brand/50 transition-all rounded-xl placeholder:text-muted-foreground/30 shadow-sm"
-                onChange={(e) => {
-                  setCouponCode(e.target.value.toUpperCase());
-                  setCouponError(null);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') void handleStartCheckout();
-                }}
-                autoFocus
-              />
-              <button
-                type="button"
-                onClick={() => {
-                  setShowCouponInput(false);
-                  setCouponCode('');
-                  setCouponError(null);
-                }}
-                className="absolute inset-y-0 right-1 flex items-center justify-center w-8 text-muted-foreground/40 hover:text-foreground transition-colors rounded-r-xl"
-                aria-label="Cancelar cupom"
-              >
-                <X size={14} />
-              </button>
-            </div>
-            {couponError && (
-              <p className="mt-1.5 text-[11px] text-destructive flex items-center justify-center gap-1 animate-in slide-in-from-top-1">
-                <AlertCircle size={11} className="shrink-0" />
-                {couponError}
-              </p>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* ── 6. DISCRETO ESCAPE (ISOLADO E NO FINAL) ── */}
-      <div className="pt-8 pb-1 flex justify-center">
-        <button
-          type="button"
-          onClick={() => {
-            if (window.confirm('Tem certeza? Isso descartará o currículo gerado e você precisará gerar um novo.')) {
-              handleStartOver();
-            }
-          }}
-          className="text-[9px] text-muted-foreground/25 hover:text-muted-foreground/40 transition-colors font-normal"
-        >
-          Descartar e começar do zero
-        </button>
-      </div>
-    </div>
-  );
-
-  return (
-    <div className="flex flex-col lg:grid lg:grid-cols-2 lg:items-start gap-8" ref={resultsTopRef}>
-      {/* Left Column: Form or ATS Score */}
-      <div className="flex flex-col gap-6 order-1 lg:order-none">
-        {!previewData ? (
-          <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
-            <div className="mb-6 space-y-2 rounded-2xl border border-border bg-surface/40 p-6 shadow-sm backdrop-blur-sm">
-              <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                <Mail size={14} />
-                Seu e-mail (para receber o currículo final)
-              </Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="seu@email.com"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  setError(null);
-                }}
-                className={`h-12 border-border/60 bg-white/[0.03] ${!emailValido && email.length > 0 ? 'border-red-500/50' : ''}`}
-              />
-              <div className="pt-2 text-center">
-                <p className="text-[11px] text-muted-foreground/70">
-                  Ao usar o Applin, você concorda com a nossa{' '}
-                  <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
-                    política de privacidade
-                  </a>.
-                </p>
-              </div>
-            </div>
-
-            <GuidedHeroForm
-              jobDescription={jobDescription}
-              rawText={rawText}
-              sourceMode={sourceMode}
-              fileName={fileName}
-              targetLanguage={targetLanguage}
-              selectedTemplate={selectedTemplate}
-              isSubmitting={isGenerating}
-              onJobDescriptionChange={setJobDescription}
-              onRawTextChange={setRawText}
-              onTargetLanguageChange={(lang) => {
-                setTargetLanguage(lang);
-                trackEvent('language_changed', { language: lang });
-              }}
-              onTemplateChange={(template) => {
-                setSelectedTemplate(template);
-                trackEvent('template_changed', { template });
-              }}
-              onSourceModeChange={(mode) => {
-                setSourceMode(mode);
-                trackEvent('cv_source_selected', { mode });
-              }}
-              onFileChange={handleFileChange}
-              onSubmit={handleGenerate}
-              submitDisabled={!canSubmit}
-              isFlat
-            />
-
-            {error && (
-              <div className="mt-4 flex items-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-4">
-                <AlertCircle className="h-5 w-5 text-destructive shrink-0" />
-                <p className="text-sm font-medium text-destructive">{error}</p>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="animate-in fade-in zoom-in-95 duration-500 w-full space-y-6">
-            {/* Badge de estado restaurado do cache */}
-            {restoredFromCache && (
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-green-500/20 bg-green-500/5 px-4 py-2.5">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 size={14} className="text-green-500 shrink-0" />
-                  <span className="text-xs text-green-700 dark:text-green-400">
-                    {analysisData?.alignmentScore ? (
-                      <>
-                        Você já estava a <span className="font-semibold text-green-800 dark:text-green-300">{analysisData.alignmentScore}%</span> de compatibilidade.{' '}
-                        <button
-                          type="button"
-                          onClick={focusUnlockCTA}
-                          className="font-bold underline hover:text-green-800 dark:hover:text-green-300 transition-colors ml-1"
-                        >
-                          Continue de onde parou &rarr;
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        Currículo recuperado · <span className="font-medium">Seus dados foram salvos automaticamente</span>
-                      </>
-                    )}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleStartOver}
-                  className="text-xs text-muted-foreground hover:text-foreground transition-colors shrink-0 underline underline-offset-2"
+            
+            <AnimatePresence>
+              {showSettings && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden"
                 >
-                  Gerar novo
-                </button>
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 pt-3 opacity-90 transition-opacity">
+                    {/* Language */}
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70" suppressHydrationWarning>
+                        {t('canvas.language')}
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setLanguagePickerOpen(true)}
+                        className="flex h-9 w-full items-center gap-3 rounded-md border border-border bg-white/[0.02] px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5 cursor-pointer"
+                      >
+                        <Globe className="h-3.5 w-3.5 shrink-0 text-brand/80" />
+                        <span className="flex-1 truncate text-xs font-medium text-foreground">
+                          {getLanguageLabel(targetLanguage)}
+                        </span>
+                        <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
+                      </button>
+                    </div>
+
+                    {/* Template */}
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70" suppressHydrationWarning>
+                        {t('canvas.template')}
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setTemplatePickerOpen(true)}
+                        className="flex h-9 w-full items-center gap-3 rounded-md border border-border bg-white/[0.02] px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5 cursor-pointer"
+                      >
+                        <Layout className="h-3.5 w-3.5 shrink-0 text-brand/80" />
+                        <span className="flex-1 truncate text-xs font-medium capitalize text-foreground">{selectedTemplate}</span>
+                        <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
+                      </button>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Mock confirm modal — same style as Language/Template picker */}
+          <Dialog open={showMockConfirm} onOpenChange={setShowMockConfirm}>
+            <DialogContent className="max-w-sm border-border bg-elevated p-6 shadow-2xl">
+              <DialogHeader className="space-y-2">
+                <DialogTitle className="flex items-center gap-2 text-lg font-semibold tracking-tight" suppressHydrationWarning>
+                  <AlertTriangle className="h-5 w-5 text-brand" />
+                  {t('canvas.mockConfirmTitle', { defaultValue: 'Vaga de exemplo' })}
+                </DialogTitle>
+                <p className="text-sm text-muted-foreground" suppressHydrationWarning>
+                  {t('canvas.mockConfirmText')}
+                </p>
+              </DialogHeader>
+
+              <div className="mt-4 flex gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setShowMockConfirm(false);
+                    setJobDescription('');
+                    setTimeout(() => {
+                      const element = document.getElementById('formulario-geracao') as HTMLTextAreaElement | null;
+                      if (element) {
+                        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        element.focus();
+                        element.select();
+                      }
+                    }, 100);
+                  }}
+                  className="flex-1 h-10 rounded-xl cursor-pointer"
+                >
+                  <span suppressHydrationWarning>{t('canvas.mockConfirmEdit')}</span>
+                </Button>
+                <Button
+                  variant="brand"
+                  onClick={() => {
+                    setShowMockConfirm(false);
+                    void handleGenerateActual();
+                  }}
+                  className="flex-1 h-10 rounded-xl font-bold cursor-pointer text-white"
+                >
+                  <span suppressHydrationWarning>{t('canvas.mockConfirmContinue')}</span>
+                </Button>
               </div>
-            )}
+            </DialogContent>
+          </Dialog>
 
-            {analysisData ? (
-              <div className="space-y-3">
-                {/* Bloco 1: Compatibilidade com a vaga */}
-                <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <Target size={16} className="text-brand" />
-                      <h3 className="text-base font-medium tracking-tight text-foreground">Compatibilidade com a vaga</h3>
-                    </div>
-                    <Button 
-                      variant="brand" 
-                      size="sm" 
-                      className={`h-7 text-[11px] font-bold px-3 shadow-sm transition-all ${isUnlocking ? 'bg-brand/80' : 'hover:scale-105'}`}
-                      onClick={focusUnlockCTA}
-                      disabled={isUnlocking}
-                    >
-                      {isUnlocking ? (
-                        <>
-                          <Loader2 size={12} className="mr-1.5 animate-spin" />
-                          Levando você...
-                        </>
-                      ) : (
-                        <>
-                          Ver oferta
-                          <ArrowDown size={12} className="ml-1 animate-bounce" />
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-2xl font-bold text-foreground">{analysisData.alignmentScore}%</span>
-                      <span className="text-xs font-medium text-muted-foreground">
-                        {analysisData.alignmentScore >= 75
-                          ? 'Alta compatibilidade'
-                          : analysisData.alignmentScore >= 50
-                            ? 'Boa aderência'
-                            : 'Aderência moderada'}
-                      </span>
-                    </div>
-                    <div className="h-2 w-full rounded-full bg-muted/50 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-brand transition-[width] duration-500"
-                        style={{ width: `${analysisData.alignmentScore}%` }}
-                      />
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      Score calculado pela IA comparando seu currículo com os requisitos da vaga.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Bloco 2: O que foi melhorado */}
-                <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
-                  <div className="flex items-center gap-2 mb-3">
-                    <TrendingUp size={16} className="text-brand" />
-                    <h3 className="text-base font-medium tracking-tight text-foreground">O que foi melhorado</h3>
-                  </div>
-                  <div className="space-y-2">
-                    {analysisData.improvements.map((item, idx) => (
-                      <div key={idx}>
-                        {idx === 0 ? (
-                          /* Primeiro item: visível com conteúdo real */
-                          <div className="flex items-start gap-3">
-                            <CheckCircle2 size={16} className="text-green-500 shrink-0 mt-0.5" />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2">
-                                <p className="text-sm font-semibold text-foreground">{item.title}</p>
-                                <span className="rounded-full bg-green-100 dark:bg-green-900/30 px-2 py-0.5 text-[9px] font-bold uppercase text-green-700 dark:text-green-400 shrink-0">
-                                  Visível
-                                </span>
-                              </div>
-                              <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">{item.description}</p>
-                            </div>
-                          </div>
-                        ) : (
-                          /* Demais itens: bloqueados com blur + badge Pro */
-                          <>
-                            <div className="border-t border-border/50 my-2" />
-                            <div 
-                              className="flex items-start gap-3 cursor-pointer group hover:bg-surface-hover/50 p-2 rounded-xl transition-colors -mx-2"
-                              onClick={focusUnlockCTA}
-                            >
-                              <Lock size={14} className="text-muted-foreground/50 shrink-0 mt-0.5 group-hover:text-brand/70 transition-colors" />
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between gap-2">
-                                  <p className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">{item.title}</p>
-                                  <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0">
-                                    <Lock size={10} /> Pro
-                                  </span>
-                                </div>
-                                <p className="text-[11px] text-muted-foreground/60 group-hover:text-brand transition-colors">Desbloqueie para ver os detalhes</p>
-                              </div>
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Bloco 3: Palavras-chave incorporadas */}
-                {(() => {
-                  const skills = Array.isArray((previewData as Record<string, unknown>)?.skills)
-                    ? ((previewData as Record<string, unknown>).skills as { group: string; items: string[] }[])
-                    : [];
-                  const allKeywords = skills.flatMap((g) => g.items ?? []);
-                  const visibleKeywords = allKeywords.slice(0, 3);
-                  const remainingCount = Math.max(0, allKeywords.length - 3);
-
-                  if (visibleKeywords.length === 0) return null;
-
-                  return (
-                    <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
-                      <div className="flex items-center gap-2 mb-3">
-                        <Sparkles size={16} className="text-brand" />
-                        <h3 className="text-base font-medium tracking-tight text-foreground">Palavras-chave incorporadas</h3>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {visibleKeywords.map((kw, idx) => (
-                          <span
-                            key={idx}
-                            className="inline-flex items-center rounded-lg border border-border bg-muted/50 px-3 py-1 text-xs font-semibold text-foreground"
-                          >
-                            {kw}
-                          </span>
-                        ))}
-                        {remainingCount > 0 && (
-                          <span 
-                            className="inline-flex items-center gap-1.5 rounded-lg bg-surface-hover/50 px-3 py-1 text-[11px] font-medium text-muted-foreground/70 border border-transparent cursor-pointer hover:bg-brand/10 hover:text-brand hover:border-brand/30 transition-colors"
-                            onClick={focusUnlockCTA}
-                          >
-                            <Lock size={10} />
-                            +{remainingCount} bloqueadas
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-2 text-[11px] text-muted-foreground">
-                        {allKeywords.length} palavras-chave no relatório completo
-                      </p>
-                    </div>
-                  );
-                })()}
-
-                {/* Bloco 4: Relatório completo bloqueado */}
-                <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft">
-                  <div className="flex items-center gap-2 mb-3">
-                    <Lock size={16} className="text-muted-foreground" />
-                    <h3 className="text-base font-medium tracking-tight text-foreground">Relatório completo</h3>
-                  </div>
-
-                  {/* Frase-resumo consolidada de itens bloqueados */}
-                  {(() => {
-                    const blockedImprovementsCount = Math.max(0, analysisData.improvements.length - 1);
-                    const blockedStrengthsCount = Math.max(0, (analysisData.strengths?.length || 0) - 1);
-                    const blockedAttentionCount = analysisData.attentionPoints?.length || 0;
-                    const blockedRecsCount = analysisData.recommendations?.length || 0;
-                    const totalBlockedCount = blockedImprovementsCount + blockedStrengthsCount + blockedAttentionCount + blockedRecsCount;
-
-                    return (
-                      <div className="mb-3 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs font-semibold text-amber-700 dark:text-amber-400">
-                        {totalBlockedCount} melhorias e o relatório completo estão bloqueados
-                      </div>
-                    );
-                  })()}
-                  {/* Mostra 1 ponto forte visível como teaser */}
-                  {analysisData.strengths.length > 0 && (
-                    <div className="mb-3 flex items-start gap-3 rounded-xl border border-green-500/15 bg-green-500/5 px-4 py-2">
-                      <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-medium text-foreground leading-relaxed">{analysisData.strengths[0]}</p>
-                      </div>
-                      <span className="rounded-full bg-green-100 dark:bg-green-900/30 px-2 py-0.5 text-[9px] font-bold uppercase text-green-700 dark:text-green-400 shrink-0">
-                        Visível
-                      </span>
-                    </div>
-                  )}
-                  {/* Itens bloqueados — copy dinâmico com urgência + badge Pro */}
-                  {(() => {
-                    const skills = Array.isArray((previewData as Record<string, unknown>)?.skills)
-                      ? ((previewData as Record<string, unknown>).skills as { items: string[] }[]).flatMap(g => g.items ?? [])
-                      : [];
-                    const hiddenKeywords = Math.max(0, skills.length - 3);
-
-                    const lockedItems = [
-                      {
-                        title: analysisData.strengths.length > 1
-                          ? `${analysisData.strengths.length - 1} ponto${analysisData.strengths.length - 1 > 1 ? 's' : ''} forte${analysisData.strengths.length - 1 > 1 ? 's' : ''} que diferenciam seu perfil`
-                          : 'Pontos fortes detalhados do seu perfil',
-                        subtitle: 'Desbloqueie para ver os detalhes',
-                      },
-                      {
-                        title: analysisData.attentionPoints.length > 0
-                          ? `${analysisData.attentionPoints.length} falha${analysisData.attentionPoints.length > 1 ? 's' : ''} crítica${analysisData.attentionPoints.length > 1 ? 's' : ''} que ${analysisData.attentionPoints.length > 1 ? 'podem reprovar' : 'pode reprovar'} seu currículo`
-                          : 'Lacunas identificadas em relação à vaga',
-                        subtitle: 'Desbloqueie para ver os detalhes',
-                      },
-                      {
-                        title: analysisData.recommendations.length > 0
-                          ? `${analysisData.recommendations.length} recomendaç${analysisData.recommendations.length > 1 ? 'ões personalizadas' : 'ão personalizada'} para esta vaga`
-                          : 'Recomendações de melhoria para a vaga',
-                        subtitle: 'Desbloqueie para ver os detalhes',
-                      },
-                      ...(hiddenKeywords > 0
-                        ? [{
-                            title: `${hiddenKeywords} termo${hiddenKeywords > 1 ? 's' : ''} obrigatório${hiddenKeywords > 1 ? 's' : ''} que a vaga exige`,
-                            subtitle: 'Desbloqueie para ver os detalhes',
-                          }]
-                        : []),
-                    ];
-
-                    return (
-                      <div className="space-y-0 divide-y divide-border/50">
-                        {lockedItems.map((item, idx) => (
-                          <div 
-                            key={idx} 
-                            className="flex items-center gap-3 py-2.5 px-2 first:pt-2 last:pb-2 cursor-pointer group hover:bg-surface-hover/50 rounded-xl transition-colors -mx-2 my-0.5 border-transparent"
-                            onClick={focusUnlockCTA}
-                          >
-                            <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
-                            <div className="flex-1 min-w-0">
-                              <p className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">{item.title}</p>
-                              <p className="text-[10px] text-muted-foreground/50 group-hover:text-brand transition-colors">{item.subtitle}</p>
-                            </div>
-                            <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0">
-                              <Lock size={10} /> Pro
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    );
-                  })()}
-                </div>
-
-                {/* CTA Desktop */}
-                <div className="hidden lg:block">
-                  {renderCTAs()}
-                </div>
+          <Button
+            onClick={handleGenerate}
+            disabled={!mounted || !canSubmit || isGenerating}
+            suppressHydrationWarning
+            className="h-14 w-full rounded-xl text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-50 disabled:shadow-none text-zinc-900 dark:text-zinc-950 cursor-pointer"
+            variant="brand"
+          >
+            {isGenerating ? (
+              <div className="flex items-center gap-2 justify-center">
+                <Loader2 className="h-5 w-5 animate-spin" />
+                <span suppressHydrationWarning>{t('canvas.generating')}</span>
               </div>
             ) : (
-              <div className="flex h-64 items-center justify-center">
-                <p className="text-muted-foreground">Processando análise...</p>
-              </div>
+              <span suppressHydrationWarning>{t('canvas.generateBtn')}</span>
             )}
+          </Button>
+
+          <div className="flex items-center justify-center text-[11px] font-medium text-muted-foreground/60">
+            <span suppressHydrationWarning>{t('canvas.discreetHelper', { defaultValue: 'Sem cadastro ou cartão de crédito' })}</span>
           </div>
-        )}
+        </div>
       </div>
 
-      {/* Right Column: Preview */}
-      <div className="order-2 w-full lg:order-none lg:sticky lg:top-24 z-10">
-        {!previewData && !isGenerating ? (
-          <div className="hidden lg:flex aspect-[1/1.414] w-full flex-col items-center justify-center rounded-lg border-2 border-dashed border-border/50 bg-muted/10 p-8 text-center text-muted-foreground">
-            <Sparkles size={48} className="mb-4 opacity-20" />
-            <p className="font-medium">Pré-visualização do currículo</p>
-            <p className="mt-2 text-sm opacity-70">
-              Preencha os campos ao lado para gerar sua versão otimizada para a vaga.
-            </p>
-          </div>
-        ) : isGenerating ? (
-          <GeneratingSteps />
-        ) : (
-          <ResumePreviewCanvas
-            resumeId={resumeId}
-            resumeData={previewData}
-            selectedTemplate={selectedTemplate}
-            jobDescription={jobDescription}
-            isPublic
-            publicEditToken={publicEditToken}
-            onDownloadClick={focusUnlockCTA}
-            onTemplateChange={async (template) => {
-              setSelectedTemplate(template);
-              try {
-                const saved = localStorage.getItem(CANVAS_STATE_KEY);
-                if (saved) {
-                  const parsed = JSON.parse(saved);
-                  parsed.selectedTemplate = template;
-                  if (previewData) {
-                    parsed.previewData = { ...previewData, template_key: template };
-                  }
-                  localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
-                }
-              } catch (e) {
-                console.error(e);
-              }
+      <TemplatePickerModal
+        open={templatePickerOpen}
+        onOpenChange={setTemplatePickerOpen}
+        selectedTemplate={selectedTemplate}
+        onSelect={(template) => {
+          setSelectedTemplate(template);
+          setTemplatePickerOpen(false);
+        }}
+      />
 
-              if (previewData) {
-                const updatedData = { ...previewData, template_key: template };
-                setPreviewData(updatedData);
-
-                if (resumeId && publicEditToken) {
-                  try {
-                    await api.patch(
-                      `/resumes/public/${resumeId}`,
-                      { data: updatedData },
-                      { headers: { 'x-resume-edit-token': publicEditToken } },
-                    );
-                  } catch (err: unknown) {
-                    console.error('Failed to save selected template publicly:', err);
-                  }
-                }
-              }
-            }}
-            onSaveEdit={async (updatedData) => {
-              const normalizedData = withTemplateKey(updatedData);
-              setPreviewData(normalizedData);
-              if (resumeId && publicEditToken) {
-                try {
-                  await api.patch(
-                    `/resumes/public/${resumeId}`,
-                    { data: normalizedData },
-                    { headers: { 'x-resume-edit-token': publicEditToken } },
-                  );
-                  const saved = localStorage.getItem(CANVAS_STATE_KEY);
-                  if (saved) {
-                    const parsed = JSON.parse(saved);
-                    parsed.previewData = normalizedData;
-                    localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
-                  }
-                } catch (err: unknown) {
-                  console.error('Failed to save edited resume publicly:', err);
-                  alert('Erro ao salvar as alterações no servidor. Suas alterações foram aplicadas apenas localmente.');
-                }
-              }
-            }}
-          />
-        )}
-      </div>
-
-      {/* CTA Mobile */}
-      {previewData && (
-        <div className="order-3 lg:hidden mt-4 pt-4 border-t border-border">
-          {renderCTAs()}
-        </div>
-      )}
-
-      {isEditModalOpen && previewData && (
-        <EditResumeModal
-          isOpen={isEditModalOpen}
-          onClose={() => setIsEditModalOpen(false)}
-          initialData={previewData}
-          onSave={async (updatedData) => {
-            const normalizedData = withTemplateKey(updatedData);
-            setPreviewData(normalizedData);
-            if (resumeId && publicEditToken) {
-              try {
-                await api.patch(
-                  `/resumes/public/${resumeId}`,
-                  { data: normalizedData },
-                  { headers: { 'x-resume-edit-token': publicEditToken } },
-                );
-                const saved = localStorage.getItem(CANVAS_STATE_KEY);
-                if (saved) {
-                  const parsed = JSON.parse(saved);
-                  parsed.previewData = normalizedData;
-                  localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
-                }
-              } catch (err: unknown) {
-                console.error('Failed to save edited resume publicly:', err);
-                alert('Erro ao salvar as alterações no servidor. Suas alterações foram aplicadas apenas localmente.');
-              }
-            }
-          }}
-          title="Revisar Currículo"
-          saveLabel="Aplicar Alterações"
-        />
-      )}
-
-      {/* Modal: Ver vaga usada */}
-      {isJobDescriptionModalOpen && jobDescription && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
-          <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-lg w-full shadow-sm animate-in zoom-in-95 max-h-[80vh] flex flex-col">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-bold text-foreground">Vaga usada na otimização</h2>
-              <button
-                type="button"
-                onClick={() => setIsJobDescriptionModalOpen(false)}
-                className="rounded-lg p-1.5 hover:bg-surface-hover transition-colors"
-                aria-label="Fechar"
-              >
-                <X size={18} className="text-muted-foreground" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto rounded-xl border border-border bg-surface p-4">
-              <p className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">{jobDescription}</p>
-            </div>
-            <div className="mt-4">
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => setIsJobDescriptionModalOpen(false)}
-              >
-                Fechar
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Banner de pedido pendente — aparece se o usuário retornar ao canvas sem ter visitado /pedido */}
-      {pendingOrderId && (
-        <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 w-[calc(100%-2rem)] max-w-lg">
-          <div className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 backdrop-blur-md px-4 py-3 shadow-xl">
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">
-                Você tem um pedido em andamento
-              </p>
-              <p className="text-xs text-amber-600/80 dark:text-amber-400/80 mt-0.5">
-                Clique para ver o status e baixar seus arquivos.
-              </p>
-            </div>
-            <a
-              href={`/pedido/${pendingOrderId}`}
-              className="flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3 py-2 text-xs font-bold text-white transition-colors shrink-0"
-            >
-              Ver pedido
-              <ExternalLink size={12} />
-            </a>
-            <button
-              type="button"
-              onClick={handleDismissPendingOrder}
-              className="rounded-lg p-1 text-amber-600/60 hover:text-amber-700 transition-colors shrink-0"
-              aria-label="Dispensar"
-            >
-              <X size={16} />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Success Modal (fallback — normally user lands on /pedido) */}
-      {isSuccessModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
-          <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-md w-full shadow-2xl animate-in zoom-in-95 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/10 mb-6">
-              <CheckCircle2 className="h-8 w-8 text-emerald-500" />
-            </div>
-            <h2 className="text-2xl font-bold mb-2">Pagamento confirmado!</h2>
-            <p className="text-sm text-muted-foreground mb-6">
-              Seu currículo otimizado em PDF, a versão em Word e o relatório ATS completo foram enviados para:
-            </p>
-            <div className="bg-muted/30 border border-border/50 rounded-xl p-3 mb-6 font-medium text-foreground">
-              {email}
-            </div>
-            <p className="text-xs text-muted-foreground mb-6">
-              Verifique sua caixa de entrada (e spam) nos próximos minutos.
-            </p>
-            <Button
-              variant="brand"
-              className="w-full h-12 font-bold text-sm"
-              onClick={() => setIsSuccessModalOpen(false)}
-            >
-              Entendi
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {/* Loading Session Overlay */}
-      {isLoadingSession && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background/90 backdrop-blur-sm p-4">
-          <div className="bg-card border border-border rounded-2xl p-6 md:p-8 max-w-md w-full shadow-2xl animate-in zoom-in-95 text-center flex flex-col items-center">
-            <Loader2 className="h-12 w-12 text-brand animate-spin mb-6" />
-            <h2 className="text-xl font-bold mb-2">Recuperando sua Sessão...</h2>
-            <p className="text-sm text-muted-foreground mb-4">
-              Aguarde enquanto carregamos os dados do seu currículo otimizado com segurança.
-            </p>
-          </div>
-        </div>
-      )}
+      <LanguagePickerModal
+        open={languagePickerOpen}
+        onOpenChange={setLanguagePickerOpen}
+        selectedLanguage={targetLanguage}
+        onSelect={(lang) => {
+          setTargetLanguage(lang);
+          setIsLangManual(true);
+          setLanguagePickerOpen(false);
+        }}
+      />
     </div>
   );
 }

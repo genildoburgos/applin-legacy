@@ -2,156 +2,243 @@
 
 ## 📅 Cronograma Estratégico de Postagens
 
-> Período: **14/07/2026 a 20/07/2026**
-> Frequência: **1 vídeo por dia** às 19h
-> Observação: Antes de postar, revise os dados da Semana 01 — veja qual vídeo teve mais cliques e replique o formato na Semana 02.
+> **Período:** 14/07/2026 a 18/07/2026 (Segunda a Sexta)  
+> **Configurações Gerais:** Ver [config.md](file:///home/genildo/Área de trabalho/applin/distribution/org/config.md) para padrões de UTM e automação.
 
-| # | Data | Dia | Horário | Conteúdo |
-|---|------|-----|---------|----------|
-| 1 | 14/07/2026 | Segunda | 19h00 | 🎬 Vídeo 8 — O Estagiário Desesperado |
-| 2 | 15/07/2026 | Terça | 19h00 | 🎬 Vídeo 10 — O Segredo do PDF Bem Estruturado |
-| 3 | 16/07/2026 | Quarta | 19h00 | 🎬 Vídeo 11 — A Primeira Frase do Resumo |
-| 4 | 17/07/2026 | Quinta | 19h00 | 🎬 Vídeo 6 — Um Currículo, Dez Vagas Diferentes |
-| 5 | 18/07/2026 | Sexta | 19h00 | 🎬 Vídeo 12 — PDF vs DOCX |
-| 6 | 19/07/2026 | Sábado | 10h00 | 🎬 Vídeo 13 — O Tempo de Retorno |
-| 7 | 20/07/2026 | Domingo | 19h00 | 🎬 Vídeo 14 — O Fluxo Zero Atrito |
-
-> **💡 Lógica da semana 02:** Aprofunda nichos específicos (estagiário, dev júnior, PDF técnico), desmistifica formatos de arquivo, traz prova social e fecha com o vídeo de conversão mais direto (fluxo zero atrito = zero objeção de fricção).
-
----
-
-## 🔍 Checklist de Análise — Antes de Postar a Semana 02
-
-Use os dados da Semana 01 para calibrar a Semana 02:
-
-- [ ] Qual vídeo teve mais visualizações orgânicas?
-- [ ] Qual vídeo gerou mais cliques no link da bio?
-- [ ] Algum vídeo teve taxa de retenção acima de 70%?
-- [ ] O artigo gerou visitas ao Applin? (verifique UTM no Analytics)
-- [ ] Algum comentário ou DM revelou uma dúvida recorrente? (transforme em novo criativo)
+| # | Data | Dia | Horário | Tipo | Conteúdo |
+|---|------|-----|---------|------|----------|
+| 1 | 14/07 | Seg | 11h30 | ⚡ Flash | Vídeo S2F1 — Harvard 88% |
+| 2 | 14/07 | Seg | 19h00 | 🎬 Roteiro | Vídeo S1V7 — Mentir no Currículo com IA? |
+| 3 | 15/07 | Ter | 11h30 | ⚡ Flash | Vídeo S2F2 — 75% das Vagas usam Robô |
+| 4 | 15/07 | Ter | 19h00 | 🎬 Roteiro | Vídeo S1V9 — O Relatório Bloqueado |
+| 5 | 16/07 | Qua | 11h30 | ⚡ Flash | Vídeo S2F3 — O Robô leu 11% |
+| 6 | 16/07 | Qua | 19h00 | 🎬 Roteiro | Vídeo S2R3 — O detalhe invisível que quebra seu PDF |
+| 7 | 17/07 | Qui | 11h30 | ⚡ Flash | Vídeo S2F4 — 247 Candidatos |
+| 8 | 17/07 | Qui | 19h00 | 🎬 Roteiro | Vídeo S2R4 — Vaga de estágio exigindo experiência? |
+| 9 | 18/07 | Sex | 11h30 | ⚡ Flash | Vídeo S2F5 — 30 Aplicações, 0 Respostas |
+| 10 | 18/07 | Sex | 19h00 | 🎬 Roteiro | Vídeo S2R5 — Apague a palavra "Objetivo" do currículo |
 
 ---
 
-## 🎯 Meta da Semana 02
+## ⚡ VÍDEOS FLASH — ESTRATÉGICOS (11h30)
+> **Formato:** Vídeo curto (5s) com loop perfeito e música trending. O foco principal é reter o usuário no vídeo curto enquanto ele lê a **Camada de Valor na Legenda** (induzindo loops para impulsionar o algoritmo).
 
-| Métrica | Meta mínima |
-|---------|-------------|
-| Impressões totais (7 vídeos) | 5.000 |
-| Cliques no link da bio | 100 |
-| Acessos ao Score ATS grátis | 50 |
-| Conversões pagas (R$ 19,90) | 3 a 5 |
-
-> **⚠️ Ajuste conforme os dados reais da Semana 01.** Se um vídeo performar muito acima do esperado, considere criar uma sequência temática antes de continuar o calendário previsto.
-
----
-
-# ENTREGÁVEL — 7 Vídeos Curtos (Semana 02)
-
-**Ordem de publicação conforme cronograma:** Vídeos 8, 10, 11, 6, 12, 13, 14. O Vídeo 6 tem gancho parecido com os Vídeos 1 e 2 da Semana 01. Ele está posicionado estrategicamente no meio da Semana 02 para manter a consistência sem canibalizar a audiência.
-
----
-
-### Vídeo 6 — Um Currículo, Dez Vagas Diferentes *(reescrito)*
-**Tema/Objetivo:** Mesmo problema do 1 e 2 (currículo genérico falha), mas com abertura visual diferente para não repetir o gancho falado.
-
-**Direção Visual e Gravação:** Sem falar nos primeiros 2 segundos — abra com um split screen: de um lado, o mesmo PDF sendo arrastado pra 10 abas de vaga diferentes; do outro, 10 telas de "candidatura enviada". Só depois mantenha o POV (Point of View) focando em detalhes da tela.
-
-**Textos na Tela:** "O mesmo PDF. 10 vagas. 10 rejeições."
-
-**Roteiro:** "Cada uma dessas vagas pede um conjunto diferente de palavras-chave. E esse currículo aqui é sempre o mesmo. O robô que faz a triagem não sabe que você 'também' sabe fazer aquilo — ele só sabe o que está escrito, com as palavras que ele foi configurado pra procurar. Adaptar o currículo pra cada vaga não é frescura, é a diferença entre ser visto ou ser ignorado. Eu automatizei essa adaptação — o Applin faz isso em minutos. Testa o Score ATS no meu perfil."
-
-**CTA Final:** Link na bio.
-
-**Link UTM:** `.../lp/instagram?utm_source=instagram&utm_medium=reels&utm_campaign=v6-mesmo-cv-10-vagas`
+### S2F1 — Harvard 88%
+* **Visual:** Setup aspiracional — monitor com dashboard, café, iluminação quente. Clip de 5s em slow motion (loop).
+* **Texto na Tela:** 
+  > 88% dos currículos qualificados são eliminados ANTES do RH ler. ❌
+  > Veja os 3 motivos na legenda 👇
+* **Descrição (Legenda / Camada de Valor):**
+  > FAÇA ISSO 👇 Salva pra consultar depois.
+  > 
+  > Um estudo da Harvard Business School revelou que **88% dos candidatos qualificados** são rejeitados por filtros automáticos (ATS) antes de qualquer humano ver.
+  > 
+  > Os 3 maiores vilões que causam isso:
+  > 1. **Layout de Colunas Duplas:** O robô lê da esquerda para a direita, misturando o texto das duas colunas e corrompendo a estrutura.
+  > 2. **Falta de Termos Técnicos:** Sem as palavras exatas do anúncio da vaga, sua nota de compatibilidade despenca.
+  > 3. **PDF como Imagem:** Se você gerou no Canva ou escaneou, o robô enxerga um arquivo vazio (nota zero).
+  > 
+  > 🤖 **PROMPT COPIÁVEL DE IA (Use no ChatGPT):**
+  > *"Analise a descrição da vaga [colar descrição] e identifique as 3 principais hard skills ou ferramentas obrigatórias que um candidato precisa citar no currículo para passar na triagem automática. Seja curto e direto."*
+  > 
+  > Teste grátis: cole sua vaga + seu CV na IA do meu perfil. Ela mostra sua nota de compatibilidade em 30 segundos, sem criar conta.
+* **CTA / Automação:** Comente `ROBO` ➔ Destino: `/curriculo-com-ia` (campaign: `s2f1-harvard-88`)
 
 ---
 
-### Vídeo 8 — O Estagiário Desesperado
-**Tema/Objetivo:** Nicho de vagas de estágio — como compensar a falta de experiência formal.
-
-**Direção Visual e Gravação:** Gravação de tela mostrando a aba de "Análise" do Applin, com as lacunas (Attention Points) destacadas.
-
-**Textos na Tela:** "Não tenho experiência. E agora?"
-
-**Roteiro:** "Como passar na vaga de estágio se o robô pede experiência e você não tem? A resposta está nas palavras-chave comportamentais e na descrição das suas atividades acadêmicas. O Applin tem um motor focado só em vagas de estágio. Você joga a vaga lá e ele te mostra, de graça, onde estão as lacunas no seu perfil e como destacar seu potencial. Clica no link do perfil e gera o seu."
-
-**CTA Final:** Link na bio.
-
-**Link UTM:** `.../curriculo-para-estagio?utm_source=instagram&utm_medium=reels&utm_campaign=v8-estagio-desesperado`
-
----
-
-### Vídeo 10 — O Segredo do PDF Bem Estruturado *(reescrito)*
-**Tema/Objetivo:** Autoridade técnica — o motivo real pelo qual a maioria dos currículos falha na extração.
-
-**Direção Visual e Gravação:** Mostre rapidamente um PDF com colunas/tabelas complexas ao lado de um PDF limpo do Applin, lado a lado.
-
-**Textos na Tela:** "O detalhe invisível que derruba seu currículo."
-
-**Roteiro:** "O que a maioria das pessoas não sabe é que os robôs da Gupy e da Kenoby não leem currículo como a gente lê — eles extraem só o texto puro do arquivo. Se o seu PDF tem coluna dupla, tabela ou aquele gráfico bonitinho de 'nível de inglês', o texto sai bagunçado ou some. Quando a gente programou o motor de PDF do Applin, a prioridade número um foi gerar um arquivo com estrutura de texto limpa, sem nenhum desses elementos que quebram a leitura da máquina. É covardia competir com quem usa isso. Testa lá no link da bio."
-
-**CTA Final:** Link na bio.
-
-**Link UTM:** `.../curriculo-ats-gupy?utm_source=instagram&utm_medium=reels&utm_campaign=v10-pdf-estruturado`
+### S2F2 — 75% das Vagas usam Robô
+* **Visual:** Notebook aberto num café moderno, latte art na mesa, sol entrando pela janela. 5s de clip aesthetic (loop).
+* **Texto na Tela:** 
+  > 75% das empresas filtram seu currículo por robô. 🤖
+  > Siga este método de 4 passos para passar 👇
+* **Descrição (Legenda / Camada de Valor):**
+  > FAÇA ISSO 👇 Salva pra não esquecer.
+  > 
+  > Dado real: 75% das empresas com +50 funcionários usam ATS (Applicant Tracking System) para triagem automática. O robô dá uma nota de 0 a 100%. Abaixo de 60%, você é invisível.
+  > 
+  > O método exato de 4 passos para vencer o robô:
+  > 1. **Título Personalizado:** Mude o cargo no topo do seu currículo para o nome exato da vaga anunciada.
+  > 2. **Palavras-Chave:** Identifique os 5 termos técnicos que mais aparecem na descrição da vaga.
+  > 3. **Distribuição Natural:** Coloque esses exatos termos no seu resumo e nas experiências.
+  > 4. **Formato Limpo:** Use coluna única e texto selecionável.
+  > 
+  > 🤖 **PROMPT COPIÁVEL DE IA (Use no ChatGPT):**
+  > *"Tenho o currículo [colar currículo] e a vaga [colar vaga]. Indique quais palavras-chave cruciais da vaga estão faltando nas minhas experiências e proponha uma reescrita rápida de uma linha para inseri-las."*
+  > 
+  > Ou automatiza: a IA do meu perfil faz isso em 2 minutos. Sem login.
+* **CTA / Automação:** Comente `SCORE` ➔ Destino: `/curriculo-com-ia` (campaign: `s2f2-75porcento-robo`)
 
 ---
 
-### Vídeo 11 — A Primeira Frase do Resumo
-**Tema/Objetivo:** Dica tática rápida — eliminar o clichê do "objetivo profissional".
-
-**Direção Visual e Gravação:** POV (Point of View) mostrando o cursor deletando a palavra "Objetivo" em um currículo na tela.
-
-**Textos na Tela:** "Jogue fora o seu 'Objetivo'."
-
-**Roteiro:** "Se o seu currículo começa com 'Busco uma oportunidade para crescer profissionalmente', o recrutador já revirou o olho. O resumo do seu currículo não é sobre você, é sobre o problema que você resolve para a empresa. A IA do Applin analisa a vaga e cria um resumo de 3 frases perfeito, cirúrgico, cheio de palavras-chave. Chega de clichê. Link na bio."
-
-**CTA Final:** Link na bio.
-
-**Link UTM:** `.../lp/instagram?utm_source=instagram&utm_medium=reels&utm_campaign=v11-fim-do-objetivo`
-
----
-
-### Vídeo 12 — PDF vs DOCX (A Guerra)
-**Tema/Objetivo:** Desmistificar o mito de que Word é mais seguro para ATS que PDF.
-
-**Direção Visual e Gravação:** Ícone do Word e do PDF "balançando" na tela (edição simples no CapCut).
-
-**Textos na Tela:** "Nunca envie currículo escaneado ou em imagem."
-
-**Roteiro:** "A menos que a vaga peça explicitamente por um arquivo em Word, envie em PDF — hoje a maioria dos sistemas lê PDF tão bem quanto Word, desde que o texto seja selecionável. O erro fatal é outro: PDF escaneado ou 'print' de imagem. Aí sim o robô não lê nada. No Applin, quando você aprova o currículo gerado pela IA, nós te entregamos tanto o PDF com texto limpo quanto o DOCX se você quiser editar depois. Tá no link da bio."
-
-**CTA Final:** Link na bio.
-
-**Link UTM:** `.../lp/instagram?utm_source=instagram&utm_medium=reels&utm_campaign=v12-pdf-vs-word`
+### S2F3 — O Robô leu 11%
+* **Visual:** Mão jogando papéis na lixeira em câmera lenta. Mesa organizada ao fundo. 5s (loop).
+* **Texto na Tela:** 
+  > O robô leu só 11% do seu currículo. O resto virou lixo. 🗑️
+  > Faça o teste dos 10 segundos 👇
+* **Descrição (Legenda / Camada de Valor):**
+  > FAÇA ISSO AGORA 👇
+  > 
+  > Quer saber o que o robô do RH realmente enxerga no seu currículo? Faça este teste rápido:
+  > 1. Abra seu currículo em PDF
+  > 2. Aperte Ctrl+A (selecionar tudo)
+  > 3. Aperte Ctrl+C (copiar)
+  > 4. Abra o Bloco de Notas e cole (Ctrl+V)
+  > 
+  > Se o texto saiu fora de ordem, com palavras grudadas ou parágrafos misturados, é ASSIM que o robô do RH está lendo seu perfil.
+  > 
+  > 📋 **CHECKLIST DE LEGIBILIDADE ATS:**
+  > * Use fontes padrão: Arial, Calibri ou Times New Roman (tamanhos de 10 a 12pt).
+  > * Nunca envie PDF como imagem escaneada.
+  > * Evite tabelas, formas flutuantes ou gráficos decorativos.
+  > * Use coluna única linear (leitura de cima para baixo).
+  > 
+  > A solução: formato de coluna única, sem tabelas, texto selecionável. A IA do meu perfil gera esse PDF otimizado automaticamente.
+* **CTA / Automação:** Comente `PDF` ➔ Destino: `/lp/facebook` (campaign: `s2f3-11porcento`)
 
 ---
 
-### Vídeo 13 — O Tempo de Retorno *(suavizado)*
-**Tema/Objetivo:** Prova social / resultado — grave este só depois de ter um caso real para citar, ou ajuste a linguagem conforme abaixo.
-
-**Direção Visual e Gravação:** POV (Point of View) andando na rua ou em ambiente dinâmico (visão em primeira pessoa do caminho/celular na mão).
-
-**Textos na Tela:** "Entrevista em poucos dias é possível."
-
-**Roteiro (versão com caso real confirmado):** "Um usuário nosso me contou que aplicou pra 20 vagas e não recebeu nenhuma resposta. Ele ajustou as palavras-chave do currículo pra uma vaga específica usando o Applin e foi chamado pra entrevista poucos dias depois. O currículo dele não era ruim, só tava ilegível pro robô do RH. Faz o seu diagnóstico gratuito lá no meu perfil."
-
-**Roteiro (versão sem caso específico ainda — use até você ter um relato real):** "É comum ver gente aplicando pra dezenas de vagas e não ouvindo nada de volta. Na maioria das vezes o currículo não é ruim — ele só tá ilegível pro robô que faz a triagem antes de qualquer humano ver. Ajustar as palavras-chave pra cada vaga é o tipo de coisa que muda esse jogo. Faz o seu diagnóstico gratuito lá no meu perfil."
-
-**CTA Final:** Link na bio.
-
-**Link UTM:** `.../lp/instagram?utm_source=instagram&utm_medium=reels&utm_campaign=v13-resultado-rapido`
+### S2F4 — 247 Candidatos
+* **Visual:** Pessoa caminhando num corredor de escritório moderno com vidro. Sensação de "eu cheguei lá". 5s (loop).
+* **Texto na Tela:** 
+  > 247 candidatos por vaga. 6 segundos de análise. Só 3 passam. 📊
+  > Como entrar no Top 3 👇
+* **Descrição (Legenda / Camada de Valor):**
+  > FAÇA ISSO 👇 Não scrolla sem salvar.
+  > 
+  > Dados reais de processos seletivos no Brasil (Gupy, 2024):
+  > → Média de 247 candidatos por vaga
+  > → O ATS leva 6 segundos para ranquear cada CV
+  > → O RH vê no máximo os 3 primeiros do ranking
+  > 
+  > Para garantir sua posição no Top 3:
+  > 1. **Repetição Intencional:** Insira as principais hard skills tanto no seu resumo quanto na descrição das conquistas.
+  > 2. **Resultados Quantificados:** Substitua frases subjetivas por números: "Aumentei a produtividade em 40%" > "Trabalho sob pressão".
+  > 3. **Design Otimizado:** Use coluna única, sem foto, sem tabelas ou barras de progresso.
+  > 
+  > 🤖 **PROMPT COPIÁVEL DE IA (Use no ChatGPT):**
+  > *"Transforme a seguinte descrição de responsabilidade profissional: '[descrever atividade]' em um resultado de impacto mensurável com números reais estimados para um currículo."*
+  > 
+  > A IA do meu perfil analisa a vaga e reescreve seu CV focando nessas 3 regras. Grátis para testar.
+* **CTA / Automação:** Comente `TESTE` pra receber o link.
 
 ---
 
-### Vídeo 14 — O Fluxo Zero Atrito *(com nota de privacidade)*
-**Tema/Objetivo:** Fundo de funil direto — demonstrar a fricção zero do fluxo (sem login, sem senha) e reforçar confiança sobre dados.
+### S2F5 — 30 Aplicações, 0 Respostas
+* **Visual:** Pessoa sorrindo olhando o celular (notificação positiva), cenário clean/moderno. 5s (loop).
+* **Texto na Tela:** 
+  > 30 envios, 0 retornos. Mudei 1 detalhe e consegui 4 entrevistas em 1 semana. 📈
+  > O detalhe revelado na legenda 👇
+* **Descrição (Legenda / Camada de Valor):**
+  > FAÇA ISSO 👇 Salva esse método.
+  > 
+  > Se você envia o mesmo currículo para dezenas de vagas e só recebe silêncio, o problema é a falta de personalização.
+  > 
+  > O método para reverter isso hoje:
+  > 1. **Regra de Ouro:** Pare de enviar o mesmo arquivo para vagas diferentes.
+  > 2. **Adaptação Cirúrgica:** Identifique os 5 termos técnicos que mais se repetem no anúncio da vaga e garanta que estão no seu resumo e conquistas.
+  > 
+  > 📐 **FÓRMULA DE ADAPTAÇÃO RÁPIDA (Monte em 3 passos):**
+  > * **Título do CV:** Nome Exato da Vaga de Aplicação.
+  > * **Resumo Profissional:** [Seu Cargo] + [3 Ferramentas exigidas na vaga] + [Resultado com dados numéricos].
+  > * **Adequação:** Trocar sinônimos genéricos pelas palavras exatas do edital.
+  > 
+  > A segunda versão tem 4x mais chances de passar no robô. A IA do meu perfil faz essa adaptação em 2 minutos.
+* **CTA / Automação:** Comente `AGORA` que te envio o link.
 
-**Direção Visual e Gravação:** Time-lapse acelerado gravando a tela do celular: entrando no site, colando os dados, vendo a nota.
+---
 
-**Textos na Tela:** "Otimize o currículo sem fazer login."
+## 🎬 VÍDEOS COM ROTEIRO (19h00)
+> **Formato:** Vídeos com roteiro falado e storyboard focado em autoridade técnica e valor rápido (15 segundos). Visual dinâmico e demonstração real de ferramentas na tela.
 
-**Roteiro:** "Odeio ferramentas que pedem pra você criar conta e colocar senha antes de entregar valor. No Applin, você entra, cola a vaga, sobe seu currículo e a Inteligência Artificial trabalha. Você vê como ficou, vê sua nota ATS e, só se achar que ficou absurdo de bom, você paga 19 reais num Pix único pra baixar os arquivos. Sem mensalidade, sem pegadinha, e sem ficar guardando seu currículo depois que você fecha a aba. O link tá na bio."
+### 🎬 Roteiro S1V7 — Mentir no Currículo com IA?
+* **Objetivo/Ângulo:** Quebrar objeção sobre a ética do uso de inteligência artificial demonstrando ajuste semântico profissional.
+* **Gatilho/Gancho:** "Usar IA no currículo é trapaça?"
+* **Vilão:** Mentiras geradas pelo ChatGPT vs Otimização semântica estruturada
+* **Automação:** Comente `ETICA` ➔ Destino: `/curriculo-com-ia` (campaign: `s1v7-etica`)
+* **Duração total:** 15s
 
-**CTA Final:** Link na bio.
+#### Storyboard
+| # | 🎬 Clipe / Visual | ⏱️ | 📝 Texto na Tela | 🎙️ Voz de Fundo / Narração |
+|---|-------------------|-----|------------------|---------------------------|
+| 1 | Close em um robô ou código de terminal indicando erro / rejeição de candidato. | 5s | Usar IA é trapaça? 🤖 | "Se você usar o ChatGPT para inventar experiências falsas, a IA da empresa vai te pegar no teste técnico ou na entrevista." |
+| 2 | Gravação de tela do painel Applin destacando como ele puxa conquistas reais e alinha a semântica à vaga. | 5s | Tradução Semântica 🎯 | "Mas usar IA para extrair suas experiências reais e reescrever na linguagem exata que o sistema de RH exige? Isso não é trapaça, é inteligência de mercado." |
+| 3 | Close na nota de compatibilidade do currículo subindo em tempo real no Applin. | 5s | Seja Notado com Ética 👇 | "O Applin ajusta seu currículo sem inventar nada, garantindo que você passe nos filtros. Comente `ETICA` para testar." |
 
-**Link UTM:** `.../lp/instagram?utm_source=instagram&utm_medium=reels&utm_campaign=v14-fluxo-sem-login`
+#### 🎙️ Roteiro Corrido (Teleprompter)
+> "Se você usar o ChatGPT para inventar experiências falsas, a IA da empresa vai te pegar no teste técnico ou na entrevista. Mas usar IA para extrair suas experiências reais e reescrever na linguagem exata que o sistema de RH exige? Isso não é trapaça, é inteligência de mercado. O Applin ajusta seu currículo sem inventar nada, garantindo que você passe nos filtros. Comente ETICA para testar."
+
+---
+
+### 🎬 Roteiro S1V9 — O Relatório Bloqueado
+* **Objetivo/Ângulo:** Gerar valor ao explicar a engenharia reversa do ATS que justifica o desbloqueio do relatório (paywall).
+* **Gatilho/Gancho:** "O que o RH não te conta 🤫"
+* **Vilão:** Falta de clareza sobre quais palavras-chave específicas reprovaram o candidato
+* **Automação:** Comente `REVELAR` ➔ Destino: `/lp/instagram` (campaign: `s1v9-paywall`)
+* **Duração total:** 15s
+
+#### Storyboard
+| # | 🎬 Clipe / Visual | ⏱️ | 📝 Texto na Tela | 🎙️ Voz de Fundo / Narração |
+|---|-------------------|-----|------------------|---------------------------|
+| 1 | Tela do Applin mostrando o relatório de compatibilidade com os campos de palavras-chave borrados. | 5s | O segredo do RH 🤫 | "Sabe por que a análise detalhada do seu currículo aparece borrada antes do pagamento?" |
+| 2 | Zoom no botão de desbloqueio revelando a lista de termos técnicos exatos que estavam ausentes. | 5s | Engenharia Reversa do ATS ⚙️ | "Porque ali fazemos engenharia reversa do robô da vaga, mostrando os termos exatos que faltaram no seu perfil. Deixamos o preview 100% grátis." |
+| 3 | Tela final mostrando o download do PDF pronto e estruturado. | 5s | Destrave seu PDF 👇 | "Se o resultado fizer sentido pra você, o relatório detalhado e o PDF completo custam menos que um café. Vai lá testar. Comente `REVELAR`." |
+
+#### 🎙️ Roteiro Corrido (Teleprompter)
+> "Sabe por que a análise detalhada do seu currículo aparece borrada antes do pagamento? Porque ali fazemos engenharia reversa do robô da vaga, mostrando os termos exatos que faltaram no seu perfil. Deixamos o preview cem por cento grátis. Se o resultado fizer sentido pra você, o relatório detalhado e o PDF completo custam menos que um café. Vai lá testar, comente REVELAR."
+
+---
+
+### 🎬 Roteiro S2R3 — O detalhe invisível que quebra seu PDF
+* **Objetivo/Ângulo:** Explicar tecnicamente por que o parser do ATS quebra com layouts visuais complexos.
+* **Gatilho/Gancho:** "O detalhe invisível que quebra seu PDF. 🖨️"
+* **Vilão:** PDFs gerados como imagem ou com layouts decorativos/colunas duplas
+* **Automação:** Comente `PDF` ➔ Destino: `/lp/facebook` (campaign: `s2r3-pdf-quebrado`)
+* **Duração total:** 15s
+
+#### Storyboard
+| # | 🎬 Clipe / Visual | ⏱️ | 📝 Texto na Tela | 🎙️ Voz de Fundo / Narração |
+|---|-------------------|-----|------------------|---------------------------|
+| 1 | Dividir a tela mostrando um currículo visual do Canva vs o texto dele todo misturado no Bloco de Notas. | 5s | O erro invisível do PDF 📄 | "Nunca envie currículo como imagem ou num PDF desenhado com colunas e tabelas. O robô vai te dar nota zero." |
+| 2 | Animação gráfica simples mostrando um parser de ATS extraindo texto e bagunçando a leitura. | 5s | O Parser do ATS quebra 🤖 | "Os sistemas de RH leem o PDF como texto puro linear. Se tem coluna dupla, o texto é lido fora de ordem e fica incompreensível." |
+| 3 | Exportação limpa em PDF estruturado pelo Applin. | 5s | PDF estruturado grátis 👇 | "O Applin gera um PDF com estrutura linear limpa, garantindo leitura perfeita pelo robô. Comente `PDF` para criar o seu." |
+
+#### 🎙️ Roteiro Corrido (Teleprompter)
+> "Nunca envie currículo como imagem ou num PDF desenhado com colunas e tabelas. O robô vai te dar nota zero. Os sistemas de RH leem o PDF como texto puro linear. Se tem coluna dupla, o texto é lido fora de ordem e fica incompreensível. O Applin gera um PDF com estrutura linear limpa, garantindo leitura perfeita pelo robô. Comente PDF para criar o seu."
+
+---
+
+### 🎬 Roteiro S2R4 — Vaga de estágio exigindo experiência?
+* **Objetivo/Ângulo:** Mapear vivências acadêmicas para o vocabulário técnico corporativo de forma prática.
+* **Gatilho/Gancho:** "Vaga de estágio exigindo experiência? 🎓"
+* **Vilão:** Filtro rígido de anos de experiência para vagas de entrada
+* **Automação:** Comente `ESTAGIO` ➔ Destino: `/curriculo-para-estagio` (campaign: `s2r4-estagio`)
+* **Duração total:** 15s
+
+#### Storyboard
+| # | 🎬 Clipe / Visual | ⏱️ | 📝 Texto na Tela | 🎙️ Voz de Fundo / Narração |
+|---|-------------------|-----|------------------|---------------------------|
+| 1 | Print de tela de vaga de estágio exigindo "1 ano de experiência". Zoom na exigência. | 5s | Estágio exige XP? 🎓 | "Como passar na triagem de estágio se o robô pede experiência e você só estudou? Você compensa traduzindo sua vivência acadêmica." |
+| 2 | Gravação de tela mostrando a IA do Applin transformando "trabalho de faculdade" em "desenvolvimento de API RESTful". | 5s | Traduza suas conquistas | "O robô não busca carteira assinada, busca termos técnicos. Transforme 'projeto acadêmico' em projetos práticos estruturados." |
+| 3 | Modelo de currículo acadêmico-profissional sendo exportado pelo Applin. | 5s | IA para Iniciantes 👇 | "Deixe a nossa IA estruturar sua bagagem acadêmica para passar nos filtros. Comente `ESTAGIO` para começar." |
+
+#### 🎙️ Roteiro Corrido (Teleprompter)
+> "Como passar na triagem de estágio se o robô pede experiência e você só estudou? Você compensa traduzindo sua vivência acadêmica. O robô não busca carteira assinada, busca termos técnicos. Transforme 'projeto acadêmico' em projetos práticos estruturados. Deixe a nossa IA estruturar sua bagagem acadêmica para passar nos filtros. Comente ESTAGIO para começar."
+
+---
+
+### 🎬 Roteiro S2R5 — Apague a palavra "Objetivo" do currículo
+* **Objetivo/Ângulo:** Eliminar clichês corporativos com uma fórmula matemática de apresentação.
+* **Gatilho/Gancho:** "Apague a palavra "Objetivo" do currículo. 🗑️"
+* **Vilão:** Clichês corporativos vazios ("Busco colaborar com o crescimento da empresa")
+* **Automação:** Comente `RESUMO` ➔ Destino: `/lp/instagram` (campaign: `s2r5-fim-objetivo`)
+* **Duração total:** 15s
+
+#### Storyboard
+| # | 🎬 Clipe / Visual | ⏱️ | 📝 Texto na Tela | 🎙️ Voz de Fundo / Narração |
+|---|-------------------|-----|------------------|---------------------------|
+| 1 | Cursor deletando o texto tradicional "Busco colaborar com o crescimento da empresa". | 5s | Apague a palavra 'Objetivo' 🗑️ | "Se o seu resumo inicial diz 'busco uma oportunidade de crescimento', você está desperdiçando a área mais nobre do currículo." |
+| 2 | Gráfico ou overlay com a fórmula: `[Cargo] + [Hard Skills Principais] + [Resultado com Número]`. | 5s | Fórmula de Impacto 📈 | "Substitua pela fórmula: seu Cargo, suas 3 principais ferramentas ou metodologias, e um resultado prático em números." |
+| 3 | IA do Applin gerando 3 linhas de resumo otimizado automaticamente. | 5s | Resumo de impacto grátis 👇 | "A nossa IA monta esse resumo de impacto em 3 frases perfeitas. Chega de clichê. Comente `RESUMO` para otimizar o seu." |
+
+#### 🎙️ Roteiro Corrido (Teleprompter)
+> "Se o seu resumo inicial diz 'busco uma oportunidade de crescimento', você está desperdiçando a área mais nobre do currículo. Substitua pela fórmula: seu Cargo, suas três principais ferramentas ou metodologias, e um resultado prático em números. A nossa IA monta esse resumo de impacto em três frases perfeitas. Chega de clichê. Comente RESUMO para otimizar o seu."

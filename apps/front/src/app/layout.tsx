@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ToastContainer } from "@/components/shared/ToastContainer";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
-import { FloatingFeedbackButton } from "@/components/shared/FloatingFeedbackButton";
+import { I18nProvider } from "@/components/providers/I18nProvider";
+import { FloatingCanvasButton } from "@/components/shared/FloatingCanvasButton";
 import { GoogleAnalyticsTracker } from "@/components/providers/GoogleAnalyticsTracker";
 import { DEFAULT_THEME, THEME_EXPLICIT_STORAGE_KEY, THEME_PRESET, THEME_STORAGE_KEY } from "@/lib/theme";
 import "./globals.css";
@@ -66,6 +68,7 @@ export default function RootLayout({
       lang="pt-BR"
       suppressHydrationWarning
       data-theme={DEFAULT_THEME}
+      data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="relative flex min-h-full flex-col selection:bg-primary/35 selection:text-foreground">
@@ -91,14 +94,18 @@ export default function RootLayout({
           </>
         )}
         <ThemeProvider>
-          <PostHogProvider>
-            <TooltipProvider>
-              <GoogleAnalyticsTracker />
-              {children}
-              <FloatingFeedbackButton />
-              <ToastContainer />
-            </TooltipProvider>
-          </PostHogProvider>
+          <I18nProvider>
+            <PostHogProvider>
+              <TooltipProvider>
+                <GoogleAnalyticsTracker />
+                {children}
+                <Suspense fallback={null}>
+                  <FloatingCanvasButton />
+                </Suspense>
+                <ToastContainer />
+              </TooltipProvider>
+            </PostHogProvider>
+          </I18nProvider>
         </ThemeProvider>
       </body>
     </html>
