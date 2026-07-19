@@ -1008,8 +1008,8 @@ export default function ResultFlow() {
                   </div>
                 )}
                 
-                {analysisData && analysisData.improvements.slice(1).map((imp, idx) => (
-                  <div key={idx} className="border-t border-border/10 pt-3 mt-3">
+                {analysisData && analysisData.improvements.length > 1 && (
+                  <div className="border-t border-border/10 pt-3 mt-3">
                     <div 
                       className="flex items-center gap-2.5 cursor-pointer group"
                       onClick={focusUnlockCTA}
@@ -1017,7 +1017,7 @@ export default function ResultFlow() {
                       <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
-                          {imp.title}
+                          {t('canvas.blockedImprovements', { count: analysisData.improvements.length - 1 })}
                         </p>
                         <p className="text-[10px] text-muted-foreground/50 mt-0.5">
                           {t('canvas.unlockToSeeDetails')}
@@ -1028,7 +1028,7 @@ export default function ResultFlow() {
                       </span>
                     </div>
                   </div>
-                ))}
+                )}
               </div>
             </motion.div>
           )}
