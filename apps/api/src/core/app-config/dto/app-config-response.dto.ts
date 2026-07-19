@@ -18,7 +18,7 @@ export class AppConfigResponseDto {
 
   @ApiProperty({
     description: 'Preço da geração avulsa do currículo Micro-SaaS.',
-    example: 9.90,
+    example: 19.00,
   })
   microSaasPrice: number;
 }

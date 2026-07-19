@@ -11,7 +11,7 @@ A **Applin** é uma ferramenta de otimização de currículos para sistemas de t
 
 ### Modelo de Negócios (Micro-SaaS Transacional por Uso)
 1. **Atração e Geração Gratuita (`/canvas`):** O usuário acessa a plataforma, insere seu e-mail, envia seu currículo original (PDF, DOCX ou texto) e cola a descrição da vaga de interesse. A IA processa a otimização em tempo real e apresenta um score de alinhamento ATS básico e uma prévia visual do currículo.
-2. **Paywall de Desbloqueio (R$ 19,00):** Detalhes da análise (palavras-chave ausentes, sugestões de melhoria em seções) são exibidos borrados sob um paywall. O usuário realiza um pagamento único via Pix ou Cartão no checkout transparente do **Mercado Pago** (sem necessidade de assinar planos mensais).
+2. **Paywall de Desbloqueio (R$ 19,00):** Detalhes da análise (palavras-chave ausentes, sugestões de melhoria em seções) são exibidos borrados sob um paywall. O usuário realiza um pagamento único configurável via `BILLING_MICRO_SAAS_PRICE` (valor atual R$ 19,00 no Brasil, Mercado Pago — Pix ou Cartão) ou `STRIPE_MICRO_SAAS_PRICE_USD` (Internacional, Stripe — Cartão). O gateway é selecionado automaticamente pelo frontend.
 3. **Entrega Automatizada:** O webhook do Mercado Pago notifica o backend, que gera em segundos o PDF finalizado e o arquivo DOCX editável. Os arquivos são salvos na AWS S3 e enviados como links temporários (7 dias de expiração) direto no e-mail do usuário via **Amazon SES**.
 
 ### Arquitetura de Shadow Profiles (Contas Sem Senha)

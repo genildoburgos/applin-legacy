@@ -50,6 +50,6 @@ export class AppConfigService {
   private readMicroSaasPrice(): number {
     const raw = this.configService.get<string>('BILLING_MICRO_SAAS_PRICE');
     const parsed = raw ? parseFloat(raw) : NaN;
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 9.90;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 19.00;
   }
 }

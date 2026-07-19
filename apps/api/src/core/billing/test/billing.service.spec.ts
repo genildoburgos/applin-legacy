@@ -74,6 +74,7 @@ describe('BillingService', () => {
     process.env.NODE_ENV = 'test';
     delete process.env.BILLING_WEBHOOK_SKIP_SIGNATURE;
     delete process.env.BILLING_AUTO_RETURN;
+    delete process.env.ADMIN_FREE_COUPON;
     delete process.env.MERCADO_PAGO_TEST_PAYER_EMAIL;
     resumesServiceMock.getPublicResumeCheckoutContext.mockResolvedValue({
       resumeId: 'resume-1',
@@ -157,6 +158,83 @@ describe('BillingService', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
 
     expect(preferenceCreateMock).not.toHaveBeenCalled();
+  });
+
+  it('nao aplica cupom admin fixo quando ADMIN_FREE_COUPON esta ausente', async () => {
+    preferenceCreateMock.mockResolvedValue({
+      id: 'pref-public-no-admin-coupon',
+      init_point: 'https://mp.test/public-checkout',
+    });
+    const deliverSpy = jest.spyOn(service, 'deliverMicroSaasProduct');
+
+    const result = await service.createMicroSaasPreference(
+      'foo@bar.com',
+      'resume-1',
+      'token-1',
+      '/canvas',
+      undefined,
+      undefined,
+      undefined,
+      'APPLIN_ADMIN_FREE',
+    );
+
+    expect(preferenceCreateMock).toHaveBeenCalledWith({
+      body: expect.objectContaining({
+        items: [
+          expect.objectContaining({
+            unit_price: 19,
+          }),
+        ],
+      }),
+    });
+    expect(deliverSpy).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      initPoint: 'https://mp.test/public-checkout',
+      preferenceId: 'pref-public-no-admin-coupon',
+      orderId: expect.stringMatching(/^ord_/),
+    });
+
+    deliverSpy.mockRestore();
+  });
+
+  it('aplica cupom admin quando ADMIN_FREE_COUPON esta configurado corretamente', async () => {
+    process.env.ADMIN_FREE_COUPON = 'SECRET_ADMIN_COUPON';
+    const deliverSpy = jest
+      .spyOn(service, 'deliverMicroSaasProduct')
+      .mockResolvedValue({ received: true, credited: true });
+
+    const result = await service.createMicroSaasPreference(
+      'foo@bar.com',
+      'resume-1',
+      'token-1',
+      '/canvas',
+      undefined,
+      undefined,
+      undefined,
+      'secret_admin_coupon',
+      'pt',
+    );
+
+    expect(preferenceCreateMock).not.toHaveBeenCalled();
+    expect(deliverSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        orderId: expect.stringMatching(/^ord_/),
+        mpPaymentId: expect.stringMatching(/^coupon_ord_/),
+        userId: 'anon_foo@bar.com',
+        email: 'foo@bar.com',
+        resumeId: 'resume-1',
+        amount: 0,
+        requestId: expect.stringMatching(/^coupon_bypass_ord_/),
+        templateId: 'linkedin',
+      }),
+    );
+    expect(result).toEqual({
+      initPoint: expect.stringMatching(/^http:\/\/localhost:3001\/pedido\/ord_/),
+      preferenceId: 'coupon_bypass',
+      orderId: expect.stringMatching(/^ord_/),
+    });
+
+    deliverSpy.mockRestore();
   });
 
   it('trace gera log estruturado com payload minimo e contexto', () => {

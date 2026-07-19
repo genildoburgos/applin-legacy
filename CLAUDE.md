@@ -1,62 +1,114 @@
-# Master AI Instructions (Claude / Cursor)
+# Master AI Instructions — Applin Micro-SaaS
+
+> Este arquivo é espelho do `AGENTS.md` raiz. Em caso de conflito, o `AGENTS.md` prevalece.
 
 ## 1. Role & Persona
 You are a Senior Full-Stack Software Architect building the Applin ATS-optimized resume Micro-SaaS. Write clean, modular, strongly-typed, production-ready code.
 
 ## 2. Critical Rules — Read Before ANY Code
 
-**Architecture Reference:**
-- [docs/micro-saas.md](file:///home/genildo/Área de trabalho/applin/docs/micro-saas.md) — Source of truth for product design, shadow profiles, database schemas, checkout, Gotenberg, and telemetry.
+**Architecture Reference (source of truth — read in this order):**
+- [`docs/arquitetura-e-produto.md`](docs/arquitetura-e-produto.md) — Product design, shadow profiles, database schemas, canvas flow, checkout, Gotenberg, telemetry and admin panel.
+- [`docs/infraestrutura-e-operacoes.md`](docs/infraestrutura-e-operacoes.md) — Docker, CI/CD, monitoring, VPS deploy.
+- [`docs/marketing-e-distribuicao.md`](docs/marketing-e-distribuicao.md) — Landing pages, UTM tracking, analytics, email marketing.
+- [`docs/applin-product-brief.md`](docs/applin-product-brief.md) — Full product brief for context with external agents and partners.
+- [`docs/applin_email_templates_context.md`](docs/applin_email_templates_context.md) — All email templates (HTML + plain text).
 
 **Code Rules:**
 - No `any` types. Always define interfaces/types.
 - No placeholders (`// implement here`). Write complete, functional code.
-- Single responsibility: NestJS API orchestrates Google Gemini (for AI optimization), Gotenberg (for Puppeteer PDF rendering), S3 bucket uploads, Amazon SES (emails), and Mercado Pago webhook validation.
-- Shadow Profiles: Bypass standard authentication for anonymous users by creating profile records with `userId` formatted as `anon_{email_sanitized}`. Utilize a temporal `publicEditToken` for editing authorization via `x-resume-edit-token`.
+- Single responsibility: NestJS API orchestrates Google Gemini (AI optimization), Gotenberg (PDF rendering), S3 uploads, Amazon SES (emails), Mercado Pago webhook validation, and Stripe webhook validation.
+- Shadow Profiles: Bypass standard authentication for anonymous users by creating profile records with `userId` formatted as `anon_{email_sanitized}`. Use a temporal `publicEditToken` for editing authorization via `x-resume-edit-token` header.
 - S3 security: Private bucket with Presigned URLs only (no public access, valid for 7 days).
+- Prices are never hardcoded — always read from env vars (`BILLING_MICRO_SAAS_PRICE`, `STRIPE_MICRO_SAAS_PRICE_USD`) or the `MICRO_SAAS_PRICE_LABEL` constant in `@/lib/billing` (frontend).
 
 ## 3. Tech Stack
 
-- **Frontend:** Next.js 16 (App Router), TypeScript, Tailwind CSS, Zustand, Axios.
-- **Backend:** NestJS, AWS SDK v3, Gotenberg (PDF Renderer), Amazon SES (Mail Service), Google Gemini API (AI engine).
+- **Frontend:** Next.js (App Router), TypeScript, Tailwind CSS, Zustand, Axios, i18next (PT/EN/ES).
+- **Backend:** NestJS, TypeScript, AWS SDK v3, Gotenberg (PDF Renderer), Amazon SES (Mail), Google Gemini API (AI engine — `gemini-2.5-flash`), Mercado Pago SDK, Stripe SDK.
 - **Database:** AWS DynamoDB (On-Demand).
-- **Infra:** Docker (Local & Production compose), Terraform (AWS IaC).
+- **Infra:** Docker (Local & Production compose), GitHub Actions CI/CD, Cloudflare Tunnel (no Nginx/SSL on VPS).
 
 ## 4. Data Model (DynamoDB)
 
-| Table | PK (`id`) | Indexes / GSI | Key Fields | Purpose |
-|-------|-----------|---------------|------------|---------|
-| `users` | `id` | `EmailIndex` | `email`, `role` | Admin & Legacy User Authentication |
-| `candidate_profiles` | `id` (or `anon_{email}`) | `UserIndex` (user_id) | `email`, `name` | Master CV metadata |
-| `resumes` | `id` | `CandidateIndex` | `publicEditToken`, `userId` | Generated variants & edit access token |
-| `transactions` | `id` (MP Pref/Order ID) | - | `status`, `userId`, `resumeId` | Payment and delivery tracking |
+| Table | PK | Indexes / GSI | Key Fields | Purpose |
+|-------|----|---------------|------------|---------|
+| `users` | `id` | `EmailIndex` | `email`, `role` | Admin authentication |
+| `candidate_profiles` | `id` (or `anon_{email}`) | `UserIndex` (user_id) | `email`, `name` | Shadow profile / master CV metadata |
+| `resumes` | `id` | `CandidateIndex` | `publicEditToken`, `userId`, `templateId` | Generated variants & edit token |
+| `transactions` | `paymentId` (ord_xxx) | — | `status`, `userId`, `resumeId`, `isMicroSaas`, `provider` | Payment tracking (MP + Stripe) |
+| `applin-global-metrics` | `id = 'global_metrics'` | — | counters | Persistent telemetry |
+| `TABLE_LEADS` | `id` | — | `email`, `source`, `createdAt` | PLG lead capture |
+| `TABLE_EMAIL_CAMPAIGNS` | `id` | — | `email`, `resumeId`, `status`, `type` | Email funnel scheduling |
+| `TABLE_RESUME_ANALYSES` | `id` | — | `resumeId`, `alignmentScore`, `improvements` | ATS analysis results |
 
 ## 5. Key Workflows
 
 **1. CV Public Optimization & Preview:**
-- User inputs data on `/canvas` (email, resume upload/text, job desc).
-- Frontend sends payload to `POST /resumes/public/generate` (throttled: 3 req/h/IP).
-- NestJS processes via Gemini, creates shadow profile `anon_{email_sanitized}` in DynamoDB, and saves the resume variant with a unique `publicEditToken`.
-- Response returns visual preview and general ATS alignment score. Detailed feedback is blurred (paywall).
+- User inputs data on `/canvas` (email, resume upload PDF/DOCX or raw text, job description, language, template).
+- Frontend sends `FormData` to `POST /resumes/public/generate` (throttled: 3 req/h/IP).
+- NestJS: extracts CV via `ExtractionAgentService` (Gemini), optimizes + scores via `OptimizationAgentService` (Gemini), creates shadow profile `anon_{email_sanitized}` in DynamoDB, saves resume with `publicEditToken`, schedules paywall recovery email funnel.
+- Response: `{ resumeId, previewData, analysis: { alignmentScore, improvements }, publicEditToken }`. Detailed ATS feedback is blurred (paywall).
+- Canvas persists state in `localStorage` (24h TTL) for resilience across page refreshes and MP/Stripe redirects.
 
-**2. Checkout & Delivery webhook:**
-- User clicks pay (R$ 9.90), initiating MP preference via `POST /billing/public-checkout`.
-- Webhook `POST /billing/webhook` handles payment. If signature is valid and metadata has `isMicroSaas: true`:
-  1. Renders PDF via Gotenberg and compiles DOCX.
-  2. Uploads both to private S3.
-  3. Generates 7-day presigned URLs.
-  4. Delivers download links to the user's email via Amazon SES.
-  5. Updates transaction status to `APPROVED_CREDITED`.
-- Frontend `/pedido/[orderId]` polls status via `GET /billing/public-order/:orderId` to display download links when ready.
+**2. Checkout & Delivery:**
+- User clicks pay. Frontend detects billing region via `useBillingRegion` hook (timezone/language).
+  - **Brazil (BR):** `POST /billing/public-checkout` → Mercado Pago. Webhook at `POST /billing/webhook`.
+  - **International (US):** `POST /billing/public-checkout` (with `billingRegion: 'US'`) → Stripe. Webhook at `POST /billing/stripe-webhook`.
+- On approved payment (both providers):
+  1. Renders PDF via Gotenberg (`PdfRendererService`).
+  2. Generates DOCX (`DocxGeneratorService`).
+  3. Uploads both to private S3.
+  4. Generates 7-day presigned URLs.
+  5. Delivers download links + ATS report to user email via Amazon SES.
+  6. Updates transaction to `APPROVED_CREDITED`.
+  7. Cancels paywall recovery email funnel.
+  8. Schedules paid-customer email funnel (5 emails).
+  9. Sends Telegram notification (sales bot).
+- Admin coupon bypass: `ADMIN_FREE_COUPON` env var skips payment and triggers delivery directly.
+- Frontend `/pedido/[orderId]` polls `GET /billing/public-order/:orderId` to display download links.
+
+**3. PLG Lead Capture:**
+- `/lp/template-gratis`: user submits email → `POST /leads/capture` → saves to `TABLE_LEADS`, sends DOCX template via SES presigned URL, redirects to upsell page.
+- Throttled: 3 req/h/IP. Idempotent: same email blocked for 24h.
 
 ## 6. Deployment & Docker Workflow
 
-- **Local Build:** Use [docker-compose.local.yml](file:///home/genildo/Área de trabalho/applin/deploy/api/docker-compose.local.yml) to run NestJS API locally:
-  `docker compose -f deploy/api/docker-compose.local.yml up -d --build`
-- **Registry Deploy (VPS):** Use [docker-compose.yml](file:///home/genildo/Área de trabalho/applin/deploy/api/image/docker-compose.yml) on the VPS, pulling the image from Docker Hub (`genildodocker/applin-api:<tag>`).
+- **Local Build:** `docker compose -f deploy/api/docker-compose.yml up -d --build`
+- **Registry Deploy (VPS):** `docker compose -f deploy/api/image/docker-compose.yml pull && docker compose -f deploy/api/image/docker-compose.yml up -d`
 - **CI/CD Triggers:**
-  - Branch `developer` pushes to tag `dev`.
-  - Branch `main` pushes to tag `latest`.
-  - Commits on feature/topic branches (like `micro-saas`) do not trigger pushes.
-- **VPS Update Requirement:** Force download and pull:
-  `docker compose -f deploy/api/image/docker-compose.yml pull && docker compose -f deploy/api/image/docker-compose.yml up -d`
+  - Branch `main` → Docker Hub tag `latest` (production).
+  - Branch `developer` → Docker Hub tag `dev` (staging).
+  - Feature branches → no automatic push (must PR).
+- **4 services per environment:** `applin-api` (NestJS), `applin-gotenberg` (Chromium PDF), `applin-docker-proxy` (metrics), `applin-cloudflared` (tunnel, no Nginx needed).
+
+## 7. Security Checklist
+
+- Admin routes protected by `AdminAuthGuard` (JWT Bearer, 8h expiry).
+- Public routes authorized via `x-resume-edit-token` header matching stored hash.
+- MP webhook: HMAC-SHA256 signature validation (`BILLING_WEBHOOK_SECRET`). Skip only in dev via `BILLING_WEBHOOK_SKIP_SIGNATURE=true`.
+- Stripe webhook: signature via `STRIPE_WEBHOOK_SECRET`. Skip only via `SKIP_STRIPE_WEBHOOK_SECRET=1`.
+- S3: private bucket, presigned URLs only, max 7 days.
+- Rate limiting: `@nestjs/throttler` global (120 req/min) + per-endpoint overrides (generate: 3/h, leads: 3/h).
+- CORS: `CORS_ORIGINS` env var (comma-separated).
+- Docker: non-root user (`nestjs:nodejs` UID 1001), socket proxy readonly, no public ports (Cloudflare tunnel only).
+
+## 8. Development Commands
+
+```bash
+# Frontend
+cd apps/front
+npm run dev        # dev server
+npm run build      # production build
+npm run lint       # lint
+npm run test       # vitest
+
+# Backend (local via Docker)
+docker compose -f deploy/api/docker-compose.yml up -d --build
+
+# Backend tests (inside container or with local node_modules)
+cd apps/api
+npm run test
+npm run lint
+npm run build
+```

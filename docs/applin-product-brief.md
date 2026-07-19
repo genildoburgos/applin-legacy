@@ -43,8 +43,8 @@ O Applin resolve os três automaticamente em menos de 3 minutos.
 | Item | Detalhe |
 |------|---------|
 | Modelo | Transacional (pay-per-use) |
-| Preço Brasil | R$ 19 por currículo desbloqueado |
-| Preço Internacional | USD 9,90 por currículo desbloqueado |
+| Preço Brasil | R$ 19,00 por currículo desbloqueado (configurável via `BILLING_MICRO_SAAS_PRICE`) |
+| Preço Internacional | Configurável via `STRIPE_MICRO_SAAS_PRICE_USD` (exibido dinamicamente) |
 | O que está incluso | PDF ATS-safe + DOCX editável + Relatório completo de compatibilidade |
 | Entrega | Automática por e-mail (Amazon SES) em segundos após o pagamento |
 | Pagamento Brasil | Pix ou Cartão de Crédito via **Mercado Pago** |
@@ -190,7 +190,7 @@ Ativado automaticamente quando o currículo é gerado e o usuário não finaliza
 |--------|---------------|------|--------|
 | 1 | 2 horas após geração | `paywall_recovery_1` | Exibe o score ATS real e as 3 palavras-chave ausentes identificadas — prova concreta do diagnóstico |
 | 2 | 24 horas | `paywall_recovery_2` | Autoridade e prova social — histórias de candidatos que foram chamados para entrevista |
-| 3 | 48 horas | `paywall_recovery_3` | Objeção de preço — reforça o valor de R$ 9,90 frente ao custo de perder a vaga |
+| 3 | 48 horas | `paywall_recovery_3` | Objeção de preço — reforça o valor de R$ 19,00 frente ao custo de perder a vaga |
 | 4 | 72 horas | `paywall_recovery_4` | Urgência leve — a vaga pode fechar |
 | 5 | 6 dias | `paywall_recovery_5` | Último follow-up antes de encerrar a régua |
 

@@ -1,119 +1,166 @@
-# Applin (Micro-SaaS Transacional)
+# Applin — Micro-SaaS Transacional de Otimização de Currículos
 
-Monorepo do Applin, plataforma transacional de otimização de currículos para sistemas de rastreamento de candidatos (ATS) usando inteligência artificial.
-
----
-
-## 1. Visão Geral do Produto
-
-O Applin foi pivotado para um modelo **Micro-SaaS Transacional** focado em conversão e facilidade de uso:
-- **Zero Fricção de Login:** O usuário realiza a otimização de forma inteiramente anônima diretamente na interface `/canvas`.
-- **Geração e Preview em Tempo Real:** A IA otimiza o currículo em tempo real com base na descrição da vaga e exibe uma prévia interativa do currículo e uma pontuação ATS básica gratuitamente.
-- **Paywall e Entrega Just-in-Time:** O download dos arquivos oficiais (PDF em alta resolução + versão DOCX editável) e o relatório ATS completo são liberados mediante um pagamento único de **R$ 9,90** via Mercado Pago. O processamento é síncrono e os links S3 correspondentes são enviados diretamente ao e-mail informado.
+Monorepo do Applin: plataforma de otimização de currículos para sistemas ATS (Applicant Tracking Systems) usando IA generativa (Google Gemini), sem cadastro, com pagamento único por uso.
 
 ---
 
-## 2. Arquitetura do Sistema
+## Visão Geral do Produto
 
-```text
-       [ Navegador do Usuário (/canvas) ]
-                      |
-        (Chamadas à API Pública / BFF)
-                      v
-             [ Backend NestJS API ]
-             /        |         \
-            v         v          v
-   [Gemini IA]   [Gotenberg]   [Amazon S3 & DynamoDB]
-                 (Render PDF)  (Armazenamento & Metadados)
+- **Zero fricção:** o usuário acessa `/canvas`, informa o e-mail, envia o currículo (PDF/DOCX ou texto) e a descrição da vaga. Sem conta, sem senha.
+- **IA em tempo real:** o Gemini extrai, otimiza e injeta palavras-chave. O usuário vê o preview do currículo e o Score ATS antes de pagar.
+- **Paywall transacional:** o desbloqueio (PDF + DOCX + relatório completo) é pago por uso. Gateway automático: **Mercado Pago** para o Brasil (Pix/Cartão) e **Stripe** para o mercado internacional (Cartão).
+- **Entrega automática:** webhook valida o pagamento → gera PDF via Gotenberg → gera DOCX → faz upload no S3 privado → envia links assinados (7 dias) por e-mail via SES.
+- **Régua de e-mails:** quem gera e não paga entra em uma régua de 5 e-mails de recuperação. Quem paga entra em uma régua pós-venda de 5 e-mails.
+
+---
+
+## Arquitetura
+
+```
+  Navegador (/canvas, /lp/*, /pedido/[orderId])
+            |
+    Next.js (App Router)
+            |
+        NestJS API
+       /    |    \    \
+   Gemini  Gotenberg  S3/DynamoDB  SES/Telegram
+   (IA)    (PDF/DOCX) (Storage)    (Notificações)
+            |
+    Mercado Pago / Stripe
+    (Webhook → entrega automática)
 ```
 
-### Tecnologias Principais:
-- **Frontend:** Next.js (App Router, TailwindCSS/Vanilla CSS, Zustand).
-- **Backend:** NestJS, TypeScript, Gotenberg PDF Renderer (Puppeteer).
-- **Storage & DB:** Amazon DynamoDB, Amazon S3.
-- **Gateway de Pagamento:** Mercado Pago (Pix e Cartão).
-- **E-mails:** Amazon SES.
+### Stack Completo
+
+| Camada | Tecnologia |
+|--------|-----------|
+| Frontend | Next.js (App Router), TypeScript, Tailwind CSS, Zustand, Framer Motion, i18next (PT/EN/ES) |
+| Backend | NestJS, TypeScript, AWS SDK v3 |
+| IA | Google Gemini (`gemini-2.5-flash`) |
+| Renderização | Gotenberg (Chromium headless — PDF + HTML preview) |
+| Documentos | Gerador DOCX interno |
+| Banco de dados | AWS DynamoDB (On-Demand) |
+| Storage | AWS S3 (bucket privado, presigned URLs) |
+| E-mail | Amazon SES |
+| Pagamento BR | Mercado Pago (Pix + Cartão) |
+| Pagamento INT | Stripe (Cartão) |
+| Alertas | Telegram (2 bots: vendas + erros) |
+| Infra | Docker, GitHub Actions CI/CD, Cloudflare Tunnel |
 
 ---
 
-## 3. Guia de Inicialização Local
+## Estrutura do Monorepo
 
-### Requisitos:
-- Node.js 18+
-- npm 9+
+```
+applin/
+├── apps/
+│   ├── api/          # Backend NestJS
+│   └── front/        # Frontend Next.js
+├── deploy/
+│   └── api/
+│       ├── docker-compose.yml        # Build local
+│       └── image/docker-compose.yml  # Deploy VPS (imagem Docker Hub)
+├── docs/                             # Documentação técnica completa
+│   ├── arquitetura-e-produto.md      # Fluxos, endpoints, canvas, segurança, IA
+│   ├── infraestrutura-e-operacoes.md # Docker, CI/CD, monitoramento, painel admin
+│   ├── marketing-e-distribuicao.md   # LPs, UTMs, analytics, e-mail marketing
+│   ├── applin-product-brief.md       # Brief completo para agentes e parceiros
+│   └── applin_email_templates_context.md # HTML/texto de todos os e-mails
+├── .github/workflows/
+│   ├── api-ci.yml    # CI/CD da API
+│   └── front-ci.yml  # CI/CD do Frontend
+├── AGENTS.md         # Instruções para agentes de IA (fonte de verdade técnica)
+└── CLAUDE.md         # Instruções para Claude (espelho do AGENTS.md)
+```
+
+---
+
+## Inicialização Local
+
+### Requisitos
+
+- Node.js 20+
 - Docker + Docker Compose
-- Chaves válidas do Mercado Pago, Gemini e AWS (com permissões para SES, S3 e DynamoDB).
+- Credenciais AWS (DynamoDB, S3, SES)
+- Chave Google Gemini API
+- Token Mercado Pago (e/ou Stripe para internacional)
 
-### Passo 1: Subir o Backend e Gotenberg
-1. Configure o arquivo `.env` dentro da pasta `apps/api` baseando-se no `.env.example`.
-2. Inicie os containers compilando o código-fonte local com o compose de desenvolvimento:
-   ```bash
-   docker compose -f deploy/api/docker-compose.local.yml up -d --build
-   ```
-   *A API estará disponível em `http://localhost:3000` e a documentação Swagger em `http://localhost:3000/api`.*
-
-### Passo 2: Subir o Frontend
-1. Vá para a pasta do frontend:
-   ```bash
-   cd apps/front
-   ```
-2. Instale as dependências e inicie o servidor Next.js:
-   ```bash
-   npm install
-   npm run dev
-   ```
-   *O portal estará rodando em `http://localhost:3001`.*
-
----
-
-## 4. Fluxo de Build e Deploy (Docker Registry)
-
-O deploy para servidores VPS é feito por meio de imagens pré-compiladas no Docker Hub (`genildodocker/applin-api`).
-
-### 1. CI/CD e Registro de Imagens
-O build e push automático para o Docker Hub ocorre via GitHub Actions (`api-ci.yml`):
-- Pushes ou merges na branch `developer` geram e atualizam a tag `dev`.
-- Pushes ou merges na branch `main` atualizam a tag `latest`.
-- Commits em branches de funcionalidade (ex: `micro-saas`) **não** geram build/push automáticos para o registry.
-
-### 2. Executando o Deploy na VPS
-Na VPS, utilizamos o arquivo [deploy/api/image/docker-compose.yml](deploy/api/image/docker-compose.yml).
-**IMPORTANTE:** O Docker não baixa a imagem automaticamente se a tag já existir localmente na máquina. Você precisa forçar a atualização da imagem e recriar o container com os seguintes comandos na VPS:
+### 1. Backend (API + Gotenberg + Cloudflare Tunnel)
 
 ```bash
-# Baixar a versão mais recente da imagem do Docker Hub
-docker compose -f deploy/api/image/docker-compose.yml pull
+# Configure o .env baseando-se no .env.example
+cp apps/api/.env.example apps/api/.env
 
-# Subir/recriar os containers usando a imagem nova
-docker compose -f deploy/api/image/docker-compose.yml up -d
-
-# (Opcional) Limpar cache e imagens órfãs antigas
-docker image prune -f
+# Sobe a API compilando o código local (+ Gotenberg + Docker proxy + Cloudflared)
+docker compose -f deploy/api/docker-compose.yml up -d --build
 ```
 
----
+API disponível em `http://localhost:3000` | Swagger em `http://localhost:3000/api`
 
-## 5. Endpoints Principais da API Pública
+### 2. Frontend
 
-Para mais detalhes das chamadas, consulte [api_reference.md](docs/api_reference.md).
+```bash
+cd apps/front
+cp .env.example .env   # configure NEXT_PUBLIC_API_URL=http://localhost:3000
+npm install
+npm run dev
+```
 
-### Resumes & IA
-*   `POST /resumes/public/generate` - Envia currículo + vaga e inicia geração com IA.
-*   `PATCH /resumes/public/:id` - Atualiza dados do preview (requer cabeçalho `x-resume-edit-token`).
-
-### Faturamento
-*   `POST /billing/public-checkout` - Cria a preferência de checkout para Mercado Pago.
-*   `GET /billing/public-order/:orderId` - Obtém o status de processamento do pedido e os links de download.
-*   `POST /billing/webhook` - Recebe confirmações de pagamento do Mercado Pago e inicia o fluxo de entrega.
-
-### Administração
-*   `GET /admin/transactions` - Listagem de transações com suporte a fallback de pacotes legados (apenas admin).
+Frontend disponível em `http://localhost:3001`
 
 ---
 
-## 6. Estrutura de Documentação do Repositório
+## Deploy em Produção (VPS)
 
-Todos os documentos estão localizados no diretório [docs](docs/):
-- **Visão Completa do Micro-SaaS:** [micro-saas.md](docs/micro-saas.md) (Arquitetura, shadow profiles e monitoramento).
-- **Referência Completa de API:** [api_reference.md](docs/api_reference.md) (Esquemas de payload e códigos de resposta).
-- **Infraestrutura Terraform:** [terraform_infra.md](docs/terraform_infra.md) (Guia de provisionamento na AWS).
+```bash
+# Força download da imagem mais recente e recria os containers
+docker compose -f deploy/api/image/docker-compose.yml pull
+docker compose -f deploy/api/image/docker-compose.yml up -d
+```
+
+CI/CD automático via GitHub Actions:
+- Branch `main` → tag `latest` (produção)
+- Branch `developer` → tag `dev` (staging)
+
+---
+
+## Endpoints Públicos Principais
+
+| Método | Endpoint | Descrição |
+|--------|----------|-----------|
+| POST | `/resumes/public/generate` | Gera currículo otimizado com IA (3 req/h/IP) |
+| GET | `/resumes/public/:id` | Recupera sessão por token (link de e-mail) |
+| PATCH | `/resumes/public/:id` | Edita currículo (requer `x-resume-edit-token`) |
+| POST | `/resumes/public/:id/preview-html` | Gera HTML de preview |
+| POST | `/billing/public-checkout` | Cria checkout (MP ou Stripe, por `billingRegion`) |
+| GET | `/billing/public-order/:orderId` | Consulta status do pedido e URLs de download |
+| POST | `/billing/webhook` | Webhook Mercado Pago |
+| POST | `/billing/stripe-webhook` | Webhook Stripe |
+| POST | `/leads/capture` | Captura lead (isca digital — template grátis) |
+
+---
+
+## Documentação
+
+Toda a documentação técnica está em [`docs/`](docs/):
+
+| Arquivo | Conteúdo |
+|---------|----------|
+| [`arquitetura-e-produto.md`](docs/arquitetura-e-produto.md) | Canvas flow, endpoints, shadow profiles, checkout, segurança, IA, painel admin |
+| [`infraestrutura-e-operacoes.md`](docs/infraestrutura-e-operacoes.md) | Docker, CI/CD, monitoramento, métricas VPS |
+| [`marketing-e-distribuicao.md`](docs/marketing-e-distribuicao.md) | Landing pages, UTMs, GA4, PostHog, e-mail marketing |
+| [`applin-product-brief.md`](docs/applin-product-brief.md) | Brief completo do produto (para agentes externos e parceiros) |
+| [`applin_email_templates_context.md`](docs/applin_email_templates_context.md) | HTML e texto de todos os e-mails transacionais e de marketing |
+| [`AGENTS.md`](AGENTS.md) | Instruções técnicas para agentes de IA (fonte de verdade) |
+
+---
+
+## Debug no Browser
+
+```javascript
+// Ativar logs detalhados de API no console
+localStorage.setItem('APP_DEBUG', 'true'); window.location.reload();
+
+// Desativar
+localStorage.removeItem('APP_DEBUG'); window.location.reload();
+```
