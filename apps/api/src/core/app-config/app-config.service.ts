@@ -48,6 +48,8 @@ export class AppConfigService {
   }
 
   private readMicroSaasPrice(): number {
-    return 19.90; // Fixed BR price, synchronized with billing.service.ts
+    const raw = this.configService.get<string>('BILLING_MICRO_SAAS_PRICE');
+    const parsed = raw ? parseFloat(raw) : NaN;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 9.90;
   }
 }
