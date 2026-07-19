@@ -408,6 +408,7 @@
     "generatingFiles": "Generating files",
     "paymentConfirmedGenerating": "Payment confirmed! We're generating your resume now...",
     "paymentFailedDesc": "We couldn't confirm your payment. If you already paid, wait a few minutes — confirmation may take time.",
+    "retryPayment": "Retry payment",
     "checkAgain": "Check again",
     "backAndRetry": "Go back and try again",
     "persistError": "If the problem persists, please contact our support.",

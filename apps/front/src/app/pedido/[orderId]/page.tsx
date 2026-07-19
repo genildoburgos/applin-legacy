@@ -617,6 +617,22 @@ function OrderStatusContent() {
                     : t('order.paymentFailedDesc')}
                 </p>
                 <div className="grid grid-cols-1 gap-2.5">
+                  {/* Retry payment — direct link to Mercado Pago / Stripe session */}
+                  {paymentUrl && status !== 'NOT_FOUND' && (
+                    <Button
+                      asChild
+                      variant="brand"
+                      className="w-full h-12 gap-2 text-sm font-bold shadow-lg shadow-brand/25 hover:shadow-brand/40 hover:scale-[1.01] transition-all"
+                      onClick={() =>
+                        trackEvent('retry_payment_clicked', { orderId, origin: 'order_page_failed' })
+                      }
+                    >
+                      <a href={paymentUrl} rel="noopener noreferrer">
+                        <ArrowRight size={15} />
+                        {t('order.retryPayment')}
+                      </a>
+                    </Button>
+                  )}
                   <Button
                     variant="default"
                     className="w-full h-11"

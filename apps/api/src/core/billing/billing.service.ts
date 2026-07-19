@@ -1072,8 +1072,13 @@ export class BillingService {
       isMicroSaas: !!order.isMicroSaas,
     };
 
-    // Retorna o link de pagamento se o pedido ainda está pendente
-    if (order.status === 'PENDING' && order.paymentUrl) {
+    // Retorna o link de pagamento se o pedido está pendente ou falhou (para nova tentativa)
+    if (
+      (order.status === 'PENDING' ||
+        order.status === 'CREDIT_FAILED' ||
+        order.status === 'failure') &&
+      order.paymentUrl
+    ) {
       response.paymentUrl = order.paymentUrl;
     }
 

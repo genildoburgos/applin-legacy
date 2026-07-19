@@ -408,6 +408,7 @@
     "generatingFiles": "Gerando arquivos",
     "paymentConfirmedGenerating": "Pagamento confirmado! Estamos gerando seu currículo agora...",
     "paymentFailedDesc": "Não conseguimos confirmar seu pagamento. Se você já pagou, aguarde alguns minutos — a confirmação pode demorar.",
+    "retryPayment": "Tentar pagamento novamente",
     "checkAgain": "Verificar novamente",
     "backAndRetry": "Voltar e tentar novamente",
     "persistError": "Se o problema persistir, entre em contato com nosso suporte.",
