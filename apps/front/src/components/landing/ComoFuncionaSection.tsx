@@ -214,6 +214,7 @@ export default function ComoFuncionaSection({ steps = defaultSteps }: ComoFuncio
           <Button asChild size="lg" className="h-12 px-8 text-base font-semibold group">
             <Link href={buildCanvasUrl()}>
               {t('hero.cta')}
+              <ArrowRight className="ml-2 size-4" />
             </Link>
           </Button>
         </motion.div>

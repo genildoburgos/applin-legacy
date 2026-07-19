@@ -16,6 +16,9 @@ import { useUtmParams } from '@/hooks/useUtmParams';
 import { trackEvent } from '@/lib/analytics';
 import FaqSection from '@/components/landing/FaqSection';
 import CaptureSection from '@/components/landing/CaptureSection';
+import AudienceSection from '@/components/landing/AudienceSection';
+import InterviewConversionSection from '@/components/landing/InterviewConversionSection';
+import MessageReinforcementSection from '@/components/landing/MessageReinforcementSection';
 
 const TestimonialsSection = dynamic(() => import('@/components/landing/Testimonials'), {
   ssr: false,
@@ -82,11 +85,14 @@ function LpPageClientInner({ variant }: LpPageClientProps) {
           ]} />
         )}
         {sections.includes('improvements') && <ImprovementsSection />}
+        {sections.includes('audience') && <AudienceSection />}
         {sections.includes('beforeAfter') && <BeforeAfterComparison />}
+        {sections.includes('metrics') && <InterviewConversionSection />}
         {/* {sections.includes('analysisPreview') && <AnalysisPreviewSection />} */}
         {/* {sections.includes('value') && <MicroSaasValueSection />} */}
         {sections.includes('testimonials') && <TestimonialsSection variant={variant} />}
         {sections.includes('pricing') && <PricingSection />}
+        {sections.includes('checklist') && <MessageReinforcementSection />}
         {sections.includes('faq') && <FaqSection variant={variant} />}
 
         {config.isLeadCapture && <CaptureSection variant={variant} />}

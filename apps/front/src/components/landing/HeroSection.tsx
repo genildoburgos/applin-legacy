@@ -115,7 +115,8 @@ export default function HeroSection({
                   className="h-10 px-4 text-xs sm:h-12 sm:px-6 sm:text-sm font-semibold hover:brightness-90 transition-all"
                 >
                   <Link href={buildCanvasUrl()} onClick={handlePrimaryCtaClick}>
-                    {ctaLabel || "Testar grátis agora →"}
+                    {ctaLabel || "Testar grátis agora"}
+                    <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
                 {secondaryLink ? (

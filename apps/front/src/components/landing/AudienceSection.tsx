@@ -1,13 +1,12 @@
 "use client";
 
 import { Card } from "@/components/ui/card";
-import { GraduationCap, Rocket, ArrowRightLeft } from "lucide-react";
+import { GraduationCap, Rocket, ArrowRightLeft, ArrowRight } from "lucide-react";
 import { useUtmParams } from '@/hooks/useUtmParams';
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { motion, Variants } from "framer-motion";
-import { useMounted } from '@/hooks/useMounted';
-import { useTranslation } from "react-i18next";
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -19,10 +18,15 @@ const itemVariants: Variants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" } },
 };
 
+const iconStyles = [
+  "border-amber-500/20 bg-amber-500/10 text-amber-500 dark:text-amber-400",
+  "border-primary/20 bg-primary/10 text-primary",
+  "border-violet-500/20 bg-violet-500/10 text-violet-500 dark:text-violet-400",
+];
+
 export default function AudienceSection() {
   const { buildCanvasUrl } = useUtmParams();
-  const { t } = useTranslation();
-  const mounted = useMounted();
+  const { t } = useSafeTranslation();
 
   const profiles = [
     {
@@ -41,8 +45,6 @@ export default function AudienceSection() {
       descKey: "audience.profiles.transition.desc",
     },
   ];
-
-  if (!mounted) return null;
 
   return (
     <section id="para-quem" className="py-20 md:py-28 bg-background">
@@ -73,8 +75,8 @@ export default function AudienceSection() {
               whileHover={{ y: -4 }}
               className="flex flex-col h-full"
             >
-              <Card className="rounded-2xl border-border bg-card p-6 shadow-sm hover:shadow-md hover:border-indigo-500/20 transition-all duration-300 flex-1">
-                <div className="mb-5 flex size-11 items-center justify-center rounded-xl border border-indigo-500/20 bg-indigo-500/10 text-indigo-500 dark:text-indigo-400">
+              <Card className="rounded-2xl border-border/80 bg-card/60 p-6 shadow-sm hover:shadow-md hover:border-primary/30 transition-all duration-300 flex-1">
+                <div className={`mb-5 flex size-11 items-center justify-center rounded-xl border ${iconStyles[index]}`}>
                   <profile.icon className="size-5" />
                 </div>
                 <h3 className="text-lg font-bold tracking-tight text-foreground">
@@ -99,7 +101,10 @@ export default function AudienceSection() {
             size="lg"
             className="h-12 px-8 font-semibold"
           >
-            <Link href={buildCanvasUrl()}>{t('hero.cta')}</Link>
+            <Link href={buildCanvasUrl()}>
+              {t('hero.cta')}
+              <ArrowRight className="ml-2 size-4" />
+            </Link>
           </Button>
         </div>
       </div>

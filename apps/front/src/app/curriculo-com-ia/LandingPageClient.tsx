@@ -16,6 +16,9 @@ import { trackEvent } from '@/lib/analytics';
 import { MICRO_SAAS_PRICE } from '@/lib/billing';
 import PricingSection from '@/components/landing/PricingSection';
 import ImprovementsSection from '@/components/landing/ImprovementsSection';
+import AudienceSection from '@/components/landing/AudienceSection';
+import InterviewConversionSection from '@/components/landing/InterviewConversionSection';
+import MessageReinforcementSection from '@/components/landing/MessageReinforcementSection';
 
 const LANDING_VERSION = 'micro_saas_v1';
 
@@ -137,17 +140,26 @@ function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps
 
         < ImprovementsSection/>
 
-        {/* <AnalysisPreviewSection />      */}
+        {/* Audience — para quem é */}
+        <AudienceSection />
+
+        {/* {<AnalysisPreviewSection />}      */}
 
         {/* 8. Antes/Depois — prova visual do resultado */}
         <BeforeAfterComparison />
+
+        {/* Metrics — prova de resultados */}
+        <InterviewConversionSection />
 
         {/* 12. Prova social — depoimentos de usuários */}
         <TestimonialsSection />
 
         {/* <PricingSection /> */}
-        < PricingSection />
-        
+        <PricingSection />
+
+        {/* Checklist de autodiagnóstico — após pricing, antes do FAQ */}
+        <MessageReinforcementSection />
+
         {/* 16. FAQ */}
         <FaqSection />
       </main>

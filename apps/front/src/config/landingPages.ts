@@ -10,7 +10,10 @@ export type LpSection =
   | 'value' 
   | 'testimonials' 
   | 'pricing' 
-  | 'faq';
+  | 'faq'
+  | 'metrics'
+  | 'audience'
+  | 'checklist';
 
 export interface LpHeroContent {
   badge: string;
@@ -44,7 +47,7 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
         'PDF + DOCX no seu e-mail',
       ],
     },
-    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'beforeAfter', 'analysisPreview', 'value', 'testimonials', 'pricing', 'faq'],
+    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'audience', 'beforeAfter', 'metrics', 'analysisPreview', 'value', 'testimonials', 'checklist', 'pricing', 'faq'],
   },
   whatsapp: {
     slug: 'whatsapp',
@@ -60,7 +63,7 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
         'Download rápido em PDF e Word',
       ],
     },
-    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'beforeAfter', 'analysisPreview', 'value', 'testimonials', 'pricing', 'faq'],
+    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'audience', 'beforeAfter', 'metrics', 'analysisPreview', 'value', 'testimonials', 'checklist', 'pricing', 'faq'],
   },
   google: {
     slug: 'google',
@@ -76,7 +79,7 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
         'Visualização imediata do score',
       ],
     },
-    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'beforeAfter', 'analysisPreview', 'value', 'testimonials', 'pricing', 'faq'],
+    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'audience', 'beforeAfter', 'metrics', 'analysisPreview', 'value', 'testimonials', 'checklist', 'pricing', 'faq'],
   },
   facebook: {
     slug: 'facebook',
@@ -92,7 +95,7 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
         'Score ATS detalhado',
       ],
     },
-    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'beforeAfter', 'analysisPreview', 'value', 'testimonials', 'pricing', 'faq'],
+    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'audience', 'beforeAfter', 'metrics', 'analysisPreview', 'value', 'testimonials', 'checklist', 'pricing', 'faq'],
   },
   reddit: {
     slug: 'reddit',
@@ -124,7 +127,7 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
         'Pagamento único só se decidir baixar',
       ],
     },
-    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'beforeAfter', 'analysisPreview', 'value', 'testimonials', 'pricing', 'faq'],
+    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'audience', 'beforeAfter', 'metrics', 'analysisPreview', 'value', 'testimonials', 'checklist', 'pricing', 'faq'],
   },
 
   // LPs de Nicho (SEO Orgânico)
@@ -142,7 +145,7 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
         'Sem necessidade de experiência prévia',
       ],
     },
-    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'beforeAfter', 'analysisPreview', 'value', 'testimonials', 'pricing', 'faq'],
+    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'audience', 'beforeAfter', 'metrics', 'analysisPreview', 'value', 'testimonials', 'checklist', 'pricing', 'faq'],
   },
   junior: {
     slug: 'junior',
@@ -158,7 +161,7 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
         'Formatação aprovada por tech recruiters',
       ],
     },
-    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'beforeAfter', 'analysisPreview', 'value', 'testimonials', 'pricing', 'faq'],
+    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'audience', 'beforeAfter', 'metrics', 'analysisPreview', 'value', 'testimonials', 'checklist', 'pricing', 'faq'],
   },
   gupy: {
     slug: 'gupy',
@@ -174,7 +177,7 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
         'Modelo sem formatações que quebram o parser',
       ],
     },
-    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'beforeAfter', 'analysisPreview', 'value', 'testimonials', 'pricing', 'faq'],
+    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'audience', 'beforeAfter', 'metrics', 'analysisPreview', 'value', 'testimonials', 'checklist', 'pricing', 'faq'],
   },
 
   // LP Técnica (Artigos / Content Marketing)
@@ -244,7 +247,7 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
         'Score ATS grátis para a nova vaga',
       ],
     },
-    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'beforeAfter', 'testimonials', 'pricing', 'faq'],
+    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'audience', 'beforeAfter', 'metrics', 'testimonials', 'checklist', 'pricing', 'faq'],
   },
   ingles: {
     slug: 'ingles',
@@ -260,7 +263,7 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
         'Score ATS alinhado a sistemas estrangeiros',
       ],
     },
-    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'beforeAfter', 'testimonials', 'pricing', 'faq'],
+    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'audience', 'beforeAfter', 'metrics', 'testimonials', 'checklist', 'pricing', 'faq'],
   },
   'primeiro-emprego': {
     slug: 'primeiro-emprego',
@@ -276,6 +279,6 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
         'Modelo ATS-safe aprovado por recrutadores',
       ],
     },
-    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'beforeAfter', 'testimonials', 'pricing', 'faq'],
+    sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'audience', 'beforeAfter', 'metrics', 'testimonials', 'checklist', 'pricing', 'faq'],
   },
 };

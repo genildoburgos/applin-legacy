@@ -20,7 +20,7 @@
     "title": "Seu currículo está sendo eliminado <br/>antes de qualquer entrevista",
     "titleHighlight": "antes de qualquer entrevista",
     "subtitle": "Cole seu currículo e a descrição da vaga. Em 2 minutos a IA adapta o texto, prioriza suas experiências mais relevantes e entrega o PDF — <0>sem Canva, sem reformatar</0>.",
-    "cta": "Testar grátis agora →",
+    "cta": "Testar grátis agora",
     "subCta": "Veja sua Nota de Compatibilidade em menos de 2 min. Sem cartão de crédito para testar.",
     "seeExample": "Ver exemplo",
     "seeHowItWorks": "Ver como funciona",
@@ -91,7 +91,7 @@
     "headline": "Teste grátis.",
     "headlineHighlight": "Pague só se gostar.",
     "description": "Sem cadastro, sem assinatura. Veja o resultado antes de pagar.",
-    "cta": "Testar grátis agora →",
+    "cta": "Testar grátis agora",
     "supportingText": "Preview e análise gratuitos. Apenas {{price}} para liberar PDF + DOCX no seu e-mail."
   },
   "faq": {
@@ -850,17 +850,26 @@
     "titleHighlight": "Pague só se gostar.",
     "subtitle": "Teste grátis, veja o resultado e só pague quando quiser baixar.",
     "badge": "Pagamento Único",
-    "planTitle": "Download Completo",
+    "freePlanTitle": "Etapa 1 — Gratuito",
+    "freePlanSubtitle": "100% gratuito para testar",
+    "freePlanPrice": "R$ 0",
+    "freeCta": "Testar gratuitamente →",
+    "freeFeature1": "Carregamento de currículo e descrição da vaga",
+    "freeFeature2": "Otimização completa por inteligência artificial",
+    "freeFeature3": "Visualização do preview em tempo real (Template Harvard)",
+    "freeFeature4": "Análise de score ATS básico",
+    "planTitle": "Etapa 2 — Download Completo",
     "planSubtitle": "Pagamento único por currículo",
-    "cta": "Baixar meu currículo — {{price}} →",
+    "cta": "Começar otimização →",
     "investmentText": "{{price}} não é um custo, é um investimento que se paga no primeiro dia de trabalho. Acelerar sua contratação em um dia já economiza semanas de busca.",
-    "feature1": "Download do PDF oficial em alta resolução",
-    "feature2": "Download da versão DOCX editável (Word)",
-    "feature3": "Relatório detalhado de Score ATS e palavras-chave",
-    "feature4": "Entrega rápida direto no seu e-mail",
-    "guarantee": "Garantia de <0>7 dias</0> — reembolso total se não ficar satisfeito",
-    "support": "Suporte via <0>{{channel}}</0>",
-    "secure": "Pagamento <0>seguro</0>"
+    "feature1": "Tudo do plano gratuito",
+    "feature2": "Download do PDF oficial em alta resolução",
+    "feature3": "Download da versão DOCX editável (Word)",
+    "feature4": "Relatório detalhado de Score ATS e palavras-chave",
+    "feature5": "Entrega rápida direto no seu e-mail",
+    "guarantee": "Garantia de <0>7 dias</0> — reembolso integral sem perguntas",
+    "support": "Suporte humano rápido via <0>WhatsApp ou e-mail</0>",
+    "secure": "<0>Pagamento único e seguro</0> — sem assinatura ou cobrança automática."
   },
   "value": {
     "badge": "Como funciona o pagamento",
@@ -1344,5 +1353,57 @@
     "titleHighlight": "Adapte seu currículo com IA.",
     "subtitle": "Cole a descrição da vaga, envie seu currículo atual e receba em segundos uma versão otimizada <0>priorizando suas experiências mais relevantes</0> para passar na triagem (ATS).",
     "ctaHelper": "Primeiro teste 100% grátis. Sem cadastro ou cartão."
+  },
+  "metrics": {
+    "badge": "Resultados Validados no Mercado",
+    "titlePrefix": "Menos envio genérico. ",
+    "titleHighlight": "Mais chance de retorno.",
+    "description": "O Applin mostra o que ajustar para seu currículo passar melhor por sistemas de triagem e recrutadores.",
+    "afterTitle": "Depois de adaptar com o Applin:",
+    "bullets": {
+      "keywords": { "bold": "Mais aderência à vaga", "text": " com palavras-chave e resultados melhor distribuídos." },
+      "readability": { "bold": "Leitura mais rápida", "text": " para recrutadores entenderem seu fit em poucos segundos." },
+      "confidence": { "bold": "Mais confiança para aplicar", "text": " com currículo revisado e pronto para envio." },
+      "honest": { "bold": "Sem mentiras", "text": " — destacamos as competências certas que você já possui." }
+    },
+    "footnote": "Resultados variam por perfil e vaga, mas as otimizações seguem critérios usados em triagem e recrutamento.",
+    "cta": "Acelerar minha recolocação",
+    "chart1": {
+      "label": "Visualizações por Recrutadores",
+      "title": "Maior alcance",
+      "stat": "+3x",
+      "trend": "▲ Tendência de alta",
+      "trendSub": "após adaptar o currículo"
+    },
+    "chart2": {
+      "label": "Entrevistas Agendadas",
+      "title": "Mais convites",
+      "stat": "+2x",
+      "trend": "▲ Tendência de alta",
+      "trendSub": "com melhor aderência"
+    },
+    "weeks": {
+      "w1": "Sem. 1",
+      "w2": "Sem. 2",
+      "w3": "Sem. 3",
+      "w4": "Sem. 4",
+      "w5": "Sem. 5",
+      "w6": "Sem. 6"
+    }
+  },
+  "checklist": {
+    "titlePrefix": "Checklist ",
+    "titleHighlight": "antes de enviar",
+    "description": "Confirme se seu currículo está alinhado à vaga e legível para o robô do RH (ATS). Grátis para checar.",
+    "items": [
+      "Meu currículo menciona as palavras-chave da vaga?",
+      "Minhas experiências estão alinhadas ao cargo?",
+      "Meu texto está claro e profissional?",
+      "Estou enviando uma versão específica para esta vaga?"
+    ],
+    "cta": "Testar grátis agora",
+    "ctaDone": "Ver onde meu currículo perde pontos",
+    "ctaAllDone": "Ver meu Score ATS grátis",
+    "counter": "{{done}} de {{total}} verificados"
   }
 }

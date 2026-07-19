@@ -20,7 +20,7 @@
     "title": "Tu currículum está siendo eliminado <br/>antes de cualquier entrevista",
     "titleHighlight": "antes de cualquier entrevista",
     "subtitle": "Pega tu currículum y la descripción del puesto. En 2 minutos la IA adapta el texto, prioriza tus experiencias más relevantes y entrega el PDF — <0>sin Canva, sin reformatear</0>.",
-    "cta": "Pruébalo gratis ahora →",
+    "cta": "Pruébalo gratis ahora",
     "subCta": "Mira tu Nota de Compatibilidad en menos de 2 min. Sin tarjeta de crédito.",
     "seeExample": "Ver ejemplo",
     "seeHowItWorks": "Ver cómo funciona",
@@ -91,7 +91,7 @@
     "headline": "Prueba gratis.",
     "headlineHighlight": "Paga solo si te gusta.",
     "description": "Sin registro, sin suscripción. Mira el resultado antes de pagar.",
-    "cta": "Pruébalo gratis ahora →",
+    "cta": "Pruébalo gratis ahora",
     "supportingText": "Vista previa y análisis gratis. Solo {{price}} para desbloquear PDF + DOCX en tu email."
   },
   "faq": {
@@ -850,17 +850,26 @@
     "titleHighlight": "Paga solo si te gusta.",
     "subtitle": "Pruébalo gratis, mira el resultado y paga solo cuando quieras descargarlo.",
     "badge": "Pago Único",
-    "planTitle": "Descarga Completa",
+    "freePlanTitle": "Etapa 1 — Gratuito",
+    "freePlanSubtitle": "100% gratuito para probar",
+    "freePlanPrice": "R$ 0",
+    "freeCta": "Probar gratuitamente →",
+    "freeFeature1": "Carga de currículum y descripción de la vacante",
+    "freeFeature2": "Optimización completa por inteligencia artificial",
+    "freeFeature3": "Vista previa en tiempo real (Template Harvard)",
+    "freeFeature4": "Análisis de Score ATS básico",
+    "planTitle": "Etapa 2 — Descarga Completa",
     "planSubtitle": "Pago único por currículum",
-    "cta": "Descargar mi currículum — {{price}} →",
+    "cta": "Comenzar optimización →",
     "investmentText": "{{price}} no es un costo, es una inversión que se paga sola en tu primer día de trabajo. Acelerar tu contratación aunque sea un día te ahorra semanas de búsqueda.",
-    "feature1": "Descarga de PDF oficial en alta resolución",
-    "feature2": "Descarga de la versión DOCX editable (Word)",
-    "feature3": "Informe detallado de ATS Score y palabras clave",
-    "feature4": "Entrega rápida directa a tu correo electrónico",
-    "guarantee": "Garantía de <0>7 días</0> — reembolso total si no estás satisfecho",
-    "support": "Soporte vía <0>{{channel}}</0>",
-    "secure": "Pago <0>seguro</0>"
+    "feature1": "Todo del plan gratuito",
+    "feature2": "Descarga de PDF oficial en alta resolución",
+    "feature3": "Descarga de la versión DOCX editable (Word)",
+    "feature4": "Informe detallado de ATS Score y palabras clave",
+    "feature5": "Entrega rápida directa a tu correo electrónico",
+    "guarantee": "Garantía de <0>7 días</0> — reembolso integral sin preguntas",
+    "support": "Soporte humano rápido vía <0>WhatsApp o correo electrónico</0>",
+    "secure": "<0>Pago único y seguro</0> — sin suscripción ni cobro automático."
   },
   "value": {
     "badge": "Cómo funciona el pago",
@@ -1338,5 +1347,72 @@
         ]
       }
     }
+  },
+  "metrics": {
+    "badge": "Resultados Validados en el Mercado",
+    "titlePrefix": "Menos envíos genéricos. ",
+    "titleHighlight": "Más posibilidades de respuesta.",
+    "description": "Applin te muestra qué ajustar para que tu currículum funcione mejor con los sistemas de selección y reclutadores.",
+    "afterTitle": "Después de adaptar con Applin:",
+    "bullets": {
+      "keywords": { "bold": "Más adherencia a la vacante", "text": " con palabras clave y resultados mejor distribuidos." },
+      "readability": { "bold": "Lectura más rápida", "text": " para que los reclutadores entiendan tu perfil en pocos segundos." },
+      "confidence": { "bold": "Más confianza para aplicar", "text": " con un currículum revisado y listo para enviar." },
+      "honest": { "bold": "Sin mentiras", "text": " — destacamos las competencias correctas que ya tienes." }
+    },
+    "footnote": "Los resultados varían según el perfil y la vacante, pero las optimizaciones siguen criterios usados en selección y reclutamiento.",
+    "cta": "Acelerar mi búsqueda de empleo",
+    "chart1": {
+      "label": "Visualizaciones por Reclutadores",
+      "title": "Mayor alcance",
+      "stat": "+3x",
+      "trend": "▲ Tendencia al alza",
+      "trendSub": "tras adaptar el currículum"
+    },
+    "chart2": {
+      "label": "Entrevistas Programadas",
+      "title": "Más invitaciones",
+      "stat": "+2x",
+      "trend": "▲ Tendencia al alza",
+      "trendSub": "con mejor adherencia"
+    },
+    "weeks": {
+      "w1": "Sem. 1",
+      "w2": "Sem. 2",
+      "w3": "Sem. 3",
+      "w4": "Sem. 4",
+      "w5": "Sem. 5",
+      "w6": "Sem. 6"
+    }
+  },
+  "checklist": {
+    "titlePrefix": "Checklist ",
+    "titleHighlight": "antes de enviar",
+    "description": "Confirma que tu currículum está alineado con la vacante y es legible para el robot (ATS). Gratis para verificar.",
+    "answerYes": "Sí",
+    "answerNo": "No",
+    "progress": "{{answered}} de {{total}} respondidas",
+    "score": "Respondiste {{yes}} de {{total}} con 'Sí'",
+    "items": [
+      "¿Mi currículum menciona las palabras clave de la vacante?",
+      "¿Mis experiencias están alineadas con el cargo?",
+      "¿Mi texto está claro y es profesional?",
+      "¿Estoy enviando una versión específica para esta vacante?"
+    ],
+    "cta": "Pruébalo gratis ahora",
+    "ctaDone": "Ver dónde tu currículum pierde puntos",
+    "ctaAllDone": "Ver mi Score ATS gratis",
+    "counter": "{{done}} de {{total}} verificados",
+    "result": {
+      "allYes": {
+        "headline": "Tu currículum parece estar bien preparado.",
+        "description": "¡Buen trabajo! Aun así, siempre vale confirmar con el análisis de IA — a veces pequeños ajustes de lenguaje marcan la diferencia en la selección automática."
+      },
+      "hasNo": {
+        "headline": "Tu currículum puede estar perdiendo puntos con el ATS.",
+        "description": "Cada 'no' es una brecha que el robot de selección puede usar para descartarte. Vamos a corregirlo ahora — toma menos de 2 minutos."
+      }
+    },
+    "resultSubCta": "Análisis gratuito. Sin registro ni tarjeta."
   }
 }

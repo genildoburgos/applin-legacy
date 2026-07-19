@@ -20,7 +20,7 @@
     "title": "Your resume is being rejected <br/>before any interview",
     "titleHighlight": "before any interview",
     "subtitle": "Paste your resume and the job description. In 2 minutes the AI rewrites your resume, prioritizing your most relevant experiences and delivers a PDF — <0>no Canva, no manual reformatting</0>.",
-    "cta": "Try it free now →",
+    "cta": "Try it free now",
     "subCta": "See your Compatibility Score in lees than 2 min. No credit card required.",
     "seeExample": "See example",
     "seeHowItWorks": "See how it works",
@@ -91,7 +91,7 @@
     "headline": "Try it free.",
     "headlineHighlight": "Pay only if you like it.",
     "description": "No signup, no subscription. See the result before paying.",
-    "cta": "Try it free now →",
+    "cta": "Try it free now",
     "supportingText": "Free preview and analysis. Only {{price}} to unlock PDF + DOCX delivered to your email."
   },
   "faq": {
@@ -850,17 +850,26 @@
     "titleHighlight": "Pay only if you like it.",
     "subtitle": "Try it free, see the result, and only pay when you want to download.",
     "badge": "One-Time Payment",
-    "planTitle": "Complete Download",
+    "freePlanTitle": "Step 1 — Free",
+    "freePlanSubtitle": "100% free to try",
+    "freePlanPrice": "R$ 0",
+    "freeCta": "Try for free →",
+    "freeFeature1": "Upload your resume and job description",
+    "freeFeature2": "Full AI-powered optimization",
+    "freeFeature3": "Real-time preview (Harvard Template)",
+    "freeFeature4": "Basic ATS score analysis",
+    "planTitle": "Step 2 — Complete Download",
     "planSubtitle": "One-time payment per resume",
-    "cta": "Download my resume — {{price}} →",
+    "cta": "Start optimization →",
     "investmentText": "{{price}} is not a cost, it's an investment that pays for itself on your first day of work. Accelerating your hiring by even one day saves weeks of searching.",
-    "feature1": "Official high-resolution PDF download",
-    "feature2": "Editable DOCX version download (Word)",
-    "feature3": "Detailed ATS Score and keywords report",
-    "feature4": "Fast delivery straight to your email",
-    "guarantee": "Guarantee of <0>7 days</0> — full refund if not satisfied",
-    "support": "Support via <0>{{channel}}</0>",
-    "secure": "Secure <0>payment</0>"
+    "feature1": "Everything in the free plan",
+    "feature2": "Official high-resolution PDF download",
+    "feature3": "Editable DOCX version download (Word)",
+    "feature4": "Detailed ATS Score and keywords report",
+    "feature5": "Fast delivery straight to your email",
+    "guarantee": "<0>7-day guarantee</0> — full refund, no questions asked",
+    "support": "Fast human support via <0>E-mail or WhatsApp</0>",
+    "secure": "<0>One-time, secure payment</0> — no subscription or automatic billing."
   },
   "value": {
     "badge": "How payment works",
@@ -1344,5 +1353,57 @@
     "titleHighlight": "Tailor your resume with AI.",
     "subtitle": "Paste the job description, upload your current resume and receive an optimized version in seconds, <0>prioritizing your most relevant experiences</0> to pass the ATS screening.",
     "ctaHelper": "First test 100% free. No sign-up or credit card."
+  },
+  "metrics": {
+    "badge": "Market-Validated Results",
+    "titlePrefix": "Less generic sending. ",
+    "titleHighlight": "More chance of a response.",
+    "description": "Applin shows you what to fix so your resume performs better with screening systems and recruiters.",
+    "afterTitle": "After adapting with Applin:",
+    "bullets": {
+      "keywords": { "bold": "Better job match", "text": " with well-distributed keywords and results." },
+      "readability": { "bold": "Faster to read", "text": " so recruiters understand your fit in just a few seconds." },
+      "confidence": { "bold": "More confidence to apply", "text": " with a reviewed and submission-ready resume." },
+      "honest": { "bold": "No lies", "text": " — we highlight the right skills you already have." }
+    },
+    "footnote": "Results vary by profile and job, but optimizations follow criteria used in screening and recruitment.",
+    "cta": "Accelerate my job search",
+    "chart1": {
+      "label": "Views by Recruiters",
+      "title": "Greater reach",
+      "stat": "+3x",
+      "trend": "▲ Upward trend",
+      "trendSub": "after adapting the resume"
+    },
+    "chart2": {
+      "label": "Interviews Scheduled",
+      "title": "More invitations",
+      "stat": "+2x",
+      "trend": "▲ Upward trend",
+      "trendSub": "with better job alignment"
+    },
+    "weeks": {
+      "w1": "Wk. 1",
+      "w2": "Wk. 2",
+      "w3": "Wk. 3",
+      "w4": "Wk. 4",
+      "w5": "Wk. 5",
+      "w6": "Wk. 6"
+    }
+  },
+  "checklist": {
+    "titlePrefix": "Checklist ",
+    "titleHighlight": "before sending",
+    "description": "Confirm that your resume is aligned with the job and readable by the robot (ATS). Free to check.",
+    "items": [
+      "Does my resume mention the job's keywords?",
+      "Are my experiences aligned with the role?",
+      "Is my text clear and professional?",
+      "Am I sending a version tailored specifically for this job?"
+    ],
+    "cta": "Try it free now",
+    "ctaDone": "See where my resume is losing points",
+    "ctaAllDone": "Get my free ATS Score",
+    "counter": "{{done}} of {{total}} verified"
   }
 }

@@ -2,14 +2,31 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { CheckCircle, Lock, MessageCircle, ShieldCheck, Mail } from "lucide-react";
+import { CheckCircle, Lock, MessageCircle, ShieldCheck, Mail, CreditCard } from "lucide-react";
 import { useTranslation, Trans } from "react-i18next";
 import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
 
 import { trackEvent } from "@/lib/analytics";
 import { useUtmParams } from "@/hooks/useUtmParams";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
-import { useMounted } from '@/hooks/useMounted';
+import { useMounted } from "@/hooks/useMounted";
+
+// ─── Plan data structure ────────────────────────────────────────────────────
+// To add a new plan in the future, append a new object to this array.
+// The `featured` flag controls which card gets the amber highlight treatment.
+interface PlanConfig {
+  id: string;
+  titleKey: string;
+  priceKey: string;
+  subtitleKey: string;
+  ctaKey: string;
+  featureKeys: string[];
+  featured: boolean;
+  badgeKey?: string;
+  investmentTextKey?: string;
+  trackPayload: Record<string, string>;
+  href: "canvas" | string;
+}
 
 export default function PricingSection() {
   const hasTrackedRef = useRef(false);
@@ -25,95 +42,146 @@ export default function PricingSection() {
     }
   }, []);
 
+  const plans: PlanConfig[] = [
+    {
+      id: "free",
+      titleKey: "pricing.freePlanTitle",
+      priceKey: "pricing.freePlanPrice",
+      subtitleKey: "pricing.freePlanSubtitle",
+      ctaKey: "pricing.freeCta",
+      featureKeys: [
+        "pricing.freeFeature1",
+        "pricing.freeFeature2",
+        "pricing.freeFeature3",
+        "pricing.freeFeature4",
+      ],
+      featured: false,
+      trackPayload: { click_location: "landing-page_pricing", plan: "gratis" },
+      href: "canvas",
+    },
+    {
+      id: "paid",
+      titleKey: "pricing.planTitle",
+      priceKey: "__price__", // resolved inline from MICRO_SAAS_PRICE_LABEL
+      subtitleKey: "pricing.planSubtitle",
+      ctaKey: "pricing.cta",
+      featureKeys: [
+        "pricing.feature1",
+        "pricing.feature2",
+        "pricing.feature3",
+        "pricing.feature4",
+        "pricing.feature5",
+      ],
+      featured: true,
+      badgeKey: "pricing.badge",
+      investmentTextKey: "pricing.investmentText",
+      trackPayload: { click_location: "landing-page_pricing", plan: "pago" },
+      href: "canvas",
+    },
+  ];
+
   if (!mounted) return null;
 
   return (
     <section id="precos" className="relative overflow-hidden py-20 md:py-28 bg-background">
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Section header */}
         <div className="mb-16 text-center max-w-3xl mx-auto">
           <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
-            {t("pricing.titlePrefix")}{' '}
-            <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">{t("pricing.titleHighlight")}</span>
+            {t("pricing.titlePrefix")}{" "}
+            <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">
+              {t("pricing.titleHighlight")}
+            </span>
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
             {t("pricing.subtitle")}
           </p>
         </div>
 
-        {/* Pricing Grid */}
-        <div className="mx-auto flex max-w-3xl justify-center items-stretch w-full">
-          {/* Card 2: Paid Download */}
-          <article className="relative flex flex-col md:flex-row rounded-2xl border border-amber-400 bg-card shadow-lg ring-2 ring-amber-300/60 z-10 p-6 md:p-8 transition-transform hover:-translate-y-1 w-full gap-6 md:gap-8 items-center md:items-stretch">
-            <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap rounded-full bg-amber-400 text-amber-950 px-4 py-1 text-[11px] font-extrabold uppercase tracking-widest shadow-sm">
-              {t("pricing.badge")}
-            </span>
+        {/* Pricing grid */}
+        <div className="mx-auto grid max-w-4xl grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+          {plans.map((plan) => {
+            const priceLabel =
+              plan.priceKey === "__price__" ? MICRO_SAAS_PRICE_LABEL : t(plan.priceKey);
+            const href = plan.href === "canvas" ? buildCanvasUrl() : plan.href;
 
-            {/* Left Content */}
-            <div className="flex-1 flex flex-col justify-between w-full">
-              <div>
+            return (
+              <article
+                key={plan.id}
+                className={`relative flex flex-col rounded-2xl border bg-card p-6 md:p-8 transition-transform hover:-translate-y-1 ${
+                  plan.featured
+                    ? "border-amber-400 shadow-lg ring-2 ring-amber-300/60 z-10"
+                    : "border-border shadow-sm"
+                }`}
+              >
+                {/* Featured badge */}
+                {plan.badgeKey && (
+                  <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-10 whitespace-nowrap rounded-full bg-amber-400 text-amber-950 px-4 py-1 text-[11px] font-extrabold uppercase tracking-widest shadow-sm">
+                    {t(plan.badgeKey)}
+                  </span>
+                )}
+
+                {/* Plan title */}
                 <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mt-2">
-                  {t("pricing.planTitle")}
+                  {t(plan.titleKey)}
                 </p>
-                
+
+                {/* Price */}
                 <div className="mt-4">
                   <p className="text-4xl md:text-5xl font-black tracking-tight text-foreground">
-                    {MICRO_SAAS_PRICE_LABEL}
+                    {priceLabel}
                   </p>
-                  <p className="mt-2 text-sm text-muted-foreground">
-                    {t("pricing.planSubtitle")}
-                  </p>
+                  <p className="mt-2 text-sm text-muted-foreground">{t(plan.subtitleKey)}</p>
                 </div>
-              </div>
 
-              <div className="mt-6">
-                <Link
-                  href={buildCanvasUrl()}
-                  onClick={() => trackEvent("clicou_comprar", { click_location: "landing-page_pricing", plan: "pago" })}
-                  className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-bold uppercase tracking-wide transition-all shadow-md hover:shadow-lg"
-                >
-                  {t("pricing.cta", { price: MICRO_SAAS_PRICE_LABEL })}
-                </Link>
+                {/* Divider */}
+                <hr className="my-6 border-border" />
 
-                
-              </div>
-              <p className="mt-3 text-center text-[11px] text-amber-500 leading-relaxed font-medium">
-                  {t("pricing.investmentText", { price: MICRO_SAAS_PRICE_LABEL })}
-              </p>
-            </div>
+                {/* Features */}
+                <ul className="flex-1 space-y-3">
+                  {plan.featureKeys.map((key) => (
+                    <li key={key} className="flex items-start gap-3">
+                      <CheckCircle
+                        className={`mt-0.5 h-5 w-5 shrink-0 ${
+                          plan.featured ? "text-amber-500" : "text-primary"
+                        }`}
+                      />
+                      <span className="text-sm text-foreground/80">{t(key)}</span>
+                    </li>
+                  ))}
+                </ul>
 
-            {/* Divider */}
-            <div className="my-6 md:my-0 h-px md:h-auto w-full md:w-px bg-border" aria-hidden="true" />
+                {/* CTA */}
+                <div className="mt-8">
+                  <Link
+                    href={href}
+                    onClick={() => trackEvent("clicou_comprar", plan.trackPayload)}
+                    className={`inline-flex h-12 w-full items-center justify-center rounded-xl text-sm font-bold uppercase tracking-wide transition-all ${
+                      plan.featured
+                        ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-md hover:shadow-lg"
+                        : "border border-border bg-transparent text-foreground hover:bg-muted"
+                    }`}
+                  >
+                    {t(plan.ctaKey, { price: priceLabel })}
+                  </Link>
+                </div>
 
-            {/* Right Content */}
-            <div className="flex-1 flex flex-col justify-center w-full">
-              <ul className="space-y-4">
-                <li className="flex items-start gap-3">
-                  <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-                  <span className="text-sm text-foreground/80">{t("pricing.feature1")}</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-                  <span className="text-sm text-foreground/80">{t("pricing.feature2")}</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-                  <span className="text-sm text-foreground/80">{t("pricing.feature3")}</span>
-                </li>
-                {/* <li className="flex items-start gap-3">
-                  <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-                  <span className="text-sm text-foreground/80">Dicas personalizadas de pontos fortes para a entrevista</span>
-                </li> */}
-                <li className="flex items-start gap-3">
-                  <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
-                  <span className="text-sm text-foreground/80">{t("pricing.feature4")}</span>
-                </li>
-              </ul>
-            </div>
-          </article>
-
+                {/* Investment footnote (paid plan only) or empty matching placeholder to align CTA buttons */}
+                {plan.investmentTextKey ? (
+                  <p className="mt-3 text-center text-[11px] text-amber-500 leading-relaxed font-medium">
+                    {t(plan.investmentTextKey, { price: priceLabel })}
+                  </p>
+                ) : (
+                  <p className="mt-3 text-center text-[11px] leading-relaxed font-medium invisible select-none" aria-hidden="true">
+                    {t("pricing.investmentText", { price: priceLabel })}
+                  </p>
+                )}
+              </article>
+            );
+          })}
         </div>
 
-        {/* Trust Bar */}
+        {/* Trust bar */}
         <div className="mx-auto mt-16 max-w-4xl">
           <div className="flex flex-col items-center justify-center gap-6 rounded-2xl border border-border/60 bg-card/60 px-8 py-6 md:flex-row md:gap-12">
             <Link
@@ -139,8 +207,14 @@ export default function PricingSection() {
               rel="noopener noreferrer"
               className="group flex items-center gap-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              <div className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${support.type === 'whatsapp' ? 'bg-[#25D366]/10 group-hover:bg-[#25D366]/20' : 'bg-info/10 group-hover:bg-info/20'}`}>
-                {support.type === 'whatsapp' ? (
+              <div
+                className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+                  support.type === "whatsapp"
+                    ? "bg-[#25D366]/10 group-hover:bg-[#25D366]/20"
+                    : "bg-info/10 group-hover:bg-info/20"
+                }`}
+              >
+                {support.type === "whatsapp" ? (
                   <MessageCircle className="h-5 w-5 text-[#25D366]" />
                 ) : (
                   <Mail className="h-5 w-5 text-info" />
@@ -150,7 +224,7 @@ export default function PricingSection() {
                 <Trans
                   i18nKey="pricing.support"
                   components={[<strong key="0" className="font-semibold text-foreground" />]}
-                  values={{ channel: support.label }} // I'll assume I can pass values or just use the support.label
+                  values={{ channel: support.label }}
                 />
               </span>
             </a>
@@ -158,8 +232,8 @@ export default function PricingSection() {
             <span className="hidden h-8 w-px bg-border md:block" aria-hidden />
 
             <span className="flex items-center gap-3 text-sm text-muted-foreground">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">
-                <Lock className="h-5 w-5 text-foreground/70" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                <Lock className="h-5 w-5 text-primary" />
               </div>
               <span>
                 <Trans
