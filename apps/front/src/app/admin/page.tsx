@@ -4294,7 +4294,7 @@ export default function AdminDashboardPage() {
                               const skills = Array.isArray(resumeData.skills) && resumeData.skills.length > 0
                                 ? ` em ${resumeData.skills.slice(0, 3).join(', ')}`
                                 : '';
-                              const text = `Fala, ${selectedCandidate.name || 'tudo bem'}! Aqui é o Genildo do Applin. Vi que o seu currículo para a vaga de ${role || 'interesse'} (Score ATS: ${scoreText}) ficou excelente, bem destacado nas suas competências${skills}. Conseguiu enviar a candidatura?`;
+                              const text = `Fala, ${selectedCandidate.name || 'tudo bem'}! Aqui é o Genildo do Applin. Vi que o seu currículo para a vaga de ${role || 'interesse'} (Score ATS: ${scoreText}) ficou excelente, bem destacado nas suas competências. Conseguiu enviar a candidatura?`;
                               
                               return (
                                 <Button
