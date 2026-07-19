@@ -32,7 +32,8 @@ import {
   BarChart2,
   Brain,
   Filter,
-  Bell
+  Bell,
+  MessageSquare
 } from "lucide-react";
 
 interface AdminApiError extends Error {
@@ -70,6 +71,23 @@ interface AdminCandidate {
   location?: string;
   createdAt: number;
   updatedAt: number;
+  whatsappFollowUp?: boolean;
+}
+
+interface AdminCandidateResume {
+  id: string;
+  pdfTemplate?: string;
+  targetLanguage?: string;
+  alignmentScore?: number;
+  createdAt: number;
+  publicEditToken?: string;
+  jobDescription?: string;
+  data?: {
+    title?: string;
+    role?: string;
+    skills?: string[];
+    [key: string]: unknown;
+  };
 }
 
 interface EmailCampaignSummary {
@@ -236,6 +254,10 @@ export default function AdminDashboardPage() {
   const [logs, setLogs] = useState<RecentOperationalEvent[]>([]);
   const [transactions, setTransactions] = useState<AdminTransaction[]>([]);
   const [candidates, setCandidates] = useState<AdminCandidate[]>([]);
+  const [selectedCandidate, setSelectedCandidate] = useState<AdminCandidate | null>(null);
+  const [candidateResumes, setCandidateResumes] = useState<AdminCandidateResume[]>([]);
+  const [loadingResumes, setLoadingResumes] = useState(false);
+  const [expandedResumeId, setExpandedResumeId] = useState<string | null>(null);
   const [candidateStats, setCandidateStats] = useState<CandidateStatsResponse | null>(null);
   
   // Leads Data
@@ -363,6 +385,45 @@ export default function AdminDashboardPage() {
       setLoadingMoreCand(false);
     }
   }, [handleUnauthorized]);
+
+  const handleViewResumes = useCallback(async (cand: AdminCandidate) => {
+    setSelectedCandidate(cand);
+    setLoadingResumes(true);
+    setCandidateResumes([]);
+    setExpandedResumeId(null);
+    try {
+      const data = await adminRequest<AdminCandidateResume[]>(`/admin/candidates/${cand.id}/resumes`);
+      setCandidateResumes(data || []);
+    } catch (err) {
+      console.error(err);
+      setError("Erro ao carregar currículos do candidato.");
+    } finally {
+      setLoadingResumes(false);
+    }
+  }, []);
+
+  const handleToggleWhatsappFollowUp = useCallback(async (candidateId: string, currentStatus: boolean) => {
+    const nextStatus = !currentStatus;
+    // Otimistic local state update
+    setCandidates((prev) =>
+      prev.map((c) => (c.id === candidateId ? { ...c, whatsappFollowUp: nextStatus } : c))
+    );
+
+    try {
+      await adminRequest(`/admin/candidates/${candidateId}/follow-up`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ whatsappFollowUp: nextStatus }),
+      });
+    } catch (err) {
+      console.error(err);
+      setError("Falha ao salvar status de acompanhamento.");
+      // Rollback on failure
+      setCandidates((prev) =>
+        prev.map((c) => (c.id === candidateId ? { ...c, whatsappFollowUp: currentStatus } : c))
+      );
+    }
+  }, []);
 
   const loadLeads = useCallback(async () => {
     setLoadingLeads(true);
@@ -2256,6 +2317,9 @@ export default function AdminDashboardPage() {
                           <th className="py-3 px-6">Localização</th>
                           <th className="py-3 px-6">Criado em</th>
                           <th className="py-3 px-6">User ID</th>
+                          <th className="py-3 px-6 text-center">Falar no WA</th>
+                          <th className="py-3 px-6 text-center">Contatado (WA)</th>
+                          <th className="py-3 px-6 text-right">Ações</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -2295,6 +2359,43 @@ export default function AdminDashboardPage() {
                             </td>
                             <td className="py-3.5 px-6 font-mono text-[10px] text-neutral-400">
                               {cand.userId}
+                            </td>
+                            <td className="py-3.5 px-6 text-center">
+                              {cand.phoneE164 ? (() => {
+                                const cleanPhone = cand.phoneE164.replace(/\D/g, '');
+                                const text = `Fala, ${cand.name || 'tudo bem'}! Aqui é o Genildo do Applin. Tudo bem? Vi que você usou nossa ferramenta para gerar um currículo otimizado com IA. Conseguiu enviar para as suas candidaturas?`;
+                                return (
+                                  <a
+                                    href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center justify-center p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-600 hover:text-emerald-700 transition-all"
+                                    title="Iniciar conversa no WhatsApp (Mensagem Geral)"
+                                  >
+                                    <MessageSquare className="h-4 w-4" />
+                                  </a>
+                                );
+                              })() : (
+                                <span className="text-neutral-300 italic text-[10px]">Sem tel</span>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-6 text-center">
+                              <input
+                                type="checkbox"
+                                checked={cand.whatsappFollowUp || false}
+                                onChange={() => handleToggleWhatsappFollowUp(cand.id, cand.whatsappFollowUp || false)}
+                                className="h-4.5 w-4.5 rounded border-neutral-300 text-brand focus:ring-brand accent-brand cursor-pointer transition-all"
+                              />
+                            </td>
+                            <td className="py-3.5 px-6 text-right whitespace-nowrap">
+                              <Button
+                                variant="outline"
+                                size="xs"
+                                onClick={() => handleViewResumes(cand)}
+                                className="h-8 px-3 font-semibold border-neutral-300 hover:border-brand/40 text-neutral-700 hover:text-brand hover:bg-brand/5"
+                              >
+                                Ver Currículo / Vaga
+                              </Button>
                             </td>
                           </tr>
                         ))}
@@ -3473,6 +3574,127 @@ export default function AdminDashboardPage() {
               )}
         </section>
       </div>
+
+      {selectedCandidate && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white text-neutral-800 rounded-xl max-w-2xl w-full max-h-[85vh] overflow-hidden flex flex-col shadow-2xl border border-neutral-200/50 animate-in zoom-in-95 duration-200">
+            {/* Header da modal */}
+            <div className="p-5 border-b border-neutral-100 flex justify-between items-center bg-neutral-50/50">
+              <div>
+                <h3 className="font-bold text-neutral-900 text-base">Currículos de {selectedCandidate.name || selectedCandidate.email}</h3>
+                <p className="text-xs text-neutral-500 mt-0.5">Histórico de otimizações e especificações de vaga.</p>
+              </div>
+              <button 
+                onClick={() => setSelectedCandidate(null)}
+                className="text-neutral-400 hover:text-neutral-600 p-1.5 hover:bg-neutral-100 rounded-lg transition"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Conteúdo */}
+            <div className="p-6 overflow-y-auto flex-grow space-y-4">
+              {loadingResumes ? (
+                <div className="flex flex-col items-center justify-center py-12">
+                  <RefreshCw className="h-7 w-7 text-brand animate-spin mb-3" />
+                  <p className="text-xs text-neutral-500">Buscando currículos no DynamoDB...</p>
+                </div>
+              ) : candidateResumes.length === 0 ? (
+                <div className="text-center py-8 text-neutral-400">
+                  <p className="text-sm font-semibold">Nenhum currículo encontrado</p>
+                  <p className="text-xs mt-1">Este candidato não possui otimizações salvas.</p>
+                </div>
+              ) : (
+                candidateResumes.map((res) => (
+                  <div key={res.id} className="border border-neutral-200/70 rounded-xl p-4 bg-neutral-50/30 hover:bg-neutral-50/60 transition-all flex flex-col gap-3">
+                    {/* Metadados Básicos */}
+                    <div className="flex justify-between items-start gap-4">
+                      <div className="flex-grow">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge className="bg-blue-50 text-blue-700 border-blue-200 text-[10px] font-bold">
+                            {res.pdfTemplate || 'Template Padrão'}
+                          </Badge>
+                          <Badge className="bg-neutral-100 text-neutral-700 border-neutral-200 text-[10px] font-semibold">
+                            {(res.targetLanguage || 'pt').toUpperCase()}
+                          </Badge>
+                          {res.alignmentScore !== undefined && (
+                            <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px] font-bold">
+                              Score ATS: {res.alignmentScore}%
+                            </Badge>
+                          )}
+                        </div>
+                        <span className="text-[10px] text-neutral-400 block mt-1.5">
+                          Criado em: {new Date(res.createdAt).toLocaleString('pt-BR')}
+                        </span>
+                      </div>
+
+                      <div className="flex gap-2 shrink-0">
+                        {selectedCandidate.phoneE164 && (() => {
+                          const cleanPhone = selectedCandidate.phoneE164.replace(/\D/g, '');
+                          const resumeData = res.data || {};
+                          const role = resumeData.title || resumeData.role || 'sua vaga de interesse';
+                          const score = res.alignmentScore ? `${res.alignmentScore}%` : 'excelente';
+                          const skills = Array.isArray(resumeData.skills) && resumeData.skills.length > 0
+                            ? ` em ${resumeData.skills.slice(0, 3).join(', ')}`
+                            : '';
+                          const text = `Fala, ${selectedCandidate.name || 'tudo bem'}! Aqui é o Genildo do Applin. Vi que o seu currículo para a vaga de ${role} (Score ATS: ${score}) ficou excelente, bem destacado nas suas competências${skills}. Conseguiu enviar a candidatura?`;
+                          
+                          return (
+                            <Button
+                              variant="outline"
+                              size="xs"
+                              onClick={() => window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`, '_blank')}
+                              className="h-8 font-bold text-[11px] px-3 border-emerald-300 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 hover:border-emerald-400 shadow-sm"
+                              title="Enviar mensagem personalizada pelo WhatsApp"
+                            >
+                              <MessageSquare className="h-3.5 w-3.5 mr-1" />
+                              Falar no WA
+                            </Button>
+                          );
+                        })()}
+
+                        <Button
+                          variant="brand"
+                          size="xs"
+                          onClick={() => window.open(`/canvas?resumeId=${res.id}&token=${res.publicEditToken}`, '_blank')}
+                          className="h-8 font-bold text-[11px] px-3.5 shadow-sm shrink-0"
+                        >
+                          Abrir no Canvas
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Campo Vaga (Job Description) */}
+                    {res.jobDescription && (
+                      <div className="bg-white border border-neutral-200/50 rounded-lg p-3 text-[11px] text-neutral-700">
+                        <div className="flex justify-between items-center">
+                          <span className="font-semibold text-neutral-900">Vaga / Job Description</span>
+                          <button
+                            onClick={() => setExpandedResumeId(expandedResumeId === res.id ? null : res.id)}
+                            className="text-brand hover:underline font-bold text-[10px]"
+                          >
+                            {expandedResumeId === res.id ? "Recolher" : "Ver Completa"}
+                          </button>
+                        </div>
+                        <p className={`mt-1.5 text-neutral-600 leading-relaxed font-mono ${expandedResumeId === res.id ? "whitespace-pre-wrap" : "line-clamp-3"}`}>
+                          {res.jobDescription}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="p-4 border-t border-neutral-100 flex justify-end bg-neutral-50/50">
+              <Button variant="outline" size="sm" onClick={() => setSelectedCandidate(null)}>
+                Fechar
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

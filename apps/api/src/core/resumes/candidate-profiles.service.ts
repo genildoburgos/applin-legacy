@@ -10,6 +10,7 @@ import {
   PutCommand,
   QueryCommand,
   ScanCommand,
+  UpdateCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
 import { normalizeAtsResumeData } from '../../common/shared/resume-data-normalize';
@@ -31,6 +32,7 @@ export interface CandidateProfileRecord {
   masterData?: Record<string, unknown>;
   createdAt: number;
   updatedAt: number;
+  whatsappFollowUp?: boolean;
 }
 
 @Injectable()
@@ -267,6 +269,33 @@ export class CandidateProfilesService {
       return this.cachedStats;
     }
     return this.activeStatsPromise;
+  }
+
+  async updateFollowUpStatus(
+    id: string,
+    whatsappFollowUp: boolean,
+  ): Promise<CandidateProfileRecord> {
+    const existing = await this.getById(id);
+    if (!existing) {
+      throw new NotFoundException('Candidate profile not found');
+    }
+    const now = Date.now();
+    await this.dynamoClient.send(
+      new UpdateCommand({
+        TableName: this.tableName,
+        Key: { id },
+        UpdateExpression: 'SET whatsappFollowUp = :whatsappFollowUp, updatedAt = :updatedAt',
+        ExpressionAttributeValues: {
+          ':whatsappFollowUp': whatsappFollowUp,
+          ':updatedAt': now,
+        },
+      }),
+    );
+    return {
+      ...existing,
+      whatsappFollowUp,
+      updatedAt: now,
+    };
   }
 }
 
