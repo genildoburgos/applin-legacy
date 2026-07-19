@@ -56,7 +56,7 @@ Todos os serviços se comunicam exclusivamente pela rede bridge interna `interna
 
 ### 2. Fluxo de CI/CD (Integração e Entrega Contínuas)
 
-O pipeline da API é definido em `.github/workflows/api-ci.yml` e automatiza lint, build, testes e push da imagem Docker. O frontend possui CI dedicado em `.github/workflows/front-ci.yml`.
+O pipeline da API é definido em `.github/workflows/api-ci.yml` e automatiza lint, build, testes e push da imagem Docker. O frontend é validado pelo Vercel a cada PR/push relevante, com geração de preview deployment. Não criar `.github/workflows/front-ci.yml`.
 
 #### Etapas do Pipeline
 
@@ -64,7 +64,7 @@ O pipeline da API é definido em `.github/workflows/api-ci.yml` e automatiza lin
 |-------|---------|------|
 | **build-and-test** | Push ou PR em `main`/`developer` (paths: `apps/api/**`) | `npm ci` → `npm run lint` → `npm run build` → `npm run test` |
 | **push_to_registry** | Push (merge) em `main` ou `developer` (somente) | Build multi-arch (QEMU/Buildx) → Push para Docker Hub |
-| **front-test** | Push ou PR em `main`/`developer` (paths: `apps/front/**`) | `npm ci` → `npm run test` |
+| **frontend-preview** | PR/push relevante com alterações do frontend | Validação do Vercel → preview deployment |
 
 #### Regras de Tagging
 
@@ -108,7 +108,7 @@ CMD ["node", "dist/main"]
 | `deploy/api/image/docker-compose.yml` | Produção (VPS) | Puxa imagem do Docker Hub (`genildodocker/applin-api:${API_TAG:-latest}`) |
 | `apps/api/Dockerfile` | Build | Multi-stage build da API NestJS |
 | `.github/workflows/api-ci.yml` | CI/CD | Pipeline GitHub Actions |
-| `.github/workflows/front-ci.yml` | CI frontend | Instala dependências e roda testes do Next.js |
+| Vercel Project | Frontend | Valida PRs/pushes relevantes e gera preview deployments do Next.js |
 
 ---
 

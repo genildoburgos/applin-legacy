@@ -45,7 +45,7 @@ Monorepo do Applin: plataforma de otimização de currículos para sistemas ATS 
 | Pagamento BR | Mercado Pago (Pix + Cartão) |
 | Pagamento INT | Stripe (Cartão) |
 | Alertas | Telegram (2 bots: vendas + erros) |
-| Infra | Docker, GitHub Actions CI/CD, Cloudflare Tunnel |
+| Infra | Docker, GitHub Actions CI/CD para API, Vercel Preview/Deploy para frontend, Cloudflare Tunnel |
 
 ---
 
@@ -67,8 +67,7 @@ applin/
 │   ├── applin-product-brief.md       # Brief completo para agentes e parceiros
 │   └── applin_email_templates_context.md # HTML/texto de todos os e-mails
 ├── .github/workflows/
-│   ├── api-ci.yml    # CI/CD da API
-│   └── front-ci.yml  # CI/CD do Frontend
+│   └── api-ci.yml    # CI/CD da API
 ├── AGENTS.md         # Instruções para agentes de IA (fonte de verdade técnica)
 └── CLAUDE.md         # Instruções para Claude (espelho do AGENTS.md)
 ```
@@ -118,9 +117,10 @@ docker compose -f deploy/api/image/docker-compose.yml pull
 docker compose -f deploy/api/image/docker-compose.yml up -d
 ```
 
-CI/CD automático via GitHub Actions:
-- Branch `main` → tag `latest` (produção)
-- Branch `developer` → tag `dev` (staging)
+Validação e deploy:
+- **API:** GitHub Actions em `.github/workflows/api-ci.yml`.
+- **Backend Docker:** branch `main` → tag `latest` (produção); branch `developer` → tag `dev` (staging).
+- **Frontend:** Vercel valida cada PR/push relevante e gera preview deployment. Não criar `.github/workflows/front-ci.yml`.
 
 ---
 
