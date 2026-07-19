@@ -48,9 +48,14 @@ export class StripeService {
     const successUrl = new URL(`/pedido/${orderId}`, frontendBaseUrl).toString();
     const cancelUrl = new URL(`/pedido/${orderId}?status=failure`, frontendBaseUrl).toString();
 
-    const rawUsdPrice = parseFloat(process.env.STRIPE_MICRO_SAAS_PRICE_USD ?? '');
-    const usdPrice = Number.isFinite(rawUsdPrice) && rawUsdPrice > 0 ? rawUsdPrice : 9.90;
+    const rawPrice = parseFloat(process.env.STRIPE_MICRO_SAAS_PRICE_USD ?? '');
+    const usdPrice = Number.isFinite(rawPrice) && rawPrice > 0 ? rawPrice : 9.90;
     const usdPriceCents = Math.round(usdPrice * 100);
+
+    // Currency used in Stripe checkout.
+    // Use 'brl' if your Stripe account is registered in Brazil and you want to
+    // accept Brazilian cards. Use 'usd' for international billing.
+    const stripeCurrency = (process.env.STRIPE_CURRENCY ?? 'usd').toLowerCase();
 
     await this.billingService.tryCreateTransactionRecord({
       paymentId: orderId,
@@ -77,7 +82,7 @@ export class StripeService {
         line_items: [
           {
             price_data: {
-              currency: 'usd',
+              currency: stripeCurrency,
               product_data: {
                 name: 'Applin ATS Resume (PDF + DOCX + ATS Report)',
               },
