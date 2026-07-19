@@ -48,7 +48,9 @@ export class StripeService {
     const successUrl = new URL(`/pedido/${orderId}`, frontendBaseUrl).toString();
     const cancelUrl = new URL(`/pedido/${orderId}?status=failure`, frontendBaseUrl).toString();
 
-    const usdPriceCents = 990;
+    const rawUsdPrice = parseFloat(process.env.STRIPE_MICRO_SAAS_PRICE_USD ?? '');
+    const usdPrice = Number.isFinite(rawUsdPrice) && rawUsdPrice > 0 ? rawUsdPrice : 9.90;
+    const usdPriceCents = Math.round(usdPrice * 100);
 
     await this.billingService.tryCreateTransactionRecord({
       paymentId: orderId,
@@ -61,7 +63,7 @@ export class StripeService {
       isMicroSaas: true,
       provider: 'stripe',
       email: ownerEmail,
-      amount: usdPriceCents / 100,
+      amount: usdPrice,
       utmSource: dto.utmSource,
       utmMedium: dto.utmMedium,
       utmCampaign: dto.utmCampaign,
@@ -196,13 +198,16 @@ export class StripeService {
 
             const resolvedTemplateId = await this.billingService.resolveDeliveryTemplateId(resumeId, templateId);
             
+            const webhookUsdPrice = parseFloat(process.env.STRIPE_MICRO_SAAS_PRICE_USD ?? '');
+            const deliveryAmount = Number.isFinite(webhookUsdPrice) && webhookUsdPrice > 0 ? webhookUsdPrice : 9.90;
+
             await this.billingService.deliverMicroSaasProduct({
               orderId: orderId,
               mpPaymentId: session.id,
               userId: Item?.userId,
               email: email,
               resumeId: resumeId,
-              amount: 9.90,
+              amount: deliveryAmount,
               requestId: `stripe_webhook_${session.id}`,
               templateId: resolvedTemplateId,
             });

@@ -9,6 +9,11 @@ const MICRO_SAAS_PRICE_BR = Number.isFinite(MICRO_SAAS_PRICE_ENV) && MICRO_SAAS_
   ? MICRO_SAAS_PRICE_ENV
   : 9.90;
 
+const MICRO_SAAS_PRICE_USD_ENV = parseFloat(process.env.NEXT_PUBLIC_MICRO_SAAS_PRICE_USD ?? '');
+const MICRO_SAAS_PRICE_USD = Number.isFinite(MICRO_SAAS_PRICE_USD_ENV) && MICRO_SAAS_PRICE_USD_ENV > 0
+  ? MICRO_SAAS_PRICE_USD_ENV
+  : 9.90;
+
 export const PRICING_CONFIG = {
   BR: {
     currency: 'BRL',
@@ -17,7 +22,7 @@ export const PRICING_CONFIG = {
   },
   US: {
     currency: 'USD',
-    amount: 9.90,
+    amount: MICRO_SAAS_PRICE_USD,
     provider: 'stripe',
   },
 };
