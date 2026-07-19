@@ -1349,6 +1349,70 @@
       }
     }
   },
+  "feedback": {
+    "actions": {
+      "backHome": "Volver al inicio",
+      "backToApplin": "Volver a Applin"
+    },
+    "loading": {
+      "form": "Cargando formulario...",
+      "registering": "Registrando tus comentarios..."
+    },
+    "errors": {
+      "invalidCampaign": "ID de campaña inválido o ausente.",
+      "simpleSubmit": "No pudimos registrar tus comentarios. Inténtalo de nuevo más tarde.",
+      "followUpSubmit": "No se pudo enviar el comentario adicional.",
+      "testimonialRequired": "Por favor, escribe tu testimonio.",
+      "authorizationRequired": "Por favor, autoriza el uso del testimonio.",
+      "testimonialSubmit": "No se pudo enviar el testimonio."
+    },
+    "success": {
+      "title": "¡Muchas gracias!",
+      "description": "Tus comentarios fueron registrados y nos ayudan a mejorar continuamente la inteligencia de optimización de currículums de Applin."
+    },
+    "testimonial": {
+      "title": "Autorizar testimonio",
+      "description": "Nos encantaría mostrar tus comentarios en nuestro sitio para inspirar a otros candidatos. Completa la información abajo:",
+      "nameLabel": "Tu nombre (opcional)",
+      "namePlaceholder": "Ej.: Lucas Silva",
+      "roleLabel": "Cargo / área de actuación (opcional)",
+      "rolePlaceholder": "Ej.: Desarrollador Frontend",
+      "linkedinLabel": "Link de LinkedIn (opcional)",
+      "linkedinPlaceholder": "linkedin.com/in/tu-perfil",
+      "commentLabel": "Testimonio corto *",
+      "commentPlaceholder": "Cuenta brevemente cómo el currículum optimizado te ayudó a pasar la selección ATS o conseguir entrevistas...",
+      "authorizationLabel": "Autorizo el uso público de mi testimonio en el sitio y redes sociales de Applin.",
+      "submit": "Enviar testimonio"
+    },
+    "followUp": {
+      "title": "¿Qué ayudó más?",
+      "description": "Ayúdanos a entender el principal diferencial. ¿Qué aspecto de la optimización te gustó más?",
+      "reasons": {
+        "jobTailoring": "Currículum adaptado a la vacante",
+        "professionalPdf": "PDF profesional",
+        "detailedReport": "Análisis/informe detallado",
+        "clearText": "Claridad del texto generado",
+        "other": "Otro"
+      },
+      "otherLabel": "Especifica el motivo:",
+      "otherPlaceholder": "Ej.: Facilidad de uso",
+      "submit": "Enviar comentarios"
+    },
+    "nps": {
+      "title": "Evalúa tu currículum",
+      "description": "¿El documento generado por Applin quedó mejor que tu currículum original? Selecciona una opción abajo:",
+      "options": {
+        "muchBetter": "🟢 Mucho mejor",
+        "somewhatBetter": "🟡 Un poco mejor",
+        "equal": "⚪ Igual",
+        "worse": "🔴 Peor"
+      }
+    },
+    "empty": {
+      "title": "Feedback Applin",
+      "description": "No se encontró ningún comando o respuesta. Accede a esta página desde el enlace en tu email de feedback de Applin."
+    }
+  },
   "metrics": {
     "badge": "Resultados Validados en el Mercado",
     "titlePrefix": "Menos envíos genéricos. ",

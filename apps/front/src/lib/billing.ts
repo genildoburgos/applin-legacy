@@ -7,7 +7,7 @@ const currencyFormatter = new Intl.NumberFormat('pt-BR', {
 const MICRO_SAAS_PRICE_ENV = parseFloat(process.env.NEXT_PUBLIC_MICRO_SAAS_PRICE ?? '');
 const MICRO_SAAS_PRICE_BR = Number.isFinite(MICRO_SAAS_PRICE_ENV) && MICRO_SAAS_PRICE_ENV > 0
   ? MICRO_SAAS_PRICE_ENV
-  : 9.90;
+  : 19.00;
 
 const MICRO_SAAS_PRICE_USD_ENV = parseFloat(process.env.NEXT_PUBLIC_MICRO_SAAS_PRICE_USD ?? '');
 const MICRO_SAAS_PRICE_USD = Number.isFinite(MICRO_SAAS_PRICE_USD_ENV) && MICRO_SAAS_PRICE_USD_ENV > 0

@@ -1,7 +1,9 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AdminAuthGuard } from '../auth/guard/admin-auth.guard';
 import { CandidateProfilesService } from './candidate-profiles.service';
+import { ResumesService } from './resumes.service';
+import { UpdateFollowUpDto } from './dto/update-follow-up.dto';
 
 @ApiTags('admin/candidates')
 @ApiBearerAuth('JWT')
@@ -10,6 +12,7 @@ import { CandidateProfilesService } from './candidate-profiles.service';
 export class AdminCandidatesController {
   constructor(
     private readonly candidateProfilesService: CandidateProfilesService,
+    private readonly resumesService: ResumesService,
   ) {}
 
   @Get('stats')
@@ -58,5 +61,29 @@ export class AdminCandidatesController {
         ? Buffer.from(JSON.stringify(lastEvaluatedKey)).toString('base64')
         : null,
     };
+  }
+
+  @Get(':id/resumes')
+  @ApiOperation({
+    summary: 'Listar currículos e vagas de um candidato específico (apenas admin)',
+  })
+  @ApiResponse({ status: 200, description: 'Lista de currículos do candidato' })
+  async getCandidateResumes(@Param('id') candidateId: string) {
+    const resumes = await this.resumesService.findByCandidateId(candidateId);
+    const bypassToken = this.resumesService.getAdminBypassToken();
+    return resumes.map((resume) => ({
+      ...resume,
+      publicEditToken: bypassToken,
+    }));
+  }
+
+  @Patch(':id/follow-up')
+  @ApiOperation({ summary: 'Atualizar status de follow-up do candidato no WhatsApp' })
+  @ApiResponse({ status: 200, description: 'Status de follow-up atualizado com sucesso' })
+  async updateFollowUp(
+    @Param('id') id: string,
+    @Body() dto: UpdateFollowUpDto,
+  ) {
+    return this.candidateProfilesService.updateFollowUpStatus(id, dto.whatsappFollowUp);
   }
 }

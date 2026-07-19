@@ -6,8 +6,8 @@ O **Applin** é uma plataforma Micro-SaaS transacional de otimização de currí
 ## Modelo de Negócios (Single-Checkout Transacional)
 O Applin opera em um modelo transacional puro por uso (**single-checkout**), reduzindo fricção ao máximo e evitando planos de assinatura ou mensalidades recorrentes:
 1.  **Geração e Preview Gratuitos:** O usuário acessa a plataforma em `/canvas`, informa seu e-mail, envia seu currículo (via arquivo PDF/DOCX ou texto) e a descrição da vaga desejada. A IA otimiza o currículo em tempo real e exibe uma prévia visual interativa (Template Harvard) junto com um score básico de compatibilidade ATS.
-2.  **Paywall de Desbloqueio (R$ 19,00):** Detalhes da análise (palavras-chave ausentes, sugestões de melhoria em seções) são exibidos borrados sob um paywall. O usuário realiza um pagamento único de R$ 19,00 (ou o valor configurado em `BILLING_MICRO_SAAS_PRICE`) via Pix ou Cartão de Crédito processado de forma síncrona pelo **Mercado Pago**.
-3.  **Entrega Automatizada e Régua:** O webhook do Mercado Pago valida a assinatura da transação, renderiza o PDF (via Gotenberg/Puppeteer), compila o DOCX e faz o upload para um bucket privado S3 (com validade de link assinado por 7 dias), entregando os links ao e-mail do usuário via **Amazon SES**. Caso o usuário não conclua a compra, ele entra em uma régua de e-mails de recuperação de paywall (5 e-mails automatizados).
+2.  **Paywall de Desbloqueio (R$ 19,00):** Detalhes da análise (palavras-chave ausentes, sugestões de melhoria em seções) são exibidos borrados sob um paywall. O usuário realiza um pagamento único configurável (`BILLING_MICRO_SAAS_PRICE`, valor atual R$ 19,00, para Brasil via Mercado Pago; `STRIPE_MICRO_SAAS_PRICE_USD` para Internacional via Stripe). O gateway é selecionado automaticamente pelo frontend via `useBillingRegion`.
+3.  **Entrega Automatizada e Régua:** O webhook do Mercado Pago (ou Stripe) valida a assinatura, renderiza o PDF (via Gotenberg), compila o DOCX e faz o upload para um bucket privado S3 (com validade de link assinado por 7 dias), entregando os links ao e-mail do usuário via **Amazon SES**. Caso o usuário não conclua a compra, ele entra em uma régua de e-mails de recuperação de paywall (5 e-mails automatizados).
 
 ---
 
@@ -37,7 +37,7 @@ Esta documentação detalha a arquitetura, o modelo de negócios, os endpoints p
 O Applin Micro-SaaS opera em um modelo **transacional puro por uso (single-checkout)**, projetado para reduzir a fricção e maximizar a taxa de conversão no primeiro contato do usuário:
 
 1. **Geração e Preview Gratuitos:** O usuário acessa a plataforma em `/canvas`, informa seu e-mail, envia seu currículo (via upload de PDF/DOCX ou texto) e a descrição da vaga alvo. A IA otimiza o currículo em tempo real e exibe uma prévia visual interativa (Template Harvard) junto de um score de alinhamento ATS básico.
-2. **Paywall de Desbloqueio (R$ 9,90):** As informações detalhadas da análise ATS (pontos fracos, palavras-chave ausentes e recomendações) são exibidas de forma borrada (paywall de intenção). Para baixar os arquivos e ver o relatório completo, o usuário clica em "Pagar" e realiza um pagamento único via Pix ou Cartão através do checkout integrado do **Mercado Pago**.
+2. **Paywall de Desbloqueio (R$ 19,00):** As informações detalhadas da análise ATS (pontos fracos, palavras-chave ausentes e recomendações) são exibidas de forma borrada (paywall de intenção). Para baixar os arquivos e ver o relatório completo, o usuário clica em "Pagar" e realiza um pagamento único via Pix ou Cartão através do checkout integrado do **Mercado Pago**.
 3. **Entrega Automatizada:** Confirmado o pagamento, o webhook do backend gera de forma síncrona o PDF oficial e o arquivo DOCX editável, faz o upload para o AWS S3 (gerando URLs assinadas válidas por 7 dias) e envia tudo diretamente para o e-mail informado pelo cliente via **Amazon SES**.
 
 ---
@@ -105,11 +105,15 @@ Para contornar a necessidade de um fluxo rígido de registro e login de usuário
       "resumeId": "resume_uuid",
       "publicEditToken": "token_secreto_de_edicao",
       "returnUrl": "/canvas",
+      "billingRegion": "BR",
       "utmSource": "google",
       "utmMedium": "cpc",
-      "utmCampaign": "vaga_engenheiro"
+      "utmCampaign": "vaga_engenheiro",
+      "couponCode": "CUPOM_OPCIONAL",
+      "uiLanguage": "pt"
     }
     ```
+*   **Seleção de Gateway:** O frontend detecta a região via `useBillingRegion` (timezone/idioma) e envia `billingRegion: 'BR'` (Mercado Pago) ou `'US'` (Stripe). O backend roteia internamente.
 *   **Resposta (201):**
     ```json
     {
@@ -124,7 +128,7 @@ Para contornar a necessidade de um fluxo rígido de registro e login de usuário
 *   **Resposta (200):**
     ```json
     {
-      "status": "APPROVED_CREDITED" | "PENDING" | "CREDIT_FAILED",
+      "status": "APPROVED_CREDITED" | "PENDING" | "PROCESSING" | "CREDIT_FAILED",
       "isMicroSaas": true,
       "productStatus": "READY" | "GENERATING",
       "downloadUrl": "https://s3.amazonaws.com/...signed-pdf-url",
@@ -132,15 +136,30 @@ Para contornar a necessidade de um fluxo rígido de registro e login de usuário
     }
     ```
 
-##### 5. Webhook de Confirmação de Pagamento
+##### 5. Webhook de Confirmação de Pagamento — Mercado Pago
 *   **Endpoint:** `POST /billing/webhook`
-*   **Segurança:** Validação de assinatura HMAC-SHA256 (`x-signature`) e identificação de requisição (`x-request-id`).
-*   **Funcionamento:** Identifica se o pagamento é do Micro-SaaS (através do payload metadata `isMicroSaas: true`). Dispara síncronamente:
-    1. Renderização do PDF oficial via Gotenberg (Puppeteer).
-    2. Geração da versão DOCX estruturada.
-    3. Upload de arquivos ao bucket S3 privado.
-    4. Geração de URLs pré-assinadas (expiração em 7 dias).
-    5. Envio do e-mail de entrega através do Mail Service (Amazon SES).
+*   **Segurança:** Validação de assinatura HMAC-SHA256 (`x-signature` + `x-request-id`). Bypass em dev via `BILLING_WEBHOOK_SKIP_SIGNATURE=true`.
+*   **Idempotência:** Transação já em `PROCESSING` ou `APPROVED_CREDITED` retorna 200 sem reprocessar.
+*   **Retry automático:** Se o pagamento não for encontrado no MP (404), o sistema faz 3 retries com delays progressivos (10s, 30s, 60s).
+*   **Funcionamento ao confirmar pagamento:**
+    1. Renderização do PDF via Gotenberg.
+    2. Geração do DOCX estruturado.
+    3. Upload ao bucket S3 privado.
+    4. Geração de URLs pré-assinadas (7 dias).
+    5. Envio do e-mail de entrega com PDF + DOCX + relatório ATS via Amazon SES.
+    6. Cancelamento da régua de recuperação de paywall.
+    7. Agendamento da régua pós-venda (5 e-mails).
+    8. Notificação no Telegram (bot de vendas).
+
+##### 6. Webhook de Confirmação de Pagamento — Stripe (Internacional)
+*   **Endpoint:** `POST /billing/stripe-webhook`
+*   **Header requerido:** `stripe-signature`
+*   **Segurança:** Validação de assinatura via `STRIPE_WEBHOOK_SECRET`. Bypass em dev via `SKIP_STRIPE_WEBHOOK_SECRET=1`.
+*   **Funcionamento:** Idêntico ao fluxo do Mercado Pago ao receber `checkout.session.completed` com `metadata.isMicroSaas === 'true'`.
+
+##### 7. Bypass por Cupom Administrativo
+*   Enviando `couponCode` igual ao valor configurado explicitamente em `ADMIN_FREE_COUPON` no checkout, o pagamento é ignorado e a entrega é disparada diretamente (sem cobrança). Útil para testes e casos de suporte.
+*   O `orderId` retornado direciona para `/pedido/:orderId` normalmente.
 
 ---
 
@@ -148,7 +167,7 @@ Para contornar a necessidade de um fluxo rígido de registro e login de usuário
 
 O frontend foi projetado com uma filosofia de "Zero Fugas" (Zero Leaks), visando a maior taxa de conversão possível.
 
-*   **Arquitetura de Landing Pages Estáticas e Canônicas:** Todas as cópias e seções de marketing são controladas por um dicionário centralizado em `landingPages.ts`. As rotas `/lp/*` são páginas estáticas individuais (uma pasta por variante) que importam o componente `LpPageClient` com a prop `variant` correspondente. As rotas canônicas como `/curriculo-programador-junior` encapsulam as mesmas variantes para SEO orgânico. Para detalhes completos, consulte o [Catálogo de Landing Pages](docs/landing-pages.md).
+*   **Arquitetura de Landing Pages Estáticas e Canônicas:** Todas as cópias e seções de marketing são controladas por um dicionário centralizado em `landingPages.ts`. As rotas `/lp/*` são páginas estáticas individuais (uma pasta por variante) que importam o componente `LpPageClient` com a prop `variant` correspondente. As rotas canônicas como `/curriculo-programador-junior` encapsulam as mesmas variantes para SEO orgânico. Para detalhes completos, consulte o arquivo [`docs/marketing-e-distribuicao.md`](docs/marketing-e-distribuicao.md).
 *   **Cabeçalhos Anti-Fuga (Minimal Headers):** O componente `LpMinimalHeader.tsx` é utilizado nas páginas `/lp/*` e nas rotas canônicas de nicho. Ele remove completamente a navegação lateral do site — nenhum link para "Modelos" ou páginas internas.
 *   **Logo com Comportamento F5:** A logo principal em ambos os cabeçalhos (`LpMinimalHeader` e `RootHeader`) não direciona para a Home. Ela possui `onClick` com `e.preventDefault(); window.location.reload();`, evitando fugas do funil.
 *   **Destaque do CTA Principal:** O botão "Criar currículo grátis" (ou variantes dinâmicas por LP) utiliza `variant="brand"`. O `<Suspense>` boundary envolve o componente `HeaderCTA` (que usa `useUtmParams`) para não quebrar o build estático do Next.js, permitindo que o Radix UI (Slot via `asChild`) aplique corretamente os estilos do `variant="brand"`.
@@ -159,9 +178,9 @@ O frontend foi projetado com uma filosofia de "Zero Fugas" (Zero Leaks), visando
 
 ### 5. Painel Administrativo (`/admin`)
 
-O painel de controle administrativo do Applin fornece monitoramento operacional completo com **10 abas** cobrindo transações, e-mails, funil, candidatos anônimos, logs, IA, VPS, requisições e alertas do Telegram.
+O painel de controle administrativo do Applin fornece monitoramento operacional completo com **11 abas** cobrindo transações, e-mails, funil, candidatos anônimos, logs, IA, VPS, requisições, alertas do Telegram e leads capturados.
 
-> **Nota:** Para documentação técnica detalhada de todas as métricas, filtros, endpoints e regras de mapeamento, consulte: **[painel-admin-metricas.md](docs/painel-admin-metricas.md)**.
+> **Nota:** Para documentação técnica detalhada de todas as métricas, filtros, endpoints e regras de mapeamento, consulte: **[`docs/infraestrutura-e-operacoes.md`](docs/infraestrutura-e-operacoes.md)** (seção "Painel de Administração e Métricas").
 
 ---
 
@@ -196,7 +215,7 @@ Fluxo do Canvas — Geração, Preview e Conversão
 
 ## Fluxo do Canvas — Geração, Preview e Conversão
 
-O `/canvas` é a página central de conversão do Applin. Nela o usuário fornece seus dados, recebe a otimização gratuita com score ATS e, se satisfeito, paga R$ 9,90 para baixar PDF + DOCX + relatório completo.
+O `/canvas` é a página central de conversão do Applin. Nela o usuário fornece seus dados, recebe a otimização gratuita com score ATS e, se satisfeito, paga R$ 19,00 para baixar PDF + DOCX + relatório completo.
 
 ---
 
@@ -326,11 +345,11 @@ O usuário pode editar o currículo gerado antes de pagar:
 
 ### 7. Checkout e Experiência de Conversão (Checkout UX)
 
-Para maximizar a conversão no paywall transacional (R$ 9,90), o fluxo de checkout e interface do componente `CanvasFlow.tsx` foi estruturado em **6 zonas focadas (Zero Leaks / Alta Confiança)**:
+Para maximizar a conversão no paywall transacional (R$ 19,00), o fluxo de checkout e interface do componente `CanvasFlow.tsx` foi estruturado em **6 zonas focadas (Zero Leaks / Alta Confiança)**:
 
 1. **Lista de Benefícios (Zona 1):** Checklists esteticamente marcantes detalhando o valor do desbloqueio (PDF Profissional Template Harvard, DOCX editável em Word, análise de palavras-chave ATS e recomendações).
 2. **Texto de Conversão Dinâmico (Zona 2):** Ao invés de uma mensagem genérica, a interface exibe dinamicamente o score de compatibilidade real do currículo otimizado com a vaga (ex: *"Seu currículo atingiu **85% de compatibilidade** para esta vaga! Otimizamos com base nos termos mais procurados"*).
-3. **Botão de Pagamento com Ancoragem de Preço (Zona 3):** Exibe preço antigo riscado (`de R$ 39,90`) ao lado do valor promocional em destaque (`por R$ 9,90`) com ícone de Cartão e Seta para baixo, indicando a conversão.
+3. **Botão de Pagamento com Ancoragem de Preço (Zona 3):** Exibe preço antigo riscado (`de R$ 39,90`) ao lado do valor promocional em destaque (`por R$ 19,00`) com ícone de Cartão e Seta para baixo, indicando a conversão.
 4. **Selo de Pagamento Seguro Mercado Pago (Zona 4):** Exibe um badge destacado com os métodos Pix e Cartão de Crédito suportados para passar credibilidade. Esta área se esconde de forma animada quando um cupom é aplicado para economizar espaço de tela em dispositivos móveis.
 5. **Campo de Cupom de Desconto (Zona 5):** Permite aplicação de cupons, ajustando o valor dinamicamente.
 6. **Link de Escape Discreto (Zona 6):** Permite retornar à visualização ou recomeçar de forma limpa.

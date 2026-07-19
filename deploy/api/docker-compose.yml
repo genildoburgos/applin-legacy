@@ -17,7 +17,7 @@ services:
       test:
         - CMD-SHELL
         - >
-          node -e "const http=require('http');const req=http.request({host:'127.0.0.1',port:3000,path:'/api',timeout:2000},res=>{if(res.statusCode===200){process.exit(0);}process.exit(1);});req.on('error',()=>process.exit(1));req.end();"
+          node -e "const http=require('http');const req=http.request({host:'127.0.0.1',port:3000,path:'/health',timeout:2000},res=>{if(res.statusCode===200){process.exit(0);}process.exit(1);});req.on('error',()=>process.exit(1));req.end();"
       interval: 30s
       timeout: 5s
       retries: 5

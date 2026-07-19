@@ -820,7 +820,7 @@
       },
       {
         "question": "Por que parte do relatório e da análise aparece borrada?",
-        "answer": "A avaliação inicial do score de alinhamento e a prévia do currículo são gratuitas. As informações aprofundadas (como a lista de palavras-chave ausentes, correções sugeridas por seção e o download dos arquivos em PDF e DOCX editável) fazem parte do nosso pacote de liberação única (__PRICE_BRL_COMMA__ ou R$ 19,00 conforme a oferta), que é cobrado de forma única, sem assinaturas mensais."
+        "answer": "A avaliação inicial do score de alinhamento e a prévia do currículo são gratuitas. As informações aprofundadas (como a lista de palavras-chave ausentes, correções sugeridas por seção e o download dos arquivos em PDF e DOCX editável) fazem parte do nosso pacote de liberação única (__PRICE_BRL_COMMA__), que é cobrado de forma única, sem assinaturas mensais."
       },
       {
         "question": "Como faço para baixar os arquivos após o pagamento?",
@@ -1354,6 +1354,70 @@
     "titleHighlight": "Adapte seu currículo com IA.",
     "subtitle": "Cole a descrição da vaga, envie seu currículo atual e receba em segundos uma versão otimizada <0>priorizando suas experiências mais relevantes</0> para passar na triagem (ATS).",
     "ctaHelper": "Primeiro teste 100% grátis. Sem cadastro ou cartão."
+  },
+  "feedback": {
+    "actions": {
+      "backHome": "Voltar ao início",
+      "backToApplin": "Voltar para a Applin"
+    },
+    "loading": {
+      "form": "Carregando formulário...",
+      "registering": "Registrando seu feedback..."
+    },
+    "errors": {
+      "invalidCampaign": "ID de campanha inválido ou ausente.",
+      "simpleSubmit": "Não foi possível registrar seu feedback. Tente novamente mais tarde.",
+      "followUpSubmit": "Falha ao enviar feedback complementar.",
+      "testimonialRequired": "Por favor, escreva seu depoimento.",
+      "authorizationRequired": "Por favor, autorize o uso do depoimento.",
+      "testimonialSubmit": "Erro ao enviar depoimento."
+    },
+    "success": {
+      "title": "Muito obrigado!",
+      "description": "Seu feedback foi registrado e nos ajuda a aprimorar a inteligência de otimização de currículos da Applin continuamente."
+    },
+    "testimonial": {
+      "title": "Autorizar depoimento",
+      "description": "Gostaríamos muito de exibir seu feedback em nosso site para inspirar outros candidatos! Preencha as informações abaixo:",
+      "nameLabel": "Seu nome (opcional)",
+      "namePlaceholder": "Ex: Lucas Silva",
+      "roleLabel": "Cargo / área de atuação (opcional)",
+      "rolePlaceholder": "Ex: Desenvolvedor Frontend",
+      "linkedinLabel": "Link do LinkedIn (opcional)",
+      "linkedinPlaceholder": "linkedin.com/in/seu-perfil",
+      "commentLabel": "Depoimento curto *",
+      "commentPlaceholder": "Conte brevemente como o currículo otimizado te ajudou a passar na triagem ATS ou conseguir entrevistas...",
+      "authorizationLabel": "Autorizo o uso público do meu depoimento no site e redes sociais da Applin.",
+      "submit": "Enviar depoimento"
+    },
+    "followUp": {
+      "title": "O que mais ajudou?",
+      "description": "Ajude-nos a entender o principal diferencial. Qual aspecto da otimização mais te agradou?",
+      "reasons": {
+        "jobTailoring": "Currículo adaptado para a vaga",
+        "professionalPdf": "PDF profissional",
+        "detailedReport": "Análise/relatório detalhado",
+        "clearText": "Clareza do texto gerado",
+        "other": "Outro"
+      },
+      "otherLabel": "Especifique o motivo:",
+      "otherPlaceholder": "Ex: Facilidade de uso",
+      "submit": "Enviar feedback"
+    },
+    "nps": {
+      "title": "Avalie seu currículo",
+      "description": "O documento gerado pela Applin ficou melhor que o seu currículo original? Selecione uma opção abaixo:",
+      "options": {
+        "muchBetter": "🟢 Muito melhor",
+        "somewhatBetter": "🟡 Um pouco melhor",
+        "equal": "⚪ Igual",
+        "worse": "🔴 Pior"
+      }
+    },
+    "empty": {
+      "title": "Feedback Applin",
+      "description": "Nenhum comando ou resposta encontrado. Acesse esta página a partir do link no seu e-mail de feedback Applin."
+    }
   },
   "metrics": {
     "badge": "Resultados Validados no Mercado",

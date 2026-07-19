@@ -6,8 +6,8 @@ O **Applin** é uma plataforma Micro-SaaS transacional de otimização de currí
 ## Modelo de Negócios (Single-Checkout Transacional)
 O Applin opera em um modelo transacional puro por uso (**single-checkout**), reduzindo fricção ao máximo e evitando planos de assinatura ou mensalidades recorrentes:
 1.  **Geração e Preview Gratuitos:** O usuário acessa a plataforma em `/canvas`, informa seu e-mail, envia seu currículo (via arquivo PDF/DOCX ou texto) e a descrição da vaga desejada. A IA otimiza o currículo em tempo real e exibe uma prévia visual interativa (Template Harvard) junto com um score básico de compatibilidade ATS.
-2.  **Paywall de Desbloqueio (R$ 19,00):** Detalhes da análise (palavras-chave ausentes, sugestões de melhoria em seções) são exibidos borrados sob um paywall. O usuário realiza um pagamento único de R$ 19,00 (ou o valor configurado em `BILLING_MICRO_SAAS_PRICE`) via Pix ou Cartão de Crédito processado de forma síncrona pelo **Mercado Pago**.
-3.  **Entrega Automatizada e Régua:** O webhook do Mercado Pago valida a assinatura da transação, renderiza o PDF (via Gotenberg/Puppeteer), compila o DOCX e faz o upload para um bucket privado S3 (com validade de link assinado por 7 dias), entregando os links ao e-mail do usuário via **Amazon SES**. Caso o usuário não conclua a compra, ele entra em uma régua de e-mails de recuperação de paywall (5 e-mails automatizados).
+2.  **Paywall de Desbloqueio (R$ 19,00):** Detalhes da análise (palavras-chave ausentes, sugestões de melhoria em seções) são exibidos borrados sob um paywall. O usuário realiza um pagamento único configurável via variável `BILLING_MICRO_SAAS_PRICE` (valor atual R$ 19,00 no Brasil, Mercado Pago — Pix ou Cartão) ou `STRIPE_MICRO_SAAS_PRICE_USD` (Internacional, Stripe — Cartão). O gateway é selecionado automaticamente pelo frontend via `useBillingRegion` (timezone/idioma do navegador).
+3.  **Entrega Automatizada e Régua:** O webhook do Mercado Pago (ou Stripe) valida a assinatura da transação, renderiza o PDF (via Gotenberg), compila o DOCX e faz o upload para um bucket privado S3 (com validade de link assinado por 7 dias), entregando os links ao e-mail do usuário via **Amazon SES**. Caso o usuário não conclua a compra, ele entra em uma régua de e-mails de recuperação de paywall (5 e-mails automatizados).
 
 ---
 
@@ -39,7 +39,7 @@ A infraestrutura é definida pelas configurações orquestradas via `docker-comp
 
 #### Detalhes dos Serviços
 
-1.  **API Core (`applin-api`)**: Roda a imagem Node 20 Alpine (multi-stage build) via registro Docker Hub (`genildodocker/applin-api`). Configurada com limite de `384MB RAM` e `0.75 CPU`. Healthcheck via requisição HTTP a `/api` a cada 30s.
+1.  **API Core (`applin-api`)**: Roda a imagem Node 20 Alpine (multi-stage build) via registro Docker Hub (`genildodocker/applin-api`). Configurada com limite de `384MB RAM` e `0.75 CPU`. Healthcheck via requisição HTTP a `/health` a cada 30s.
 2.  **Gotenberg (`applin-gotenberg`)**: Servidor Chromium headless (versão 8) para renderização de currículos. Flags de configuração:
     - `--chromium-clear-cache` e `--chromium-clear-cookies` — anti-vazamento de memória entre renderizações
     - `--chromium-disable-javascript=false` — JavaScript **habilitado** (necessário para renderizar templates React)
@@ -56,7 +56,7 @@ Todos os serviços se comunicam exclusivamente pela rede bridge interna `interna
 
 ### 2. Fluxo de CI/CD (Integração e Entrega Contínuas)
 
-O pipeline é definido em `.github/workflows/api-ci.yml` e automatiza lint, build, testes e push da imagem Docker.
+O pipeline da API é definido em `.github/workflows/api-ci.yml` e automatiza lint, build, testes e push da imagem Docker. O frontend é validado pelo Vercel a cada PR/push relevante, com geração de preview deployment. Não criar `.github/workflows/front-ci.yml`.
 
 #### Etapas do Pipeline
 
@@ -64,6 +64,7 @@ O pipeline é definido em `.github/workflows/api-ci.yml` e automatiza lint, buil
 |-------|---------|------|
 | **build-and-test** | Push ou PR em `main`/`developer` (paths: `apps/api/**`) | `npm ci` → `npm run lint` → `npm run build` → `npm run test` |
 | **push_to_registry** | Push (merge) em `main` ou `developer` (somente) | Build multi-arch (QEMU/Buildx) → Push para Docker Hub |
+| **frontend-preview** | PR/push relevante com alterações do frontend | Validação do Vercel → preview deployment |
 
 #### Regras de Tagging
 
@@ -107,6 +108,7 @@ CMD ["node", "dist/main"]
 | `deploy/api/image/docker-compose.yml` | Produção (VPS) | Puxa imagem do Docker Hub (`genildodocker/applin-api:${API_TAG:-latest}`) |
 | `apps/api/Dockerfile` | Build | Multi-stage build da API NestJS |
 | `.github/workflows/api-ci.yml` | CI/CD | Pipeline GitHub Actions |
+| Vercel Project | Frontend | Valida PRs/pushes relevantes e gera preview deployments do Next.js |
 
 ---
 
@@ -365,7 +367,7 @@ A aba padrão ao abrir o painel. Consome os seguintes endpoints:
     - `tokenConfigured` / `chatIdConfigured` — Configuração do bot principal
     - `alertBotEnabled` / `alertBotTokenConfigured` / `alertBotChatIdConfigured` — Bot de alertas de falha
 *   **Teste de Telegram:** Botão que dispara `POST /admin/notifications/telegram/test` e retorna `{ sent: boolean, messageId: number | null }`.
-*   **Parâmetros de Faturamento:** Lê variáveis de ambiente do servidor, como `BILLING_MICRO_SAAS_PRICE` (valor praticado: R$ 9,90).
+*   **Parâmetros de Faturamento:** Lê variáveis de ambiente do servidor, como `BILLING_MICRO_SAAS_PRICE` (valor praticado: R$ 19,00).
 
 #### Links e Configurações Dinâmicas
 *   **Suporte via WhatsApp:** Exibe e permite validar o número configurado (`NEXT_PUBLIC_WHATSAPP_SUPPORT_URL`), garantindo que os clientes sejam direcionados para o atendente correto.

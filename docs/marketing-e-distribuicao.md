@@ -6,8 +6,8 @@ O **Applin** é uma plataforma Micro-SaaS transacional de otimização de currí
 ## Modelo de Negócios (Single-Checkout Transacional)
 O Applin opera em um modelo transacional puro por uso (**single-checkout**), reduzindo fricção ao máximo e evitando planos de assinatura ou mensalidades recorrentes:
 1.  **Geração e Preview Gratuitos:** O usuário acessa a plataforma em `/canvas`, informa seu e-mail, envia seu currículo (via arquivo PDF/DOCX ou texto) e a descrição da vaga desejada. A IA otimiza o currículo em tempo real e exibe uma prévia visual interativa (Template Harvard) junto com um score básico de compatibilidade ATS.
-2.  **Paywall de Desbloqueio (R$ 19,00):** Detalhes da análise (palavras-chave ausentes, sugestões de melhoria em seções) são exibidos borrados sob um paywall. O usuário realiza um pagamento único de R$ 19,00 (ou o valor configurado em `BILLING_MICRO_SAAS_PRICE`) via Pix ou Cartão de Crédito processado de forma síncrona pelo **Mercado Pago**.
-3.  **Entrega Automatizada e Régua:** O webhook do Mercado Pago valida a assinatura da transação, renderiza o PDF (via Gotenberg/Puppeteer), compila o DOCX e faz o upload para um bucket privado S3 (com validade de link assinado por 7 dias), entregando os links ao e-mail do usuário via **Amazon SES**. Caso o usuário não conclua a compra, ele entra em uma régua de e-mails de recuperação de paywall (5 e-mails automatizados).
+2.  **Paywall de Desbloqueio (R$ 19,00):** Detalhes da análise (palavras-chave ausentes, sugestões de melhoria em seções) são exibidos borrados sob um paywall. O usuário realiza um pagamento único configurável via `BILLING_MICRO_SAAS_PRICE` (valor atual R$ 19,00 no Brasil, via Mercado Pago — Pix ou Cartão) ou `STRIPE_MICRO_SAAS_PRICE_USD` (Internacional, via Stripe — Cartão). O gateway é selecionado automaticamente pelo hook `useBillingRegion` no frontend.
+3.  **Entrega Automatizada e Régua:** O webhook do Mercado Pago (ou Stripe) valida a assinatura da transação, renderiza o PDF (via Gotenberg), compila o DOCX e faz o upload para um bucket privado S3 (com validade de link assinado por 7 dias), entregando os links ao e-mail do usuário via **Amazon SES**. Caso o usuário não conclua a compra, ele entra em uma régua de e-mails de recuperação de paywall (5 e-mails automatizados).
 
 ---
 
@@ -102,7 +102,7 @@ O `LpPageClient` (`apps/front/src/components/landing/LpPageClient.tsx`) é o mot
 
 ### 4. Catálogo de Variantes (Copywriting Completo)
 
-Todas as cópias abaixo estão centralizadas no arquivo fonte `apps/front/src/config/landingPages.ts`. O preço é dinâmico via `MICRO_SAAS_PRICE_LABEL` (atualmente R$ 9,90). Qualquer agente ou copywriter deve utilizar estes textos como base para criar e-mails, anúncios e criativos.
+Todas as cópias abaixo estão centralizadas no arquivo fonte `apps/front/src/config/landingPages.ts`. O preço é dinâmico via `MICRO_SAAS_PRICE_LABEL` (atualmente R$ 19,00). Qualquer agente ou copywriter deve utilizar estes textos como base para criar e-mails, anúncios e criativos.
 
 #### 📱 Tráfego: Instagram (`/lp/instagram`)
 *   **Seções Ativas:** `socialProof`, `dor`, `comoFunciona`, `analysisPreview`, `value`, `testimonials`, `pricing`, `faq`.
@@ -110,7 +110,7 @@ Todas as cópias abaixo estão centralizadas no arquivo fonte `apps/front/src/co
 *   **Headline:** Seu currículo pode estar travando suas entrevistas.
 *   **Subheadline:** Cole a vaga, envie seu currículo e a IA adapta tudo em menos de 3 minutos — com score ATS, palavras-chave e PDF profissional. Grátis para testar.
 *   **CTA Principal:** Testar grátis agora
-*   **Trust Line:** Preview e análise gratuitos. Pague apenas R$ 9,90 se gostar.
+*   **Trust Line:** Preview e análise gratuitos. Pague apenas R$ 19,00 se gostar.
 *   **Bullets de Valor:**
     1. Score ATS grátis antes de pagar
     2. Sem cadastro ou senha
@@ -122,7 +122,7 @@ Todas as cópias abaixo estão centralizadas no arquivo fonte `apps/front/src/co
 *   **Headline:** Currículo pronto para essa vaga. Sem cadastro.
 *   **Subheadline:** Envie seu currículo, cole a descrição da vaga e receba uma versão adaptada em minutos. Veja o resultado antes de pagar qualquer coisa.
 *   **CTA Principal:** Adaptar meu currículo
-*   **Trust Line:** Grátis para testar. R$ 9,90 para baixar PDF + DOCX.
+*   **Trust Line:** Grátis para testar. R$ 19,00 para baixar PDF + DOCX.
 *   **Bullets de Valor:**
     1. Resultado em menos de 3 minutos
     2. Pague só se gostar do resultado
@@ -139,10 +139,10 @@ Todas as cópias abaixo estão centralizadas no arquivo fonte `apps/front/src/co
 #### 🔍 Tráfego: Google (`/lp/google`)
 *   **Seções Ativas:** `socialProof`, `comoFunciona`, `analysisPreview`, `value`, `testimonials`, `pricing`, `faq`.
 *   **Badge:** 🎯 Currículo otimizado para ATS
-*   **Headline:** Score ATS grátis. Download por R$ 9,90.
+*   **Headline:** Score ATS grátis. Download por R$ 19,00.
 *   **Subheadline:** A IA analisa a vaga, identifica palavras-chave críticas e adapta seu currículo para passar na triagem automática (ATS). Veja o score completo antes de pagar.
 *   **CTA Principal:** Ver meu Score ATS grátis
-*   **Trust Line:** Preview 100% gratuito. Pague R$ 9,90 apenas para baixar.
+*   **Trust Line:** Preview 100% gratuito. Pague R$ 19,00 apenas para baixar.
 *   **Bullets de Valor:**
     1. Score ATS com detalhes completos
     2. Pagamento único, sem assinatura
@@ -154,7 +154,7 @@ Todas as cópias abaixo estão centralizadas no arquivo fonte `apps/front/src/co
 *   **Headline:** Chega de ser ignorado pelo RH. Adapte seu currículo.
 *   **Subheadline:** Seu currículo antigo não passa nos robôs modernos. Nossa Inteligência Artificial reescreve seu currículo para a vaga exata que você quer. Pague só se gostar.
 *   **CTA Principal:** Refazer meu currículo agora
-*   **Trust Line:** Satisfação garantida ou seu dinheiro de volta. Apenas R$ 9,90.
+*   **Trust Line:** Satisfação garantida ou seu dinheiro de volta. Apenas R$ 19,00.
 *   **Bullets de Valor:**
     1. Garantia incondicional de 7 dias
     2. Pagamento seguro via Mercado Pago
@@ -166,7 +166,7 @@ Todas as cópias abaixo estão centralizadas no arquivo fonte `apps/front/src/co
 *   **Headline:** Otimize seu CV contra sistemas ATS burros.
 *   **Subheadline:** Suba o PDF, cole a Job Description e a IA injeta as keywords corretas com o contexto ideal para furar o bloqueio dos ATS. Preview grátis.
 *   **CTA Principal:** Hackear meu CV
-*   **Trust Line:** No bullshit. Você testa de graça e paga R$ 9,90 no download.
+*   **Trust Line:** No bullshit. Você testa de graça e paga R$ 19,00 no download.
 *   **Bullets de Valor:**
     1. Keyword injection automatizada
     2. Preview HTML imediato sem login
@@ -179,7 +179,7 @@ Todas as cópias abaixo estão centralizadas no arquivo fonte `apps/front/src/co
 *   **Headline:** Você vê vagas incríveis no LinkedIn. Mas o ATS não vê você.
 *   **Subheadline:** Cole a vaga que você viu no LinkedIn, envie seu currículo atual e a IA identifica exatamente por que você não está sendo chamado — e reescreve seu CV para passar na triagem automática. Score ATS completo. Grátis para testar.
 *   **CTA Principal:** Analisar meu currículo grátis
-*   **Trust Line:** Preview e análise gratuitos. Pague apenas R$ 9,90 se quiser o PDF + DOCX profissional.
+*   **Trust Line:** Preview e análise gratuitos. Pague apenas R$ 19,00 se quiser o PDF + DOCX profissional.
 *   **Bullets de Valor:**
     1. Score ATS detalhado: veja onde seu currículo perde pontos
     2. Reescrita baseada nas keywords da vaga que você viu
@@ -191,7 +191,7 @@ Todas as cópias abaixo estão centralizadas no arquivo fonte `apps/front/src/co
 *   **Headline:** Sem experiência? Destaque seu potencial no currículo.
 *   **Subheadline:** Nossa IA sabe exatamente como traduzir projetos acadêmicos e habilidades comportamentais na linguagem que o RH procura para vagas de estágio e trainee.
 *   **CTA Principal:** Criar currículo de estágio
-*   **Trust Line:** Otimize e veja o resultado de graça. Pague apenas R$ 9,90 para baixar.
+*   **Trust Line:** Otimize e veja o resultado de graça. Pague apenas R$ 19,00 para baixar.
 *   **Bullets de Valor:**
     1. Foco em habilidades e potencial
     2. Realce de projetos da faculdade
@@ -203,7 +203,7 @@ Todas as cópias abaixo estão centralizadas no arquivo fonte `apps/front/src/co
 *   **Headline:** O currículo tech perfeito para furar a bolha Junior.
 *   **Subheadline:** Destacar as stacks corretas é o que te separa da entrevista técnica. A IA adapta seu perfil exatamente para as exigências da stack da vaga desejada.
 *   **CTA Principal:** Otimizar perfil tech
-*   **Trust Line:** Veja seu ATS Score gratuitamente. Faça o download por apenas R$ 9,90.
+*   **Trust Line:** Veja seu ATS Score gratuitamente. Faça o download por apenas R$ 19,00.
 *   **Bullets de Valor:**
     1. Ajuste fino de Hard e Soft Skills
     2. Score ATS detalhado por tecnologia
@@ -215,7 +215,7 @@ Todas as cópias abaixo estão centralizadas no arquivo fonte `apps/front/src/co
 *   **Headline:** Passe na triagem da Gupy sem depender da sorte.
 *   **Subheadline:** O segredo da Gupy é o mapeamento exato de palavras-chave. Nossa IA analisa a descrição da vaga e reescreve suas experiências para dar match na inteligência artificial do RH.
 *   **CTA Principal:** Aumentar meu Match na Gupy
-*   **Trust Line:** Teste o match gratuitamente. Baixe o PDF final por só R$ 9,90.
+*   **Trust Line:** Teste o match gratuitamente. Baixe o PDF final por só R$ 19,00.
 *   **Bullets de Valor:**
     1. Aumento drástico de Match/Aderência
     2. Injeção inteligente de palavras-chave
@@ -550,7 +550,7 @@ Este funil é ativado quando um usuário gera um currículo otimizado no preview
     *   **Tipo**: `paywall_recovery_4`
     *   **Atraso**: 72 horas (`EMAIL_RECOVERY_4_DELAY_MS`).
     *   **Assunto**: `[Nome], menos que um café. Garantia de 7 dias.`
-    *   **Diferencial**: Foca no valor acessível (R$ 9,90) e na política de garantia incondicional de reembolso de 7 dias, desfazendo resistências de pagamento.
+    *   **Diferencial**: Foca no valor acessível (R$ 19,00) e na política de garantia incondicional de reembolso de 7 dias, desfazendo resistências de pagamento.
 5.  **E-mail 5 — Escassez e Exclusão Segura (Último Aviso)**
     *   **Tipo**: `paywall_recovery_5`
     *   **Atraso**: 6 dias (144 horas - `EMAIL_RECOVERY_5_DELAY_MS`).

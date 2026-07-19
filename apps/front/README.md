@@ -1,52 +1,93 @@
-# Frontend Applin (Next.js)
+# Frontend Applin — Next.js (App Router)
 
-Interface visual do usuário do Applin, baseada no Next.js (App Router), projetada para ser um funil transacional sem cadastro.
-
----
-
-## 1. Fluxo de Experiência do Usuário
-
-- **`/canvas` (Rota Central):** É a tela única dividida onde a mágica acontece.
-  - **Lado Esquerdo:** Formulário inteligente (`GuidedHeroForm`) com entrada de e-mail, upload de currículo (PDF/DOCX ou texto) e campo da vaga alvo.
-  - **Lado Direito:** Prévia em tempo real (`ResumePreviewCanvas`) que exibe a renderização visual do currículo gerado pela IA.
-- **Paywall Transacional:** Ao concluir a geração, a página mostra a análise ATS de compatibilidade borrada. O clique para destravar abre o modal de checkout do Mercado Pago.
-- **`/pedido/[orderId]` (Página de Sucesso):** Tela exibida enquanto o webhook processa a liberação ou após a aprovação, permitindo baixar diretamente os arquivos DOCX, PDF e relatório completo.
+Interface visual do Applin: funil transacional sem cadastro, suporte a PT/EN/ES, landing pages segmentadas por canal e canvas de edição de currículo com paywall.
 
 ---
 
-## 2. Depuração e Debug no Console (Browser)
+## Fluxo Principal
 
-O frontend contém um sistema de interceptação de logs (`src/lib/logger.ts`) que facilita o debug das chamadas de API em ambientes de staging ou produção diretamente pelo navegador:
+```
+/lp/* ou /curriculo-*  →  /canvas  →  Mercado Pago / Stripe  →  /pedido/[orderId]
+ (aquisição/SEO)         (geração IA    (checkout)               (status + download)
+                          + paywall)
+```
 
-### Como Ativar Localmente no Navegador:
-1. Pressione `F12` para abrir as Ferramentas de Desenvolvedor e acesse a aba **Console**.
-2. Rode o comando a seguir para habilitar o modo de logs detalhado:
-   ```javascript
-   localStorage.setItem('APP_DEBUG', 'true'); window.location.reload();
-   ```
-3. A partir de agora, o console exibirá de forma estruturada e colorida todas as requisições enviadas e as respostas recebidas pela API.
+1. **Landing Pages (`/lp/*`, `/curriculo-*`):** Cada canal tem sua variante de copy. UTMs propagados automaticamente para o `/canvas` via `useUtmParams`.
+2. **Canvas (`/canvas`):** Formulário → geração IA → preview + score ATS → paywall → checkout. Estado persistido em `localStorage` por 24h.
+3. **Checkout:** `POST /billing/public-checkout` com `billingRegion: 'BR'` (MP) ou `'US'` (Stripe), detectado por `useBillingRegion`.
+4. **Pedido (`/pedido/[orderId]`):** Polling de `GET /billing/public-order/:orderId` até `status: APPROVED_CREDITED`. Exibe links de download PDF + DOCX.
 
-### Como Desativar:
+---
+
+## Inicialização
+
+```bash
+cd apps/front
+cp .env.example .env   # configure NEXT_PUBLIC_API_URL
+npm install
+npm run dev            # http://localhost:3001
+npm run build          # build de produção
+npm run lint
+npm run test           # vitest
+```
+
+---
+
+## Regras Críticas para Desenvolvimento
+
+| Regra | Detalhe |
+|-------|---------|
+| **Preços** | Nunca hardcode. Use `MICRO_SAAS_PRICE_LABEL` de `@/lib/billing` |
+| **Gateway** | Detectado por `useBillingRegion`. Envie `billingRegion` no payload de checkout |
+| **useSearchParams** | Todo componente que usa `useSearchParams` / `useUtmParams` DEVE estar em `<Suspense>` |
+| **landingPages.ts** | Imutável — registro centralizado de todas as cópias de LP. Nunca altere durante features |
+| **Tailwind dinâmico** | Nunca interpole classes (`md:grid-cols-${n}`). Use mapas com strings literais |
+| **`'use client'`** | Necessário em qualquer componente com hooks, efeitos ou browser APIs |
+| **Tipos** | Sem `any`. Defina interfaces em `src/types/` |
+| **Imagens** | Use sempre `<Image />` do Next.js. `priority` apenas no hero fold |
+
+---
+
+## Estrutura de Pastas
+
+Consulte [`estrutura.md`](estrutura.md) para o mapa completo de rotas e componentes.
+
+---
+
+## Internacionalização (i18n)
+
+- Interface disponível em PT, EN e ES via **i18next**.
+- Idioma do currículo gerado (campo `targetLanguage`) é independente do idioma da interface.
+- Templates de e-mail também são renderizados no idioma da sessão do usuário.
+
+---
+
+## Analytics
+
+Todos os eventos passam por `trackEvent()` em `src/lib/analytics.ts`, que dispara **GA4** e **PostHog** simultaneamente. Eventos mapeados:
+
+- `visitou_landing` — acesso à home/LP
+- `resume_generated` — currículo gerado com sucesso
+- `checkout_started` — usuário abriu o checkout
+- `purchase_completed` — pagamento confirmado
+
+---
+
+## Debug no Browser
+
 ```javascript
+// Ativar logs detalhados de API no console (produção/staging)
+localStorage.setItem('APP_DEBUG', 'true'); window.location.reload();
+
+// Desativar
 localStorage.removeItem('APP_DEBUG'); window.location.reload();
 ```
 
 ---
 
-## 3. Inicialização em Desenvolvimento
+## Documentação
 
-Para rodar o Next.js localmente:
-```bash
-# Instalar dependências
-npm install
-
-# Rodar servidor de desenvolvimento
-npm run dev
-```
-O frontend estará acessível em `http://localhost:3001`.
-
----
-
-## 4. Referências de Documentação
-- **Documentação de Negócio do Micro-SaaS:** [docs/micro-saas.md](../../docs/micro-saas.md)
-- **Terraform AWS Setup:** [docs/terraform_infra.md](../../docs/terraform_infra.md)
+- [`docs/arquitetura-e-produto.md`](../../docs/arquitetura-e-produto.md) — Canvas flow, endpoints, segurança
+- [`docs/marketing-e-distribuicao.md`](../../docs/marketing-e-distribuicao.md) — LPs, UTMs, copywriting, analytics
+- [`AGENTS.md`](AGENTS.md) — Instruções específicas do frontend para agentes de IA
+- [`estrutura.md`](estrutura.md) — Mapa de rotas e componentes

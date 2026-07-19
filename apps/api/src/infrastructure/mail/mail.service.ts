@@ -344,7 +344,7 @@ export class MailService {
       input.publicEditToken ? `&token=${input.publicEditToken}` : ''
     }`;
     const rawPrice = this.configService.get<string>('BILLING_MICRO_SAAS_PRICE');
-    const price = rawPrice ? `R$ ${rawPrice.replace('.', ',')}` : 'R$ 9,90';
+    const price = rawPrice ? `R$ ${rawPrice.replace('.', ',')}` : 'R$ 19,00';
 
     // Gera URL de unsubscribe HTTP (HMAC-SHA256) — substitui o mailto: que não funciona
     const unsubscribeSecret =

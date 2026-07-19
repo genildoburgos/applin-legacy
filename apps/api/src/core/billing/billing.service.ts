@@ -139,7 +139,7 @@ export class BillingService {
   public getMicroSaasPrice(): number {
     const raw = process.env.BILLING_MICRO_SAAS_PRICE;
     const parsed = raw ? parseFloat(raw) : NaN;
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 9.90;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 19.00;
   }
 
   private amountToCents(amount: number | null | undefined): number {
@@ -195,8 +195,12 @@ export class BillingService {
     const templateId = checkoutContext.templateId;
 
     // ── BYPASS GRATUITO POR CUPOM ADMINISTRATIVO ──────────────────────────────
-    const adminCoupon = (process.env.ADMIN_FREE_COUPON ?? 'APPLIN_ADMIN_FREE').trim();
-    if (couponCode && couponCode.trim().toUpperCase() === adminCoupon.toUpperCase()) {
+    const adminCoupon = process.env.ADMIN_FREE_COUPON?.trim();
+    if (
+      adminCoupon &&
+      couponCode &&
+      couponCode.trim().toUpperCase() === adminCoupon.toUpperCase()
+    ) {
       const orderId = this.generateOrderId();
 
       await this.tryCreateTransactionRecord({
