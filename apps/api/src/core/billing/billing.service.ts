@@ -137,7 +137,9 @@ export class BillingService {
   }
 
   public getMicroSaasPrice(): number {
-    return 19.90; // Fixed BR price, matching frontend PRICING_CONFIG
+    const raw = process.env.BILLING_MICRO_SAAS_PRICE;
+    const parsed = raw ? parseFloat(raw) : NaN;
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : 9.90;
   }
 
   private amountToCents(amount: number | null | undefined): number {

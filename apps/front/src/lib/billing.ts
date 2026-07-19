@@ -4,10 +4,15 @@ const currencyFormatter = new Intl.NumberFormat('pt-BR', {
   minimumFractionDigits: 2,
 });
 
+const MICRO_SAAS_PRICE_ENV = parseFloat(process.env.NEXT_PUBLIC_MICRO_SAAS_PRICE ?? '');
+const MICRO_SAAS_PRICE_BR = Number.isFinite(MICRO_SAAS_PRICE_ENV) && MICRO_SAAS_PRICE_ENV > 0
+  ? MICRO_SAAS_PRICE_ENV
+  : 9.90;
+
 export const PRICING_CONFIG = {
   BR: {
     currency: 'BRL',
-    amount: 19.90,
+    amount: MICRO_SAAS_PRICE_BR,
     provider: 'mercadopago',
   },
   US: {
