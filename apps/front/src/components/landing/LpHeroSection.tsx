@@ -11,8 +11,8 @@ import { landingPagesRegistry } from '@/config/landingPages';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import LeadCaptureModal from '@/components/landing/LeadCaptureModal';
-import { Trans } from 'react-i18next';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
+import { SafeTrans } from '@/components/common/SafeTrans';
 import { useMounted } from '@/hooks/useMounted';
 
 function AnimatedScore({ value, from = 32 }: { value: number; from?: number }) {
@@ -142,7 +142,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
 
               {/* Subheadline */}
               <p className="mb-4 max-w-md text-base leading-relaxed text-foreground/70 sm:text-lg lg:max-w-lg mx-auto lg:mx-0 text-center lg:text-left">
-                <Trans
+                <SafeTrans
                   i18nKey={`landingPages.${variant}.hero.subheadline`}
                   defaultValue={content.subheadline}
                   components={[
@@ -311,7 +311,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                     {t(`${mockPrefix}.summaryTitle`)}
                   </h4>
                   <p className="mt-2 text-[8.5px] leading-[1.45] text-justify text-slate-700" suppressHydrationWarning>
-                    <Trans
+                    <SafeTrans
                       i18nKey={`${mockPrefix}.summaryText`}
                       components={[
                         <mark key="0" className="bg-yellow-100 text-yellow-800 rounded-[2px] px-0.5 not-italic" />,

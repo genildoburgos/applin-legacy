@@ -416,12 +416,12 @@
   },
   "footer": {
     "ctaTitle": "Pronto para conquistar mais entrevistas?",
-    "ctaDesc": "Crie gratuitamente seu currículo otimizado por IA e aumente suas chances de passar na triagem ATS.",
+    "ctaDesc": "Descubra sua Nota de Compatibilidade em ~2 minutos e receba uma versão otimizada por IA para a vaga desejada.",
     "optimizedAts": "Otimizado para ATS",
     "ai": "Inteligência Artificial",
     "secure": "Seguro e privado",
     "resumesCreated": "+167 currículos analisados",
-    "ctaBtn": "Criar currículo gratuitamente",
+    "ctaBtn": "Analisar meu currículo gratuitamente",
     "noCreditCard": "Sem cartão de crédito · Pronto em 2 minutos",
     "tagline": "Currículos otimizados por IA para conquistar mais entrevistas.",
     "rights": "© 2026 Applin. Todos os direitos reservados.",
@@ -1251,7 +1251,7 @@
     },
     "gupy": {
       "hero": {
-        "badge": "Vagas Gupy / Kenoby",
+        "badge": "Vagas Gupy / InfoJobs / LinkedIn",
         "headline": "Passe na triagem da Gupy <br/>sem depender da sorte.",
         "subheadline": "O segredo da Gupy é o mapeamento exato de palavras-chave. Nossa IA analisa a descrição da vaga e reescreve suas experiências para <0>dar match na inteligência artificial</0> do RH.",
         "ctaLabel": "Aumentar meu Match na Gupy",

@@ -1,8 +1,8 @@
 'use client';
 
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { Trans } from 'react-i18next';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
+import { SafeTrans } from '@/components/common/SafeTrans';
 import TestimonialsSection from '@/components/landing/Testimonials';
 import RootHeader from '@/components/layout/RootHeader';
 import Footer from '@/components/layout/Footer';
@@ -104,7 +104,7 @@ function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps
           }
           subtitle={
             subtitle || (
-              <Trans
+              <SafeTrans
                 i18nKey="hero.subtitle"
                 components={[
                   <span key="0" className="text-primary font-semibold" />
