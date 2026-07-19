@@ -1319,21 +1319,45 @@ export default function ResultFlow() {
               {/* Secure payment checkout trust badges (Desktop) */}
               <div className="hidden lg:flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60 pt-2.5">
                 <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/50">
-                  <span>{t('canvas.securePayment')} <strong className="font-semibold text-muted-foreground/80">Mercado Pago</strong></span>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img 
-                    src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg" 
-                    alt="Mercado Pago" 
-                    className="h-3.5 w-auto object-contain opacity-95 shrink-0"
-                  />
+                  {billingRegion === 'US' ? (
+                    <span>
+                      {t('canvas.securePayment')}{' '}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/Powered by Stripe/Powered by Stripe - blurple.svg"
+                        alt="Stripe"
+                        className="inline h-5 w-auto object-contain align-middle"
+                      />
+                    </span>
+                  ) : (
+                    <>
+                      <span>{t('canvas.securePayment')}</span>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg"
+                        alt="Mercado Pago"
+                        className="h-8 w-auto object-contain opacity-95 shrink-0"
+                      />
+                    </>
+                  )}
                 </div>
                 <div className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground/50">
-                  <span className="text-[#00B1EA] leading-none text-[8px]">●</span>
-                  <span>{t('canvas.pix')}</span>
-                  <span className="opacity-60">·</span>
-                  <span>💳 {t('canvas.creditCard')}</span>
-                  <span className="opacity-60">·</span>
-                  <span className="italic">{t('canvas.singlePayment')}</span>
+                  {billingRegion === 'US' ? (
+                    <>
+                      <span>💳 {t('canvas.creditCard')}</span>
+                      <span className="opacity-60">·</span>
+                      <span className="italic">{t('canvas.singlePayment')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-[#00B1EA] leading-none text-[8px]">●</span>
+                      <span>{t('canvas.pix')}</span>
+                      <span className="opacity-60">·</span>
+                      <span>💳 {t('canvas.creditCard')}</span>
+                      <span className="opacity-60">·</span>
+                      <span className="italic">{t('canvas.singlePayment')}</span>
+                    </>
+                  )}
                 </div>
               </div>
             </motion.div>
@@ -1362,21 +1386,45 @@ export default function ResultFlow() {
 
           <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60">
             <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/50">
-              <span>{t('canvas.securePayment')} <strong className="font-semibold text-muted-foreground/80">Mercado Pago</strong></span>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img 
-                src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg" 
-                alt="Mercado Pago" 
-                className="h-3.5 w-auto object-contain opacity-95 shrink-0"
-              />
+              {billingRegion === 'US' ? (
+                <span>
+                  {t('canvas.securePayment')}{' '}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/Powered by Stripe/Powered by Stripe - blurple.svg"
+                    alt="Stripe"
+                    className="inline h-5 w-auto object-contain align-middle"
+                  />
+                </span>
+              ) : (
+                <>
+                  <span>{t('canvas.securePayment')}</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg"
+                    alt="Mercado Pago"
+                    className="h-8 w-auto object-contain opacity-95 shrink-0"
+                  />
+                </>
+              )}
             </div>
             <div className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground/50">
-              <span className="text-[#00B1EA] leading-none text-[8px]">●</span>
-              <span>{t('canvas.pix')}</span>
-              <span className="opacity-60">·</span>
-              <span>💳 {t('canvas.creditCard')}</span>
-              <span className="opacity-60">·</span>
-              <span className="italic">{t('canvas.singlePayment')}</span>
+              {billingRegion === 'US' ? (
+                <>
+                  <span>💳 {t('canvas.creditCard')}</span>
+                  <span className="opacity-60">·</span>
+                  <span className="italic">{t('canvas.singlePayment')}</span>
+                </>
+              ) : (
+                <>
+                  <span className="text-[#00B1EA] leading-none text-[8px]">●</span>
+                  <span>{t('canvas.pix')}</span>
+                  <span className="opacity-60">·</span>
+                  <span>💳 {t('canvas.creditCard')}</span>
+                  <span className="opacity-60">·</span>
+                  <span className="italic">{t('canvas.singlePayment')}</span>
+                </>
+              )}
             </div>
           </div>
         </div>
