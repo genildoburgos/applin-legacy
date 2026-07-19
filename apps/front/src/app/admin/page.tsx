@@ -2644,21 +2644,21 @@ export default function AdminDashboardPage() {
                         const yTicks = [maxVal, Math.ceil(maxVal / 2), 0].filter((value, index, arr) => arr.indexOf(value) === index);
                         return (
                           <div className="flex flex-1 flex-col gap-4">
-                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                              <div className="rounded-lg border border-neutral-100 bg-neutral-50 px-3 py-2">
+                            <div className="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-neutral-100 py-3 sm:grid-cols-4">
+                              <div>
                                 <span className="text-[10px] font-bold uppercase tracking-wide text-neutral-400">Período</span>
                                 <strong className="mt-0.5 block text-lg text-neutral-900">{totalInWindow}</strong>
                               </div>
-                              <div className="rounded-lg border border-neutral-100 bg-neutral-50 px-3 py-2">
+                              <div>
                                 <span className="text-[10px] font-bold uppercase tracking-wide text-neutral-400">Média / dia</span>
                                 <strong className="mt-0.5 block text-lg text-neutral-900">{avgPerDay.toFixed(1).replace(".", ",")}</strong>
                               </div>
-                              <div className="rounded-lg border border-neutral-100 bg-neutral-50 px-3 py-2">
+                              <div>
                                 <span className="text-[10px] font-bold uppercase tracking-wide text-neutral-400">Pico</span>
                                 <strong className="mt-0.5 block text-lg text-neutral-900">{bestDay.count}</strong>
                                 <span className="text-[10px] text-neutral-500">{formatShortDate(bestDay.date)}</span>
                               </div>
-                              <div className="rounded-lg border border-neutral-100 bg-neutral-50 px-3 py-2">
+                              <div>
                                 <span className="text-[10px] font-bold uppercase tracking-wide text-neutral-400">Vs. anterior</span>
                                 <strong className={`mt-0.5 flex items-center gap-1 text-lg ${trendPercent >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
                                   {trendPercent >= 0 ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
@@ -2667,7 +2667,11 @@ export default function AdminDashboardPage() {
                               </div>
                             </div>
 
-                            <div className="min-h-0 flex-1 rounded-lg border border-neutral-100 bg-white px-2 py-3">
+                            <div className="min-h-0 flex-1 overflow-x-auto border-y border-neutral-100 bg-white py-3 [scrollbar-width:thin] md:rounded-lg md:border md:px-2">
+                              <div
+                                className="h-full"
+                                style={{ minWidth: registrationWindowDays > 15 ? 680 : registrationWindowDays > 7 ? 560 : 420 }}
+                              >
                               <svg viewBox={`0 0 ${W} ${H}`} className="h-full w-full" role="img" aria-label={`Gerações anônimas nos últimos ${registrationWindowDays} dias`}>
                                 <defs>
                                   <linearGradient id="regBarGrad" x1="0" y1="0" x2="0" y2="1">
@@ -2777,6 +2781,7 @@ export default function AdminDashboardPage() {
                                   </text>
                                 ))}
                               </svg>
+                              </div>
                             </div>
 
                             <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] text-neutral-500">
@@ -2847,7 +2852,84 @@ export default function AdminDashboardPage() {
                     <p className="text-xs text-neutral-400 mt-1">Não há perfis criados no momento.</p>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto border-t border-neutral-100">
+                  <div className="border-t border-neutral-100">
+                    <div className="divide-y divide-neutral-100 px-3 md:hidden">
+                      {filteredCandidates.map((cand) => (
+                        <div key={cand.id} className="py-4">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <h3 className="text-sm font-bold leading-snug text-neutral-900">
+                                {cand.name || "Sem nome"}
+                              </h3>
+                              <span className="mt-1 flex min-w-0 items-center gap-1.5 text-xs font-medium text-neutral-700">
+                                <Mail className="h-3.5 w-3.5 shrink-0 text-neutral-400" />
+                                <span className="truncate">{cand.email || "Não informado"}</span>
+                              </span>
+                            </div>
+                            <span className="shrink-0 text-[10px] font-mono font-semibold text-neutral-500">
+                              {new Date(cand.createdAt).toLocaleDateString("pt-BR")}
+                            </span>
+                          </div>
+
+                          <div className="mt-3 grid grid-cols-1 gap-1.5 text-xs text-neutral-600">
+                            <div className="flex items-center gap-1.5">
+                              <Phone className="h-3.5 w-3.5 text-neutral-400" />
+                              {cand.phoneE164 || <span className="italic text-neutral-400">Telefone não informado</span>}
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <MapPin className="h-3.5 w-3.5 text-neutral-400" />
+                              {cand.location || <span className="italic text-neutral-400">Localização não informada</span>}
+                            </div>
+                            <div className="truncate font-mono text-[10px] text-neutral-400" title={cand.userId}>
+                              {cand.userId}
+                            </div>
+                          </div>
+
+                          <div className="mt-4 grid grid-cols-1 gap-2 xs:grid-cols-2">
+                            {cand.phoneE164 ? (() => {
+                              const cleanPhone = cand.phoneE164.replace(/\D/g, '');
+                              const text = `Fala, ${cand.name || 'tudo bem'}! Aqui é o Genildo do Applin. Tudo bem? Vi que você usou nossa ferramenta para gerar um currículo otimizado com IA. Conseguiu enviar para as suas candidaturas?`;
+                              return (
+                                <a
+                                  href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-emerald-500 bg-emerald-50 px-3 text-sm font-bold text-emerald-700 transition-all hover:bg-emerald-100 active:scale-[0.99]"
+                                  title="Iniciar conversa no WhatsApp (Mensagem Geral)"
+                                >
+                                  <MessageSquare className="h-4 w-4" />
+                                  WhatsApp
+                                </a>
+                              );
+                            })() : (
+                              <span className="inline-flex h-11 items-center justify-center rounded-lg border border-neutral-200 bg-white px-3 text-sm font-semibold italic text-neutral-400">
+                                Sem telefone
+                              </span>
+                            )}
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleViewResumes(cand)}
+                              className="h-11 border-neutral-300 bg-white text-sm font-bold text-neutral-800 hover:border-brand/50 hover:bg-brand/5 hover:text-brand active:scale-[0.99]"
+                            >
+                              Ver Currículo / Vaga
+                            </Button>
+                          </div>
+
+                          <label className="mt-3 flex h-10 items-center justify-between text-xs font-semibold text-neutral-600">
+                            <span>Contatado no WhatsApp</span>
+                            <input
+                              type="checkbox"
+                              checked={cand.whatsappFollowUp || false}
+                              onChange={() => handleToggleWhatsappFollowUp(cand.id, cand.whatsappFollowUp || false)}
+                              className="h-5 w-5 cursor-pointer rounded border-neutral-300 text-brand accent-brand focus:ring-brand"
+                            />
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="hidden overflow-x-auto md:block">
                     <table className="w-full text-left border-collapse text-xs text-neutral-600">
                       <thead>
                         <tr className="bg-neutral-50 border-b border-neutral-200 text-neutral-500 font-semibold">
@@ -2941,6 +3023,7 @@ export default function AdminDashboardPage() {
                         ))}
                       </tbody>
                     </table>
+                    </div>
                   </div>
                 )}
                 {candCursor && (
