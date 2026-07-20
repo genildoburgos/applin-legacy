@@ -6,7 +6,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   AlertCircle, CheckCircle2, Lock, Loader2, FileText, 
-  Ticket, X, ExternalLink, TrendingUp
+  Ticket, X, ExternalLink, TrendingUp, Eye, ChevronDown
 } from 'lucide-react';
 
 import { api } from '@/lib/api';
@@ -198,6 +198,7 @@ export default function ResultFlow() {
   const checkoutFallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resultsTopRef = useRef<HTMLDivElement>(null);
   const loadingStartedAt = useRef<number | null>(null);
+  const previewClickInProgressRef = useRef(false);
 
   // Track elapsed loading time for UX ("taking longer" message)
   const [loadingElapsedSeconds, setLoadingElapsedSeconds] = useState(0);
@@ -652,6 +653,34 @@ export default function ResultFlow() {
         : selectedTemplate,
   });
 
+  const handlePreviewClick = () => {
+    if (previewClickInProgressRef.current) return;
+
+    previewClickInProgressRef.current = true;
+    trackEvent('cv_preview_clicked', {
+      resumeId,
+      origin: 'result_mobile',
+    });
+
+    if (!revealedSections.includes('preview')) {
+      setRevealedSections((sections) =>
+        sections.includes('preview') ? sections : [...sections, 'preview'],
+      );
+    }
+
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        document.getElementById('preview-section')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+        window.setTimeout(() => {
+          previewClickInProgressRef.current = false;
+        }, 800);
+      });
+    });
+  };
+
   // Render Loading Page — mantém o grid de 2 colunas igual ao resto do fluxo
   if (status === 'loading' || status === 'recovering') {
     return (
@@ -912,13 +941,16 @@ export default function ResultFlow() {
                   </Button>
 
                   <Button
+                    type="button"
                     variant="outline"
-                    className="w-full h-12 text-sm font-bold shadow-sm lg:hidden mt-3"
-                    onClick={() => {
-                      document.getElementById('preview-section')?.scrollIntoView({ behavior: 'smooth' });
-                    }}
+                    className="mt-3 h-12 w-full gap-2 text-sm font-semibold shadow-sm lg:hidden"
+                    onClick={handlePreviewClick}
+                    aria-controls="preview-section"
+                    aria-label="Ver prévia do currículo"
                   >
-                    {t('canvas.previewResume', { defaultValue: 'Ver prévia do currículo' })}
+                    <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{t('canvas.previewResume', { defaultValue: 'Ver prévia do currículo' })}</span>
+                    <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </Button>
 
                   <div className="mt-2.5 mb-1 text-center text-[10px] font-medium text-muted-foreground/50 leading-normal">
@@ -1009,10 +1041,10 @@ export default function ResultFlow() {
                       <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-semibold text-foreground">
-                          {t(improvement.title as any, { defaultValue: improvement.title, keySeparator: false, nsSeparator: false })}
+                          {t(improvement.title, { defaultValue: improvement.title, keySeparator: false, nsSeparator: false })}
                         </p>
                         <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
-                          {t(improvement.description as any, { defaultValue: improvement.description, keySeparator: false, nsSeparator: false })}
+                          {t(improvement.description, { defaultValue: improvement.description, keySeparator: false, nsSeparator: false })}
                         </p>
                       </div>
                     </div>
