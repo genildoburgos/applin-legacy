@@ -1,47 +1,23 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 
-const resumeGuides = [
-  {
-    href: "/curriculo-com-ia",
-    label: "Currículo com IA",
-    description: "Como adaptar seu currículo para cada vaga com inteligência artificial.",
-  },
-  {
-    href: "/curriculo-ats-gupy",
-    label: "Currículo para Gupy",
-    description: "Estruture o currículo para passar melhor por filtros ATS da Gupy.",
-  },
-  {
-    href: "/curriculo-programador-junior",
-    label: "Currículo para programador júnior",
-    description: "Mostre projetos, stack e potencial técnico para vagas de entrada.",
-  },
-  {
-    href: "/curriculo-para-estagio",
-    label: "Currículo para estágio",
-    description: "Valorize cursos, projetos e habilidades mesmo sem experiência formal.",
-  },
-  {
-    href: "/curriculo-primeiro-emprego",
-    label: "Currículo para primeiro emprego",
-    description: "Monte uma candidatura clara para jovem aprendiz e vagas iniciais.",
-  },
-  {
-    href: "/curriculo-transicao-de-carreira",
-    label: "Currículo para transição de carreira",
-    description: "Reposicione experiências anteriores para uma nova área profissional.",
-  },
-  {
-    href: "/curriculo-em-ingles",
-    label: "Currículo em inglês",
-    description: "Prepare seu CV para vagas remotas, multinacionais e processos globais.",
-  },
+const guideKeys = [
+  "curriculo-com-ia",
+  "curriculo-ats-gupy",
+  "curriculo-programador-junior",
+  "curriculo-para-estagio",
+  "curriculo-primeiro-emprego",
+  "curriculo-transicao-de-carreira",
+  "curriculo-em-ingles",
 ] as const;
 
-type ResumeGuideHref = (typeof resumeGuides)[number]["href"];
+type GuideKey = (typeof guideKeys)[number];
+type GuideHref = `/${GuideKey}`;
 
-type RelatedGuidesMap = Partial<Record<ResumeGuideHref, ResumeGuideHref[]>>;
+type RelatedGuidesMap = Partial<Record<GuideHref, GuideHref[]>>;
 
 const relatedGuidesByPath: RelatedGuidesMap = {
   "/curriculo-com-ia": [
@@ -86,40 +62,32 @@ const relatedGuidesByPath: RelatedGuidesMap = {
 };
 
 interface RelatedResumeGuidesProps {
-  currentPath?: ResumeGuideHref | "/";
-  title?: string;
-  description?: string;
+  currentPath?: GuideHref | "/";
 }
 
-function getGuidesForPath(currentPath: RelatedResumeGuidesProps["currentPath"]) {
+function hrefToKey(href: GuideHref): GuideKey {
+  return href.slice(1) as GuideKey;
+}
+
+function getSelectedHrefs(currentPath: RelatedResumeGuidesProps["currentPath"]): GuideHref[] {
   if (currentPath === "/") {
-    return resumeGuides;
+    return guideKeys.map((k) => `/${k}` as GuideHref);
   }
-
-  const relatedHrefs = currentPath ? relatedGuidesByPath[currentPath] : undefined;
-  const selectedHrefs = relatedHrefs ?? resumeGuides.map((guide) => guide.href);
-
-  return selectedHrefs
-    .filter((href) => href !== currentPath)
-    .map((href) => resumeGuides.find((guide) => guide.href === href))
-    .filter((guide): guide is (typeof resumeGuides)[number] => Boolean(guide));
+  const related = currentPath ? relatedGuidesByPath[currentPath] : undefined;
+  const hrefs = related ?? guideKeys.map((k) => `/${k}` as GuideHref);
+  return hrefs.filter((href) => href !== currentPath);
 }
 
-export default function RelatedResumeGuides({
-  currentPath,
-  title = "Guias relacionados para melhorar seu currículo",
-  description = "Continue pelos guias orgânicos do Applin e veja como adaptar seu currículo para diferentes contextos de candidatura.",
-}: RelatedResumeGuidesProps) {
-  const guides = getGuidesForPath(currentPath);
+export default function RelatedResumeGuides({ currentPath }: RelatedResumeGuidesProps) {
+  const { t } = useSafeTranslation();
+  const hrefs = getSelectedHrefs(currentPath);
 
-  if (guides.length === 0) {
-    return null;
-  }
+  if (hrefs.length === 0) return null;
 
   return (
     <section
       aria-labelledby="related-resume-guides-title"
-      className="border-y border-border/60 bg-surface/35 py-16 md:py-20"
+      className="border-y border-border/60 bg-background py-16 md:py-20"
     >
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
@@ -127,31 +95,34 @@ export default function RelatedResumeGuides({
             id="related-resume-guides-title"
             className="text-2xl font-bold tracking-tight text-foreground md:text-3xl"
           >
-            {title}
+            {t("relatedGuides.title")}
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground md:text-base">
-            {description}
+            {t("relatedGuides.description")}
           </p>
         </div>
 
         <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {guides.map((guide) => (
-            <Link
-              key={guide.href}
-              href={guide.href}
-              className="group flex min-h-32 flex-col justify-between rounded-lg border border-border/70 bg-background/80 p-5 shadow-sm transition-colors hover:border-primary/45 hover:bg-surface"
-            >
-              <span className="flex items-start justify-between gap-4">
-                <span className="text-base font-semibold tracking-tight text-foreground">
-                  {guide.label}
+          {hrefs.map((href) => {
+            const key = hrefToKey(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                className="group flex min-h-32 flex-col justify-between rounded-lg border border-border/70 bg-card p-5 shadow-sm transition-colors hover:border-primary/45 hover:bg-muted/50"
+              >
+                <span className="flex items-start justify-between gap-4">
+                  <span className="text-base font-semibold tracking-tight text-foreground">
+                    {t(`relatedGuides.guides.${key}.label`)}
+                  </span>
+                  <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
                 </span>
-                <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
-              </span>
-              <span className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                {guide.description}
-              </span>
-            </Link>
-          ))}
+                <span className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  {t(`relatedGuides.guides.${key}.description`)}
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>
