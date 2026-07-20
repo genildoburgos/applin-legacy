@@ -682,7 +682,7 @@ export default function ResumePreviewCanvas({
 
       {/* ── Modal Fullscreen de Preview ── */}
       <Dialog open={isFullscreenOpen} onOpenChange={setIsFullscreenOpen}>
-        <DialogContent className="max-w-5xl w-full h-[92vh] flex flex-col p-0 gap-0 overflow-hidden" showCloseButton={false}>
+        <DialogContent className="max-w-5xl w-[calc(100%-1.5rem)] sm:w-[calc(100%-2rem)] md:w-full h-[90vh] sm:h-[92vh] flex flex-col p-0 gap-0 overflow-hidden rounded-2xl" showCloseButton={false}>
           {/* Header do fullscreen */}
           <div className="flex items-center justify-between gap-3 border-b border-border/50 bg-surface/60 backdrop-blur-sm px-4 py-2.5 shrink-0">
             {/* Esquerda: template */}
