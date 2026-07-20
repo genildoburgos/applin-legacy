@@ -3,8 +3,7 @@
 import { motion, Variants } from "framer-motion";
 import { Eye, CreditCard, Mail } from "lucide-react";
 import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
-import { useMounted } from '@/hooks/useMounted';
-import { useTranslation } from "react-i18next";
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 
 interface Pillar {
   icon: React.ElementType;
@@ -64,8 +63,7 @@ const itemVariants: Variants = {
 };
 
 export default function MicroSaasValueSection() {
-  const { t } = useTranslation();
-  const mounted = useMounted();
+  const { t } = useSafeTranslation();
 
   const translatedPillars = [
     {
@@ -91,8 +89,6 @@ export default function MicroSaasValueSection() {
     },
   ];
 
-  if (!mounted) return null;
-
   return (
     <section className="py-16 md:py-24 bg-slate-50/60 dark:bg-slate-950/40">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -114,7 +110,7 @@ export default function MicroSaasValueSection() {
         <motion.div
           className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3"
           variants={containerVariants}
-          initial="hidden"
+          initial={false}
           whileInView="visible"
           viewport={{ once: true, margin: "-80px" }}
         >

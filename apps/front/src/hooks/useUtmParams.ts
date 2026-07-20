@@ -1,7 +1,6 @@
 'use client';
 
-import { useSearchParams } from 'next/navigation';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 interface UtmParams {
   utm_source?: string;
@@ -20,21 +19,26 @@ interface UtmParams {
  * buildCanvasUrl({ overrides: { utm_campaign: 'other' } }) // => '/canvas?utm_source=instagram&utm_medium=bio&utm_campaign=other'
  */
 export function useUtmParams() {
-  const searchParams = useSearchParams();
+  const [utmParams, setUtmParams] = useState<UtmParams>({});
 
-  const utmParams: UtmParams = useMemo(() => {
-    const source = searchParams.get('utm_source');
-    const medium = searchParams.get('utm_medium');
-    const campaign = searchParams.get('utm_campaign');
+  useEffect(() => {
+    const timerId = window.setTimeout(() => {
+      const searchParams = new URLSearchParams(window.location.search);
+      const source = searchParams.get('utm_source');
+      const medium = searchParams.get('utm_medium');
+      const campaign = searchParams.get('utm_campaign');
 
-    return {
-      ...(source ? { utm_source: source } : {}),
-      ...(medium ? { utm_medium: medium } : {}),
-      ...(campaign ? { utm_campaign: campaign } : {}),
-    };
-  }, [searchParams]);
+      setUtmParams({
+        ...(source ? { utm_source: source } : {}),
+        ...(medium ? { utm_medium: medium } : {}),
+        ...(campaign ? { utm_campaign: campaign } : {}),
+      });
+    }, 0);
 
-  const hasUtms = Object.keys(utmParams).length > 0;
+    return () => window.clearTimeout(timerId);
+  }, []);
+
+  const hasUtms = useMemo(() => Object.keys(utmParams).length > 0, [utmParams]);
 
   function buildCanvasUrl(overrides?: Partial<UtmParams>): string {
     const merged: UtmParams = { ...utmParams, ...overrides };

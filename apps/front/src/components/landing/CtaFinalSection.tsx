@@ -1,19 +1,15 @@
 "use client";
 
-import { useMounted } from '@/hooks/useMounted';
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useUtmParams } from "@/hooks/useUtmParams";
 import { trackEvent } from "@/lib/analytics";
-import { useTranslation } from "react-i18next";
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
 
 export default function CtaFinalSection() {
   const { buildCanvasUrl } = useUtmParams();
-  const { t } = useTranslation();
-  const mounted = useMounted();
-
-  if (!mounted) return null;
+  const { t } = useSafeTranslation();
 
   return (
     <section className="py-20 md:py-28 bg-background">

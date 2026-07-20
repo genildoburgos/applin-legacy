@@ -6,8 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useUtmParams } from "@/hooks/useUtmParams";
-import { useTranslation } from "react-i18next";
-import { useMounted } from '@/hooks/useMounted';
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { motion, Variants } from "framer-motion";
 
 const containerVariants: Variants = {
@@ -22,8 +21,7 @@ const itemVariants: Variants = {
 
 export default function ImprovementsSection() {
   const { buildCanvasUrl } = useUtmParams();
-  const { t } = useTranslation();
-  const mounted = useMounted();
+  const { t } = useSafeTranslation();
 
   const improvements = [
     {
@@ -72,8 +70,6 @@ export default function ImprovementsSection() {
     },
   ];
 
-  if (!mounted) return null;
-
   return (
     <section id="melhorias" className="py-20 md:py-28 bg-background">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -97,7 +93,7 @@ export default function ImprovementsSection() {
         <motion.div
           className="grid gap-6 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-5 max-w-7xl mx-auto"
           variants={containerVariants}
-          initial="hidden"
+          initial={false}
           whileInView="visible"
           viewport={{ once: true, margin: "-80px" }}
         >
@@ -163,7 +159,7 @@ export default function ImprovementsSection() {
         {/* CTA final padronizado */}
         <motion.div
           className="mt-16 flex justify-center"
-          initial={{ opacity: 0, y: 10 }}
+          initial={false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.4, delay: 0.25, ease: "easeOut" }}

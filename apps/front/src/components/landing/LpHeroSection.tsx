@@ -9,11 +9,9 @@ import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/lib/analytics';
 import { landingPagesRegistry } from '@/config/landingPages';
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
 import LeadCaptureModal from '@/components/landing/LeadCaptureModal';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { SafeTrans } from '@/components/common/SafeTrans';
-import { useMounted } from '@/hooks/useMounted';
 
 function AnimatedScore({ value, from = 32 }: { value: number; from?: number }) {
   const count = useMotionValue(0);
@@ -50,12 +48,18 @@ interface LpHeroSectionProps {
 
 export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps) {
   const shouldReduceMotion = useReducedMotion();
-  const searchParams = useSearchParams();
-  const status = searchParams.get('status');
   const { t } = useSafeTranslation();
-  const mounted = useMounted();
   
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    const timerId = window.setTimeout(() => {
+      setStatus(new URLSearchParams(window.location.search).get('status'));
+    }, 0);
+
+    return () => window.clearTimeout(timerId);
+  }, []);
   
   // Fallback para 'google' se a variante não existir no registro
   const config = landingPagesRegistry[variant] || landingPagesRegistry.google;
@@ -110,9 +114,9 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-10">
 
           {/* Coluna esquerda — Texto */}
-          <div className={`text-center lg:text-left transition-opacity duration-150 ${mounted ? 'opacity-100' : 'opacity-0'}`}>
+          <div className="text-center lg:text-left">
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
@@ -213,7 +217,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
 
               {/* Trust Indicator - Avatars */}
               <motion.div 
-                initial={{ opacity: 0 }}
+                initial={false}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
                 className="mt-4 flex flex-col sm:flex-row items-center lg:items-start gap-4 lg:justify-start sm:justify-center"
@@ -263,7 +267,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
 
           {/* Coluna direita — Visual de Produto (idêntico ao HeroSection principal) */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
+            initial={false}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.9, ease: 'easeOut' }}
             className="relative w-full min-h-[380px] sm:min-h-[420px] flex items-start justify-center pt-1"

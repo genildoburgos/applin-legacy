@@ -1101,7 +1101,7 @@ Semana 1-2: Primeiros 50 usuários reais · Semana 3-4: 10 pagantes · Mês 2: <
 ## Primeiro currículo grátis. Pronto em 3 minutos.
 
 <div style="font-size: 2.1rem; font-weight: 900; margin: 14px 0; letter-spacing: -0.5px;">
-  <span style="color: var(--color-amber);">app.applin.com.br</span>
+  <span style="color: var(--color-amber);">applin.com.br</span>
 </div>
 
 <div style="font-size: 0.95rem; color: #64748B; margin-bottom: 22px;">

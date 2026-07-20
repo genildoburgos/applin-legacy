@@ -10,6 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: {
       canonical: "/ajuda",
     },
+    robots: { index: true, follow: true },
   };
 }
 

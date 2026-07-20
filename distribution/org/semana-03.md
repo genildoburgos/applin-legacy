@@ -50,7 +50,7 @@
   > 
   > A IA do meu perfil gera esse formato otimizado e legível automaticamente em segundos. Link no perfil!
 * **Hashtags estratégicas:** `#CurriculoATS` `#CurriculoCanva` `#Gupy` `#CurriculoPDF` `#Applin`
-* **CTA / Automação:** Comente `COLUNA` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://app.applin.com.br/curriculo-ats-gupy?utm_source=instagram&utm_medium=direct&utm_campaign=s3f6-coluna`
+* **CTA / Automação:** Comente `COLUNA` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://applin.com.br/curriculo-ats-gupy?utm_source=instagram&utm_medium=direct&utm_campaign=s3f6-coluna`
 
 ---
 
@@ -78,7 +78,7 @@
   > 
   > Cada um desses termos soma pontos vitais no ranking da vaga. Descubra a nota real do seu currículo agora no link do meu perfil.
 * **Hashtags estratégicas:** `#CurriculoATS` `#Recrutamento` `#VagasDeEmprego` `#DicasDeCurriculo` `#Applin`
-* **CTA / Automação:** Comente `RANKING` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://app.applin.com.br/curriculo-com-ia?utm_source=instagram&utm_medium=direct&utm_campaign=s3f7-ranking`
+* **CTA / Automação:** Comente `RANKING` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://applin.com.br/curriculo-com-ia?utm_source=instagram&utm_medium=direct&utm_campaign=s3f7-ranking`
 
 ---
 
@@ -113,7 +113,7 @@
   > 
   > A IA do Applin faz essa troca com base na vaga real, sem inventar histórico. Você testa o diagnóstico grátis.
 * **Hashtags estratégicas:** `#SoftSkills` `#HardSkills` `#CurriculoATS` `#DicasDeCarreira` `#Applin`
-* **CTA / Automação:** Comente `TERMOS` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://app.applin.com.br/curriculo-com-ia?utm_source=instagram&utm_medium=direct&utm_campaign=s3f8-termos`
+* **CTA / Automação:** Comente `TERMOS` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://applin.com.br/curriculo-com-ia?utm_source=instagram&utm_medium=direct&utm_campaign=s3f8-termos`
 
 ---
 
@@ -148,7 +148,7 @@
   > 
   > O Applin monta essa versão limpa e legível para sistemas ATS com base na vaga que você quer.
 * **Hashtags estratégicas:** `#CurriculoSemFoto` `#CurriculoATS` `#DicasDeCurriculo` `#ProcessoSeletivo` `#Applin`
-* **CTA / Automação:** Comente `FOTO` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://app.applin.com.br/curriculo-ats-gupy?utm_source=instagram&utm_medium=direct&utm_campaign=s3f9-foto`
+* **CTA / Automação:** Comente `FOTO` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://applin.com.br/curriculo-ats-gupy?utm_source=instagram&utm_medium=direct&utm_campaign=s3f9-foto`
 
 ---
 
@@ -174,7 +174,7 @@
   > 
   > Solução: Exporte o documento sempre como "Documento PDF" mantendo o texto selecionável (vetorial). No Applin, garantimos que 100% das exportações em PDF e Word sejam perfeitamente estruturadas. Link no meu perfil.
 * **Hashtags estratégicas:** `#CurriculoPDF` `#CurriculoATS` `#Gupy` `#VagasDeEmprego` `#Applin`
-* **CTA / Automação:** Comente `VISIVEL` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://app.applin.com.br/lp/facebook?utm_source=instagram&utm_medium=direct&utm_campaign=s3f10-visivel`
+* **CTA / Automação:** Comente `VISIVEL` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://applin.com.br/lp/facebook?utm_source=instagram&utm_medium=direct&utm_campaign=s3f10-visivel`
 
 ---
 
@@ -186,7 +186,7 @@
 * **Gatilho/Gancho:** "O erro clássico de enviar um único currículo para dez vagas diferentes."
 * **Vilão:** Currículo genérico único desconsiderado pelo ATS
 * **Tom de voz:** Direto, levemente provocativo e corretivo; falar como quem está interrompendo um erro comum antes do candidato perder mais tempo.
-* **Automação:** Comente `MAPA` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://app.applin.com.br/curriculo-com-ia?utm_source=instagram&utm_medium=direct&utm_campaign=s3r1-mapa`
+* **Automação:** Comente `MAPA` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://applin.com.br/curriculo-com-ia?utm_source=instagram&utm_medium=direct&utm_campaign=s3r1-mapa`
 * **Hashtags estratégicas:** `#CurriculoComIA` `#CurriculoATS` `#VagasDeEmprego` `#RecolocacaoProfissional` `#Applin`
 * **Legenda para publicação:**
   > Enviar o mesmo currículo para várias vagas parece produtivo, mas pode derrubar sua compatibilidade no ATS.
@@ -217,7 +217,7 @@
 * **Gatilho/Gancho:** "O seu Score ATS está te eliminando antes da entrevista. 🔍"
 * **Vilão:** Nota de corte mínima do ATS (abaixo de 60%)
 * **Tom de voz:** Técnico e calmo, com urgência controlada; parecer diagnóstico, não ameaça.
-* **Automação:** Comente `NOTA` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://app.applin.com.br/curriculo-com-ia?utm_source=instagram&utm_medium=direct&utm_campaign=s3r2-nota`
+* **Automação:** Comente `NOTA` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://applin.com.br/curriculo-com-ia?utm_source=instagram&utm_medium=direct&utm_campaign=s3r2-nota`
 * **Hashtags estratégicas:** `#ScoreATS` `#CurriculoATS` `#TriagemDeCurriculos` `#RHdigital` `#Applin`
 * **Legenda para publicação:**
   > Seu currículo pode estar sendo filtrado antes de qualquer pessoa do RH abrir o arquivo.
@@ -248,7 +248,7 @@
 * **Gatilho/Gancho:** "Como otimizar seu currículo para a vaga em 3 minutos."
 * **Vilão:** Burocracia de cadastros longos
 * **Tom de voz:** Prático, acelerado e confiante; narrar como demonstração real, sem soar vendedor.
-* **Automação:** Comente `MINUTO` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://app.applin.com.br/curriculo-com-ia?utm_source=instagram&utm_medium=direct&utm_campaign=s3r6-minuto`
+* **Automação:** Comente `MINUTO` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://applin.com.br/curriculo-com-ia?utm_source=instagram&utm_medium=direct&utm_campaign=s3r6-minuto`
 * **Hashtags estratégicas:** `#CurriculoComIA` `#InteligenciaArtificial` `#CurriculoATS` `#DicasDeCarreira` `#Applin`
 * **Legenda para publicação:**
   > Antes de criar conta em mais um portal de vagas, teste se seu currículo combina com a vaga.
@@ -280,7 +280,7 @@
 * **Gatilho/Gancho:** "O portal de vagas quer 12 etapas antes de olhar seu currículo."
 * **Vilão:** Cadastro infinito em plataformas de vaga
 * **Tom de voz:** Empático e indignado na medida; validar a frustração do candidato e virar para uma ação prática.
-* **Automação:** Comente `ATALHO` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://app.applin.com.br/lp/instagram?utm_source=instagram&utm_medium=direct&utm_campaign=s3r7-atalho`
+* **Automação:** Comente `ATALHO` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://applin.com.br/lp/instagram?utm_source=instagram&utm_medium=direct&utm_campaign=s3r7-atalho`
 * **Hashtags estratégicas:** `#VagasDeEmprego` `#ProcessoSeletivo` `#CurriculoATS` `#Gupy` `#Applin`
 * **Legenda para publicação:**
   > Criar senha, preencher perfil, responder campos obrigatórios e só depois descobrir que o currículo não combina com a vaga é desperdício de energia.
@@ -312,7 +312,7 @@
 * **Gatilho/Gancho:** "O Workday pode perder seu currículo antes do recrutador gringo abrir."
 * **Vilão:** Parser internacional lendo cargo, idioma e palavras-chave desalinhados
 * **Tom de voz:** Consultivo e técnico, com postura de alerta profissional; evitar sensacionalismo sobre vaga gringa.
-* **Automação:** Comente `WORKDAY` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://app.applin.com.br/curriculo-com-ia?utm_source=instagram&utm_medium=direct&utm_campaign=s3r8-workday`
+* **Automação:** Comente `WORKDAY` para receber no direct. Ou acesse o link do perfil. URL da automação: `https://applin.com.br/curriculo-com-ia?utm_source=instagram&utm_medium=direct&utm_campaign=s3r8-workday`
 * **Hashtags estratégicas:** `#Workday` `#VagaInternacional` `#CurriculoEmIngles` `#CurriculoATS` `#Applin`
 * **Legenda para publicação:**
   > Vaga em inglês pede currículo com linguagem técnica em inglês.

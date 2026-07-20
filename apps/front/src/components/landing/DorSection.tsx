@@ -4,8 +4,8 @@ import { Briefcase, ScanSearch, Timer } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { dorVariants } from "./config";
 import { motion } from "framer-motion";
-import { useMounted } from '@/hooks/useMounted';
-import { useTranslation, Trans } from "react-i18next";
+import { SafeTrans } from "@/components/common/SafeTrans";
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 
 const defaultIcons = [Briefcase, ScanSearch, Timer];
 
@@ -14,8 +14,7 @@ interface DorSectionProps {
 }
 
 export default function DorSection({ variant }: DorSectionProps) {
-  const { t } = useTranslation();
-  const mounted = useMounted();
+  const { t } = useSafeTranslation();
 
   const configContent = dorVariants[variant ?? "default"] ?? dorVariants.default;
   
@@ -32,8 +31,6 @@ export default function DorSection({ variant }: DorSectionProps) {
       description: t(`dor.${variant ?? 'default'}.pains.${idx}.description`, { defaultValue: pain.description }),
     })),
   };
-
-  if (!mounted) return null;
 
   return (
     <section className="py-20 md:py-28 bg-background">
@@ -82,7 +79,7 @@ export default function DorSection({ variant }: DorSectionProps) {
             )}
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-            <Trans
+            <SafeTrans
               i18nKey={`dor.${variant ?? 'default'}.description`}
               defaultValue={configContent.description}
               components={[
@@ -98,7 +95,7 @@ export default function DorSection({ variant }: DorSectionProps) {
             return (
               <motion.div
                 key={index}
-                initial={{ opacity: 0, y: 15 }}
+                initial={false}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: index * 0.1 }}
