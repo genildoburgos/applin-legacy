@@ -1426,10 +1426,22 @@
     "description": "O Applin mostra o que ajustar para seu currículo passar melhor por sistemas de triagem e recrutadores.",
     "afterTitle": "Depois de adaptar com o Applin:",
     "bullets": {
-      "keywords": { "bold": "Mais aderência à vaga", "text": " com palavras-chave e resultados melhor distribuídos." },
-      "readability": { "bold": "Leitura mais rápida", "text": " para recrutadores entenderem seu fit em poucos segundos." },
-      "confidence": { "bold": "Mais confiança para aplicar", "text": " com currículo revisado e pronto para envio." },
-      "honest": { "bold": "Sem mentiras", "text": " — destacamos as competências certas que você já possui." }
+      "keywords": {
+        "bold": "Mais aderência à vaga",
+        "text": " com palavras-chave e resultados melhor distribuídos."
+      },
+      "readability": {
+        "bold": "Leitura mais rápida",
+        "text": " para recrutadores entenderem seu fit em poucos segundos."
+      },
+      "confidence": {
+        "bold": "Mais confiança para aplicar",
+        "text": " com currículo revisado e pronto para envio."
+      },
+      "honest": {
+        "bold": "Sem mentiras",
+        "text": " — destacamos as competências certas que você já possui."
+      }
     },
     "footnote": "Resultados variam por perfil e vaga, mas as otimizações seguem critérios usados em triagem e recrutamento.",
     "cta": "Acelerar minha recolocação",
@@ -1470,5 +1482,9 @@
     "ctaDone": "Ver onde meu currículo perde pontos",
     "ctaAllDone": "Ver meu Score ATS grátis",
     "counter": "{{done}} de {{total}} verificados"
-  }
+  },
+  "Clareza do Sumário": "Clareza do Sumário",
+  "Reescrito o sumário para ser mais conciso e direto, destacando as principais habilidades e focos de atuação, mesmo que não alinhados à vaga.": "Reescrito o sumário para ser mais conciso e direto, destacando as principais habilidades e focos de atuação, mesmo que não alinhados à vaga.",
+  "Otimização dos Bullets de Experiência": "Otimização dos Bullets de Experiência",
+  "Reformulação dos pontos de experiência com verbos de ação e foco em resultados verificáveis, melhorando a leitura e impacto.": "Reformulação dos pontos de experiência com verbos de ação e foco em resultados verificáveis, melhorando a leitura e impacto."
 }
