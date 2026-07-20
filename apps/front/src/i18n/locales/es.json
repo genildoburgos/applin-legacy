@@ -1420,10 +1420,22 @@
     "description": "Applin te muestra qué ajustar para que tu currículum funcione mejor con los sistemas de selección y reclutadores.",
     "afterTitle": "Después de adaptar con Applin:",
     "bullets": {
-      "keywords": { "bold": "Más adherencia a la vacante", "text": " con palabras clave y resultados mejor distribuidos." },
-      "readability": { "bold": "Lectura más rápida", "text": " para que los reclutadores entiendan tu perfil en pocos segundos." },
-      "confidence": { "bold": "Más confianza para aplicar", "text": " con un currículum revisado y listo para enviar." },
-      "honest": { "bold": "Sin mentiras", "text": " — destacamos las competencias correctas que ya tienes." }
+      "keywords": {
+        "bold": "Más adherencia a la vacante",
+        "text": " con palabras clave y resultados mejor distribuidos."
+      },
+      "readability": {
+        "bold": "Lectura más rápida",
+        "text": " para que los reclutadores entiendan tu perfil en pocos segundos."
+      },
+      "confidence": {
+        "bold": "Más confianza para aplicar",
+        "text": " con un currículum revisado y listo para enviar."
+      },
+      "honest": {
+        "bold": "Sin mentiras",
+        "text": " — destacamos las competencias correctas que ya tienes."
+      }
     },
     "footnote": "Los resultados varían según el perfil y la vacante, pero las optimizaciones siguen criterios usados en selección y reclutamiento.",
     "cta": "Acelerar mi búsqueda de empleo",
@@ -1479,5 +1491,9 @@
       }
     },
     "resultSubCta": "Análisis gratuito. Sin registro ni tarjeta."
-  }
+  },
+  "Clareza do Sumário": "Claridad del Resumen",
+  "Reescrito o sumário para ser mais conciso e direto, destacando as principais habilidades e focos de atuação, mesmo que não alinhados à vaga.": "Resumen reescrito para ser más conciso y directo, destacando las principales habilidades y áreas de enfoque, incluso si no están alineadas con la vacante.",
+  "Otimização dos Bullets de Experiência": "Optimización de los Puntos de Experiencia",
+  "Reformulação dos pontos de experiência com verbos de ação e foco em resultados verificáveis, melhorando a leitura e impacto.": "Reformulación de los puntos de experiencia con verbos de acción y enfoque en resultados verificables, mejorando la legibilidad y el impacto."
 }

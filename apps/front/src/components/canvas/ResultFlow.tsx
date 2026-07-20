@@ -6,7 +6,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   AlertCircle, CheckCircle2, Lock, Loader2, FileText, 
-  Ticket, X, ExternalLink, TrendingUp
+  Ticket, X, ExternalLink, TrendingUp, Eye, ChevronDown
 } from 'lucide-react';
 
 import { api } from '@/lib/api';
@@ -198,6 +198,7 @@ export default function ResultFlow() {
   const checkoutFallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resultsTopRef = useRef<HTMLDivElement>(null);
   const loadingStartedAt = useRef<number | null>(null);
+  const previewClickInProgressRef = useRef(false);
 
   // Track elapsed loading time for UX ("taking longer" message)
   const [loadingElapsedSeconds, setLoadingElapsedSeconds] = useState(0);
@@ -652,6 +653,34 @@ export default function ResultFlow() {
         : selectedTemplate,
   });
 
+  const handlePreviewClick = () => {
+    if (previewClickInProgressRef.current) return;
+
+    previewClickInProgressRef.current = true;
+    trackEvent('cv_preview_clicked', {
+      resumeId,
+      origin: 'result_mobile',
+    });
+
+    if (!revealedSections.includes('preview')) {
+      setRevealedSections((sections) =>
+        sections.includes('preview') ? sections : [...sections, 'preview'],
+      );
+    }
+
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        document.getElementById('preview-section')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+        window.setTimeout(() => {
+          previewClickInProgressRef.current = false;
+        }, 800);
+      });
+    });
+  };
+
   // Render Loading Page — mantém o grid de 2 colunas igual ao resto do fluxo
   if (status === 'loading' || status === 'recovering') {
     return (
@@ -911,6 +940,19 @@ export default function ResultFlow() {
                     )}
                   </Button>
 
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="mt-3 h-12 w-full gap-2 text-sm font-semibold shadow-sm lg:hidden"
+                    onClick={handlePreviewClick}
+                    aria-controls="preview-section"
+                    aria-label="Ver prévia do currículo"
+                  >
+                    <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{t('canvas.previewResume', { defaultValue: 'Ver prévia do currículo' })}</span>
+                    <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </Button>
+
                   <div className="mt-2.5 mb-1 text-center text-[10px] font-medium text-muted-foreground/50 leading-normal">
                     <span>{t('canvas.checkoutFooterHelper')}</span>
                   </div>
@@ -992,43 +1034,22 @@ export default function ResultFlow() {
                 <TrendingUp size={16} className="text-brand shrink-0" />
                 {t('canvas.whatImproved')}
               </h3>
-              <div className="space-y-3">
-                {analysisData && analysisData.improvements.length > 0 && (
-                  <div className="flex items-start justify-between gap-3">
+              <div className="space-y-4">
+                {analysisData?.improvements.map((improvement, index) => (
+                  <div key={index} className={index > 0 ? "border-t border-border/10 pt-3 flex items-start justify-between gap-3" : "flex items-start justify-between gap-3"}>
                     <div className="flex items-start gap-3 flex-1 min-w-0">
                       <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-foreground">{analysisData.improvements[0].title}</p>
-                        <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">{analysisData.improvements[0].description}</p>
-                      </div>
-                    </div>
-                    <span className="bg-green-500/10 text-green-600 dark:text-green-400 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0 mt-0.5">
-                      {t('canvas.visible', { defaultValue: 'VISÍVEL' })}
-                    </span>
-                  </div>
-                )}
-                
-                {analysisData && analysisData.improvements.length > 1 && (
-                  <div className="border-t border-border/10 pt-3 mt-3">
-                    <div 
-                      className="flex items-center gap-2.5 cursor-pointer group"
-                      onClick={focusUnlockCTA}
-                    >
-                      <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
-                          {t('canvas.blockedImprovements', { count: analysisData.improvements.length - 1 })}
+                        <p className="text-sm font-semibold text-foreground">
+                          {t(improvement.title, { defaultValue: improvement.title, keySeparator: false, nsSeparator: false })}
                         </p>
-                        <p className="text-[10px] text-muted-foreground/50 mt-0.5">
-                          {t('canvas.unlockToSeeDetails')}
+                        <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
+                          {t(improvement.description, { defaultValue: improvement.description, keySeparator: false, nsSeparator: false })}
                         </p>
                       </div>
-                      <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0 ml-auto">
-                        <Lock size={10} /> Pro
-                      </span>
                     </div>
                   </div>
-                )}
+                ))}
               </div>
             </motion.div>
           )}
@@ -1110,7 +1131,7 @@ export default function ResultFlow() {
               </h3>
               
               {analysisData && (() => {
-                const blockedImprovementsCount = Math.max(0, analysisData.improvements.length - 1);
+                const blockedImprovementsCount = 0;
                 const blockedStrengthsCount = Math.max(0, (analysisData.strengths?.length || 0) - 1);
                 const blockedAttentionCount = analysisData.attentionPoints?.length || 0;
                 const blockedRecsCount = analysisData.recommendations?.length || 0;
@@ -1198,7 +1219,7 @@ export default function ResultFlow() {
       </div>
 
       {/* Right Column: PDF Preview / Customizer */}
-      <div className="order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start">
+      <div id="preview-section" className="order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start">
         <AnimatePresence mode="wait">
           {!previewRevealed ? (
             <motion.div key="skeleton-preview" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>

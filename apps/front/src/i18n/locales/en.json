@@ -1426,10 +1426,22 @@
     "description": "Applin shows you what to fix so your resume performs better with screening systems and recruiters.",
     "afterTitle": "After adapting with Applin:",
     "bullets": {
-      "keywords": { "bold": "Better job match", "text": " with well-distributed keywords and results." },
-      "readability": { "bold": "Faster to read", "text": " so recruiters understand your fit in just a few seconds." },
-      "confidence": { "bold": "More confidence to apply", "text": " with a reviewed and submission-ready resume." },
-      "honest": { "bold": "No lies", "text": " — we highlight the right skills you already have." }
+      "keywords": {
+        "bold": "Better job match",
+        "text": " with well-distributed keywords and results."
+      },
+      "readability": {
+        "bold": "Faster to read",
+        "text": " so recruiters understand your fit in just a few seconds."
+      },
+      "confidence": {
+        "bold": "More confidence to apply",
+        "text": " with a reviewed and submission-ready resume."
+      },
+      "honest": {
+        "bold": "No lies",
+        "text": " — we highlight the right skills you already have."
+      }
     },
     "footnote": "Results vary by profile and job, but optimizations follow criteria used in screening and recruitment.",
     "cta": "Accelerate my job search",
@@ -1470,5 +1482,9 @@
     "ctaDone": "See where my resume is losing points",
     "ctaAllDone": "Get my free ATS Score",
     "counter": "{{done}} of {{total}} verified"
-  }
+  },
+  "Clareza do Sumário": "Summary Clarity",
+  "Reescrito o sumário para ser mais conciso e direto, destacando as principais habilidades e focos de atuação, mesmo que não alinhados à vaga.": "Summary rewritten to be more concise and direct, highlighting key skills and focus areas, even if not aligned with the job.",
+  "Otimização dos Bullets de Experiência": "Experience Bullets Optimization",
+  "Reformulação dos pontos de experiência com verbos de ação e foco em resultados verificáveis, melhorando a leitura e impacto.": "Reformulation of experience points with action verbs and focus on verifiable results, improving readability and impact."
 }
