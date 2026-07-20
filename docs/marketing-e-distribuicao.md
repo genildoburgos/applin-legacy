@@ -13,6 +13,7 @@ O Applin opera em um modelo transacional puro por uso (**single-checkout**), red
 
 ## Sumário
 - [Documentação de Landing Pages e Copywriting (Micro-SaaS)](#documentação-de-landing-pages-e-copywriting-micro-saas)
+- [Estratégia de SEO Técnico](#estratégia-de-seo-técnico)
 - [Guia de Rastreamento & Analytics — GA4 & PostHog](#guia-de-rastreamento--analytics--ga4--posthog)
 - [Guia Prático: Como usar parâmetros UTM nos seus links](#guia-prático-como-usar-parâmetros-utm-nos-seus-links)
 - [Arquitetura e Fluxo de Email Marketing — Applin](#arquitetura-e-fluxo-de-email-marketing--applin)
@@ -37,7 +38,7 @@ A arquitetura do Applin utiliza duas abordagens de roteamento para as Landing Pa
 Páginas individuais criadas fisicamente na pasta `apps/front/src/app/lp/` (uma subpasta por variante). Cada arquivo `page.tsx` importa o componente `LpPageClient` passando a prop `variant` correspondente, que lê o copywriting do dicionário centralizado `landingPages.ts`.
 
 *   **Vantagem:** Permite segmentar visitantes de diferentes canais de marketing e anúncios (tráfego pago) exibindo mensagens customizadas. As rotas são pré-renderizáveis (SSG no Next.js).
-*   **Cabeçalho utilizado:** `LpMinimalHeader.tsx` (cabeçalho de alta conversão, sem menu de navegação, com logo agindo como F5 de reload e CTA dinâmico propagando UTMs).
+*   **Cabeçalho utilizado:** `RootHeader.tsx` via `LpPageClient`, com navegação focada em âncoras internas e CTA dinâmico propagando UTMs.
 *   **URLs e Variantes ativas na pasta `lp/`:**
     -   `/lp/instagram`: Variante `instagram` para tráfego vindo de anúncios/posts do Instagram.
     -   `/lp/whatsapp`: Variante `whatsapp` para compartilhamento viral em grupos de WhatsApp.
@@ -53,31 +54,33 @@ Páginas individuais criadas fisicamente na pasta `apps/front/src/app/lp/` (uma 
     -   `/lp/template-gratis-obrigado`: Página de obrigado (`template-gratis-obrigado`) com upsell imediato para o otimizador com IA.
 
 #### B. Rotas Canônicas (Foco em SEO Orgânico)
-Páginas criadas fisicamente no diretório raiz `apps/front/src/app/` com caminhos semânticos no Next.js para capturar tráfego de pesquisa orgânica no Google. Possuem metadados de SEO estáticos bem estruturados (metatags OpenGraph, Twitter Cards, tags robots e URLs canônicas limpas).
+Páginas criadas fisicamente no diretório raiz `apps/front/src/app/` com caminhos semânticos no Next.js para capturar tráfego de pesquisa orgânica no Google. Possuem metadados de SEO estáticos bem estruturados: title, description, Open Graph, Twitter Card, robots e canonical limpo.
 
 | Rota | Componente Interno | Variante Utilizada | Tipo de Cabeçalho |
 | :--- | :--- | :--- | :--- |
+| `/` | `HomePage` | N/A (home transacional) | `RootHeader` |
 | `/curriculo-com-ia` | `LandingPageClient` (local) | N/A (landing page completa de 14 seções) | `RootHeader` (com navegação) |
-| `/curriculo-programador-junior` | `LpPageClient` | `junior` | `LpMinimalHeader` (anti-fuga) |
-| `/curriculo-para-estagio` | `LpPageClient` | `estagio` | `LpMinimalHeader` (anti-fuga) |
-| `/curriculo-ats-gupy` | `LpPageClient` | `gupy` | `LpMinimalHeader` (anti-fuga) |
+| `/curriculo-ats-gupy` | `LpPageClient` | `gupy` | `RootHeader` |
+| `/curriculo-programador-junior` | `LpPageClient` | `junior` | `RootHeader` |
+| `/curriculo-para-estagio` | `LpPageClient` | `estagio` | `RootHeader` |
+| `/curriculo-primeiro-emprego` | `LpPageClient` | `primeiro-emprego` | `RootHeader` |
+| `/curriculo-transicao-de-carreira` | `LpPageClient` | `transicao` | `RootHeader` |
+| `/curriculo-em-ingles` | `LpPageClient` | `ingles` | `RootHeader` |
+| `/lp/template-gratis` | `LpPageClient` | `template-gratis` | Página PLG orgânica |
 
 > **Nota sobre o fluxo `/curriculo-com-ia`:** A landing page principal é uma estrutura comercial robusta, que possui seu próprio componente dinâmico local (`LandingPageClient.tsx`), incorporando seções como `BeforeAfterComparison`, `AnalysisPreviewSection`, `AudienceSection` e `FaqSection` organizadas em uma única página estática para maximizar a conversão orgânica global.
+
+> **Nota de domínio canônico:** Todo SEO público usa `https://applin.com.br`. Não use `https://app.applin.com.br` em canonical, Open Graph, Twitter, JSON-LD, sitemap ou robots.
 
 ---
 
 ### 2. Estratégia de Cabeçalhos e Conversão
 
-#### `LpMinimalHeader.tsx` — Páginas de Tráfego Pago
-Utilizado em todas as páginas `/lp/*` e nas rotas canônicas de nicho (`/curriculo-programador-junior`, `/curriculo-para-estagio`, `/curriculo-ats-gupy`).
-*   **Estratégia Anti-Fuga:** A logo do Applin **não direciona para a home**. Ela possui um `onClick` com `e.preventDefault(); window.location.reload();`, funcionando como um "F5". O único botão de saída é o CTA de conversão (`variant="brand"`).
+#### `RootHeader.tsx` — Páginas Orgânicas e `LpPageClient`
+Utilizado na home, na landing principal `/curriculo-com-ia`, nas páginas canônicas de nicho e nas variantes renderizadas por `LpPageClient`.
+*   **Conversão controlada:** Em páginas de landing, a navegação prioriza âncoras internas e CTAs para `/canvas`.
 *   **Propagação de UTMs:** O hook `useUtmParams()` constrói a URL do CTA com os parâmetros UTM da página atual, garantindo que o usuário leve as tags até o `/canvas`.
-*   **Sem navegação lateral:** Nenhum link para "Modelos", "Preços" ou "Sobre".
-
-#### `RootHeader.tsx` — Landing Principal (`/curriculo-com-ia`)
-Utilizado na rota canônica principal de SEO.
-*   **Comportamento da Logo:** Mesmo padrão F5 (reload ao clicar).
-*   **Navegação:** Exibe link para "Modelos".
+*   **Disciplina para tráfego pago:** Páginas `/lp/*` de campanha não recebem blocos de links internos SEO e não entram no sitemap.
 *   **CTA encapsulado em `<Suspense>`:** O componente `HeaderCTA` usa `useUtmParams()` (que depende de `useSearchParams`), exigindo um boundary `<Suspense>` para não quebrar o build estático do Next.js.
     ```tsx
     <Suspense fallback={<Button variant="brand"><Link href="/canvas">Criar currículo grátis</Link></Button>}>
@@ -233,15 +236,77 @@ Todas as cópias abaixo estão centralizadas no arquivo fonte `apps/front/src/co
 | `facebook` | `/lp/facebook` | 8 | Tráfego Meta Ads |
 | `reddit` | `/lp/reddit` | 5 | Devs e comunidades tech |
 | `linkedin` | `/lp/linkedin` | 8 | Profissionais no LinkedIn |
-| `estagio` | `/curriculo-para-estagio` | 7 | Universitários sem XP |
-| `junior` | `/curriculo-programador-junior` | 7 | Devs iniciantes |
-| `gupy` | `/curriculo-ats-gupy` | 7 | Candidatos a vagas Gupy/Kenoby |
+| `estagio` | `/lp/estagio`, `/curriculo-para-estagio` | 7 | Universitários sem XP |
+| `junior` | `/lp/junior`, `/curriculo-programador-junior` | 7 | Devs iniciantes |
+| `gupy` | `/lp/gupy`, `/curriculo-ats-gupy` | 7 | Candidatos a vagas Gupy/Kenoby |
+| `primeiro-emprego` | `/lp/primeiro-emprego`, `/curriculo-primeiro-emprego` | 7 | Candidatos ao primeiro emprego |
+| `transicao` | `/lp/transicao`, `/curriculo-transicao-de-carreira` | 7 | Profissionais em transição de carreira |
+| `ingles` | `/lp/ingles`, `/curriculo-em-ingles` | 7 | Candidatos a vagas internacionais |
+| `template-gratis` | `/lp/template-gratis` | PLG | Lead magnet orgânico |
 | *(landing completa)* | `/curriculo-com-ia` | 14 | SEO orgânico genérico |
 
 ---
 
 > [!TIP]
 > Qualquer futura alteração nas copies acima deve ser refletida primariamente no código TypeScript `landingPages.ts` para ser renderizada nas páginas correspondentes de forma automática.
+
+---
+
+## Estratégia de SEO Técnico
+
+O domínio público principal do Applin é `https://applin.com.br`. O subdomínio `https://app.applin.com.br` não deve aparecer em `metadataBase`, canonical, Open Graph, Twitter Card, JSON-LD, sitemap ou robots.
+
+### Metadata orgânica
+
+- `metadataBase` fica centralizado em `apps/front/src/app/layout.tsx`.
+- Cada página orgânica declara title único, description única, canonical próprio, `openGraph.url` próprio e `robots: { index: true, follow: true }`.
+- `/` e `/curriculo-com-ia` são páginas distintas, sem redirect entre elas.
+- A home usa o posicionamento "Currículo com IA e Score ATS Grátis".
+- `/curriculo-com-ia` usa o posicionamento "Currículo com IA para Cada Vaga" e aprofunda otimização ATS.
+
+### Sitemap e robots
+
+`apps/front/src/app/sitemap.ts` inclui apenas páginas públicas, canônicas e indexáveis:
+
+- `/`
+- `/curriculo-com-ia`
+- `/curriculo-ats-gupy`
+- `/curriculo-programador-junior`
+- `/curriculo-para-estagio`
+- `/curriculo-primeiro-emprego`
+- `/curriculo-transicao-de-carreira`
+- `/curriculo-em-ingles`
+- `/lp/template-gratis`
+- `/ajuda`
+- `/privacidade`
+- `/termos`
+- `/reembolso`
+
+Não usar `new Date()` como `lastModified` artificial. `apps/front/src/app/robots.ts` permite rastreamento público e declara `https://applin.com.br/sitemap.xml`. Não bloquear no `robots.txt` rotas que precisam ser lidas para processar `noindex`.
+
+### Indexação por tipo de página
+
+- Rotas orgânicas `/curriculo-*`, home e `/lp/template-gratis`: `index, follow`.
+- Rotas operacionais como `/canvas`, `/pedido/*`, `/admin/*`, feedback, unsubscribe, login/cadastro/senha/token/retorno de pagamento/edição/obrigado: `noindex, follow`.
+- LPs de campanha como `/lp/google`, `/lp/facebook`, `/lp/instagram`, `/lp/linkedin`, `/lp/whatsapp`, `/lp/reddit`, `/lp/junior`, `/lp/estagio`, `/lp/gupy`, `/lp/tech`, `/lp/ingles`, `/lp/primeiro-emprego`, `/lp/transicao` e `/lp/template-gratis-obrigado`: `noindex, follow`.
+- Exceção: `/lp/template-gratis` permanece orgânica enquanto tiver conteúdo único e canonical próprio.
+
+### Links internos e dados estruturados
+
+- `apps/front/src/components/seo/RelatedResumeGuides.tsx` centraliza links internos entre guias usando `next/link`.
+- Home aponta para todos os guias orgânicos; páginas de nicho mostram de 3 a 5 relacionadas; nenhuma página linka para si mesma.
+- Não inserir blocos de links SEO em LPs de campanha pagas nem criar lista grande no footer.
+- `apps/front/src/components/seo/StructuredData.tsx` centraliza JSON-LD.
+- Home usa `Organization` e `WebSite` coerentes com `https://applin.com.br`.
+- `/curriculo-com-ia` usa `SoftwareApplication` com `Offer` em BRL, preço vindo de `MICRO_SAAS_PRICE` e descrição usando `MICRO_SAAS_PRICE_LABEL`.
+- Não usar `aggregateRating` sem avaliações reais, públicas, verificáveis e visíveis; "currículos analisados" não é review.
+- `FAQPage` só deve existir quando perguntas e respostas estiverem visíveis no HTML inicial e corresponderem exatamente ao conteúdo renderizado.
+
+### Open Graph
+
+`apps/front/src/app/opengraph-image.tsx` gera a imagem padrão de compartilhamento com `ImageResponse`, aproximadamente `1200x630`, contendo marca Applin, "Currículo com IA" e referência a Score ATS. Metadata global, Open Graph e Twitter Card usam essa imagem com largura, altura, alt descritivo e Twitter `summary_large_image`.
+
+Detalhamento operacional: [`seo-tecnico.md`](seo-tecnico.md).
 
 ---
 
@@ -457,7 +522,7 @@ O hook `useUtmParams()` (`apps/front/src/hooks/useUtmParams.ts`) é responsável
 
 1.  **Acesso à Query String:** O hook consome `useSearchParams()` do Next.js para extrair `utm_source`, `utm_medium` e `utm_campaign` da URL atual.
 2.  **Construção de URL:** O método `buildCanvasUrl()` retorna a URL `/canvas?utm_source=X&utm_medium=Y&utm_campaign=Z` com os parâmetros encontrados. Se não houver UTMs, retorna apenas `/canvas`.
-3.  **Utilização:** Consumido pelo `LpMinimalHeader` (CTA de topo) e pelo `LpPageClient` (botão CTA final) para garantir que o clique de conversão leve o usuário ao canvas com as tags intactas.
+3.  **Utilização:** Consumido pelo `RootHeader` (CTA de topo) e pelo `LpPageClient` (botão CTA final) para garantir que o clique de conversão leve o usuário ao canvas com as tags intactas.
 4.  **Exigência de `<Suspense>`:** Como `useSearchParams()` desativa o Static Generation se não for isolado, **todo componente que utiliza `useUtmParams()` DEVE estar dentro de um boundary `<Suspense>`**. Exemplo no `RootHeader.tsx`:
     ```tsx
     <Suspense fallback={<Button variant="brand"><Link href="/canvas">Criar currículo grátis</Link></Button>}>

@@ -241,6 +241,7 @@ O usuário informa apenas o e-mail e recebe gratuitamente um template Word ATS-s
 
 ### Orgânico (SEO)
 
+- [applin.com.br](https://applin.com.br)
 - [applin.com.br/curriculo-com-ia](https://applin.com.br/curriculo-com-ia)
 - [applin.com.br/curriculo-ats-gupy](https://applin.com.br/curriculo-ats-gupy)
 - [applin.com.br/curriculo-programador-junior](https://applin.com.br/curriculo-programador-junior)
@@ -248,6 +249,16 @@ O usuário informa apenas o e-mail e recebe gratuitamente um template Word ATS-s
 - [applin.com.br/curriculo-em-ingles](https://applin.com.br/curriculo-em-ingles)
 - [applin.com.br/curriculo-primeiro-emprego](https://applin.com.br/curriculo-primeiro-emprego)
 - [applin.com.br/curriculo-transicao-de-carreira](https://applin.com.br/curriculo-transicao-de-carreira)
+- [applin.com.br/lp/template-gratis](https://applin.com.br/lp/template-gratis)
+
+SEO tecnico:
+
+- dominio canonico publico: `https://applin.com.br`;
+- sem `https://app.applin.com.br` em canonical, Open Graph, Twitter, JSON-LD, sitemap ou robots;
+- home e `/curriculo-com-ia` sao paginas distintas, sem redirect entre elas;
+- sitemap contem apenas paginas publicas, canonicas e indexaveis;
+- rotas operacionais e LPs de campanha usam `noindex, follow`;
+- dados estruturados nao usam avaliacoes ficticias e ofertas usam preco real das constantes de billing.
 
 ### Tráfego Pago e Redes Sociais
 
@@ -263,7 +274,7 @@ O usuário informa apenas o e-mail e recebe gratuitamente um template Word ATS-s
 - [applin.com.br/lp/transicao](https://applin.com.br/lp/transicao)
 - [applin.com.br/lp/ingles](https://applin.com.br/lp/ingles)
 - [applin.com.br/lp/tech](https://applin.com.br/lp/tech)
-- [applin.com.br/lp/template-gratis](https://applin.com.br/lp/template-gratis)
+- [applin.com.br/lp/template-gratis-obrigado](https://applin.com.br/lp/template-gratis-obrigado)
 
 ---
 

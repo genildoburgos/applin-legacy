@@ -63,6 +63,8 @@ const relatedGuidesByPath: RelatedGuidesMap = {
 
 interface RelatedResumeGuidesProps {
   currentPath?: GuideHref | "/";
+  title?: string;
+  description?: string;
 }
 
 function hrefToKey(href: GuideHref): GuideKey {
@@ -78,7 +80,7 @@ function getSelectedHrefs(currentPath: RelatedResumeGuidesProps["currentPath"]):
   return hrefs.filter((href) => href !== currentPath);
 }
 
-export default function RelatedResumeGuides({ currentPath }: RelatedResumeGuidesProps) {
+export default function RelatedResumeGuides({ currentPath, title, description }: RelatedResumeGuidesProps) {
   const { t } = useSafeTranslation();
   const hrefs = getSelectedHrefs(currentPath);
 
@@ -95,10 +97,10 @@ export default function RelatedResumeGuides({ currentPath }: RelatedResumeGuides
             id="related-resume-guides-title"
             className="text-2xl font-bold tracking-tight text-foreground md:text-3xl"
           >
-            {t("relatedGuides.title")}
+            {title ?? t("relatedGuides.title")}
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground md:text-base">
-            {t("relatedGuides.description")}
+            {description ?? t("relatedGuides.description")}
           </p>
         </div>
 
