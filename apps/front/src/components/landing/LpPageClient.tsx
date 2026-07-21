@@ -30,7 +30,7 @@ interface LpPageClientProps {
 
 function LpPageClientInner({ variant, children }: LpPageClientProps) {
   const { t } = useSafeTranslation();
-  const { buildCanvasUrl, utmParams } = useUtmParams();
+  const { buildCanvasUrl, isReady, utmParams } = useUtmParams();
   const canvasUrl = buildCanvasUrl();
   const hasTrackedRef = useRef(false);
   
@@ -39,15 +39,15 @@ function LpPageClientInner({ variant, children }: LpPageClientProps) {
   const sections = config.sections;
 
   useEffect(() => {
-    if (hasTrackedRef.current) return;
+    if (!isReady || hasTrackedRef.current) return;
     trackEvent('visitou_lp_segmentada', {
       variant,
-      utm_source: utmParams.utm_source,
-      utm_medium: utmParams.utm_medium,
-      utm_campaign: utmParams.utm_campaign,
+      ...(utmParams.utm_source ? { utm_source: utmParams.utm_source } : {}),
+      ...(utmParams.utm_medium ? { utm_medium: utmParams.utm_medium } : {}),
+      ...(utmParams.utm_campaign ? { utm_campaign: utmParams.utm_campaign } : {}),
     });
     hasTrackedRef.current = true;
-  }, [variant, utmParams]);
+  }, [isReady, variant, utmParams]);
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">

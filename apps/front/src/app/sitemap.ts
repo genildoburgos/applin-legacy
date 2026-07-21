@@ -20,7 +20,7 @@ const routes = [
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return routes.map(({ path, priority }) => ({
-    url: `${siteUrl}${path === "/" ? "" : path}`,
+    url: `${siteUrl}${path}`,
     changeFrequency: path === "/" || path.startsWith("/curriculo") ? "weekly" : "monthly",
     priority,
   }));

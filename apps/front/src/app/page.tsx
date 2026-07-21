@@ -27,13 +27,13 @@ export const metadata: Metadata = {
     "applin",
   ],
   alternates: {
-    canonical: "/",
+    canonical: "https://applin.com.br/",
   },
   openGraph: {
     title: "Applin | Currículo com IA e Score ATS Grátis",
     description:
       "Crie e adapte seu currículo para diferentes vagas com Inteligência Artificial. Veja o Score ATS e o preview grátis antes de baixar PDF e DOCX.",
-    url: "/",
+    url: "https://applin.com.br/",
     type: "website",
     siteName: "Applin",
     locale: "pt_BR",

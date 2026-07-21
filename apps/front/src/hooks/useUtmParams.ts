@@ -20,6 +20,7 @@ interface UtmParams {
  */
 export function useUtmParams() {
   const [utmParams, setUtmParams] = useState<UtmParams>({});
+  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     const timerId = window.setTimeout(() => {
@@ -33,6 +34,7 @@ export function useUtmParams() {
         ...(medium ? { utm_medium: medium } : {}),
         ...(campaign ? { utm_campaign: campaign } : {}),
       });
+      setIsReady(true);
     }, 0);
 
     return () => window.clearTimeout(timerId);
@@ -50,5 +52,5 @@ export function useUtmParams() {
     return `/canvas?${qs}`;
   }
 
-  return { utmParams, hasUtms, buildCanvasUrl };
+  return { utmParams, hasUtms, buildCanvasUrl, isReady };
 }
