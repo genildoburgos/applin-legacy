@@ -6,7 +6,7 @@ Este arquivo centraliza as regras de redirecionamento e automação de direct (D
 
 ## 🔗 Padrões de URL & UTM
 Para qualquer link postado, utilize o domínio base:
-* **Domínio Base:** `https://app.applin.com.br`
+* **Domínio Base:** `https://applin.com.br`
 
 ### Construtor de Links UTM
 Todas as URLs enviadas por DM ou fixadas nos comentários seguem a regra:

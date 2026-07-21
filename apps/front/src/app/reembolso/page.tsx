@@ -11,6 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: {
       canonical: "/reembolso",
     },
+    robots: { index: true, follow: true },
   };
 }
 

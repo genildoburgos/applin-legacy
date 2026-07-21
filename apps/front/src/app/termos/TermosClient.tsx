@@ -1,15 +1,11 @@
 "use client";
 
-import { useMounted } from '@/hooks/useMounted';
-import { useTranslation } from "react-i18next";
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
 
 export default function TermosClient() {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const support = useSupportChannel();
-  const mounted = useMounted();
-
-  if (!mounted) return null;
 
   return (
     <>

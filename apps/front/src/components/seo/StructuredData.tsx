@@ -1,0 +1,112 @@
+import ptLocale from "@/i18n/locales/pt.json";
+import { MICRO_SAAS_PRICE, MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
+
+const SITE_URL = "https://applin.com.br";
+const LOGO_URL = `${SITE_URL}/images/logo-full.png`;
+
+const socialProfiles = [
+  "https://www.linkedin.com/company/applin-ia",
+  "https://www.instagram.com/applin.ia/",
+  "https://www.tiktok.com/@applin.ia",
+  "https://www.youtube.com/@applin_ia",
+  "https://www.facebook.com/applin.ia/",
+] as const;
+
+const faqQuestionNumbers = [1, 7, 11, 8, 9, 4, 3, 2, 12] as const;
+
+type FaqQuestionNumber = (typeof faqQuestionNumbers)[number];
+
+interface FaqLocale {
+  faq: Record<`q${FaqQuestionNumber}` | `a${FaqQuestionNumber}`, string>;
+}
+
+interface StructuredDataProps {
+  data: unknown;
+}
+
+function replacePricePlaceholders(value: string): string {
+  return value.replace(/__PRICE_BRL_COMMA__/g, MICRO_SAAS_PRICE_LABEL);
+}
+
+function getFaqEntry(num: FaqQuestionNumber) {
+  const faq = (ptLocale as FaqLocale).faq;
+
+  return {
+    "@type": "Question",
+    name: replacePricePlaceholders(faq[`q${num}`]),
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: replacePricePlaceholders(faq[`a${num}`]),
+    },
+  };
+}
+
+export function buildHomeStructuredData() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: "Applin",
+        url: SITE_URL,
+        logo: {
+          "@type": "ImageObject",
+          url: LOGO_URL,
+        },
+        sameAs: socialProfiles,
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: "Applin",
+        url: SITE_URL,
+        publisher: {
+          "@id": `${SITE_URL}/#organization`,
+        },
+      },
+    ],
+  };
+}
+
+export function buildCurriculoComIaStructuredData() {
+  const pageUrl = `${SITE_URL}/curriculo-com-ia`;
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": `${pageUrl}#software`,
+        name: "Applin - Curriculo com IA",
+        description:
+          "Aplicacao web para adaptar curriculos a vagas especificas com IA, score ATS, preview gratuito e download em PDF e DOCX.",
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web",
+        url: pageUrl,
+        offers: {
+          "@type": "Offer",
+          price: MICRO_SAAS_PRICE.toFixed(2),
+          priceCurrency: "BRL",
+          description: `Pagamento unico por curriculo. Preview e analise gratuitos. Download por ${MICRO_SAAS_PRICE_LABEL}.`,
+          availability: "https://schema.org/InStock",
+          url: pageUrl,
+        },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${pageUrl}#faq`,
+        mainEntity: faqQuestionNumbers.map(getFaqEntry),
+      },
+    ],
+  };
+}
+
+export default function StructuredData({ data }: StructuredDataProps) {
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+    />
+  );
+}

@@ -3,16 +3,14 @@
 import * as Accordion from "@radix-ui/react-accordion";
 import { MinusCircle, PlusCircle } from "lucide-react";
 import { faqVariantExtras } from "./config";
-import { useMounted } from '@/hooks/useMounted';
-import { useTranslation } from "react-i18next";
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 
 interface FaqSectionProps {
   variant?: string;
 }
 
 export default function FaqSection({ variant }: FaqSectionProps) {
-  const { t } = useTranslation();
-  const mounted = useMounted();
+  const { t } = useSafeTranslation();
 
   const extraQuestions = variant ? (faqVariantExtras[variant] ?? []).map((item, idx) => ({
     question: t(`faq.variant.${variant}.q${idx}`, { defaultValue: item.question }),
@@ -29,8 +27,6 @@ export default function FaqSection({ variant }: FaqSectionProps) {
   }));
 
   const allQuestions = [...extraQuestions, ...defaultQuestions];
-
-  if (!mounted) return null;
 
   return (
     <section id="faq" className="py-20 md:py-28 bg-background">

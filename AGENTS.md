@@ -9,6 +9,7 @@ You are a Senior Full-Stack Software Architect building the Applin ATS-optimized
 - [`docs/arquitetura-e-produto.md`](docs/arquitetura-e-produto.md) — Product design, shadow profiles, database schemas, canvas flow, checkout, Gotenberg, telemetry and admin panel.
 - [`docs/infraestrutura-e-operacoes.md`](docs/infraestrutura-e-operacoes.md) — Docker, CI/CD, monitoring, VPS deploy.
 - [`docs/marketing-e-distribuicao.md`](docs/marketing-e-distribuicao.md) — Landing pages, UTM tracking, analytics, email marketing.
+- [`docs/seo-tecnico.md`](docs/seo-tecnico.md) — Canonical domain, metadata, sitemap, robots, structured data, Open Graph and internal SEO links.
 - [`docs/applin-product-brief.md`](docs/applin-product-brief.md) — Full product brief for context with external agents and partners.
 - [`docs/applin_email_templates_context.md`](docs/applin_email_templates_context.md) — All email templates (HTML + plain text) for review and copywriting.
 
@@ -19,6 +20,22 @@ You are a Senior Full-Stack Software Architect building the Applin ATS-optimized
 - Shadow Profiles: Bypass standard authentication for anonymous users by creating profile records with `userId` formatted as `anon_{email_sanitized}`. Use a temporal `publicEditToken` for editing authorization via `x-resume-edit-token` header.
 - S3 security: Private bucket with Presigned URLs only (no public access, valid for 7 days).
 - Prices are never hardcoded — always read from env vars (`BILLING_MICRO_SAAS_PRICE`, `STRIPE_MICRO_SAAS_PRICE_USD`) or the `MICRO_SAAS_PRICE_LABEL` constant in `@/lib/billing` (frontend).
+- SEO public domain is always `https://applin.com.br`. Never use `https://app.applin.com.br` in `metadataBase`, canonical, Open Graph, Twitter, JSON-LD, sitemap or robots.
+- Frontend SEO metadata must be explicit per organic page: unique title, unique description, canonical URL, Open Graph URL and `robots: { index: true, follow: true }`.
+- Operational frontend routes (`/canvas`, `/pedido/*`, `/admin/*`, login/sign-up/password/token/edit/payment-return/thank-you flows) must be `noindex, follow`; do not block them in `robots.txt` when the `noindex` tag needs to be read.
+- Campaign landing pages under `/lp/*` are `noindex, follow` and must preserve anti-leak conversion strategy. Exception: `/lp/template-gratis` can remain indexable when it has unique content and canonical metadata.
+- SEO structured data must avoid fictitious ratings. Only add `FAQPage` when the FAQ is visible in the initial HTML and the JSON-LD matches the rendered content. Product/offer prices must come from the real billing constants.
+
+## 2.1 Frontend SEO Strategy
+
+- Root metadata lives in `apps/front/src/app/layout.tsx` with `metadataBase: new URL("https://applin.com.br")`.
+- The canonical organic surfaces are `/`, `/curriculo-com-ia`, `/curriculo-ats-gupy`, `/curriculo-programador-junior`, `/curriculo-para-estagio`, `/curriculo-primeiro-emprego`, `/curriculo-transicao-de-carreira`, `/curriculo-em-ingles` and `/lp/template-gratis`.
+- `/` and `/curriculo-com-ia` are distinct pages. Do not redirect one to the other.
+- `apps/front/src/app/sitemap.ts` includes only public, canonical and indexable pages. Do not set `lastModified: new Date()` without a real source of modification time.
+- `apps/front/src/app/robots.ts` allows public crawling and declares `https://applin.com.br/sitemap.xml`.
+- `apps/front/src/components/seo/RelatedResumeGuides.tsx` owns the internal SEO links between resume guides. Home links to all guide pages; niche pages show related pages only; no page links to itself; do not add this section to paid `/lp/*` campaign pages.
+- `apps/front/src/components/seo/StructuredData.tsx` owns JSON-LD. Home uses coherent `Organization` and `WebSite`; `/curriculo-com-ia` uses `SoftwareApplication` with `Offer` in BRL from `MICRO_SAAS_PRICE`/`MICRO_SAAS_PRICE_LABEL`.
+- The default social sharing image is `apps/front/src/app/opengraph-image.tsx`, generated with `ImageResponse` at about `1200x630` and referenced by global Open Graph and Twitter metadata.
 
 ## 3. Tech Stack
 

@@ -11,7 +11,6 @@ import { THEME_PRESET } from '@/lib/theme';
 import { usePathname } from 'next/navigation';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
-import { useMounted } from '@/hooks/useMounted';
 
 function HeaderCTA({ className, onClick }: { className?: string; onClick?: () => void }) {
     const { buildCanvasUrl } = useUtmParams();
@@ -31,7 +30,6 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const { setTheme } = useTheme();
     const { t } = useSafeTranslation();
-    const mounted = useMounted();
     const pathname = usePathname();
     const isMainLanding = pathname === '/' || pathname === '/curriculo-com-ia';
     const isLpPage = pathname.startsWith('/lp/') || pathname.startsWith('/curriculo-');
@@ -76,17 +74,15 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                         >
                             {/* Mobile Logo: Compact, only 'applin' */}
                             <Logo variant="applin" className="h-9 w-auto text-foreground transition-opacity group-hover:opacity-90 md:hidden" />
-                            {/* Desktop Logo: full brand — fade in after mount so the tagline
-                                never visibly flashes from pt → correct language */}
                             <Logo
                                 variant="curriculos"
-                                className={`hidden md:block h-10 w-auto text-foreground transition-opacity group-hover:opacity-90 ${mounted ? 'opacity-100' : 'opacity-0'}`}
+                                className="hidden md:block h-10 w-auto text-foreground transition-opacity group-hover:opacity-90"
                             />
                         </Link>
                     </div>
 
                     <nav className="hidden items-center gap-6 md:flex" aria-label="Ações da conta">
-                        <div className={`flex items-center gap-6 transition-opacity duration-150 ${mounted ? 'opacity-100' : 'opacity-0'}`}>
+                        <div className="flex items-center gap-6">
                             {navLinks.map((link) => (
                                 <Link key={link.href} href={link.href} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" suppressHydrationWarning>
                                     {t(link.labelKey)}
@@ -130,7 +126,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
             <div
                 className={`fixed right-0 top-16 z-40 flex h-[calc(100vh-4rem)] w-[82%] max-w-sm transform flex-col border-l border-border/80 bg-surface px-6 pt-8 shadow-sm transition-transform duration-200 ease-in-out md:hidden ${mobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}
             >
-                <div className={`flex flex-col space-y-4 transition-opacity duration-150 ${mounted ? 'opacity-100' : 'opacity-0'}`}>
+                <div className="flex flex-col space-y-4">
                     {navLinks.map((link) => (
                         <Link
                             key={link.href}

@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { SafeTrans } from '@/components/common/SafeTrans';
 import TestimonialsSection from '@/components/landing/Testimonials';
@@ -13,7 +13,6 @@ import BeforeAfterComparison from '@/components/landing/BeforeAfterComparison';
 import ComoFuncionaSection from '@/components/landing/ComoFuncionaSection';
 import FaqSection from '@/components/landing/FaqSection';
 import { trackEvent } from '@/lib/analytics';
-import { MICRO_SAAS_PRICE } from '@/lib/billing';
 import PricingSection from '@/components/landing/PricingSection';
 import ImprovementsSection from '@/components/landing/ImprovementsSection';
 import AudienceSection from '@/components/landing/AudienceSection';
@@ -22,34 +21,14 @@ import MessageReinforcementSection from '@/components/landing/MessageReinforceme
 
 const LANDING_VERSION = 'micro_saas_v1';
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Applin — Currículos com IA",
-  "applicationCategory": "BusinessApplication",
-  "operatingSystem": "Web",
-  "url": "https://app.applin.com.br/curriculo-com-ia",
-  "description": "Adapte seu currículo para cada vaga com IA. Score ATS gratuito, reescrita inteligente e download em PDF + DOCX.",
-  "offers": {
-    "@type": "Offer",
-    "price": MICRO_SAAS_PRICE.toFixed(2),
-    "priceCurrency": "BRL",
-    "description": "Pagamento único por currículo. Preview e análise gratuitos."
-  },
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "4.8",
-    "reviewCount": "127"
-  }
-};
-
 interface LandingPageClientProps {
   title?: React.ReactNode;
   subtitle?: React.ReactNode;
   ctaHelper?: string;
+  children?: React.ReactNode;
 }
 
-function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps) {
+function LandingPageInner({ title, subtitle, ctaHelper, children }: LandingPageClientProps) {
   const hasTrackedVisitRef = useRef(false);
   const [layoutVariant, setLayoutVariant] = useState<'A' | 'B'>('A');
   const { t } = useSafeTranslation();
@@ -80,11 +59,6 @@ function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      
       {/* Banner promocional removido para simplificar o header */}
 
       <RootHeader />
@@ -138,7 +112,7 @@ function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps
           </div>
         </div>
 
-        < ImprovementsSection/>
+        <ImprovementsSection />
 
         {/* Audience — para quem é */}
         <AudienceSection />
@@ -160,6 +134,8 @@ function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps
         {/* Checklist de autodiagnóstico — após pricing, antes do FAQ */}
         <MessageReinforcementSection />
 
+        {children}
+
         {/* 16. FAQ */}
         <FaqSection />
       </main>
@@ -169,10 +145,10 @@ function LandingPageInner({ title, subtitle, ctaHelper }: LandingPageClientProps
   );
 }
 
-export default function LandingPage({ title, subtitle, ctaHelper }: LandingPageClientProps) {
+export default function LandingPage({ title, subtitle, ctaHelper, children }: LandingPageClientProps) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-background" />}>
-      <LandingPageInner title={title} subtitle={subtitle} ctaHelper={ctaHelper} />
-    </Suspense>
+    <LandingPageInner title={title} subtitle={subtitle} ctaHelper={ctaHelper}>
+      {children}
+    </LandingPageInner>
   );
 }

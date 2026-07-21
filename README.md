@@ -64,6 +64,7 @@ applin/
 │   ├── arquitetura-e-produto.md      # Fluxos, endpoints, canvas, segurança, IA
 │   ├── infraestrutura-e-operacoes.md # Docker, CI/CD, monitoramento, painel admin
 │   ├── marketing-e-distribuicao.md   # LPs, UTMs, analytics, e-mail marketing
+│   ├── seo-tecnico.md                # Canonicals, sitemap, robots, JSON-LD, OG image
 │   ├── applin-product-brief.md       # Brief completo para agentes e parceiros
 │   └── applin_email_templates_context.md # HTML/texto de todos os e-mails
 ├── .github/workflows/
@@ -140,6 +141,20 @@ Validação e deploy:
 
 ---
 
+## SEO Técnico
+
+- Domínio canônico público: `https://applin.com.br`.
+- Não usar `https://app.applin.com.br` em metadata pública, canonical, Open Graph, Twitter, JSON-LD, sitemap ou robots.
+- Home `/` e `/curriculo-com-ia` são páginas distintas, sem redirect entre elas, com titles/descriptions/canonicals próprios.
+- Sitemap inclui somente páginas públicas, canônicas e indexáveis; rotas operacionais e LPs de campanha ficam fora.
+- Rotas operacionais (`/canvas`, `/pedido/*`, `/admin/*` e fluxos com ID/token/login/pagamento/obrigado) usam `noindex, follow`.
+- LPs de campanha em `/lp/*` usam `noindex, follow`; `/lp/template-gratis` é exceção orgânica quando mantiver conteúdo único.
+- Dados estruturados ficam sem avaliações fictícias, e ofertas usam preço real das constantes de billing.
+
+Detalhes completos: [`docs/seo-tecnico.md`](docs/seo-tecnico.md).
+
+---
+
 ## Documentação
 
 Toda a documentação técnica está em [`docs/`](docs/):
@@ -149,6 +164,7 @@ Toda a documentação técnica está em [`docs/`](docs/):
 | [`arquitetura-e-produto.md`](docs/arquitetura-e-produto.md) | Canvas flow, endpoints, shadow profiles, checkout, segurança, IA, painel admin |
 | [`infraestrutura-e-operacoes.md`](docs/infraestrutura-e-operacoes.md) | Docker, CI/CD, monitoramento, métricas VPS |
 | [`marketing-e-distribuicao.md`](docs/marketing-e-distribuicao.md) | Landing pages, UTMs, GA4, PostHog, e-mail marketing |
+| [`seo-tecnico.md`](docs/seo-tecnico.md) | Domínio canônico, metadata, sitemap, robots, JSON-LD, Open Graph e links internos |
 | [`applin-product-brief.md`](docs/applin-product-brief.md) | Brief completo do produto (para agentes externos e parceiros) |
 | [`applin_email_templates_context.md`](docs/applin_email_templates_context.md) | HTML e texto de todos os e-mails transacionais e de marketing |
 | [`AGENTS.md`](AGENTS.md) | Instruções técnicas para agentes de IA (fonte de verdade) |
