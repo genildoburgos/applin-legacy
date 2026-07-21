@@ -392,14 +392,14 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
             </motion.div>
 
             {/* Card persuasivo — keywords */}
-            <div className="hidden sm:block absolute top-16 right-[-12px] lg:right-[-24px] z-20 w-[180px] sm:w-[210px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3.5 py-3 text-slate-900 dark:text-slate-100 shadow-2xl backdrop-blur-md">
+            <div className="hidden sm:block absolute top-16 right-[-12px] lg:right-[-24px] z-20 w-[180px] sm:w-[210px] rounded-lg border border-border bg-card/95 px-3.5 py-3 text-foreground shadow-2xl backdrop-blur-md">
               <div className="mb-2 flex items-start gap-2">
                 <div className="mt-1 h-2 w-2 rounded-full bg-emerald-500" />
                 <div>
                   <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-emerald-700" suppressHydrationWarning>
                     {t('hero.jobAnalyzed')}
                   </p>
-                  <p className="text-xs font-semibold leading-snug text-slate-900 dark:text-slate-100" suppressHydrationWarning>
+                  <p className="text-xs font-semibold leading-snug text-foreground" suppressHydrationWarning>
                     {t('hero.compatibilityIncreased')}
                   </p>
                 </div>
@@ -417,7 +417,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                     className={`flex items-center gap-1.5 text-[11px] ${
                       item.icon === 'clock'
                         ? 'text-amber-600 dark:text-amber-400 font-semibold'
-                        : 'text-slate-700 dark:text-slate-300'
+                        : 'text-muted-foreground'
                     }`}
                     suppressHydrationWarning
                   >
@@ -432,11 +432,11 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
             </div>
 
             {/* Badge de compatibilidade */}
-            <div className="absolute bottom-16 left-6 md:left-4 z-20 hidden sm:block rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md">
-              <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+            <div className="absolute bottom-16 left-6 md:left-4 z-20 hidden sm:block rounded-lg border border-border bg-card/95 px-3 py-2.5 shadow-lg backdrop-blur-md">
+              <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                 {t('hero.atsScore')}
               </p>
-              <p className="text-[8px] text-slate-400 dark:text-slate-500 mb-1">antes → depois</p>
+              <p className="text-[8px] text-muted-foreground/60 mb-1">antes → depois</p>
               <AnimatedScore value={84} from={32} />
             </div>
           </motion.div>

@@ -57,11 +57,7 @@ export default function HomePage() {
     <>
       <StructuredData data={buildHomeStructuredData()} />
       <LandingPageClient>
-        <RelatedResumeGuides
-          currentPath="/"
-          title="Guias de currículo para cada momento da sua carreira"
-          description="Explore os principais guias do Applin para adaptar seu currículo com IA, ATS e contexto da vaga."
-        />
+        <RelatedResumeGuides currentPath="/" />
       </LandingPageClient>
     </>
   );

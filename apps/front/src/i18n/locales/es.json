@@ -1499,6 +1499,12 @@
   "relatedGuides": {
     "title": "Guías relacionadas para mejorar tu currículum",
     "description": "Explora las guías orgánicas de Applin y aprende a adaptar tu currículum para diferentes contextos de postulación.",
+    "homeTitle": "Guías de currículum para cada momento de tu carrera",
+    "homeTitlePrefix": "Guías de currículum para cada ",
+    "homeTitleHighlight": "momento de tu carrera",
+    "homeDescription": "Explora las principales guías de Applin para adaptar tu currículum con IA, ATS y el contexto de la oferta.",
+    "titleHighlight": "para mejorar tu currículum",
+    "titlePrefix": "Guías relacionadas ",
     "guides": {
       "curriculo-com-ia": {
         "label": "Currículum con IA",
