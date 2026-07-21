@@ -104,7 +104,7 @@ export default function DemoPreviewSection() {
             </div>
             <h3 className="text-sm font-bold text-foreground">Score de Compatibilidade</h3>
             <div className="mt-3 flex flex-wrap gap-2 justify-center">
-              <span className="inline-flex items-center rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:text-slate-400">
+              <span className="inline-flex items-center rounded bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
                 Antes: 41% 🔴
               </span>
               <span className="inline-flex items-center rounded bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:text-emerald-400">

@@ -71,7 +71,7 @@ export default function AnalysisPreviewSection() {
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
           >
-            <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 p-5 sm:p-7 shadow-xl backdrop-blur-md">
+            <div className="overflow-hidden rounded-2xl border border-border bg-card p-5 sm:p-7 shadow-xl backdrop-blur-md">
               <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border/60 pb-5">
                 <div className="flex items-center gap-4">
                   <div className="relative h-16 w-16 shrink-0">
