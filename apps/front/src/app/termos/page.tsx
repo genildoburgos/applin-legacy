@@ -10,6 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: {
       canonical: "/termos",
     },
+    robots: { index: true, follow: true },
   };
 }
 

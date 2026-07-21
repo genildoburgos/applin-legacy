@@ -19,10 +19,26 @@
 5. **Sem `any`:** Defina sempre interfaces/tipos. O projeto usa TypeScript estrito.
 6. **Classes Tailwind dinâmicas:** Nunca interpole valores em classes Tailwind (ex: `md:grid-cols-${n}`). Use `gridColsMap` com strings literais.
 7. **`'use client'`:** Todo componente que usa hooks de estado, efeitos ou contexto do browser precisa da diretiva. Server Components são o padrão.
+8. **SEO público:** Use sempre `https://applin.com.br` como domínio canônico. Nunca use `https://app.applin.com.br` em metadata pública.
 
 ## Estrutura de Rotas
 
 Consulte `estrutura.md` nesta pasta para o mapa completo de rotas e componentes.
+
+## SEO, Metadata e Indexação
+
+- `metadataBase` fica somente no root layout (`src/app/layout.tsx`) como `new URL("https://applin.com.br")`.
+- Páginas orgânicas devem declarar title, description, canonical, Open Graph URL e `robots: { index: true, follow: true }` próprios.
+- Home `/` usa canonical `/` e title `Applin | Currículo com IA e Score ATS Grátis`.
+- `/curriculo-com-ia` usa canonical `/curriculo-com-ia` e title `Currículo com IA para Cada Vaga | Otimização ATS | Applin`.
+- Rotas `/curriculo-*` e `/lp/template-gratis` são indexáveis quando possuem conteúdo único e canonical próprio.
+- Rotas operacionais (`/canvas`, `/canvas/resultado`, `/pedido/*`, `/admin/*`, feedback, unsubscribe, login/cadastro/senha/token/retorno de pagamento/obrigado) devem ser `noindex, follow`.
+- LPs de campanha (`/lp/google`, `/lp/facebook`, `/lp/instagram`, `/lp/linkedin`, `/lp/whatsapp`, `/lp/reddit`, `/lp/junior`, `/lp/estagio`, `/lp/gupy`, `/lp/tech`, `/lp/ingles`, `/lp/primeiro-emprego`, `/lp/transicao`, `/lp/template-gratis-obrigado`) devem ser `noindex, follow` e manter estratégia anti-fuga.
+- `src/app/sitemap.ts` lista apenas páginas públicas, canônicas e indexáveis; não use `new Date()` como `lastModified` artificial.
+- `src/app/robots.ts` permite rastreamento público e aponta para `https://applin.com.br/sitemap.xml`. Não bloqueie páginas que precisam ser rastreadas para que o `noindex` seja processado.
+- `src/components/seo/RelatedResumeGuides.tsx` centraliza links internos com `next/link`; home lista todos os guias, páginas de nicho mostram 3 a 5 relacionados e nunca linkam para si mesmas. Não inserir em `/lp/*` de tráfego pago.
+- `src/components/seo/StructuredData.tsx` centraliza JSON-LD. Não use `aggregateRating` sem avaliações públicas verificáveis; preço de `Offer` vem de `MICRO_SAAS_PRICE`/`MICRO_SAAS_PRICE_LABEL`.
+- `src/app/opengraph-image.tsx` gera a imagem padrão 1200x630. Configure Open Graph e Twitter `summary_large_image` com largura, altura e alt descritivo.
 
 ## Comunicação com a API
 

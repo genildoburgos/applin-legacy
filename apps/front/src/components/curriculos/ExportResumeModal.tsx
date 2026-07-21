@@ -120,13 +120,13 @@ export default function ExportResumeModal({
               )}
             >
               <div className="pointer-events-none h-full w-full bg-white p-5">
-                <div className="h-full w-full rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+                <div className="h-full w-full rounded-lg border border-border bg-white p-4 shadow-sm">
                   <div className="mb-4 flex items-start justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="h-8 w-8 rounded-full bg-slate-200" />
+                      <div className="h-8 w-8 rounded-full bg-muted" />
                       <div className="space-y-1.5">
-                        <div className="h-2.5 w-20 rounded bg-slate-700/90" />
-                        <div className="h-2 w-16 rounded bg-slate-300" />
+                        <div className="h-2.5 w-20 rounded bg-foreground/70" />
+                        <div className="h-2 w-16 rounded bg-muted-foreground/30" />
                       </div>
                     </div>
                     <div className="h-5 rounded-full bg-brand/20 px-2 py-1 text-[8px] font-semibold text-brand">
@@ -135,28 +135,28 @@ export default function ExportResumeModal({
                   </div>
 
                   <div className="mb-4 space-y-2">
-                    <div className="h-2 w-full rounded bg-slate-200" />
-                    <div className="h-2 w-10/12 rounded bg-slate-200" />
+                    <div className="h-2 w-full rounded bg-muted" />
+                    <div className="h-2 w-10/12 rounded bg-muted" />
                   </div>
 
-                  <div className="mb-2 h-2 w-16 rounded bg-slate-400" />
+                  <div className="mb-2 h-2 w-16 rounded bg-muted-foreground/40" />
                   <div className="mb-4 space-y-1.5">
-                    <div className="h-2 w-full rounded bg-slate-200" />
-                    <div className="h-2 w-11/12 rounded bg-slate-200" />
-                    <div className="h-2 w-9/12 rounded bg-slate-200" />
+                    <div className="h-2 w-full rounded bg-muted" />
+                    <div className="h-2 w-11/12 rounded bg-muted" />
+                    <div className="h-2 w-9/12 rounded bg-muted" />
                   </div>
 
-                  <div className="mb-2 h-2 w-14 rounded bg-slate-400" />
+                  <div className="mb-2 h-2 w-14 rounded bg-muted-foreground/40" />
                   <div className="mb-4 grid grid-cols-2 gap-1.5">
-                    <div className="h-5 rounded bg-slate-100" />
-                    <div className="h-5 rounded bg-slate-100" />
-                    <div className="h-5 rounded bg-slate-100" />
-                    <div className="h-5 rounded bg-slate-100" />
+                    <div className="h-5 rounded bg-muted/60" />
+                    <div className="h-5 rounded bg-muted/60" />
+                    <div className="h-5 rounded bg-muted/60" />
+                    <div className="h-5 rounded bg-muted/60" />
                   </div>
 
-                  <div className="mt-auto h-6 rounded bg-slate-900/90" />
+                  <div className="mt-auto h-6 rounded bg-foreground/80" />
                   {resumeId || previewData ? (
-                    <p className="mt-3 text-center text-[10px] font-medium text-slate-500">
+                    <p className="mt-3 text-center text-[10px] font-medium text-muted-foreground">
                       Previa ilustrativa do PDF final
                     </p>
                   ) : null}

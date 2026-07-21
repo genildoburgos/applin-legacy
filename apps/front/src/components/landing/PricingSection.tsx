@@ -3,13 +3,13 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { CheckCircle, Lock, MessageCircle, ShieldCheck, Mail } from "lucide-react";
-import { useTranslation, Trans } from "react-i18next";
 import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
 
 import { trackEvent } from "@/lib/analytics";
 import { useUtmParams } from "@/hooks/useUtmParams";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
-import { useMounted } from "@/hooks/useMounted";
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
+import { SafeTrans } from "@/components/common/SafeTrans";
 
 // ─── Plan data structure ────────────────────────────────────────────────────
 // To add a new plan in the future, append a new object to this array.
@@ -31,9 +31,8 @@ interface PlanConfig {
 export default function PricingSection() {
   const hasTrackedRef = useRef(false);
   const { buildCanvasUrl } = useUtmParams();
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const support = useSupportChannel();
-  const mounted = useMounted();
 
   useEffect(() => {
     if (!hasTrackedRef.current) {
@@ -79,8 +78,6 @@ export default function PricingSection() {
       href: "canvas",
     },
   ];
-
-  if (!mounted) return null;
 
   return (
     <section id="precos" className="relative overflow-hidden py-20 md:py-28 bg-background">
@@ -192,7 +189,7 @@ export default function PricingSection() {
                 <ShieldCheck className="h-5 w-5 text-primary" />
               </div>
               <span>
-                <Trans
+                <SafeTrans
                   i18nKey="pricing.guarantee"
                   components={[<strong key="0" className="font-semibold text-foreground" />]}
                 />
@@ -221,7 +218,7 @@ export default function PricingSection() {
                 )}
               </div>
               <span>
-                <Trans
+                <SafeTrans
                   i18nKey="pricing.support"
                   components={[<strong key="0" className="font-semibold text-foreground" />]}
                   values={{ channel: support.label }}
@@ -236,7 +233,7 @@ export default function PricingSection() {
                 <Lock className="h-5 w-5 text-primary" />
               </div>
               <span>
-                <Trans
+                <SafeTrans
                   i18nKey="pricing.secure"
                   components={[<strong key="0" className="font-semibold text-foreground" />]}
                 />

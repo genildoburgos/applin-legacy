@@ -1,14 +1,15 @@
 "use client";
 
-import { useMounted } from '@/hooks/useMounted';
-import { useTranslation, Trans } from "react-i18next";
+import { SafeTrans } from "@/components/common/SafeTrans";
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import LandingPageClient from "./LandingPageClient";
 
-export default function CurriculoComIaClient() {
-  const { t } = useTranslation();
-  const mounted = useMounted();
+interface CurriculoComIaClientProps {
+  children?: React.ReactNode;
+}
 
-  if (!mounted) return null;
+export default function CurriculoComIaClient({ children }: CurriculoComIaClientProps) {
+  const { t } = useSafeTranslation();
 
   return (
     <LandingPageClient
@@ -21,7 +22,7 @@ export default function CurriculoComIaClient() {
         </>
       }
       subtitle={
-        <Trans
+        <SafeTrans
           i18nKey="curriculoComIa.subtitle"
           components={[
             <span key="0" className="text-primary font-semibold" />,
@@ -29,6 +30,8 @@ export default function CurriculoComIaClient() {
         />
       }
       ctaHelper={t("curriculoComIa.ctaHelper")}
-    />
+    >
+      {children}
+    </LandingPageClient>
   );
 }

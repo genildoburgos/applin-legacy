@@ -1,8 +1,7 @@
 'use client';
 
-import { Suspense, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
-import dynamic from 'next/dynamic';
 import Footer from '@/components/layout/Footer';
 import RootHeader from '@/components/layout/RootHeader';
 import LpHeroSection from '@/components/landing/LpHeroSection';
@@ -11,6 +10,8 @@ import DorSection from '@/components/landing/DorSection';
 import ComoFuncionaSection from '@/components/landing/ComoFuncionaSection';
 import ImprovementsSection from '@/components/landing/ImprovementsSection';
 import BeforeAfterComparison from '@/components/landing/BeforeAfterComparison';
+import TestimonialsSection from '@/components/landing/Testimonials';
+import PricingSection from '@/components/landing/PricingSection';
 import { landingPagesRegistry } from '@/config/landingPages';
 import { useUtmParams } from '@/hooks/useUtmParams';
 import { trackEvent } from '@/lib/analytics';
@@ -20,33 +21,16 @@ import AudienceSection from '@/components/landing/AudienceSection';
 import InterviewConversionSection from '@/components/landing/InterviewConversionSection';
 import MessageReinforcementSection from '@/components/landing/MessageReinforcementSection';
 
-const TestimonialsSection = dynamic(() => import('@/components/landing/Testimonials'), {
-  ssr: false,
-  loading: () => (
-    <section className="py-20 md:py-32">
-      <div className="mx-auto h-56 max-w-7xl animate-pulse rounded-xl bg-muted/35 px-4 sm:px-6 lg:px-8" />
-    </section>
-  ),
-});
-
-const PricingSection = dynamic(() => import('@/components/landing/PricingSection'), {
-  ssr: false,
-  loading: () => (
-    <section className="py-24 md:py-32">
-      <div className="mx-auto h-[400px] max-w-7xl animate-pulse rounded-xl bg-muted/35 px-4 sm:px-6 lg:px-8" />
-    </section>
-  ),
-});
-
 // Removido import duplicado
 
 interface LpPageClientProps {
   variant: string;
+  children?: React.ReactNode;
 }
 
-function LpPageClientInner({ variant }: LpPageClientProps) {
+function LpPageClientInner({ variant, children }: LpPageClientProps) {
   const { t } = useSafeTranslation();
-  const { buildCanvasUrl, utmParams } = useUtmParams();
+  const { buildCanvasUrl, isReady, utmParams } = useUtmParams();
   const canvasUrl = buildCanvasUrl();
   const hasTrackedRef = useRef(false);
   
@@ -55,15 +39,15 @@ function LpPageClientInner({ variant }: LpPageClientProps) {
   const sections = config.sections;
 
   useEffect(() => {
-    if (hasTrackedRef.current) return;
+    if (!isReady || hasTrackedRef.current) return;
     trackEvent('visitou_lp_segmentada', {
       variant,
-      utm_source: utmParams.utm_source,
-      utm_medium: utmParams.utm_medium,
-      utm_campaign: utmParams.utm_campaign,
+      ...(utmParams.utm_source ? { utm_source: utmParams.utm_source } : {}),
+      ...(utmParams.utm_medium ? { utm_medium: utmParams.utm_medium } : {}),
+      ...(utmParams.utm_campaign ? { utm_campaign: utmParams.utm_campaign } : {}),
     });
     hasTrackedRef.current = true;
-  }, [variant, utmParams]);
+  }, [isReady, variant, utmParams]);
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
@@ -94,6 +78,8 @@ function LpPageClientInner({ variant }: LpPageClientProps) {
         {sections.includes('pricing') && <PricingSection />}
         {sections.includes('checklist') && <MessageReinforcementSection />}
         {sections.includes('faq') && <FaqSection variant={variant} />}
+
+        {children}
 
         {config.isLeadCapture && <CaptureSection variant={variant} />}
 
@@ -129,10 +115,6 @@ function LpPageClientInner({ variant }: LpPageClientProps) {
   );
 }
 
-export default function LpPageClient({ variant }: LpPageClientProps) {
-  return (
-    <Suspense fallback={<div className="min-h-screen bg-background" />}>
-      <LpPageClientInner variant={variant} />
-    </Suspense>
-  );
+export default function LpPageClient({ variant, children }: LpPageClientProps) {
+  return <LpPageClientInner variant={variant}>{children}</LpPageClientInner>;
 }

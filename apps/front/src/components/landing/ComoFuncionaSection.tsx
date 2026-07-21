@@ -1,13 +1,12 @@
 "use client";
 
-import { useMounted } from '@/hooks/useMounted';
 import { motion, Variants } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useUtmParams } from '@/hooks/useUtmParams';
 import { CheckCircle2, ChevronRight, UploadCloud, FileText, ArrowRight } from "lucide-react";
 import { GeminiIcon } from "@/components/ui/gemini-icon";
-import { useTranslation } from "react-i18next";
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 
 const defaultSteps = [
   {
@@ -58,10 +57,7 @@ const gridColsMap: Record<number, string> = {
 
 export default function ComoFuncionaSection({ steps = defaultSteps }: ComoFuncionaSectionProps) {
   const { buildCanvasUrl } = useUtmParams();
-  const { t } = useTranslation();
-  const mounted = useMounted();
-
-  if (!mounted) return null;
+  const { t } = useSafeTranslation();
 
   const getStepMockup = (number: string) => {
     const containerClass = "relative w-full h-32 mb-5 rounded-xl bg-secondary/15 dark:bg-muted/5 overflow-hidden flex items-center justify-center p-4 transition-all duration-300 group-hover:bg-secondary/25";
@@ -153,7 +149,7 @@ export default function ComoFuncionaSection({ steps = defaultSteps }: ComoFuncio
         <motion.div
           className={`grid grid-cols-1 gap-8 ${gridColsMap[steps.length] || "md:grid-cols-4"} relative`}
           variants={containerVariants}
-          initial="hidden"
+          initial={false}
           whileInView="visible"
           viewport={{ once: true, margin: "-80px" }}
         >
@@ -206,7 +202,7 @@ export default function ComoFuncionaSection({ steps = defaultSteps }: ComoFuncio
         {/* CTA inferior */}
         <motion.div
           className="mt-16 flex justify-center"
-          initial={{ opacity: 0, y: 10 }}
+          initial={false}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           transition={{ duration: 0.4, delay: 0.25, ease: "easeOut" }}

@@ -1495,5 +1495,45 @@
   "Clareza do Sumário": "Claridad del Resumen",
   "Reescrito o sumário para ser mais conciso e direto, destacando as principais habilidades e focos de atuação, mesmo que não alinhados à vaga.": "Resumen reescrito para ser más conciso y directo, destacando las principales habilidades y áreas de enfoque, incluso si no están alineadas con la vacante.",
   "Otimização dos Bullets de Experiência": "Optimización de los Puntos de Experiencia",
-  "Reformulação dos pontos de experiência com verbos de ação e foco em resultados verificáveis, melhorando a leitura e impacto.": "Reformulación de los puntos de experiencia con verbos de acción y enfoque en resultados verificables, mejorando la legibilidad y el impacto."
+  "Reformulação dos pontos de experiência com verbos de ação e foco em resultados verificáveis, melhorando a leitura e impacto.": "Reformulación de los puntos de experiencia con verbos de acción y enfoque en resultados verificables, mejorando la legibilidad y el impacto.",
+  "relatedGuides": {
+    "title": "Guías relacionadas para mejorar tu currículum",
+    "description": "Explora las guías orgánicas de Applin y aprende a adaptar tu currículum para diferentes contextos de postulación.",
+    "homeTitle": "Guías de currículum para cada momento de tu carrera",
+    "homeTitlePrefix": "Guías de currículum para cada ",
+    "homeTitleHighlight": "momento de tu carrera",
+    "homeDescription": "Explora las principales guías de Applin para adaptar tu currículum con IA, ATS y el contexto de la oferta.",
+    "titleHighlight": "para mejorar tu currículum",
+    "titlePrefix": "Guías relacionadas ",
+    "guides": {
+      "curriculo-com-ia": {
+        "label": "Currículum con IA",
+        "description": "Cómo adaptar tu currículum a cada oferta con inteligencia artificial."
+      },
+      "curriculo-ats-gupy": {
+        "label": "Currículum para Gupy",
+        "description": "Estructura tu currículum para pasar mejor los filtros ATS de Gupy."
+      },
+      "curriculo-programador-junior": {
+        "label": "Currículum para programador júnior",
+        "description": "Muestra proyectos, stack y potencial técnico para puestos de entrada."
+      },
+      "curriculo-para-estagio": {
+        "label": "Currículum para prácticas",
+        "description": "Destaca cursos, proyectos y habilidades aunque no tengas experiencia formal."
+      },
+      "curriculo-primeiro-emprego": {
+        "label": "Currículum para primer empleo",
+        "description": "Construye una candidatura clara para programas de aprendizaje y puestos iniciales."
+      },
+      "curriculo-transicao-de-carreira": {
+        "label": "Currículum para cambio de carrera",
+        "description": "Reencuadra experiencias anteriores para adaptarte a un nuevo campo profesional."
+      },
+      "curriculo-em-ingles": {
+        "label": "Currículum en inglés",
+        "description": "Prepara tu CV para empleos remotos, multinacionales y procesos de contratación globales."
+      }
+    }
+  }
 }

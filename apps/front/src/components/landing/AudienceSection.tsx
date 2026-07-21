@@ -64,7 +64,7 @@ export default function AudienceSection() {
         <motion.div
           className="grid gap-6 md:grid-cols-3"
           variants={containerVariants}
-          initial="hidden"
+          initial={false}
           whileInView="visible"
           viewport={{ once: true, margin: "-80px" }}
         >

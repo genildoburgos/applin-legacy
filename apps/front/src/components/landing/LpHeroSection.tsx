@@ -9,11 +9,9 @@ import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/lib/analytics';
 import { landingPagesRegistry } from '@/config/landingPages';
 import { useState, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
 import LeadCaptureModal from '@/components/landing/LeadCaptureModal';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { SafeTrans } from '@/components/common/SafeTrans';
-import { useMounted } from '@/hooks/useMounted';
 
 function AnimatedScore({ value, from = 32 }: { value: number; from?: number }) {
   const count = useMotionValue(0);
@@ -50,12 +48,18 @@ interface LpHeroSectionProps {
 
 export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps) {
   const shouldReduceMotion = useReducedMotion();
-  const searchParams = useSearchParams();
-  const status = searchParams.get('status');
   const { t } = useSafeTranslation();
-  const mounted = useMounted();
   
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [status, setStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    const timerId = window.setTimeout(() => {
+      setStatus(new URLSearchParams(window.location.search).get('status'));
+    }, 0);
+
+    return () => window.clearTimeout(timerId);
+  }, []);
   
   // Fallback para 'google' se a variante não existir no registro
   const config = landingPagesRegistry[variant] || landingPagesRegistry.google;
@@ -110,9 +114,9 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-10">
 
           {/* Coluna esquerda — Texto */}
-          <div className={`text-center lg:text-left transition-opacity duration-150 ${mounted ? 'opacity-100' : 'opacity-0'}`}>
+          <div className="text-center lg:text-left">
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
@@ -213,7 +217,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
 
               {/* Trust Indicator - Avatars */}
               <motion.div 
-                initial={{ opacity: 0 }}
+                initial={false}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
                 className="mt-4 flex flex-col sm:flex-row items-center lg:items-start gap-4 lg:justify-start sm:justify-center"
@@ -263,7 +267,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
 
           {/* Coluna direita — Visual de Produto (idêntico ao HeroSection principal) */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
+            initial={false}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.9, ease: 'easeOut' }}
             className="relative w-full min-h-[380px] sm:min-h-[420px] flex items-start justify-center pt-1"
@@ -388,14 +392,14 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
             </motion.div>
 
             {/* Card persuasivo — keywords */}
-            <div className="hidden sm:block absolute top-16 right-[-12px] lg:right-[-24px] z-20 w-[180px] sm:w-[210px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3.5 py-3 text-slate-900 dark:text-slate-100 shadow-2xl backdrop-blur-md">
+            <div className="hidden sm:block absolute top-16 right-[-12px] lg:right-[-24px] z-20 w-[180px] sm:w-[210px] rounded-lg border border-border bg-card/95 px-3.5 py-3 text-foreground shadow-2xl backdrop-blur-md">
               <div className="mb-2 flex items-start gap-2">
                 <div className="mt-1 h-2 w-2 rounded-full bg-emerald-500" />
                 <div>
                   <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-emerald-700" suppressHydrationWarning>
                     {t('hero.jobAnalyzed')}
                   </p>
-                  <p className="text-xs font-semibold leading-snug text-slate-900 dark:text-slate-100" suppressHydrationWarning>
+                  <p className="text-xs font-semibold leading-snug text-foreground" suppressHydrationWarning>
                     {t('hero.compatibilityIncreased')}
                   </p>
                 </div>
@@ -413,7 +417,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                     className={`flex items-center gap-1.5 text-[11px] ${
                       item.icon === 'clock'
                         ? 'text-amber-600 dark:text-amber-400 font-semibold'
-                        : 'text-slate-700 dark:text-slate-300'
+                        : 'text-muted-foreground'
                     }`}
                     suppressHydrationWarning
                   >
@@ -428,11 +432,11 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
             </div>
 
             {/* Badge de compatibilidade */}
-            <div className="absolute bottom-16 left-6 md:left-4 z-20 hidden sm:block rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md">
-              <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+            <div className="absolute bottom-16 left-6 md:left-4 z-20 hidden sm:block rounded-lg border border-border bg-card/95 px-3 py-2.5 shadow-lg backdrop-blur-md">
+              <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                 {t('hero.atsScore')}
               </p>
-              <p className="text-[8px] text-slate-400 dark:text-slate-500 mb-1">antes → depois</p>
+              <p className="text-[8px] text-muted-foreground/60 mb-1">antes → depois</p>
               <AnimatedScore value={84} from={32} />
             </div>
           </motion.div>

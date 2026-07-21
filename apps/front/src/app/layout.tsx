@@ -22,9 +22,32 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const defaultOgImage = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: "Applin - Currículo com IA e Score ATS",
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://applin.com.br"),
   title: "Applin | Currículos Otimizados com IA",
   description: "Currículos adaptados para vagas específicas, com IA, ATS e preview fiel.",
+  openGraph: {
+    title: "Applin | Currículos Otimizados com IA",
+    description: "Currículos adaptados para vagas específicas, com IA, ATS e preview fiel.",
+    url: "/",
+    type: "website",
+    siteName: "Applin",
+    locale: "pt_BR",
+    images: [defaultOgImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Applin | Currículos Otimizados com IA",
+    description: "Currículos adaptados para vagas específicas, com IA, ATS e preview fiel.",
+    images: [defaultOgImage],
+  },
 };
 
 const themeInitializationScript = `

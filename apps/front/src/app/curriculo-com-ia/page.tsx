@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
+import RelatedResumeGuides from "@/components/seo/RelatedResumeGuides";
+import StructuredData, { buildCurriculoComIaStructuredData } from "@/components/seo/StructuredData";
 
-import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
+const ogImage = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: "Applin - Currículo com IA e Score ATS",
+};
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://app.applin.com.br"),
-  title: "Currículo com IA para Cada Vaga | Score ATS Grátis | Applin",
+  title: "Currículo com IA para Cada Vaga | Otimização ATS | Applin",
   description:
-    `Adapte seu currículo para qualquer vaga com IA. Score ATS gratuito, reescrita com palavras-chave da vaga e download em PDF + DOCX por ${MICRO_SAAS_PRICE_LABEL}. Sem cadastro.`,
+    "Entenda como a IA analisa a vaga, identifica palavras-chave e adapta seu currículo para sistemas ATS. Veja o Score e o resultado antes de pagar.",
   keywords: [
     "currículo com ia",
     "currículo otimizado",
@@ -20,22 +26,24 @@ export const metadata: Metadata = {
     "applin",
   ],
   alternates: {
-    canonical: "/",
+    canonical: "/curriculo-com-ia",
   },
   openGraph: {
-    title: "Currículo com IA para Cada Vaga | Applin",
+    title: "Currículo com IA para Cada Vaga | Otimização ATS | Applin",
     description:
-      `Adapte seu currículo para qualquer vaga com IA. Score ATS gratuito, reescrita com palavras-chave da vaga e download em PDF + DOCX por ${MICRO_SAAS_PRICE_LABEL}. Sem cadastro.`,
-    url: "/",
+      "Entenda como a IA analisa a vaga, identifica palavras-chave e adapta seu currículo para sistemas ATS. Veja o Score e o resultado antes de pagar.",
+    url: "/curriculo-com-ia",
     type: "website",
     siteName: "Applin",
     locale: "pt_BR",
+    images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Currículo com IA para Cada Vaga | Applin",
+    title: "Currículo com IA para Cada Vaga | Otimização ATS | Applin",
     description:
-      `Adapte seu currículo com IA. Score ATS grátis, download por ${MICRO_SAAS_PRICE_LABEL}. Sem cadastro.`,
+      "Veja como a IA adapta seu currículo para vagas específicas com análise ATS e preview antes do pagamento.",
+    images: [ogImage],
   },
   robots: {
     index: true,
@@ -46,5 +54,12 @@ export const metadata: Metadata = {
 import CurriculoComIaClient from "./CurriculoComIaClient";
 
 export default function CurriculoComIaPage() {
-  return <CurriculoComIaClient />;
+  return (
+    <>
+      <StructuredData data={buildCurriculoComIaStructuredData()} />
+      <CurriculoComIaClient>
+        <RelatedResumeGuides currentPath="/curriculo-com-ia" />
+      </CurriculoComIaClient>
+    </>
+  );
 }

@@ -1486,5 +1486,45 @@
   "Clareza do Sumário": "Summary Clarity",
   "Reescrito o sumário para ser mais conciso e direto, destacando as principais habilidades e focos de atuação, mesmo que não alinhados à vaga.": "Summary rewritten to be more concise and direct, highlighting key skills and focus areas, even if not aligned with the job.",
   "Otimização dos Bullets de Experiência": "Experience Bullets Optimization",
-  "Reformulação dos pontos de experiência com verbos de ação e foco em resultados verificáveis, melhorando a leitura e impacto.": "Reformulation of experience points with action verbs and focus on verifiable results, improving readability and impact."
+  "Reformulação dos pontos de experiência com verbos de ação e foco em resultados verificáveis, melhorando a leitura e impacto.": "Reformulation of experience points with action verbs and focus on verifiable results, improving readability and impact.",
+  "relatedGuides": {
+    "title": "Related guides to improve your resume",
+    "description": "Browse Applin's organic guides and learn how to tailor your resume for different application contexts.",
+    "homeTitle": "Resume guides for every stage of your career",
+    "homeTitlePrefix": "Resume guides for every ",
+    "homeTitleHighlight": "stage of your career",
+    "homeDescription": "Explore Applin's main guides to tailor your resume with AI, ATS scoring, and job-specific context.",
+    "titleHighlight": "to improve your resume",
+    "titlePrefix": "Related guides ",
+    "guides": {
+      "curriculo-com-ia": {
+        "label": "Resume with AI",
+        "description": "How to tailor your resume to each job with artificial intelligence."
+      },
+      "curriculo-ats-gupy": {
+        "label": "Resume for Gupy",
+        "description": "Structure your resume to better pass Gupy's ATS filters."
+      },
+      "curriculo-programador-junior": {
+        "label": "Junior developer resume",
+        "description": "Showcase projects, stack, and technical potential for entry-level roles."
+      },
+      "curriculo-para-estagio": {
+        "label": "Internship resume",
+        "description": "Highlight courses, projects, and skills even without formal experience."
+      },
+      "curriculo-primeiro-emprego": {
+        "label": "First job resume",
+        "description": "Build a clear application for apprentice programs and entry-level positions."
+      },
+      "curriculo-transicao-de-carreira": {
+        "label": "Career change resume",
+        "description": "Reframe past experiences to fit a new professional field."
+      },
+      "curriculo-em-ingles": {
+        "label": "Resume in English",
+        "description": "Prepare your CV for remote jobs, multinationals, and global hiring processes."
+      }
+    }
+  }
 }

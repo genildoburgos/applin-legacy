@@ -1,6 +1,5 @@
 "use client";
 import { useEffect } from "react";
-import { useMounted } from '@/hooks/useMounted';
 import Link from "next/link";
 import Image from "next/image";
 import { motion, useReducedMotion, useMotionValue, useTransform, animate } from "framer-motion";
@@ -9,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
 import { useUtmParams } from "@/hooks/useUtmParams";
 import { GeminiIcon } from "@/components/ui/gemini-icon";
-import { useTranslation, Trans } from "react-i18next";
+import { SafeTrans } from "@/components/common/SafeTrans";
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
 
 function AnimatedScore({ value, from = 32 }: { value: number; from?: number }) {
@@ -63,8 +63,7 @@ export default function HeroSection({
 }: HeroSectionProps) {
   const shouldReduceMotion = useReducedMotion();
   const { buildCanvasUrl } = useUtmParams();
-  const { t } = useTranslation();
-  const mounted = useMounted();
+  const { t } = useSafeTranslation();
 
   const handlePrimaryCtaClick = () => {
     trackEvent("clicou_cta_gratis", {
@@ -73,8 +72,6 @@ export default function HeroSection({
       landingVersion,
     });
   };
-
-  if (!mounted) return null;
 
   return (
     <section className="relative overflow-hidden pb-8 pt-6 md:pb-10 md:pt-4">
@@ -86,7 +83,7 @@ export default function HeroSection({
           {/* Coluna esquerda — Conteúdo em texto */}
           <div className="text-center lg:text-left">
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={false}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
@@ -157,7 +154,7 @@ export default function HeroSection({
 
               {/* Trust Indicator - Avatars */}
               <motion.div 
-                initial={{ opacity: 0 }}
+                initial={false}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
                 className="mt-6 flex flex-col sm:flex-row items-center lg:items-start gap-4 lg:justify-start sm:justify-center"
@@ -225,7 +222,7 @@ export default function HeroSection({
 
               <motion.div
                 key="resume-mock"
-                initial={{ opacity: 0, scale: 0.96 }}
+                initial={false}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.5, ease: "easeOut" }}
                 className="relative z-10 w-[80%] max-w-[380px]"
@@ -255,7 +252,7 @@ export default function HeroSection({
                           {t("mockResume.summaryTitle")}
                         </h4>
                         <p className="mt-2 text-[8.5px] leading-[1.45] text-justify text-slate-700">
-                          <Trans
+                          <SafeTrans
                             i18nKey="mockResume.summaryText"
                             components={[
                               <mark key="0" className="bg-yellow-100 text-yellow-800 rounded-[2px] px-0.5 not-italic" />,
@@ -326,7 +323,7 @@ export default function HeroSection({
 
               {/* Card persuasivo */}
               <motion.div 
-                initial={{ opacity: 0, x: 20 }}
+                initial={false}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.8, ease: "easeOut" }}
                 className="hidden sm:block absolute top-16 right-[-12px] lg:right-[-24px] z-20"
@@ -334,7 +331,7 @@ export default function HeroSection({
                 <motion.div
                   animate={shouldReduceMotion ? undefined : { y: [5, -5, 5] }}
                   transition={shouldReduceMotion ? undefined : { duration: 6, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-                  className="w-[180px] sm:w-[210px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3.5 py-3 text-slate-900 dark:text-slate-100 shadow-2xl backdrop-blur-md"
+                  className="w-[180px] sm:w-[210px] rounded-lg border border-border bg-card/95 px-3.5 py-3 text-foreground shadow-2xl backdrop-blur-md"
                 >
                 <div className="mb-2 flex items-start gap-2">
                   <div className="mt-1 h-2 w-2 rounded-full bg-emerald-500" />
@@ -342,7 +339,7 @@ export default function HeroSection({
                     <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-emerald-700">
                       {t('hero.jobAnalyzed')}
                     </p>
-                    <p className="text-xs font-semibold leading-snug text-slate-900 dark:text-slate-100">
+                    <p className="text-xs font-semibold leading-snug text-foreground">
                       {t('hero.compatibilityIncreased')}
                     </p>
                   </div>
@@ -357,13 +354,13 @@ export default function HeroSection({
                   ] as { label: string; icon: 'check' | 'clock' }[]).map((item, index) => (
                     <motion.div
                       key={index}
-                      initial={{ opacity: 0, x: 10 }}
+                      initial={false}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.4, delay: 1.2 + index * 0.25, ease: "easeOut" }}
                       className={`flex items-center gap-1.5 text-[11px] ${
                         item.icon === 'clock'
                           ? 'text-amber-600 dark:text-amber-400 font-semibold'
-                          : 'text-slate-700 dark:text-slate-300'
+                          : 'text-muted-foreground'
                       }`}
                     >
                       {item.icon === 'clock'
@@ -379,7 +376,7 @@ export default function HeroSection({
 
               {/* Badge de compatibilidade — visible on both slides */}
               <motion.div 
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.5, ease: "easeOut" }}
                 className="absolute bottom-16 left-4 z-20 hidden sm:block"
@@ -387,9 +384,9 @@ export default function HeroSection({
                 <motion.div
                   animate={shouldReduceMotion ? undefined : { y: [-4, 4, -4] }}
                   transition={shouldReduceMotion ? undefined : { duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                  className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md"
+                  className="rounded-lg border border-border bg-card/95 px-3 py-2.5 shadow-lg backdrop-blur-md"
                 >
-                  <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                     {t('hero.atsScore')}
                   </p>
                   <AnimatedScore value={84} from={32} />
@@ -398,7 +395,7 @@ export default function HeroSection({
             </div>
           ) : (
             <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
+              initial={false}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.9, ease: "easeOut" }}
               className="relative w-full max-h-[420px] sm:max-h-none aspect-4/5 md:aspect-square lg:aspect-4/5 flex items-start justify-center pt-1"
@@ -420,7 +417,7 @@ export default function HeroSection({
 
               {/* Currículo HTML */}
               <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
+                initial={false}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.5, ease: "easeOut" }}
                 className="relative z-10 w-[80%] max-w-[380px]"
@@ -454,7 +451,7 @@ export default function HeroSection({
                         {t("mockResume.summaryTitle")}
                       </h4>
                       <p className="mt-2 text-[8.5px] leading-[1.45] text-justify text-slate-700">
-                        <Trans
+                        <SafeTrans
                           i18nKey="mockResume.summaryText"
                           components={[
                             <mark key="0" className="bg-yellow-100 text-yellow-800 rounded-[2px] px-0.5 not-italic" />,
@@ -541,7 +538,7 @@ export default function HeroSection({
 
               {/* Card persuasivo */}
               <motion.div 
-                initial={{ opacity: 0, x: 20 }}
+                initial={false}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6, delay: 0.8, ease: "easeOut" }}
                 className="hidden sm:block absolute top-16 right-[-12px] lg:right-[-24px] z-20"
@@ -549,7 +546,7 @@ export default function HeroSection({
                 <motion.div
                   animate={shouldReduceMotion ? undefined : { y: [5, -5, 5] }}
                   transition={shouldReduceMotion ? undefined : { duration: 6, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
-                  className="w-[180px] sm:w-[210px] rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3.5 py-3 text-slate-900 dark:text-slate-100 shadow-2xl backdrop-blur-md"
+                  className="w-[180px] sm:w-[210px] rounded-lg border border-border bg-card/95 px-3.5 py-3 text-foreground shadow-2xl backdrop-blur-md"
                 >
                 <div className="mb-2 flex items-start gap-2">
                   <div className="mt-1 h-2 w-2 rounded-full bg-emerald-500" />
@@ -557,7 +554,7 @@ export default function HeroSection({
                     <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-emerald-700">
                       {t('hero.jobAnalyzed')}
                     </p>
-                    <p className="text-xs font-semibold leading-snug text-slate-900 dark:text-slate-100">
+                    <p className="text-xs font-semibold leading-snug text-foreground">
                       {t('hero.compatibilityIncreased')}
                     </p>
                   </div>
@@ -572,13 +569,13 @@ export default function HeroSection({
                   ] as { label: string; icon: 'check' | 'clock' }[]).map((item, index) => (
                     <motion.div
                       key={index}
-                      initial={{ opacity: 0, x: 10 }}
+                      initial={false}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ duration: 0.4, delay: 1.2 + index * 0.25, ease: "easeOut" }}
                       className={`flex items-center gap-1.5 text-[11px] ${
                         item.icon === 'clock'
                           ? 'text-amber-600 dark:text-amber-400 font-semibold'
-                          : 'text-slate-700 dark:text-slate-300'
+                          : 'text-muted-foreground'
                       }`}
                     >
                       {item.icon === 'clock'
@@ -594,7 +591,7 @@ export default function HeroSection({
 
               {/* Badge de compatibilidade */}
               <motion.div 
-                initial={{ opacity: 0, y: 20 }}
+                initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.5, ease: "easeOut" }}
                 className="absolute bottom-75 left-6 md:left-4 z-20 hidden sm:block"
@@ -602,12 +599,12 @@ export default function HeroSection({
                 <motion.div
                   animate={shouldReduceMotion ? undefined : { y: [-4, 4, -4] }}
                   transition={shouldReduceMotion ? undefined : { duration: 5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-                  className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3 py-2.5 shadow-lg backdrop-blur-md"
+                  className="rounded-lg border border-border bg-card/95 px-3 py-2.5 shadow-lg backdrop-blur-md"
                 >
-                  <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-slate-500 dark:text-slate-400">
+                  <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                     ATS Score
                   </p>
-                  <p className="text-[8px] text-slate-400 dark:text-slate-500 mb-1">antes → depois</p>
+                  <p className="text-[8px] text-muted-foreground/60 mb-1">antes → depois</p>
                   <AnimatedScore value={84} from={32} />
                 </motion.div>
               </motion.div>

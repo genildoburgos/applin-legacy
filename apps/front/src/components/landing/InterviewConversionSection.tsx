@@ -69,7 +69,7 @@ export default function InterviewConversionSection() {
 
             {/* Card 1: Recruiter Views */}
             <motion.div
-              initial={{ opacity: 0, x: 25, y: -10 }}
+              initial={false}
               whileInView={{ opacity: 1, x: 0, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, ease: "easeOut" }}
@@ -137,7 +137,7 @@ export default function InterviewConversionSection() {
 
             {/* Card 2: Scheduled Interviews */}
             <motion.div
-              initial={{ opacity: 0, x: -25, y: 15 }}
+              initial={false}
               whileInView={{ opacity: 1, x: 0, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, ease: "easeOut", delay: 0.15 }}
