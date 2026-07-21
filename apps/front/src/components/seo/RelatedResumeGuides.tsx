@@ -86,25 +86,51 @@ export default function RelatedResumeGuides({ currentPath, title, description }:
 
   if (hrefs.length === 0) return null;
 
+  const isHome = currentPath === "/";
+
+  // Destaque colorido no título — padrão dos demais componentes da landing.
+  // Quando title é passado como prop (string plana), renderiza sem destaque.
+  const titlePrefix = title ?? t(isHome ? "relatedGuides.homeTitlePrefix" : "relatedGuides.titlePrefix");
+  const titleHighlight = title ? null : t(isHome ? "relatedGuides.homeTitleHighlight" : "relatedGuides.titleHighlight");
+  const resolvedDescription = description ?? t(isHome ? "relatedGuides.homeDescription" : "relatedGuides.description");
+
+  // flex-wrap + justify-center centraliza cards órfãos na última linha automaticamente
+  const gridClass =
+    hrefs.length === 1
+      ? "mt-8 flex flex-wrap justify-center gap-3 [&>*]:w-full [&>*]:max-w-sm"
+      : hrefs.length === 2
+      ? "mt-8 flex flex-wrap justify-center gap-3 [&>*]:w-full sm:[&>*]:w-[calc(50%-6px)] sm:[&>*]:max-w-none"
+      : "mt-8 flex flex-wrap justify-center gap-3 [&>*]:w-full sm:[&>*]:w-[calc(50%-6px)] lg:[&>*]:w-[calc(33.333%-8px)]";
+
   return (
     <section
       aria-labelledby="related-resume-guides-title"
-      className="border-y border-border/60 bg-background py-16 md:py-20"
+      className="bg-background py-16 md:py-20"
     >
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl">
+
+        {/* Cabeçalho — padrão landing: extrabold + destaque gradiente */}
+        <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
           <h2
             id="related-resume-guides-title"
-            className="text-2xl font-bold tracking-tight text-foreground md:text-3xl"
+            className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl"
           >
-            {title ?? t("relatedGuides.title")}
+            {titlePrefix}
+            {titleHighlight && (
+              <>
+                {" "}
+                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">
+                  {titleHighlight}
+                </span>
+              </>
+            )}
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground md:text-base">
-            {description ?? t("relatedGuides.description")}
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
+            {resolvedDescription}
           </p>
         </div>
 
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={gridClass}>
           {hrefs.map((href) => {
             const key = hrefToKey(href);
             return (
@@ -126,6 +152,7 @@ export default function RelatedResumeGuides({ currentPath, title, description }:
             );
           })}
         </div>
+
       </div>
     </section>
   );

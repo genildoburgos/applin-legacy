@@ -1490,6 +1490,12 @@
   "relatedGuides": {
     "title": "Related guides to improve your resume",
     "description": "Browse Applin's organic guides and learn how to tailor your resume for different application contexts.",
+    "homeTitle": "Resume guides for every stage of your career",
+    "homeTitlePrefix": "Resume guides for every ",
+    "homeTitleHighlight": "stage of your career",
+    "homeDescription": "Explore Applin's main guides to tailor your resume with AI, ATS scoring, and job-specific context.",
+    "titleHighlight": "to improve your resume",
+    "titlePrefix": "Related guides ",
     "guides": {
       "curriculo-com-ia": {
         "label": "Resume with AI",
