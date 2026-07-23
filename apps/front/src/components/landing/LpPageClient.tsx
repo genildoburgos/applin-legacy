@@ -110,7 +110,7 @@ function LpPageClientInner({ variant, children }: LpPageClientProps) {
         </section>
       </main>
 
-      <Footer />
+      <Footer hideEditorialLinks />
     </div>
   );
 }
