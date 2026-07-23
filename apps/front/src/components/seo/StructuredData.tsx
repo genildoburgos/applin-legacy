@@ -1,5 +1,7 @@
 import ptLocale from "@/i18n/locales/pt.json";
 import { MICRO_SAAS_PRICE, MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
+import type { BlogPost } from "@/lib/seo/blog";
+import { BLOG_CANONICAL_URL, getBlogPostUrl } from "@/lib/seo/blog";
 
 const SITE_URL = "https://applin.com.br";
 const LOGO_URL = `${SITE_URL}/images/logo-full.png`;
@@ -97,6 +99,81 @@ export function buildCurriculoComIaStructuredData() {
         "@type": "FAQPage",
         "@id": `${pageUrl}#faq`,
         mainEntity: faqQuestionNumbers.map(getFaqEntry),
+      },
+    ],
+  };
+}
+
+export function buildBlogPostingStructuredData(post: BlogPost) {
+  const pageUrl = getBlogPostUrl(post);
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Início",
+            item: `${SITE_URL}/`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Blog",
+            item: BLOG_CANONICAL_URL,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: post.title,
+            item: pageUrl,
+          },
+        ],
+      },
+      {
+        "@type": "BlogPosting",
+        "@id": `${pageUrl}#article`,
+        headline: post.title,
+        description: post.description,
+        datePublished: post.publishedAt,
+        dateModified: post.updatedAt,
+        inLanguage: "pt-BR",
+        mainEntityOfPage: pageUrl,
+        image: `${SITE_URL}/opengraph-image`,
+        author: {
+          "@type": "Organization",
+          name: post.authorName,
+          url: SITE_URL,
+        },
+        publisher: {
+          "@type": "Organization",
+          "@id": `${SITE_URL}/#organization`,
+          name: "Applin",
+          logo: {
+            "@type": "ImageObject",
+            url: LOGO_URL,
+          },
+        },
+        about: post.tags.map((tag) => ({
+          "@type": "Thing",
+          name: tag,
+        })),
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${pageUrl}#faq`,
+        mainEntity: post.faq.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
+          },
+        })),
       },
     ],
   };

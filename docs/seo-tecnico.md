@@ -143,3 +143,23 @@ Metadata global, Open Graph e Twitter devem apontar para `/opengraph-image`, res
 - Twitter `summary_large_image`.
 
 A imagem deve manter marca Applin, "Curriculo com IA", referencia a Score ATS e visual limpo e legivel.
+
+## Estrutura inicial de Blog SEO/AEO
+
+A estrutura inicial de blog organico fica em `/blog` e deve continuar enxuta ate haver calendario editorial validado. O objetivo e preparar a base tecnica para SEO tradicional e AEO sem abrir grande escopo de CMS.
+
+Regras iniciais:
+
+- o registro tipado dos posts fica em [`apps/front/src/lib/seo/blog.ts`](../apps/front/src/lib/seo/blog.ts);
+- cada artigo deve ter metadata unica, canonical proprio, Open Graph, resposta rapida visivel no topo e conteudo em HTML inicial;
+- artigos indexaveis entram no sitemap somente quando estiverem publicados e com conteudo revisado;
+- JSON-LD de blog usa `BlogPosting`, `BreadcrumbList` e `FAQPage` apenas quando as perguntas frequentes tambem aparecem no HTML da pagina;
+- o tom editorial deve ser answer-first: responder objetivamente no primeiro bloco, depois expandir com contexto, checklist e exemplos;
+- nao usar avaliacoes ficticias, promessas de ranking ou tecnicas de keyword stuffing.
+
+Rotas iniciais:
+
+| Rota | Papel SEO | Canonical |
+|------|-----------|-----------|
+| `/blog` | Hub editorial de guias ATS, IA e carreira | `https://applin.com.br/blog` |
+| `/blog/curriculo-ats-o-que-e` | Artigo pilar inicial sobre curriculo ATS | `https://applin.com.br/blog/curriculo-ats-o-que-e` |
