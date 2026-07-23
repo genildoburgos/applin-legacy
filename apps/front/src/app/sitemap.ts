@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { blogPosts } from "@/lib/seo/blog";
+import { getPublishedBlogPosts } from "@/lib/seo/blog";
 
 const siteUrl = "https://applin.com.br";
 
@@ -36,7 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority,
   }));
 
-  const blogRoutes = blogPosts.map((post) => ({
+  const blogRoutes = getPublishedBlogPosts().map((post) => ({
     url: `${siteUrl}/blog/${post.slug}`,
     lastModified: post.updatedAt,
     changeFrequency: "monthly" as const,

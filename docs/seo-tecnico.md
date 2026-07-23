@@ -163,3 +163,14 @@ Rotas iniciais:
 |------|-----------|-----------|
 | `/blog` | Hub editorial de guias ATS, IA e carreira | `https://applin.com.br/blog` |
 | `/blog/curriculo-ats-o-que-e` | Artigo pilar inicial sobre curriculo ATS | `https://applin.com.br/blog/curriculo-ats-o-que-e` |
+
+Complemento de manutencao:
+
+- artigos novos entram em producao apenas quando `status` for `published`; rascunhos nao aparecem em `/blog`, sitemap, rotas estaticas ou blocos de links internos;
+- cada artigo precisa responder a pergunta principal no inicio, com bloco de resposta objetiva visivel proximo ao H1;
+- autoria, data de publicacao e data de atualizacao devem aparecer no HTML e no JSON-LD;
+- o conteudo deve ser factual, verificavel, com titulos descritivos e sem estatisticas sem fonte;
+- links internos devem ser contextuais, sem UTMs, separando intencao informacional do CTA comercial;
+- nao usar keyword stuffing nem prometer citacao ou posicionamento em respostas generativas;
+- `FAQPage` so deve ser emitido quando o FAQ existir no registro e estiver visivel no HTML do artigo;
+- a rota generica `/blog/[slug]` centraliza metadata, canonical, Open Graph, Twitter Card, breadcrumb, schema e CTA; artigos futuros precisam apenas de entrada no registro tipado e componente de conteudo.

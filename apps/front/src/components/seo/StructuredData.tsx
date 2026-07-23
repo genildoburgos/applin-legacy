@@ -104,78 +104,130 @@ export function buildCurriculoComIaStructuredData() {
   };
 }
 
-export function buildBlogPostingStructuredData(post: BlogPost) {
-  const pageUrl = getBlogPostUrl(post);
-
+export function buildBlogIndexStructuredData(posts: readonly BlogPost[]) {
   return {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "BreadcrumbList",
-        "@id": `${pageUrl}#breadcrumb`,
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Início",
-            item: `${SITE_URL}/`,
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Blog",
-            item: BLOG_CANONICAL_URL,
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: post.title,
-            item: pageUrl,
-          },
-        ],
-      },
-      {
-        "@type": "BlogPosting",
-        "@id": `${pageUrl}#article`,
-        headline: post.title,
-        description: post.description,
-        datePublished: post.publishedAt,
-        dateModified: post.updatedAt,
+        "@type": "Blog",
+        "@id": `${BLOG_CANONICAL_URL}#blog`,
+        name: "Blog Applin",
+        url: BLOG_CANONICAL_URL,
         inLanguage: "pt-BR",
-        mainEntityOfPage: pageUrl,
-        image: `${SITE_URL}/opengraph-image`,
-        author: {
-          "@type": "Organization",
-          name: post.authorName,
-          url: SITE_URL,
+        isPartOf: {
+          "@id": `${SITE_URL}/#website`,
         },
         publisher: {
-          "@type": "Organization",
           "@id": `${SITE_URL}/#organization`,
-          name: "Applin",
-          logo: {
-            "@type": "ImageObject",
-            url: LOGO_URL,
-          },
         },
-        about: post.tags.map((tag) => ({
-          "@type": "Thing",
-          name: tag,
-        })),
       },
       {
-        "@type": "FAQPage",
-        "@id": `${pageUrl}#faq`,
-        mainEntity: post.faq.map((item) => ({
-          "@type": "Question",
-          name: item.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: item.answer,
-          },
-        })),
+        "@type": "CollectionPage",
+        "@id": `${BLOG_CANONICAL_URL}#collection`,
+        name: "Blog Applin",
+        url: BLOG_CANONICAL_URL,
+        inLanguage: "pt-BR",
+        isPartOf: {
+          "@id": `${BLOG_CANONICAL_URL}#blog`,
+        },
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: posts.map((post, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            url: getBlogPostUrl(post),
+            name: post.title,
+          })),
+        },
       },
     ],
+  };
+}
+
+export function buildBlogPostingStructuredData(post: BlogPost) {
+  const pageUrl = getBlogPostUrl(post);
+  const graph: Array<Record<string, unknown>> = [
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Início",
+          item: `${SITE_URL}/`,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Blog",
+          item: BLOG_CANONICAL_URL,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: post.title,
+          item: pageUrl,
+        },
+      ],
+    },
+    {
+      "@type": "BlogPosting",
+      "@id": `${pageUrl}#article`,
+      headline: post.title,
+      description: post.description,
+      datePublished: post.publishedAt,
+      dateModified: post.updatedAt,
+      inLanguage: "pt-BR",
+      mainEntityOfPage: pageUrl,
+      image: `${SITE_URL}/opengraph-image`,
+      isPartOf: [
+        {
+          "@id": `${SITE_URL}/#website`,
+        },
+        {
+          "@id": `${BLOG_CANONICAL_URL}#blog`,
+        },
+      ],
+      author: {
+        "@type": "Organization",
+        name: post.authorName,
+        url: SITE_URL,
+      },
+      publisher: {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: "Applin",
+        logo: {
+          "@type": "ImageObject",
+          url: LOGO_URL,
+        },
+      },
+      about: post.tags.map((tag) => ({
+        "@type": "Thing",
+        name: tag,
+      })),
+    },
+  ];
+
+  if (post.faq && post.faq.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      "@id": `${pageUrl}#faq`,
+      mainEntity: post.faq.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.answer,
+        },
+      })),
+    });
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": graph,
   };
 }
 

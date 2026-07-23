@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import RelatedBlogPosts from "@/components/blog/RelatedBlogPosts";
 import RelatedResumeGuides from "@/components/seo/RelatedResumeGuides";
 import StructuredData, { buildCurriculoComIaStructuredData } from "@/components/seo/StructuredData";
 
@@ -59,6 +60,7 @@ export default function CurriculoComIaPage() {
       <StructuredData data={buildCurriculoComIaStructuredData()} />
       <CurriculoComIaClient>
         <RelatedResumeGuides currentPath="/curriculo-com-ia" />
+        <RelatedBlogPosts heading="Guias do blog para currículo ATS" />
       </CurriculoComIaClient>
     </>
   );

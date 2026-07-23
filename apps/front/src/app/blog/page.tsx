@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { blogPosts, getBlogPostUrl } from "@/lib/seo/blog";
+import StructuredData, { buildBlogIndexStructuredData } from "@/components/seo/StructuredData";
+import { getPublishedBlogPosts } from "@/lib/seo/blog";
+
+const ogImage = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: "Applin - Currículo com IA e Score ATS",
+};
 
 export const metadata: Metadata = {
   title: "Blog Applin | Guias de Currículo ATS, IA e Carreira",
   description:
-    "Guias answer-first sobre currículo ATS, otimização com IA e carreira para candidatos que querem adaptar o currículo com clareza e estratégia.",
+    "Guias práticos sobre currículo ATS, otimização com IA e carreira para candidatos que querem preparar currículos mais claros para vagas reais.",
   alternates: {
     canonical: "/blog",
   },
@@ -18,39 +26,62 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Applin",
     locale: "pt_BR",
+    images: [ogImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Blog Applin | Guias de Currículo ATS, IA e Carreira",
+    description: "Guias práticos para preparar currículos mais claros para vagas reais.",
+    images: [ogImage],
   },
 };
 
 export default function BlogIndexPage() {
+  const posts = getPublishedBlogPosts();
+
   return (
-    <main className="bg-slate-950 text-white">
-      <section className="mx-auto flex min-h-screen w-full max-w-5xl flex-col gap-10 px-6 py-20">
+    <>
+      <StructuredData data={buildBlogIndexStructuredData(posts)} />
+      <section className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-6 py-20">
         <div className="max-w-3xl">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.3em] text-cyan-300">Blog Applin</p>
-          <h1 className="text-4xl font-bold tracking-tight md:text-6xl">Guias de currículo ATS com estrutura answer-first.</h1>
-          <p className="mt-6 text-lg leading-8 text-slate-300">
-            Uma base editorial enxuta para conteúdos orgânicos, preparada para SEO tradicional, AEO, metadados explícitos e schema markup em JSON-LD.
+          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.3em] text-primary">Blog Applin</p>
+          <h1 className="text-4xl font-bold tracking-tight text-foreground md:text-6xl">
+            Guias para preparar currículos mais claros para vagas reais.
+          </h1>
+          <p className="mt-6 text-lg leading-8 text-muted-foreground">
+            Conteúdos para candidatos entenderem currículo ATS, palavras-chave, estrutura profissional e uso responsável de IA na adaptação para vagas.
           </p>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-2">
-          {blogPosts.map((post) => (
-            <article key={post.slug} className="rounded-3xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl shadow-cyan-950/20">
-              <p className="text-sm text-cyan-200">{post.readingTime} · Atualizado em {post.updatedAt}</p>
-              <h2 className="mt-4 text-2xl font-semibold leading-tight">
-                <Link href={`/blog/${post.slug}`} className="hover:text-cyan-200">
-                  {post.title}
+        {posts.length === 0 ? (
+          <div className="rounded-3xl border border-border bg-card p-6 text-muted-foreground">
+            Novos guias serão publicados em breve.
+          </div>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-2">
+            {posts.map((post) => (
+              <article key={post.slug} className="rounded-3xl border border-border bg-card p-6 shadow-sm">
+                <p className="text-sm text-muted-foreground">
+                  {post.readingTime} · Atualizado em <time dateTime={post.updatedAt}>{post.updatedAt}</time>
+                </p>
+                <h2 className="mt-4 text-2xl font-semibold leading-tight text-foreground">
+                  <Link href={`/blog/${post.slug}`} className="hover:text-primary">
+                    {post.title}
+                  </Link>
+                </h2>
+                <p className="mt-4 text-muted-foreground">{post.excerpt}</p>
+                <Link
+                  href={`/blog/${post.slug}`}
+                  className="mt-6 inline-flex font-semibold text-primary hover:text-primary/80"
+                  aria-label={`Ler artigo: ${post.title}`}
+                >
+                  Ler guia completo
                 </Link>
-              </h2>
-              <p className="mt-4 text-slate-300">{post.excerpt}</p>
-              <Link href={`/blog/${post.slug}`} className="mt-6 inline-flex font-semibold text-cyan-200 hover:text-cyan-100" aria-label={`Ler artigo: ${post.title}`}>
-                Ler guia completo
-              </Link>
-              <link itemProp="url" href={getBlogPostUrl(post)} />
-            </article>
-          ))}
-        </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
-    </main>
+    </>
   );
 }
