@@ -1,5 +1,14 @@
 import type { MetadataRoute } from "next";
-import { BLOG_LOCALES, getBlogAlternates, getBlogHubLastModified, getBlogPostUrl, getPublishedBlogPosts } from "@/lib/seo/blog";
+import {
+  BLOG_LOCALES,
+  DEFAULT_BLOG_LOCALE,
+  getBlogAlternates,
+  getBlogHubAlternates,
+  getBlogHubLastModified,
+  getBlogHubPath,
+  getBlogPostUrl,
+  getPublishedBlogPosts,
+} from "@/lib/seo/blog";
 
 const siteUrl = "https://applin.com.br";
 
@@ -9,7 +18,7 @@ type SitemapRoute = {
 };
 
 function getStaticChangeFrequency(path: string): "weekly" | "monthly" {
-  return path === "/" || path.startsWith("/curriculo") || path === "/blog" ? "weekly" : "monthly";
+  return path === "/" || path.startsWith("/curriculo") || path === getBlogHubPath(DEFAULT_BLOG_LOCALE) ? "weekly" : "monthly";
 }
 
 const routes = [
@@ -36,12 +45,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   const blogHubRoutes = BLOG_LOCALES.map((locale) => {
-    const path = locale === "pt-BR" ? "/blog" : `/${locale.slice(0, 2)}/blog`;
+    const path = getBlogHubPath(locale);
     return {
       url: `${siteUrl}${path}`,
       ...(getBlogHubLastModified(locale) ? { lastModified: getBlogHubLastModified(locale) } : {}),
       changeFrequency: "weekly" as const,
-      priority: locale === "pt-BR" ? 0.7 : 0.55,
+      priority: locale === DEFAULT_BLOG_LOCALE ? 0.7 : 0.55,
+      alternates: {
+        languages: Object.fromEntries(Object.entries(getBlogHubAlternates()).map(([alternateLocale, href]) => [alternateLocale, `${siteUrl}${href}`])),
+      },
     };
   });
 

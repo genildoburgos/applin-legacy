@@ -11,7 +11,7 @@ import { THEME_PRESET } from '@/lib/theme';
 import { usePathname } from 'next/navigation';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
-import { getBlogHubPathForUiLocale, getBlogLanguageNavigation } from '@/lib/seo/blog-navigation';
+import { getBlogHubPathForI18nLanguage, getBlogLanguageNavigation } from '@/lib/seo/blog-navigation';
 
 function HeaderCTA({ className, onClick }: { className?: string; onClick?: () => void }) {
     const { buildCanvasUrl } = useUtmParams();
@@ -30,7 +30,7 @@ interface RootHeaderProps {
 export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const { setTheme } = useTheme();
-    const { t } = useSafeTranslation();
+    const { t, i18n } = useSafeTranslation();
     const pathname = usePathname();
     const isMainLanding = pathname === '/' || pathname === '/curriculo-com-ia';
     const isLpPage = pathname.startsWith('/lp/') || pathname.startsWith('/curriculo-');
@@ -41,7 +41,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
     const blogLanguageNavigation = getBlogLanguageNavigation(pathname);
     const blogHref = blogLanguageNavigation
         ? blogLanguageNavigation.targets[blogLanguageNavigation.currentLocale].href
-        : getBlogHubPathForUiLocale('pt');
+        : getBlogHubPathForI18nLanguage(i18n.language);
 
     const navLinks = activeSections ? [
         { href: '#como-funciona', labelKey: 'header.howItWorks', show: activeSections.includes('comoFunciona') },

@@ -3,16 +3,18 @@ import type { Metadata } from "next";
 export type BlogPostStatus = "draft" | "published";
 export type BlogSearchIntent = "informational" | "commercial-investigation";
 export type BlogLocale = "pt-BR" | "en-US" | "es-ES";
-export type BlogArticleId =
-  | "ats-resume-basics"
-  | "simple-professional-resume"
-  | "gupy-resume-screening"
-  | "ai-resume-writing"
-  | "junior-developer-resume"
-  | "internship-resume"
-  | "career-change-resume"
-  | "english-resume"
-  | "first-job-resume";
+export const BLOG_ARTICLE_IDS = [
+  "ats-resume-basics",
+  "simple-professional-resume",
+  "gupy-resume-screening",
+  "ai-resume-writing",
+  "junior-developer-resume",
+  "internship-resume",
+  "career-change-resume",
+  "english-resume",
+  "first-job-resume",
+] as const;
+export type BlogArticleId = (typeof BLOG_ARTICLE_IDS)[number];
 export type BlogCluster =
   | "ats-fundamentos"
   | "formatacao-legibilidade"
@@ -29,6 +31,8 @@ export type BlogCommercialTarget =
   | "/curriculo-transicao-de-carreira"
   | "/curriculo-em-ingles"
   | "/lp/template-gratis";
+
+export type BlogCommercialDestination = BlogCommercialTarget;
 
 export interface BlogFaqItem {
   question: string;
@@ -77,6 +81,46 @@ export interface BlogRegistryValidationResult {
 export const BLOG_BASE_PATH = "/blog";
 export const BLOG_CANONICAL_URL = "https://applin.com.br/blog";
 export const SITE_URL = "https://applin.com.br";
+export const DEFAULT_BLOG_LOCALE = "pt-BR" as const satisfies BlogLocale;
+
+export type BlogHreflang = "pt-BR" | "en" | "es";
+
+export const BLOG_LOCALE_CONFIG = {
+  "pt-BR": {
+    routePrefix: "",
+    hubPath: "/blog",
+    hreflang: "pt-BR",
+    openGraphLocale: "pt_BR",
+    uiLocale: "pt",
+    isDefault: true,
+  },
+  "en-US": {
+    routePrefix: "/en",
+    hubPath: "/en/blog",
+    hreflang: "en",
+    openGraphLocale: "en_US",
+    uiLocale: "en",
+    isDefault: false,
+  },
+  "es-ES": {
+    routePrefix: "/es",
+    hubPath: "/es/blog",
+    hreflang: "es",
+    openGraphLocale: "es_ES",
+    uiLocale: "es",
+    isDefault: false,
+  },
+} as const satisfies Record<
+  BlogLocale,
+  {
+    routePrefix: string;
+    hubPath: string;
+    hreflang: BlogHreflang;
+    openGraphLocale: string;
+    uiLocale: "pt" | "en" | "es";
+    isDefault: boolean;
+  }
+>;
 
 const kebabCasePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isoDatePattern = /^\d{4}-\d{2}-\d{2}$/;
@@ -91,6 +135,42 @@ const validCommercialTargets = [
   "/curriculo-em-ingles",
   "/lp/template-gratis",
 ] as const satisfies readonly BlogCommercialTarget[];
+
+const localizedCommercialDestinations = {
+  "pt-BR": {
+    "/canvas": "/canvas",
+    "/curriculo-com-ia": "/curriculo-com-ia",
+    "/curriculo-ats-gupy": "/curriculo-ats-gupy",
+    "/curriculo-programador-junior": "/curriculo-programador-junior",
+    "/curriculo-para-estagio": "/curriculo-para-estagio",
+    "/curriculo-primeiro-emprego": "/curriculo-primeiro-emprego",
+    "/curriculo-transicao-de-carreira": "/curriculo-transicao-de-carreira",
+    "/curriculo-em-ingles": "/curriculo-em-ingles",
+    "/lp/template-gratis": "/lp/template-gratis",
+  },
+  "en-US": {
+    "/canvas": "/canvas",
+    "/curriculo-com-ia": "/canvas",
+    "/curriculo-ats-gupy": "/canvas",
+    "/curriculo-programador-junior": "/canvas",
+    "/curriculo-para-estagio": "/canvas",
+    "/curriculo-primeiro-emprego": "/canvas",
+    "/curriculo-transicao-de-carreira": "/canvas",
+    "/curriculo-em-ingles": "/curriculo-em-ingles",
+    "/lp/template-gratis": "/lp/template-gratis",
+  },
+  "es-ES": {
+    "/canvas": "/canvas",
+    "/curriculo-com-ia": "/canvas",
+    "/curriculo-ats-gupy": "/canvas",
+    "/curriculo-programador-junior": "/canvas",
+    "/curriculo-para-estagio": "/canvas",
+    "/curriculo-primeiro-emprego": "/canvas",
+    "/curriculo-transicao-de-carreira": "/canvas",
+    "/curriculo-em-ingles": "/curriculo-em-ingles",
+    "/lp/template-gratis": "/lp/template-gratis",
+  },
+} as const satisfies Record<BlogLocale, Record<BlogCommercialTarget, BlogCommercialDestination>>;
 
 export const blogPosts = [
   {
@@ -928,13 +1008,13 @@ export type BlogStaticParam = {
   slug: string;
 };
 
-export const BLOG_LOCALES = ["pt-BR", "en-US", "es-ES"] as const satisfies readonly BlogLocale[];
+export const BLOG_LOCALES = Object.keys(BLOG_LOCALE_CONFIG) as BlogLocale[];
 
 export const BLOG_LOCALE_BASE_PATHS = {
-  "pt-BR": "/blog",
-  "en-US": "/en/blog",
-  "es-ES": "/es/blog",
-} as const satisfies Record<BlogLocale, string>;
+  "pt-BR": BLOG_LOCALE_CONFIG["pt-BR"].hubPath,
+  "en-US": BLOG_LOCALE_CONFIG["en-US"].hubPath,
+  "es-ES": BLOG_LOCALE_CONFIG["es-ES"].hubPath,
+} as const satisfies Record<BlogLocale, (typeof BLOG_LOCALE_CONFIG)[BlogLocale]["hubPath"]>;
 
 export const BLOG_LOCALE_HUB_LABELS = {
   "pt-BR": {
@@ -964,6 +1044,18 @@ export const BLOG_LOCALE_HUB_LABELS = {
     hubToolTitle: "Quer testar a compatibilidade do seu currículo contra uma vaga real?",
     hubToolDescription: "O Applin extrai a estrutura do seu currículo, avalia o alinhamento de palavras-chave ATS e sugere melhorias diretas.",
     hubToolLabel: "Analisar currículo grátis",
+    languageVersions: "Versões do artigo por idioma",
+    clearSearchAria: "Limpar busca",
+    share: "Compartilhar",
+    shareText: "Confira este artigo",
+    copyLink: "Copiar link",
+    copied: "Copiado!",
+    authorAbout: "Sobre o autor",
+    authorPhotoAlt: "Foto de",
+    authorRole: "Criador do Applin",
+    authorBio:
+      "Criou o Applin para automatizar a otimização de currículos e ajudar candidatos a estruturarem experiências reais com clareza, relevância e compatibilidade com sistemas ATS.",
+    authorLinkedinAria: "LinkedIn de",
   },
   "en-US": {
     blogName: "Applin Blog",
@@ -992,6 +1084,18 @@ export const BLOG_LOCALE_HUB_LABELS = {
     hubToolTitle: "Want to test how well your resume matches a real job?",
     hubToolDescription: "Applin extracts your resume structure, checks ATS keyword alignment and suggests direct improvements.",
     hubToolLabel: "Analyze resume for free",
+    languageVersions: "Article language versions",
+    clearSearchAria: "Clear search",
+    share: "Share",
+    shareText: "Read this article",
+    copyLink: "Copy link",
+    copied: "Copied!",
+    authorAbout: "About the author",
+    authorPhotoAlt: "Photo of",
+    authorRole: "Applin creator",
+    authorBio:
+      "Created Applin to automate resume optimization and help candidates describe real experience with clarity, relevance and ATS compatibility.",
+    authorLinkedinAria: "LinkedIn profile for",
   },
   "es-ES": {
     blogName: "Blog Applin",
@@ -1014,12 +1118,24 @@ export const BLOG_LOCALE_HUB_LABELS = {
     by: "Por",
     unavailable: "Traducción no disponible",
     ctaTitle: "¿Quieres probar tu currículum contra una vacante real?",
-    ctaDescription: "Usa Applin para generar preview, score ATS y una versión optimizada del currículum.",
+    ctaDescription: "Usa Applin para generar una vista previa, puntuación ATS y una versión optimizada de tu currículum.",
     ctaLabel: "Analizar currículum",
     hubToolEyebrow: "Herramienta gratuita de análisis",
     hubToolTitle: "¿Quieres probar la compatibilidad de tu currículum con una vacante real?",
-    hubToolDescription: "Applin extrae la estructura de tu currículum, evalúa la alineación de palabras clave ATS y sugiere mejoras directas.",
+    hubToolDescription: "Applin extrae la estructura de tu currículum, evalúa la alineación con palabras clave ATS y sugiere mejoras concretas.",
     hubToolLabel: "Analizar currículum gratis",
+    languageVersions: "Versiones del artículo por idioma",
+    clearSearchAria: "Limpiar búsqueda",
+    share: "Compartir",
+    shareText: "Lee este artículo",
+    copyLink: "Copiar enlace",
+    copied: "Copiado",
+    authorAbout: "Sobre el autor",
+    authorPhotoAlt: "Foto de",
+    authorRole: "Creador de Applin",
+    authorBio:
+      "Creó Applin para automatizar la optimización de currículums y ayudar a candidatos a describir experiencias reales con claridad, relevancia y compatibilidad ATS.",
+    authorLinkedinAria: "LinkedIn de",
   },
 } as const satisfies Record<BlogLocale, Record<string, string>>;
 
@@ -1028,7 +1144,37 @@ export function isBlogLocale(value: string): value is BlogLocale {
 }
 
 export function getBlogHubPath(locale: BlogLocale): string {
-  return BLOG_LOCALE_BASE_PATHS[locale];
+  return BLOG_LOCALE_CONFIG[locale].hubPath;
+}
+
+export function getBlogRoutePrefix(locale: BlogLocale): string {
+  return BLOG_LOCALE_CONFIG[locale].routePrefix;
+}
+
+export function getBlogHreflang(locale: BlogLocale): BlogHreflang {
+  return BLOG_LOCALE_CONFIG[locale].hreflang;
+}
+
+export function getBlogOpenGraphLocale(locale: BlogLocale): string {
+  return BLOG_LOCALE_CONFIG[locale].openGraphLocale;
+}
+
+export function getLocalizedBlogCommercialDestination(target: BlogCommercialTarget, locale: BlogLocale): BlogCommercialDestination {
+  // English and Spanish acquisition pages are not published yet; route international CTAs
+  // to existing flows instead of linking to Portuguese-only marketing pages by default.
+  return localizedCommercialDestinations[locale][target];
+}
+
+export function getBlogHubAlternates(): Record<BlogHreflang | "x-default", string> {
+  const languages = Object.fromEntries(BLOG_LOCALES.map((locale) => [getBlogHreflang(locale), getBlogHubPath(locale)])) as Record<
+    BlogHreflang,
+    string
+  >;
+
+  return {
+    ...languages,
+    "x-default": getBlogHubPath(DEFAULT_BLOG_LOCALE),
+  };
 }
 
 export function getPublishedBlogPosts(locale: BlogLocale = "pt-BR", posts: readonly BlogPost[] = blogPosts): BlogPost[] {
@@ -1052,17 +1198,19 @@ export function getPublishedTranslations(articleId: BlogArticleId, posts: readon
 }
 
 export function getBlogPostUrl(post: Pick<BlogPost, "locale" | "slug">): string {
-  return `${BLOG_LOCALE_BASE_PATHS[post.locale]}/${post.slug}`;
+  return `${getBlogHubPath(post.locale)}/${post.slug}`;
 }
 
 export function getAbsoluteBlogPostUrl(post: Pick<BlogPost, "locale" | "slug">): string {
   return `${SITE_URL}${getBlogPostUrl(post)}`;
 }
 
-export function getBlogAlternates(articleId: BlogArticleId, posts: readonly BlogPost[] = blogPosts): Record<string, string> {
+export function getBlogAlternates(articleId: BlogArticleId, posts: readonly BlogPost[] = blogPosts): Partial<Record<BlogHreflang | "x-default", string>> {
   const translations = getPublishedTranslations(articleId, posts);
-  const languages = Object.fromEntries(translations.map((post) => [post.locale, getBlogPostUrl(post)]));
-  const defaultPost = getBlogPostByArticleId(articleId, "pt-BR", posts);
+  const languages = Object.fromEntries(translations.map((post) => [getBlogHreflang(post.locale), getBlogPostUrl(post)])) as Partial<
+    Record<BlogHreflang, string>
+  >;
+  const defaultPost = getBlogPostByArticleId(articleId, DEFAULT_BLOG_LOCALE, posts);
 
   if (defaultPost?.status === "published") {
     return { ...languages, "x-default": getBlogPostUrl(defaultPost) };
@@ -1102,10 +1250,10 @@ export function getBlogStaticParams(locale: BlogLocale, posts: readonly BlogPost
 }
 
 export function getPublishedBlogPostStaticParams(posts: readonly BlogPost[] = blogPosts): BlogStaticParam[] {
-  return getBlogStaticParams("pt-BR", posts);
+  return getBlogStaticParams(DEFAULT_BLOG_LOCALE, posts);
 }
 
-export function getBlogHubLastModified(locale: BlogLocale = "pt-BR", posts: readonly BlogPost[] = blogPosts): string | undefined {
+export function getBlogHubLastModified(locale: BlogLocale = DEFAULT_BLOG_LOCALE, posts: readonly BlogPost[] = blogPosts): string | undefined {
   return getPublishedBlogPosts(locale, posts)
     .map((post) => post.updatedAt)
     .sort((current, next) => next.localeCompare(current))[0];
@@ -1144,7 +1292,7 @@ export function buildBlogArticleMetadata(post: BlogPost): Metadata {
       url: getBlogPostUrl(post),
       type: "article",
       siteName: "Applin",
-      locale: post.locale.replace("-", "_"),
+      locale: getBlogOpenGraphLocale(post.locale),
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt,
       authors: [post.authorName],
@@ -1175,6 +1323,25 @@ export function validateBlogRegistry(
   const allArticleIds = new Set(posts.map((post) => post.articleId));
   const contentKeySet = new Set(contentKeys);
   const validLocaleSet = new Set<string>(BLOG_LOCALES);
+  const articleIdSet = new Set<string>(BLOG_ARTICLE_IDS);
+  const hreflangSet = new Set<string>();
+  const hubPathSet = new Set<string>();
+  const openGraphLocaleSet = new Set<string>();
+
+  BLOG_LOCALES.forEach((locale) => {
+    const config = BLOG_LOCALE_CONFIG[locale];
+
+    if (hreflangSet.has(config.hreflang)) errors.push(`blog locale "${locale}": hreflang duplicado`);
+    hreflangSet.add(config.hreflang);
+
+    if (hubPathSet.has(config.hubPath)) errors.push(`blog locale "${locale}": hubPath duplicado`);
+    hubPathSet.add(config.hubPath);
+
+    if (openGraphLocaleSet.has(config.openGraphLocale)) errors.push(`blog locale "${locale}": openGraphLocale duplicado`);
+    openGraphLocaleSet.add(config.openGraphLocale);
+
+    if (config.hubPath !== `${config.routePrefix}/blog`) errors.push(`blog locale "${locale}": hubPath incoerente com routePrefix`);
+  });
 
   posts.forEach((post) => {
     const prefix = `blog post "${post.locale}:${post.slug || "<empty>"}"`;
@@ -1189,6 +1356,7 @@ export function validateBlogRegistry(
     localeArticleIds.add(localeArticleIdKey);
 
     if (!post.articleId || !kebabCasePattern.test(post.articleId)) errors.push(`${prefix}: articleId invalido`);
+    if (!articleIdSet.has(post.articleId)) errors.push(`${prefix}: articleId fora de BLOG_ARTICLE_IDS`);
     if (!validLocaleSet.has(post.locale)) errors.push(`${prefix}: locale invalido`);
     if (!kebabCasePattern.test(post.slug)) errors.push(`${prefix}: slug deve usar kebab-case`);
     if (!post.title.trim()) errors.push(`${prefix}: title vazio`);
@@ -1226,14 +1394,16 @@ export function validateBlogRegistry(
       errors.push(`${prefix}: artigo published sem cluster ou intencao definida`);
     }
 
-    const url = getBlogPostUrl(post);
-    if (!url.endsWith(`/${post.slug}`) || !url.startsWith(BLOG_LOCALE_BASE_PATHS[post.locale])) {
-      errors.push(`${prefix}: canonical e URL incoerentes`);
+    if (validLocaleSet.has(post.locale)) {
+      const url = getBlogPostUrl(post);
+      if (!url.endsWith(`/${post.slug}`) || !url.startsWith(getBlogHubPath(post.locale))) {
+        errors.push(`${prefix}: canonical e URL incoerentes`);
+      }
     }
 
     Object.entries(getBlogAlternates(post.articleId, posts)).forEach(([alternateLocale, href]) => {
       if (alternateLocale === "x-default") return;
-      const alternatePost = posts.find((candidate) => candidate.locale === alternateLocale && getBlogPostUrl(candidate) === href);
+      const alternatePost = posts.find((candidate) => getBlogHreflang(candidate.locale) === alternateLocale && getBlogPostUrl(candidate) === href);
       if (!alternatePost || alternatePost.status !== "published") {
         errors.push(`${prefix}: alternate aponta para draft ou traducao inexistente (${alternateLocale})`);
       }

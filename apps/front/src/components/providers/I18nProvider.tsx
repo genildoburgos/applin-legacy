@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import i18n from '@/i18n';
-import { getServerHtmlLang } from '@/lib/seo/html-lang';
+import { getRouteHtmlLang } from '@/lib/seo/route-locale';
 
 const STORAGE_KEY = 'applin_lang';
 
@@ -28,7 +28,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     };
 
     const getRouteLanguage = () => {
-      const htmlLang = getServerHtmlLang(window.location.pathname);
+      const htmlLang = getRouteHtmlLang(window.location.pathname);
       if (htmlLang === 'en-US') return 'en';
       if (htmlLang === 'es-ES') return 'es';
       return 'pt';

@@ -1,18 +1,25 @@
 import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import { buildBlogHubMetadata } from "@/app/blog/BlogRouteViews";
+import { getBlogArticleOpenGraphFallback } from "@/components/blog/BlogArticleOpenGraphImage";
 import { buildBlogIndexStructuredData, buildBlogPostingStructuredData } from "@/components/seo/StructuredData";
 import { blogContentKeys, getBlogContentByArticleId } from "@/content/blog";
-import { getBlogLanguageNavigation } from "@/lib/seo/blog-navigation";
-import { getServerHtmlLang } from "@/lib/seo/html-lang";
+import { getBlogHubPathForI18nLanguage, getBlogLanguageNavigation } from "@/lib/seo/blog-navigation";
 import type { BlogPost } from "@/lib/seo/blog";
 import {
+  BLOG_ARTICLE_IDS,
+  BLOG_LOCALE_CONFIG,
+  BLOG_LOCALES,
   blogPosts,
   buildBlogArticleMetadata,
   getBlogAlternates,
+  getBlogHubAlternates,
+  getBlogHreflang,
+  getBlogOpenGraphLocale,
   getBlogPostByArticleId,
   getBlogPostBySlug,
   getBlogPostUrl,
+  getLocalizedBlogCommercialDestination,
   getBlogStaticParams,
   getPublishedBlogPosts,
   getPublishedTranslations,
@@ -104,8 +111,8 @@ describe("blog SEO helpers", () => {
       canonical: "/en/blog/what-is-an-ats-resume",
       languages: {
         "pt-BR": "/blog/curriculo-ats-o-que-e",
-        "en-US": "/en/blog/what-is-an-ats-resume",
-        "es-ES": "/es/blog/que-es-un-curriculum-ats",
+        en: "/en/blog/what-is-an-ats-resume",
+        es: "/es/blog/que-es-un-curriculum-ats",
         "x-default": "/blog/curriculo-ats-o-que-e",
       },
     });
@@ -169,17 +176,42 @@ describe("blog SEO helpers", () => {
     expect(urls).toContain("https://applin.com.br/en/blog/what-is-an-ats-resume");
     expect(urls).not.toContain("https://applin.com.br/en/blog/como-passar-na-gupy-dicas-curriculo");
     expect(new Set(urls).size).toBe(urls.length);
+
+    const hub = entries.find((entry) => entry.url === "https://applin.com.br/en/blog");
+    expect(hub?.alternates?.languages).toMatchObject({
+      "pt-BR": "https://applin.com.br/blog",
+      en: "https://applin.com.br/en/blog",
+      es: "https://applin.com.br/es/blog",
+      "x-default": "https://applin.com.br/blog",
+    });
   });
 
   it("builds localized hub metadata", () => {
-    expect(buildBlogHubMetadata("es-ES").alternates).toMatchObject({ canonical: "/es/blog" });
+    expect(buildBlogHubMetadata("es-ES").alternates).toMatchObject({
+      canonical: "/es/blog",
+      languages: {
+        "pt-BR": "/blog",
+        en: "/en/blog",
+        es: "/es/blog",
+        "x-default": "/blog",
+      },
+    });
     expect(buildBlogHubMetadata("es-ES").openGraph).toMatchObject({ locale: "es_ES", url: "/es/blog" });
   });
 
-  it("resolves server HTML lang from localized routes", () => {
-    expect(getServerHtmlLang("/blog/curriculo-ats-o-que-e")).toBe("pt-BR");
-    expect(getServerHtmlLang("/en/blog/what-is-an-ats-resume")).toBe("en-US");
-    expect(getServerHtmlLang("/es/blog/que-es-un-curriculum-ats")).toBe("es-ES");
+  it("keeps locale configuration consistent and centralized", () => {
+    expect(BLOG_LOCALES).toEqual(["pt-BR", "en-US", "es-ES"]);
+    expect(BLOG_ARTICLE_IDS).toContain("ats-resume-basics");
+    expect(getBlogHreflang("en-US")).toBe("en");
+    expect(getBlogHreflang("es-ES")).toBe("es");
+    expect(getBlogOpenGraphLocale("pt-BR")).toBe("pt_BR");
+    expect(getBlogHubAlternates()).toEqual({
+      "pt-BR": "/blog",
+      en: "/en/blog",
+      es: "/es/blog",
+      "x-default": "/blog",
+    });
+    expect(Object.values(BLOG_LOCALE_CONFIG).map((config) => config.hubPath)).toEqual(["/blog", "/en/blog", "/es/blog"]);
   });
 
   it("builds header language navigation for equivalent blog translations", () => {
@@ -204,10 +236,31 @@ describe("blog SEO helpers", () => {
     });
   });
 
+  it("routes the header blog link to the current UI language hub outside blog routes", () => {
+    expect(getBlogHubPathForI18nLanguage("pt")).toBe("/blog");
+    expect(getBlogHubPathForI18nLanguage("en")).toBe("/en/blog");
+    expect(getBlogHubPathForI18nLanguage("en-US")).toBe("/en/blog");
+    expect(getBlogHubPathForI18nLanguage("es")).toBe("/es/blog");
+    expect(getBlogHubPathForI18nLanguage("es-ES")).toBe("/es/blog");
+    expect(getBlogHubPathForI18nLanguage(undefined)).toBe("/blog");
+  });
+
   it("builds localized URLs", () => {
     const post = getBlogPostByArticleId("simple-professional-resume", "es-ES");
     expect(post).toBeDefined();
     expect(getBlogPostUrl(post as BlogPost)).toBe("/es/blog/como-hacer-un-curriculum-simple-y-profesional");
+  });
+
+  it("keeps commercial CTA destinations localized to existing routes", () => {
+    expect(getLocalizedBlogCommercialDestination("/curriculo-com-ia", "en-US")).toBe("/canvas");
+    expect(getLocalizedBlogCommercialDestination("/curriculo-com-ia", "es-ES")).toBe("/canvas");
+    expect(getLocalizedBlogCommercialDestination("/curriculo-em-ingles", "en-US")).toBe("/curriculo-em-ingles");
+  });
+
+  it("keeps Open Graph fallbacks localized", () => {
+    expect(getBlogArticleOpenGraphFallback("pt-BR").subtitle).toBe("Currículo com IA e Score ATS");
+    expect(getBlogArticleOpenGraphFallback("en-US").subtitle).toBe("AI resume optimization and ATS score");
+    expect(getBlogArticleOpenGraphFallback("es-ES").subtitle).toBe("Currículum con IA y puntuación ATS");
   });
 });
 

@@ -13,8 +13,10 @@ const localeLabels = {
 } as const;
 
 export default function BlogLanguageSwitcher({ post }: BlogLanguageSwitcherProps) {
+  const labels = BLOG_LOCALE_HUB_LABELS[post.locale];
+
   return (
-    <nav className="flex flex-wrap items-center gap-2 text-xs" aria-label="Article language versions">
+    <nav className="flex flex-wrap items-center gap-2 text-xs" aria-label={labels.languageVersions}>
       {BLOG_LOCALES.map((locale) => {
         const translation = getBlogPostByArticleId(post.articleId, locale);
         const isCurrent = locale === post.locale;

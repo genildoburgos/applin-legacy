@@ -8,8 +8,10 @@ import type { BlogLocale, BlogPostSlug } from "@/lib/seo/blog";
 import {
   BLOG_LOCALE_HUB_LABELS,
   buildBlogArticleMetadata,
+  getBlogHubAlternates,
   getBlogHubLastModified,
   getBlogHubPath,
+  getBlogOpenGraphLocale,
   getBlogPostBySlug,
   getBlogStaticParams,
   getPublishedBlogPosts,
@@ -30,6 +32,7 @@ const hubMetadata = {
     h1: "Guias para preparar currículos mais claros para vagas reais.",
     intro:
       "Conteúdos práticos para candidatos entenderem sistemas ATS, estrutura de palavras-chave e uso consciente de IA na adaptação para processos seletivos.",
+    notFoundTitle: "Artigo não encontrado | Applin",
   },
   "en-US": {
     title: "Applin Blog | ATS Resume, AI and Career Guides",
@@ -38,6 +41,7 @@ const hubMetadata = {
     h1: "Guides to build clearer resumes for real jobs.",
     intro:
       "Practical content for candidates who want to understand ATS systems, keyword structure and responsible AI use in resume adaptation.",
+    notFoundTitle: "Article not found | Applin",
   },
   "es-ES": {
     title: "Blog Applin | Guías de Currículum ATS, IA y Carrera",
@@ -46,8 +50,9 @@ const hubMetadata = {
     h1: "Guías para preparar currículums más claros para vacantes reales.",
     intro:
       "Contenido práctico para candidatos que quieren entender sistemas ATS, estructura de palabras clave y uso responsable de IA al adaptar su currículum.",
+    notFoundTitle: "Artículo no encontrado | Applin",
   },
-} as const satisfies Record<BlogLocale, { title: string; description: string; h1: string; intro: string }>;
+} as const satisfies Record<BlogLocale, { title: string; description: string; h1: string; intro: string; notFoundTitle: string }>;
 
 export function getBlogArticleStaticParams(locale: BlogLocale) {
   return getBlogStaticParams(locale);
@@ -62,6 +67,7 @@ export function buildBlogHubMetadata(locale: BlogLocale): Metadata {
     description: content.description,
     alternates: {
       canonical: path,
+      languages: getBlogHubAlternates(),
     },
     robots: { index: true, follow: true },
     openGraph: {
@@ -70,7 +76,7 @@ export function buildBlogHubMetadata(locale: BlogLocale): Metadata {
       url: path,
       type: "website",
       siteName: "Applin",
-      locale: locale.replace("-", "_"),
+      locale: getBlogOpenGraphLocale(locale),
       images: [ogImage],
     },
     twitter: {
@@ -114,7 +120,7 @@ export async function buildBlogArticleRouteMetadata(locale: BlogLocale, slug: st
 
   if (!post || post.status !== "published") {
     return {
-      title: "Artigo não encontrado | Applin",
+      title: hubMetadata[locale].notFoundTitle,
       robots: { index: false, follow: true },
     };
   }

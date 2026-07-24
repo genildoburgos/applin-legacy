@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { BlogArticleId, BlogCluster, BlogCommercialTarget, BlogLocale, BlogPostSlug, BlogSearchIntent } from "@/lib/seo/blog";
-import { BLOG_LOCALE_HUB_LABELS } from "@/lib/seo/blog";
+import { BLOG_LOCALE_HUB_LABELS, getLocalizedBlogCommercialDestination } from "@/lib/seo/blog";
 import { trackEvent } from "@/lib/analytics";
 
 interface BlogArticleCtaProps {
@@ -18,6 +18,7 @@ interface BlogArticleCtaProps {
 
 export default function BlogArticleCta({ articleId, articleSlug, locale, cluster, searchIntent, position, destination }: BlogArticleCtaProps) {
   const labels = BLOG_LOCALE_HUB_LABELS[locale];
+  const localizedDestination = getLocalizedBlogCommercialDestination(destination, locale);
 
   return (
     <aside>
@@ -26,7 +27,7 @@ export default function BlogArticleCta({ articleId, articleSlug, locale, cluster
         {labels.ctaDescription}
       </p>
       <Link
-        href={destination}
+        href={localizedDestination}
         onClick={() =>
           trackEvent("clicou_cta_blog", {
             article_id: articleId,
@@ -35,7 +36,7 @@ export default function BlogArticleCta({ articleId, articleSlug, locale, cluster
             cluster,
             search_intent: searchIntent,
             position,
-            destination,
+            destination: localizedDestination,
           })
         }
         className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4 transition hover:text-primary/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"

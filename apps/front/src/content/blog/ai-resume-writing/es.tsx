@@ -37,7 +37,7 @@ export default function ComoUsarIaParaCrearCurriculumContent() {
         <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
           Prompt base para adaptar el currículum a una vacante
         </h2>
-        <BlogExampleBox title="Prompt copiável">
+        <BlogExampleBox title="Prompt listo para copiar">
           <p>
             <em>
               {`"Actúa como especialista en currículum ATS. Compara mi currículum con la descripción de la vacante de abajo. Lista: 1. palabras clave obligatorias, 2. palabras clave deseables, 3. vacíos reales en mi currículum, 4. secciones que pueden reescribirse con más claridad. No inventes experiencia, cargos, fechas, herramientas ni resultados. Cuando falte información, marca 'no informado'."`}
@@ -58,7 +58,7 @@ export default function ComoUsarIaParaCrearCurriculumContent() {
         </p>
         <BlogExampleBox title="Antes y después con control factual">
           <p className="font-semibold text-foreground">Antes:</p>
-          <p><em>Responsable por atención y planillas del equipo.</em></p>
+          <p><em>Responsable de atención al cliente y hojas de cálculo del equipo.</em></p>
           <p className="font-semibold text-foreground">Prompt:</p>
           <p><em>Reescribe con verbo de acción, manteniendo solo atención a clientes, Excel, planillas de control y seguimiento de pedidos.</em></p>
           <p className="font-semibold text-foreground">Después:</p>
@@ -127,7 +127,7 @@ export default function ComoUsarIaParaCrearCurriculumContent() {
           ]}
         />
         <p>
-          Para entender la parte de triagem, combina este artículo con <BlogInlineLink href="/es/blog/que-es-un-curriculum-ats">la guía de currículum ATS</BlogInlineLink>.
+          Para entender la etapa de filtrado, combina este artículo con <BlogInlineLink href="/es/blog/que-es-un-curriculum-ats">la guía de currículum ATS</BlogInlineLink>.
         </p>
       </section>
     </div>

@@ -98,10 +98,10 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
 
           <BlogArticleSources sources={post.sources} locale={post.locale} />
 
-          <BlogAuthorCard authorName={post.authorName} />
+          <BlogAuthorCard authorName={post.authorName} locale={post.locale} />
 
           <div className="block lg:hidden pt-2">
-            <BlogShareBar title={post.title} />
+            <BlogShareBar title={post.title} locale={post.locale} />
           </div>
 
           <div className="pt-4">
@@ -124,7 +124,7 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
         <aside className="hidden lg:block">
           <div className="sticky top-24 space-y-6">
             <BlogTableOfContents />
-            <BlogShareBar title={post.title} />
+            <BlogShareBar title={post.title} locale={post.locale} />
           </div>
         </aside>
       </div>

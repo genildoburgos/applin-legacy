@@ -96,3 +96,9 @@ export function getBlogLanguageNavigation(pathname: string): BlogLanguageNavigat
 export function getBlogHubPathForUiLocale(locale: UiLocale): string {
   return getBlogHubPath(blogLocaleByUiLocale[locale]);
 }
+
+export function getBlogHubPathForI18nLanguage(language: string | undefined): string {
+  if (language === "en" || language?.startsWith("en-")) return getBlogHubPathForUiLocale("en");
+  if (language === "es" || language?.startsWith("es-")) return getBlogHubPathForUiLocale("es");
+  return getBlogHubPathForUiLocale("pt");
+}
