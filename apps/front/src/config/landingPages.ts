@@ -15,6 +15,10 @@ export type LpSection =
   | 'audience'
   | 'checklist';
 
+export type LpCategory = 'channel' | 'niche' | 'tech' | 'lead-gen';
+
+export type LpStatus = 'core' | 'validated' | 'experiment' | 'seo-only' | 'deprecated';
+
 export interface LpHeroContent {
   badge: string;
   headline: string;
@@ -26,15 +30,21 @@ export interface LpHeroContent {
 
 export interface LandingPageConfig {
   slug: string;
+  category?: LpCategory;
+  status?: LpStatus;
+  canonicalPath?: string;
   isLeadCapture?: boolean;
   hero: LpHeroContent;
   sections: LpSection[];
 }
 
-export const landingPagesRegistry: Record<string, LandingPageConfig> = {
+export const landingPagesRegistry = {
   // LPs de Canal (Tráfego Pago)
   instagram: {
     slug: 'instagram',
+    category: 'channel',
+    status: 'validated',
+    canonicalPath: '/lp/instagram',
     hero: {
       badge: '📲 Viu no Instagram?',
       headline: 'Seu currículo pode estar <br/>travando suas entrevistas.',
@@ -51,6 +61,9 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
   },
   whatsapp: {
     slug: 'whatsapp',
+    category: 'channel',
+    status: 'validated',
+    canonicalPath: '/lp/whatsapp',
     hero: {
       badge: '💬 Desafio do WhatsApp',
       headline: 'Pare de enviar o mesmo currículo <br/>para todas as vagas.',
@@ -67,6 +80,9 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
   },
   google: {
     slug: 'google',
+    category: 'channel',
+    status: 'validated',
+    canonicalPath: '/lp/google',
     hero: {
       badge: '🔍 Buscando Vagas?',
       headline: 'Otimize seu currículo para <br/>vencer os sistemas ATS.',
@@ -83,6 +99,9 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
   },
   facebook: {
     slug: 'facebook',
+    category: 'channel',
+    status: 'validated',
+    canonicalPath: '/lp/facebook',
     hero: {
       badge: '👥 Grupos de Vagas?',
       headline: 'A forma mais rápida de se destacar <br/>na pilha de currículos.',
@@ -99,6 +118,9 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
   },
   reddit: {
     slug: 'reddit',
+    category: 'channel',
+    status: 'experiment',
+    canonicalPath: '/lp/reddit',
     hero: {
       badge: '👽 Comunidade Reddit',
       headline: 'Sem bullshit. Otimização real <br/>de currículo baseada em dados.',
@@ -115,6 +137,9 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
   },
   linkedin: {
     slug: 'linkedin',
+    category: 'channel',
+    status: 'validated',
+    canonicalPath: '/lp/linkedin',
     hero: {
       badge: '🔵 Viu essa vaga no LinkedIn?',
       headline: 'Você vê ótimas vagas no LinkedIn. <br/>Mas o ATS não vê você.',
@@ -133,6 +158,9 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
   // LPs de Nicho (SEO Orgânico)
   estagio: {
     slug: 'estagio',
+    category: 'niche',
+    status: 'validated',
+    canonicalPath: '/curriculo-para-estagio',
     hero: {
       badge: '🎓 Oportunidade: Estágio',
       headline: 'Sem experiência? <br/>Destaque seu potencial no currículo.',
@@ -149,6 +177,9 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
   },
   junior: {
     slug: 'junior',
+    category: 'niche',
+    status: 'validated',
+    canonicalPath: '/curriculo-programador-junior',
     hero: {
       badge: '💻 Vagas Junior e Pleno',
       headline: 'O currículo tech ideal para <br/>furar a bolha Junior.',
@@ -165,10 +196,13 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
   },
   gupy: {
     slug: 'gupy',
+    category: 'niche',
+    status: 'validated',
+    canonicalPath: '/curriculo-ats-gupy',
     hero: {
       badge: '🎯 Vagas Gupy / Kenoby',
       headline: 'Passe na triagem da Gupy <br/>sem depender da sorte.',
-      subheadline: 'O segredo da Gupy é o mapeamento exato de palavras-chave. Nossa IA analisa a descrição da vaga e reescreve suas experiências para dar match na inteligência artificial do RH.',
+      subheadline: 'O segredo da Gupy é o mapeamento exato de palavras-chave. Nossa IA analisa a descrição da vaga e reescreves suas experiências para dar match na inteligência artificial do RH.',
       ctaLabel: 'Aumentar meu Match na Gupy',
       trustLine: `Teste o match gratuitamente. Baixe o PDF final por só ${MICRO_SAAS_PRICE_LABEL}.`,
       bullets: [
@@ -183,6 +217,9 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
   // LP Técnica (Artigos / Content Marketing)
   tech: {
     slug: 'tech',
+    category: 'tech',
+    status: 'experiment',
+    canonicalPath: '/lp/tech',
     hero: {
       badge: '🧠 Como funciona por dentro',
       headline: 'ATS Score Engine: como a IA calcula <br/>a aderência do seu currículo à vaga.',
@@ -201,6 +238,9 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
   // Isca Digital (Lead Capture)
   'template-gratis': {
     slug: 'template-gratis',
+    category: 'lead-gen',
+    status: 'core',
+    canonicalPath: '/lp/template-gratis',
     isLeadCapture: true,
     hero: {
       badge: '🎁 Download Gratuito',
@@ -219,6 +259,9 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
 
   'template-gratis-obrigado': {
     slug: 'template-gratis-obrigado',
+    category: 'lead-gen',
+    status: 'core',
+    canonicalPath: '/lp/template-gratis-obrigado',
     hero: {
       badge: '✅ Sucesso!',
       headline: 'O template já está <br/>no seu e-mail.',
@@ -235,10 +278,13 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
   },
   transicao: {
     slug: 'transicao',
+    category: 'niche',
+    status: 'validated',
+    canonicalPath: '/curriculo-transicao-de-carreira',
     hero: {
       badge: '🔄 Mudança de Rumo',
       headline: 'Mude de carreira <br/>sem começar do zero.',
-      subheadline: 'Nossa IA identifica suas habilidades transferíveis e adapta seu histórico para la linguagem do novo cargo desejado. Mostre seu potencial para o ATS e garanta entrevistas na nova área.',
+      subheadline: 'Nossa IA identifica suas habilidades transferíveis e adapta seu histórico para a linguagem do novo cargo desejado. Mostre seu potencial para o ATS e garanta entrevistas na nova área.',
       ctaLabel: 'Adaptar meu currículo para nova área',
       trustLine: `Veja seu Match de graça. Pague apenas ${MICRO_SAAS_PRICE_LABEL} para baixar.`,
       bullets: [
@@ -251,6 +297,9 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
   },
   ingles: {
     slug: 'ingles',
+    category: 'niche',
+    status: 'validated',
+    canonicalPath: '/curriculo-em-ingles',
     hero: {
       badge: '🌎 Vagas Globais',
       headline: 'Adapte seu currículo <br/>para o padrão internacional.',
@@ -267,6 +316,9 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
   },
   'primeiro-emprego': {
     slug: 'primeiro-emprego',
+    category: 'niche',
+    status: 'validated',
+    canonicalPath: '/curriculo-primeiro-emprego',
     hero: {
       badge: '🎓 Início de Carreira',
       headline: 'Sem experiência? <br/>Transforme seu potencial em currículo.',
@@ -281,4 +333,19 @@ export const landingPagesRegistry: Record<string, LandingPageConfig> = {
     },
     sections: ['socialProof', 'dor', 'comoFunciona', 'improvements', 'audience', 'beforeAfter', 'metrics', 'testimonials', 'checklist', 'pricing', 'faq'],
   },
-};
+} as const satisfies Record<string, LandingPageConfig>;
+
+export type LpVariantKey = keyof typeof landingPagesRegistry;
+
+export function isValidLpVariant(variant: string): variant is LpVariantKey {
+  return Object.prototype.hasOwnProperty.call(landingPagesRegistry, variant);
+}
+
+export function getLandingPageConfig(variant: string): LandingPageConfig {
+  if (!isValidLpVariant(variant)) {
+    throw new Error(
+      `Variante de landing page inválida: "${variant}". Variantes disponíveis: ${Object.keys(landingPagesRegistry).join(', ')}`
+    );
+  }
+  return landingPagesRegistry[variant] as LandingPageConfig;
+}

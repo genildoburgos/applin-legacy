@@ -7,7 +7,7 @@ import { ArrowRight, CheckCircle2, Clock } from 'lucide-react';
 import { GeminiIcon } from '@/components/ui/gemini-icon';
 import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/lib/analytics';
-import { landingPagesRegistry } from '@/config/landingPages';
+import { getLandingPageConfig } from '@/config/landingPages';
 import { useState, useEffect } from 'react';
 import LeadCaptureModal from '@/components/landing/LeadCaptureModal';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
@@ -23,21 +23,15 @@ function AnimatedScore({ value, from = 32 }: { value: number; from?: number }) {
     const controls = animate(count, value, {
       duration: 2.5,
       ease: "easeOut",
-      delay: 1.2,
+      delay: 0.3,
     });
-    return controls.stop;
-  }, [value, count]);
+    return () => controls.stop();
+  }, [count, value]);
 
   return (
-    <div className="flex items-center gap-1.5">
-      <span className="text-base font-bold text-[#ef4444]">
-        {from}%
-      </span>
-      <span className="text-muted-foreground text-xs font-medium">→</span>
-      <motion.span style={{ color }} className="text-lg font-bold leading-none">
-        {text}
-      </motion.span>
-    </div>
+    <motion.span style={{ color }} className="tabular-nums font-black">
+      {text}
+    </motion.span>
   );
 }
 
@@ -47,11 +41,10 @@ interface LpHeroSectionProps {
 }
 
 export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps) {
-  const shouldReduceMotion = useReducedMotion();
-  const { t } = useSafeTranslation();
-  
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
+  const { t } = useSafeTranslation();
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     const timerId = window.setTimeout(() => {
@@ -61,8 +54,8 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
     return () => window.clearTimeout(timerId);
   }, []);
   
-  // Fallback para 'google' se a variante não existir no registro
-  const config = landingPagesRegistry[variant] || landingPagesRegistry.google;
+  // Resgata o config via getLandingPageConfig (com tipagem e erro explícito se inválido)
+  const config = getLandingPageConfig(variant);
   const content = config.hero;
 
   // Determina o prefixo do mock do currículo com base na variante

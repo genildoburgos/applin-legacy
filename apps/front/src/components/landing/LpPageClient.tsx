@@ -5,23 +5,10 @@ import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import Footer from '@/components/layout/Footer';
 import RootHeader from '@/components/layout/RootHeader';
 import LpHeroSection from '@/components/landing/LpHeroSection';
-import SocialProofBar from '@/components/landing/SocialProofBar';
-import DorSection from '@/components/landing/DorSection';
-import ComoFuncionaSection from '@/components/landing/ComoFuncionaSection';
-import ImprovementsSection from '@/components/landing/ImprovementsSection';
-import BeforeAfterComparison from '@/components/landing/BeforeAfterComparison';
-import TestimonialsSection from '@/components/landing/Testimonials';
-import PricingSection from '@/components/landing/PricingSection';
-import { landingPagesRegistry } from '@/config/landingPages';
+import LpSectionsRenderer from '@/components/landing/LpSectionsRenderer';
+import { getLandingPageConfig } from '@/config/landingPages';
 import { useUtmParams } from '@/hooks/useUtmParams';
 import { trackEvent } from '@/lib/analytics';
-import FaqSection from '@/components/landing/FaqSection';
-import CaptureSection from '@/components/landing/CaptureSection';
-import AudienceSection from '@/components/landing/AudienceSection';
-import InterviewConversionSection from '@/components/landing/InterviewConversionSection';
-import MessageReinforcementSection from '@/components/landing/MessageReinforcementSection';
-
-// Removido import duplicado
 
 interface LpPageClientProps {
   variant: string;
@@ -34,8 +21,8 @@ function LpPageClientInner({ variant, children }: LpPageClientProps) {
   const canvasUrl = buildCanvasUrl();
   const hasTrackedRef = useRef(false);
   
-  // Resgata o config do registry (com fallback para google)
-  const config = landingPagesRegistry[variant] || landingPagesRegistry.google;
+  // Resgata a configuração do registry com validação explícita (sem fallback silencioso)
+  const config = getLandingPageConfig(variant);
   const sections = config.sections;
 
   useEffect(() => {
@@ -51,37 +38,18 @@ function LpPageClientInner({ variant, children }: LpPageClientProps) {
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
-
-      
       <RootHeader activeSections={sections} />
 
       <main>
         <LpHeroSection variant={variant} canvasUrl={canvasUrl} />
 
-        <SocialProofBar />
-        {sections.includes('dor') && <DorSection variant={variant} />}
-        {sections.includes('comoFunciona') && (
-          <ComoFuncionaSection steps={[
-            { number: '01', title: t('comoFunciona.step1Title'), description: t('comoFunciona.step1Desc') },
-            { number: '02', title: t('comoFunciona.step2Title'), description: t('comoFunciona.step2Desc') },
-            { number: '03', title: t('comoFunciona.step3Title'), description: t('comoFunciona.step3Desc') },
-            { number: '04', title: t('comoFunciona.step4Title'), description: t('comoFunciona.step4Desc') },
-          ]} />
-        )}
-        {sections.includes('improvements') && <ImprovementsSection />}
-        {sections.includes('audience') && <AudienceSection />}
-        {sections.includes('beforeAfter') && <BeforeAfterComparison />}
-        {sections.includes('metrics') && <InterviewConversionSection />}
-        {/* {sections.includes('analysisPreview') && <AnalysisPreviewSection />} */}
-        {/* {sections.includes('value') && <MicroSaasValueSection />} */}
-        {sections.includes('testimonials') && <TestimonialsSection variant={variant} />}
-        {sections.includes('pricing') && <PricingSection />}
-        {sections.includes('checklist') && <MessageReinforcementSection />}
-        {sections.includes('faq') && <FaqSection variant={variant} />}
-
-        {children}
-
-        {config.isLeadCapture && <CaptureSection variant={variant} />}
+        <LpSectionsRenderer
+          sections={sections}
+          variant={variant}
+          isLeadCapture={config.isLeadCapture}
+        >
+          {children}
+        </LpSectionsRenderer>
 
         {/* Final CTA — inline, consistent across all variants */}
         <section className="py-16 md:py-24">
