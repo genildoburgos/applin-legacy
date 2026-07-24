@@ -4,12 +4,15 @@
 import { articleManifest as AiResumeWritingManifest } from "./ai-resume-writing/manifest";
 import { articleManifest as AtsResumeBasicsManifest } from "./ats-resume-basics/manifest";
 import { articleManifest as CareerChangeResumeManifest } from "./career-change-resume/manifest";
+import { articleManifest as CareerGapResumeManifest } from "./career-gap-resume/manifest";
 import { articleManifest as ElectricianResumeManifest } from "./electrician-resume/manifest";
 import { articleManifest as EnglishResumeManifest } from "./english-resume/manifest";
 import { articleManifest as FirstJobResumeManifest } from "./first-job-resume/manifest";
 import { articleManifest as GupyResumeScreeningManifest } from "./gupy-resume-screening/manifest";
+import { articleManifest as InformalWorkResumeManifest } from "./informal-work-resume/manifest";
 import { articleManifest as InternshipResumeManifest } from "./internship-resume/manifest";
 import { articleManifest as JuniorDeveloperResumeManifest } from "./junior-developer-resume/manifest";
+import { articleManifest as SelfEmployedResumeManifest } from "./self-employed-resume/manifest";
 import { articleManifest as SimpleProfessionalResumeManifest } from "./simple-professional-resume/manifest";
 import type { BlogArticleManifest } from "./types";
 
@@ -17,11 +20,14 @@ export const BLOG_ARTICLES = [
   AiResumeWritingManifest,
   AtsResumeBasicsManifest,
   CareerChangeResumeManifest,
+  CareerGapResumeManifest,
   ElectricianResumeManifest,
   EnglishResumeManifest,
   FirstJobResumeManifest,
   GupyResumeScreeningManifest,
+  InformalWorkResumeManifest,
   InternshipResumeManifest,
   JuniorDeveloperResumeManifest,
+  SelfEmployedResumeManifest,
   SimpleProfessionalResumeManifest,
 ] as const satisfies readonly BlogArticleManifest[];
