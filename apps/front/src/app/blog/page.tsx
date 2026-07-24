@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import BlogHubView from "@/components/blog/BlogHubView";
 import StructuredData, { buildBlogIndexStructuredData } from "@/components/seo/StructuredData";
 import { getPublishedBlogPosts } from "@/lib/seo/blog";
 
@@ -42,46 +42,23 @@ export default function BlogIndexPage() {
   return (
     <>
       <StructuredData data={buildBlogIndexStructuredData(posts)} />
-      <section className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-6 py-20">
-        <div className="max-w-3xl">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.3em] text-primary">Blog Applin</p>
-          <h1 className="text-4xl font-bold tracking-tight text-foreground md:text-6xl">
+      <div className="mx-auto w-full max-w-6xl px-6 py-12 md:py-20">
+        {/* Header Header */}
+        <header className="mb-10 max-w-3xl space-y-4">
+          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+            <span>Blog Applin</span>
+          </div>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-5xl">
             Guias para preparar currículos mais claros para vagas reais.
           </h1>
-          <p className="mt-6 text-lg leading-8 text-muted-foreground">
-            Conteúdos para candidatos entenderem currículo ATS, palavras-chave, estrutura profissional e uso responsável de IA na adaptação para vagas.
+          <p className="text-base text-muted-foreground md:text-lg leading-relaxed">
+            Conteúdos práticos para candidatos entenderem sistemas ATS, estrutura de palavras-chave e uso consciente de IA na adaptação para processos seletivos.
           </p>
-        </div>
+        </header>
 
-        {posts.length === 0 ? (
-          <div className="rounded-3xl border border-border bg-card p-6 text-muted-foreground">
-            Novos guias serão publicados em breve.
-          </div>
-        ) : (
-          <div className="grid gap-6 md:grid-cols-2">
-            {posts.map((post) => (
-              <article key={post.slug} className="rounded-3xl border border-border bg-card p-6 shadow-sm">
-                <p className="text-sm text-muted-foreground">
-                  {post.readingTime} · Atualizado em <time dateTime={post.updatedAt}>{post.updatedAt}</time>
-                </p>
-                <h2 className="mt-4 text-2xl font-semibold leading-tight text-foreground">
-                  <Link href={`/blog/${post.slug}`} className="hover:text-primary">
-                    {post.title}
-                  </Link>
-                </h2>
-                <p className="mt-4 text-muted-foreground">{post.excerpt}</p>
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className="mt-6 inline-flex font-semibold text-primary hover:text-primary/80"
-                  aria-label={`Ler artigo: ${post.title}`}
-                >
-                  Ler guia completo
-                </Link>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
+        {/* Dynamic Blog Hub View */}
+        <BlogHubView posts={posts} />
+      </div>
     </>
   );
 }
