@@ -2,7 +2,17 @@ import type { Metadata } from "next";
 
 export type BlogPostStatus = "draft" | "published";
 export type BlogSearchIntent = "informational" | "commercial-investigation";
-export type BlogLocale = "pt-BR" | "en-US" | "es";
+export type BlogLocale = "pt-BR" | "en-US" | "es-ES";
+export type BlogArticleId =
+  | "ats-resume-basics"
+  | "simple-professional-resume"
+  | "gupy-resume-screening"
+  | "ai-resume-writing"
+  | "junior-developer-resume"
+  | "internship-resume"
+  | "career-change-resume"
+  | "english-resume"
+  | "first-job-resume";
 export type BlogCluster =
   | "ats-fundamentos"
   | "formatacao-legibilidade"
@@ -33,6 +43,7 @@ export interface BlogSource {
 }
 
 export interface BlogPost {
+  articleId: BlogArticleId;
   slug: string;
   status: BlogPostStatus;
   title: string;
@@ -45,7 +56,7 @@ export interface BlogPost {
   locale: BlogLocale;
   commercialTarget: BlogCommercialTarget;
   recommendedOn: readonly BlogCommercialTarget[];
-  relatedSlugs: readonly string[];
+  relatedArticleIds: readonly BlogArticleId[];
   publishedAt: string;
   updatedAt: string;
   reviewedAt?: string;
@@ -67,7 +78,6 @@ export const BLOG_BASE_PATH = "/blog";
 export const BLOG_CANONICAL_URL = "https://applin.com.br/blog";
 export const SITE_URL = "https://applin.com.br";
 
-const BLOG_ARTICLE_OG_IMAGE_BASE_PATH = "/blog";
 const kebabCasePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isoDatePattern = /^\d{4}-\d{2}-\d{2}$/;
 const validCommercialTargets = [
@@ -84,6 +94,7 @@ const validCommercialTargets = [
 
 export const blogPosts = [
   {
+    articleId: "ats-resume-basics",
     slug: "curriculo-ats-o-que-e",
     status: "published",
     title: "Currículo ATS: o que é e como preparar o seu para sistemas de recrutamento",
@@ -98,7 +109,7 @@ export const blogPosts = [
     locale: "pt-BR",
     commercialTarget: "/canvas",
     recommendedOn: ["/curriculo-com-ia"],
-    relatedSlugs: ["como-fazer-curriculo-simples-e-profissional", "como-passar-na-gupy-dicas-curriculo", "como-usar-ia-para-fazer-curriculo"],
+    relatedArticleIds: ["simple-professional-resume", "gupy-resume-screening", "ai-resume-writing"],
     publishedAt: "2026-07-23",
     updatedAt: "2026-07-24",
     reviewedAt: "2026-07-24",
@@ -151,6 +162,7 @@ export const blogPosts = [
     ],
   },
   {
+    articleId: "simple-professional-resume",
     slug: "como-fazer-curriculo-simples-e-profissional",
     status: "published",
     title: "Como fazer um currículo simples e profissional: passo a passo com exemplos",
@@ -165,7 +177,7 @@ export const blogPosts = [
     locale: "pt-BR",
     commercialTarget: "/canvas",
     recommendedOn: ["/curriculo-com-ia", "/curriculo-primeiro-emprego", "/curriculo-para-estagio"],
-    relatedSlugs: ["curriculo-ats-o-que-e", "curriculo-primeiro-emprego-sem-experiencia"],
+    relatedArticleIds: ["ats-resume-basics", "first-job-resume"],
     publishedAt: "2026-07-24",
     updatedAt: "2026-07-24",
     reviewedAt: "2026-07-24",
@@ -212,6 +224,243 @@ export const blogPosts = [
     ],
   },
   {
+    articleId: "ats-resume-basics",
+    slug: "what-is-an-ats-resume",
+    status: "published",
+    title: "What is an ATS resume and how to make yours easier to parse",
+    description:
+      "Learn what an ATS resume is, how recruiting systems read resumes and how to use clear structure, truthful keywords and readable formatting.",
+    excerpt:
+      "A practical introduction for candidates who want a resume that works for ATS software and human recruiters without keyword stuffing.",
+    category: "ATS Resume",
+    cluster: "ats-fundamentos",
+    searchIntent: "informational",
+    primaryQuestion: "What is an ATS resume and how do you prepare one?",
+    locale: "en-US",
+    commercialTarget: "/canvas",
+    recommendedOn: ["/curriculo-com-ia"],
+    relatedArticleIds: ["simple-professional-resume", "ai-resume-writing"],
+    publishedAt: "2026-07-24",
+    updatedAt: "2026-07-24",
+    reviewedAt: "2026-07-24",
+    readingTime: "9 min",
+    authorName: "Genildo Burgos",
+    heroAnswer:
+      "An ATS resume is written and formatted so recruiting software can parse it clearly. Use a simple structure, truthful job keywords and selectable text while keeping the document persuasive for human recruiters.",
+    tags: ["ATS resume", "resume keywords", "applicant tracking system", "recruiting"],
+    keyTakeaways: [
+      "ATS stands for Applicant Tracking System, software used to organize and parse job applications.",
+      "One-column layouts, selectable text and standard section names reduce parsing errors.",
+      "Use job keywords naturally inside truthful experience descriptions instead of stuffing terms.",
+    ],
+    faq: [
+      {
+        question: "Does an ATS resume need to have no design?",
+        answer:
+          "No. The important point is clear hierarchy, selectable text and sections that both systems and recruiters can understand.",
+      },
+      {
+        question: "Can I repeat job keywords in my resume?",
+        answer:
+          "Yes, when they describe real skills and experience. Artificial repetition can hurt readability and credibility.",
+      },
+      {
+        question: "Does PDF work with ATS software?",
+        answer:
+          "PDF can work when text is selectable and the structure is simple. Scanned files or image-only documents can make parsing unreliable.",
+      },
+    ],
+    sources: [
+      {
+        title: "Harvard College Guide to Creating a Strong Resume",
+        publisher: "Harvard FAS Mignone Center for Career Success",
+        url: "https://careerservices.fas.harvard.edu/resources/create-a-strong-resume/",
+        accessedAt: "2026-07-24",
+      },
+    ],
+  },
+  {
+    articleId: "ats-resume-basics",
+    slug: "que-es-un-curriculum-ats",
+    status: "published",
+    title: "Qué es un currículum ATS y cómo prepararlo para sistemas de reclutamiento",
+    description:
+      "Entiende qué es un currículum ATS, cómo leen los sistemas de reclutamiento y cómo usar estructura clara, palabras clave reales y formato legible.",
+    excerpt:
+      "Una introducción práctica para candidatos que quieren pasar filtros ATS sin exagerar ni rellenar palabras clave.",
+    category: "Currículum ATS",
+    cluster: "ats-fundamentos",
+    searchIntent: "informational",
+    primaryQuestion: "Qué es un currículum ATS y cómo se prepara?",
+    locale: "es-ES",
+    commercialTarget: "/canvas",
+    recommendedOn: ["/curriculo-com-ia"],
+    relatedArticleIds: ["simple-professional-resume", "ai-resume-writing"],
+    publishedAt: "2026-07-24",
+    updatedAt: "2026-07-24",
+    reviewedAt: "2026-07-24",
+    readingTime: "9 min",
+    authorName: "Genildo Burgos",
+    heroAnswer:
+      "Un currículum ATS está escrito y formateado para que un software de reclutamiento pueda leerlo con claridad. La base es estructura simple, palabras clave verdaderas de la vacante y texto seleccionable, sin inventar experiencia.",
+    tags: ["currículum ATS", "palabras clave currículum", "Applicant Tracking System", "reclutamiento"],
+    keyTakeaways: [
+      "ATS significa Applicant Tracking System, software usado para organizar y leer candidaturas.",
+      "Los diseños de una columna, texto seleccionable y secciones estándar reducen errores de lectura.",
+      "Las palabras clave deben aparecer de forma natural dentro de experiencias reales.",
+    ],
+    faq: [
+      {
+        question: "Un currículum ATS tiene que ser sin diseño?",
+        answer:
+          "No. Lo importante es mantener jerarquía clara, texto seleccionable y secciones fáciles de interpretar.",
+      },
+      {
+        question: "Puedo repetir palabras clave de la vacante?",
+        answer:
+          "Sí, si describen competencias y experiencias reales. La repetición artificial puede perjudicar la lectura humana.",
+      },
+      {
+        question: "PDF funciona con ATS?",
+        answer:
+          "Puede funcionar cuando el texto es seleccionable y la estructura es simple. Archivos escaneados o con texto en imagen dificultan la lectura.",
+      },
+    ],
+    sources: [
+      {
+        title: "Harvard College Guide to Creating a Strong Resume",
+        publisher: "Harvard FAS Mignone Center for Career Success",
+        url: "https://careerservices.fas.harvard.edu/resources/create-a-strong-resume/",
+        accessedAt: "2026-07-24",
+      },
+    ],
+  },
+  {
+    articleId: "simple-professional-resume",
+    slug: "how-to-write-a-simple-professional-resume",
+    status: "published",
+    title: "How to write a simple professional resume: structure, examples and checklist",
+    description:
+      "Learn how to write a clean, professional resume with a clear structure, practical examples, common mistakes and an ATS-friendly checklist.",
+    excerpt:
+      "A practical guide for candidates who want a clear resume that recruiters can scan quickly.",
+    category: "Formatting & Templates",
+    cluster: "formatacao-legibilidade",
+    searchIntent: "informational",
+    primaryQuestion: "How do you write a simple professional resume?",
+    locale: "en-US",
+    commercialTarget: "/canvas",
+    recommendedOn: ["/curriculo-com-ia"],
+    relatedArticleIds: ["ats-resume-basics", "ai-resume-writing"],
+    publishedAt: "2026-07-24",
+    updatedAt: "2026-07-24",
+    reviewedAt: "2026-07-24",
+    readingTime: "10 min",
+    authorName: "Genildo Burgos",
+    heroAnswer:
+      "A simple professional resume should focus on clarity: direct contact details, a focused headline or summary, reverse-chronological experience, education and verified skills in a clean one-column file.",
+    tags: ["simple resume", "professional resume", "resume format", "resume template"],
+    keyTakeaways: [
+      "Use a clean one-column layout instead of visual skill bars or image-based text.",
+      "Align the summary and keywords with the role you actually want.",
+      "Send a selectable-text PDF with a professional file name.",
+    ],
+    faq: [
+      {
+        question: "How long should a simple resume be?",
+        answer:
+          "One page is usually enough for early career candidates. Two pages can be appropriate when experience is extensive and relevant.",
+      },
+      {
+        question: "Should I include a photo on my resume?",
+        answer:
+          "For many international corporate roles, a photo is not recommended unless the job or local market explicitly expects it.",
+      },
+      {
+        question: "How do I write a resume with little experience?",
+        answer:
+          "Use academic projects, volunteer work, online courses and practical tasks that show responsibility and relevant skills.",
+      },
+    ],
+    sources: [
+      {
+        title: "Harvard College Guide to Creating a Strong Resume",
+        publisher: "Harvard FAS Mignone Center for Career Success",
+        url: "https://careerservices.fas.harvard.edu/resources/create-a-strong-resume/",
+        accessedAt: "2026-07-24",
+      },
+      {
+        title: "Create your Europass CV",
+        publisher: "Europass",
+        url: "https://europass.europa.eu/en/create-europass-cv",
+        accessedAt: "2026-07-24",
+      },
+    ],
+  },
+  {
+    articleId: "simple-professional-resume",
+    slug: "como-hacer-un-curriculum-simple-y-profesional",
+    status: "published",
+    title: "Cómo hacer un currículum simple y profesional: estructura, ejemplos y checklist",
+    description:
+      "Aprende a crear un currículum limpio y profesional con estructura clara, ejemplos prácticos, errores comunes y checklist compatible con ATS.",
+    excerpt:
+      "Una guía práctica para candidatos que quieren organizar su currículum de forma clara y fácil de revisar.",
+    category: "Formato y Modelos",
+    cluster: "formatacao-legibilidade",
+    searchIntent: "informational",
+    primaryQuestion: "Cómo hacer un currículum simple y profesional?",
+    locale: "es-ES",
+    commercialTarget: "/canvas",
+    recommendedOn: ["/curriculo-com-ia"],
+    relatedArticleIds: ["ats-resume-basics", "ai-resume-writing"],
+    publishedAt: "2026-07-24",
+    updatedAt: "2026-07-24",
+    reviewedAt: "2026-07-24",
+    readingTime: "10 min",
+    authorName: "Genildo Burgos",
+    heroAnswer:
+      "Un currículum simple y profesional debe priorizar claridad: datos de contacto directos, puesto objetivo, resumen breve, experiencia en orden cronológico inverso, formación y habilidades verificables en un archivo limpio de una columna.",
+    tags: ["currículum simple", "cómo hacer currículum", "modelo de currículum", "formato de currículum"],
+    keyTakeaways: [
+      "Prefiere un diseño de una columna y texto limpio en vez de barras o elementos visuales.",
+      "Alinea resumen y palabras clave con el puesto que buscas.",
+      "Envía un PDF con texto seleccionable y nombre profesional.",
+    ],
+    faq: [
+      {
+        question: "Cuál es el tamaño ideal para un currículum simple?",
+        answer:
+          "Una página suele ser suficiente para perfiles iniciales. Dos páginas pueden funcionar cuando la experiencia es extensa y relevante.",
+      },
+      {
+        question: "Debo poner foto en el currículum?",
+        answer:
+          "Para muchas vacantes corporativas internacionales, la foto no se recomienda salvo que la vacante o el mercado local lo pida claramente.",
+      },
+      {
+        question: "Cómo hacer currículum con poca experiencia?",
+        answer:
+          "Destaca proyectos académicos, voluntariado, cursos online y tareas prácticas que muestren responsabilidad y habilidades relevantes.",
+      },
+    ],
+    sources: [
+      {
+        title: "Harvard College Guide to Creating a Strong Resume",
+        publisher: "Harvard FAS Mignone Center for Career Success",
+        url: "https://careerservices.fas.harvard.edu/resources/create-a-strong-resume/",
+        accessedAt: "2026-07-24",
+      },
+      {
+        title: "Create your Europass CV",
+        publisher: "Europass",
+        url: "https://europass.europa.eu/en/create-europass-cv",
+        accessedAt: "2026-07-24",
+      },
+    ],
+  },
+  {
+    articleId: "gupy-resume-screening",
     slug: "como-passar-na-gupy-dicas-curriculo",
     status: "published",
     title: "Como passar na Gupy: currículo com mais aderência para a triagem",
@@ -226,7 +475,7 @@ export const blogPosts = [
     locale: "pt-BR",
     commercialTarget: "/curriculo-ats-gupy",
     recommendedOn: ["/curriculo-ats-gupy", "/curriculo-com-ia"],
-    relatedSlugs: ["curriculo-ats-o-que-e", "como-fazer-curriculo-simples-e-profissional"],
+    relatedArticleIds: ["ats-resume-basics", "simple-professional-resume"],
     publishedAt: "2026-07-24",
     updatedAt: "2026-07-24",
     reviewedAt: "2026-07-24",
@@ -268,6 +517,7 @@ export const blogPosts = [
     ],
   },
   {
+    articleId: "ai-resume-writing",
     slug: "como-usar-ia-para-fazer-curriculo",
     status: "published",
     title: "Como usar Inteligência Artificial para fazer currículo sem inventar dados",
@@ -282,7 +532,7 @@ export const blogPosts = [
     locale: "pt-BR",
     commercialTarget: "/curriculo-com-ia",
     recommendedOn: ["/curriculo-com-ia", "/canvas"],
-    relatedSlugs: ["curriculo-ats-o-que-e", "como-fazer-curriculo-simples-e-profissional"],
+    relatedArticleIds: ["ats-resume-basics", "simple-professional-resume"],
     publishedAt: "2026-07-24",
     updatedAt: "2026-07-24",
     reviewedAt: "2026-07-24",
@@ -313,6 +563,99 @@ export const blogPosts = [
     ],
   },
   {
+    articleId: "ai-resume-writing",
+    slug: "how-to-use-ai-to-write-a-resume",
+    status: "published",
+    title: "How to use AI to write a resume without inventing details",
+    description:
+      "Learn how to use AI to adapt your resume to a job description, extract keywords and improve wording while keeping facts, dates and experience accurate.",
+    excerpt:
+      "A practical guide to using AI as a writing assistant for resumes without hallucinated achievements or generic corporate language.",
+    category: "Optimization & AI",
+    cluster: "palavras-chave",
+    searchIntent: "informational",
+    primaryQuestion: "How can you use AI to write and adapt a resume safely?",
+    locale: "en-US",
+    commercialTarget: "/curriculo-com-ia",
+    recommendedOn: ["/curriculo-com-ia", "/canvas"],
+    relatedArticleIds: ["ats-resume-basics", "simple-professional-resume"],
+    publishedAt: "2026-07-24",
+    updatedAt: "2026-07-24",
+    reviewedAt: "2026-07-24",
+    readingTime: "9 min",
+    authorName: "Genildo Burgos",
+    heroAnswer:
+      "Use AI to read the job description, identify important keywords and rewrite your real achievements with clearer action verbs, while checking that every title, date, tool and result remains true.",
+    tags: ["AI resume", "ChatGPT resume", "resume keywords", "resume optimization"],
+    keyTakeaways: [
+      "AI should organize and improve your real experience, not invent your career history.",
+      "Avoid generic prompts that create empty corporate clichés.",
+      "Check line by line that AI did not change titles, dates, tools or outcomes.",
+    ],
+    faq: [
+      {
+        question: "Can recruiters tell if a resume used AI?",
+        answer:
+          "If AI helps you clarify real experience, the result can simply read as a strong resume. The problem is fabricated information or generic language you cannot defend.",
+      },
+    ],
+    sources: [
+      {
+        title: "Harvard College Guide to Creating a Strong Resume",
+        publisher: "Harvard FAS Mignone Center for Career Success",
+        url: "https://careerservices.fas.harvard.edu/resources/create-a-strong-resume/",
+        accessedAt: "2026-07-24",
+      },
+    ],
+  },
+  {
+    articleId: "ai-resume-writing",
+    slug: "como-usar-ia-para-crear-un-curriculum",
+    status: "published",
+    title: "Cómo usar IA para crear un currículum sin inventar datos",
+    description:
+      "Aprende a usar IA para adaptar tu currículum a una vacante, extraer palabras clave y mejorar el texto manteniendo hechos, fechas y experiencia bajo control.",
+    excerpt:
+      "Guía práctica para usar IA como asistente de redacción de currículum sin logros inventados ni frases genéricas.",
+    category: "Optimización e IA",
+    cluster: "palavras-chave",
+    searchIntent: "informational",
+    primaryQuestion: "Cómo usar IA para crear y adaptar un currículum de forma segura?",
+    locale: "es-ES",
+    commercialTarget: "/curriculo-com-ia",
+    recommendedOn: ["/curriculo-com-ia", "/canvas"],
+    relatedArticleIds: ["ats-resume-basics", "simple-professional-resume"],
+    publishedAt: "2026-07-24",
+    updatedAt: "2026-07-24",
+    reviewedAt: "2026-07-24",
+    readingTime: "9 min",
+    authorName: "Genildo Burgos",
+    heroAnswer:
+      "Usa IA para leer la descripción de la vacante, identificar palabras clave importantes y reescribir tus logros reales con verbos de acción más claros, verificando que cargos, fechas, herramientas y resultados sigan siendo verdaderos.",
+    tags: ["IA currículum", "ChatGPT currículum", "palabras clave currículum", "optimización de currículum"],
+    keyTakeaways: [
+      "La IA debe organizar y mejorar experiencias reales, no inventar trayectoria.",
+      "Evita prompts genéricos que generan clichés corporativos vacíos.",
+      "Revisa línea por línea que la IA no cambió cargos, fechas, herramientas o resultados.",
+    ],
+    faq: [
+      {
+        question: "Los reclutadores descubren si un currículum fue hecho con IA?",
+        answer:
+          "Si usas IA para aclarar experiencias reales, el resultado puede leerse como un buen currículum. El problema aparece con datos inventados o lenguaje genérico que no puedes defender.",
+      },
+    ],
+    sources: [
+      {
+        title: "Harvard College Guide to Creating a Strong Resume",
+        publisher: "Harvard FAS Mignone Center for Career Success",
+        url: "https://careerservices.fas.harvard.edu/resources/create-a-strong-resume/",
+        accessedAt: "2026-07-24",
+      },
+    ],
+  },
+  {
+    articleId: "junior-developer-resume",
     slug: "curriculo-para-programador-junior",
     status: "published",
     title: "Currículo para Programador Júnior: como se destacar e conseguir entrevistas",
@@ -327,7 +670,7 @@ export const blogPosts = [
     locale: "pt-BR",
     commercialTarget: "/curriculo-programador-junior",
     recommendedOn: ["/curriculo-programador-junior"],
-    relatedSlugs: ["como-fazer-curriculo-simples-e-profissional", "como-usar-ia-para-fazer-curriculo"],
+    relatedArticleIds: ["simple-professional-resume", "ai-resume-writing"],
     publishedAt: "2026-07-24",
     updatedAt: "2026-07-24",
     reviewedAt: "2026-07-24",
@@ -358,6 +701,7 @@ export const blogPosts = [
     ],
   },
   {
+    articleId: "internship-resume",
     slug: "curriculo-para-estagio-como-fazer",
     status: "published",
     title: "Currículo para estágio: como fazer sem experiência com exemplos",
@@ -372,7 +716,7 @@ export const blogPosts = [
     locale: "pt-BR",
     commercialTarget: "/curriculo-para-estagio",
     recommendedOn: ["/curriculo-para-estagio"],
-    relatedSlugs: ["como-fazer-curriculo-simples-e-profissional", "curriculo-primeiro-emprego-sem-experiencia"],
+    relatedArticleIds: ["simple-professional-resume", "first-job-resume"],
     publishedAt: "2026-07-24",
     updatedAt: "2026-07-24",
     reviewedAt: "2026-07-24",
@@ -409,6 +753,7 @@ export const blogPosts = [
     ],
   },
   {
+    articleId: "career-change-resume",
     slug: "curriculo-para-transicao-de-carreira",
     status: "published",
     title: "Currículo para Transição de Carreira: como destacar habilidades transferíveis",
@@ -423,7 +768,7 @@ export const blogPosts = [
     locale: "pt-BR",
     commercialTarget: "/curriculo-transicao-de-carreira",
     recommendedOn: ["/curriculo-transicao-de-carreira"],
-    relatedSlugs: ["como-fazer-curriculo-simples-e-profissional", "como-usar-ia-para-fazer-curriculo"],
+    relatedArticleIds: ["simple-professional-resume", "ai-resume-writing"],
     publishedAt: "2026-07-24",
     updatedAt: "2026-07-24",
     reviewedAt: "2026-07-24",
@@ -460,6 +805,7 @@ export const blogPosts = [
     ],
   },
   {
+    articleId: "english-resume",
     slug: "como-fazer-curriculo-em-ingles",
     status: "published",
     title: "Como fazer um currículo em inglês (Resume) para vagas internacionais",
@@ -474,7 +820,7 @@ export const blogPosts = [
     locale: "pt-BR",
     commercialTarget: "/curriculo-em-ingles",
     recommendedOn: ["/curriculo-em-ingles"],
-    relatedSlugs: ["como-fazer-curriculo-simples-e-profissional", "curriculo-para-programador-junior"],
+    relatedArticleIds: ["simple-professional-resume", "junior-developer-resume"],
     publishedAt: "2026-07-24",
     updatedAt: "2026-07-24",
     reviewedAt: "2026-07-24",
@@ -517,6 +863,7 @@ export const blogPosts = [
     ],
   },
   {
+    articleId: "first-job-resume",
     slug: "curriculo-primeiro-emprego-sem-experiencia",
     status: "published",
     title: "Currículo primeiro emprego: modelo simples para quem não tem experiência",
@@ -531,7 +878,7 @@ export const blogPosts = [
     locale: "pt-BR",
     commercialTarget: "/curriculo-primeiro-emprego",
     recommendedOn: ["/curriculo-primeiro-emprego"],
-    relatedSlugs: ["como-fazer-curriculo-simples-e-profissional", "curriculo-para-estagio-como-fazer"],
+    relatedArticleIds: ["simple-professional-resume", "internship-resume"],
     publishedAt: "2026-07-24",
     updatedAt: "2026-07-24",
     reviewedAt: "2026-07-24",
@@ -581,50 +928,185 @@ export type BlogStaticParam = {
   slug: string;
 };
 
-export function getPublishedBlogPosts(posts: readonly BlogPost[] = blogPosts): BlogPost[] {
+export const BLOG_LOCALES = ["pt-BR", "en-US", "es-ES"] as const satisfies readonly BlogLocale[];
+
+export const BLOG_LOCALE_BASE_PATHS = {
+  "pt-BR": "/blog",
+  "en-US": "/en/blog",
+  "es-ES": "/es/blog",
+} as const satisfies Record<BlogLocale, string>;
+
+export const BLOG_LOCALE_HUB_LABELS = {
+  "pt-BR": {
+    blogName: "Blog Applin",
+    home: "Início",
+    allGuides: "Todos os guias",
+    searchPlaceholder: "Buscar guias por tema...",
+    noResults: "Nenhum guia encontrado para os filtros selecionados.",
+    clearFilters: "Limpar busca e filtros",
+    featured: "Destaque Editorial",
+    readFull: "Ler guia completo",
+    read: "Ler guia",
+    related: "Leituras relacionadas",
+    quickAnswer: "Resposta rápida",
+    keyTakeaways: "Principais conclusões",
+    sources: "Fontes",
+    faq: "Perguntas frequentes",
+    publishedAt: "Publicado em",
+    updatedAt: "Atualizado em",
+    reviewedAt: "Revisado em",
+    by: "Por",
+    unavailable: "Tradução indisponível",
+    ctaTitle: "Quer testar seu currículo contra uma vaga real?",
+    ctaDescription: "Use o Applin para gerar preview, score ATS e uma versão otimizada do currículo.",
+    ctaLabel: "Analisar currículo",
+    hubToolEyebrow: "Ferramenta gratuita de análise",
+    hubToolTitle: "Quer testar a compatibilidade do seu currículo contra uma vaga real?",
+    hubToolDescription: "O Applin extrai a estrutura do seu currículo, avalia o alinhamento de palavras-chave ATS e sugere melhorias diretas.",
+    hubToolLabel: "Analisar currículo grátis",
+  },
+  "en-US": {
+    blogName: "Applin Blog",
+    home: "Home",
+    allGuides: "All guides",
+    searchPlaceholder: "Search guides by topic...",
+    noResults: "No guides found for the selected filters.",
+    clearFilters: "Clear search and filters",
+    featured: "Editorial Pick",
+    readFull: "Read full guide",
+    read: "Read guide",
+    related: "Related reads",
+    quickAnswer: "Quick answer",
+    keyTakeaways: "Key takeaways",
+    sources: "Sources",
+    faq: "Frequently asked questions",
+    publishedAt: "Published on",
+    updatedAt: "Updated on",
+    reviewedAt: "Reviewed on",
+    by: "By",
+    unavailable: "Translation unavailable",
+    ctaTitle: "Want to test your resume against a real job?",
+    ctaDescription: "Use Applin to generate a preview, ATS score and an optimized resume version.",
+    ctaLabel: "Analyze resume",
+    hubToolEyebrow: "Free analysis tool",
+    hubToolTitle: "Want to test how well your resume matches a real job?",
+    hubToolDescription: "Applin extracts your resume structure, checks ATS keyword alignment and suggests direct improvements.",
+    hubToolLabel: "Analyze resume for free",
+  },
+  "es-ES": {
+    blogName: "Blog Applin",
+    home: "Inicio",
+    allGuides: "Todas las guías",
+    searchPlaceholder: "Buscar guías por tema...",
+    noResults: "No se encontraron guías para los filtros seleccionados.",
+    clearFilters: "Limpiar búsqueda y filtros",
+    featured: "Selección editorial",
+    readFull: "Leer guía completa",
+    read: "Leer guía",
+    related: "Lecturas relacionadas",
+    quickAnswer: "Respuesta rápida",
+    keyTakeaways: "Principales conclusiones",
+    sources: "Fuentes",
+    faq: "Preguntas frecuentes",
+    publishedAt: "Publicado el",
+    updatedAt: "Actualizado el",
+    reviewedAt: "Revisado el",
+    by: "Por",
+    unavailable: "Traducción no disponible",
+    ctaTitle: "¿Quieres probar tu currículum contra una vacante real?",
+    ctaDescription: "Usa Applin para generar preview, score ATS y una versión optimizada del currículum.",
+    ctaLabel: "Analizar currículum",
+    hubToolEyebrow: "Herramienta gratuita de análisis",
+    hubToolTitle: "¿Quieres probar la compatibilidad de tu currículum con una vacante real?",
+    hubToolDescription: "Applin extrae la estructura de tu currículum, evalúa la alineación de palabras clave ATS y sugiere mejoras directas.",
+    hubToolLabel: "Analizar currículum gratis",
+  },
+} as const satisfies Record<BlogLocale, Record<string, string>>;
+
+export function isBlogLocale(value: string): value is BlogLocale {
+  return BLOG_LOCALES.includes(value as BlogLocale);
+}
+
+export function getBlogHubPath(locale: BlogLocale): string {
+  return BLOG_LOCALE_BASE_PATHS[locale];
+}
+
+export function getPublishedBlogPosts(locale: BlogLocale = "pt-BR", posts: readonly BlogPost[] = blogPosts): BlogPost[] {
   return [...posts]
-    .filter((post) => post.status === "published")
+    .filter((post) => post.locale === locale && post.status === "published")
     .sort((current, next) => next.publishedAt.localeCompare(current.publishedAt));
 }
 
-export function getBlogPostBySlug(slug: string, posts: readonly BlogPost[] = blogPosts): BlogPost | undefined {
-  return posts.find((post) => post.slug === slug);
+export function getBlogPostBySlug(locale: BlogLocale, slug: string, posts: readonly BlogPost[] = blogPosts): BlogPost | undefined {
+  return posts.find((post) => post.locale === locale && post.slug === slug);
 }
 
-export function getRelatedBlogPosts(slug: string, posts: readonly BlogPost[] = blogPosts): BlogPost[] {
-  const post = getBlogPostBySlug(slug, posts);
+export function getBlogPostByArticleId(articleId: BlogArticleId, locale: BlogLocale, posts: readonly BlogPost[] = blogPosts): BlogPost | undefined {
+  return posts.find((post) => post.articleId === articleId && post.locale === locale);
+}
 
-  if (!post || post.status !== "published") {
+export function getPublishedTranslations(articleId: BlogArticleId, posts: readonly BlogPost[] = blogPosts): BlogPost[] {
+  return BLOG_LOCALES.map((locale) => getBlogPostByArticleId(articleId, locale, posts)).filter(
+    (post): post is BlogPost => post?.status === "published",
+  );
+}
+
+export function getBlogPostUrl(post: Pick<BlogPost, "locale" | "slug">): string {
+  return `${BLOG_LOCALE_BASE_PATHS[post.locale]}/${post.slug}`;
+}
+
+export function getAbsoluteBlogPostUrl(post: Pick<BlogPost, "locale" | "slug">): string {
+  return `${SITE_URL}${getBlogPostUrl(post)}`;
+}
+
+export function getBlogAlternates(articleId: BlogArticleId, posts: readonly BlogPost[] = blogPosts): Record<string, string> {
+  const translations = getPublishedTranslations(articleId, posts);
+  const languages = Object.fromEntries(translations.map((post) => [post.locale, getBlogPostUrl(post)]));
+  const defaultPost = getBlogPostByArticleId(articleId, "pt-BR", posts);
+
+  if (defaultPost?.status === "published") {
+    return { ...languages, "x-default": getBlogPostUrl(defaultPost) };
+  }
+
+  return languages;
+}
+
+export function getRelatedBlogPosts(post: BlogPost, posts: readonly BlogPost[] = blogPosts): BlogPost[] {
+  if (post.status !== "published") {
     return [];
   }
 
-  return post.relatedSlugs
-    .filter((relatedSlug, index, slugs) => relatedSlug !== slug && slugs.indexOf(relatedSlug) === index)
-    .map((relatedSlug) => getBlogPostBySlug(relatedSlug, posts))
+  return post.relatedArticleIds
+    .filter((articleId, index, articleIds) => articleId !== post.articleId && articleIds.indexOf(articleId) === index)
+    .map((articleId) => getBlogPostByArticleId(articleId, post.locale, posts))
     .filter((relatedPost): relatedPost is BlogPost => relatedPost?.status === "published")
     .slice(0, 3);
 }
 
-export function getRecommendedBlogPosts(contextPath: BlogCommercialTarget, posts: readonly BlogPost[] = blogPosts): BlogPost[] {
-  return getPublishedBlogPosts(posts)
+export function getRecommendedBlogPosts(
+  contextPath: BlogCommercialTarget,
+  locale: BlogLocale = "pt-BR",
+  posts: readonly BlogPost[] = blogPosts,
+): BlogPost[] {
+  return getPublishedBlogPosts(locale, posts)
     .filter((post) => post.recommendedOn.includes(contextPath))
     .slice(0, 3);
 }
 
-export function getBlogPostUrl(post: Pick<BlogPost, "slug">): string {
-  return `${BLOG_CANONICAL_URL}/${post.slug}`;
+export function getBlogArticleOgImagePath(post: Pick<BlogPost, "locale" | "slug">): string {
+  return `${getBlogPostUrl(post)}/opengraph-image`;
 }
 
-export function getBlogArticleOgImagePath(post: Pick<BlogPost, "slug">): string {
-  return `${BLOG_ARTICLE_OG_IMAGE_BASE_PATH}/${post.slug}/opengraph-image`;
+export function getBlogStaticParams(locale: BlogLocale, posts: readonly BlogPost[] = blogPosts): BlogStaticParam[] {
+  return getPublishedBlogPosts(locale, posts).map((post) => ({ slug: post.slug }));
 }
 
 export function getPublishedBlogPostStaticParams(posts: readonly BlogPost[] = blogPosts): BlogStaticParam[] {
-  return getPublishedBlogPosts(posts).map((post) => ({ slug: post.slug }));
+  return getBlogStaticParams("pt-BR", posts);
 }
 
-export function getBlogHubLastModified(posts: readonly BlogPost[] = blogPosts): string | undefined {
-  return getPublishedBlogPosts(posts)
+export function getBlogHubLastModified(locale: BlogLocale = "pt-BR", posts: readonly BlogPost[] = blogPosts): string | undefined {
+  return getPublishedBlogPosts(locale, posts)
     .map((post) => post.updatedAt)
     .sort((current, next) => next.localeCompare(current))[0];
 }
@@ -642,7 +1124,8 @@ export function buildBlogArticleMetadata(post: BlogPost): Metadata {
     title: post.title,
     description: post.description,
     alternates: {
-      canonical: `/blog/${post.slug}`,
+      canonical: getBlogPostUrl(post),
+      languages: getBlogAlternates(post.articleId),
     },
     robots: {
       index: isPublished,
@@ -658,7 +1141,7 @@ export function buildBlogArticleMetadata(post: BlogPost): Metadata {
     openGraph: {
       title: post.title,
       description: post.description,
-      url: `/blog/${post.slug}`,
+      url: getBlogPostUrl(post),
       type: "article",
       siteName: "Applin",
       locale: post.locale.replace("-", "_"),
@@ -684,89 +1167,83 @@ export function buildBlogArticleMetadata(post: BlogPost): Metadata {
 
 export function validateBlogRegistry(
   posts: readonly BlogPost[] = blogPosts,
-  contentSlugs: readonly string[] = [],
+  contentKeys: readonly string[] = [],
 ): BlogRegistryValidationResult {
   const errors: string[] = [];
-  const slugs = new Set<string>();
-  const allSlugs = new Set(posts.map((post) => post.slug));
-  const contentSlugSet = new Set(contentSlugs);
+  const localeSlugs = new Set<string>();
+  const localeArticleIds = new Set<string>();
+  const allArticleIds = new Set(posts.map((post) => post.articleId));
+  const contentKeySet = new Set(contentKeys);
+  const validLocaleSet = new Set<string>(BLOG_LOCALES);
 
   posts.forEach((post) => {
-    const prefix = `blog post "${post.slug || "<empty>"}"`;
+    const prefix = `blog post "${post.locale}:${post.slug || "<empty>"}"`;
+    const localeSlugKey = `${post.locale}:${post.slug}`;
+    const localeArticleIdKey = `${post.locale}:${post.articleId}`;
+    const contentKey = `${post.articleId}:${post.locale}`;
 
-    if (slugs.has(post.slug)) {
-      errors.push(`${prefix}: slug duplicado`);
-    }
-    slugs.add(post.slug);
+    if (localeSlugs.has(localeSlugKey)) errors.push(`${prefix}: locale + slug duplicado`);
+    localeSlugs.add(localeSlugKey);
 
-    if (!kebabCasePattern.test(post.slug)) {
-      errors.push(`${prefix}: slug deve usar kebab-case`);
-    }
-    if (!post.title.trim()) {
-      errors.push(`${prefix}: title vazio`);
-    }
-    if (!post.description.trim()) {
-      errors.push(`${prefix}: description vazia`);
-    }
-    if (!post.heroAnswer.trim()) {
-      errors.push(`${prefix}: heroAnswer vazio`);
-    }
-    if (!post.cluster) {
-      errors.push(`${prefix}: cluster ausente`);
-    }
-    if (!post.searchIntent) {
-      errors.push(`${prefix}: searchIntent ausente`);
-    }
-    if (!isValidDate(post.publishedAt)) {
-      errors.push(`${prefix}: publishedAt deve estar em YYYY-MM-DD`);
-    }
-    if (!isValidDate(post.updatedAt)) {
-      errors.push(`${prefix}: updatedAt deve estar em YYYY-MM-DD`);
-    }
-    if (post.reviewedAt && !isValidDate(post.reviewedAt)) {
-      errors.push(`${prefix}: reviewedAt deve estar em YYYY-MM-DD`);
-    }
+    if (localeArticleIds.has(localeArticleIdKey)) errors.push(`${prefix}: articleId duplicado no mesmo locale`);
+    localeArticleIds.add(localeArticleIdKey);
+
+    if (!post.articleId || !kebabCasePattern.test(post.articleId)) errors.push(`${prefix}: articleId invalido`);
+    if (!validLocaleSet.has(post.locale)) errors.push(`${prefix}: locale invalido`);
+    if (!kebabCasePattern.test(post.slug)) errors.push(`${prefix}: slug deve usar kebab-case`);
+    if (!post.title.trim()) errors.push(`${prefix}: title vazio`);
+    if (!post.description.trim()) errors.push(`${prefix}: description vazia`);
+    if (!post.heroAnswer.trim()) errors.push(`${prefix}: heroAnswer vazio`);
+    if (!post.cluster) errors.push(`${prefix}: cluster ausente`);
+    if (!post.searchIntent) errors.push(`${prefix}: searchIntent ausente`);
+    if (!isValidDate(post.publishedAt)) errors.push(`${prefix}: publishedAt deve estar em YYYY-MM-DD`);
+    if (!isValidDate(post.updatedAt)) errors.push(`${prefix}: updatedAt deve estar em YYYY-MM-DD`);
+    if (post.reviewedAt && !isValidDate(post.reviewedAt)) errors.push(`${prefix}: reviewedAt deve estar em YYYY-MM-DD`);
     if (isValidDate(post.publishedAt) && isValidDate(post.updatedAt) && post.updatedAt < post.publishedAt) {
       errors.push(`${prefix}: updatedAt anterior a publishedAt`);
     }
     if (post.reviewedAt && isValidDate(post.reviewedAt) && isValidDate(post.updatedAt) && post.reviewedAt < post.updatedAt) {
       errors.push(`${prefix}: reviewedAt anterior a updatedAt`);
     }
-    if (!validCommercialTargets.includes(post.commercialTarget)) {
-      errors.push(`${prefix}: commercialTarget invalido`);
-    }
+    if (!validCommercialTargets.includes(post.commercialTarget)) errors.push(`${prefix}: commercialTarget invalido`);
 
     post.recommendedOn.forEach((path) => {
-      if (!validCommercialTargets.includes(path)) {
-        errors.push(`${prefix}: recommendedOn invalido (${path})`);
-      }
+      if (!validCommercialTargets.includes(path)) errors.push(`${prefix}: recommendedOn invalido (${path})`);
     });
 
-    const relatedSlugs = new Set<string>();
-    post.relatedSlugs.forEach((relatedSlug) => {
-      if (relatedSlug === post.slug) {
-        errors.push(`${prefix}: relatedSlugs relaciona o artigo consigo mesmo`);
-      }
-      if (relatedSlugs.has(relatedSlug)) {
-        errors.push(`${prefix}: relatedSlugs duplicado (${relatedSlug})`);
-      }
-      if (!allSlugs.has(relatedSlug)) {
-        errors.push(`${prefix}: relatedSlug inexistente (${relatedSlug})`);
-      }
-      relatedSlugs.add(relatedSlug);
+    const relatedArticleIds = new Set<string>();
+    post.relatedArticleIds.forEach((relatedArticleId) => {
+      if (relatedArticleId === post.articleId) errors.push(`${prefix}: relatedArticleIds relaciona o artigo consigo mesmo`);
+      if (relatedArticleIds.has(relatedArticleId)) errors.push(`${prefix}: relatedArticleIds duplicado (${relatedArticleId})`);
+      if (!allArticleIds.has(relatedArticleId)) errors.push(`${prefix}: relatedArticleId inexistente (${relatedArticleId})`);
+      relatedArticleIds.add(relatedArticleId);
     });
 
-    if (post.status === "published" && !contentSlugSet.has(post.slug)) {
+    if (post.status === "published" && !contentKeySet.has(contentKey)) {
       errors.push(`${prefix}: artigo published sem conteudo registrado`);
     }
     if (post.status === "published" && (!post.cluster || !post.searchIntent)) {
       errors.push(`${prefix}: artigo published sem cluster ou intencao definida`);
     }
+
+    const url = getBlogPostUrl(post);
+    if (!url.endsWith(`/${post.slug}`) || !url.startsWith(BLOG_LOCALE_BASE_PATHS[post.locale])) {
+      errors.push(`${prefix}: canonical e URL incoerentes`);
+    }
+
+    Object.entries(getBlogAlternates(post.articleId, posts)).forEach(([alternateLocale, href]) => {
+      if (alternateLocale === "x-default") return;
+      const alternatePost = posts.find((candidate) => candidate.locale === alternateLocale && getBlogPostUrl(candidate) === href);
+      if (!alternatePost || alternatePost.status !== "published") {
+        errors.push(`${prefix}: alternate aponta para draft ou traducao inexistente (${alternateLocale})`);
+      }
+    });
   });
 
-  contentSlugs.forEach((contentSlug) => {
-    if (!allSlugs.has(contentSlug)) {
-      errors.push(`blog content "${contentSlug}": conteudo registrado sem artigo correspondente`);
+  contentKeys.forEach((contentKey) => {
+    const [articleId, locale] = contentKey.split(":");
+    if (!articleId || !locale || !validLocaleSet.has(locale) || !posts.some((post) => post.articleId === articleId && post.locale === locale)) {
+      errors.push(`blog content "${contentKey}": conteudo localizado orfao`);
     }
   });
 

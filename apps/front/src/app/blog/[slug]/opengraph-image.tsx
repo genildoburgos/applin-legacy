@@ -16,7 +16,7 @@ interface BlogArticleOpenGraphImageProps {
 
 export default async function BlogArticleOpenGraphImage({ params }: BlogArticleOpenGraphImageProps) {
   const { slug } = await params;
-  const post = getBlogPostBySlug(slug);
+  const post = getBlogPostBySlug("pt-BR", slug);
 
   if (!post || post.status !== "published") {
     return new ImageResponse(

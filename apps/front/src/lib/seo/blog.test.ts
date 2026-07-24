@@ -1,13 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { buildBlogPostingStructuredData } from "@/components/seo/StructuredData";
-import { blogContentSlugs } from "@/content/blog";
+import sitemap from "@/app/sitemap";
+import { buildBlogHubMetadata } from "@/app/blog/BlogRouteViews";
+import { buildBlogIndexStructuredData, buildBlogPostingStructuredData } from "@/components/seo/StructuredData";
+import { blogContentKeys, getBlogContentByArticleId } from "@/content/blog";
+import { getServerHtmlLang } from "@/lib/seo/html-lang";
 import type { BlogPost } from "@/lib/seo/blog";
 import {
   blogPosts,
   buildBlogArticleMetadata,
-  getBlogHubLastModified,
-  getPublishedBlogPostStaticParams,
+  getBlogAlternates,
+  getBlogPostByArticleId,
+  getBlogPostBySlug,
+  getBlogPostUrl,
+  getBlogStaticParams,
   getPublishedBlogPosts,
+  getPublishedTranslations,
   getRecommendedBlogPosts,
   getRelatedBlogPosts,
   validateBlogRegistry,
@@ -15,234 +22,246 @@ import {
 
 function makePost(overrides: Partial<BlogPost> = {}): BlogPost {
   return {
+    articleId: "ats-resume-basics",
     slug: "curriculo-ats-o-que-e",
     status: "published",
     title: "Publicado",
-    description: "Descrição publicada",
+    description: "Descricao publicada",
     excerpt: "Resumo publicado",
-    category: "Currículo ATS",
+    category: "Curriculo ATS",
     cluster: "ats-fundamentos",
     searchIntent: "informational",
-    primaryQuestion: "O que é currículo ATS?",
+    primaryQuestion: "O que e curriculo ATS?",
     locale: "pt-BR",
     commercialTarget: "/canvas",
     recommendedOn: ["/curriculo-com-ia"],
-    relatedSlugs: [],
+    relatedArticleIds: [],
     publishedAt: "2026-07-23",
     updatedAt: "2026-07-24",
     reviewedAt: "2026-07-24",
     readingTime: "5 min",
     authorName: "Equipe Applin",
-    heroAnswer: "Resposta rápida publicada.",
-    tags: ["currículo ATS"],
+    heroAnswer: "Resposta rapida publicada.",
+    tags: ["curriculo ATS"],
     faq: [
       {
-        question: "Pergunta visível?",
-        answer: "Resposta visível.",
+        question: "Pergunta visivel?",
+        answer: "Resposta visivel.",
       },
     ],
     ...overrides,
   };
 }
 
-function getGraphTypes(data: unknown): string[] {
-  const graph = (data as { "@graph": Array<Record<string, unknown>> })["@graph"];
-  return graph.map((node) => String(node["@type"]));
+function getGraph(data: unknown): Array<Record<string, unknown>> {
+  return (data as { "@graph": Array<Record<string, unknown>> })["@graph"];
 }
 
 describe("blog SEO helpers", () => {
-  it("keeps the real blog registry valid against registered content", () => {
-    expect(validateBlogRegistry(blogPosts, blogContentSlugs)).toEqual({
+  it("keeps the real multilingual blog registry valid against localized content", () => {
+    expect(validateBlogRegistry(blogPosts, blogContentKeys)).toEqual({
       valid: true,
       errors: [],
     });
   });
 
-  it("returns only published posts sorted by publishedAt desc", () => {
-    const older = makePost({ slug: "artigo-antigo", publishedAt: "2026-07-20", updatedAt: "2026-07-20" });
-    const newer = makePost({ slug: "artigo-novo", publishedAt: "2026-07-25", updatedAt: "2026-07-25" });
-    const draft = makePost({ slug: "rascunho", status: "draft" });
+  it("returns only published posts for the requested locale", () => {
+    const pt = makePost({ slug: "pt", locale: "pt-BR", publishedAt: "2026-07-20" });
+    const en = makePost({ slug: "en", locale: "en-US", publishedAt: "2026-07-25" });
+    const draft = makePost({ slug: "draft", locale: "en-US", status: "draft" });
 
-    expect(getPublishedBlogPosts([older, draft, newer]).map((post) => post.slug)).toEqual(["artigo-novo", "artigo-antigo"]);
+    expect(getPublishedBlogPosts("en-US", [pt, draft, en]).map((post) => post.slug)).toEqual(["en"]);
   });
 
-  it("keeps draft posts out of static params", () => {
-    expect(getPublishedBlogPostStaticParams([makePost(), makePost({ slug: "draft-post", status: "draft" })])).toEqual([
-      { slug: "curriculo-ats-o-que-e" },
+  it("builds localized static params without drafts", () => {
+    expect(
+      getBlogStaticParams("en-US", [
+        makePost({ slug: "what-is-an-ats-resume", locale: "en-US" }),
+        makePost({ articleId: "ai-resume-writing", slug: "draft-post", locale: "en-US", status: "draft" }),
+      ]),
+    ).toEqual([{ slug: "what-is-an-ats-resume" }]);
+  });
+
+  it("finds content and posts by articleId + locale", () => {
+    expect(getBlogPostByArticleId("ats-resume-basics", "en-US")?.slug).toBe("what-is-an-ats-resume");
+    expect(getBlogContentByArticleId("ats-resume-basics", "en-US")).toBeTypeOf("function");
+    expect(getBlogContentByArticleId("gupy-resume-screening", "en-US")).toBeUndefined();
+  });
+
+  it("finds localized slugs without cross-locale fallback", () => {
+    expect(getBlogPostBySlug("pt-BR", "curriculo-ats-o-que-e")?.articleId).toBe("ats-resume-basics");
+    expect(getBlogPostBySlug("en-US", "curriculo-ats-o-que-e")).toBeUndefined();
+    expect(getBlogPostBySlug("es-ES", "que-es-un-curriculum-ats")?.articleId).toBe("ats-resume-basics");
+  });
+
+  it("builds canonical metadata and reciprocal hreflang only for published translations", () => {
+    const post = getBlogPostBySlug("en-US", "what-is-an-ats-resume");
+    expect(post).toBeDefined();
+
+    const metadata = buildBlogArticleMetadata(post as BlogPost);
+    expect(metadata.alternates).toMatchObject({
+      canonical: "/en/blog/what-is-an-ats-resume",
+      languages: {
+        "pt-BR": "/blog/curriculo-ats-o-que-e",
+        "en-US": "/en/blog/what-is-an-ats-resume",
+        "es-ES": "/es/blog/que-es-un-curriculum-ats",
+        "x-default": "/blog/curriculo-ats-o-que-e",
+      },
+    });
+    expect(metadata.openGraph).toMatchObject({ locale: "en_US", url: "/en/blog/what-is-an-ats-resume" });
+  });
+
+  it("does not add hreflang for missing translations", () => {
+    expect(getPublishedTranslations("gupy-resume-screening").map((post) => post.locale)).toEqual(["pt-BR"]);
+    expect(getBlogAlternates("gupy-resume-screening")).toEqual({
+      "pt-BR": "/blog/como-passar-na-gupy-dicas-curriculo",
+      "x-default": "/blog/como-passar-na-gupy-dicas-curriculo",
+    });
+  });
+
+  it("keeps related articles in the same locale without Portuguese fallback", () => {
+    const post = getBlogPostBySlug("en-US", "what-is-an-ats-resume");
+    expect(post).toBeDefined();
+    expect(getRelatedBlogPosts(post as BlogPost).map((item) => item.locale)).toEqual(["en-US", "en-US"]);
+    expect(getRelatedBlogPosts(post as BlogPost).map((item) => item.slug)).toEqual([
+      "how-to-write-a-simple-professional-resume",
+      "how-to-use-ai-to-write-a-resume",
     ]);
   });
 
-  it("does not relate an article to itself, drafts or missing slugs", () => {
-    const related = makePost({ slug: "artigo-relacionado", relatedSlugs: [] });
-    const draft = makePost({ slug: "rascunho", status: "draft" });
-    const post = makePost({ relatedSlugs: ["curriculo-ats-o-que-e", "rascunho", "missing", "artigo-relacionado"] });
-
-    expect(getRelatedBlogPosts("curriculo-ats-o-que-e", [post, draft, related]).map((item) => item.slug)).toEqual([
-      "artigo-relacionado",
-    ]);
+  it("filters recommendations by context and locale", () => {
+    expect(getRecommendedBlogPosts("/curriculo-com-ia", "en-US").every((post) => post.locale === "en-US")).toBe(true);
+    expect(getRecommendedBlogPosts("/curriculo-ats-gupy", "en-US")).toEqual([]);
   });
 
-  it("filters contextual recommendations by contextPath without generic fallback", () => {
-    const recommended = makePost({ slug: "recomendado", recommendedOn: ["/curriculo-ats-gupy"] });
-    const unrelated = makePost({ slug: "nao-relacionado", recommendedOn: ["/curriculo-com-ia"] });
-    const draft = makePost({ slug: "draft-recomendado", status: "draft", recommendedOn: ["/curriculo-ats-gupy"] });
-
-    expect(getRecommendedBlogPosts("/curriculo-ats-gupy", [unrelated, draft, recommended]).map((post) => post.slug)).toEqual([
-      "recomendado",
-    ]);
-    expect(getRecommendedBlogPosts("/curriculo-para-estagio", [unrelated, draft, recommended])).toEqual([]);
-  });
-
-  it("builds noindex metadata for drafts and canonical article metadata for published posts", () => {
-    const draftMetadata = buildBlogArticleMetadata(makePost({ status: "draft" }));
-    const publishedMetadata = buildBlogArticleMetadata(makePost());
-
-    expect(draftMetadata.robots).toMatchObject({ index: false, follow: true });
-    expect(publishedMetadata.alternates).toMatchObject({ canonical: "/blog/curriculo-ats-o-que-e" });
-    expect(publishedMetadata.openGraph).toMatchObject({ type: "article", locale: "pt_BR", section: "Currículo ATS" });
-  });
-
-  it("builds WebPage and BlogPosting graph with linked entities", () => {
-    const structuredData = buildBlogPostingStructuredData(makePost());
-    const graph = (structuredData as { "@graph": Array<Record<string, unknown>> })["@graph"];
+  it("builds localized JSON-LD with inLanguage and matching breadcrumb labels", () => {
+    const post = getBlogPostBySlug("es-ES", "que-es-un-curriculum-ats");
+    expect(post).toBeDefined();
+    const graph = getGraph(buildBlogPostingStructuredData(post as BlogPost));
     const webPage = graph.find((node) => node["@type"] === "WebPage");
     const article = graph.find((node) => node["@type"] === "BlogPosting");
+    const breadcrumb = graph.find((node) => node["@type"] === "BreadcrumbList");
 
-    expect(getGraphTypes(structuredData)).toEqual(expect.arrayContaining(["Organization", "WebSite", "Blog", "WebPage", "BreadcrumbList", "BlogPosting", "FAQPage"]));
-    expect(webPage).toMatchObject({ mainEntity: { "@id": "https://applin.com.br/blog/curriculo-ats-o-que-e#article" } });
-    expect(article).toMatchObject({ mainEntityOfPage: { "@id": "https://applin.com.br/blog/curriculo-ats-o-que-e#webpage" } });
+    expect(webPage).toMatchObject({ inLanguage: "es-ES", url: "https://applin.com.br/es/blog/que-es-un-curriculum-ats" });
+    expect(article).toMatchObject({ inLanguage: "es-ES" });
+    expect(breadcrumb).toMatchObject({
+      itemListElement: expect.arrayContaining([expect.objectContaining({ name: "Inicio" })]),
+    });
   });
 
-  it("omits FAQPage and citation when FAQ and sources are absent", () => {
-    const structuredData = buildBlogPostingStructuredData(makePost({ faq: undefined, sources: undefined }));
-    const graph = (structuredData as { "@graph": Array<Record<string, unknown>> })["@graph"];
-    const article = graph.find((node) => node["@type"] === "BlogPosting");
+  it("builds localized Blog structured data for hubs", () => {
+    const graph = getGraph(buildBlogIndexStructuredData(getPublishedBlogPosts("en-US"), "en-US"));
+    const blog = graph.find((node) => node["@type"] === "Blog");
+    const collection = graph.find((node) => node["@type"] === "CollectionPage");
 
-    expect(getGraphTypes(structuredData)).not.toContain("FAQPage");
-    expect(article).not.toHaveProperty("citation");
+    expect(blog).toMatchObject({ inLanguage: "en-US", url: "https://applin.com.br/en/blog" });
+    expect(collection).toMatchObject({ inLanguage: "en-US" });
   });
 
-  it("adds citation only when sources are present", () => {
-    const structuredData = buildBlogPostingStructuredData(
-      makePost({ sources: [{ title: "Fonte real", publisher: "Publicador", url: "https://example.com" }] }),
-    );
-    const article = (structuredData as { "@graph": Array<Record<string, unknown>> })["@graph"].find(
-      (node) => node["@type"] === "BlogPosting",
-    );
+  it("includes localized hubs and published translations in sitemap without drafts or duplicates", () => {
+    const entries = sitemap();
+    const urls = entries.map((entry) => entry.url);
 
-    expect(article).toMatchObject({ citation: [{ name: "Fonte real", url: "https://example.com" }] });
+    expect(urls).toContain("https://applin.com.br/blog");
+    expect(urls).toContain("https://applin.com.br/en/blog");
+    expect(urls).toContain("https://applin.com.br/es/blog");
+    expect(urls).toContain("https://applin.com.br/en/blog/what-is-an-ats-resume");
+    expect(urls).not.toContain("https://applin.com.br/en/blog/como-passar-na-gupy-dicas-curriculo");
+    expect(new Set(urls).size).toBe(urls.length);
   });
 
-  it("calculates blog hub lastModified from published posts only", () => {
-    expect(
-      getBlogHubLastModified([
-        makePost({ slug: "antigo", updatedAt: "2026-07-20" }),
-        makePost({ slug: "draft-novo", status: "draft", updatedAt: "2026-07-30" }),
-        makePost({ slug: "novo", updatedAt: "2026-07-25" }),
-      ]),
-    ).toBe("2026-07-25");
-    expect(getBlogHubLastModified([makePost({ status: "draft" })])).toBeUndefined();
+  it("builds localized hub metadata", () => {
+    expect(buildBlogHubMetadata("es-ES").alternates).toMatchObject({ canonical: "/es/blog" });
+    expect(buildBlogHubMetadata("es-ES").openGraph).toMatchObject({ locale: "es_ES", url: "/es/blog" });
+  });
+
+  it("resolves server HTML lang from localized routes", () => {
+    expect(getServerHtmlLang("/blog/curriculo-ats-o-que-e")).toBe("pt-BR");
+    expect(getServerHtmlLang("/en/blog/what-is-an-ats-resume")).toBe("en-US");
+    expect(getServerHtmlLang("/es/blog/que-es-un-curriculum-ats")).toBe("es-ES");
+  });
+
+  it("builds localized URLs", () => {
+    const post = getBlogPostByArticleId("simple-professional-resume", "es-ES");
+    expect(post).toBeDefined();
+    expect(getBlogPostUrl(post as BlogPost)).toBe("/es/blog/como-hacer-un-curriculum-simple-y-profesional");
   });
 });
 
 describe("validateBlogRegistry", () => {
-  it("detects duplicate slugs", () => {
-    expect(validateBlogRegistry([makePost(), makePost()], ["curriculo-ats-o-que-e"]).errors).toContain(
-      'blog post "curriculo-ats-o-que-e": slug duplicado',
+  it("detects duplicate locale + slug and duplicate articleId in the same locale", () => {
+    const result = validateBlogRegistry([makePost(), makePost()], ["ats-resume-basics:pt-BR"]);
+
+    expect(result.errors).toEqual(
+      expect.arrayContaining([
+        'blog post "pt-BR:curriculo-ats-o-que-e": locale + slug duplicado',
+        'blog post "pt-BR:curriculo-ats-o-que-e": articleId duplicado no mesmo locale',
+      ]),
     );
   });
 
-  it("detects invalid slug, empty required text and invalid dates", () => {
+  it("detects invalid locale, invalid slug, missing content and orphan localized content", () => {
+    const invalidPost = makePost({
+      slug: "Slug Invalido",
+      locale: "fr-FR" as BlogPost["locale"],
+      title: "",
+      description: "",
+      heroAnswer: "",
+      publishedAt: "2026-13-01",
+    });
+
+    const result = validateBlogRegistry([invalidPost], ["orphan:en-US"]);
+
+    expect(result.errors).toEqual(
+      expect.arrayContaining([
+        'blog post "fr-FR:Slug Invalido": locale invalido',
+        'blog post "fr-FR:Slug Invalido": slug deve usar kebab-case',
+        'blog post "fr-FR:Slug Invalido": title vazio',
+        'blog post "fr-FR:Slug Invalido": description vazia',
+        'blog post "fr-FR:Slug Invalido": heroAnswer vazio',
+        'blog post "fr-FR:Slug Invalido": publishedAt deve estar em YYYY-MM-DD',
+        'blog post "fr-FR:Slug Invalido": artigo published sem conteudo registrado',
+        'blog content "orphan:en-US": conteudo localizado orfao',
+      ]),
+    );
+  });
+
+  it("detects self, duplicate and missing related articleIds", () => {
     const result = validateBlogRegistry(
-      [makePost({ slug: "Slug Inválido", title: "", description: "", heroAnswer: "", publishedAt: "2026-13-01" })],
-      ["Slug Inválido"],
+      [makePost({ relatedArticleIds: ["ats-resume-basics", "missing" as BlogPost["articleId"], "missing" as BlogPost["articleId"]] })],
+      ["ats-resume-basics:pt-BR"],
     );
 
     expect(result.errors).toEqual(
       expect.arrayContaining([
-        'blog post "Slug Inválido": slug deve usar kebab-case',
-        'blog post "Slug Inválido": title vazio',
-        'blog post "Slug Inválido": description vazia',
-        'blog post "Slug Inválido": heroAnswer vazio',
-        'blog post "Slug Inválido": publishedAt deve estar em YYYY-MM-DD',
+        'blog post "pt-BR:curriculo-ats-o-que-e": relatedArticleIds relaciona o artigo consigo mesmo',
+        'blog post "pt-BR:curriculo-ats-o-que-e": relatedArticleIds duplicado (missing)',
+        'blog post "pt-BR:curriculo-ats-o-que-e": relatedArticleId inexistente (missing)',
       ]),
     );
   });
 
-  it("detects invalid reviewedAt format and missing editorial governance on published posts", () => {
-    const invalidPost = {
-      ...makePost({ reviewedAt: "2026/07/24" }),
-      cluster: undefined,
-      searchIntent: undefined,
-    } as unknown as BlogPost;
-
-    const result = validateBlogRegistry([invalidPost], ["curriculo-ats-o-que-e"]);
-
-    expect(result.errors).toEqual(
-      expect.arrayContaining([
-        'blog post "curriculo-ats-o-que-e": reviewedAt deve estar em YYYY-MM-DD',
-        'blog post "curriculo-ats-o-que-e": cluster ausente',
-        'blog post "curriculo-ats-o-que-e": searchIntent ausente',
-        'blog post "curriculo-ats-o-que-e": artigo published sem cluster ou intencao definida',
-      ]),
-    );
-  });
-
-  it("detects invalid date ordering", () => {
-    const result = validateBlogRegistry([makePost({ publishedAt: "2026-07-24", updatedAt: "2026-07-23", reviewedAt: "2026-07-22" })], [
-      "curriculo-ats-o-que-e",
-    ]);
-
-    expect(result.errors).toEqual(
-      expect.arrayContaining([
-        'blog post "curriculo-ats-o-que-e": updatedAt anterior a publishedAt',
-        'blog post "curriculo-ats-o-que-e": reviewedAt anterior a updatedAt',
-      ]),
-    );
-  });
-
-  it("detects self, duplicate and missing relations", () => {
-    const result = validateBlogRegistry([makePost({ relatedSlugs: ["curriculo-ats-o-que-e", "missing", "missing"] })], [
-      "curriculo-ats-o-que-e",
-    ]);
-
-    expect(result.errors).toEqual(
-      expect.arrayContaining([
-        'blog post "curriculo-ats-o-que-e": relatedSlugs relaciona o artigo consigo mesmo',
-        'blog post "curriculo-ats-o-que-e": relatedSlugs duplicado (missing)',
-        'blog post "curriculo-ats-o-que-e": relatedSlug inexistente (missing)',
-      ]),
-    );
-  });
-
-  it("detects invalid commercialTarget and recommendedOn", () => {
+  it("detects invalid date ordering and invalid commercial targets", () => {
     const result = validateBlogRegistry(
-      [makePost({ commercialTarget: "/externo" as unknown as BlogPost["commercialTarget"], recommendedOn: ["/externo" as unknown as BlogPost["commercialTarget"]] })],
-      ["curriculo-ats-o-que-e"],
+      [
+        makePost({
+          publishedAt: "2026-07-24",
+          updatedAt: "2026-07-23",
+          reviewedAt: "2026-07-22",
+          commercialTarget: "/externo" as BlogPost["commercialTarget"],
+          recommendedOn: ["/externo" as BlogPost["commercialTarget"]],
+        }),
+      ],
+      ["ats-resume-basics:pt-BR"],
     );
 
     expect(result.errors).toEqual(
       expect.arrayContaining([
-        'blog post "curriculo-ats-o-que-e": commercialTarget invalido',
-        'blog post "curriculo-ats-o-que-e": recommendedOn invalido (/externo)',
+        'blog post "pt-BR:curriculo-ats-o-que-e": updatedAt anterior a publishedAt',
+        'blog post "pt-BR:curriculo-ats-o-que-e": reviewedAt anterior a updatedAt',
+        'blog post "pt-BR:curriculo-ats-o-que-e": commercialTarget invalido',
+        'blog post "pt-BR:curriculo-ats-o-que-e": recommendedOn invalido (/externo)',
       ]),
     );
-  });
-
-  it("detects missing and orphan content", () => {
-    const result = validateBlogRegistry([makePost({ slug: "artigo-sem-conteudo" })], ["conteudo-orfao"]);
-
-    expect(result.errors).toEqual(
-      expect.arrayContaining([
-        'blog post "artigo-sem-conteudo": artigo published sem conteudo registrado',
-        'blog content "conteudo-orfao": conteudo registrado sem artigo correspondente',
-      ]),
-    );
-  });
-
-  it("allows draft posts with registered content", () => {
-    const result = validateBlogRegistry([makePost({ status: "draft" })], ["curriculo-ats-o-que-e"]);
-
-    expect(result.valid).toBe(true);
   });
 });

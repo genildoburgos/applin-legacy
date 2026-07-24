@@ -1,7 +1,7 @@
 import ptLocale from "@/i18n/locales/pt.json";
 import { MICRO_SAAS_PRICE, MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
 import type { BlogPost } from "@/lib/seo/blog";
-import { BLOG_CANONICAL_URL, getBlogPostUrl } from "@/lib/seo/blog";
+import { BLOG_LOCALE_HUB_LABELS, getAbsoluteBlogPostUrl, getBlogHubPath } from "@/lib/seo/blog";
 
 const SITE_URL = "https://applin.com.br";
 const LOGO_URL = `${SITE_URL}/images/logo-full.png`;
@@ -127,12 +127,14 @@ function buildApplinWebSite() {
   };
 }
 
-function buildApplinBlog(locale = "pt-BR") {
+function buildApplinBlog(locale: BlogPost["locale"] = "pt-BR") {
+  const blogUrl = `${SITE_URL}${getBlogHubPath(locale)}`;
+
   return {
     "@type": "Blog",
-    "@id": `${BLOG_CANONICAL_URL}#blog`,
-    name: "Blog Applin",
-    url: BLOG_CANONICAL_URL,
+    "@id": `${blogUrl}#blog`,
+    name: BLOG_LOCALE_HUB_LABELS[locale].blogName,
+    url: blogUrl,
     inLanguage: locale,
     isPartOf: {
       "@id": `${SITE_URL}/#website`,
@@ -153,28 +155,31 @@ function buildDefaultImageObject(caption: string) {
   };
 }
 
-export function buildBlogIndexStructuredData(posts: readonly BlogPost[]) {
+export function buildBlogIndexStructuredData(posts: readonly BlogPost[], locale: BlogPost["locale"] = "pt-BR") {
+  const blogUrl = `${SITE_URL}${getBlogHubPath(locale)}`;
+  const labels = BLOG_LOCALE_HUB_LABELS[locale];
+
   return {
     "@context": "https://schema.org",
     "@graph": [
       buildApplinOrganization(),
       buildApplinWebSite(),
-      buildApplinBlog(),
+      buildApplinBlog(locale),
       {
         "@type": "CollectionPage",
-        "@id": `${BLOG_CANONICAL_URL}#collection`,
-        name: "Blog Applin",
-        url: BLOG_CANONICAL_URL,
-        inLanguage: "pt-BR",
+        "@id": `${blogUrl}#collection`,
+        name: labels.blogName,
+        url: blogUrl,
+        inLanguage: locale,
         isPartOf: {
-          "@id": `${BLOG_CANONICAL_URL}#blog`,
+          "@id": `${blogUrl}#blog`,
         },
         mainEntity: {
           "@type": "ItemList",
           itemListElement: posts.map((post, index) => ({
             "@type": "ListItem",
             position: index + 1,
-            url: getBlogPostUrl(post),
+            url: getAbsoluteBlogPostUrl(post),
             name: post.title,
           })),
         },
@@ -184,7 +189,9 @@ export function buildBlogIndexStructuredData(posts: readonly BlogPost[]) {
 }
 
 export function buildBlogPostingStructuredData(post: BlogPost) {
-  const pageUrl = getBlogPostUrl(post);
+  const pageUrl = getAbsoluteBlogPostUrl(post);
+  const blogUrl = `${SITE_URL}${getBlogHubPath(post.locale)}`;
+  const labels = BLOG_LOCALE_HUB_LABELS[post.locale];
   const breadcrumbId = `${pageUrl}#breadcrumb`;
   const webPageId = `${pageUrl}#webpage`;
   const articleId = `${pageUrl}#article`;
@@ -201,7 +208,7 @@ export function buildBlogPostingStructuredData(post: BlogPost) {
     },
     image: buildDefaultImageObject(`${post.title} | Blog Applin`),
     isPartOf: {
-      "@id": `${BLOG_CANONICAL_URL}#blog`,
+      "@id": `${blogUrl}#blog`,
     },
     author: {
       "@id": `${SITE_URL}/#organization`,
@@ -251,14 +258,14 @@ export function buildBlogPostingStructuredData(post: BlogPost) {
         {
           "@type": "ListItem",
           position: 1,
-          name: "Início",
+          name: labels.home,
           item: `${SITE_URL}/`,
         },
         {
           "@type": "ListItem",
           position: 2,
           name: "Blog",
-          item: BLOG_CANONICAL_URL,
+          item: blogUrl,
         },
         {
           "@type": "ListItem",

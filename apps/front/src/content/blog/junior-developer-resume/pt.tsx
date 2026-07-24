@@ -1,4 +1,4 @@
-import { BlogChecklist, BlogComparisonTable, BlogExampleBox, BlogInlineLink } from "./BlogContentBlocks";
+import { BlogChecklist, BlogComparisonTable, BlogExampleBox, BlogInlineLink } from "../BlogContentBlocks";
 
 export default function CurriculoParaProgramadorJuniorContent() {
   return (
