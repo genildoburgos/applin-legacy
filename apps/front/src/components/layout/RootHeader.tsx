@@ -106,17 +106,21 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                             )}
                         </div>
 
-                        <LanguageSwitcher
-                            currentLocale={blogLanguageNavigation?.currentLocale}
-                            navigationTargets={blogLanguageNavigation?.targets}
-                        />
+                        {blogLanguageNavigation && (
+                            <LanguageSwitcher
+                                currentLocale={blogLanguageNavigation?.currentLocale}
+                                navigationTargets={blogLanguageNavigation?.targets}
+                            />
+                        )}
                     </nav>
 
                     <div className="flex items-center gap-3 md:hidden">
-                        <LanguageSwitcher
-                            currentLocale={blogLanguageNavigation?.currentLocale}
-                            navigationTargets={blogLanguageNavigation?.targets}
-                        />
+                        {blogLanguageNavigation && (
+                            <LanguageSwitcher
+                                currentLocale={blogLanguageNavigation?.currentLocale}
+                                navigationTargets={blogLanguageNavigation?.targets}
+                            />
+                        )}
                         <button
                             className="relative z-50 p-1.5 text-muted-foreground transition-colors hover:text-foreground focus:outline-none"
                             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
