@@ -37,7 +37,7 @@ export const articleManifest = defineBlogArticle({
       relatedArticleIds: ["simple-professional-resume", "ats-resume-basics", "ai-resume-writing"],
       publishedAt: "2026-07-24",
       updatedAt: "2026-07-24",
-      readingTime: "12 min",
+      readingTime: "11 min",
       authorName: "Genildo Burgos",
       heroAnswer:
         "Um currículo para eletricista deve mostrar o tipo de serviço realizado, ambiente de atuação, cursos verdadeiros como NR-10 e NR-35, ferramentas usadas e exemplos de instalação, diagnóstico ou manutenção. O foco é provar experiência real com segurança, clareza e palavras da vaga, sem inventar números ou certificações.",
