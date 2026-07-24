@@ -4,6 +4,7 @@
 import { articleManifest as AiResumeWritingManifest } from "./ai-resume-writing/manifest";
 import { articleManifest as AtsResumeBasicsManifest } from "./ats-resume-basics/manifest";
 import { articleManifest as CareerChangeResumeManifest } from "./career-change-resume/manifest";
+import { articleManifest as ElectricianResumeManifest } from "./electrician-resume/manifest";
 import { articleManifest as EnglishResumeManifest } from "./english-resume/manifest";
 import { articleManifest as FirstJobResumeManifest } from "./first-job-resume/manifest";
 import { articleManifest as GupyResumeScreeningManifest } from "./gupy-resume-screening/manifest";
@@ -16,6 +17,7 @@ export const BLOG_ARTICLES = [
   AiResumeWritingManifest,
   AtsResumeBasicsManifest,
   CareerChangeResumeManifest,
+  ElectricianResumeManifest,
   EnglishResumeManifest,
   FirstJobResumeManifest,
   GupyResumeScreeningManifest,
