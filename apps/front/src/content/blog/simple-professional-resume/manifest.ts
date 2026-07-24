@@ -1,13 +1,10 @@
 import { defineBlogArticle } from "../types";
-import SimpleProfessionalResumePtContent from "./pt";
-import SimpleProfessionalResumeEnContent from "./en";
-import SimpleProfessionalResumeEsContent from "./es";
 
 export const articleManifest = defineBlogArticle({
   articleId: "simple-professional-resume",
   translations: {
     "pt-BR": {
-      content: SimpleProfessionalResumePtContent,
+      contentLoader: () => import("./pt").then((module) => module.default),
       slug: "como-fazer-curriculo-simples-e-profissional",
       status: "published",
       title: "Como fazer um currículo simples e profissional: passo a passo com exemplos",
@@ -19,6 +16,14 @@ export const articleManifest = defineBlogArticle({
       cluster: "formatacao-legibilidade",
       searchIntent: "informational",
       primaryQuestion: "Como fazer um currículo simples e profissional sem erros?",
+      editorial: {
+        source: "legacy",
+        priority: "A",
+        primaryKeyword: "curriculo simples profissional",
+        secondaryKeywords: [],
+        contentRole: "pillar",
+        targetMarket: "BR",
+      },
       commercialTarget: "/canvas",
       recommendedOn: ["/curriculo-com-ia", "/curriculo-primeiro-emprego", "/curriculo-para-estagio"],
       relatedArticleIds: ["ats-resume-basics", "first-job-resume"],
@@ -68,7 +73,7 @@ export const articleManifest = defineBlogArticle({
       ],
     },
     "en-US": {
-      content: SimpleProfessionalResumeEnContent,
+      contentLoader: () => import("./en").then((module) => module.default),
       slug: "how-to-write-a-simple-professional-resume",
       status: "published",
       title: "How to write a simple professional resume: structure, examples and checklist",
@@ -80,6 +85,14 @@ export const articleManifest = defineBlogArticle({
       cluster: "formatacao-legibilidade",
       searchIntent: "informational",
       primaryQuestion: "How do you write a simple professional resume?",
+      editorial: {
+        source: "legacy",
+        priority: "A",
+        primaryKeyword: "curriculo simples profissional",
+        secondaryKeywords: [],
+        contentRole: "pillar",
+        targetMarket: "US",
+      },
       commercialTarget: "/canvas",
       recommendedOn: ["/curriculo-com-ia"],
       relatedArticleIds: ["ats-resume-basics", "ai-resume-writing"],
@@ -129,7 +142,7 @@ export const articleManifest = defineBlogArticle({
       ],
     },
     "es-ES": {
-      content: SimpleProfessionalResumeEsContent,
+      contentLoader: () => import("./es").then((module) => module.default),
       slug: "como-hacer-un-curriculum-simple-y-profesional",
       status: "published",
       title: "Cómo hacer un currículum simple y profesional: estructura, ejemplos y checklist",
@@ -141,6 +154,14 @@ export const articleManifest = defineBlogArticle({
       cluster: "formatacao-legibilidade",
       searchIntent: "informational",
       primaryQuestion: "Cómo hacer un currículum simple y profesional?",
+      editorial: {
+        source: "legacy",
+        priority: "A",
+        primaryKeyword: "curriculo simples profissional",
+        secondaryKeywords: [],
+        contentRole: "pillar",
+        targetMarket: "LATAM",
+      },
       commercialTarget: "/canvas",
       recommendedOn: ["/curriculo-com-ia"],
       relatedArticleIds: ["ats-resume-basics", "ai-resume-writing"],

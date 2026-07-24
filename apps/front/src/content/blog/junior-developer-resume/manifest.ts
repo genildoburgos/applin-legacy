@@ -1,11 +1,10 @@
 import { defineBlogArticle } from "../types";
-import JuniorDeveloperResumePtContent from "./pt";
 
 export const articleManifest = defineBlogArticle({
   articleId: "junior-developer-resume",
   translations: {
     "pt-BR": {
-      content: JuniorDeveloperResumePtContent,
+      contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-para-programador-junior",
       status: "published",
       title: "Currículo para Programador Júnior: como se destacar e conseguir entrevistas",
@@ -17,6 +16,14 @@ export const articleManifest = defineBlogArticle({
       cluster: "carreira",
       searchIntent: "informational",
       primaryQuestion: "Como fazer um currículo para programador júnior sem experiência anterior?",
+      editorial: {
+        source: "legacy",
+        priority: "A",
+        primaryKeyword: "curriculo programador junior",
+        secondaryKeywords: [],
+        contentRole: "pillar",
+        targetMarket: "BR",
+      },
       commercialTarget: "/curriculo-programador-junior",
       recommendedOn: ["/curriculo-programador-junior"],
       relatedArticleIds: ["simple-professional-resume", "ai-resume-writing"],

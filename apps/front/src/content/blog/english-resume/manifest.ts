@@ -1,11 +1,10 @@
 import { defineBlogArticle } from "../types";
-import EnglishResumePtContent from "./pt";
 
 export const articleManifest = defineBlogArticle({
   articleId: "english-resume",
   translations: {
     "pt-BR": {
-      content: EnglishResumePtContent,
+      contentLoader: () => import("./pt").then((module) => module.default),
       slug: "como-fazer-curriculo-em-ingles",
       status: "published",
       title: "Como fazer um currículo em inglês (Resume) para vagas internacionais",
@@ -17,6 +16,14 @@ export const articleManifest = defineBlogArticle({
       cluster: "formatacao-legibilidade",
       searchIntent: "informational",
       primaryQuestion: "Como fazer um currículo em inglês no formato correto?",
+      editorial: {
+        source: "legacy",
+        priority: "A",
+        primaryKeyword: "curriculo em ingles",
+        secondaryKeywords: [],
+        contentRole: "pillar",
+        targetMarket: "BR",
+      },
       commercialTarget: "/curriculo-em-ingles",
       recommendedOn: ["/curriculo-em-ingles"],
       relatedArticleIds: ["simple-professional-resume", "junior-developer-resume"],

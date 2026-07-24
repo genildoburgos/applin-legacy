@@ -1,35 +1,17 @@
 import type { ComponentType } from "react";
-import { articleManifest as aiResumeWritingManifest } from "./ai-resume-writing/manifest";
-import { articleManifest as atsResumeBasicsManifest } from "./ats-resume-basics/manifest";
-import { articleManifest as careerChangeResumeManifest } from "./career-change-resume/manifest";
-import { articleManifest as englishResumeManifest } from "./english-resume/manifest";
-import { articleManifest as firstJobResumeManifest } from "./first-job-resume/manifest";
-import { articleManifest as gupyResumeScreeningManifest } from "./gupy-resume-screening/manifest";
-import { articleManifest as internshipResumeManifest } from "./internship-resume/manifest";
-import { articleManifest as juniorDeveloperResumeManifest } from "./junior-developer-resume/manifest";
-import { articleManifest as simpleProfessionalResumeManifest } from "./simple-professional-resume/manifest";
+import { BLOG_ARTICLES } from "./registry.generated";
 import type { BlogArticleLocale, BlogArticleManifest, BlogArticleTranslation, BlogContentKey } from "./types";
 
-export const BLOG_ARTICLES = [
-  atsResumeBasicsManifest,
-  simpleProfessionalResumeManifest,
-  gupyResumeScreeningManifest,
-  aiResumeWritingManifest,
-  juniorDeveloperResumeManifest,
-  internshipResumeManifest,
-  careerChangeResumeManifest,
-  englishResumeManifest,
-  firstJobResumeManifest,
-] as const satisfies readonly BlogArticleManifest[];
+export { BLOG_ARTICLES } from "./registry.generated";
 
 export type BlogRegistryArticleId = (typeof BLOG_ARTICLES)[number]["articleId"];
 
-export type BlogRegistryPost = Omit<BlogArticleTranslation, "content"> & {
+export type BlogRegistryPost = Omit<BlogArticleTranslation, "contentLoader" | "editorial"> & {
   articleId: BlogRegistryArticleId;
   locale: BlogArticleLocale;
 };
 
-function getArticleTranslations(article: (typeof BLOG_ARTICLES)[number]): BlogRegistryPost[] {
+function getArticleTranslations(article: BlogArticleManifest): BlogRegistryPost[] {
   return Object.entries(article.translations).flatMap(([locale, translation]) => {
     if (!translation) {
       return [];
@@ -37,7 +19,7 @@ function getArticleTranslations(article: (typeof BLOG_ARTICLES)[number]): BlogRe
 
     return [
       {
-        articleId: article.articleId,
+        articleId: article.articleId as BlogRegistryArticleId,
         locale: locale as BlogArticleLocale,
         slug: translation.slug,
         status: translation.status,
@@ -70,12 +52,12 @@ export const blogPostsFromRegistry = BLOG_ARTICLES.flatMap((article) => getArtic
 
 export const blogContentKeys = BLOG_ARTICLES.flatMap((article) =>
   Object.entries(article.translations).flatMap(([locale, translation]) =>
-    translation ? ([`${article.articleId}:${locale}`] as BlogContentKey[]) : [],
+    translation?.contentLoader ? ([`${article.articleId}:${locale}`] as BlogContentKey[]) : [],
   ),
 );
 
-export function getBlogContentByArticleId(articleId: string, locale: BlogArticleLocale): ComponentType | undefined {
+export async function getBlogContentByArticleId(articleId: string, locale: BlogArticleLocale): Promise<ComponentType | undefined> {
   const article = BLOG_ARTICLES.find((candidate) => candidate.articleId === articleId);
   const translations = article?.translations as Partial<Record<BlogArticleLocale, BlogArticleTranslation>> | undefined;
-  return translations?.[locale]?.content;
+  return translations?.[locale]?.contentLoader?.();
 }

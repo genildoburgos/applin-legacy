@@ -1,11 +1,10 @@
 import { defineBlogArticle } from "../types";
-import InternshipResumePtContent from "./pt";
 
 export const articleManifest = defineBlogArticle({
   articleId: "internship-resume",
   translations: {
     "pt-BR": {
-      content: InternshipResumePtContent,
+      contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-para-estagio-como-fazer",
       status: "published",
       title: "Currículo para estágio: como fazer sem experiência com exemplos",
@@ -17,6 +16,14 @@ export const articleManifest = defineBlogArticle({
       cluster: "carreira",
       searchIntent: "informational",
       primaryQuestion: "Como fazer um currículo para estágio de faculdade?",
+      editorial: {
+        source: "legacy",
+        priority: "A",
+        primaryKeyword: "curriculo para estagio",
+        secondaryKeywords: [],
+        contentRole: "pillar",
+        targetMarket: "BR",
+      },
       commercialTarget: "/curriculo-para-estagio",
       recommendedOn: ["/curriculo-para-estagio"],
       relatedArticleIds: ["simple-professional-resume", "first-job-resume"],

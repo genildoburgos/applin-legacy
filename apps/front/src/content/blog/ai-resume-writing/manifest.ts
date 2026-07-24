@@ -1,13 +1,10 @@
 import { defineBlogArticle } from "../types";
-import AiResumeWritingPtContent from "./pt";
-import AiResumeWritingEnContent from "./en";
-import AiResumeWritingEsContent from "./es";
 
 export const articleManifest = defineBlogArticle({
   articleId: "ai-resume-writing",
   translations: {
     "pt-BR": {
-      content: AiResumeWritingPtContent,
+      contentLoader: () => import("./pt").then((module) => module.default),
       slug: "como-usar-ia-para-fazer-curriculo",
       status: "published",
       title: "Como usar Inteligência Artificial para fazer currículo sem inventar dados",
@@ -19,6 +16,14 @@ export const articleManifest = defineBlogArticle({
       cluster: "palavras-chave",
       searchIntent: "informational",
       primaryQuestion: "Como usar inteligência artificial para criar e adaptar um currículo?",
+      editorial: {
+        source: "legacy",
+        priority: "A",
+        primaryKeyword: "curriculo com ia",
+        secondaryKeywords: [],
+        contentRole: "pillar",
+        targetMarket: "BR",
+      },
       commercialTarget: "/curriculo-com-ia",
       recommendedOn: ["/curriculo-com-ia", "/canvas"],
       relatedArticleIds: ["ats-resume-basics", "simple-professional-resume"],
@@ -52,7 +57,7 @@ export const articleManifest = defineBlogArticle({
       ],
     },
     "en-US": {
-      content: AiResumeWritingEnContent,
+      contentLoader: () => import("./en").then((module) => module.default),
       slug: "how-to-use-ai-to-write-a-resume",
       status: "published",
       title: "How to use AI to write a resume without inventing details",
@@ -64,6 +69,14 @@ export const articleManifest = defineBlogArticle({
       cluster: "palavras-chave",
       searchIntent: "informational",
       primaryQuestion: "How can you use AI to write and adapt a resume safely?",
+      editorial: {
+        source: "legacy",
+        priority: "A",
+        primaryKeyword: "curriculo com ia",
+        secondaryKeywords: [],
+        contentRole: "pillar",
+        targetMarket: "US",
+      },
       commercialTarget: "/curriculo-com-ia",
       recommendedOn: ["/curriculo-com-ia", "/canvas"],
       relatedArticleIds: ["ats-resume-basics", "simple-professional-resume"],
@@ -97,7 +110,7 @@ export const articleManifest = defineBlogArticle({
       ],
     },
     "es-ES": {
-      content: AiResumeWritingEsContent,
+      contentLoader: () => import("./es").then((module) => module.default),
       slug: "como-usar-ia-para-crear-un-curriculum",
       status: "published",
       title: "Cómo usar IA para crear un currículum sin inventar datos",
@@ -109,6 +122,14 @@ export const articleManifest = defineBlogArticle({
       cluster: "palavras-chave",
       searchIntent: "informational",
       primaryQuestion: "Cómo usar IA para crear y adaptar un currículum de forma segura?",
+      editorial: {
+        source: "legacy",
+        priority: "A",
+        primaryKeyword: "curriculo com ia",
+        secondaryKeywords: [],
+        contentRole: "pillar",
+        targetMarket: "LATAM",
+      },
       commercialTarget: "/curriculo-com-ia",
       recommendedOn: ["/curriculo-com-ia", "/canvas"],
       relatedArticleIds: ["ats-resume-basics", "simple-professional-resume"],

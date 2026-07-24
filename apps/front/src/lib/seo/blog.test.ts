@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import path from "node:path";
 import sitemap from "@/app/sitemap";
 import { buildBlogHubMetadata } from "@/app/blog/BlogRouteViews";
 import { getBlogArticleOpenGraphFallback } from "@/components/blog/BlogArticleOpenGraphImage";
 import { buildBlogIndexStructuredData, buildBlogPostingStructuredData } from "@/components/seo/StructuredData";
 import { BLOG_ARTICLES, blogContentKeys, getBlogContentByArticleId } from "@/content/blog";
+import type { BlogArticleManifest } from "@/content/blog/types";
 import { getBlogHubPathForI18nLanguage, getBlogLanguageNavigation } from "@/lib/seo/blog-navigation";
 import type { BlogPost } from "@/lib/seo/blog";
 import {
@@ -65,6 +69,45 @@ function getGraph(data: unknown): Array<Record<string, unknown>> {
   return (data as { "@graph": Array<Record<string, unknown>> })["@graph"];
 }
 
+function makeManifest(overrides: Partial<BlogArticleManifest> = {}): BlogArticleManifest {
+  return {
+    articleId: "ats-resume-basics",
+    translations: {
+      "pt-BR": {
+        contentLoader: async () => () => null,
+        slug: "curriculo-ats-o-que-e",
+        status: "published",
+        title: "Publicado",
+        description: "Descricao publicada",
+        excerpt: "Resumo publicado",
+        category: "Curriculo ATS",
+        cluster: "ats-fundamentos",
+        searchIntent: "informational",
+        primaryQuestion: "O que e curriculo ATS?",
+        editorial: {
+          source: "legacy",
+          priority: "A",
+          primaryKeyword: "curriculo ats",
+          secondaryKeywords: [],
+          contentRole: "pillar",
+          targetMarket: "BR",
+        },
+        commercialTarget: "/canvas",
+        recommendedOn: ["/curriculo-com-ia"],
+        relatedArticleIds: [],
+        publishedAt: "2026-07-23",
+        updatedAt: "2026-07-24",
+        reviewedAt: "2026-07-24",
+        readingTime: "5 min",
+        authorName: "Equipe Applin",
+        heroAnswer: "Resposta rapida publicada.",
+        tags: ["curriculo ATS"],
+      },
+    },
+    ...overrides,
+  };
+}
+
 describe("blog SEO helpers", () => {
   it("keeps the real multilingual blog registry valid against localized content", () => {
     expect(validateBlogRegistry(blogPosts, blogContentKeys)).toEqual({
@@ -90,6 +133,31 @@ describe("blog SEO helpers", () => {
     );
   });
 
+  it("keeps the generated registry deterministic and free of eager article body imports", () => {
+    expect(() => execFileSync("npm", ["run", "blog:sync", "--", "--check"], { cwd: process.cwd(), stdio: "pipe" })).not.toThrow();
+
+    const generatedRegistry = readFileSync(path.join(process.cwd(), "src/content/blog/registry.generated.ts"), "utf8");
+    const registry = readFileSync(path.join(process.cwd(), "src/content/blog/registry.ts"), "utf8");
+
+    expect(generatedRegistry).toContain("Do not edit manually.");
+    expect(generatedRegistry).toContain("./ats-resume-basics/manifest");
+    expect(generatedRegistry).not.toContain("./ats-resume-basics/pt");
+    expect(registry).not.toContain('from "./ats-resume-basics/pt"');
+  });
+
+  it("supports a Portuguese-only article and a later English draft without publishing either accidentally", () => {
+    const ptOnly = makePost({ articleId: "gupy-resume-screening", slug: "pt-only", locale: "pt-BR" });
+    const enDraft = makePost({ articleId: "gupy-resume-screening", slug: "en-draft", locale: "en-US", status: "draft" });
+
+    expect(getPublishedBlogPosts("pt-BR", [ptOnly, enDraft]).map((post) => post.slug)).toEqual(["pt-only"]);
+    expect(getPublishedBlogPosts("en-US", [ptOnly, enDraft])).toEqual([]);
+    expect(getBlogStaticParams("en-US", [ptOnly, enDraft])).toEqual([]);
+    expect(getBlogAlternates("gupy-resume-screening", [ptOnly, enDraft])).toEqual({
+      "pt-BR": "/blog/pt-only",
+      "x-default": "/blog/pt-only",
+    });
+  });
+
   it("returns only published posts for the requested locale", () => {
     const pt = makePost({ slug: "pt", locale: "pt-BR", publishedAt: "2026-07-20" });
     const en = makePost({ slug: "en", locale: "en-US", publishedAt: "2026-07-25" });
@@ -107,10 +175,10 @@ describe("blog SEO helpers", () => {
     ).toEqual([{ slug: "what-is-an-ats-resume" }]);
   });
 
-  it("finds content and posts by articleId + locale", () => {
+  it("finds content and posts by articleId + locale", async () => {
     expect(getBlogPostByArticleId("ats-resume-basics", "en-US")?.slug).toBe("what-is-an-ats-resume");
-    expect(getBlogContentByArticleId("ats-resume-basics", "en-US")).toBeTypeOf("function");
-    expect(getBlogContentByArticleId("gupy-resume-screening", "en-US")).toBeUndefined();
+    await expect(getBlogContentByArticleId("ats-resume-basics", "en-US")).resolves.toBeTypeOf("function");
+    await expect(getBlogContentByArticleId("gupy-resume-screening", "en-US")).resolves.toBeUndefined();
   });
 
   it("finds localized slugs without cross-locale fallback", () => {
@@ -354,6 +422,85 @@ describe("validateBlogRegistry", () => {
         'blog post "pt-BR:curriculo-ats-o-que-e": reviewedAt anterior a updatedAt',
         'blog post "pt-BR:curriculo-ats-o-que-e": commercialTarget invalido',
         'blog post "pt-BR:curriculo-ats-o-que-e": recommendedOn invalido (/externo)',
+      ]),
+    );
+  });
+
+  it("detects published translations without content loaders", () => {
+    const manifest = makeManifest({
+      translations: {
+        "pt-BR": {
+          ...makeManifest().translations["pt-BR"],
+          contentLoader: undefined,
+        },
+      },
+    });
+
+    const result = validateBlogRegistry([makePost()], [], [manifest]);
+
+    expect(result.errors).toEqual(
+      expect.arrayContaining([
+        'blog manifest "ats-resume-basics:pt-BR": traducao publicada sem loader de conteudo',
+        'blog post "pt-BR:curriculo-ats-o-que-e": artigo published sem conteudo registrado',
+      ]),
+    );
+  });
+
+  it("detects Notion and satellite traceability errors", () => {
+    const manifest = makeManifest({
+      translations: {
+        "pt-BR": {
+          ...makeManifest().translations["pt-BR"],
+          editorial: {
+            source: "notion",
+            priority: "A",
+            primaryKeyword: "",
+            secondaryKeywords: [],
+            contentRole: "satellite",
+            targetMarket: "BR",
+          },
+        },
+      },
+    });
+
+    const result = validateBlogRegistry([makePost()], ["ats-resume-basics:pt-BR"], [manifest]);
+
+    expect(result.errors).toEqual(
+      expect.arrayContaining([
+        'blog manifest "ats-resume-basics:pt-BR": artigo publicado sem palavra-chave principal',
+        'blog manifest "ats-resume-basics:pt-BR": artigo source notion sem notionPageId',
+        'blog manifest "ats-resume-basics:pt-BR": artigo satelite sem parentPillarId',
+      ]),
+    );
+  });
+
+  it("detects missing satellite parent pillars, invalid source URLs and invalid editorial dates", () => {
+    const manifest = makeManifest({
+      translations: {
+        "pt-BR": {
+          ...makeManifest().translations["pt-BR"],
+          editorial: {
+            source: "legacy",
+            priority: "A",
+            primaryKeyword: "curriculo ats",
+            secondaryKeywords: [],
+            contentRole: "satellite",
+            parentPillarId: "missing-pillar",
+            targetMarket: "BR",
+            serpValidatedAt: "2026-99-99",
+          },
+          sources: [{ title: "Fonte quebrada", url: "not-a-url" }],
+        },
+      },
+    });
+
+    const result = validateBlogRegistry([makePost()], ["ats-resume-basics:pt-BR"], [manifest]);
+
+    expect(result.errors).toEqual(
+      expect.arrayContaining([
+        'blog manifest "ats-resume-basics:pt-BR": parentPillarId inexistente (missing-pillar)',
+        'blog manifest "ats-resume-basics:pt-BR": serpValidatedAt deve estar em YYYY-MM-DD',
+        'blog manifest "ats-resume-basics:pt-BR": fonte com URL invalida (not-a-url)',
       ]),
     );
   });

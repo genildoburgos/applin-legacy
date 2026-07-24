@@ -128,14 +128,14 @@ export async function buildBlogArticleRouteMetadata(locale: BlogLocale, slug: st
   return buildBlogArticleMetadata(post);
 }
 
-export function BlogArticleRoute({ locale, slug }: { locale: BlogLocale; slug: BlogPostSlug }) {
+export async function BlogArticleRoute({ locale, slug }: { locale: BlogLocale; slug: BlogPostSlug }) {
   const post = getBlogPostBySlug(locale, slug);
 
   if (!post || post.status !== "published") {
     notFound();
   }
 
-  const Content = getBlogContentByArticleId(post.articleId, post.locale);
+  const Content = await getBlogContentByArticleId(post.articleId, post.locale);
 
   if (!Content) {
     notFound();

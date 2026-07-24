@@ -1,11 +1,10 @@
 import { defineBlogArticle } from "../types";
-import GupyResumeScreeningPtContent from "./pt";
 
 export const articleManifest = defineBlogArticle({
   articleId: "gupy-resume-screening",
   translations: {
     "pt-BR": {
-      content: GupyResumeScreeningPtContent,
+      contentLoader: () => import("./pt").then((module) => module.default),
       slug: "como-passar-na-gupy-dicas-curriculo",
       status: "published",
       title: "Como passar na Gupy: currículo com mais aderência para a triagem",
@@ -17,6 +16,14 @@ export const articleManifest = defineBlogArticle({
       cluster: "plataformas-recrutamento",
       searchIntent: "informational",
       primaryQuestion: "Como melhorar a aderência do currículo e do perfil na Gupy?",
+      editorial: {
+        source: "legacy",
+        priority: "A",
+        primaryKeyword: "curriculo gupy",
+        secondaryKeywords: [],
+        contentRole: "pillar",
+        targetMarket: "BR",
+      },
       commercialTarget: "/curriculo-ats-gupy",
       recommendedOn: ["/curriculo-ats-gupy", "/curriculo-com-ia"],
       relatedArticleIds: ["ats-resume-basics", "simple-professional-resume"],

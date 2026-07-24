@@ -1,11 +1,10 @@
 import { defineBlogArticle } from "../types";
-import CareerChangeResumePtContent from "./pt";
 
 export const articleManifest = defineBlogArticle({
   articleId: "career-change-resume",
   translations: {
     "pt-BR": {
-      content: CareerChangeResumePtContent,
+      contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-para-transicao-de-carreira",
       status: "published",
       title: "Currículo para Transição de Carreira: como destacar habilidades transferíveis",
@@ -17,6 +16,14 @@ export const articleManifest = defineBlogArticle({
       cluster: "carreira",
       searchIntent: "informational",
       primaryQuestion: "Como montar um currículo para mudar de área profissional?",
+      editorial: {
+        source: "legacy",
+        priority: "A",
+        primaryKeyword: "curriculo transicao de carreira",
+        secondaryKeywords: [],
+        contentRole: "pillar",
+        targetMarket: "BR",
+      },
       commercialTarget: "/curriculo-transicao-de-carreira",
       recommendedOn: ["/curriculo-transicao-de-carreira"],
       relatedArticleIds: ["simple-professional-resume", "ai-resume-writing"],

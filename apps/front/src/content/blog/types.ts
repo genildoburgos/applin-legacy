@@ -1,24 +1,43 @@
 import type { ComponentType } from "react";
+export {
+  BLOG_ARTICLE_STATUSES,
+  BLOG_CLUSTERS,
+  BLOG_COMMERCIAL_TARGETS,
+  BLOG_CONTENT_ROLES,
+  BLOG_EDITORIAL_PRIORITIES,
+  BLOG_EDITORIAL_SOURCES,
+  BLOG_LOCALE_BASE_PATHS,
+  BLOG_LOCALE_CONFIG,
+  BLOG_LOCALES,
+  BLOG_SEARCH_INTENTS,
+  BLOG_TARGET_MARKETS,
+  DEFAULT_BLOG_LOCALE,
+} from "./config";
+export type {
+  BlogCluster as BlogArticleCluster,
+  BlogCommercialDestination,
+  BlogCommercialTarget as BlogArticleCommercialTarget,
+  BlogContentRole,
+  BlogEditorialPriority,
+  BlogEditorialSource,
+  BlogHreflang,
+  BlogLocale as BlogArticleLocale,
+  BlogSearchIntent as BlogArticleSearchIntent,
+  BlogTargetMarket,
+  BlogUiLocale,
+} from "./config";
 
-export type BlogArticleStatus = "draft" | "published";
-export type BlogArticleLocale = "pt-BR" | "en-US" | "es-ES";
-export type BlogArticleSearchIntent = "informational" | "commercial-investigation";
-export type BlogArticleCluster =
-  | "ats-fundamentos"
-  | "formatacao-legibilidade"
-  | "palavras-chave"
-  | "plataformas-recrutamento"
-  | "carreira";
-export type BlogArticleCommercialTarget =
-  | "/canvas"
-  | "/curriculo-com-ia"
-  | "/curriculo-ats-gupy"
-  | "/curriculo-programador-junior"
-  | "/curriculo-para-estagio"
-  | "/curriculo-primeiro-emprego"
-  | "/curriculo-transicao-de-carreira"
-  | "/curriculo-em-ingles"
-  | "/lp/template-gratis";
+import type {
+  BlogArticleStatus,
+  BlogCluster,
+  BlogCommercialTarget,
+  BlogContentRole,
+  BlogEditorialPriority,
+  BlogEditorialSource,
+  BlogLocale,
+  BlogSearchIntent,
+  BlogTargetMarket,
+} from "./config";
 
 export interface BlogArticleFaqItem {
   question: string;
@@ -32,19 +51,33 @@ export interface BlogArticleSource {
   accessedAt?: string;
 }
 
+export interface BlogArticleEditorialMetadata {
+  source: BlogEditorialSource;
+  notionPageId?: string;
+  priority: BlogEditorialPriority;
+  primaryKeyword: string;
+  secondaryKeywords: readonly string[];
+  contentRole: BlogContentRole;
+  parentPillarId?: string;
+  targetMarket: BlogTargetMarket;
+  serpValidatedAt?: string;
+}
+
+export type BlogArticleContentLoader = () => Promise<ComponentType>;
+
 export interface BlogArticleTranslation {
-  content: ComponentType;
+  contentLoader?: BlogArticleContentLoader;
   slug: string;
   status: BlogArticleStatus;
   title: string;
   description: string;
   excerpt: string;
   category: string;
-  cluster: BlogArticleCluster;
-  searchIntent: BlogArticleSearchIntent;
+  cluster: BlogCluster;
+  searchIntent: BlogSearchIntent;
   primaryQuestion: string;
-  commercialTarget: BlogArticleCommercialTarget;
-  recommendedOn: readonly BlogArticleCommercialTarget[];
+  commercialTarget: BlogCommercialTarget;
+  recommendedOn: readonly BlogCommercialTarget[];
   relatedArticleIds: readonly string[];
   publishedAt: string;
   updatedAt: string;
@@ -56,14 +89,15 @@ export interface BlogArticleTranslation {
   keyTakeaways?: readonly string[];
   sources?: readonly BlogArticleSource[];
   faq?: readonly BlogArticleFaqItem[];
+  editorial: BlogArticleEditorialMetadata;
 }
 
 export interface BlogArticleManifest {
   articleId: string;
-  translations: Partial<Record<BlogArticleLocale, BlogArticleTranslation>>;
+  translations: Partial<Record<BlogLocale, BlogArticleTranslation>>;
 }
 
-export type BlogContentKey = `${string}:${BlogArticleLocale}`;
+export type BlogContentKey = `${string}:${BlogLocale}`;
 
 export function defineBlogArticle<const TArticle extends BlogArticleManifest>(article: TArticle): TArticle {
   return article;

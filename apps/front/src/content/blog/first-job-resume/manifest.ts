@@ -1,11 +1,10 @@
 import { defineBlogArticle } from "../types";
-import FirstJobResumePtContent from "./pt";
 
 export const articleManifest = defineBlogArticle({
   articleId: "first-job-resume",
   translations: {
     "pt-BR": {
-      content: FirstJobResumePtContent,
+      contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-primeiro-emprego-sem-experiencia",
       status: "published",
       title: "Currículo primeiro emprego: modelo simples para quem não tem experiência",
@@ -17,6 +16,14 @@ export const articleManifest = defineBlogArticle({
       cluster: "carreira",
       searchIntent: "informational",
       primaryQuestion: "Como fazer um currículo para primeiro emprego sem experiência?",
+      editorial: {
+        source: "legacy",
+        priority: "A",
+        primaryKeyword: "curriculo primeiro emprego",
+        secondaryKeywords: [],
+        contentRole: "pillar",
+        targetMarket: "BR",
+      },
       commercialTarget: "/curriculo-primeiro-emprego",
       recommendedOn: ["/curriculo-primeiro-emprego"],
       relatedArticleIds: ["simple-professional-resume", "internship-resume"],

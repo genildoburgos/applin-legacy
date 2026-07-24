@@ -38,6 +38,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check generated blog registry
+        run: npm run blog:sync -- --check
+
       - name: Lint
         run: npm run lint
 

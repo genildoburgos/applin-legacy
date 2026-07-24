@@ -1,29 +1,41 @@
 import type { Metadata } from "next";
 import { BLOG_ARTICLES, blogContentKeys, blogPostsFromRegistry } from "@/content/blog/registry";
+import {
+  BLOG_ARTICLE_STATUSES,
+  BLOG_CLUSTERS,
+  BLOG_COMMERCIAL_TARGETS,
+  BLOG_CONTENT_ROLES,
+  BLOG_EDITORIAL_PRIORITIES,
+  BLOG_EDITORIAL_SOURCES,
+  BLOG_LOCALE_BASE_PATHS,
+  BLOG_LOCALE_CONFIG,
+  BLOG_LOCALES,
+  BLOG_SEARCH_INTENTS,
+  BLOG_TARGET_MARKETS,
+  DEFAULT_BLOG_LOCALE,
+} from "@/content/blog/config";
+import type { BlogArticleManifest } from "@/content/blog/types";
+import type {
+  BlogArticleStatus as BlogPostStatus,
+  BlogCluster,
+  BlogCommercialDestination,
+  BlogCommercialTarget,
+  BlogHreflang,
+  BlogLocale,
+  BlogSearchIntent,
+} from "@/content/blog/config";
 
-export type BlogPostStatus = "draft" | "published";
-export type BlogSearchIntent = "informational" | "commercial-investigation";
-export type BlogLocale = "pt-BR" | "en-US" | "es-ES";
 export const BLOG_ARTICLE_IDS = BLOG_ARTICLES.map((article) => article.articleId);
 export type BlogArticleId = (typeof BLOG_ARTICLE_IDS)[number];
-export type BlogCluster =
-  | "ats-fundamentos"
-  | "formatacao-legibilidade"
-  | "palavras-chave"
-  | "plataformas-recrutamento"
-  | "carreira";
-export type BlogCommercialTarget =
-  | "/canvas"
-  | "/curriculo-com-ia"
-  | "/curriculo-ats-gupy"
-  | "/curriculo-programador-junior"
-  | "/curriculo-para-estagio"
-  | "/curriculo-primeiro-emprego"
-  | "/curriculo-transicao-de-carreira"
-  | "/curriculo-em-ingles"
-  | "/lp/template-gratis";
-
-export type BlogCommercialDestination = BlogCommercialTarget;
+export type {
+  BlogCluster,
+  BlogCommercialDestination,
+  BlogCommercialTarget,
+  BlogHreflang,
+  BlogLocale,
+  BlogPostStatus,
+  BlogSearchIntent,
+};
 
 export interface BlogFaqItem {
   question: string;
@@ -72,60 +84,9 @@ export interface BlogRegistryValidationResult {
 export const BLOG_BASE_PATH = "/blog";
 export const BLOG_CANONICAL_URL = "https://applin.com.br/blog";
 export const SITE_URL = "https://applin.com.br";
-export const DEFAULT_BLOG_LOCALE = "pt-BR" as const satisfies BlogLocale;
-
-export type BlogHreflang = "pt-BR" | "en" | "es";
-
-export const BLOG_LOCALE_CONFIG = {
-  "pt-BR": {
-    routePrefix: "",
-    hubPath: "/blog",
-    hreflang: "pt-BR",
-    openGraphLocale: "pt_BR",
-    uiLocale: "pt",
-    isDefault: true,
-  },
-  "en-US": {
-    routePrefix: "/en",
-    hubPath: "/en/blog",
-    hreflang: "en",
-    openGraphLocale: "en_US",
-    uiLocale: "en",
-    isDefault: false,
-  },
-  "es-ES": {
-    routePrefix: "/es",
-    hubPath: "/es/blog",
-    hreflang: "es",
-    openGraphLocale: "es_ES",
-    uiLocale: "es",
-    isDefault: false,
-  },
-} as const satisfies Record<
-  BlogLocale,
-  {
-    routePrefix: string;
-    hubPath: string;
-    hreflang: BlogHreflang;
-    openGraphLocale: string;
-    uiLocale: "pt" | "en" | "es";
-    isDefault: boolean;
-  }
->;
 
 const kebabCasePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const isoDatePattern = /^\d{4}-\d{2}-\d{2}$/;
-const validCommercialTargets = [
-  "/canvas",
-  "/curriculo-com-ia",
-  "/curriculo-ats-gupy",
-  "/curriculo-programador-junior",
-  "/curriculo-para-estagio",
-  "/curriculo-primeiro-emprego",
-  "/curriculo-transicao-de-carreira",
-  "/curriculo-em-ingles",
-  "/lp/template-gratis",
-] as const satisfies readonly BlogCommercialTarget[];
 
 const localizedCommercialDestinations = {
   "pt-BR": {
@@ -171,13 +132,7 @@ export type BlogStaticParam = {
   slug: string;
 };
 
-export const BLOG_LOCALES = Object.keys(BLOG_LOCALE_CONFIG) as BlogLocale[];
-
-export const BLOG_LOCALE_BASE_PATHS = {
-  "pt-BR": BLOG_LOCALE_CONFIG["pt-BR"].hubPath,
-  "en-US": BLOG_LOCALE_CONFIG["en-US"].hubPath,
-  "es-ES": BLOG_LOCALE_CONFIG["es-ES"].hubPath,
-} as const satisfies Record<BlogLocale, (typeof BLOG_LOCALE_CONFIG)[BlogLocale]["hubPath"]>;
+export { BLOG_LOCALE_BASE_PATHS, BLOG_LOCALE_CONFIG, BLOG_LOCALES, DEFAULT_BLOG_LOCALE };
 
 export const BLOG_LOCALE_HUB_LABELS = {
   "pt-BR": {
@@ -479,6 +434,7 @@ export function buildBlogArticleMetadata(post: BlogPost): Metadata {
 export function validateBlogRegistry(
   posts: readonly BlogPost[] = blogPosts,
   contentKeys: readonly string[] = blogContentKeys,
+  articles: readonly BlogArticleManifest[] = BLOG_ARTICLES,
 ): BlogRegistryValidationResult {
   const errors: string[] = [];
   const articleIds = new Set<string>();
@@ -487,16 +443,95 @@ export function validateBlogRegistry(
   const allArticleIds = new Set(posts.map((post) => post.articleId));
   const contentKeySet = new Set(contentKeys);
   const validLocaleSet = new Set<string>(BLOG_LOCALES);
-  const articleIdSet = new Set<string>(BLOG_ARTICLE_IDS);
+  const articleIdsFromArticles = articles.map((article) => article.articleId);
+  const articleIdSet = new Set<string>(articleIdsFromArticles);
+  const manifestTranslationKeys = new Set<string>();
+  const manifestRegistrationKeys = new Set<string>();
   const hreflangSet = new Set<string>();
   const hubPathSet = new Set<string>();
   const openGraphLocaleSet = new Set<string>();
 
-  BLOG_ARTICLES.forEach((article) => {
+  articles.forEach((article) => {
+    const registrationKey = article.articleId;
+    if (manifestRegistrationKeys.has(registrationKey)) {
+      errors.push(`blog article "${article.articleId}": manifest registrado mais de uma vez`);
+    }
+    manifestRegistrationKeys.add(registrationKey);
+
     if (articleIds.has(article.articleId)) {
       errors.push(`blog article "${article.articleId}": articleId duplicado`);
     }
     articleIds.add(article.articleId);
+
+    if (!article.articleId || !kebabCasePattern.test(article.articleId)) {
+      errors.push(`blog article "${article.articleId || "<empty>"}": articleId invalido`);
+    }
+
+    Object.entries(article.translations).forEach(([locale, translation]) => {
+      const prefix = `blog manifest "${article.articleId}:${locale}"`;
+      const contentKey = `${article.articleId}:${locale}`;
+
+      if (!validLocaleSet.has(locale)) errors.push(`${prefix}: locale invalido`);
+      if (!translation) return;
+
+      if (manifestTranslationKeys.has(contentKey)) {
+        errors.push(`${prefix}: manifest registrado mais de uma vez`);
+      }
+      manifestTranslationKeys.add(contentKey);
+
+      if (!BLOG_ARTICLE_STATUSES.includes(translation.status)) errors.push(`${prefix}: status invalido`);
+      if (!(translation.cluster in BLOG_CLUSTERS)) errors.push(`${prefix}: cluster invalido`);
+      if (!BLOG_SEARCH_INTENTS.includes(translation.searchIntent)) errors.push(`${prefix}: searchIntent invalida`);
+
+      if (translation.contentLoader && !contentKeySet.has(contentKey)) {
+        errors.push(`${prefix}: loader sem traducao correspondente`);
+      }
+
+      if (translation.status === "published" && !translation.contentLoader) {
+        errors.push(`${prefix}: traducao publicada sem loader de conteudo`);
+      }
+
+      if (translation.status === "published") {
+        if (!translation.title.trim()) errors.push(`${prefix}: locale published sem title`);
+        if (!translation.description.trim()) errors.push(`${prefix}: locale published sem description`);
+        if (!translation.excerpt.trim()) errors.push(`${prefix}: locale published sem excerpt`);
+        if (!translation.heroAnswer.trim()) errors.push(`${prefix}: locale published sem heroAnswer`);
+      }
+
+      if (translation.status === "published" && !translation.editorial.primaryKeyword.trim()) {
+        errors.push(`${prefix}: artigo publicado sem palavra-chave principal`);
+      }
+
+      if (!BLOG_EDITORIAL_SOURCES.includes(translation.editorial.source)) errors.push(`${prefix}: editorial.source invalido`);
+      if (!BLOG_EDITORIAL_PRIORITIES.includes(translation.editorial.priority)) errors.push(`${prefix}: editorial.priority invalida`);
+      if (!BLOG_CONTENT_ROLES.includes(translation.editorial.contentRole)) errors.push(`${prefix}: editorial.contentRole invalido`);
+      if (!BLOG_TARGET_MARKETS.includes(translation.editorial.targetMarket)) errors.push(`${prefix}: editorial.targetMarket invalido`);
+      if (translation.editorial.source === "notion" && !translation.editorial.notionPageId?.trim()) {
+        errors.push(`${prefix}: artigo source notion sem notionPageId`);
+      }
+      if (translation.editorial.contentRole === "satellite" && !translation.editorial.parentPillarId?.trim()) {
+        errors.push(`${prefix}: artigo satelite sem parentPillarId`);
+      }
+      if (
+        translation.editorial.parentPillarId &&
+        (!articleIdSet.has(translation.editorial.parentPillarId) ||
+          !articles.some((candidate) =>
+            Object.values(candidate.translations).some(
+              (candidateTranslation) =>
+                candidate.articleId === translation.editorial.parentPillarId && candidateTranslation?.editorial.contentRole === "pillar",
+            ),
+          ))
+      ) {
+        errors.push(`${prefix}: parentPillarId inexistente (${translation.editorial.parentPillarId})`);
+      }
+      if (translation.editorial.serpValidatedAt && !isValidDate(translation.editorial.serpValidatedAt)) {
+        errors.push(`${prefix}: serpValidatedAt deve estar em YYYY-MM-DD`);
+      }
+      translation.sources?.forEach((source) => {
+        if (!isValidUrl(source.url)) errors.push(`${prefix}: fonte com URL invalida (${source.url})`);
+        if (source.accessedAt && !isValidDate(source.accessedAt)) errors.push(`${prefix}: fonte com accessedAt invalido (${source.title})`);
+      });
+    });
   });
 
   BLOG_LOCALES.forEach((locale) => {
@@ -544,10 +579,10 @@ export function validateBlogRegistry(
     if (post.reviewedAt && isValidDate(post.reviewedAt) && isValidDate(post.updatedAt) && post.reviewedAt < post.updatedAt) {
       errors.push(`${prefix}: reviewedAt anterior a updatedAt`);
     }
-    if (!validCommercialTargets.includes(post.commercialTarget)) errors.push(`${prefix}: commercialTarget invalido`);
+    if (!BLOG_COMMERCIAL_TARGETS.includes(post.commercialTarget)) errors.push(`${prefix}: commercialTarget invalido`);
 
     post.recommendedOn.forEach((path) => {
-      if (!validCommercialTargets.includes(path)) errors.push(`${prefix}: recommendedOn invalido (${path})`);
+      if (!BLOG_COMMERCIAL_TARGETS.includes(path)) errors.push(`${prefix}: recommendedOn invalido (${path})`);
     });
 
     const relatedArticleIds = new Set<string>();
@@ -588,6 +623,15 @@ export function validateBlogRegistry(
     }
   });
 
+  manifestTranslationKeys.forEach((contentKey) => {
+    const [articleId, locale] = contentKey.split(":");
+    const article = articles.find((candidate) => candidate.articleId === articleId);
+    const translation = article?.translations[locale as BlogLocale];
+    if (translation?.contentLoader && !contentKeys.includes(contentKey)) {
+      errors.push(`blog content "${contentKey}": loader sem chave registrada`);
+    }
+  });
+
   return {
     valid: errors.length === 0,
     errors,
@@ -603,4 +647,13 @@ function isValidDate(value: string): boolean {
   const date = new Date(Date.UTC(year, month - 1, day));
 
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+function isValidUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
 }

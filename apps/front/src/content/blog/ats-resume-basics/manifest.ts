@@ -1,13 +1,10 @@
 import { defineBlogArticle } from "../types";
-import AtsResumeBasicsPtContent from "./pt";
-import AtsResumeBasicsEnContent from "./en";
-import AtsResumeBasicsEsContent from "./es";
 
 export const articleManifest = defineBlogArticle({
   articleId: "ats-resume-basics",
   translations: {
     "pt-BR": {
-      content: AtsResumeBasicsPtContent,
+      contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-ats-o-que-e",
       status: "published",
       title: "Currículo ATS: o que é e como preparar o seu para sistemas de recrutamento",
@@ -19,6 +16,14 @@ export const articleManifest = defineBlogArticle({
       cluster: "ats-fundamentos",
       searchIntent: "informational",
       primaryQuestion: "O que é currículo ATS e como preparar um currículo para sistemas de recrutamento?",
+      editorial: {
+        source: "legacy",
+        priority: "A",
+        primaryKeyword: "curriculo ats",
+        secondaryKeywords: [],
+        contentRole: "pillar",
+        targetMarket: "BR",
+      },
       commercialTarget: "/canvas",
       recommendedOn: ["/curriculo-com-ia"],
       relatedArticleIds: ["simple-professional-resume", "gupy-resume-screening", "ai-resume-writing"],
@@ -74,7 +79,7 @@ export const articleManifest = defineBlogArticle({
       ],
     },
     "en-US": {
-      content: AtsResumeBasicsEnContent,
+      contentLoader: () => import("./en").then((module) => module.default),
       slug: "what-is-an-ats-resume",
       status: "published",
       title: "What is an ATS resume and how to make yours easier to parse",
@@ -86,6 +91,14 @@ export const articleManifest = defineBlogArticle({
       cluster: "ats-fundamentos",
       searchIntent: "informational",
       primaryQuestion: "What is an ATS resume and how do you prepare one?",
+      editorial: {
+        source: "legacy",
+        priority: "A",
+        primaryKeyword: "curriculo ats",
+        secondaryKeywords: [],
+        contentRole: "pillar",
+        targetMarket: "US",
+      },
       commercialTarget: "/canvas",
       recommendedOn: ["/curriculo-com-ia"],
       relatedArticleIds: ["simple-professional-resume", "ai-resume-writing"],
@@ -129,7 +142,7 @@ export const articleManifest = defineBlogArticle({
       ],
     },
     "es-ES": {
-      content: AtsResumeBasicsEsContent,
+      contentLoader: () => import("./es").then((module) => module.default),
       slug: "que-es-un-curriculum-ats",
       status: "published",
       title: "Qué es un currículum ATS y cómo prepararlo para sistemas de reclutamiento",
@@ -141,6 +154,14 @@ export const articleManifest = defineBlogArticle({
       cluster: "ats-fundamentos",
       searchIntent: "informational",
       primaryQuestion: "Qué es un currículum ATS y cómo se prepara?",
+      editorial: {
+        source: "legacy",
+        priority: "A",
+        primaryKeyword: "curriculo ats",
+        secondaryKeywords: [],
+        contentRole: "pillar",
+        targetMarket: "LATAM",
+      },
       commercialTarget: "/canvas",
       recommendedOn: ["/curriculo-com-ia"],
       relatedArticleIds: ["simple-professional-resume", "ai-resume-writing"],
