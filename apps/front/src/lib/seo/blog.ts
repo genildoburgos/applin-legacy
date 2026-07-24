@@ -85,7 +85,7 @@ const validCommercialTargets = [
 export const blogPosts = [
   {
     slug: "curriculo-ats-o-que-e",
-    status: "draft",
+    status: "published",
     title: "Currículo ATS: o que é e como preparar o seu para sistemas de recrutamento",
     description:
       "Entenda o que é currículo ATS, por que recrutadores usam filtros automáticos e como estruturar seu currículo com clareza, palavras-chave e conteúdo verificável.",

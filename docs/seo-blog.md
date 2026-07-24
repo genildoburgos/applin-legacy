@@ -72,7 +72,7 @@ Antes de publicar, confirme se a pergunta principal não deve ser respondida por
 | `/curriculo-em-ingles` | Página comercial para currículo em inglês |
 | `/lp/template-gratis` | Isca digital orgânica |
 | `/blog` | Hub editorial |
-| `/blog/curriculo-ats-o-que-e` | Artigo em rascunho até revisão editorial |
+| `/blog/curriculo-ats-o-que-e` | Artigo pilar inicial publicado sobre currículo ATS |
 
 ## Fontes
 

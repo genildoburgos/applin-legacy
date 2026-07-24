@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: BlogArticlePageProps): Promis
   const { slug } = await params;
   const post = getBlogPostBySlug(slug);
 
-  if (!post) {
+  if (!post || post.status !== "published") {
     return {
       title: "Artigo não encontrado | Applin",
       robots: { index: false, follow: true },

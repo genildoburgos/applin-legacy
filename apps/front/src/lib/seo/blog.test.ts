@@ -231,7 +231,7 @@ describe("validateBlogRegistry", () => {
     );
   });
 
-  it("allows the current draft with registered content", () => {
+  it("allows draft posts with registered content", () => {
     const result = validateBlogRegistry([makePost({ status: "draft" })], ["curriculo-ats-o-que-e"]);
 
     expect(result.valid).toBe(true);
