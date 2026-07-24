@@ -1,0 +1,99 @@
+import { defineBlogArticle } from "../types";
+
+export const articleManifest = defineBlogArticle({
+  articleId: "self-employed-resume",
+  translations: {
+    "pt-BR": {
+      contentLoader: () => import("./pt").then((module) => module.default),
+      slug: "como-colocar-trabalho-autonomo-no-curriculo",
+      status: "published",
+      title: "Como colocar trabalho autônomo no currículo com exemplos",
+      description:
+        "Aprenda como colocar trabalho autônomo no currículo com título, período, serviços, tipos de clientes, ferramentas, resultados reais e referências.",
+      excerpt:
+        "Um guia para transformar atuação por conta própria em experiência profissional clara, sem fingir vínculo CLT ou inventar dados.",
+      category: "Experiência profissional",
+      cluster: "experiencia-informal-autonomo",
+      searchIntent: "informational",
+      primaryQuestion: "Como colocar trabalho autônomo no currículo de forma profissional?",
+      editorial: {
+        source: "notion",
+        notionPageId: "3a76ad1f-9d56-81df-b08d-d5b1a4b71fe6",
+        priority: "A",
+        primaryKeyword: "como colocar trabalho autônomo no currículo",
+        secondaryKeywords: [
+          "trabalhei por conta própria currículo",
+          "autônomo experiência profissional",
+          "MEI no currículo",
+          "prestador de serviço currículo",
+        ],
+        contentRole: "satellite",
+        parentPillarId: "simple-professional-resume",
+        targetMarket: "BR",
+        serpValidatedAt: "2026-07-24",
+      },
+      commercialTarget: "/canvas",
+      recommendedOn: ["/canvas"],
+      relatedArticleIds: [
+        "informal-work-resume",
+        "career-gap-resume",
+        "simple-professional-resume",
+        "return-to-work-resume",
+      ],
+      publishedAt: "2026-07-24",
+      updatedAt: "2026-07-24",
+      readingTime: "7 min",
+      authorName: "Genildo Burgos",
+      heroAnswer:
+        "Para colocar trabalho autônomo no currículo, registre a atuação como uma experiência própria: título profissional, período, cidade ou região, serviços prestados, tipos de clientes, ferramentas usadas e resultados comprováveis. Deixe claro que foi trabalho independente, sem apresentar como vínculo empregatício nem exigir CNPJ quando ele não existiu.",
+      tags: ["trabalho autônomo", "MEI no currículo", "prestador de serviço", "currículo profissional"],
+      keyTakeaways: [
+        "Trabalho autônomo pode entrar em Experiência Profissional quando foi real, recorrente ou relevante para a vaga.",
+        "MEI é uma forma de formalização, mas nem todo autônomo é MEI e CNPJ não é requisito para descrever experiência.",
+        "Resultados, volume e clientes só devem aparecer quando forem verdadeiros e possíveis de explicar.",
+      ],
+      faq: [
+        {
+          question: "Posso colocar trabalho autônomo em experiência profissional?",
+          answer:
+            "Sim, quando a atividade foi real e relevante para a vaga. Use um título claro, informe período, serviços prestados e contexto de clientes sem fingir vínculo formal.",
+        },
+        {
+          question: "Preciso ser MEI para colocar trabalho autônomo no currículo?",
+          answer:
+            "Não. MEI é uma forma de formalização para pequeno empresário individual, mas a experiência pode ser válida mesmo sem CNPJ, desde que descrita com verdade.",
+        },
+        {
+          question: "Posso citar clientes no currículo?",
+          answer:
+            "Prefira tipos de clientes, como residências, pequenos comércios ou oficinas. Só cite nomes quando houver autorização e quando isso realmente ajudar a vaga.",
+        },
+        {
+          question: "Como provar trabalho autônomo em entrevista?",
+          answer:
+            "Use referências autorizadas, portfólio, fotos de serviço quando cabível, notas, contratos, mensagens profissionais ou explicação técnica consistente do trabalho realizado.",
+        },
+      ],
+      sources: [
+        {
+          title: "O que é MEI - Microempreendedor Individual? Quem pode ser MEI?",
+          publisher: "Gov.br - Empresas & Negócios",
+          url: "https://www.gov.br/empresas-e-negocios/pt-br/empreendedor/perguntas-frequentes/o-que-e-o-microempreendedor-individual-mei/o-que-e-mei",
+          accessedAt: "2026-07-24",
+        },
+        {
+          title: "Como colocar no currículo que trabalhei por conta própria",
+          publisher: "Indeed Brasil",
+          url: "https://br.indeed.com/conselho-de-carreira/curriculos-cartas-apresentacao/colocar-curriculo-trabalho-conta-propria",
+          accessedAt: "2026-07-24",
+        },
+        {
+          title: "Como colocar experiência profissional no currículo",
+          publisher: "LiveCareer Brasil",
+          url: "https://www.livecareer.com.br/curriculo/experiencia-profissional",
+          accessedAt: "2026-07-24",
+        },
+      ],
+    },
+  },
+});

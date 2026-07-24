@@ -1,5 +1,7 @@
 import ptLocale from "@/i18n/locales/pt.json";
 import { MICRO_SAAS_PRICE, MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
+import type { BlogPost } from "@/lib/seo/blog";
+import { BLOG_LOCALE_HUB_LABELS, getAbsoluteBlogPostUrl, getBlogHubPath } from "@/lib/seo/blog";
 
 const SITE_URL = "https://applin.com.br";
 const LOGO_URL = `${SITE_URL}/images/logo-full.png`;
@@ -99,6 +101,201 @@ export function buildCurriculoComIaStructuredData() {
         mainEntity: faqQuestionNumbers.map(getFaqEntry),
       },
     ],
+  };
+}
+
+function buildApplinOrganization() {
+  return {
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
+    name: "Applin",
+    url: SITE_URL,
+    logo: buildDefaultImageObject("Logo Applin"),
+    sameAs: socialProfiles,
+  };
+}
+
+function buildApplinWebSite() {
+  return {
+    "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
+    name: "Applin",
+    url: SITE_URL,
+    publisher: {
+      "@id": `${SITE_URL}/#organization`,
+    },
+  };
+}
+
+function buildApplinBlog(locale: BlogPost["locale"] = "pt-BR") {
+  const blogUrl = `${SITE_URL}${getBlogHubPath(locale)}`;
+
+  return {
+    "@type": "Blog",
+    "@id": `${blogUrl}#blog`,
+    name: BLOG_LOCALE_HUB_LABELS[locale].blogName,
+    url: blogUrl,
+    inLanguage: locale,
+    isPartOf: {
+      "@id": `${SITE_URL}/#website`,
+    },
+    publisher: {
+      "@id": `${SITE_URL}/#organization`,
+    },
+  };
+}
+
+function buildDefaultImageObject(caption: string) {
+  return {
+    "@type": "ImageObject",
+    url: `${SITE_URL}/opengraph-image`,
+    width: 1200,
+    height: 630,
+    caption,
+  };
+}
+
+export function buildBlogIndexStructuredData(posts: readonly BlogPost[], locale: BlogPost["locale"] = "pt-BR") {
+  const blogUrl = `${SITE_URL}${getBlogHubPath(locale)}`;
+  const labels = BLOG_LOCALE_HUB_LABELS[locale];
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildApplinOrganization(),
+      buildApplinWebSite(),
+      buildApplinBlog(locale),
+      {
+        "@type": "CollectionPage",
+        "@id": `${blogUrl}#collection`,
+        name: labels.blogName,
+        url: blogUrl,
+        inLanguage: locale,
+        isPartOf: {
+          "@id": `${blogUrl}#blog`,
+        },
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: posts.map((post, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            url: getAbsoluteBlogPostUrl(post),
+            name: post.title,
+          })),
+        },
+      },
+    ],
+  };
+}
+
+export function buildBlogPostingStructuredData(post: BlogPost) {
+  const pageUrl = getAbsoluteBlogPostUrl(post);
+  const blogUrl = `${SITE_URL}${getBlogHubPath(post.locale)}`;
+  const labels = BLOG_LOCALE_HUB_LABELS[post.locale];
+  const breadcrumbId = `${pageUrl}#breadcrumb`;
+  const webPageId = `${pageUrl}#webpage`;
+  const articleId = `${pageUrl}#article`;
+  const articleNode: Record<string, unknown> = {
+    "@type": "BlogPosting",
+    "@id": articleId,
+    headline: post.title,
+    description: post.description,
+    datePublished: post.publishedAt,
+    dateModified: post.updatedAt,
+    inLanguage: post.locale,
+    mainEntityOfPage: {
+      "@id": webPageId,
+    },
+    image: buildDefaultImageObject(`${post.title} | Blog Applin`),
+    isPartOf: {
+      "@id": `${blogUrl}#blog`,
+    },
+    author: {
+      "@id": `${SITE_URL}/#organization`,
+    },
+    publisher: {
+      "@id": `${SITE_URL}/#organization`,
+    },
+    about: post.tags.map((tag) => ({
+      "@type": "Thing",
+      name: tag,
+    })),
+  };
+
+  if (post.sources && post.sources.length > 0) {
+    articleNode.citation = post.sources.map((source) => ({
+      "@type": "CreativeWork",
+      name: source.title,
+      url: source.url,
+      ...(source.publisher ? { publisher: source.publisher } : {}),
+    }));
+  }
+
+  const graph: Array<Record<string, unknown>> = [
+    buildApplinOrganization(),
+    buildApplinWebSite(),
+    buildApplinBlog(post.locale),
+    {
+      "@type": "WebPage",
+      "@id": webPageId,
+      name: post.title,
+      url: pageUrl,
+      inLanguage: post.locale,
+      isPartOf: {
+        "@id": `${SITE_URL}/#website`,
+      },
+      breadcrumb: {
+        "@id": breadcrumbId,
+      },
+      mainEntity: {
+        "@id": articleId,
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": breadcrumbId,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: labels.home,
+          item: `${SITE_URL}/`,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Blog",
+          item: blogUrl,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: post.title,
+          item: pageUrl,
+        },
+      ],
+    },
+    articleNode,
+  ];
+
+  if (post.faq && post.faq.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      "@id": `${pageUrl}#faq`,
+      mainEntity: post.faq.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.answer,
+        },
+      })),
+    });
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": graph,
   };
 }
 

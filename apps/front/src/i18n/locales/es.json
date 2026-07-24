@@ -7,6 +7,7 @@
     "freeTemplate": "Template Gratis (Word)",
     "cta": "Crear currículum gratis",
     "logoSub": "currículos con IA",
+    "blog": "Blog",
     "pricing": "Precios",
     "ctaMobile": "Probar gratis",
     "testimonials": "Testimonios"
@@ -439,7 +440,8 @@
     "terms": "Términos de Uso",
     "privacy": "Política de Privacidad",
     "refundPolicy": "Política de Reembolso",
-    "social": "Redes Sociales"
+    "social": "Redes Sociales",
+    "blog": "Blog"
   },
   "skeleton": {
     "experience": "Experiencia",

@@ -1,10 +1,12 @@
 'use client';
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/Logo";
 import { Check, ArrowRight } from "lucide-react";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
+import { shouldHideEditorialLinksForPath } from "@/lib/seo/editorialRoutes";
 
 const FacebookIcon = ({ className }: { className?: string }) => (
   <svg
@@ -90,11 +92,14 @@ const LinkedinIcon = ({ className }: { className?: string }) => (
 
 export interface FooterProps {
   hideCTA?: boolean;
+  hideEditorialLinks?: boolean;
 }
 
-export default function Footer({ hideCTA = false }: FooterProps) {
+export default function Footer({ hideCTA = false, hideEditorialLinks = false }: FooterProps) {
   const { t } = useSafeTranslation();
   const support = useSupportChannel();
+  const pathname = usePathname();
+  const shouldHideEditorialLinks = hideEditorialLinks || shouldHideEditorialLinksForPath(pathname);
 
   return (
     <footer className="border-t border-border/60 bg-background/40 pb-12 pt-16 text-muted-foreground backdrop-blur-sm">
@@ -177,6 +182,13 @@ export default function Footer({ hideCTA = false }: FooterProps) {
                   {t('footer.freeTemplate')}
                 </Link>
               </li>
+              {!shouldHideEditorialLinks && (
+                <li>
+                  <Link href="/blog" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm text-foreground/80 hover:text-primary">
+                    {t('footer.blog')}
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
 

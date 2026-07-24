@@ -1,0 +1,72 @@
+import { defineBlogArticle } from "../types";
+
+export const articleManifest = defineBlogArticle({
+  articleId: "english-resume",
+  translations: {
+    "pt-BR": {
+      contentLoader: () => import("./pt").then((module) => module.default),
+      slug: "como-fazer-curriculo-em-ingles",
+      status: "published",
+      title: "Como fazer um currículo em inglês (Resume) para vagas internacionais",
+      description:
+        "Guia completo para elaborar um Resume em inglês no padrão internacional. Saiba o que omitir por compliance e veja lista de Action Verbs.",
+      excerpt:
+        "Regras de formatação, adaptação de termos e lista de verbos de ação para criar um currículo em inglês de alto impacto.",
+      category: "Formatação & Modelos",
+      cluster: "formatacao-legibilidade",
+      searchIntent: "informational",
+      primaryQuestion: "Como fazer um currículo em inglês no formato correto?",
+      editorial: {
+        source: "legacy",
+        priority: "A",
+        primaryKeyword: "curriculo em ingles",
+        secondaryKeywords: [],
+        contentRole: "pillar",
+        targetMarket: "BR",
+      },
+      commercialTarget: "/curriculo-em-ingles",
+      recommendedOn: ["/curriculo-em-ingles"],
+      relatedArticleIds: ["simple-professional-resume", "junior-developer-resume"],
+      publishedAt: "2026-07-24",
+      updatedAt: "2026-07-24",
+      reviewedAt: "2026-07-24",
+      readingTime: "10 min",
+      authorName: "Genildo Burgos",
+      heroAnswer:
+        "Um currículo em inglês (Resume) deve ter de 1 a 2 páginas, omitir dados pessoais sensíveis (como foto, idade e estado civil) por leis de compliance, e iniciar cada ponto de experiência com um Action Verb no passado.",
+      tags: ["currículo em inglês", "resume", "trabalho remoto", "vagas internacionais"],
+      keyTakeaways: [
+        "Omitir foto, idade, gênero e estado civil por conta de regras de anti-discriminação internacionais (EEO).",
+        "Inicie bullet points com Action Verbs fortes (Led, Developed, Optimized, Managed).",
+        "Adapte os nomes de cargos e cursos para os equivalentes corporativos em inglês.",
+      ],
+      faq: [
+        {
+          question: "Qual a diferença entre Resume e CV em inglês?",
+          answer:
+            "Nos EUA e Canadá, Resume é o documento curto de 1 a 2 páginas para vagas corporativas, enquanto CV é reservado para carreiras acadêmicas.",
+        },
+      ],
+      sources: [
+        {
+          title: "Prohibited Employment Policies/Practices",
+          publisher: "U.S. Equal Employment Opportunity Commission",
+          url: "https://www.eeoc.gov/prohibited-employment-policiespractices",
+          accessedAt: "2026-07-24",
+        },
+        {
+          title: "Pre-Employment Inquiries and Gender",
+          publisher: "U.S. Equal Employment Opportunity Commission",
+          url: "https://www.eeoc.gov/pre-employment-inquiries-and-gender",
+          accessedAt: "2026-07-24",
+        },
+        {
+          title: "Harvard College Guide to Creating a Strong Resume",
+          publisher: "Harvard FAS Mignone Center for Career Success",
+          url: "https://careerservices.fas.harvard.edu/resources/create-a-strong-resume/",
+          accessedAt: "2026-07-24",
+        },
+      ],
+    },
+  },
+});

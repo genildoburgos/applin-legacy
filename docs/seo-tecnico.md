@@ -143,3 +143,36 @@ Metadata global, Open Graph e Twitter devem apontar para `/opengraph-image`, res
 - Twitter `summary_large_image`.
 
 A imagem deve manter marca Applin, "Curriculo com IA", referencia a Score ATS e visual limpo e legivel.
+
+## Estrutura inicial de Blog SEO/AEO
+
+A estrutura inicial de blog organico fica em `/blog` e deve continuar enxuta ate haver calendario editorial validado. O objetivo e preparar a base tecnica para SEO tradicional e AEO sem abrir grande escopo de CMS.
+
+Regras iniciais:
+
+- o registro tipado dos posts fica em [`apps/front/src/lib/seo/blog.ts`](../apps/front/src/lib/seo/blog.ts);
+- cada artigo deve ter metadata unica, canonical proprio, Open Graph, resposta rapida visivel no topo e conteudo em HTML inicial;
+- artigos indexaveis entram no sitemap somente quando estiverem publicados e com conteudo revisado;
+- JSON-LD de blog usa `BlogPosting`, `BreadcrumbList` e `FAQPage` apenas quando as perguntas frequentes tambem aparecem no HTML da pagina;
+- o tom editorial deve ser answer-first: responder objetivamente no primeiro bloco, depois expandir com contexto, checklist e exemplos;
+- nao usar avaliacoes ficticias, promessas de ranking ou tecnicas de keyword stuffing.
+
+Rotas iniciais:
+
+| Rota | Papel SEO | Canonical |
+|------|-----------|-----------|
+| `/blog` | Hub editorial de guias ATS, IA e carreira | `https://applin.com.br/blog` |
+| `/blog/curriculo-ats-o-que-e` | Artigo pilar inicial sobre curriculo ATS | `https://applin.com.br/blog/curriculo-ats-o-que-e` |
+
+Complemento de manutencao:
+
+- artigos novos entram em producao apenas quando `status` for `published`; rascunhos nao aparecem em `/blog`, sitemap, rotas estaticas ou blocos de links internos;
+- cada artigo precisa responder a pergunta principal no inicio, com bloco de resposta objetiva visivel proximo ao H1;
+- autoria, data de publicacao e data de atualizacao devem aparecer no HTML e no JSON-LD;
+- o conteudo deve ser factual, verificavel, com titulos descritivos e sem estatisticas sem fonte;
+- links internos devem ser contextuais, sem UTMs, separando intencao informacional do CTA comercial;
+- nao usar keyword stuffing nem prometer citacao ou posicionamento em respostas generativas;
+- `FAQPage` so deve ser emitido quando o FAQ existir no registro e estiver visivel no HTML do artigo;
+- a rota generica `/blog/[slug]` centraliza metadata, canonical, Open Graph, Twitter Card, breadcrumb, schema e CTA; artigos futuros precisam apenas de entrada no registro tipado e componente de conteudo.
+
+A arquitetura editorial detalhada do blog fica em [`docs/seo-blog.md`](seo-blog.md). Ela define clusters, fluxo `draft` → revisão → `published`, prevenção de canibalização, fontes, datas, schema e limites para mecanismos de resposta com IA.

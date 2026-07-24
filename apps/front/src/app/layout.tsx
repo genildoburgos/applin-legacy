@@ -88,6 +88,9 @@ export default function RootLayout({
 
   return (
     <html
+      // Blog routes keep localized canonical, hreflang, Open Graph and JSON-LD.
+      // Per-route <html lang> would require route groups with separate root layouts;
+      // keep the root static instead of using request-time headers here.
       lang="pt-BR"
       suppressHydrationWarning
       data-theme={DEFAULT_THEME}
