@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "blog:sync": "node scripts/blog-sync.mjs",
+    "blog:new": "node scripts/blog-new.mjs"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.12",
