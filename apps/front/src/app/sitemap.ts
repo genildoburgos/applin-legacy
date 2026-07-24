@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getPublishedBlogPosts } from "@/lib/seo/blog";
+import { getBlogHubLastModified, getPublishedBlogPosts } from "@/lib/seo/blog";
 
 const siteUrl = "https://applin.com.br";
 
@@ -30,8 +30,10 @@ const routes = [
 ] satisfies readonly SitemapRoute[];
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const blogHubLastModified = getBlogHubLastModified();
   const staticRoutes = routes.map(({ path, priority }) => ({
     url: `${siteUrl}${path}`,
+    ...(path === "/blog" && blogHubLastModified ? { lastModified: blogHubLastModified } : {}),
     changeFrequency: getStaticChangeFrequency(path),
     priority,
   }));

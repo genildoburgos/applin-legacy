@@ -104,23 +104,62 @@ export function buildCurriculoComIaStructuredData() {
   };
 }
 
+function buildApplinOrganization() {
+  return {
+    "@type": "Organization",
+    "@id": `${SITE_URL}/#organization`,
+    name: "Applin",
+    url: SITE_URL,
+    logo: buildDefaultImageObject("Logo Applin"),
+    sameAs: socialProfiles,
+  };
+}
+
+function buildApplinWebSite() {
+  return {
+    "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
+    name: "Applin",
+    url: SITE_URL,
+    publisher: {
+      "@id": `${SITE_URL}/#organization`,
+    },
+  };
+}
+
+function buildApplinBlog(locale = "pt-BR") {
+  return {
+    "@type": "Blog",
+    "@id": `${BLOG_CANONICAL_URL}#blog`,
+    name: "Blog Applin",
+    url: BLOG_CANONICAL_URL,
+    inLanguage: locale,
+    isPartOf: {
+      "@id": `${SITE_URL}/#website`,
+    },
+    publisher: {
+      "@id": `${SITE_URL}/#organization`,
+    },
+  };
+}
+
+function buildDefaultImageObject(caption: string) {
+  return {
+    "@type": "ImageObject",
+    url: `${SITE_URL}/opengraph-image`,
+    width: 1200,
+    height: 630,
+    caption,
+  };
+}
+
 export function buildBlogIndexStructuredData(posts: readonly BlogPost[]) {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "Blog",
-        "@id": `${BLOG_CANONICAL_URL}#blog`,
-        name: "Blog Applin",
-        url: BLOG_CANONICAL_URL,
-        inLanguage: "pt-BR",
-        isPartOf: {
-          "@id": `${SITE_URL}/#website`,
-        },
-        publisher: {
-          "@id": `${SITE_URL}/#organization`,
-        },
-      },
+      buildApplinOrganization(),
+      buildApplinWebSite(),
+      buildApplinBlog(),
       {
         "@type": "CollectionPage",
         "@id": `${BLOG_CANONICAL_URL}#collection`,
@@ -146,10 +185,68 @@ export function buildBlogIndexStructuredData(posts: readonly BlogPost[]) {
 
 export function buildBlogPostingStructuredData(post: BlogPost) {
   const pageUrl = getBlogPostUrl(post);
+  const breadcrumbId = `${pageUrl}#breadcrumb`;
+  const webPageId = `${pageUrl}#webpage`;
+  const articleId = `${pageUrl}#article`;
+  const articleNode: Record<string, unknown> = {
+    "@type": "BlogPosting",
+    "@id": articleId,
+    headline: post.title,
+    description: post.description,
+    datePublished: post.publishedAt,
+    dateModified: post.updatedAt,
+    inLanguage: post.locale,
+    mainEntityOfPage: {
+      "@id": webPageId,
+    },
+    image: buildDefaultImageObject(`${post.title} | Blog Applin`),
+    isPartOf: {
+      "@id": `${BLOG_CANONICAL_URL}#blog`,
+    },
+    author: {
+      "@id": `${SITE_URL}/#organization`,
+    },
+    publisher: {
+      "@id": `${SITE_URL}/#organization`,
+    },
+    about: post.tags.map((tag) => ({
+      "@type": "Thing",
+      name: tag,
+    })),
+  };
+
+  if (post.sources && post.sources.length > 0) {
+    articleNode.citation = post.sources.map((source) => ({
+      "@type": "CreativeWork",
+      name: source.title,
+      url: source.url,
+      ...(source.publisher ? { publisher: source.publisher } : {}),
+    }));
+  }
+
   const graph: Array<Record<string, unknown>> = [
+    buildApplinOrganization(),
+    buildApplinWebSite(),
+    buildApplinBlog(post.locale),
+    {
+      "@type": "WebPage",
+      "@id": webPageId,
+      name: post.title,
+      url: pageUrl,
+      inLanguage: post.locale,
+      isPartOf: {
+        "@id": `${SITE_URL}/#website`,
+      },
+      breadcrumb: {
+        "@id": breadcrumbId,
+      },
+      mainEntity: {
+        "@id": articleId,
+      },
+    },
     {
       "@type": "BreadcrumbList",
-      "@id": `${pageUrl}#breadcrumb`,
+      "@id": breadcrumbId,
       itemListElement: [
         {
           "@type": "ListItem",
@@ -171,43 +268,7 @@ export function buildBlogPostingStructuredData(post: BlogPost) {
         },
       ],
     },
-    {
-      "@type": "BlogPosting",
-      "@id": `${pageUrl}#article`,
-      headline: post.title,
-      description: post.description,
-      datePublished: post.publishedAt,
-      dateModified: post.updatedAt,
-      inLanguage: "pt-BR",
-      mainEntityOfPage: pageUrl,
-      image: `${SITE_URL}/opengraph-image`,
-      isPartOf: [
-        {
-          "@id": `${SITE_URL}/#website`,
-        },
-        {
-          "@id": `${BLOG_CANONICAL_URL}#blog`,
-        },
-      ],
-      author: {
-        "@type": "Organization",
-        name: post.authorName,
-        url: SITE_URL,
-      },
-      publisher: {
-        "@type": "Organization",
-        "@id": `${SITE_URL}/#organization`,
-        name: "Applin",
-        logo: {
-          "@type": "ImageObject",
-          url: LOGO_URL,
-        },
-      },
-      about: post.tags.map((tag) => ({
-        "@type": "Thing",
-        name: tag,
-      })),
-    },
+    articleNode,
   ];
 
   if (post.faq && post.faq.length > 0) {

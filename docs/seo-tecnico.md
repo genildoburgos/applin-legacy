@@ -174,3 +174,5 @@ Complemento de manutencao:
 - nao usar keyword stuffing nem prometer citacao ou posicionamento em respostas generativas;
 - `FAQPage` so deve ser emitido quando o FAQ existir no registro e estiver visivel no HTML do artigo;
 - a rota generica `/blog/[slug]` centraliza metadata, canonical, Open Graph, Twitter Card, breadcrumb, schema e CTA; artigos futuros precisam apenas de entrada no registro tipado e componente de conteudo.
+
+A arquitetura editorial detalhada do blog fica em [`docs/seo-blog.md`](seo-blog.md). Ela define clusters, fluxo `draft` → revisão → `published`, prevenção de canibalização, fontes, datas, schema e limites para mecanismos de resposta com IA.

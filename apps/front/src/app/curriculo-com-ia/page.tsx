@@ -60,7 +60,7 @@ export default function CurriculoComIaPage() {
       <StructuredData data={buildCurriculoComIaStructuredData()} />
       <CurriculoComIaClient>
         <RelatedResumeGuides currentPath="/curriculo-com-ia" />
-        <RelatedBlogPosts heading="Guias do blog para currículo ATS" />
+        <RelatedBlogPosts contextPath="/curriculo-com-ia" heading="Guias do blog para currículo ATS" />
       </CurriculoComIaClient>
     </>
   );

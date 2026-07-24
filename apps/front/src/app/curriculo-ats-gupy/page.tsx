@@ -26,7 +26,7 @@ export default function GupyPage() {
   return (
     <LpPageClient variant="gupy">
       <RelatedResumeGuides currentPath="/curriculo-ats-gupy" />
-      <RelatedBlogPosts heading="Guias do blog sobre currículo ATS" />
+      <RelatedBlogPosts contextPath="/curriculo-ats-gupy" heading="Guias do blog sobre currículo ATS" />
     </LpPageClient>
   );
 }

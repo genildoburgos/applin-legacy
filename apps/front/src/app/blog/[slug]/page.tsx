@@ -5,16 +5,10 @@ import StructuredData, { buildBlogPostingStructuredData } from "@/components/seo
 import { getBlogContentBySlug } from "@/content/blog";
 import type { BlogPostSlug } from "@/lib/seo/blog";
 import {
+  buildBlogArticleMetadata,
   getBlogPostBySlug,
   getPublishedBlogPostStaticParams,
 } from "@/lib/seo/blog";
-
-const ogImage = {
-  url: "/opengraph-image",
-  width: 1200,
-  height: 630,
-  alt: "Applin - Currículo com IA e Score ATS",
-};
 
 type BlogArticleParams = {
   slug: BlogPostSlug;
@@ -41,33 +35,7 @@ export async function generateMetadata({ params }: BlogArticlePageProps): Promis
     };
   }
 
-  return {
-    title: post.title,
-    description: post.description,
-    alternates: {
-      canonical: `/blog/${post.slug}`,
-    },
-    robots: { index: true, follow: true },
-    openGraph: {
-      title: post.title,
-      description: post.description,
-      url: `/blog/${post.slug}`,
-      type: "article",
-      siteName: "Applin",
-      locale: "pt_BR",
-      publishedTime: post.publishedAt,
-      modifiedTime: post.updatedAt,
-      authors: [post.authorName],
-      tags: [...post.tags],
-      images: [ogImage],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: post.title,
-      description: post.description,
-      images: [ogImage],
-    },
-  };
+  return buildBlogArticleMetadata(post);
 }
 
 export default async function BlogArticlePage({ params }: BlogArticlePageProps) {

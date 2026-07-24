@@ -6,6 +6,7 @@ import { Logo } from "@/components/brand/Logo";
 import { Check, ArrowRight } from "lucide-react";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
+import { shouldHideEditorialLinksForPath } from "@/lib/seo/editorialRoutes";
 
 const FacebookIcon = ({ className }: { className?: string }) => (
   <svg
@@ -98,12 +99,7 @@ export default function Footer({ hideCTA = false, hideEditorialLinks = false }: 
   const { t } = useSafeTranslation();
   const support = useSupportChannel();
   const pathname = usePathname();
-  const isOperationalRoute =
-    pathname === "/canvas" ||
-    pathname.startsWith("/canvas/") ||
-    pathname.startsWith("/pedido") ||
-    pathname.startsWith("/admin");
-  const shouldHideEditorialLinks = hideEditorialLinks || isOperationalRoute;
+  const shouldHideEditorialLinks = hideEditorialLinks || shouldHideEditorialLinksForPath(pathname);
 
   return (
     <footer className="border-t border-border/60 bg-background/40 pb-12 pt-16 text-muted-foreground backdrop-blur-sm">
