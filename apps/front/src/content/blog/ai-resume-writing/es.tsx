@@ -14,7 +14,7 @@ export default function ComoUsarIaParaCrearCurriculumContent() {
           La IA debe funcionar como asistente: lee la vacante, identifica palabras clave, sugiere estructura, mejora verbos y señala vacíos. Tú sigues siendo responsable de validar cargos, fechas, empresas, herramientas, números y resultados.
         </p>
         <p>
-          Si prefieres un flujo guiado, Applin tiene una experiencia de <BlogInlineLink href="/curriculo-com-ia">currículum con IA</BlogInlineLink>. El método de abajo sirve con cualquier herramienta de IA cuando necesitas más control.
+          Si prefieres un flujo guiado, Applin tiene una experiencia de <BlogInlineLink href="/canvas">análisis de currículum</BlogInlineLink>. El método de abajo sirve con cualquier herramienta de IA cuando necesitas más control.
         </p>
       </section>
 
@@ -80,7 +80,7 @@ export default function ComoUsarIaParaCrearCurriculumContent() {
             {
               label: "Resumen",
               recommended: "Mejorar claridad, foco y alineación con el puesto objetivo.",
-              avoid: "Crear un perfil exagerado con seniority que no tienes.",
+              avoid: "Crear un perfil exagerado con un nivel de experiencia que no tienes.",
             },
             {
               label: "Experiencias",

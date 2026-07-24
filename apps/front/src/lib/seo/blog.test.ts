@@ -3,7 +3,7 @@ import sitemap from "@/app/sitemap";
 import { buildBlogHubMetadata } from "@/app/blog/BlogRouteViews";
 import { getBlogArticleOpenGraphFallback } from "@/components/blog/BlogArticleOpenGraphImage";
 import { buildBlogIndexStructuredData, buildBlogPostingStructuredData } from "@/components/seo/StructuredData";
-import { blogContentKeys, getBlogContentByArticleId } from "@/content/blog";
+import { BLOG_ARTICLES, blogContentKeys, getBlogContentByArticleId } from "@/content/blog";
 import { getBlogHubPathForI18nLanguage, getBlogLanguageNavigation } from "@/lib/seo/blog-navigation";
 import type { BlogPost } from "@/lib/seo/blog";
 import {
@@ -71,6 +71,23 @@ describe("blog SEO helpers", () => {
       valid: true,
       errors: [],
     });
+    expect(validateBlogRegistry()).toEqual({
+      valid: true,
+      errors: [],
+    });
+  });
+
+  it("derives article ids, metadata and content keys from the single article registry", () => {
+    expect(BLOG_ARTICLE_IDS).toEqual(BLOG_ARTICLES.map((article) => article.articleId));
+    expect(new Set(BLOG_ARTICLE_IDS).size).toBe(BLOG_ARTICLE_IDS.length);
+    expect(blogPosts.every((post) => BLOG_ARTICLE_IDS.includes(post.articleId))).toBe(true);
+    expect(blogContentKeys).toEqual(
+      BLOG_ARTICLES.flatMap((article) =>
+        Object.entries(article.translations).flatMap(([locale, translation]) =>
+          translation ? [`${article.articleId}:${locale}`] : [],
+        ),
+      ),
+    );
   });
 
   it("returns only published posts for the requested locale", () => {
