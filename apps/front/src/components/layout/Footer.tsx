@@ -7,6 +7,7 @@ import { Check, ArrowRight } from "lucide-react";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
 import { shouldHideEditorialLinksForPath } from "@/lib/seo/editorialRoutes";
+import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 
 const FacebookIcon = ({ className }: { className?: string }) => (
   <svg
@@ -155,6 +156,10 @@ export default function Footer({ hideCTA = false, hideEditorialLinks = false }: 
             <p className="max-w-[200px] text-sm leading-relaxed text-muted-foreground/80">
               {t('footer.tagline')}
             </p>
+            <div className="relative mt-2 flex justify-center sm:justify-start">
+              <LanguageSwitcher variant="footer" />
+            </div>
+
             <div className="flex flex-col space-y-1 pt-2 items-center sm:items-start">
               <p className="text-xs text-muted-foreground/50 font-medium">
                 {t('footer.rights')}

@@ -20,8 +20,8 @@ vi.mock('@/lib/analytics', () => ({
   trackEvent: trackEventMock,
 }));
 
-vi.mock('@/config/landingPages', () => ({
-  landingPagesRegistry: {
+vi.mock('@/config/landingPages', () => {
+  const registry: Record<string, unknown> = {
     google: {
       sections: [],
       isLeadCapture: false,
@@ -30,8 +30,19 @@ vi.mock('@/config/landingPages', () => ({
       sections: [],
       isLeadCapture: false,
     },
-  },
-}));
+  };
+
+  return {
+    landingPagesRegistry: registry,
+    getLandingPageConfig: (variant: string) => {
+      if (!registry[variant]) {
+        throw new Error(`Variante de landing page inválida: "${variant}"`);
+      }
+      return registry[variant];
+    },
+    isValidLpVariant: (variant: string) => Boolean(registry[variant]),
+  };
+});
 
 vi.mock('@/components/layout/Footer', () => ({
   default: () => <footer>footer</footer>,
@@ -49,58 +60,22 @@ vi.mock('@/components/landing/LpHeroSection', () => ({
   ),
 }));
 
-vi.mock('@/components/landing/SocialProofBar', () => ({
-  default: () => <div>social proof</div>,
+vi.mock('@/components/landing/LpSectionsRenderer', () => ({
+  default: ({ children }: { children?: React.ReactNode }) => (
+    <div data-testid="sections-renderer">{children}</div>
+  ),
 }));
 
-vi.mock('@/components/landing/DorSection', () => ({
-  default: () => <div>dor</div>,
-}));
-
-vi.mock('@/components/landing/ComoFuncionaSection', () => ({
-  default: () => <div>como funciona</div>,
-}));
-
-vi.mock('@/components/landing/ImprovementsSection', () => ({
-  default: () => <div>improvements</div>,
-}));
-
-vi.mock('@/components/landing/BeforeAfterComparison', () => ({
-  default: () => <div>before after</div>,
-}));
-
-vi.mock('@/components/landing/Testimonials', () => ({
-  default: () => <div>testimonials</div>,
-}));
-
-vi.mock('@/components/landing/PricingSection', () => ({
-  default: () => <div>pricing</div>,
-}));
-
-vi.mock('@/components/landing/FaqSection', () => ({
-  default: () => <div>faq</div>,
-}));
-
-vi.mock('@/components/landing/CaptureSection', () => ({
-  default: () => <div>capture</div>,
-}));
-
-vi.mock('@/components/landing/AudienceSection', () => ({
-  default: () => <div>audience</div>,
-}));
-
-vi.mock('@/components/landing/InterviewConversionSection', () => ({
-  default: () => <div>interview conversion</div>,
-}));
-
-vi.mock('@/components/landing/MessageReinforcementSection', () => ({
-  default: () => <div>message reinforcement</div>,
-}));
-
-describe('LpPageClient UTM tracking', () => {
+describe('LpPageClient UTM tracking & validation', () => {
   beforeEach(() => {
     trackEventMock.mockClear();
     setCurrentUrl('/lp/instagram');
+  });
+
+  it('throws an explicit error when rendered with an invalid variant', () => {
+    expect(() => render(<LpPageClient variant="invalid_variant" />)).toThrowError(
+      /Variante de landing page inválida: "invalid_variant"/
+    );
   });
 
   it('waits for resolved UTMs, tracks once, and propagates all UTMs to CTAs', async () => {
