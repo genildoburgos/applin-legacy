@@ -2,38 +2,46 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import type { BlogCluster, BlogCommercialTarget, BlogPostSlug, BlogSearchIntent } from "@/lib/seo/blog";
+import type { BlogArticleId, BlogCluster, BlogCommercialTarget, BlogLocale, BlogPostSlug, BlogSearchIntent } from "@/lib/seo/blog";
+import { BLOG_LOCALE_HUB_LABELS, getLocalizedBlogCommercialDestination } from "@/lib/seo/blog";
 import { trackEvent } from "@/lib/analytics";
 
 interface BlogArticleCtaProps {
+  articleId: BlogArticleId;
   articleSlug: BlogPostSlug;
+  locale: BlogLocale;
   cluster: BlogCluster;
   searchIntent: BlogSearchIntent;
   position: "middle" | "final";
   destination: BlogCommercialTarget;
 }
 
-export default function BlogArticleCta({ articleSlug, cluster, searchIntent, position, destination }: BlogArticleCtaProps) {
+export default function BlogArticleCta({ articleId, articleSlug, locale, cluster, searchIntent, position, destination }: BlogArticleCtaProps) {
+  const labels = BLOG_LOCALE_HUB_LABELS[locale];
+  const localizedDestination = getLocalizedBlogCommercialDestination(destination, locale);
+
   return (
     <aside>
-      <h2 className="text-2xl font-semibold text-foreground">Quer testar seu currículo contra uma vaga real?</h2>
+      <h2 className="text-2xl font-semibold text-foreground">{labels.ctaTitle}</h2>
       <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
-        Use o Applin para gerar preview, score ATS e uma versão otimizada do currículo.
+        {labels.ctaDescription}
       </p>
       <Link
-        href={destination}
+        href={localizedDestination}
         onClick={() =>
           trackEvent("clicou_cta_blog", {
+            article_id: articleId,
             article_slug: articleSlug,
+            locale,
             cluster,
             search_intent: searchIntent,
             position,
-            destination,
+            destination: localizedDestination,
           })
         }
         className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4 transition hover:text-primary/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        Analisar currículo
+        {labels.ctaLabel}
         <ArrowRight className="h-4 w-4" />
       </Link>
     </aside>

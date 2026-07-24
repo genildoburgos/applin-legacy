@@ -1,12 +1,19 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { FlagIcon } from './FlagIcon';
+import type { UiLocale } from '@/lib/seo/blog-navigation';
 
-type Locale = 'pt' | 'en' | 'es';
+type Locale = UiLocale;
+
+interface LanguageNavigationTarget {
+  href: string;
+  unavailable?: boolean;
+}
 
 interface LangOption {
   id: Locale;
@@ -21,7 +28,12 @@ const LANGUAGES: LangOption[] = [
   { id: 'es', country: 'ES', code: 'ES', flag: '🇪🇸' },
 ];
 
-export function LanguageSwitcher() {
+interface LanguageSwitcherProps {
+  currentLocale?: Locale;
+  navigationTargets?: Partial<Record<Locale, LanguageNavigationTarget>>;
+}
+
+export function LanguageSwitcher({ currentLocale, navigationTargets }: LanguageSwitcherProps = {}) {
   const { i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -32,8 +44,9 @@ export function LanguageSwitcher() {
     setMounted(true);
   }, []);
 
-  const currentLang = mounted 
-    ? (LANGUAGES.find((l) => l.id === i18n.language) ?? LANGUAGES[0])
+  const resolvedCurrentLocale = currentLocale ?? i18n.language;
+  const currentLang = mounted
+    ? (LANGUAGES.find((l) => l.id === resolvedCurrentLocale) ?? LANGUAGES[0])
     : LANGUAGES[0];
 
   useEffect(() => {
@@ -49,6 +62,55 @@ export function LanguageSwitcher() {
   function handleSelect(lang: LangOption) {
     i18n.changeLanguage(lang.id);
     setOpen(false);
+  }
+
+  function getOptionLabel(lang: LangOption, target: LanguageNavigationTarget | undefined): string {
+    if (!target?.unavailable) {
+      return lang.code;
+    }
+
+    return `${lang.code} · Hub`;
+  }
+
+  function renderLanguageOption(lang: LangOption) {
+    const target = navigationTargets?.[lang.id];
+    const className = cn(
+      'flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors',
+      currentLang.id === lang.id
+        ? 'bg-muted/40 text-foreground font-semibold'
+        : 'text-muted-foreground hover:bg-muted/30 hover:text-foreground'
+    );
+    const content = (
+      <>
+        <FlagIcon country={lang.country as 'BR' | 'US' | 'ES'} className="h-3.5 w-5 rounded-xs border border-border/10 shadow-xs shrink-0" />
+        <span className="font-semibold text-xs tracking-tight">{getOptionLabel(lang, target)}</span>
+      </>
+    );
+
+    if (target) {
+      return (
+        <Link
+          key={lang.id}
+          href={target.href}
+          onClick={() => handleSelect(lang)}
+          className={className}
+          title={target.unavailable ? 'Tradução indisponível; abrindo o hub do idioma.' : undefined}
+        >
+          {content}
+        </Link>
+      );
+    }
+
+    return (
+      <button
+        key={lang.id}
+        type="button"
+        onClick={() => handleSelect(lang)}
+        className={className}
+      >
+        {content}
+      </button>
+    );
   }
 
   return (
@@ -67,22 +129,7 @@ export function LanguageSwitcher() {
 
       {open && (
         <div className="absolute right-0 top-full z-50 mt-1.5 min-w-[120px] overflow-hidden rounded-lg border border-border/60 bg-background p-1 animate-in fade-in-0 zoom-in-95">
-          {LANGUAGES.map((lang) => (
-            <button
-              key={lang.id}
-              type="button"
-              onClick={() => handleSelect(lang)}
-              className={cn(
-                'flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors',
-                currentLang.id === lang.id
-                  ? 'bg-muted/40 text-foreground font-semibold'
-                  : 'text-muted-foreground hover:bg-muted/30 hover:text-foreground'
-              )}
-            >
-              <FlagIcon country={lang.country as 'BR' | 'US' | 'ES'} className="h-3.5 w-5 rounded-xs border border-border/10 shadow-xs shrink-0" />
-              <span className="font-semibold text-xs tracking-tight">{lang.code}</span>
-            </button>
-          ))}
+          {LANGUAGES.map(renderLanguageOption)}
         </div>
       )}
     </div>

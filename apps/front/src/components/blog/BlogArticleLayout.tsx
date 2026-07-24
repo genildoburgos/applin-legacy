@@ -1,8 +1,10 @@
 import type { ComponentType } from "react";
 import { HelpCircle } from "lucide-react";
 import type { BlogPost, BlogPostSlug } from "@/lib/seo/blog";
+import { BLOG_LOCALE_HUB_LABELS } from "@/lib/seo/blog";
 import { formatBlogDate } from "@/lib/seo/date";
 import BlogArticleCta from "@/components/blog/BlogArticleCta";
+import BlogLanguageSwitcher from "@/components/blog/BlogLanguageSwitcher";
 import BlogArticleSources from "@/components/blog/BlogArticleSources";
 import BlogAuthorCard from "@/components/blog/BlogAuthorCard";
 import BlogBreadcrumb from "@/components/blog/BlogBreadcrumb";
@@ -17,14 +19,16 @@ interface BlogArticleLayoutProps {
 
 export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutProps) {
   const hasReviewedDate = Boolean(post.reviewedAt && post.reviewedAt !== post.updatedAt);
+  const labels = BLOG_LOCALE_HUB_LABELS[post.locale];
 
   return (
     <article className="mx-auto max-w-6xl px-6 py-12 md:py-20">
-      <BlogBreadcrumb title={post.title} />
+      <BlogBreadcrumb title={post.title} locale={post.locale} />
 
       <div className="mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-16">
         <div className="max-w-3xl space-y-10">
           <header className="space-y-5">
+            <BlogLanguageSwitcher post={post} />
             <div className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
               {post.category}
             </div>
@@ -34,17 +38,17 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
             </h1>
 
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-              <span>Por <strong className="text-foreground font-semibold">{post.authorName}</strong></span>
+              <span>{labels.by} <strong className="text-foreground font-semibold">{post.authorName}</strong></span>
               <span>·</span>
               <span>{post.readingTime}</span>
               <span>·</span>
-              <span>Publicado em <time dateTime={post.publishedAt}>{formatBlogDate(post.publishedAt, post.locale)}</time></span>
+              <span>{labels.publishedAt} <time dateTime={post.publishedAt}>{formatBlogDate(post.publishedAt, post.locale)}</time></span>
               <span>·</span>
-              <span>Atualizado em <time dateTime={post.updatedAt}>{formatBlogDate(post.updatedAt, post.locale)}</time></span>
+              <span>{labels.updatedAt} <time dateTime={post.updatedAt}>{formatBlogDate(post.updatedAt, post.locale)}</time></span>
               {hasReviewedDate && post.reviewedAt && (
                 <>
                   <span>·</span>
-                  <span>Revisado em <time dateTime={post.reviewedAt}>{formatBlogDate(post.reviewedAt, post.locale)}</time></span>
+                  <span>{labels.reviewedAt} <time dateTime={post.reviewedAt}>{formatBlogDate(post.reviewedAt, post.locale)}</time></span>
                 </>
               )}
             </p>
@@ -61,7 +65,7 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
           {post.keyTakeaways && post.keyTakeaways.length > 0 && (
             <section className="border-y border-border py-6" aria-labelledby="key-takeaways-title">
               <h2 id="key-takeaways-title" className="text-lg font-semibold text-foreground">
-                Principais conclusões
+                {labels.keyTakeaways}
               </h2>
               <ul className="mt-4 list-disc space-y-2 pl-5 text-base leading-7 text-muted-foreground">
                 {post.keyTakeaways.map((takeaway) => (
@@ -79,7 +83,7 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
             <section className="space-y-5 border-t border-border pt-10" aria-labelledby="blog-faq-title">
               <h2 id="blog-faq-title" className="flex items-center gap-2 text-2xl font-semibold text-foreground">
                 <HelpCircle className="h-5 w-5 text-primary" />
-                <span>Perguntas frequentes</span>
+                <span>{labels.faq}</span>
               </h2>
               <div className="divide-y divide-border">
                 {post.faq.map((item) => (
@@ -92,21 +96,23 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
             </section>
           )}
 
-          <BlogArticleSources sources={post.sources} />
+          <BlogArticleSources sources={post.sources} locale={post.locale} />
 
-          <BlogAuthorCard authorName={post.authorName} />
+          <BlogAuthorCard authorName={post.authorName} locale={post.locale} />
 
           <div className="block lg:hidden pt-2">
-            <BlogShareBar title={post.title} />
+            <BlogShareBar title={post.title} locale={post.locale} />
           </div>
 
           <div className="pt-4">
-            <RelatedBlogPosts currentSlug={post.slug} />
+            <RelatedBlogPosts currentPost={post} />
           </div>
 
           <div className="border-t border-border pt-8">
             <BlogArticleCta
+              articleId={post.articleId}
               articleSlug={post.slug}
+              locale={post.locale}
               cluster={post.cluster}
               searchIntent={post.searchIntent}
               position="final"
@@ -118,7 +124,7 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
         <aside className="hidden lg:block">
           <div className="sticky top-24 space-y-6">
             <BlogTableOfContents />
-            <BlogShareBar title={post.title} />
+            <BlogShareBar title={post.title} locale={post.locale} />
           </div>
         </aside>
       </div>

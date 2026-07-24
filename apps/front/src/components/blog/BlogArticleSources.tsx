@@ -1,18 +1,21 @@
-import type { BlogSource } from "@/lib/seo/blog";
+import type { BlogLocale, BlogSource } from "@/lib/seo/blog";
+import { BLOG_LOCALE_HUB_LABELS } from "@/lib/seo/blog";
 
 interface BlogArticleSourcesProps {
   sources?: readonly BlogSource[];
+  locale: BlogLocale;
 }
 
-export default function BlogArticleSources({ sources }: BlogArticleSourcesProps) {
+export default function BlogArticleSources({ sources, locale }: BlogArticleSourcesProps) {
   if (!sources || sources.length === 0) {
     return null;
   }
+  const labels = BLOG_LOCALE_HUB_LABELS[locale];
 
   return (
     <section className="border-t border-border pt-8" aria-labelledby="blog-sources-title">
       <h2 id="blog-sources-title" className="text-2xl font-semibold text-foreground">
-        Fontes consultadas
+        {labels.sources}
       </h2>
       <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
         {sources.map((source) => (

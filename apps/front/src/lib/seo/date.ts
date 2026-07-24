@@ -3,7 +3,7 @@ import type { BlogLocale } from "@/lib/seo/blog";
 const localeMap = {
   "pt-BR": "pt-BR",
   "en-US": "en-US",
-  es: "es-ES",
+  "es-ES": "es-ES",
 } satisfies Record<BlogLocale, string>;
 
 export function formatBlogDate(date: string, locale: BlogLocale): string {

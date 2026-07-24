@@ -1,5 +1,14 @@
 import type { MetadataRoute } from "next";
-import { getBlogHubLastModified, getPublishedBlogPosts } from "@/lib/seo/blog";
+import {
+  BLOG_LOCALES,
+  DEFAULT_BLOG_LOCALE,
+  getBlogAlternates,
+  getBlogHubAlternates,
+  getBlogHubLastModified,
+  getBlogHubPath,
+  getBlogPostUrl,
+  getPublishedBlogPosts,
+} from "@/lib/seo/blog";
 
 const siteUrl = "https://applin.com.br";
 
@@ -9,7 +18,7 @@ type SitemapRoute = {
 };
 
 function getStaticChangeFrequency(path: string): "weekly" | "monthly" {
-  return path === "/" || path.startsWith("/curriculo") || path === "/blog" ? "weekly" : "monthly";
+  return path === "/" || path.startsWith("/curriculo") || path === getBlogHubPath(DEFAULT_BLOG_LOCALE) ? "weekly" : "monthly";
 }
 
 const routes = [
@@ -22,7 +31,6 @@ const routes = [
   { path: "/curriculo-transicao-de-carreira", priority: 0.8 },
   { path: "/curriculo-em-ingles", priority: 0.8 },
   { path: "/lp/template-gratis", priority: 0.65 },
-  { path: "/blog", priority: 0.7 },
   { path: "/ajuda", priority: 0.45 },
   { path: "/privacidade", priority: 0.25 },
   { path: "/termos", priority: 0.25 },
@@ -30,20 +38,38 @@ const routes = [
 ] satisfies readonly SitemapRoute[];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const blogHubLastModified = getBlogHubLastModified();
   const staticRoutes = routes.map(({ path, priority }) => ({
     url: `${siteUrl}${path}`,
-    ...(path === "/blog" && blogHubLastModified ? { lastModified: blogHubLastModified } : {}),
     changeFrequency: getStaticChangeFrequency(path),
     priority,
   }));
 
-  const blogRoutes = getPublishedBlogPosts().map((post) => ({
-    url: `${siteUrl}/blog/${post.slug}`,
-    lastModified: post.updatedAt,
-    changeFrequency: "monthly" as const,
-    priority: 0.65,
-  }));
+  const blogHubRoutes = BLOG_LOCALES.map((locale) => {
+    const path = getBlogHubPath(locale);
+    return {
+      url: `${siteUrl}${path}`,
+      ...(getBlogHubLastModified(locale) ? { lastModified: getBlogHubLastModified(locale) } : {}),
+      changeFrequency: "weekly" as const,
+      priority: locale === DEFAULT_BLOG_LOCALE ? 0.7 : 0.55,
+      alternates: {
+        languages: Object.fromEntries(Object.entries(getBlogHubAlternates()).map(([alternateLocale, href]) => [alternateLocale, `${siteUrl}${href}`])),
+      },
+    };
+  });
 
-  return [...staticRoutes, ...blogRoutes];
+  const blogRoutes = BLOG_LOCALES.flatMap((locale) =>
+    getPublishedBlogPosts(locale).map((post) => ({
+      url: `${siteUrl}${getBlogPostUrl(post)}`,
+      lastModified: post.updatedAt,
+      changeFrequency: "monthly" as const,
+      priority: 0.65,
+      alternates: {
+        languages: Object.fromEntries(
+          Object.entries(getBlogAlternates(post.articleId)).map(([alternateLocale, href]) => [alternateLocale, `${siteUrl}${href}`]),
+        ),
+      },
+    })),
+  );
+
+  return [...staticRoutes, ...blogHubRoutes, ...blogRoutes];
 }
