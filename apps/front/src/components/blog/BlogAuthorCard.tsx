@@ -31,27 +31,27 @@ export default function BlogAuthorCard({ authorName = "Genildo Burgos" }: BlogAu
   const linkedinUrl = "https://www.linkedin.com/in/genildo-burgos/";
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-6" aria-label="Sobre o autor">
+    <section className="border-t border-border pt-8" aria-label="Sobre o autor">
       <div className="flex items-start gap-4">
         {!imageLoadFailed ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={photoUrl}
             alt={`Foto de ${authorName}`}
-            className="h-14 w-14 shrink-0 rounded-full object-cover shadow-sm ring-2 ring-primary/20"
+            className="h-12 w-12 shrink-0 rounded-full object-cover"
             loading="lazy"
             decoding="async"
             onError={() => setImageLoadFailed(true)}
           />
         ) : (
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border text-primary">
             <UserCheck className="h-6 w-6" />
           </div>
         )}
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-bold text-foreground">{authorName}</h3>
+            <h3 className="text-base font-semibold text-foreground">{authorName}</h3>
             {linkedinUrl && (
               <a
                 href={linkedinUrl}
@@ -64,7 +64,7 @@ export default function BlogAuthorCard({ authorName = "Genildo Burgos" }: BlogAu
               </a>
             )}
           </div>
-          <p className="text-xs font-semibold text-primary">Criador do Applin</p>
+          <p className="text-xs font-medium text-muted-foreground">Criador do Applin</p>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             Criou o Applin para automatizar a otimização de currículos e ajudar candidatos a estruturarem experiências reais com clareza, relevância e compatibilidade com sistemas ATS.
           </p>

@@ -18,25 +18,29 @@ export default function BlogTableOfContents({ items }: BlogTableOfContentsProps)
   const [activeId, setActiveId] = useState<string>("");
 
   useEffect(() => {
-    if (items && items.length > 0) {
-      setHeadings(items);
-      return;
-    }
-
-    // Auto-detect h2 headings in article if not explicitly passed
-    const elements = Array.from(document.querySelectorAll("article h2, article h3"));
-    const detected: TocItem[] = elements.map((el, idx) => {
-      if (!el.id) {
-        el.id = `heading-${idx}`;
+    const frameId = window.requestAnimationFrame(() => {
+      if (items && items.length > 0) {
+        setHeadings(items);
+        return;
       }
-      return {
-        id: el.id,
-        text: el.textContent || "",
-        level: el.tagName.toLowerCase() === "h2" ? 2 : 3,
-      };
+
+      // Auto-detect h2 headings in article if not explicitly passed
+      const elements = Array.from(document.querySelectorAll("article h2, article h3"));
+      const detected: TocItem[] = elements.map((el, idx) => {
+        if (!el.id) {
+          el.id = `heading-${idx}`;
+        }
+        return {
+          id: el.id,
+          text: el.textContent || "",
+          level: el.tagName.toLowerCase() === "h2" ? 2 : 3,
+        };
+      });
+
+      setHeadings(detected);
     });
 
-    setHeadings(detected);
+    return () => window.cancelAnimationFrame(frameId);
   }, [items]);
 
   useEffect(() => {
@@ -64,12 +68,12 @@ export default function BlogTableOfContents({ items }: BlogTableOfContentsProps)
   if (headings.length === 0) return null;
 
   return (
-    <nav className="rounded-2xl border border-border bg-card p-5" aria-label="Índice do artigo">
-      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-        <List className="h-4 w-4 text-primary" />
+    <nav className="border-t border-border pt-5" aria-label="Índice do artigo">
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <List className="h-4 w-4" />
         <span>Neste artigo</span>
       </div>
-      <ul className="mt-3 space-y-2 text-sm">
+      <ul className="mt-3 space-y-1 text-sm">
         {headings.map((item) => (
           <li
             key={item.id}
@@ -87,10 +91,10 @@ export default function BlogTableOfContents({ items }: BlogTableOfContentsProps)
                   setActiveId(item.id);
                 }
               }}
-              className={`block rounded-md py-1 px-2 text-xs md:text-sm transition-colors ${
+              className={`block py-1 text-xs leading-5 md:text-sm ${
                 activeId === item.id
-                  ? "font-semibold text-primary bg-primary/10"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                  ? "font-semibold text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {item.text}

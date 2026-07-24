@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { buildBlogPostingStructuredData } from "@/components/seo/StructuredData";
+import { blogContentSlugs } from "@/content/blog";
 import type { BlogPost } from "@/lib/seo/blog";
 import {
+  blogPosts,
   buildBlogArticleMetadata,
   getBlogHubLastModified,
   getPublishedBlogPostStaticParams,
@@ -49,6 +51,13 @@ function getGraphTypes(data: unknown): string[] {
 }
 
 describe("blog SEO helpers", () => {
+  it("keeps the real blog registry valid against registered content", () => {
+    expect(validateBlogRegistry(blogPosts, blogContentSlugs)).toEqual({
+      valid: true,
+      errors: [],
+    });
+  });
+
   it("returns only published posts sorted by publishedAt desc", () => {
     const older = makePost({ slug: "artigo-antigo", publishedAt: "2026-07-20", updatedAt: "2026-07-20" });
     const newer = makePost({ slug: "artigo-novo", publishedAt: "2026-07-25", updatedAt: "2026-07-25" });

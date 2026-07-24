@@ -32,9 +32,9 @@ export default function BlogShareBar({ title }: BlogShareBarProps) {
   };
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-4">
-      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-        <Share2 className="h-4 w-4 text-primary" />
+    <div className="border-t border-border pt-5">
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <Share2 className="h-4 w-4" />
         <span>Compartilhar</span>
       </div>
 
@@ -42,7 +42,7 @@ export default function BlogShareBar({ title }: BlogShareBarProps) {
         <button
           type="button"
           onClick={handleCopyLink}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground underline-offset-4 transition hover:text-foreground hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5 text-muted-foreground" />}
           <span>{copied ? "Copiado!" : "Copiar link"}</span>
@@ -51,7 +51,7 @@ export default function BlogShareBar({ title }: BlogShareBarProps) {
         <button
           type="button"
           onClick={handleShareLinkedIn}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground underline-offset-4 transition hover:text-foreground hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <span>LinkedIn</span>
         </button>
@@ -59,7 +59,7 @@ export default function BlogShareBar({ title }: BlogShareBarProps) {
         <button
           type="button"
           onClick={handleShareWhatsApp}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition hover:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground underline-offset-4 transition hover:text-foreground hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <span>WhatsApp</span>
         </button>

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Clock, Search, X, Sparkles } from "lucide-react";
+import { ArrowRight, Clock, Search, X } from "lucide-react";
 import type { BlogPost } from "@/lib/seo/blog";
 import { formatBlogDate } from "@/lib/seo/date";
 
@@ -44,17 +44,15 @@ export default function BlogHubView({ posts }: BlogHubViewProps) {
 
   return (
     <div className="flex flex-col gap-10">
-      {/* Search and Category Filter Bar */}
       <div className="flex flex-col gap-4 border-b border-border/60 pb-8 md:flex-row md:items-center md:justify-between">
-        {/* Category Pills */}
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setSelectedCategory("all")}
-            className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
+            className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
               selectedCategory === "all"
                 ? "bg-primary text-primary-foreground"
-                : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             Todos os guias ({posts.length})
@@ -64,10 +62,10 @@ export default function BlogHubView({ posts }: BlogHubViewProps) {
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
+              className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
                 selectedCategory === cat
                   ? "bg-primary text-primary-foreground"
-                  : "border border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {cat}
@@ -75,7 +73,6 @@ export default function BlogHubView({ posts }: BlogHubViewProps) {
           ))}
         </div>
 
-        {/* Search Input */}
         <div className="relative w-full md:w-72">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
@@ -83,7 +80,7 @@ export default function BlogHubView({ posts }: BlogHubViewProps) {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Buscar guias por tema..."
-            className="w-full rounded-full border border-border bg-card py-2 pl-9 pr-9 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full rounded-full border border-border bg-background py-2 pl-9 pr-9 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
           />
           {searchQuery && (
             <button
@@ -99,7 +96,7 @@ export default function BlogHubView({ posts }: BlogHubViewProps) {
       </div>
 
       {filteredPosts.length === 0 ? (
-        <div className="rounded-2xl border border-border bg-card p-8 text-center text-muted-foreground">
+        <div className="border-b border-border pb-8 text-muted-foreground">
           <p className="text-base">Nenhum guia encontrado para os filtros selecionados.</p>
           <button
             type="button"
@@ -116,14 +113,14 @@ export default function BlogHubView({ posts }: BlogHubViewProps) {
         <>
           {/* Featured Hero Article */}
           {featuredPost && (
-            <article className="group relative overflow-hidden rounded-3xl border border-border bg-card p-6 md:p-8 transition-all hover:border-primary/40 hover:shadow-md">
+            <article className="group border-b border-border pb-10">
               <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
                 <div className="flex-1 space-y-4">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary">
+                    <span className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
                       Destaque Editorial
                     </span>
-                    <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {featuredPost.category}
                     </span>
                     <span className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -132,8 +129,8 @@ export default function BlogHubView({ posts }: BlogHubViewProps) {
                     </span>
                   </div>
 
-                  <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-                    <Link href={`/blog/${featuredPost.slug}`} className="transition-colors group-hover:text-primary">
+                  <h2 className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
+                    <Link href={`/blog/${featuredPost.slug}`} className="underline-offset-4 transition-colors group-hover:text-primary group-hover:underline">
                       {featuredPost.title}
                     </Link>
                   </h2>
@@ -152,7 +149,7 @@ export default function BlogHubView({ posts }: BlogHubViewProps) {
 
                     <Link
                       href={`/blog/${featuredPost.slug}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-primary transition-all group-hover:gap-2"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary underline underline-offset-4"
                       aria-label={`Ler guia completo: ${featuredPost.title}`}
                     >
                       <span>Ler guia completo</span>
@@ -166,15 +163,15 @@ export default function BlogHubView({ posts }: BlogHubViewProps) {
 
           {/* Secondary Posts Grid */}
           {secondaryPosts.length > 0 && (
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="divide-y divide-border">
               {secondaryPosts.map((post) => (
                 <article
                   key={post.slug}
-                  className="group flex flex-col justify-between rounded-2xl border border-border bg-card p-6 transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-md"
+                  className="group py-7"
                 >
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between text-xs text-muted-foreground">
-                      <span className="rounded-md bg-muted px-2 py-0.5 font-medium text-foreground">
+                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                      <span className="font-medium uppercase tracking-[0.16em]">
                         {post.category}
                       </span>
                       <span className="flex items-center gap-1">
@@ -183,25 +180,25 @@ export default function BlogHubView({ posts }: BlogHubViewProps) {
                       </span>
                     </div>
 
-                    <h3 className="text-lg font-bold leading-snug text-foreground">
-                      <Link href={`/blog/${post.slug}`} className="transition-colors group-hover:text-primary">
+                    <h3 className="text-xl font-semibold leading-snug text-foreground">
+                      <Link href={`/blog/${post.slug}`} className="underline-offset-4 transition-colors group-hover:text-primary group-hover:underline">
                         {post.title}
                       </Link>
                     </h3>
 
-                    <p className="text-xs leading-relaxed text-muted-foreground line-clamp-3">
+                    <p className="max-w-3xl text-sm leading-7 text-muted-foreground">
                       {post.excerpt}
                     </p>
                   </div>
 
-                  <div className="mt-6 flex items-center justify-between border-t border-border/50 pt-4 text-xs">
+                  <div className="mt-4 flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">
                       <time dateTime={post.updatedAt}>{formatBlogDate(post.updatedAt, post.locale)}</time>
                     </span>
 
                     <Link
                       href={`/blog/${post.slug}`}
-                      className="inline-flex items-center gap-1 font-semibold text-primary transition-all group-hover:gap-1.5"
+                      className="inline-flex items-center gap-1 font-semibold text-primary underline underline-offset-4"
                       aria-label={`Ler guia completo: ${post.title}`}
                     >
                       <span>Ler guia</span>
@@ -213,15 +210,11 @@ export default function BlogHubView({ posts }: BlogHubViewProps) {
             </div>
           )}
 
-          {/* PLG CTA Banner */}
-          <section className="mt-4 rounded-3xl border border-border bg-card p-8 shadow-sm">
+          <section className="mt-4 border-t border-border pt-8">
             <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
               <div className="max-w-2xl space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-primary">
-                  <Sparkles className="h-4 w-4" />
-                  <span>Ferramenta Gratuita de Análise</span>
-                </div>
-                <h3 className="text-xl font-bold text-foreground">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Ferramenta gratuita de análise</p>
+                <h3 className="text-xl font-semibold text-foreground">
                   Quer testar a compatibilidade do seu currículo contra uma vaga real?
                 </h3>
                 <p className="text-sm text-muted-foreground">
@@ -231,7 +224,7 @@ export default function BlogHubView({ posts }: BlogHubViewProps) {
 
               <Link
                 href="/canvas"
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-xs font-bold text-primary-foreground transition hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <span>Analisar currículo grátis</span>
                 <ArrowRight className="h-4 w-4" />
