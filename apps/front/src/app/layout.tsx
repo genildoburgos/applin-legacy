@@ -97,6 +97,13 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1617947243547979"
+          crossOrigin="anonymous"
+        ></script>
+      </head>
       <body className="relative flex min-h-full flex-col selection:bg-primary/35 selection:text-foreground">
         <Script
           id="theme-initialization"
