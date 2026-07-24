@@ -10,6 +10,9 @@ import { articleManifest as FirstJobResumeManifest } from "./first-job-resume/ma
 import { articleManifest as GupyResumeScreeningManifest } from "./gupy-resume-screening/manifest";
 import { articleManifest as InternshipResumeManifest } from "./internship-resume/manifest";
 import { articleManifest as JuniorDeveloperResumeManifest } from "./junior-developer-resume/manifest";
+import { articleManifest as LongExperienceResumeManifest } from "./long-experience-resume/manifest";
+import { articleManifest as OlderWorkerResumeManifest } from "./older-worker-resume/manifest";
+import { articleManifest as ReturnToWorkResumeManifest } from "./return-to-work-resume/manifest";
 import { articleManifest as SimpleProfessionalResumeManifest } from "./simple-professional-resume/manifest";
 import type { BlogArticleManifest } from "./types";
 
@@ -23,5 +26,8 @@ export const BLOG_ARTICLES = [
   GupyResumeScreeningManifest,
   InternshipResumeManifest,
   JuniorDeveloperResumeManifest,
+  LongExperienceResumeManifest,
+  OlderWorkerResumeManifest,
+  ReturnToWorkResumeManifest,
   SimpleProfessionalResumeManifest,
 ] as const satisfies readonly BlogArticleManifest[];
