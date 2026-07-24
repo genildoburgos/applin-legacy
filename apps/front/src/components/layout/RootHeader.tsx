@@ -11,6 +11,7 @@ import { THEME_PRESET } from '@/lib/theme';
 import { usePathname } from 'next/navigation';
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
+import { getBlogHubPathForUiLocale, getBlogLanguageNavigation } from '@/lib/seo/blog-navigation';
 
 function HeaderCTA({ className, onClick }: { className?: string; onClick?: () => void }) {
     const { buildCanvasUrl } = useUtmParams();
@@ -37,6 +38,10 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
     const isCanvasPage = pathname === '/canvas' || pathname.startsWith('/canvas/');
     const isPedidoPage = pathname?.startsWith('/pedido');
     const hideCTA = isCanvasPage || isPedidoPage;
+    const blogLanguageNavigation = getBlogLanguageNavigation(pathname);
+    const blogHref = blogLanguageNavigation
+        ? blogLanguageNavigation.targets[blogLanguageNavigation.currentLocale].href
+        : getBlogHubPathForUiLocale('pt');
 
     const navLinks = activeSections ? [
         { href: '#como-funciona', labelKey: 'header.howItWorks', show: activeSections.includes('comoFunciona') },
@@ -44,6 +49,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
         { href: '#precos', labelKey: 'header.pricing', show: activeSections.includes('pricing') },
         { href: '#faq', labelKey: 'header.faq', show: activeSections.includes('faq') },
     ].filter(link => link.show) : [
+        { href: blogHref, labelKey: 'header.blog' },
         { href: isLandingOrLp ? '#precos' : '/#precos', labelKey: 'header.pricing' },
         { href: isLandingOrLp ? '#faq' : '/#faq', labelKey: 'header.faq' },
         { href: isLandingOrLp ? '#como-funciona' : '/#como-funciona', labelKey: 'header.howItWorks' },
@@ -100,11 +106,17 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                             )}
                         </div>
 
-                        <LanguageSwitcher />
+                        <LanguageSwitcher
+                            currentLocale={blogLanguageNavigation?.currentLocale}
+                            navigationTargets={blogLanguageNavigation?.targets}
+                        />
                     </nav>
 
                     <div className="flex items-center gap-3 md:hidden">
-                        <LanguageSwitcher />
+                        <LanguageSwitcher
+                            currentLocale={blogLanguageNavigation?.currentLocale}
+                            navigationTargets={blogLanguageNavigation?.targets}
+                        />
                         <button
                             className="relative z-50 p-1.5 text-muted-foreground transition-colors hover:text-foreground focus:outline-none"
                             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}

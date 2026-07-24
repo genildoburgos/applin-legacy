@@ -3,6 +3,7 @@ import sitemap from "@/app/sitemap";
 import { buildBlogHubMetadata } from "@/app/blog/BlogRouteViews";
 import { buildBlogIndexStructuredData, buildBlogPostingStructuredData } from "@/components/seo/StructuredData";
 import { blogContentKeys, getBlogContentByArticleId } from "@/content/blog";
+import { getBlogLanguageNavigation } from "@/lib/seo/blog-navigation";
 import { getServerHtmlLang } from "@/lib/seo/html-lang";
 import type { BlogPost } from "@/lib/seo/blog";
 import {
@@ -179,6 +180,28 @@ describe("blog SEO helpers", () => {
     expect(getServerHtmlLang("/blog/curriculo-ats-o-que-e")).toBe("pt-BR");
     expect(getServerHtmlLang("/en/blog/what-is-an-ats-resume")).toBe("en-US");
     expect(getServerHtmlLang("/es/blog/que-es-un-curriculum-ats")).toBe("es-ES");
+  });
+
+  it("builds header language navigation for equivalent blog translations", () => {
+    expect(getBlogLanguageNavigation("/blog/curriculo-ats-o-que-e")).toMatchObject({
+      currentLocale: "pt",
+      targets: {
+        pt: { href: "/blog/curriculo-ats-o-que-e", unavailable: false },
+        en: { href: "/en/blog/what-is-an-ats-resume", unavailable: false },
+        es: { href: "/es/blog/que-es-un-curriculum-ats", unavailable: false },
+      },
+    });
+  });
+
+  it("routes unavailable header translations to localized blog hubs", () => {
+    expect(getBlogLanguageNavigation("/blog/como-passar-na-gupy-dicas-curriculo")).toMatchObject({
+      currentLocale: "pt",
+      targets: {
+        pt: { href: "/blog/como-passar-na-gupy-dicas-curriculo", unavailable: false },
+        en: { href: "/en/blog", unavailable: true },
+        es: { href: "/es/blog", unavailable: true },
+      },
+    });
   });
 
   it("builds localized URLs", () => {

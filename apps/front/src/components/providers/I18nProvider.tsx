@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import i18n from '@/i18n';
+import { getServerHtmlLang } from '@/lib/seo/html-lang';
 
 const STORAGE_KEY = 'applin_lang';
 
@@ -20,10 +21,28 @@ const STORAGE_KEY = 'applin_lang';
  */
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
+    const getDocumentLanguage = (lng: string) => {
+      if (lng === 'en') return 'en-US';
+      if (lng === 'es') return 'es-ES';
+      return 'pt-BR';
+    };
+
+    const getRouteLanguage = () => {
+      const htmlLang = getServerHtmlLang(window.location.pathname);
+      if (htmlLang === 'en-US') return 'en';
+      if (htmlLang === 'es-ES') return 'es';
+      return 'pt';
+    };
+
+    const isBlogRoute = () => {
+      const pathname = window.location.pathname;
+      return pathname === '/blog' || pathname.startsWith('/blog/') || pathname === '/en/blog' || pathname.startsWith('/en/blog/') || pathname === '/es/blog' || pathname.startsWith('/es/blog/');
+    };
+
     // Persist future language changes to localStorage and update <html lang="">
     const handleLanguageChanged = (lng: string) => {
       localStorage.setItem(STORAGE_KEY, lng);
-      document.documentElement.lang = lng === 'pt' ? 'pt-BR' : lng;
+      document.documentElement.lang = getDocumentLanguage(lng);
     };
 
     i18n.on('languageChanged', handleLanguageChanged);
@@ -33,11 +52,11 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     // translation string changes, preventing DOM/vDOM mismatches.
     const timerId = setTimeout(() => {
       const saved = localStorage.getItem(STORAGE_KEY);
-      let targetLang = 'pt';
+      let targetLang = isBlogRoute() ? getRouteLanguage() : 'pt';
 
-      if (saved && ['pt', 'en', 'es'].includes(saved)) {
+      if (!isBlogRoute() && saved && ['pt', 'en', 'es'].includes(saved)) {
         targetLang = saved;
-      } else {
+      } else if (!isBlogRoute()) {
         // Auto-detect browser language if no preference is stored
         const browserLang =
           navigator.language ||
