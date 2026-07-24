@@ -27,7 +27,7 @@ export default function ComoColocarTrabalhoAutonomoNoCurriculoContent() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Onde inserir essa experiência</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Como definir o título profissional e o período do autônomo</h2>
         <p>
           Se a atividade tem relação com a vaga, coloque em &ldquo;Experiência Profissional&rdquo;. Se foi paralela, curta ou complementar, pode entrar em &ldquo;Projetos&rdquo;, &ldquo;Experiência adicional&rdquo; ou &ldquo;Atuação autônoma&rdquo;. A seção deve ajudar o recrutador a entender rapidamente o que você fazia.
         </p>
@@ -53,7 +53,7 @@ export default function ComoColocarTrabalhoAutonomoNoCurriculoContent() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">A estrutura ideal da entrada</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Como detalhar serviços prestados e tipos de clientes</h2>
         <p>
           Uma boa entrada de autônomo responde a seis perguntas: qual era o serviço, por quanto tempo, para quem, em qual contexto, com quais ferramentas e com que evidências. Não precisa ter nome fantasia nem faturamento.
         </p>
@@ -105,7 +105,7 @@ export default function ComoColocarTrabalhoAutonomoNoCurriculoContent() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Clientes, ferramentas e resultados sem exagero</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Ferramentas utilizadas e resultados comprováveis</h2>
         <p>
           Tipos de clientes costumam ser mais seguros que nomes. Escreva &ldquo;residências&rdquo;, &ldquo;pequenos comércios&rdquo;, &ldquo;oficinas&rdquo;, &ldquo;clientes de bairro&rdquo; ou &ldquo;motoristas de aplicativo&rdquo; quando isso for verdadeiro. Só cite cliente nominal com autorização.
         </p>
@@ -118,7 +118,7 @@ export default function ComoColocarTrabalhoAutonomoNoCurriculoContent() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Referências profissionais e provas possíveis</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Referências profissionais e comprovação de serviços</h2>
         <p>
           Referências ajudam, mas precisam ser legítimas. Não coloque telefone de cliente sem autorização. Uma alternativa é escrever &ldquo;referências disponíveis mediante solicitação&rdquo; e preparar previamente quem pode confirmar o serviço.
         </p>
@@ -134,7 +134,7 @@ export default function ComoColocarTrabalhoAutonomoNoCurriculoContent() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Como adaptar para uma vaga CLT</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Adaptação da experiência autônoma para vaga formal</h2>
         <p>
           Ao disputar uma vaga formal, traduza a autonomia para rotinas valorizadas pela empresa: atendimento, organização, prazo, comunicação, segurança, registro de atividades, negociação e solução de problemas. Não tente parecer funcionário de uma empresa que não existiu.
         </p>
@@ -164,7 +164,7 @@ export default function ComoColocarTrabalhoAutonomoNoCurriculoContent() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Checklist final</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Checklist do currículo autônomo</h2>
         <p>
           Antes de enviar, veja se a experiência autônoma está clara para alguém que não conhece sua rotina. O recrutador precisa entender o serviço, não adivinhar.
         </p>

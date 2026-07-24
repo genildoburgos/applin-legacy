@@ -6,7 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "como-resumir-muita-experiencia-no-curriculo",
-      status: "draft",
+      status: "published",
       title: "Como resumir muita experiência no currículo",
       description:
         "Aprenda como resumir 20 ou 30 anos de experiência no currículo com matriz de relevância, exemplos editáveis, carreira antiga agrupada e foco na vaga.",
@@ -37,7 +37,7 @@ export const articleManifest = defineBlogArticle({
       relatedArticleIds: ["simple-professional-resume", "older-worker-resume", "ats-resume-basics"],
       publishedAt: "2026-07-24",
       updatedAt: "2026-07-24",
-      readingTime: "10 min",
+      readingTime: "8 min",
       authorName: "Genildo Burgos",
       heroAnswer:
         "Para resumir muita experiência no currículo, escolha primeiro a vaga-alvo, detalhe os cargos recentes e mais relevantes, agrupe experiências antigas e corte atividades repetidas. O currículo deve mostrar progressão e evidências verdadeiras, sem transformar 20 ou 30 anos de carreira em uma lista cronológica interminável.",

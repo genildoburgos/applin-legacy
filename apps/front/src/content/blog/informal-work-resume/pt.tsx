@@ -17,7 +17,7 @@ export default function ComoColocarTrabalhoInformalNoCurriculoContent() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">O que diferencia trabalho informal</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Diferença entre atividade informal e vínculo formal</h2>
         <p>
           O IBGE usa uma proxy de informalidade que inclui, entre outros casos, empregados sem vínculo com a empresa, trabalhadores por conta própria sem CNPJ e trabalhadores familiares auxiliares. Para o currículo, isso significa uma coisa prática: existiu trabalho, mas ele não seguiu o formato formal esperado por uma vaga CLT.
         </p>
@@ -30,7 +30,7 @@ export default function ComoColocarTrabalhoInformalNoCurriculoContent() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Quando vale a pena incluir</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Quando incluir bicos e apoios no currículo</h2>
         <p>
           Inclua trabalho informal quando ele mostra habilidade relacionada à vaga, ocupou um período relevante, explica parte da sua trajetória ou demonstra responsabilidade. Se foi um bico muito antigo e sem relação com o cargo, talvez seja melhor deixar de fora.
         </p>
@@ -56,7 +56,7 @@ export default function ComoColocarTrabalhoInformalNoCurriculoContent() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">A estrutura mais segura</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Como descrever atividade realizada e responsabilidade real</h2>
         <p>
           Use um título honesto. Algumas opções são &ldquo;Trabalho informal em [área]&rdquo;, &ldquo;Serviços pontuais de [atividade]&rdquo;, &ldquo;Apoio em comércio familiar&rdquo; ou &ldquo;Experiência sem registro em [função]&rdquo;. Depois, detalhe a frequência.
         </p>
@@ -136,7 +136,7 @@ export default function ComoColocarTrabalhoInformalNoCurriculoContent() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Referências e provas legítimas</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Referências legítimas e provas da atividade</h2>
         <p>
           Em experiência sem carteira assinada, referências podem ser úteis, mas devem ser autorizadas. Você também pode preparar provas profissionais para apresentar apenas se pedirem.
         </p>
@@ -152,7 +152,7 @@ export default function ComoColocarTrabalhoInformalNoCurriculoContent() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Como adaptar para a vaga sem falsificar</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Como destacar a responsabilidade real sem fingir vínculo</h2>
         <p>
           Adaptação não é invenção. Se a vaga pede atendimento ao cliente e você fez entregas, destaque comunicação, confirmação de endereço, pontualidade e resolução de dúvidas. Se a vaga pede organização, destaque reposição, limpeza, conferência e rotina.
         </p>
@@ -179,7 +179,7 @@ export default function ComoColocarTrabalhoInformalNoCurriculoContent() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Checklist final</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Checklist para experiências sem registro</h2>
         <p>
           Trabalho informal bem descrito não precisa pedir desculpa. Ele precisa ser legível, verdadeiro e conectado ao cargo. Se a dúvida principal for uma pausa sem trabalho, leia também o guia de <BlogInlineLink href="/blog/como-explicar-lacuna-no-curriculo">como explicar lacuna no currículo</BlogInlineLink>. Se a atuação foi independente e recorrente, o guia de <BlogInlineLink href="/blog/como-colocar-trabalho-autonomo-no-curriculo">trabalho autônomo no currículo</BlogInlineLink> pode ser mais adequado.
         </p>

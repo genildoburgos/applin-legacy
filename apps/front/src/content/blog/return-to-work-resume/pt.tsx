@@ -41,7 +41,7 @@ export default function CurriculoParaVoltarAoMercadoDeTrabalhoContent() {
           Onde colocar a pausa no currículo
         </h2>
         <p>
-          Nem toda pausa precisa de uma seção grande. Se o intervalo é curto ou fácil de entender pela ordem das datas, talvez baste deixar o histórico claro. Se foram anos sem emprego formal, uma linha objetiva pode reduzir dúvidas e abrir espaço para cursos, trabalho autônomo, cuidado familiar, voluntariado ou projetos.
+          Nem toda pausa precisa de uma seção grande. Se o intervalo é curto ou fácil de entender pela ordem das datas, talvez baste deixar o histórico claro (veja também nosso guia sobre <BlogInlineLink href="/blog/como-explicar-lacuna-no-curriculo">como explicar lacuna no currículo</BlogInlineLink>). Se foram anos sem emprego formal, uma linha objetiva pode reduzir dúvidas e abrir espaço para cursos, trabalho autônomo, cuidado familiar, voluntariado ou projetos.
         </p>
         <BlogComparisonTable
           rows={[
@@ -141,7 +141,7 @@ export default function CurriculoParaVoltarAoMercadoDeTrabalhoContent() {
           Trabalho informal, autônomo e voluntário
         </h2>
         <p>
-          Trabalho sem carteira assinada pode entrar quando for verdadeiro. Muitas pessoas mantêm atividades importantes durante uma pausa: vendas por conta própria, cuidado remunerado, aulas particulares, costura, reparos, apoio a negócio familiar, voluntariado, organização de eventos ou serviços para vizinhos e clientes.
+          Trabalho sem carteira assinada pode entrar quando for verdadeiro. Muitas pessoas mantêm atividades importantes durante uma pausa. Para aprender a detalhar essas experiências, consulte nossos guias específicos sobre <BlogInlineLink href="/blog/como-colocar-trabalho-autonomo-no-curriculo">trabalho autônomo no currículo</BlogInlineLink> e <BlogInlineLink href="/blog/como-colocar-trabalho-informal-no-curriculo">trabalho informal</BlogInlineLink>. Exemplos comuns incluem vendas por conta própria, cuidado remunerado, aulas particulares, costura, reparos, apoio a negócio familiar, voluntariado, organização de eventos ou serviços para vizinhos e clientes.
         </p>
         <BlogExampleBox title="Modelo para experiência informal">
           <p className="font-semibold text-foreground">Atuação autônoma em [atividade] | [cidade/UF] | [ano] - [ano]</p>

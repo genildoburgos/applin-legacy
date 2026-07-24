@@ -6,7 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "como-colocar-trabalho-autonomo-no-curriculo",
-      status: "draft",
+      status: "published",
       title: "Como colocar trabalho autônomo no currículo com exemplos",
       description:
         "Aprenda como colocar trabalho autônomo no currículo com título, período, serviços, tipos de clientes, ferramentas, resultados reais e referências.",
@@ -34,10 +34,15 @@ export const articleManifest = defineBlogArticle({
       },
       commercialTarget: "/canvas",
       recommendedOn: ["/canvas"],
-      relatedArticleIds: ["informal-work-resume", "career-gap-resume", "simple-professional-resume"],
+      relatedArticleIds: [
+        "informal-work-resume",
+        "career-gap-resume",
+        "simple-professional-resume",
+        "return-to-work-resume",
+      ],
       publishedAt: "2026-07-24",
       updatedAt: "2026-07-24",
-      readingTime: "10 min",
+      readingTime: "7 min",
       authorName: "Genildo Burgos",
       heroAnswer:
         "Para colocar trabalho autônomo no currículo, registre a atuação como uma experiência própria: título profissional, período, cidade ou região, serviços prestados, tipos de clientes, ferramentas usadas e resultados comprováveis. Deixe claro que foi trabalho independente, sem apresentar como vínculo empregatício nem exigir CNPJ quando ele não existiu.",

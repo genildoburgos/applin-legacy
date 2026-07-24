@@ -6,7 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "como-colocar-trabalho-informal-no-curriculo",
-      status: "draft",
+      status: "published",
       title: "Como colocar trabalho informal no currículo sem mentir",
       description:
         "Veja como colocar trabalho informal no currículo, bicos e experiência sem carteira assinada com período, frequência, responsabilidades e referências.",
@@ -34,10 +34,15 @@ export const articleManifest = defineBlogArticle({
       },
       commercialTarget: "/canvas",
       recommendedOn: ["/canvas"],
-      relatedArticleIds: ["self-employed-resume", "career-gap-resume", "simple-professional-resume"],
+      relatedArticleIds: [
+        "self-employed-resume",
+        "career-gap-resume",
+        "simple-professional-resume",
+        "return-to-work-resume",
+      ],
       publishedAt: "2026-07-24",
       updatedAt: "2026-07-24",
-      readingTime: "10 min",
+      readingTime: "7 min",
       authorName: "Genildo Burgos",
       heroAnswer:
         "Para colocar trabalho informal no currículo, descreva a experiência como ela aconteceu: tipo de serviço, período aproximado e verdadeiro, frequência, contexto, responsabilidades, habilidades usadas e referências legítimas. Não apresente trabalho sem carteira assinada como emprego formal, não invente empresa e não falsifique datas ou contratos.",

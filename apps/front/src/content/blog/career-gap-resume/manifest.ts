@@ -6,7 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "como-explicar-lacuna-no-curriculo",
-      status: "draft",
+      status: "published",
       title: "Como explicar uma lacuna no currículo sem se expor demais",
       description:
         "Veja como explicar lacuna no currículo com honestidade, brevidade e exemplos para saúde, cuidado familiar, estudos, demissão e recolocação.",
@@ -34,10 +34,16 @@ export const articleManifest = defineBlogArticle({
       },
       commercialTarget: "/canvas",
       recommendedOn: ["/canvas"],
-      relatedArticleIds: ["self-employed-resume", "informal-work-resume", "simple-professional-resume"],
+      relatedArticleIds: [
+        "self-employed-resume",
+        "informal-work-resume",
+        "simple-professional-resume",
+        "return-to-work-resume",
+        "older-worker-resume",
+      ],
       publishedAt: "2026-07-24",
       updatedAt: "2026-07-24",
-      readingTime: "9 min",
+      readingTime: "7 min",
       authorName: "Genildo Burgos",
       heroAnswer:
         "Para explicar uma lacuna no currículo, identifique o período, diga apenas o motivo necessário e destaque o que é relevante para a vaga atual. Use uma frase curta quando a pausa afetar a leitura das datas; deixe detalhes pessoais para a entrevista e não invente cursos, projetos ou empregos para preencher espaço.",

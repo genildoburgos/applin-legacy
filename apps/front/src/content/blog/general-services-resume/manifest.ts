@@ -6,7 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-para-servicos-gerais",
-      status: "draft",
+      status: "published",
       title: "Currículo para serviços gerais: limpeza, conservação e rotina",
       description:
         "Aprenda como fazer currículo para serviços gerais com objetivo, experiência, limpeza, conservação, materiais, resíduos e exemplos práticos.",
@@ -37,7 +37,7 @@ export const articleManifest = defineBlogArticle({
       relatedArticleIds: ["simple-professional-resume", "ats-resume-basics", "first-job-resume"],
       publishedAt: "2026-07-24",
       updatedAt: "2026-07-24",
-      readingTime: "9 min",
+      readingTime: "11 min",
       authorName: "Genildo Burgos",
       heroAnswer:
         "Um currículo para serviços gerais deve apresentar ambientes atendidos, rotinas de limpeza e conservação, organização de materiais, reposição de itens, descarte de resíduos, uso de equipamentos, apoio operacional, colaboração com equipes e cuidados de segurança realmente praticados. Evite frases vagas como “fazia limpeza”; descreva o trabalho com respeito e precisão.",
@@ -90,7 +90,7 @@ export const articleManifest = defineBlogArticle({
         },
         {
           title: "CBO 5143-20 - Faxineiro",
-          publisher: "Classificação Brasileira de Ocupações / MTE",
+          publisher: "Ocupações.com.br",
           url: "https://www.ocupacoes.com.br/cbo-mte/514320-faxineiro",
           accessedAt: "2026-07-24",
         },

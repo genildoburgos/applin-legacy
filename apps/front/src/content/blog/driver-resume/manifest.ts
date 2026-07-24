@@ -6,7 +6,7 @@ export const articleManifest = defineBlogArticle({
     "pt-BR": {
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-para-motorista",
-      status: "draft",
+      status: "published",
       title: "Currículo para motorista: CNH, EAR, cursos e rotas",
       description:
         "Aprenda como fazer currículo para motorista com CNH, EAR, veículos, rotas, entregas, segurança, atendimento e exemplos por perfil.",
@@ -37,7 +37,7 @@ export const articleManifest = defineBlogArticle({
       relatedArticleIds: ["simple-professional-resume", "ats-resume-basics", "ai-resume-writing"],
       publishedAt: "2026-07-24",
       updatedAt: "2026-07-24",
-      readingTime: "9 min",
+      readingTime: "10 min",
       authorName: "Genildo Burgos",
       heroAnswer:
         "Um currículo para motorista deve mostrar categoria da CNH, EAR quando a atividade exigir e você realmente tiver, tipos de veículos conduzidos, rotas atendidas, entregas ou transporte realizado, atendimento ao cliente, histórico de segurança e cursos relevantes. A regra é simples: destaque requisitos da vaga sem inventar qualificações.",
@@ -84,7 +84,7 @@ export const articleManifest = defineBlogArticle({
         },
         {
           title: "CBO 7825-10 - Motorista de caminhão",
-          publisher: "Classificação Brasileira de Ocupações / MTE",
+          publisher: "Ocupações.com.br",
           url: "https://www.ocupacoes.com.br/cbo-mte/782510-motorista-de-caminhao-rotas-regionais-e-internacionais",
           accessedAt: "2026-07-24",
         },

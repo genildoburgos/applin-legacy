@@ -9,12 +9,12 @@ export default function ComoExplicarLacunaNoCurriculoContent() {
           Para explicar uma <strong>lacuna no currículo</strong>, seja honesto, breve e seletivo. Informe o período apenas quando ele precisa de contexto, use uma frase neutra sobre o motivo e conecte a conversa ao que você pode fazer na vaga atual. Você não precisa transformar toda pausa em experiência, nem revelar detalhes íntimos.
         </p>
         <p>
-          A pergunta central não é &ldquo;como esconder um buraco no currículo&rdquo;. É como mostrar uma trajetória compreensível sem inventar fatos. Fontes de carreira como Robert Half, Catho e National Careers Service convergem em pontos práticos: preparar a explicação, evitar mentira e falar apenas o necessário, especialmente em saúde ou assuntos familiares.
+          A pergunta central não é &ldquo;como esconder um buraco no currículo&rdquo;. É como mostrar uma trajetória compreensível sem inventar fatos. Fontes de carreira como Robert Half, Catho e National Careers Service convergem em pontos práticos: preparar a explicação, evitar mentira e falar apenas o necessário, especialmente em saúde ou assuntos familiares. Se a sua intenção é estruturar o documento completo para essa nova etapa, veja nosso guia de <BlogInlineLink href="/blog/curriculo-para-voltar-ao-mercado-de-trabalho">currículo para voltar ao mercado de trabalho</BlogInlineLink>.
         </p>
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Quando a lacuna precisa aparecer</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Quando explicar uma lacuna no currículo</h2>
         <p>
           Uma pausa curta entre empregos nem sempre exige explicação no currículo. A lacuna passa a merecer atenção quando ocupa vários meses, aparece no histórico recente, interrompe uma sequência importante ou pode confundir o recrutador sobre sua disponibilidade.
         </p>
@@ -27,7 +27,7 @@ export default function ComoExplicarLacunaNoCurriculoContent() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">O que escrever, guardar para entrevista ou não revelar</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">O que colocar no currículo, o que deixar para entrevista e o que ocultar</h2>
         <BlogComparisonTable
           rows={[
             {
@@ -66,7 +66,7 @@ export default function ComoExplicarLacunaNoCurriculoContent() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Saúde e cuidado familiar sem exposição desnecessária</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Privacidade e honestidade em saúde e cuidado familiar</h2>
         <p>
           Problemas de saúde e cuidado de familiares são motivos legítimos para uma pausa, mas não exigem abertura total da vida pessoal. O National Careers Service orienta compartilhar apenas aquilo com que a pessoa se sente confortável. No currículo, isso significa trocar detalhes por contexto.
         </p>

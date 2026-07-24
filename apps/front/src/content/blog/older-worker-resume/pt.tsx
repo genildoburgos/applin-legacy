@@ -192,7 +192,7 @@ export default function CurriculoParaProfissionaisAcimaDe50AnosContent() {
           Não é necessário colocar data de nascimento, número de documentos, foto, nome de familiares ou justificativas pessoais. Também não é recomendável alterar datas de formação ou emprego. O caminho mais seguro é reduzir dados que não ajudam a vaga e manter datas profissionais de forma coerente.
         </p>
         <p>
-          Se houver uma pausa recente na carreira, trate isso com mais cuidado no guia de <BlogInlineLink href="/blog/curriculo-para-voltar-ao-mercado-de-trabalho">currículo para voltar ao mercado de trabalho</BlogInlineLink>. Para um currículo 50+ sem pausa longa, basta organizar experiência e atualização.
+          Se houver uma pausa recente na carreira, trate isso com mais cuidado nos guias de <BlogInlineLink href="/blog/curriculo-para-voltar-ao-mercado-de-trabalho">currículo para voltar ao mercado de trabalho</BlogInlineLink> e <BlogInlineLink href="/blog/como-explicar-lacuna-no-curriculo">como explicar lacuna no currículo</BlogInlineLink>. Para um currículo 50+ sem pausa longa, basta organizar experiência e atualização.
         </p>
         <p>
           Também evite compensar possíveis preconceitos com frases defensivas, como &ldquo;apesar da idade&rdquo; ou &ldquo;tenho disposição de jovem&rdquo;. Esse tipo de texto desloca o foco para o que não deveria ser o centro da avaliação. Mostre disponibilidade, aprendizado e adaptação por meio de exemplos concretos.
