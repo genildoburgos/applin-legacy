@@ -57,6 +57,12 @@ export class BillingController {
       dto.utmCampaign,
       dto.couponCode,
       dto.uiLanguage,
+      dto.attribution ?? {
+        firstTouch: dto.firstTouch,
+        lastTouch: dto.lastTouch,
+        landingPage: dto.landingPage,
+        referrer: dto.referrer,
+      },
     );
   }
 

@@ -23,6 +23,10 @@ import {
   finalizeResumeDataForPersistence,
   normalizeAtsResumeData,
 } from '../../common/shared/resume-data-normalize';
+import {
+  sanitizeAttributionSnapshot,
+  type AttributionSnapshot,
+} from '../../common/shared/attribution';
 import { resolveResumeTemplateId } from '../../common/shared/resume-template';
 import { OptimizationAgentService } from '../../infrastructure/ai/optimization-agent/optimization-agent.service';
 
@@ -549,6 +553,7 @@ export class ResumesService {
     publicEditTokenHash: string;
     publicEditTokenIssuedAt: number;
     alignmentScore?: number;
+    attribution?: AttributionSnapshot;
   }): Promise<ResumeEntity> {
     const now = Date.now();
     const targetLanguage = dto.targetLanguage ?? 'pt';
@@ -569,6 +574,15 @@ export class ResumesService {
       publicEditTokenHash: dto.publicEditTokenHash,
       publicEditTokenIssuedAt: dto.publicEditTokenIssuedAt,
       alignmentScore: dto.alignmentScore,
+      ...(dto.attribution
+        ? {
+            attribution: dto.attribution,
+            firstTouch: dto.attribution.firstTouch,
+            lastTouch: dto.attribution.lastTouch,
+            landingPage: dto.attribution.landingPage,
+            referrer: dto.attribution.referrer,
+          }
+        : {}),
       createdAt: now,
       updatedAt: now,
     };
@@ -590,8 +604,10 @@ export class ResumesService {
     selectedTemplate?: string,
     requestId?: string,
     consentGiven?: boolean,
+    attributionInput?: string | AttributionSnapshot,
   ): Promise<any> {
     const normalizedRawText = rawText?.trim();
+    const attribution = sanitizeAttributionSnapshot(attributionInput);
 
     if (!fileBuffer && !normalizedRawText) {
       throw new BadRequestException(
@@ -608,7 +624,17 @@ export class ResumesService {
     const publicUserId = `anon_${email.trim().toLowerCase()}`;
     let profile = await this.candidateProfilesService.getByUserId(publicUserId);
     if (!profile) {
-      profile = await this.candidateProfilesService.upsertByUserId(publicUserId, {});
+      profile = await this.candidateProfilesService.upsertByUserId(publicUserId, {
+        ...(attribution
+          ? {
+              attribution,
+              firstTouch: attribution.firstTouch,
+              lastTouch: attribution.lastTouch,
+              landingPage: attribution.landingPage,
+              referrer: attribution.referrer,
+            }
+          : {}),
+      });
     }
 
     if (!profile) {
@@ -695,6 +721,7 @@ export class ResumesService {
         publicEditTokenHash,
         publicEditTokenIssuedAt,
         alignmentScore: optimized.analysis.alignmentScore,
+        attribution,
       });
 
       // Track resume generation
@@ -711,6 +738,15 @@ export class ResumesService {
           email: optData.email || email || undefined,
           phoneE164: optData.phone_e164 || optData.phone_display || undefined,
           location: optData.location || undefined,
+          ...(attribution
+            ? {
+                attribution,
+                firstTouch: attribution.firstTouch,
+                lastTouch: attribution.lastTouch,
+                landingPage: attribution.landingPage,
+                referrer: attribution.referrer,
+              }
+            : {}),
         });
       } catch (profileError) {
         this.logger.error(

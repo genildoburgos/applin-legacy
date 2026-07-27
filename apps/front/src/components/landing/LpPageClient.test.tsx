@@ -68,6 +68,7 @@ vi.mock('@/components/landing/LpSectionsRenderer', () => ({
 
 describe('LpPageClient UTM tracking & validation', () => {
   beforeEach(() => {
+    localStorage.clear();
     trackEventMock.mockClear();
     setCurrentUrl('/lp/instagram');
   });

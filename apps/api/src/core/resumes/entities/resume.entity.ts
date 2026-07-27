@@ -1,3 +1,4 @@
+import type { AttributionSnapshot, AttributionTouch } from '../../../common/shared/attribution';
 import type { ResumeTemplateId } from '../../../infrastructure/renderer/types/pdf-renderer.types';
 
 export type ResumePdfStatus =
@@ -27,6 +28,11 @@ export interface ResumeEntity {
   targetLanguage?: 'pt' | 'en' | 'es';
   /** Score de alinhamento ATS (0-100) denormalizado da análise. */
   alignmentScore?: number;
+  firstTouch?: AttributionTouch;
+  lastTouch?: AttributionTouch;
+  landingPage?: string;
+  referrer?: string;
+  attribution?: AttributionSnapshot;
   /**
    * Versão canônica do conteúdo do currículo.
    * Incrementa a cada update e invalida o artefato PDF anterior.

@@ -28,12 +28,14 @@ import { LeadsTab } from "./components/LeadsTab";
 import { EmailsTab } from "./components/EmailsTab";
 import { TransactionsTab } from "./components/TransactionsTab";
 import { FunnelTab } from "./components/FunnelTab";
+import { AcquisitionDashboard } from "./components/AcquisitionDashboard";
 import { CandidatesTab } from "./components/CandidatesTab";
 import { LogsTab } from "./components/LogsTab";
 import { AiTab } from "./components/AiTab";
 import { VpsTab } from "./components/VpsTab";
 import { RequestsTab } from "./components/RequestsTab";
 import { NotificationsTab } from "./components/NotificationsTab";
+import { formatTouchSummary } from "./lib/attributionDisplay";
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -163,6 +165,20 @@ export default function AdminDashboardPage() {
               <div className="flex items-center gap-2.5">
                 <Filter className="h-4 w-4" />
                 <span>Funil de Conversão</span>
+              </div>
+            </button>
+
+            <button
+              onClick={() => setActiveTab("acquisition")}
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
+                activeTab === "acquisition"
+                  ? "bg-secondary text-brand font-bold border-l-2 border-brand rounded-l-none pl-2.5"
+                  : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <BarChart2 className="h-4 w-4" />
+                <span>Aquisição</span>
               </div>
             </button>
 
@@ -399,6 +415,20 @@ export default function AdminDashboardPage() {
                 </button>
 
                 <button
+                  onClick={() => { setActiveTab("acquisition"); setIsSidebarOpen(false); }}
+                  className={`w-full flex items-center justify-between px-3 py-3 rounded-lg text-sm font-semibold transition-all ${
+                    activeTab === "acquisition"
+                      ? "bg-secondary text-brand font-bold border-l-2 border-brand rounded-l-none pl-2.5"
+                      : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <BarChart2 className="h-4 w-4" />
+                    <span>Aquisição</span>
+                  </div>
+                </button>
+
+                <button
                   onClick={() => { setActiveTab("leads"); setIsSidebarOpen(false); }}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
                     activeTab === "leads"
@@ -572,6 +602,7 @@ export default function AdminDashboardPage() {
                   {activeTab === "general" && "Visão Geral"}
                   {activeTab === "transactions" && "Transações & Faturamento"}
                   {activeTab === "funnel" && "Funil de Conversão"}
+                  {activeTab === "acquisition" && "Aquisição"}
                   {activeTab === "leads" && "Leads Capturados"}
                   {activeTab === "candidates" && "Gerações Anônimas (CVs)"}
                   {activeTab === "emails" && "Controle de E-mails"}
@@ -586,6 +617,7 @@ export default function AdminDashboardPage() {
                 {activeTab === "general" && "Visão de alto nível das métricas, vendas e crescimento."}
                 {activeTab === "transactions" && "Histórico de compras via Mercado Pago, faturamento e créditos."}
                 {activeTab === "funnel" && "Taxas de conversão do canvas, cliques em checkout e origens de tráfego UTM."}
+                {activeTab === "acquisition" && "Gerações e vendas agrupadas por origem provável e campanha."}
                 {activeTab === "leads" && "Lista de e-mails coletados do pop-up de captura ou templates gratuitos."}
                 {activeTab === "candidates" && "Perfis provisórios criados anonimamente no fluxo público do canvas."}
                 {activeTab === "emails" && "Status de envio das campanhas e teste de disparo SMTP/SES."}
@@ -617,6 +649,7 @@ export default function AdminDashboardPage() {
             {activeTab === "general" && <GeneralTab dashboard={dashboard} />}
             {activeTab === "transactions" && <TransactionsTab dashboard={dashboard} />}
             {activeTab === "funnel" && <FunnelTab dashboard={dashboard} />}
+            {activeTab === "acquisition" && <AcquisitionDashboard />}
             {activeTab === "leads" && <LeadsTab dashboard={dashboard} />}
             {activeTab === "candidates" && <CandidatesTab dashboard={dashboard} />}
             {activeTab === "emails" && <EmailsTab dashboard={dashboard} />}
@@ -753,9 +786,24 @@ export default function AdminDashboardPage() {
 
                         {/* Collapsible Job Description */}
                         {res.jobDescription && isExpanded && (
-                          <div className="mt-1 pl-4 border-l-2 border-brand/40 text-xs text-neutral-600 leading-relaxed font-sans whitespace-pre-wrap animate-in slide-in-from-top-1 duration-150">
-                            <span className="font-bold text-neutral-800 text-[10px] uppercase tracking-wider block mb-1">Vaga analisada</span>
-                            {res.jobDescription}
+                          <div className="mt-1 space-y-3 pl-4 border-l-2 border-brand/40 text-xs text-neutral-600 leading-relaxed font-sans animate-in slide-in-from-top-1 duration-150">
+                            {(res.firstTouch || res.lastTouch || res.landingPage || res.referrer) && (
+                              <div className="rounded-lg border border-neutral-100 bg-neutral-50 p-3 text-[11px]">
+                                <span className="font-bold text-neutral-800 text-[10px] uppercase tracking-wider block mb-2">Atribuição capturada</span>
+                                {res.firstTouch && <span className="block">First touch: {formatTouchSummary(res.firstTouch)}</span>}
+                                {res.lastTouch && <span className="block">Last touch: {formatTouchSummary(res.lastTouch)}</span>}
+                                {res.lastTouch?.utm_source && <span className="block">Fonte: {res.lastTouch.utm_source}</span>}
+                                {res.lastTouch?.utm_medium && <span className="block">Meio: {res.lastTouch.utm_medium}</span>}
+                                {res.lastTouch?.utm_campaign && <span className="block">Campanha: {res.lastTouch.utm_campaign}</span>}
+                                {res.lastTouch?.utm_content && <span className="block">Conteúdo: {res.lastTouch.utm_content}</span>}
+                                {res.landingPage && <span className="block">Landing page: {res.landingPage}</span>}
+                                {res.referrer && <span className="block break-all">Referrer: {res.referrer}</span>}
+                              </div>
+                            )}
+                            <div className="whitespace-pre-wrap">
+                              <span className="font-bold text-neutral-800 text-[10px] uppercase tracking-wider block mb-1">Vaga analisada</span>
+                              {res.jobDescription}
+                            </div>
                           </div>
                         )}
                       </div>

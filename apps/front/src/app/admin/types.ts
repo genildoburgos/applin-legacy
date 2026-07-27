@@ -24,6 +24,24 @@ export interface AdminTransaction {
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
+  utmContent?: string;
+  firstTouch?: AdminAttributionTouch;
+  lastTouch?: AdminAttributionTouch;
+  landingPage?: string;
+  referrer?: string;
+}
+
+export interface AdminAttributionTouch {
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_content?: string;
+  utm_term?: string;
+  referrer?: string;
+  landingPage: string;
+  initialUrl: string;
+  capturedAt: string;
+  trafficType: "utm" | "direct" | "referral";
 }
 
 export interface AdminCandidate {
@@ -36,6 +54,10 @@ export interface AdminCandidate {
   createdAt: number;
   updatedAt: number;
   whatsappFollowUp?: boolean;
+  firstTouch?: AdminAttributionTouch;
+  lastTouch?: AdminAttributionTouch;
+  landingPage?: string;
+  referrer?: string;
 }
 
 export interface AdminCandidateResume {
@@ -46,12 +68,52 @@ export interface AdminCandidateResume {
   createdAt: number;
   publicEditToken?: string;
   jobDescription?: string;
+  firstTouch?: AdminAttributionTouch;
+  lastTouch?: AdminAttributionTouch;
+  landingPage?: string;
+  referrer?: string;
   data?: {
     title?: string;
     role?: string;
     skills?: string[];
     [key: string]: unknown;
   };
+}
+
+export interface AcquisitionSummary {
+  totalGenerations: number;
+  identifiedGenerations: number;
+  unattributedGenerations: number;
+  checkouts: number;
+  approvedSales: number;
+  revenue: number;
+  generationToSaleConversion: number;
+}
+
+export interface AcquisitionSourceRow {
+  source: string;
+  generations: number;
+  checkouts: number;
+  sales: number;
+  revenue: number;
+  conversionRate: number;
+}
+
+export interface AcquisitionCampaignRow {
+  source: string;
+  campaign: string;
+  content: string;
+  generations: number;
+  sales: number;
+}
+
+export interface AcquisitionResponse {
+  days: 7 | 15 | 30;
+  periodStart: number;
+  periodEnd: number;
+  summary: AcquisitionSummary;
+  bySource: AcquisitionSourceRow[];
+  byCampaign: AcquisitionCampaignRow[];
 }
 
 export interface EmailCampaignSummary {
@@ -154,8 +216,8 @@ export interface EmailCampaignStats {
 }
 
 export interface UseAdminDashboardReturn {
-  activeTab: "general" | "emails" | "transactions" | "funnel" | "candidates" | "logs" | "ai" | "vps" | "requests" | "notifications" | "leads";
-  setActiveTab: React.Dispatch<React.SetStateAction<"general" | "emails" | "transactions" | "funnel" | "candidates" | "logs" | "ai" | "vps" | "requests" | "notifications" | "leads">>;
+  activeTab: "general" | "emails" | "transactions" | "funnel" | "acquisition" | "candidates" | "logs" | "ai" | "vps" | "requests" | "notifications" | "leads";
+  setActiveTab: React.Dispatch<React.SetStateAction<"general" | "emails" | "transactions" | "funnel" | "acquisition" | "candidates" | "logs" | "ai" | "vps" | "requests" | "notifications" | "leads">>;
   isSidebarOpen: boolean;
   setIsSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
   emailStats: EmailCampaignStats | null;
