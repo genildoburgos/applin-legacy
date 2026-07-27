@@ -55,7 +55,12 @@ export function LanguageSwitcher({
     setMounted(true);
   }, []);
 
-  const resolvedCurrentLocale = currentLocale ?? i18n.language;
+  const rawLocale = currentLocale ?? i18n.language;
+  const resolvedCurrentLocale: Locale = rawLocale?.startsWith('en')
+    ? 'en'
+    : rawLocale?.startsWith('es')
+    ? 'es'
+    : 'pt';
   const currentLang = mounted
     ? (LANGUAGES.find((l) => l.id === resolvedCurrentLocale) ?? LANGUAGES[0])
     : LANGUAGES[0];

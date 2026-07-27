@@ -40,6 +40,12 @@
     "priceMicrocopy": "Análisis gratuito + PDF + DOCX por {{price}} — sin suscripción.",
     "seeBeforeAfter": "Ver currículum antes y después"
   },
+  "curriculoComIa": {
+    "titlePrefix": "Deja de ser rechazado por los robots de RR.HH.",
+    "titleHighlight": "Adapta tu currículum con IA.",
+    "subtitle": "Pega la descripción de la vacante, sube tu currículum actual y recibe en segundos una versión optimizada <0>priorizando tus experiencias más relevantes</0> para superar la selección ATS.",
+    "ctaHelper": "Primera prueba 100% gratis. Sin registro ni tarjeta."
+  },
   "socialProof": {
     "label": "Currículum listo para pasar por los sistemas más utilizados en Brasil:"
   },
@@ -978,6 +984,46 @@
         }
       ]
     },
+    "whatsapp": {
+      "headlinePrefix": "Deja de enviar el mismo currículum",
+      "headlineHighlight": "a todas las vacantes.",
+      "description": "Cuando reutilizas el mismo archivo, dejas de mostrar la compatibilidad que el reclutador espera ver en esa oportunidad específica.",
+      "closingPhrase": "Cada vacante compartida merece una versión adaptada.",
+      "pains": [
+        {
+          "title": "El contexto de la vacante se pierde",
+          "description": "Los mensajes en grupos y chats avanzan rápido, pero un currículum genérico no responde a los requisitos específicos anunciados."
+        },
+        {
+          "title": "Las competencias correctas quedan ocultas",
+          "description": "Puedes tener experiencia compatible, pero debe aparecer con las palabras que usa la empresa."
+        },
+        {
+          "title": "Velocidad sin adaptación cuesta entrevistas",
+          "description": "Enviar rápido ayuda, pero enviar un currículum alineado aumenta la posibilidad de ser entendido en la primera lectura."
+        }
+      ]
+    },
+    "google": {
+      "headlinePrefix": "Tu currículum necesita",
+      "headlineHighlight": "superar los filtros ATS.",
+      "description": "Quienes buscan vacantes en Google compiten con muchos candidatos. Si tu currículum no usa los términos correctos, el sistema puede descartarte antes de la entrevista.",
+      "closingPhrase": "Optimiza para la vacante antes de postularte.",
+      "pains": [
+        {
+          "title": "Búsqueda alta, competencia alta",
+          "description": "Las vacantes encontradas en Google suelen recibir muchos candidatos en poco tiempo."
+        },
+        {
+          "title": "El ATS busca palabras clave",
+          "description": "Los sistemas de selección comparan tu currículum con la descripción de la vacante y priorizan señales de compatibilidad."
+        },
+        {
+          "title": "El currículum genérico pierde fuerza",
+          "description": "Incluso una buena experiencia puede parecer débil cuando no está conectada con los requisitos de esa oportunidad."
+        }
+      ]
+    },
     "linkedin": {
       "headlinePrefix": "¿Por qué tus candidaturas en LinkedIn",
       "headlineHighlight": "no obtienen respuesta?",
@@ -995,6 +1041,26 @@
         {
           "title": "El reclutador ve docenas de perfiles similares",
           "description": "Tu currículum necesita evidenciar compatibilidad específica desde los primeros segundos de lectura."
+        }
+      ]
+    },
+    "template-gratis": {
+      "headlinePrefix": "Los modelos bonitos pueden",
+      "headlineHighlight": "perjudicar tu candidatura.",
+      "description": "Los diseños con columnas, iconos y exceso de elementos visuales pueden dificultar la lectura de los robots de recursos humanos. El primer paso es usar una estructura simple y legible.",
+      "closingPhrase": "Empieza con una plantilla limpia antes de optimizar el contenido.",
+      "pains": [
+        {
+          "title": "Demasiado diseño rompe la lectura",
+          "description": "Algunos sistemas ATS no extraen bien información de tablas, columnas, imágenes y elementos visuales."
+        },
+        {
+          "title": "Campos importantes quedan invisibles",
+          "description": "Experiencia, formación y competencias deben estar en un orden previsible para que el parser los entienda."
+        },
+        {
+          "title": "La plantilla es solo el comienzo",
+          "description": "Un formato limpio ayuda, pero adaptar el contenido para cada vacante sigue siendo lo que aumenta la compatibilidad."
         }
       ]
     },

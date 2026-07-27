@@ -147,6 +147,44 @@ export const dorVariants: Record<string, DorVariantContent> = {
       },
     ],
   },
+  whatsapp: {
+    headline: "Pare de enviar o mesmo currículo para todas as vagas.",
+    description: "Quando você reaproveita o mesmo arquivo, deixa de mostrar a aderência que o recrutador espera ver naquela oportunidade.",
+    closingPhrase: "Cada vaga compartilhada merece uma versão adaptada.",
+    pains: [
+      {
+        title: "O contexto da vaga se perde",
+        description: "Mensagens em grupos e conversas chegam rápido, mas o currículo genérico não responde aos requisitos específicos anunciados.",
+      },
+      {
+        title: "Competências certas ficam escondidas",
+        description: "Você pode ter experiência compatível, mas ela precisa aparecer com as palavras usadas pela empresa.",
+      },
+      {
+        title: "Velocidade sem adaptação custa entrevistas",
+        description: "Enviar rápido ajuda, mas enviar um currículo alinhado aumenta a chance de ser entendido na primeira leitura.",
+      },
+    ],
+  },
+  google: {
+    headline: "Seu currículo precisa vencer os filtros ATS.",
+    description: "Quem busca vagas no Google compete com muitos candidatos. Se o currículo não usa os termos certos, o sistema pode te descartar antes da entrevista.",
+    closingPhrase: "Otimize para a vaga antes de enviar a candidatura.",
+    pains: [
+      {
+        title: "Busca alta, concorrência alta",
+        description: "Vagas encontradas no Google costumam receber muitos candidatos em pouco tempo.",
+      },
+      {
+        title: "O ATS procura palavras-chave",
+        description: "Sistemas de triagem comparam seu currículo com a descrição da vaga e priorizam sinais de aderência.",
+      },
+      {
+        title: "Currículo genérico perde força",
+        description: "Mesmo uma boa experiência pode parecer fraca quando não está conectada aos requisitos daquela oportunidade.",
+      },
+    ],
+  },
   linkedin: {
     headline: "Por que suas candidaturas no LinkedIn não geram retorno?",
     description: "A vaga existe, seu perfil é compatível, mas o ATS não consegue mapear a aderência — porque seu currículo foi escrito para outra vaga.",
@@ -163,6 +201,25 @@ export const dorVariants: Record<string, DorVariantContent> = {
       {
         title: "O recrutador vê dezenas de perfis similares",
         description: "Seu currículo precisa evidenciar aderência específica logo nos primeiros segundos de leitura.",
+      },
+    ],
+  },
+  "template-gratis": {
+    headline: "Modelos bonitos podem atrapalhar sua candidatura.",
+    description: "Layouts com colunas, ícones e excesso de design podem dificultar a leitura dos robôs de RH. O primeiro passo é usar uma estrutura simples e legível.",
+    closingPhrase: "Comece com um modelo limpo antes de otimizar o conteúdo.",
+    pains: [
+      {
+        title: "Design demais quebra a leitura",
+        description: "Alguns sistemas ATS não extraem bem informações de tabelas, colunas, imagens e elementos visuais.",
+      },
+      {
+        title: "Campos importantes ficam invisíveis",
+        description: "Experiência, formação e competências precisam estar em uma ordem previsível para o parser entender.",
+      },
+      {
+        title: "Template é só o começo",
+        description: "Um formato limpo ajuda, mas adaptar o conteúdo para cada vaga continua sendo o que aumenta a aderência.",
       },
     ],
   },
@@ -553,4 +610,3 @@ export const socialCounterConfig = {
   fallbackCount: 120,
   format: (count: number) => `+${count.toLocaleString("pt-BR")} currículos analisados`,
 };
-

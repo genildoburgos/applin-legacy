@@ -1,10 +1,22 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import i18n from '@/i18n';
-import { allowsStoredUiLanguage, getRouteHtmlLang, getRouteUiLanguage, isBlogRoute } from '@/lib/seo/route-locale';
+import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import i18n from "@/i18n";
+import { allowsStoredUiLanguage, getRouteUiLanguage, isBlogRoute } from "@/lib/seo/route-locale";
+import type { RouteHtmlLang, RouteUiLanguage } from "@/lib/seo/route-locale";
 
-const STORAGE_KEY = 'applin_lang';
+const STORAGE_KEY = "applin_lang";
+
+function isSupportedUiLanguage(value: string | null): value is RouteUiLanguage {
+  return value === "pt" || value === "en" || value === "es";
+}
+
+function getDocumentLanguage(lng: string): RouteHtmlLang {
+  if (lng === "en" || lng.startsWith("en-")) return "en-US";
+  if (lng === "es" || lng.startsWith("es-")) return "es-ES";
+  return "pt-BR";
+}
 
 /**
  * Client-side i18n provider.
@@ -21,47 +33,41 @@ const STORAGE_KEY = 'applin_lang';
  * pages, because those pages have Portuguese canonical metadata and initial HTML.
  */
 export function I18nProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+
   useEffect(() => {
-    const pathname = window.location.pathname;
     const routeUiLanguage = getRouteUiLanguage(pathname);
-    const routeHtmlLang = getRouteHtmlLang(pathname);
     const canUseStoredLanguage = allowsStoredUiLanguage(pathname);
 
-    const getDocumentLanguage = (lng: string) => {
-      if (lng === 'en') return 'en-US' as const;
-      if (lng === 'es') return 'es-ES' as const;
-      return 'pt-BR';
-    };
-
-    const getTargetLanguage = () => {
+    const getTargetLanguage = (): RouteUiLanguage => {
       if (isBlogRoute(pathname)) return routeUiLanguage;
-      if (!canUseStoredLanguage) return 'pt';
+      if (!canUseStoredLanguage) return "pt";
 
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved === 'pt' || saved === 'en' || saved === 'es') {
+      if (isSupportedUiLanguage(saved)) {
         return saved;
       }
 
       return routeUiLanguage;
     };
 
-    // Persist future language changes to localStorage and update <html lang="">
+    // Route-owned public pages always hydrate in their canonical language, but
+    // a deliberate user click can still change the client UI without being
+    // persisted or used for SEO metadata.
     const handleLanguageChanged = (lng: string) => {
-      if (!canUseStoredLanguage && lng !== routeUiLanguage) {
-        window.setTimeout(() => {
-          if (i18n.language !== routeUiLanguage) {
-            i18n.changeLanguage(routeUiLanguage);
-          }
-        }, 0);
-        document.documentElement.lang = routeHtmlLang;
+      if (!isSupportedUiLanguage(lng)) {
+        document.documentElement.lang = getDocumentLanguage(routeUiLanguage);
         return;
       }
 
-      localStorage.setItem(STORAGE_KEY, lng);
+      if (canUseStoredLanguage) {
+        localStorage.setItem(STORAGE_KEY, lng);
+      }
+
       document.documentElement.lang = getDocumentLanguage(lng);
     };
 
-    i18n.on('languageChanged', handleLanguageChanged);
+    i18n.on("languageChanged", handleLanguageChanged);
 
     // Defer the language switch to the next macrotask.
     // This guarantees React has fully committed the hydration before any
@@ -78,9 +84,9 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       clearTimeout(timerId);
-      i18n.off('languageChanged', handleLanguageChanged);
+      i18n.off("languageChanged", handleLanguageChanged);
     };
-  }, []);
+  }, [pathname]);
 
   return <>{children}</>;
 }
