@@ -20,6 +20,7 @@ import type {
   EmailCampaignSummary,
   UseAdminDashboardReturn
 } from "../types";
+import type { AdminTabId } from "../lib/adminNavigation";
 import { classifyAttributionSource } from "../lib/attributionDisplay";
 import { adminRequest, deleteCandidate, deleteTransaction, deleteLead } from "../lib/api";
 
@@ -27,7 +28,7 @@ export function useAdminDashboard(): UseAdminDashboardReturn {
   const router = useRouter();
 
   // Active Tab
-  const [activeTab, setActiveTab] = useState<"general" | "emails" | "transactions" | "funnel" | "acquisition" | "candidates" | "logs" | "ai" | "vps" | "requests" | "notifications" | "leads">("general");
+  const [activeTab, setActiveTab] = useState<AdminTabId>("general");
 
   // Mobile Sidebar State
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);

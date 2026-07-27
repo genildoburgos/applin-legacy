@@ -9,38 +9,14 @@ import {
   getBlogPostUrl,
   getPublishedBlogPosts,
 } from "@/lib/seo/blog";
+import { indexableStaticRoutes } from "@/lib/seo/indexable-routes";
 
 const siteUrl = "https://applin.com.br";
 
-type SitemapRoute = {
-  path: string;
-  priority: number;
-};
-
-function getStaticChangeFrequency(path: string): "weekly" | "monthly" {
-  return path === "/" || path.startsWith("/curriculo") || path === getBlogHubPath(DEFAULT_BLOG_LOCALE) ? "weekly" : "monthly";
-}
-
-const routes = [
-  { path: "/", priority: 1 },
-  { path: "/curriculo-com-ia", priority: 0.95 },
-  { path: "/curriculo-ats-gupy", priority: 0.85 },
-  { path: "/curriculo-programador-junior", priority: 0.85 },
-  { path: "/curriculo-para-estagio", priority: 0.85 },
-  { path: "/curriculo-primeiro-emprego", priority: 0.8 },
-  { path: "/curriculo-transicao-de-carreira", priority: 0.8 },
-  { path: "/curriculo-em-ingles", priority: 0.8 },
-  { path: "/lp/template-gratis", priority: 0.65 },
-  { path: "/ajuda", priority: 0.45 },
-  { path: "/privacidade", priority: 0.25 },
-  { path: "/termos", priority: 0.25 },
-  { path: "/reembolso", priority: 0.35 },
-] satisfies readonly SitemapRoute[];
-
 export default function sitemap(): MetadataRoute.Sitemap {
-  const staticRoutes = routes.map(({ path, priority }) => ({
+  const staticRoutes = indexableStaticRoutes.filter((route) => route.indexable).map(({ path, priority, changeFrequency }) => ({
     url: `${siteUrl}${path}`,
-    changeFrequency: getStaticChangeFrequency(path),
+    changeFrequency,
     priority,
   }));
 

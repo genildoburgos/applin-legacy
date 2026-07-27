@@ -1,4 +1,5 @@
 import type { MonitoringResponse, RecentOperationalEvent, TelegramStatusResponse, CandidateStatsResponse } from "@/types";
+import type { AdminTabId } from "./lib/adminNavigation";
 
 export interface AdminApiError extends Error {
   status: number;
@@ -216,8 +217,8 @@ export interface EmailCampaignStats {
 }
 
 export interface UseAdminDashboardReturn {
-  activeTab: "general" | "emails" | "transactions" | "funnel" | "acquisition" | "candidates" | "logs" | "ai" | "vps" | "requests" | "notifications" | "leads";
-  setActiveTab: React.Dispatch<React.SetStateAction<"general" | "emails" | "transactions" | "funnel" | "acquisition" | "candidates" | "logs" | "ai" | "vps" | "requests" | "notifications" | "leads">>;
+  activeTab: AdminTabId;
+  setActiveTab: React.Dispatch<React.SetStateAction<AdminTabId>>;
   isSidebarOpen: boolean;
   setIsSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
   emailStats: EmailCampaignStats | null;

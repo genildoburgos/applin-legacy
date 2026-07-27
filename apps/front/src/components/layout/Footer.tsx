@@ -8,6 +8,8 @@ import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
 import { shouldHideEditorialLinksForPath } from "@/lib/seo/editorialRoutes";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
+import { getBlogLanguageNavigation } from "@/lib/seo/blog-navigation";
+import { allowsStoredUiLanguage } from "@/lib/seo/route-locale";
 
 const FacebookIcon = ({ className }: { className?: string }) => (
   <svg
@@ -101,6 +103,8 @@ export default function Footer({ hideCTA = false, hideEditorialLinks = false }: 
   const support = useSupportChannel();
   const pathname = usePathname();
   const shouldHideEditorialLinks = hideEditorialLinks || shouldHideEditorialLinksForPath(pathname);
+  const blogLanguageNavigation = getBlogLanguageNavigation(pathname);
+  const showLanguageSwitcher = Boolean(blogLanguageNavigation) || allowsStoredUiLanguage(pathname);
 
   return (
     <footer className="border-t border-border/60 bg-background/40 pb-12 pt-16 text-muted-foreground backdrop-blur-sm">
@@ -156,9 +160,15 @@ export default function Footer({ hideCTA = false, hideEditorialLinks = false }: 
             <p className="max-w-[200px] text-sm leading-relaxed text-muted-foreground/80">
               {t('footer.tagline')}
             </p>
-            <div className="relative mt-2 flex justify-center sm:justify-start">
-              <LanguageSwitcher variant="footer" />
-            </div>
+            {showLanguageSwitcher && (
+              <div className="relative mt-2 flex justify-center sm:justify-start">
+                <LanguageSwitcher
+                  variant="footer"
+                  currentLocale={blogLanguageNavigation?.currentLocale}
+                  navigationTargets={blogLanguageNavigation?.targets}
+                />
+              </div>
+            )}
 
             <div className="flex flex-col space-y-1 pt-2 items-center sm:items-start">
               <p className="text-xs text-muted-foreground/50 font-medium">
