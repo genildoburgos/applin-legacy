@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import sitemap from "@/app/sitemap";
+import nextConfig from "../../../next.config";
+import { blogPosts, getBlogPostUrl, getPublishedBlogPosts, SITE_URL } from "@/lib/seo/blog";
+import { indexableStaticRoutes, knownRedirectPaths } from "@/lib/seo/indexable-routes";
+
+function getSitemapPaths() {
+  return sitemap().map((entry) => new URL(entry.url).pathname);
+}
+
+describe("sitemap", () => {
+  it("emits no duplicate URLs", () => {
+    const urls = sitemap().map((entry) => entry.url);
+    expect(new Set(urls).size).toBe(urls.length);
+  });
+
+  it("does not emit static routes marked as non-indexable", () => {
+    const paths = getSitemapPaths();
+    const nonIndexablePaths = indexableStaticRoutes.filter((route) => !route.indexable).map((route) => route.path);
+
+    nonIndexablePaths.forEach((path) => {
+      expect(paths).not.toContain(path);
+    });
+  });
+
+  it("keeps known redirects out of the sitemap", () => {
+    const paths = getSitemapPaths();
+
+    knownRedirectPaths.forEach((path) => {
+      expect(paths).not.toContain(path);
+    });
+  });
+
+  it("keeps Next.js redirect sources out of the sitemap and avoids redirect loops", async () => {
+    const paths = getSitemapPaths();
+    const redirects = nextConfig.redirects ? await nextConfig.redirects() : [];
+    const sources = redirects.map((redirect) => redirect.source);
+    const destinations = redirects.map((redirect) => redirect.destination);
+
+    sources.forEach((source) => {
+      expect(paths).not.toContain(source);
+    });
+    redirects.forEach((redirect) => {
+      expect(redirect.destination).not.toBe(redirect.source);
+      expect(sources).not.toContain(redirect.destination);
+    });
+    destinations.forEach((destination) => {
+      expect(destination).toMatch(/^\/[A-Za-z0-9/_-]*$/);
+    });
+  });
+
+  it("derives blog article routes from published registry entries", () => {
+    const urls = sitemap().map((entry) => entry.url);
+    const publishedBlogUrls = blogPosts
+      .filter((post) => post.status === "published")
+      .map((post) => `${SITE_URL}${getBlogPostUrl(post)}`);
+    const draftBlogUrls = blogPosts
+      .filter((post) => post.status !== "published")
+      .map((post) => `${SITE_URL}${getBlogPostUrl(post)}`);
+
+    publishedBlogUrls.forEach((url) => {
+      expect(urls).toContain(url);
+    });
+    draftBlogUrls.forEach((url) => {
+      expect(urls).not.toContain(url);
+    });
+  });
+
+  it("uses real editorial dates for blog lastModified values", () => {
+    const entries = sitemap();
+
+    getPublishedBlogPosts().forEach((post) => {
+      const entry = entries.find((candidate) => candidate.url === `${SITE_URL}${getBlogPostUrl(post)}`);
+      expect(entry?.lastModified).toBe(post.updatedAt);
+    });
+  });
+});

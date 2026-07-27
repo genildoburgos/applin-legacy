@@ -8,6 +8,7 @@ import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
 import { shouldHideEditorialLinksForPath } from "@/lib/seo/editorialRoutes";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
+import { getBlogLanguageNavigation } from "@/lib/seo/blog-navigation";
 
 const FacebookIcon = ({ className }: { className?: string }) => (
   <svg
@@ -101,6 +102,7 @@ export default function Footer({ hideCTA = false, hideEditorialLinks = false }: 
   const support = useSupportChannel();
   const pathname = usePathname();
   const shouldHideEditorialLinks = hideEditorialLinks || shouldHideEditorialLinksForPath(pathname);
+  const blogLanguageNavigation = getBlogLanguageNavigation(pathname);
 
   return (
     <footer className="border-t border-border/60 bg-background/40 pb-12 pt-16 text-muted-foreground backdrop-blur-sm">
@@ -157,7 +159,11 @@ export default function Footer({ hideCTA = false, hideEditorialLinks = false }: 
               {t('footer.tagline')}
             </p>
             <div className="relative mt-2 flex justify-center sm:justify-start">
-              <LanguageSwitcher variant="footer" />
+              <LanguageSwitcher
+                variant="footer"
+                currentLocale={blogLanguageNavigation?.currentLocale}
+                navigationTargets={blogLanguageNavigation?.targets}
+              />
             </div>
 
             <div className="flex flex-col space-y-1 pt-2 items-center sm:items-start">

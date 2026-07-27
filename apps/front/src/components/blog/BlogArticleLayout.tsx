@@ -4,7 +4,6 @@ import type { BlogPost, BlogPostSlug } from "@/lib/seo/blog";
 import { BLOG_LOCALE_HUB_LABELS } from "@/lib/seo/blog";
 import { formatBlogDate } from "@/lib/seo/date";
 import BlogArticleCta from "@/components/blog/BlogArticleCta";
-import BlogLanguageSwitcher from "@/components/blog/BlogLanguageSwitcher";
 import BlogArticleSources from "@/components/blog/BlogArticleSources";
 import BlogAuthorCard from "@/components/blog/BlogAuthorCard";
 import BlogBreadcrumb from "@/components/blog/BlogBreadcrumb";
@@ -28,7 +27,6 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
       <div className="mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-16">
         <div className="max-w-3xl space-y-10">
           <header className="space-y-5">
-            <BlogLanguageSwitcher post={post} />
             <div className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
               {post.category}
             </div>

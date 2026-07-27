@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import i18n from '@/i18n';
-import { getRouteHtmlLang } from '@/lib/seo/route-locale';
+import { allowsStoredUiLanguage, getRouteHtmlLang, getRouteUiLanguage, isBlogRoute } from '@/lib/seo/route-locale';
 
 const STORAGE_KEY = 'applin_lang';
 
@@ -11,36 +11,52 @@ const STORAGE_KEY = 'applin_lang';
  *
  * Strategy to avoid hydration mismatch:
  * 1. i18n initializes with lng='pt' (same as server-rendered HTML)
- * 2. After mount, this provider reads localStorage and schedules a language
- *    switch via setTimeout(0) — deferred to the next macrotask so it never
+ * 2. After mount, this provider resolves the language allowed for the current
+ *    route and schedules a switch via setTimeout(0) — deferred so it never
  *    fires during React's hydration commit phase.
- * 3. The language change triggers a re-render with the correct translations.
+ * 3. Public Portuguese routes stay in Portuguese; localized blog routes use
+ *    their route locale; operational flows may reuse a manually saved language.
  *
- * This causes a brief flash of PT content if the user has EN/ES saved,
- * but avoids hydration errors entirely.
+ * Browser language is intentionally not used to translate public Portuguese
+ * pages, because those pages have Portuguese canonical metadata and initial HTML.
  */
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
+    const pathname = window.location.pathname;
+    const routeUiLanguage = getRouteUiLanguage(pathname);
+    const routeHtmlLang = getRouteHtmlLang(pathname);
+    const canUseStoredLanguage = allowsStoredUiLanguage(pathname);
+
     const getDocumentLanguage = (lng: string) => {
-      if (lng === 'en') return 'en-US';
-      if (lng === 'es') return 'es-ES';
+      if (lng === 'en') return 'en-US' as const;
+      if (lng === 'es') return 'es-ES' as const;
       return 'pt-BR';
     };
 
-    const getRouteLanguage = () => {
-      const htmlLang = getRouteHtmlLang(window.location.pathname);
-      if (htmlLang === 'en-US') return 'en';
-      if (htmlLang === 'es-ES') return 'es';
-      return 'pt';
-    };
+    const getTargetLanguage = () => {
+      if (isBlogRoute(pathname)) return routeUiLanguage;
+      if (!canUseStoredLanguage) return 'pt';
 
-    const isBlogRoute = () => {
-      const pathname = window.location.pathname;
-      return pathname === '/blog' || pathname.startsWith('/blog/') || pathname === '/en/blog' || pathname.startsWith('/en/blog/') || pathname === '/es/blog' || pathname.startsWith('/es/blog/');
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === 'pt' || saved === 'en' || saved === 'es') {
+        return saved;
+      }
+
+      return routeUiLanguage;
     };
 
     // Persist future language changes to localStorage and update <html lang="">
     const handleLanguageChanged = (lng: string) => {
+      if (!canUseStoredLanguage && lng !== routeUiLanguage) {
+        window.setTimeout(() => {
+          if (i18n.language !== routeUiLanguage) {
+            i18n.changeLanguage(routeUiLanguage);
+          }
+        }, 0);
+        document.documentElement.lang = routeHtmlLang;
+        return;
+      }
+
       localStorage.setItem(STORAGE_KEY, lng);
       document.documentElement.lang = getDocumentLanguage(lng);
     };
@@ -51,25 +67,12 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     // This guarantees React has fully committed the hydration before any
     // translation string changes, preventing DOM/vDOM mismatches.
     const timerId = setTimeout(() => {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      let targetLang = isBlogRoute() ? getRouteLanguage() : 'pt';
-
-      if (!isBlogRoute() && saved && ['pt', 'en', 'es'].includes(saved)) {
-        targetLang = saved;
-      } else if (!isBlogRoute()) {
-        // Auto-detect browser language if no preference is stored
-        const browserLang =
-          navigator.language ||
-          (navigator.languages && navigator.languages[0]) ||
-          '';
-        const cleanLang = browserLang.toLowerCase().split('-')[0];
-        if (['pt', 'en', 'es'].includes(cleanLang)) {
-          targetLang = cleanLang;
-        }
-      }
+      const targetLang = getTargetLanguage();
 
       if (targetLang !== i18n.language) {
         i18n.changeLanguage(targetLang);
+      } else {
+        document.documentElement.lang = getDocumentLanguage(targetLang);
       }
     }, 0);
 

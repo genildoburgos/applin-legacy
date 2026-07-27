@@ -9,7 +9,6 @@ import { Logo } from "@/components/brand/Logo";
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { THEME_PRESET } from '@/lib/theme';
 import { usePathname } from 'next/navigation';
-import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { getBlogHubPathForI18nLanguage, getBlogLanguageNavigation } from '@/lib/seo/blog-navigation';
 
@@ -105,22 +104,9 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                                 </Suspense>
                             )}
                         </div>
-
-                        {blogLanguageNavigation && (
-                            <LanguageSwitcher
-                                currentLocale={blogLanguageNavigation?.currentLocale}
-                                navigationTargets={blogLanguageNavigation?.targets}
-                            />
-                        )}
                     </nav>
 
                     <div className="flex items-center gap-3 md:hidden">
-                        {blogLanguageNavigation && (
-                            <LanguageSwitcher
-                                currentLocale={blogLanguageNavigation?.currentLocale}
-                                navigationTargets={blogLanguageNavigation?.targets}
-                            />
-                        )}
                         <button
                             className="relative z-50 p-1.5 text-muted-foreground transition-colors hover:text-foreground focus:outline-none"
                             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}

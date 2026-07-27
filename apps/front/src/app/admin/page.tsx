@@ -5,18 +5,8 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
-  Activity, 
   RefreshCw, 
   LogOut, 
-  DollarSign, 
-  Users, 
-  List, 
-  Brain,
-  Filter,
-  Bell,
-  Mail,
-  Server,
-  BarChart2,
   Menu,
   X,
   MessageSquare
@@ -35,7 +25,10 @@ import { AiTab } from "./components/AiTab";
 import { VpsTab } from "./components/VpsTab";
 import { RequestsTab } from "./components/RequestsTab";
 import { NotificationsTab } from "./components/NotificationsTab";
+import { BlogSeoTab } from "./components/BlogSeoTab";
 import { formatTouchSummary } from "./lib/attributionDisplay";
+import { ADMIN_NAV_SECTIONS, getAdminNavItem } from "./lib/adminNavigation";
+import type { AdminTabId } from "./lib/adminNavigation";
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -102,6 +95,55 @@ export default function AdminDashboardPage() {
     loadingMoreEmailHistory || 
     loadingLeads;
 
+  const activeNavItem = getAdminNavItem(activeTab);
+  const badgeCounts: Partial<Record<AdminTabId, { count: number; className: string }>> = {
+    transactions: { count: transactions.length, className: "bg-brand text-brand-foreground" },
+    leads: { count: leads.length, className: "bg-brand text-brand-foreground" },
+    candidates: { count: candidates.length, className: "bg-brand text-brand-foreground" },
+    logs: { count: logs.length, className: "bg-rose-600 text-white" },
+  };
+
+  const renderNavSections = (mobile: boolean) => (
+    <>
+      {ADMIN_NAV_SECTIONS.map((section) => (
+        <div key={section.title} className="space-y-1">
+          <span className="px-3 text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-2">{section.title}</span>
+          {section.items.map((item) => {
+            const Icon = item.icon;
+            const badge = badgeCounts[item.id];
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => {
+                  setActiveTab(item.id);
+                  if (mobile) setIsSidebarOpen(false);
+                }}
+                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
+                  isActive
+                    ? mobile
+                      ? "bg-secondary text-brand font-bold"
+                      : "bg-secondary text-brand font-bold border-l-2 border-brand rounded-l-none pl-2.5"
+                    : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <Icon className="h-4 w-4" />
+                  <span>{item.label}</span>
+                </div>
+                {badge && badge.count > 0 && (
+                  <Badge className={`${badge.className} text-[10px] px-1.5 py-0.5 rounded-full ml-1`}>
+                    {badge.count}
+                  </Badge>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      ))}
+    </>
+  );
+
   return (
     <div className="min-h-screen bg-background text-text-primary flex">
       {/* Sidebar - Desktop */}
@@ -115,211 +157,7 @@ export default function AdminDashboardPage() {
           <p className="text-xs text-neutral-500 mt-1">Applin Resume Engine</p>
         </div>
 
-        {/* Navigation Categories */}
-        <nav className="flex-1 px-4 py-6 space-y-6">
-          {/* Categoria 1: Métricas & Negócios */}
-          <div className="space-y-1">
-            <span className="px-3 text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-2">Métricas & Negócios</span>
-            
-            <button
-              onClick={() => setActiveTab("general")}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                activeTab === "general"
-                  ? "bg-secondary text-brand font-bold border-l-2 border-brand rounded-l-none pl-2.5"
-                  : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <Activity className="h-4 w-4" />
-                <span>Geral</span>
-              </div>
-            </button>
-
-            <button
-              onClick={() => setActiveTab("transactions")}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                activeTab === "transactions"
-                  ? "bg-secondary text-brand font-bold border-l-2 border-brand rounded-l-none pl-2.5"
-                  : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <DollarSign className="h-4 w-4" />
-                <span>Transações</span>
-              </div>
-              {transactions.length > 0 && (
-                <Badge className="bg-brand text-brand-foreground text-[10px] px-1.5 py-0.5 rounded-full ml-1">
-                  {transactions.length}
-                </Badge>
-              )}
-            </button>
-
-            <button
-              onClick={() => setActiveTab("funnel")}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                activeTab === "funnel"
-                  ? "bg-secondary text-brand font-bold border-l-2 border-brand rounded-l-none pl-2.5"
-                  : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <Filter className="h-4 w-4" />
-                <span>Funil de Conversão</span>
-              </div>
-            </button>
-
-            <button
-              onClick={() => setActiveTab("acquisition")}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                activeTab === "acquisition"
-                  ? "bg-secondary text-brand font-bold border-l-2 border-brand rounded-l-none pl-2.5"
-                  : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <BarChart2 className="h-4 w-4" />
-                <span>Aquisição</span>
-              </div>
-            </button>
-
-            <button
-              onClick={() => setActiveTab("leads")}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                activeTab === "leads"
-                  ? "bg-secondary text-brand font-bold border-l-2 border-brand rounded-l-none pl-2.5"
-                  : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <Users className="h-4 w-4" />
-                <span>Leads Capturados</span>
-              </div>
-              {leads.length > 0 && (
-                <Badge className="bg-brand text-brand-foreground text-[10px] px-1.5 py-0.5 rounded-full ml-1">
-                  {leads.length}
-                </Badge>
-              )}
-            </button>
-
-            <button
-              onClick={() => setActiveTab("candidates")}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                activeTab === "candidates"
-                  ? "bg-secondary text-brand font-bold border-l-2 border-brand rounded-l-none pl-2.5"
-                  : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <Users className="h-4 w-4" />
-                <span>Gerações Anônimas</span>
-              </div>
-              {candidates.length > 0 && (
-                <Badge className="bg-brand text-brand-foreground text-[10px] px-1.5 py-0.5 rounded-full ml-1">
-                  {candidates.length}
-                </Badge>
-              )}
-            </button>
-          </div>
-
-          {/* Categoria 2: IA & Operações */}
-          <div className="space-y-1">
-            <span className="px-3 text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-2">IA & Operações</span>
-            
-            <button
-              onClick={() => setActiveTab("emails")}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                activeTab === "emails"
-                  ? "bg-secondary text-brand font-bold border-l-2 border-brand rounded-l-none pl-2.5"
-                  : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4" />
-                <span>E-mails</span>
-              </div>
-            </button>
-
-            <button
-              onClick={() => setActiveTab("ai")}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                activeTab === "ai"
-                  ? "bg-secondary text-brand font-bold border-l-2 border-brand rounded-l-none pl-2.5"
-                  : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <Brain className="h-4 w-4" />
-                <span>IA & Modelos</span>
-              </div>
-            </button>
-
-            <button
-              onClick={() => setActiveTab("notifications")}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                activeTab === "notifications"
-                  ? "bg-secondary text-brand font-bold border-l-2 border-brand rounded-l-none pl-2.5"
-                  : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <Bell className="h-4 w-4" />
-                <span>Canais de Alerta</span>
-              </div>
-            </button>
-          </div>
-
-          {/* Categoria 3: Sistema & Infra */}
-          <div className="space-y-1">
-            <span className="px-3 text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-2">Sistema & Infra</span>
-            
-            <button
-              onClick={() => setActiveTab("logs")}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                activeTab === "logs"
-                  ? "bg-secondary text-brand font-bold border-l-2 border-brand rounded-l-none pl-2.5"
-                  : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <List className="h-4 w-4" />
-                <span>Logs de Eventos</span>
-              </div>
-              {logs.length > 0 && (
-                <Badge className="bg-rose-600 text-white text-[10px] px-1.5 py-0.5 rounded-full ml-1">
-                  {logs.length}
-                </Badge>
-              )}
-            </button>
-
-            <button
-              onClick={() => setActiveTab("vps")}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                activeTab === "vps"
-                  ? "bg-secondary text-brand font-bold border-l-2 border-brand rounded-l-none pl-2.5"
-                  : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <Server className="h-4 w-4" />
-                <span>VPS & Containers</span>
-              </div>
-            </button>
-
-            <button
-              onClick={() => setActiveTab("requests")}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                activeTab === "requests"
-                  ? "bg-secondary text-brand font-bold border-l-2 border-brand rounded-l-none pl-2.5"
-                  : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                <BarChart2 className="h-4 w-4" />
-                <span>Requisições</span>
-              </div>
-            </button>
-          </div>
-        </nav>
+        <nav className="flex-1 px-4 py-6 space-y-6">{renderNavSections(false)}</nav>
 
         {/* Sidebar Footer */}
         <div className="p-4 border-t border-neutral-100 flex flex-col gap-2">
@@ -362,208 +200,7 @@ export default function AdminDashboardPage() {
               <p className="text-xs text-neutral-500 mt-1">Applin Resume Engine</p>
             </div>
 
-            {/* Links */}
-            <nav className="flex-1 px-4 py-6 space-y-6 overflow-y-auto">
-              <div className="space-y-1">
-                <span className="px-3 text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-2">Métricas & Negócios</span>
-                
-                <button
-                  onClick={() => { setActiveTab("general"); setIsSidebarOpen(false); }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                    activeTab === "general"
-                      ? "bg-secondary text-brand font-bold"
-                      : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Activity className="h-4 w-4" />
-                    <span>Geral</span>
-                  </div>
-                </button>
-
-                <button
-                  onClick={() => { setActiveTab("transactions"); setIsSidebarOpen(false); }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                    activeTab === "transactions"
-                      ? "bg-secondary text-brand font-bold"
-                      : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <DollarSign className="h-4 w-4" />
-                    <span>Transações</span>
-                  </div>
-                  {transactions.length > 0 && (
-                    <Badge className="bg-brand text-brand-foreground text-[10px] px-1.5 py-0.5 rounded-full ml-1">
-                      {transactions.length}
-                    </Badge>
-                  )}
-                </button>
-
-                <button
-                  onClick={() => { setActiveTab("funnel"); setIsSidebarOpen(false); }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                    activeTab === "funnel"
-                      ? "bg-secondary text-brand font-bold"
-                      : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Filter className="h-4 w-4" />
-                    <span>Funil de Conversão</span>
-                  </div>
-                </button>
-
-                <button
-                  onClick={() => { setActiveTab("acquisition"); setIsSidebarOpen(false); }}
-                  className={`w-full flex items-center justify-between px-3 py-3 rounded-lg text-sm font-semibold transition-all ${
-                    activeTab === "acquisition"
-                      ? "bg-secondary text-brand font-bold border-l-2 border-brand rounded-l-none pl-2.5"
-                      : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <BarChart2 className="h-4 w-4" />
-                    <span>Aquisição</span>
-                  </div>
-                </button>
-
-                <button
-                  onClick={() => { setActiveTab("leads"); setIsSidebarOpen(false); }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                    activeTab === "leads"
-                      ? "bg-secondary text-brand font-bold"
-                      : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Users className="h-4 w-4" />
-                    <span>Leads Capturados</span>
-                  </div>
-                  {leads.length > 0 && (
-                    <Badge className="bg-brand text-brand-foreground text-[10px] px-1.5 py-0.5 rounded-full ml-1">
-                      {leads.length}
-                    </Badge>
-                  )}
-                </button>
-
-                <button
-                  onClick={() => { setActiveTab("candidates"); setIsSidebarOpen(false); }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                    activeTab === "candidates"
-                      ? "bg-secondary text-brand font-bold"
-                      : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Users className="h-4 w-4" />
-                    <span>Gerações Anônimas</span>
-                  </div>
-                  {candidates.length > 0 && (
-                    <Badge className="bg-brand text-brand-foreground text-[10px] px-1.5 py-0.5 rounded-full ml-1">
-                      {candidates.length}
-                    </Badge>
-                  )}
-                </button>
-              </div>
-
-              <div className="space-y-1">
-                <span className="px-3 text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-2">IA & Operações</span>
-                
-                <button
-                  onClick={() => { setActiveTab("emails"); setIsSidebarOpen(false); }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                    activeTab === "emails"
-                      ? "bg-secondary text-brand font-bold"
-                      : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Mail className="h-4 w-4" />
-                    <span>E-mails</span>
-                  </div>
-                </button>
-
-                <button
-                  onClick={() => { setActiveTab("ai"); setIsSidebarOpen(false); }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                    activeTab === "ai"
-                      ? "bg-secondary text-brand font-bold"
-                      : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Brain className="h-4 w-4" />
-                    <span>IA & Modelos</span>
-                  </div>
-                </button>
-
-                <button
-                  onClick={() => { setActiveTab("notifications"); setIsSidebarOpen(false); }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                    activeTab === "notifications"
-                      ? "bg-secondary text-brand font-bold"
-                      : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Bell className="h-4 w-4" />
-                    <span>Canais de Alerta</span>
-                  </div>
-                </button>
-              </div>
-
-              <div className="space-y-1">
-                <span className="px-3 text-[10px] font-bold text-neutral-400 uppercase tracking-wider block mb-2">Sistema & Infra</span>
-                
-                <button
-                  onClick={() => { setActiveTab("logs"); setIsSidebarOpen(false); }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                    activeTab === "logs"
-                      ? "bg-secondary text-brand font-bold"
-                      : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <List className="h-4 w-4" />
-                    <span>Logs de Eventos</span>
-                  </div>
-                  {logs.length > 0 && (
-                    <Badge className="bg-rose-600 text-white text-[10px] px-1.5 py-0.5 rounded-full ml-1">
-                      {logs.length}
-                    </Badge>
-                  )}
-                </button>
-
-                <button
-                  onClick={() => { setActiveTab("vps"); setIsSidebarOpen(false); }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                    activeTab === "vps"
-                      ? "bg-secondary text-brand font-bold"
-                      : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <Server className="h-4 w-4" />
-                    <span>VPS & Containers</span>
-                  </div>
-                </button>
-
-                <button
-                  onClick={() => { setActiveTab("requests"); setIsSidebarOpen(false); }}
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold transition-all ${
-                    activeTab === "requests"
-                      ? "bg-secondary text-brand font-bold"
-                      : "text-text-secondary hover:bg-neutral-50 hover:text-text-primary"
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5">
-                    <BarChart2 className="h-4 w-4" />
-                    <span>Requisições</span>
-                  </div>
-                </button>
-              </div>
-            </nav>
+            <nav className="flex-1 px-4 py-6 space-y-6 overflow-y-auto">{renderNavSections(true)}</nav>
 
             <div className="p-4 border-t border-neutral-100">
               <Button
@@ -598,35 +235,9 @@ export default function AdminDashboardPage() {
 
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold text-text-primary tracking-tight">
-                  {activeTab === "general" && "Visão Geral"}
-                  {activeTab === "transactions" && "Transações & Faturamento"}
-                  {activeTab === "funnel" && "Funil de Conversão"}
-                  {activeTab === "acquisition" && "Aquisição"}
-                  {activeTab === "leads" && "Leads Capturados"}
-                  {activeTab === "candidates" && "Gerações Anônimas (CVs)"}
-                  {activeTab === "emails" && "Controle de E-mails"}
-                  {activeTab === "ai" && "Diagnóstico & Chaves de IA"}
-                  {activeTab === "logs" && "Logs Operacionais"}
-                  {activeTab === "vps" && "VPS & Containers Docker"}
-                  {activeTab === "requests" && "Métricas de Requisições"}
-                  {activeTab === "notifications" && "Canais de Alerta & Telegram"}
-                </h2>
+                <h2 className="text-xl font-bold text-text-primary tracking-tight">{activeNavItem.title}</h2>
               </div>
-              <p className="text-xs text-neutral-500 hidden sm:block mt-0.5">
-                {activeTab === "general" && "Visão de alto nível das métricas, vendas e crescimento."}
-                {activeTab === "transactions" && "Histórico de compras via Mercado Pago, faturamento e créditos."}
-                {activeTab === "funnel" && "Taxas de conversão do canvas, cliques em checkout e origens de tráfego UTM."}
-                {activeTab === "acquisition" && "Gerações e vendas agrupadas por origem provável e campanha."}
-                {activeTab === "leads" && "Lista de e-mails coletados do pop-up de captura ou templates gratuitos."}
-                {activeTab === "candidates" && "Perfis provisórios criados anonimamente no fluxo público do canvas."}
-                {activeTab === "emails" && "Status de envio das campanhas e teste de disparo SMTP/SES."}
-                {activeTab === "ai" && "Chaves do Gemini, custos e diagnóstico em tempo real."}
-                {activeTab === "logs" && "Auditoria de eventos, falhas e avisos do backend."}
-                {activeTab === "vps" && "Informações do host e status dos containers de microsserviços."}
-                {activeTab === "requests" && "Monitoramento de endpoints, latência e estatísticas de rotas."}
-                {activeTab === "notifications" && "Endpoints e status das notificações para o Telegram."}
-              </p>
+              <p className="text-xs text-neutral-500 hidden sm:block mt-0.5">{activeNavItem.description}</p>
             </div>
           </div>
 
@@ -650,6 +261,7 @@ export default function AdminDashboardPage() {
             {activeTab === "transactions" && <TransactionsTab dashboard={dashboard} />}
             {activeTab === "funnel" && <FunnelTab dashboard={dashboard} />}
             {activeTab === "acquisition" && <AcquisitionDashboard />}
+            {activeTab === "blog" && <BlogSeoTab />}
             {activeTab === "leads" && <LeadsTab dashboard={dashboard} />}
             {activeTab === "candidates" && <CandidatesTab dashboard={dashboard} />}
             {activeTab === "emails" && <EmailsTab dashboard={dashboard} />}
