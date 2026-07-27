@@ -11,7 +11,11 @@ export type InstitutionalRouteId =
   | "curriculo-em-ingles"
   | "precos"
   | "modelos"
-  | "ajuda";
+  | "ajuda"
+  | "template-gratis"
+  | "termos"
+  | "privacidade"
+  | "reembolso";
 
 export interface RouteLocaleMapping {
   pt: string;
@@ -75,6 +79,26 @@ export const INSTITUTIONAL_ROUTE_MAP: Record<InstitutionalRouteId, RouteLocaleMa
     en: "/en/help",
     es: "/es/ayuda",
   },
+  "template-gratis": {
+    pt: "/lp/template-gratis",
+    en: "/en/free-resume-template",
+    es: "/es/plantilla-curriculum-gratis",
+  },
+  termos: {
+    pt: "/termos",
+    en: "/en/terms",
+    es: "/es/terminos",
+  },
+  privacidade: {
+    pt: "/privacidade",
+    en: "/en/privacy",
+    es: "/es/privacidad",
+  },
+  reembolso: {
+    pt: "/reembolso",
+    en: "/en/refund",
+    es: "/es/reembolso",
+  },
 };
 
 export function getInstitutionalRouteAlternates(routeId: InstitutionalRouteId): Record<string, string> {
@@ -104,4 +128,17 @@ export function getEquivalentInstitutionalRoute(pathname: string, targetLocale: 
   const found = findInstitutionalRouteByPath(pathname);
   if (!found) return null;
   return INSTITUTIONAL_ROUTE_MAP[found.routeId][targetLocale];
+}
+
+export function getInstitutionalRoutePath(routeId: InstitutionalRouteId, locale: RouteUiLanguage): string {
+  return INSTITUTIONAL_ROUTE_MAP[routeId][locale];
+}
+
+export function getLocalizedInstitutionalHref(
+  currentPathname: string,
+  routeId: InstitutionalRouteId,
+): string {
+  const currentRoute = findInstitutionalRouteByPath(currentPathname);
+  const locale = currentRoute?.locale ?? (currentPathname.startsWith("/en") ? "en" : currentPathname.startsWith("/es") ? "es" : "pt");
+  return getInstitutionalRoutePath(routeId, locale);
 }

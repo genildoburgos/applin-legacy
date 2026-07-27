@@ -10,7 +10,11 @@
     "blog": "Blog",
     "pricing": "Preços",
     "ctaMobile": "Testar grátis",
-    "testimonials": "Depoimentos"
+    "testimonials": "Depoimentos",
+    "homeLabel": "Página inicial",
+    "accountActions": "Navegação principal",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu"
   },
   "floatingButton": {
     "optimizeResume": "Otimizar currículo gratuitamente",
@@ -846,7 +850,8 @@
     "pageTitle": "Template de Currículo Grátis Otimizado para ATS | Applin",
     "pageDescription": "Baixe grátis o modelo de currículo que os robôs de RH (ATS) conseguem ler. Formato Word editável, estrutura simples e fontes otimizadas para triagem automática.",
     "ogTitle": "Template de Currículo Grátis Otimizado para ATS | Applin",
-    "ogDescription": "Esqueça os modelos bonitos do Canva. 70% dos currículos são descartados por formatação. Baixe o template ATS-safe grátis."
+    "ogDescription": "Esqueça os modelos bonitos do Canva. 70% dos currículos são descartados por formatação. Baixe o template ATS-safe grátis.",
+    "viewAllTemplates": "Ver todos os modelos"
   },
   "pricing": {
     "titlePrefix": "Sem assinatura.",

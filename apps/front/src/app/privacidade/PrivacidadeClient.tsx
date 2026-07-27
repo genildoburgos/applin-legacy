@@ -1,11 +1,16 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
+import type { RouteUiLanguage } from "@/lib/seo/route-locale";
 
 export default function PrivacidadeClient() {
-  const { t } = useSafeTranslation();
-  const support = useSupportChannel();
+  const { t: safeT, i18n } = useSafeTranslation();
+  const pathname = usePathname();
+  const routeLocale: RouteUiLanguage = pathname.startsWith("/en") ? "en" : pathname.startsWith("/es") ? "es" : "pt";
+  const t = (key: string) => i18n.getFixedT(routeLocale)(key, { defaultValue: safeT(key) });
+  const support = useSupportChannel(routeLocale);
 
   return (
     <>

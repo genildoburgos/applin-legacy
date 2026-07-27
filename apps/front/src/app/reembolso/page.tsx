@@ -2,18 +2,9 @@ import type { Metadata } from "next";
 import RootHeader from "@/components/layout/RootHeader";
 import Footer from "@/components/layout/Footer";
 import ReembolsoClient from "./ReembolsoClient";
+import { buildInstitutionalMetadata } from "@/lib/seo/institutional-metadata";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return {
-    title: "Política de Reembolso | Applin",
-    description:
-      "Conheça a política de reembolso do Applin. Garantia incondicional de 7 dias para todas as compras de otimização de currículo.",
-    alternates: {
-      canonical: "/reembolso",
-    },
-    robots: { index: true, follow: true },
-  };
-}
+export const metadata: Metadata = buildInstitutionalMetadata("reembolso", "pt");
 
 export default function ReembolsoPage() {
   return (

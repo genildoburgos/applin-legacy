@@ -2,17 +2,9 @@ import type { Metadata } from "next";
 import RootHeader from "@/components/layout/RootHeader";
 import Footer from "@/components/layout/Footer";
 import TermosClient from "./TermosClient";
+import { buildInstitutionalMetadata } from "@/lib/seo/institutional-metadata";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return {
-    title: "Termos de Uso | Applin",
-    description: "Termos e condições para uso da plataforma Applin.",
-    alternates: {
-      canonical: "/termos",
-    },
-    robots: { index: true, follow: true },
-  };
-}
+export const metadata: Metadata = buildInstitutionalMetadata("termos", "pt");
 
 export default function TermosPage() {
   return (

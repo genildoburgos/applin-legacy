@@ -10,7 +10,11 @@
     "blog": "Blog",
     "pricing": "Precios",
     "ctaMobile": "Probar gratis",
-    "testimonials": "Testimonios"
+    "testimonials": "Testimonios",
+    "homeLabel": "Inicio",
+    "accountActions": "Navegación principal",
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú"
   },
   "floatingButton": {
     "optimizeResume": "Optimizar currículum gratis",
@@ -852,7 +856,8 @@
     "pageTitle": "Template de Currículum Gratis Optimizado para ATS | Applin",
     "pageDescription": "Descarga gratis el modelo de currículum que los robots de RRHH (ATS) pueden leer. Formato Word editable, estructura simple y fuentes optimizadas para selección automática.",
     "ogTitle": "Template de Currículum Gratis Optimizado para ATS | Applin",
-    "ogDescription": "Olvida los modelos bonitos de Canva. El 70% de los currículums son rechazados por formato. Descarga el template ATS-safe gratis."
+    "ogDescription": "Olvida los modelos bonitos de Canva. El 70% de los currículums son rechazados por formato. Descarga el template ATS-safe gratis.",
+    "viewAllTemplates": "Ver todas las plantillas"
   },
   "pricing": {
     "titlePrefix": "Sin suscripción.",

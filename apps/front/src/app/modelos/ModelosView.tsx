@@ -34,6 +34,33 @@ const labels: Record<
   },
 };
 
+const templateCopy: Record<
+  RouteUiLanguage,
+  Record<string, { description: string; tags: string[] }>
+> = {
+  pt: {
+    harvard: { description: "Clássico, elegante e tradicional", tags: ["clássico", "formal", "ATS"] },
+    minimalist: { description: "Limpo, direto e ideal para ATS", tags: ["limpo", "ATS", "moderno"] },
+    professional: { description: "Estruturado para perfis corporativos", tags: ["corporativo", "sidebar", "estruturado"] },
+    linkedin: { description: "Visual moderno com destaque lateral", tags: ["moderno", "destaque", "visual"] },
+    modern: { description: "Design atual com mais presença visual", tags: ["contemporâneo", "colorido", "visual"] },
+  },
+  en: {
+    harvard: { description: "Classic, elegant and traditional", tags: ["classic", "formal", "ATS"] },
+    minimalist: { description: "Clean, direct and ideal for ATS", tags: ["clean", "ATS", "modern"] },
+    professional: { description: "Structured for corporate profiles", tags: ["corporate", "sidebar", "structured"] },
+    linkedin: { description: "Modern look with side emphasis", tags: ["modern", "highlight", "visual"] },
+    modern: { description: "Current design with stronger visual presence", tags: ["contemporary", "color", "visual"] },
+  },
+  es: {
+    harvard: { description: "Clásico, elegante y tradicional", tags: ["clásico", "formal", "ATS"] },
+    minimalist: { description: "Limpio, directo e ideal para ATS", tags: ["limpio", "ATS", "moderno"] },
+    professional: { description: "Estructurado para perfiles corporativos", tags: ["corporativo", "sidebar", "estructurado"] },
+    linkedin: { description: "Visual moderno con énfasis lateral", tags: ["moderno", "destacado", "visual"] },
+    modern: { description: "Diseño actual con más presencia visual", tags: ["contemporáneo", "colorido", "visual"] },
+  },
+};
+
 export default function ModelosView({ locale }: { locale: RouteUiLanguage }) {
   const content = labels[locale];
 
@@ -51,43 +78,50 @@ export default function ModelosView({ locale }: { locale: RouteUiLanguage }) {
         </div>
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-          {TEMPLATE_REGISTRY.map((template) => (
-            <article
-              key={template.id}
-              className="overflow-hidden rounded-xl border border-border/70 bg-card transition-shadow hover:shadow-lg"
-            >
-              <div className="relative w-full bg-muted/30">
-                <Image
-                  src={template.largePath}
-                  alt={`${content.altPrefix} ${template.displayName}`}
-                  width={800}
-                  height={1131}
-                  className="h-auto w-full"
-                  quality={90}
-                />
-              </div>
-              <div className="p-5">
-                <h2 className="text-lg font-semibold text-foreground">
-                  {template.displayName}
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {template.description}
-                </p>
-                {template.tags && template.tags.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {template.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </article>
-          ))}
+          {TEMPLATE_REGISTRY.map((template) => {
+            const localizedTemplate = templateCopy[locale][template.id] ?? {
+              description: template.description,
+              tags: template.tags ?? [],
+            };
+
+            return (
+              <article
+                key={template.id}
+                className="overflow-hidden rounded-xl border border-border/70 bg-card transition-shadow hover:shadow-lg"
+              >
+                <div className="relative w-full bg-muted/30">
+                  <Image
+                    src={template.largePath}
+                    alt={`${content.altPrefix} ${template.displayName}`}
+                    width={800}
+                    height={1131}
+                    className="h-auto w-full"
+                    quality={90}
+                  />
+                </div>
+                <div className="p-5">
+                  <h2 className="text-lg font-semibold text-foreground">
+                    {template.displayName}
+                  </h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {localizedTemplate.description}
+                  </p>
+                  {localizedTemplate.tags.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {localizedTemplate.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full border border-border bg-muted/50 px-2.5 py-0.5 text-xs font-medium text-muted-foreground"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </div>
 
         <div className="mt-12 flex justify-center">

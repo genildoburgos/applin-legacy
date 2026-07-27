@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import { headers } from "next/headers";
 import Script from "next/script";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ToastContainer } from "@/components/shared/ToastContainer";
@@ -10,6 +11,7 @@ import { I18nProvider } from "@/components/providers/I18nProvider";
 import { FloatingCanvasButton } from "@/components/shared/FloatingCanvasButton";
 import { GoogleAnalyticsTracker } from "@/components/providers/GoogleAnalyticsTracker";
 import { AttributionProvider } from "@/components/providers/AttributionProvider";
+import { getRouteHtmlLang } from "@/lib/seo/route-locale";
 import { DEFAULT_THEME, THEME_EXPLICIT_STORAGE_KEY, THEME_PRESET, THEME_STORAGE_KEY } from "@/lib/theme";
 import "./globals.css";
 
@@ -80,16 +82,19 @@ const themeInitializationScript = `
 })();
 `;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
+  const requestHeaders = await headers();
+  const pathname = requestHeaders.get("x-applin-pathname") ?? "/";
+  const htmlLang = getRouteHtmlLang(pathname);
 
   return (
     <html
-      lang="pt-BR"
+      lang={htmlLang}
       suppressHydrationWarning
       data-theme={DEFAULT_THEME}
       data-scroll-behavior="smooth"

@@ -1,14 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
+import type { RouteUiLanguage } from "@/lib/seo/route-locale";
 
 export default function AjudaClient() {
-  const { t } = useTranslation();
-  const support = useSupportChannel();
+  const { t: i18nT, i18n } = useTranslation();
+  const pathname = usePathname();
+  const routeLocale: RouteUiLanguage = pathname.startsWith("/en") ? "en" : pathname.startsWith("/es") ? "es" : "pt";
+  const t = i18n.getFixedT(routeLocale);
+  const support = useSupportChannel(routeLocale);
 
-  const faqs = t("ajuda.faq", { returnObjects: true }) as Array<{
+  const faqs = t("ajuda.faq", { returnObjects: true, defaultValue: i18nT("ajuda.faq", { returnObjects: true }) }) as Array<{
     question: string;
     answer: string;
   }>;

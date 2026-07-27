@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import i18n from "@/i18n";
-import { allowsStoredUiLanguage, getRouteUiLanguage, isBlogRoute } from "@/lib/seo/route-locale";
+import { allowsStoredUiLanguage, getRouteUiLanguage } from "@/lib/seo/route-locale";
 import type { RouteHtmlLang, RouteUiLanguage } from "@/lib/seo/route-locale";
 
 const STORAGE_KEY = "applin_lang";

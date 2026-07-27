@@ -4,12 +4,15 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useUtmParams } from "@/hooks/useUtmParams";
 import { Plus } from "lucide-react";
-import { useTranslation } from "react-i18next";
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
+import type { RouteUiLanguage } from "@/lib/seo/route-locale";
 
 export function FloatingCanvasButton() {
   const pathname = usePathname();
   const { buildCanvasUrl } = useUtmParams();
-  const { t } = useTranslation();
+  const { t: safeT, i18n } = useSafeTranslation();
+  const routeLocale: RouteUiLanguage = pathname?.startsWith("/en") ? "en" : pathname?.startsWith("/es") ? "es" : "pt";
+  const t = (key: string, defaultValue: string) => i18n.getFixedT(routeLocale)(key, { defaultValue: safeT(key, { defaultValue }) });
 
   const hiddenPaths = ["/canvas", "/admin", "/pedido", "/dashboard"];
   const isHidden = hiddenPaths.some((p) => pathname?.startsWith(p));
@@ -37,12 +40,12 @@ export function FloatingCanvasButton() {
         aria-hidden="true"
         suppressHydrationWarning
       >
-        {t('floatingButton.tooltip', { defaultValue: 'Otimizar currículo ✨' })}
+        {t('floatingButton.tooltip', 'Otimizar currículo')}
       </span>
 
       <Link
         href={buildCanvasUrl()}
-        aria-label="Criar análise — otimizar currículo"
+        aria-label={t('floatingButton.optimizeResume', 'Criar análise - otimizar currículo')}
         className="
           relative flex items-center justify-center
           w-12 h-12 sm:w-14 sm:h-14
@@ -61,4 +64,3 @@ export function FloatingCanvasButton() {
     </div>
   );
 }
-

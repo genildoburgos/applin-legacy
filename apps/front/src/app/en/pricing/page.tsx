@@ -11,7 +11,7 @@ export default function EnglishPricingPage() {
     <div className="min-h-screen bg-background font-sans">
       <RootHeader />
       <main className="container mx-auto max-w-5xl px-4 pb-24 pt-32 sm:px-6 lg:px-8">
-        <PrecosContent />
+        <PrecosContent locale="en" />
       </main>
       <Footer />
     </div>

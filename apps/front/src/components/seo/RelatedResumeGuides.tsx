@@ -100,8 +100,9 @@ function getSelectedHrefs(canonicalPtPath: GuideHref | "/"): GuideHref[] {
 }
 
 export default function RelatedResumeGuides({ currentPath, title, description }: RelatedResumeGuidesProps) {
-  const { t } = useSafeTranslation();
+  const { t: safeT, i18n } = useSafeTranslation();
   const { canonicalPtPath, locale } = resolveCanonicalPtPath(currentPath);
+  const t = (key: string) => i18n.getFixedT(locale)(key, { defaultValue: safeT(key) });
   const hrefs = getSelectedHrefs(canonicalPtPath);
 
   if (hrefs.length === 0) return null;

@@ -214,6 +214,68 @@ const INSTITUTIONAL_METADATA_MAP: Record<
         "Resuelve tus dudas sobre adaptación de currículum con IA, pagos, descargas PDF/DOCX y seguridad.",
     },
   },
+  "template-gratis": {
+    pt: {
+      title: "Modelo de Currículo ATS Grátis em DOCX | Applin",
+      description:
+        "Baixe um modelo de currículo editável em DOCX, limpo para sistemas ATS, e use como base para candidaturas mais claras.",
+    },
+    en: {
+      title: "Free ATS Resume Template in DOCX | Applin",
+      description:
+        "Download an editable DOCX resume template built with clean ATS-friendly structure for clearer job applications.",
+    },
+    es: {
+      title: "Plantilla de Currículum ATS Gratis en DOCX | Applin",
+      description:
+        "Descarga una plantilla editable en DOCX con estructura limpia para ATS y úsala como base para postulaciones más claras.",
+    },
+  },
+  termos: {
+    pt: {
+      title: "Termos de Uso | Applin",
+      description: "Termos e condições para uso da plataforma Applin.",
+    },
+    en: {
+      title: "Terms of Use | Applin",
+      description: "Terms and conditions for using the Applin platform.",
+    },
+    es: {
+      title: "Términos de Uso | Applin",
+      description: "Términos y condiciones de uso de la plataforma Applin.",
+    },
+  },
+  privacidade: {
+    pt: {
+      title: "Política de Privacidade | Applin",
+      description: "Saiba como o Applin coleta, usa e protege seus dados.",
+    },
+    en: {
+      title: "Privacy Policy | Applin",
+      description: "Learn how Applin collects, uses, and protects your data.",
+    },
+    es: {
+      title: "Política de Privacidad | Applin",
+      description: "Conoce cómo Applin recopila, usa y protege tus datos.",
+    },
+  },
+  reembolso: {
+    pt: {
+      title: "Política de Reembolso | Applin",
+      description:
+        "Conheça a política de reembolso do Applin. Garantia incondicional de 7 dias para compras de otimização de currículo.",
+    },
+    en: {
+      title: "Refund Policy | Applin",
+      description:
+        "Learn about Applin's refund policy. Unconditional 7-day guarantee for resume optimization purchases.",
+    },
+    es: {
+      title: "Política de Reembolso | Applin",
+      description:
+        "Conoce la política de reembolso de Applin. Garantía incondicional de 7 días para compras de optimización de currículum.",
+    },
+  },
 };
 
 export function buildInstitutionalMetadata(routeId: InstitutionalRouteId, locale: RouteUiLanguage): Metadata {

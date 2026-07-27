@@ -1,12 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
+import { getLocalizedInstitutionalHref } from "@/lib/seo/institutional-routes";
+import type { RouteUiLanguage } from "@/lib/seo/route-locale";
 
 export default function ReembolsoClient() {
-  const { t } = useTranslation();
-  const support = useSupportChannel();
+  const { t: i18nT, i18n } = useTranslation();
+  const pathname = usePathname();
+  const routeLocale: RouteUiLanguage = pathname.startsWith("/en") ? "en" : pathname.startsWith("/es") ? "es" : "pt";
+  const t = (key: string) => i18n.getFixedT(routeLocale)(key, { defaultValue: i18nT(key) });
+  const support = useSupportChannel(routeLocale);
+  const termsHref = getLocalizedInstitutionalHref(pathname, "termos");
 
   return (
     <>
@@ -81,7 +88,7 @@ export default function ReembolsoClient() {
           <p>
             {t("reembolso.s4TextPre")}{" "}
             <Link
-              href="/termos"
+              href={termsHref}
               className="font-medium text-foreground underline transition-colors hover:text-brand"
             >
               {t("reembolso.s4TextLink")}
