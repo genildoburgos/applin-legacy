@@ -27,6 +27,17 @@ class TestThrottlingController {
   }
 }
 
+// Mock middleware to simulate authenticated guard attaching user or admin to req
+const mockAuthMiddleware = (req: any, res: any, next: any) => {
+  if (req.headers['x-mock-admin']) {
+    req.adminUser = { username: req.headers['x-mock-admin'] };
+  }
+  if (req.headers['x-mock-user-id']) {
+    req.user = { id: req.headers['x-mock-user-id'] };
+  }
+  next();
+};
+
 describe('Throttling (e2e)', () => {
   let app: INestApplication<App>;
 
@@ -50,6 +61,7 @@ describe('Throttling (e2e)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
+    app.use(mockAuthMiddleware);
     await app.init();
   });
 
@@ -80,7 +92,7 @@ describe('Throttling (e2e)', () => {
     await request(app.getHttpServer()).post('/test-throttling/custom').expect(429);
   });
 
-  it('separates throttler keys by IP using cf-connecting-ip or x-forwarded-for headers', async () => {
+  it('separates throttler keys by IP using cf-connecting-ip', async () => {
     // IP 1: first request -> OK, second request -> OK, third request -> 429
     await request(app.getHttpServer())
       .get('/test-throttling/public')
@@ -102,48 +114,68 @@ describe('Throttling (e2e)', () => {
       .expect(200);
   });
 
-  it('separates throttler keys by x-forwarded-for (proxy list)', async () => {
-    // IP 3: 2 requests OK, 3rd 429
+  it('does not alter tracker identity using fake/unvalidated JWT Bearer token on public routes', async () => {
+    const token1 = jwt.sign({ sub: 'user-a' }, 'secret');
+    const token2 = jwt.sign({ sub: 'user-b' }, 'secret');
+
+    // Both should fall back to the same IP quota because JWT decoding is removed and unvalidated tokens are ignored.
     await request(app.getHttpServer())
       .get('/test-throttling/public')
-      .set('x-forwarded-for', '3.3.3.3, 10.0.0.1')
+      .set('Authorization', `Bearer ${token1}`)
+      .expect(200);
+
+    await request(app.getHttpServer())
+      .get('/test-throttling/public')
+      .set('Authorization', `Bearer ${token2}`)
+      .expect(200);
+
+    await request(app.getHttpServer())
+      .get('/test-throttling/public')
+      .set('Authorization', `Bearer ${token1}`)
+      .expect(429);
+  });
+
+  it('separates throttler keys by authenticated admin user context and prefixes it', async () => {
+    // Admin 1: 2 requests OK, 3rd 429
+    await request(app.getHttpServer())
+      .get('/test-throttling/public')
+      .set('x-mock-admin', 'admin-a')
       .expect(200);
     await request(app.getHttpServer())
       .get('/test-throttling/public')
-      .set('x-forwarded-for', '3.3.3.3, 10.0.0.1')
+      .set('x-mock-admin', 'admin-a')
       .expect(200);
     await request(app.getHttpServer())
       .get('/test-throttling/public')
-      .set('x-forwarded-for', '3.3.3.3, 10.0.0.1')
+      .set('x-mock-admin', 'admin-a')
       .expect(429);
 
-    // IP 4: OK
+    // Admin 2: OK
     await request(app.getHttpServer())
       .get('/test-throttling/public')
-      .set('x-forwarded-for', '4.4.4.4, 10.0.0.1')
+      .set('x-mock-admin', 'admin-b')
       .expect(200);
   });
 
-  it('separates throttler keys by authenticated User context using JWT Bearer token', async () => {
-    const adminToken = jwt.sign({ sub: 'admin-test-user' }, 'secret-key');
-
-    // Admin Token: 2 requests OK, 3rd 429
+  it('separates throttler keys by authenticated standard user context and prefixes it', async () => {
+    // User 1: 2 requests OK, 3rd 429
     await request(app.getHttpServer())
       .get('/test-throttling/public')
-      .set('Authorization', `Bearer ${adminToken}`)
+      .set('x-mock-user-id', 'user-1')
       .expect(200);
     await request(app.getHttpServer())
       .get('/test-throttling/public')
-      .set('Authorization', `Bearer ${adminToken}`)
+      .set('x-mock-user-id', 'user-1')
       .expect(200);
     await request(app.getHttpServer())
       .get('/test-throttling/public')
-      .set('Authorization', `Bearer ${adminToken}`)
+      .set('x-mock-user-id', 'user-1')
       .expect(429);
 
-    // IP/Public request still allowed because it has a separate tracking key
+    // User 2: OK
     await request(app.getHttpServer())
       .get('/test-throttling/public')
+      .set('x-mock-user-id', 'user-2')
       .expect(200);
   });
 });
