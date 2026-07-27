@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Query, UseGuards, Delete } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AdminAuthGuard } from '../auth/guard/admin-auth.guard';
 import { CandidateProfilesService } from './candidate-profiles.service';
@@ -85,5 +85,20 @@ export class AdminCandidatesController {
     @Body() dto: UpdateFollowUpDto,
   ) {
     return this.candidateProfilesService.updateFollowUpStatus(id, dto.whatsappFollowUp);
+  }
+
+  @Delete(':id')
+  @ApiOperation({
+    summary: 'Deletar perfil de candidato e todos os currículos associados',
+  })
+  async deleteCandidate(@Param('id') id: string) {
+    // 1. Buscar currículos associados e deletar
+    const resumes = await this.resumesService.findByCandidateId(id);
+    for (const resume of resumes) {
+      await this.resumesService.deleteResume(resume.id);
+    }
+    // 2. Deletar candidato
+    await this.candidateProfilesService.deleteCandidate(id);
+    return { success: true };
   }
 }

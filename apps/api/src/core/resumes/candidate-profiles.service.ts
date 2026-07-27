@@ -11,6 +11,7 @@ import {
   QueryCommand,
   ScanCommand,
   UpdateCommand,
+  DeleteCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
 import { normalizeAtsResumeData } from '../../common/shared/resume-data-normalize';
@@ -58,6 +59,15 @@ export class CandidateProfilesService {
     @Inject('DYNAMO_CLIENT')
     private readonly dynamoClient: DynamoDBDocumentClient,
   ) {}
+
+  async deleteCandidate(id: string): Promise<void> {
+    await this.dynamoClient.send(
+      new DeleteCommand({
+        TableName: this.tableName,
+        Key: { id },
+      }),
+    );
+  }
 
   async getByUserId(userId: string): Promise<CandidateProfileRecord | null> {
     const result = await this.dynamoClient.send(

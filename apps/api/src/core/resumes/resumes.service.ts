@@ -16,6 +16,7 @@ import {
   PutCommand,
   QueryCommand,
   UpdateCommand,
+  DeleteCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
 import {
@@ -140,6 +141,15 @@ export class ResumesService {
     );
 
     return (result.Items ?? []) as ResumeEntity[];
+  }
+
+  async deleteResume(id: string): Promise<void> {
+    await this.dynamoClient.send(
+      new DeleteCommand({
+        TableName: this.tableName,
+        Key: { id },
+      }),
+    );
   }
 
   async update(id: string, dto: UpdateResumeDto): Promise<ResumeEntity> {
