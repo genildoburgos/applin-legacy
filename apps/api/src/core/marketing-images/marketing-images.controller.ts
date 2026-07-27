@@ -11,6 +11,7 @@ import {
   ApiOperation,
   ApiResponse,
 } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { MarketingImagesService } from './marketing-images.service';
 import { GenerateMarketingImageDto } from './dto/generate-marketing-image.dto';
 
@@ -22,6 +23,7 @@ export class MarketingImagesController {
   ) {}
 
   @Post('generate')
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @ApiOperation({
     summary: 'Gerar imagem de marketing (PNG) a partir do template de HTML/CSS',
     description: 'Renderiza dados dinâmicos em um template Instagram 1:1 e retorna um buffer PNG.',

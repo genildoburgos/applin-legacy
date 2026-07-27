@@ -34,6 +34,11 @@ async function bootstrap() {
   });
 
   const app = await NestFactory.create(AppModule, { rawBody: true });
+  
+  // Habilita a confiança em proxies reversos (como Cloudflare) para resolução correta de req.ip
+  const expressApp = app.getHttpAdapter().getInstance();
+  expressApp.set('trust proxy', true);
+
   const nodeEnv = (process.env.NODE_ENV ?? 'development').toLowerCase();
   const isProduction = nodeEnv === 'production';
   const corsOrigins = (process.env.CORS_ORIGINS ?? '')

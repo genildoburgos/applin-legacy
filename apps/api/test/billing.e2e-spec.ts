@@ -1,9 +1,10 @@
-﻿import { INestApplication } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { BillingController } from '../src/core/billing/billing.controller';
 import { BillingService } from '../src/core/billing/billing.service';
+import { StripeService } from '../src/core/billing/stripe.service';
 
 describe('BillingController (e2e)', () => {
   let app: INestApplication<App>;
@@ -22,7 +23,10 @@ describe('BillingController (e2e)', () => {
 
     const moduleBuilder = Test.createTestingModule({
       controllers: [BillingController],
-      providers: [{ provide: BillingService, useValue: billingServiceMock }],
+      providers: [
+        { provide: BillingService, useValue: billingServiceMock },
+        { provide: StripeService, useValue: { createStripeCheckoutSession: jest.fn(), handleStripeWebhook: jest.fn() } },
+      ],
     });
 
     const moduleFixture: TestingModule = await moduleBuilder.compile();
@@ -58,6 +62,11 @@ describe('BillingController (e2e)', () => {
     expect(billingServiceMock.createMicroSaasPreference).toHaveBeenCalledWith(
       'user-e2e-billing@example.com',
       'resume-e2e-1',
+      '',
+      undefined,
+      undefined,
+      undefined,
+      undefined,
       undefined,
       undefined,
     );
