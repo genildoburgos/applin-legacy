@@ -1,4 +1,4 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query, UseGuards, Delete, Param } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { AdminAuthGuard } from '../auth/guard/admin-auth.guard';
 import { BillingService } from './billing.service';
@@ -57,5 +57,14 @@ export class AdminTransactionsController {
         ? Buffer.from(JSON.stringify(lastEvaluatedKey)).toString('base64')
         : null,
     };
+  }
+
+  @Delete(':paymentId')
+  @ApiOperation({
+    summary: 'Deletar transação de pagamento',
+  })
+  async deleteTransaction(@Param('paymentId') paymentId: string) {
+    await this.billingService.deleteTransaction(paymentId);
+    return { success: true };
   }
 }

@@ -1,5 +1,5 @@
 import { Injectable, Inject, InternalServerErrorException, Logger, HttpException } from '@nestjs/common';
-import { DynamoDBDocumentClient, PutCommand, GetCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, PutCommand, GetCommand, DeleteCommand } from '@aws-sdk/lib-dynamodb';
 import { ConfigService } from '@nestjs/config';
 import { MailService } from '../../infrastructure/mail/mail.service';
 import { S3Service } from '../../infrastructure/aws/s3/s3.service';
@@ -85,5 +85,14 @@ export class LeadsService {
       this.logger.error('Erro ao buscar leads', error);
       throw new InternalServerErrorException('Failed to fetch leads');
     }
+  }
+
+  async deleteLead(email: string): Promise<void> {
+    await this.dynamoClient.send(
+      new DeleteCommand({
+        TableName: this.tableName,
+        Key: { email },
+      }),
+    );
   }
 }

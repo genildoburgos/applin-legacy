@@ -6,6 +6,7 @@ import {
   UpdateCommand,
   TransactWriteCommand,
   ScanCommand,
+  DeleteCommand,
 } from '@aws-sdk/lib-dynamodb';
 import {
   BadRequestException,
@@ -1463,5 +1464,14 @@ export class BillingService {
       items: (result.Items as TransactionRecord[]) || [],
       lastEvaluatedKey: result.LastEvaluatedKey,
     };
+  }
+
+  async deleteTransaction(paymentId: string): Promise<void> {
+    await this.dynamoClient.send(
+      new DeleteCommand({
+        TableName: this.transactionsTable,
+        Key: { paymentId },
+      }),
+    );
   }
 }
