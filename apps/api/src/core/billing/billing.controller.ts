@@ -16,6 +16,7 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { BillingService } from './billing.service';
 import { StripeService } from './stripe.service';
@@ -80,6 +81,7 @@ export class BillingController {
   }
 
   @Post('stripe-webhook')
+  @SkipThrottle()
   @HttpCode(200)
   @ApiOperation({ summary: 'Webhook público do Stripe' })
   @ApiResponse({ status: 200, description: 'Webhook processado' })
@@ -98,6 +100,7 @@ export class BillingController {
   }
 
   @Post('webhook')
+  @SkipThrottle()
   @HttpCode(200)
   @ApiOperation({ summary: 'Webhook público do Mercado Pago (payment)' })
   @ApiResponse({ status: 200, description: 'Webhook processado' })

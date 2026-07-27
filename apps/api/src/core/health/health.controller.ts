@@ -1,5 +1,6 @@
 import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { SkipThrottle } from '@nestjs/throttler';
 import { HealthResponseDto } from './dto/health-response.dto';
 import { HealthService } from './health.service';
 import { AdminAuthGuard } from '../auth/guard/admin-auth.guard';
@@ -11,6 +12,7 @@ export class HealthController {
   constructor(private readonly healthService: HealthService) { }
 
   @Get('health')
+  @SkipThrottle()
   @ApiOperation({
     summary: 'Health check publico da aplicacao e conectividade com DynamoDB',
   })
