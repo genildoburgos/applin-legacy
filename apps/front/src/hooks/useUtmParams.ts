@@ -1,12 +1,14 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import {
+  captureAttribution,
+  getCurrentUtmParams,
+  UTM_KEYS,
+  type UtmParamKey,
+} from '@/lib/attribution';
 
-interface UtmParams {
-  utm_source?: string;
-  utm_medium?: string;
-  utm_campaign?: string;
-}
+type UtmParams = Partial<Record<UtmParamKey, string>>;
 
 /**
  * Reads UTM parameters from the current URL and returns a helper
@@ -24,16 +26,8 @@ export function useUtmParams() {
 
   useEffect(() => {
     const timerId = window.setTimeout(() => {
-      const searchParams = new URLSearchParams(window.location.search);
-      const source = searchParams.get('utm_source');
-      const medium = searchParams.get('utm_medium');
-      const campaign = searchParams.get('utm_campaign');
-
-      setUtmParams({
-        ...(source ? { utm_source: source } : {}),
-        ...(medium ? { utm_medium: medium } : {}),
-        ...(campaign ? { utm_campaign: campaign } : {}),
-      });
+      captureAttribution();
+      setUtmParams(getCurrentUtmParams());
       setIsReady(true);
     }, 0);
 
@@ -44,12 +38,13 @@ export function useUtmParams() {
 
   function buildCanvasUrl(overrides?: Partial<UtmParams>): string {
     const merged: UtmParams = { ...utmParams, ...overrides };
-    const entries = Object.entries(merged).filter(([, v]) => Boolean(v));
-
-    if (entries.length === 0) return '/canvas';
-
-    const qs = entries.map(([k, v]) => `${k}=${encodeURIComponent(v!)}`).join('&');
-    return `/canvas?${qs}`;
+    const params = new URLSearchParams();
+    for (const key of UTM_KEYS) {
+      const value = merged[key];
+      if (value) params.set(key, value);
+    }
+    const query = params.toString();
+    return query ? `/canvas?${query}` : '/canvas';
   }
 
   return { utmParams, hasUtms, buildCanvasUrl, isReady };

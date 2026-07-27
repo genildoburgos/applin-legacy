@@ -22,7 +22,6 @@ import {
 } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
-import type { Request } from 'express';
 import { GeneratePublicResumeDto } from './dto/generate-public-resume.dto';
 import { UpdateResumeDto } from './dto/update-resume.dto';
 import { ResumesService } from './resumes.service';
@@ -44,8 +43,7 @@ export class ResumesController {
   @Throttle({
     default: {
       limit: 3,
-      ttl: 3600000, // 3 per hour per IP for micro-saas
-      getTracker: (req: Request) => req.ip ?? 'unknown',
+      ttl: 3600000, // 3 requests per hour
     },
   })
   @UseInterceptors(FileInterceptor('file'))
@@ -85,7 +83,7 @@ export class ResumesController {
     )
     body: GeneratePublicResumeDto,
   ) {
-    const { jobDescription, targetLanguage, rawText, email, selectedTemplate, consentGiven } = body;
+    const { jobDescription, targetLanguage, rawText, email, selectedTemplate, consentGiven, attribution } = body;
 
     return this.resumesService.generatePublicResumeFromFileOrText(
       email,
@@ -97,6 +95,7 @@ export class ResumesController {
       selectedTemplate,
       undefined, // requestId
       consentGiven ?? false,
+      attribution,
     );
   }
 

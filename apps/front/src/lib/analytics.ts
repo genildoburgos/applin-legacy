@@ -1,4 +1,5 @@
 import posthog from 'posthog-js';
+import { getAnalyticsAttributionProperties } from './attribution';
 import logger from './logger';
 
 type AnalyticsPayload = Record<string, unknown>;
@@ -15,7 +16,10 @@ function pickContextId(value: unknown): string | undefined {
 
 export function trackEvent(event: string, payload: AnalyticsPayload = {}): void {
   const timestamp = new Date().toISOString();
+  const attributionPayload =
+    typeof window !== 'undefined' ? getAnalyticsAttributionProperties() : {};
   const normalizedPayload: AnalyticsPayload = {
+    ...attributionPayload,
     ...payload,
     event,
     timestamp,
@@ -75,4 +79,3 @@ export function trackEvent(event: string, payload: AnalyticsPayload = {}): void 
     );
   }
 }
-

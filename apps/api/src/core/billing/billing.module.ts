@@ -7,14 +7,15 @@ import { AuthModule } from '../auth/auth.module';
 import { EmailCampaignsModule } from '../email-campaigns/email-campaigns.module';
 import { BillingController } from './billing.controller';
 import { AdminTransactionsController } from './admin-transactions.controller';
+import { AdminAcquisitionController } from './admin-acquisition.controller';
+import { AcquisitionService } from './acquisition.service';
 import { BillingService } from './billing.service';
 import { StripeService } from './stripe.service';
 
 @Module({
   imports: [DynamoDBModule, MailModule, RendererModule, ResumesModule, AuthModule, EmailCampaignsModule],
-  controllers: [BillingController, AdminTransactionsController],
-  providers: [BillingService, StripeService],
+  controllers: [BillingController, AdminTransactionsController, AdminAcquisitionController],
+  providers: [BillingService, StripeService, AcquisitionService],
   exports: [BillingService, StripeService],
 })
 export class BillingModule {}
-

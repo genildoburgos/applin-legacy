@@ -7,7 +7,6 @@ import { Logo } from '@/components/brand/Logo';
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { THEME_PRESET } from '@/lib/theme';
 import { useUtmParams } from '@/hooks/useUtmParams';
-import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 
 interface LpMinimalHeaderProps {
@@ -42,10 +41,8 @@ export default function LpMinimalHeader({ ctaLabel = 'Testar grátis agora' }: L
           <Logo variant="curriculos" className="hidden md:block h-10 w-auto text-foreground transition-opacity group-hover:opacity-90" />
         </a>
 
-        {/* CTA e Language Switcher */}
+        {/* CTA */}
         <div className="flex items-center gap-3">
-          <LanguageSwitcher />
-          
           <Button asChild variant="brand" className="h-10 rounded-xl px-4 text-xs font-semibold sm:px-5 sm:text-sm">
             <Link href={buildCanvasUrl()}>
               <span className="sm:hidden">{t('header.ctaMobile', { defaultValue: 'Testar grátis' })}</span>

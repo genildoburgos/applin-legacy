@@ -11,8 +11,10 @@ import {
   QueryCommand,
   ScanCommand,
   UpdateCommand,
+  DeleteCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
+import type { AttributionSnapshot, AttributionTouch } from '../../common/shared/attribution';
 import { normalizeAtsResumeData } from '../../common/shared/resume-data-normalize';
 
 /**
@@ -30,6 +32,11 @@ export interface CandidateProfileRecord {
   phoneE164?: string;
   location?: string;
   masterData?: Record<string, unknown>;
+  firstTouch?: AttributionTouch;
+  lastTouch?: AttributionTouch;
+  landingPage?: string;
+  referrer?: string;
+  attribution?: AttributionSnapshot;
   createdAt: number;
   updatedAt: number;
   whatsappFollowUp?: boolean;
@@ -58,6 +65,15 @@ export class CandidateProfilesService {
     @Inject('DYNAMO_CLIENT')
     private readonly dynamoClient: DynamoDBDocumentClient,
   ) {}
+
+  async deleteCandidate(id: string): Promise<void> {
+    await this.dynamoClient.send(
+      new DeleteCommand({
+        TableName: this.tableName,
+        Key: { id },
+      }),
+    );
+  }
 
   async getByUserId(userId: string): Promise<CandidateProfileRecord | null> {
     const result = await this.dynamoClient.send(
@@ -107,6 +123,26 @@ export class CandidateProfilesService {
         dto.masterData !== undefined
           ? normalizeAtsResumeData(dto.masterData as Record<string, unknown>)
           : existing?.masterData,
+      firstTouch:
+        dto.firstTouch !== undefined
+          ? (dto.firstTouch as AttributionTouch)
+          : existing?.firstTouch,
+      lastTouch:
+        dto.lastTouch !== undefined
+          ? (dto.lastTouch as AttributionTouch)
+          : existing?.lastTouch,
+      landingPage:
+        dto.landingPage !== undefined
+          ? (dto.landingPage as string)
+          : existing?.landingPage,
+      referrer:
+        dto.referrer !== undefined
+          ? (dto.referrer as string)
+          : existing?.referrer,
+      attribution:
+        dto.attribution !== undefined
+          ? (dto.attribution as AttributionSnapshot)
+          : existing?.attribution,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
     };
@@ -298,4 +334,3 @@ export class CandidateProfilesService {
     };
   }
 }
-

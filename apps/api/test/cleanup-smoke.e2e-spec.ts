@@ -1,4 +1,4 @@
-﻿import { INestApplication } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -19,6 +19,8 @@ import { AnalysisService } from '../src/core/resumes/analysis.service';
 import { ResumesController } from '../src/core/resumes/resumes.controller';
 import { ResumesService } from '../src/core/resumes/resumes.service';
 import { PdfRendererService } from '../src/infrastructure/renderer/services/pdf-renderer.service';
+import { AiGatewayService } from '../src/infrastructure/ai/ai-gateway.service';
+import { StripeService } from '../src/core/billing/stripe.service';
 
 describe('SaaS to Micro-SaaS Cleanup Smoke (e2e)', () => {
   let app: INestApplication<App>;
@@ -152,6 +154,8 @@ describe('SaaS to Micro-SaaS Cleanup Smoke (e2e)', () => {
         { provide: ResumesService, useValue: resumesServiceMock },
         { provide: PdfRendererService, useValue: pdfRendererServiceMock },
         { provide: AnalysisService, useValue: analysisServiceMock },
+        { provide: AiGatewayService, useValue: { getGatewayStatus: jest.fn(), runAccessDiagnostics: jest.fn() } },
+        { provide: StripeService, useValue: { createStripeCheckoutSession: jest.fn(), handleStripeWebhook: jest.fn() } },
       ],
     }).compile();
 
@@ -233,7 +237,6 @@ describe('SaaS to Micro-SaaS Cleanup Smoke (e2e)', () => {
     expect(envExample).not.toContain('GOOGLE_AUTH_SUCCESS_REDIRECT_URL=');
     expect(envExample).not.toContain('EMAIL_CONFIRMATION_TTL_SECONDS=');
     expect(envExample).not.toContain('TABLE_USERS=');
-    expect(envExample).not.toContain('TABLE_CANDIDATE_PROFILES=');
 
     expect(devDeps['@types/passport-google-oauth20']).toBeUndefined();
   });

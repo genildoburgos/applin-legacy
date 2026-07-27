@@ -13,7 +13,8 @@ import { BillingModule } from './core/billing/billing.module';
 import { AppConfigModule } from './core/app-config/app-config.module';
 import { HealthModule } from './core/health/health.module';
 import { MonitoringModule } from './core/monitoring/monitoring.module';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { AppThrottlerGuard } from './common/guards/app-throttler.guard';
 import { TelegramModule } from './infrastructure/telegram/telegram.module';
 import { AdminNotificationsModule } from './core/admin-notifications/admin-notifications.module';
 import { OperationalEventsModule } from './common/operational-events/operational-events.module';
@@ -58,7 +59,7 @@ import { LeadsModule } from './core/leads/leads.module';
     GlobalExceptionFilter,
     {
       provide: APP_GUARD,
-      useClass: ThrottlerGuard,
+      useClass: AppThrottlerGuard,
     },
   ],
 })

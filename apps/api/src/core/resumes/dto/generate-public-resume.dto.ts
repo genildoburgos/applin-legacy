@@ -56,5 +56,11 @@ export class GeneratePublicResumeDto {
   @Transform(({ value }) => value === 'true' || value === true)
   @IsBoolean()
   consentGiven?: boolean;
-}
 
+  @ApiPropertyOptional({
+    description: 'Snapshot JSON de atribuição firstTouch/lastTouch capturado no frontend.',
+  })
+  @IsOptional()
+  @IsString()
+  attribution?: string;
+}
