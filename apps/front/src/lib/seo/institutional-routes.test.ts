@@ -1,11 +1,34 @@
 import { describe, expect, it } from "vitest";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import {
+  buildLocalizedInstitutionalUrl,
   findInstitutionalRouteByPath,
   getEquivalentInstitutionalRoute,
   getInstitutionalRouteAlternates,
   getInstitutionalRoutePath,
   getLocalizedInstitutionalHref,
+  INSTITUTIONAL_ROUTE_MAP,
+  type InstitutionalRouteId,
 } from "@/lib/seo/institutional-routes";
+import { buildInstitutionalMetadata } from "@/lib/seo/institutional-metadata";
+import type { RouteUiLanguage } from "@/lib/seo/route-locale";
+
+const appDir = path.join(process.cwd(), "src/app");
+
+function routePathToPageFileCandidates(routePath: string): string[] {
+  const routeSegments = routePath === "/" ? [] : routePath.split("/").filter(Boolean);
+  const group = routePath === "/" || (!routePath.startsWith("/en") && !routePath.startsWith("/es"))
+    ? "(pt)"
+    : routePath.startsWith("/en")
+      ? "(en)"
+      : "(es)";
+
+  return [
+    path.join(appDir, ...routeSegments, "page.tsx"),
+    path.join(appDir, group, ...routeSegments, "page.tsx"),
+  ];
+}
 
 describe("institutional route localization", () => {
   it("maps support and legal routes across PT, EN and ES", () => {
@@ -31,7 +54,7 @@ describe("institutional route localization", () => {
     expect(getInstitutionalRouteAlternates("privacidade")).toEqual({
       "pt-BR": "/privacidade",
       "en-US": "/en/privacy",
-      "es-ES": "/es/privacidad",
+      es: "/es/privacidad",
       "x-default": "/en/privacy",
     });
   });
@@ -45,5 +68,50 @@ describe("institutional route localization", () => {
       routeId: "template-gratis",
       locale: "es",
     });
+  });
+
+  it("publishes only institutional routes that exist in all mapped languages", () => {
+    Object.values(INSTITUTIONAL_ROUTE_MAP).forEach((mapping) => {
+      Object.values(mapping).forEach((routePath) => {
+        expect(routePathToPageFileCandidates(routePath).some(existsSync), routePath).toBe(true);
+      });
+    });
+  });
+
+  it("uses self canonicals for every localized institutional metadata entry", () => {
+    Object.entries(INSTITUTIONAL_ROUTE_MAP).forEach(([routeId, mapping]) => {
+      (["pt", "en", "es"] as const).forEach((locale: RouteUiLanguage) => {
+        const metadata = buildInstitutionalMetadata(routeId as InstitutionalRouteId, locale);
+        expect(metadata.alternates).toMatchObject({
+          canonical: mapping[locale],
+        });
+        expect(metadata.openGraph).toMatchObject({
+          url: mapping[locale],
+        });
+      });
+    });
+  });
+
+  it("keeps institutional hreflang reciprocal across localized equivalents", () => {
+    Object.keys(INSTITUTIONAL_ROUTE_MAP).forEach((routeId) => {
+      const alternates = getInstitutionalRouteAlternates(routeId as InstitutionalRouteId);
+
+      Object.entries(alternates).forEach(([hreflang, href]) => {
+        if (hreflang === "x-default") return;
+        const alternateRoute = findInstitutionalRouteByPath(href);
+        expect(alternateRoute, href).not.toBeNull();
+        expect(getInstitutionalRouteAlternates(alternateRoute!.routeId)).toEqual(alternates);
+      });
+    });
+  });
+
+  it("preserves acquisition parameters when switching institutional languages", () => {
+    expect(
+      buildLocalizedInstitutionalUrl(
+        "/curriculo-com-ia",
+        "?utm_source=google&utm_medium=cpc&utm_campaign=brand&utm_content=headline&token=secret&resumeId=res_1",
+        "en",
+      ),
+    ).toBe("/en/ai-resume-builder?utm_source=google&utm_medium=cpc&utm_campaign=brand&utm_content=headline");
   });
 });

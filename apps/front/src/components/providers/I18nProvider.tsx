@@ -34,9 +34,13 @@ function getDocumentLanguage(lng: string): RouteHtmlLang {
  */
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const routeUiLanguage = getRouteUiLanguage(pathname);
+
+  if (!allowsStoredUiLanguage(pathname) && i18n.language !== routeUiLanguage) {
+    void i18n.changeLanguage(routeUiLanguage);
+  }
 
   useEffect(() => {
-    const routeUiLanguage = getRouteUiLanguage(pathname);
     const canUseStoredLanguage = allowsStoredUiLanguage(pathname);
 
     const getTargetLanguage = (): RouteUiLanguage => {
@@ -86,7 +90,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       clearTimeout(timerId);
       i18n.off("languageChanged", handleLanguageChanged);
     };
-  }, [pathname]);
+  }, [pathname, routeUiLanguage]);
 
   return <>{children}</>;
 }

@@ -388,6 +388,7 @@ export function buildBlogArticleMetadata(post: BlogPost): Metadata {
   };
 
   return {
+    metadataBase: new URL(SITE_URL),
     title: post.title,
     description: post.description,
     alternates: {

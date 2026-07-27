@@ -23,6 +23,17 @@ export interface RouteLocaleMapping {
   es: string;
 }
 
+const LANGUAGE_SWITCH_PRESERVED_PARAMS = [
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term",
+  "gclid",
+  "fbclid",
+  "msclkid",
+] as const;
+
 export const INSTITUTIONAL_ROUTE_MAP: Record<InstitutionalRouteId, RouteLocaleMapping> = {
   home: {
     pt: "/",
@@ -106,7 +117,7 @@ export function getInstitutionalRouteAlternates(routeId: InstitutionalRouteId): 
   return {
     "pt-BR": map.pt,
     "en-US": map.en,
-    "es-ES": map.es,
+    es: map.es,
     "x-default": map.en,
   };
 }
@@ -128,6 +139,28 @@ export function getEquivalentInstitutionalRoute(pathname: string, targetLocale: 
   const found = findInstitutionalRouteByPath(pathname);
   if (!found) return null;
   return INSTITUTIONAL_ROUTE_MAP[found.routeId][targetLocale];
+}
+
+export function buildLocalizedInstitutionalUrl(
+  currentPathname: string,
+  currentSearch: string,
+  targetLocale: RouteUiLanguage,
+): string | null {
+  const pathname = getEquivalentInstitutionalRoute(currentPathname, targetLocale);
+  if (!pathname) return null;
+
+  const searchParams = new URLSearchParams(currentSearch.startsWith("?") ? currentSearch.slice(1) : currentSearch);
+  const nextParams = new URLSearchParams();
+
+  LANGUAGE_SWITCH_PRESERVED_PARAMS.forEach((param) => {
+    const value = searchParams.get(param);
+    if (value) {
+      nextParams.set(param, value);
+    }
+  });
+
+  const query = nextParams.toString();
+  return query ? `${pathname}?${query}` : pathname;
 }
 
 export function getInstitutionalRoutePath(routeId: InstitutionalRouteId, locale: RouteUiLanguage): string {

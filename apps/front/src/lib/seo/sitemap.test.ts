@@ -89,8 +89,17 @@ describe("sitemap", () => {
     expect(privacyEntry?.alternates?.languages).toMatchObject({
       "pt-BR": `${SITE_URL}/privacidade`,
       "en-US": `${SITE_URL}/en/privacy`,
-      "es-ES": `${SITE_URL}/es/privacidad`,
+      es: `${SITE_URL}/es/privacidad`,
       "x-default": `${SITE_URL}/en/privacy`,
+    });
+  });
+
+  it("emits only absolute sitemap URLs", () => {
+    sitemap().forEach((entry) => {
+      expect(entry.url).toMatch(/^https:\/\/applin\.com\.br\//);
+      Object.values(entry.alternates?.languages ?? {}).forEach((href) => {
+        expect(href).toMatch(/^https:\/\/applin\.com\.br\//);
+      });
     });
   });
 

@@ -290,6 +290,7 @@ export function buildInstitutionalMetadata(routeId: InstitutionalRouteId, locale
   };
 
   return {
+    metadataBase: new URL("https://applin.com.br"),
     title: content.title,
     description: content.description,
     ...(content.keywords ? { keywords: content.keywords } : {}),
