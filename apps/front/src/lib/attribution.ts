@@ -25,6 +25,7 @@ export interface AttributionSnapshot {
   lastTouch?: AttributionTouch;
   landingPage?: string;
   referrer?: string;
+  expiresAt?: string;
 }
 
 export interface LegacyUtmFields {
@@ -36,6 +37,7 @@ export interface LegacyUtmFields {
 }
 
 const STORAGE_KEY = 'applin_attribution_context_v1';
+const ATTRIBUTION_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 const UTM_KEYS: UtmParamKey[] = [
   'utm_source',
   'utm_medium',
@@ -83,6 +85,28 @@ function sanitizeTouch(value: unknown): AttributionTouch | undefined {
   };
 }
 
+function getTouchTimestamp(touch: AttributionTouch | undefined): number | undefined {
+  if (!touch) return undefined;
+  const timestamp = Date.parse(touch.capturedAt);
+  return Number.isFinite(timestamp) ? timestamp : undefined;
+}
+
+function buildExpiresAt(firstTouch: AttributionTouch, now = Date.now()): string {
+  const firstTouchTimestamp = getTouchTimestamp(firstTouch) ?? now;
+  return new Date(firstTouchTimestamp + ATTRIBUTION_WINDOW_MS).toISOString();
+}
+
+function isExpiredSnapshot(snapshot: AttributionSnapshot, now = Date.now()): boolean {
+  const expiresAt = normalizeValue(snapshot.expiresAt);
+  if (expiresAt) {
+    const expiresAtTimestamp = Date.parse(expiresAt);
+    return Number.isFinite(expiresAtTimestamp) && expiresAtTimestamp <= now;
+  }
+
+  const windowStart = getTouchTimestamp(snapshot.firstTouch ?? snapshot.lastTouch);
+  return typeof windowStart === 'number' && windowStart + ATTRIBUTION_WINDOW_MS <= now;
+}
+
 function readStoredSnapshot(): AttributionSnapshot {
   if (!canUseBrowserStorage()) return {};
 
@@ -90,13 +114,20 @@ function readStoredSnapshot(): AttributionSnapshot {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return {};
     const parsed = JSON.parse(raw) as Record<string, unknown>;
-    return {
+    const snapshot: AttributionSnapshot = {
       firstTouch: sanitizeTouch(parsed.firstTouch),
       lastTouch: sanitizeTouch(parsed.lastTouch),
       landingPage: normalizeValue(parsed.landingPage as string | undefined),
       referrer: normalizeValue(parsed.referrer as string | undefined),
+      expiresAt: normalizeValue(parsed.expiresAt as string | undefined),
     };
+    if (isExpiredSnapshot(snapshot)) {
+      window.localStorage.removeItem(STORAGE_KEY);
+      return {};
+    }
+    return snapshot;
   } catch {
+    window.localStorage.removeItem(STORAGE_KEY);
     return {};
   }
 }
@@ -150,12 +181,14 @@ export function captureAttribution(): AttributionSnapshot {
   const stored = readStoredSnapshot();
   if (!currentTouch) return stored;
 
+  const firstTouch = stored.firstTouch ?? currentTouch;
   const nextSnapshot: AttributionSnapshot = {
-    firstTouch: stored.firstTouch ?? currentTouch,
-    lastTouch: hasValidUtmParams(currentTouch) ? currentTouch : stored.lastTouch,
-    landingPage: stored.firstTouch?.landingPage ?? currentTouch.landingPage,
-    referrer: stored.firstTouch?.referrer ?? currentTouch.referrer,
+    firstTouch,
+    lastTouch: currentTouch,
+    landingPage: firstTouch.landingPage,
+    referrer: firstTouch.referrer ?? currentTouch.referrer,
   };
+  nextSnapshot.expiresAt = buildExpiresAt(firstTouch);
 
   writeStoredSnapshot(nextSnapshot);
   return nextSnapshot;
@@ -231,4 +264,4 @@ export function getAnalyticsAttributionProperties(
   return properties;
 }
 
-export { STORAGE_KEY as ATTRIBUTION_STORAGE_KEY, UTM_KEYS };
+export { ATTRIBUTION_WINDOW_MS, STORAGE_KEY as ATTRIBUTION_STORAGE_KEY, UTM_KEYS };

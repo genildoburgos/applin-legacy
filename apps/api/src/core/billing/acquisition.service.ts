@@ -264,9 +264,9 @@ export class AcquisitionService {
     const lastTouch = record.lastTouch ?? record.attribution?.lastTouch ?? fallback?.lastTouch;
     const firstTouch = record.firstTouch ?? record.attribution?.firstTouch ?? fallback?.firstTouch;
     return {
-      source: record.utmSource ?? lastTouch?.utm_source ?? firstTouch?.utm_source ?? 'Desconhecido / não capturado',
-      campaign: record.utmCampaign ?? lastTouch?.utm_campaign ?? firstTouch?.utm_campaign ?? 'Sem campanha',
-      content: record.utmContent ?? lastTouch?.utm_content ?? firstTouch?.utm_content ?? 'Sem conteúdo',
+      source: lastTouch?.utm_source ?? record.utmSource ?? firstTouch?.utm_source ?? 'Desconhecido / não capturado',
+      campaign: lastTouch?.utm_campaign ?? record.utmCampaign ?? firstTouch?.utm_campaign ?? 'Sem campanha',
+      content: lastTouch?.utm_content ?? record.utmContent ?? firstTouch?.utm_content ?? 'Sem conteúdo',
       generations: 0,
       sales: 0,
     };

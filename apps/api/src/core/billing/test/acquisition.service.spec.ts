@@ -1,4 +1,5 @@
 import { ScanCommand } from '@aws-sdk/lib-dynamodb';
+import { classifyAttributionSource } from '../../../common/shared/attribution-classification';
 import { AcquisitionService } from '../acquisition.service';
 
 describe('AcquisitionService', () => {
@@ -116,6 +117,129 @@ describe('AcquisitionService', () => {
           content: 'texto_principal',
           generations: 1,
           sales: 1,
+        }),
+      ]),
+    );
+  });
+
+  it('prioritizes last touch over legacy fields and first touch for source classification', () => {
+    const source = classifyAttributionSource({
+      utmSource: 'legacy_google',
+      firstTouch: {
+        utm_source: 'telegram',
+        landingPage: '/curriculo-com-ia',
+        initialUrl: 'https://applin.com.br/curriculo-com-ia?utm_source=telegram',
+        capturedAt: '2026-07-27T10:00:00.000Z',
+        trafficType: 'utm',
+      },
+      lastTouch: {
+        utm_source: 'linkedin',
+        landingPage: '/lp/linkedin',
+        initialUrl: 'https://applin.com.br/lp/linkedin?utm_source=linkedin',
+        capturedAt: '2026-07-27T11:00:00.000Z',
+        trafficType: 'utm',
+      },
+    });
+
+    expect(source).toBe('Linkedin');
+  });
+
+  it('uses last touch before legacy fields when grouping acquisition campaigns', async () => {
+    dynamoClientMock.send.mockImplementation((command: ScanCommand) => {
+      if (command.input.TableName === 'resumes') {
+        return Promise.resolve({
+          Items: [
+            {
+              id: 'resume-conflict',
+              candidateId: 'cand-conflict',
+              createdAt: 1_699_999_000_000,
+              firstTouch: {
+                utm_source: 'telegram',
+                utm_campaign: 'first_campaign',
+                utm_content: 'first_content',
+                landingPage: '/curriculo-com-ia',
+                initialUrl: 'https://applin.com.br/curriculo-com-ia?utm_source=telegram',
+                capturedAt: '2026-07-27T10:00:00.000Z',
+                trafficType: 'utm',
+              },
+              lastTouch: {
+                utm_source: 'linkedin',
+                utm_campaign: 'last_campaign',
+                utm_content: 'last_content',
+                landingPage: '/lp/linkedin',
+                initialUrl: 'https://applin.com.br/lp/linkedin?utm_source=linkedin',
+                capturedAt: '2026-07-27T11:00:00.000Z',
+                trafficType: 'utm',
+              },
+            },
+          ],
+        });
+      }
+
+      return Promise.resolve({
+        Items: [
+          {
+            paymentId: 'ord-conflict',
+            resumeId: 'resume-conflict',
+            status: 'APPROVED_CREDITED',
+            amount: 19,
+            utmSource: 'legacy_google',
+            utmCampaign: 'legacy_campaign',
+            utmContent: 'legacy_content',
+            createdAt: 1_699_999_500_000,
+            firstTouch: {
+              utm_source: 'telegram',
+              utm_campaign: 'first_campaign',
+              utm_content: 'first_content',
+              landingPage: '/curriculo-com-ia',
+              initialUrl: 'https://applin.com.br/curriculo-com-ia?utm_source=telegram',
+              capturedAt: '2026-07-27T10:00:00.000Z',
+              trafficType: 'utm',
+            },
+            lastTouch: {
+              utm_source: 'linkedin',
+              utm_campaign: 'last_campaign',
+              utm_content: 'last_content',
+              landingPage: '/lp/linkedin',
+              initialUrl: 'https://applin.com.br/lp/linkedin?utm_source=linkedin',
+              capturedAt: '2026-07-27T11:00:00.000Z',
+              trafficType: 'utm',
+            },
+          },
+        ],
+      });
+    });
+
+    const service = new AcquisitionService(dynamoClientMock as never);
+    const result = await service.getAcquisition(30);
+
+    expect(result.bySource).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          source: 'Linkedin',
+          generations: 1,
+          checkouts: 1,
+          sales: 1,
+          revenue: 19,
+        }),
+      ]),
+    );
+    expect(result.byCampaign).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          source: 'linkedin',
+          campaign: 'last_campaign',
+          content: 'last_content',
+          generations: 1,
+          sales: 1,
+        }),
+      ]),
+    );
+    expect(result.byCampaign).not.toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          source: 'legacy_google',
+          campaign: 'legacy_campaign',
         }),
       ]),
     );

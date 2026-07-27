@@ -34,7 +34,7 @@ export function classifyAttributionSource(record: AttributionClassifiableRecord)
   if (lastSource) return normalizeSourceLabel(lastSource);
   if (firstTouch?.utm_source) return normalizeSourceLabel(firstTouch.utm_source);
 
-  const referrer = record.referrer ?? lastTouch?.referrer ?? firstTouch?.referrer ?? record.attribution?.referrer;
+  const referrer = lastTouch?.referrer ?? record.referrer ?? record.attribution?.referrer ?? firstTouch?.referrer;
   const hostname = referrer ? getHostname(referrer) : undefined;
   if (hostname) return hostname;
 

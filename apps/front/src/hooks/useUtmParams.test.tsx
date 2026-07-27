@@ -1,5 +1,6 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { ATTRIBUTION_STORAGE_KEY, type AttributionSnapshot } from '@/lib/attribution';
 import { useUtmParams } from './useUtmParams';
 
 function setCurrentUrl(path: string): void {
@@ -61,5 +62,36 @@ describe('useUtmParams', () => {
 
     expect(result.current.utmParams).toEqual({ utm_source: 'google' });
     expect(result.current.buildCanvasUrl()).toBe('/canvas?utm_source=google');
+  });
+
+  it('does not reuse UTMs from an expired attribution snapshot', async () => {
+    const expiredSnapshot: AttributionSnapshot = {
+      firstTouch: {
+        utm_source: 'facebook',
+        landingPage: '/lp/facebook',
+        initialUrl: 'https://applin.com.br/lp/facebook?utm_source=facebook',
+        capturedAt: '2020-01-01T00:00:00.000Z',
+        trafficType: 'utm',
+      },
+      lastTouch: {
+        utm_source: 'facebook',
+        landingPage: '/lp/facebook',
+        initialUrl: 'https://applin.com.br/lp/facebook?utm_source=facebook',
+        capturedAt: '2020-01-01T00:00:00.000Z',
+        trafficType: 'utm',
+      },
+      expiresAt: '2020-01-31T00:00:00.000Z',
+    };
+    localStorage.setItem(ATTRIBUTION_STORAGE_KEY, JSON.stringify(expiredSnapshot));
+    setCurrentUrl('/canvas');
+
+    const { result } = renderHook(() => useUtmParams());
+
+    await waitFor(() => {
+      expect(result.current.isReady).toBe(true);
+    });
+
+    expect(result.current.utmParams).toEqual({});
+    expect(result.current.buildCanvasUrl()).toBe('/canvas');
   });
 });
