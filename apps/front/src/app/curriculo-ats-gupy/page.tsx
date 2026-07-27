@@ -1,26 +1,10 @@
-import type { Metadata } from 'next';
-import RelatedBlogPosts from '@/components/blog/RelatedBlogPosts';
-import RelatedResumeGuides from '@/components/seo/RelatedResumeGuides';
-import LpPageClient from '@/components/landing/LpPageClient';
+import type { Metadata } from "next";
+import RelatedBlogPosts from "@/components/blog/RelatedBlogPosts";
+import RelatedResumeGuides from "@/components/seo/RelatedResumeGuides";
+import LpPageClient from "@/components/landing/LpPageClient";
+import { buildInstitutionalMetadata } from "@/lib/seo/institutional-metadata";
 
-export const metadata: Metadata = {
-  title: 'Adapte seu Currículo para a Gupy com IA | Applin',
-  description:
-    'Aumente seu Match na Gupy reescrevendo suas experiências com as palavras-chave exatas da vaga. Teste o seu Score ATS gratuitamente.',
-  alternates: {
-    canonical: '/curriculo-ats-gupy',
-  },
-  robots: { index: true, follow: true },
-  openGraph: {
-    title: 'Adapte seu Currículo para a Gupy com IA | Applin',
-    description:
-      'Aumente seu Match na Gupy reescrevendo suas experiências com as palavras-chave exatas da vaga. Teste o seu Score ATS gratuitamente.',
-    url: '/curriculo-ats-gupy',
-    type: 'website',
-    siteName: 'Applin',
-    locale: 'pt_BR',
-  },
-};
+export const metadata: Metadata = buildInstitutionalMetadata("curriculo-ats-gupy", "pt");
 
 export default function GupyPage() {
   return (

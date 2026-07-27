@@ -2,17 +2,9 @@ import type { Metadata } from "next";
 import RootHeader from "@/components/layout/RootHeader";
 import Footer from "@/components/layout/Footer";
 import AjudaClient from "./AjudaClient";
+import { buildInstitutionalMetadata } from "@/lib/seo/institutional-metadata";
 
-export async function generateMetadata(): Promise<Metadata> {
-  return {
-    title: "Central de Ajuda | Applin",
-    description: "Ajuda rápida para usar o Applin e tirar dúvidas frequentes.",
-    alternates: {
-      canonical: "/ajuda",
-    },
-    robots: { index: true, follow: true },
-  };
-}
+export const metadata: Metadata = buildInstitutionalMetadata("ajuda", "pt");
 
 export default function AjudaPage() {
   return (

@@ -2,11 +2,13 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ChevronDown, Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { FlagIcon } from './FlagIcon';
 import type { UiLocale } from '@/lib/seo/blog-navigation';
+import { getEquivalentInstitutionalRoute } from '@/lib/seo/institutional-routes';
 
 type Locale = UiLocale;
 
@@ -46,6 +48,7 @@ export function LanguageSwitcher({
   variant = 'header',
 }: LanguageSwitcherProps = {}) {
   const { i18n } = useTranslation();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
@@ -80,11 +83,16 @@ export function LanguageSwitcher({
     setOpen(false);
   }
 
+  function getOptionHref(langId: Locale): string | null {
+    const target = navigationTargets?.[langId];
+    if (target?.href) return target.href;
+    return getEquivalentInstitutionalRoute(pathname, langId);
+  }
+
   function getOptionLabel(lang: LangOption, target: LanguageNavigationTarget | undefined): string {
     if (!target?.unavailable) {
       return lang.code;
     }
-
     return `${lang.code} · Hub`;
   }
 
@@ -93,6 +101,7 @@ export function LanguageSwitcher({
 
     const renderFooterOption = (langId: Locale, country: 'BR' | 'US' | 'ES', countryName: string, langName: string) => {
       const target = navigationTargets?.[langId];
+      const href = getOptionHref(langId);
       const isSelected = resolvedCurrentLocale === langId;
       const className = cn(
         "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs transition-colors cursor-pointer text-left",
@@ -111,13 +120,14 @@ export function LanguageSwitcher({
         </>
       );
 
-      if (target) {
+      if (href) {
         return (
           <Link
-            href={target.href}
+            key={langId}
+            href={href}
             onClick={() => handleSelect(langId)}
             className={className}
-            title={target.unavailable ? 'Tradução indisponível; abrindo o hub do idioma.' : undefined}
+            title={target?.unavailable ? 'Tradução indisponível; abrindo o hub do idioma.' : undefined}
           >
             {content}
           </Link>
@@ -126,6 +136,7 @@ export function LanguageSwitcher({
 
       return (
         <button
+          key={langId}
           type="button"
           onClick={() => handleSelect(langId)}
           className={className}
@@ -163,6 +174,7 @@ export function LanguageSwitcher({
 
   function renderLanguageOption(lang: LangOption) {
     const target = navigationTargets?.[lang.id];
+    const href = getOptionHref(lang.id);
     const className = cn(
       'flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors',
       currentLang.id === lang.id
@@ -176,14 +188,14 @@ export function LanguageSwitcher({
       </>
     );
 
-    if (target) {
+    if (href) {
       return (
         <Link
           key={lang.id}
-          href={target.href}
+          href={href}
           onClick={() => handleSelect(lang.id)}
           className={className}
-          title={target.unavailable ? 'Tradução indisponível; abrindo o hub do idioma.' : undefined}
+          title={target?.unavailable ? 'Tradução indisponível; abrindo o hub do idioma.' : undefined}
         >
           {content}
         </Link>

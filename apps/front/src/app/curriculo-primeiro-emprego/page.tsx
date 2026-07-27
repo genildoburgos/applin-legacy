@@ -1,30 +1,16 @@
-import type { Metadata } from 'next';
-import RelatedResumeGuides from '@/components/seo/RelatedResumeGuides';
-import LpPageClient from '@/components/landing/LpPageClient';
+import type { Metadata } from "next";
+import RelatedBlogPosts from "@/components/blog/RelatedBlogPosts";
+import RelatedResumeGuides from "@/components/seo/RelatedResumeGuides";
+import LpPageClient from "@/components/landing/LpPageClient";
+import { buildInstitutionalMetadata } from "@/lib/seo/institutional-metadata";
 
-export const metadata: Metadata = {
-  title: 'Currículo para Primeiro Emprego com IA | Applin',
-  description:
-    'Sem experiência profissional anterior? Crie um currículo focado em projetos, cursos e habilidades para vagas de Jovem Aprendiz ou auxiliar de entrada. Teste grátis.',
-  alternates: {
-    canonical: '/curriculo-primeiro-emprego',
-  },
-  robots: { index: true, follow: true },
-  openGraph: {
-    title: 'Currículo para Primeiro Emprego com IA | Applin',
-    description:
-      'Sem experiência profissional anterior? Crie um currículo focado em projetos, cursos e habilidades para vagas de Jovem Aprendiz ou auxiliar de entrada. Teste grátis.',
-    url: '/curriculo-primeiro-emprego',
-    type: 'website',
-    siteName: 'Applin',
-    locale: 'pt_BR',
-  },
-};
+export const metadata: Metadata = buildInstitutionalMetadata("curriculo-primeiro-emprego", "pt");
 
 export default function PrimeiroEmpregoPage() {
   return (
     <LpPageClient variant="primeiro-emprego">
       <RelatedResumeGuides currentPath="/curriculo-primeiro-emprego" />
+      <RelatedBlogPosts contextPath="/curriculo-primeiro-emprego" heading="Guias do blog para primeiro emprego" />
     </LpPageClient>
   );
 }

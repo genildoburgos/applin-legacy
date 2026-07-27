@@ -1,30 +1,16 @@
-import type { Metadata } from 'next';
-import RelatedResumeGuides from '@/components/seo/RelatedResumeGuides';
-import LpPageClient from '@/components/landing/LpPageClient';
+import type { Metadata } from "next";
+import RelatedBlogPosts from "@/components/blog/RelatedBlogPosts";
+import RelatedResumeGuides from "@/components/seo/RelatedResumeGuides";
+import LpPageClient from "@/components/landing/LpPageClient";
+import { buildInstitutionalMetadata } from "@/lib/seo/institutional-metadata";
 
-export const metadata: Metadata = {
-  title: 'Currículo para Estágio Otimizado com IA | Applin',
-  description:
-    'Sem experiência? Crie o currículo ideal para sua vaga de estágio ou trainee. A IA traduz seus projetos e potencial no formato ideal para o RH.',
-  alternates: {
-    canonical: '/curriculo-para-estagio',
-  },
-  robots: { index: true, follow: true },
-  openGraph: {
-    title: 'Currículo para Estágio Otimizado com IA | Applin',
-    description:
-      'Sem experiência? Crie o currículo ideal para sua vaga de estágio ou trainee. A IA traduz seus projetos e potencial no formato ideal para o RH.',
-    url: '/curriculo-para-estagio',
-    type: 'website',
-    siteName: 'Applin',
-    locale: 'pt_BR',
-  },
-};
+export const metadata: Metadata = buildInstitutionalMetadata("curriculo-para-estagio", "pt");
 
 export default function EstagioPage() {
   return (
     <LpPageClient variant="estagio">
       <RelatedResumeGuides currentPath="/curriculo-para-estagio" />
+      <RelatedBlogPosts contextPath="/curriculo-para-estagio" heading="Guias do blog para estágio" />
     </LpPageClient>
   );
 }

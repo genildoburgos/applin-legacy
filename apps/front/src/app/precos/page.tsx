@@ -2,13 +2,9 @@ import type { Metadata } from "next";
 import RootHeader from "@/components/layout/RootHeader";
 import Footer from "@/components/layout/Footer";
 import PrecosContent from "./PrecosContent";
-import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
+import { buildInstitutionalMetadata } from "@/lib/seo/institutional-metadata";
 
-export const metadata: Metadata = {
-  title: "Preços | Applin",
-  description:
-    `Otimize seu currículo por apenas ${MICRO_SAAS_PRICE_LABEL}. Veja como funciona nosso modelo de pagamento único por currículo adaptado com IA.`,
-};
+export const metadata: Metadata = buildInstitutionalMetadata("precos", "pt");
 
 export default function PrecosPage() {
   return (

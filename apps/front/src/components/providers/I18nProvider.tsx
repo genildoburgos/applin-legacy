@@ -40,7 +40,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     const canUseStoredLanguage = allowsStoredUiLanguage(pathname);
 
     const getTargetLanguage = (): RouteUiLanguage => {
-      if (isBlogRoute(pathname)) return routeUiLanguage;
+      if (routeUiLanguage !== "pt") return routeUiLanguage;
       if (!canUseStoredLanguage) return "pt";
 
       const saved = localStorage.getItem(STORAGE_KEY);
