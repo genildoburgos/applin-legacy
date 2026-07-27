@@ -1,4 +1,5 @@
 import { api } from '../lib/api';
+import type { AttributionSnapshot } from '../lib/attribution';
 import { BillingHistoryResponse, CheckoutResponse, ResumeAnalysis } from '../types';
 
 export const billingService = {
@@ -24,6 +25,7 @@ export const billingService = {
     couponCode?: string,
     billingRegion?: string,
     uiLanguage?: string,
+    attribution?: AttributionSnapshot,
   ): Promise<CheckoutResponse> => {
     const { data } = await api.post<CheckoutResponse>('/billing/public-checkout', {
       email,
@@ -33,6 +35,12 @@ export const billingService = {
       utmSource,
       utmMedium,
       utmCampaign,
+      ...(attribution?.lastTouch?.utm_content ? { utmContent: attribution.lastTouch.utm_content } : {}),
+      ...(attribution ? { attribution } : {}),
+      ...(attribution?.firstTouch ? { firstTouch: attribution.firstTouch } : {}),
+      ...(attribution?.lastTouch ? { lastTouch: attribution.lastTouch } : {}),
+      ...(attribution?.landingPage ? { landingPage: attribution.landingPage } : {}),
+      ...(attribution?.referrer ? { referrer: attribution.referrer } : {}),
       ...(couponCode ? { couponCode } : {}),
       ...(billingRegion ? { billingRegion } : {}),
       ...(uiLanguage ? { uiLanguage } : {}),

@@ -1,5 +1,65 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsEmail, MinLength, IsOptional, IsIn } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsString, IsEmail, MinLength, IsOptional, IsIn, ValidateNested } from 'class-validator';
+
+class AttributionTouchDto {
+  @IsOptional()
+  @IsString()
+  utm_source?: string;
+
+  @IsOptional()
+  @IsString()
+  utm_medium?: string;
+
+  @IsOptional()
+  @IsString()
+  utm_campaign?: string;
+
+  @IsOptional()
+  @IsString()
+  utm_content?: string;
+
+  @IsOptional()
+  @IsString()
+  utm_term?: string;
+
+  @IsOptional()
+  @IsString()
+  referrer?: string;
+
+  @IsString()
+  landingPage: string;
+
+  @IsString()
+  initialUrl: string;
+
+  @IsString()
+  capturedAt: string;
+
+  @IsString()
+  @IsIn(['utm', 'direct', 'referral'])
+  trafficType: 'utm' | 'direct' | 'referral';
+}
+
+class AttributionSnapshotDto {
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => AttributionTouchDto)
+  firstTouch?: AttributionTouchDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => AttributionTouchDto)
+  lastTouch?: AttributionTouchDto;
+
+  @IsOptional()
+  @IsString()
+  landingPage?: string;
+
+  @IsOptional()
+  @IsString()
+  referrer?: string;
+}
 
 export class CreatePublicCheckoutDto {
   @ApiProperty({
@@ -46,6 +106,33 @@ export class CreatePublicCheckoutDto {
   @IsOptional()
   @IsString()
   utmCampaign?: string;
+
+  @IsOptional()
+  @IsString()
+  utmContent?: string;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => AttributionTouchDto)
+  firstTouch?: AttributionTouchDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => AttributionTouchDto)
+  lastTouch?: AttributionTouchDto;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => AttributionSnapshotDto)
+  attribution?: AttributionSnapshotDto;
+
+  @IsOptional()
+  @IsString()
+  landingPage?: string;
+
+  @IsOptional()
+  @IsString()
+  referrer?: string;
 
   @ApiProperty({
     example: 'COUPOM_SECRETO',

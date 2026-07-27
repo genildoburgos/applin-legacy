@@ -32,6 +32,8 @@ function LpPageClientInner({ variant, children }: LpPageClientProps) {
       ...(utmParams.utm_source ? { utm_source: utmParams.utm_source } : {}),
       ...(utmParams.utm_medium ? { utm_medium: utmParams.utm_medium } : {}),
       ...(utmParams.utm_campaign ? { utm_campaign: utmParams.utm_campaign } : {}),
+      ...(utmParams.utm_content ? { utm_content: utmParams.utm_content } : {}),
+      ...(utmParams.utm_term ? { utm_term: utmParams.utm_term } : {}),
     });
     hasTrackedRef.current = true;
   }, [isReady, variant, utmParams]);

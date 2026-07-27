@@ -33,6 +33,11 @@ import {
   type ResumeTemplateId,
 } from '../../infrastructure/renderer/types/pdf-renderer.types';
 import { resolveResumeTemplateId } from '../../common/shared/resume-template';
+import {
+  sanitizeAttributionSnapshot,
+  type AttributionSnapshot,
+  type AttributionTouch,
+} from '../../common/shared/attribution';
 
 interface BillingPackageConfig {
   title: string;
@@ -102,6 +107,12 @@ export interface TransactionRecord {
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;
+  utmContent?: string;
+  firstTouch?: AttributionTouch;
+  lastTouch?: AttributionTouch;
+  landingPage?: string;
+  referrer?: string;
+  attribution?: AttributionSnapshot;
   templateId?: ResumeTemplateId;
   uiLanguage?: string;
 }
@@ -172,6 +183,7 @@ export class BillingService {
     utmCampaign?: string,
     couponCode?: string,
     uiLanguage?: string,
+    attributionInput?: AttributionSnapshot,
   ): Promise<{
     initPoint: string;
     preferenceId: string;
@@ -185,6 +197,8 @@ export class BillingService {
       hasCoupon: Boolean(couponCode),
     });
     const requestedEmail = this.normalizeEmail(email);
+    const attribution = sanitizeAttributionSnapshot(attributionInput);
+    const utmContent = attribution?.lastTouch?.utm_content ?? attribution?.firstTouch?.utm_content;
     const checkoutContext = await this.resumesService.getPublicResumeCheckoutContext(
       resumeId,
       publicEditToken,
@@ -218,6 +232,12 @@ export class BillingService {
         utmSource,
         utmMedium,
         utmCampaign,
+        utmContent,
+        attribution,
+        firstTouch: attribution?.firstTouch,
+        lastTouch: attribution?.lastTouch,
+        landingPage: attribution?.landingPage,
+        referrer: attribution?.referrer,
         templateId,
         uiLanguage,
       });
@@ -312,6 +332,12 @@ export class BillingService {
       utmSource,
       utmMedium,
       utmCampaign,
+      utmContent,
+      attribution,
+      firstTouch: attribution?.firstTouch,
+      lastTouch: attribution?.lastTouch,
+      landingPage: attribution?.landingPage,
+      referrer: attribution?.referrer,
       templateId,
       uiLanguage,
     });
@@ -995,6 +1021,12 @@ export class BillingService {
     utmSource?: string;
     utmMedium?: string;
     utmCampaign?: string;
+    utmContent?: string;
+    firstTouch?: AttributionTouch;
+    lastTouch?: AttributionTouch;
+    landingPage?: string;
+    referrer?: string;
+    attribution?: AttributionSnapshot;
     templateId?: ResumeTemplateId;
     uiLanguage?: string;
     provider?: string;
@@ -1019,6 +1051,12 @@ export class BillingService {
             utmSource: input.utmSource ?? null,
             utmMedium: input.utmMedium ?? null,
             utmCampaign: input.utmCampaign ?? null,
+            utmContent: input.utmContent ?? null,
+            firstTouch: input.firstTouch ?? null,
+            lastTouch: input.lastTouch ?? null,
+            landingPage: input.landingPage ?? null,
+            referrer: input.referrer ?? null,
+            attribution: input.attribution ?? null,
             templateId: input.templateId ?? null,
             uiLanguage: input.uiLanguage ?? null,
             createdAt: Date.now(),

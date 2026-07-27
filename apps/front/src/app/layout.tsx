@@ -9,6 +9,7 @@ import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import { I18nProvider } from "@/components/providers/I18nProvider";
 import { FloatingCanvasButton } from "@/components/shared/FloatingCanvasButton";
 import { GoogleAnalyticsTracker } from "@/components/providers/GoogleAnalyticsTracker";
+import { AttributionProvider } from "@/components/providers/AttributionProvider";
 import { DEFAULT_THEME, THEME_EXPLICIT_STORAGE_KEY, THEME_PRESET, THEME_STORAGE_KEY } from "@/lib/theme";
 import "./globals.css";
 
@@ -130,7 +131,10 @@ export default function RootLayout({
           <I18nProvider>
             <PostHogProvider>
               <TooltipProvider>
-                <GoogleAnalyticsTracker />
+                <Suspense fallback={null}>
+                  <AttributionProvider />
+                  <GoogleAnalyticsTracker />
+                </Suspense>
                 {children}
                 <Suspense fallback={null}>
                   <FloatingCanvasButton />

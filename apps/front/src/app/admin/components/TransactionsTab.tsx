@@ -3,7 +3,20 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, SlidersHorizontal, RefreshCw, DollarSign, CreditCard, ShoppingCart, Percent, Trash2 } from "lucide-react";
-import type { UseAdminDashboardReturn } from "../types";
+import type { AdminTransaction, UseAdminDashboardReturn } from "../types";
+import { classifyAttributionSource, formatTouchSummary } from "../lib/attributionDisplay";
+
+function formatTouchLabel(tx: AdminTransaction, kind: "first" | "last"): string {
+  const touch = kind === "first" ? tx.firstTouch : tx.lastTouch;
+  const source = touch?.utm_source ?? (kind === "last" ? classifyAttributionSource(tx) : undefined);
+  const campaign = touch?.utm_campaign ?? (kind === "last" ? tx.utmCampaign : undefined);
+  const content = touch?.utm_content ?? (kind === "last" ? tx.utmContent : undefined);
+
+  if (source) {
+    return [source, campaign, content].filter(Boolean).join(" / ");
+  }
+  return formatTouchSummary(touch) ?? "Desconhecido / não capturado";
+}
 
 export function TransactionsTab({ dashboard }: { dashboard: UseAdminDashboardReturn }) {
   const {
@@ -188,6 +201,7 @@ export function TransactionsTab({ dashboard }: { dashboard: UseAdminDashboardRet
                           <th className="py-3 px-6 text-center w-28">Status</th>
                           <th className="py-3 px-6">ID do Pedido / Provider</th>
                           <th className="py-3 px-6">Cliente (E-mail)</th>
+                          <th className="py-3 px-6">Atribuição</th>
                           <th className="py-3 px-6 text-right">Valor</th>
                           <th className="py-3 px-6 text-center">Tipo</th>
                           <th className="py-3 px-6 text-right">Criação / Atualização</th>
@@ -212,6 +226,21 @@ export function TransactionsTab({ dashboard }: { dashboard: UseAdminDashboardRet
                             <td className="py-3 px-6">
                               <span className="font-medium text-neutral-800 font-mono block">{tx.email || "anonimo@applin.com"}</span>
                               <span className="text-[10px] text-neutral-400 font-mono">ID: {tx.userId || "—"}</span>
+                            </td>
+                            <td className="py-3 px-6">
+                              <span className="block text-[10px] font-semibold uppercase text-neutral-400">First</span>
+                              <span className="block max-w-[220px] truncate font-mono text-[11px] text-neutral-700" title={formatTouchLabel(tx, "first")}>
+                                {formatTouchLabel(tx, "first")}
+                              </span>
+                              <span className="mt-1 block text-[10px] font-semibold uppercase text-neutral-400">Last</span>
+                              <span className="block max-w-[220px] truncate font-mono text-[11px] text-neutral-700" title={formatTouchLabel(tx, "last")}>
+                                {formatTouchLabel(tx, "last")}
+                              </span>
+                              {(tx.landingPage || tx.referrer) && (
+                                <span className="mt-1 block max-w-[220px] truncate text-[10px] text-neutral-400" title={`${tx.landingPage || ""} ${tx.referrer || ""}`}>
+                                  {tx.landingPage || "sem landing"} · {tx.referrer || "sem referrer"}
+                                </span>
+                              )}
                             </td>
                             <td className="py-3 px-6 text-right font-bold text-neutral-900">
                               {tx.amount ? `R$ ${tx.amount.toFixed(2)}` : "R$ 0,00"}

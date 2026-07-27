@@ -20,13 +20,14 @@ import type {
   EmailCampaignSummary,
   UseAdminDashboardReturn
 } from "../types";
+import { classifyAttributionSource } from "../lib/attributionDisplay";
 import { adminRequest, deleteCandidate, deleteTransaction, deleteLead } from "../lib/api";
 
 export function useAdminDashboard(): UseAdminDashboardReturn {
   const router = useRouter();
 
   // Active Tab
-  const [activeTab, setActiveTab] = useState<"general" | "emails" | "transactions" | "funnel" | "candidates" | "logs" | "ai" | "vps" | "requests" | "notifications" | "leads">("general");
+  const [activeTab, setActiveTab] = useState<"general" | "emails" | "transactions" | "funnel" | "acquisition" | "candidates" | "logs" | "ai" | "vps" | "requests" | "notifications" | "leads">("general");
 
   // Mobile Sidebar State
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -535,7 +536,7 @@ export function useAdminDashboard(): UseAdminDashboardReturn {
 
   // Group by UTM Source (for approved sales)
   const utmSourceStats = approvedTx.reduce((acc, tx) => {
-    const src = tx.utmSource || "Direto / Orgânico";
+    const src = classifyAttributionSource(tx);
     if (!acc[src]) {
       acc[src] = { count: 0, revenue: 0 };
     }

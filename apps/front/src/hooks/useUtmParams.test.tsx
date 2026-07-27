@@ -8,11 +8,12 @@ function setCurrentUrl(path: string): void {
 
 describe('useUtmParams', () => {
   beforeEach(() => {
+    localStorage.clear();
     setCurrentUrl('/lp/instagram');
   });
 
   it('starts unresolved and resolves all UTM params from the current URL', async () => {
-    setCurrentUrl('/lp/instagram?utm_source=instagram&utm_medium=stories&utm_campaign=seo_test');
+    setCurrentUrl('/lp/instagram?utm_source=instagram&utm_medium=stories&utm_campaign=seo_test&utm_content=texto&utm_term=cv');
 
     const { result } = renderHook(() => useUtmParams());
 
@@ -28,10 +29,12 @@ describe('useUtmParams', () => {
       utm_source: 'instagram',
       utm_medium: 'stories',
       utm_campaign: 'seo_test',
+      utm_content: 'texto',
+      utm_term: 'cv',
     });
     expect(result.current.hasUtms).toBe(true);
     expect(result.current.buildCanvasUrl()).toBe(
-      '/canvas?utm_source=instagram&utm_medium=stories&utm_campaign=seo_test',
+      '/canvas?utm_source=instagram&utm_medium=stories&utm_campaign=seo_test&utm_content=texto&utm_term=cv',
     );
   });
 

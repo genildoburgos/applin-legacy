@@ -6,6 +6,7 @@ import {
   MessageSquare, Timer, TrendingUp, TrendingDown, Trash2
 } from "lucide-react";
 import type { UseAdminDashboardReturn } from "../types";
+import { formatTouchSummary, getProbableOriginText } from "../lib/attributionDisplay";
 
 export function CandidatesTab({ dashboard }: { dashboard: UseAdminDashboardReturn }) {
   const {
@@ -384,14 +385,25 @@ export function CandidatesTab({ dashboard }: { dashboard: UseAdminDashboardRetur
                     </div>
 
                     <div className="mt-3 grid grid-cols-1 gap-1.5 text-xs text-neutral-600">
+                      <div className="inline-flex w-fit rounded-full border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[10px] font-bold text-neutral-600">
+                        {getProbableOriginText(cand)}
+                      </div>
                       <div className="flex items-center gap-1.5">
                         <Phone className="h-3.5 w-3.5 text-neutral-400" />
                         {cand.phoneE164 || <span className="italic text-neutral-400">Telefone não informado</span>}
                       </div>
                       <div className="flex items-center gap-1.5">
                         <MapPin className="h-3.5 w-3.5 text-neutral-400" />
-                        {cand.location || <span className="italic text-neutral-400">Localização não informada</span>}
+                          {cand.location || <span className="italic text-neutral-400">Localização não informada</span>}
                       </div>
+                      {(cand.landingPage || cand.referrer || cand.firstTouch || cand.lastTouch) && (
+                        <div className="rounded-lg border border-neutral-100 bg-white p-2 text-[10px] text-neutral-500">
+                          {cand.firstTouch && <span className="block">First: {formatTouchSummary(cand.firstTouch)}</span>}
+                          {cand.lastTouch && <span className="block">Last: {formatTouchSummary(cand.lastTouch)}</span>}
+                          {cand.landingPage && <span className="block">Landing: {cand.landingPage}</span>}
+                          {cand.referrer && <span className="block truncate">Referrer: {cand.referrer}</span>}
+                        </div>
+                      )}
                       <div className="truncate font-mono text-[10px] text-neutral-400" title={cand.userId}>
                         {cand.userId}
                       </div>
@@ -462,6 +474,7 @@ export function CandidatesTab({ dashboard }: { dashboard: UseAdminDashboardRetur
                       <th className="py-3 px-6">E-mail</th>
                       <th className="py-3 px-6">Telefone</th>
                       <th className="py-3 px-6">Localização</th>
+                      <th className="py-3 px-6">Atribuição</th>
                       <th className="py-3 px-6">Criado em</th>
                       <th className="py-3 px-6">User ID</th>
                       <th className="py-3 px-6 text-center">Falar no WA</th>
@@ -499,6 +512,24 @@ export function CandidatesTab({ dashboard }: { dashboard: UseAdminDashboardRetur
                             </span>
                           ) : (
                             <span className="text-neutral-400 italic">Não informado</span>
+                          )}
+                        </td>
+                        <td className="py-3.5 px-6">
+                          <span className="inline-flex rounded-full border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[10px] font-bold text-neutral-600">
+                            {getProbableOriginText(cand)}
+                          </span>
+                          <span className="mt-1 block text-[10px] font-semibold uppercase text-neutral-400">First</span>
+                          <span className="block max-w-[220px] truncate font-mono text-[11px] text-neutral-700" title={formatTouchSummary(cand.firstTouch) ?? "Não capturado"}>
+                            {formatTouchSummary(cand.firstTouch) ?? "Não capturado"}
+                          </span>
+                          <span className="mt-1 block text-[10px] font-semibold uppercase text-neutral-400">Last</span>
+                          <span className="block max-w-[220px] truncate font-mono text-[11px] text-neutral-700" title={formatTouchSummary(cand.lastTouch) ?? "Não capturado"}>
+                            {formatTouchSummary(cand.lastTouch) ?? "Não capturado"}
+                          </span>
+                          {(cand.landingPage || cand.referrer) && (
+                            <span className="mt-1 block max-w-[220px] truncate text-[10px] text-neutral-400" title={`${cand.landingPage || ""} ${cand.referrer || ""}`}>
+                              {cand.landingPage || "sem landing"} · {cand.referrer || "sem referrer"}
+                            </span>
                           )}
                         </td>
                         <td className="py-3.5 px-6 text-neutral-500">

@@ -83,7 +83,7 @@ export class ResumesController {
     )
     body: GeneratePublicResumeDto,
   ) {
-    const { jobDescription, targetLanguage, rawText, email, selectedTemplate, consentGiven } = body;
+    const { jobDescription, targetLanguage, rawText, email, selectedTemplate, consentGiven, attribution } = body;
 
     return this.resumesService.generatePublicResumeFromFileOrText(
       email,
@@ -95,6 +95,7 @@ export class ResumesController {
       selectedTemplate,
       undefined, // requestId
       consentGiven ?? false,
+      attribution,
     );
   }
 

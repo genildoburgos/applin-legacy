@@ -72,6 +72,12 @@ export class StripeService {
       utmSource: dto.utmSource,
       utmMedium: dto.utmMedium,
       utmCampaign: dto.utmCampaign,
+      utmContent: dto.utmContent ?? dto.lastTouch?.utm_content ?? dto.firstTouch?.utm_content,
+      firstTouch: dto.firstTouch,
+      lastTouch: dto.lastTouch,
+      landingPage: dto.landingPage,
+      referrer: dto.referrer,
+      attribution: dto.attribution,
       templateId: checkoutContext.templateId,
       uiLanguage: dto.uiLanguage,
     });

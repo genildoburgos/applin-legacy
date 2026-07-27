@@ -12,6 +12,7 @@ import {
 import { api } from '@/lib/api';
 import { billingService } from '@/services/billing.service';
 import { trackEvent } from '@/lib/analytics';
+import { getAttributionSnapshot, getLegacyUtmFields } from '@/lib/attribution';
 import { useToastStore } from '@/store/toastStore';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
 import { formatDynamicCurrency } from '@/lib/billing';
@@ -270,6 +271,10 @@ export default function ResultFlow() {
       formData.append('targetLanguage', payload.targetLanguage);
       formData.append('selectedTemplate', payload.selectedTemplate);
       formData.append('consentGiven', 'true');
+      const attribution = getAttributionSnapshot();
+      if (attribution.firstTouch || attribution.lastTouch) {
+        formData.append('attribution', JSON.stringify(attribution));
+      }
 
       const { data } = await api.post<PublicGenerateResponse>('/resumes/public/generate', formData, {
         signal: controller.signal,
@@ -544,9 +549,8 @@ export default function ResultFlow() {
     setIsCheckoutProcessing(true);
     setCouponError(null);
 
-    const utmSource = (typeof window !== 'undefined' ? sessionStorage.getItem('utm_source') : null) || undefined;
-    const utmMedium = (typeof window !== 'undefined' ? sessionStorage.getItem('utm_medium') : null) || undefined;
-    const utmCampaign = (typeof window !== 'undefined' ? sessionStorage.getItem('utm_campaign') : null) || undefined;
+    const attribution = getAttributionSnapshot();
+    const { utmSource, utmMedium, utmCampaign } = getLegacyUtmFields(attribution);
     const activeCoupon = couponCode.trim() || undefined;
 
     if (activeCoupon) {
@@ -569,7 +573,8 @@ export default function ResultFlow() {
         utmCampaign,
         activeCoupon,
         billingRegion,
-        uiLanguage
+        uiLanguage,
+        attribution
       );
 
       if (data.orderId) {
@@ -586,6 +591,16 @@ export default function ResultFlow() {
         utmSource,
         utmMedium,
         utmCampaign,
+        firstTouchSource: attribution.firstTouch?.utm_source ?? null,
+        firstTouchMedium: attribution.firstTouch?.utm_medium ?? null,
+        firstTouchCampaign: attribution.firstTouch?.utm_campaign ?? null,
+        firstTouchContent: attribution.firstTouch?.utm_content ?? null,
+        lastTouchSource: attribution.lastTouch?.utm_source ?? null,
+        lastTouchMedium: attribution.lastTouch?.utm_medium ?? null,
+        lastTouchCampaign: attribution.lastTouch?.utm_campaign ?? null,
+        lastTouchContent: attribution.lastTouch?.utm_content ?? null,
+        landingPage: attribution.landingPage ?? null,
+        referrer: attribution.referrer ?? null,
         coupon: activeCoupon,
         isFree: isInternalRedirect,
       });
