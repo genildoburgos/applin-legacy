@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "audit:indexing": "node scripts/audit-production-indexing.mjs",
     "blog:sync": "node scripts/blog-sync.mjs",
     "blog:new": "node scripts/blog-new.mjs"
   },

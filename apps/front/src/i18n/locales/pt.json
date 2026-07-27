@@ -5,12 +5,16 @@
     "seeResult": "Ver resultado",
     "faq": "Perguntas Frequentes",
     "freeTemplate": "Template Grátis (Word)",
-    "cta": "Criar currículo grátis",
+    "cta": "Aumentar minhas chances",
     "logoSub": "currículos com IA",
     "blog": "Blog",
     "pricing": "Preços",
     "ctaMobile": "Testar grátis",
-    "testimonials": "Depoimentos"
+    "testimonials": "Depoimentos",
+    "homeLabel": "Página inicial",
+    "accountActions": "Navegação principal",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu"
   },
   "floatingButton": {
     "optimizeResume": "Otimizar currículo gratuitamente",
@@ -846,7 +850,8 @@
     "pageTitle": "Template de Currículo Grátis Otimizado para ATS | Applin",
     "pageDescription": "Baixe grátis o modelo de currículo que os robôs de RH (ATS) conseguem ler. Formato Word editável, estrutura simples e fontes otimizadas para triagem automática.",
     "ogTitle": "Template de Currículo Grátis Otimizado para ATS | Applin",
-    "ogDescription": "Esqueça os modelos bonitos do Canva. 70% dos currículos são descartados por formatação. Baixe o template ATS-safe grátis."
+    "ogDescription": "Esqueça os modelos bonitos do Canva. 70% dos currículos são descartados por formatação. Baixe o template ATS-safe grátis.",
+    "viewAllTemplates": "Ver todos os modelos"
   },
   "pricing": {
     "titlePrefix": "Sem assinatura.",
@@ -961,7 +966,7 @@
     "instagram": {
       "headlinePrefix": "Seu currículo pode estar",
       "headlineHighlight": "travando entrevistas.",
-      "description": "Se e-mail não fala a linguagem da vaga, palavras-chave e resultados relevantes ficam invisíveis para o recrutador — e para o sistema ATS.",
+      "description": "Se ele não fala a linguagem da vaga, palavras-chave e resultados relevantes ficam invisíveis para o recrutador — e para o sistema ATS.",
       "closingPhrase": "Ele foi escrito para esta vaga ou só reaproveitado?",
       "pains": [
         {
@@ -975,6 +980,46 @@
         {
           "title": "O recrutador decide rápido",
           "description": "Um currículo adaptado ajuda o recrutador a entender em poucos segundos por que você combina com aquela oportunidade."
+        }
+      ]
+    },
+    "whatsapp": {
+      "headlinePrefix": "Pare de enviar o mesmo currículo",
+      "headlineHighlight": "para todas as vagas.",
+      "description": "Quando você reaproveita o mesmo arquivo, deixa de mostrar a aderência que o recrutador espera ver naquela oportunidade.",
+      "closingPhrase": "Cada vaga compartilhada merece uma versão adaptada.",
+      "pains": [
+        {
+          "title": "O contexto da vaga se perde",
+          "description": "Mensagens em grupos e conversas chegam rápido, mas o currículo genérico não responde aos requisitos específicos anunciados."
+        },
+        {
+          "title": "Competências certas ficam escondidas",
+          "description": "Você pode ter experiência compatível, mas ela precisa aparecer com as palavras usadas pela empresa."
+        },
+        {
+          "title": "Velocidade sem adaptação custa entrevistas",
+          "description": "Enviar rápido ajuda, mas enviar um currículo alinhado aumenta a chance de ser entendido na primeira leitura."
+        }
+      ]
+    },
+    "google": {
+      "headlinePrefix": "Seu currículo precisa",
+      "headlineHighlight": "vencer os filtros ATS.",
+      "description": "Quem busca vagas no Google compete com muitos candidatos. Se o currículo não usa os termos certos, o sistema pode te descartar antes da entrevista.",
+      "closingPhrase": "Otimize para a vaga antes de enviar a candidatura.",
+      "pains": [
+        {
+          "title": "Busca alta, concorrência alta",
+          "description": "Vagas encontradas no Google costumam receber muitos candidatos em pouco tempo."
+        },
+        {
+          "title": "O ATS procura palavras-chave",
+          "description": "Sistemas de triagem comparam seu currículo com a descrição da vaga e priorizam sinais de aderência."
+        },
+        {
+          "title": "Currículo genérico perde força",
+          "description": "Mesmo uma boa experiência pode parecer fraca quando não está conectada aos requisitos daquela oportunidade."
         }
       ]
     },
@@ -995,6 +1040,26 @@
         {
           "title": "O recrutador vê dezenas de perfis similares",
           "description": "Seu currículo precisa evidenciar aderência específica logo nos primeiros segundos de leitura."
+        }
+      ]
+    },
+    "template-gratis": {
+      "headlinePrefix": "Modelos bonitos podem",
+      "headlineHighlight": "atrapalhar sua candidatura.",
+      "description": "Layouts com colunas, ícones e excesso de design podem dificultar a leitura dos robôs de RH. O primeiro passo é usar uma estrutura simples e legível.",
+      "closingPhrase": "Comece com um modelo limpo antes de otimizar o conteúdo.",
+      "pains": [
+        {
+          "title": "Design demais quebra a leitura",
+          "description": "Alguns sistemas ATS não extraem bem informações de tabelas, colunas, imagens e elementos visuais."
+        },
+        {
+          "title": "Campos importantes ficam invisíveis",
+          "description": "Experiência, formação e competências precisam estar em uma ordem previsível para o parser entender."
+        },
+        {
+          "title": "Template é só o começo",
+          "description": "Um formato limpo ajuda, mas adaptar o conteúdo para cada vaga continua sendo o que aumenta a aderência."
         }
       ]
     },
@@ -1474,6 +1539,10 @@
     "titlePrefix": "Checklist ",
     "titleHighlight": "antes de enviar",
     "description": "Confirme se seu currículo está alinhado à vaga e legível para o robô do RH (ATS). Grátis para checar.",
+    "answerYes": "Sim",
+    "answerNo": "Não",
+    "progress": "{{answered}} de {{total}} respondidas",
+    "score": "Você respondeu {{yes}} de {{total}} com 'Sim'",
     "items": [
       "Meu currículo menciona as palavras-chave da vaga?",
       "Minhas experiências estão alinhadas ao cargo?",
@@ -1483,7 +1552,18 @@
     "cta": "Testar grátis agora",
     "ctaDone": "Ver onde meu currículo perde pontos",
     "ctaAllDone": "Ver meu Score ATS grátis",
-    "counter": "{{done}} de {{total}} verificados"
+    "counter": "{{done}} de {{total}} verificados",
+    "result": {
+      "allYes": {
+        "headline": "Seu currículo parece estar bem preparado.",
+        "description": "Bom trabalho. Ainda assim, vale confirmar com a análise de IA — pequenos ajustes de linguagem podem fazer diferença na triagem automática."
+      },
+      "hasNo": {
+        "headline": "Seu currículo pode estar perdendo pontos no ATS.",
+        "description": "Cada 'não' é uma lacuna que o robô de triagem pode usar para descartar seu perfil. Vamos corrigir isso agora — leva menos de 2 minutos."
+      }
+    },
+    "resultSubCta": "Análise gratuita. Sem cadastro ou cartão."
   },
   "Clareza do Sumário": "Clareza do Sumário",
   "Reescrito o sumário para ser mais conciso e direto, destacando as principais habilidades e focos de atuação, mesmo que não alinhados à vaga.": "Reescrito o sumário para ser mais conciso e direto, destacando as principais habilidades e focos de atuação, mesmo que não alinhados à vaga.",

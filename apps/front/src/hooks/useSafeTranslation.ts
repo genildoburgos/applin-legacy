@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
+import { usePathname } from 'next/navigation';
 import { useTranslation as useI18nTranslation, type UseTranslationResponse } from 'react-i18next';
 import i18n from '@/i18n';
+import { getRouteUiLanguage } from '@/lib/seo/route-locale';
 
 const subscribe = () => () => {};
 const getSnapshot = () => true;
@@ -24,6 +26,27 @@ const getServerSnapshot = () => false;
 export function useSafeTranslation(): UseTranslationResponse<'translation', undefined> {
   const result = useI18nTranslation();
   const mounted = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const pathname = usePathname();
+  const routeLanguage = getRouteUiLanguage(pathname);
+
+  if (routeLanguage !== 'pt') {
+    const routeT = (key: string, options?: Record<string, unknown>) =>
+      i18n.getFixedT(routeLanguage)(key, options);
+
+    const routeI18n = new Proxy(result.i18n, {
+      get(target, prop) {
+        if (prop === 'language') return routeLanguage;
+        const val = target[prop as keyof typeof target];
+        return typeof val === 'function' ? (val as (...args: unknown[]) => unknown).bind(target) : val;
+      },
+    });
+
+    return {
+      ...result,
+      t: routeT as typeof result.t,
+      i18n: routeI18n,
+    };
+  }
 
   if (!mounted && i18n.language !== 'pt') {
     // Return a proxy that:

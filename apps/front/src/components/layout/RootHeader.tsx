@@ -9,9 +9,13 @@ import { Logo } from "@/components/brand/Logo";
 import { useTheme } from '@/components/providers/ThemeProvider';
 import { THEME_PRESET } from '@/lib/theme';
 import { usePathname } from 'next/navigation';
-import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
-import { getBlogHubPathForI18nLanguage, getBlogLanguageNavigation } from '@/lib/seo/blog-navigation';
+import { getBlogHubPathForUiLocale, getBlogLanguageNavigation } from '@/lib/seo/blog-navigation';
+import {
+    findInstitutionalRouteByPath,
+    getInstitutionalRoutePath,
+} from '@/lib/seo/institutional-routes';
+import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 
 function HeaderCTA({ className, onClick }: { className?: string; onClick?: () => void }) {
     const { buildCanvasUrl } = useUtmParams();
@@ -30,18 +34,29 @@ interface RootHeaderProps {
 export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const { setTheme } = useTheme();
-    const { t, i18n } = useSafeTranslation();
+    const { t } = useSafeTranslation();
     const pathname = usePathname();
-    const isMainLanding = pathname === '/' || pathname === '/curriculo-com-ia';
-    const isLpPage = pathname.startsWith('/lp/') || pathname.startsWith('/curriculo-');
-    const isLandingOrLp = isMainLanding || isLpPage;
+    const institutionalRoute = findInstitutionalRouteByPath(pathname);
+    const routeLocale: RouteUiLanguage =
+        institutionalRoute?.locale ?? (pathname.startsWith('/en') ? 'en' : pathname.startsWith('/es') ? 'es' : 'pt');
+    const homeHref = getInstitutionalRoutePath('home', routeLocale);
+    const freeTemplateHref = getInstitutionalRoutePath('template-gratis', routeLocale);
+    const localizedHomeAnchor = (anchor: string) => `${homeHref === '/' ? '' : homeHref}${anchor}`;
+    const isMainLanding = institutionalRoute?.routeId === 'home' || institutionalRoute?.routeId === 'curriculo-com-ia';
+    const isCampaignPage = pathname.startsWith('/lp/');
+    const isOrganicResumePage =
+        Boolean(institutionalRoute?.routeId?.startsWith('curriculo-')) || pathname.startsWith('/curriculo-');
+    const hasLandingSectionLinks = isMainLanding || isCampaignPage || isOrganicResumePage;
     const isCanvasPage = pathname === '/canvas' || pathname.startsWith('/canvas/');
-    const isPedidoPage = pathname?.startsWith('/pedido');
-    const hideCTA = isCanvasPage || isPedidoPage;
+    const isPedidoPage = pathname === '/pedido' || pathname.startsWith('/pedido/');
+    const isAdminPage = pathname === '/admin' || pathname.startsWith('/admin/');
+    const isFeedbackPage = pathname === '/feedback' || pathname.startsWith('/feedback/');
+    const isUnsubscribePage = pathname === '/unsubscribe' || pathname.startsWith('/unsubscribe/');
+    const hideCTA = isCampaignPage || isCanvasPage || isPedidoPage || isAdminPage || isFeedbackPage || isUnsubscribePage;
     const blogLanguageNavigation = getBlogLanguageNavigation(pathname);
     const blogHref = blogLanguageNavigation
         ? blogLanguageNavigation.targets[blogLanguageNavigation.currentLocale].href
-        : getBlogHubPathForI18nLanguage(i18n.language);
+        : getBlogHubPathForUiLocale(routeLocale);
 
     const navLinks = activeSections ? [
         { href: '#como-funciona', labelKey: 'header.howItWorks', show: activeSections.includes('comoFunciona') },
@@ -50,10 +65,10 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
         { href: '#faq', labelKey: 'header.faq', show: activeSections.includes('faq') },
     ].filter(link => link.show) : [
         { href: blogHref, labelKey: 'header.blog' },
-        { href: isLandingOrLp ? '#precos' : '/#precos', labelKey: 'header.pricing' },
-        { href: isLandingOrLp ? '#faq' : '/#faq', labelKey: 'header.faq' },
-        { href: isLandingOrLp ? '#como-funciona' : '/#como-funciona', labelKey: 'header.howItWorks' },
-        { href: isLandingOrLp ? '#antes-depois' : '/#antes-depois', labelKey: 'header.seeResult' },
+        { href: hasLandingSectionLinks ? '#precos' : localizedHomeAnchor('#precos'), labelKey: 'header.pricing' },
+        { href: hasLandingSectionLinks ? '#faq' : localizedHomeAnchor('#faq'), labelKey: 'header.faq' },
+        { href: hasLandingSectionLinks ? '#como-funciona' : localizedHomeAnchor('#como-funciona'), labelKey: 'header.howItWorks' },
+        { href: hasLandingSectionLinks ? '#antes-depois' : localizedHomeAnchor('#antes-depois'), labelKey: 'header.seeResult' },
     ];
 
     useEffect(() => {
@@ -74,20 +89,21 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                 <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
                     <div className="flex items-center gap-8">
                         <Link
-                            href="/"
+                            href={homeHref}
                             className="group flex items-center gap-2 cursor-pointer"
-                            aria-label="Página inicial"
+                            aria-label={t('header.homeLabel')}
                         >
                             {/* Mobile Logo: Compact, only 'applin' */}
-                            <Logo variant="applin" className="h-9 w-auto text-foreground transition-opacity group-hover:opacity-90 md:hidden" />
+                            <Logo variant="applin" locale={routeLocale} className="h-9 w-auto text-foreground transition-opacity group-hover:opacity-90 md:hidden" />
                             <Logo
                                 variant="curriculos"
+                                locale={routeLocale}
                                 className="hidden md:block h-10 w-auto text-foreground transition-opacity group-hover:opacity-90"
                             />
                         </Link>
                     </div>
 
-                    <nav className="hidden items-center gap-6 md:flex" aria-label="Ações da conta">
+                    <nav className="hidden items-center gap-6 md:flex" aria-label={t('header.accountActions')}>
                         <div className="flex items-center gap-6">
                             {navLinks.map((link) => (
                                 <Link key={link.href} href={link.href} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" suppressHydrationWarning>
@@ -95,7 +111,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                                 </Link>
                             ))}
 
-                            {!isLandingOrLp && !hideCTA && (
+                            {!hideCTA && (
                                 <Suspense fallback={
                                     <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
                                         <Link href="/canvas" suppressHydrationWarning>{t('header.cta')}</Link>
@@ -105,26 +121,13 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                                 </Suspense>
                             )}
                         </div>
-
-                        {blogLanguageNavigation && (
-                            <LanguageSwitcher
-                                currentLocale={blogLanguageNavigation?.currentLocale}
-                                navigationTargets={blogLanguageNavigation?.targets}
-                            />
-                        )}
                     </nav>
 
                     <div className="flex items-center gap-3 md:hidden">
-                        {blogLanguageNavigation && (
-                            <LanguageSwitcher
-                                currentLocale={blogLanguageNavigation?.currentLocale}
-                                navigationTargets={blogLanguageNavigation?.targets}
-                            />
-                        )}
                         <button
                             className="relative z-50 p-1.5 text-muted-foreground transition-colors hover:text-foreground focus:outline-none"
                             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                            aria-label={mobileMenuOpen ? "Fechar menu" : "Abrir menu"}
+                            aria-label={mobileMenuOpen ? t('header.closeMenu') : t('header.openMenu')}
                             aria-expanded={mobileMenuOpen}
                         >
                             {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -154,9 +157,9 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                             {t(link.labelKey)}
                         </Link>
                     ))}
-                    {!isLpPage && (
+                    {!isCampaignPage && !isOrganicResumePage && (
                         <Link
-                            href="/lp/template-gratis"
+                            href={freeTemplateHref}
                             className="py-1.5 text-base font-semibold text-muted-foreground transition-colors hover:text-foreground tracking-tight"
                             onClick={() => setMobileMenuOpen(false)}
                             suppressHydrationWarning
@@ -165,7 +168,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                         </Link>
                     )}
 
-                    {!isLandingOrLp && !hideCTA && (
+                    {!hideCTA && (
                         <Suspense fallback={
                             <Button asChild variant="brand" className="mt-4 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
                                 <Link href="/canvas">{t('header.cta')}</Link>

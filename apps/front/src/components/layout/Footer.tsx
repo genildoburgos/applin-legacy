@@ -8,6 +8,13 @@ import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
 import { shouldHideEditorialLinksForPath } from "@/lib/seo/editorialRoutes";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
+import { getBlogHubPathForUiLocale, getBlogLanguageNavigation } from "@/lib/seo/blog-navigation";
+import { allowsStoredUiLanguage } from "@/lib/seo/route-locale";
+import {
+  findInstitutionalRouteByPath,
+  getInstitutionalRoutePath,
+} from "@/lib/seo/institutional-routes";
+import type { RouteUiLanguage } from "@/lib/seo/route-locale";
 
 const FacebookIcon = ({ className }: { className?: string }) => (
   <svg
@@ -97,10 +104,24 @@ export interface FooterProps {
 }
 
 export default function Footer({ hideCTA = false, hideEditorialLinks = false }: FooterProps) {
-  const { t } = useSafeTranslation();
-  const support = useSupportChannel();
+  const { t: safeT, i18n } = useSafeTranslation();
   const pathname = usePathname();
   const shouldHideEditorialLinks = hideEditorialLinks || shouldHideEditorialLinksForPath(pathname);
+  const institutionalRoute = findInstitutionalRouteByPath(pathname);
+  const routeLocale: RouteUiLanguage =
+    institutionalRoute?.locale ?? (pathname.startsWith("/en") ? "en" : pathname.startsWith("/es") ? "es" : "pt");
+  const support = useSupportChannel(routeLocale);
+  const t = (key: string) => i18n.getFixedT(routeLocale)(key, { defaultValue: safeT(key) });
+  const blogLanguageNavigation = getBlogLanguageNavigation(pathname);
+  const showLanguageSwitcher = Boolean(blogLanguageNavigation) || Boolean(institutionalRoute) || allowsStoredUiLanguage(pathname);
+  const blogHref = blogLanguageNavigation
+    ? blogLanguageNavigation.targets[blogLanguageNavigation.currentLocale].href
+    : getBlogHubPathForUiLocale(routeLocale);
+  const freeTemplateHref = getInstitutionalRoutePath("template-gratis", routeLocale);
+  const helpHref = getInstitutionalRoutePath("ajuda", routeLocale);
+  const termsHref = getInstitutionalRoutePath("termos", routeLocale);
+  const privacyHref = getInstitutionalRoutePath("privacidade", routeLocale);
+  const refundHref = getInstitutionalRoutePath("reembolso", routeLocale);
 
   return (
     <footer className="border-t border-border/60 bg-background/40 pb-12 pt-16 text-muted-foreground backdrop-blur-sm">
@@ -150,15 +171,21 @@ export default function Footer({ hideCTA = false, hideEditorialLinks = false }: 
         <div className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 sm:gap-12 lg:gap-8 ${hideCTA ? "mt-0" : "mt-16"}`}>
           <div className="col-span-1 sm:col-span-2 lg:col-span-2 flex flex-col gap-4 items-center sm:items-start text-center sm:text-left">
             {/* Mobile Logo: Compact, only 'applin' */}
-            <Logo variant="applin" className="h-[32px] w-auto text-foreground md:hidden" />
+            <Logo variant="applin" locale={routeLocale} className="h-[32px] w-auto text-foreground md:hidden" />
             {/* Desktop Logo: Full brand 'applin currículos com IA' */}
-            <Logo variant="curriculos" className="hidden md:block h-[44px] w-auto text-foreground" />
+            <Logo variant="curriculos" locale={routeLocale} className="hidden md:block h-[44px] w-auto text-foreground" />
             <p className="max-w-[200px] text-sm leading-relaxed text-muted-foreground/80">
               {t('footer.tagline')}
             </p>
-            <div className="relative mt-2 flex justify-center sm:justify-start">
-              <LanguageSwitcher variant="footer" />
-            </div>
+            {showLanguageSwitcher && (
+              <div className="relative mt-2 flex justify-center sm:justify-start">
+                <LanguageSwitcher
+                  variant="footer"
+                  currentLocale={blogLanguageNavigation?.currentLocale ?? (institutionalRoute ? routeLocale : undefined)}
+                  navigationTargets={blogLanguageNavigation?.targets}
+                />
+              </div>
+            )}
 
             <div className="flex flex-col space-y-1 pt-2 items-center sm:items-start">
               <p className="text-xs text-muted-foreground/50 font-medium">
@@ -183,13 +210,13 @@ export default function Footer({ hideCTA = false, hideEditorialLinks = false }: 
                 </Link>
               </li>
               <li>
-                <Link href="/lp/template-gratis" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm text-foreground/80 hover:text-primary">
+                <Link href={freeTemplateHref} className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm text-foreground/80 hover:text-primary">
                   {t('footer.freeTemplate')}
                 </Link>
               </li>
               {!shouldHideEditorialLinks && (
                 <li>
-                  <Link href="/blog" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm text-foreground/80 hover:text-primary">
+                  <Link href={blogHref} className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm text-foreground/80 hover:text-primary">
                     {t('footer.blog')}
                   </Link>
                 </li>
@@ -202,7 +229,7 @@ export default function Footer({ hideCTA = false, hideEditorialLinks = false }: 
             <h3 className="text-xs font-bold uppercase tracking-widest text-foreground">{t('footer.support')}</h3>
             <ul className="flex flex-col space-y-3 items-center sm:items-start text-sm font-medium">
               <li>
-                <Link href="/ajuda" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+                <Link href={helpHref} className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
                   {t('footer.helpCenter')}
                 </Link>
               </li>
@@ -224,17 +251,17 @@ export default function Footer({ hideCTA = false, hideEditorialLinks = false }: 
             <h3 className="text-xs font-bold uppercase tracking-widest text-foreground">{t('footer.legal')}</h3>
             <ul className="flex flex-col space-y-3 items-center sm:items-start text-sm font-medium">
               <li>
-                <Link href="/termos" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+                <Link href={termsHref} className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
                   {t('footer.terms')}
                 </Link>
               </li>
               <li>
-                <Link href="/privacidade" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+                <Link href={privacyHref} className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
                   {t('footer.privacy')}
                 </Link>
               </li>
               <li>
-                <Link href="/reembolso" className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+                <Link href={refundHref} className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
                   {t('footer.refundPolicy')}
                 </Link>
               </li>

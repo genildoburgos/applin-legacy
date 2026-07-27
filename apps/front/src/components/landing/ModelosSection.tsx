@@ -3,14 +3,20 @@
 import { useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { TEMPLATE_REGISTRY } from "@/lib/template-registry";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
+import { getLocalizedInstitutionalHref } from "@/lib/seo/institutional-routes";
 
 export default function ModelosSection() {
   const isMd = useMediaQuery("(min-width: 768px)");
+  const { t } = useSafeTranslation();
+  const pathname = usePathname();
+  const modelosHref = getLocalizedInstitutionalHref(pathname, "modelos");
   const visibleCount = isMd ? 2 : 1;
   const total = TEMPLATE_REGISTRY.length;
   const pageCount = Math.ceil(total / visibleCount);
@@ -141,7 +147,7 @@ export default function ModelosSection() {
 
         <div className="mt-8 flex justify-center">
           <Button asChild variant="brand" size="lg" className="h-12 px-10 text-base font-semibold">
-            <Link href="/modelos">Ver todos os modelos</Link>
+            <Link href={modelosHref}>{t("templateGratis.viewAllTemplates", { defaultValue: "Ver todos os modelos" })}</Link>
           </Button>
         </div>
       </div>

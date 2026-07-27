@@ -323,7 +323,8 @@ export function getAbsoluteBlogPostUrl(post: Pick<BlogPost, "locale" | "slug">):
   return `${SITE_URL}${getBlogPostUrl(post)}`;
 }
 
-export function getBlogAlternates(articleId: BlogArticleId, posts: readonly BlogPost[] = blogPosts): Partial<Record<BlogHreflang | "x-default", string>> {
+export function getBlogAlternates(article: BlogArticleId | Pick<BlogPost, "articleId">, posts: readonly BlogPost[] = blogPosts): Partial<Record<BlogHreflang | "x-default", string>> {
+  const articleId = typeof article === "string" ? article : article.articleId;
   const translations = getPublishedTranslations(articleId, posts);
   const languages = Object.fromEntries(translations.map((post) => [getBlogHreflang(post.locale), getBlogPostUrl(post)])) as Partial<
     Record<BlogHreflang, string>
@@ -387,6 +388,7 @@ export function buildBlogArticleMetadata(post: BlogPost): Metadata {
   };
 
   return {
+    metadataBase: new URL(SITE_URL),
     title: post.title,
     description: post.description,
     alternates: {

@@ -1,7 +1,14 @@
 import ptLocale from "@/i18n/locales/pt.json";
-import { MICRO_SAAS_PRICE, MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
+import enLocale from "@/i18n/locales/en.json";
+import esLocale from "@/i18n/locales/es.json";
+import { MICRO_SAAS_PRICE, MICRO_SAAS_PRICE_LABEL, PRICING_CONFIG, formatDynamicCurrency } from "@/lib/billing";
 import type { BlogPost } from "@/lib/seo/blog";
 import { BLOG_LOCALE_HUB_LABELS, getAbsoluteBlogPostUrl, getBlogHubPath } from "@/lib/seo/blog";
+import {
+  getInstitutionalRoutePath,
+  type InstitutionalRouteId,
+} from "@/lib/seo/institutional-routes";
+import type { RouteHtmlLang, RouteUiLanguage } from "@/lib/seo/route-locale";
 
 const SITE_URL = "https://applin.com.br";
 const LOGO_URL = `${SITE_URL}/images/logo-full.png`;
@@ -22,23 +29,46 @@ interface FaqLocale {
   faq: Record<`q${FaqQuestionNumber}` | `a${FaqQuestionNumber}`, string>;
 }
 
+interface CurriculoComIaStructuredDataOptions {
+  locale: RouteUiLanguage;
+  routeId?: InstitutionalRouteId;
+}
+
 interface StructuredDataProps {
   data: unknown;
 }
 
-function replacePricePlaceholders(value: string): string {
-  return value.replace(/__PRICE_BRL_COMMA__/g, MICRO_SAAS_PRICE_LABEL);
+function replacePricePlaceholders(value: string, locale: RouteUiLanguage): string {
+  const internationalPrice = formatDynamicCurrency("US", locale);
+
+  return value
+    .replace(/R\$[\s\S]*?—/g, `${locale === "pt" ? MICRO_SAAS_PRICE_LABEL : internationalPrice} —`)
+    .replace(/R\$[^\d]*\d+(?:[,.]\d{2})?/g, locale === "pt" ? MICRO_SAAS_PRICE_LABEL : internationalPrice)
+    .replace(/__PRICE_BRL_COMMA__/g, locale === "pt" ? MICRO_SAAS_PRICE_LABEL : internationalPrice)
+    .replace(
+      /__PRICE_BRL_DOT__/g,
+      locale === "pt"
+        ? new Intl.NumberFormat("en-US", { style: "currency", currency: "BRL" }).format(MICRO_SAAS_PRICE)
+        : internationalPrice,
+    )
+    .replace(/__PRICE_USD_DOT__/g, formatDynamicCurrency("US", "en"))
+    .replace(/__PRICE_USD_COMMA__/g, internationalPrice);
 }
 
-function getFaqEntry(num: FaqQuestionNumber) {
-  const faq = (ptLocale as FaqLocale).faq;
+function getLocalizedFaqEntry(num: FaqQuestionNumber, locale: RouteUiLanguage) {
+  const localeMap: Record<RouteUiLanguage, FaqLocale> = {
+    pt: ptLocale as FaqLocale,
+    en: enLocale as FaqLocale,
+    es: esLocale as FaqLocale,
+  };
+  const faq = localeMap[locale].faq;
 
   return {
     "@type": "Question",
-    name: replacePricePlaceholders(faq[`q${num}`]),
+    name: replacePricePlaceholders(faq[`q${num}`], locale),
     acceptedAnswer: {
       "@type": "Answer",
-      text: replacePricePlaceholders(faq[`a${num}`]),
+      text: replacePricePlaceholders(faq[`a${num}`], locale),
     },
   };
 }
@@ -71,8 +101,69 @@ export function buildHomeStructuredData() {
   };
 }
 
-export function buildCurriculoComIaStructuredData() {
-  const pageUrl = `${SITE_URL}/curriculo-com-ia`;
+const structuredDataLocaleMap: Record<RouteUiLanguage, RouteHtmlLang> = {
+  pt: "pt-BR",
+  en: "en-US",
+  es: "es-ES",
+};
+
+const curriculoComIaStructuredDataContent: Record<
+  RouteUiLanguage,
+  {
+    name: string;
+    description: string;
+    offerDescription: string;
+  }
+> = {
+  pt: {
+    name: "Applin - Curriculo com IA",
+    description:
+      "Aplicacao web para adaptar curriculos a vagas especificas com IA, score ATS, preview gratuito e download em PDF e DOCX.",
+    offerDescription: `Pagamento unico por curriculo. Preview e analise gratuitos. Download por ${MICRO_SAAS_PRICE_LABEL}.`,
+  },
+  en: {
+    name: "Applin - AI Resume Builder",
+    description:
+      "Web application that tailors resumes to specific job descriptions with AI, ATS scoring, free preview, and PDF/DOCX download.",
+    offerDescription: `Single payment per resume. Free preview and analysis. Download for ${formatDynamicCurrency("US", "en")}.`,
+  },
+  es: {
+    name: "Applin - Creador de Curriculum con IA",
+    description:
+      "Aplicacion web que adapta curriculums a vacantes especificas con IA, score ATS, vista previa gratis y descarga en PDF/DOCX.",
+    offerDescription: `Pago unico por curriculum. Vista previa y analisis gratis. Descarga por ${formatDynamicCurrency("US", "es")}.`,
+  },
+};
+
+function getOfferForLocale(locale: RouteUiLanguage, pageUrl: string) {
+  if (locale === "pt") {
+    return {
+      "@type": "Offer",
+      price: MICRO_SAAS_PRICE.toFixed(2),
+      priceCurrency: "BRL",
+      description: curriculoComIaStructuredDataContent.pt.offerDescription,
+      availability: "https://schema.org/InStock",
+      url: pageUrl,
+    };
+  }
+
+  return {
+    "@type": "Offer",
+    price: PRICING_CONFIG.US.amount.toFixed(2),
+    priceCurrency: "USD",
+    description: curriculoComIaStructuredDataContent[locale].offerDescription,
+    availability: "https://schema.org/InStock",
+    url: pageUrl,
+  };
+}
+
+export function buildCurriculoComIaStructuredData({
+  locale,
+  routeId = "curriculo-com-ia",
+}: CurriculoComIaStructuredDataOptions) {
+  const path = getInstitutionalRoutePath(routeId, locale);
+  const pageUrl = `${SITE_URL}${path}`;
+  const content = curriculoComIaStructuredDataContent[locale];
 
   return {
     "@context": "https://schema.org",
@@ -80,25 +171,19 @@ export function buildCurriculoComIaStructuredData() {
       {
         "@type": "SoftwareApplication",
         "@id": `${pageUrl}#software`,
-        name: "Applin - Curriculo com IA",
-        description:
-          "Aplicacao web para adaptar curriculos a vagas especificas com IA, score ATS, preview gratuito e download em PDF e DOCX.",
+        name: content.name,
+        description: content.description,
         applicationCategory: "BusinessApplication",
         operatingSystem: "Web",
         url: pageUrl,
-        offers: {
-          "@type": "Offer",
-          price: MICRO_SAAS_PRICE.toFixed(2),
-          priceCurrency: "BRL",
-          description: `Pagamento unico por curriculo. Preview e analise gratuitos. Download por ${MICRO_SAAS_PRICE_LABEL}.`,
-          availability: "https://schema.org/InStock",
-          url: pageUrl,
-        },
+        inLanguage: structuredDataLocaleMap[locale],
+        offers: getOfferForLocale(locale, pageUrl),
       },
       {
         "@type": "FAQPage",
         "@id": `${pageUrl}#faq`,
-        mainEntity: faqQuestionNumbers.map(getFaqEntry),
+        inLanguage: structuredDataLocaleMap[locale],
+        mainEntity: faqQuestionNumbers.map((num) => getLocalizedFaqEntry(num, locale)),
       },
     ],
   };

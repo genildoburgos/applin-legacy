@@ -5,12 +5,16 @@
     "seeResult": "See result",
     "faq": "FAQ",
     "freeTemplate": "Free Template (Word)",
-    "cta": "Create resume free",
+    "cta": "Improve my chances",
     "logoSub": "resumes with AI",
     "blog": "Blog",
     "pricing": "Pricing",
     "ctaMobile": "Try free",
-    "testimonials": "Testimonials"
+    "testimonials": "Testimonials",
+    "homeLabel": "Home",
+    "accountActions": "Main navigation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "floatingButton": {
     "optimizeResume": "Optimize resume for free",
@@ -846,7 +850,8 @@
     "pageTitle": "Free ATS-Optimized Resume Template | Applin",
     "pageDescription": "Download the free resume template that HR robots (ATS) can actually read. Editable Word format, simple structure, and fonts optimized for automated screening.",
     "ogTitle": "Free ATS-Optimized Resume Template | Applin",
-    "ogDescription": "Forget the pretty Canva templates. 70% of resumes are rejected due to formatting. Download the ATS-safe template for free."
+    "ogDescription": "Forget the pretty Canva templates. 70% of resumes are rejected due to formatting. Download the ATS-safe template for free.",
+    "viewAllTemplates": "View all templates"
   },
   "pricing": {
     "titlePrefix": "No subscription.",
@@ -978,6 +983,46 @@
         }
       ]
     },
+    "whatsapp": {
+      "headlinePrefix": "Stop sending the same resume",
+      "headlineHighlight": "to every job.",
+      "description": "When you reuse the same file, you fail to show the match the recruiter expects to see for that specific opportunity.",
+      "closingPhrase": "Every shared job deserves a tailored version.",
+      "pains": [
+        {
+          "title": "The job context gets lost",
+          "description": "Messages in groups and chats move fast, but a generic resume does not answer the specific requirements being advertised."
+        },
+        {
+          "title": "The right skills stay hidden",
+          "description": "You may have compatible experience, but it needs to appear with the words used by the company."
+        },
+        {
+          "title": "Speed without tailoring costs interviews",
+          "description": "Sending quickly helps, but sending an aligned resume improves the chance of being understood on the first read."
+        }
+      ]
+    },
+    "google": {
+      "headlinePrefix": "Your resume needs to",
+      "headlineHighlight": "beat ATS filters.",
+      "description": "People searching for jobs on Google compete with many candidates. If your resume does not use the right terms, the system may discard you before the interview.",
+      "closingPhrase": "Optimize for the job before you apply.",
+      "pains": [
+        {
+          "title": "High search volume, high competition",
+          "description": "Jobs found on Google often receive many candidates in a short time."
+        },
+        {
+          "title": "ATS looks for keywords",
+          "description": "Screening systems compare your resume with the job description and prioritize signs of match."
+        },
+        {
+          "title": "Generic resumes lose strength",
+          "description": "Even strong experience can look weak when it is not connected to that opportunity's requirements."
+        }
+      ]
+    },
     "linkedin": {
       "headlinePrefix": "Why are your LinkedIn applications",
       "headlineHighlight": "not getting a response?",
@@ -995,6 +1040,26 @@
         {
           "title": "Recruiters see dozens of similar profiles",
           "description": "Your resume needs to show specific match in the first few seconds of reading."
+        }
+      ]
+    },
+    "template-gratis": {
+      "headlinePrefix": "Beautiful templates can",
+      "headlineHighlight": "hurt your application.",
+      "description": "Layouts with columns, icons, and too much design can make it harder for HR robots to read your resume. The first step is using a simple, readable structure.",
+      "closingPhrase": "Start with a clean template before optimizing the content.",
+      "pains": [
+        {
+          "title": "Too much design breaks parsing",
+          "description": "Some ATS systems do not extract information well from tables, columns, images, and visual elements."
+        },
+        {
+          "title": "Important fields become invisible",
+          "description": "Experience, education, and skills need to be in a predictable order for the parser to understand them."
+        },
+        {
+          "title": "A template is only the start",
+          "description": "A clean format helps, but tailoring the content for each job is still what increases match."
         }
       ]
     },
@@ -1474,6 +1539,10 @@
     "titlePrefix": "Checklist ",
     "titleHighlight": "before sending",
     "description": "Confirm that your resume is aligned with the job and readable by the robot (ATS). Free to check.",
+    "answerYes": "Yes",
+    "answerNo": "No",
+    "progress": "{{answered}} of {{total}} answered",
+    "score": "You answered {{yes}} of {{total}} with 'Yes'",
     "items": [
       "Does my resume mention the job's keywords?",
       "Are my experiences aligned with the role?",
@@ -1483,7 +1552,18 @@
     "cta": "Try it free now",
     "ctaDone": "See where my resume is losing points",
     "ctaAllDone": "Get my free ATS Score",
-    "counter": "{{done}} of {{total}} verified"
+    "counter": "{{done}} of {{total}} verified",
+    "result": {
+      "allYes": {
+        "headline": "Your resume appears to be well prepared.",
+        "description": "Good work. Still, it is worth confirming with the AI analysis — small wording adjustments can make a difference in automated screening."
+      },
+      "hasNo": {
+        "headline": "Your resume may be losing ATS points.",
+        "description": "Each 'no' is a gap the screening robot can use to discard your profile. Let's fix it now — it takes less than 2 minutes."
+      }
+    },
+    "resultSubCta": "Free analysis. No sign-up or card."
   },
   "Clareza do Sumário": "Summary Clarity",
   "Reescrito o sumário para ser mais conciso e direto, destacando as principais habilidades e focos de atuação, mesmo que não alinhados à vaga.": "Summary rewritten to be more concise and direct, highlighting key skills and focus areas, even if not aligned with the job.",

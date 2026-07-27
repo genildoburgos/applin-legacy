@@ -3,11 +3,11 @@ import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import sitemap from "@/app/sitemap";
-import { buildBlogHubMetadata } from "@/app/blog/BlogRouteViews";
+import { buildBlogHubMetadata } from "@/app/(pt)/blog/BlogRouteViews";
 import { getBlogArticleOpenGraphFallback } from "@/components/blog/BlogArticleOpenGraphImage";
 import { buildBlogIndexStructuredData, buildBlogPostingStructuredData } from "@/components/seo/StructuredData";
 import { BLOG_ARTICLES, blogContentKeys, getBlogContentByArticleId } from "@/content/blog";
-import type { BlogArticleManifest } from "@/content/blog/types";
+import type { BlogArticleManifest, BlogArticleTranslation } from "@/content/blog/types";
 import { getBlogHubPathForI18nLanguage, getBlogLanguageNavigation } from "@/lib/seo/blog-navigation";
 import type { BlogPost } from "@/lib/seo/blog";
 import {
@@ -108,6 +108,16 @@ function makeManifest(overrides: Partial<BlogArticleManifest> = {}): BlogArticle
   };
 }
 
+function makeManifestTranslation(): BlogArticleTranslation {
+  const translation = makeManifest().translations["pt-BR"];
+
+  if (!translation) {
+    throw new Error("Missing base pt-BR manifest translation");
+  }
+
+  return translation;
+}
+
 describe("blog SEO helpers", () => {
   it("keeps the real multilingual blog registry valid against localized content", () => {
     expect(validateBlogRegistry(blogPosts, blogContentKeys)).toEqual({
@@ -202,6 +212,41 @@ describe("blog SEO helpers", () => {
       },
     });
     expect(metadata.openGraph).toMatchObject({ locale: "en_US", url: "/en/blog/what-is-an-ats-resume" });
+  });
+
+  it("keeps hreflang reciprocal for every published translated article", () => {
+    blogPosts
+      .filter((post) => post.status === "published")
+      .forEach((post) => {
+        const alternates = getBlogAlternates(post.articleId);
+
+        Object.entries(alternates).forEach(([hreflang, href]) => {
+          if (hreflang === "x-default") return;
+
+          const alternatePost = blogPosts.find((candidate) => candidate.status === "published" && getBlogPostUrl(candidate) === href);
+          expect(alternatePost, `${post.slug} alternate ${href}`).toBeDefined();
+          expect(getBlogAlternates(alternatePost as BlogPost)).toMatchObject(alternates);
+        });
+      });
+  });
+
+  it("keeps the two crawled-but-not-indexed articles technically indexable", () => {
+    const firstJobPost = getBlogPostBySlug("pt-BR", "curriculo-primeiro-emprego-sem-experiencia");
+    const internshipPost = getBlogPostBySlug("pt-BR", "curriculo-para-estagio-como-fazer");
+
+    expect(firstJobPost).toBeDefined();
+    expect(internshipPost).toBeDefined();
+
+    [firstJobPost, internshipPost].forEach((post) => {
+      const metadata = buildBlogArticleMetadata(post as BlogPost);
+
+      expect(post?.status).toBe("published");
+      expect(metadata.alternates).toMatchObject({ canonical: getBlogPostUrl(post as BlogPost) });
+      expect(metadata.robots).toMatchObject({ index: true, follow: true });
+      expect(metadata.openGraph).toMatchObject({ url: getBlogPostUrl(post as BlogPost), locale: "pt_BR" });
+      expect(post?.commercialTarget).toMatch(/^\/curriculo-/);
+      expect(post?.searchIntent).toBe("informational");
+    });
   });
 
   it("does not add hreflang for missing translations", () => {
@@ -430,7 +475,7 @@ describe("validateBlogRegistry", () => {
     const manifest = makeManifest({
       translations: {
         "pt-BR": {
-          ...makeManifest().translations["pt-BR"],
+          ...makeManifestTranslation(),
           contentLoader: undefined,
         },
       },
@@ -450,7 +495,7 @@ describe("validateBlogRegistry", () => {
     const manifest = makeManifest({
       translations: {
         "pt-BR": {
-          ...makeManifest().translations["pt-BR"],
+          ...makeManifestTranslation(),
           editorial: {
             source: "notion",
             priority: "A",
@@ -478,7 +523,7 @@ describe("validateBlogRegistry", () => {
     const manifest = makeManifest({
       translations: {
         "pt-BR": {
-          ...makeManifest().translations["pt-BR"],
+          ...makeManifestTranslation(),
           editorial: {
             source: "legacy",
             priority: "A",

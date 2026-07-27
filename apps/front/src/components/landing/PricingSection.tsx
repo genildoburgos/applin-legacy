@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { CheckCircle, Lock, MessageCircle, ShieldCheck, Mail } from "lucide-react";
 import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
 
@@ -10,6 +11,8 @@ import { useUtmParams } from "@/hooks/useUtmParams";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { SafeTrans } from "@/components/common/SafeTrans";
+import { getLocalizedInstitutionalHref } from "@/lib/seo/institutional-routes";
+import type { RouteUiLanguage } from "@/lib/seo/route-locale";
 
 // ─── Plan data structure ────────────────────────────────────────────────────
 // To add a new plan in the future, append a new object to this array.
@@ -32,7 +35,10 @@ export default function PricingSection() {
   const hasTrackedRef = useRef(false);
   const { buildCanvasUrl } = useUtmParams();
   const { t } = useSafeTranslation();
-  const support = useSupportChannel();
+  const pathname = usePathname();
+  const routeLocale: RouteUiLanguage = pathname?.startsWith("/en") ? "en" : pathname?.startsWith("/es") ? "es" : "pt";
+  const support = useSupportChannel(routeLocale);
+  const refundHref = getLocalizedInstitutionalHref(pathname, "reembolso");
 
   useEffect(() => {
     if (!hasTrackedRef.current) {
@@ -182,7 +188,7 @@ export default function PricingSection() {
         <div className="mx-auto mt-16 max-w-4xl">
           <div className="flex flex-col items-center justify-center gap-6 rounded-2xl border border-border/60 bg-card/60 px-8 py-6 md:flex-row md:gap-12">
             <Link
-              href="/reembolso"
+              href={refundHref}
               className="group flex items-center gap-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/20">
