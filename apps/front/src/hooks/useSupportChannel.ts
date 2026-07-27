@@ -1,5 +1,6 @@
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { SUPPORT_WHATSAPP_URL, SUPPORT_EMAIL } from '@/lib/constants';
+import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 
 interface SupportChannel {
   type: 'whatsapp' | 'email';
@@ -7,10 +8,11 @@ interface SupportChannel {
   label: string;
 }
 
-export function useSupportChannel(): SupportChannel {
+export function useSupportChannel(locale?: RouteUiLanguage): SupportChannel {
   const { i18n } = useSafeTranslation();
+  const language = locale ?? i18n.language;
 
-  if (i18n.language && i18n.language.startsWith('en')) {
+  if (language && language.startsWith('en')) {
     return {
       type: 'email',
       link: `mailto:${SUPPORT_EMAIL}`,

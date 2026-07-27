@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import sitemap from "@/app/sitemap";
-import { buildBlogHubMetadata } from "@/app/blog/BlogRouteViews";
+import { buildBlogHubMetadata } from "@/app/(pt)/blog/BlogRouteViews";
 import { getBlogArticleOpenGraphFallback } from "@/components/blog/BlogArticleOpenGraphImage";
 import { buildBlogIndexStructuredData, buildBlogPostingStructuredData } from "@/components/seo/StructuredData";
 import { BLOG_ARTICLES, blogContentKeys, getBlogContentByArticleId } from "@/content/blog";

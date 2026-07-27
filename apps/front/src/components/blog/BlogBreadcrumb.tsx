@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { BlogLocale } from "@/lib/seo/blog";
 import { BLOG_LOCALE_HUB_LABELS, getBlogHubPath } from "@/lib/seo/blog";
+import { getInstitutionalRoutePath } from "@/lib/seo/institutional-routes";
+import type { RouteUiLanguage } from "@/lib/seo/route-locale";
 
 interface BlogBreadcrumbProps {
   title: string;
@@ -9,10 +11,11 @@ interface BlogBreadcrumbProps {
 
 export default function BlogBreadcrumb({ title, locale }: BlogBreadcrumbProps) {
   const labels = BLOG_LOCALE_HUB_LABELS[locale];
+  const uiLocale: RouteUiLanguage = locale === "en-US" ? "en" : locale === "es-ES" ? "es" : "pt";
 
   return (
     <nav className="mb-8 text-sm text-muted-foreground" aria-label="Breadcrumb">
-      <Link href="/" className="hover:text-foreground">
+      <Link href={getInstitutionalRoutePath("home", uiLocale)} className="hover:text-foreground">
         {labels.home}
       </Link>
       <span className="mx-2">/</span>

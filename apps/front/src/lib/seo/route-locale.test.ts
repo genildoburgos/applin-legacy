@@ -6,6 +6,8 @@ describe("route locale policy", () => {
     expect(getRouteHtmlLang("/blog/curriculo-ats-o-que-e")).toBe("pt-BR");
     expect(getRouteHtmlLang("/en/blog/what-is-an-ats-resume")).toBe("en-US");
     expect(getRouteHtmlLang("/es/blog/que-es-un-curriculum-ats")).toBe("es-ES");
+    expect(getRouteHtmlLang("/en/terms")).toBe("en-US");
+    expect(getRouteHtmlLang("/es/privacidad")).toBe("es-ES");
   });
 
   it("keeps unprefixed commercial and public pages in Portuguese", () => {

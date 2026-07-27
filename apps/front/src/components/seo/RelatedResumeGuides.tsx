@@ -3,6 +3,12 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
+import {
+  findInstitutionalRouteByPath,
+  INSTITUTIONAL_ROUTE_MAP,
+  type InstitutionalRouteId,
+} from "@/lib/seo/institutional-routes";
+import type { RouteUiLanguage } from "@/lib/seo/route-locale";
 
 const guideKeys = [
   "curriculo-com-ia",
@@ -12,7 +18,7 @@ const guideKeys = [
   "curriculo-primeiro-emprego",
   "curriculo-transicao-de-carreira",
   "curriculo-em-ingles",
-] as const;
+] as const satisfies readonly InstitutionalRouteId[];
 
 type GuideKey = (typeof guideKeys)[number];
 type GuideHref = `/${GuideKey}`;
@@ -62,7 +68,7 @@ const relatedGuidesByPath: RelatedGuidesMap = {
 };
 
 interface RelatedResumeGuidesProps {
-  currentPath?: GuideHref | "/";
+  currentPath?: string;
   title?: string;
   description?: string;
 }
@@ -71,30 +77,42 @@ function hrefToKey(href: GuideHref): GuideKey {
   return href.slice(1) as GuideKey;
 }
 
-function getSelectedHrefs(currentPath: RelatedResumeGuidesProps["currentPath"]): GuideHref[] {
-  if (currentPath === "/") {
+function resolveCanonicalPtPath(pathname?: string): { canonicalPtPath: GuideHref | "/"; locale: RouteUiLanguage } {
+  if (!pathname || pathname === "/") return { canonicalPtPath: "/", locale: "pt" };
+
+  const found = findInstitutionalRouteByPath(pathname);
+  if (found) {
+    if (found.routeId === "home") return { canonicalPtPath: "/", locale: found.locale };
+    const ptPath = INSTITUTIONAL_ROUTE_MAP[found.routeId].pt as GuideHref;
+    return { canonicalPtPath: ptPath, locale: found.locale };
+  }
+
+  return { canonicalPtPath: pathname as GuideHref, locale: "pt" };
+}
+
+function getSelectedHrefs(canonicalPtPath: GuideHref | "/"): GuideHref[] {
+  if (canonicalPtPath === "/") {
     return guideKeys.map((k) => `/${k}` as GuideHref);
   }
-  const related = currentPath ? relatedGuidesByPath[currentPath] : undefined;
+  const related = relatedGuidesByPath[canonicalPtPath];
   const hrefs = related ?? guideKeys.map((k) => `/${k}` as GuideHref);
-  return hrefs.filter((href) => href !== currentPath);
+  return hrefs.filter((href) => href !== canonicalPtPath);
 }
 
 export default function RelatedResumeGuides({ currentPath, title, description }: RelatedResumeGuidesProps) {
-  const { t } = useSafeTranslation();
-  const hrefs = getSelectedHrefs(currentPath);
+  const { t: safeT, i18n } = useSafeTranslation();
+  const { canonicalPtPath, locale } = resolveCanonicalPtPath(currentPath);
+  const t = (key: string) => i18n.getFixedT(locale)(key, { defaultValue: safeT(key) });
+  const hrefs = getSelectedHrefs(canonicalPtPath);
 
   if (hrefs.length === 0) return null;
 
-  const isHome = currentPath === "/";
+  const isHome = canonicalPtPath === "/";
 
-  // Destaque colorido no título — padrão dos demais componentes da landing.
-  // Quando title é passado como prop (string plana), renderiza sem destaque.
   const titlePrefix = title ?? t(isHome ? "relatedGuides.homeTitlePrefix" : "relatedGuides.titlePrefix");
   const titleHighlight = title ? null : t(isHome ? "relatedGuides.homeTitleHighlight" : "relatedGuides.titleHighlight");
   const resolvedDescription = description ?? t(isHome ? "relatedGuides.homeDescription" : "relatedGuides.description");
 
-  // flex-wrap + justify-center centraliza cards órfãos na última linha automaticamente
   const gridClass =
     hrefs.length === 1
       ? "mt-8 flex flex-wrap justify-center gap-3 [&>*]:w-full [&>*]:max-w-sm"
@@ -108,8 +126,6 @@ export default function RelatedResumeGuides({ currentPath, title, description }:
       className="bg-background py-16 md:py-20"
     >
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-        {/* Cabeçalho — padrão landing: extrabold + destaque gradiente */}
         <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
           <h2
             id="related-resume-guides-title"
@@ -131,12 +147,14 @@ export default function RelatedResumeGuides({ currentPath, title, description }:
         </div>
 
         <div className={gridClass}>
-          {hrefs.map((href) => {
-            const key = hrefToKey(href);
+          {hrefs.map((ptHref) => {
+            const key = hrefToKey(ptHref);
+            const localizedHref = INSTITUTIONAL_ROUTE_MAP[key][locale];
+
             return (
               <Link
-                key={href}
-                href={href}
+                key={localizedHref}
+                href={localizedHref}
                 className="group flex min-h-32 flex-col justify-between rounded-lg border border-border/70 bg-card p-5 shadow-sm transition-colors hover:border-primary/45 hover:bg-muted/50"
               >
                 <span className="flex items-start justify-between gap-4">
@@ -152,7 +170,6 @@ export default function RelatedResumeGuides({ currentPath, title, description }:
             );
           })}
         </div>
-
       </div>
     </section>
   );

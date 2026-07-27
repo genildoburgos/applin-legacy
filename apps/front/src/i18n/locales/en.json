@@ -10,7 +10,11 @@
     "blog": "Blog",
     "pricing": "Pricing",
     "ctaMobile": "Try free",
-    "testimonials": "Testimonials"
+    "testimonials": "Testimonials",
+    "homeLabel": "Home",
+    "accountActions": "Main navigation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "floatingButton": {
     "optimizeResume": "Optimize resume for free",
@@ -846,7 +850,8 @@
     "pageTitle": "Free ATS-Optimized Resume Template | Applin",
     "pageDescription": "Download the free resume template that HR robots (ATS) can actually read. Editable Word format, simple structure, and fonts optimized for automated screening.",
     "ogTitle": "Free ATS-Optimized Resume Template | Applin",
-    "ogDescription": "Forget the pretty Canva templates. 70% of resumes are rejected due to formatting. Download the ATS-safe template for free."
+    "ogDescription": "Forget the pretty Canva templates. 70% of resumes are rejected due to formatting. Download the ATS-safe template for free.",
+    "viewAllTemplates": "View all templates"
   },
   "pricing": {
     "titlePrefix": "No subscription.",

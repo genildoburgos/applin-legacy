@@ -3,9 +3,11 @@
 import React, { useId } from 'react';
 import { cn } from '@/lib/utils';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
+import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 
 export interface LogoProps extends React.SVGProps<SVGSVGElement> {
   variant?: 'applin' | 'curriculos';
+  locale?: RouteUiLanguage;
 }
 
 /**
@@ -78,9 +80,10 @@ export function LogoIcon({ className, style, ...props }: React.SVGProps<SVGSVGEl
   );
 }
 
-export function Logo({ variant = 'applin', className, ...props }: LogoProps) {
+export function Logo({ variant = 'applin', locale, className, ...props }: LogoProps) {
   const isCurriculos = variant === 'curriculos';
-  const { t } = useSafeTranslation();
+  const { t: safeT, i18n } = useSafeTranslation();
+  const t = (key: string) => (locale ? i18n.getFixedT(locale)(key, { defaultValue: safeT(key) }) : safeT(key));
 
   // curriculos: icon(40) + gap(12) + applin(~80) + gap(4) + "currículos com IA" (~150) = ~266 (increased to 280 for safety margin)
   const viewBoxWidth = isCurriculos ? 280 : 132;

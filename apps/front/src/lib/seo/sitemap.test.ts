@@ -76,6 +76,33 @@ describe("sitemap", () => {
     });
   });
 
+  it("includes localized institutional legal and template routes with alternates", () => {
+    const entries = sitemap();
+    const urls = entries.map((entry) => entry.url);
+
+    expect(urls).toContain(`${SITE_URL}/en/terms`);
+    expect(urls).toContain(`${SITE_URL}/es/privacidad`);
+    expect(urls).toContain(`${SITE_URL}/en/free-resume-template`);
+    expect(urls).toContain(`${SITE_URL}/es/plantilla-curriculum-gratis`);
+
+    const privacyEntry = entries.find((entry) => entry.url === `${SITE_URL}/en/privacy`);
+    expect(privacyEntry?.alternates?.languages).toMatchObject({
+      "pt-BR": `${SITE_URL}/privacidade`,
+      "en-US": `${SITE_URL}/en/privacy`,
+      es: `${SITE_URL}/es/privacidad`,
+      "x-default": `${SITE_URL}/en/privacy`,
+    });
+  });
+
+  it("emits only absolute sitemap URLs", () => {
+    sitemap().forEach((entry) => {
+      expect(entry.url).toMatch(/^https:\/\/applin\.com\.br\//);
+      Object.values(entry.alternates?.languages ?? {}).forEach((href) => {
+        expect(href).toMatch(/^https:\/\/applin\.com\.br\//);
+      });
+    });
+  });
+
   it("uses real editorial dates for blog lastModified values", () => {
     const entries = sitemap();
 

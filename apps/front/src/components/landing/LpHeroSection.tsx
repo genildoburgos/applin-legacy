@@ -14,7 +14,7 @@ import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { SafeTrans } from '@/components/common/SafeTrans';
 
 function AnimatedScore({ value, from = 32 }: { value: number; from?: number }) {
-  const count = useMotionValue(0);
+  const count = useMotionValue(from);
   const text = useTransform(count, (latest) => `${Math.round(latest)}%`);
   // Red (0) -> Yellow (42) -> Emerald Green (84)
   const color = useTransform(count, [0, 42, 84], ["#ef4444", "#eab308", "#059669"]);

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import i18n from "@/i18n";
-import { allowsStoredUiLanguage, getRouteUiLanguage, isBlogRoute } from "@/lib/seo/route-locale";
+import { allowsStoredUiLanguage, getRouteUiLanguage } from "@/lib/seo/route-locale";
 import type { RouteHtmlLang, RouteUiLanguage } from "@/lib/seo/route-locale";
 
 const STORAGE_KEY = "applin_lang";
@@ -34,13 +34,17 @@ function getDocumentLanguage(lng: string): RouteHtmlLang {
  */
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const routeUiLanguage = getRouteUiLanguage(pathname);
+
+  if (!allowsStoredUiLanguage(pathname) && i18n.language !== routeUiLanguage) {
+    void i18n.changeLanguage(routeUiLanguage);
+  }
 
   useEffect(() => {
-    const routeUiLanguage = getRouteUiLanguage(pathname);
     const canUseStoredLanguage = allowsStoredUiLanguage(pathname);
 
     const getTargetLanguage = (): RouteUiLanguage => {
-      if (isBlogRoute(pathname)) return routeUiLanguage;
+      if (routeUiLanguage !== "pt") return routeUiLanguage;
       if (!canUseStoredLanguage) return "pt";
 
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -86,7 +90,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       clearTimeout(timerId);
       i18n.off("languageChanged", handleLanguageChanged);
     };
-  }, [pathname]);
+  }, [pathname, routeUiLanguage]);
 
   return <>{children}</>;
 }

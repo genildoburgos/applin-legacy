@@ -14,8 +14,10 @@
  */
 
 import { useSyncExternalStore } from 'react';
+import { usePathname } from 'next/navigation';
 import { Trans, type TransProps } from 'react-i18next';
 import i18n from '@/i18n';
+import { getRouteUiLanguage } from '@/lib/seo/route-locale';
 
 const subscribe = () => () => {};
 const getSnapshot = () => true;
@@ -25,6 +27,18 @@ type SafeTransProps = TransProps<string>;
 
 export function SafeTrans(props: SafeTransProps) {
   const mounted = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const pathname = usePathname();
+  const routeLanguage = getRouteUiLanguage(pathname);
+
+  if (routeLanguage !== 'pt') {
+    return (
+      <Trans
+        {...props}
+        i18n={i18n}
+        tOptions={{ ...(props.tOptions ?? {}), lng: routeLanguage }}
+      />
+    );
+  }
 
   // Before mount: force 'pt' so the client output matches the SSR HTML.
   if (!mounted && i18n.language !== 'pt') {

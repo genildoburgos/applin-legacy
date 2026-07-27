@@ -25,6 +25,8 @@ import { InputPayload } from './resultTypes';
 import { fileToBase64 } from './fileEncoding';
 import { persistInputPayload, CANVAS_STATE_KEY, saveCanvasFormDraft, loadCanvasFormDraft, saveDraftFile, loadDraftFile, clearDraftFile } from './canvasRecovery';
 import { MOCK_JOBS } from '@/lib/mockJobs';
+import { getInstitutionalRoutePath } from '@/lib/seo/institutional-routes';
+import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
@@ -32,6 +34,8 @@ export default function CanvasFlow() {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const addToast = useToastStore((state) => state.addToast);
+  const uiLocale: RouteUiLanguage = i18n.language.startsWith('en') ? 'en' : i18n.language.startsWith('es') ? 'es' : 'pt';
+  const privacyHref = getInstitutionalRoutePath('privacidade', uiLocale);
 
   // Form State
   const [email, setEmail] = useState('');
@@ -346,7 +350,7 @@ export default function CanvasFlow() {
                 <div className="text-center">
                   <p className="text-[11px] text-muted-foreground/60" suppressHydrationWarning>
                     {t('canvas.privacyConsent')}{' '}
-                    <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
+                    <a href={privacyHref} target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
                       {t('canvas.privacyLink')}
                     </a>.
                   </p>
