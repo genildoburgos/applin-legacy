@@ -2,6 +2,19 @@ import { api } from '../lib/api';
 import type { AttributionSnapshot } from '../lib/attribution';
 import { BillingHistoryResponse, CheckoutResponse, ResumeAnalysis } from '../types';
 
+function buildCheckoutAttribution(
+  attribution?: AttributionSnapshot,
+): Omit<AttributionSnapshot, 'expiresAt'> | undefined {
+  if (!attribution) return undefined;
+
+  return {
+    ...(attribution.firstTouch ? { firstTouch: attribution.firstTouch } : {}),
+    ...(attribution.lastTouch ? { lastTouch: attribution.lastTouch } : {}),
+    ...(attribution.landingPage ? { landingPage: attribution.landingPage } : {}),
+    ...(attribution.referrer ? { referrer: attribution.referrer } : {}),
+  };
+}
+
 export const billingService = {
   createCheckout: async (
     packageId: string,
@@ -27,6 +40,8 @@ export const billingService = {
     uiLanguage?: string,
     attribution?: AttributionSnapshot,
   ): Promise<CheckoutResponse> => {
+    const checkoutAttribution = buildCheckoutAttribution(attribution);
+
     const { data } = await api.post<CheckoutResponse>('/billing/public-checkout', {
       email,
       resumeId,
@@ -36,7 +51,7 @@ export const billingService = {
       utmMedium,
       utmCampaign,
       ...(attribution?.lastTouch?.utm_content ? { utmContent: attribution.lastTouch.utm_content } : {}),
-      ...(attribution ? { attribution } : {}),
+      ...(checkoutAttribution ? { attribution: checkoutAttribution } : {}),
       ...(attribution?.firstTouch ? { firstTouch: attribution.firstTouch } : {}),
       ...(attribution?.lastTouch ? { lastTouch: attribution.lastTouch } : {}),
       ...(attribution?.landingPage ? { landingPage: attribution.landingPage } : {}),
