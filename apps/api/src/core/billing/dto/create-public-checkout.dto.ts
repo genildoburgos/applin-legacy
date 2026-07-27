@@ -59,6 +59,10 @@ class AttributionSnapshotDto {
   @IsOptional()
   @IsString()
   referrer?: string;
+
+  @IsOptional()
+  @IsString()
+  expiresAt?: string;
 }
 
 export class CreatePublicCheckoutDto {
