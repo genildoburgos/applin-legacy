@@ -32,11 +32,15 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
     const { t, i18n } = useSafeTranslation();
     const pathname = usePathname();
     const isMainLanding = pathname === '/' || pathname === '/curriculo-com-ia';
-    const isLpPage = pathname.startsWith('/lp/') || pathname.startsWith('/curriculo-');
-    const isLandingOrLp = isMainLanding || isLpPage;
+    const isCampaignPage = pathname.startsWith('/lp/');
+    const isOrganicResumePage = pathname.startsWith('/curriculo-');
+    const hasLandingSectionLinks = isMainLanding || isCampaignPage || isOrganicResumePage;
     const isCanvasPage = pathname === '/canvas' || pathname.startsWith('/canvas/');
-    const isPedidoPage = pathname?.startsWith('/pedido');
-    const hideCTA = isCanvasPage || isPedidoPage;
+    const isPedidoPage = pathname === '/pedido' || pathname.startsWith('/pedido/');
+    const isAdminPage = pathname === '/admin' || pathname.startsWith('/admin/');
+    const isFeedbackPage = pathname === '/feedback' || pathname.startsWith('/feedback/');
+    const isUnsubscribePage = pathname === '/unsubscribe' || pathname.startsWith('/unsubscribe/');
+    const hideCTA = isCampaignPage || isCanvasPage || isPedidoPage || isAdminPage || isFeedbackPage || isUnsubscribePage;
     const blogLanguageNavigation = getBlogLanguageNavigation(pathname);
     const blogHref = blogLanguageNavigation
         ? blogLanguageNavigation.targets[blogLanguageNavigation.currentLocale].href
@@ -49,10 +53,10 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
         { href: '#faq', labelKey: 'header.faq', show: activeSections.includes('faq') },
     ].filter(link => link.show) : [
         { href: blogHref, labelKey: 'header.blog' },
-        { href: isLandingOrLp ? '#precos' : '/#precos', labelKey: 'header.pricing' },
-        { href: isLandingOrLp ? '#faq' : '/#faq', labelKey: 'header.faq' },
-        { href: isLandingOrLp ? '#como-funciona' : '/#como-funciona', labelKey: 'header.howItWorks' },
-        { href: isLandingOrLp ? '#antes-depois' : '/#antes-depois', labelKey: 'header.seeResult' },
+        { href: hasLandingSectionLinks ? '#precos' : '/#precos', labelKey: 'header.pricing' },
+        { href: hasLandingSectionLinks ? '#faq' : '/#faq', labelKey: 'header.faq' },
+        { href: hasLandingSectionLinks ? '#como-funciona' : '/#como-funciona', labelKey: 'header.howItWorks' },
+        { href: hasLandingSectionLinks ? '#antes-depois' : '/#antes-depois', labelKey: 'header.seeResult' },
     ];
 
     useEffect(() => {
@@ -94,7 +98,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                                 </Link>
                             ))}
 
-                            {!isLandingOrLp && !hideCTA && (
+                            {!hideCTA && (
                                 <Suspense fallback={
                                     <Button asChild variant="brand" className="h-10 rounded-xl px-5 font-semibold">
                                         <Link href="/canvas" suppressHydrationWarning>{t('header.cta')}</Link>
@@ -140,7 +144,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                             {t(link.labelKey)}
                         </Link>
                     ))}
-                    {!isLpPage && (
+                    {!isCampaignPage && !isOrganicResumePage && (
                         <Link
                             href="/lp/template-gratis"
                             className="py-1.5 text-base font-semibold text-muted-foreground transition-colors hover:text-foreground tracking-tight"
@@ -151,7 +155,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                         </Link>
                     )}
 
-                    {!isLandingOrLp && !hideCTA && (
+                    {!hideCTA && (
                         <Suspense fallback={
                             <Button asChild variant="brand" className="mt-4 h-11 rounded-xl font-semibold" onClick={() => setMobileMenuOpen(false)}>
                                 <Link href="/canvas">{t('header.cta')}</Link>

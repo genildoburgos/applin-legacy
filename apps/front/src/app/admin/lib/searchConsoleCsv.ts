@@ -22,7 +22,7 @@ export interface SearchConsoleCsvParseResult {
 type SearchConsoleColumn = "url" | "clicks" | "impressions" | "ctr" | "position";
 
 const COLUMN_ALIASES: Record<SearchConsoleColumn, readonly string[]> = {
-  url: ["page", "pagina", "página"],
+  url: ["page", "pagina", "página", "páginas principais", "paginas principais"],
   clicks: ["clicks", "cliques"],
   impressions: ["impressions", "impressoes", "impressões"],
   ctr: ["ctr"],
