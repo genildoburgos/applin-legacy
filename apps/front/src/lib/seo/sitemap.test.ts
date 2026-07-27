@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import sitemap from "@/app/sitemap";
 import nextConfig from "../../../next.config";
 import { blogPosts, getBlogPostUrl, getPublishedBlogPosts, SITE_URL } from "@/lib/seo/blog";
-import { indexableStaticRoutes, knownRedirectPaths } from "@/lib/seo/indexable-routes";
+import {
+  isNonIndexableRoute,
+  knownRedirectPaths,
+  nonIndexableCampaignRoutes,
+  nonIndexableOperationalRoutePrefixes,
+} from "@/lib/seo/indexable-routes";
 
 function getSitemapPaths() {
   return sitemap().map((entry) => new URL(entry.url).pathname);
@@ -14,11 +19,16 @@ describe("sitemap", () => {
     expect(new Set(urls).size).toBe(urls.length);
   });
 
-  it("does not emit static routes marked as non-indexable", () => {
+  it("keeps operational, campaign, redirects and noindex routes out of the sitemap", () => {
     const paths = getSitemapPaths();
-    const nonIndexablePaths = indexableStaticRoutes.filter((route) => !route.indexable).map((route) => route.path);
+    const explicitNoindexPaths = [
+      ...nonIndexableOperationalRoutePrefixes,
+      ...nonIndexableCampaignRoutes,
+      ...knownRedirectPaths,
+    ];
 
-    nonIndexablePaths.forEach((path) => {
+    explicitNoindexPaths.forEach((path) => {
+      expect(isNonIndexableRoute(path)).toBe(true);
       expect(paths).not.toContain(path);
     });
   });

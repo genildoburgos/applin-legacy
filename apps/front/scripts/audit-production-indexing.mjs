@@ -4,12 +4,10 @@ import path from "node:path";
 
 const DEFAULT_SITEMAP_URL = "https://applin.com.br/sitemap.xml";
 const MAX_REDIRECTS = 10;
+const CONCURRENCY = 5;
+const REQUEST_TIMEOUT_MS = 15_000;
 const sitemapUrl = process.argv[2] ?? DEFAULT_SITEMAP_URL;
 const reportPath = path.join(process.cwd(), "reports", "indexing-audit-production.md");
-
-function extractUrls(xml) {
-  return [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((match) => decodeXml(match[1]));
-}
 
 function decodeXml(value) {
   return value
@@ -18,6 +16,26 @@ function decodeXml(value) {
     .replaceAll("&gt;", ">")
     .replaceAll("&quot;", '"')
     .replaceAll("&apos;", "'");
+}
+
+function extractSitemapEntries(xml) {
+  return [...xml.matchAll(/<url>\s*([\s\S]*?)\s*<\/url>/g)].map((match) => {
+    const block = match[1];
+    const loc = decodeXml(/<loc>\s*([^<\s]+)\s*<\/loc>/i.exec(block)?.[1] ?? "");
+    const alternates = [...block.matchAll(/<xhtml:link\b[^>]*>/gi)].map((linkMatch) => {
+      const tag = linkMatch[0];
+      return {
+        hreflang: getAttribute(tag, "hreflang"),
+        href: decodeXml(getAttribute(tag, "href")),
+      };
+    }).filter((alternate) => alternate.hreflang && alternate.href);
+
+    return { loc, alternates };
+  }).filter((entry) => entry.loc);
+}
+
+function getAttribute(tag, name) {
+  return new RegExp(`\\b${name}=["']([^"']+)["']`, "i").exec(tag)?.[1] ?? "";
 }
 
 function getHeader(headers, name) {
@@ -30,6 +48,9 @@ function normalizeUrl(value) {
     url.hash = "";
     if ((url.protocol === "https:" && url.port === "443") || (url.protocol === "http:" && url.port === "80")) {
       url.port = "";
+    }
+    if (url.pathname !== "/") {
+      url.pathname = url.pathname.replace(/\/+$/, "");
     }
     return url.toString();
   } catch {
@@ -48,6 +69,7 @@ function resolveRedirectLocation(currentUrl, location) {
 async function fetchWithoutRedirects(url) {
   return fetch(url, {
     redirect: "manual",
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     headers: {
       "user-agent": "ApplinIndexingAudit/1.0 (+https://applin.com.br)",
       accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -55,10 +77,10 @@ async function fetchWithoutRedirects(url) {
   });
 }
 
-async function inspectUrl(url) {
+async function inspectUrl(entry) {
   const redirects = [];
-  const seen = new Set([normalizeUrl(url)]);
-  let currentUrl = url;
+  const seen = new Set([normalizeUrl(entry.loc)]);
+  let currentUrl = entry.loc;
   let response;
   let loop = false;
 
@@ -85,59 +107,98 @@ async function inspectUrl(url) {
   }
 
   if (!response) {
-    throw new Error(`No response for ${url}`);
+    throw new Error(`No response for ${entry.loc}`);
   }
 
   const contentType = getHeader(response.headers, "content-type");
   const xRobotsTag = getHeader(response.headers, "x-robots-tag");
-  const contentLanguageHeader = getHeader(response.headers, "content-language");
   const html = contentType.includes("text/html") ? await response.text() : "";
-
-  const canonical = findFirst(html, /<link[^>]+rel=["']canonical["'][^>]*href=["']([^"']+)["'][^>]*>/i) ?? findFirst(html, /<link[^>]+href=["']([^"']+)["'][^>]*rel=["']canonical["'][^>]*>/i);
-  const robotsMeta = findFirst(html, /<meta[^>]+name=["']robots["'][^>]*content=["']([^"']+)["'][^>]*>/i) ?? "";
-  const htmlLang = findFirst(html, /<html[^>]+lang=["']([^"']+)["']/i) ?? "";
-  const title = cleanText(findFirst(html, /<title[^>]*>([\s\S]*?)<\/title>/i) ?? "");
-  const contentLanguageMeta = findFirst(html, /<meta[^>]+http-equiv=["']content-language["'][^>]*content=["']([^"']+)["'][^>]*>/i) ?? "";
-  const hreflang = [...html.matchAll(/<link[^>]+rel=["']alternate["'][^>]*hreflang=["']([^"']+)["'][^>]*href=["']([^"']+)["'][^>]*>/gi)].map((match) => ({
-    hreflang: match[1],
-    href: match[2],
-  }));
-
+  const canonical = extractCanonical(html, currentUrl);
+  const robotsMeta = extractRobotsMeta(html);
+  const htmlLang = getAttribute(/<html\b[^>]*>/i.exec(html)?.[0] ?? "", "lang");
+  const title = cleanText(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? "");
+  const hreflang = extractHreflang(html, currentUrl);
   const finalUrl = currentUrl;
   const expectedLang = expectedHtmlLangForUrl(finalUrl);
-
-  return {
-    requestedUrl: url,
+  const issues = buildIssues({
+    requestedUrl: entry.loc,
     status: response.status,
     redirects,
     redirectLoop: loop,
     finalUrl,
-    canonical: canonical ? new URL(canonical, finalUrl).toString() : "",
+    canonical,
     robotsMeta,
     xRobotsTag,
     htmlLang,
+    expectedLang,
     title,
     hreflang,
-    contentLanguage: contentLanguageHeader || contentLanguageMeta,
-    issues: buildIssues({
-      requestedUrl: url,
-      status: response.status,
-      redirects,
-      redirectLoop: loop,
-      finalUrl,
-      canonical: canonical ? new URL(canonical, finalUrl).toString() : "",
-      robotsMeta,
-      xRobotsTag,
-      htmlLang,
-      expectedLang,
-      title,
-      html,
-    }),
+    expectedHreflang: entry.alternates,
+  });
+
+  return {
+    requestedUrl: entry.loc,
+    status: response.status,
+    redirects,
+    redirectLoop: loop,
+    finalUrl,
+    canonical,
+    robotsMeta,
+    xRobotsTag,
+    htmlLang,
+    expectedLang,
+    title,
+    hreflang,
+    expectedHreflang: entry.alternates,
+    issues,
   };
 }
 
-function findFirst(value, regex) {
-  return regex.exec(value)?.[1];
+async function inspectUrlForReport(entry) {
+  try {
+    return await inspectUrl(entry);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return {
+      requestedUrl: entry.loc,
+      status: 0,
+      redirects: [],
+      redirectLoop: false,
+      finalUrl: entry.loc,
+      canonical: "",
+      robotsMeta: "",
+      xRobotsTag: "",
+      htmlLang: "",
+      expectedLang: expectedHtmlLangForUrl(entry.loc),
+      title: "",
+      hreflang: [],
+      expectedHreflang: entry.alternates,
+      issues: [`fetch_error:${message.replace(/\s+/g, "_")}`],
+    };
+  }
+}
+
+function extractCanonical(html, finalUrl) {
+  const tags = html.match(/<link\b[^>]*>/gi) ?? [];
+  const canonicalTag = tags.find((tag) => getAttribute(tag, "rel").toLowerCase() === "canonical");
+  const href = canonicalTag ? getAttribute(canonicalTag, "href") : "";
+  return href ? new URL(href, finalUrl).toString() : "";
+}
+
+function extractRobotsMeta(html) {
+  const tags = html.match(/<meta\b[^>]*>/gi) ?? [];
+  const robotsTag = tags.find((tag) => getAttribute(tag, "name").toLowerCase() === "robots");
+  return robotsTag ? getAttribute(robotsTag, "content") : "";
+}
+
+function extractHreflang(html, finalUrl) {
+  const tags = html.match(/<link\b[^>]*>/gi) ?? [];
+  return tags
+    .filter((tag) => getAttribute(tag, "rel").toLowerCase() === "alternate" && getAttribute(tag, "hreflang"))
+    .map((tag) => ({
+      hreflang: getAttribute(tag, "hreflang"),
+      href: new URL(getAttribute(tag, "href"), finalUrl).toString(),
+    }));
 }
 
 function cleanText(value) {
@@ -155,36 +216,40 @@ function hasNoindex(robotsMeta, xRobotsTag) {
   return `${robotsMeta},${xRobotsTag}`.toLowerCase().includes("noindex");
 }
 
-function isPortugueseUrl(url) {
-  const pathname = new URL(url).pathname;
-  return !pathname.startsWith("/en/") && !pathname.startsWith("/es/");
-}
-
-function hasForeignLanguageSignals(title, html) {
-  const sample = `${title}\n${html.slice(0, 12000)}`.toLowerCase();
-  const englishSignals = ["ats resume", "career guides", "read full guide", "quick answer", "want to test your resume"];
-  const spanishSignals = ["currículum ats", "guías de currículum", "leer guía", "respuesta rápida", "analizar currículum"];
-
-  return englishSignals.some((signal) => sample.includes(signal)) || spanishSignals.some((signal) => sample.includes(signal));
-}
-
 function buildIssues(data) {
   const issues = [];
   const normalizedFinal = normalizeUrl(data.finalUrl);
-  const normalizedRequested = normalizeUrl(data.requestedUrl);
   const normalizedCanonical = data.canonical ? normalizeUrl(data.canonical) : "";
 
-  if (data.status === 404) issues.push("404");
-  if (data.status >= 500) issues.push("5xx");
+  if (data.status !== 200) issues.push("non_200_status");
   if (data.redirectLoop) issues.push("redirect_loop");
   if (data.redirects.length > 0) issues.push("sitemap_url_redirects");
-  if (normalizedRequested !== normalizedFinal && data.redirects.length === 0) issues.push("final_url_differs_without_redirect_chain");
+  if (!data.canonical) issues.push("missing_canonical");
   if (data.canonical && normalizedCanonical !== normalizedFinal) issues.push("canonical_differs_from_final_url");
-  if (data.status === 200 && hasNoindex(data.robotsMeta, data.xRobotsTag)) issues.push("indexable_sitemap_url_has_noindex");
-  if ((data.expectedLang === "en-US" || data.expectedLang === "es-ES") && data.htmlLang === "pt-BR") issues.push("localized_page_initial_html_lang_pt_br");
-  if (data.status === 200 && isPortugueseUrl(data.finalUrl) && hasForeignLanguageSignals(data.title, data.html)) {
-    issues.push("portuguese_url_has_english_or_spanish_content_signals");
-  }
+  if (hasNoindex(data.robotsMeta, data.xRobotsTag)) issues.push("indexable_sitemap_url_has_noindex");
+  if (!data.title) issues.push("missing_title");
+  if (!data.htmlLang) issues.push("missing_html_lang");
+  if (data.htmlLang && data.htmlLang !== data.expectedLang) issues.push("html_lang_incompatible_with_route");
+  issues.push(...buildHreflangIssues(data.hreflang, data.expectedHreflang));
+
+  return issues;
+}
+
+function buildHreflangIssues(actual, expected) {
+  if (expected.length === 0) return [];
+
+  const issues = [];
+  const actualMap = new Map(actual.map((item) => [item.hreflang, normalizeUrl(item.href)]));
+
+  expected.forEach((item) => {
+    const actualHref = actualMap.get(item.hreflang);
+    const expectedHref = normalizeUrl(item.href);
+    if (!actualHref) {
+      issues.push(`missing_hreflang:${item.hreflang}`);
+    } else if (actualHref !== expectedHref) {
+      issues.push(`incorrect_hreflang:${item.hreflang}`);
+    }
+  });
 
   return issues;
 }
@@ -201,7 +266,7 @@ function formatHreflang(hreflang) {
 
 function markdownTable(rows) {
   return [
-    "| URL | Status | Final | Canonical | Robots | X-Robots-Tag | Lang | Content-Language | Title | Issues |",
+    "| URL | Status | Final | Canonical | Robots | X-Robots-Tag | Lang | Expected Lang | Title | Issues |",
     "|---|---:|---|---|---|---|---|---|---|---|",
     ...rows.map((row) =>
       [
@@ -212,7 +277,7 @@ function markdownTable(rows) {
         row.robotsMeta || "-",
         row.xRobotsTag || "-",
         row.htmlLang || "-",
-        row.contentLanguage || "-",
+        row.expectedLang,
         row.title || "-",
         row.issues.length > 0 ? row.issues.join(", ") : "-",
       ]
@@ -224,6 +289,22 @@ function markdownTable(rows) {
   ].join("\n");
 }
 
+async function mapLimited(items, limit, worker) {
+  const results = new Array(items.length);
+  let nextIndex = 0;
+
+  async function runWorker() {
+    while (nextIndex < items.length) {
+      const currentIndex = nextIndex;
+      nextIndex += 1;
+      results[currentIndex] = await worker(items[currentIndex]);
+    }
+  }
+
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, runWorker));
+  return results;
+}
+
 async function main() {
   const sitemapResponse = await fetchWithoutRedirects(sitemapUrl);
   if (sitemapResponse.status !== 200) {
@@ -231,44 +312,41 @@ async function main() {
   }
 
   const sitemapXml = await sitemapResponse.text();
-  const urls = extractUrls(sitemapXml);
+  const entries = extractSitemapEntries(sitemapXml);
+  const urls = entries.map((entry) => entry.loc);
   const duplicates = urls.filter((url, index) => urls.indexOf(url) !== index);
-  const rows = [];
-
-  for (const url of urls) {
-    rows.push(await inspectUrl(url));
-  }
-
+  const rows = await mapLimited(entries, CONCURRENCY, inspectUrlForReport);
   const objectiveFailures = rows.flatMap((row) => row.issues.map((issue) => ({ url: row.requestedUrl, issue })));
+
   duplicates.forEach((url) => objectiveFailures.push({ url, issue: "duplicate_sitemap_url" }));
 
   const now = new Date().toISOString();
   const report = [
-    `# Applin Production Indexing Audit`,
-    ``,
+    "# Applin Production Indexing Audit",
+    "",
     `Generated at: ${now}`,
     `Sitemap: ${sitemapUrl}`,
     `URLs inspected: ${urls.length}`,
     `Objective failures: ${objectiveFailures.length}`,
-    ``,
-    `## URLs With Non-200 Status`,
+    "",
+    "## Duplicate Sitemap URLs",
+    ...sectionRows([...new Set(duplicates)].map((url) => `- ${url}`)),
+    "",
+    "## URLs With Non-200 Status",
     ...sectionRows(rows.filter((row) => row.status !== 200).map((row) => `- ${row.status} ${row.requestedUrl}`)),
-    ``,
-    `## Redirects Found`,
+    "",
+    "## Redirects Found",
     ...sectionRows(rows.filter((row) => row.redirects.length > 0).map((row) => `- ${row.requestedUrl}: ${formatRedirects(row.redirects)}`)),
-    ``,
-    `## Canonical Divergences`,
-    ...sectionRows(rows.filter((row) => row.issues.includes("canonical_differs_from_final_url")).map((row) => `- ${row.requestedUrl}: canonical ${row.canonical}, final ${row.finalUrl}`)),
-    ``,
-    `## Language Inconsistencies`,
-    ...sectionRows(rows.filter((row) => row.issues.some((issue) => issue.includes("lang") || issue.includes("content"))).map((row) => `- ${row.requestedUrl}: lang=${row.htmlLang || "-"}, title=${row.title || "-"}`)),
-    ``,
-    `## Hreflang`,
-    ...rows.map((row) => `- ${row.requestedUrl}: ${formatHreflang(row.hreflang)}`),
-    ``,
-    `## Full Table`,
+    "",
+    "## Canonical Problems",
+    ...sectionRows(rows.filter((row) => row.issues.some((issue) => issue.includes("canonical"))).map((row) => `- ${row.requestedUrl}: canonical=${row.canonical || "-"}, final=${row.finalUrl}`)),
+    "",
+    "## Language And Hreflang Problems",
+    ...sectionRows(rows.filter((row) => row.issues.some((issue) => issue.includes("lang"))).map((row) => `- ${row.requestedUrl}: lang=${row.htmlLang || "-"}, expected=${row.expectedLang}, hreflang=${formatHreflang(row.hreflang)}`)),
+    "",
+    "## Full Table",
     markdownTable(rows),
-    ``,
+    "",
   ].join("\n");
 
   mkdirSync(path.dirname(reportPath), { recursive: true });

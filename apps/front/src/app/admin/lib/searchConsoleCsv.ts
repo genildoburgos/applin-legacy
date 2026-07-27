@@ -31,6 +31,7 @@ const COLUMN_ALIASES: Record<SearchConsoleColumn, readonly string[]> = {
 
 function normalizeHeader(value: string): string {
   return value
+    .replace(/^\uFEFF/, "")
     .trim()
     .toLowerCase()
     .normalize("NFD")
@@ -63,23 +64,64 @@ function parseCsvLine(line: string, delimiter: string): string[] {
 }
 
 function detectDelimiter(headerLine: string): string {
-  const commaCount = (headerLine.match(/,/g) ?? []).length;
-  const semicolonCount = (headerLine.match(/;/g) ?? []).length;
+  const commaCount = parseCsvLine(headerLine, ",").length;
+  const semicolonCount = parseCsvLine(headerLine, ";").length;
   return semicolonCount > commaCount ? ";" : ",";
 }
 
-function parseNumber(value: string): number {
-  const trimmed = value.trim().replace("%", "");
-  if (!trimmed) return 0;
-  const normalized = trimmed.includes(",") && !trimmed.includes(".")
-    ? trimmed.replace(",", ".")
-    : trimmed.replace(/,/g, "");
-  const parsed = Number(normalized);
-  return Number.isFinite(parsed) ? parsed : 0;
+function normalizeNumericString(value: string): string | undefined {
+  const trimmed = value.trim().replace(/\s/g, "").replace("%", "");
+  if (!trimmed) return undefined;
+  if (!/^-?[\d.,]+$/.test(trimmed)) return undefined;
+
+  const hasComma = trimmed.includes(",");
+  const hasDot = trimmed.includes(".");
+
+  if (hasComma && hasDot) {
+    const lastComma = trimmed.lastIndexOf(",");
+    const lastDot = trimmed.lastIndexOf(".");
+    return lastComma > lastDot ? trimmed.replace(/\./g, "").replace(",", ".") : trimmed.replace(/,/g, "");
+  }
+
+  if (hasComma) {
+    const parts = trimmed.split(",");
+    if (parts.length > 2) {
+      return parts.every((part, index) => index === 0 ? part.length >= 1 && part.length <= 3 : part.length === 3)
+        ? parts.join("")
+        : undefined;
+    }
+
+    const [integer, fraction] = parts;
+    if (!fraction) return undefined;
+    return fraction.length === 3 && integer.length <= 3 ? `${integer}${fraction}` : `${integer}.${fraction}`;
+  }
+
+  if (hasDot) {
+    const parts = trimmed.split(".");
+    if (parts.length > 2) {
+      return parts.every((part, index) => index === 0 ? part.length >= 1 && part.length <= 3 : part.length === 3)
+        ? parts.join("")
+        : undefined;
+    }
+
+    const [integer, fraction] = parts;
+    if (!fraction) return undefined;
+    return fraction.length === 3 && integer.length <= 3 ? `${integer}${fraction}` : `${integer}.${fraction}`;
+  }
+
+  return trimmed;
 }
 
-function parseCtr(value: string): number {
-  const parsed = parseNumber(value);
+function parseRequiredNumber(value: string): number | undefined {
+  const normalized = normalizeNumericString(value);
+  if (!normalized) return undefined;
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+function parseCtr(value: string): number | undefined {
+  const parsed = parseRequiredNumber(value);
+  if (parsed === undefined) return undefined;
   return value.includes("%") || parsed > 1 ? parsed / 100 : parsed;
 }
 
@@ -124,18 +166,35 @@ export function parseSearchConsoleCsv(csv: string): SearchConsoleCsvParseResult 
     return { metrics: [], errors };
   }
 
-  const metrics = lines.slice(1).map((line) => {
+  const metrics: SearchConsolePageMetric[] = [];
+
+  lines.slice(1).forEach((line, index) => {
+    const lineNumber = index + 2;
     const cells = parseCsvLine(line, delimiter);
-    return {
-      url: normalizeSearchConsoleUrl(cells[indexes.url] ?? ""),
-      clicks: Math.round(parseNumber(cells[indexes.clicks] ?? "")),
-      impressions: Math.round(parseNumber(cells[indexes.impressions] ?? "")),
-      ctr: parseCtr(cells[indexes.ctr] ?? ""),
-      position: parseNumber(cells[indexes.position] ?? ""),
-    } satisfies SearchConsolePageMetric;
+    const rawUrl = cells[indexes.url] ?? "";
+    const clicks = parseRequiredNumber(cells[indexes.clicks] ?? "");
+    const impressions = parseRequiredNumber(cells[indexes.impressions] ?? "");
+    const ctr = parseCtr(cells[indexes.ctr] ?? "");
+    const position = parseRequiredNumber(cells[indexes.position] ?? "");
+
+    if (!rawUrl.trim()) errors.push(`Linha ${lineNumber}: URL ausente.`);
+    if (clicks === undefined) errors.push(`Linha ${lineNumber}: Cliques inválidos.`);
+    if (impressions === undefined) errors.push(`Linha ${lineNumber}: Impressões inválidas.`);
+    if (ctr === undefined) errors.push(`Linha ${lineNumber}: CTR inválido.`);
+    if (position === undefined) errors.push(`Linha ${lineNumber}: Posição inválida.`);
+
+    if (rawUrl.trim() && clicks !== undefined && impressions !== undefined && ctr !== undefined && position !== undefined) {
+      metrics.push({
+        url: normalizeSearchConsoleUrl(rawUrl),
+        clicks: Math.round(clicks),
+        impressions: Math.round(impressions),
+        ctr,
+        position,
+      });
+    }
   });
 
-  return { metrics, errors: [] };
+  return { metrics: errors.length > 0 ? [] : metrics, errors };
 }
 
 export function matchSearchConsoleMetrics(

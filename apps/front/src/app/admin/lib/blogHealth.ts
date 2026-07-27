@@ -24,6 +24,16 @@ export const BLOG_SEO_THRESHOLDS = {
   staleAfterDays: 90,
 } as const;
 
+function isQuickWinCandidate(row: AdminBlogPostRow, metric: SearchConsolePageMetric | undefined): boolean {
+  return Boolean(
+    row.status === "published" &&
+      metric &&
+      metric.impressions >= BLOG_SEO_THRESHOLDS.minImpressionsForCtrReview &&
+      metric.position >= BLOG_SEO_THRESHOLDS.quickWinPositionStart &&
+      metric.position <= BLOG_SEO_THRESHOLDS.quickWinPositionEnd,
+  );
+}
+
 function daysSince(date: string | undefined, now: Date): number | undefined {
   if (!date) return undefined;
   const parsed = new Date(`${date}T00:00:00.000Z`);
@@ -130,14 +140,15 @@ export function evaluateBlogHealth(
     recommendations.push("Revisar title, description e abertura answer-first.");
   }
 
-  const isQuickWin =
-    metric.position >= BLOG_SEO_THRESHOLDS.quickWinPositionStart &&
-    metric.position <= BLOG_SEO_THRESHOLDS.quickWinPositionEnd;
+  const isQuickWin = isQuickWinCandidate(row, metric);
   if (isQuickWin) {
     reasons.push("Posição média em faixa de quick win.");
     recommendations.push("Atualizar conteúdo e reforçar links internos contextuais.");
   }
-  if (metric.impressions >= BLOG_SEO_THRESHOLDS.minImpressionsForCtrReview && metric.ctr < BLOG_SEO_THRESHOLDS.lowCtrThreshold) {
+  const isLowCtrOpportunity =
+    metric.impressions >= BLOG_SEO_THRESHOLDS.minImpressionsForCtrReview &&
+    metric.ctr < BLOG_SEO_THRESHOLDS.lowCtrThreshold;
+  if (isLowCtrOpportunity) {
     score -= 10;
     reasons.push("CTR baixo para a amostra atual.");
     recommendations.push("Revisar promessa do snippet sem inflar claims.");
@@ -155,7 +166,7 @@ export function evaluateBlogHealth(
   );
   const status: BlogHealthStatus = severeStructuralIssue
     ? "needs-review"
-    : isQuickWin || metric.ctr < BLOG_SEO_THRESHOLDS.lowCtrThreshold
+    : isQuickWin || isLowCtrOpportunity
       ? "opportunity"
       : score >= 82
         ? "healthy"
@@ -175,9 +186,9 @@ export function buildBlogDecisionLists(
     return Boolean(
       row.status === "published" &&
         metric &&
-        metric.impressions >= BLOG_SEO_THRESHOLDS.minImpressionsForCtrReview &&
-        (metric.ctr < BLOG_SEO_THRESHOLDS.lowCtrThreshold ||
-          (metric.position >= BLOG_SEO_THRESHOLDS.quickWinPositionStart && metric.position <= BLOG_SEO_THRESHOLDS.quickWinPositionEnd)) &&
+        (metric.impressions >= BLOG_SEO_THRESHOLDS.minImpressionsForCtrReview &&
+          metric.ctr < BLOG_SEO_THRESHOLDS.lowCtrThreshold ||
+          isQuickWinCandidate(row, metric)) &&
         health?.status !== "needs-review",
     );
   });

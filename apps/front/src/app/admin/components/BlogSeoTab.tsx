@@ -110,7 +110,7 @@ export function BlogSeoTab() {
         </Card>
       )}
 
-      <BlogOverviewCards rows={rows} />
+      <BlogOverviewCards rows={rows} healthByKey={healthByKey} />
       <BlogPostsTable
         rows={rows}
         filters={filters}

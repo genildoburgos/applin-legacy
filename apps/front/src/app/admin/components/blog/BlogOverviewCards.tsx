@@ -2,18 +2,25 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { AdminBlogPostRow } from "../../lib/blogAdminCatalog";
+import type { BlogHealthResult } from "../../lib/blogHealth";
 
-export function BlogOverviewCards({ rows }: { rows: readonly AdminBlogPostRow[] }) {
+export function BlogOverviewCards({
+  rows,
+  healthByKey,
+}: {
+  rows: readonly AdminBlogPostRow[];
+  healthByKey: Record<string, BlogHealthResult>;
+}) {
   const articleIds = new Set(rows.map((row) => row.articleId));
   const published = rows.filter((row) => row.status === "published").length;
   const drafts = rows.filter((row) => row.status === "draft").length;
-  const needsReview = rows.filter((row) => row.status === "published" && (!row.reviewedAt || row.sourceCount === 0 || !row.hasContent)).length;
+  const needsReview = rows.filter((row) => healthByKey[`${row.articleId}:${row.locale}`]?.status === "needs-review").length;
 
   const cards = [
     { title: "Artigos", value: articleIds.size, helper: "articleIds únicos" },
     { title: "Publicados", value: published, helper: "traduções no ar" },
     { title: "Rascunhos", value: drafts, helper: "fora do sitemap" },
-    { title: "Revisão", value: needsReview, helper: "fontes, conteúdo ou reviewedAt" },
+    { title: "Revisão", value: needsReview, helper: "mesmo motor da tabela" },
   ] as const;
 
   return (

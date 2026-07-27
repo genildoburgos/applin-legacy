@@ -20,8 +20,8 @@ export function NewBlogArticleCommand() {
 
   const command = useMemo(() => {
     const safeArticleId = articleId.trim() || "novo-artigo";
-    return `npm run blog:new -- --article-id=${safeArticleId} --locales=${locale}`;
-  }, [articleId, locale]);
+    return `npm run blog:new -- --article-id=${safeArticleId} --locales=${locale} --cluster=${cluster} --role=${role} --priority=${priority}`;
+  }, [articleId, cluster, locale, priority, role]);
 
   async function copyCommand() {
     await navigator.clipboard.writeText(command);

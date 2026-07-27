@@ -17,10 +17,12 @@ interface BlogPostDetailsProps {
 }
 
 function DetailItem({ label, value }: { label: string; value: string | number | undefined }) {
+  const displayValue = value === undefined || value === "" ? "N/A" : value;
+
   return (
     <div className="rounded-lg border border-neutral-100 bg-neutral-50 p-3">
       <div className="text-[10px] font-bold uppercase text-neutral-400">{label}</div>
-      <div className="mt-1 break-words text-sm font-semibold text-neutral-800">{value || "N/A"}</div>
+      <div className="mt-1 break-words text-sm font-semibold text-neutral-800">{displayValue}</div>
     </div>
   );
 }
@@ -112,7 +114,7 @@ export function BlogPostDetails({ row, health, metric, reportDate, onClose }: Bl
             <DetailItem label="Cliques" value={metric?.clicks} />
             <DetailItem label="Impressões" value={metric?.impressions} />
             <DetailItem label="CTR" value={metric ? `${(metric.ctr * 100).toFixed(2)}%` : undefined} />
-            <DetailItem label="Posição média" value={metric?.position ? metric.position.toFixed(1) : undefined} />
+            <DetailItem label="Posição média" value={metric ? metric.position.toFixed(1) : undefined} />
             <DetailItem label="Relatório" value={reportDate ? new Date(reportDate).toLocaleString("pt-BR") : undefined} />
           </div>
         </section>

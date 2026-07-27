@@ -29,6 +29,9 @@ function parseLocales(value) {
 }
 
 function buildManifest(articleId, locales) {
+  const cluster = getArg("cluster") || "ats-fundamentos";
+  const contentRole = getArg("role") || "satellite";
+  const priority = getArg("priority") || "A";
   const translations = locales
     .map((locale) => {
       const file = localeFiles[locale];
@@ -40,16 +43,16 @@ function buildManifest(articleId, locales) {
       description: "TODO: localized meta description",
       excerpt: "TODO: localized excerpt",
       category: "TODO",
-      cluster: "ats-fundamentos",
+      cluster: "${cluster}",
       searchIntent: "informational",
       primaryQuestion: "TODO: localized primary search question",
       editorial: {
         source: "notion",
         notionPageId: "TODO_NOTION_PAGE_ID",
-        priority: "A",
+        priority: "${priority}",
         primaryKeyword: "TODO_PRIMARY_KEYWORD",
         secondaryKeywords: [],
-        contentRole: "satellite",
+        contentRole: "${contentRole}",
         parentPillarId: "TODO_PARENT_PILLAR_ID",
         targetMarket: "${locale === "pt-BR" ? "BR" : locale === "en-US" ? "US" : "LATAM"}",
       },
@@ -109,6 +112,9 @@ export default function BlogArticleContent() {
 async function main() {
   const articleId = getArticleId();
   const locales = parseLocales(getArg("locales"));
+  const cluster = getArg("cluster") || "ats-fundamentos";
+  const contentRole = getArg("role") || "satellite";
+  const priority = getArg("priority") || "A";
 
   if (!articleId || !articleIdPattern.test(articleId)) {
     throw new Error("Provide --article-id in kebab-case, for example: npm run blog:new -- --article-id=electrician-resume");
@@ -117,6 +123,18 @@ async function main() {
   const invalidLocale = locales.find((locale) => !(locale in localeFiles));
   if (invalidLocale) {
     throw new Error(`Invalid locale "${invalidLocale}". Use one or more of: ${Object.keys(localeFiles).join(", ")}.`);
+  }
+
+  if (!articleIdPattern.test(cluster)) {
+    throw new Error("Invalid --cluster. Use a kebab-case blog cluster id.");
+  }
+
+  if (!["pillar", "satellite"].includes(contentRole)) {
+    throw new Error('Invalid --role. Use "pillar" or "satellite".');
+  }
+
+  if (!["A", "B", "C"].includes(priority)) {
+    throw new Error('Invalid --priority. Use "A", "B" or "C".');
   }
 
   const folder = path.join(blogDir, articleId);

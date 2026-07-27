@@ -8,17 +8,37 @@ describe("searchConsoleCsv", () => {
   });
 
   it("parses Portuguese CSV exports", () => {
-    const result = parseSearchConsoleCsv("Página,Cliques,Impressões,CTR,Posição\nhttps://applin.com.br/blog/a,2,100,2%,12.5");
+    const result = parseSearchConsoleCsv("\uFEFFPágina;Cliques;Impressões;CTR;Posição\nhttps://applin.com.br/blog/a;2;1.234;12,5%;8,5");
     expect(result.errors).toEqual([]);
     expect(result.metrics).toEqual([
       {
         url: "/blog/a",
         clicks: 2,
-        impressions: 100,
-        ctr: 0.02,
-        position: 12.5,
+        impressions: 1234,
+        ctr: 0.125,
+        position: 8.5,
       },
     ]);
+  });
+
+  it("parses English CSV exports with quoted comma-formatted numbers", () => {
+    const result = parseSearchConsoleCsv('Page,Clicks,Impressions,CTR,Position\n"https://applin.com.br/blog/a/?utm=1#top","1,234","1,234.56",2%,12.5');
+
+    expect(result.errors).toEqual([]);
+    expect(result.metrics[0]).toEqual({
+      url: "/blog/a",
+      clicks: 1234,
+      impressions: 1235,
+      ctr: 0.02,
+      position: 12.5,
+    });
+  });
+
+  it("reports invalid numeric values with line numbers", () => {
+    const result = parseSearchConsoleCsv("Página,Cliques,Impressões,CTR,Posição\n/blog/a,abc,10,2%,12");
+
+    expect(result.metrics).toEqual([]);
+    expect(result.errors).toContain("Linha 2: Cliques inválidos.");
   });
 
   it("matches metrics by normalized URL and reports unmatched URLs", () => {

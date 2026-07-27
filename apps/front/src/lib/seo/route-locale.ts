@@ -1,8 +1,6 @@
 export type RouteHtmlLang = "pt-BR" | "en-US" | "es-ES";
 export type RouteUiLanguage = "pt" | "en" | "es";
 
-export const APPLIN_PATHNAME_HEADER = "x-applin-pathname";
-
 export function getRouteHtmlLang(pathname: string): RouteHtmlLang {
   if (pathname === "/en" || pathname.startsWith("/en/")) return "en-US";
   if (pathname === "/es" || pathname.startsWith("/es/")) return "es-ES";

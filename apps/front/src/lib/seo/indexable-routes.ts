@@ -32,6 +32,41 @@ export const knownRedirectPaths = [
   "/curriculos/resetar-senha",
 ] as const;
 
+export const nonIndexableOperationalRoutePrefixes = [
+  "/admin",
+  "/admin/login",
+  "/canvas",
+  "/canvas/resultado",
+  "/pedido",
+  "/feedback",
+  "/unsubscribe",
+] as const;
+
+export const nonIndexableCampaignRoutes = [
+  "/lp/instagram",
+  "/lp/facebook",
+  "/lp/google",
+  "/lp/reddit",
+  "/lp/linkedin",
+  "/lp/whatsapp",
+  "/lp/junior",
+  "/lp/estagio",
+  "/lp/gupy",
+  "/lp/tech",
+  "/lp/ingles",
+  "/lp/primeiro-emprego",
+  "/lp/transicao",
+  "/lp/template-gratis-obrigado",
+] as const;
+
+export function isNonIndexableRoute(pathname: string): boolean {
+  return (
+    nonIndexableCampaignRoutes.includes(pathname as (typeof nonIndexableCampaignRoutes)[number]) ||
+    nonIndexableOperationalRoutePrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)) ||
+    knownRedirectPaths.includes(pathname as (typeof knownRedirectPaths)[number])
+  );
+}
+
 export const indexableStaticRoutes = [
   { path: "/", priority: 1, changeFrequency: "weekly", indexable: true },
   { path: "/curriculo-com-ia", priority: 0.95, changeFrequency: "weekly", indexable: true },

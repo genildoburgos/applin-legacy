@@ -52,6 +52,36 @@ describe("blogHealth", () => {
     expect(result.reasons).toContain("Posição média em faixa de quick win.");
   });
 
+  it("does not classify tiny samples as quick wins", () => {
+    const result = evaluateBlogHealth(
+      baseRow,
+      { url: baseRow.url, clicks: 0, impressions: 1, ctr: 0, position: 12 },
+      buildPrimaryKeywordCounts([baseRow]),
+      new Date("2026-02-01T00:00:00.000Z"),
+    );
+
+    expect(result.status).toBe("healthy");
+    expect(result.reasons).not.toContain("Posição média em faixa de quick win.");
+  });
+
+  it("does not include tiny-sample position rows in optimize-now decisions", () => {
+    const metric = { url: baseRow.url, clicks: 0, impressions: 1, ctr: 0, position: 12 };
+    const health = evaluateBlogHealth(
+      baseRow,
+      metric,
+      buildPrimaryKeywordCounts([baseRow]),
+      new Date("2026-02-01T00:00:00.000Z"),
+    );
+    const lists = buildBlogDecisionLists(
+      [baseRow],
+      { [baseRow.url]: metric },
+      { [`${baseRow.articleId}:${baseRow.locale}`]: health },
+    );
+
+    expect(lists.optimizeNow).toHaveLength(0);
+    expect(lists.observe).toHaveLength(1);
+  });
+
   it("builds decision lists from pure inputs", () => {
     const health = evaluateBlogHealth(
       baseRow,
