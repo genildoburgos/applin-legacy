@@ -609,4 +609,84 @@ describe('BillingService', () => {
       }),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
+
+  it('resume_pdf entrega e expõe somente o PDF, mesmo com DOCX e ATS existentes', async () => {
+    resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({ url: 'pdf-url' });
+    dynamoClientMock.send.mockImplementation((command) => {
+      if (command instanceof GetCommand) {
+        return Promise.resolve({ Item: {
+          paymentId: 'ord_pdf', status: 'APPROVED_CREDITED', isMicroSaas: true,
+          userId: 'anon_user', resumeId: 'resume-1', offerId: 'resume_pdf',
+          deliverables: ['PDF'], catalogVersion: 'snapshot-v1',
+        } });
+      }
+      return Promise.resolve({});
+    });
+
+    const result = await service.getTransactionStatus('ord_pdf');
+
+    expect(result).toMatchObject({ status: 'APPROVED_CREDITED', downloadUrl: 'pdf-url' });
+    expect(result).not.toHaveProperty('docxUrl');
+    expect(result).not.toHaveProperty('analysis');
+    expect(resumesServiceMock.getGeneratedDocxDownloadUrl).not.toHaveBeenCalled();
+    expect(analysisServiceMock.getByResumeId).not.toHaveBeenCalled();
+  });
+
+  it('mantém pedido aprovado funcionando sem consultar o catálogo atual', async () => {
+    process.env.BILLING_RESUME_PDF_ENABLED = 'false';
+    delete process.env.BILLING_RESUME_PDF_PRICE;
+    resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({ url: 'historical-pdf' });
+    dynamoClientMock.send.mockResolvedValue({ Item: {
+      paymentId: 'ord_historical', status: 'APPROVED_CREDITED', isMicroSaas: true,
+      userId: 'anon_user', resumeId: 'resume-1', offerId: 'resume_pdf',
+      deliverables: ['PDF'], catalogVersion: 'old-catalog', amount: 7, currency: 'BRL',
+    } });
+
+    await expect(service.getTransactionStatus('ord_historical')).resolves.toMatchObject({
+      status: 'APPROVED_CREDITED', downloadUrl: 'historical-pdf',
+    });
+  });
+
+  it('marca pedido pendente de oferta desabilitada como PRICE_STALE', async () => {
+    delete process.env.BILLING_RESUME_PDF_PRICE;
+    delete process.env.BILLING_RESUME_PDF_ENABLED;
+    dynamoClientMock.send.mockResolvedValueOnce({ Item: {
+      paymentId: 'ord_stale', status: 'PENDING', isMicroSaas: true,
+      offerId: 'resume_pdf', currency: 'BRL', paymentUrl: 'provider-url',
+    } }).mockResolvedValueOnce({});
+
+    await expect(service.getTransactionStatus('ord_stale')).resolves.toEqual({
+      status: 'PRICE_STALE', isMicroSaas: true,
+    });
+  });
+
+  it('não expõe checkout Stripe expirado', async () => {
+    dynamoClientMock.send.mockResolvedValue({ Item: {
+      paymentId: 'ord_expired', provider: 'stripe', status: 'PENDING',
+      isMicroSaas: true, paymentUrl: 'https://checkout.stripe.com/expired',
+      checkoutExpiresAt: Date.now() - 1_000,
+    } });
+
+    await expect(service.getTransactionStatus('ord_expired')).resolves.toEqual({
+      status: 'PENDING', isMicroSaas: true,
+    });
+  });
+
+  it('também protege DOCX na consulta legada autenticada por token', async () => {
+    resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({ url: 'pdf-url' });
+    dynamoClientMock.send.mockResolvedValue({ Item: {
+      paymentId: 'ord_pdf_token', status: 'APPROVED_CREDITED', isMicroSaas: true,
+      userId: 'anon_user', resumeId: 'resume-1', offerId: 'resume_pdf',
+      deliverables: ['PDF'], catalogVersion: 'snapshot-v1',
+    } });
+
+    const result = await service.getTransactionStatusWithTokenValidation(
+      'ord_pdf_token',
+      'edit-token',
+    );
+
+    expect(result.downloadUrl).toBe('pdf-url');
+    expect(result).not.toHaveProperty('docxUrl');
+    expect(resumesServiceMock.getGeneratedDocxDownloadUrl).not.toHaveBeenCalled();
+  });
 });

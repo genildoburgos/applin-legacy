@@ -4,7 +4,6 @@ import {
   GetCommand,
   PutCommand,
   UpdateCommand,
-  TransactWriteCommand,
   ScanCommand,
   DeleteCommand,
 } from '@aws-sdk/lib-dynamodb';
@@ -38,6 +37,21 @@ import {
   type AttributionSnapshot,
   type AttributionTouch,
 } from '../../common/shared/attribution';
+import {
+  legacyDeliverables,
+  resolveOfferSnapshot,
+  type BillingCurrency,
+  type Deliverable,
+  type OfferId,
+} from './offer-catalog';
+
+interface AtsReport {
+  alignmentScore: number;
+  strengths: string[];
+  attentionPoints: string[];
+  improvements: { title: string; description: string }[];
+  recommendations: string[];
+}
 
 interface BillingPackageConfig {
   title: string;
@@ -80,6 +94,8 @@ interface PaymentResult {
   external_reference?: string;
   metadata?: PaymentMetadata;
   additional_info?: PaymentAdditionalInfo;
+  transaction_amount?: number;
+  currency_id?: string;
 }
 
 interface CheckoutReturnUrls {
@@ -115,6 +131,12 @@ export interface TransactionRecord {
   attribution?: AttributionSnapshot;
   templateId?: ResumeTemplateId;
   uiLanguage?: string;
+  offerId?: OfferId;
+  deliverables?: Deliverable[];
+  catalogVersion?: string;
+  currency?: BillingCurrency;
+  checkoutExpiresAt?: number;
+  preferenceId?: string;
 }
 
 @Injectable()
@@ -161,6 +183,63 @@ export class BillingService {
     return Math.round(amount * 100);
   }
 
+  public paymentMatchesOrder(
+    order: TransactionRecord,
+    amount: number | null | undefined,
+    currency: string | null | undefined,
+  ): boolean {
+    if (typeof order.amount !== 'number' || !order.currency) return true;
+    return (
+      typeof amount === 'number' &&
+      Math.round(amount * 100) === Math.round(order.amount * 100) &&
+      currency?.toUpperCase() === order.currency
+    );
+  }
+
+  public async persistCheckoutDetailsWithRetry(
+    orderId: string,
+    details: { paymentUrl: string; preferenceId: string; checkoutExpiresAt?: number },
+  ): Promise<void> {
+    let lastError: unknown;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        await this.dynamoClient.send(new UpdateCommand({
+          TableName: this.transactionsTable,
+          Key: { paymentId: orderId },
+          UpdateExpression: 'SET paymentUrl = :url, preferenceId = :preferenceId, checkoutExpiresAt = :expires, updatedAt = :updatedAt',
+          ExpressionAttributeValues: {
+            ':url': details.paymentUrl,
+            ':preferenceId': details.preferenceId,
+            ':expires': details.checkoutExpiresAt ?? null,
+            ':updatedAt': Date.now(),
+          },
+        }));
+        return;
+      } catch (error: unknown) {
+        lastError = error;
+        if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 25 * (attempt + 1)));
+      }
+    }
+    throw lastError;
+  }
+
+  private async markPriceStale(orderId: string): Promise<void> {
+    try {
+      await this.dynamoClient.send(new UpdateCommand({
+        TableName: this.transactionsTable,
+        Key: { paymentId: orderId },
+        ConditionExpression: '#status = :pending',
+        UpdateExpression: 'SET #status = :stale, updatedAt = :updatedAt',
+        ExpressionAttributeNames: { '#status': 'status' },
+        ExpressionAttributeValues: {
+          ':pending': 'PENDING', ':stale': 'PRICE_STALE', ':updatedAt': Date.now(),
+        },
+      }));
+    } catch (error: unknown) {
+      if (!(error instanceof ConditionalCheckFailedException)) throw error;
+    }
+  }
+
   private normalizeEmail(email: string | undefined): string | undefined {
     const normalized = email?.trim().toLowerCase();
     if (!normalized || normalized.length === 0) {
@@ -184,6 +263,7 @@ export class BillingService {
     couponCode?: string,
     uiLanguage?: string,
     attributionInput?: AttributionSnapshot,
+    requestedOfferId?: string,
   ): Promise<{
     initPoint: string;
     preferenceId: string;
@@ -208,6 +288,7 @@ export class BillingService {
       throw new BadRequestException('Email does not match resume owner');
     }
     const templateId = checkoutContext.templateId;
+    const offer = resolveOfferSnapshot(requestedOfferId, 'BRL');
 
     // ── BYPASS GRATUITO POR CUPOM ADMINISTRATIVO ──────────────────────────────
     const adminCoupon = process.env.ADMIN_FREE_COUPON?.trim();
@@ -240,6 +321,10 @@ export class BillingService {
         referrer: attribution?.referrer,
         templateId,
         uiLanguage,
+        offerId: offer.offerId,
+        deliverables: offer.deliverables,
+        catalogVersion: offer.catalogVersion,
+        currency: offer.currency,
       });
 
       this.trace('BILLING_ADMIN_COUPON_BYPASS', {
@@ -310,8 +395,8 @@ export class BillingService {
       items: [
         {
           id: 'micro_saas_resume',
-          title: 'Currículo Otimizado (PDF + DOCX + Relatório ATS)',
-          unit_price: this.getMicroSaasPrice(),
+          title: offer.title,
+          unit_price: offer.amount,
           quantity: 1,
         },
       ],
@@ -328,7 +413,11 @@ export class BillingService {
       resumeId,
       isMicroSaas: true,
       email: ownerEmail,
-      amount: this.getMicroSaasPrice(),
+      amount: offer.amount,
+      currency: offer.currency,
+      offerId: offer.offerId,
+      deliverables: offer.deliverables,
+      catalogVersion: offer.catalogVersion,
       utmSource,
       utmMedium,
       utmCampaign,
@@ -363,17 +452,10 @@ export class BillingService {
 
     // Persist the payment URL in the transaction record for the order confirmation email
     try {
-      await this.dynamoClient.send(
-        new UpdateCommand({
-          TableName: this.transactionsTable,
-          Key: { paymentId: orderId },
-          UpdateExpression: 'SET paymentUrl = :paymentUrl, updatedAt = :updatedAt',
-          ExpressionAttributeValues: {
-            ':paymentUrl': created.init_point,
-            ':updatedAt': Date.now(),
-          },
-        }),
-      );
+      await this.persistCheckoutDetailsWithRetry(orderId, {
+        paymentUrl: created.init_point,
+        preferenceId: created.id,
+      });
     } catch (error: unknown) {
       this.logger.warn(
         JSON.stringify({
@@ -396,7 +478,7 @@ export class BillingService {
         to: ownerEmail!,
         orderId,
         orderPageUrl,
-        paymentUrl: created.init_point,
+        paymentUrl: orderPageUrl,
         lang: uiLanguage,
       })
       .catch((err: unknown) => {
@@ -684,7 +766,7 @@ export class BillingService {
       }
 
       // Idempotência: Verifica se já foi processado
-      if (order.status !== 'PENDING') {
+      if (order.status !== 'PENDING' && order.status !== 'PRICE_STALE') {
         this.trace('BILLING_WEBHOOK_ALREADY_PROCESSED', {
           requestId: payload.requestId,
           paymentId: mpPaymentId,
@@ -715,6 +797,11 @@ export class BillingService {
         }
       }
 
+      if (!this.paymentMatchesOrder(order, paymentDataRaw.transaction_amount, paymentDataRaw.currency_id)) {
+        this.logger.warn(`Payment amount or currency mismatch for order ${externalRef}`);
+        return { received: true, credited: false };
+      }
+
       // Marca como PROCESSING para evitar concorrência
       try {
         await this.dynamoClient.send(
@@ -725,7 +812,7 @@ export class BillingService {
             UpdateExpression: 'SET #status = :processing, mpPaymentId = :mpPaymentId, updatedAt = :updatedAt',
             ExpressionAttributeNames: { '#status': 'status' },
             ExpressionAttributeValues: {
-              ':pending': 'PENDING',
+              ':pending': order.status,
               ':processing': 'PROCESSING',
               ':mpPaymentId': mpPaymentId,
               ':updatedAt': Date.now(),
@@ -754,6 +841,9 @@ export class BillingService {
             order.resumeId!,
             order.templateId,
           ),
+          offerId: order.offerId ?? 'resume_complete',
+          deliverables: legacyDeliverables(order.deliverables),
+          catalogVersion: order.catalogVersion,
         });
       } else {
         this.logger.warn(`Order ${externalRef} is not a Micro-SaaS order, ignoring top-up`);
@@ -842,6 +932,9 @@ export class BillingService {
     templateId: ResumeTemplateId;
     amount?: number | null;
     requestId?: string;
+    offerId?: OfferId;
+    deliverables?: Deliverable[];
+    catalogVersion?: string;
   }): Promise<{ received: true; credited: boolean }> {
     const {
       orderId,
@@ -853,6 +946,7 @@ export class BillingService {
       amount,
       requestId,
     } = input;
+    const deliverables = legacyDeliverables(input.deliverables);
 
     // Cancela a campanha de recuperação imediatamente ao receber a notificação de pagamento aprovado
     try {
@@ -870,7 +964,7 @@ export class BillingService {
     try {
 
       // Gera o PDF
-      await this.pdfRendererService.generateFromResume(
+      if (deliverables.includes('PDF')) await this.pdfRendererService.generateFromResume(
         resumeId,
         userId,
         templateId,
@@ -878,7 +972,7 @@ export class BillingService {
 
       // Gera o DOCX
       let docxDownloadUrl: string | undefined;
-      try {
+      if (deliverables.includes('DOCX')) try {
         await this.docxGeneratorService.generateFromResume(
           resumeId,
           userId,
@@ -895,12 +989,12 @@ export class BillingService {
       }
       
       // Pega URL de download assinada (7 dias)
-      const { url: resumeDownloadUrl } = await this.resumesService.getGeneratedPdfDownloadUrl(
+      const resumeDownloadUrl = deliverables.includes('PDF') ? (await this.resumesService.getGeneratedPdfDownloadUrl(
         userId,
         resumeId,
         604800,
         'attachment',
-      );
+      )).url : undefined;
 
       // Busca dados do currículo
       const resume = await this.resumesService.findOne(resumeId);
@@ -915,8 +1009,8 @@ export class BillingService {
       const lang = orderResult.Item?.uiLanguage;
 
       // Busca o relatório ATS (se houver)
-      let atsReport: any = undefined;
-      try {
+      let atsReport: AtsReport | undefined;
+      if (deliverables.includes('ATS_REPORT')) try {
         const analysis = await this.analysisService.getByResumeId(resumeId);
         if (analysis) {
           atsReport = {
@@ -934,7 +1028,7 @@ export class BillingService {
       // Envia E-mail
       await this.mailService.sendMicroSaasDeliveryEmail({
         to: email,
-        resumeDownloadUrl,
+        resumeDownloadUrl: resumeDownloadUrl!,
         docxDownloadUrl,
         jobDescription: resume.jobDescription,
         atsReport,
@@ -1030,6 +1124,12 @@ export class BillingService {
     templateId?: ResumeTemplateId;
     uiLanguage?: string;
     provider?: string;
+    offerId?: OfferId;
+    deliverables?: Deliverable[];
+    catalogVersion?: string;
+    currency?: BillingCurrency;
+    checkoutExpiresAt?: number;
+    preferenceId?: string;
   }): Promise<boolean> {
     try {
       await this.dynamoClient.send(
@@ -1059,6 +1159,12 @@ export class BillingService {
             attribution: input.attribution ?? null,
             templateId: input.templateId ?? null,
             uiLanguage: input.uiLanguage ?? null,
+            offerId: input.offerId ?? null,
+            deliverables: input.deliverables ?? null,
+            catalogVersion: input.catalogVersion ?? null,
+            currency: input.currency ?? null,
+            checkoutExpiresAt: input.checkoutExpiresAt ?? null,
+            preferenceId: input.preferenceId ?? null,
             createdAt: Date.now(),
             updatedAt: Date.now(),
           },
@@ -1095,7 +1201,7 @@ export class BillingService {
     docxUrl?: string;
     productStatus?: string;
     paymentUrl?: string;
-    atsReport?: any;
+    analysis?: Record<string, unknown>;
   }> {
     const result = await this.dynamoClient.send(
       new GetCommand({
@@ -1110,7 +1216,10 @@ export class BillingService {
       return { status: 'NOT_FOUND' };
     }
 
-    const response: any = {
+    const response: {
+      status: string; isMicroSaas: boolean; downloadUrl?: string; docxUrl?: string;
+      productStatus?: string; paymentUrl?: string; analysis?: Record<string, unknown>;
+    } = {
       status: order.status || 'PENDING',
       isMicroSaas: !!order.isMicroSaas,
     };
@@ -1120,13 +1229,26 @@ export class BillingService {
       (order.status === 'PENDING' ||
         order.status === 'CREDIT_FAILED' ||
         order.status === 'failure') &&
-      order.paymentUrl
+      order.paymentUrl &&
+      (!order.checkoutExpiresAt || order.checkoutExpiresAt > Date.now())
     ) {
       response.paymentUrl = order.paymentUrl;
     }
 
-    if (order.isMicroSaas && order.status === 'APPROVED_CREDITED') {
+    if (order.status === 'PENDING' && order.offerId) {
       try {
+        resolveOfferSnapshot(order.offerId, order.currency ?? 'BRL');
+      } catch {
+        await this.markPriceStale(order.paymentId);
+        response.status = 'PRICE_STALE';
+        delete response.paymentUrl;
+      }
+    }
+
+    if (order.isMicroSaas && order.status === 'APPROVED_CREDITED') {
+      const deliverables = legacyDeliverables(order.deliverables);
+      try {
+        if (!deliverables.includes('PDF')) throw new Error('PDF not included');
         const { url } = await this.resumesService.getGeneratedPdfDownloadUrl(
           order.userId!,
           order.resumeId!,
@@ -1136,7 +1258,7 @@ export class BillingService {
         response.downloadUrl = url;
         response.productStatus = 'READY';
 
-        try {
+        if (deliverables.includes('DOCX')) try {
           const docx = await this.resumesService.getGeneratedDocxDownloadUrl(
             order.userId!,
             order.resumeId!,
@@ -1148,7 +1270,7 @@ export class BillingService {
         }
 
         // Inclui o relatório ATS completo na resposta (o usuário já pagou, sem paywall)
-        try {
+        if (deliverables.includes('ATS_REPORT')) try {
           const analysis = await this.analysisService.getByResumeId(order.resumeId!);
           if (analysis) {
             response.analysis = {
@@ -1206,13 +1328,23 @@ export class BillingService {
       );
     }
 
-    const response: any = {
+    const response: {
+      status: string;
+      isMicroSaas: boolean;
+      downloadUrl?: string;
+      docxUrl?: string;
+      productStatus?: string;
+    } = {
       status: order.status || 'PENDING',
       isMicroSaas: !!order.isMicroSaas,
     };
 
     if (order.isMicroSaas && order.status === 'APPROVED_CREDITED') {
+      const deliverables = legacyDeliverables(order.deliverables);
       try {
+        if (!deliverables.includes('PDF')) {
+          return response;
+        }
         const { url } = await this.resumesService.getGeneratedPdfDownloadUrl(
           order.userId!,
           order.resumeId!,
@@ -1222,7 +1354,7 @@ export class BillingService {
         response.downloadUrl = url;
         response.productStatus = 'READY';
 
-        try {
+        if (deliverables.includes('DOCX')) try {
           const docx = await this.resumesService.getGeneratedDocxDownloadUrl(
             order.userId!,
             order.resumeId!,
