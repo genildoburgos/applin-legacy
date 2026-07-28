@@ -634,7 +634,13 @@
     "backAndRetry": "Go back and try again",
     "persistError": "If the problem persists, please contact our support.",
     "orderNotFound": "Order not found",
-    "notFoundDesc": "We could not find this order in our system. Please check the link or try again."
+    "notFoundDesc": "We could not find this order in our system. Please check the link or try again.",
+    "checkoutExpired": "Checkout expired",
+    "checkoutExpiredDesc": "This checkout has expired or uses an old price. Create a new checkout to continue at the current price.",
+    "createNewCheckout": "Create a new checkout",
+    "paymentMismatch": "Payment requires verification",
+    "paymentMismatchDesc": "The payment received does not match the order details. No files were released. Contact support so we can verify your payment.",
+    "contactSupport": "Contact support"
   },
   "footer": {
     "ctaTitle": "Ready to land more interviews?",

@@ -640,7 +640,13 @@
     "backAndRetry": "Volver e intentar nuevamente",
     "persistError": "Si el problema persiste, contacta a nuestro soporte.",
     "orderNotFound": "Pedido no encontrado",
-    "notFoundDesc": "No encontramos este pedido en nuestro sistema. Verifique el enlace o intente nuevamente."
+    "notFoundDesc": "No encontramos este pedido en nuestro sistema. Verifique el enlace o intente nuevamente.",
+    "checkoutExpired": "Checkout vencido",
+    "checkoutExpiredDesc": "Este checkout venció o utiliza un precio anterior. Cree un nuevo checkout para continuar con el precio actual.",
+    "createNewCheckout": "Crear un nuevo checkout",
+    "paymentMismatch": "El pago requiere verificación",
+    "paymentMismatchDesc": "El pago recibido no coincide con los datos del pedido. No se liberó ningún archivo. Contacte con soporte para verificar el pago.",
+    "contactSupport": "Contactar con soporte"
   },
   "footer": {
     "ctaTitle": "¿Listo para conseguir más entrevistas?",
