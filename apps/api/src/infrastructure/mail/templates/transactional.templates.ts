@@ -31,7 +31,7 @@ export interface OrderCreatedEmailInput {
   to: string;
   orderId: string;
   orderPageUrl: string;
-  paymentUrl: string;
+  paymentUrl?: string;
   lang?: string;
 }
 
@@ -304,12 +304,12 @@ export function buildOrderCreatedHtml(input: OrderCreatedEmailInput): string {
       ${t.desc}
     </p>
     <div style="margin: 24px 0; text-align: center;">
-      ${buildBrandedCta(input.paymentUrl, t.cta)}
+      ${buildBrandedCta(input.orderPageUrl, t.cta)}
     </div>
     <p style="text-align: center; margin-bottom: 20px;">
       <a href="${input.orderPageUrl}" style="color: #4a5568; text-decoration: underline; font-size: 14px;">${t.accessLink}</a>
     </p>
-    ${buildPaymentProviderNote(input.paymentUrl, lang)}
+    ${buildPaymentProviderNote(input.paymentUrl ?? input.orderPageUrl, lang)}
     <p style="font-size: 14px; color: #718096; margin-top: 20px;">
       ${t.footerDesc}
     </p>
@@ -356,7 +356,7 @@ export function buildOrderCreatedText(input: OrderCreatedEmailInput): string {
     }
   };
   const t = i18n[lang];
-  const isStripe = input.paymentUrl.includes('stripe.com');
+  const isStripe = input.paymentUrl?.includes('stripe.com') === true;
   const providerText = isStripe 
     ? (lang === 'en' ? 'Payment processed securely by Stripe.' : lang === 'es' ? 'Pago procesado de forma segura por Stripe.' : 'Pagamento processado de forma segura pelo Stripe.')
     : (lang === 'en' ? 'Payment processed securely by Mercado Pago.' : lang === 'es' ? 'Pago procesado de forma segura por Mercado Pago.' : 'Pagamento processado de forma segura pelo Mercado Pago.');
@@ -364,7 +364,7 @@ export function buildOrderCreatedText(input: OrderCreatedEmailInput): string {
   return [
     t.title + '\n',
     t.desc + '\n',
-    `${t.cta}: ${input.paymentUrl}`,
+    `${t.cta}: ${input.orderPageUrl}`,
     `${t.accessLink}: ${input.orderPageUrl}\n`,
     providerText + '\n',
     t.footerDesc + '\n',

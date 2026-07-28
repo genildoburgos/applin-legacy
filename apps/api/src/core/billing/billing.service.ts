@@ -20,6 +20,7 @@ import {
 } from '@nestjs/common';
 import * as crypto from 'crypto';
 import { MercadoPagoConfig, Payment, Preference } from 'mercadopago';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import { OperationalEventsService } from '../../common/operational-events/operational-events.service';
 import { MonitoringService } from '../monitoring/monitoring.service';
 import { MailService } from '../../infrastructure/mail/mail.service';
@@ -80,6 +81,8 @@ interface PaymentResult {
   external_reference?: string;
   metadata?: PaymentMetadata;
   additional_info?: PaymentAdditionalInfo;
+  transaction_amount?: number;
+  currency_id?: string;
 }
 
 interface CheckoutReturnUrls {
@@ -115,6 +118,9 @@ export interface TransactionRecord {
   attribution?: AttributionSnapshot;
   templateId?: ResumeTemplateId;
   uiLanguage?: string;
+  preferenceId?: string;
+  currency?: string;
+  checkoutExpiresAt?: number;
 }
 
 @Injectable()
@@ -150,8 +156,12 @@ export class BillingService {
 
   public getMicroSaasPrice(): number {
     const raw = process.env.BILLING_MICRO_SAAS_PRICE;
-    const parsed = raw ? parseFloat(raw) : NaN;
-    return Number.isFinite(parsed) && parsed > 0 ? parsed : 19.00;
+    const parsed = raw ? Number(raw) : NaN;
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    if (process.env.NODE_ENV === 'production') {
+      throw new InternalServerErrorException('BILLING_MICRO_SAAS_PRICE is not configured with a valid value');
+    }
+    return 19;
   }
 
   private amountToCents(amount: number | null | undefined): number {
@@ -284,6 +294,8 @@ export class BillingService {
     // ─────────────────────────────────────────────────────────────────────────
 
     const orderId = this.generateOrderId();
+    const expectedAmount = this.getMicroSaasPrice();
+    const checkoutExpiresAt = Date.now() + 30 * 60 * 1000;
     const preference = new Preference(this.mpClient);
     const returnUrls = this.resolveCheckoutReturnUrls(orderId, returnUrl);
     const autoReturn = this.resolveAutoReturn(returnUrls.success);
@@ -298,6 +310,9 @@ export class BillingService {
         pending: returnUrls.pending,
       },
       notification_url: notificationUrl,
+      expires: true,
+      expiration_date_from: new Date().toISOString(),
+      expiration_date_to: new Date(checkoutExpiresAt).toISOString(),
       payer: {
         email: testPayerEmail || ownerEmail,
       },
@@ -311,7 +326,8 @@ export class BillingService {
         {
           id: 'micro_saas_resume',
           title: 'Currículo Otimizado (PDF + DOCX + Relatório ATS)',
-          unit_price: this.getMicroSaasPrice(),
+          currency_id: 'BRL',
+          unit_price: expectedAmount,
           quantity: 1,
         },
       ],
@@ -325,10 +341,13 @@ export class BillingService {
       packageId: 'micro_saas',
       packageTitle: 'Micro SaaS Resume',
       status: 'PENDING',
+      provider: 'MERCADO_PAGO',
       resumeId,
       isMicroSaas: true,
       email: ownerEmail,
-      amount: this.getMicroSaasPrice(),
+      amount: expectedAmount,
+      currency: 'BRL',
+      checkoutExpiresAt,
       utmSource,
       utmMedium,
       utmCampaign,
@@ -367,9 +386,10 @@ export class BillingService {
         new UpdateCommand({
           TableName: this.transactionsTable,
           Key: { paymentId: orderId },
-          UpdateExpression: 'SET paymentUrl = :paymentUrl, updatedAt = :updatedAt',
+          UpdateExpression: 'SET paymentUrl = :paymentUrl, preferenceId = :preferenceId, updatedAt = :updatedAt',
           ExpressionAttributeValues: {
             ':paymentUrl': created.init_point,
+            ':preferenceId': created.id,
             ':updatedAt': Date.now(),
           },
         }),
@@ -396,7 +416,6 @@ export class BillingService {
         to: ownerEmail!,
         orderId,
         orderPageUrl,
-        paymentUrl: created.init_point,
         lang: uiLanguage,
       })
       .catch((err: unknown) => {
@@ -694,6 +713,34 @@ export class BillingService {
         return { received: true, credited: false, duplicate: true };
       }
 
+      const expectedCents = this.amountToCents(order.amount);
+      const paidCents = this.amountToCents(paymentDataRaw.transaction_amount);
+      const paidCurrency = paymentDataRaw.currency_id?.toUpperCase();
+      if (expectedCents === 0 || paidCents !== expectedCents || paidCurrency !== 'BRL') {
+        await this.dynamoClient.send(new UpdateCommand({
+          TableName: this.transactionsTable,
+          Key: { paymentId: externalRef },
+          ConditionExpression: '#status = :pending',
+          UpdateExpression: 'SET #status = :mismatch, mpPaymentId = :mpPaymentId, updatedAt = :updatedAt REMOVE paymentUrl',
+          ExpressionAttributeNames: { '#status': 'status' },
+          ExpressionAttributeValues: {
+            ':pending': 'PENDING', ':mismatch': 'PAYMENT_AMOUNT_MISMATCH',
+            ':mpPaymentId': mpPaymentId, ':updatedAt': Date.now(),
+          },
+        }));
+        this.logger.error(JSON.stringify({
+          event: 'BILLING_WEBHOOK_PAYMENT_AMOUNT_MISMATCH', requestId: payload.requestId,
+          paymentId: mpPaymentId, orderId: externalRef, expectedCents, paidCents,
+          paidCurrency: paidCurrency ?? null,
+        }));
+        this.operationalEventsService?.emit({
+          event: 'BILLING_WEBHOOK_PAYMENT_AMOUNT_MISMATCH', level: 'error',
+          message: `Payment ${mpPaymentId} does not match order ${externalRef}`,
+          requestId: payload.requestId, userId: order.userId, critical: true,
+        });
+        return { received: true, credited: false };
+      }
+
       const userId = order.userId;
       if (!userId) {
          this.logger.error(`Order ${externalRef} missing userId`);
@@ -748,7 +795,7 @@ export class BillingService {
           userId,
           email: order.email!,
           resumeId: order.resumeId!,
-          amount: order.amount ?? this.getMicroSaasPrice(),
+          amount: order.amount!,
           requestId: payload.requestId,
           templateId: await this.resolveDeliveryTemplateId(
             order.resumeId!,
@@ -1030,6 +1077,9 @@ export class BillingService {
     templateId?: ResumeTemplateId;
     uiLanguage?: string;
     provider?: string;
+    preferenceId?: string;
+    currency?: string;
+    checkoutExpiresAt?: number;
   }): Promise<boolean> {
     try {
       await this.dynamoClient.send(
@@ -1059,6 +1109,9 @@ export class BillingService {
             attribution: input.attribution ?? null,
             templateId: input.templateId ?? null,
             uiLanguage: input.uiLanguage ?? null,
+            preferenceId: input.preferenceId ?? null,
+            currency: input.currency ?? null,
+            checkoutExpiresAt: input.checkoutExpiresAt ?? null,
             createdAt: Date.now(),
             updatedAt: Date.now(),
           },
@@ -1115,13 +1168,23 @@ export class BillingService {
       isMicroSaas: !!order.isMicroSaas,
     };
 
-    // Retorna o link de pagamento se o pedido está pendente ou falhou (para nova tentativa)
-    if (
-      (order.status === 'PENDING' ||
-        order.status === 'CREDIT_FAILED' ||
-        order.status === 'failure') &&
-      order.paymentUrl
-    ) {
+    const isMercadoPago = !order.provider || order.provider.toLowerCase().includes('mercado');
+    if (isMercadoPago && order.status === 'PENDING') {
+      const now = Date.now();
+      const isExpired = typeof order.checkoutExpiresAt !== 'number' || order.checkoutExpiresAt <= now;
+      const hasCurrentPrice = this.amountToCents(order.amount) === this.amountToCents(this.getMicroSaasPrice());
+      if (isExpired || !hasCurrentPrice) {
+        const invalidStatus = isExpired ? 'EXPIRED' : 'PRICE_STALE';
+        await this.dynamoClient.send(new UpdateCommand({
+          TableName: this.transactionsTable, Key: { paymentId },
+          ConditionExpression: '#status = :pending',
+          UpdateExpression: 'SET #status = :invalidStatus, updatedAt = :updatedAt REMOVE paymentUrl',
+          ExpressionAttributeNames: { '#status': 'status' },
+          ExpressionAttributeValues: { ':pending': 'PENDING', ':invalidStatus': invalidStatus, ':updatedAt': now },
+        }));
+        response.status = invalidStatus;
+      } else if (order.paymentUrl) response.paymentUrl = order.paymentUrl;
+    } else if (!isMercadoPago && order.status === 'PENDING' && order.paymentUrl) {
       response.paymentUrl = order.paymentUrl;
     }
 
@@ -1474,6 +1537,38 @@ export class BillingService {
   }
 
   // buildTopUpCreditsExpiryDate removed
+
+  @Cron(CronExpression.EVERY_HOUR)
+  async sanitizePendingMercadoPagoTransactions(): Promise<number> {
+    const currentPriceCents = this.amountToCents(this.getMicroSaasPrice());
+    let exclusiveStartKey: Record<string, unknown> | undefined;
+    let sanitizedCount = 0;
+    do {
+      const result = await this.dynamoClient.send(new ScanCommand({
+        TableName: this.transactionsTable,
+        FilterExpression: '#status = :pending',
+        ExpressionAttributeNames: { '#status': 'status' },
+        ExpressionAttributeValues: { ':pending': 'PENDING' },
+        ExclusiveStartKey: exclusiveStartKey,
+      }));
+      for (const order of (result.Items ?? []) as TransactionRecord[]) {
+        const provider = order.provider?.toLowerCase();
+        if (provider?.includes('stripe') || !order.isMicroSaas ||
+            this.amountToCents(order.amount) === currentPriceCents) continue;
+        await this.dynamoClient.send(new UpdateCommand({
+          TableName: this.transactionsTable, Key: { paymentId: order.paymentId },
+          ConditionExpression: '#status = :pending',
+          UpdateExpression: 'SET #status = :stale, updatedAt = :updatedAt REMOVE paymentUrl',
+          ExpressionAttributeNames: { '#status': 'status' },
+          ExpressionAttributeValues: { ':pending': 'PENDING', ':stale': 'PRICE_STALE', ':updatedAt': Date.now() },
+        }));
+        sanitizedCount += 1;
+      }
+      exclusiveStartKey = result.LastEvaluatedKey;
+    } while (exclusiveStartKey);
+    if (sanitizedCount > 0) this.logger.warn(JSON.stringify({ event: 'MERCADO_PAGO_PENDING_PRICE_SANITIZED', sanitizedCount }));
+    return sanitizedCount;
+  }
 
   async listTransactionsPaginated(
     limit: number,
