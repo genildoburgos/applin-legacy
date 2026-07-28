@@ -30,7 +30,7 @@ import Footer from '@/components/layout/Footer';
 import { useSupportChannel } from '@/hooks/useSupportChannel';
 import type { ResumeAnalysis } from '@/types';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
-import { isInvalidCheckoutStatus } from './order-status';
+import { invalidCheckoutAction, isInvalidCheckoutStatus } from './order-status';
 
 const PENDING_ORDER_KEY = 'applin_pending_order_id';
 const CANVAS_STATE_KEY = 'applin_canvas_resume_state';
@@ -476,7 +476,8 @@ function OrderStatusContent() {
 
   const isApproved = status === 'APPROVED_CREDITED';
   const isInvalidCheckout = isInvalidCheckoutStatus(status);
-  const isPaymentMismatch = status === 'PAYMENT_AMOUNT_MISMATCH';
+  const invalidAction = invalidCheckoutAction(status);
+  const isPaymentMismatch = invalidAction === 'support';
   const isFailed = status === 'CREDIT_FAILED' || status === 'failure' || status === 'NOT_FOUND' || isInvalidCheckout || urlStatus === 'failure';
   const isPending = !isApproved && !isFailed;
   const isProductReady = productStatus === 'READY';
@@ -656,7 +657,7 @@ function OrderStatusContent() {
                       {t('order.checkAgain')}
                     </Button>
                   )}
-                  {isInvalidCheckout && !isPaymentMismatch && (
+                  {invalidAction === 'new-checkout' && (
                     <Button asChild variant="brand" className="w-full h-12 gap-2 text-sm font-bold">
                       <Link href={returnUrl || '/canvas'}>
                         <ArrowRight size={15} />
@@ -664,7 +665,7 @@ function OrderStatusContent() {
                       </Link>
                     </Button>
                   )}
-                  {isPaymentMismatch && (
+                  {invalidAction === 'support' && (
                     <Button asChild variant="brand" className="w-full h-12 gap-2 text-sm font-bold">
                       <a href={support.link} target="_blank" rel="noopener noreferrer">
                         {t('order.contactSupport')} ({support.label})
