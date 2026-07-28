@@ -638,13 +638,14 @@ describe('BillingService', () => {
     expect(update?.input.ExpressionAttributeValues?.[':mismatch']).toBe('PAYMENT_AMOUNT_MISMATCH');
   });
 
-  it.each([['EXPIRED', 19, Date.now() - 1], ['PRICE_STALE', 9.9, Date.now() + 60000]])
-  ('nao retorna paymentUrl para pedido %s', async (status, amount, checkoutExpiresAt) => {
+  it.each([['EXPIRED', 19, Date.now() - 1], ['PRICE_STALE', 9.9, Date.now() + 60000]])(
+    'nao retorna paymentUrl para pedido %s', async (status, amount, checkoutExpiresAt) => {
     dynamoClientMock.send.mockImplementation((command) => command instanceof GetCommand
       ? Promise.resolve({ Item: { paymentId: 'ord_invalid', provider: 'MERCADO_PAGO', status: 'PENDING', isMicroSaas: true, amount, checkoutExpiresAt, paymentUrl: 'https://mp.test/stale' } })
       : Promise.resolve({}));
     await expect(service.getTransactionStatus('ord_invalid')).resolves.toEqual({ status, isMicroSaas: true });
-  });
+    },
+  );
 
   it('saneia Mercado Pago pendente com preco antigo sem alterar Stripe', async () => {
     dynamoClientMock.send.mockImplementation((command) => command instanceof ScanCommand
