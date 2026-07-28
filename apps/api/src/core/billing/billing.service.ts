@@ -779,8 +779,9 @@ export class BillingService {
         return { received: true, credited: false };
       }
 
-      // Idempotência: Verifica se já foi processado
-      if (order.status !== 'PENDING' && order.status !== 'PRICE_STALE') {
+      const statusesEligibleForApprovedPayment = ['PENDING', 'PRICE_STALE', 'EXPIRED'];
+      // PRICE_STALE/EXPIRED describe an unpaid checkout and must not hide a later approved payment.
+      if (!statusesEligibleForApprovedPayment.includes(order.status ?? '')) {
         this.trace('BILLING_WEBHOOK_ALREADY_PROCESSED', {
           requestId: payload.requestId,
           paymentId: mpPaymentId,
@@ -795,16 +796,21 @@ export class BillingService {
       const paidCents = this.amountToCents(paymentDataRaw.transaction_amount);
       const paidCurrency = paymentDataRaw.currency_id?.toUpperCase();
       const hasStalePrice = expectedCents !== currentPriceCents;
-      if (expectedCents === 0 || hasStalePrice || paidCents !== expectedCents || paidCurrency !== 'BRL') {
-        const invalidStatus = hasStalePrice ? 'PRICE_STALE' : 'PAYMENT_AMOUNT_MISMATCH';
+      const hasExpiredCheckout = typeof order.checkoutExpiresAt === 'number' &&
+        order.checkoutExpiresAt <= Date.now();
+      const requiresReview = hasStalePrice || hasExpiredCheckout ||
+        order.status === 'PRICE_STALE' || order.status === 'EXPIRED';
+      if (expectedCents === 0 || requiresReview || paidCents !== expectedCents || paidCurrency !== 'BRL') {
+        const invalidStatus = requiresReview ? 'PAYMENT_REQUIRES_REVIEW' : 'PAYMENT_AMOUNT_MISMATCH';
         await this.dynamoClient.send(new UpdateCommand({
           TableName: this.transactionsTable,
           Key: { paymentId: externalRef },
-          ConditionExpression: '#status = :pending',
+          ConditionExpression: '#status IN (:pending, :priceStale, :expired)',
           UpdateExpression: 'SET #status = :mismatch, mpPaymentId = :mpPaymentId, updatedAt = :updatedAt REMOVE paymentUrl',
           ExpressionAttributeNames: { '#status': 'status' },
           ExpressionAttributeValues: {
-            ':pending': 'PENDING', ':mismatch': invalidStatus,
+            ':pending': 'PENDING', ':priceStale': 'PRICE_STALE', ':expired': 'EXPIRED',
+            ':mismatch': invalidStatus,
             ':mpPaymentId': mpPaymentId, ':updatedAt': Date.now(),
           },
         }));
@@ -853,11 +859,13 @@ export class BillingService {
           new UpdateCommand({
             TableName: this.transactionsTable,
             Key: { paymentId: externalRef },
-            ConditionExpression: '#status = :pending',
+            ConditionExpression: '#status IN (:pending, :priceStale, :expired)',
             UpdateExpression: 'SET #status = :processing, mpPaymentId = :mpPaymentId, updatedAt = :updatedAt',
             ExpressionAttributeNames: { '#status': 'status' },
             ExpressionAttributeValues: {
-              ':pending': order.status,
+              ':pending': 'PENDING',
+              ':priceStale': 'PRICE_STALE',
+              ':expired': 'EXPIRED',
               ':processing': 'PROCESSING',
               ':mpPaymentId': mpPaymentId,
               ':updatedAt': Date.now(),

@@ -830,8 +830,31 @@ describe('BillingService', () => {
     expect(pdfRendererServiceMock.generateFromResume).not.toHaveBeenCalled();
     const update = dynamoClientMock.send.mock.calls.map(([command]) => command)
       .find((command) => command instanceof UpdateCommand);
-    expect(update?.input.ExpressionAttributeValues?.[':mismatch']).toBe('PRICE_STALE');
+    expect(update?.input.ExpressionAttributeValues?.[':mismatch']).toBe('PAYMENT_REQUIRES_REVIEW');
   });
+
+  it.each(['PRICE_STALE', 'EXPIRED'])(
+    'registra pagamento aprovado para pedido previamente %s sem entregar', async (initialStatus) => {
+      paymentGetMock.mockResolvedValue({ id: `pay-${initialStatus}`, status: 'approved',
+        external_reference: `ord_${initialStatus}`, transaction_amount: 19, currency_id: 'BRL' });
+      dynamoClientMock.send.mockImplementation((command) => command instanceof GetCommand
+        ? Promise.resolve({ Item: { paymentId: `ord_${initialStatus}`, status: initialStatus,
+            userId: 'anon_foo', isMicroSaas: true, email: 'foo@bar.com', resumeId: 'resume-1',
+            amount: 19, checkoutExpiresAt: Date.now() - 1 } })
+        : Promise.resolve({}));
+
+      await expect(service.handleWebhookNotification({
+        type: 'payment', data: { id: `pay-${initialStatus}` },
+      })).resolves.toEqual({ received: true, credited: false });
+      expect(pdfRendererServiceMock.generateFromResume).not.toHaveBeenCalled();
+      const update = dynamoClientMock.send.mock.calls.map(([command]) => command)
+        .find((command) => command instanceof UpdateCommand);
+      expect(update?.input.ExpressionAttributeValues).toEqual(expect.objectContaining({
+        ':mismatch': 'PAYMENT_REQUIRES_REVIEW',
+        ':mpPaymentId': `pay-${initialStatus}`,
+      }));
+    },
+  );
 
   it('nao envia email quando falha ao persistir o checkout apos retries', async () => {
     preferenceCreateMock.mockResolvedValue({ id: 'pref-fail', init_point: 'https://mp.test/fail' });
