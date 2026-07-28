@@ -380,10 +380,11 @@ export class BillingService {
       throw new InternalServerErrorException('Invalid response from Mercado Pago');
     }
 
-    // Persist the payment URL in the transaction record for the order confirmation email
-    try {
-      await this.dynamoClient.send(
-        new UpdateCommand({
+    // The order page is only useful after the provider URL is safely persisted.
+    let checkoutPersisted = false;
+    for (let attempt = 1; attempt <= 3 && !checkoutPersisted; attempt += 1) {
+      try {
+        await this.dynamoClient.send(new UpdateCommand({
           TableName: this.transactionsTable,
           Key: { paymentId: orderId },
           UpdateExpression: 'SET paymentUrl = :paymentUrl, preferenceId = :preferenceId, updatedAt = :updatedAt',
@@ -392,16 +393,19 @@ export class BillingService {
             ':preferenceId': created.id,
             ':updatedAt': Date.now(),
           },
-        }),
-      );
-    } catch (error: unknown) {
-      this.logger.warn(
-        JSON.stringify({
+        }));
+        checkoutPersisted = true;
+      } catch (error: unknown) {
+        this.logger.warn(JSON.stringify({
           event: 'ORDER_PAYMENT_URL_PERSIST_FAILED',
           orderId,
+          attempt,
           error: this.serializeUnknownError(error),
-        }),
-      );
+        }));
+      }
+    }
+    if (!checkoutPersisted) {
+      throw new InternalServerErrorException('Failed to persist payment checkout');
     }
 
     // Send order confirmation email (non-blocking)
@@ -714,9 +718,12 @@ export class BillingService {
       }
 
       const expectedCents = this.amountToCents(order.amount);
+      const currentPriceCents = this.amountToCents(this.getMicroSaasPrice());
       const paidCents = this.amountToCents(paymentDataRaw.transaction_amount);
       const paidCurrency = paymentDataRaw.currency_id?.toUpperCase();
-      if (expectedCents === 0 || paidCents !== expectedCents || paidCurrency !== 'BRL') {
+      const hasStalePrice = expectedCents !== currentPriceCents;
+      if (expectedCents === 0 || hasStalePrice || paidCents !== expectedCents || paidCurrency !== 'BRL') {
+        const invalidStatus = hasStalePrice ? 'PRICE_STALE' : 'PAYMENT_AMOUNT_MISMATCH';
         await this.dynamoClient.send(new UpdateCommand({
           TableName: this.transactionsTable,
           Key: { paymentId: externalRef },
@@ -724,13 +731,13 @@ export class BillingService {
           UpdateExpression: 'SET #status = :mismatch, mpPaymentId = :mpPaymentId, updatedAt = :updatedAt REMOVE paymentUrl',
           ExpressionAttributeNames: { '#status': 'status' },
           ExpressionAttributeValues: {
-            ':pending': 'PENDING', ':mismatch': 'PAYMENT_AMOUNT_MISMATCH',
+            ':pending': 'PENDING', ':mismatch': invalidStatus,
             ':mpPaymentId': mpPaymentId, ':updatedAt': Date.now(),
           },
         }));
         this.logger.error(JSON.stringify({
           event: 'BILLING_WEBHOOK_PAYMENT_AMOUNT_MISMATCH', requestId: payload.requestId,
-          paymentId: mpPaymentId, orderId: externalRef, expectedCents, paidCents,
+          paymentId: mpPaymentId, orderId: externalRef, expectedCents, currentPriceCents, paidCents,
           paidCurrency: paidCurrency ?? null,
         }));
         this.operationalEventsService?.emit({
@@ -1142,7 +1149,7 @@ export class BillingService {
 
   // Atomic credits application removed
 
-  async getTransactionStatus(paymentId: string): Promise<{ 
+  async getTransactionStatus(paymentId: string, retryOnConflict = true): Promise<{
     status: string; 
     downloadUrl?: string; 
     docxUrl?: string;
@@ -1175,13 +1182,20 @@ export class BillingService {
       const hasCurrentPrice = this.amountToCents(order.amount) === this.amountToCents(this.getMicroSaasPrice());
       if (isExpired || !hasCurrentPrice) {
         const invalidStatus = isExpired ? 'EXPIRED' : 'PRICE_STALE';
-        await this.dynamoClient.send(new UpdateCommand({
-          TableName: this.transactionsTable, Key: { paymentId },
-          ConditionExpression: '#status = :pending',
-          UpdateExpression: 'SET #status = :invalidStatus, updatedAt = :updatedAt REMOVE paymentUrl',
-          ExpressionAttributeNames: { '#status': 'status' },
-          ExpressionAttributeValues: { ':pending': 'PENDING', ':invalidStatus': invalidStatus, ':updatedAt': now },
-        }));
+        try {
+          await this.dynamoClient.send(new UpdateCommand({
+            TableName: this.transactionsTable, Key: { paymentId },
+            ConditionExpression: '#status = :pending',
+            UpdateExpression: 'SET #status = :invalidStatus, updatedAt = :updatedAt REMOVE paymentUrl',
+            ExpressionAttributeNames: { '#status': 'status' },
+            ExpressionAttributeValues: { ':pending': 'PENDING', ':invalidStatus': invalidStatus, ':updatedAt': now },
+          }));
+        } catch (error: unknown) {
+          if (retryOnConflict && this.isConditionalCheckFailure(error)) {
+            return this.getTransactionStatus(paymentId, false);
+          }
+          if (!this.isConditionalCheckFailure(error)) throw error;
+        }
         response.status = invalidStatus;
       } else if (order.paymentUrl) response.paymentUrl = order.paymentUrl;
     } else if (!isMercadoPago && order.status === 'PENDING' && order.paymentUrl) {
@@ -1555,14 +1569,18 @@ export class BillingService {
         const provider = order.provider?.toLowerCase();
         if (provider?.includes('stripe') || !order.isMicroSaas ||
             this.amountToCents(order.amount) === currentPriceCents) continue;
-        await this.dynamoClient.send(new UpdateCommand({
-          TableName: this.transactionsTable, Key: { paymentId: order.paymentId },
-          ConditionExpression: '#status = :pending',
-          UpdateExpression: 'SET #status = :stale, updatedAt = :updatedAt REMOVE paymentUrl',
-          ExpressionAttributeNames: { '#status': 'status' },
-          ExpressionAttributeValues: { ':pending': 'PENDING', ':stale': 'PRICE_STALE', ':updatedAt': Date.now() },
-        }));
-        sanitizedCount += 1;
+        try {
+          await this.dynamoClient.send(new UpdateCommand({
+            TableName: this.transactionsTable, Key: { paymentId: order.paymentId },
+            ConditionExpression: '#status = :pending',
+            UpdateExpression: 'SET #status = :stale, updatedAt = :updatedAt REMOVE paymentUrl',
+            ExpressionAttributeNames: { '#status': 'status' },
+            ExpressionAttributeValues: { ':pending': 'PENDING', ':stale': 'PRICE_STALE', ':updatedAt': Date.now() },
+          }));
+          sanitizedCount += 1;
+        } catch (error: unknown) {
+          if (!this.isConditionalCheckFailure(error)) throw error;
+        }
       }
       exclusiveStartKey = result.LastEvaluatedKey;
     } while (exclusiveStartKey);
@@ -1606,5 +1624,11 @@ export class BillingService {
         Key: { paymentId },
       }),
     );
+  }
+
+  private isConditionalCheckFailure(error: unknown): boolean {
+    return error instanceof ConditionalCheckFailedException ||
+      (typeof error === 'object' && error !== null && 'name' in error &&
+        (error as { name: string }).name === 'ConditionalCheckFailedException');
   }
 }

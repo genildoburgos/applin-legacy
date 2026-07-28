@@ -656,4 +656,54 @@ describe('BillingService', () => {
       : Promise.resolve({}));
     await expect(service.sanitizePendingMercadoPagoTransactions()).resolves.toBe(1);
   });
+
+  it('nao entrega pedido antigo pago pelo mesmo valor antigo', async () => {
+    paymentGetMock.mockResolvedValue({ id: 'pay-stale', status: 'approved',
+      external_reference: 'ord_stale', transaction_amount: 9.9, currency_id: 'BRL' });
+    dynamoClientMock.send.mockImplementation((command) => command instanceof GetCommand
+      ? Promise.resolve({ Item: { paymentId: 'ord_stale', status: 'PENDING', userId: 'anon_foo',
+          isMicroSaas: true, email: 'foo@bar.com', resumeId: 'resume-1', amount: 9.9 } })
+      : Promise.resolve({}));
+
+    await expect(service.handleWebhookNotification({ type: 'payment', data: { id: 'pay-stale' } }))
+      .resolves.toEqual({ received: true, credited: false });
+    expect(pdfRendererServiceMock.generateFromResume).not.toHaveBeenCalled();
+    const update = dynamoClientMock.send.mock.calls.map(([command]) => command)
+      .find((command) => command instanceof UpdateCommand);
+    expect(update?.input.ExpressionAttributeValues?.[':mismatch']).toBe('PRICE_STALE');
+  });
+
+  it('nao envia email quando falha ao persistir o checkout apos retries', async () => {
+    preferenceCreateMock.mockResolvedValue({ id: 'pref-fail', init_point: 'https://mp.test/fail' });
+    dynamoClientMock.send.mockImplementation((command) => command instanceof UpdateCommand
+      ? Promise.reject(new Error('DynamoDB unavailable'))
+      : Promise.resolve({}));
+
+    await expect(service.createMicroSaasPreference('foo@bar.com', 'resume-1', 'token-1'))
+      .rejects.toBeInstanceOf(InternalServerErrorException);
+    expect(mailServiceMock.sendOrderCreatedEmail).not.toHaveBeenCalled();
+    expect(dynamoClientMock.send.mock.calls.filter(([command]) => command instanceof UpdateCommand))
+      .toHaveLength(3);
+  });
+
+  it('rele status quando polling perde disputa condicional para webhook', async () => {
+    let reads = 0;
+    dynamoClientMock.send.mockImplementation((command) => {
+      if (command instanceof GetCommand) {
+        reads += 1;
+        return Promise.resolve({ Item: reads === 1
+          ? { paymentId: 'ord_race', provider: 'MERCADO_PAGO', status: 'PENDING',
+              isMicroSaas: true, amount: 9.9, checkoutExpiresAt: Date.now() + 60_000 }
+          : { paymentId: 'ord_race', provider: 'MERCADO_PAGO', status: 'PROCESSING', isMicroSaas: true } });
+      }
+      if (command instanceof UpdateCommand) {
+        return Promise.reject(new ConditionalCheckFailedException({ message: 'race', $metadata: {} }));
+      }
+      return Promise.resolve({});
+    });
+
+    await expect(service.getTransactionStatus('ord_race')).resolves.toEqual({
+      status: 'PROCESSING', isMicroSaas: true,
+    });
+  });
 });
