@@ -165,4 +165,8 @@ export class CreatePublicCheckoutDto {
   @IsString()
   @IsIn(['pt', 'en', 'es'])
   uiLanguage?: string;
+
+  @IsOptional()
+  @IsString()
+  offerId?: string;
 }

@@ -80,6 +80,7 @@ describe('BillingService', () => {
     delete process.env.ADMIN_FREE_COUPON;
     delete process.env.MERCADO_PAGO_TEST_PAYER_EMAIL;
     process.env.BILLING_MICRO_SAAS_PRICE = '19.00';
+    process.env.BILLING_RESUME_PDF_PRICE = '12.00';
     resumesServiceMock.getPublicResumeCheckoutContext.mockResolvedValue({
       resumeId: 'resume-1',
       candidateId: 'candidate-1',
@@ -171,6 +172,41 @@ describe('BillingService', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
 
     expect(preferenceCreateMock).not.toHaveBeenCalled();
+  });
+
+  it('persiste snapshot e cria Mercado Pago com a oferta resume_pdf', async () => {
+    preferenceCreateMock.mockResolvedValue({ id: 'pref-pdf', init_point: 'https://mp.test/pdf' });
+    await service.createMicroSaasPreference(
+      'foo@bar.com', 'resume-1', 'token-1', undefined, undefined, undefined,
+      undefined, undefined, 'pt', undefined, 'resume_pdf',
+    );
+
+    expect(preferenceCreateMock).toHaveBeenCalledWith({ body: expect.objectContaining({
+      items: [expect.objectContaining({ unit_price: 12, currency_id: 'BRL',
+        title: 'Currículo Otimizado (PDF)' })],
+      metadata: expect.objectContaining({ offerId: 'resume_pdf', catalogVersion: 1 }),
+    }) });
+    const put = dynamoClientMock.send.mock.calls.map(([command]) => command)
+      .find((command) => command instanceof PutCommand);
+    expect(put?.input.Item).toEqual(expect.objectContaining({
+      offerId: 'resume_pdf', offerTitle: 'Currículo Otimizado (PDF)', amount: 12,
+      currency: 'BRL', deliverables: ['PDF'], catalogVersion: 1,
+    }));
+  });
+
+  it('dispatcher de resume_pdf gera somente PDF', async () => {
+    resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({ url: 'https://signed/pdf' });
+    await service.dispatchOfferDelivery({
+      orderId: 'ord_pdf', mpPaymentId: 'pay_pdf', userId: 'anon_foo',
+      email: 'foo@bar.com', resumeId: 'resume-1', templateId: 'linkedin', amount: 12,
+      offerId: 'resume_pdf', deliverables: ['PDF'],
+    });
+    expect(pdfRendererServiceMock.generateFromResume).toHaveBeenCalled();
+    expect(docxGeneratorServiceMock.generateFromResume).not.toHaveBeenCalled();
+    expect(analysisServiceMock.getByResumeId).not.toHaveBeenCalled();
+    expect(mailServiceMock.sendMicroSaasDeliveryEmail).toHaveBeenCalledWith(
+      expect.objectContaining({ resumeDownloadUrl: 'https://signed/pdf', docxDownloadUrl: undefined }),
+    );
   });
 
   it('nao aplica cupom admin fixo quando ADMIN_FREE_COUPON esta ausente', async () => {
@@ -712,7 +748,7 @@ describe('BillingService', () => {
         return Promise.resolve({ Item: {
           paymentId: 'ord_pdf', status: 'APPROVED_CREDITED', isMicroSaas: true,
           userId: 'anon_user', resumeId: 'resume-1', offerId: 'resume_pdf',
-          deliverables: ['PDF'], catalogVersion: 'snapshot-v1',
+          deliverables: ['PDF'], catalogVersion: 1,
         } });
       }
       return Promise.resolve({});
@@ -734,7 +770,7 @@ describe('BillingService', () => {
     dynamoClientMock.send.mockResolvedValue({ Item: {
       paymentId: 'ord_historical', status: 'APPROVED_CREDITED', isMicroSaas: true,
       userId: 'anon_user', resumeId: 'resume-1', offerId: 'resume_pdf',
-      deliverables: ['PDF'], catalogVersion: 'old-catalog', amount: 7, currency: 'BRL',
+      deliverables: ['PDF'], catalogVersion: 1, amount: 7, currency: 'BRL',
     } });
 
     await expect(service.getTransactionStatus('ord_historical')).resolves.toMatchObject({
@@ -772,7 +808,7 @@ describe('BillingService', () => {
     dynamoClientMock.send.mockResolvedValue({ Item: {
       paymentId: 'ord_pdf_token', status: 'APPROVED_CREDITED', isMicroSaas: true,
       userId: 'anon_user', resumeId: 'resume-1', offerId: 'resume_pdf',
-      deliverables: ['PDF'], catalogVersion: 'snapshot-v1',
+      deliverables: ['PDF'], catalogVersion: 1,
     } });
 
     const result = await service.getTransactionStatusWithTokenValidation(

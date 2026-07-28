@@ -6,7 +6,7 @@ import { BillingService, type TransactionRecord } from './billing.service';
 import { ResumesService } from '../resumes/resumes.service';
 import { CreatePublicCheckoutDto } from './dto/create-public-checkout.dto';
 import { MailService } from '../../infrastructure/mail/mail.service';
-import { legacyDeliverables, resolveOfferSnapshot } from './offer-catalog';
+import { DEFAULT_OFFER_ID, resolveOfferSnapshot } from './catalog/offers.catalog';
 
 @Injectable()
 export class StripeService {
@@ -39,6 +39,7 @@ export class StripeService {
     );
     const ownerEmail = checkoutContext.email;
     const orderId = this.generateOrderId();
+    const offer = resolveOfferSnapshot(dto.offerId, 'USD');
 
     const frontendBaseUrl =
       process.env.FRONTEND_URL ??
@@ -48,7 +49,6 @@ export class StripeService {
     const successUrl = new URL(`/pedido/${orderId}`, frontendBaseUrl).toString();
     const cancelUrl = new URL(`/pedido/${orderId}?status=failure`, frontendBaseUrl).toString();
 
-    const offer = resolveOfferSnapshot(dto.offerId, 'USD');
     const usdPriceCents = Math.round(offer.amount * 100);
     const checkoutExpiresAt = Math.floor(Date.now() / 1000) + 30 * 60;
 
@@ -57,7 +57,7 @@ export class StripeService {
       userId: checkoutContext.publicUserId,
       credits: 0,
       packageId: 'micro_saas',
-      packageTitle: 'Micro SaaS Resume (Stripe)',
+      packageTitle: offer.offerTitle,
       status: 'PENDING',
       resumeId: dto.resumeId,
       isMicroSaas: true,
@@ -66,6 +66,7 @@ export class StripeService {
       amount: offer.amount,
       currency: offer.currency,
       offerId: offer.offerId,
+      offerTitle: offer.offerTitle,
       deliverables: offer.deliverables,
       catalogVersion: offer.catalogVersion,
       checkoutExpiresAt: checkoutExpiresAt * 1000,
@@ -90,7 +91,7 @@ export class StripeService {
             price_data: {
               currency: 'usd',
               product_data: {
-                name: offer.title,
+                name: offer.offerTitle,
               },
               unit_amount: usdPriceCents,
             },
@@ -107,6 +108,8 @@ export class StripeService {
           resumeId: dto.resumeId,
           email: ownerEmail,
           templateId: checkoutContext.templateId ?? '',
+          offerId: offer.offerId,
+          catalogVersion: String(offer.catalogVersion),
         },
         expires_at: checkoutExpiresAt,
       });
@@ -180,23 +183,53 @@ export class StripeService {
             }),
           );
           const Item = rawItem as TransactionRecord | undefined;
-          if (!Item || !['PENDING', 'PRICE_STALE'].includes(Item.status ?? '')) {
+          if (!Item || !['PENDING', 'PRICE_STALE', 'EXPIRED'].includes(Item.status ?? '')) {
             return { received: true };
           }
-          if (!Item.userId || !Item.email || !Item.resumeId || !this.billingService.paymentMatchesOrder(
+          if (!Item.userId || !Item.email || !Item.resumeId) {
+            throw new BadRequestException('Stripe order missing delivery metadata');
+          }
+
+          const matches = this.billingService.paymentMatchesOrder(
             Item,
             typeof session.amount_total === 'number' ? session.amount_total / 100 : undefined,
             session.currency,
-          )) throw new BadRequestException('Stripe payment amount or currency mismatch');
+            'stripe',
+          );
+          const hasExpiredCheckout =
+            typeof Item.checkoutExpiresAt === 'number' &&
+            Item.checkoutExpiresAt <= Date.now();
+          const requiresReview =
+            Item.status === 'PRICE_STALE' ||
+            Item.status === 'EXPIRED' ||
+            hasExpiredCheckout;
+
+          if (!matches || requiresReview) {
+            await this.dynamoClient.send(new UpdateCommand({
+              TableName: this.transactionsTable,
+              Key: { paymentId: orderId },
+              UpdateExpression: 'SET #status = :review, mpPaymentId = :stripeSessionId, updatedAt = :updatedAt REMOVE paymentUrl',
+              ExpressionAttributeNames: { '#status': 'status' },
+              ExpressionAttributeValues: {
+                ':review': requiresReview ? 'PAYMENT_REQUIRES_REVIEW' : 'PAYMENT_AMOUNT_MISMATCH',
+                ':stripeSessionId': session.id,
+                ':updatedAt': Date.now(),
+              },
+            }));
+            return { received: true };
+          }
+
           await this.dynamoClient.send(
             new UpdateCommand({
               TableName: this.transactionsTable,
               Key: { paymentId: orderId },
-              ConditionExpression: '#status = :expected',
+              ConditionExpression: '#status IN (:pending, :priceStale, :expired)',
               UpdateExpression: 'SET #status = :processing, mpPaymentId = :stripeSessionId, updatedAt = :updatedAt',
               ExpressionAttributeNames: { '#status': 'status' },
               ExpressionAttributeValues: {
-                ':expected': Item.status,
+                ':pending': 'PENDING',
+                ':priceStale': 'PRICE_STALE',
+                ':expired': 'EXPIRED',
                 ':processing': 'PROCESSING',
                 ':stripeSessionId': session.id,
                 ':updatedAt': Date.now(),
@@ -206,7 +239,7 @@ export class StripeService {
 
           const resolvedTemplateId = await this.billingService.resolveDeliveryTemplateId(Item.resumeId, Item.templateId);
 
-          await this.billingService.deliverMicroSaasProduct({
+          await this.billingService.dispatchOfferDelivery({
             orderId: orderId,
             mpPaymentId: session.id,
             userId: Item.userId,
@@ -215,12 +248,11 @@ export class StripeService {
             amount: Item.amount,
             requestId: `stripe_webhook_${session.id}`,
             templateId: resolvedTemplateId,
-            offerId: Item.offerId ?? 'resume_complete',
-            deliverables: legacyDeliverables(Item.deliverables),
-            catalogVersion: Item.catalogVersion,
+            offerId: Item.offerId ?? DEFAULT_OFFER_ID,
+            deliverables: Item.deliverables,
           });
         } catch (err: unknown) {
-          if (err instanceof Error && err.name === 'ConditionalCheckFailedException') {
+          if (typeof err === 'object' && err !== null && 'name' in err && err.name === 'ConditionalCheckFailedException') {
             this.logger.warn(`Stripe webhook: Transaction ${orderId} is already processing or processed.`);
           } else {
             this.logger.error('Stripe webhook processing error', err);
