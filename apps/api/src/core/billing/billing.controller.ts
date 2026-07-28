@@ -63,6 +63,7 @@ export class BillingController {
         landingPage: dto.landingPage,
         referrer: dto.referrer,
       },
+      dto.offerId,
     );
   }
 
