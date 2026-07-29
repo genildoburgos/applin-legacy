@@ -8,6 +8,11 @@ export const articleManifest = defineBlogArticle({
       slug: "curriculo-auxiliar-administrativo",
       status: "published",
       title: "Currículo para auxiliar administrativo: exemplos e habilidades",
+      media: {
+        coverHorizontal: "/images/blog/articles/administrative-assistant-resume/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/administrative-assistant-resume/cover-square.webp",
+        coverAlt: "Currículo para auxiliar administrativo: exemplos e habilidades",
+      },
       description:
         "Veja como fazer currículo para auxiliar administrativo com objetivo, resumo, experiência, documentos, planilhas, atendimento e sistemas.",
       excerpt:

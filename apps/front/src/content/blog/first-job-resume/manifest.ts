@@ -8,6 +8,11 @@ export const articleManifest = defineBlogArticle({
       slug: "curriculo-primeiro-emprego-sem-experiencia",
       status: "published",
       title: "Currículo primeiro emprego: modelo simples para quem não tem experiência",
+      media: {
+        coverHorizontal: "/images/blog/articles/first-job-resume/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/first-job-resume/cover-square.webp",
+        coverAlt: "Currículo primeiro emprego: modelo simples para quem não tem experiência",
+      },
       description:
         "Aprenda como fazer um currículo para primeiro emprego ou Jovem Aprendiz. Veja o que colocar, como estruturar e garantir sua oportunidade.",
       excerpt:

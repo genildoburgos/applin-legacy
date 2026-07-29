@@ -8,6 +8,11 @@ export const articleManifest = defineBlogArticle({
       slug: "como-fazer-curriculo-em-ingles",
       status: "published",
       title: "Como fazer um currículo em inglês (Resume) para vagas internacionais",
+      media: {
+        coverHorizontal: "/images/blog/articles/english-resume/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/english-resume/cover-square.webp",
+        coverAlt: "Como fazer um currículo em inglês (Resume) para vagas internacionais",
+      },
       description:
         "Guia completo para elaborar um Resume em inglês no padrão internacional. Saiba o que omitir por compliance e veja lista de Action Verbs.",
       excerpt:

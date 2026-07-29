@@ -209,6 +209,21 @@
   --logo-mark: #f2b705;
 }
 
+.blog-layout {
+  --background: #ffffff;
+  --surface: #ffffff;
+  --muted: #f9fafb;
+  --surface-hover: #f3f4f6;
+}
+.dark .blog-layout,
+[data-theme="obsidian"] .blog-layout {
+  --background: #071427;
+  --surface: #0f233c;
+  --muted: #11263f;
+  --surface-hover: #173456;
+}
+
+
 :root[data-theme="light"] {
   color-scheme: light;
 }

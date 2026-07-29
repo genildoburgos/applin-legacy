@@ -8,6 +8,11 @@ export const articleManifest = defineBlogArticle({
       slug: "como-fazer-curriculo-simples-e-profissional",
       status: "published",
       title: "Como fazer um currículo simples e profissional: passo a passo com exemplos",
+      media: {
+        coverHorizontal: "/images/blog/articles/simple-professional-resume/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/simple-professional-resume/cover-square.webp",
+        coverAlt: "Como fazer um currículo simples e profissional: passo a passo com exemplos",
+      },
       description:
         "Aprenda como estruturar um currículo simples, limpo e profissional sem complicações. Veja o que colocar, erros a evitar e como enviar em PDF.",
       excerpt:
@@ -77,6 +82,11 @@ export const articleManifest = defineBlogArticle({
       slug: "how-to-write-a-simple-professional-resume",
       status: "published",
       title: "How to write a simple professional resume: structure, examples and checklist",
+      media: {
+        coverHorizontal: "/images/blog/articles/simple-professional-resume/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/simple-professional-resume/cover-square.webp",
+        coverAlt: "How to write a simple professional resume: structure, examples and checklist",
+      },
       description:
         "Learn how to write a clean, professional resume with a clear structure, practical examples, common mistakes and an ATS-friendly checklist.",
       excerpt:
@@ -146,6 +156,11 @@ export const articleManifest = defineBlogArticle({
       slug: "como-hacer-un-curriculum-simple-y-profesional",
       status: "published",
       title: "Cómo hacer un currículum simple y profesional: estructura, ejemplos y checklist",
+      media: {
+        coverHorizontal: "/images/blog/articles/simple-professional-resume/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/simple-professional-resume/cover-square.webp",
+        coverAlt: "Cómo hacer un currículum simple y profesional: estructura, ejemplos y checklist",
+      },
       description:
         "Aprende a crear un currículum limpio y profesional con estructura clara, ejemplos prácticos, errores comunes y checklist compatible con ATS.",
       excerpt:

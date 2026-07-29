@@ -8,6 +8,11 @@ export const articleManifest = defineBlogArticle({
       slug: "curriculo-para-voltar-ao-mercado-de-trabalho",
       status: "published",
       title: "Currículo para voltar ao mercado de trabalho",
+      media: {
+        coverHorizontal: "/images/blog/articles/return-to-work-resume/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/return-to-work-resume/cover-square.webp",
+        coverAlt: "Currículo para voltar ao mercado de trabalho",
+      },
       description:
         "Veja como montar um currículo para voltar ao mercado de trabalho depois de anos parado, com exemplos para pausa, cursos, trabalho informal e resumo profissional.",
       excerpt:

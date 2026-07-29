@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import BlogArticleLayout from "@/components/blog/BlogArticleLayout";
@@ -110,7 +111,9 @@ export function BlogIndexRoute({ locale }: { locale: BlogLocale }) {
           </p>
         </header>
 
-        <BlogHubView posts={posts} locale={locale} />
+        <Suspense fallback={<div className="h-60 bg-muted/10 rounded-2xl animate-pulse" />}>
+          <BlogHubView posts={posts} locale={locale} />
+        </Suspense>
       </div>
     </>
   );
