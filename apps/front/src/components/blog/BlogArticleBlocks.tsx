@@ -64,7 +64,7 @@ export default function BlogArticleBlocks({ post, position }: BlogArticleBlocksP
         <BlogTemplateDownloadCta locale={post.locale} enabled={true} />
       )}
       {renderGuide && (
-        <BlogProductGuide locale={post.locale} enabled={true} />
+        <BlogProductGuide post={post} enabled={true} />
       )}
     </div>
   );
