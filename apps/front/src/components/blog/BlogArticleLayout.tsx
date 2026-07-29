@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { HelpCircle } from "lucide-react";
+import { HelpCircle, CheckCircle2, ShieldCheck } from "lucide-react";
 import type { BlogPost, BlogPostSlug } from "@/lib/seo/blog";
 import { BLOG_LOCALE_HUB_LABELS } from "@/lib/seo/blog";
 import { formatBlogDate } from "@/lib/seo/date";
@@ -117,11 +117,32 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
             {post.title}
           </h1>
 
-          <p className="border-l-2 border-primary/50 pl-5 text-xl leading-9 text-muted-foreground">
-            {post.heroAnswer}
-          </p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground pt-1">
+            <span className="flex items-center gap-1">
+              <CheckCircle2 className="h-3.5 w-3.5 text-muted-foreground/70" />
+              <span>{labels.factChecked}</span>
+            </span>
+            {hasReviewedDate && (
+              <>
+                <span>·</span>
+                <span className="flex items-center gap-1">
+                  <ShieldCheck className="h-3.5 w-3.5 text-muted-foreground/70" />
+                  <span>{labels.factualReview}</span>
+                </span>
+              </>
+            )}
+          </div>
 
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+          <div className="my-6 border-l-2 border-border pl-5 space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
+              {labels.quickAnswer}
+            </span>
+            <p className="text-lg md:text-xl leading-relaxed text-foreground font-medium">
+              {post.heroAnswer}
+            </p>
+          </div>
+
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground pt-2">
             <span>{labels.by} <strong className="text-foreground font-semibold">{post.authorName}</strong></span>
             <span>·</span>
             <span>{post.readingTime}</span>

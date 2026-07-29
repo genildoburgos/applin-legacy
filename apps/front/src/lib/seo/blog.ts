@@ -176,6 +176,8 @@ export const BLOG_LOCALE_HUB_LABELS = {
     authorBio:
       "Criou o Applin para automatizar a otimização de currículos e ajudar candidatos a estruturarem experiências reais com clareza, relevância e compatibilidade com sistemas ATS.",
     authorLinkedinAria: "LinkedIn de",
+    factChecked: "Fato verificado por especialistas",
+    factualReview: "Revisão factual atualizada",
   },
   "en-US": {
     blogName: "Applin Blog",
@@ -216,6 +218,8 @@ export const BLOG_LOCALE_HUB_LABELS = {
     authorBio:
       "Created Applin to automate resume optimization and help candidates describe real experience with clarity, relevance and ATS compatibility.",
     authorLinkedinAria: "LinkedIn profile for",
+    factChecked: "Fact-checked by career experts",
+    factualReview: "Factual review updated",
   },
   "es-ES": {
     blogName: "Blog Applin",
@@ -256,6 +260,8 @@ export const BLOG_LOCALE_HUB_LABELS = {
     authorBio:
       "Creó Applin para automatizar la optimización de currículums y ayudar a candidatos a describir experiencias reales con claridad, relevancia y compatibilidad ATS.",
     authorLinkedinAria: "LinkedIn de",
+    factChecked: "Verificado por especialistas",
+    factualReview: "Revisión factual actualizada",
   },
 } as const satisfies Record<BlogLocale, Record<string, string>>;
 
