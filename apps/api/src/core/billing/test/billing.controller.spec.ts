@@ -27,6 +27,15 @@ describe('BillingController', () => {
     billingServiceMock.validateMercadoPagoWebhookSignature.mockReturnValue(true);
   });
 
+  it('usa Mercado Pago para billingRegion BR mesmo com uiLanguage en', async () => {
+    await controller.publicCheckout({ email: 'foo@bar.com', resumeId: 'resume-1', publicEditToken: 'token-1', billingRegion: 'BR', uiLanguage: 'en' });
+    expect(billingServiceMock.createMicroSaasPreference).toHaveBeenCalledWith(
+      'foo@bar.com', 'resume-1', 'token-1', undefined, undefined, undefined,
+      undefined, undefined, 'en', expect.any(Object), undefined,
+    );
+    expect(stripeServiceMock.createStripeCheckoutSession).not.toHaveBeenCalled();
+  });
+
   it('processa webhook de payment com assinatura válida', async () => {
     billingServiceMock.handleWebhookNotification.mockResolvedValue({
       received: true,
