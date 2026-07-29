@@ -39,6 +39,7 @@ export const articleManifest = defineBlogArticle({
       },
       commercialTarget: "/canvas",
       recommendedOn: ["/canvas"],
+      persona: "administrativo",
       relatedArticleIds: ["simple-professional-resume", "ats-resume-basics", "ai-resume-writing"],
       publishedAt: "2026-07-24",
       updatedAt: "2026-07-24",

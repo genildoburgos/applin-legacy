@@ -31,6 +31,7 @@ export const articleManifest = defineBlogArticle({
       },
       commercialTarget: "/curriculo-programador-junior",
       recommendedOn: ["/curriculo-programador-junior"],
+      persona: "programador",
       relatedArticleIds: ["simple-professional-resume", "ai-resume-writing"],
       publishedAt: "2026-07-24",
       updatedAt: "2026-07-24",

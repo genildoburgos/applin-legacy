@@ -121,4 +121,31 @@ describe('useUtmParams', () => {
 
     expect(result.current.buildCanvasUrl()).toBe('/canvas?lang=es');
   });
+
+  it('detects persona automatically from the current pathname', async () => {
+    setCurrentUrl('/curriculo-para-estagio');
+
+    const { result } = renderHook(() => useUtmParams());
+
+    await waitFor(() => {
+      expect(result.current.isReady).toBe(true);
+    });
+
+    expect(result.current.buildCanvasUrl()).toBe('/canvas?para=estagio');
+  });
+
+  it('allows overriding or suppressing auto-detected persona', async () => {
+    setCurrentUrl('/curriculo-para-estagio');
+
+    const { result } = renderHook(() => useUtmParams());
+
+    await waitFor(() => {
+      expect(result.current.isReady).toBe(true);
+    });
+
+    // Explicit override
+    expect(result.current.buildCanvasUrl({ para: 'programador' })).toBe('/canvas?para=programador');
+    // Suppress auto-detection by passing null
+    expect(result.current.buildCanvasUrl({ para: null })).toBe('/canvas');
+  });
 });

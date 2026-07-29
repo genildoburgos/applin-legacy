@@ -31,6 +31,7 @@ export const articleManifest = defineBlogArticle({
       },
       commercialTarget: "/curriculo-ats-gupy",
       recommendedOn: ["/curriculo-ats-gupy", "/curriculo-com-ia"],
+      persona: "gupy",
       relatedArticleIds: ["ats-resume-basics", "simple-professional-resume"],
       publishedAt: "2026-07-24",
       updatedAt: "2026-07-24",

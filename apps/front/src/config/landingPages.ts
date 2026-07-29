@@ -1,4 +1,5 @@
 import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
+import type { CanvasPersonaKey } from "@/hooks/useCanvasPersona";
 
 export type LpSection = 
   | 'socialProof' 
@@ -36,6 +37,7 @@ export interface LandingPageConfig {
   isLeadCapture?: boolean;
   hero: LpHeroContent;
   sections: LpSection[];
+  persona?: CanvasPersonaKey;
 }
 
 export const landingPagesRegistry = {
@@ -161,6 +163,7 @@ export const landingPagesRegistry = {
     category: 'niche',
     status: 'validated',
     canonicalPath: '/curriculo-para-estagio',
+    persona: 'estagio',
     hero: {
       badge: '🎓 Oportunidade: Estágio',
       headline: 'Sem experiência? <br/>Destaque seu potencial no currículo.',
@@ -180,6 +183,7 @@ export const landingPagesRegistry = {
     category: 'niche',
     status: 'validated',
     canonicalPath: '/curriculo-programador-junior',
+    persona: 'programador',
     hero: {
       badge: '💻 Vagas Junior e Pleno',
       headline: 'O currículo tech ideal para <br/>furar a bolha Junior.',
@@ -199,6 +203,7 @@ export const landingPagesRegistry = {
     category: 'niche',
     status: 'validated',
     canonicalPath: '/curriculo-ats-gupy',
+    persona: 'gupy',
     hero: {
       badge: '🎯 Vagas Gupy / Kenoby',
       headline: 'Passe na triagem da Gupy <br/>sem depender da sorte.',
@@ -281,6 +286,7 @@ export const landingPagesRegistry = {
     category: 'niche',
     status: 'validated',
     canonicalPath: '/curriculo-transicao-de-carreira',
+    persona: 'transicao',
     hero: {
       badge: '🔄 Mudança de Rumo',
       headline: 'Mude de carreira <br/>sem começar do zero.',
@@ -300,6 +306,7 @@ export const landingPagesRegistry = {
     category: 'niche',
     status: 'validated',
     canonicalPath: '/curriculo-em-ingles',
+    persona: 'ingles',
     hero: {
       badge: '🌎 Vagas Globais',
       headline: 'Adapte seu currículo <br/>para o padrão internacional.',
@@ -319,6 +326,7 @@ export const landingPagesRegistry = {
     category: 'niche',
     status: 'validated',
     canonicalPath: '/curriculo-primeiro-emprego',
+    persona: 'primeiro-emprego',
     hero: {
       badge: '🎓 Início de Carreira',
       headline: 'Sem experiência? <br/>Transforme seu potencial em currículo.',
