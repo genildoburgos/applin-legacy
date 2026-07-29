@@ -24,6 +24,7 @@ interface Message {
     label: string;
     persona: CanvasPersonaKey | null;
   };
+  followUps?: ChatFollowUp[];
 }
 
 interface MiniChatPopupProps {
@@ -35,6 +36,14 @@ type QuickOptionKey = "estagio" | "primeiro-emprego" | "transicao" | "programado
 
 interface QuickOption {
   key: QuickOptionKey;
+  label: string;
+  botReply: string;
+  actionLabel: string;
+  persona: CanvasPersonaKey | null;
+}
+
+interface ChatFollowUp {
+  key: string;
   label: string;
   botReply: string;
   actionLabel: string;
@@ -68,10 +77,77 @@ const QUICK_OPTION_CONFIG: Array<Pick<QuickOption, "key" | "persona">> = [
   },
 ];
 
+const FOLLOW_UP_CONFIG: Record<QuickOptionKey, Array<Pick<ChatFollowUp, "key" | "persona">>> = {
+  gupy: [
+    { key: "gupy-parser", persona: "gupy" },
+    { key: "gupy-keywords", persona: "gupy" },
+    { key: "gupy-score", persona: "gupy" },
+  ],
+  programador: [
+    { key: "programador-stack", persona: "programador" },
+    { key: "programador-projetos", persona: "programador" },
+    { key: "programador-junior", persona: "programador" },
+  ],
+  estagio: [
+    { key: "estagio-sem-experiencia", persona: "estagio" },
+    { key: "estagio-projetos", persona: "estagio" },
+  ],
+  "primeiro-emprego": [
+    { key: "primeiro-emprego-sem-experiencia", persona: "primeiro-emprego" },
+    { key: "primeiro-emprego-aprendiz", persona: "primeiro-emprego" },
+  ],
+  transicao: [
+    { key: "transicao-transferiveis", persona: "transicao" },
+    { key: "transicao-sem-experiencia", persona: "transicao" },
+  ],
+  geral: [
+    { key: "geral-vaga-especifica", persona: null },
+    { key: "geral-formato", persona: null },
+  ],
+};
+
+const TEXT_INTENT_KEYWORDS: Record<Exclude<QuickOptionKey, "geral">, string[]> = {
+  gupy: ["gupy", "ats", "kenoby", "successfactors", "parser", "triagem", "screening"],
+  programador: ["programador", "programacao", "developer", "dev", "software", "frontend", "backend", "fullstack", "ti", "it"],
+  estagio: ["estagio", "pasantia", "internship", "intern", "trainee", "faculdade", "academico"],
+  "primeiro-emprego": ["primeiro emprego", "first job", "primer empleo", "jovem aprendiz", "aprendiz", "sem experiencia"],
+  transicao: ["transicao", "mudanca de carreira", "mudar de area", "career change", "cambio de carrera"],
+};
+
 function normalizeUiLanguage(language: string | undefined): RouteUiLanguage {
   if (language?.startsWith("en")) return "en";
   if (language?.startsWith("es")) return "es";
   return "pt";
+}
+
+function normalizeIntentText(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function textIncludesIntentKeyword(text: string, keyword: string): boolean {
+  if (keyword.length <= 3) {
+    return new RegExp(`(^|[^a-z0-9])${escapeRegExp(keyword)}([^a-z0-9]|$)`).test(text);
+  }
+
+  return text.includes(keyword);
+}
+
+function detectQuickOptionFromText(text: string, options: QuickOption[]): QuickOption | null {
+  const normalizedText = normalizeIntentText(text);
+  const matchedKey = Object.entries(TEXT_INTENT_KEYWORDS).find(([, keywords]) =>
+    keywords.some((keyword) => textIncludesIntentKeyword(normalizedText, keyword)),
+  )?.[0] as QuickOptionKey | undefined;
+
+  if (!matchedKey) return null;
+  return options.find((option) => option.key === matchedKey) ?? null;
 }
 
 export default function MiniChatPopup({ isOpen, onClose }: MiniChatPopupProps) {
@@ -87,6 +163,29 @@ export default function MiniChatPopup({ isOpen, onClose }: MiniChatPopupProps) {
         botReply: t(`miniChat.options.${option.key}.botReply`),
         actionLabel: t(`miniChat.options.${option.key}.actionLabel`),
       })),
+    [t],
+  );
+  const translatedFollowUpsByOption = useMemo<Record<QuickOptionKey, ChatFollowUp[]>>(
+    () =>
+      QUICK_OPTION_CONFIG.reduce<Record<QuickOptionKey, ChatFollowUp[]>>(
+        (acc, option) => {
+          acc[option.key] = FOLLOW_UP_CONFIG[option.key].map((followUp) => ({
+            ...followUp,
+            label: t(`miniChat.followUps.${followUp.key}.label`),
+            botReply: t(`miniChat.followUps.${followUp.key}.botReply`),
+            actionLabel: t(`miniChat.followUps.${followUp.key}.actionLabel`),
+          }));
+          return acc;
+        },
+        {
+          estagio: [],
+          "primeiro-emprego": [],
+          transicao: [],
+          programador: [],
+          gupy: [],
+          geral: [],
+        },
+      ),
     [t],
   );
   const [messages, setMessages] = useState<Message[]>(() => [
@@ -149,18 +248,53 @@ export default function MiniChatPopup({ isOpen, onClose }: MiniChatPopupProps) {
           label: option.actionLabel,
           persona: option.persona,
         },
+        followUps: translatedFollowUpsByOption[option.key],
       };
       setMessages((prev) => [...prev, botMsg]);
       trackEvent("chat_option_clicked", { persona: option.persona || "generic" });
       typingTimeoutRef.current = null;
     }, 600);
+  }, [clearTypingTimeout, translatedFollowUpsByOption]);
+
+  const handleFollowUpClick = useCallback((followUp: ChatFollowUp) => {
+    clearTypingTimeout();
+    const userMsg: Message = {
+      id: `user-${Date.now()}`,
+      sender: "user",
+      text: followUp.label,
+      timestamp: getFormattedTime(),
+    };
+    setMessages((prev) => [...prev, userMsg]);
+    setShowQuickOptions(false);
+    setIsTyping(true);
+
+    typingTimeoutRef.current = setTimeout(() => {
+      setIsTyping(false);
+      const botMsg: Message = {
+        id: `bot-${Date.now()}`,
+        sender: "bot",
+        text: followUp.botReply,
+        timestamp: getFormattedTime(),
+        action: {
+          label: followUp.actionLabel,
+          persona: followUp.persona,
+        },
+      };
+      setMessages((prev) => [...prev, botMsg]);
+      trackEvent("chat_follow_up_clicked", {
+        followUp: followUp.key,
+        persona: followUp.persona ?? "generic",
+      });
+      typingTimeoutRef.current = null;
+    }, 650);
   }, [clearTypingTimeout]);
 
   const handleSendText = useCallback(() => {
-    if (!inputText.trim()) return;
+    if (!inputText.trim() || isTyping) return;
 
     clearTypingTimeout();
     const textTyped = inputText.trim();
+    const matchedOption = detectQuickOptionFromText(textTyped, translatedQuickOptions);
     const userMsg: Message = {
       id: `user-${Date.now()}`,
       sender: "user",
@@ -178,18 +312,23 @@ export default function MiniChatPopup({ isOpen, onClose }: MiniChatPopupProps) {
       const botMsg: Message = {
         id: `bot-${Date.now()}`,
         sender: "bot",
-        text: t("miniChat.freeTextReply"),
+        text: matchedOption?.botReply ?? t("miniChat.freeTextReply"),
         timestamp: getFormattedTime(),
         action: {
-          label: t("miniChat.freeTextAction"),
-          persona: null,
+          label: matchedOption?.actionLabel ?? t("miniChat.freeTextAction"),
+          persona: matchedOption?.persona ?? null,
         },
+        followUps: matchedOption ? translatedFollowUpsByOption[matchedOption.key] : translatedFollowUpsByOption.geral,
       };
       setMessages((prev) => [...prev, botMsg]);
-      trackEvent("chat_text_submitted", { messageLength: textTyped.length });
+      trackEvent("chat_text_submitted", {
+        matchedIntent: matchedOption?.key ?? "generic",
+        messageLength: textTyped.length,
+        persona: matchedOption?.persona ?? "generic",
+      });
       typingTimeoutRef.current = null;
     }, 800);
-  }, [clearTypingTimeout, inputText, t]);
+  }, [clearTypingTimeout, inputText, isTyping, t, translatedFollowUpsByOption, translatedQuickOptions]);
 
   if (!isOpen) return null;
 
@@ -280,6 +419,28 @@ export default function MiniChatPopup({ isOpen, onClose }: MiniChatPopupProps) {
                   <Sparkles className="h-4 w-4" />
                   <span>{msg.action.label}</span>
                 </Link>
+              </div>
+            )}
+
+            {msg.followUps && msg.followUps.length > 0 && (
+              <div className="mt-2 flex w-full flex-col gap-2 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                <p className="px-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">
+                  {t("miniChat.followUpsLabel")}
+                </p>
+                {msg.followUps.map((followUp) => (
+                  <button
+                    key={followUp.key}
+                    onClick={() => handleFollowUpClick(followUp)}
+                    className="
+                      w-full rounded-xl border border-border bg-card/70
+                      px-3 py-2 text-left text-xs font-semibold text-foreground
+                      transition hover:border-primary/40 hover:bg-primary/5 hover:text-primary
+                      active:scale-[0.98] cursor-pointer
+                    "
+                  >
+                    {followUp.label}
+                  </button>
+                ))}
               </div>
             )}
           </div>

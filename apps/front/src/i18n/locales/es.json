@@ -28,6 +28,7 @@
     "userName": "Tú",
     "welcome": "¡Hola! Soy el asistente inteligente de Applin. ¿Cuál es tu objetivo profesional hoy?",
     "quickOptionsLabel": "Selecciona una opción para empezar:",
+    "followUpsLabel": "Refinar objetivo",
     "inputPlaceholder": "Escribe tu mensaje aquí...",
     "inputLabel": "Mensaje para el asistente",
     "sendLabel": "Enviar mensaje",
@@ -66,6 +67,78 @@
         "label": "🌐 Optimizar Currículum General",
         "botReply": "¡Excelente! Nuestro Canvas principal de IA y score ATS está listo para optimizar tu perfil para cualquier vacante. ¿Empezamos?",
         "actionLabel": "Analizar Currículum Gratis"
+      }
+    },
+    "followUps": {
+      "gupy-parser": {
+        "label": "Mi currículum puede fallar en el parser",
+        "botReply": "Ese es un riesgo real en Gupy y otros ATS. Lo ideal es quitar tablas, columnas complejas, íconos decorativos y bloques visuales que confunden la lectura automática. En el Canvas, la IA reorganiza el contenido en una estructura lineal lista para PDF/DOCX.",
+        "actionLabel": "Corregir formato para Gupy"
+      },
+      "gupy-keywords": {
+        "label": "Quiero acertar las palabras clave",
+        "botReply": "Para Gupy/ATS, las palabras clave deben aparecer en los lugares correctos: resumen, competencias y experiencias relacionadas con la vacante. El Canvas compara tu currículum con la descripción de la oferta y adapta el texto sin inventar información.",
+        "actionLabel": "Encontrar keywords de la vacante"
+      },
+      "gupy-score": {
+        "label": "Quiero aumentar mi score ATS",
+        "botReply": "Buen enfoque. El score mejora cuando el currículum cubre requisitos de la vacante, usa términos compatibles con ATS y mantiene una estructura limpia. El análisis gratuito muestra dónde tu currículum pierde compatibilidad antes de la descarga final.",
+        "actionLabel": "Ver mi Score ATS gratis"
+      },
+      "programador-stack": {
+        "label": "Necesito destacar mi stack",
+        "botReply": "Para vacantes tech, stacks y herramientas deben aparecer de forma fácil de escanear y conectadas con proyectos o experiencia. La IA ayuda a priorizar tecnologías relevantes para la vacante y reducir ruido en el currículum.",
+        "actionLabel": "Optimizar stack para la vacante"
+      },
+      "programador-projetos": {
+        "label": "Tengo proyectos, poca experiencia",
+        "botReply": "Los proyectos pueden ser evidencia fuerte cuando muestran problema resuelto, tecnología usada y resultado. El Canvas transforma proyectos académicos, personales o freelance en bullets claros para reclutadores y ATS.",
+        "actionLabel": "Valorizar mis proyectos"
+      },
+      "programador-junior": {
+        "label": "Soy júnior o entry-level",
+        "botReply": "Para perfiles júnior, el currículum debe vender potencial con claridad: fundamentos, proyectos, cursos, GitHub y aprendizaje práctico. La IA ajusta el texto para mostrar evolución sin exagerar seniority.",
+        "actionLabel": "Optimizar perfil júnior"
+      },
+      "estagio-sem-experiencia": {
+        "label": "No tengo experiencia formal",
+        "botReply": "Sin experiencia formal, el camino es destacar proyectos, cursos, tutorías, voluntariado y actividades académicas con lenguaje profesional. El Canvas organiza eso como evidencia real de potencial.",
+        "actionLabel": "Crear currículum de pasantía"
+      },
+      "estagio-projetos": {
+        "label": "Quiero usar proyectos universitarios",
+        "botReply": "Los proyectos académicos funcionan muy bien cuando muestran contexto, tu responsabilidad, herramientas usadas y aprendizaje aplicado. La IA los reescribe en un formato más cercano a lo que esperan los reclutadores.",
+        "actionLabel": "Convertir proyectos en experiencia"
+      },
+      "primeiro-emprego-sem-experiencia": {
+        "label": "Nunca he trabajado antes",
+        "botReply": "En ese caso, el currículum debe destacar cursos, habilidades blandas, actividades, proyectos y disponibilidad con claridad. La IA ayuda a construir una narrativa profesional sin inventar historial.",
+        "actionLabel": "Crear mi primer currículum"
+      },
+      "primeiro-emprego-aprendiz": {
+        "label": "Busco programa de aprendiz",
+        "botReply": "Para programas de aprendiz, claridad y organización cuentan mucho: estudios, cursos, disponibilidad, comunicación y responsabilidad. El Canvas arma una versión objetiva para vacantes de entrada.",
+        "actionLabel": "Optimizar para aprendiz"
+      },
+      "transicao-transferiveis": {
+        "label": "Quiero mostrar habilidades transferibles",
+        "botReply": "En transición de carrera, el secreto es traducir logros anteriores al lenguaje de la nueva área. La IA identifica habilidades transferibles y reposiciona tu experiencia para la vacante objetivo.",
+        "actionLabel": "Mapear habilidades transferibles"
+      },
+      "transicao-sem-experiencia": {
+        "label": "No tengo experiencia en la nueva área",
+        "botReply": "Puedes competir mejor cuando conectas cursos, proyectos, resultados previos y habilidades transferibles con los requisitos de la vacante. El Canvas ayuda a hacer ese puente de forma honesta y compatible con ATS.",
+        "actionLabel": "Adaptar currículum a nueva área"
+      },
+      "geral-vaga-especifica": {
+        "label": "Tengo una vacante específica",
+        "botReply": "Perfecto. El mejor resultado llega cuando pegas la descripción de la vacante: la IA encuentra requisitos, keywords y brechas, y adapta tu currículum para esa oportunidad.",
+        "actionLabel": "Analizar con la vacante"
+      },
+      "geral-formato": {
+        "label": "Quiero mejorar el formato",
+        "botReply": "Un formato limpio ayuda a reclutadores y sistemas ATS. El Canvas genera una versión organizada, sin elementos que dificulten la lectura automática, y entrega PDF + DOCX después del desbloqueo.",
+        "actionLabel": "Mejorar formato del currículum"
       }
     }
   },
