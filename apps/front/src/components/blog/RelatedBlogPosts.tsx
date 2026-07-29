@@ -36,6 +36,18 @@ export default function RelatedBlogPosts(props: RelatedBlogPostsProps) {
       <div className="mt-5 grid gap-6 md:grid-cols-3">
         {posts.map((post) => (
           <article key={post.slug}>
+            {post.media?.coverHorizontal && (
+              <Link href={getBlogPostUrl(post)} className="group/image mb-3 block overflow-hidden rounded-xl border border-border aspect-[1200/630]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={post.media.coverHorizontal}
+                  alt={post.media.coverAlt || post.title}
+                  className="w-full h-full object-cover transition duration-300 group-hover/image:scale-[1.02]"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </Link>
+            )}
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">{post.category}</p>
             <h3 className="mt-2 text-base font-semibold leading-6 text-foreground">
               <Link href={getBlogPostUrl(post)} className="underline-offset-4 hover:text-primary hover:underline">

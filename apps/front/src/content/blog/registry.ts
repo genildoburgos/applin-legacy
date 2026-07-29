@@ -43,6 +43,8 @@ function getArticleTranslations(article: BlogArticleManifest): BlogRegistryPost[
         keyTakeaways: translation.keyTakeaways,
         sources: translation.sources,
         faq: translation.faq,
+        media: translation.media,
+        blocks: translation.blocks,
       } satisfies BlogRegistryPost,
     ];
   });

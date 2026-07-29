@@ -8,6 +8,11 @@ export const articleManifest = defineBlogArticle({
       slug: "curriculo-para-motorista",
       status: "published",
       title: "Currículo para motorista: CNH, EAR, cursos e rotas",
+      media: {
+        coverHorizontal: "/images/blog/articles/driver-resume/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/driver-resume/cover-square.webp",
+        coverAlt: "Currículo para motorista: CNH, EAR, cursos e rotas",
+      },
       description:
         "Aprenda como fazer currículo para motorista com CNH, EAR, veículos, rotas, entregas, segurança, atendimento e exemplos por perfil.",
       excerpt:

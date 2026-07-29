@@ -65,6 +65,26 @@ export interface BlogArticleEditorialMetadata {
 
 export type BlogArticleContentLoader = () => Promise<ComponentType>;
 
+export interface BlogArticleMedia {
+  coverHorizontal?: string;
+  coverSquare?: string;
+  coverAlt?: string;
+}
+
+export interface BlogArticleBlocks {
+  productBanner?: {
+    enabled: boolean;
+    position?: "middle" | "before-faq" | "final";
+  };
+  templateDownload?: {
+    enabled: boolean;
+    position?: "middle" | "before-faq" | "final";
+  };
+  productGuide?: {
+    enabled: boolean;
+  };
+}
+
 export interface BlogArticleTranslation {
   contentLoader?: BlogArticleContentLoader;
   slug: string;
@@ -90,6 +110,8 @@ export interface BlogArticleTranslation {
   sources?: readonly BlogArticleSource[];
   faq?: readonly BlogArticleFaqItem[];
   editorial: BlogArticleEditorialMetadata;
+  media?: BlogArticleMedia;
+  blocks?: BlogArticleBlocks;
 }
 
 export interface BlogArticleManifest {

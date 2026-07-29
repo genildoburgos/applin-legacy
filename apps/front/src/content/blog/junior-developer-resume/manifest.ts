@@ -8,6 +8,11 @@ export const articleManifest = defineBlogArticle({
       slug: "curriculo-para-programador-junior",
       status: "published",
       title: "Currículo para Programador Júnior: como se destacar e conseguir entrevistas",
+      media: {
+        coverHorizontal: "/images/blog/articles/junior-developer-resume/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/junior-developer-resume/cover-square.webp",
+        coverAlt: "Currículo para Programador Júnior: como se destacar e conseguir entrevistas",
+      },
       description:
         "Veja como montar um currículo tech para desenvolvedor júnior. Aprenda a destacar stack, projetos no GitHub e competências técnicas.",
       excerpt:

@@ -8,6 +8,11 @@ export const articleManifest = defineBlogArticle({
       slug: "curriculo-ats-o-que-e",
       status: "published",
       title: "Currículo ATS: o que é e como preparar o seu para sistemas de recrutamento",
+      media: {
+        coverHorizontal: "/images/blog/articles/ats-resume-basics/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/ats-resume-basics/cover-square.webp",
+        coverAlt: "Currículo ATS: o que é e como preparar o seu para sistemas de recrutamento",
+      },
       description:
         "Entenda o que é currículo ATS, como sistemas de recrutamento leem documentos e como estruturar seu currículo com palavras-chave reais, layout limpo e conteúdo verificável.",
       excerpt:
@@ -83,6 +88,11 @@ export const articleManifest = defineBlogArticle({
       slug: "what-is-an-ats-resume",
       status: "published",
       title: "What is an ATS resume and how to make yours easier to parse",
+      media: {
+        coverHorizontal: "/images/blog/articles/ats-resume-basics/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/ats-resume-basics/cover-square.webp",
+        coverAlt: "What is an ATS resume and how to make yours easier to parse",
+      },
       description:
         "Learn what an ATS resume is, how recruiting systems read resumes and how to use clear structure, truthful keywords and readable formatting.",
       excerpt:
@@ -146,6 +156,11 @@ export const articleManifest = defineBlogArticle({
       slug: "que-es-un-curriculum-ats",
       status: "published",
       title: "Qué es un currículum ATS y cómo prepararlo para sistemas de reclutamiento",
+      media: {
+        coverHorizontal: "/images/blog/articles/ats-resume-basics/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/ats-resume-basics/cover-square.webp",
+        coverAlt: "Qué es un currículum ATS y cómo prepararlo para sistemas de reclutamiento",
+      },
       description:
         "Entiende qué es un currículum ATS, cómo leen los sistemas de reclutamiento y cómo usar estructura clara, palabras clave reales y formato legible.",
       excerpt:

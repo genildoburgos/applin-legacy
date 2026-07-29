@@ -296,7 +296,11 @@ export function buildBlogPostingStructuredData(post: BlogPost) {
       "@id": `${blogUrl}#blog`,
     },
     author: {
-      "@id": `${SITE_URL}/#organization`,
+      "@type": "Person",
+      name: post.authorName,
+      jobTitle: labels.authorRole,
+      url: "https://www.linkedin.com/in/genildo-burgos/",
+      image: `${SITE_URL}/testimonials/prova-applin/Genildo-Burgos-Analista-De-Automacao.png`
     },
     publisher: {
       "@id": `${SITE_URL}/#organization`,

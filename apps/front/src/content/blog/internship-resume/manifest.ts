@@ -8,6 +8,11 @@ export const articleManifest = defineBlogArticle({
       slug: "curriculo-para-estagio-como-fazer",
       status: "published",
       title: "Currículo para estágio: como fazer sem experiência com exemplos",
+      media: {
+        coverHorizontal: "/images/blog/articles/internship-resume/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/internship-resume/cover-square.webp",
+        coverAlt: "Currículo para estágio: como fazer sem experiência com exemplos",
+      },
       description:
         "Guia completo para estudantes universitários e técnicos montarem um currículo para estágio focado em potencial, projetos e formação.",
       excerpt:

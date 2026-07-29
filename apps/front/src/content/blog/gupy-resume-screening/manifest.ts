@@ -8,6 +8,11 @@ export const articleManifest = defineBlogArticle({
       slug: "como-passar-na-gupy-dicas-curriculo",
       status: "published",
       title: "Como passar na Gupy: currículo com mais aderência para a triagem",
+      media: {
+        coverHorizontal: "/images/blog/articles/gupy-resume-screening/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/gupy-resume-screening/cover-square.webp",
+        coverAlt: "Como passar na Gupy: currículo com mais aderência para a triagem",
+      },
       description:
         "Entenda como a Gupy ordena perfis, como melhorar aderência sem burlar o sistema e como preparar currículo e cadastro com palavras-chave reais da vaga.",
       excerpt:

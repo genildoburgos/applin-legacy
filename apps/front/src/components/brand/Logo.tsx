@@ -6,7 +6,7 @@ import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 
 export interface LogoProps extends React.SVGProps<SVGSVGElement> {
-  variant?: 'applin' | 'curriculos';
+  variant?: 'applin' | 'curriculos' | 'carreira';
   locale?: RouteUiLanguage;
 }
 
@@ -82,11 +82,13 @@ export function LogoIcon({ className, style, ...props }: React.SVGProps<SVGSVGEl
 
 export function Logo({ variant = 'applin', locale, className, ...props }: LogoProps) {
   const isCurriculos = variant === 'curriculos';
+  const isCarreira = variant === 'carreira';
+  const showSubText = isCurriculos || isCarreira;
   const { t: safeT, i18n } = useSafeTranslation();
   const t = (key: string) => (locale ? i18n.getFixedT(locale)(key, { defaultValue: safeT(key) }) : safeT(key));
 
-  // curriculos: icon(40) + gap(12) + applin(~80) + gap(4) + "currículos com IA" (~150) = ~266 (increased to 280 for safety margin)
-  const viewBoxWidth = isCurriculos ? 280 : 132;
+  // curriculos/carreira: icon(40) + gap(12) + applin(~80) + gap(4) + "carreira com IA" (~150) = ~266 (increased to 280 for safety margin)
+  const viewBoxWidth = showSubText ? 280 : 132;
 
   return (
     <svg
@@ -114,7 +116,7 @@ export function Logo({ variant = 'applin', locale, className, ...props }: LogoPr
 
       {/* Optional sub-brand text — suppressHydrationWarning prevents mismatch
           when the client language (from localStorage) differs from the SSR default (pt). */}
-      {isCurriculos && (
+      {showSubText && (
         <text
           x="128"
           y="28"
@@ -125,7 +127,9 @@ export function Logo({ variant = 'applin', locale, className, ...props }: LogoPr
           className="opacity-70"
           suppressHydrationWarning
         >
-          {t("header.logoSub")}
+          {isCarreira
+            ? (locale === 'en' ? 'careers with AI' : locale === 'es' ? 'carreras con IA' : 'carreira com IA')
+            : t("header.logoSub")}
         </text>
       )}
     </svg>

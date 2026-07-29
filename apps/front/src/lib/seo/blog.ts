@@ -14,7 +14,7 @@ import {
   BLOG_TARGET_MARKETS,
   DEFAULT_BLOG_LOCALE,
 } from "@/content/blog/config";
-import type { BlogArticleManifest } from "@/content/blog/types";
+import type { BlogArticleManifest, BlogArticleMedia, BlogArticleBlocks } from "@/content/blog/types";
 import type {
   BlogArticleStatus as BlogPostStatus,
   BlogCluster,
@@ -74,6 +74,8 @@ export interface BlogPost {
   keyTakeaways?: readonly string[];
   sources?: readonly BlogSource[];
   faq?: readonly BlogFaqItem[];
+  media?: BlogArticleMedia;
+  blocks?: BlogArticleBlocks;
 }
 
 export interface BlogRegistryValidationResult {
@@ -174,6 +176,8 @@ export const BLOG_LOCALE_HUB_LABELS = {
     authorBio:
       "Criou o Applin para automatizar a otimização de currículos e ajudar candidatos a estruturarem experiências reais com clareza, relevância e compatibilidade com sistemas ATS.",
     authorLinkedinAria: "LinkedIn de",
+    factChecked: "Conteúdo revisado",
+    factualReview: "Revisado e atualizado",
   },
   "en-US": {
     blogName: "Applin Blog",
@@ -214,6 +218,8 @@ export const BLOG_LOCALE_HUB_LABELS = {
     authorBio:
       "Created Applin to automate resume optimization and help candidates describe real experience with clarity, relevance and ATS compatibility.",
     authorLinkedinAria: "LinkedIn profile for",
+    factChecked: "Editorially reviewed",
+    factualReview: "Reviewed and updated",
   },
   "es-ES": {
     blogName: "Blog Applin",
@@ -254,6 +260,8 @@ export const BLOG_LOCALE_HUB_LABELS = {
     authorBio:
       "Creó Applin para automatizar la optimización de currículums y ayudar a candidatos a describir experiencias reales con claridad, relevancia y compatibilidad ATS.",
     authorLinkedinAria: "LinkedIn de",
+    factChecked: "Contenido revisado",
+    factualReview: "Revisado y actualizado",
   },
 } as const satisfies Record<BlogLocale, Record<string, string>>;
 

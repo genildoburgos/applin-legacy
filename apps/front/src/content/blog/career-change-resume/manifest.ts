@@ -8,6 +8,11 @@ export const articleManifest = defineBlogArticle({
       slug: "curriculo-para-transicao-de-carreira",
       status: "published",
       title: "Currículo para Transição de Carreira: como destacar habilidades transferíveis",
+      media: {
+        coverHorizontal: "/images/blog/articles/career-change-resume/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/career-change-resume/cover-square.webp",
+        coverAlt: "Currículo para Transição de Carreira: como destacar habilidades transferíveis",
+      },
       description:
         "Aprenda a reestruturar seu currículo para mudar de profissão, destacando habilidades transferíveis e traduzindo experiências passadas.",
       excerpt:
