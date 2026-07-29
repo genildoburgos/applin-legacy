@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import { useCanvasPersona } from '@/hooks/useCanvasPersona';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,6 +36,7 @@ export default function CanvasFlow() {
   const { t, i18n } = useTranslation();
   const addToast = useToastStore((state) => state.addToast);
   const uiLocale: RouteUiLanguage = i18n.language.startsWith('en') ? 'en' : i18n.language.startsWith('es') ? 'es' : 'pt';
+  const { title: personaTitle, subtitle: personaSubtitle } = useCanvasPersona();
   const privacyHref = getInstitutionalRoutePath('privacidade', uiLocale);
 
   // Form State
@@ -310,10 +312,10 @@ export default function CanvasFlow() {
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
           <div className="mb-5 space-y-1">
             <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
-              {t('canvas.pageTitle')}
+              {personaTitle}
             </h1>
             <p className="text-base font-medium text-muted-foreground" suppressHydrationWarning>
-              {t('canvas.pageSubtitle')}
+              {personaSubtitle}
             </p>
           </div>
 

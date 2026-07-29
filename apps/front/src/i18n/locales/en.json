@@ -325,7 +325,101 @@
     "editResumeTitle": "Edit Resume",
     "saveHint": "Changes will be reflected in the preview after saving.",
     "pages": "{{count}} page",
-    "pages_plural": "{{count}} pages"
+    "pages_plural": "{{count}} pages",
+    "personas": {
+      "estagio": {
+        "title": "Your resume ready for internship",
+        "subtitle": "Paste the job description and upload your resume. The AI adapts your profile to pass ATS filters."
+      },
+      "primeiro-emprego": {
+        "title": "Your first job starts here",
+        "subtitle": "Even without experience, the AI highlights your best qualities to catch recruiters' attention."
+      },
+      "programador": {
+        "title": "A developer resume that passes the ATS",
+        "subtitle": "The AI maps the technical keywords in the job posting and reorganizes your resume to get you to interviews."
+      },
+      "transicao": {
+        "title": "Your career transition on paper",
+        "subtitle": "The AI repositions your previous experiences to make sense for the new field you want to enter."
+      },
+      "design": {
+        "title": "Portfolio and resume? The AI handles the text",
+        "subtitle": "Let the AI reorganize your designer resume to pass ATS filters without losing your identity."
+      },
+      "motorista": {
+        "title": "Professional resume for drivers",
+        "subtitle": "Paste the job, upload your resume, and the AI prepares everything for you to stand out in the selection."
+      },
+      "ingles": {
+        "title": "Resume in English for international jobs",
+        "subtitle": "The AI adapts your resume for English-language jobs, with the right vocabulary to pass ATS filters."
+      },
+      "gupy": {
+        "title": "Resume optimized for Gupy and ATS",
+        "subtitle": "The AI analyzes the job and adapts your resume to be found by automated selection systems."
+      },
+      "vendas": {
+        "title": "A resume that converts for sales roles",
+        "subtitle": "The AI highlights your sales targets and commercial experience to make you stand out in selections."
+      },
+      "rh": {
+        "title": "An HR resume that speaks recruiters' language",
+        "subtitle": "The AI adapts your Human Resources profile to pass ATS filters and land more interviews."
+      },
+      "marketing": {
+        "title": "A marketing resume ready for the market",
+        "subtitle": "The AI positions your projects and marketing results to attract attention from top companies."
+      },
+      "engenharia": {
+        "title": "An engineering resume optimized for ATS",
+        "subtitle": "The AI maps the technical skills required and restructures your resume to pass automated filters."
+      },
+      "saude": {
+        "title": "Resume for healthcare professionals",
+        "subtitle": "The AI adapts your nursing, medicine, or healthcare resume to pass selection processes."
+      },
+      "administrativo": {
+        "title": "An administrative resume that opens doors",
+        "subtitle": "The AI organizes your experience and skills so you stand out for administrative roles."
+      },
+      "juridico": {
+        "title": "A legal resume that impresses",
+        "subtitle": "The AI structures your lawyer or legal analyst profile to pass filters and reach interviews."
+      },
+      "educacao": {
+        "title": "Resume for teachers and educators",
+        "subtitle": "The AI adapts your educational background for jobs at schools, courses, and ed-tech platforms."
+      },
+      "logistica": {
+        "title": "A logistics resume ready for selection",
+        "subtitle": "The AI highlights your supply chain, warehousing, and operations skills to advance in hiring stages."
+      },
+      "concurso": {
+        "title": "Resume for public sector selection processes",
+        "subtitle": "The AI adapts your profile for government and public service roles, highlighting education and certifications."
+      },
+      "financeiro": {
+        "title": "A finance resume that passes ATS filters",
+        "subtitle": "The AI positions your finance, accounting, or controllership skills for the best selection processes."
+      },
+      "ti": {
+        "title": "An IT resume that lands interviews",
+        "subtitle": "The AI maps the technologies and skills required and adapts your resume precisely and strategically."
+      },
+      "gastronomia": {
+        "title": "Resume for gastronomy and hospitality",
+        "subtitle": "The AI organizes your culinary and hospitality experience to make you stand out in top selections."
+      },
+      "autonomo": {
+        "title": "A freelancer resume for the traditional job market",
+        "subtitle": "The AI transforms your projects and freelance experience into an attractive resume for full-time roles."
+      },
+      "linkedin": {
+        "title": "Resume optimized for LinkedIn jobs",
+        "subtitle": "The AI adapts your profile with the right keywords to pass the filters of jobs posted on LinkedIn."
+      }
+    }
   },
   "generating": {
     "step1": "Extracting resume data",

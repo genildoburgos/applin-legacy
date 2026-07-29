@@ -331,7 +331,101 @@
     "editResumeTitle": "Editar Currículum",
     "saveHint": "Los cambios se reflejarán en la vista previa después de guardar.",
     "pages": "{{count}} página",
-    "pages_plural": "{{count}} páginas"
+    "pages_plural": "{{count}} páginas",
+    "personas": {
+      "estagio": {
+        "title": "Tu currículum listo para las prácticas",
+        "subtitle": "Pega la descripción de la vacante y sube tu currículum. La IA adapta tu perfil para pasar los filtros ATS."
+      },
+      "primeiro-emprego": {
+        "title": "Tu primer empleo empieza aquí",
+        "subtitle": "Aunque no tengas experiencia, la IA destaca lo mejor de ti para llamar la atención de los reclutadores."
+      },
+      "programador": {
+        "title": "Un currículum de dev que pasa el ATS",
+        "subtitle": "La IA mapea las keywords técnicas de la vacante y reorganiza tu currículum para que llegues a las entrevistas."
+      },
+      "transicao": {
+        "title": "Tu transición de carrera en el currículum",
+        "subtitle": "La IA reposiciona tus experiencias anteriores para que tengan sentido en la nueva área a la que quieres entrar."
+      },
+      "design": {
+        "title": "¿Portafolio y currículum? La IA se encarga del texto",
+        "subtitle": "Deja que la IA reorganice tu currículum de diseñador para pasar los filtros ATS sin perder tu identidad."
+      },
+      "motorista": {
+        "title": "Currículum profesional para conductores",
+        "subtitle": "Pega la vacante, sube tu currículum y la IA prepara todo para que te destaces en la selección."
+      },
+      "ingles": {
+        "title": "Currículum en inglés para vacantes internacionales",
+        "subtitle": "La IA adapta tu currículum para vacantes en inglés, con el vocabulario adecuado para pasar los filtros ATS."
+      },
+      "gupy": {
+        "title": "Currículum optimizado para Gupy y ATS",
+        "subtitle": "La IA analiza la vacante y adapta tu currículum para ser encontrado por los sistemas de selección automática."
+      },
+      "vendas": {
+        "title": "Un currículum que convierte para vacantes de ventas",
+        "subtitle": "La IA destaca tus metas logradas y experiencia comercial para que te destaques en las selecciones."
+      },
+      "rh": {
+        "title": "Un currículum de RR.HH. que habla el idioma de los reclutadores",
+        "subtitle": "La IA adapta tu perfil de Recursos Humanos para pasar los filtros ATS y llegar a más entrevistas."
+      },
+      "marketing": {
+        "title": "Un currículum de marketing listo para el mercado",
+        "subtitle": "La IA posiciona tus proyectos y resultados de marketing para atraer la atención de las mejores empresas."
+      },
+      "engenharia": {
+        "title": "Un currículum de ingeniería optimizado para ATS",
+        "subtitle": "La IA mapea las competencias técnicas requeridas y reorganiza tu currículum para pasar los filtros automáticos."
+      },
+      "saude": {
+        "title": "Currículum para profesionales de la salud",
+        "subtitle": "La IA adapta tu currículum de enfermería, medicina o área de salud para pasar los procesos de selección."
+      },
+      "administrativo": {
+        "title": "Un currículum administrativo que abre puertas",
+        "subtitle": "La IA organiza tu experiencia y competencias para que te destaques en vacantes administrativas."
+      },
+      "juridico": {
+        "title": "Un currículum jurídico que impresiona",
+        "subtitle": "La IA estructura tu perfil de abogado o analista jurídico para pasar los filtros y llegar a las entrevistas."
+      },
+      "educacao": {
+        "title": "Currículum para docentes y educadores",
+        "subtitle": "La IA adapta tu perfil educativo para vacantes en escuelas, cursos y plataformas de enseñanza."
+      },
+      "logistica": {
+        "title": "Un currículum de logística listo para la selección",
+        "subtitle": "La IA destaca tus competencias en supply chain, almacén y operaciones para que avances en las etapas."
+      },
+      "concurso": {
+        "title": "Currículum para concursos y procesos públicos",
+        "subtitle": "La IA adapta tu perfil para procesos de selección públicos, destacando formación, certificaciones y experiencia."
+      },
+      "financeiro": {
+        "title": "Un currículum financiero que pasa los filtros",
+        "subtitle": "La IA posiciona tus competencias en finanzas, contabilidad o contraloría para los mejores procesos."
+      },
+      "ti": {
+        "title": "Un currículum de TI que llega a las entrevistas",
+        "subtitle": "La IA mapea las tecnologías y habilidades requeridas y adapta tu currículum de forma precisa y estratégica."
+      },
+      "gastronomia": {
+        "title": "Currículum para gastronomía y hotelería",
+        "subtitle": "La IA organiza tu experiencia culinaria y de hospitalidad para que te destaques en las mejores selecciones."
+      },
+      "autonomo": {
+        "title": "Currículum de freelancer para el mercado formal",
+        "subtitle": "La IA transforma tus proyectos y experiencia independiente en un currículum atractivo para empleos con contrato."
+      },
+      "linkedin": {
+        "title": "Currículum optimizado para vacantes en LinkedIn",
+        "subtitle": "La IA adapta tu perfil con las palabras clave correctas para pasar los filtros de las vacantes en LinkedIn."
+      }
+    }
   },
   "generating": {
     "step1": "Extrayendo datos del currículum",
