@@ -18,7 +18,56 @@
   },
   "floatingButton": {
     "optimizeResume": "Optimize resume for free",
-    "tooltip": "Optimize resume"
+    "tooltip": "Optimize resume",
+    "bubbleText": "Hi! How can we help today?"
+  },
+  "miniChat": {
+    "title": "Applin Assistant",
+    "status": "Online",
+    "botName": "Applin Assistant",
+    "userName": "You",
+    "welcome": "Hi! I am Applin's smart assistant. What is your career goal today?",
+    "quickOptionsLabel": "Select an option to get started:",
+    "inputPlaceholder": "Type your message here...",
+    "inputLabel": "Message for the assistant",
+    "sendLabel": "Send message",
+    "closeLabel": "Close chat",
+    "freeTextReply": "Perfect! Our AI resume optimizer can tailor your profile for any job or career area. Shall we send your current resume to the Canvas to get started?",
+    "freeTextAction": "Optimize my resume with AI",
+    "disclaimerPrefix": "AI-generated content. Read our",
+    "privacyLink": "Privacy Policy",
+    "options": {
+      "estagio": {
+        "label": "🎓 Land an Internship",
+        "botReply": "Great choice! I prepared a special version of our Optimization Canvas for internship resumes and academic projects. Shall we start the analysis?",
+        "actionLabel": "Start Free Optimization"
+      },
+      "primeiro-emprego": {
+        "label": "💼 My First Job",
+        "botReply": "Great! I prepared a Canvas for first-job and apprentice candidates, focused on courses, projects, and technical potential. Ready?",
+        "actionLabel": "Optimize First Resume"
+      },
+      "transicao": {
+        "label": "🔄 Change Area / Career",
+        "botReply": "Perfect! The AI will identify your transferable skills and adapt your experience for the new target area. Shall we begin?",
+        "actionLabel": "Adapt Resume with AI"
+      },
+      "programador": {
+        "label": "💻 Programming / IT Role",
+        "botReply": "Nice! The developer and IT Canvas highlights your stack, tools, and practical projects using the language ATS systems look for. Ready to improve your match?",
+        "actionLabel": "Optimize Tech Profile"
+      },
+      "gupy": {
+        "label": "🎯 Pass Gupy / ATS",
+        "botReply": "Got it! The Gupy/ATS Canvas uses a parser-friendly format and adds the right keywords from the job description. Shall we increase your fit?",
+        "actionLabel": "Increase Gupy Match"
+      },
+      "geral": {
+        "label": "🌐 Optimize General Resume",
+        "botReply": "Wonderful! Our main AI Canvas and ATS score flow is ready to optimize your profile for any job. Shall we start?",
+        "actionLabel": "Analyze Resume for Free"
+      }
+    }
   },
   "hero": {
     "badge": "Powered by",

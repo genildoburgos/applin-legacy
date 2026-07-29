@@ -18,7 +18,56 @@
   },
   "floatingButton": {
     "optimizeResume": "Otimizar currículo gratuitamente",
-    "tooltip": "Otimizar currículo"
+    "tooltip": "Otimizar currículo",
+    "bubbleText": "Olá! Como podemos te ajudar hoje?"
+  },
+  "miniChat": {
+    "title": "Assistente Applin",
+    "status": "Online",
+    "botName": "Assistente Applin",
+    "userName": "Você",
+    "welcome": "Olá! Sou o assistente inteligente do Applin. Qual é o seu objetivo profissional hoje?",
+    "quickOptionsLabel": "Selecione uma opção para começar:",
+    "inputPlaceholder": "Digite sua mensagem aqui...",
+    "inputLabel": "Mensagem para o assistente",
+    "sendLabel": "Enviar mensagem",
+    "closeLabel": "Fechar chat",
+    "freeTextReply": "Perfeito! Nosso otimizador de currículo com IA consegue adaptar seu perfil de forma personalizada para qualquer vaga ou área. Vamos enviar seu currículo atual no Canvas para começarmos?",
+    "freeTextAction": "Otimizar meu Currículo com IA",
+    "disclaimerPrefix": "Conteúdo gerado por IA. Leia nossa",
+    "privacyLink": "Política de Privacidade",
+    "options": {
+      "estagio": {
+        "label": "🎓 Conseguir um Estágio",
+        "botReply": "Excelente escolha! Preparei uma versão especial do nosso Canvas de Otimização adaptada para currículos de estágio e projetos acadêmicos. Vamos começar a análise?",
+        "actionLabel": "Começar Otimização Grátis"
+      },
+      "primeiro-emprego": {
+        "label": "💼 Meu Primeiro Emprego",
+        "botReply": "Ótimo! Preparei um Canvas adaptado para quem busca o primeiro emprego profissional ou jovem aprendiz, focando em cursos e potencial técnico. Vamos lá?",
+        "actionLabel": "Otimizar Primeiro Currículo"
+      },
+      "transicao": {
+        "label": "🔄 Mudar de Área / Carreira",
+        "botReply": "Perfeito! A IA irá identificar suas competências transferíveis e adaptar suas experiências para a nova área desejada. Vamos começar?",
+        "actionLabel": "Adaptar Currículo com IA"
+      },
+      "programador": {
+        "label": "💻 Vaga em Programação / TI",
+        "botReply": "Show! O Canvas para programador e TI destaca suas stacks, ferramentas e projetos práticos na linguagem que os robôs do RH buscam. Pronto para dar match?",
+        "actionLabel": "Otimizar Perfil Tech"
+      },
+      "gupy": {
+        "label": "🎯 Passar na Gupy / ATS",
+        "botReply": "Entendido! O Canvas Gupy/ATS é formatado sem elementos que quebram o parser e injeta as keywords ideais da descrição da vaga. Vamos aumentar sua aderência?",
+        "actionLabel": "Aumentar Match na Gupy"
+      },
+      "geral": {
+        "label": "🌐 Otimizar Currículo Geral",
+        "botReply": "Maravilha! Nosso Canvas principal de IA e score ATS está pronto para otimizar seu perfil para qualquer vaga. Vamos começar?",
+        "actionLabel": "Analisar Currículo Grátis"
+      }
+    }
   },
   "hero": {
     "badge": "Impulsionado por",
