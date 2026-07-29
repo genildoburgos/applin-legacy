@@ -1,8 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, Clock, Search, X } from "lucide-react";
+import { ArrowRight, Clock } from "lucide-react";
 import type { BlogLocale, BlogPost } from "@/lib/seo/blog";
 import { BLOG_LOCALE_HUB_LABELS, getBlogPostUrl } from "@/lib/seo/blog";
 import { formatBlogDate } from "@/lib/seo/date";
@@ -13,8 +14,10 @@ interface BlogHubViewProps {
 }
 
 export default function BlogHubView({ posts, locale }: BlogHubViewProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const searchQuery = searchParams.get("q") || "";
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [searchQuery, setSearchQuery] = useState<string>("");
   const labels = BLOG_LOCALE_HUB_LABELS[locale];
 
   // Extract unique categories
@@ -76,26 +79,7 @@ export default function BlogHubView({ posts, locale }: BlogHubViewProps) {
           ))}
         </div>
 
-        <div className="relative w-full md:w-72">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={labels.searchPlaceholder}
-            className="w-full rounded-full border border-border bg-background py-2 pl-9 pr-9 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              aria-label={labels.clearSearchAria}
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </div>
+
       </div>
 
       {filteredPosts.length === 0 ? (
@@ -105,7 +89,8 @@ export default function BlogHubView({ posts, locale }: BlogHubViewProps) {
             type="button"
             onClick={() => {
               setSelectedCategory("all");
-              setSearchQuery("");
+              const blogPath = locale === "en-US" ? "/en/blog" : locale === "es-ES" ? "/es/blog" : "/blog";
+              router.replace(blogPath, { scroll: false });
             }}
             className="mt-4 inline-flex items-center text-xs font-semibold text-primary hover:underline"
           >

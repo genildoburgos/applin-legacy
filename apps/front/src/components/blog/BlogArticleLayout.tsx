@@ -18,6 +18,86 @@ interface BlogArticleLayoutProps {
   Content: ComponentType;
 }
 
+const FacebookIcon = ({ className }: { className?: string }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+  </svg>
+);
+
+const InstagramIcon = ({ className }: { className?: string }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+  </svg>
+);
+
+const TikTokIcon = ({ className }: { className?: string }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+  </svg>
+);
+
+const YoutubeIcon = ({ className }: { className?: string }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17z" />
+    <polygon points="10 15 15 12 10 9" />
+  </svg>
+);
+
+const LinkedinIcon = ({ className }: { className?: string }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
+    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+    <rect width="4" height="12" x="2" y="9" />
+    <circle cx="4" cy="4" r="2" />
+  </svg>
+);
+
 export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutProps) {
   const hasReviewedDate = Boolean(post.reviewedAt && post.reviewedAt !== post.updatedAt);
   const labels = BLOG_LOCALE_HUB_LABELS[post.locale];
@@ -26,38 +106,91 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
     <article className="mx-auto max-w-6xl px-6 py-12 md:py-20">
       <BlogBreadcrumb title={post.title} locale={post.locale} />
 
+      {/* FULL-WIDTH HEADER */}
+      <header className="mt-8 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-8 items-start border-b border-border pb-8">
+        <div className="space-y-5">
+          <div className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+            {post.category}
+          </div>
+
+          <h1 className="text-4xl font-bold tracking-tight text-foreground md:text-5xl leading-tight">
+            {post.title}
+          </h1>
+
+          <p className="border-l-2 border-primary/50 pl-5 text-xl leading-9 text-muted-foreground">
+            {post.heroAnswer}
+          </p>
+
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+            <span>{labels.by} <strong className="text-foreground font-semibold">{post.authorName}</strong></span>
+            <span>·</span>
+            <span>{post.readingTime}</span>
+            <span>·</span>
+            <span>{labels.publishedAt} <time dateTime={post.publishedAt}>{formatBlogDate(post.publishedAt, post.locale)}</time></span>
+            <span>·</span>
+            <span>{labels.updatedAt} <time dateTime={post.updatedAt}>{formatBlogDate(post.updatedAt, post.locale)}</time></span>
+            {hasReviewedDate && post.reviewedAt && (
+              <>
+                <span>·</span>
+                <span>{labels.reviewedAt} <time dateTime={post.reviewedAt}>{formatBlogDate(post.reviewedAt, post.locale)}</time></span>
+              </>
+            )}
+          </p>
+        </div>
+
+        {/* SOCIAL NETWORKS (REPLICATED FROM FOOTER) */}
+        <div className="flex md:flex-col gap-4 text-muted-foreground items-center pt-2 md:pt-6 border-t md:border-t-0 border-border md:pl-8">
+          <a
+            href="https://www.facebook.com/applin.ia/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-muted-foreground hover:text-foreground transition p-1 hover:scale-110 duration-200"
+            aria-label="Facebook"
+          >
+            <FacebookIcon className="h-5 w-5" />
+          </a>
+          <a
+            href="https://www.linkedin.com/company/applin-ia"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-muted-foreground hover:text-foreground transition p-1 hover:scale-110 duration-200"
+            aria-label="LinkedIn"
+          >
+            <LinkedinIcon className="h-5 w-5" />
+          </a>
+          <a
+            href="https://www.instagram.com/applin.ia/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-muted-foreground hover:text-foreground transition p-1 hover:scale-110 duration-200"
+            aria-label="Instagram"
+          >
+            <InstagramIcon className="h-5 w-5" />
+          </a>
+          <a
+            href="https://www.tiktok.com/@applin.ia"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-muted-foreground hover:text-foreground transition p-1 hover:scale-110 duration-200"
+            aria-label="TikTok"
+          >
+            <TikTokIcon className="h-5 w-5" />
+          </a>
+          <a
+            href="https://www.youtube.com/@applin_ia"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-muted-foreground hover:text-foreground transition p-1 hover:scale-110 duration-200"
+            aria-label="YouTube"
+          >
+            <YoutubeIcon className="h-5 w-5" />
+          </a>
+        </div>
+      </header>
+
+      {/* ARTICLE LAYOUT GRID */}
       <div className="mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-16">
         <div className="max-w-3xl space-y-10">
-          <header className="space-y-5">
-            <div className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
-              {post.category}
-            </div>
-
-            <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl leading-tight">
-              {post.title}
-            </h1>
-
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-              <span>{labels.by} <strong className="text-foreground font-semibold">{post.authorName}</strong></span>
-              <span>·</span>
-              <span>{post.readingTime}</span>
-              <span>·</span>
-              <span>{labels.publishedAt} <time dateTime={post.publishedAt}>{formatBlogDate(post.publishedAt, post.locale)}</time></span>
-              <span>·</span>
-              <span>{labels.updatedAt} <time dateTime={post.updatedAt}>{formatBlogDate(post.updatedAt, post.locale)}</time></span>
-              {hasReviewedDate && post.reviewedAt && (
-                <>
-                  <span>·</span>
-                  <span>{labels.reviewedAt} <time dateTime={post.reviewedAt}>{formatBlogDate(post.reviewedAt, post.locale)}</time></span>
-                </>
-              )}
-            </p>
-
-            <p className="border-l-2 border-border pl-5 text-xl leading-9 text-foreground">
-              {post.heroAnswer}
-            </p>
-          </header>
-
           <BlogArticleCover media={post.media} title={post.title} />
 
           <div className="block lg:hidden">
