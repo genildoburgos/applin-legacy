@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { useCanvasPersona } from '@/hooks/useCanvasPersona';
@@ -21,7 +21,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-
 import { InputPayload } from './resultTypes';
 import { fileToBase64 } from './fileEncoding';
 import { persistInputPayload, CANVAS_STATE_KEY, saveCanvasFormDraft, loadCanvasFormDraft, saveDraftFile, loadDraftFile, clearDraftFile } from './canvasRecovery';
@@ -31,12 +30,41 @@ import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
+/** Inner component that safely reads ?para= via useSearchParams (requires Suspense boundary). */
+function CanvasPersonaHeading() {
+  const { title, subtitle } = useCanvasPersona();
+  return (
+    <div className="mb-5 space-y-1">
+      <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
+        {title}
+      </h1>
+      <p className="text-base font-medium text-muted-foreground" suppressHydrationWarning>
+        {subtitle}
+      </p>
+    </div>
+  );
+}
+
+/** Static fallback shown during Suspense resolution — uses the generic canvas copy. */
+function CanvasPersonaHeadingFallback() {
+  const { t } = useTranslation();
+  return (
+    <div className="mb-5 space-y-1">
+      <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
+        {t('canvas.pageTitle')}
+      </h1>
+      <p className="text-base font-medium text-muted-foreground" suppressHydrationWarning>
+        {t('canvas.pageSubtitle')}
+      </p>
+    </div>
+  );
+}
+
 export default function CanvasFlow() {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const addToast = useToastStore((state) => state.addToast);
   const uiLocale: RouteUiLanguage = i18n.language.startsWith('en') ? 'en' : i18n.language.startsWith('es') ? 'es' : 'pt';
-  const { title: personaTitle, subtitle: personaSubtitle } = useCanvasPersona();
   const privacyHref = getInstitutionalRoutePath('privacidade', uiLocale);
 
   // Form State
@@ -310,14 +338,9 @@ export default function CanvasFlow() {
       {/* Left Column: Form */}
       <div className="flex flex-col gap-6 order-1 lg:order-none">
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
-          <div className="mb-5 space-y-1">
-            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
-              {personaTitle}
-            </h1>
-            <p className="text-base font-medium text-muted-foreground" suppressHydrationWarning>
-              {personaSubtitle}
-            </p>
-          </div>
+          <Suspense fallback={<CanvasPersonaHeadingFallback />}>
+            <CanvasPersonaHeading />
+          </Suspense>
 
           <GuidedHeroForm
             jobDescription={jobDescription}
