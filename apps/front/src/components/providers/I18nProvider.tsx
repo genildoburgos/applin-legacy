@@ -44,8 +44,18 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     const canUseStoredLanguage = allowsStoredUiLanguage(pathname);
 
     const getTargetLanguage = (): RouteUiLanguage => {
+      if (!canUseStoredLanguage) {
+        return routeUiLanguage;
+      }
+
+      // Check URL query parameter (client-side only check to avoid SSR/hydration issues)
+      const params = new URLSearchParams(window.location.search);
+      const urlLang = params.get("lang");
+      if (isSupportedUiLanguage(urlLang)) {
+        return urlLang;
+      }
+
       if (routeUiLanguage !== "pt") return routeUiLanguage;
-      if (!canUseStoredLanguage) return "pt";
 
       const saved = localStorage.getItem(STORAGE_KEY);
       if (isSupportedUiLanguage(saved)) {
@@ -64,9 +74,8 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      if (canUseStoredLanguage) {
-        localStorage.setItem(STORAGE_KEY, lng);
-      }
+      // Always save to localStorage if it's a supported language, so it persists!
+      localStorage.setItem(STORAGE_KEY, lng);
 
       document.documentElement.lang = getDocumentLanguage(lng);
     };

@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { getRouteUiLanguage } from '@/lib/seo/route-locale';
 import {
   captureAttribution,
   getCurrentUtmParams,
@@ -23,6 +25,7 @@ type UtmParams = Partial<Record<UtmParamKey, string>>;
 export function useUtmParams() {
   const [utmParams, setUtmParams] = useState<UtmParams>({});
   const [isReady, setIsReady] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     captureAttribution();
@@ -33,13 +36,24 @@ export function useUtmParams() {
 
   const hasUtms = useMemo(() => Object.keys(utmParams).length > 0, [utmParams]);
 
-  function buildCanvasUrl(overrides?: Partial<UtmParams>): string {
+  const currentLang = useMemo(() => {
+    return pathname ? getRouteUiLanguage(pathname) : 'pt';
+  }, [pathname]);
+
+  function buildCanvasUrl(overrides?: Partial<UtmParams> & { lang?: string }): string {
     const merged: UtmParams = { ...utmParams, ...overrides };
     const params = new URLSearchParams();
     for (const key of UTM_KEYS) {
       const value = merged[key];
       if (value) params.set(key, value);
     }
+
+    // Automatically propagate current language to the canvas URL if not default ('pt')
+    const lang = overrides?.lang || (currentLang !== 'pt' ? currentLang : undefined);
+    if (lang) {
+      params.set('lang', lang);
+    }
+
     const query = params.toString();
     return query ? `/canvas?${query}` : '/canvas';
   }

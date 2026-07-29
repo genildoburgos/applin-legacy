@@ -1,11 +1,15 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ATTRIBUTION_STORAGE_KEY,
   resetAttributionSession,
   type AttributionSnapshot,
 } from '@/lib/attribution';
 import { useUtmParams } from './useUtmParams';
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => window.location.pathname,
+}));
 
 function setCurrentUrl(path: string): void {
   window.history.pushState({}, '', path);
@@ -91,5 +95,30 @@ describe('useUtmParams', () => {
 
     expect(result.current.utmParams).toEqual({});
     expect(result.current.buildCanvasUrl()).toBe('/canvas');
+  });
+
+  it('includes lang parameter in canvas URL when on localized landing page', async () => {
+    setCurrentUrl('/en/ai-resume-builder?utm_source=google');
+
+    const { result } = renderHook(() => useUtmParams());
+
+    await waitFor(() => {
+      expect(result.current.isReady).toBe(true);
+    });
+
+    expect(result.current.utmParams).toEqual({ utm_source: 'google' });
+    expect(result.current.buildCanvasUrl()).toBe('/canvas?utm_source=google&lang=en');
+  });
+
+  it('includes lang parameter in canvas URL for Spanish locale as well', async () => {
+    setCurrentUrl('/es/creador-curriculum-ia');
+
+    const { result } = renderHook(() => useUtmParams());
+
+    await waitFor(() => {
+      expect(result.current.isReady).toBe(true);
+    });
+
+    expect(result.current.buildCanvasUrl()).toBe('/canvas?lang=es');
   });
 });
