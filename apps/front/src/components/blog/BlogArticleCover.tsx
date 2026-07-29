@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import type { BlogArticleMedia } from "@/content/blog/types";
 
 interface BlogArticleCoverProps {
@@ -14,13 +15,14 @@ export default function BlogArticleCover({ media, title }: BlogArticleCoverProps
 
   return (
     <div className="w-full">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Image
         src={media.coverHorizontal}
         alt={media.coverAlt || title}
+        width={1200}
+        height={630}
+        sizes="(min-width: 1024px) 768px, calc(100vw - 48px)"
+        priority
         className="w-full rounded-xl object-cover aspect-[1200/630] border border-border shadow-sm"
-        loading="eager"
-        decoding="async"
       />
     </div>
   );

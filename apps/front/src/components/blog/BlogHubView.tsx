@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, Clock } from "lucide-react";
 import type { BlogLocale, BlogPost } from "@/lib/seo/blog";
 import { BLOG_LOCALE_HUB_LABELS, getBlogPostUrl } from "@/lib/seo/blog";
@@ -104,13 +105,14 @@ export default function BlogHubView({ posts, locale }: BlogHubViewProps) {
             <article className="group border-b border-border pb-10">
               {featuredPost.media?.coverHorizontal && (
                 <Link href={getBlogPostUrl(featuredPost)} className="block overflow-hidden rounded-2xl border border-border shadow-sm mb-6 aspect-[1200/630]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src={featuredPost.media.coverHorizontal}
                     alt={featuredPost.media.coverAlt || featuredPost.title}
+                    width={1200}
+                    height={630}
+                    sizes="(min-width: 1280px) 1152px, calc(100vw - 48px)"
+                    priority
                     className="w-full h-full object-cover transition duration-300 group-hover:scale-[1.01]"
-                    loading="eager"
-                    decoding="async"
                   />
                 </Link>
               )}
@@ -172,13 +174,14 @@ export default function BlogHubView({ posts, locale }: BlogHubViewProps) {
                   <div className="flex flex-col md:flex-row gap-6 items-start">
                     {post.media?.coverHorizontal && (
                       <Link href={getBlogPostUrl(post)} className="w-full md:w-56 shrink-0 overflow-hidden rounded-xl border border-border shadow-sm aspect-[1200/630]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
+                        <Image
                           src={post.media.coverHorizontal}
                           alt={post.media.coverAlt || post.title}
+                          width={1200}
+                          height={630}
+                          sizes="(min-width: 768px) 224px, calc(100vw - 48px)"
                           className="w-full h-full object-cover transition duration-300 group-hover:scale-[1.02]"
                           loading="lazy"
-                          decoding="async"
                         />
                       </Link>
                     )}
