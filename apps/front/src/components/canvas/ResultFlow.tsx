@@ -201,6 +201,17 @@ export default function ResultFlow() {
   const loadingStartedAt = useRef<number | null>(null);
   const previewClickInProgressRef = useRef(false);
 
+  const hasTrackedPaywallRef = useRef(false);
+  useEffect(() => {
+    if (status === 'complete' && resumeId && !hasTrackedPaywallRef.current) {
+      trackEvent('paywall_viewed', {
+        resumeId,
+        atsScore: analysisData?.alignmentScore ?? null,
+      });
+      hasTrackedPaywallRef.current = true;
+    }
+  }, [status, resumeId, analysisData]);
+
   // Track elapsed loading time for UX ("taking longer" message)
   const [loadingElapsedSeconds, setLoadingElapsedSeconds] = useState(0);
   const elapsedTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);

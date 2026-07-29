@@ -258,12 +258,6 @@ export default function CanvasFlow() {
     setError(null);
     setShowMockConfirm(false);
 
-    trackEvent('cv_optimization_started_form', {
-      sourceMode,
-      language: targetLanguage,
-      template: selectedTemplate,
-    });
-
     try {
       let fileBase64: string | null = null;
       if (file) {

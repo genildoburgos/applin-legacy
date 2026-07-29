@@ -85,9 +85,9 @@ export function useCanvasPersona(): CanvasPersonaResult {
     raw && isValidPersona(raw) ? raw : null;
 
   useEffect(() => {
-    if (personaKey) {
-      trackEvent('canvas_persona_view', { persona: personaKey });
-    }
+    trackEvent('canvas_viewed', {
+      ...(personaKey ? { persona: personaKey } : {}),
+    });
   }, [personaKey]);
 
   if (!personaKey) {

@@ -31,7 +31,7 @@ export default function CtaFinalSection() {
           >
             <Link 
               href={buildCanvasUrl()}
-              onClick={() => trackEvent("clicou_cta_gratis", { click_location: "landing_cta_final" })}
+              onClick={() => trackEvent("landing_cta_clicked", { click_location: "landing_cta_final" })}
             >
               {t('ctaFinal.cta')}
             </Link>

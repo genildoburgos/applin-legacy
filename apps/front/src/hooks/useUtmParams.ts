@@ -25,13 +25,10 @@ export function useUtmParams() {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
-    const timerId = window.setTimeout(() => {
-      captureAttribution();
-      setUtmParams(getCurrentUtmParams());
-      setIsReady(true);
-    }, 0);
-
-    return () => window.clearTimeout(timerId);
+    captureAttribution();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setUtmParams(getCurrentUtmParams());
+    setIsReady(true);
   }, []);
 
   const hasUtms = useMemo(() => Object.keys(utmParams).length > 0, [utmParams]);

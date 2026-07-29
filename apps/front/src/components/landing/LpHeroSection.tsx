@@ -92,7 +92,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
   );
 
   const handleCtaClick = () => {
-    trackEvent('clicou_cta_lp_segmentada', {
+    trackEvent('landing_cta_clicked', {
       click_location: `lp_${variant}_hero`,
       position: 'hero',
     });
@@ -155,7 +155,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                     type="button"
                     onClick={() => {
                       setIsModalOpen(true);
-                      trackEvent('clicou_cta_lp_segmentada', {
+                      trackEvent('landing_cta_clicked', {
                         click_location: `lp_${variant}_hero`,
                         position: 'hero',
                       });

@@ -66,7 +66,7 @@ export default function HeroSection({
   const { t } = useSafeTranslation();
 
   const handlePrimaryCtaClick = () => {
-    trackEvent("clicou_cta_gratis", {
+    trackEvent("landing_cta_clicked", {
       click_location: "landing_hero",
       heroVariant: variant,
       landingVersion,
@@ -121,7 +121,7 @@ export default function HeroSection({
                     href={secondaryLink.href}
                     onClick={() => {
                       if (secondaryLink.href === "#antes-depois") {
-                        trackEvent("clicou_ver_exemplo", { landingVersion });
+                        trackEvent("landing_cta_clicked", { click_location: "ver_exemplo", landingVersion });
                       }
                     }}
                     className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline transition-colors"
@@ -132,7 +132,7 @@ export default function HeroSection({
                 ) : (
                   <Link
                     href="#antes-depois"
-                    onClick={() => trackEvent("clicou_ver_exemplo", { landingVersion })}
+                    onClick={() => trackEvent("landing_cta_clicked", { click_location: "ver_exemplo", landingVersion })}
                     className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline transition-colors"
                   >
                     {t('hero.seeBeforeAfter')}

@@ -1,6 +1,10 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ATTRIBUTION_STORAGE_KEY, type AttributionSnapshot } from '@/lib/attribution';
+import {
+  ATTRIBUTION_STORAGE_KEY,
+  resetAttributionSession,
+  type AttributionSnapshot,
+} from '@/lib/attribution';
 import { useUtmParams } from './useUtmParams';
 
 function setCurrentUrl(path: string): void {
@@ -10,22 +14,16 @@ function setCurrentUrl(path: string): void {
 describe('useUtmParams', () => {
   beforeEach(() => {
     localStorage.clear();
+    resetAttributionSession();
     setCurrentUrl('/lp/instagram');
   });
 
-  it('starts unresolved and resolves all UTM params from the current URL', async () => {
+  it('resolves all UTM params from the current URL on mount', () => {
     setCurrentUrl('/lp/instagram?utm_source=instagram&utm_medium=stories&utm_campaign=seo_test&utm_content=texto&utm_term=cv');
 
     const { result } = renderHook(() => useUtmParams());
 
-    expect(result.current.isReady).toBe(false);
-    expect(result.current.utmParams).toEqual({});
-    expect(result.current.buildCanvasUrl()).toBe('/canvas');
-
-    await waitFor(() => {
-      expect(result.current.isReady).toBe(true);
-    });
-
+    expect(result.current.isReady).toBe(true);
     expect(result.current.utmParams).toEqual({
       utm_source: 'instagram',
       utm_medium: 'stories',

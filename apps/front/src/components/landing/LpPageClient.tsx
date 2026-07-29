@@ -27,7 +27,7 @@ function LpPageClientInner({ variant, children }: LpPageClientProps) {
 
   useEffect(() => {
     if (!isReady || hasTrackedRef.current) return;
-    trackEvent('visitou_lp_segmentada', {
+    trackEvent('landing_viewed', {
       variant,
       ...(utmParams.utm_source ? { utm_source: utmParams.utm_source } : {}),
       ...(utmParams.utm_medium ? { utm_medium: utmParams.utm_medium } : {}),
@@ -66,7 +66,7 @@ function LpPageClientInner({ variant, children }: LpPageClientProps) {
               <a
                 href={canvasUrl}
                 onClick={() =>
-                  trackEvent('clicou_cta_lp_segmentada', {
+                  trackEvent('landing_cta_clicked', {
                     click_location: `lp_${variant}_final`,
                     position: 'final',
                   })

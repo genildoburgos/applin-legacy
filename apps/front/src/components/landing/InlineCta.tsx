@@ -11,7 +11,7 @@ export default function InlineCta() {
   const { buildCanvasUrl } = useUtmParams();
 
   const handleClick = () => {
-    trackEvent("clicou_cta_pos_demo");
+    trackEvent("landing_cta_clicked", { click_location: "inline_cta" });
   };
 
   return (

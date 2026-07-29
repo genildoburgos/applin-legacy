@@ -905,14 +905,14 @@ export class BillingService {
       // Busca dados do currículo
       const resume = await this.resumesService.findOne(resumeId);
 
-      // Fetch transaction to get lang
       const orderResult = await this.dynamoClient.send(
         new GetCommand({
           TableName: this.transactionsTable,
           Key: { paymentId: orderId },
         }),
       );
-      const lang = orderResult.Item?.uiLanguage;
+      const order = orderResult.Item;
+      const lang = order?.uiLanguage;
 
       // Busca o relatório ATS (se houver)
       let atsReport: any = undefined;
@@ -944,6 +944,32 @@ export class BillingService {
       await this.markTransactionStatus(orderId, 'APPROVED_CREDITED', {
         requestId,
       });
+
+      // Disparar payment_approved no backend para o PostHog
+      try {
+        const distinctId = userId; // anon_{email}
+        const attribution = order.attribution;
+        const firstTouchSource = attribution?.firstTouch?.utm_source || attribution?.firstTouch?.trafficType || 'direct';
+        const lastTouchSource = attribution?.lastTouch?.utm_source || attribution?.lastTouch?.trafficType || firstTouchSource;
+
+        await this.capturePostHogEvent('payment_approved', distinctId, {
+          orderId,
+          resumeId,
+          amount: amount ?? order.amount ?? null,
+          email: email,
+          environment: process.env.NODE_ENV || 'development',
+          sessionId: attribution?.sessionId ?? null,
+          firstTouchSource,
+          lastTouchSource,
+          utm_source: attribution?.lastTouch?.utm_source ?? null,
+          utm_medium: attribution?.lastTouch?.utm_medium ?? null,
+          utm_campaign: attribution?.lastTouch?.utm_campaign ?? null,
+          utm_content: attribution?.lastTouch?.utm_content ?? null,
+          utm_term: attribution?.lastTouch?.utm_term ?? null,
+        });
+      } catch (posthogErr) {
+        this.logger.error(`Failed to send payment_approved to PostHog: ${posthogErr instanceof Error ? posthogErr.message : posthogErr}`);
+      }
 
       // Agenda a régua de relacionamento de e-mails pós-compra (5 passos)
       try {
@@ -1238,6 +1264,42 @@ export class BillingService {
     }
 
     return response;
+  }
+
+  private async capturePostHogEvent(
+    event: string,
+    distinctId: string,
+    properties: Record<string, any>,
+  ): Promise<void> {
+    const key = process.env.NEXT_PUBLIC_POSTHOG_KEY || process.env.POSTHOG_API_KEY;
+    if (!key) {
+      this.logger.warn(`PostHog capture skipped: missing API key.`);
+      return;
+    }
+    const host = process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com';
+    try {
+      const response = await fetch(`${host}/capture/`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          api_key: key,
+          event,
+          properties: {
+            distinct_id: distinctId,
+            ...properties,
+          },
+          timestamp: new Date().toISOString(),
+        }),
+      });
+      if (!response.ok) {
+        const errText = await response.text();
+        this.logger.error(`PostHog Capture API failed: ${response.status} - ${errText}`);
+      }
+    } catch (err) {
+      this.logger.error(`Failed to capture PostHog event server-side`, err);
+    }
   }
 
   private async markTransactionStatus(

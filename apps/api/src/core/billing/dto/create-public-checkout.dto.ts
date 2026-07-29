@@ -63,6 +63,10 @@ class AttributionSnapshotDto {
   @IsOptional()
   @IsString()
   expiresAt?: string;
+
+  @IsOptional()
+  @IsString()
+  sessionId?: string;
 }
 
 export class CreatePublicCheckoutDto {

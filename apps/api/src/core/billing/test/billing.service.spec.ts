@@ -609,4 +609,80 @@ describe('BillingService', () => {
       }),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
+
+  it('dispara o evento payment_approved para o PostHog no backend', async () => {
+    const fetchMock = jest.fn().mockResolvedValue({
+      ok: true,
+      text: () => Promise.resolve('ok'),
+    });
+    global.fetch = fetchMock;
+
+    process.env.NEXT_PUBLIC_POSTHOG_KEY = 'test-ph-key';
+
+    resumesServiceMock.findOne.mockResolvedValue({
+      id: 'resume-id-ph',
+      jobDescription: 'Dev job',
+      data: { name: 'John Doe' },
+    });
+    analysisServiceMock.getByResumeId.mockResolvedValue({
+      alignmentScore: 88,
+      strengths: [],
+      attentionPoints: [],
+      improvements: [],
+      recommendations: [],
+    });
+    resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue('pdf-url');
+    resumesServiceMock.getGeneratedDocxDownloadUrl.mockResolvedValue('docx-url');
+
+    const fakeOrder = {
+      paymentId: 'ord-ph-123',
+      userId: 'anon_john@doe.com',
+      email: 'john@doe.com',
+      resumeId: 'resume-id-ph',
+      status: 'PENDING',
+      isMicroSaas: true,
+      amount: 19,
+      templateId: 'harvard',
+      attribution: {
+        sessionId: 'session-ph-123',
+        firstTouch: { utm_source: 'first-source', trafficType: 'utm' },
+        lastTouch: { utm_source: 'last-source', trafficType: 'utm' },
+      },
+    };
+
+    const originalSend = dynamoClientMock.send;
+    dynamoClientMock.send.mockImplementation(async (command: any) => {
+      if (command.constructor.name === 'GetCommand') {
+        return { Item: fakeOrder };
+      }
+      return { Attributes: {} };
+    });
+
+    await service.deliverMicroSaasProduct({
+      orderId: 'ord-ph-123',
+      mpPaymentId: 'mp-pay-123',
+      userId: 'anon_john@doe.com',
+      email: 'john@doe.com',
+      resumeId: 'resume-id-ph',
+      templateId: 'harvard',
+      amount: 19,
+    });
+
+    expect(fetchMock).toHaveBeenCalled();
+    const [url, options] = fetchMock.mock.calls[0];
+    expect(url).toContain('posthog.com/capture/');
+    const body = JSON.parse(options.body);
+    expect(body.event).toBe('payment_approved');
+    expect(body.properties.distinct_id).toBe('anon_john@doe.com');
+    expect(body.properties.resumeId).toBe('resume-id-ph');
+    expect(body.properties.orderId).toBe('ord-ph-123');
+    expect(body.properties.amount).toBe(19);
+    expect(body.properties.sessionId).toBe('session-ph-123');
+    expect(body.properties.firstTouchSource).toBe('first-source');
+    expect(body.properties.lastTouchSource).toBe('last-source');
+
+    delete (global as any).fetch;
+    delete process.env.NEXT_PUBLIC_POSTHOG_KEY;
+    dynamoClientMock.send = originalSend;
+  });
 });
