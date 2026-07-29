@@ -4,6 +4,8 @@ import type { BlogPost, BlogPostSlug } from "@/lib/seo/blog";
 import { BLOG_LOCALE_HUB_LABELS } from "@/lib/seo/blog";
 import { formatBlogDate } from "@/lib/seo/date";
 import BlogArticleCta from "@/components/blog/BlogArticleCta";
+import BlogArticleCover from "@/components/blog/BlogArticleCover";
+import BlogArticleBlocks from "@/components/blog/BlogArticleBlocks";
 import BlogArticleSources from "@/components/blog/BlogArticleSources";
 import BlogAuthorCard from "@/components/blog/BlogAuthorCard";
 import BlogBreadcrumb from "@/components/blog/BlogBreadcrumb";
@@ -56,6 +58,8 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
             </p>
           </header>
 
+          <BlogArticleCover media={post.media} title={post.title} />
+
           <div className="block lg:hidden">
             <BlogTableOfContents />
           </div>
@@ -76,6 +80,8 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
           <div className="prose prose-neutral dark:prose-invert max-w-none prose-headings:font-semibold prose-h2:mt-14 prose-h2:border-t prose-h2:border-border prose-h2:pt-10 prose-p:leading-8 prose-li:leading-8">
             <Content />
           </div>
+
+          <BlogArticleBlocks post={post} position="before-faq" />
 
           {post.faq && post.faq.length > 0 && (
             <section className="space-y-5 border-t border-border pt-10" aria-labelledby="blog-faq-title">
@@ -105,6 +111,8 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
           <div className="pt-4">
             <RelatedBlogPosts currentPost={post} />
           </div>
+
+          <BlogArticleBlocks post={post} position="final" />
 
           <div className="border-t border-border pt-8">
             <BlogArticleCta
