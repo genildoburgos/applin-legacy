@@ -9,7 +9,23 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/hooks/useSafeTranslation", () => ({
   useSafeTranslation: () => ({
     t: (key: string, options?: string | { defaultValue?: string }) => {
+      const translations: Record<string, string> = {
+        "miniChat.title": "Assistente Applin",
+        "miniChat.status": "Online",
+        "miniChat.botName": "Assistente Applin",
+        "miniChat.userName": "Você",
+        "miniChat.welcome": "Olá! Sou o assistente inteligente do Applin. Qual é o seu objetivo profissional hoje?",
+        "miniChat.quickOptionsLabel": "Selecione uma opção para começar:",
+        "miniChat.followUpsLabel": "Refinar objetivo",
+        "miniChat.inputPlaceholder": "Digite sua mensagem aqui...",
+        "miniChat.inputLabel": "Mensagem para o assistente",
+        "miniChat.sendLabel": "Enviar mensagem",
+        "miniChat.closeLabel": "Fechar chat",
+        "miniChat.disclaimerPrefix": "Conteúdo gerado por IA. Leia nossa",
+        "miniChat.privacyLink": "Política de Privacidade",
+      };
       if (typeof options === "string") return options;
+      if (translations[key]) return translations[key];
       return options?.defaultValue || key;
     },
     i18n: {
@@ -75,13 +91,13 @@ describe("FloatingCanvasButton", () => {
       triggerScroll(350);
     });
 
-    expect(screen.queryByText(/Olá! 👋/i)).toBeNull();
+    expect(screen.queryByText(/Olá! Como podemos te ajudar hoje\?/i)).toBeNull();
 
     act(() => {
       vi.advanceTimersByTime(3000);
     });
 
-    expect(screen.getByText(/Olá! 👋 Como podemos te ajudar hoje\?/i)).toBeInTheDocument();
+    expect(screen.getByText(/Olá! Como podemos te ajudar hoje\?/i)).toBeInTheDocument();
   });
 
   it("opens and closes the mini-chat popup when button is clicked", () => {
