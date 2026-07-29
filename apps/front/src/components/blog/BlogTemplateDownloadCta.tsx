@@ -35,29 +35,31 @@ export default function BlogTemplateDownloadCta({ locale, enabled }: BlogTemplat
   const content = translations[locale] || translations["pt-BR"];
 
   return (
-    <div className="my-8 rounded-2xl border border-border bg-card p-6 shadow-sm">
+    <Link
+      href="/lp/template-gratis"
+      className="group block my-8 rounded-2xl border border-border bg-card p-6 shadow-sm transition hover:shadow-md hover:border-primary/30 hover:scale-[1.01] active:scale-[0.99] duration-200"
+    >
       <div className="flex flex-col sm:flex-row items-start gap-5">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary group-hover:bg-primary/20 transition duration-200">
           <FileText className="h-7 w-7" />
         </div>
         <div className="space-y-3 flex-1">
-          <h4 className="text-lg font-bold text-foreground leading-snug">
+          <h4 className="text-lg font-bold text-foreground leading-snug group-hover:text-primary transition duration-200">
             {content.title}
           </h4>
           <p className="text-sm text-muted-foreground leading-relaxed">
             {content.description}
           </p>
           <div className="pt-2">
-            <Link
-              href="/lp/template-gratis"
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            <span
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2.5 text-sm font-semibold text-foreground transition group-hover:bg-muted"
             >
               <FileDown className="h-4 w-4 text-primary" />
               <span>{content.button}</span>
-            </Link>
+            </span>
           </div>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

@@ -11,9 +11,30 @@ interface BlogArticleBlocksProps {
 }
 
 export default function BlogArticleBlocks({ post, position }: BlogArticleBlocksProps) {
-  const blocks = post.blocks;
+  // Resolve blocks, using strategic defaults if not specified in the manifest
+  let blocks = post.blocks;
+
   if (!blocks) {
-    return null;
+    if (post.cluster === "profissoes-oficios") {
+      blocks = {
+        templateDownload: { enabled: true, position: "middle" },
+        productBanner: { enabled: true, position: "final" }
+      };
+    } else if (
+      post.cluster === "ats-fundamentos" ||
+      post.cluster === "plataformas-recrutamento" ||
+      post.cluster === "palavras-chave"
+    ) {
+      blocks = {
+        productGuide: { enabled: true },
+        productBanner: { enabled: true, position: "final" }
+      };
+    } else {
+      blocks = {
+        productBanner: { enabled: true, position: "middle" },
+        templateDownload: { enabled: true, position: "final" }
+      };
+    }
   }
 
   // Resolve if banner is enabled and matches current position

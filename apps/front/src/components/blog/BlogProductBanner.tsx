@@ -35,14 +35,17 @@ export default function BlogProductBanner({ locale, enabled }: BlogProductBanner
   const content = translations[locale] || translations["pt-BR"];
 
   return (
-    <div className="relative my-8 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-background p-6 md:p-8 shadow-sm">
+    <Link
+      href="/canvas"
+      className="group block relative my-8 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-background p-6 md:p-8 shadow-sm transition hover:shadow-md hover:border-primary/45 hover:scale-[1.01] active:scale-[0.99] duration-200"
+    >
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
         <div className="space-y-3 max-w-2xl">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary group-hover:bg-primary/25 transition">
             <Sparkles className="h-3.5 w-3.5" />
             <span>AI Resume Optimizer</span>
           </div>
-          <h3 className="text-xl font-bold text-foreground leading-snug">
+          <h3 className="text-xl font-bold text-foreground leading-snug group-hover:text-primary transition duration-200">
             {content.title}
           </h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
@@ -50,14 +53,13 @@ export default function BlogProductBanner({ locale, enabled }: BlogProductBanner
           </p>
         </div>
         <div className="shrink-0">
-          <Link
-            href="/canvas"
-            className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow transition-colors hover:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+          <span
+            className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow transition group-hover:bg-primary/95"
           >
             {content.button}
-          </Link>
+          </span>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

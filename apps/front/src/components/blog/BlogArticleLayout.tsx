@@ -210,6 +210,8 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
             </section>
           )}
 
+          <BlogArticleBlocks post={post} position="middle" />
+
           <div className="prose prose-neutral dark:prose-invert max-w-none prose-headings:font-semibold prose-h2:mt-14 prose-h2:border-t prose-h2:border-border prose-h2:pt-10 prose-p:leading-8 prose-li:leading-8">
             <Content />
           </div>

@@ -74,8 +74,11 @@ export default function BlogProductGuide({ locale, enabled }: BlogProductGuidePr
   const content = translations[locale] || translations["pt-BR"];
 
   return (
-    <div className="my-10 rounded-2xl border border-border bg-muted/40 p-6 md:p-8 shadow-sm">
-      <h3 className="text-xl font-bold text-foreground mb-6">
+    <Link
+      href="/canvas"
+      className="group block my-10 rounded-2xl border border-border bg-muted/40 p-6 md:p-8 shadow-sm transition hover:shadow-md hover:border-primary/30 hover:scale-[1.01] active:scale-[0.99] duration-200"
+    >
+      <h3 className="text-xl font-bold text-foreground mb-6 group-hover:text-primary transition duration-200">
         {content.title}
       </h3>
       <div className="grid gap-6 md:grid-cols-3">
@@ -92,14 +95,13 @@ export default function BlogProductGuide({ locale, enabled }: BlogProductGuidePr
         ))}
       </div>
       <div className="mt-8 border-t border-border/60 pt-6">
-        <Link
-          href="/canvas"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline underline-offset-4"
+        <span
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary group-hover:underline underline-offset-4"
         >
           <span>{content.button}</span>
           <ChevronRight className="h-4 w-4" />
-        </Link>
+        </span>
       </div>
-    </div>
+    </Link>
   );
 }

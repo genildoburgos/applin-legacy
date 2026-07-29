@@ -78,7 +78,7 @@ export interface BlogArticleBlocks {
   };
   templateDownload?: {
     enabled: boolean;
-    position?: "middle" | "before-faq";
+    position?: "middle" | "before-faq" | "final";
   };
   productGuide?: {
     enabled: boolean;
