@@ -947,6 +947,9 @@ export class BillingService {
 
       // Disparar payment_approved no backend para o PostHog
       try {
+        if (!order) {
+          throw new Error('order is undefined');
+        }
         const distinctId = userId; // anon_{email}
         const attribution = order.attribution;
         const firstTouchSource = attribution?.firstTouch?.utm_source || attribution?.firstTouch?.trafficType || 'direct';
