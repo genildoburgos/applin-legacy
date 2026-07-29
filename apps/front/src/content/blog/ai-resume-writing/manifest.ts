@@ -8,6 +8,11 @@ export const articleManifest = defineBlogArticle({
       slug: "como-usar-ia-para-fazer-curriculo",
       status: "published",
       title: "Como usar Inteligência Artificial para fazer currículo sem inventar dados",
+      media: {
+        coverHorizontal: "/images/blog/articles/ai-resume-writing/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/ai-resume-writing/cover-square.webp",
+        coverAlt: "Como usar Inteligência Artificial para fazer currículo sem inventar dados",
+      },
       description:
         "Aprenda a usar IA para otimizar seu currículo com palavras-chave reais da vaga, sem inventar dados ou usar frases genéricas.",
       excerpt:
@@ -61,6 +66,11 @@ export const articleManifest = defineBlogArticle({
       slug: "how-to-use-ai-to-write-a-resume",
       status: "published",
       title: "How to use AI to write a resume without inventing details",
+      media: {
+        coverHorizontal: "/images/blog/articles/ai-resume-writing/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/ai-resume-writing/cover-square.webp",
+        coverAlt: "How to use AI to write a resume without inventing details",
+      },
       description:
         "Learn how to use AI to adapt your resume to a job description, extract keywords and improve wording while keeping facts, dates and experience accurate.",
       excerpt:
@@ -114,6 +124,11 @@ export const articleManifest = defineBlogArticle({
       slug: "como-usar-ia-para-crear-un-curriculum",
       status: "published",
       title: "Cómo usar IA para crear un currículum sin inventar datos",
+      media: {
+        coverHorizontal: "/images/blog/articles/ai-resume-writing/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/ai-resume-writing/cover-square.webp",
+        coverAlt: "Cómo usar IA para crear un currículum sin inventar datos",
+      },
       description:
         "Aprende a usar IA para adaptar tu currículum a una vacante, extraer palabras clave y mejorar el texto manteniendo hechos, fechas y experiencia bajo control.",
       excerpt:

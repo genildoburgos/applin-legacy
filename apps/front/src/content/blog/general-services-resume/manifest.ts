@@ -8,6 +8,11 @@ export const articleManifest = defineBlogArticle({
       slug: "curriculo-para-servicos-gerais",
       status: "published",
       title: "Currículo para serviços gerais: limpeza, conservação e rotina",
+      media: {
+        coverHorizontal: "/images/blog/articles/general-services-resume/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/general-services-resume/cover-square.webp",
+        coverAlt: "Currículo para serviços gerais: limpeza, conservação e rotina",
+      },
       description:
         "Aprenda como fazer currículo para serviços gerais com objetivo, experiência, limpeza, conservação, materiais, resíduos e exemplos práticos.",
       excerpt:

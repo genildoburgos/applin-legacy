@@ -8,6 +8,11 @@ export const articleManifest = defineBlogArticle({
       slug: "curriculo-para-profissionais-acima-de-50-anos",
       status: "published",
       title: "Currículo para profissionais acima de 50 anos",
+      media: {
+        coverHorizontal: "/images/blog/articles/older-worker-resume/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/older-worker-resume/cover-square.webp",
+        coverAlt: "Currículo para profissionais acima de 50 anos",
+      },
       description:
         "Veja como montar um currículo para profissionais acima de 50 anos com experiência recente, cursos, resumo, exemplos e cuidados contra excesso de informação.",
       excerpt:

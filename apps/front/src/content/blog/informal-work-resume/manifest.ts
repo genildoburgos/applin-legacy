@@ -8,6 +8,11 @@ export const articleManifest = defineBlogArticle({
       slug: "como-colocar-trabalho-informal-no-curriculo",
       status: "published",
       title: "Como colocar trabalho informal no currículo sem mentir",
+      media: {
+        coverHorizontal: "/images/blog/articles/informal-work-resume/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/informal-work-resume/cover-square.webp",
+        coverAlt: "Como colocar trabalho informal no currículo sem mentir",
+      },
       description:
         "Veja como colocar trabalho informal no currículo, bicos e experiência sem carteira assinada com período, frequência, responsabilidades e referências.",
       excerpt:

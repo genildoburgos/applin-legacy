@@ -8,6 +8,11 @@ export const articleManifest = defineBlogArticle({
       slug: "como-colocar-trabalho-autonomo-no-curriculo",
       status: "published",
       title: "Como colocar trabalho autônomo no currículo com exemplos",
+      media: {
+        coverHorizontal: "/images/blog/articles/self-employed-resume/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/self-employed-resume/cover-square.webp",
+        coverAlt: "Como colocar trabalho autônomo no currículo com exemplos",
+      },
       description:
         "Aprenda como colocar trabalho autônomo no currículo com título, período, serviços, tipos de clientes, ferramentas, resultados reais e referências.",
       excerpt:

@@ -8,6 +8,11 @@ export const articleManifest = defineBlogArticle({
       slug: "curriculo-para-eletricista",
       status: "published",
       title: "Currículo para eletricista: serviços, NR-10 e manutenção",
+      media: {
+        coverHorizontal: "/images/blog/articles/electrician-resume/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/electrician-resume/cover-square.webp",
+        coverAlt: "Currículo para eletricista: serviços, NR-10 e manutenção",
+      },
       description:
         "Veja como fazer um currículo para eletricista com resumo, NR-10, experiências prediais, industriais, manutenção, trabalho autônomo e checklist.",
       excerpt:

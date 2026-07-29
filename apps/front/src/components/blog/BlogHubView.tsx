@@ -117,6 +117,18 @@ export default function BlogHubView({ posts, locale }: BlogHubViewProps) {
           {/* Featured Hero Article */}
           {featuredPost && (
             <article className="group border-b border-border pb-10">
+              {featuredPost.media?.coverHorizontal && (
+                <Link href={getBlogPostUrl(featuredPost)} className="block overflow-hidden rounded-2xl border border-border shadow-sm mb-6 aspect-[1200/630]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={featuredPost.media.coverHorizontal}
+                    alt={featuredPost.media.coverAlt || featuredPost.title}
+                    className="w-full h-full object-cover transition duration-300 group-hover:scale-[1.01]"
+                    loading="eager"
+                    decoding="async"
+                  />
+                </Link>
+              )}
               <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
                 <div className="flex-1 space-y-4">
                   <div className="flex flex-wrap items-center gap-3">
@@ -172,41 +184,57 @@ export default function BlogHubView({ posts, locale }: BlogHubViewProps) {
                   key={post.slug}
                   className="group py-7"
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                      <span className="font-medium uppercase tracking-[0.16em]">
-                        {post.category}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="h-3 w-3" />
-                        {post.readingTime}
-                      </span>
-                    </div>
-
-                    <h3 className="text-xl font-semibold leading-snug text-foreground">
-                      <Link href={getBlogPostUrl(post)} className="underline-offset-4 transition-colors group-hover:text-primary group-hover:underline">
-                        {post.title}
+                  <div className="flex flex-col md:flex-row gap-6 items-start">
+                    {post.media?.coverHorizontal && (
+                      <Link href={getBlogPostUrl(post)} className="w-full md:w-56 shrink-0 overflow-hidden rounded-xl border border-border shadow-sm aspect-[1200/630]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={post.media.coverHorizontal}
+                          alt={post.media.coverAlt || post.title}
+                          className="w-full h-full object-cover transition duration-300 group-hover:scale-[1.02]"
+                          loading="lazy"
+                          decoding="async"
+                        />
                       </Link>
-                    </h3>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                          <span className="font-medium uppercase tracking-[0.16em]">
+                            {post.category}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            {post.readingTime}
+                          </span>
+                        </div>
 
-                    <p className="max-w-3xl text-sm leading-7 text-muted-foreground">
-                      {post.excerpt}
-                    </p>
-                  </div>
+                        <h3 className="text-xl font-semibold leading-snug text-foreground">
+                          <Link href={getBlogPostUrl(post)} className="underline-offset-4 transition-colors group-hover:text-primary group-hover:underline">
+                            {post.title}
+                          </Link>
+                        </h3>
 
-                  <div className="mt-4 flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">
-                      <time dateTime={post.updatedAt}>{formatBlogDate(post.updatedAt, post.locale)}</time>
-                    </span>
+                        <p className="max-w-3xl text-sm leading-7 text-muted-foreground">
+                          {post.excerpt}
+                        </p>
+                      </div>
 
-                    <Link
-                      href={getBlogPostUrl(post)}
-                      className="inline-flex items-center gap-1 font-semibold text-primary underline underline-offset-4"
-                      aria-label={`Ler guia completo: ${post.title}`}
-                    >
-                      <span>{labels.read}</span>
-                      <ArrowRight className="h-3 w-3" />
-                    </Link>
+                      <div className="mt-4 flex items-center justify-between text-xs">
+                        <span className="text-muted-foreground">
+                          <time dateTime={post.updatedAt}>{formatBlogDate(post.updatedAt, post.locale)}</time>
+                        </span>
+
+                        <Link
+                          href={getBlogPostUrl(post)}
+                          className="inline-flex items-center gap-1 font-semibold text-primary underline underline-offset-4"
+                          aria-label={`Ler guia completo: ${post.title}`}
+                        >
+                          <span>{labels.read}</span>
+                          <ArrowRight className="h-3 w-3" />
+                        </Link>
+                      </div>
+                    </div>
                   </div>
                 </article>
               ))}

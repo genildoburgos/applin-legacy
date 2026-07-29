@@ -8,6 +8,11 @@ export const articleManifest = defineBlogArticle({
       slug: "como-resumir-muita-experiencia-no-curriculo",
       status: "published",
       title: "Como resumir muita experiência no currículo",
+      media: {
+        coverHorizontal: "/images/blog/articles/long-experience-resume/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/long-experience-resume/cover-square.webp",
+        coverAlt: "Como resumir muita experiência no currículo",
+      },
       description:
         "Aprenda como resumir 20 ou 30 anos de experiência no currículo com matriz de relevância, exemplos editáveis, carreira antiga agrupada e foco na vaga.",
       excerpt:

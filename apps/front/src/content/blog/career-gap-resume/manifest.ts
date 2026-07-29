@@ -8,6 +8,11 @@ export const articleManifest = defineBlogArticle({
       slug: "como-explicar-lacuna-no-curriculo",
       status: "published",
       title: "Como explicar uma lacuna no currículo sem se expor demais",
+      media: {
+        coverHorizontal: "/images/blog/articles/career-gap-resume/cover-horizontal.webp",
+        coverSquare: "/images/blog/articles/career-gap-resume/cover-square.webp",
+        coverAlt: "Como explicar uma lacuna no currículo sem se expor demais",
+      },
       description:
         "Veja como explicar lacuna no currículo com honestidade, brevidade e exemplos para saúde, cuidado familiar, estudos, demissão e recolocação.",
       excerpt:
