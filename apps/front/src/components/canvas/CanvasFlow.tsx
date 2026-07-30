@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { useCanvasPersona } from '@/hooks/useCanvasPersona';
+import { useCanvasPersona, isValidPersona } from '@/hooks/useCanvasPersona';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -70,6 +70,7 @@ export default function CanvasFlow() {
   const [file, setFile] = useState<File | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [sourceMode, setSourceMode] = useState<'file' | 'rawText' | null>(null);
+  const [jobMode, setJobMode] = useState<'text' | 'ocr' | 'example'>('text');
   const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
   const [isLangManual, setIsLangManual] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState('harvard');
@@ -83,15 +84,6 @@ export default function CanvasFlow() {
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
 
-  const activeMockJob = useMemo(() => {
-    if (!jobDescription) return null;
-    return MOCK_JOBS.find(
-      (job) =>
-        job.description.pt === jobDescription ||
-        job.description.en === jobDescription ||
-        job.description.es === jobDescription
-    );
-  }, [jobDescription]);
 
   useEffect(() => {
     const initDraft = async () => {
@@ -99,7 +91,18 @@ export default function CanvasFlow() {
         const draft = loadCanvasFormDraft();
         if (draft) {
           if (draft.email) setEmail(draft.email);
-          if (draft.jobDescription) setJobDescription(draft.jobDescription);
+          if (draft.jobDescription) {
+            setJobDescription(draft.jobDescription);
+            const isExample = MOCK_JOBS.some(
+              (job) =>
+                job.description.pt === draft.jobDescription ||
+                job.description.en === draft.jobDescription ||
+                job.description.es === draft.jobDescription
+            );
+            if (isExample) {
+              setJobMode('example');
+            }
+          }
           if (draft.selectedTemplate) setSelectedTemplate(draft.selectedTemplate);
           if (draft.selectedLanguage) {
             const lang = draft.selectedLanguage as 'pt' | 'en' | 'es';
@@ -182,6 +185,22 @@ export default function CanvasFlow() {
     }
   }, [file, mounted]);
 
+  const handleJobModeChange = (newMode: 'text' | 'ocr' | 'example') => {
+    setJobMode((prev) => {
+      if (newMode === 'text' && prev === 'ocr') {
+        return 'ocr';
+      }
+      return newMode;
+    });
+  };
+
+  // Reset jobMode to 'text' if description is empty
+  useEffect(() => {
+    if (!jobDescription.trim()) {
+      setJobMode('text');
+    }
+  }, [jobDescription]);
+
   // Active Session Auto-Redirect
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -241,30 +260,31 @@ export default function CanvasFlow() {
 
   useEffect(() => {
     if (!mounted) return;
-    const persona = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('para') || undefined : undefined;
+    const queryPersona = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('para') || undefined : undefined;
+    const validPersona = queryPersona && isValidPersona(queryPersona) ? queryPersona : undefined;
 
     if (resumeCompleted && !trackedEventsRef.current.resume) {
       trackedEventsRef.current.resume = true;
       trackEvent('canvas_resume_completed', {
-        persona,
+        ...(validPersona ? { persona: validPersona } : {}),
         locale: uiLocale,
-        mode: file ? 'file' : 'text',
+        resume_mode: file ? 'file' : 'text',
       });
     }
 
     if (jobCompleted && !trackedEventsRef.current.job) {
       trackedEventsRef.current.job = true;
       trackEvent('canvas_job_completed', {
-        persona,
+        ...(validPersona ? { persona: validPersona } : {}),
         locale: uiLocale,
-        mode: activeMockJob ? 'example' : (sourceMode === 'rawText' ? 'text' : 'file'),
+        job_mode: jobMode,
       });
     }
 
     if (emailCompleted && !trackedEventsRef.current.email) {
       trackedEventsRef.current.email = true;
       trackEvent('canvas_email_completed', {
-        persona,
+        ...(validPersona ? { persona: validPersona } : {}),
         locale: uiLocale,
       });
     }
@@ -272,13 +292,13 @@ export default function CanvasFlow() {
     if (formReady && !trackedEventsRef.current.ready) {
       trackedEventsRef.current.ready = true;
       trackEvent('canvas_form_ready', {
-        persona,
+        ...(validPersona ? { persona: validPersona } : {}),
         locale: uiLocale,
         resume_mode: file ? 'file' : 'text',
-        job_mode: activeMockJob ? 'example' : (sourceMode === 'rawText' ? 'text' : 'file'),
+        job_mode: jobMode,
       });
     }
-  }, [mounted, resumeCompleted, jobCompleted, emailCompleted, formReady, file, activeMockJob, sourceMode, uiLocale]);
+  }, [mounted, resumeCompleted, jobCompleted, emailCompleted, formReady, file, jobMode, uiLocale]);
 
   const handleGenerate = async () => {
     if (!emailValido) {
@@ -294,12 +314,13 @@ export default function CanvasFlow() {
       return;
     }
 
-    const persona = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('para') || undefined : undefined;
-    trackEvent('canvas_generation_clicked', {
-      persona,
+    const queryPersona = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('para') || undefined : undefined;
+    const validPersona = queryPersona && isValidPersona(queryPersona) ? queryPersona : undefined;
+    trackEvent('cv_optimization_started_form', {
+      ...(validPersona ? { persona: validPersona } : {}),
       locale: uiLocale,
       resume_mode: file ? 'file' : 'text',
-      job_mode: activeMockJob ? 'example' : (sourceMode === 'rawText' ? 'text' : 'file'),
+      job_mode: jobMode,
     });
 
     await handleGenerateActual();
@@ -397,10 +418,10 @@ export default function CanvasFlow() {
           {/* Instructions box */}
           <div className="text-xs text-muted-foreground/80 bg-muted/40 p-3 rounded-xl border border-border/40 space-y-1 mb-4">
             <p className="font-semibold text-foreground/90" suppressHydrationWarning>
-              Tenha em mãos seu currículo e uma vaga. Leva cerca de 2 minutos.
+              {t('canvas.instructionsTitle')}
             </p>
             <p suppressHydrationWarning>
-              Você pode usar PDF, Word ou texto. Para a vaga, cole a descrição, envie um print ou teste com um exemplo.
+              {t('canvas.instructionsBody')}
             </p>
           </div>
 
@@ -446,6 +467,7 @@ export default function CanvasFlow() {
               trackEvent('cv_source_selected', { mode });
             }}
             onFileChange={handleFileChange}
+            onJobModeChange={handleJobModeChange}
             isFlat
             emailNode={
               <div className="space-y-2 pt-1">

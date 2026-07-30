@@ -289,6 +289,8 @@
     }
   },
   "canvas": {
+    "instructionsTitle": "Tenha em mãos seu currículo e uma vaga. Leva cerca de 2 minutos.",
+    "instructionsBody": "Você pode usar PDF, Word ou texto. Para a vaga, cole a descrição, envie um print ou teste com um exemplo.",
     "download": "Baixar",
     "expand": "Expandir",
     "pageTitle": "Quase lá!",
@@ -573,6 +575,8 @@
     "cancelledToast": "Geração cancelada."
   },
   "form": {
+    "collapseField": "Recolher campo",
+    "expandField": "Expandir campo",
     "currentResume": "Qual é o seu currículo atual?",
     "file": "Arquivo",
     "text": "Texto",
@@ -690,7 +694,7 @@
     "currentResumePreview": "Prévia do seu currículo atual",
     "keywordsLegend": "Palavras-chave identificadas na vaga",
     "placeholderSecondary": "a versão otimizada será gerada na próxima etapa",
-    "valueTitle": "Sua análise será gerada em 3 passos",
+    "valueTitle": "Sua análise será gerada em poucos passos",
     "benefit1": "Nota de compatibilidade com a vaga",
     "benefit2": "Palavras-chave encontradas e ausentes",
     "benefit3": "Nova versão do currículo para revisar",

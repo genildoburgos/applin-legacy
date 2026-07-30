@@ -289,6 +289,8 @@
     }
   },
   "canvas": {
+    "instructionsTitle": "Have your resume and a job description ready. Takes about 2 minutes.",
+    "instructionsBody": "You can use PDF, Word, or text. For the job, paste the description, send a screenshot, or test with an example.",
     "download": "Download",
     "expand": "Expand",
     "pageTitle": "Almost there!",
@@ -573,6 +575,8 @@
     "cancelledToast": "Generation cancelled."
   },
   "form": {
+    "collapseField": "Collapse field",
+    "expandField": "Expand field",
     "currentResume": "What's your current resume?",
     "file": "File",
     "text": "Text",
@@ -690,7 +694,7 @@
     "currentResumePreview": "Preview of your current resume",
     "keywordsLegend": "Keywords identified in the job",
     "placeholderSecondary": "the optimized version will be generated in the next step",
-    "valueTitle": "Your analysis will be generated in 3 steps",
+    "valueTitle": "Your analysis will be generated in a few steps",
     "benefit1": "Match score with the job position",
     "benefit2": "Found and missing keywords",
     "benefit3": "Rewritten resume version to review",

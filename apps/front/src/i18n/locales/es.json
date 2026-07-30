@@ -295,6 +295,8 @@
     }
   },
   "canvas": {
+    "instructionsTitle": "Tenga a mano su currículum y una vacante. Lleva unos 2 minutos.",
+    "instructionsBody": "Puede usar PDF, Word o texto. Para la vacante, pegue la descripción, envíe una captura o pruebe con un ejemplo.",
     "download": "Descargar",
     "expand": "Expandir",
     "pageTitle": "¡Casi listo!",
@@ -579,6 +581,8 @@
     "cancelledToast": "Generación cancelada."
   },
   "form": {
+    "collapseField": "Contraer campo",
+    "expandField": "Expandir campo",
     "currentResume": "¿Cuál es tu currículum actual?",
     "file": "Archivo",
     "text": "Texto",
@@ -696,7 +700,7 @@
     "currentResumePreview": "Vista previa de tu currículum actual",
     "keywordsLegend": "Palabras clave identificadas en la vacante",
     "placeholderSecondary": "la versión optimizada se generará en la próxima etapa",
-    "valueTitle": "Tu análisis se generará en 3 pasos",
+    "valueTitle": "Tu análisis se generará en pocos pasos",
     "benefit1": "Puntuación de compatibilidad con la oferta",
     "benefit2": "Palabras clave encontradas y ausentes",
     "benefit3": "Nueva versión de currículum para revisar",

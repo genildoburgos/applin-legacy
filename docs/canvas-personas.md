@@ -182,15 +182,86 @@ Ao compartilhar `/canvas` sem parâmetro, o usuário vê o texto genérico padr�
 
 ## Analytics
 
-Cada visita ao Canvas dispara o evento `canvas_viewed` (injetando `persona` quando válida):
+O fluxo do Canvas dispara eventos de rastreamento de acordo com as seguintes definições:
 
+### 1. `canvas_viewed`
+Disparado ao carregar o Canvas.
 ```json
 {
   "event": "canvas_viewed",
   "properties": {
-    "persona": "estagio"
+    "persona": "estagio",  // Opcional: apenas se válida
+    "locale": "pt"         // pt | en | es
   }
 }
 ```
 
-Use esse evento no painel de analytics para entender quais canais e públicos convertem melhor, e priorizar os grupos/canais com maior taxa de geração de currículo.
+### 2. `canvas_resume_completed`
+Disparado quando o usuário adiciona o currículo (arquivo ou texto).
+```json
+{
+  "event": "canvas_resume_completed",
+  "properties": {
+    "persona": "estagio",
+    "locale": "pt",
+    "resume_mode": "file"  // file | text
+  }
+}
+```
+
+### 3. `canvas_job_completed`
+Disparado quando o usuário completa o preenchimento da vaga.
+```json
+{
+  "event": "canvas_job_completed",
+  "properties": {
+    "persona": "estagio",
+    "locale": "pt",
+    "job_mode": "text"    // text | ocr | example
+  }
+}
+```
+
+### 4. `canvas_email_completed`
+Disparado quando um e-mail válido é inserido.
+```json
+{
+  "event": "canvas_email_completed",
+  "properties": {
+    "persona": "estagio",
+    "locale": "pt"
+  }
+}
+```
+
+### 5. `canvas_form_ready`
+Disparado quando todos os três passos obrigatórios são concluídos pela primeira vez.
+```json
+{
+  "event": "canvas_form_ready",
+  "properties": {
+    "persona": "estagio",
+    "locale": "pt",
+    "resume_mode": "file",
+    "job_mode": "ocr"
+  }
+}
+```
+
+### 6. `cv_optimization_started_form`
+Disparado ao clicar no CTA final do formulário ("Ver minha análise ATS grátis").
+```json
+{
+  "event": "cv_optimization_started_form",
+  "properties": {
+    "persona": "estagio",
+    "locale": "pt",
+    "resume_mode": "file",
+    "job_mode": "example"
+  }
+}
+```
+
+> [!NOTE]
+> A propriedade `persona` só é enviada nos eventos se o parâmetro `?para=` for uma persona válida presente no hook `useCanvasPersona`. Caso contrário, é omitida.
+

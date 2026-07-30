@@ -1,7 +1,7 @@
 'use client';
 
 import { Target, Mail, Phone, Briefcase, FileText, CheckCircle2 } from 'lucide-react';
-import { useMemo, useState, useCallback } from 'react';
+import { useMemo, useState, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import PdfPagePreview from './PdfPagePreview';
 
@@ -57,13 +57,12 @@ export default function SkeletonPreview({
   file = null,
 }: SkeletonPreviewProps) {
   const { t } = useTranslation();
-  const [prevFile, setPrevFile] = useState<File | null>(null);
   const [renderError, setRenderError] = useState(false);
 
-  if (file !== prevFile) {
-    setPrevFile(file);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setRenderError(false);
-  }
+  }, [file]);
 
   const handleRenderError = useCallback(() => {
     setRenderError(true);
@@ -154,7 +153,7 @@ export default function SkeletonPreview({
             /* Estado vazio — Painel de Valor */
             <div className="w-full max-w-[280px] aspect-[1/1.414] rounded-xl bg-gradient-to-b from-surface via-background to-surface shadow-md border border-border/60 flex flex-col items-start justify-center p-5 text-left gap-3">
               <p className="text-xs font-bold text-foreground border-b border-border/50 pb-2 w-full" suppressHydrationWarning>
-                {t('skeleton.valueTitle', { defaultValue: 'Sua análise será gerada em 3 passos' })}
+                {t('skeleton.valueTitle', { defaultValue: 'Sua análise será gerada em poucos passos' })}
               </p>
               <ul className="space-y-2.5 text-[11px] text-muted-foreground font-medium">
                 <li className="flex items-start gap-2">

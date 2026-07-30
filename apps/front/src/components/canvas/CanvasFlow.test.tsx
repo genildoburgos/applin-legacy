@@ -125,7 +125,7 @@ describe('CanvasFlow Component', () => {
 
     await waitFor(() => {
       expect(trackEvent).toHaveBeenCalledWith(
-        'canvas_generation_clicked',
+        'cv_optimization_started_form',
         expect.objectContaining({
           locale: 'pt',
           resume_mode: 'text',
@@ -148,7 +148,7 @@ describe('CanvasFlow Component', () => {
     await waitFor(() => {
       expect(trackEvent).toHaveBeenCalledWith(
         'canvas_resume_completed',
-        expect.objectContaining({ mode: 'text' })
+        expect.objectContaining({ resume_mode: 'text' })
       );
     });
 

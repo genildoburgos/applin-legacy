@@ -76,18 +76,21 @@ interface CanvasPersonaResult {
  * Fires a single `canvas_viewed` analytics event on mount (with optional `persona` property).
  */
 export function useCanvasPersona(): CanvasPersonaResult {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const searchParams = useSearchParams();
 
   const raw = searchParams?.get('para') ?? null;
   const personaKey: CanvasPersonaKey | null =
     raw && isValidPersona(raw) ? raw : null;
 
+  const uiLocale = i18n.language.startsWith('en') ? 'en' : i18n.language.startsWith('es') ? 'es' : 'pt';
+
   useEffect(() => {
     trackEvent('canvas_viewed', {
       ...(personaKey ? { persona: personaKey } : {}),
+      locale: uiLocale,
     });
-  }, [personaKey]);
+  }, [personaKey, uiLocale]);
 
   if (!personaKey) {
     return {

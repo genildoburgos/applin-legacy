@@ -29,6 +29,7 @@ interface GuidedHeroFormProps {
   widthVariant?: 'default' | 'wide';
   profileMode?: boolean;
   emailNode?: React.ReactNode;
+  onJobModeChange?: (mode: 'text' | 'ocr' | 'example') => void;
 }
 
 export default function GuidedHeroForm({
@@ -44,11 +45,12 @@ export default function GuidedHeroForm({
   widthVariant = 'default',
   profileMode = false,
   emailNode,
+  onJobModeChange,
 }: GuidedHeroFormProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [isExampleJobsOpen, setIsExampleJobsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [jobMode, setJobMode] = useState<'text' | 'ocr'>('text');
+  const [jobTab, setJobTab] = useState<'text' | 'ocr'>('text');
   const [isOcrLoading, setIsOcrLoading] = useState(false);
   const hasTrackedExceededLimitRef = useRef(false);
   const ocrUploadAreaRef = useRef<OcrUploadAreaRef>(null);
@@ -83,7 +85,8 @@ export default function GuidedHeroForm({
     }
 
     onJobDescriptionChange(text);
-    setJobMode('text');
+    setJobTab('text');
+    onJobModeChange?.('ocr');
 
     setTimeout(() => {
       if (textareaRef.current) {
@@ -108,11 +111,11 @@ export default function GuidedHeroForm({
             if (isOcrLoading) return;
 
             if (jobDescription.trim().length > 0) {
-              const proceed = window.confirm(t('form.ocrConfirmOverwrite'));
+               const proceed = window.confirm(t('form.ocrConfirmOverwrite'));
               if (!proceed) return;
             }
 
-            setJobMode('ocr');
+            setJobTab('ocr');
 
             // Wait a tick for OcrUploadArea to mount, then process
             setTimeout(() => {
@@ -273,12 +276,12 @@ export default function GuidedHeroForm({
             </label>
             <div className="flex items-center gap-2">
               {/* Expand/collapse icon — subtle, outside the button group */}
-              {jobLength > 0 && jobMode === 'text' && (
+              {jobLength > 0 && jobTab === 'text' && (
                 <button
                   type="button"
                   onClick={() => setIsExpanded(!isExpanded)}
                   className="text-muted-foreground/50 hover:text-foreground transition-colors"
-                  title={isExpanded ? 'Recolher campo' : 'Expandir campo'}
+                  title={isExpanded ? t('form.collapseField') : t('form.expandField')}
                   disabled={isOcrLoading}
                 >
                   {isExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
@@ -293,11 +296,11 @@ export default function GuidedHeroForm({
                     type="button"
                     onClick={() => {
                       if (isOcrLoading) return;
-                      setJobMode(mode);
+                      setJobTab(mode);
                     }}
                     className={cn(
                       "rounded px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition-all",
-                      jobMode === mode
+                      jobTab === mode
                         ? "bg-brand/10 text-brand"
                         : "text-muted-foreground hover:text-foreground"
                     )}
@@ -324,7 +327,7 @@ export default function GuidedHeroForm({
           </div>
 
           <AnimatePresence mode="wait">
-            {jobMode === 'ocr' ? (
+            {jobTab === 'ocr' ? (
               <motion.div
                 key="job-ocr"
                 initial={{ opacity: 0 }}
@@ -360,7 +363,10 @@ export default function GuidedHeroForm({
                   value={jobDescription}
                   maxLength={MAX_JOB_DESCRIPTION_LENGTH}
                   onPaste={(e) => handleJobDescriptionPaste(e.clipboardData.getData('text'))}
-                  onChange={(e) => handleJobDescriptionChange(e.target.value)}
+                  onChange={(e) => {
+                    handleJobDescriptionChange(e.target.value);
+                    onJobModeChange?.('text');
+                  }}
                   placeholder={t('form.jobPlaceholder')}
                   className={cn(
                     "w-full resize-none rounded-xl border border-border bg-background p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 focus:border-brand focus:ring-1 focus:ring-brand/30",
@@ -398,7 +404,8 @@ export default function GuidedHeroForm({
         onOpenChange={setIsExampleJobsOpen}
         onSelect={(value) => {
           handleJobDescriptionChange(value);
-          setJobMode('text');
+          setJobTab('text');
+          onJobModeChange?.('example');
         }}
       />
     </div>
