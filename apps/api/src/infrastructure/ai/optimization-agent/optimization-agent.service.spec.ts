@@ -71,4 +71,22 @@ describe('OptimizationAgentService', () => {
     expect(systemPrompt).toContain('"analysis":');
     expect(systemPrompt).toContain('REGRAS DA ANÁLISE ATS');
   });
+
+  it('should serialize resume data without pretty-print whitespace', async () => {
+    aiGatewayMock.generateJsonFromPrompt.mockResolvedValue({
+      parsed: { optimizedResume: { name: 'Test' } },
+      rawText: '',
+    });
+
+    await service.optimize({
+      candidateId: '1',
+      jobDescription: 'jd',
+      resumeData: { name: 'Test', skills: ['TypeScript'] },
+      targetLanguage: 'pt',
+    });
+
+    const userPrompt = aiGatewayMock.generateJsonFromPrompt.mock.calls[0][1];
+    expect(userPrompt).toContain('{"name":"Test","skills":["TypeScript"]}');
+    expect(userPrompt).not.toContain('  "name"');
+  });
 });

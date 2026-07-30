@@ -98,7 +98,7 @@ DESCRIÇÃO DA VAGA:
 ${input.jobDescription}
 
 CURRÍCULO BASE JÁ EXTRAÍDO E NORMALIZADO:
-${JSON.stringify(input.resumeData, null, 2)}
+${JSON.stringify(input.resumeData)}
 
 INSTRUÇÕES ESPECÍFICAS:
 - Siga rigorosamente a estrutura JSON solicitada no System Prompt.
