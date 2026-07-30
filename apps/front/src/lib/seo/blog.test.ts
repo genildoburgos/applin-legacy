@@ -10,6 +10,7 @@ import { BLOG_ARTICLES, blogContentKeys, getBlogContentByArticleId } from "@/con
 import type { BlogArticleManifest, BlogArticleTranslation } from "@/content/blog/types";
 import { getBlogHubPathForI18nLanguage, getBlogLanguageNavigation } from "@/lib/seo/blog-navigation";
 import type { BlogPost } from "@/lib/seo/blog";
+import type { CanvasPersonaKey } from "@/hooks/useCanvasPersona";
 import {
   BLOG_ARTICLE_IDS,
   BLOG_LOCALE_CONFIG,

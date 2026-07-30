@@ -1,6 +1,6 @@
 'use client';
 
-import { Target, Mail, Phone, Briefcase, FileText } from 'lucide-react';
+import { Target, Mail, Phone, Briefcase, FileText, CheckCircle2 } from 'lucide-react';
 import { useMemo, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import PdfPagePreview from './PdfPagePreview';
@@ -151,14 +151,29 @@ export default function SkeletonPreview({
               </div>
             )
           ) : (
-            /* Estado vazio — folha em branco */
-            <div className="w-full max-w-[280px] aspect-[1/1.414] rounded-sm bg-white dark:bg-zinc-50 shadow-md border border-border/50 flex flex-col items-center justify-center gap-2 px-4 text-center">
-              <p className="text-xs text-slate-400 font-semibold" suppressHydrationWarning>
-                {t('skeleton.placeholder')}
+            /* Estado vazio — Painel de Valor */
+            <div className="w-full max-w-[280px] aspect-[1/1.414] rounded-xl bg-gradient-to-b from-surface via-background to-surface shadow-md border border-border/60 flex flex-col items-start justify-center p-5 text-left gap-3">
+              <p className="text-xs font-bold text-foreground border-b border-border/50 pb-2 w-full" suppressHydrationWarning>
+                {t('skeleton.valueTitle', { defaultValue: 'Sua análise será gerada em 3 passos' })}
               </p>
-              <p className="text-[10px] text-slate-400/80 font-medium leading-relaxed" suppressHydrationWarning>
-                {t('skeleton.placeholderSecondary')}
-              </p>
+              <ul className="space-y-2.5 text-[11px] text-muted-foreground font-medium">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                  <span suppressHydrationWarning>{t('skeleton.benefit1', { defaultValue: 'Nota de compatibilidade com a vaga' })}</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                  <span suppressHydrationWarning>{t('skeleton.benefit2', { defaultValue: 'Palavras-chave encontradas e ausentes' })}</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                  <span suppressHydrationWarning>{t('skeleton.benefit3', { defaultValue: 'Nova versão do currículo para revisar' })}</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                  <span suppressHydrationWarning>{t('skeleton.benefit4', { defaultValue: 'Preview gratuito antes de decidir pela compra' })}</span>
+                </li>
+              </ul>
             </div>
           )}
         </div>

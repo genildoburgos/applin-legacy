@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo, Suspense } from 'react';
+import { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { useCanvasPersona } from '@/hooks/useCanvasPersona';
@@ -8,19 +8,15 @@ import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, Loader2, Settings, Layout, Globe, ChevronDown, ChevronUp, ChevronRight, AlertTriangle } from 'lucide-react';
+import { AlertCircle, Loader2, Settings, Layout, Globe, ChevronDown, ChevronUp, ChevronRight, Check } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { trackEvent } from '@/lib/analytics';
 import { useToastStore } from '@/store/toastStore';
 import { TemplatePickerModal } from '@/components/curriculos/TemplatePickerModal';
 import { LanguagePickerModal, getLanguageLabel } from '@/components/curriculos/LanguagePickerModal';
 import SkeletonPreview from './SkeletonPreview';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
+import { MIN_JOB_DESCRIPTION_LENGTH } from '@/lib/jobDescription';
 import { InputPayload } from './resultTypes';
 import { fileToBase64 } from './fileEncoding';
 import { persistInputPayload, CANVAS_STATE_KEY, saveCanvasFormDraft, loadCanvasFormDraft, saveDraftFile, loadDraftFile, clearDraftFile } from './canvasRecovery';
@@ -86,7 +82,6 @@ export default function CanvasFlow() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
-  const [showMockConfirm, setShowMockConfirm] = useState(false);
 
   const activeMockJob = useMemo(() => {
     if (!jobDescription) return null;
@@ -97,12 +92,6 @@ export default function CanvasFlow() {
         job.description.es === jobDescription
     );
   }, [jobDescription]);
-
-  useEffect(() => {
-    if (!activeMockJob) {
-      setShowMockConfirm(false);
-    }
-  }, [activeMockJob]);
 
   useEffect(() => {
     const initDraft = async () => {
@@ -229,7 +218,67 @@ export default function CanvasFlow() {
   }, [router]);
 
   const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const canSubmit = emailValido && jobDescription.trim() && (file || rawText.trim());
+  const resumeCompleted = Boolean(file || rawText.trim());
+  const jobCompleted = jobDescription.trim().length >= MIN_JOB_DESCRIPTION_LENGTH;
+  const emailCompleted = emailValido;
+  const formReady = resumeCompleted && jobCompleted && emailCompleted;
+
+  const ctaText = useMemo(() => {
+    if (isGenerating) return t('canvas.generating');
+    if (!resumeCompleted) return t('canvas.ctaMissingCv', { defaultValue: 'Adicione seu currículo para continuar' });
+    if (!jobCompleted) return t('canvas.ctaMissingJob', { defaultValue: 'Adicione a vaga para continuar' });
+    if (!emailCompleted) return t('canvas.ctaMissingEmail', { defaultValue: 'Informe um e-mail válido para continuar' });
+    return t('canvas.ctaReady', { defaultValue: 'Ver minha análise ATS grátis' });
+  }, [isGenerating, resumeCompleted, jobCompleted, emailCompleted, t]);
+
+  // Single-fire analytics events tracking for completion stages
+  const trackedEventsRef = useRef({
+    resume: false,
+    job: false,
+    email: false,
+    ready: false,
+  });
+
+  useEffect(() => {
+    if (!mounted) return;
+    const persona = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('para') || undefined : undefined;
+
+    if (resumeCompleted && !trackedEventsRef.current.resume) {
+      trackedEventsRef.current.resume = true;
+      trackEvent('canvas_resume_completed', {
+        persona,
+        locale: uiLocale,
+        mode: file ? 'file' : 'text',
+      });
+    }
+
+    if (jobCompleted && !trackedEventsRef.current.job) {
+      trackedEventsRef.current.job = true;
+      trackEvent('canvas_job_completed', {
+        persona,
+        locale: uiLocale,
+        mode: activeMockJob ? 'example' : (sourceMode === 'rawText' ? 'text' : 'file'),
+      });
+    }
+
+    if (emailCompleted && !trackedEventsRef.current.email) {
+      trackedEventsRef.current.email = true;
+      trackEvent('canvas_email_completed', {
+        persona,
+        locale: uiLocale,
+      });
+    }
+
+    if (formReady && !trackedEventsRef.current.ready) {
+      trackedEventsRef.current.ready = true;
+      trackEvent('canvas_form_ready', {
+        persona,
+        locale: uiLocale,
+        resume_mode: file ? 'file' : 'text',
+        job_mode: activeMockJob ? 'example' : (sourceMode === 'rawText' ? 'text' : 'file'),
+      });
+    }
+  }, [mounted, resumeCompleted, jobCompleted, emailCompleted, formReady, file, activeMockJob, sourceMode, uiLocale]);
 
   const handleGenerate = async () => {
     if (!emailValido) {
@@ -245,10 +294,13 @@ export default function CanvasFlow() {
       return;
     }
 
-    if (activeMockJob && !showMockConfirm) {
-      setShowMockConfirm(true);
-      return;
-    }
+    const persona = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('para') || undefined : undefined;
+    trackEvent('canvas_generation_clicked', {
+      persona,
+      locale: uiLocale,
+      resume_mode: file ? 'file' : 'text',
+      job_mode: activeMockJob ? 'example' : (sourceMode === 'rawText' ? 'text' : 'file'),
+    });
 
     await handleGenerateActual();
   };
@@ -256,7 +308,6 @@ export default function CanvasFlow() {
   const handleGenerateActual = async () => {
     setIsGenerating(true);
     setError(null);
-    setShowMockConfirm(false);
 
     try {
       let fileBase64: string | null = null;
@@ -324,6 +375,13 @@ export default function CanvasFlow() {
         fileExtension: ext.toLowerCase(),
         fileSize: newFile.size,
       });
+
+      // Smooth scroll to job section on valid user-initiated upload (respecting motion preferences)
+      if (typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setTimeout(() => {
+          document.getElementById('secao-vaga')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+      }
     }
   };
 
@@ -335,6 +393,46 @@ export default function CanvasFlow() {
           <Suspense fallback={<CanvasPersonaHeadingFallback />}>
             <CanvasPersonaHeading />
           </Suspense>
+
+          {/* Instructions box */}
+          <div className="text-xs text-muted-foreground/80 bg-muted/40 p-3 rounded-xl border border-border/40 space-y-1 mb-4">
+            <p className="font-semibold text-foreground/90" suppressHydrationWarning>
+              Tenha em mãos seu currículo e uma vaga. Leva cerca de 2 minutos.
+            </p>
+            <p suppressHydrationWarning>
+              Você pode usar PDF, Word ou texto. Para a vaga, cole a descrição, envie um print ou teste com um exemplo.
+            </p>
+          </div>
+
+          {/* Progress Bar */}
+          <div className="flex items-center justify-between gap-2 p-3 mb-5 rounded-2xl border border-border/60 bg-surface/60 backdrop-blur-sm text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => document.getElementById('secao-curriculo')?.scrollIntoView({ behavior: 'smooth' })}
+              className={cn("flex items-center gap-1.5 px-2.5 py-1 rounded-xl transition-all cursor-pointer", resumeCompleted ? "bg-emerald-500/10 text-emerald-500 font-bold" : "bg-brand/10 text-brand font-bold")}
+            >
+              {resumeCompleted && <Check className="h-3.5 w-3.5" />}
+              <span suppressHydrationWarning>{t('canvas.stepCv', { defaultValue: '1 Currículo' })}</span>
+            </button>
+            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/40 shrink-0" />
+            <button
+              type="button"
+              onClick={() => document.getElementById('secao-vaga')?.scrollIntoView({ behavior: 'smooth' })}
+              className={cn("flex items-center gap-1.5 px-2.5 py-1 rounded-xl transition-all cursor-pointer", jobCompleted ? "bg-emerald-500/10 text-emerald-500 font-bold" : (resumeCompleted ? "bg-brand/10 text-brand font-bold" : "text-muted-foreground/60"))}
+            >
+              {jobCompleted && <Check className="h-3.5 w-3.5" />}
+              <span suppressHydrationWarning>{t('canvas.stepJob', { defaultValue: '2 Vaga' })}</span>
+            </button>
+            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/40 shrink-0" />
+            <button
+              type="button"
+              onClick={() => document.getElementById('email')?.scrollIntoView({ behavior: 'smooth' })}
+              className={cn("flex items-center gap-1.5 px-2.5 py-1 rounded-xl transition-all cursor-pointer", emailCompleted ? "bg-emerald-500/10 text-emerald-500 font-bold" : (resumeCompleted && jobCompleted ? "bg-brand/10 text-brand font-bold" : "text-muted-foreground/60"))}
+            >
+              {emailCompleted && <Check className="h-3.5 w-3.5" />}
+              <span suppressHydrationWarning>{t('canvas.stepAnalysis', { defaultValue: '3 Receber análise' })}</span>
+            </button>
+          </div>
 
           <GuidedHeroForm
             jobDescription={jobDescription}
@@ -352,7 +450,7 @@ export default function CanvasFlow() {
             emailNode={
               <div className="space-y-2 pt-1">
                 <Label htmlFor="email" className="text-sm font-bold text-foreground flex items-center gap-2" suppressHydrationWarning>
-                  {t('canvas.emailLabel')}
+                  {t('canvas.step3Title', { defaultValue: '3. Onde você quer receber sua análise?' })}
                 </Label>
                 <Input
                   id="email"
@@ -366,7 +464,10 @@ export default function CanvasFlow() {
                   }}
                   className={`h-12 rounded-xl border border-border bg-background px-4 text-sm transition-all placeholder:text-muted-foreground/60 hover:border-border/80 focus:border-brand focus:ring-2 focus:ring-brand/30 ${!emailValido && email.length > 0 ? 'border-red-500/50' : ''}`}
                 />
-                <div className="text-center">
+                <p className="text-[11px] text-muted-foreground/80 font-medium" suppressHydrationWarning>
+                  {t('canvas.emailExplanation', { defaultValue: 'Usamos seu e-mail para recuperar e enviar sua análise. Nenhuma conta será criada.' })}
+                </p>
+                <div className="text-center pt-1">
                   <p className="text-[11px] text-muted-foreground/60" suppressHydrationWarning>
                     {t('canvas.privacyConsent')}{' '}
                     <a href={privacyHref} target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
@@ -459,55 +560,9 @@ export default function CanvasFlow() {
             </AnimatePresence>
           </div>
 
-          {/* Mock confirm modal — same style as Language/Template picker */}
-          <Dialog open={showMockConfirm} onOpenChange={setShowMockConfirm}>
-            <DialogContent className="max-w-sm border-border bg-elevated p-6 shadow-2xl">
-              <DialogHeader className="space-y-2">
-                <DialogTitle className="flex items-center gap-2 text-lg font-semibold tracking-tight" suppressHydrationWarning>
-                  <AlertTriangle className="h-5 w-5 text-brand" />
-                  {t('canvas.mockConfirmTitle', { defaultValue: 'Vaga de exemplo' })}
-                </DialogTitle>
-                <p className="text-sm text-muted-foreground" suppressHydrationWarning>
-                  {t('canvas.mockConfirmText')}
-                </p>
-              </DialogHeader>
-
-              <div className="mt-4 flex gap-3">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setShowMockConfirm(false);
-                    setJobDescription('');
-                    setTimeout(() => {
-                      const element = document.getElementById('formulario-geracao') as HTMLTextAreaElement | null;
-                      if (element) {
-                        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        element.focus();
-                        element.select();
-                      }
-                    }, 100);
-                  }}
-                  className="flex-1 h-10 rounded-xl cursor-pointer"
-                >
-                  <span suppressHydrationWarning>{t('canvas.mockConfirmEdit')}</span>
-                </Button>
-                <Button
-                  variant="brand"
-                  onClick={() => {
-                    setShowMockConfirm(false);
-                    void handleGenerateActual();
-                  }}
-                  className="flex-1 h-10 rounded-xl font-bold cursor-pointer text-white"
-                >
-                  <span suppressHydrationWarning>{t('canvas.mockConfirmContinue')}</span>
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
-
           <Button
             onClick={handleGenerate}
-            disabled={!mounted || !canSubmit || isGenerating}
+            disabled={!mounted || !formReady || isGenerating}
             suppressHydrationWarning
             className="h-14 w-full rounded-xl text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-50 disabled:shadow-none text-zinc-900 dark:text-zinc-950 cursor-pointer"
             variant="brand"
@@ -518,12 +573,12 @@ export default function CanvasFlow() {
                 <span suppressHydrationWarning>{t('canvas.generating')}</span>
               </div>
             ) : (
-              <span suppressHydrationWarning>{t('canvas.generateBtn')}</span>
+              <span suppressHydrationWarning>{ctaText}</span>
             )}
           </Button>
 
-          <div className="flex items-center justify-center text-[11px] font-medium text-muted-foreground/60">
-            <span suppressHydrationWarning>{t('canvas.discreetHelper', { defaultValue: 'Sem cadastro ou cartão de crédito' })}</span>
+          <div className="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground/70 text-center">
+            <span suppressHydrationWarning>{t('canvas.ctaSubtext', { defaultValue: 'Preview e análise gratuitos. Você só paga se quiser baixar o PDF e o DOCX.' })}</span>
           </div>
         </div>
       </div>

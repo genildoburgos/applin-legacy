@@ -186,10 +186,10 @@ export default function GuidedHeroForm({
       <div className="space-y-5">
         {/* Step 1: CV Upload (Moved up) */}
         {!profileMode ? (
-          <div className="space-y-2">
+          <div className="space-y-2" id="secao-curriculo">
             <div className="flex items-center justify-between">
               <label className="text-sm font-bold text-foreground">
-                {t('form.currentResume')}
+                {t('canvas.step1Title', { defaultValue: t('form.currentResume') })}
               </label>
               <div className="flex gap-1 rounded-md border border-border p-0.5">
                 {(['file', 'rawText'] as const).map((mode) => (
@@ -266,10 +266,10 @@ export default function GuidedHeroForm({
         ) : null}
 
         {/* Step 2: Job Context (Moved down) */}
-        <div className="space-y-2">
+        <div className="space-y-2" id="secao-vaga">
           <div className="flex items-center justify-between">
             <label className="text-sm font-bold text-foreground">
-              {t('form.targetJob')}
+              {t('canvas.step2Title', { defaultValue: t('form.targetJob') })}
             </label>
             <div className="flex items-center gap-2">
               {/* Expand/collapse icon — subtle, outside the button group */}

@@ -73,8 +73,7 @@ interface CanvasPersonaResult {
  * Falls back to the generic `canvas.pageTitle` / `canvas.pageSubtitle` keys when
  * the parameter is absent or unrecognised.
  *
- * Fires a single `canvas_persona_view` analytics event on mount when a valid
- * persona is detected.
+ * Fires a single `canvas_viewed` analytics event on mount (with optional `persona` property).
  */
 export function useCanvasPersona(): CanvasPersonaResult {
   const { t } = useTranslation();

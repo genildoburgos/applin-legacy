@@ -28,7 +28,7 @@ Ao compartilhar `/canvas` sem parâmetro, o usuário vê o texto genérico padr�
 - Valida o valor contra a lista de personas conhecidas (`CanvasPersonaKey`).
 - Retorna `{ title, subtitle }` via `i18next` — suporte a PT, EN e ES.
 - Parâmetro inválido ou ausente → fallback automático para o copy genérico.
-- Evento de analytics `canvas_persona_view` disparado uma vez por visita com `{ persona }`.
+- Evento de analytics `canvas_viewed` disparado uma vez por visita com `{ persona }` opcional.
 - **Zero impacto em SEO** — `/canvas` já é `noindex, follow`. URLs com `?para=` não entram em sitemap ou canonical.
 - **Detecção automática de rota:** O hook `useUtmParams` lê o pathname atual. Se o usuário estiver em uma página de nicho orgânico, associa automaticamente a persona correspondente (`?para=<persona>`) no link gerado para o Canvas, simplificando a integração nos componentes.
 
@@ -182,11 +182,11 @@ Ao compartilhar `/canvas` sem parâmetro, o usuário vê o texto genérico padr�
 
 ## Analytics
 
-Cada visita com `?para=` válido dispara o evento:
+Cada visita ao Canvas dispara o evento `canvas_viewed` (injetando `persona` quando válida):
 
 ```json
 {
-  "event": "canvas_persona_view",
+  "event": "canvas_viewed",
   "properties": {
     "persona": "estagio"
   }
