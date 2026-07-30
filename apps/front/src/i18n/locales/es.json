@@ -14,7 +14,8 @@
     "homeLabel": "Inicio",
     "accountActions": "Navegación principal",
     "openMenu": "Abrir menú",
-    "closeMenu": "Cerrar menú"
+    "closeMenu": "Cerrar menú",
+    "help": "Ayuda"
   },
   "floatingButton": {
     "optimizeResume": "Optimizar currículum gratis",
@@ -295,15 +296,15 @@
     }
   },
   "canvas": {
-    "instructionsTitle": "Tenga a mano su currículum y una vacante. Lleva unos 2 minutos.",
-    "instructionsBody": "Puede usar PDF, Word o texto. Para la vacante, pegue la descripción, envíe una captura o pruebe con un ejemplo.",
+    "instructionsTitle": "Ten a mano tu currículum y una vacante. Lleva unos 2 minutos.",
+    "instructionsBody": "Puedes usar PDF, Word o texto. Para la vacante, pega la descripción, envía una captura o prueba con un ejemplo.",
     "download": "Descargar",
     "expand": "Expandir",
-    "pageTitle": "¡Casi listo!",
-    "pageSubtitle": "Completa los datos para recibir tu análisis ATS gratuito.",
+    "pageTitle": "Compara tu currículum con una oferta",
+    "pageSubtitle": "Sube tu currículum y la descripción de la oferta para ver tu puntuación ATS y qué puede mejorar.",
     "emailLabel": "¿A dónde enviamos tu análisis?",
     "emailPlaceholder": "tu@email.com",
-    "emailExplanation": "Usamos su correo electrónico para recuperar y enviar su análisis. No se creará ninguna cuenta.",
+    "emailExplanation": "Usamos tu correo electrónico para recuperar y enviar tu análisis. No se creará ninguna cuenta.",
     "privacyConsent": "Al generar, aceptas nuestra",
     "privacyLink": "política de privacidad",
     "generateBtn": "Ver mi análisis ATS gratis",
@@ -316,9 +317,9 @@
     "step2Title": "2. Añade la oferta deseada",
     "step3Title": "3. ¿Dónde quieres recibir tu análisis?",
     "jobExampleHint": "¿No tienes una oferta? Usa un ejemplo para probar el análisis",
-    "stepCv": "Currículum",
-    "stepJob": "Oferta",
-    "stepAnalysis": "Recibir análisis",
+    "stepCv": "1 Currículum",
+    "stepJob": "2 Oferta",
+    "stepAnalysis": "3 Análisis",
     "mockConfirmTitle": "Vacante de ejemplo",
     "mockConfirmText": "¿Estás usando una vacante de ejemplo. ¿Deseas continuar o pegar la vacante real?",
     "mockConfirmEdit": "Pegar vacante real",

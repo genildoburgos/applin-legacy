@@ -2,7 +2,7 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { trackEvent } from '@/lib/analytics';
 
 export type CanvasPersonaKey =
@@ -84,8 +84,12 @@ export function useCanvasPersona(): CanvasPersonaResult {
     raw && isValidPersona(raw) ? raw : null;
 
   const uiLocale = i18n.language.startsWith('en') ? 'en' : i18n.language.startsWith('es') ? 'es' : 'pt';
+  const hasFiredViewedRef = useRef(false);
 
   useEffect(() => {
+    if (hasFiredViewedRef.current) return;
+    hasFiredViewedRef.current = true;
+
     trackEvent('canvas_viewed', {
       ...(personaKey ? { persona: personaKey } : {}),
       locale: uiLocale,

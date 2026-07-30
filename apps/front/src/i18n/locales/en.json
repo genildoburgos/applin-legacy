@@ -14,7 +14,8 @@
     "homeLabel": "Home",
     "accountActions": "Main navigation",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "help": "Help"
   },
   "floatingButton": {
     "optimizeResume": "Optimize resume for free",
@@ -293,8 +294,8 @@
     "instructionsBody": "You can use PDF, Word, or text. For the job, paste the description, send a screenshot, or test with an example.",
     "download": "Download",
     "expand": "Expand",
-    "pageTitle": "Almost there!",
-    "pageSubtitle": "Fill in the details below to get your free ATS analysis.",
+    "pageTitle": "Compare your resume with a job",
+    "pageSubtitle": "Upload your resume and the job description to see your ATS score and what can be improved.",
     "emailLabel": "Where should we send your analysis?",
     "emailPlaceholder": "your@email.com",
     "emailExplanation": "We use your email to recover and send your analysis. No account will be created.",
@@ -310,9 +311,9 @@
     "step2Title": "2. Add target job",
     "step3Title": "3. Where should we send your analysis?",
     "jobExampleHint": "Can't find a job post? Try an example to test the analysis",
-    "stepCv": "Resume",
-    "stepJob": "Job",
-    "stepAnalysis": "Get analysis",
+    "stepCv": "1 Resume",
+    "stepJob": "2 Job",
+    "stepAnalysis": "3 Analysis",
     "mockConfirmTitle": "Example job",
     "mockConfirmText": "You are using an example job description. Do you want to continue or paste a real job?",
     "mockConfirmEdit": "Paste real job",

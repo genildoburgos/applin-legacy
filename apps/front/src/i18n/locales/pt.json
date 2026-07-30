@@ -14,7 +14,8 @@
     "homeLabel": "Página inicial",
     "accountActions": "Navegação principal",
     "openMenu": "Abrir menu",
-    "closeMenu": "Fechar menu"
+    "closeMenu": "Fechar menu",
+    "help": "Ajuda"
   },
   "floatingButton": {
     "optimizeResume": "Otimizar currículo gratuitamente",
@@ -293,8 +294,8 @@
     "instructionsBody": "Você pode usar PDF, Word ou texto. Para a vaga, cole a descrição, envie um print ou teste com um exemplo.",
     "download": "Baixar",
     "expand": "Expandir",
-    "pageTitle": "Quase lá!",
-    "pageSubtitle": "Preencha os dados abaixo para receber sua análise ATS gratuita.",
+    "pageTitle": "Compare seu currículo com uma vaga",
+    "pageSubtitle": "Envie seu currículo e a descrição da oportunidade para ver sua nota ATS e o que pode melhorar.",
     "emailLabel": "Para onde enviamos sua análise?",
     "emailPlaceholder": "seu@email.com",
     "emailExplanation": "Usamos seu e-mail para recuperar e enviar sua análise. Nenhuma conta será criada.",
@@ -310,9 +311,9 @@
     "step2Title": "2. Adicione a vaga desejada",
     "step3Title": "3. Onde você quer receber sua análise?",
     "jobExampleHint": "Não encontrou uma vaga? Use um exemplo para conhecer a análise",
-    "stepCv": "Currículo",
-    "stepJob": "Vaga",
-    "stepAnalysis": "Receber análise",
+    "stepCv": "1 Currículo",
+    "stepJob": "2 Vaga",
+    "stepAnalysis": "3 Análise",
     "mockConfirmTitle": "Vaga de exemplo",
     "mockConfirmText": "Você está usando uma vaga de exemplo. Deseja continuar ou colar a vaga real?",
     "mockConfirmEdit": "Colar vaga real",

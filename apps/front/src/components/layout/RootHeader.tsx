@@ -58,18 +58,22 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
         ? blogLanguageNavigation.targets[blogLanguageNavigation.currentLocale].href
         : getBlogHubPathForUiLocale(routeLocale);
 
-    const navLinks = activeSections ? [
-        { href: '#como-funciona', labelKey: 'header.howItWorks', show: activeSections.includes('comoFunciona') },
-        { href: '#depoimentos', labelKey: 'header.testimonials', show: activeSections.includes('testimonials') },
-        { href: '#precos', labelKey: 'header.pricing', show: activeSections.includes('pricing') },
-        { href: '#faq', labelKey: 'header.faq', show: activeSections.includes('faq') },
-    ].filter(link => link.show) : [
-        { href: blogHref, labelKey: 'header.blog' },
-        { href: hasLandingSectionLinks ? '#precos' : localizedHomeAnchor('#precos'), labelKey: 'header.pricing' },
-        { href: hasLandingSectionLinks ? '#faq' : localizedHomeAnchor('#faq'), labelKey: 'header.faq' },
-        { href: hasLandingSectionLinks ? '#como-funciona' : localizedHomeAnchor('#como-funciona'), labelKey: 'header.howItWorks' },
-        { href: hasLandingSectionLinks ? '#antes-depois' : localizedHomeAnchor('#antes-depois'), labelKey: 'header.seeResult' },
-    ];
+    const navLinks = isCanvasPage
+        ? [
+            { href: getInstitutionalRoutePath('ajuda', routeLocale), labelKey: 'header.help' }
+        ]
+        : activeSections ? [
+            { href: '#como-funciona', labelKey: 'header.howItWorks', show: activeSections.includes('comoFunciona') },
+            { href: '#depoimentos', labelKey: 'header.testimonials', show: activeSections.includes('testimonials') },
+            { href: '#precos', labelKey: 'header.pricing', show: activeSections.includes('pricing') },
+            { href: '#faq', labelKey: 'header.faq', show: activeSections.includes('faq') },
+        ].filter(link => link.show) : [
+            { href: blogHref, labelKey: 'header.blog' },
+            { href: hasLandingSectionLinks ? '#precos' : localizedHomeAnchor('#precos'), labelKey: 'header.pricing' },
+            { href: hasLandingSectionLinks ? '#faq' : localizedHomeAnchor('#faq'), labelKey: 'header.faq' },
+            { href: hasLandingSectionLinks ? '#como-funciona' : localizedHomeAnchor('#como-funciona'), labelKey: 'header.howItWorks' },
+            { href: hasLandingSectionLinks ? '#antes-depois' : localizedHomeAnchor('#antes-depois'), labelKey: 'header.seeResult' },
+        ];
 
     useEffect(() => {
         setTheme(THEME_PRESET.LIGHT);
@@ -157,7 +161,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                             {t(link.labelKey)}
                         </Link>
                     ))}
-                    {!isCampaignPage && !isOrganicResumePage && (
+                    {!isCampaignPage && !isOrganicResumePage && !isCanvasPage && (
                         <Link
                             href={freeTemplateHref}
                             className="py-1.5 text-base font-semibold text-muted-foreground transition-colors hover:text-foreground tracking-tight"

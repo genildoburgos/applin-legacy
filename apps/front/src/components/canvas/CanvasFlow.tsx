@@ -433,7 +433,7 @@ export default function CanvasFlow() {
               className={cn("flex items-center gap-1.5 px-2.5 py-1 rounded-xl transition-all cursor-pointer", resumeCompleted ? "bg-emerald-500/10 text-emerald-500 font-bold" : "bg-brand/10 text-brand font-bold")}
             >
               {resumeCompleted && <Check className="h-3.5 w-3.5" />}
-              <span suppressHydrationWarning>{t('canvas.stepCv', { defaultValue: '1 Currículo' })}</span>
+              <span suppressHydrationWarning>{t('canvas.stepCv')}</span>
             </button>
             <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/40 shrink-0" />
             <button
@@ -442,7 +442,7 @@ export default function CanvasFlow() {
               className={cn("flex items-center gap-1.5 px-2.5 py-1 rounded-xl transition-all cursor-pointer", jobCompleted ? "bg-emerald-500/10 text-emerald-500 font-bold" : (resumeCompleted ? "bg-brand/10 text-brand font-bold" : "text-muted-foreground/60"))}
             >
               {jobCompleted && <Check className="h-3.5 w-3.5" />}
-              <span suppressHydrationWarning>{t('canvas.stepJob', { defaultValue: '2 Vaga' })}</span>
+              <span suppressHydrationWarning>{t('canvas.stepJob')}</span>
             </button>
             <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/40 shrink-0" />
             <button
@@ -451,7 +451,7 @@ export default function CanvasFlow() {
               className={cn("flex items-center gap-1.5 px-2.5 py-1 rounded-xl transition-all cursor-pointer", emailCompleted ? "bg-emerald-500/10 text-emerald-500 font-bold" : (resumeCompleted && jobCompleted ? "bg-brand/10 text-brand font-bold" : "text-muted-foreground/60"))}
             >
               {emailCompleted && <Check className="h-3.5 w-3.5" />}
-              <span suppressHydrationWarning>{t('canvas.stepAnalysis', { defaultValue: '3 Receber análise' })}</span>
+              <span suppressHydrationWarning>{t('canvas.stepAnalysis')}</span>
             </button>
           </div>
 
@@ -586,7 +586,7 @@ export default function CanvasFlow() {
             onClick={handleGenerate}
             disabled={!mounted || !formReady || isGenerating}
             suppressHydrationWarning
-            className="h-14 w-full rounded-xl text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-50 disabled:shadow-none text-zinc-900 dark:text-zinc-950 cursor-pointer"
+            className="min-h-[3.5rem] h-auto py-3 px-4 w-full rounded-xl text-xs sm:text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-50 disabled:shadow-none text-zinc-900 dark:text-zinc-950 cursor-pointer whitespace-normal text-center flex items-center justify-center"
             variant="brand"
           >
             {isGenerating ? (
