@@ -91,3 +91,21 @@ jobs:
           # Cache de camadas entre builds para acelerar CI
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  deploy_to_vps:
+    name: Deploy to Hetzner VPS
+    needs: push_to_registry
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: SSH into VPS and deploy
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            cd /opt/applin
+            docker compose pull api
+            docker compose up -d --remove-orphans api
