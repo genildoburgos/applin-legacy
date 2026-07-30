@@ -31,6 +31,7 @@ export const articleManifest = defineBlogArticle({
       },
       commercialTarget: "/curriculo-transicao-de-carreira",
       recommendedOn: ["/curriculo-transicao-de-carreira"],
+      persona: "transicao",
       relatedArticleIds: ["simple-professional-resume", "ai-resume-writing"],
       publishedAt: "2026-07-24",
       updatedAt: "2026-07-24",

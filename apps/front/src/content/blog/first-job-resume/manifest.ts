@@ -31,6 +31,7 @@ export const articleManifest = defineBlogArticle({
       },
       commercialTarget: "/curriculo-primeiro-emprego",
       recommendedOn: ["/curriculo-primeiro-emprego"],
+      persona: "primeiro-emprego",
       relatedArticleIds: ["simple-professional-resume", "internship-resume"],
       publishedAt: "2026-07-24",
       updatedAt: "2026-07-24",

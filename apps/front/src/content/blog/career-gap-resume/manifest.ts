@@ -39,6 +39,7 @@ export const articleManifest = defineBlogArticle({
       },
       commercialTarget: "/canvas",
       recommendedOn: ["/canvas"],
+      persona: "transicao",
       relatedArticleIds: [
         "self-employed-resume",
         "informal-work-resume",

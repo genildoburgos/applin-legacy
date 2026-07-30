@@ -58,7 +58,7 @@ const VALID_PERSONAS: ReadonlySet<CanvasPersonaKey> = new Set([
   'linkedin',
 ]);
 
-function isValidPersona(value: string): value is CanvasPersonaKey {
+export function isValidPersona(value: string): value is CanvasPersonaKey {
   return VALID_PERSONAS.has(value as CanvasPersonaKey);
 }
 

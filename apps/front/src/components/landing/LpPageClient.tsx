@@ -18,11 +18,11 @@ interface LpPageClientProps {
 function LpPageClientInner({ variant, children }: LpPageClientProps) {
   const { t } = useSafeTranslation();
   const { buildCanvasUrl, isReady, utmParams } = useUtmParams();
-  const canvasUrl = buildCanvasUrl();
-  const hasTrackedRef = useRef(false);
   
   // Resgata a configuração do registry com validação explícita (sem fallback silencioso)
   const config = getLandingPageConfig(variant);
+  const canvasUrl = buildCanvasUrl({ para: config.persona });
+  const hasTrackedRef = useRef(false);
   const sections = config.sections;
 
   useEffect(() => {

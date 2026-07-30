@@ -18,7 +18,129 @@
   },
   "floatingButton": {
     "optimizeResume": "Otimizar currículo gratuitamente",
-    "tooltip": "Otimizar currículo"
+    "tooltip": "Otimizar currículo",
+    "bubbleText": "Olá! Como podemos te ajudar hoje?"
+  },
+  "miniChat": {
+    "title": "Assistente Applin",
+    "status": "Online",
+    "botName": "Assistente Applin",
+    "userName": "Você",
+    "welcome": "Olá! Sou o assistente inteligente do Applin. Qual é o seu objetivo profissional hoje?",
+    "quickOptionsLabel": "Selecione uma opção para começar:",
+    "followUpsLabel": "Refinar objetivo",
+    "inputPlaceholder": "Digite sua mensagem aqui...",
+    "inputLabel": "Mensagem para o assistente",
+    "sendLabel": "Enviar mensagem",
+    "closeLabel": "Fechar chat",
+    "freeTextReply": "Perfeito! Nosso otimizador de currículo com IA consegue adaptar seu perfil de forma personalizada para qualquer vaga ou área. Vamos enviar seu currículo atual no Canvas para começarmos?",
+    "freeTextAction": "Otimizar meu Currículo com IA",
+    "disclaimerPrefix": "Conteúdo gerado por IA. Leia nossa",
+    "privacyLink": "Política de Privacidade",
+    "options": {
+      "estagio": {
+        "label": "🎓 Conseguir um Estágio",
+        "botReply": "Excelente escolha! Preparei uma versão especial do nosso Canvas de Otimização adaptada para currículos de estágio e projetos acadêmicos. Vamos começar a análise?",
+        "actionLabel": "Começar Otimização Grátis"
+      },
+      "primeiro-emprego": {
+        "label": "💼 Meu Primeiro Emprego",
+        "botReply": "Ótimo! Preparei um Canvas adaptado para quem busca o primeiro emprego profissional ou jovem aprendiz, focando em cursos e potencial técnico. Vamos lá?",
+        "actionLabel": "Otimizar Primeiro Currículo"
+      },
+      "transicao": {
+        "label": "🔄 Mudar de Área / Carreira",
+        "botReply": "Perfeito! A IA irá identificar suas competências transferíveis e adaptar suas experiências para a nova área desejada. Vamos começar?",
+        "actionLabel": "Adaptar Currículo com IA"
+      },
+      "programador": {
+        "label": "💻 Vaga em Programação / TI",
+        "botReply": "Show! O Canvas para programador e TI destaca suas stacks, ferramentas e projetos práticos na linguagem que os robôs do RH buscam. Pronto para dar match?",
+        "actionLabel": "Otimizar Perfil Tech"
+      },
+      "gupy": {
+        "label": "🎯 Passar na Gupy / ATS",
+        "botReply": "Entendido! O Canvas Gupy/ATS é formatado sem elementos que quebram o parser e injeta as keywords ideais da descrição da vaga. Vamos aumentar sua aderência?",
+        "actionLabel": "Aumentar Match na Gupy"
+      },
+      "geral": {
+        "label": "🌐 Otimizar Currículo Geral",
+        "botReply": "Maravilha! Nosso Canvas principal de IA e score ATS está pronto para otimizar seu perfil para qualquer vaga. Vamos começar?",
+        "actionLabel": "Analisar Currículo Grátis"
+      }
+    },
+    "followUps": {
+      "gupy-parser": {
+        "label": "Meu currículo pode quebrar no parser",
+        "botReply": "Esse é um risco real em Gupy e outros ATS. O ideal é remover tabelas, colunas complexas, ícones decorativos e blocos visuais que confundem a leitura automática. No Canvas, a IA reorganiza o conteúdo em estrutura linear e pronta para PDF/DOCX.",
+        "actionLabel": "Corrigir formato para Gupy"
+      },
+      "gupy-keywords": {
+        "label": "Quero acertar as palavras-chave",
+        "botReply": "Para Gupy/ATS, palavras-chave precisam aparecer no lugar certo: resumo, competências e experiências relacionadas à vaga. O Canvas compara seu currículo com a descrição da vaga e adapta o texto sem inventar informação.",
+        "actionLabel": "Encontrar keywords da vaga"
+      },
+      "gupy-score": {
+        "label": "Quero aumentar meu score ATS",
+        "botReply": "Ótimo foco. O score melhora quando o currículo cobre requisitos da vaga, usa termos compatíveis com o ATS e mantém uma estrutura limpa. A análise gratuita mostra onde seu currículo está perdendo aderência antes do download final.",
+        "actionLabel": "Ver meu Score ATS grátis"
+      },
+      "programador-stack": {
+        "label": "Preciso destacar minha stack",
+        "botReply": "Para vagas tech, stacks e ferramentas devem aparecer de forma escaneável e conectadas aos projetos ou experiências. A IA ajuda a priorizar tecnologias relevantes para a vaga e reduzir ruído no currículo.",
+        "actionLabel": "Otimizar stack para a vaga"
+      },
+      "programador-projetos": {
+        "label": "Tenho projetos, pouca experiência",
+        "botReply": "Projetos podem virar evidência forte quando mostram problema resolvido, tecnologia usada e resultado. O Canvas transforma projetos acadêmicos, pessoais ou freelas em bullets claros para recrutadores e ATS.",
+        "actionLabel": "Valorizar meus projetos"
+      },
+      "programador-junior": {
+        "label": "Sou júnior ou entrada",
+        "botReply": "Para perfil júnior, o currículo precisa vender potencial com clareza: fundamentos, projetos, cursos, GitHub e aprendizado prático. A IA ajusta o texto para mostrar evolução sem exagerar senioridade.",
+        "actionLabel": "Otimizar perfil júnior"
+      },
+      "estagio-sem-experiencia": {
+        "label": "Não tenho experiência formal",
+        "botReply": "Sem experiência formal, o caminho é destacar projetos, cursos, monitorias, voluntariado e atividades acadêmicas com linguagem profissional. O Canvas organiza isso como evidências reais de potencial.",
+        "actionLabel": "Montar currículo de estágio"
+      },
+      "estagio-projetos": {
+        "label": "Quero usar projetos da faculdade",
+        "botReply": "Projetos acadêmicos funcionam muito bem quando mostram contexto, sua responsabilidade, ferramentas usadas e aprendizado aplicado. A IA reescreve isso em formato mais próximo do que recrutadores esperam.",
+        "actionLabel": "Transformar projetos em experiência"
+      },
+      "primeiro-emprego-sem-experiencia": {
+        "label": "Nunca trabalhei antes",
+        "botReply": "Nesse caso, o currículo deve destacar cursos, habilidades comportamentais, atividades, projetos e disponibilidade com clareza. A IA ajuda a construir uma narrativa profissional sem inventar histórico.",
+        "actionLabel": "Criar meu primeiro currículo"
+      },
+      "primeiro-emprego-aprendiz": {
+        "label": "Busco jovem aprendiz",
+        "botReply": "Para jovem aprendiz, clareza e organização contam muito: escolaridade, cursos, disponibilidade, comunicação e responsabilidade. O Canvas monta uma versão objetiva para vagas de entrada.",
+        "actionLabel": "Otimizar para jovem aprendiz"
+      },
+      "transicao-transferiveis": {
+        "label": "Quero mostrar habilidades transferíveis",
+        "botReply": "Em transição de carreira, o segredo é traduzir conquistas antigas para a linguagem da nova área. A IA identifica habilidades transferíveis e reposiciona sua experiência para a vaga-alvo.",
+        "actionLabel": "Mapear habilidades transferíveis"
+      },
+      "transicao-sem-experiencia": {
+        "label": "Não tenho experiência na nova área",
+        "botReply": "Você pode competir melhor quando conecta cursos, projetos, resultados anteriores e competências transferíveis aos requisitos da vaga. O Canvas ajuda a fazer essa ponte de forma honesta e ATS-friendly.",
+        "actionLabel": "Adaptar currículo para nova área"
+      },
+      "geral-vaga-especifica": {
+        "label": "Tenho uma vaga específica",
+        "botReply": "Perfeito. O melhor resultado vem quando você cola a descrição da vaga: a IA encontra requisitos, keywords e lacunas, depois adapta seu currículo para aquela oportunidade.",
+        "actionLabel": "Analisar com a vaga"
+      },
+      "geral-formato": {
+        "label": "Quero melhorar o formato",
+        "botReply": "Formato limpo ajuda recrutadores e sistemas ATS. O Canvas gera uma versão organizada, sem elementos que atrapalham a leitura automática, e entrega PDF + DOCX após o desbloqueio.",
+        "actionLabel": "Melhorar formato do currículo"
+      }
+    }
   },
   "hero": {
     "badge": "Impulsionado por",

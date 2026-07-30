@@ -406,6 +406,20 @@ describe("validateBlogRegistry", () => {
     );
   });
 
+  it("detects invalid persona keys in the blog registry", () => {
+    const invalidPost = makePost({
+      persona: "invalid-persona" as unknown as CanvasPersonaKey,
+    });
+
+    const result = validateBlogRegistry([invalidPost], ["ats-resume-basics:pt-BR"]);
+
+    expect(result.errors).toEqual(
+      expect.arrayContaining([
+        'blog post "pt-BR:curriculo-ats-o-que-e": persona invalida (invalid-persona)',
+      ]),
+    );
+  });
+
   it("detects invalid locale, invalid slug, missing content and orphan localized content", () => {
     const invalidPost = makePost({
       slug: "Slug Invalido",

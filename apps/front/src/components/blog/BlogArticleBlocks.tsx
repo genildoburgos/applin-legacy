@@ -58,7 +58,7 @@ export default function BlogArticleBlocks({ post, position }: BlogArticleBlocksP
   return (
     <div className="space-y-6">
       {renderBanner && (
-        <BlogProductBanner locale={post.locale} enabled={true} />
+        <BlogProductBanner locale={post.locale} enabled={true} persona={post.persona} />
       )}
       {renderTemplate && (
         <BlogTemplateDownloadCta locale={post.locale} enabled={true} />

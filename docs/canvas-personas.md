@@ -30,6 +30,18 @@ Ao compartilhar `/canvas` sem parâmetro, o usuário vê o texto genérico padr�
 - Parâmetro inválido ou ausente → fallback automático para o copy genérico.
 - Evento de analytics `canvas_persona_view` disparado uma vez por visita com `{ persona }`.
 - **Zero impacto em SEO** — `/canvas` já é `noindex, follow`. URLs com `?para=` não entram em sitemap ou canonical.
+- **Detecção automática de rota:** O hook `useUtmParams` lê o pathname atual. Se o usuário estiver em uma página de nicho orgânico, associa automaticamente a persona correspondente (`?para=<persona>`) no link gerado para o Canvas, simplificando a integração nos componentes.
+
+### Mapeamento Automático de Rotas para Persona
+
+| Rotas Detectadas (PT, EN, ES) | Persona Associada |
+|---|---|
+| `/curriculo-para-estagio`<br>`/en/internship-resume-guide`<br>`/es/curriculum-para-pasantia` | `estagio` |
+| `/curriculo-programador-junior`<br>`/en/junior-developer-resume`<br>`/es/curriculum-programador-junior` | `programador` |
+| `/curriculo-ats-gupy`<br>`/es/curriculum-ats-evaluador` | `gupy` |
+| `/curriculo-transicao-de-carreira`<br>`/en/career-change-resume`<br>`/es/cambio-de-carrera-curriculum` | `transicao` |
+| `/curriculo-em-ingles`<br>`/en/english-resume-guide`<br>`/es/curriculum-en-ingles` | `ingles` |
+| `/curriculo-primeiro-emprego`<br>`/en/first-job-resume-guide`<br>`/es/curriculum-primer-empleo` | `primeiro-emprego` |
 
 ---
 
