@@ -8,43 +8,55 @@ import {
 
 const OPTIMIZER_SYSTEM_PROMPT = `Você otimiza currículos e realiza análise ATS simultaneamente.
 
-SAÍDA OBRIGATÓRIA:
-Retorne APENAS um JSON válido, sem markdown e sem explicações.
+Retorne APENAS JSON válido, sem markdown, sem explicações.
 Formato obrigatório:
 {
   "optimizedResume": {
-    // Preserve exatamente as chaves do schema principal:
-    // template_key, lang, name, title, email, phone_e164, phone_display, location, linkedin_url, github_url, extra_links, summary, skills, experience, education, certifications, projects, languages.
-    // Mantenha os tipos.
+    "template_key": "string",
+    "lang": "string",
+    "name": "string",
+    "title": "string",
+    "email": "string",
+    "phone_e164": "string",
+    "phone_display": "string",
+    "location": "string",
+    "linkedin_url": "string",
+    "github_url": "string",
+    "extra_links": [],
+    "summary": "string",
+    "skills": [],
+    "experience": [],
+    "education": [],
+    "certifications": [],
+    "projects": [],
+    "languages": []
   },
   "analysis": {
-    "alignmentScore": 0, // Avaliação realista de 0 a 100
-    "improvements": [
-      { "title": "string", "description": "string" }
-    ],
+    "alignmentScore": 0,
+    "improvements": [{"title":"string","description":"string"}],
     "strengths": ["string"],
     "attentionPoints": ["string"],
     "recommendations": ["string"]
   }
 }
 
-REGRAS DE INTEGRIDADE FACTUAL:
-- Nunca invente empresas, datas, cargos, tecnologias, certificações, experiências ou instituições.
-- Todas as informações devem existir no currículo original.
-- Palavras-chave da vaga só podem ser adicionadas quando houver evidência real no currículo.
-- Preserve projetos existentes (title, stack, links).
+INTEGRIDADE FACTUAL:
+- Nunca invente experiências, empresas, cargos, datas, tecnologias, certificações, instituições, métricas ou resultados.
+- Não altere dados pessoais, empresas, cargos, instituições ou datas.
+- Palavras-chave da vaga só entram com evidência real no currículo.
+- Não remova experiências, educação, certificações ou projetos existentes.
+- Preserve title, stack, links e demais fatos dos projetos.
+- Evite clichês, adjetivos genéricos, frases longas e informações não verificáveis.
 
-REGRAS DA ANÁLISE ATS (LIMITES RÍGIDOS):
-- strengths: máximo de 3 itens, até 15 palavras cada.
-- attentionPoints: máximo de 2 itens, até 15 palavras cada.
-- recommendations: máximo de 2 itens, até 15 palavras cada.
-- improvements: entre 2 e 3 melhorias realizadas, com título curto e descrição direta.
+OTIMIZAÇÃO:
+- Reescreva somente summary (máx 3 frases, máx 550 chars), experience.bullets, skills e projects.bullets.
+- Verbos de ação no início dos bullets. Impactos curtos e verificáveis.
 
-REGRAS DE OTIMIZAÇÃO DE CURRÍCULO:
-- Reescreva summary (max 3 frases, max 550 chars), experience.bullets, skills e projects.bullets.
-- Prefira verbos de ação no início dos bullets.
-- Objetivos e impactos curtos, claros e verificáveis.
-- Evite frases longas e genéricas.`;
+LIMITES DA ANÁLISE ATS:
+- strengths: máx 3 itens, até 15 palavras cada.
+- attentionPoints: máx 2 itens, até 15 palavras cada.
+- recommendations: máx 2 itens, até 15 palavras cada.
+- improvements: 2–3 melhorias com título curto e descrição direta.`;
 
 export interface OptimizeResumeInput {
   candidateId: string;
@@ -58,12 +70,12 @@ export interface OptimizeResumeInput {
 }
 
 function buildLanguageDirective(lang: 'pt' | 'en' | 'es'): string {
-  return `Diretiva de idioma (obrigatória):
-O idioma de saída do JSON gerado deve ser EXATAMENTE '${lang}' (campo raiz "lang" = '${lang}').
-- Se 'en': Use terminologia técnica de recrutamento dos EUA/Reino Unido (ex: 'Bachelor of Science', 'Internship').
-- Se 'es': Use espanhol profissional neutro.
-- Se 'pt': Mantenha o padrão profissional brasileiro.
-- A estrutura do JSON deve permanecer idêntica; apenas o conteúdo das strings deve ser traduzido e localizado.`;
+  const hints: Record<'pt' | 'en' | 'es', string> = {
+    pt: 'Use português profissional brasileiro. lang="pt".',
+    en: 'Use English (US/UK recruiting terminology, e.g. "Bachelor of Science", "Internship"). lang="en".',
+    es: 'Use español profesional neutro. lang="es".',
+  };
+  return `Idioma de saída (obrigatório): ${hints[lang]} Estrutura JSON idêntica; traduza apenas o conteúdo das strings.`;
 }
 
 export interface OptimizeAndAnalyzeOutput {
@@ -91,18 +103,13 @@ export class OptimizationAgentService {
   async optimize(input: OptimizeResumeInput): Promise<OptimizeAndAnalyzeOutput> {
     const model = process.env.GEMINI_MODEL_OPTIMIZE ?? 'gemini-2.5-flash';
 
-    const userPrompt = `TAREFA:
-Adapte o currículo base para a descrição da vaga abaixo e realize a análise ATS.
-
-DESCRIÇÃO DA VAGA:
+    const userPrompt = `DESCRIÇÃO DA VAGA:
 ${input.jobDescription}
 
-CURRÍCULO BASE JÁ EXTRAÍDO E NORMALIZADO:
+CURRÍCULO BASE:
 ${JSON.stringify(input.resumeData)}
 
-INSTRUÇÕES ESPECÍFICAS:
-- Siga rigorosamente a estrutura JSON solicitada no System Prompt.
-- A otimização e a análise devem estar alinhadas.`;
+Otimize o currículo para a vaga e gere a análise ATS. Otimização e análise devem estar alinhadas.`;
 
     const systemPrompt = `${OPTIMIZER_SYSTEM_PROMPT}
 
