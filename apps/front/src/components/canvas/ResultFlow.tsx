@@ -1083,10 +1083,10 @@ export default function ResultFlow() {
                           <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
                         )}
                         <div className="flex-1 min-w-0">
-                          <p className={`text-sm font-semibold text-foreground ${isBlocked ? 'blur-[4px] opacity-50' : ''}`}>
+                          <p className="text-sm font-semibold text-foreground">
                             {t(improvement.title, { defaultValue: improvement.title, keySeparator: false, nsSeparator: false })}
                           </p>
-                          <p className={`mt-0.5 text-xs text-muted-foreground leading-relaxed ${isBlocked ? 'blur-[4px] opacity-40' : ''}`}>
+                          <p className={`mt-0.5 text-xs text-muted-foreground leading-relaxed ${isBlocked ? 'blur-[4px] opacity-40 select-none' : ''}`}>
                             {t(improvement.description, { defaultValue: improvement.description, keySeparator: false, nsSeparator: false })}
                           </p>
                         </div>
