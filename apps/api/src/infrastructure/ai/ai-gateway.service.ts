@@ -14,6 +14,7 @@ const DEFAULT_MAX_ATTEMPTS_TOTAL = 8;
 const DEFAULT_MAX_KEYS_PER_REQUEST = 3;
 const DEFAULT_MAX_LATENCY_MS = 20_000;
 const COOLDOWN_CLEANUP_INTERVAL_MS = 5 * 60_000;
+const DEFAULT_GENERATION_TEMPERATURE = 0.1;
 
 export interface GenerateJsonOptions {
   operation: 'extract' | 'optimize' | 'optimize_and_analyze' | 'analysis';
@@ -140,9 +141,15 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     return keysStr.split(',').map((k) => k.trim()).filter(Boolean);
   }
 
+  private readonly clientCache = new Map<string, GoogleGenerativeAI>();
+
   private getClient(apiKey?: string): GoogleGenerativeAI {
     const resolvedApiKey = apiKey ?? this.getApiKeys()[0];
-    return new GoogleGenerativeAI(resolvedApiKey);
+    const cached = this.clientCache.get(resolvedApiKey);
+    if (cached) return cached;
+    const client = new GoogleGenerativeAI(resolvedApiKey);
+    this.clientCache.set(resolvedApiKey, client);
+    return client;
   }
 
   private getModelHierarchy(operation: GenerateJsonOptions['operation']): string[] {
@@ -394,6 +401,7 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
       systemInstruction: systemPrompt,
       generationConfig: {
         responseMimeType: 'application/json',
+        temperature: this.resolveGenerationTemperature(),
       },
     });
 
@@ -420,6 +428,13 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
         clearTimeout(timeoutId);
       }
     }
+  }
+
+  private resolveGenerationTemperature(): number {
+    const configured = Number(process.env.AI_GENERATION_TEMPERATURE);
+    return Number.isFinite(configured) && configured >= 0 && configured <= 2
+      ? configured
+      : DEFAULT_GENERATION_TEMPERATURE;
   }
 
   private parseJsonObject(rawText: string): unknown {
