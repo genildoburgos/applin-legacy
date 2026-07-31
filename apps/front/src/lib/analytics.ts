@@ -24,11 +24,39 @@ function checkInternalTraffic(): boolean {
   const hn = window.location.hostname || '';
   const path = window.location.pathname || '';
 
+  // Exact local checks to avoid false positives on domain names containing 'vercel'
   const isLocal = hn === 'localhost' || hn === '127.0.0.1' || hn.startsWith('192.168.');
-  const isVercelPreview = hn.includes('vercel.app') || hn.includes('vercel');
+  const isVercelPreview = hn.endsWith('.vercel.app');
   const isAdmin = path.startsWith('/admin');
 
   return isLocal || isVercelPreview || isAdmin;
+}
+
+// Track the last distinct_id we identified to avoid redundant identify() calls
+let _lastIdentifiedId: string | null = null;
+
+/**
+ * Identify the user in PostHog. Call this once when you know the user's
+ * email or userId (e.g. after cv_optimization_success or after login).
+ * Safe to call multiple times — skips if the id hasn't changed.
+ */
+export function identifyUser(idOrEmail: string): void {
+  if (typeof window === 'undefined') return;
+  if (!process.env.NEXT_PUBLIC_POSTHOG_KEY) return;
+  if (checkInternalTraffic()) return;
+
+  const distinctId = idOrEmail.includes('@')
+    ? `anon_${idOrEmail.trim().toLowerCase()}`
+    : idOrEmail;
+
+  if (_lastIdentifiedId === distinctId) return;
+  _lastIdentifiedId = distinctId;
+
+  try {
+    posthog.identify(distinctId);
+  } catch (err) {
+    logger.log('[analytics] Falha ao identificar usuário no PostHog', err);
+  }
 }
 
 export function trackEvent(event: string, payload: AnalyticsPayload = {}): void {
@@ -124,11 +152,12 @@ export function trackEvent(event: string, payload: AnalyticsPayload = {}): void 
     if (!isInternal) {
       try {
         if (process.env.NEXT_PUBLIC_POSTHOG_KEY) {
-          // Identify user
+          // Identify on the first event that carries an email or userId.
+          // identifyUser() is idempotent — it skips if the id hasn't changed.
           if (userId) {
-            posthog.identify(String(userId));
+            identifyUser(String(userId));
           } else if (email) {
-            posthog.identify(`anon_${String(email).trim().toLowerCase()}`);
+            identifyUser(String(email));
           }
           posthog.capture(event, normalizedPayload);
         }

@@ -294,18 +294,18 @@
     "instructionsBody": "You can use PDF, Word, or text. For the job, paste the description, send a screenshot, or test with an example.",
     "download": "Download",
     "expand": "Expand",
-    "pageTitle": "Compare your resume with a job",
-    "pageSubtitle": "Upload your resume and the job description to see your ATS score and what can be improved.",
+    "pageTitle": "Almost there! Discover your resume's ATS Score",
+    "pageSubtitle": "Upload your resume and the job description to generate a complete analysis and see your match score.",
     "emailLabel": "Where should we send your analysis?",
     "emailPlaceholder": "your@email.com",
     "emailExplanation": "We use your email to recover and send your analysis. No account will be created.",
     "privacyConsent": "By generating, you agree to our",
     "privacyLink": "privacy policy",
     "generateBtn": "Get my free ATS analysis",
-    "ctaMissingCv": "Add your resume to continue",
-    "ctaMissingJob": "Add job description to continue",
-    "ctaMissingEmail": "Enter a valid email to continue",
-    "ctaReady": "See my free ATS analysis",
+    "ctaMissingCv": "See my Analysis and ATS Score",
+    "ctaMissingJob": "See my Analysis and ATS Score",
+    "ctaMissingEmail": "See my Analysis and ATS Score",
+    "ctaReady": "See my Analysis and ATS Score",
     "ctaSubtext": "Free preview and analysis. You only pay if you want to download PDF and DOCX.",
     "step1Title": "1. Add your resume",
     "step2Title": "2. Add target job",
@@ -471,15 +471,15 @@
       },
       "primeiro-emprego": {
         "title": "Your first job starts here",
-        "subtitle": "Even without experience, the AI highlights your best qualities to catch recruiters' attention."
+        "subtitle": "Even without experience, the AI highlights your best qualities to catch recruiters' attention, generating your analysis and free ATS Score."
       },
       "programador": {
         "title": "A developer resume that passes the ATS",
-        "subtitle": "The AI maps the technical keywords in the job posting and reorganizes your resume to get you to interviews."
+        "subtitle": "The AI maps the technical keywords in the job posting and reorganizes your resume to get you to interviews, generating your analysis and free ATS Score."
       },
       "transicao": {
         "title": "Your career transition on paper",
-        "subtitle": "The AI repositions your previous experiences to make sense for the new field you want to enter."
+        "subtitle": "The AI repositions your previous experiences to make sense for the new field you want to enter, generating your analysis and free ATS Score."
       },
       "design": {
         "title": "Portfolio and resume? The AI handles the text",
@@ -487,7 +487,7 @@
       },
       "motorista": {
         "title": "Professional resume for drivers",
-        "subtitle": "Paste the job, upload your resume, and the AI prepares everything for you to stand out in the selection."
+        "subtitle": "Paste the job, upload your resume, and the AI prepares everything for you to stand out in the selection, generating your analysis and free ATS Score."
       },
       "ingles": {
         "title": "Resume in English for international jobs",
@@ -495,11 +495,11 @@
       },
       "gupy": {
         "title": "Resume optimized for Gupy and ATS",
-        "subtitle": "The AI analyzes the job and adapts your resume to be found by automated selection systems."
+        "subtitle": "The AI analyzes the job and adapts your resume to be found by automated selection systems, generating your analysis and free ATS Score."
       },
       "vendas": {
         "title": "A resume that converts for sales roles",
-        "subtitle": "The AI highlights your sales targets and commercial experience to make you stand out in selections."
+        "subtitle": "The AI highlights your sales targets and commercial experience to make you stand out in selections, generating your analysis and free ATS Score."
       },
       "rh": {
         "title": "An HR resume that speaks recruiters' language",
@@ -507,55 +507,55 @@
       },
       "marketing": {
         "title": "A marketing resume ready for the market",
-        "subtitle": "The AI positions your projects and marketing results to attract attention from top companies."
+        "subtitle": "The AI positions your projects and marketing results to attract attention from top companies, generating your analysis and free ATS Score."
       },
       "engenharia": {
         "title": "An engineering resume optimized for ATS",
-        "subtitle": "The AI maps the technical skills required and restructures your resume to pass automated filters."
+        "subtitle": "The AI maps the technical skills required and restructures your resume to pass automated filters, generating your analysis and free ATS Score."
       },
       "saude": {
         "title": "Resume for healthcare professionals",
-        "subtitle": "The AI adapts your nursing, medicine, or healthcare resume to pass selection processes."
+        "subtitle": "The AI adapts your nursing, medicine, or healthcare resume to pass selection processes, generating your analysis and free ATS Score."
       },
       "administrativo": {
         "title": "An administrative resume that opens doors",
-        "subtitle": "The AI organizes your experience and skills so you stand out for administrative roles."
+        "subtitle": "The AI organizes your experience and skills so you stand out for administrative roles, generating your analysis and free ATS Score."
       },
       "juridico": {
         "title": "A legal resume that impresses",
-        "subtitle": "The AI structures your lawyer or legal analyst profile to pass filters and reach interviews."
+        "subtitle": "The AI structures your lawyer or legal analyst profile to pass filters and reach interviews, generating your analysis and free ATS Score."
       },
       "educacao": {
         "title": "Resume for teachers and educators",
-        "subtitle": "The AI adapts your educational background for jobs at schools, courses, and ed-tech platforms."
+        "subtitle": "The AI adapts your educational background for jobs at schools, courses, and ed-tech platforms, generating your analysis and free ATS Score."
       },
       "logistica": {
         "title": "A logistics resume ready for selection",
-        "subtitle": "The AI highlights your supply chain, warehousing, and operations skills to advance in hiring stages."
+        "subtitle": "The AI highlights your supply chain, warehousing, and operations skills to advance in hiring stages, generating your analysis and free ATS Score."
       },
       "concurso": {
         "title": "Resume for public sector selection processes",
-        "subtitle": "The AI adapts your profile for government and public service roles, highlighting education and certifications."
+        "subtitle": "The AI adapts your profile for government and public service roles, highlighting education and certifications, generating your analysis and free ATS Score."
       },
       "financeiro": {
         "title": "A finance resume that passes ATS filters",
-        "subtitle": "The AI positions your finance, accounting, or controllership skills for the best selection processes."
+        "subtitle": "The AI positions your finance, accounting, or controllership skills for the best selection processes, generating your analysis and free ATS Score."
       },
       "ti": {
         "title": "An IT resume that lands interviews",
-        "subtitle": "The AI maps the technologies and skills required and adapts your resume precisely and strategically."
+        "subtitle": "The AI maps the technologies and skills required and adapts your resume precisely and strategically, generating your analysis and free ATS Score."
       },
       "gastronomia": {
         "title": "Resume for gastronomy and hospitality",
-        "subtitle": "The AI organizes your culinary and hospitality experience to make you stand out in top selections."
+        "subtitle": "The AI organizes your culinary and hospitality experience to make you stand out in top selections, generating your analysis and free ATS Score."
       },
       "autonomo": {
         "title": "A freelancer resume for the traditional job market",
-        "subtitle": "The AI transforms your projects and freelance experience into an attractive resume for full-time roles."
+        "subtitle": "The AI transforms your projects and freelance experience into an attractive resume for full-time roles, generating your analysis and free ATS Score."
       },
       "linkedin": {
         "title": "Resume optimized for LinkedIn jobs",
-        "subtitle": "The AI adapts your profile with the right keywords to pass the filters of jobs posted on LinkedIn."
+        "subtitle": "The AI adapts your profile with the right keywords to pass the filters of jobs posted on LinkedIn, generating your analysis and free ATS Score."
       }
     }
   },

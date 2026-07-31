@@ -16,7 +16,7 @@ A estratégia de Canvas personalizado consiste em adicionar o parâmetro `?para=
 Ao compartilhar `/canvas?para=estagio` em grupos de estágio, o usuário vê:
 
 > **"Seu currículo pronto para o estágio"**
-> Cole a descrição da vaga e envie seu currículo. A IA adapta seu perfil para passar nos filtros ATS.
+> Cole a vaga e envie seu currículo. A IA fará uma análise completa e mostrará seu Score ATS.
 
 Ao compartilhar `/canvas` sem parâmetro, o usuário vê o texto genérico padrão.
 

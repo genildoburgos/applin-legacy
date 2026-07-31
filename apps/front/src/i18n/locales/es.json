@@ -300,18 +300,18 @@
     "instructionsBody": "Puedes usar PDF, Word o texto. Para la vacante, pega la descripción, envía una captura o prueba con un ejemplo.",
     "download": "Descargar",
     "expand": "Expandir",
-    "pageTitle": "Compara tu currículum con una oferta",
-    "pageSubtitle": "Sube tu currículum y la descripción de la oferta para ver tu puntuación ATS y qué puede mejorar.",
+    "pageTitle": "¡Casi listo! Descubre el Score ATS de tu currículum",
+    "pageSubtitle": "Sube tu currículum y la descripción del trabajo para generar un análisis completo y ver tu puntaje de compatibilidad.",
     "emailLabel": "¿A dónde enviamos tu análisis?",
     "emailPlaceholder": "tu@email.com",
     "emailExplanation": "Usamos tu correo electrónico para recuperar y enviar tu análisis. No se creará ninguna cuenta.",
     "privacyConsent": "Al generar, aceptas nuestra",
     "privacyLink": "política de privacidad",
     "generateBtn": "Ver mi análisis ATS gratis",
-    "ctaMissingCv": "Añade tu currículum para continuar",
-    "ctaMissingJob": "Añade la oferta para continuar",
-    "ctaMissingEmail": "Introduce un correo válido para continuar",
-    "ctaReady": "Ver mi análisis ATS gratis",
+    "ctaMissingCv": "Ver mi Análisis y Score ATS",
+    "ctaMissingJob": "Ver mi Análisis y Score ATS",
+    "ctaMissingEmail": "Ver mi Análisis y Score ATS",
+    "ctaReady": "Ver mi Análisis y Score ATS",
     "ctaSubtext": "Vista previa y análisis gratuitos. Solo pagas si deseas descargar PDF y DOCX.",
     "step1Title": "1. Añade tu currículum",
     "step2Title": "2. Añade la oferta deseada",
@@ -477,15 +477,15 @@
       },
       "primeiro-emprego": {
         "title": "Tu primer empleo empieza aquí",
-        "subtitle": "Aunque no tengas experiencia, la IA destaca lo mejor de ti para llamar la atención de los reclutadores."
+        "subtitle": "Aunque no tengas experiencia, la IA destaca lo mejor de ti para llamar la atención de los reclutadores, generando tu análisis y Score ATS gratuito."
       },
       "programador": {
         "title": "Un currículum de dev que pasa el ATS",
-        "subtitle": "La IA mapea las keywords técnicas de la vacante y reorganiza tu currículum para que llegues a las entrevistas."
+        "subtitle": "La IA mapea las keywords técnicas de la vacante y reorganiza tu currículum para que llegues a las entrevistas, generando tu análisis y Score ATS gratuito."
       },
       "transicao": {
         "title": "Tu transición de carrera en el currículum",
-        "subtitle": "La IA reposiciona tus experiencias anteriores para que tengan sentido en la nueva área a la que quieres entrar."
+        "subtitle": "La IA reposiciona tus experiencias anteriores para que tengan sentido en la nueva área a la que quieres entrar, generando tu análisis y Score ATS gratuito."
       },
       "design": {
         "title": "¿Portafolio y currículum? La IA se encarga del texto",
@@ -493,7 +493,7 @@
       },
       "motorista": {
         "title": "Currículum profesional para conductores",
-        "subtitle": "Pega la vacante, sube tu currículum y la IA prepara todo para que te destaces en la selección."
+        "subtitle": "Pega la vacante, sube tu currículum y la IA prepara todo para que te destaces en la selección, generando tu análisis y Score ATS gratuito."
       },
       "ingles": {
         "title": "Currículum en inglés para vacantes internacionales",
@@ -501,11 +501,11 @@
       },
       "gupy": {
         "title": "Currículum optimizado para Gupy y ATS",
-        "subtitle": "La IA analiza la vacante y adapta tu currículum para ser encontrado por los sistemas de selección automática."
+        "subtitle": "La IA analiza la vacante y adapta tu currículum para ser encontrado por los sistemas de selección automática, generando tu análisis y Score ATS gratuito."
       },
       "vendas": {
         "title": "Un currículum que convierte para vacantes de ventas",
-        "subtitle": "La IA destaca tus metas logradas y experiencia comercial para que te destaques en las selecciones."
+        "subtitle": "La IA destaca tus metas logradas y experiencia comercial para que te destaques en las selecciones, generando tu análisis y Score ATS gratuito."
       },
       "rh": {
         "title": "Un currículum de RR.HH. que habla el idioma de los reclutadores",
@@ -513,55 +513,55 @@
       },
       "marketing": {
         "title": "Un currículum de marketing listo para el mercado",
-        "subtitle": "La IA posiciona tus proyectos y resultados de marketing para atraer la atención de las mejores empresas."
+        "subtitle": "La IA posiciona tus proyectos y resultados de marketing para atraer la atención de las mejores empresas, generando tu análisis y Score ATS gratuito."
       },
       "engenharia": {
         "title": "Un currículum de ingeniería optimizado para ATS",
-        "subtitle": "La IA mapea las competencias técnicas requeridas y reorganiza tu currículum para pasar los filtros automáticos."
+        "subtitle": "La IA mapea las competencias técnicas requeridas y reorganiza tu currículum para pasar los filtros automáticos, generando tu análisis y Score ATS gratuito."
       },
       "saude": {
         "title": "Currículum para profesionales de la salud",
-        "subtitle": "La IA adapta tu currículum de enfermería, medicina o área de salud para pasar los procesos de selección."
+        "subtitle": "La IA adapta tu currículum de enfermería, medicina o área de salud para pasar los procesos de selección, generando tu análisis y Score ATS gratuito."
       },
       "administrativo": {
         "title": "Un currículum administrativo que abre puertas",
-        "subtitle": "La IA organiza tu experiencia y competencias para que te destaques en vacantes administrativas."
+        "subtitle": "La IA organiza tu experiencia y competencias para que te destaques en vacantes administrativas, generando tu análisis y Score ATS gratuito."
       },
       "juridico": {
         "title": "Un currículum jurídico que impresiona",
-        "subtitle": "La IA estructura tu perfil de abogado o analista jurídico para pasar los filtros y llegar a las entrevistas."
+        "subtitle": "La IA estructura tu perfil de abogado o analista jurídico para pasar los filtros y llegar a las entrevistas, generando tu análisis y Score ATS gratuito."
       },
       "educacao": {
         "title": "Currículum para docentes y educadores",
-        "subtitle": "La IA adapta tu perfil educativo para vacantes en escuelas, cursos y plataformas de enseñanza."
+        "subtitle": "La IA adapta tu perfil educativo para vacantes en escuelas, cursos y plataformas de enseñanza, generando tu análisis y Score ATS gratuito."
       },
       "logistica": {
         "title": "Un currículum de logística listo para la selección",
-        "subtitle": "La IA destaca tus competencias en supply chain, almacén y operaciones para que avances en las etapas."
+        "subtitle": "La IA destaca tus competencias en supply chain, almacén y operaciones para que avances en las etapas, generando tu análisis y Score ATS gratuito."
       },
       "concurso": {
         "title": "Currículum para concursos y procesos públicos",
-        "subtitle": "La IA adapta tu perfil para procesos de selección públicos, destacando formación, certificaciones y experiencia."
+        "subtitle": "La IA adapta tu perfil para procesos de selección públicos, destacando formación, certificaciones y experiencia, generando tu análisis y Score ATS gratuito."
       },
       "financeiro": {
         "title": "Un currículum financiero que pasa los filtros",
-        "subtitle": "La IA posiciona tus competencias en finanzas, contabilidad o contraloría para los mejores procesos."
+        "subtitle": "La IA posiciona tus competencias en finanzas, contabilidad o contraloría para los mejores procesos, generando tu análisis y Score ATS gratuito."
       },
       "ti": {
         "title": "Un currículum de TI que llega a las entrevistas",
-        "subtitle": "La IA mapea las tecnologías y habilidades requeridas y adapta tu currículum de forma precisa y estratégica."
+        "subtitle": "La IA mapea las tecnologías y habilidades requeridas y adapta tu currículum de forma precisa y estratégica, generando tu análisis y Score ATS gratuito."
       },
       "gastronomia": {
         "title": "Currículum para gastronomía y hotelería",
-        "subtitle": "La IA organiza tu experiencia culinaria y de hospitalidad para que te destaques en las mejores selecciones."
+        "subtitle": "La IA organiza tu experiencia culinaria y de hospitalidad para que te destaques en las mejores selecciones, generando tu análisis y Score ATS gratuito."
       },
       "autonomo": {
         "title": "Currículum de freelancer para el mercado formal",
-        "subtitle": "La IA transforma tus proyectos y experiencia independiente en un currículum atractivo para empleos con contrato."
+        "subtitle": "La IA transforma tus proyectos y experiencia independiente en un currículum atractivo para empleos con contrato, generando tu análisis y Score ATS gratuito."
       },
       "linkedin": {
         "title": "Currículum optimizado para vacantes en LinkedIn",
-        "subtitle": "La IA adapta tu perfil con las palabras clave correctas para pasar los filtros de las vacantes en LinkedIn."
+        "subtitle": "La IA adapta tu perfil con las palabras clave correctas para pasar los filtros de las vacantes en LinkedIn, generando tu análisis y Score ATS gratuito."
       }
     }
   },

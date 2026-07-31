@@ -31,10 +31,10 @@ function CanvasPersonaHeading() {
   const { title, subtitle } = useCanvasPersona();
   return (
     <div className="mb-5 space-y-1">
-      <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
+      <h1 className="text-xl sm:text-2xl md:text-4xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
         {title}
       </h1>
-      <p className="text-base font-medium text-muted-foreground" suppressHydrationWarning>
+      <p className="text-xs sm:text-sm md:text-base font-medium text-muted-foreground" suppressHydrationWarning>
         {subtitle}
       </p>
     </div>
@@ -46,10 +46,10 @@ function CanvasPersonaHeadingFallback() {
   const { t } = useTranslation();
   return (
     <div className="mb-5 space-y-1">
-      <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
+      <h1 className="text-xl sm:text-2xl md:text-4xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
         {t('canvas.pageTitle')}
       </h1>
-      <p className="text-base font-medium text-muted-foreground" suppressHydrationWarning>
+      <p className="text-xs sm:text-sm md:text-base font-medium text-muted-foreground" suppressHydrationWarning>
         {t('canvas.pageSubtitle')}
       </p>
     </div>
@@ -242,6 +242,18 @@ export default function CanvasFlow() {
   const emailCompleted = emailValido;
   const formReady = resumeCompleted && jobCompleted && emailCompleted;
 
+  // Smooth scroll to email section when job description is completed
+  useEffect(() => {
+    if (jobCompleted && !emailCompleted) {
+      if (typeof window !== 'undefined' && !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
+        const timer = setTimeout(() => {
+          document.getElementById('email')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 300);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [jobCompleted, emailCompleted]);
+
   const ctaText = useMemo(() => {
     if (isGenerating) return t('canvas.generating');
     if (!resumeCompleted) return t('canvas.ctaMissingCv', { defaultValue: 'Adicione seu currículo para continuar' });
@@ -250,13 +262,23 @@ export default function CanvasFlow() {
     return t('canvas.ctaReady', { defaultValue: 'Ver minha análise ATS grátis' });
   }, [isGenerating, resumeCompleted, jobCompleted, emailCompleted, t]);
 
-  // Single-fire analytics events tracking for completion stages
+  // Single-fire analytics events tracking for completion stages.
+  // The ref is reset whenever the form mounts fresh (no draft restored)
+  // so users who clear and re-fill can be tracked again in the same session.
   const trackedEventsRef = useRef({
     resume: false,
     job: false,
     email: false,
     ready: false,
   });
+
+  // Reset tracking flags when the form is fully reset (all fields cleared)
+  useEffect(() => {
+    if (!mounted) return;
+    if (!resumeCompleted && !jobCompleted && !emailCompleted) {
+      trackedEventsRef.current = { resume: false, job: false, email: false, ready: false };
+    }
+  }, [mounted, resumeCompleted, jobCompleted, emailCompleted]);
 
   useEffect(() => {
     if (!mounted) return;
@@ -416,7 +438,7 @@ export default function CanvasFlow() {
           </Suspense>
 
           {/* Instructions box */}
-          <div className="text-xs text-muted-foreground/80 bg-muted/40 p-3 rounded-xl border border-border/40 space-y-1 mb-4">
+          <div className="hidden md:block text-xs text-muted-foreground/80 bg-muted/40 p-3 rounded-xl border border-border/40 space-y-1 mb-4">
             <p className="font-semibold text-foreground/90" suppressHydrationWarning>
               {t('canvas.instructionsTitle')}
             </p>
@@ -426,31 +448,31 @@ export default function CanvasFlow() {
           </div>
 
           {/* Progress Bar */}
-          <div className="flex items-center justify-between gap-2 p-3 mb-5 rounded-2xl border border-border/60 bg-surface/60 backdrop-blur-sm text-xs font-semibold">
+          <div className="flex items-center justify-between gap-1 sm:gap-2 p-2 sm:p-3 mb-5 rounded-2xl border border-border/60 bg-surface/60 backdrop-blur-sm text-[11px] sm:text-xs font-semibold w-full overflow-hidden">
             <button
               type="button"
               onClick={() => document.getElementById('secao-curriculo')?.scrollIntoView({ behavior: 'smooth' })}
-              className={cn("flex items-center gap-1.5 px-2.5 py-1 rounded-xl transition-all cursor-pointer", resumeCompleted ? "bg-emerald-500/10 text-emerald-500 font-bold" : "bg-brand/10 text-brand font-bold")}
+              className={cn("flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-xl transition-all cursor-pointer whitespace-nowrap min-w-0 justify-center text-[10px] sm:text-xs font-bold sm:font-semibold", resumeCompleted ? "bg-emerald-500/10 text-emerald-500" : "bg-brand/10 text-brand")}
             >
-              {resumeCompleted && <Check className="h-3.5 w-3.5" />}
+              {resumeCompleted && <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" />}
               <span suppressHydrationWarning>{t('canvas.stepCv')}</span>
             </button>
-            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/40 shrink-0" />
+            <ChevronRight className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-muted-foreground/40 shrink-0" />
             <button
               type="button"
               onClick={() => document.getElementById('secao-vaga')?.scrollIntoView({ behavior: 'smooth' })}
-              className={cn("flex items-center gap-1.5 px-2.5 py-1 rounded-xl transition-all cursor-pointer", jobCompleted ? "bg-emerald-500/10 text-emerald-500 font-bold" : (resumeCompleted ? "bg-brand/10 text-brand font-bold" : "text-muted-foreground/60"))}
+              className={cn("flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-xl transition-all cursor-pointer whitespace-nowrap min-w-0 justify-center text-[10px] sm:text-xs font-bold sm:font-semibold", jobCompleted ? "bg-emerald-500/10 text-emerald-500" : (resumeCompleted ? "bg-brand/10 text-brand" : "text-muted-foreground/60"))}
             >
-              {jobCompleted && <Check className="h-3.5 w-3.5" />}
+              {jobCompleted && <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" />}
               <span suppressHydrationWarning>{t('canvas.stepJob')}</span>
             </button>
-            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/40 shrink-0" />
+            <ChevronRight className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-muted-foreground/40 shrink-0" />
             <button
               type="button"
               onClick={() => document.getElementById('email')?.scrollIntoView({ behavior: 'smooth' })}
-              className={cn("flex items-center gap-1.5 px-2.5 py-1 rounded-xl transition-all cursor-pointer", emailCompleted ? "bg-emerald-500/10 text-emerald-500 font-bold" : (resumeCompleted && jobCompleted ? "bg-brand/10 text-brand font-bold" : "text-muted-foreground/60"))}
+              className={cn("flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-xl transition-all cursor-pointer whitespace-nowrap min-w-0 justify-center text-[10px] sm:text-xs font-bold sm:font-semibold", emailCompleted ? "bg-emerald-500/10 text-emerald-500" : (resumeCompleted && jobCompleted ? "bg-brand/10 text-brand" : "text-muted-foreground/60"))}
             >
-              {emailCompleted && <Check className="h-3.5 w-3.5" />}
+              {emailCompleted && <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" />}
               <span suppressHydrationWarning>{t('canvas.stepAnalysis')}</span>
             </button>
           </div>
@@ -511,16 +533,18 @@ export default function CanvasFlow() {
       </div>
 
       {/* Right Column: Preview & Submit */}
-      <div className="order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start space-y-6">
-        <SkeletonPreview
-          jobDescription={jobDescription}
-          hasResume={sourceMode === 'rawText' ? rawText.trim().length > 0 : !!fileName}
-          rawText={rawText}
-          fileName={fileName}
-          file={file}
-        />
+      <div className="order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start flex flex-col gap-6">
+        <div className="order-2 lg:order-1">
+          <SkeletonPreview
+            jobDescription={jobDescription}
+            hasResume={sourceMode === 'rawText' ? rawText.trim().length > 0 : !!fileName}
+            rawText={rawText}
+            fileName={fileName}
+            file={file}
+          />
+        </div>
 
-        <div className="space-y-4">
+        <div className="space-y-4 order-1 lg:order-2">
           {/* Customize Settings toggler */}
           <div>
             <button
@@ -586,7 +610,7 @@ export default function CanvasFlow() {
             onClick={handleGenerate}
             disabled={!mounted || !formReady || isGenerating}
             suppressHydrationWarning
-            className="min-h-[3.5rem] h-auto py-3 px-4 w-full rounded-xl text-xs sm:text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-50 disabled:shadow-none text-zinc-900 dark:text-zinc-950 cursor-pointer whitespace-normal text-center flex items-center justify-center"
+            className="min-h-[3.5rem] h-auto py-3 px-4 w-full rounded-xl text-xs sm:text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-100 disabled:shadow-brand/20 text-zinc-900 dark:text-zinc-950 cursor-pointer whitespace-normal text-center flex items-center justify-center"
             variant="brand"
           >
             {isGenerating ? (
