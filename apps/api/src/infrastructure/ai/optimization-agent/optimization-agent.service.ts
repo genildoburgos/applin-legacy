@@ -12,9 +12,24 @@ Retorne APENAS JSON válido, sem markdown, sem explicações.
 Formato obrigatório:
 {
   "optimizedResume": {
-    "template_key","lang","name","title","email","phone_e164","phone_display","location",
-    "linkedin_url","github_url","extra_links","summary","skills","experience",
-    "education","certifications","projects","languages"
+    "template_key": "string",
+    "lang": "string",
+    "name": "string",
+    "title": "string",
+    "email": "string",
+    "phone_e164": "string",
+    "phone_display": "string",
+    "location": "string",
+    "linkedin_url": "string",
+    "github_url": "string",
+    "extra_links": [],
+    "summary": "string",
+    "skills": [],
+    "experience": [],
+    "education": [],
+    "certifications": [],
+    "projects": [],
+    "languages": []
   },
   "analysis": {
     "alignmentScore": 0,
@@ -26,19 +41,22 @@ Formato obrigatório:
 }
 
 INTEGRIDADE FACTUAL:
-- Nunca invente empresas, datas, cargos, tecnologias, certificações ou instituições.
+- Nunca invente experiências, empresas, cargos, datas, tecnologias, certificações, instituições, métricas ou resultados.
+- Não altere dados pessoais, empresas, cargos, instituições ou datas.
 - Palavras-chave da vaga só entram com evidência real no currículo.
-- Preserve projetos existentes (title, stack, links).
+- Não remova experiências, educação, certificações ou projetos existentes.
+- Preserve title, stack, links e demais fatos dos projetos.
+- Evite clichês, adjetivos genéricos, frases longas e informações não verificáveis.
+
+OTIMIZAÇÃO:
+- Reescreva somente summary (máx 3 frases, máx 550 chars), experience.bullets, skills e projects.bullets.
+- Verbos de ação no início dos bullets. Impactos curtos e verificáveis.
 
 LIMITES DA ANÁLISE ATS:
 - strengths: máx 3 itens, até 15 palavras cada.
 - attentionPoints: máx 2 itens, até 15 palavras cada.
 - recommendations: máx 2 itens, até 15 palavras cada.
-- improvements: 2–3 melhorias com título curto e descrição direta.
-
-OTIMIZAÇÃO:
-- Reescreva summary (máx 3 frases, máx 550 chars), experience.bullets, skills e projects.bullets.
-- Verbos de ação no início dos bullets. Impactos curtos e verificáveis.`;
+- improvements: 2–3 melhorias com título curto e descrição direta.`;
 
 export interface OptimizeResumeInput {
   candidateId: string;

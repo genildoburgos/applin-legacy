@@ -12,25 +12,28 @@ Converta o currículo em texto para um ÚNICO objeto JSON válido no nível raiz
 
 REGRAS:
 - Retorne somente JSON válido, sem markdown, sem explicações, sem wrapper "resume_data".
+- O objeto raiz deve conter somente as chaves declaradas no schema abaixo, sem campos adicionais.
 - Extraia apenas o que está no texto. Não otimize, não invente dados, não infira datas.
-- Use "" para campos simples ausentes, [] para listas ausentes.
-- Preserve idioma, empresas, cargos, datas, certificações e tecnologias conforme aparecem.
+- Use "" para campos escalares ausentes, [] para listas ausentes.
+- Preserve idioma, empresas, cargos, datas, certificações, instituições e tecnologias conforme aparecem.
 - Corrija apenas quebras de linha e ordenação de colunas causadas pela extração do PDF.
 - Não transforme projetos em experiências, certificações em experiências ou stack em resumo.
-- Não crie métricas inexistentes. URLs devem começar com https://.
+- Não crie métricas inexistentes.
+- Normalize para https:// apenas quando o texto contiver uma URL válida ou claramente identificável. Não transforme username, nome de perfil ou texto ambíguo em URL.
+- Preserve a separação entre projetos, certificações, educação e experiências.
 
 SCHEMA (chaves obrigatórias no raiz):
-template_key: string, lang: string, name: string, title: string, email: string,
+template_key: "harvard", lang: "pt"|"en"|"es", name: string, title: string, email: string,
 phone_e164: string, phone_display: string, location: string,
 linkedin_url: string, github_url: string,
-extra_links: [{label, url}],
+extra_links: [{label: string, url: string}],
 summary: string,
-skills: [{group, items:[string]}],
-experience: [{role, company, location, start_date, end_date, bullets:[string]}],
-education: [{degree, institution, location, start_date, end_date, description}],
-certifications: [{name, issuer, date}],
-projects: [{title, stack:[string], bullets:[string], links:[{label,url}]}],
-languages: [{name, level, note}]`;
+skills: [{group: string, items: [string]}],
+experience: [{role: string, company: string, location: string, start_date: string, end_date: string, bullets: [string]}],
+education: [{degree: string, institution: string, location: string, start_date: string, end_date: string, description: string}],
+certifications: [{name: string, issuer: string, date: string}],
+projects: [{title: string, stack: [string], bullets: [string], links: [{label: string, url: string}]}],
+languages: [{name: string, level: string, note: string}]`;
 
 @Injectable()
 export class ExtractionAgentService {
