@@ -194,7 +194,6 @@ export class StripeService {
             Item,
             typeof session.amount_total === 'number' ? session.amount_total / 100 : undefined,
             session.currency,
-            'stripe',
           );
           const hasExpiredCheckout =
             typeof Item.checkoutExpiresAt === 'number' &&
