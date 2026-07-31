@@ -141,9 +141,15 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     return keysStr.split(',').map((k) => k.trim()).filter(Boolean);
   }
 
+  private readonly clientCache = new Map<string, GoogleGenerativeAI>();
+
   private getClient(apiKey?: string): GoogleGenerativeAI {
     const resolvedApiKey = apiKey ?? this.getApiKeys()[0];
-    return new GoogleGenerativeAI(resolvedApiKey);
+    const cached = this.clientCache.get(resolvedApiKey);
+    if (cached) return cached;
+    const client = new GoogleGenerativeAI(resolvedApiKey);
+    this.clientCache.set(resolvedApiKey, client);
+    return client;
   }
 
   private getModelHierarchy(operation: GenerateJsonOptions['operation']): string[] {

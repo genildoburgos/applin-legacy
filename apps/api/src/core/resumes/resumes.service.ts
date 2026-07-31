@@ -632,7 +632,43 @@ export class ResumesService {
     }
 
     const publicUserId = `anon_${email.trim().toLowerCase()}`;
-    let profile = await this.candidateProfilesService.getByUserId(publicUserId);
+
+    const trackResumeGenerationFailed = () => {
+      this.monitoringService?.trackResumeFailed();
+    };
+
+    // QW-3: lookup de perfil e parse do documento em paralelo — são independentes
+    const parseStartedAt = Date.now();
+    const [profileResult, documentTextResult] = await Promise.allSettled([
+      this.candidateProfilesService.getByUserId(publicUserId),
+      (async (): Promise<string> => {
+        try {
+          if (fileBuffer && mimeType) {
+            return await this.resumeParserService.parseFromBuffer(fileBuffer, mimeType);
+          } else if (normalizedRawText) {
+            return this.resumeParserService.parseFromText(normalizedRawText);
+          }
+          throw new BadRequestException('Nenhum arquivo ou texto fornecido.');
+        } catch (_error) {
+          throw new BadRequestException(RESUME_PARSE_USER_ACTIONABLE_MESSAGE);
+        }
+      })(),
+    ]);
+
+    if (documentTextResult.status === 'rejected') {
+      throw documentTextResult.reason;
+    }
+
+    const normalizedDocumentText = documentTextResult.value.trim();
+    const parseMs = Date.now() - parseStartedAt;
+
+    if (!normalizedDocumentText) {
+      throw new BadRequestException('Falha ao extrair texto: documento vazio.');
+    }
+
+    // Resolve perfil — upsert se não existia
+    let profile =
+      profileResult.status === 'fulfilled' ? profileResult.value : null;
     if (!profile) {
       profile = await this.candidateProfilesService.upsertByUserId(publicUserId, {
         ...(attribution
@@ -651,38 +687,7 @@ export class ResumesService {
       throw new NotFoundException('Não foi possível criar perfil do candidato.');
     }
 
-    const trackResumeGenerationFailed = () => {
-      this.monitoringService?.trackResumeFailed();
-    };
-
     try {
-      let documentText: string;
-      const parseStartedAt = Date.now();
-
-      try {
-        if (fileBuffer && mimeType) {
-          documentText = await this.resumeParserService.parseFromBuffer(
-            fileBuffer,
-            mimeType,
-          );
-        } else if (normalizedRawText) {
-          documentText =
-            this.resumeParserService.parseFromText(normalizedRawText);
-        } else {
-          throw new BadRequestException('Nenhum arquivo ou texto fornecido.');
-        }
-      } catch (_error) {
-        throw new BadRequestException(RESUME_PARSE_USER_ACTIONABLE_MESSAGE);
-      }
-
-      const normalizedDocumentText = documentText.trim();
-      const parseMs = Date.now() - parseStartedAt;
-      if (!normalizedDocumentText) {
-        throw new BadRequestException(
-          'Falha ao extrair texto: documento vazio.',
-        );
-      }
-
       const enforcedLanguage = targetLanguage;
       const extractionCacheKey = this.createExtractionCacheKey(
         normalizedDocumentText,
@@ -741,28 +746,21 @@ export class ResumesService {
       const publicEditTokenIssuedAt = Date.now();
       const persistStartedAt = Date.now();
 
-      const resume = await this.createPublicResume({
-        candidateId: profile.id,
-        data: optimized.resumeData as unknown as Record<string, unknown>,
-        jobDescription: jobDescription.trim(),
-        targetLanguage: enforcedLanguage,
-        plan: 'PREMIUM',
-        publicEditTokenHash,
-        publicEditTokenIssuedAt,
-        alignmentScore: optimized.analysis.alignmentScore,
-        attribution,
-      });
-
-      // Track resume generation
-      this.monitoringService?.trackResumeGenerated(
-        enforcedLanguage,
-        currentTemplate,
-      );
-
-      // Sync AI-extracted profile information
+      // QW-1: persistência e sync de perfil em paralelo — são independentes
       const optData = optimized.resumeData as unknown as Record<string, any>;
-      try {
-        await this.candidateProfilesService.upsertByUserId(publicUserId, {
+      const [resume] = await Promise.all([
+        this.createPublicResume({
+          candidateId: profile.id,
+          data: optimized.resumeData as unknown as Record<string, unknown>,
+          jobDescription: jobDescription.trim(),
+          targetLanguage: enforcedLanguage,
+          plan: 'PREMIUM',
+          publicEditTokenHash,
+          publicEditTokenIssuedAt,
+          alignmentScore: optimized.analysis.alignmentScore,
+          attribution,
+        }),
+        this.candidateProfilesService.upsertByUserId(publicUserId, {
           name: optData.name || undefined,
           email: optData.email || email || undefined,
           phoneE164: optData.phone_e164 || optData.phone_display || undefined,
@@ -776,12 +774,18 @@ export class ResumesService {
                 referrer: attribution.referrer,
               }
             : {}),
-        });
-      } catch (profileError) {
-        this.logger.error(
-          `Falha ao atualizar perfil do candidato com dados extraidos: ${profileError instanceof Error ? profileError.message : 'unknown'}`,
-        );
-      }
+        }).catch((profileError: unknown) => {
+          this.logger.error(
+            `Falha ao atualizar perfil do candidato com dados extraidos: ${profileError instanceof Error ? profileError.message : 'unknown'}`,
+          );
+        }),
+      ]);
+
+      // Track resume generation
+      this.monitoringService?.trackResumeGenerated(
+        enforcedLanguage,
+        currentTemplate,
+      );
 
       const warnings = [...optimized.warnings, ...factualWarnings];
 
