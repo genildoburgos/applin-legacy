@@ -14,13 +14,17 @@ interface SkillsTabProps {
 
 export default function SkillsTab({ data, onChange }: SkillsTabProps) {
   const rawSkills = Array.isArray(data.skills) ? data.skills : [];
-  const skills: SkillGroup[] = rawSkills.map((skill: any) => {
+  const skills: SkillGroup[] = rawSkills.map((skill: unknown) => {
     if (typeof skill === 'string') {
       return { group: '', items: [skill] };
     }
+    const skillObj = skill as Record<string, unknown> | null | undefined;
+    const itemsRaw = skillObj?.items;
     return {
-      group: skill?.group || '',
-      items: Array.isArray(skill?.items) ? skill.items : [],
+      group: typeof skillObj?.group === 'string' ? skillObj.group : '',
+      items: Array.isArray(itemsRaw)
+        ? itemsRaw.filter((item): item is string => typeof item === 'string')
+        : [],
     };
   });
 
