@@ -326,10 +326,6 @@ export class BillingService {
         referrer: attribution?.referrer,
         templateId,
         uiLanguage,
-        offerId: offer.offerId,
-        deliverables: offer.deliverables,
-        catalogVersion: offer.catalogVersion,
-        currency: offer.currency,
       });
 
       this.trace('BILLING_ADMIN_COUPON_BYPASS', {
