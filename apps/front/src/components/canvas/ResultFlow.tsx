@@ -1115,10 +1115,24 @@ export default function ResultFlow() {
             >
               <h3 className="text-base font-medium tracking-tight text-foreground mb-3">{t('canvas.keywordsIncorporated')}</h3>
               {(() => {
-                const skills = Array.isArray((previewData as Record<string, unknown>)?.skills)
-                  ? ((previewData as Record<string, unknown>).skills as { group: string; items: string[] }[])
+                const rawSkills = Array.isArray((previewData as Record<string, unknown>)?.skills)
+                  ? (previewData as Record<string, unknown>).skills
                   : [];
-                const allKeywords = skills.flatMap((g) => g.items ?? []);
+                const allKeywords = (rawSkills as unknown[]).flatMap((g) => {
+                  if (typeof g === 'string') {
+                    return [g];
+                  }
+                  if (typeof g === 'object' && g !== null) {
+                    const record = g as Record<string, unknown>;
+                    if (Array.isArray(record.items)) {
+                      return record.items.filter((item): item is string => typeof item === 'string');
+                    }
+                    if (typeof record.name === 'string') {
+                      return [record.name];
+                    }
+                  }
+                  return [];
+                });
                 const visibleKeywords = allKeywords.slice(0, 3);
                 const remainingCount = Math.max(0, allKeywords.length - 3);
 
@@ -1203,10 +1217,25 @@ export default function ResultFlow() {
               )}
 
               {analysisData && (() => {
-                const skills = Array.isArray((previewData as Record<string, unknown>)?.skills)
-                  ? ((previewData as Record<string, unknown>).skills as { items: string[] }[]).flatMap(g => g.items ?? [])
+                const rawSkills = Array.isArray((previewData as Record<string, unknown>)?.skills)
+                  ? (previewData as Record<string, unknown>).skills
                   : [];
-                const hiddenKeywords = Math.max(0, skills.length - 3);
+                const allKeywords = (rawSkills as unknown[]).flatMap((g) => {
+                  if (typeof g === 'string') {
+                    return [g];
+                  }
+                  if (typeof g === 'object' && g !== null) {
+                    const record = g as Record<string, unknown>;
+                    if (Array.isArray(record.items)) {
+                      return record.items.filter((item): item is string => typeof item === 'string');
+                    }
+                    if (typeof record.name === 'string') {
+                      return [record.name];
+                    }
+                  }
+                  return [];
+                });
+                const hiddenKeywords = Math.max(0, allKeywords.length - 3);
                 const blockedImprovementsCount = Math.max(0, (analysisData.improvements?.length || 0) - 1);
 
                 const rows = [
