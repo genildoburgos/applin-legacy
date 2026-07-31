@@ -13,7 +13,16 @@ interface SkillsTabProps {
 }
 
 export default function SkillsTab({ data, onChange }: SkillsTabProps) {
-  const skills = data.skills || [];
+  const rawSkills = Array.isArray(data.skills) ? data.skills : [];
+  const skills: SkillGroup[] = rawSkills.map((skill: any) => {
+    if (typeof skill === 'string') {
+      return { group: '', items: [skill] };
+    }
+    return {
+      group: skill?.group || '',
+      items: Array.isArray(skill?.items) ? skill.items : [],
+    };
+  });
 
   const addGroup = () => {
     const newList = [...skills, emptySkillGroup()];
