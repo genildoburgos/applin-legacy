@@ -549,6 +549,35 @@ export default function ResumePreviewCanvas({
             </div>
           )}
 
+          {/* Overlay de lock para versão pública */}
+          {isPublic && previewHtml && !isPreviewLoading && (
+            <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-900/[0.03] backdrop-blur-[3px] p-4 text-center">
+              <div className="max-w-sm rounded-2xl border border-border/80 bg-background/95 p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in duration-200">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand/10 text-brand">
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                </div>
+                <div className="space-y-1">
+                  <h4 className="text-sm font-bold text-foreground">
+                    Currículo Otimizado com Sucesso!
+                  </h4>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    A versão final com formatação profissional, PDF e Word (DOCX) está pronta para download.
+                  </p>
+                </div>
+                <Button
+                  variant="brand"
+                  size="sm"
+                  onClick={onDownloadClick}
+                  className="w-full h-10 font-bold text-xs uppercase tracking-wider shadow-lg shadow-brand/20 hover:shadow-brand/40 transition-all"
+                >
+                  Desbloquear e Baixar
+                </Button>
+              </div>
+            </div>
+          )}
+
           {/* Conteúdo */}
           {previewError ? (
             <div className="flex h-[500px] flex-col items-center justify-center p-8 text-center text-red-500">
@@ -603,7 +632,7 @@ export default function ResumePreviewCanvas({
                           title={`Resume Preview Page ${pageIndex + 1}`}
                           srcDoc={previewHtml}
                           onLoad={(e) => handleIframeLoad(pageIndex, e)}
-                          className="border-none bg-white pointer-events-none"
+                          className={`border-none bg-white pointer-events-none transition-all duration-300 ${isPublic ? 'blur-[3.5px] select-none' : ''}`}
                           style={{
                             width: `${IFRAME_BASE_WIDTH}px`,
                             height: `${iframeHeight}px`,
@@ -837,7 +866,7 @@ export default function ResumePreviewCanvas({
                               title={`Resume Preview Fullscreen Page ${pageIndex + 1}`}
                               srcDoc={previewHtml}
                               onLoad={(e) => handleFullscreenIframeLoad(pageIndex, e)}
-                              className="border-none bg-white pointer-events-none"
+                              className={`border-none bg-white pointer-events-none transition-all duration-300 ${isPublic ? 'blur-[3.5px] select-none' : ''}`}
                               style={{
                                 width: `${IFRAME_BASE_WIDTH}px`,
                                 height: `${fullscreenIframeHeight}px`,

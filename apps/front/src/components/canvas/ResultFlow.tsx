@@ -1064,21 +1064,50 @@ export default function ResultFlow() {
                 {t('canvas.whatImproved')}
               </h3>
               <div className="space-y-4">
-                {analysisData?.improvements.map((improvement, index) => (
-                  <div key={index} className={index > 0 ? "border-t border-border/10 pt-3 flex items-start justify-between gap-3" : "flex items-start justify-between gap-3"}>
-                    <div className="flex items-start gap-3 flex-1 min-w-0">
-                      <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-foreground">
-                          {t(improvement.title, { defaultValue: improvement.title, keySeparator: false, nsSeparator: false })}
-                        </p>
-                        <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
-                          {t(improvement.description, { defaultValue: improvement.description, keySeparator: false, nsSeparator: false })}
-                        </p>
+                {analysisData?.improvements.map((improvement, index) => {
+                  const isBlocked = index > 0;
+                  return (
+                    <div
+                      key={index}
+                      className={`flex items-start justify-between gap-3 ${
+                        index > 0 ? "border-t border-border/10 pt-3" : ""
+                      }`}
+                    >
+                      <div className="flex items-start gap-3 flex-1 min-w-0">
+                        {isBlocked ? (
+                          <Lock size={14} className="text-muted-foreground/50 shrink-0 mt-0.5" />
+                        ) : (
+                          <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
+                        )}
+                        <div className="flex-1 min-w-0">
+                          {isBlocked ? (
+                            <div className="cursor-pointer" onClick={focusUnlockCTA}>
+                              <p className="text-sm font-semibold text-foreground/45 select-none blur-[2.5px]">
+                                {t(improvement.title, { defaultValue: improvement.title, keySeparator: false, nsSeparator: false })}
+                              </p>
+                              <p className="mt-0.5 text-xs text-muted-foreground/30 leading-relaxed select-none blur-[3px]">
+                                {t(improvement.description, { defaultValue: improvement.description, keySeparator: false, nsSeparator: false })}
+                              </p>
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-brand hover:underline mt-1">
+                                <Lock size={10} />
+                                {t('canvas.blockedImprovements', { defaultValue: 'Desbloquear no relatório completo' })}
+                              </span>
+                            </div>
+                          ) : (
+                            <>
+                              <p className="text-sm font-semibold text-foreground">
+                                {t(improvement.title, { defaultValue: improvement.title, keySeparator: false, nsSeparator: false })}
+                              </p>
+                              <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
+                                {t(improvement.description, { defaultValue: improvement.description, keySeparator: false, nsSeparator: false })}
+                              </p>
+                            </>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </motion.div>
           )}
