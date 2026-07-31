@@ -48,6 +48,37 @@ describe('AiGatewayService', () => {
     delete process.env.AI_MAX_ATTEMPTS_TOTAL;
     delete process.env.AI_MAX_KEYS_PER_REQUEST;
     delete process.env.AI_MAX_LATENCY_MS;
+    delete process.env.AI_GENERATION_TEMPERATURE;
+  });
+
+  it('uses deterministic temperature by default and accepts an environment override', async () => {
+    process.env.GEMINI_API_KEY = 'key1';
+    const model = {
+      generateContent: jest.fn().mockResolvedValue({
+        response: { text: () => JSON.stringify({ success: true }) },
+      }),
+    };
+    mockGoogleAI.getGenerativeModel.mockReturnValue(
+      model as unknown as ReturnType<GoogleGenerativeAI['getGenerativeModel']>,
+    );
+
+    await service.generateJsonFromPrompt('sys', 'user', { operation: 'extract' });
+    expect(mockGoogleAI.getGenerativeModel).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        generationConfig: expect.objectContaining({
+          responseMimeType: 'application/json',
+          temperature: 0.1,
+        }),
+      }),
+    );
+
+    process.env.AI_GENERATION_TEMPERATURE = '0.25';
+    await service.generateJsonFromPrompt('sys', 'user', { operation: 'extract' });
+    expect(mockGoogleAI.getGenerativeModel).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        generationConfig: expect.objectContaining({ temperature: 0.25 }),
+      }),
+    );
   });
 
   it('should fallback to next key on the same model before rotating model', async () => {

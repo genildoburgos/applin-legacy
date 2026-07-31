@@ -2,11 +2,11 @@ import { Injectable, InternalServerErrorException, Logger, BadRequestException, 
 import Stripe from 'stripe';
 import * as crypto from 'crypto';
 import { DynamoDBDocumentClient, UpdateCommand, GetCommand } from '@aws-sdk/lib-dynamodb';
-import { BillingService } from './billing.service';
+import { BillingService, type TransactionRecord } from './billing.service';
 import { ResumesService } from '../resumes/resumes.service';
 import { CreatePublicCheckoutDto } from './dto/create-public-checkout.dto';
-import { Request } from 'express';
 import { MailService } from '../../infrastructure/mail/mail.service';
+import { DEFAULT_OFFER_ID, resolveOfferSnapshot } from './catalog/offers.catalog';
 
 @Injectable()
 export class StripeService {
@@ -39,6 +39,7 @@ export class StripeService {
     );
     const ownerEmail = checkoutContext.email;
     const orderId = this.generateOrderId();
+    const offer = resolveOfferSnapshot(dto.offerId, 'USD');
 
     const frontendBaseUrl =
       process.env.FRONTEND_URL ??
@@ -48,27 +49,27 @@ export class StripeService {
     const successUrl = new URL(`/pedido/${orderId}`, frontendBaseUrl).toString();
     const cancelUrl = new URL(`/pedido/${orderId}?status=failure`, frontendBaseUrl).toString();
 
-    const rawPrice = parseFloat(process.env.STRIPE_MICRO_SAAS_PRICE_USD ?? '');
-    const usdPrice = Number.isFinite(rawPrice) && rawPrice > 0 ? rawPrice : 9.90;
-    const usdPriceCents = Math.round(usdPrice * 100);
-
-    // Currency used in Stripe checkout.
-    // Use 'brl' if your Stripe account is registered in Brazil and you want to
-    // accept Brazilian cards. Use 'usd' for international billing.
-    const stripeCurrency = (process.env.STRIPE_CURRENCY ?? 'usd').toLowerCase();
+    const usdPriceCents = Math.round(offer.amount * 100);
+    const checkoutExpiresAt = Math.floor(Date.now() / 1000) + 30 * 60;
 
     await this.billingService.tryCreateTransactionRecord({
       paymentId: orderId,
       userId: checkoutContext.publicUserId,
       credits: 0,
       packageId: 'micro_saas',
-      packageTitle: 'Micro SaaS Resume (Stripe)',
+      packageTitle: offer.offerTitle,
       status: 'PENDING',
       resumeId: dto.resumeId,
       isMicroSaas: true,
       provider: 'stripe',
       email: ownerEmail,
-      amount: usdPrice,
+      amount: offer.amount,
+      currency: offer.currency,
+      offerId: offer.offerId,
+      offerTitle: offer.offerTitle,
+      deliverables: offer.deliverables,
+      catalogVersion: offer.catalogVersion,
+      checkoutExpiresAt: checkoutExpiresAt * 1000,
       utmSource: dto.utmSource,
       utmMedium: dto.utmMedium,
       utmCampaign: dto.utmCampaign,
@@ -88,9 +89,9 @@ export class StripeService {
         line_items: [
           {
             price_data: {
-              currency: stripeCurrency,
+              currency: 'usd',
               product_data: {
-                name: 'Applin ATS Resume (PDF + DOCX + ATS Report)',
+                name: offer.offerTitle,
               },
               unit_amount: usdPriceCents,
             },
@@ -107,31 +108,28 @@ export class StripeService {
           resumeId: dto.resumeId,
           email: ownerEmail,
           templateId: checkoutContext.templateId ?? '',
+          offerId: offer.offerId,
+          catalogVersion: String(offer.catalogVersion),
         },
+        expires_at: checkoutExpiresAt,
       });
 
       if (!session.url) {
         throw new InternalServerErrorException('No session URL returned from Stripe');
       }
 
-      await this.dynamoClient.send(
-        new UpdateCommand({
-          TableName: this.transactionsTable,
-          Key: { paymentId: orderId },
-          UpdateExpression: 'SET paymentUrl = :paymentUrl, updatedAt = :updatedAt',
-          ExpressionAttributeValues: {
-            ':paymentUrl': session.url,
-            ':updatedAt': Date.now(),
-          },
-        }),
-      );
+      await this.billingService.persistCheckoutDetailsWithRetry(orderId, {
+        paymentUrl: session.url,
+        preferenceId: session.id,
+        checkoutExpiresAt: checkoutExpiresAt * 1000,
+      });
 
       this.mailService
         .sendOrderCreatedEmail({
           to: ownerEmail!,
           orderId,
           orderPageUrl: successUrl,
-          paymentUrl: session.url,
+          paymentUrl: successUrl,
           lang: dto.uiLanguage,
         })
         .catch((err: unknown) => {
@@ -175,60 +173,89 @@ export class StripeService {
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object;
       const orderId = session.client_reference_id;
-      const metadata = session.metadata;
 
-      if (orderId && metadata?.isMicroSaas === 'true') {
-        const email = metadata.email;
-        const resumeId = metadata.resumeId;
-        const templateId = metadata.templateId;
+      if (orderId && session.payment_status === 'paid') {
+        try {
+          const { Item: rawItem } = await this.dynamoClient.send(
+            new GetCommand({
+              TableName: this.transactionsTable,
+              Key: { paymentId: orderId },
+            }),
+          );
+          const Item = rawItem as TransactionRecord | undefined;
+          if (!Item || !['PENDING', 'PRICE_STALE', 'EXPIRED'].includes(Item.status ?? '')) {
+            return { received: true };
+          }
+          if (!Item.userId || !Item.email || !Item.resumeId) {
+            throw new BadRequestException('Stripe order missing delivery metadata');
+          }
 
-        if (email && resumeId) {
-          try {
-            await this.dynamoClient.send(
-              new UpdateCommand({
-                TableName: this.transactionsTable,
-                Key: { paymentId: orderId },
-                ConditionExpression: '#status = :pending',
-                UpdateExpression: 'SET #status = :processing, mpPaymentId = :stripeSessionId, updatedAt = :updatedAt',
-                ExpressionAttributeNames: { '#status': 'status' },
-                ExpressionAttributeValues: {
-                  ':pending': 'PENDING',
-                  ':processing': 'PROCESSING',
-                  ':stripeSessionId': session.id,
-                  ':updatedAt': Date.now(),
-                },
-              }),
-            );
+          const matches = this.billingService.paymentMatchesOrder(
+            Item,
+            typeof session.amount_total === 'number' ? session.amount_total / 100 : undefined,
+            session.currency,
+          );
+          const hasExpiredCheckout =
+            typeof Item.checkoutExpiresAt === 'number' &&
+            Item.checkoutExpiresAt <= Date.now();
+          const requiresReview =
+            Item.status === 'PRICE_STALE' ||
+            Item.status === 'EXPIRED' ||
+            hasExpiredCheckout;
 
-            const { Item } = await this.dynamoClient.send(
-              new GetCommand({
-                TableName: this.transactionsTable,
-                Key: { paymentId: orderId },
-              }),
-            );
+          if (!matches || requiresReview) {
+            await this.dynamoClient.send(new UpdateCommand({
+              TableName: this.transactionsTable,
+              Key: { paymentId: orderId },
+              UpdateExpression: 'SET #status = :review, mpPaymentId = :stripeSessionId, updatedAt = :updatedAt REMOVE paymentUrl',
+              ExpressionAttributeNames: { '#status': 'status' },
+              ExpressionAttributeValues: {
+                ':review': requiresReview ? 'PAYMENT_REQUIRES_REVIEW' : 'PAYMENT_AMOUNT_MISMATCH',
+                ':stripeSessionId': session.id,
+                ':updatedAt': Date.now(),
+              },
+            }));
+            return { received: true };
+          }
 
-            const resolvedTemplateId = await this.billingService.resolveDeliveryTemplateId(resumeId, templateId);
-            
-            const webhookUsdPrice = parseFloat(process.env.STRIPE_MICRO_SAAS_PRICE_USD ?? '');
-            const deliveryAmount = Number.isFinite(webhookUsdPrice) && webhookUsdPrice > 0 ? webhookUsdPrice : 9.90;
+          await this.dynamoClient.send(
+            new UpdateCommand({
+              TableName: this.transactionsTable,
+              Key: { paymentId: orderId },
+              ConditionExpression: '#status IN (:pending, :priceStale, :expired)',
+              UpdateExpression: 'SET #status = :processing, mpPaymentId = :stripeSessionId, updatedAt = :updatedAt',
+              ExpressionAttributeNames: { '#status': 'status' },
+              ExpressionAttributeValues: {
+                ':pending': 'PENDING',
+                ':priceStale': 'PRICE_STALE',
+                ':expired': 'EXPIRED',
+                ':processing': 'PROCESSING',
+                ':stripeSessionId': session.id,
+                ':updatedAt': Date.now(),
+              },
+            }),
+          );
 
-            await this.billingService.deliverMicroSaasProduct({
-              orderId: orderId,
-              mpPaymentId: session.id,
-              userId: Item?.userId,
-              email: email,
-              resumeId: resumeId,
-              amount: deliveryAmount,
-              requestId: `stripe_webhook_${session.id}`,
-              templateId: resolvedTemplateId,
-            });
-          } catch (err: any) {
-            if (err.name === 'ConditionalCheckFailedException') {
-              this.logger.warn(`Stripe webhook: Transaction ${orderId} is already processing or processed.`);
-            } else {
-              this.logger.error('Stripe webhook processing error', err);
-              throw err;
-            }
+          const resolvedTemplateId = await this.billingService.resolveDeliveryTemplateId(Item.resumeId, Item.templateId);
+
+          await this.billingService.dispatchOfferDelivery({
+            orderId: orderId,
+            mpPaymentId: session.id,
+            userId: Item.userId,
+            email: Item.email,
+            resumeId: Item.resumeId,
+            amount: Item.amount,
+            requestId: `stripe_webhook_${session.id}`,
+            templateId: resolvedTemplateId,
+            offerId: Item.offerId ?? DEFAULT_OFFER_ID,
+            deliverables: Item.deliverables,
+          });
+        } catch (err: unknown) {
+          if (typeof err === 'object' && err !== null && 'name' in err && err.name === 'ConditionalCheckFailedException') {
+            this.logger.warn(`Stripe webhook: Transaction ${orderId} is already processing or processed.`);
+          } else {
+            this.logger.error('Stripe webhook processing error', err);
+            throw err;
           }
         }
       }

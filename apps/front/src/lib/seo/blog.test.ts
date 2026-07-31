@@ -10,6 +10,7 @@ import { BLOG_ARTICLES, blogContentKeys, getBlogContentByArticleId } from "@/con
 import type { BlogArticleManifest, BlogArticleTranslation } from "@/content/blog/types";
 import { getBlogHubPathForI18nLanguage, getBlogLanguageNavigation } from "@/lib/seo/blog-navigation";
 import type { BlogPost } from "@/lib/seo/blog";
+import type { CanvasPersonaKey } from "@/hooks/useCanvasPersona";
 import {
   BLOG_ARTICLE_IDS,
   BLOG_LOCALE_CONFIG,
@@ -402,6 +403,20 @@ describe("validateBlogRegistry", () => {
       expect.arrayContaining([
         'blog post "pt-BR:curriculo-ats-o-que-e": locale + slug duplicado',
         'blog post "pt-BR:curriculo-ats-o-que-e": articleId duplicado no mesmo locale',
+      ]),
+    );
+  });
+
+  it("detects invalid persona keys in the blog registry", () => {
+    const invalidPost = makePost({
+      persona: "invalid-persona" as unknown as CanvasPersonaKey,
+    });
+
+    const result = validateBlogRegistry([invalidPost], ["ats-resume-basics:pt-BR"]);
+
+    expect(result.errors).toEqual(
+      expect.arrayContaining([
+        'blog post "pt-BR:curriculo-ats-o-que-e": persona invalida (invalid-persona)',
       ]),
     );
   });

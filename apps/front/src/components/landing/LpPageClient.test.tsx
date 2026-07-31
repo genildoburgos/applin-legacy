@@ -85,7 +85,7 @@ describe('LpPageClient UTM tracking & validation', () => {
     const { rerender } = render(<LpPageClient variant="instagram" />);
 
     await waitFor(() => {
-      expect(trackEventMock).toHaveBeenCalledWith('visitou_lp_segmentada', {
+      expect(trackEventMock).toHaveBeenCalledWith('landing_viewed', {
         variant: 'instagram',
         utm_source: 'instagram',
         utm_medium: 'stories',
@@ -112,7 +112,7 @@ describe('LpPageClient UTM tracking & validation', () => {
     render(<LpPageClient variant="instagram" />);
 
     await waitFor(() => {
-      expect(trackEventMock).toHaveBeenCalledWith('visitou_lp_segmentada', {
+      expect(trackEventMock).toHaveBeenCalledWith('landing_viewed', {
         variant: 'instagram',
       });
     });
@@ -128,7 +128,7 @@ describe('LpPageClient UTM tracking & validation', () => {
     render(<LpPageClient variant="google" />);
 
     await waitFor(() => {
-      expect(trackEventMock).toHaveBeenCalledWith('visitou_lp_segmentada', {
+      expect(trackEventMock).toHaveBeenCalledWith('landing_viewed', {
         variant: 'google',
         utm_source: 'google',
       });

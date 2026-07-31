@@ -30,6 +30,7 @@ import Footer from '@/components/layout/Footer';
 import { useSupportChannel } from '@/hooks/useSupportChannel';
 import type { ResumeAnalysis } from '@/types';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
+import { invalidCheckoutAction, isInvalidCheckoutStatus } from './order-status';
 
 const PENDING_ORDER_KEY = 'applin_pending_order_id';
 const CANVAS_STATE_KEY = 'applin_canvas_resume_state';
@@ -420,6 +421,7 @@ function OrderStatusContent() {
       if (data.analysis) setAnalysis(data.analysis);
 
       const isTerminal =
+        isInvalidCheckoutStatus(data.status) ||
         data.status === 'CREDIT_FAILED' ||
         data.status === 'failure' ||
         (data.status === 'APPROVED_CREDITED' &&
@@ -433,6 +435,7 @@ function OrderStatusContent() {
       }
 
       if (data.status === 'CREDIT_FAILED' || data.status === 'failure') return true;
+      if (isInvalidCheckoutStatus(data.status)) return true;
 
       if (data.status === 'APPROVED_CREDITED') {
         if (!data.isMicroSaas) return true;
@@ -472,7 +475,10 @@ function OrderStatusContent() {
   }, [fetchStatus]);
 
   const isApproved = status === 'APPROVED_CREDITED';
-  const isFailed = status === 'CREDIT_FAILED' || status === 'failure' || status === 'NOT_FOUND' || urlStatus === 'failure';
+  const isInvalidCheckout = isInvalidCheckoutStatus(status);
+  const invalidAction = invalidCheckoutAction(status);
+  const isPaymentMismatch = invalidAction === 'support';
+  const isFailed = status === 'CREDIT_FAILED' || status === 'failure' || status === 'NOT_FOUND' || isInvalidCheckout || urlStatus === 'failure';
   const isPending = !isApproved && !isFailed;
   const isProductReady = productStatus === 'READY';
 
@@ -529,6 +535,10 @@ function OrderStatusContent() {
                   ? t('order.paymentApproved')
                   : status === 'NOT_FOUND'
                     ? t('order.orderNotFound')
+                    : isPaymentMismatch
+                      ? t('order.paymentMismatch')
+                      : isInvalidCheckout
+                        ? t('order.checkoutExpired')
                     : isFailed
                       ? t('order.paymentFailed')
                       : t('order.awaitingPayment')}
@@ -614,11 +624,15 @@ function OrderStatusContent() {
                 <p className="text-sm text-muted-foreground">
                   {status === 'NOT_FOUND'
                     ? t('order.notFoundDesc')
+                    : isPaymentMismatch
+                      ? t('order.paymentMismatchDesc')
+                      : isInvalidCheckout
+                        ? t('order.checkoutExpiredDesc')
                     : t('order.paymentFailedDesc')}
                 </p>
                 <div className="grid grid-cols-1 gap-2.5">
                   {/* Retry payment — direct link to Mercado Pago / Stripe session */}
-                  {paymentUrl && status !== 'NOT_FOUND' && (
+                  {paymentUrl && status !== 'NOT_FOUND' && !isInvalidCheckout && (
                     <Button
                       asChild
                       variant="brand"
@@ -633,14 +647,31 @@ function OrderStatusContent() {
                       </a>
                     </Button>
                   )}
-                  <Button
-                    variant="default"
-                    className="w-full h-11"
-                    onClick={() => window.location.reload()}
-                  >
-                    <RefreshCw size={15} className="mr-2" />
-                    {t('order.checkAgain')}
-                  </Button>
+                  {!isInvalidCheckout && (
+                    <Button
+                      variant="default"
+                      className="w-full h-11"
+                      onClick={() => window.location.reload()}
+                    >
+                      <RefreshCw size={15} className="mr-2" />
+                      {t('order.checkAgain')}
+                    </Button>
+                  )}
+                  {invalidAction === 'new-checkout' && (
+                    <Button asChild variant="brand" className="w-full h-12 gap-2 text-sm font-bold">
+                      <Link href={returnUrl || '/canvas'}>
+                        <ArrowRight size={15} />
+                        {t('order.createNewCheckout')}
+                      </Link>
+                    </Button>
+                  )}
+                  {invalidAction === 'support' && (
+                    <Button asChild variant="brand" className="w-full h-12 gap-2 text-sm font-bold">
+                      <a href={support.link} target="_blank" rel="noopener noreferrer">
+                        {t('order.contactSupport')} ({support.label})
+                      </a>
+                    </Button>
+                  )}
                   <Button asChild variant="outline" className="w-full border-border/60">
                     <Link href={returnUrl || '/canvas'}>
                       <ArrowLeft size={14} className="mr-2" />

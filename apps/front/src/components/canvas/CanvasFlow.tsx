@@ -1,26 +1,22 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import { useCanvasPersona, isValidPersona } from '@/hooks/useCanvasPersona';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, Loader2, Settings, Layout, Globe, ChevronDown, ChevronUp, ChevronRight, AlertTriangle } from 'lucide-react';
+import { AlertCircle, Loader2, Settings, Layout, Globe, ChevronDown, ChevronUp, ChevronRight, Check } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { trackEvent } from '@/lib/analytics';
 import { useToastStore } from '@/store/toastStore';
 import { TemplatePickerModal } from '@/components/curriculos/TemplatePickerModal';
 import { LanguagePickerModal, getLanguageLabel } from '@/components/curriculos/LanguagePickerModal';
 import SkeletonPreview from './SkeletonPreview';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-
+import { cn } from '@/lib/utils';
+import { MIN_JOB_DESCRIPTION_LENGTH } from '@/lib/jobDescription';
 import { InputPayload } from './resultTypes';
 import { fileToBase64 } from './fileEncoding';
 import { persistInputPayload, CANVAS_STATE_KEY, saveCanvasFormDraft, loadCanvasFormDraft, saveDraftFile, loadDraftFile, clearDraftFile } from './canvasRecovery';
@@ -29,6 +25,36 @@ import { getInstitutionalRoutePath } from '@/lib/seo/institutional-routes';
 import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+/** Inner component that safely reads ?para= via useSearchParams (requires Suspense boundary). */
+function CanvasPersonaHeading() {
+  const { title, subtitle } = useCanvasPersona();
+  return (
+    <div className="mb-5 space-y-1">
+      <h1 className="text-xl sm:text-2xl md:text-4xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
+        {title}
+      </h1>
+      <p className="text-xs sm:text-sm md:text-base font-medium text-muted-foreground" suppressHydrationWarning>
+        {subtitle}
+      </p>
+    </div>
+  );
+}
+
+/** Static fallback shown during Suspense resolution — uses the generic canvas copy. */
+function CanvasPersonaHeadingFallback() {
+  const { t } = useTranslation();
+  return (
+    <div className="mb-5 space-y-1">
+      <h1 className="text-xl sm:text-2xl md:text-4xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
+        {t('canvas.pageTitle')}
+      </h1>
+      <p className="text-xs sm:text-sm md:text-base font-medium text-muted-foreground" suppressHydrationWarning>
+        {t('canvas.pageSubtitle')}
+      </p>
+    </div>
+  );
+}
 
 export default function CanvasFlow() {
   const router = useRouter();
@@ -44,6 +70,7 @@ export default function CanvasFlow() {
   const [file, setFile] = useState<File | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [sourceMode, setSourceMode] = useState<'file' | 'rawText' | null>(null);
+  const [jobMode, setJobMode] = useState<'text' | 'ocr' | 'example'>('text');
   const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
   const [isLangManual, setIsLangManual] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState('harvard');
@@ -56,23 +83,7 @@ export default function CanvasFlow() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
-  const [showMockConfirm, setShowMockConfirm] = useState(false);
 
-  const activeMockJob = useMemo(() => {
-    if (!jobDescription) return null;
-    return MOCK_JOBS.find(
-      (job) =>
-        job.description.pt === jobDescription ||
-        job.description.en === jobDescription ||
-        job.description.es === jobDescription
-    );
-  }, [jobDescription]);
-
-  useEffect(() => {
-    if (!activeMockJob) {
-      setShowMockConfirm(false);
-    }
-  }, [activeMockJob]);
 
   useEffect(() => {
     const initDraft = async () => {
@@ -80,7 +91,18 @@ export default function CanvasFlow() {
         const draft = loadCanvasFormDraft();
         if (draft) {
           if (draft.email) setEmail(draft.email);
-          if (draft.jobDescription) setJobDescription(draft.jobDescription);
+          if (draft.jobDescription) {
+            setJobDescription(draft.jobDescription);
+            const isExample = MOCK_JOBS.some(
+              (job) =>
+                job.description.pt === draft.jobDescription ||
+                job.description.en === draft.jobDescription ||
+                job.description.es === draft.jobDescription
+            );
+            if (isExample) {
+              setJobMode('example');
+            }
+          }
           if (draft.selectedTemplate) setSelectedTemplate(draft.selectedTemplate);
           if (draft.selectedLanguage) {
             const lang = draft.selectedLanguage as 'pt' | 'en' | 'es';
@@ -163,6 +185,22 @@ export default function CanvasFlow() {
     }
   }, [file, mounted]);
 
+  const handleJobModeChange = (newMode: 'text' | 'ocr' | 'example') => {
+    setJobMode((prev) => {
+      if (newMode === 'text' && prev === 'ocr') {
+        return 'ocr';
+      }
+      return newMode;
+    });
+  };
+
+  // Reset jobMode to 'text' if description is empty
+  useEffect(() => {
+    if (!jobDescription.trim()) {
+      setJobMode('text');
+    }
+  }, [jobDescription]);
+
   // Active Session Auto-Redirect
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -199,7 +237,90 @@ export default function CanvasFlow() {
   }, [router]);
 
   const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const canSubmit = emailValido && jobDescription.trim() && (file || rawText.trim());
+  const resumeCompleted = Boolean(file || rawText.trim());
+  const jobCompleted = jobDescription.trim().length >= MIN_JOB_DESCRIPTION_LENGTH;
+  const emailCompleted = emailValido;
+  const formReady = resumeCompleted && jobCompleted && emailCompleted;
+
+  // Smooth scroll to email section when job description is completed
+  useEffect(() => {
+    if (jobCompleted && !emailCompleted) {
+      if (typeof window !== 'undefined' && !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
+        const timer = setTimeout(() => {
+          document.getElementById('email')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 300);
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [jobCompleted, emailCompleted]);
+
+  const ctaText = useMemo(() => {
+    if (isGenerating) return t('canvas.generating');
+    if (!resumeCompleted) return t('canvas.ctaMissingCv', { defaultValue: 'Adicione seu currículo para continuar' });
+    if (!jobCompleted) return t('canvas.ctaMissingJob', { defaultValue: 'Adicione a vaga para continuar' });
+    if (!emailCompleted) return t('canvas.ctaMissingEmail', { defaultValue: 'Informe um e-mail válido para continuar' });
+    return t('canvas.ctaReady', { defaultValue: 'Ver minha análise ATS grátis' });
+  }, [isGenerating, resumeCompleted, jobCompleted, emailCompleted, t]);
+
+  // Single-fire analytics events tracking for completion stages.
+  // The ref is reset whenever the form mounts fresh (no draft restored)
+  // so users who clear and re-fill can be tracked again in the same session.
+  const trackedEventsRef = useRef({
+    resume: false,
+    job: false,
+    email: false,
+    ready: false,
+  });
+
+  // Reset tracking flags when the form is fully reset (all fields cleared)
+  useEffect(() => {
+    if (!mounted) return;
+    if (!resumeCompleted && !jobCompleted && !emailCompleted) {
+      trackedEventsRef.current = { resume: false, job: false, email: false, ready: false };
+    }
+  }, [mounted, resumeCompleted, jobCompleted, emailCompleted]);
+
+  useEffect(() => {
+    if (!mounted) return;
+    const queryPersona = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('para') || undefined : undefined;
+    const validPersona = queryPersona && isValidPersona(queryPersona) ? queryPersona : undefined;
+
+    if (resumeCompleted && !trackedEventsRef.current.resume) {
+      trackedEventsRef.current.resume = true;
+      trackEvent('canvas_resume_completed', {
+        ...(validPersona ? { persona: validPersona } : {}),
+        locale: uiLocale,
+        resume_mode: file ? 'file' : 'text',
+      });
+    }
+
+    if (jobCompleted && !trackedEventsRef.current.job) {
+      trackedEventsRef.current.job = true;
+      trackEvent('canvas_job_completed', {
+        ...(validPersona ? { persona: validPersona } : {}),
+        locale: uiLocale,
+        job_mode: jobMode,
+      });
+    }
+
+    if (emailCompleted && !trackedEventsRef.current.email) {
+      trackedEventsRef.current.email = true;
+      trackEvent('canvas_email_completed', {
+        ...(validPersona ? { persona: validPersona } : {}),
+        locale: uiLocale,
+      });
+    }
+
+    if (formReady && !trackedEventsRef.current.ready) {
+      trackedEventsRef.current.ready = true;
+      trackEvent('canvas_form_ready', {
+        ...(validPersona ? { persona: validPersona } : {}),
+        locale: uiLocale,
+        resume_mode: file ? 'file' : 'text',
+        job_mode: jobMode,
+      });
+    }
+  }, [mounted, resumeCompleted, jobCompleted, emailCompleted, formReady, file, jobMode, uiLocale]);
 
   const handleGenerate = async () => {
     if (!emailValido) {
@@ -215,10 +336,14 @@ export default function CanvasFlow() {
       return;
     }
 
-    if (activeMockJob && !showMockConfirm) {
-      setShowMockConfirm(true);
-      return;
-    }
+    const queryPersona = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('para') || undefined : undefined;
+    const validPersona = queryPersona && isValidPersona(queryPersona) ? queryPersona : undefined;
+    trackEvent('cv_optimization_started_form', {
+      ...(validPersona ? { persona: validPersona } : {}),
+      locale: uiLocale,
+      resume_mode: file ? 'file' : 'text',
+      job_mode: jobMode,
+    });
 
     await handleGenerateActual();
   };
@@ -226,13 +351,6 @@ export default function CanvasFlow() {
   const handleGenerateActual = async () => {
     setIsGenerating(true);
     setError(null);
-    setShowMockConfirm(false);
-
-    trackEvent('cv_optimization_started_form', {
-      sourceMode,
-      language: targetLanguage,
-      template: selectedTemplate,
-    });
 
     try {
       let fileBase64: string | null = null;
@@ -300,6 +418,13 @@ export default function CanvasFlow() {
         fileExtension: ext.toLowerCase(),
         fileSize: newFile.size,
       });
+
+      // Smooth scroll to job section on valid user-initiated upload (respecting motion preferences)
+      if (typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setTimeout(() => {
+          document.getElementById('secao-vaga')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 100);
+      }
     }
   };
 
@@ -308,13 +433,48 @@ export default function CanvasFlow() {
       {/* Left Column: Form */}
       <div className="flex flex-col gap-6 order-1 lg:order-none">
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
-          <div className="mb-5 space-y-1">
-            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
-              {t('canvas.pageTitle')}
-            </h1>
-            <p className="text-base font-medium text-muted-foreground" suppressHydrationWarning>
-              {t('canvas.pageSubtitle')}
+          <Suspense fallback={<CanvasPersonaHeadingFallback />}>
+            <CanvasPersonaHeading />
+          </Suspense>
+
+          {/* Instructions box */}
+          <div className="hidden md:block text-xs text-muted-foreground/80 bg-muted/40 p-3 rounded-xl border border-border/40 space-y-1 mb-4">
+            <p className="font-semibold text-foreground/90" suppressHydrationWarning>
+              {t('canvas.instructionsTitle')}
             </p>
+            <p suppressHydrationWarning>
+              {t('canvas.instructionsBody')}
+            </p>
+          </div>
+
+          {/* Progress Bar */}
+          <div className="flex items-center justify-between gap-1 sm:gap-2 p-2 sm:p-3 mb-5 rounded-2xl border border-border/60 bg-surface/60 backdrop-blur-sm text-[11px] sm:text-xs font-semibold w-full overflow-hidden">
+            <button
+              type="button"
+              onClick={() => document.getElementById('secao-curriculo')?.scrollIntoView({ behavior: 'smooth' })}
+              className={cn("flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-xl transition-all cursor-pointer whitespace-nowrap min-w-0 justify-center text-[10px] sm:text-xs font-bold sm:font-semibold", resumeCompleted ? "bg-emerald-500/10 text-emerald-500" : "bg-brand/10 text-brand")}
+            >
+              {resumeCompleted && <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" />}
+              <span suppressHydrationWarning>{t('canvas.stepCv')}</span>
+            </button>
+            <ChevronRight className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-muted-foreground/40 shrink-0" />
+            <button
+              type="button"
+              onClick={() => document.getElementById('secao-vaga')?.scrollIntoView({ behavior: 'smooth' })}
+              className={cn("flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-xl transition-all cursor-pointer whitespace-nowrap min-w-0 justify-center text-[10px] sm:text-xs font-bold sm:font-semibold", jobCompleted ? "bg-emerald-500/10 text-emerald-500" : (resumeCompleted ? "bg-brand/10 text-brand" : "text-muted-foreground/60"))}
+            >
+              {jobCompleted && <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" />}
+              <span suppressHydrationWarning>{t('canvas.stepJob')}</span>
+            </button>
+            <ChevronRight className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-muted-foreground/40 shrink-0" />
+            <button
+              type="button"
+              onClick={() => document.getElementById('email')?.scrollIntoView({ behavior: 'smooth' })}
+              className={cn("flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-xl transition-all cursor-pointer whitespace-nowrap min-w-0 justify-center text-[10px] sm:text-xs font-bold sm:font-semibold", emailCompleted ? "bg-emerald-500/10 text-emerald-500" : (resumeCompleted && jobCompleted ? "bg-brand/10 text-brand" : "text-muted-foreground/60"))}
+            >
+              {emailCompleted && <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" />}
+              <span suppressHydrationWarning>{t('canvas.stepAnalysis')}</span>
+            </button>
           </div>
 
           <GuidedHeroForm
@@ -329,11 +489,12 @@ export default function CanvasFlow() {
               trackEvent('cv_source_selected', { mode });
             }}
             onFileChange={handleFileChange}
+            onJobModeChange={handleJobModeChange}
             isFlat
             emailNode={
               <div className="space-y-2 pt-1">
                 <Label htmlFor="email" className="text-sm font-bold text-foreground flex items-center gap-2" suppressHydrationWarning>
-                  {t('canvas.emailLabel')}
+                  {t('canvas.step3Title', { defaultValue: '3. Onde você quer receber sua análise?' })}
                 </Label>
                 <Input
                   id="email"
@@ -347,7 +508,10 @@ export default function CanvasFlow() {
                   }}
                   className={`h-12 rounded-xl border border-border bg-background px-4 text-sm transition-all placeholder:text-muted-foreground/60 hover:border-border/80 focus:border-brand focus:ring-2 focus:ring-brand/30 ${!emailValido && email.length > 0 ? 'border-red-500/50' : ''}`}
                 />
-                <div className="text-center">
+                <p className="text-[11px] text-muted-foreground/80 font-medium" suppressHydrationWarning>
+                  {t('canvas.emailExplanation', { defaultValue: 'Usamos seu e-mail para recuperar e enviar sua análise. Nenhuma conta será criada.' })}
+                </p>
+                <div className="text-center pt-1">
                   <p className="text-[11px] text-muted-foreground/60" suppressHydrationWarning>
                     {t('canvas.privacyConsent')}{' '}
                     <a href={privacyHref} target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
@@ -369,16 +533,18 @@ export default function CanvasFlow() {
       </div>
 
       {/* Right Column: Preview & Submit */}
-      <div className="order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start space-y-6">
-        <SkeletonPreview
-          jobDescription={jobDescription}
-          hasResume={sourceMode === 'rawText' ? rawText.trim().length > 0 : !!fileName}
-          rawText={rawText}
-          fileName={fileName}
-          file={file}
-        />
+      <div className="order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start flex flex-col gap-6">
+        <div className="order-2 lg:order-1">
+          <SkeletonPreview
+            jobDescription={jobDescription}
+            hasResume={sourceMode === 'rawText' ? rawText.trim().length > 0 : !!fileName}
+            rawText={rawText}
+            fileName={fileName}
+            file={file}
+          />
+        </div>
 
-        <div className="space-y-4">
+        <div className="space-y-4 order-1 lg:order-2">
           {/* Customize Settings toggler */}
           <div>
             <button
@@ -440,57 +606,11 @@ export default function CanvasFlow() {
             </AnimatePresence>
           </div>
 
-          {/* Mock confirm modal — same style as Language/Template picker */}
-          <Dialog open={showMockConfirm} onOpenChange={setShowMockConfirm}>
-            <DialogContent className="max-w-sm border-border bg-elevated p-6 shadow-2xl">
-              <DialogHeader className="space-y-2">
-                <DialogTitle className="flex items-center gap-2 text-lg font-semibold tracking-tight" suppressHydrationWarning>
-                  <AlertTriangle className="h-5 w-5 text-brand" />
-                  {t('canvas.mockConfirmTitle', { defaultValue: 'Vaga de exemplo' })}
-                </DialogTitle>
-                <p className="text-sm text-muted-foreground" suppressHydrationWarning>
-                  {t('canvas.mockConfirmText')}
-                </p>
-              </DialogHeader>
-
-              <div className="mt-4 flex gap-3">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setShowMockConfirm(false);
-                    setJobDescription('');
-                    setTimeout(() => {
-                      const element = document.getElementById('formulario-geracao') as HTMLTextAreaElement | null;
-                      if (element) {
-                        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        element.focus();
-                        element.select();
-                      }
-                    }, 100);
-                  }}
-                  className="flex-1 h-10 rounded-xl cursor-pointer"
-                >
-                  <span suppressHydrationWarning>{t('canvas.mockConfirmEdit')}</span>
-                </Button>
-                <Button
-                  variant="brand"
-                  onClick={() => {
-                    setShowMockConfirm(false);
-                    void handleGenerateActual();
-                  }}
-                  className="flex-1 h-10 rounded-xl font-bold cursor-pointer text-white"
-                >
-                  <span suppressHydrationWarning>{t('canvas.mockConfirmContinue')}</span>
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
-
           <Button
             onClick={handleGenerate}
-            disabled={!mounted || !canSubmit || isGenerating}
+            disabled={!mounted || !formReady || isGenerating}
             suppressHydrationWarning
-            className="h-14 w-full rounded-xl text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-50 disabled:shadow-none text-zinc-900 dark:text-zinc-950 cursor-pointer"
+            className="min-h-[3.5rem] h-auto py-3 px-4 w-full rounded-xl text-xs sm:text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-100 disabled:shadow-brand/20 text-zinc-900 dark:text-zinc-950 cursor-pointer whitespace-normal text-center flex items-center justify-center"
             variant="brand"
           >
             {isGenerating ? (
@@ -499,12 +619,12 @@ export default function CanvasFlow() {
                 <span suppressHydrationWarning>{t('canvas.generating')}</span>
               </div>
             ) : (
-              <span suppressHydrationWarning>{t('canvas.generateBtn')}</span>
+              <span suppressHydrationWarning>{ctaText}</span>
             )}
           </Button>
 
-          <div className="flex items-center justify-center text-[11px] font-medium text-muted-foreground/60">
-            <span suppressHydrationWarning>{t('canvas.discreetHelper', { defaultValue: 'Sem cadastro ou cartão de crédito' })}</span>
+          <div className="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground/70 text-center">
+            <span suppressHydrationWarning>{t('canvas.ctaSubtext', { defaultValue: 'Preview e análise gratuitos. Você só paga se quiser baixar o PDF e o DOCX.' })}</span>
           </div>
         </div>
       </div>

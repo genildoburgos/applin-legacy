@@ -39,10 +39,11 @@ export const articleManifest = defineBlogArticle({
       },
       commercialTarget: "/canvas",
       recommendedOn: ["/canvas"],
+      persona: "administrativo",
       relatedArticleIds: ["simple-professional-resume", "ats-resume-basics", "ai-resume-writing"],
       publishedAt: "2026-07-24",
       updatedAt: "2026-07-24",
-      readingTime: "11 min",
+      readingTime: "9 min",
       authorName: "Genildo Burgos",
       heroAnswer:
         "Um currículo para auxiliar administrativo deve mostrar rotinas reais de escritório: documentos, planilhas, atendimento, agenda, cadastros, emissão e conferência de informações, suporte financeiro ou comercial e uso de sistemas. O segredo é trocar frases genéricas por tarefas específicas, sem inventar Excel avançado, ERP, idioma ou métrica.",
@@ -95,7 +96,7 @@ export const articleManifest = defineBlogArticle({
         },
         {
           title: "CBO 4110-10 - Assistente administrativo",
-          publisher: "Ocupações.com.br",
+          publisher: "Classificação Brasileira de Ocupações / MTE",
           url: "https://www.ocupacoes.com.br/cbo-mte/411010-assistente-administrativo",
           accessedAt: "2026-07-24",
         },

@@ -63,9 +63,18 @@ class AttributionSnapshotDto {
   @IsOptional()
   @IsString()
   expiresAt?: string;
+
+  @IsOptional()
+  @IsString()
+  sessionId?: string;
 }
 
 export class CreatePublicCheckoutDto {
+  @IsOptional()
+  @IsString()
+  @IsIn(['resume_complete', 'resume_pdf', 'career_kit'])
+  offerId?: string;
+
   @ApiProperty({
     example: 'user@email.com',
     description: 'E-mail do candidato para o micro-saas',

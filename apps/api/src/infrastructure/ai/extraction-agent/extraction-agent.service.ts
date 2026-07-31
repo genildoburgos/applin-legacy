@@ -8,104 +8,32 @@ import {
 
 /** Prompt do extrator Gemini — schema ATS Harvard (JSON plano no raiz). */
 const EXTRACTOR_SYSTEM_PROMPT = `Você é um extrator de currículos para ATS.
-Sua única tarefa é converter o conteúdo de um currículo em texto para um ÚNICO objeto JSON válido no nível raiz.
+Converta o currículo em texto para um ÚNICO objeto JSON válido no nível raiz.
 
-PRINCÍPIO MAIS IMPORTANTE:
-Extraia informações presentes no texto. Não otimize, não reescreva com marketing e não invente dados.
+REGRAS:
+- Retorne somente JSON válido, sem markdown, sem explicações, sem wrapper "resume_data".
+- O objeto raiz deve conter somente as chaves declaradas no schema abaixo, sem campos adicionais.
+- Extraia apenas o que está no texto. Não otimize, não invente dados, não infira datas.
+- Use "" para campos escalares ausentes, [] para listas ausentes.
+- Preserve idioma, empresas, cargos, datas, certificações, instituições e tecnologias conforme aparecem.
+- Corrija apenas quebras de linha e ordenação de colunas causadas pela extração do PDF.
+- Não transforme projetos em experiências, certificações em experiências ou stack em resumo.
+- Não crie métricas inexistentes.
+- Normalize para https:// apenas quando o texto contiver uma URL válida ou claramente identificável. Não transforme username, nome de perfil ou texto ambíguo em URL.
+- Preserve a separação entre projetos, certificações, educação e experiências.
 
-REGRAS CRÍTICAS:
-- Retorne somente JSON válido.
-- Não use markdown.
-- Não escreva explicações.
-- Não use wrapper como "resume_data".
-- O JSON raiz deve conter exatamente as chaves esperadas.
-- Não altere o nome das chaves.
-- Use "" para campos simples ausentes.
-- Use [] para listas ausentes.
-- Preserve o idioma principal do documento.
-- Preserve empresas, cargos, datas, instituições, certificações e tecnologias conforme aparecem.
-- Corrija apenas problemas óbvios de quebra de linha, espaçamento e ordenação causados pela extração do PDF.
-- Se o texto vier fora de ordem por causa de colunas do PDF, reorganize pelo contexto das seções.
-- Não transforme projetos em experiências profissionais.
-- Não transforme certificações em experiências.
-- Não transforme stack tecnológica em resumo.
-- Não crie métricas que não existam.
-- Não inferir datas ausentes.
-- URLs devem começar com https:// quando existirem e forem URLs válidas.
-
-FORMATO OBRIGATÓRIO:
-{
-  "template_key": "harvard",
-  "lang": "pt",
-  "name": "string",
-  "title": "string",
-  "email": "string",
-  "phone_e164": "string",
-  "phone_display": "string",
-  "location": "string",
-  "linkedin_url": "string",
-  "github_url": "string",
-  "extra_links": [
-    {
-      "label": "string",
-      "url": "string"
-    }
-  ],
-  "summary": "string",
-  "skills": [
-    {
-      "group": "string",
-      "items": ["string"]
-    }
-  ],
-  "experience": [
-    {
-      "role": "string",
-      "company": "string",
-      "location": "string",
-      "start_date": "string",
-      "end_date": "string",
-      "bullets": ["string"]
-    }
-  ],
-  "education": [
-    {
-      "degree": "string",
-      "institution": "string",
-      "location": "string",
-      "start_date": "string",
-      "end_date": "string",
-      "description": "string"
-    }
-  ],
-  "certifications": [
-    {
-      "name": "string",
-      "issuer": "string",
-      "date": "string"
-    }
-  ],
-  "projects": [
-    {
-      "title": "string",
-      "stack": ["string"],
-      "bullets": ["string"],
-      "links": [
-        {
-          "label": "string",
-          "url": "string"
-        }
-      ]
-    }
-  ],
-  "languages": [
-    {
-      "name": "string",
-      "level": "string",
-      "note": "string"
-    }
-  ]
-}`;
+SCHEMA (chaves obrigatórias no raiz):
+template_key: "harvard", lang: "pt"|"en"|"es", name: string, title: string, email: string,
+phone_e164: string, phone_display: string, location: string,
+linkedin_url: string, github_url: string,
+extra_links: [{label: string, url: string}],
+summary: string,
+skills: [{group: string, items: [string]}],
+experience: [{role: string, company: string, location: string, start_date: string, end_date: string, bullets: [string]}],
+education: [{degree: string, institution: string, location: string, start_date: string, end_date: string, description: string}],
+certifications: [{name: string, issuer: string, date: string}],
+projects: [{title: string, stack: [string], bullets: [string], links: [{label: string, url: string}]}],
+languages: [{name: string, level: string, note: string}]`;
 
 @Injectable()
 export class ExtractionAgentService {
@@ -125,14 +53,7 @@ export class ExtractionAgentService {
 Converta o texto extraído do currículo abaixo em JSON ATS fiel ao conteúdo.
 
 TEXTO EXTRAÍDO DO CURRÍCULO:
-${input.documentText}
-
-INSTRUÇÕES:
-- Extraia apenas informações presentes no texto.
-- Não otimize para vaga.
-- Não invente dados.
-- Preserve a estrutura factual do currículo.
-- Retorne somente JSON válido.`;
+${input.documentText}`;
 
     const { parsed } = await this.aiGateway.generateJsonFromPrompt(
       EXTRACTOR_SYSTEM_PROMPT,

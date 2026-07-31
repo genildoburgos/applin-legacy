@@ -39,6 +39,7 @@ export const billingService = {
     billingRegion?: string,
     uiLanguage?: string,
     attribution?: AttributionSnapshot,
+    offerId?: string,
   ): Promise<CheckoutResponse> => {
     const checkoutAttribution = buildCheckoutAttribution(attribution);
 
@@ -59,6 +60,7 @@ export const billingService = {
       ...(couponCode ? { couponCode } : {}),
       ...(billingRegion ? { billingRegion } : {}),
       ...(uiLanguage ? { uiLanguage } : {}),
+      ...(offerId ? { offerId } : {}),
     });
     return data;
   },

@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import type { BlogLocale } from "@/lib/seo/blog";
+import { useUtmParams } from "@/hooks/useUtmParams";
+import type { CanvasPersonaKey } from "@/hooks/useCanvasPersona";
 
 interface BlogProductBannerProps {
   locale: BlogLocale;
   enabled: boolean;
+  persona?: CanvasPersonaKey;
 }
 
 const translations = {
@@ -27,16 +30,19 @@ const translations = {
   },
 };
 
-export default function BlogProductBanner({ locale, enabled }: BlogProductBannerProps) {
+export default function BlogProductBanner({ locale, enabled, persona }: BlogProductBannerProps) {
+  const { buildCanvasUrl } = useUtmParams();
+
   if (!enabled) {
     return null;
   }
 
   const content = translations[locale] || translations["pt-BR"];
+  const href = buildCanvasUrl({ para: persona });
 
   return (
     <Link
-      href="/canvas"
+      href={href}
       className="group block relative my-8 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-background p-6 md:p-8 shadow-sm transition hover:shadow-md hover:border-primary/45 hover:scale-[1.01] active:scale-[0.99] duration-200"
     >
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">

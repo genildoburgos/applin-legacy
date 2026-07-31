@@ -3,6 +3,8 @@ import {
   GetCommand,
   PutCommand,
   TransactWriteCommand,
+  UpdateCommand,
+  ScanCommand,
 } from '@aws-sdk/lib-dynamodb';
 import {
   BadRequestException,
@@ -18,6 +20,7 @@ import { ResumesService } from '../../resumes/resumes.service';
 import { BillingService } from '../billing.service';
 import { DocxGeneratorService } from '../../../infrastructure/renderer/services/docx-generator.service';
 import { AnalysisService } from '../../resumes/analysis.service';
+import { buildOrderCreatedHtml } from '../../../infrastructure/mail/templates/transactional.templates';
 
 const preferenceCreateMock = jest.fn();
 const paymentGetMock = jest.fn();
@@ -76,6 +79,8 @@ describe('BillingService', () => {
     delete process.env.BILLING_AUTO_RETURN;
     delete process.env.ADMIN_FREE_COUPON;
     delete process.env.MERCADO_PAGO_TEST_PAYER_EMAIL;
+    process.env.BILLING_MICRO_SAAS_PRICE = '19.00';
+    process.env.BILLING_RESUME_PDF_PRICE = '12.00';
     resumesServiceMock.getPublicResumeCheckoutContext.mockResolvedValue({
       resumeId: 'resume-1',
       candidateId: 'candidate-1',
@@ -113,6 +118,13 @@ describe('BillingService', () => {
     service = module.get<BillingService>(BillingService);
   });
 
+  it('email ingles usa pagina do pedido no CTA', () => {
+    const html = buildOrderCreatedHtml({ to: 'foo@bar.com', orderId: 'ord_1',
+      orderPageUrl: 'https://applin.com.br/pedido/ord_1', paymentUrl: 'https://mp.test/stale', lang: 'en' });
+    expect(html).toContain('href="https://applin.com.br/pedido/ord_1"');
+    expect(html).not.toContain('href="https://mp.test/stale"');
+  });
+
   it('cria preference publica usando email canonico do dono do resume', async () => {
     preferenceCreateMock.mockResolvedValue({
       id: 'pref-public-1',
@@ -133,6 +145,8 @@ describe('BillingService', () => {
     expect(preferenceCreateMock).toHaveBeenCalledWith({
       body: expect.objectContaining({
         external_reference: expect.stringMatching(/^ord_/),
+        expires: true,
+        items: [expect.objectContaining({ unit_price: 19, currency_id: 'BRL' })],
         payer: { email: 'foo@bar.com' },
         metadata: expect.objectContaining({
           email: 'foo@bar.com',
@@ -158,6 +172,41 @@ describe('BillingService', () => {
     ).rejects.toBeInstanceOf(BadRequestException);
 
     expect(preferenceCreateMock).not.toHaveBeenCalled();
+  });
+
+  it('persiste snapshot e cria Mercado Pago com a oferta resume_pdf', async () => {
+    preferenceCreateMock.mockResolvedValue({ id: 'pref-pdf', init_point: 'https://mp.test/pdf' });
+    await service.createMicroSaasPreference(
+      'foo@bar.com', 'resume-1', 'token-1', undefined, undefined, undefined,
+      undefined, undefined, 'pt', undefined, 'resume_pdf',
+    );
+
+    expect(preferenceCreateMock).toHaveBeenCalledWith({ body: expect.objectContaining({
+      items: [expect.objectContaining({ unit_price: 12, currency_id: 'BRL',
+        title: 'Currículo Otimizado (PDF)' })],
+      metadata: expect.objectContaining({ offerId: 'resume_pdf', catalogVersion: 1 }),
+    }) });
+    const put = dynamoClientMock.send.mock.calls.map(([command]) => command)
+      .find((command) => command instanceof PutCommand);
+    expect(put?.input.Item).toEqual(expect.objectContaining({
+      offerId: 'resume_pdf', offerTitle: 'Currículo Otimizado (PDF)', amount: 12,
+      currency: 'BRL', deliverables: ['PDF'], catalogVersion: 1,
+    }));
+  });
+
+  it('dispatcher de resume_pdf gera somente PDF', async () => {
+    resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({ url: 'https://signed/pdf' });
+    await service.dispatchOfferDelivery({
+      orderId: 'ord_pdf', mpPaymentId: 'pay_pdf', userId: 'anon_foo',
+      email: 'foo@bar.com', resumeId: 'resume-1', templateId: 'linkedin', amount: 12,
+      offerId: 'resume_pdf', deliverables: ['PDF'],
+    });
+    expect(pdfRendererServiceMock.generateFromResume).toHaveBeenCalled();
+    expect(docxGeneratorServiceMock.generateFromResume).not.toHaveBeenCalled();
+    expect(analysisServiceMock.getByResumeId).not.toHaveBeenCalled();
+    expect(mailServiceMock.sendMicroSaasDeliveryEmail).toHaveBeenCalledWith(
+      expect.objectContaining({ resumeDownloadUrl: 'https://signed/pdf', docxDownloadUrl: undefined }),
+    );
   });
 
   it('nao aplica cupom admin fixo quando ADMIN_FREE_COUPON esta ausente', async () => {
@@ -482,6 +531,8 @@ describe('BillingService', () => {
       id: 'pay-order-1',
       status: 'approved',
       external_reference: 'ord_template_1',
+      transaction_amount: 19,
+      currency_id: 'BRL',
     });
 
     dynamoClientMock.send.mockImplementation((command) => {
@@ -495,7 +546,7 @@ describe('BillingService', () => {
               isMicroSaas: true,
               email: 'foo@bar.com',
               resumeId: 'resume-order-1',
-              amount: 9.9,
+              amount: 19,
               templateId: 'linkedin',
             },
           });
@@ -608,5 +659,270 @@ describe('BillingService', () => {
         requestId: 'req-ms-err',
       }),
     ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('dispara o evento payment_approved para o PostHog no backend', async () => {
+    const fetchMock = jest.fn().mockResolvedValue({
+      ok: true,
+      text: () => Promise.resolve('ok'),
+    });
+    global.fetch = fetchMock;
+
+    process.env.NEXT_PUBLIC_POSTHOG_KEY = 'test-ph-key';
+
+    resumesServiceMock.findOne.mockResolvedValue({
+      id: 'resume-id-ph',
+      jobDescription: 'Dev job',
+      data: { name: 'John Doe' },
+    });
+    analysisServiceMock.getByResumeId.mockResolvedValue({
+      alignmentScore: 88,
+      strengths: [],
+      attentionPoints: [],
+      improvements: [],
+      recommendations: [],
+    });
+    resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({
+      url: 'pdf-url',
+    });
+    resumesServiceMock.getGeneratedDocxDownloadUrl.mockResolvedValue({
+      url: 'docx-url',
+    });
+
+    const fakeOrder = {
+      paymentId: 'ord-ph-123',
+      userId: 'anon_john@doe.com',
+      email: 'john@doe.com',
+      resumeId: 'resume-id-ph',
+      status: 'PENDING',
+      isMicroSaas: true,
+      amount: 19,
+      templateId: 'harvard',
+      attribution: {
+        sessionId: 'session-ph-123',
+        firstTouch: { utm_source: 'first-source', trafficType: 'utm' },
+        lastTouch: { utm_source: 'last-source', trafficType: 'utm' },
+      },
+    };
+
+    const originalSend = dynamoClientMock.send;
+    dynamoClientMock.send.mockImplementation(async (command: unknown) => {
+      if (command instanceof GetCommand) {
+        return { Item: fakeOrder };
+      }
+      return { Attributes: {} };
+    });
+
+    await service.deliverMicroSaasProduct({
+      orderId: 'ord-ph-123',
+      mpPaymentId: 'mp-pay-123',
+      userId: 'anon_john@doe.com',
+      email: 'john@doe.com',
+      resumeId: 'resume-id-ph',
+      templateId: 'harvard',
+      amount: 19,
+    });
+
+    expect(fetchMock).toHaveBeenCalled();
+    const [url, options] = fetchMock.mock.calls[0];
+    expect(url).toContain('posthog.com/capture/');
+    const body = JSON.parse(options.body);
+    expect(body.event).toBe('payment_approved');
+    expect(body.properties.distinct_id).toBe('anon_john@doe.com');
+    expect(body.properties.resumeId).toBe('resume-id-ph');
+    expect(body.properties.orderId).toBe('ord-ph-123');
+    expect(body.properties.amount).toBe(19);
+    expect(body.properties.sessionId).toBe('session-ph-123');
+    expect(body.properties.firstTouchSource).toBe('first-source');
+    expect(body.properties.lastTouchSource).toBe('last-source');
+
+    Reflect.deleteProperty(globalThis, 'fetch');
+    delete process.env.NEXT_PUBLIC_POSTHOG_KEY;
+    dynamoClientMock.send = originalSend;
+  });
+
+  it('resume_pdf entrega e expõe somente o PDF, mesmo com DOCX e ATS existentes', async () => {
+    resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({ url: 'pdf-url' });
+    dynamoClientMock.send.mockImplementation((command) => {
+      if (command instanceof GetCommand) {
+        return Promise.resolve({ Item: {
+          paymentId: 'ord_pdf', status: 'APPROVED_CREDITED', isMicroSaas: true,
+          userId: 'anon_user', resumeId: 'resume-1', offerId: 'resume_pdf',
+          deliverables: ['PDF'], catalogVersion: 1,
+        } });
+      }
+      return Promise.resolve({});
+    });
+
+    const result = await service.getTransactionStatus('ord_pdf');
+
+    expect(result).toMatchObject({ status: 'APPROVED_CREDITED', downloadUrl: 'pdf-url' });
+    expect(result).not.toHaveProperty('docxUrl');
+    expect(result).not.toHaveProperty('analysis');
+    expect(resumesServiceMock.getGeneratedDocxDownloadUrl).not.toHaveBeenCalled();
+    expect(analysisServiceMock.getByResumeId).not.toHaveBeenCalled();
+  });
+
+  it('mantém pedido aprovado funcionando sem consultar o catálogo atual', async () => {
+    process.env.BILLING_RESUME_PDF_ENABLED = 'false';
+    delete process.env.BILLING_RESUME_PDF_PRICE;
+    resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({ url: 'historical-pdf' });
+    dynamoClientMock.send.mockResolvedValue({ Item: {
+      paymentId: 'ord_historical', status: 'APPROVED_CREDITED', isMicroSaas: true,
+      userId: 'anon_user', resumeId: 'resume-1', offerId: 'resume_pdf',
+      deliverables: ['PDF'], catalogVersion: 1, amount: 7, currency: 'BRL',
+    } });
+
+    await expect(service.getTransactionStatus('ord_historical')).resolves.toMatchObject({
+      status: 'APPROVED_CREDITED', downloadUrl: 'historical-pdf',
+    });
+  });
+
+  it('marca pedido pendente de oferta desabilitada como PRICE_STALE', async () => {
+    delete process.env.BILLING_RESUME_PDF_PRICE;
+    delete process.env.BILLING_RESUME_PDF_ENABLED;
+    dynamoClientMock.send.mockResolvedValueOnce({ Item: {
+      paymentId: 'ord_stale', status: 'PENDING', isMicroSaas: true,
+      offerId: 'resume_pdf', currency: 'BRL', paymentUrl: 'provider-url',
+    } }).mockResolvedValueOnce({});
+
+    await expect(service.getTransactionStatus('ord_stale')).resolves.toEqual({
+      status: 'PRICE_STALE', isMicroSaas: true,
+    });
+  });
+
+  it('não expõe checkout Stripe expirado', async () => {
+    dynamoClientMock.send.mockResolvedValue({ Item: {
+      paymentId: 'ord_expired', provider: 'stripe', status: 'PENDING',
+      isMicroSaas: true, paymentUrl: 'https://checkout.stripe.com/expired',
+      checkoutExpiresAt: Date.now() - 1_000,
+    } });
+
+    await expect(service.getTransactionStatus('ord_expired')).resolves.toEqual({
+      status: 'PENDING', isMicroSaas: true,
+    });
+  });
+
+  it('também protege DOCX na consulta legada autenticada por token', async () => {
+    resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({ url: 'pdf-url' });
+    dynamoClientMock.send.mockResolvedValue({ Item: {
+      paymentId: 'ord_pdf_token', status: 'APPROVED_CREDITED', isMicroSaas: true,
+      userId: 'anon_user', resumeId: 'resume-1', offerId: 'resume_pdf',
+      deliverables: ['PDF'], catalogVersion: 1,
+    } });
+
+    const result = await service.getTransactionStatusWithTokenValidation(
+      'ord_pdf_token',
+      'edit-token',
+    );
+
+    expect(result.downloadUrl).toBe('pdf-url');
+    expect(result).not.toHaveProperty('docxUrl');
+    expect(resumesServiceMock.getGeneratedDocxDownloadUrl).not.toHaveBeenCalled();
+  });
+
+  it.each([[9.9, 'BRL'], [19, 'USD']])('bloqueia entrega com pagamento %s %s', async (amount, currency) => {
+    paymentGetMock.mockResolvedValue({ id: 'pay-bad', status: 'approved', external_reference: 'ord_bad', transaction_amount: amount, currency_id: currency });
+    dynamoClientMock.send.mockImplementation((command) => command instanceof GetCommand
+      ? Promise.resolve({ Item: { paymentId: 'ord_bad', status: 'PENDING', userId: 'anon_foo', isMicroSaas: true, email: 'foo@bar.com', resumeId: 'resume-1', amount: 19, currency: 'BRL' } })
+      : Promise.resolve({}));
+    await expect(service.handleWebhookNotification({ type: 'payment', data: { id: 'pay-bad' } }))
+      .resolves.toEqual({ received: true, credited: false });
+    expect(pdfRendererServiceMock.generateFromResume).not.toHaveBeenCalled();
+    const update = dynamoClientMock.send.mock.calls.map(([command]) => command)
+      .find((command) => command instanceof UpdateCommand);
+    expect(update?.input.ExpressionAttributeValues?.[':mismatch']).toBe('PAYMENT_AMOUNT_MISMATCH');
+  });
+
+  it.each([['EXPIRED', 19, Date.now() - 1], ['PRICE_STALE', 9.9, Date.now() + 60000]])(
+    'nao retorna paymentUrl para pedido %s', async (status, amount, checkoutExpiresAt) => {
+    dynamoClientMock.send.mockImplementation((command) => command instanceof GetCommand
+      ? Promise.resolve({ Item: { paymentId: 'ord_invalid', provider: 'MERCADO_PAGO', status: 'PENDING', isMicroSaas: true, amount, currency: 'BRL', checkoutExpiresAt, paymentUrl: 'https://mp.test/stale' } })
+      : Promise.resolve({}));
+    await expect(service.getTransactionStatus('ord_invalid')).resolves.toEqual({ status, isMicroSaas: true });
+    },
+  );
+
+  it('saneia Mercado Pago pendente com preco antigo sem alterar Stripe', async () => {
+    dynamoClientMock.send.mockImplementation((command) => command instanceof ScanCommand
+      ? Promise.resolve({ Items: [
+          { paymentId: 'ord_mp', provider: 'MERCADO_PAGO', status: 'PENDING', isMicroSaas: true, amount: 9.9 },
+          { paymentId: 'ord_us', provider: 'stripe', status: 'PENDING', isMicroSaas: true, amount: 9.9 },
+        ] })
+      : Promise.resolve({}));
+    await expect(service.sanitizePendingMercadoPagoTransactions()).resolves.toBe(1);
+  });
+
+  it('nao entrega pedido antigo pago pelo mesmo valor antigo', async () => {
+    paymentGetMock.mockResolvedValue({ id: 'pay-stale', status: 'approved',
+      external_reference: 'ord_stale', transaction_amount: 9.9, currency_id: 'BRL' });
+    dynamoClientMock.send.mockImplementation((command) => command instanceof GetCommand
+      ? Promise.resolve({ Item: { paymentId: 'ord_stale', status: 'PENDING', userId: 'anon_foo',
+          isMicroSaas: true, email: 'foo@bar.com', resumeId: 'resume-1', amount: 9.9 } })
+      : Promise.resolve({}));
+
+    await expect(service.handleWebhookNotification({ type: 'payment', data: { id: 'pay-stale' } }))
+      .resolves.toEqual({ received: true, credited: false });
+    expect(pdfRendererServiceMock.generateFromResume).not.toHaveBeenCalled();
+    const update = dynamoClientMock.send.mock.calls.map(([command]) => command)
+      .find((command) => command instanceof UpdateCommand);
+    expect(update?.input.ExpressionAttributeValues?.[':mismatch']).toBe('PAYMENT_REQUIRES_REVIEW');
+  });
+
+  it.each(['PRICE_STALE', 'EXPIRED'])(
+    'registra pagamento aprovado para pedido previamente %s sem entregar', async (initialStatus) => {
+      paymentGetMock.mockResolvedValue({ id: `pay-${initialStatus}`, status: 'approved',
+        external_reference: `ord_${initialStatus}`, transaction_amount: 19, currency_id: 'BRL' });
+      dynamoClientMock.send.mockImplementation((command) => command instanceof GetCommand
+        ? Promise.resolve({ Item: { paymentId: `ord_${initialStatus}`, status: initialStatus,
+            userId: 'anon_foo', isMicroSaas: true, email: 'foo@bar.com', resumeId: 'resume-1',
+            amount: 19, checkoutExpiresAt: Date.now() - 1 } })
+        : Promise.resolve({}));
+
+      await expect(service.handleWebhookNotification({
+        type: 'payment', data: { id: `pay-${initialStatus}` },
+      })).resolves.toEqual({ received: true, credited: false });
+      expect(pdfRendererServiceMock.generateFromResume).not.toHaveBeenCalled();
+      const update = dynamoClientMock.send.mock.calls.map(([command]) => command)
+        .find((command) => command instanceof UpdateCommand);
+      expect(update?.input.ExpressionAttributeValues).toEqual(expect.objectContaining({
+        ':mismatch': 'PAYMENT_REQUIRES_REVIEW',
+        ':mpPaymentId': `pay-${initialStatus}`,
+      }));
+    },
+  );
+
+  it('nao envia email quando falha ao persistir o checkout apos retries', async () => {
+    preferenceCreateMock.mockResolvedValue({ id: 'pref-fail', init_point: 'https://mp.test/fail' });
+    dynamoClientMock.send.mockImplementation((command) => command instanceof UpdateCommand
+      ? Promise.reject(new Error('DynamoDB unavailable'))
+      : Promise.resolve({}));
+
+    await expect(service.createMicroSaasPreference('foo@bar.com', 'resume-1', 'token-1'))
+      .rejects.toBeInstanceOf(InternalServerErrorException);
+    expect(mailServiceMock.sendOrderCreatedEmail).not.toHaveBeenCalled();
+    expect(dynamoClientMock.send.mock.calls.filter(([command]) => command instanceof UpdateCommand))
+      .toHaveLength(3);
+  });
+
+  it('rele status quando polling perde disputa condicional para webhook', async () => {
+    let reads = 0;
+    dynamoClientMock.send.mockImplementation((command) => {
+      if (command instanceof GetCommand) {
+        reads += 1;
+        return Promise.resolve({ Item: reads === 1
+          ? { paymentId: 'ord_race', provider: 'MERCADO_PAGO', status: 'PENDING',
+              isMicroSaas: true, amount: 9.9, checkoutExpiresAt: Date.now() + 60_000 }
+          : { paymentId: 'ord_race', provider: 'MERCADO_PAGO', status: 'PROCESSING', isMicroSaas: true } });
+      }
+      if (command instanceof UpdateCommand) {
+        return Promise.reject(new ConditionalCheckFailedException({ message: 'race', $metadata: {} }));
+      }
+      return Promise.resolve({});
+    });
+
+    await expect(service.getTransactionStatus('ord_race')).resolves.toEqual({
+      status: 'PROCESSING', isMicroSaas: true,
+    });
   });
 });

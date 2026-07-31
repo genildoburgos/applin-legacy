@@ -26,6 +26,7 @@ export interface AttributionSnapshot {
   landingPage?: string;
   referrer?: string;
   expiresAt?: string;
+  sessionId?: string;
 }
 
 export interface LegacyUtmFields {
@@ -46,6 +47,44 @@ const UTM_KEYS: UtmParamKey[] = [
   'utm_term',
 ];
 const MAX_FIELD_LENGTH = 512;
+
+let isInitialLandingProcessed = false;
+
+export function resetAttributionSession(): void {
+  isInitialLandingProcessed = false;
+}
+
+let cachedSessionId: string | null = null;
+export function getSessionId(): string {
+  if (cachedSessionId) return cachedSessionId;
+  if (typeof window === 'undefined') return '';
+  try {
+    let sid = window.sessionStorage.getItem('applin_session_id');
+    if (!sid) {
+      sid = typeof crypto !== 'undefined' && crypto.randomUUID 
+        ? crypto.randomUUID() 
+        : Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+      window.sessionStorage.setItem('applin_session_id', sid);
+    }
+    cachedSessionId = sid;
+    return sid;
+  } catch {
+    return '';
+  }
+}
+
+function isInternalReferrer(referrer: string | null | undefined): boolean {
+  if (!referrer) return false;
+  try {
+    const url = new URL(referrer);
+    return url.hostname === window.location.hostname;
+  } catch {
+    return (
+      referrer.startsWith('/') ||
+      (typeof window !== 'undefined' && referrer.startsWith(window.location.origin))
+    );
+  }
+}
 
 function canUseBrowserStorage(): boolean {
   return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
@@ -120,6 +159,7 @@ function readStoredSnapshot(): AttributionSnapshot {
       landingPage: normalizeValue(parsed.landingPage as string | undefined),
       referrer: normalizeValue(parsed.referrer as string | undefined),
       expiresAt: normalizeValue(parsed.expiresAt as string | undefined),
+      sessionId: normalizeValue(parsed.sessionId as string | undefined),
     };
     if (isExpiredSnapshot(snapshot)) {
       window.localStorage.removeItem(STORAGE_KEY);
@@ -165,6 +205,7 @@ function buildCurrentTouch(): AttributionTouch | undefined {
   const utms = getUtmParamsFromUrl(window.location.search);
   const referrer = normalizeValue(document.referrer);
   const hasUtms = hasValidUtmParams(utms);
+  const isInternalRef = isInternalReferrer(referrer);
 
   return {
     ...utms,
@@ -172,21 +213,55 @@ function buildCurrentTouch(): AttributionTouch | undefined {
     landingPage: window.location.pathname || '/',
     initialUrl: window.location.href,
     capturedAt: new Date().toISOString(),
-    trafficType: hasUtms ? 'utm' : referrer ? 'referral' : 'direct',
+    trafficType: hasUtms ? 'utm' : referrer && !isInternalRef ? 'referral' : 'direct',
   };
 }
 
 export function captureAttribution(): AttributionSnapshot {
+  if (typeof window === 'undefined') return {};
+
   const currentTouch = buildCurrentTouch();
   const stored = readStoredSnapshot();
   if (!currentTouch) return stored;
 
-  const firstTouch = stored.firstTouch ?? currentTouch;
+  const utms = getUtmParamsFromUrl(window.location.search);
+  const hasUtms = hasValidUtmParams(utms);
+  const referrer = normalizeValue(document.referrer);
+
+  const isInternal = !hasUtms && (isInternalReferrer(referrer) || isInitialLandingProcessed);
+
+  isInitialLandingProcessed = true;
+
+  const sessionId = getSessionId();
+
+  if (!stored.firstTouch) {
+    const nextSnapshot: AttributionSnapshot = {
+      firstTouch: currentTouch,
+      lastTouch: currentTouch,
+      landingPage: currentTouch.landingPage,
+      referrer: currentTouch.referrer,
+      sessionId,
+    };
+    nextSnapshot.expiresAt = buildExpiresAt(currentTouch);
+    writeStoredSnapshot(nextSnapshot);
+    return nextSnapshot;
+  }
+
+  if (isInternal) {
+    if (!stored.sessionId && sessionId) {
+      stored.sessionId = sessionId;
+      writeStoredSnapshot(stored);
+    }
+    return stored;
+  }
+
+  const firstTouch = stored.firstTouch;
   const nextSnapshot: AttributionSnapshot = {
     firstTouch,
     lastTouch: currentTouch,
     landingPage: firstTouch.landingPage,
     referrer: firstTouch.referrer ?? currentTouch.referrer,
+    sessionId: stored.sessionId ?? sessionId,
   };
   nextSnapshot.expiresAt = buildExpiresAt(firstTouch);
 

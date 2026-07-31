@@ -279,6 +279,7 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
               searchIntent={post.searchIntent}
               position="final"
               destination={post.commercialTarget}
+              persona={post.persona}
             />
           </div>
         </div>

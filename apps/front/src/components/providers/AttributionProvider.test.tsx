@@ -1,10 +1,11 @@
 import { render, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { AttributionProvider } from "./AttributionProvider";
 import {
   ATTRIBUTION_STORAGE_KEY,
   buildCanvasUrlWithAttribution,
   captureAttribution,
+  resetAttributionSession,
   type AttributionSnapshot,
 } from "@/lib/attribution";
 
@@ -18,9 +19,27 @@ function setCurrentUrl(path: string): void {
 }
 
 describe("AttributionProvider", () => {
+  let originalReferrer: string;
+
   beforeEach(() => {
     localStorage.clear();
+    resetAttributionSession();
     setCurrentUrl("/");
+
+    originalReferrer = document.referrer;
+    Object.defineProperty(document, "referrer", {
+      value: "",
+      configurable: true,
+      writable: true,
+    });
+  });
+
+  afterEach(() => {
+    Object.defineProperty(document, "referrer", {
+      value: originalReferrer,
+      configurable: true,
+      writable: true,
+    });
   });
 
   it("captures full UTMs and preserves first touch while updating last touch", async () => {
@@ -52,6 +71,8 @@ describe("AttributionProvider", () => {
   it("updates last touch on a later direct visit and stops propagating old UTMs", () => {
     setCurrentUrl("/lp/google?utm_source=google&utm_medium=cpc&utm_campaign=brand");
     captureAttribution();
+
+    resetAttributionSession();
 
     setCurrentUrl("/canvas");
     const snapshot = captureAttribution();
@@ -91,5 +112,56 @@ describe("AttributionProvider", () => {
     expect(snapshot.lastTouch?.trafficType).toBe("direct");
     expect(snapshot.expiresAt).toBeDefined();
     expect(buildCanvasUrlWithAttribution()).toBe("/canvas");
+  });
+
+  it("keeps lastTouch UTMs when navigating internally from LP to /canvas without UTMs", () => {
+    setCurrentUrl("/lp/promo?utm_source=instagram&utm_medium=stories");
+    captureAttribution();
+
+    setCurrentUrl("/canvas");
+    const snapshot = captureAttribution();
+
+    expect(snapshot.firstTouch?.utm_source).toBe("instagram");
+    expect(snapshot.lastTouch?.utm_source).toBe("instagram");
+    expect(snapshot.lastTouch?.trafficType).toBe("utm");
+    expect(buildCanvasUrlWithAttribution()).toBe("/canvas?utm_source=instagram&utm_medium=stories");
+  });
+
+  it("does not overwrite lastTouch on internal navigation with an internal referrer", () => {
+    setCurrentUrl("/lp/promo?utm_source=instagram&utm_medium=stories");
+    captureAttribution();
+
+    resetAttributionSession();
+    
+    Object.defineProperty(document, "referrer", {
+      value: window.location.origin + "/lp/promo",
+      configurable: true,
+    });
+    
+    setCurrentUrl("/canvas");
+    const snapshot = captureAttribution();
+
+    expect(snapshot.firstTouch?.utm_source).toBe("instagram");
+    expect(snapshot.lastTouch?.utm_source).toBe("instagram");
+    expect(snapshot.lastTouch?.trafficType).toBe("utm");
+    expect(buildCanvasUrlWithAttribution()).toBe("/canvas?utm_source=instagram&utm_medium=stories");
+  });
+
+  it("registers external referral without UTMs as referral and updates lastTouch", () => {
+    setCurrentUrl("/");
+    captureAttribution();
+
+    resetAttributionSession();
+    Object.defineProperty(document, "referrer", {
+      value: "https://google.com/",
+      configurable: true,
+    });
+
+    setCurrentUrl("/curriculo-com-ia");
+    const snapshot = captureAttribution();
+
+    expect(snapshot.firstTouch?.trafficType).toBe("direct");
+    expect(snapshot.lastTouch?.trafficType).toBe("referral");
+    expect(snapshot.lastTouch?.referrer).toBe("https://google.com/");
   });
 });

@@ -31,6 +31,7 @@ export const articleManifest = defineBlogArticle({
       },
       commercialTarget: "/curriculo-para-estagio",
       recommendedOn: ["/curriculo-para-estagio"],
+      persona: "estagio",
       relatedArticleIds: ["simple-professional-resume", "first-job-resume"],
       publishedAt: "2026-07-24",
       updatedAt: "2026-07-24",

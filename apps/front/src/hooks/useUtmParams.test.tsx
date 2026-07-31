@@ -1,7 +1,15 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { ATTRIBUTION_STORAGE_KEY, type AttributionSnapshot } from '@/lib/attribution';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  ATTRIBUTION_STORAGE_KEY,
+  resetAttributionSession,
+  type AttributionSnapshot,
+} from '@/lib/attribution';
 import { useUtmParams } from './useUtmParams';
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => window.location.pathname,
+}));
 
 function setCurrentUrl(path: string): void {
   window.history.pushState({}, '', path);
@@ -10,22 +18,16 @@ function setCurrentUrl(path: string): void {
 describe('useUtmParams', () => {
   beforeEach(() => {
     localStorage.clear();
+    resetAttributionSession();
     setCurrentUrl('/lp/instagram');
   });
 
-  it('starts unresolved and resolves all UTM params from the current URL', async () => {
+  it('resolves all UTM params from the current URL on mount', () => {
     setCurrentUrl('/lp/instagram?utm_source=instagram&utm_medium=stories&utm_campaign=seo_test&utm_content=texto&utm_term=cv');
 
     const { result } = renderHook(() => useUtmParams());
 
-    expect(result.current.isReady).toBe(false);
-    expect(result.current.utmParams).toEqual({});
-    expect(result.current.buildCanvasUrl()).toBe('/canvas');
-
-    await waitFor(() => {
-      expect(result.current.isReady).toBe(true);
-    });
-
+    expect(result.current.isReady).toBe(true);
     expect(result.current.utmParams).toEqual({
       utm_source: 'instagram',
       utm_medium: 'stories',
@@ -93,5 +95,57 @@ describe('useUtmParams', () => {
 
     expect(result.current.utmParams).toEqual({});
     expect(result.current.buildCanvasUrl()).toBe('/canvas');
+  });
+
+  it('includes lang parameter in canvas URL when on localized landing page', async () => {
+    setCurrentUrl('/en/ai-resume-builder?utm_source=google');
+
+    const { result } = renderHook(() => useUtmParams());
+
+    await waitFor(() => {
+      expect(result.current.isReady).toBe(true);
+    });
+
+    expect(result.current.utmParams).toEqual({ utm_source: 'google' });
+    expect(result.current.buildCanvasUrl()).toBe('/canvas?utm_source=google&lang=en');
+  });
+
+  it('includes lang parameter in canvas URL for Spanish locale as well', async () => {
+    setCurrentUrl('/es/creador-curriculum-ia');
+
+    const { result } = renderHook(() => useUtmParams());
+
+    await waitFor(() => {
+      expect(result.current.isReady).toBe(true);
+    });
+
+    expect(result.current.buildCanvasUrl()).toBe('/canvas?lang=es');
+  });
+
+  it('detects persona automatically from the current pathname', async () => {
+    setCurrentUrl('/curriculo-para-estagio');
+
+    const { result } = renderHook(() => useUtmParams());
+
+    await waitFor(() => {
+      expect(result.current.isReady).toBe(true);
+    });
+
+    expect(result.current.buildCanvasUrl()).toBe('/canvas?para=estagio');
+  });
+
+  it('allows overriding or suppressing auto-detected persona', async () => {
+    setCurrentUrl('/curriculo-para-estagio');
+
+    const { result } = renderHook(() => useUtmParams());
+
+    await waitFor(() => {
+      expect(result.current.isReady).toBe(true);
+    });
+
+    // Explicit override
+    expect(result.current.buildCanvasUrl({ para: 'programador' })).toBe('/canvas?para=programador');
+    // Suppress auto-detection by passing null
+    expect(result.current.buildCanvasUrl({ para: null })).toBe('/canvas');
   });
 });

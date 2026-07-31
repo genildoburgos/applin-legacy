@@ -69,7 +69,7 @@ O Applin detecta automaticamente a região do usuário pela timezone do navegado
 - Aceita **Cartão de Crédito** (Visa, Mastercard, Amex e demais bandeiras suportadas pelo Stripe).
 - Webhook do Stripe (`/billing/stripe-webhook`) valida a assinatura e dispara o mesmo fluxo de entrega automática.
 - Preço exibido em **USD** para inglês e **USD** com formatação localizada para espanhol.
-- A moeda da sessão Stripe é configurável via variável `STRIPE_CURRENCY` (padrão: `usd`).
+- Checkouts internacionais do Stripe usam USD e o valor configurado em `STRIPE_MICRO_SAAS_PRICE_USD`.
 
 A lógica de detecção está no hook `useBillingRegion` no frontend. A seleção do provider no backend ocorre via campo `billingRegion` enviado no payload de checkout: `BR` → Mercado Pago, `US` → Stripe.
 

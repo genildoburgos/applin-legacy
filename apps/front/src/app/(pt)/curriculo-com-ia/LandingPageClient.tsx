@@ -50,11 +50,7 @@ function LandingPageInner({ title, subtitle, ctaHelper, children }: LandingPageC
     setLayoutVariant(activeVariant);
 
     if (!hasTrackedVisitRef.current) {
-      trackEvent('visitou_landing', {
-        landingVersion: LANDING_VERSION,
-        layoutVariant: activeVariant,
-      });
-      trackEvent('landing_sem_pricing_table', {
+      trackEvent('landing_viewed', {
         landingVersion: LANDING_VERSION,
         layoutVariant: activeVariant,
       });

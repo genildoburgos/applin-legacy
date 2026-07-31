@@ -16,6 +16,7 @@ export interface AttributionSnapshot {
   lastTouch?: AttributionTouch;
   landingPage?: string;
   referrer?: string;
+  sessionId?: string;
 }
 
 const MAX_ATTRIBUTION_FIELD_LENGTH = 512;
@@ -81,8 +82,9 @@ export function sanitizeAttributionSnapshot(value: unknown): AttributionSnapshot
   const lastTouch = sanitizeAttributionTouch(record.lastTouch);
   const landingPage = normalizeString(record.landingPage) ?? firstTouch?.landingPage;
   const referrer = normalizeString(record.referrer) ?? firstTouch?.referrer;
+  const sessionId = normalizeString(record.sessionId);
 
-  if (!firstTouch && !lastTouch && !landingPage && !referrer) {
+  if (!firstTouch && !lastTouch && !landingPage && !referrer && !sessionId) {
     return undefined;
   }
 
@@ -91,5 +93,6 @@ export function sanitizeAttributionSnapshot(value: unknown): AttributionSnapshot
     ...(lastTouch ? { lastTouch } : {}),
     ...(landingPage ? { landingPage } : {}),
     ...(referrer ? { referrer } : {}),
+    ...(sessionId ? { sessionId } : {}),
   };
 }

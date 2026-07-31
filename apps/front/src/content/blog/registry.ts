@@ -45,6 +45,7 @@ function getArticleTranslations(article: BlogArticleManifest): BlogRegistryPost[
         faq: translation.faq,
         media: translation.media,
         blocks: translation.blocks,
+        persona: translation.persona,
       } satisfies BlogRegistryPost,
     ];
   });

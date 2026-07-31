@@ -67,11 +67,20 @@ interface AttachGeneratedDocxInput {
   docxHash?: string;
 }
 
+interface ExtractionCacheEntry {
+  expiresAt: number;
+  resumeData: Record<string, unknown>;
+}
+
+const EXTRACTION_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const EXTRACTION_CACHE_MAX_ENTRIES = 100;
+
 @Injectable()
 export class ResumesService {
   private readonly tableName = process.env.TABLE_RESUMES ?? 'applin-resumes';
   private readonly publicResumeAccessTtlMs = this.parsePublicResumeAccessTtlMs();
   private readonly logger = new Logger(ResumesService.name);
+  private readonly extractionCache = new Map<string, ExtractionCacheEntry>();
 
   constructor(
     @Inject('DYNAMO_CLIENT')
@@ -606,6 +615,7 @@ export class ResumesService {
     consentGiven?: boolean,
     attributionInput?: string | AttributionSnapshot,
   ): Promise<any> {
+    const totalStartedAt = Date.now();
     const normalizedRawText = rawText?.trim();
     const attribution = sanitizeAttributionSnapshot(attributionInput);
 
@@ -622,7 +632,43 @@ export class ResumesService {
     }
 
     const publicUserId = `anon_${email.trim().toLowerCase()}`;
-    let profile = await this.candidateProfilesService.getByUserId(publicUserId);
+
+    const trackResumeGenerationFailed = () => {
+      this.monitoringService?.trackResumeFailed();
+    };
+
+    // QW-3: lookup de perfil e parse do documento em paralelo — são independentes
+    const parseStartedAt = Date.now();
+    const [profileResult, documentTextResult] = await Promise.allSettled([
+      this.candidateProfilesService.getByUserId(publicUserId),
+      (async (): Promise<string> => {
+        try {
+          if (fileBuffer && mimeType) {
+            return await this.resumeParserService.parseFromBuffer(fileBuffer, mimeType);
+          } else if (normalizedRawText) {
+            return this.resumeParserService.parseFromText(normalizedRawText);
+          }
+          throw new BadRequestException('Nenhum arquivo ou texto fornecido.');
+        } catch (_error) {
+          throw new BadRequestException(RESUME_PARSE_USER_ACTIONABLE_MESSAGE);
+        }
+      })(),
+    ]);
+
+    if (documentTextResult.status === 'rejected') {
+      throw documentTextResult.reason;
+    }
+
+    const normalizedDocumentText = documentTextResult.value.trim();
+    const parseMs = Date.now() - parseStartedAt;
+
+    if (!normalizedDocumentText) {
+      throw new BadRequestException('Falha ao extrair texto: documento vazio.');
+    }
+
+    // Resolve perfil — upsert se não existia
+    let profile =
+      profileResult.status === 'fulfilled' ? profileResult.value : null;
     if (!profile) {
       profile = await this.candidateProfilesService.upsertByUserId(publicUserId, {
         ...(attribution
@@ -641,62 +687,49 @@ export class ResumesService {
       throw new NotFoundException('Não foi possível criar perfil do candidato.');
     }
 
-    const trackResumeGenerationFailed = () => {
-      this.monitoringService?.trackResumeFailed();
-    };
-
     try {
-      let documentText: string;
-
-      try {
-        if (fileBuffer && mimeType) {
-          documentText = await this.resumeParserService.parseFromBuffer(
-            fileBuffer,
-            mimeType,
-          );
-        } else if (normalizedRawText) {
-          documentText =
-            this.resumeParserService.parseFromText(normalizedRawText);
-        } else {
-          throw new BadRequestException('Nenhum arquivo ou texto fornecido.');
-        }
-      } catch (_error) {
-        throw new BadRequestException(RESUME_PARSE_USER_ACTIONABLE_MESSAGE);
-      }
-
-      const normalizedDocumentText = documentText.trim();
-      if (!normalizedDocumentText) {
-        throw new BadRequestException(
-          'Falha ao extrair texto: documento vazio.',
-        );
-      }
-
-      const extracted = await this.extractionAgent.extractFromDocumentText({
-        candidateId: profile.id,
-        sourcePdfKey: '',
-        documentText: normalizedDocumentText,
-      });
-      const extractedResumeData = extracted.resumeData as unknown as Record<
-        string,
-        unknown
-      >;
-
       const enforcedLanguage = targetLanguage;
-      const resumeData = normalizeAtsResumeData(extractedResumeData, {
-        preferredLang: enforcedLanguage,
-      });
+      const extractionCacheKey = this.createExtractionCacheKey(
+        normalizedDocumentText,
+        enforcedLanguage,
+      );
+      const extractStartedAt = Date.now();
+      const cachedResumeData = this.getCachedExtraction(extractionCacheKey);
+      const extractCacheHit = cachedResumeData !== undefined;
+      let resumeData: Record<string, unknown>;
+
+      if (cachedResumeData) {
+        resumeData = cachedResumeData;
+      } else {
+        const extracted = await this.extractionAgent.extractFromDocumentText({
+          candidateId: profile.id,
+          sourcePdfKey: '',
+          documentText: normalizedDocumentText,
+        });
+        const extractedResumeData = extracted.resumeData as unknown as Record<
+          string,
+          unknown
+        >;
+        resumeData = normalizeAtsResumeData(extractedResumeData, {
+          preferredLang: enforcedLanguage,
+        }) as Record<string, unknown>;
+        this.cacheExtraction(extractionCacheKey, resumeData);
+      }
+      const extractMs = Date.now() - extractStartedAt;
 
       const currentTemplate =
         selectedTemplate ??
         this.readResumeTemplateKey(resumeData as Record<string, unknown>);
       (resumeData as Record<string, unknown>).template_key = currentTemplate;
 
+      const optimizeStartedAt = Date.now();
       const optimized = await this.optimizationAgent.optimize({
         candidateId: profile.id,
         jobDescription: jobDescription.trim(),
         resumeData: resumeData as Record<string, unknown>,
         targetLanguage: enforcedLanguage,
       });
+      const optimizeMs = Date.now() - optimizeStartedAt;
 
       if (optimized.resumeData) {
         (optimized.resumeData as any).template_key = currentTemplate;
@@ -711,29 +744,23 @@ export class ResumesService {
       const publicEditToken = crypto.randomBytes(32).toString('hex');
       const publicEditTokenHash = this.hashPublicEditToken(publicEditToken);
       const publicEditTokenIssuedAt = Date.now();
+      const persistStartedAt = Date.now();
 
-      const resume = await this.createPublicResume({
-        candidateId: profile.id,
-        data: optimized.resumeData as unknown as Record<string, unknown>,
-        jobDescription: jobDescription.trim(),
-        targetLanguage: enforcedLanguage,
-        plan: 'PREMIUM',
-        publicEditTokenHash,
-        publicEditTokenIssuedAt,
-        alignmentScore: optimized.analysis.alignmentScore,
-        attribution,
-      });
-
-      // Track resume generation
-      this.monitoringService?.trackResumeGenerated(
-        enforcedLanguage,
-        currentTemplate,
-      );
-
-      // Sync AI-extracted profile information
+      // QW-1: persistência e sync de perfil em paralelo — são independentes
       const optData = optimized.resumeData as unknown as Record<string, any>;
-      try {
-        await this.candidateProfilesService.upsertByUserId(publicUserId, {
+      const [resume] = await Promise.all([
+        this.createPublicResume({
+          candidateId: profile.id,
+          data: optimized.resumeData as unknown as Record<string, unknown>,
+          jobDescription: jobDescription.trim(),
+          targetLanguage: enforcedLanguage,
+          plan: 'PREMIUM',
+          publicEditTokenHash,
+          publicEditTokenIssuedAt,
+          alignmentScore: optimized.analysis.alignmentScore,
+          attribution,
+        }),
+        this.candidateProfilesService.upsertByUserId(publicUserId, {
           name: optData.name || undefined,
           email: optData.email || email || undefined,
           phoneE164: optData.phone_e164 || optData.phone_display || undefined,
@@ -747,12 +774,18 @@ export class ResumesService {
                 referrer: attribution.referrer,
               }
             : {}),
-        });
-      } catch (profileError) {
-        this.logger.error(
-          `Falha ao atualizar perfil do candidato com dados extraidos: ${profileError instanceof Error ? profileError.message : 'unknown'}`,
-        );
-      }
+        }).catch((profileError: unknown) => {
+          this.logger.error(
+            `Falha ao atualizar perfil do candidato com dados extraidos: ${profileError instanceof Error ? profileError.message : 'unknown'}`,
+          );
+        }),
+      ]);
+
+      // Track resume generation
+      this.monitoringService?.trackResumeGenerated(
+        enforcedLanguage,
+        currentTemplate,
+      );
 
       const warnings = [...optimized.warnings, ...factualWarnings];
 
@@ -770,6 +803,23 @@ export class ResumesService {
         creditsUsed: 1,
         createdAt: Date.now(),
       });
+
+      const persistMs = Date.now() - persistStartedAt;
+      this.logger.log(
+        JSON.stringify({
+          event: 'PUBLIC_RESUME_GENERATION_TIMING',
+          parseMs,
+          extractMs,
+          optimizeMs,
+          persistMs,
+          totalMs: Date.now() - totalStartedAt,
+          documentTextChars: normalizedDocumentText.length,
+          jobDescriptionChars: jobDescription.trim().length,
+          candidateId: profile.id,
+          targetLanguage: enforcedLanguage,
+          extractCacheHit,
+        }),
+      );
 
       // Agendamento de e-mail de recuperação (não-bloqueante, somente com consentimento)
       if (consentGiven) {
@@ -806,6 +856,48 @@ export class ResumesService {
     } catch (error) {
       trackResumeGenerationFailed();
       throw error;
+    }
+  }
+
+  private createExtractionCacheKey(
+    normalizedDocumentText: string,
+    targetLanguage: 'pt' | 'en' | 'es',
+  ): string {
+    return crypto
+      .createHash('sha256')
+      .update(normalizedDocumentText)
+      .update(targetLanguage)
+      .digest('hex');
+  }
+
+  private getCachedExtraction(
+    key: string,
+  ): Record<string, unknown> | undefined {
+    const entry = this.extractionCache.get(key);
+    if (!entry) return undefined;
+    if (entry.expiresAt <= Date.now()) {
+      this.extractionCache.delete(key);
+      return undefined;
+    }
+    return structuredClone(entry.resumeData);
+  }
+
+  private cacheExtraction(key: string, resumeData: Record<string, unknown>): void {
+    this.removeExpiredExtractionCacheEntries();
+    if (this.extractionCache.size >= EXTRACTION_CACHE_MAX_ENTRIES) {
+      const oldestKey = this.extractionCache.keys().next().value as string | undefined;
+      if (oldestKey) this.extractionCache.delete(oldestKey);
+    }
+    this.extractionCache.set(key, {
+      expiresAt: Date.now() + EXTRACTION_CACHE_TTL_MS,
+      resumeData: structuredClone(resumeData),
+    });
+  }
+
+  private removeExpiredExtractionCacheEntries(): void {
+    const now = Date.now();
+    for (const [key, entry] of this.extractionCache) {
+      if (entry.expiresAt <= now) this.extractionCache.delete(key);
     }
   }
 

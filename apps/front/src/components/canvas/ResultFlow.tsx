@@ -11,7 +11,7 @@ import {
 
 import { api } from '@/lib/api';
 import { billingService } from '@/services/billing.service';
-import { trackEvent } from '@/lib/analytics';
+import { trackEvent, identifyUser } from '@/lib/analytics';
 import { getAttributionSnapshot, getLegacyUtmFields } from '@/lib/attribution';
 import { useToastStore } from '@/store/toastStore';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
@@ -201,6 +201,17 @@ export default function ResultFlow() {
   const loadingStartedAt = useRef<number | null>(null);
   const previewClickInProgressRef = useRef(false);
 
+  const hasTrackedPaywallRef = useRef(false);
+  useEffect(() => {
+    if (status === 'complete' && resumeId && !hasTrackedPaywallRef.current) {
+      trackEvent('paywall_viewed', {
+        resumeId,
+        atsScore: analysisData?.alignmentScore ?? null,
+      });
+      hasTrackedPaywallRef.current = true;
+    }
+  }, [status, resumeId, analysisData]);
+
   // Track elapsed loading time for UX ("taking longer" message)
   const [loadingElapsedSeconds, setLoadingElapsedSeconds] = useState(0);
   const elapsedTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -294,6 +305,9 @@ export default function ResultFlow() {
         resumeId: data.resumeId,
         atsScore: data.analysis?.alignmentScore ?? null,
       });
+
+      // Identify the user now that we have a confirmed email + shadow profile id
+      identifyUser(payload.email);
 
       // Persist state to localStorage for subsequent page refreshes (24h TTL)
       try {

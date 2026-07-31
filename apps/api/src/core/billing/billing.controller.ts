@@ -63,6 +63,7 @@ export class BillingController {
         landingPage: dto.landingPage,
         referrer: dto.referrer,
       },
+      dto.offerId,
     );
   }
 
@@ -92,7 +93,7 @@ export class BillingController {
   @ApiOperation({ summary: 'Webhook público do Stripe' })
   @ApiResponse({ status: 200, description: 'Webhook processado' })
   async stripeWebhook(
-    @Req() req: any,
+    @Req() req: Request & { rawBody?: Buffer },
     @Headers('stripe-signature') signature?: string,
   ) {
     if (!signature) {
