@@ -30,8 +30,8 @@ const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 function CanvasPersonaHeading() {
   const { title, subtitle } = useCanvasPersona();
   return (
-    <div className="mb-5 space-y-1">
-      <h1 className="text-xl sm:text-2xl md:text-4xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
+    <div className="mb-4 space-y-1">
+      <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
         {title}
       </h1>
       <p className="text-xs sm:text-sm md:text-base font-medium text-muted-foreground" suppressHydrationWarning>
@@ -45,8 +45,8 @@ function CanvasPersonaHeading() {
 function CanvasPersonaHeadingFallback() {
   const { t } = useTranslation();
   return (
-    <div className="mb-5 space-y-1">
-      <h1 className="text-xl sm:text-2xl md:text-4xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
+    <div className="mb-4 space-y-1">
+      <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
         {t('canvas.pageTitle')}
       </h1>
       <p className="text-xs sm:text-sm md:text-base font-medium text-muted-foreground" suppressHydrationWarning>
@@ -84,6 +84,8 @@ export default function CanvasFlow() {
   const [error, setError] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
   const [step, setStep] = useState<'resume' | 'job'>('resume');
+  const resumeAutoAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const resumeStepCompletedTrackedRef = useRef(false);
 
   const getAnalyticsParams = useCallback((stepName: 'resume' | 'job' | 'result') => {
     const queryPersona = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('para') || undefined : undefined;
@@ -104,6 +106,31 @@ export default function CanvasFlow() {
       lastStepViewedRef.current = step;
     }
   }, [step, mounted, getAnalyticsParams]);
+
+  useEffect(() => {
+    return () => {
+      if (resumeAutoAdvanceTimerRef.current !== null) {
+        clearTimeout(resumeAutoAdvanceTimerRef.current);
+      }
+    };
+  }, []);
+
+  const completeResumeStep = useCallback(() => {
+    if (!resumeStepCompletedTrackedRef.current) {
+      trackEvent('canvas_step_completed', getAnalyticsParams('resume'));
+      resumeStepCompletedTrackedRef.current = true;
+    }
+    setStep('job');
+  }, [getAnalyticsParams]);
+
+  const handleBackToResume = useCallback(() => {
+    if (resumeAutoAdvanceTimerRef.current !== null) {
+      clearTimeout(resumeAutoAdvanceTimerRef.current);
+      resumeAutoAdvanceTimerRef.current = null;
+    }
+    trackEvent('canvas_step_back_clicked', getAnalyticsParams('job'));
+    setStep('resume');
+  }, [getAnalyticsParams]);
 
 
   useEffect(() => {
@@ -291,6 +318,7 @@ export default function CanvasFlow() {
     if (!mounted) return;
     if (!resumeCompleted && !jobCompleted && !emailCompleted) {
       trackedEventsRef.current = { resume: false, job: false, email: false, ready: false };
+      resumeStepCompletedTrackedRef.current = false;
     }
   }, [mounted, resumeCompleted, jobCompleted, emailCompleted]);
 
@@ -347,7 +375,6 @@ export default function CanvasFlow() {
     if (jobLength < MIN_JOB_DESCRIPTION_LENGTH) {
       const remaining = MIN_JOB_DESCRIPTION_LENGTH - jobLength;
       setError(t('canvas.errorJobTooShort', {
-        defaultValue: 'Adicione pelo menos {{min}} caracteres da descrição da vaga. Faltam {{remaining}} caracteres.',
         min: MIN_JOB_DESCRIPTION_LENGTH,
         remaining
       }));
@@ -424,6 +451,11 @@ export default function CanvasFlow() {
   };
 
   const handleFileChange = (newFile: File | null) => {
+    if (resumeAutoAdvanceTimerRef.current !== null) {
+      clearTimeout(resumeAutoAdvanceTimerRef.current);
+      resumeAutoAdvanceTimerRef.current = null;
+    }
+
     if (newFile) {
       // Size validation: 5MB limit
       if (newFile.size > 5 * 1024 * 1024) {
@@ -452,10 +484,9 @@ export default function CanvasFlow() {
         fileSize: newFile.size,
       });
 
-      // Auto-advance to the job step after a short delay to show the file name and the "pronto" label
-      setTimeout(() => {
-        setStep('job');
-        trackEvent('canvas_step_completed', getAnalyticsParams('resume'));
+      resumeAutoAdvanceTimerRef.current = setTimeout(() => {
+        resumeAutoAdvanceTimerRef.current = null;
+        completeResumeStep();
       }, 800);
     }
   };
@@ -470,68 +501,61 @@ export default function CanvasFlow() {
           </Suspense>
 
           {/* Progress Bar */}
-          <div className="flex items-center justify-between gap-1 sm:gap-2 p-2 sm:p-3 mb-5 rounded-2xl border border-border/60 bg-surface/60 backdrop-blur-sm text-[11px] sm:text-xs font-semibold w-full overflow-hidden">
+          <div className="mb-4 flex w-full min-w-0 items-center gap-1 rounded-2xl border border-border/60 bg-surface/60 p-2 text-[11px] font-semibold sm:gap-2 sm:p-3 sm:text-xs">
             <button
               type="button"
               onClick={() => {
-                if (step === 'job') {
-                  trackEvent('canvas_step_back_clicked', getAnalyticsParams('job'));
-                }
-                setStep('resume');
+                if (step === 'job') handleBackToResume();
               }}
               className={cn(
-                "flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-xl transition-all cursor-pointer whitespace-nowrap min-w-0 justify-center text-[10px] sm:text-xs font-bold sm:font-semibold",
+                "flex min-w-0 flex-1 items-center justify-center gap-1 rounded-xl px-1.5 py-1 text-center text-[10px] font-bold transition-all sm:px-2.5 sm:text-xs sm:font-semibold",
                 step === 'resume'
                   ? (resumeCompleted ? "bg-emerald-500/20 text-emerald-500 ring-1 ring-emerald-500/30" : "bg-brand/15 text-brand ring-1 ring-brand/30")
                   : (resumeCompleted ? "bg-emerald-500/10 text-emerald-500" : "text-muted-foreground/60")
               )}
             >
               {resumeCompleted && <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" />}
-              <span suppressHydrationWarning>{t('canvas.stepCv')}</span>
+              <span className="min-w-0 whitespace-normal leading-tight" suppressHydrationWarning>
+                {resumeCompleted && step === 'job' ? t('canvas.stepCvDone') : t('canvas.stepCv')}
+              </span>
             </button>
             <ChevronRight className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-muted-foreground/40 shrink-0" />
-            <button
-              type="button"
-              onClick={() => {
-                if (resumeCompleted) {
-                  setStep('job');
-                }
-              }}
-              disabled={!resumeCompleted}
-              className={cn(
-                "flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-xl transition-all whitespace-nowrap min-w-0 justify-center text-[10px] sm:text-xs font-bold sm:font-semibold",
-                step === 'job'
-                  ? (jobCompleted ? "bg-emerald-500/20 text-emerald-500 ring-1 ring-emerald-500/30" : "bg-brand/15 text-brand ring-1 ring-brand/30")
-                  : (jobCompleted ? "bg-emerald-500/10 text-emerald-500" : "text-muted-foreground/60"),
-                resumeCompleted ? "cursor-pointer" : "cursor-not-allowed opacity-50"
-              )}
-            >
-              {jobCompleted && <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" />}
-              <span suppressHydrationWarning>{t('canvas.stepJob')}</span>
-            </button>
+            {resumeCompleted ? (
+              <button
+                type="button"
+                onClick={() => setStep('job')}
+                className={cn(
+                  "flex min-w-0 flex-1 items-center justify-center gap-1 rounded-xl px-1.5 py-1 text-center text-[10px] font-bold transition-all sm:px-2.5 sm:text-xs sm:font-semibold",
+                  step === 'job'
+                    ? (jobCompleted ? "bg-emerald-500/20 text-emerald-500 ring-1 ring-emerald-500/30" : "bg-brand/15 text-brand ring-1 ring-brand/30")
+                    : (jobCompleted ? "bg-emerald-500/10 text-emerald-500" : "text-muted-foreground/70")
+                )}
+              >
+                {jobCompleted && <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" />}
+                <span className="min-w-0 whitespace-normal leading-tight" suppressHydrationWarning>{t('canvas.stepJob')}</span>
+              </button>
+            ) : (
+              <span className="flex min-w-0 flex-1 items-center justify-center rounded-xl px-1.5 py-1 text-center text-[10px] font-bold text-muted-foreground/70 sm:px-2.5 sm:text-xs sm:font-semibold">
+                <span className="min-w-0 whitespace-normal leading-tight" suppressHydrationWarning>{t('canvas.stepJob')}</span>
+              </span>
+            )}
             <ChevronRight className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-muted-foreground/40 shrink-0" />
-            <button
-              type="button"
-              disabled
-              className={cn(
-                "flex items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-xl transition-all whitespace-nowrap min-w-0 justify-center text-[10px] sm:text-xs font-bold sm:font-semibold text-muted-foreground/60 cursor-not-allowed opacity-50"
-              )}
-            >
-              <span suppressHydrationWarning>{t('canvas.stepAnalysis')}</span>
-            </button>
+            <span className="flex min-w-0 flex-1 items-center justify-center rounded-xl px-1.5 py-1 text-center text-[10px] font-bold text-muted-foreground/80 sm:px-2.5 sm:text-xs sm:font-semibold">
+              <span className="min-w-0 whitespace-normal leading-tight" suppressHydrationWarning>{t('canvas.stepAnalysis')}</span>
+            </span>
           </div>
 
           {/* Step Heading */}
-          <div className="mb-6 space-y-1.5 animate-in fade-in duration-300">
+          <div className="mb-4 space-y-1.5 animate-in fade-in duration-300">
             <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
               {step === 'resume'
-                ? t('canvas.step1MainTitle', { defaultValue: 'Comece enviando seu currículo atual' })
-                : t('canvas.step2MainTitle', { defaultValue: 'Agora, adicione a vaga desejada' })}
+                ? t('canvas.step1MainTitle')
+                : t('canvas.step2MainTitle')}
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-medium" suppressHydrationWarning>
               {step === 'resume'
-                ? t('canvas.step1Support', { defaultValue: 'Envie o currículo que você usa hoje. Mesmo que esteja desatualizado ou precise de melhorias, tudo bem — ele será a base para criar uma versão mais alinhada à vaga.' })
-                : t('canvas.step2Support', { defaultValue: 'Cole a descrição completa da oportunidade para comparar os requisitos com seu currículo.' })}
+                ? t('canvas.step1Support')
+                : t('canvas.step2Support')}
             </p>
           </div>
 
@@ -543,6 +567,10 @@ export default function CanvasFlow() {
             onJobDescriptionChange={setJobDescription}
             onRawTextChange={setRawText}
             onSourceModeChange={(mode) => {
+              if (resumeAutoAdvanceTimerRef.current !== null) {
+                clearTimeout(resumeAutoAdvanceTimerRef.current);
+                resumeAutoAdvanceTimerRef.current = null;
+              }
               setSourceMode(mode);
               trackEvent('cv_source_selected', { mode });
             }}
@@ -550,14 +578,10 @@ export default function CanvasFlow() {
             onJobModeChange={handleJobModeChange}
             isFlat
             visibleStep={step}
-            onNextStep={() => {
-              setStep('job');
-              trackEvent('canvas_step_completed', getAnalyticsParams('resume'));
-            }}
             emailNode={
               <div className="space-y-2 pt-1">
                 <Label htmlFor="email" className="text-sm font-bold text-foreground flex items-center gap-2" suppressHydrationWarning>
-                  {t('canvas.emailLabel', { defaultValue: 'Para onde enviamos sua análise?' })}
+                  {t('canvas.emailLabel')}
                 </Label>
                 <Input
                   id="email"
@@ -572,7 +596,7 @@ export default function CanvasFlow() {
                   className={`h-12 rounded-xl border border-border bg-background px-4 text-sm transition-all placeholder:text-muted-foreground/60 hover:border-border/80 focus:border-brand focus:ring-2 focus:ring-brand/30 ${!emailValido && email.length > 0 ? 'border-red-500/50' : ''}`}
                 />
                 <p className="text-[11px] text-muted-foreground/80 font-medium" suppressHydrationWarning>
-                  {t('canvas.emailExplanation', { defaultValue: 'Usamos seu e-mail para recuperar e enviar sua análise. Nenhuma conta será criada.' })}
+                  {t('canvas.emailExplanation')}
                 </p>
                 <div className="text-center pt-1">
                   <p className="text-[11px] text-muted-foreground/60" suppressHydrationWarning>
@@ -690,8 +714,7 @@ export default function CanvasFlow() {
             sourceMode === 'rawText' && (
               <Button
                 onClick={() => {
-                  setStep('job');
-                  trackEvent('canvas_step_completed', getAnalyticsParams('resume'));
+                  completeResumeStep();
                 }}
                 disabled={!rawText.trim()}
                 suppressHydrationWarning
@@ -704,8 +727,16 @@ export default function CanvasFlow() {
           )}
 
           {step === 'job' && (
-            <div className="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted-foreground/70 text-center animate-in fade-in duration-200">
-              <span suppressHydrationWarning>{t('canvas.step2CtaAuxiliary', { defaultValue: 'Análise e prévia gratuitas. Você só paga se decidir baixar os arquivos.' })}</span>
+            <div className="flex flex-col items-center justify-center gap-3 text-[11px] font-medium text-muted-foreground/70 text-center animate-in fade-in duration-200">
+              <span suppressHydrationWarning>{t('canvas.step2CtaAuxiliary')}</span>
+              <button
+                type="button"
+                onClick={handleBackToResume}
+                className="font-semibold text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
+                suppressHydrationWarning
+              >
+                {t('canvas.backToResume')}
+              </button>
             </div>
           )}
         </div>

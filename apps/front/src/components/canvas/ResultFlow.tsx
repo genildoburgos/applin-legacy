@@ -696,10 +696,13 @@ export default function ResultFlow() {
         : selectedTemplate,
   });
 
-  const handlePreviewClick = () => {
+  const handlePreviewClick = (trackResultEvent = false) => {
     if (previewClickInProgressRef.current) return;
 
     previewClickInProgressRef.current = true;
+    if (trackResultEvent) {
+      trackEvent('result_preview_clicked', getResultAnalyticsParams());
+    }
     trackEvent('cv_preview_clicked', {
       resumeId,
       origin: 'result_mobile',
@@ -724,15 +727,12 @@ export default function ResultFlow() {
     });
   };
 
-  // Render Loading Page — mantém o grid de 2 colunas igual ao resto do fluxo
   if (status === 'loading' || status === 'recovering') {
     return (
       <div className="flex flex-col justify-center min-h-[55vh] lg:min-h-0 py-8 lg:py-0 gap-10 lg:grid lg:grid-cols-[48%_1fr] xl:grid-cols-[46%_1fr] lg:gap-8 xl:gap-10">
 
-        {/* Left Column: Skeleton placeholders (desktop) / hidden on mobile */}
         <div className="hidden lg:flex flex-col gap-6 relative overflow-hidden">
 
-          {/* Shimmer strip — varre a coluna sinalizando processamento ativo */}
           <motion.div
             className="absolute top-0 bottom-0 w-24 pointer-events-none z-10"
             style={{
@@ -743,7 +743,6 @@ export default function ResultFlow() {
             transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut', repeatDelay: 1 }}
           />
 
-          {/* Título real — tamanho e peso idênticos ao CanvasFlow */}
           <div className="mb-5 space-y-1">
             <motion.h1
               className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground"
@@ -763,7 +762,6 @@ export default function ResultFlow() {
             </motion.p>
           </div>
 
-          {/* Skeletons com pulse mais forte */}
           <div className="rounded-2xl border border-border/50 bg-surface/70 p-4 shadow-soft animate-pulse">
             <div className="h-4 w-32 rounded bg-muted/80 mb-3" />
             <div className="flex items-baseline gap-3 mb-3">
@@ -808,7 +806,6 @@ export default function ResultFlow() {
         </div>
 
 
-        {/* Right Column: GeneratingSteps — renderizado direto no fundo da página */}
         <div className="w-full lg:sticky lg:top-4 lg:self-start">
           <motion.div
             initial={{ opacity: 0, y: 8 }}
@@ -825,7 +822,6 @@ export default function ResultFlow() {
     );
   }
 
-  // Render Errors Page
   if (status === 'error' && error) {
     return (
       <div className="max-w-xl mx-auto py-12 px-6 text-center space-y-6 rounded-3xl border border-border/40 bg-surface/50 p-8 shadow-soft">
@@ -865,7 +861,6 @@ export default function ResultFlow() {
     );
   }
 
-  // Main results layout with staggered reveal (or skeleton overlay)
   const scoreRevealed = revealedSections.includes('score');
   const improvementsRevealed = revealedSections.includes('improvements');
   const keywordsRevealed = revealedSections.includes('keywords');
@@ -931,18 +926,17 @@ export default function ResultFlow() {
               className="relative rounded-2xl border border-border/40 bg-surface/50 p-6 shadow-soft space-y-4"
             >
               {isMockJob && (
-                <div className="absolute top-4 right-4 inline-flex items-center gap-1 rounded-full bg-blue-500/10 dark:bg-blue-400/10 px-2 py-0.5 text-[9px] font-semibold text-blue-600 dark:text-blue-400 border border-blue-500/20 dark:border-blue-400/20">
-                  <span>🧪</span>
+                <div className="absolute top-4 right-4 inline-flex items-center rounded-full bg-blue-500/10 dark:bg-blue-400/10 px-2 py-0.5 text-[9px] font-semibold text-blue-600 dark:text-blue-400 border border-blue-500/20 dark:border-blue-400/20">
                   <span>{t('canvas.mockAnalysisBadge')}</span>
                 </div>
               )}
 
               <div className="space-y-1.5">
                 <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
-                  {t('canvas.resultMainTitle', { defaultValue: 'Seu currículo foi adaptado para esta vaga' })}
+                  {t('canvas.resultMainTitle')}
                 </h2>
                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-medium" suppressHydrationWarning>
-                  {t('canvas.resultStaticSummary', { defaultValue: 'A Applin reorganizou suas experiências, destacou competências relacionadas à vaga e incorporou termos relevantes para sistemas ATS, sem inventar informações.' })}
+                  {t('canvas.resultStaticSummary')}
                 </p>
               </div>
 
@@ -968,7 +962,6 @@ export default function ResultFlow() {
                 </div>
               </div>
 
-              {/* Checkout CTA shown only after animation complete */}
               {status === 'complete' && (
                 <>
                   <Button
@@ -988,7 +981,8 @@ export default function ResultFlow() {
                       t('canvas.preparingPayment')
                     ) : (
                       <span className="flex items-center justify-center gap-1.5 flex-wrap">
-                        <span>{t('canvas.downloadBtnDesc', { defaultValue: 'Desbloquear PDF, DOCX e relatório —' })}</span>
+                        <span>{t('canvas.downloadBtn')}</span>
+                        <span className="font-normal opacity-60 line-through">{formatDynamicCurrency(billingRegion, i18n.language, 2)}</span>
                         <span className="text-white dark:text-foreground">{formatDynamicCurrency(billingRegion, i18n.language)}</span>
                       </span>
                     )}
@@ -1007,7 +1001,7 @@ export default function ResultFlow() {
                         });
                       }}
                     >
-                      <span>{t('canvas.viewAnalysis', { defaultValue: 'Ver análise' })}</span>
+                      <span>{t('canvas.viewAnalysis')}</span>
                     </Button>
 
                     <Button
@@ -1015,11 +1009,10 @@ export default function ResultFlow() {
                       variant="outline"
                       className="h-12 w-full gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer"
                       onClick={() => {
-                        trackEvent('result_preview_clicked', getResultAnalyticsParams());
-                        handlePreviewClick();
+                        handlePreviewClick(true);
                       }}
                     >
-                      <span>{t('canvas.viewResume', { defaultValue: 'Ver currículo' })}</span>
+                      <span>{t('canvas.viewResume')}</span>
                     </Button>
                   </div>
 
@@ -1218,7 +1211,7 @@ export default function ResultFlow() {
               </h3>
 
               <p className="text-xs text-muted-foreground/80 font-medium mb-3 leading-relaxed" suppressHydrationWarning>
-                {t('canvas.fullReportAuxiliary', { defaultValue: 'Veja os pontos fortes, falhas críticas e recomendações específicas para esta candidatura.' })}
+                {t('canvas.fullReportAuxiliary')}
               </p>
               
               {analysisData && (() => {
@@ -1319,10 +1312,10 @@ export default function ResultFlow() {
           >
             <div className="space-y-1">
               <h3 className="text-base font-bold text-foreground" suppressHydrationWarning>
-                {t('canvas.resultSecondaryCtaTitle', { defaultValue: 'Seu currículo otimizado está pronto' })}
+                {t('canvas.resultSecondaryCtaTitle')}
               </h3>
               <p className="text-xs text-muted-foreground leading-relaxed font-medium" suppressHydrationWarning>
-                {t('canvas.resultSecondaryCtaText', { defaultValue: 'Desbloqueie o PDF profissional, o DOCX editável e todos os detalhes da análise.' })}
+                {t('canvas.resultSecondaryCtaText')}
               </p>
             </div>
 
@@ -1345,7 +1338,7 @@ export default function ResultFlow() {
                 t('canvas.preparingPayment')
               ) : (
                 <span suppressHydrationWarning>
-                  {t('canvas.resultSecondaryCtaBtn', { defaultValue: 'Desbloquear tudo por' })} {formatDynamicCurrency(billingRegion, i18n.language)}
+                  {t('canvas.resultSecondaryCtaBtn')} {formatDynamicCurrency(billingRegion, i18n.language)}
                 </span>
               )}
             </Button>
@@ -1369,7 +1362,6 @@ export default function ResultFlow() {
               className="flex flex-col gap-3"
             >
 
-              {/* PDF Preview rendering */}
               <div className="lg:max-h-[690px] overflow-y-auto rounded-xl scrollbar-thin scrollbar-thumb-border/50 scrollbar-track-transparent">
                 <ResumePreviewCanvas
                   resumeId={resumeId}
@@ -1456,7 +1448,6 @@ export default function ResultFlow() {
                 />
               </div>
 
-              {/* Value proposition alignment box (Desktop) */}
               <div 
                 className="hidden lg:block mt-3 text-center cursor-pointer group select-none"
                 onClick={focusUnlockCTA}
@@ -1472,7 +1463,6 @@ export default function ResultFlow() {
                 </p>
               </div>
 
-              {/* Secure payment checkout trust badges (Desktop) */}
               <div className="hidden lg:flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60 pt-2.5">
                 <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/50">
                   {billingRegion === 'US' ? (
@@ -1500,7 +1490,7 @@ export default function ResultFlow() {
                 <div className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground/50">
                   {billingRegion === 'US' ? (
                     <>
-                      <span>💳 {t('canvas.creditCard')}</span>
+                      <span>{t('canvas.creditCard')}</span>
                       <span className="opacity-60">·</span>
                       <span className="italic">{t('canvas.singlePayment')}</span>
                     </>
@@ -1509,7 +1499,7 @@ export default function ResultFlow() {
                       <span className="text-[#00B1EA] leading-none text-[8px]">●</span>
                       <span>{t('canvas.pix')}</span>
                       <span className="opacity-60">·</span>
-                      <span>💳 {t('canvas.creditCard')}</span>
+                      <span>{t('canvas.creditCard')}</span>
                       <span className="opacity-60">·</span>
                       <span className="italic">{t('canvas.singlePayment')}</span>
                     </>
@@ -1524,7 +1514,6 @@ export default function ResultFlow() {
       {/* Checkout & Value badges (Mobile) */}
       {status === 'complete' && previewData && (
         <div className="order-3 lg:hidden flex flex-col gap-4">
-          {/* Value proposition alignment box */}
           <div 
             className="text-center cursor-pointer group select-none"
             onClick={focusUnlockCTA}
@@ -1567,7 +1556,7 @@ export default function ResultFlow() {
             <div className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground/50">
               {billingRegion === 'US' ? (
                 <>
-                  <span>💳 {t('canvas.creditCard')}</span>
+                  <span>{t('canvas.creditCard')}</span>
                   <span className="opacity-60">·</span>
                   <span className="italic">{t('canvas.singlePayment')}</span>
                 </>
@@ -1576,7 +1565,7 @@ export default function ResultFlow() {
                   <span className="text-[#00B1EA] leading-none text-[8px]">●</span>
                   <span>{t('canvas.pix')}</span>
                   <span className="opacity-60">·</span>
-                  <span>💳 {t('canvas.creditCard')}</span>
+                  <span>{t('canvas.creditCard')}</span>
                   <span className="opacity-60">·</span>
                   <span className="italic">{t('canvas.singlePayment')}</span>
                 </>
@@ -1594,7 +1583,6 @@ export default function ResultFlow() {
         onSelect={(template) => {
           setSelectedTemplate(template);
           setTemplatePickerOpen(false);
-          // Trigger the ResumePreviewCanvas template change handling
           const previewEl = document.querySelector('[data-template-select-trigger]');
           if (previewEl) {
             (previewEl as HTMLElement).click();
@@ -1609,10 +1597,6 @@ export default function ResultFlow() {
         onSelect={async (lang) => {
           setTargetLanguage(lang);
           setLanguagePickerOpen(false);
-          // If we want to change language, we re-run generation or trigger standard update
-          // For simplicity, we update canvas state and force a refresh of the page with the new lang parameter if needed,
-          // or just update target language state. The user can recover or regenerate with that language.
-          // Let's patch on the backend as well if we have resumeId
           if (resumeId && publicEditToken) {
             try {
               await api.patch(

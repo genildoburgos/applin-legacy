@@ -2,7 +2,6 @@
 
 import { ChangeEvent, DragEvent, useRef, useState, useEffect, useMemo } from 'react';
 import { Textarea } from '@/components/ui/textarea';
-import { Button } from '@/components/ui/button';
 import { FileUp, FileText, Maximize2, Minimize2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { trackEvent } from '@/lib/analytics';
@@ -31,8 +30,7 @@ interface GuidedHeroFormProps {
   profileMode?: boolean;
   emailNode?: React.ReactNode;
   onJobModeChange?: (mode: 'text' | 'ocr' | 'example') => void;
-  visibleStep: 'resume' | 'job';
-  onNextStep?: () => void;
+  visibleStep?: 'resume' | 'job';
 }
 
 export default function GuidedHeroForm({
@@ -50,7 +48,6 @@ export default function GuidedHeroForm({
   emailNode,
   onJobModeChange,
   visibleStep,
-  onNextStep,
 }: GuidedHeroFormProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [isExampleJobsOpen, setIsExampleJobsOpen] = useState(false);
@@ -143,6 +140,8 @@ export default function GuidedHeroForm({
   const jobLength = jobDescription.trim().length;
   const isJobShort = jobLength > 0 && jobLength < MIN_JOB_DESCRIPTION_LENGTH;
   const isRawTextShort = false;
+  const showResumeStep = !profileMode && (!visibleStep || visibleStep === 'resume');
+  const showJobStep = !visibleStep || visibleStep === 'job';
 
 
 
@@ -192,12 +191,11 @@ export default function GuidedHeroForm({
   return (
     <div className={containerClasses}>
       <div className="space-y-5">
-        {/* Step 1: CV Upload (Moved up) */}
-        {!profileMode && visibleStep === 'resume' ? (
+        {showResumeStep ? (
           <div className="space-y-2" id="secao-curriculo">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <label className="text-sm font-bold text-foreground">
-                {t('canvas.step1Title', { defaultValue: t('form.currentResume') })}
+                {t('canvas.step1Title')}
               </label>
               <div className="flex gap-1 rounded-md border border-border p-0.5">
                 {(['file', 'rawText'] as const).map((mode) => (
@@ -220,7 +218,7 @@ export default function GuidedHeroForm({
 
             <AnimatePresence mode="wait">
               {sourceMode === 'rawText' ? (
-                <motion.div key="cv-text" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-3">
+                <motion.div key="cv-text" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                   <Textarea
                     value={rawText}
                     onChange={(e) => onRawTextChange(e.target.value)}
@@ -230,18 +228,6 @@ export default function GuidedHeroForm({
                       isRawTextShort && "border-red-500/50"
                     )}
                   />
-                  {onNextStep && (
-                    <div className="flex justify-end">
-                      <Button
-                        type="button"
-                        onClick={onNextStep}
-                        disabled={!rawText.trim()}
-                        className="px-6 rounded-xl text-xs font-bold uppercase tracking-wider cursor-pointer"
-                      >
-                        {t('canvas.continueBtn', { defaultValue: 'Continuar' })}
-                      </Button>
-                    </div>
-                  )}
                 </motion.div>
               ) : (
                 <div className="space-y-3">
@@ -283,7 +269,7 @@ export default function GuidedHeroForm({
                   </motion.label>
                   <div className="text-center">
                     <p className="text-[11px] text-muted-foreground/80 font-medium" suppressHydrationWarning>
-                      {t('canvas.step1Auxiliary', { defaultValue: 'PDF ou DOCX, até 5 MB. Você poderá revisar e editar o resultado depois.' })}
+                      {t('canvas.step1Auxiliary')}
                     </p>
                   </div>
                 </div>
@@ -292,15 +278,13 @@ export default function GuidedHeroForm({
           </div>
         ) : null}
 
-        {/* Step 2: Job Context (Moved down) */}
-        {visibleStep === 'job' && (
+        {showJobStep && (
           <div className="space-y-2" id="secao-vaga">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
               <label className="text-sm font-bold text-foreground">
-                {t('canvas.step2Title', { defaultValue: t('form.targetJob') })}
+                {t('canvas.step2Title')}
               </label>
-              <div className="flex items-center gap-2">
-                {/* Expand/collapse icon — subtle, outside the button group */}
+              <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:items-end">
                 {jobLength > 0 && jobTab === 'text' && (
                   <button
                     type="button"
@@ -313,8 +297,7 @@ export default function GuidedHeroForm({
                   </button>
                 )}
 
-                <div className="flex gap-1 rounded-md border border-border p-0.5">
-                  {/* Mode toggle: TEXTO | PRINT DA VAGA */}
+                <div className="grid w-full min-w-0 grid-cols-2 gap-1 rounded-md border border-border p-0.5 sm:w-auto sm:grid-cols-[auto_auto]">
                   {(['text', 'ocr'] as const).map((mode) => (
                     <button
                       key={mode}
@@ -324,7 +307,7 @@ export default function GuidedHeroForm({
                         setJobTab(mode);
                       }}
                       className={cn(
-                        "rounded px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition-all",
+                        "min-w-0 rounded px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition-all",
                         jobTab === mode
                           ? "bg-brand/10 text-brand"
                           : "text-muted-foreground hover:text-foreground"
@@ -335,12 +318,11 @@ export default function GuidedHeroForm({
                     </button>
                   ))}
 
-                  {/* Example job button */}
                   <button
                     type="button"
                     onClick={() => setIsExampleJobsOpen(true)}
                     className={cn(
-                      "rounded px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition-all",
+                      "col-span-2 min-w-0 rounded px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition-all sm:col-span-2",
                       "text-muted-foreground hover:text-foreground"
                     )}
                     disabled={isOcrLoading}
@@ -409,7 +391,10 @@ export default function GuidedHeroForm({
 
                   {isJobShort && (
                     <p className="text-[11px] text-red-400">
-                      {t('form.minChars', { min: MIN_JOB_DESCRIPTION_LENGTH })}
+                      {t('canvas.errorJobTooShort', {
+                        min: MIN_JOB_DESCRIPTION_LENGTH,
+                        remaining: MIN_JOB_DESCRIPTION_LENGTH - jobLength,
+                      })}
                     </p>
                   )}
                 </motion.div>
@@ -418,7 +403,7 @@ export default function GuidedHeroForm({
           </div>
         )}
 
-        {visibleStep === 'job' && emailNode && (
+        {showJobStep && emailNode && (
           <div className="pt-2">
             {emailNode}
           </div>
