@@ -27,7 +27,7 @@ import {
 } from './resultTypes';
 import { base64ToFile } from './fileEncoding';
 import { 
-  readInputPayload, clearInputPayload, 
+  readInputPayload, clearInputPayload, clearDraftExtractionState,
   CANVAS_STATE_KEY 
 } from './canvasRecovery';
 
@@ -327,6 +327,10 @@ export default function ResultFlow() {
       formData.append('targetLanguage', payload.targetLanguage);
       formData.append('selectedTemplate', payload.selectedTemplate);
       formData.append('consentGiven', 'true');
+      if (payload.extractionId && payload.extractionToken) {
+        formData.append('extractionId', payload.extractionId);
+        formData.append('extractionToken', payload.extractionToken);
+      }
       const attribution = getAttributionSnapshot();
       if (attribution.firstTouch || attribution.lastTouch) {
         formData.append('attribution', JSON.stringify(attribution));
@@ -374,6 +378,7 @@ export default function ResultFlow() {
 
       // Success cleanup of input payload
       clearInputPayload();
+      clearDraftExtractionState();
 
       // Trigger animation sequence
       startRevealSequence();
@@ -969,7 +974,9 @@ export default function ResultFlow() {
                   {t('canvas.resultMainTitle')}
                 </h2>
                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-medium" suppressHydrationWarning>
-                  {t('canvas.resultStaticSummary')}
+                  {analysisData?.resultSummary?.trim()
+                    ? analysisData.resultSummary
+                    : t('canvas.resultStaticSummary')}
                 </p>
               </div>
 

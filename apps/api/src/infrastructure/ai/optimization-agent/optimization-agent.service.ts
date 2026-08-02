@@ -36,7 +36,8 @@ Formato obrigatório:
     "improvements": [{"title":"string","description":"string"}],
     "strengths": ["string"],
     "attentionPoints": ["string"],
-    "recommendations": ["string"]
+    "recommendations": ["string"],
+    "resultSummary": "string"
   }
 }
 
@@ -56,7 +57,8 @@ LIMITES DA ANÁLISE ATS:
 - strengths: máx 3 itens, até 15 palavras cada.
 - attentionPoints: máx 2 itens, até 15 palavras cada.
 - recommendations: máx 2 itens, até 15 palavras cada.
-- improvements: 2–3 melhorias com título curto e descrição direta.`;
+- improvements: 2–3 melhorias com título curto e descrição direta.
+- resultSummary: no idioma alvo, máx 2 frases, máx 320 caracteres. Cite cargo/empresa só se estiver explícito na vaga. Mencione no máximo 3 competências presentes no currículo e somente ajustes realmente realizados. Não repita o score, não prometa entrevista/aprovação/contratação e não invente fatos.`;
 
 export interface OptimizeResumeInput {
   candidateId: string;
@@ -89,6 +91,7 @@ export interface OptimizeAndAnalyzeOutput {
     strengths: string[];
     attentionPoints: string[];
     recommendations: string[];
+    resultSummary?: string;
   };
   warnings: string[];
   model: string;
@@ -180,6 +183,22 @@ ${buildLanguageDirective(input.targetLanguage)}`;
         : [],
     };
 
+    const resultSummary = this.sanitizeResultSummary(rawAnalysis.resultSummary);
+    if (resultSummary) {
+      analysis.resultSummary = resultSummary;
+    } else if (
+      Object.prototype.hasOwnProperty.call(rawAnalysis, 'resultSummary') &&
+      rawAnalysis.resultSummary !== undefined
+    ) {
+      warnings.push('Invalid resultSummary returned by optimizer; using frontend fallback');
+      this.logger.warn(
+        JSON.stringify({
+          operation: 'optimize_and_analyze',
+          warning: 'invalid_result_summary',
+        }),
+      );
+    }
+
     return { 
       resumeData: typeof resumeData === 'object' && resumeData !== null ? resumeData : {}, 
       analysis, 
@@ -195,5 +214,12 @@ ${buildLanguageDirective(input.targetLanguage)}`;
       attentionPoints: [],
       recommendations: [],
     };
+  }
+
+  private sanitizeResultSummary(value: unknown): string | undefined {
+    if (typeof value !== 'string') return undefined;
+    const trimmed = value.trim();
+    if (!trimmed) return undefined;
+    return trimmed.slice(0, 320);
   }
 }

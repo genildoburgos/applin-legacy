@@ -15,7 +15,7 @@ export function AssistantQuickReplies({ onSelect, status }: AssistantQuickReplie
   const objectives = Object.keys(ASSISTANT_FLOWS) as AssistantObjective[];
 
   return (
-    <div className="flex flex-col items-end gap-2 w-full mt-2 px-1 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-300">
+    <div className="flex flex-col items-end gap-2 w-full mt-2 px-1 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
       <p className="text-[9px] text-muted-foreground/60 font-bold uppercase tracking-wider select-none mb-1" suppressHydrationWarning>
         {t('assistant.quickOptionsLabel')}
       </p>

@@ -45,6 +45,12 @@ variable "table_resume_analyses" {
   default     = "applin-resume-analyses-dev"
 }
 
+variable "table_resume_extractions" {
+  description = "Nome da tabela temporaria de pre-extracao de curriculos"
+  type        = string
+  default     = "applin-resume-extractions-dev"
+}
+
 variable "table_candidate_profiles" {
   description = "Nome da tabela de perfis de candidatos"
   type        = string

@@ -15,6 +15,7 @@ export function useAssistantTranslation() {
       if (key === 'assistant.actions.openMenuLabel') return 'Abrir menu';
       if (key === 'assistant.actions.menuBackLabel') return 'Voltar para a conversa';
       if (key === 'assistant.actions.startNewConversation') return 'Começar nova conversa';
+      if (key === 'assistant.typingLabel') return 'Applin está preparando a resposta';
       if (key === 'assistant.actions.restart') return 'Recomeçar';
       if (key === 'assistant.actions.restartLabel') return 'Recomeçar orientação';
       if (key === 'assistant.actions.restartConfirm') return 'Recomeçar a orientação?';

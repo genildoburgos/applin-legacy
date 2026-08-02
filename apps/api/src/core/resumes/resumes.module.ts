@@ -10,6 +10,7 @@ import { AdminCandidatesController } from './admin-candidates.controller';
 import { ResumesService } from './resumes.service';
 import { AnalysisService } from './analysis.service';
 import { CandidateProfilesService } from './candidate-profiles.service';
+import { ResumeExtractionsService } from './resume-extractions.service';
 
 @Module({
   imports: [
@@ -25,7 +26,13 @@ import { CandidateProfilesService } from './candidate-profiles.service';
     ResumesService,
     AnalysisService,
     CandidateProfilesService,
+    ResumeExtractionsService,
   ],
-  exports: [ResumesService, AnalysisService, CandidateProfilesService],
+  exports: [
+    ResumesService,
+    AnalysisService,
+    CandidateProfilesService,
+    ResumeExtractionsService,
+  ],
 })
 export class ResumesModule {}

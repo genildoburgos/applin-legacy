@@ -17,6 +17,9 @@ export interface InputPayload {
   jobDescription: string;
   selectedTemplate: string;
   targetLanguage: 'pt' | 'en' | 'es';
+  extractionId?: string;
+  extractionToken?: string;
+  extractionSourceHash?: string;
   savedAt: number; // epoch ms for TTL check
 }
 

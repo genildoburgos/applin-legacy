@@ -4,6 +4,7 @@ import { assistantReducer, getInitialState } from './assistant.reducer';
 import { saveAssistantSession, loadAssistantSession, clearAssistantSession } from './assistant.storage';
 import { ASSISTANT_FLOWS } from './assistant.config';
 import { detectObjectiveFromText } from './assistant.intents';
+import { getAssistantTypingDelay } from './assistant.timing';
 import { trackEvent } from '@/lib/analytics';
 import type { AssistantObjective, AssistantMessage } from './assistant.types';
 
@@ -111,7 +112,7 @@ export function useAssistantFlow({ sourceMode, maxContextQuestions = 1 }: UseAss
           })) : undefined,
         },
       });
-    }, 600);
+    }, getAssistantTypingDelay('objective'));
   }, [sourceMode, i18n.language, maxContextQuestions, t, clearTypingTimeout]);
 
   const handleAnswerQuestion = useCallback((questionId: string, optionId: string, value: string, labelKey: string) => {
@@ -186,7 +187,7 @@ export function useAssistantFlow({ sourceMode, maxContextQuestions = 1 }: UseAss
           },
         });
       }
-    }, 650);
+    }, getAssistantTypingDelay('context'));
   }, [sourceMode, i18n.language, maxContextQuestions, t, clearTypingTimeout]);
 
   const handleSendFreeText = useCallback((text: string) => {
@@ -253,7 +254,7 @@ export function useAssistantFlow({ sourceMode, maxContextQuestions = 1 }: UseAss
           },
         });
       }
-    }, 800);
+    }, getAssistantTypingDelay('freeText'));
   }, [sourceMode, i18n.language, maxContextQuestions, t, clearTypingTimeout]);
 
   const handleResetFlow = useCallback(() => {

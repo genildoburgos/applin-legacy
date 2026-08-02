@@ -44,6 +44,7 @@ import { RESUME_PARSE_USER_ACTIONABLE_MESSAGE } from './resume-validation.consta
 import { OperationalEventsService } from '../../common/operational-events/operational-events.service';
 import { MonitoringService } from '../monitoring/monitoring.service';
 import { EmailCampaignsService } from '../email-campaigns/email-campaigns.service';
+import { ResumeExtractionsService } from './resume-extractions.service';
 
 interface CreateResumeInput {
   candidateId: string;
@@ -90,6 +91,7 @@ export class ResumesService {
     private readonly resumeParserService: ResumeParserService,
     private readonly extractionAgent: ExtractionAgentService,
     private readonly analysisService: AnalysisService,
+    private readonly resumeExtractionsService: ResumeExtractionsService,
     @Optional()
     private readonly operationalEventsService?: OperationalEventsService,
     @Optional() private readonly s3Service?: S3Service,
@@ -614,14 +616,38 @@ export class ResumesService {
     requestId?: string,
     consentGiven?: boolean,
     attributionInput?: string | AttributionSnapshot,
-  ): Promise<any> {
+    extractionId?: string,
+    extractionToken?: string,
+  ): Promise<{
+    candidateId: string;
+    resumeId: string;
+    warnings: string[];
+    analysis: {
+      alignmentScore: number;
+      improvements: Array<{ title: string; description: string }>;
+      strengths: string[];
+      attentionPoints: string[];
+      recommendations: string[];
+      resultSummary?: string;
+    };
+    publicEditToken: string;
+    previewData: Record<string, unknown>;
+  }> {
     const totalStartedAt = Date.now();
     const normalizedRawText = rawText?.trim();
     const attribution = sanitizeAttributionSnapshot(attributionInput);
 
+    const isImageFile = this.resumeExtractionsService.isImageMimeType(mimeType);
+
     if (!fileBuffer && !normalizedRawText) {
       throw new BadRequestException(
-        'Forneça arquivo (PDF/DOCX) ou texto (rawText).',
+        'Forneça arquivo (PDF/DOCX/PNG/JPG) ou texto (rawText).',
+      );
+    }
+
+    if (isImageFile && !normalizedRawText) {
+      throw new BadRequestException(
+        'Curriculos em imagem precisam de texto OCR enviado em rawText.',
       );
     }
 
@@ -637,12 +663,22 @@ export class ResumesService {
       this.monitoringService?.trackResumeFailed();
     };
 
+    const sourceHash =
+      fileBuffer && mimeType && !isImageFile
+        ? this.resumeExtractionsService.createSourceHashFromFile(fileBuffer)
+        : this.resumeExtractionsService.createSourceHashFromText(
+            normalizedRawText ?? '',
+          );
+
     // QW-3: lookup de perfil e parse do documento em paralelo — são independentes
     const parseStartedAt = Date.now();
     const [profileResult, documentTextResult] = await Promise.allSettled([
       this.candidateProfilesService.getByUserId(publicUserId),
       (async (): Promise<string> => {
         try {
+          if (isImageFile && normalizedRawText) {
+            return this.resumeParserService.parseFromText(normalizedRawText);
+          }
           if (fileBuffer && mimeType) {
             return await this.resumeParserService.parseFromBuffer(fileBuffer, mimeType);
           } else if (normalizedRawText) {
@@ -694,8 +730,17 @@ export class ResumesService {
         enforcedLanguage,
       );
       const extractStartedAt = Date.now();
-      const cachedResumeData = this.getCachedExtraction(extractionCacheKey);
+      const preExtractedResumeData =
+        await this.resumeExtractionsService.getReusableExtraction({
+          id: extractionId,
+          token: extractionToken,
+          sourceHash,
+          targetLanguage: enforcedLanguage,
+        });
+      const cachedResumeData =
+        preExtractedResumeData ?? this.getCachedExtraction(extractionCacheKey);
       const extractCacheHit = cachedResumeData !== undefined;
+      const preExtractionHit = preExtractedResumeData !== null;
       let resumeData: Record<string, unknown>;
 
       if (cachedResumeData) {
@@ -798,6 +843,7 @@ export class ResumesService {
         strengths: optimized.analysis.strengths,
         attentionPoints: optimized.analysis.attentionPoints,
         recommendations: optimized.analysis.recommendations,
+        resultSummary: optimized.analysis.resultSummary,
         language: enforcedLanguage,
         template: currentTemplate,
         creditsUsed: 1,
@@ -818,6 +864,7 @@ export class ResumesService {
           candidateId: profile.id,
           targetLanguage: enforcedLanguage,
           extractCacheHit,
+          preExtractionHit,
         }),
       );
 

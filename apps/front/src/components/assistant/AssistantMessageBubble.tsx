@@ -57,7 +57,7 @@ export function AssistantMessageBubble({
 
   return (
     <div
-      className={`flex w-full flex-col animate-in fade-in slide-in-from-bottom-2 duration-200 ${
+      className={`flex w-full flex-col motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200 ${
         isBot ? 'mr-auto items-start' : 'ml-auto items-end'
       }`}
     >
@@ -103,7 +103,7 @@ export function AssistantMessageBubble({
       </div>
 
       {isBot && showOptions && message.optionsPrompt && onAnswerQuestion && (
-        <div className="mt-3 flex w-full flex-col items-end gap-2 animate-in fade-in slide-in-from-bottom-2 duration-300">
+        <div className="mt-3 flex w-full flex-col items-end gap-2 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
           {message.optionsPrompt.options.map((opt) => (
             <button
               key={opt.id}

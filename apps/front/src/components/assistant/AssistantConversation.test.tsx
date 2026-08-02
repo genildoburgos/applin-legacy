@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AssistantConversation } from './AssistantConversation';
 import { loadAssistantSession } from '@/features/assistant/assistant.storage';
@@ -10,6 +10,7 @@ const translations: Record<string, string> = {
   'assistant.userName': 'Você',
   'assistant.welcome': 'Olá! Vou fazer duas perguntas rápidas para preparar a melhor análise para o seu currículo. Em qual situação você está agora?',
   'assistant.quickOptionsLabel': 'Selecione uma opção para começar:',
+  'assistant.typingLabel': 'Applin está preparando a resposta',
   'assistant.inputPlaceholder': 'Ou descreva sua situação em uma frase',
   'assistant.inputLabel': 'Descreva sua situação em uma frase',
   'assistant.disclaimerPrefix': 'Usamos suas respostas apenas para personalizar esta experiência.',
@@ -129,6 +130,21 @@ describe('AssistantConversation', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
 
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('shows a typing indicator before the next assistant message', () => {
+    render(<AssistantConversation mode="page" onClose={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: '🎓 Busco estágio' }));
+
+    expect(screen.getByRole('status', { name: 'Applin está preparando a resposta' })).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(620);
+    });
+
+    expect(screen.queryByRole('status', { name: 'Applin está preparando a resposta' })).not.toBeInTheDocument();
+    expect(screen.getByText(/Vamos considerar projetos acadêmicos/)).toBeInTheDocument();
   });
 
   it('uses the new automatic guidance copy and privacy disclaimer', () => {

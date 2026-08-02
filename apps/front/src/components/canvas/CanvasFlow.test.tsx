@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import CanvasFlow from './CanvasFlow';
 import { trackEvent } from '@/lib/analytics';
 import { loadCanvasFormDraft, loadDraftFile, persistInputPayload } from './canvasRecovery';
+import { api } from '@/lib/api';
 
 const pushMock = vi.fn();
 const replaceMock = vi.fn();
@@ -79,6 +80,27 @@ vi.mock('@/lib/analytics', () => ({
   trackEvent: vi.fn(),
 }));
 
+vi.mock('@/lib/api', () => ({
+  api: {
+    post: vi.fn().mockResolvedValue({
+      data: {
+        extractionId: 'extraction-1',
+        extractionToken: 'token-1',
+        status: 'processing',
+      },
+    }),
+    get: vi.fn().mockResolvedValue({ data: { status: 'completed' } }),
+  },
+}));
+
+vi.mock('@/services/ocr.service', () => ({
+  ocrService: {
+    extractText: vi.fn().mockResolvedValue(
+      'Curriculo com experiencia em React, TypeScript e Next.js. '.repeat(4),
+    ),
+  },
+}));
+
 vi.mock('./canvasRecovery', () => ({
   loadCanvasFormDraft: vi.fn().mockReturnValue(null),
   saveCanvasFormDraft: vi.fn(),
@@ -107,6 +129,19 @@ describe('CanvasFlow Component', () => {
     vi.clearAllMocks();
     vi.mocked(loadCanvasFormDraft).mockReturnValue(null);
     vi.mocked(loadDraftFile).mockResolvedValue(null);
+    vi.mocked(api.post).mockResolvedValue({
+      data: {
+        extractionId: 'extraction-1',
+        extractionToken: 'token-1',
+        status: 'processing',
+      },
+    });
+    vi.mocked(api.get).mockResolvedValue({ data: { status: 'completed' } });
+    vi.stubGlobal('crypto', {
+      subtle: {
+        digest: vi.fn().mockResolvedValue(new Uint8Array([1, 2, 3, 4]).buffer),
+      },
+    });
     localStorage.clear();
     getSearchParamMock.mockReturnValue(null);
   });
