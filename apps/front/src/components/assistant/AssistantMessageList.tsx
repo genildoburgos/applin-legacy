@@ -22,18 +22,34 @@ export function AssistantMessageList({
   onSelectObjective,
 }: AssistantMessageListProps) {
   const { t } = useAssistantTranslation();
+  const containerRef = useRef<HTMLDivElement>(null);
   const containerEndRef = useRef<HTMLDivElement>(null);
+  const isInitialObjectiveStep = status === 'selecting-objective' && messages.length <= 1 && !isTyping;
 
   useEffect(() => {
+    if (isInitialObjectiveStep) {
+      const container = containerRef.current;
+      if (container && typeof container.scrollTo === 'function') {
+        container.scrollTo({ top: 0, behavior: 'auto' });
+      } else if (container) {
+        container.scrollTop = 0;
+      }
+      return;
+    }
+
     const reduceMotion =
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     containerEndRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
-  }, [messages, isTyping, status]);
+  }, [messages, isTyping, status, isInitialObjectiveStep]);
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-muted/5 scrollbar-thin">
+    <div
+      ref={containerRef}
+      className="min-h-0 flex-1 overflow-y-auto bg-muted/5 px-4 py-4 scrollbar-thin sm:px-5"
+    >
+      <div className="mx-auto flex w-full max-w-[34rem] flex-col gap-4">
       {messages.map((msg, idx) => {
         const isLastBotMsg =
           msg.sender === 'bot' &&
@@ -72,6 +88,7 @@ export function AssistantMessageList({
       )}
 
       <div ref={containerEndRef} />
+      </div>
     </div>
   );
 }

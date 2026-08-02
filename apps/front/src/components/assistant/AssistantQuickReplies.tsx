@@ -15,8 +15,8 @@ export function AssistantQuickReplies({ onSelect, status }: AssistantQuickReplie
   const objectives = Object.keys(ASSISTANT_FLOWS) as AssistantObjective[];
 
   return (
-    <div className="flex flex-col items-end gap-2 w-full mt-2 px-1 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
-      <p className="text-[9px] text-muted-foreground/60 font-bold uppercase tracking-wider select-none mb-1" suppressHydrationWarning>
+    <div className="flex w-full flex-col items-end gap-2 px-1 pb-2 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
+      <p className="mb-0.5 w-full text-center text-[9px] font-bold uppercase tracking-wider text-muted-foreground/60 select-none" suppressHydrationWarning>
         {t('assistant.quickOptionsLabel')}
       </p>
       {objectives.map((key) => {
@@ -28,8 +28,8 @@ export function AssistantQuickReplies({ onSelect, status }: AssistantQuickReplie
             data-assistant-quick-reply="true"
             onClick={() => onSelect(key)}
             className="
-              max-w-[90%] rounded-full border-2 border-primary bg-card/90
-              px-4 py-2 text-right text-xs sm:text-sm font-bold text-primary
+              max-w-[92%] rounded-full border-2 border-primary bg-card/90
+              px-4 py-1.5 text-right text-xs font-bold leading-snug text-primary sm:px-5 sm:py-2 sm:text-sm
               hover:bg-primary hover:text-primary-foreground
               transition-all duration-200 active:scale-[0.97] shadow-sm cursor-pointer
               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card
