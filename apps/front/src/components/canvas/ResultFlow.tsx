@@ -1111,40 +1111,26 @@ export default function ResultFlow() {
                     return (
                       <div
                         key={index}
-                        className={`flex items-start justify-between gap-3 ${
-                          index > 0 ? "border-t border-border/10 pt-3" : ""
-                        }`}
+                        className={
+                          (index > 0 ? "border-t border-border/10 pt-3 " : "") +
+                          "flex items-start justify-between gap-3" +
+                          (isBlocked ? " cursor-pointer select-none" : "")
+                        }
+                        onClick={isBlocked ? focusUnlockCTA : undefined}
                       >
                         <div className="flex items-start gap-3 flex-1 min-w-0">
                           {isBlocked ? (
-                            <Lock size={14} className="text-muted-foreground/50 shrink-0 mt-0.5" />
+                            <Lock size={14} className="text-muted-foreground/60 shrink-0 mt-0.5" />
                           ) : (
                             <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
                           )}
                           <div className="flex-1 min-w-0">
-                            {isBlocked ? (
-                              <div className="cursor-pointer" onClick={focusUnlockCTA}>
-                                <p className="text-sm font-semibold text-foreground/45 select-none blur-[2.5px]">
-                                  {t(improvement.title, { defaultValue: improvement.title, keySeparator: false, nsSeparator: false })}
-                                </p>
-                                <p className="mt-0.5 text-xs text-muted-foreground/30 leading-relaxed select-none blur-[3px]">
-                                  {t(improvement.description, { defaultValue: improvement.description, keySeparator: false, nsSeparator: false })}
-                                </p>
-                                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-brand hover:underline mt-1">
-                                  <Lock size={10} />
-                                  {t('canvas.blockedImprovements', { defaultValue: 'Desbloquear no relatório completo' })}
-                                </span>
-                              </div>
-                            ) : (
-                              <>
-                                <p className="text-sm font-semibold text-foreground">
-                                  {t(improvement.title, { defaultValue: improvement.title, keySeparator: false, nsSeparator: false })}
-                                </p>
-                                <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
-                                  {t(improvement.description, { defaultValue: improvement.description, keySeparator: false, nsSeparator: false })}
-                                </p>
-                              </>
-                            )}
+                            <p className="text-sm font-semibold text-foreground">
+                              {t(improvement.title, { defaultValue: improvement.title, keySeparator: false, nsSeparator: false })}
+                            </p>
+                            <p className={`mt-0.5 text-xs text-muted-foreground leading-relaxed ${isBlocked ? 'blur-[4px] opacity-40 select-none' : ''}`}>
+                              {t(improvement.description, { defaultValue: improvement.description, keySeparator: false, nsSeparator: false })}
+                            </p>
                           </div>
                         </div>
                       </div>
