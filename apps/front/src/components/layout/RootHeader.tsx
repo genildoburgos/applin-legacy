@@ -60,7 +60,9 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
 
     const navLinks = isCanvasPage
         ? [
-            { href: getInstitutionalRoutePath('ajuda', routeLocale), labelKey: 'header.help' }
+            { href: getInstitutionalRoutePath('ajuda', routeLocale), labelKey: 'header.help' },
+            { href: getInstitutionalRoutePath('termos', routeLocale), labelKey: 'header.terms' },
+            { href: getInstitutionalRoutePath('privacidade', routeLocale), labelKey: 'header.privacy' },
         ]
         : activeSections ? [
             { href: '#como-funciona', labelKey: 'header.howItWorks', show: activeSections.includes('comoFunciona') },

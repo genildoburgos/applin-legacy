@@ -15,7 +15,9 @@
     "accountActions": "Navegação principal",
     "openMenu": "Abrir menu",
     "closeMenu": "Fechar menu",
-    "help": "Ajuda"
+    "help": "Ajuda",
+    "terms": "Termos",
+    "privacy": "Privacidade"
   },
   "floatingButton": {
     "optimizeResume": "Otimizar currículo gratuitamente",
@@ -299,6 +301,7 @@
     "step2CtaAuxiliary": "Prévia e análise grátis. Pague apenas para baixar.",
     "emailAuxiliary": "Usamos seu e-mail para recuperar e enviar sua análise. Nenhuma conta será criada.",
     "continueBtn": "Continuar",
+    "continueToJob": "Continuar para vaga",
     "backBtn": "Voltar",
     "backToResume": "Voltar ao currículo",
     "resultMainTitle": "Seu currículo foi adaptado para esta vaga",
@@ -336,6 +339,10 @@
     "stepCvDone": "1 Currículo",
     "stepJob": "2 Vaga",
     "stepAnalysis": "3 Resultado",
+    "footerPrivacy": "Privacidade",
+    "footerTerms": "Termos",
+    "footerHelp": "Ajuda",
+    "footerCopyright": "© 2026 Applin",
     "mockConfirmTitle": "Vaga de exemplo",
     "mockConfirmText": "Você está usando uma vaga de exemplo. Deseja continuar ou colar a vaga real?",
     "mockConfirmEdit": "Colar vaga real",
@@ -599,9 +606,7 @@
     "loadingSubtitle": "Mapeando requisitos, ajustando palavras-chave e otimizando seu currículo para a vaga...",
     "timeWarning": "Isso pode levar até 1 minuto. Não feche esta página.",
     "contextualTip": "Você poderá revisar e editar as informações ao final.",
-    "cancelButton": "Cancelar Geração",
-    "cancelWarning": "*O cancelamento ainda consome 1 tentativa do seu limite por hora.",
-    "cancelledToast": "Geração cancelada."
+    "resumeCompletenessTip": "Dica: quanto mais completo seu currículo, melhor será a análise e as recomendações."
   },
   "form": {
     "collapseField": "Recolher campo",

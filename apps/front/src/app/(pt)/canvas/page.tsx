@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Footer from '@/components/layout/Footer';
 import CanvasFlow from '@/components/canvas/CanvasFlow';
+import CanvasFooter from '@/components/canvas/CanvasFooter';
 import RootHeader from '@/components/layout/RootHeader';
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export default function CanvasPage() {
       <main className="flex-1 container mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <CanvasFlow />
       </main>
-      <Footer hideCTA />
+      <CanvasFooter />
     </div>
   );
 }

@@ -15,7 +15,9 @@
     "accountActions": "Main navigation",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "help": "Help"
+    "help": "Help",
+    "terms": "Terms",
+    "privacy": "Privacy"
   },
   "floatingButton": {
     "optimizeResume": "Optimize resume for free",
@@ -299,6 +301,7 @@
     "step2CtaAuxiliary": "Free preview and analysis. Pay only to download.",
     "emailAuxiliary": "We use your email to recover and send your analysis. No account will be created.",
     "continueBtn": "Continue",
+    "continueToJob": "Continue to job",
     "backBtn": "Back",
     "backToResume": "Back to resume",
     "resultMainTitle": "Your resume has been adapted for this job",
@@ -336,6 +339,10 @@
     "stepCvDone": "1 Resume",
     "stepJob": "2 Job",
     "stepAnalysis": "3 Result",
+    "footerPrivacy": "Privacy",
+    "footerTerms": "Terms",
+    "footerHelp": "Help",
+    "footerCopyright": "© 2026 Applin",
     "mockConfirmTitle": "Example job",
     "mockConfirmText": "You are using an example job description. Do you want to continue or paste a real job?",
     "mockConfirmEdit": "Paste real job",
@@ -599,9 +606,7 @@
     "loadingSubtitle": "Mapping requirements, adjusting keywords, and optimizing your resume for the job...",
     "timeWarning": "This may take up to 1 minute. Do not close this page.",
     "contextualTip": "You can review and edit the information at the end.",
-    "cancelButton": "Cancel Generation",
-    "cancelWarning": "*Cancelling still consumes 1 attempt of your hourly limit.",
-    "cancelledToast": "Generation cancelled."
+    "resumeCompletenessTip": "Tip: the more complete your resume is, the better the analysis and recommendations will be."
   },
   "form": {
     "collapseField": "Collapse field",

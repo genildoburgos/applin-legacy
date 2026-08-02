@@ -558,19 +558,6 @@ export default function ResultFlow() {
     router.push('/canvas');
   };
 
-  // Cancel generation request and return to form
-  const handleCancelGeneration = () => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-    if (elapsedTimerRef.current) {
-      clearInterval(elapsedTimerRef.current);
-      elapsedTimerRef.current = null;
-    }
-    addToast(t('generating.cancelledToast'), 'info');
-    router.replace('/canvas');
-  };
-
   // Checkout Initiation
   const handleStartCheckout = async () => {
     if (!email || !resumeId || !publicEditToken) return;
@@ -729,7 +716,7 @@ export default function ResultFlow() {
 
   if (status === 'loading' || status === 'recovering') {
     return (
-      <div className="flex flex-col justify-center min-h-[55vh] lg:min-h-0 py-8 lg:py-0 gap-10 lg:grid lg:grid-cols-[48%_1fr] xl:grid-cols-[46%_1fr] lg:gap-8 xl:gap-10">
+      <div className="flex flex-col gap-6 lg:grid lg:min-h-0 lg:grid-cols-[48%_1fr] lg:gap-8 xl:grid-cols-[46%_1fr] xl:gap-10">
 
         <div className="hidden lg:flex flex-col gap-6 relative overflow-hidden">
 
@@ -814,7 +801,6 @@ export default function ResultFlow() {
           >
             <GeneratingSteps
               elapsedSeconds={loadingElapsedSeconds}
-              onCancel={status === 'loading' ? handleCancelGeneration : undefined}
             />
           </motion.div>
         </div>

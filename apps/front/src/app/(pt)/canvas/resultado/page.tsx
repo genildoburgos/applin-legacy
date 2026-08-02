@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import RootHeader from '@/components/layout/RootHeader';
-import Footer from '@/components/layout/Footer';
+import CanvasFooter from '@/components/canvas/CanvasFooter';
 import ResultFlow from '@/components/canvas/ResultFlow';
 
 export const metadata: Metadata = {
@@ -26,7 +26,7 @@ export default function ResultadoPage() {
           <ResultFlow />
         </Suspense>
       </main>
-      <Footer hideCTA />
+      <CanvasFooter />
     </div>
   );
 }

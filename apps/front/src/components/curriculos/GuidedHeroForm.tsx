@@ -22,7 +22,6 @@ interface GuidedHeroFormProps {
   fileName: string | null;
   onJobDescriptionChange: (value: string) => void;
   onRawTextChange: (value: string) => void;
-  onSourceModeChange?: (mode: 'file' | 'rawText') => void;
   onFileChange: (file: File | null) => void;
   isFlat?: boolean;
   widthVariant?: 'default' | 'wide';
@@ -40,7 +39,6 @@ export default function GuidedHeroForm({
   fileName,
   onJobDescriptionChange,
   onRawTextChange,
-  onSourceModeChange,
   onFileChange,
   isFlat = false,
   widthVariant = 'default',

@@ -573,14 +573,6 @@ export default function CanvasFlow() {
             fileName={fileName}
             onJobDescriptionChange={setJobDescription}
             onRawTextChange={setRawText}
-            onSourceModeChange={(mode) => {
-              if (resumeAutoAdvanceTimerRef.current !== null) {
-                clearTimeout(resumeAutoAdvanceTimerRef.current);
-                resumeAutoAdvanceTimerRef.current = null;
-              }
-              setSourceMode(mode);
-              trackEvent('cv_source_selected', { mode });
-            }}
             onFileChange={handleFileChange}
             onJobModeChange={handleJobModeChange}
             isFlat
@@ -667,17 +659,17 @@ export default function CanvasFlow() {
               )}
             </Button>
           ) : (
-            sourceMode === 'rawText' && (
+            resumeCompleted && (
               <Button
                 onClick={() => {
                   completeResumeStep();
                 }}
-                disabled={!rawText.trim()}
+                disabled={!mounted}
                 suppressHydrationWarning
                 className="min-h-[3.5rem] h-auto py-3 px-4 w-full rounded-xl text-xs sm:text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-50 disabled:shadow-brand/20 text-zinc-900 dark:text-zinc-950 cursor-pointer whitespace-normal text-center flex items-center justify-center"
                 variant="brand"
               >
-                <span suppressHydrationWarning>{t('canvas.continueBtn', { defaultValue: 'Continuar' })}</span>
+                <span suppressHydrationWarning>{t('canvas.continueToJob')}</span>
               </Button>
             )
           )}

@@ -3,14 +3,13 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
+import { Lightbulb, Sparkles } from 'lucide-react';
 
 interface GeneratingStepsProps {
   elapsedSeconds?: number;
-  onCancel?: () => void;
 }
 
-export default function GeneratingSteps({ elapsedSeconds = 0, onCancel }: GeneratingStepsProps) {
+export default function GeneratingSteps({ elapsedSeconds = 0 }: GeneratingStepsProps) {
   const { t } = useTranslation();
   const [mounted, setMounted] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
@@ -61,7 +60,7 @@ export default function GeneratingSteps({ elapsedSeconds = 0, onCancel }: Genera
   if (!mounted) return null;
 
   return (
-    <div className="flex flex-col items-center justify-center w-full py-6 lg:py-4 px-4 gap-6 md:gap-8">
+    <div className="flex w-full flex-col items-center justify-center gap-4 px-4 py-2 md:gap-6 lg:py-4">
 
       <div className="relative flex items-center justify-center w-20 h-20">
         <motion.div
@@ -176,22 +175,13 @@ export default function GeneratingSteps({ elapsedSeconds = 0, onCancel }: Genera
           {t('generating.contextualTip')}
         </p>
 
-        {onCancel && (
-          <div className="flex flex-col items-center gap-1 mt-2">
-            <button
-              type="button"
-              onClick={onCancel}
-              className="text-[11px] text-muted-foreground/40 hover:text-muted-foreground/80 transition-colors duration-200 underline underline-offset-2 cursor-pointer font-medium"
-            >
-              {t('generating.cancelButton')}
-            </button>
-            {/*
-            <span className="text-[9px] text-muted-foreground/35 text-center max-w-[200px] leading-normal italic">
-              {t('generating.cancelWarning')}
-            </span>
-            */}
-          </div>
-        )}
+        <div className="mt-1 flex items-start gap-2 rounded-xl border border-border/40 bg-surface/60 px-3 py-2 text-left shadow-soft">
+          <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+          <p className="text-[11px] font-medium leading-relaxed text-muted-foreground/75" suppressHydrationWarning>
+            {t('generating.resumeCompletenessTip')}
+          </p>
+        </div>
+
       </div>
     </div>
   );

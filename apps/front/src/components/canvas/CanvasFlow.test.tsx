@@ -4,7 +4,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import CanvasFlow from './CanvasFlow';
 import { trackEvent } from '@/lib/analytics';
-import { persistInputPayload } from './canvasRecovery';
+import { loadCanvasFormDraft, loadDraftFile, persistInputPayload } from './canvasRecovery';
 
 const pushMock = vi.fn();
 const replaceMock = vi.fn();
@@ -36,6 +36,7 @@ vi.mock('react-i18next', () => ({
       if (key === 'canvas.step2Title') return 'Descrição da vaga';
       if (key === 'canvas.step2Cta') return 'Analisar meu currículo';
       if (key === 'canvas.step2CtaAuxiliary') return 'Prévia e análise grátis. Pague apenas para baixar.';
+      if (key === 'canvas.continueToJob') return 'Continuar para vaga';
       if (key === 'canvas.stepCv') return '1 Currículo';
       if (key === 'canvas.stepCvDone') return '1 Currículo';
       if (key === 'canvas.stepJob') return '2 Vaga';
@@ -104,6 +105,8 @@ async function uploadResumeFile(name = 'resume.pdf') {
 describe('CanvasFlow Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(loadCanvasFormDraft).mockReturnValue(null);
+    vi.mocked(loadDraftFile).mockResolvedValue(null);
     localStorage.clear();
     getSearchParamMock.mockReturnValue(null);
   });
@@ -177,10 +180,31 @@ describe('CanvasFlow Component', () => {
     expect(screen.queryByRole('button', { name: 'Continuar' })).not.toBeInTheDocument();
   });
 
-  it('does not render a continue button in file resume mode', async () => {
+  it('does not render a continue button before a resume is available', async () => {
     render(<CanvasFlow />);
 
-    expect(screen.queryByRole('button', { name: 'Continuar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Continuar para vaga' })).not.toBeInTheDocument();
+  });
+
+  it('shows a clear continuation button when a saved resume is restored', async () => {
+    vi.mocked(loadCanvasFormDraft).mockReturnValue({
+      sourceMode: 'file',
+      jobDescription: 'Vaga de Desenvolvedor Frontend React TypeScript com experiência em NextJS e Tailwind. Vaga de Desenvolvedor Frontend React TypeScript com experiência em NextJS e Tailwind.',
+    });
+    vi.mocked(loadDraftFile).mockResolvedValue(new File(['resume'], 'resume.pdf', { type: 'application/pdf' }));
+
+    render(<CanvasFlow />);
+
+    expect(await screen.findByText('resume.pdf')).toBeInTheDocument();
+    const continueButton = screen.getByRole('button', { name: 'Continuar para vaga' });
+    expect(continueButton).toBeInTheDocument();
+
+    fireEvent.click(continueButton);
+
+    await waitFor(() => {
+      expect(screen.getByText('Agora, adicione a vaga desejada')).toBeInTheDocument();
+    });
+    expect(screen.getByRole('button', { name: 'Analisar meu currículo' })).toBeInTheDocument();
   });
 
   it('returns to step 1 and preserves resume, job, email, language, and template data', async () => {
