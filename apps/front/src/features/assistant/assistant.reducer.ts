@@ -1,9 +1,17 @@
-import type { AssistantState, AssistantStatus, AssistantMessage, AssistantContext, AssistantObjective, AssistantAnswer } from './assistant.types';
+import type {
+  AssistantState,
+  AssistantStatus,
+  AssistantMessage,
+  AssistantContext,
+  AssistantObjective,
+  AssistantAnswer,
+  AssistantQuestionOption,
+} from './assistant.types';
 import type { CanvasPersonaKey } from '@/config/canvas-personas';
 
 export type AssistantAction =
   | { type: 'SET_STATUS'; payload: AssistantStatus }
-  | { type: 'SET_OBJECTIVE'; payload: { objective: AssistantObjective; persona: CanvasPersonaKey | null; userMessageText: string; botResponseText: string; questionId?: string; options?: any; skipUserMessage?: boolean } }
+  | { type: 'SET_OBJECTIVE'; payload: { objective: AssistantObjective; persona: CanvasPersonaKey | null; userMessageText: string; botResponseText: string; questionId?: string; options?: AssistantQuestionOption[]; skipUserMessage?: boolean } }
   | { type: 'ANSWER_QUESTION'; payload: { questionId: string; optionId: string; value: string; userMessageText: string; botResponseText?: string; isLast: boolean; skipUserMessage?: boolean } }
   | { type: 'ADD_MESSAGE'; payload: AssistantMessage }
   | { type: 'SET_TYPING'; payload: boolean }

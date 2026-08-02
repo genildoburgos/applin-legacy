@@ -25,53 +25,61 @@
     "bubbleText": "¡Hola! ¿Cómo podemos ayudarte hoy?"
   },
   "assistant": {
-    "title": "Asistente Applin",
-    "status": "En línea",
-    "botName": "Asistente Applin",
+    "title": "Orientador de currículum",
+    "status": "2 preguntas · menos de 1 minuto",
+    "botName": "Orientador Applin",
     "userName": "Tú",
-    "welcome": "¡Hola! Soy el asistente inteligente de Applin. ¿Cuál es tu objetivo profesional hoy?",
+    "welcome": "¡Hola! Haré dos preguntas rápidas para preparar el mejor análisis para tu currículum. ¿En qué situación estás ahora?",
     "quickOptionsLabel": "Selecciona una opción para empezar:",
     "followUpsLabel": "Refinar objetivo",
-    "inputPlaceholder": "Escribe tu mensaje aquí...",
-    "inputLabel": "Mensaje para el asistente",
-    "disclaimerPrefix": "Contenido generado por IA. Lee nuestra",
+    "inputPlaceholder": "O describe tu situación en una frase",
+    "inputLabel": "Describe tu situación en una frase",
+    "disclaimerPrefix": "Usamos tus respuestas solo para personalizar esta experiencia.",
     "privacyLink": "Política de Privacidad",
+    "ctaSubtext": "Sin registro. Verás el resultado antes de pagar.",
     "progress": {
-      "objective": "Objetivo",
-      "context": "Contexto",
-      "start": "Empezar"
+      "objective": "Tu objetivo",
+      "context": "Tu contexto",
+      "start": "Empezar análisis"
     },
     "actions": {
       "sendLabel": "Enviar mensaje",
-      "closeLabel": "Cerrar chat"
+      "closeLabel": "Cerrar asistente",
+      "backToSiteLabel": "Volver al sitio",
+      "openMenuLabel": "Abrir menú",
+      "menuBackLabel": "Volver a la conversación",
+      "startNewConversation": "Iniciar nueva conversación",
+      "restart": "Reiniciar",
+      "restartLabel": "Reiniciar orientación",
+      "restartConfirm": "¿Reiniciar la orientación?"
     },
     "errors": {
       "unrecognizedText": "Aún no he podido identificar tu situación. Puedes elegir una de las siguientes opciones o continuar con una optimización general."
     },
     "options": {
       "estagio": {
-        "label": "🎓 Conseguir una Pasantía",
-        "botReply": "¡Excelente elección! Preparé una versão especial de nuestro Canvas de Optimización para currículums de pasantía y proyectos académicos. ¿Empezamos el análisis?"
+        "label": "🎓 Busco una pasantía",
+        "botReply": "Vamos a considerar proyectos académicos, cursos y competencias, aunque todavía no tengas experiencia formal."
       },
       "primeiro-emprego": {
-        "label": "💼 Mi Primer Empleo",
-        "botReply": "¡Muy bien! Preparé un Canvas para quienes buscan su primer empleo profesional o programa de aprendiz, con foco en cursos, proyectos y potencial técnico. ¿Vamos?"
+        "label": "💼 Busco mi primer empleo",
+        "botReply": "Vamos a organizar cursos, habilidades, trabajos informales y otras experiencias que muestren tu potencial."
       },
       "transicao": {
-        "label": "🔄 Cambiar de Área / Carrera",
-        "botReply": "¡Perfecto! La IA identificará tus competencias transferibles y adaptará tus experiencias para la nueva área deseada. ¿Empezamos?"
+        "label": "🔄 Quiero cambiar de área",
+        "botReply": "Vamos a destacar competencias transferibles y conectar tu experiencia anterior con los requisitos de la nueva área."
       },
       "programador": {
-        "label": "💻 Vacante en Programación / TI",
-        "botReply": "¡Genial! El Canvas para programación y TI destaca tus stacks, herramientas y proyectos prácticos con el lenguaje que buscan los sistemas ATS. ¿Listo para mejorar tu match?"
+        "label": "💻 Busco una vacante en tecnología",
+        "botReply": "Vamos a organizar tu stack, proyectos y experiencias usando el lenguaje de la vacante, sin inventar tecnologías ni resultados."
       },
       "gupy": {
-        "label": "🎯 Pasar Gupy / ATS",
-        "botReply": "¡Entendido! El Canvas Gupy/ATS usa un formato amigable para parsers e incluye las keywords correctas de la descripción de la vacante. ¿Aumentamos tu compatibilidad?"
+        "label": "🎯 Quiero preparar mi currículum para Gupy",
+        "botReply": "Vamos a comparar tu currículum con la vacante e identificar palabras clave y estructuras que pueden mejorar la lectura en el filtro."
       },
       "geral": {
-        "label": "🌐 Optimizar Currículo Geral",
-        "botReply": "¡Excelente! Nuestro Canvas principal de IA y score ATS está listo para optimizar tu perfil para cualquier vacante. ¿Empezamos?"
+        "label": "✨ Quiero un análisis general",
+        "botReply": "Vamos a comparar tu currículum con una vacante específica y mostrar los principales puntos de alineación y mejora."
       }
     },
     "questions": {
@@ -116,7 +124,7 @@
       "gupy": {
         "parser": "Mi currículum puede fallar en el parser",
         "keywords": "Quiero acertar las palabras clave",
-        "score": "Quiero aumentar mi puntaje ATS"
+        "score": "Quiero entender mi alineación ATS"
       },
       "geral": {
         "specificJob": "Tengo una vacante específica",
@@ -125,28 +133,28 @@
     },
     "recommendations": {
       "estagio": {
-        "botReply": "Perfecto. Prepararé tu Canvas para valorar proyectos académicos y competencias, incluso sin experiencia formal. ¿Empezamos?",
-        "actionLabel": "Iniciar mi análisis gratis"
+        "botReply": "Entendido. Applin comparará tu currículum con la vacante, adaptará el contenido sin inventar información y mostrará el resultado antes de cualquier pago.",
+        "actionLabel": "Preparar mi currículum para pasantía"
       },
       "primeiro-emprego": {
-        "botReply": "Excelente. El Canvas está listo para dar formato a tu perfil de nivel inicial destacando habilidades y potencial. ¿Empezamos?",
-        "actionLabel": "Optimizar Primer Currículum"
+        "botReply": "Entendido. Applin comparará tu currículum con la vacante, adaptará el contenido sin inventar información y mostrará el resultado antes de cualquier pago.",
+        "actionLabel": "Preparar mi primer currículum"
       },
       "transicao": {
-        "botReply": "Perfecto. El Canvas traducirá tus experiencias anteriores y destacará tus habilidades transferibles para el área nueva. ¿Empezamos?",
-        "actionLabel": "Adaptar Currículum con IA"
+        "botReply": "Entendido. Applin comparará tu currículum con la vacante, adaptará el contenido sin inventar información y mostrará el resultado antes de cualquier pago.",
+        "actionLabel": "Adaptar mi currículum al área nueva"
       },
       "programador": {
-        "botReply": "Genial. El Canvas tech está configurado para destacar tu código, stack y proyectos prácticos. ¿Empezamos?",
-        "actionLabel": "Optimizar Perfil Tech"
+        "botReply": "Entendido. Applin comparará tu currículum con la vacante, adaptará el contenido sin inventar información y mostrará el resultado antes de cualquier pago.",
+        "actionLabel": "Preparar mi currículum para la vacante"
       },
       "gupy": {
-        "botReply": "Perfecto. El Canvas está adaptado al formato compatible con ATS con los términos estratégicos seleccionados por la IA. ¿Empezamos?",
-        "actionLabel": "Aumentar Match en Gupy"
+        "botReply": "Entendido. Applin comparará tu currículum con la vacante, adaptará el contenido sin inventar información y mostrará el resultado antes de cualquier pago.",
+        "actionLabel": "Comparar mi currículum con la vacante"
       },
       "geral": {
-        "botReply": "Estupendo. El Canvas general está listo para estructurar y evaluar la compatibilidad de tu perfil. ¿Empezamos?",
-        "actionLabel": "Analizar Currículum Gratis"
+        "botReply": "Entendido. Applin comparará tu currículum con la vacante, adaptará el contenido sin inventar información y mostrará el resultado antes de cualquier pago.",
+        "actionLabel": "Analizar mi currículum gratis"
       }
     },
     "canvas": {
@@ -178,9 +186,9 @@
           "junior": "Perfecto para destacar tus fundamentos y proyectos en el formato ideal para reclutadores y sistemas."
         },
         "gupy": {
-          "parser": "Formateado especialmente sin tablas ni columnas complejas para garantizar un 100% de éxito en la lectura automática.",
+          "parser": "Preparado para evitar tablas y columnas complejas que dificultan la lectura automática.",
           "keywords": "Listo para optimizar tus palabras clave estratégicas en el resumen, competencias y experiencias.",
-          "score": "Optimizado para maximizar la compatibilidad con la descripción de la vacante y aumentar tu puntaje ATS."
+          "score": "Preparado para evaluar la alineación con la descripción de la vacante y señalar mejoras."
         },
         "geral": {
           "specific-job": "Preparado para realizar una comparación profunda con los requisitos de tu vacante específica.",
@@ -190,20 +198,20 @@
     }
   },
   "miniChat": {
-    "title": "Asistente Applin",
-    "status": "En línea",
-    "botName": "Asistente Applin",
+    "title": "Orientador de currículum",
+    "status": "2 preguntas · menos de 1 minuto",
+    "botName": "Orientador Applin",
     "userName": "Tú",
-    "welcome": "¡Hola! Soy el asistente inteligente de Applin. ¿Cuál es tu objetivo profesional hoy?",
+    "welcome": "¡Hola! Haré dos preguntas rápidas para preparar el mejor análisis para tu currículum. ¿En qué situación estás ahora?",
     "quickOptionsLabel": "Selecciona una opción para empezar:",
     "followUpsLabel": "Refinar objetivo",
-    "inputPlaceholder": "Escribe tu mensaje aquí...",
-    "inputLabel": "Mensaje para el asistente",
+    "inputPlaceholder": "O describe tu situación en una frase",
+    "inputLabel": "Describe tu situación en una frase",
     "sendLabel": "Enviar mensaje",
-    "closeLabel": "Cerrar chat",
-    "freeTextReply": "¡Perfecto! Nuestro optimizador de currículum con IA puede adaptar tu perfil de forma personalizada para cualquier vacante o área. ¿Enviamos tu currículum actual al Canvas para empezar?",
-    "freeTextAction": "Optimizar mi currículum con IA",
-    "disclaimerPrefix": "Contenido generado por IA. Lee nuestra",
+    "closeLabel": "Cerrar asistente",
+    "freeTextReply": "Vamos a comparar tu currículum con una vacante específica y mostrar los principales puntos de alineación y mejora.",
+    "freeTextAction": "Analizar mi currículum gratis",
+    "disclaimerPrefix": "Usamos tus respuestas solo para personalizar esta experiencia.",
     "privacyLink": "Política de Privacidad",
     "options": {
       "estagio": {
@@ -227,9 +235,9 @@
         "actionLabel": "Optimizar Perfil Tech"
       },
       "gupy": {
-        "label": "🎯 Pasar Gupy / ATS",
-        "botReply": "¡Entendido! El Canvas Gupy/ATS usa un formato amigable para parsers e incluye las keywords correctas de la descripción de la vacante. ¿Aumentamos tu compatibilidad?",
-        "actionLabel": "Aumentar Match en Gupy"
+        "label": "🎯 Quiero preparar mi currículum para Gupy",
+        "botReply": "Vamos a comparar tu currículum con la vacante e identificar palabras clave y estructuras que pueden mejorar la lectura en el filtro.",
+        "actionLabel": "Comparar mi currículum con la vacante"
       },
       "geral": {
         "label": "🌐 Optimizar Currículum General",
@@ -249,9 +257,9 @@
         "actionLabel": "Encontrar keywords de la vacante"
       },
       "gupy-score": {
-        "label": "Quiero aumentar mi score ATS",
-        "botReply": "Buen enfoque. El score mejora cuando el currículum cubre requisitos de la vacante, usa términos compatibles con ATS y mantiene una estructura limpia. El análisis gratuito muestra dónde tu currículum pierde compatibilidad antes de la descarga final.",
-        "actionLabel": "Ver mi Score ATS gratis"
+        "label": "Quiero entender mi alineación ATS",
+        "botReply": "Buen enfoque. El análisis compara tu currículum con la vacante, muestra puntos de alineación y señala dónde la estructura puede dificultar el filtro.",
+        "actionLabel": "Ver mi análisis ATS gratis"
       },
       "programador-stack": {
         "label": "Necesito destacar mi stack",

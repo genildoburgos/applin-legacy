@@ -5,7 +5,7 @@ import { saveAssistantSession, loadAssistantSession, clearAssistantSession } fro
 import { ASSISTANT_FLOWS } from './assistant.config';
 import { detectObjectiveFromText } from './assistant.intents';
 import { trackEvent } from '@/lib/analytics';
-import type { AssistantObjective, AssistantMessage, AssistantState } from './assistant.types';
+import type { AssistantObjective, AssistantMessage } from './assistant.types';
 
 interface UseAssistantFlowProps {
   sourceMode: 'page' | 'popup';
@@ -257,6 +257,17 @@ export function useAssistantFlow({ sourceMode, maxContextQuestions = 1 }: UseAss
   }, [sourceMode, i18n.language, maxContextQuestions, t, clearTypingTimeout]);
 
   const handleResetFlow = useCallback(() => {
+    const previousState = stateRef.current;
+    trackEvent('assistant_restarted', {
+      assistant_mode: sourceMode,
+      flow_version: 'v1',
+      locale: i18n.language,
+      previous_status: previousState.status,
+      previous_objective: previousState.context.objective,
+      persona: previousState.context.persona,
+      current_question_index: previousState.currentQuestionIndex,
+      source_route: typeof window !== 'undefined' ? window.location.pathname : '',
+    });
     clearTypingTimeout();
     clearAssistantSession();
     dispatch({
@@ -266,7 +277,7 @@ export function useAssistantFlow({ sourceMode, maxContextQuestions = 1 }: UseAss
         sourceMode,
       },
     });
-  }, [sourceMode, welcomeMessage, clearTypingTimeout]);
+  }, [sourceMode, i18n.language, welcomeMessage, clearTypingTimeout]);
 
   return {
     state,

@@ -21,9 +21,22 @@ import { persistInputPayload, CANVAS_STATE_KEY, saveCanvasFormDraft, loadCanvasF
 import { MOCK_JOBS } from '@/lib/mockJobs';
 import { getInstitutionalRoutePath } from '@/lib/seo/institutional-routes';
 import type { RouteUiLanguage } from '@/lib/seo/route-locale';
+import type { AssistantContext } from '@/features/assistant/assistant.types';
 
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const JOB_LENGTH_VALIDATION_VISIBLE_MS = 3500;
+
+function isAssistantContext(value: unknown): value is AssistantContext {
+  if (!value || typeof value !== 'object') return false;
+
+  const context = value as Partial<AssistantContext>;
+  return (
+    context.version === 'v1' &&
+    typeof context.expiresAt === 'string' &&
+    (context.objective === null || typeof context.objective === 'string') &&
+    (context.refinement === null || typeof context.refinement === 'string')
+  );
+}
 
 function CanvasStepHeading({ step }: { step: 'resume' | 'job' }) {
   const { title, subtitle } = useCanvasPersona();
@@ -72,14 +85,14 @@ export default function CanvasFlow() {
   const [email, setEmail] = useState('');
 
   // Assistant Context Integration
-  const [assistantContext, setAssistantContext] = useState<any>(null);
+  const [assistantContext, setAssistantContext] = useState<AssistantContext | null>(null);
 
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem('applin_assistant_context');
       if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed.expiresAt && new Date(parsed.expiresAt) > new Date()) {
+        const parsed = JSON.parse(raw) as unknown;
+        if (isAssistantContext(parsed) && new Date(parsed.expiresAt) > new Date()) {
           setAssistantContext(parsed);
         } else {
           sessionStorage.removeItem('applin_assistant_context');

@@ -23,7 +23,7 @@ export function AssistantInput({ onSend, isTyping, status, privacyHref }: Assist
   };
 
   return (
-    <div className="p-3 border-t border-border/80 bg-card">
+    <div className="p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-border/80 bg-card">
       <div className="flex gap-2">
         <input
           type="text"
@@ -37,7 +37,7 @@ export function AssistantInput({ onSend, isTyping, status, privacyHref }: Assist
           className="
             flex-1 rounded-xl border border-border bg-muted/40
             px-4 py-2.5 text-sm text-foreground placeholder-muted-foreground/60
-            focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary
+            focus-visible:outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card
             transition duration-150 disabled:opacity-50
           "
           disabled={isDisabled}
@@ -51,6 +51,7 @@ export function AssistantInput({ onSend, isTyping, status, privacyHref }: Assist
             rounded-xl bg-primary text-primary-foreground shadow
             hover:bg-primary/95 disabled:opacity-40 disabled:hover:bg-primary
             transition duration-150 cursor-pointer
+            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card
           "
           aria-label={t('assistant.actions.sendLabel')}
           suppressHydrationWarning

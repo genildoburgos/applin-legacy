@@ -25,53 +25,61 @@
     "bubbleText": "Hi! How can we help today?"
   },
   "assistant": {
-    "title": "Applin Assistant",
-    "status": "Online",
-    "botName": "Applin Assistant",
+    "title": "Resume guide",
+    "status": "2 questions · under 1 minute",
+    "botName": "Applin guide",
     "userName": "You",
-    "welcome": "Hi! I am Applin's smart assistant. What is your career goal today?",
+    "welcome": "Hi! I will ask two quick questions to prepare the best analysis for your resume. Which situation fits you right now?",
     "quickOptionsLabel": "Select an option to get started:",
     "followUpsLabel": "Refine goal",
-    "inputPlaceholder": "Type your message here...",
-    "inputLabel": "Message for the assistant",
-    "disclaimerPrefix": "AI-generated content. Read our",
+    "inputPlaceholder": "Or describe your situation in one sentence",
+    "inputLabel": "Describe your situation in one sentence",
+    "disclaimerPrefix": "We use your answers only to personalize this experience.",
     "privacyLink": "Privacy Policy",
+    "ctaSubtext": "No account needed. You will see the result before paying.",
     "progress": {
-      "objective": "Objective",
-      "context": "Context",
-      "start": "Start"
+      "objective": "Your goal",
+      "context": "Your context",
+      "start": "Start analysis"
     },
     "actions": {
       "sendLabel": "Send message",
-      "closeLabel": "Close chat"
+      "closeLabel": "Close assistant",
+      "backToSiteLabel": "Back to site",
+      "openMenuLabel": "Open menu",
+      "menuBackLabel": "Back to conversation",
+      "startNewConversation": "Start new conversation",
+      "restart": "Restart",
+      "restartLabel": "Restart guidance",
+      "restartConfirm": "Restart the guidance?"
     },
     "errors": {
       "unrecognizedText": "I couldn't identify your situation yet. You can choose one of the options below or proceed with a general optimization."
     },
     "options": {
       "estagio": {
-        "label": "🎓 Land an Internship",
-        "botReply": "Great choice! I prepared a special version of our Optimization Canvas for internship resumes and academic projects. Shall we start the analysis?"
+        "label": "🎓 I am looking for an internship",
+        "botReply": "We will consider academic projects, courses, and skills, even if you do not have formal experience yet."
       },
       "primeiro-emprego": {
-        "label": "💼 My First Job",
-        "botReply": "Great! I prepared a Canvas for first-job and apprentice candidates, focused on courses, projects, and technical potential. Ready?"
+        "label": "💼 I am looking for my first job",
+        "botReply": "We will organize courses, skills, informal work, and other experiences that show your potential."
       },
       "transicao": {
-        "label": "🔄 Change Area / Career",
-        "botReply": "Perfect! The AI will identify your transferable skills and adapt your experience for the new target area. Shall we begin?"
+        "label": "🔄 I want to change fields",
+        "botReply": "We will highlight transferable skills and connect your previous experience to the new field's requirements."
       },
       "programador": {
-        "label": "💻 Programming / IT Role",
-        "botReply": "Nice! The developer and IT Canvas highlights your stack, tools, and practical projects using the language ATS systems look for. Ready to improve your match?"
+        "label": "💻 I want a tech role",
+        "botReply": "We will organize your stack, projects, and experience using the job's language, without inventing technologies or results."
       },
       "gupy": {
-        "label": "🎯 Pass Gupy / ATS",
-        "botReply": "Got it! The Gupy/ATS Canvas uses a parser-friendly format and adds the right keywords from the job description. Shall we increase your fit?"
+        "label": "🎯 I want to prepare for Gupy",
+        "botReply": "We will compare your resume with the job and identify keywords and structure choices that can improve screening readability."
       },
       "geral": {
-        "label": "🌐 Optimize General Resume",
-        "botReply": "Wonderful! Our main AI Canvas and ATS score flow is ready to optimize your profile for any job. Shall we start?"
+        "label": "✨ I want a general analysis",
+        "botReply": "We will compare your resume with a specific job and show the main alignment and improvement points."
       }
     },
     "questions": {
@@ -116,7 +124,7 @@
       "gupy": {
         "parser": "My resume might break in the parser",
         "keywords": "I want to get keywords right",
-        "score": "I want to increase my ATS score"
+        "score": "I want to understand my ATS alignment"
       },
       "geral": {
         "specificJob": "I have a specific job description",
@@ -125,28 +133,28 @@
     },
     "recommendations": {
       "estagio": {
-        "botReply": "Perfect. I will prepare your Canvas to value academic projects and competencies, even without formal experience. Shall we start?",
-        "actionLabel": "Start my free analysis"
+        "botReply": "Got it. Applin will compare your resume with the job, adapt the content without inventing information, and show the result before any payment.",
+        "actionLabel": "Prepare my internship resume"
       },
       "primeiro-emprego": {
-        "botReply": "Great. The Canvas is ready to format your entry-level profile highlighting skills and potential. Shall we start?",
-        "actionLabel": "Optimize First Resume"
+        "botReply": "Got it. Applin will compare your resume with the job, adapt the content without inventing information, and show the result before any payment.",
+        "actionLabel": "Prepare my first resume"
       },
       "transicao": {
-        "botReply": "Excellent. The Canvas will translate your previous experiences and highlight transferable skills for the new area. Shall we start?",
-        "actionLabel": "Adapt Resume with AI"
+        "botReply": "Got it. Applin will compare your resume with the job, adapt the content without inventing information, and show the result before any payment.",
+        "actionLabel": "Adapt my resume for the new field"
       },
       "programador": {
-        "botReply": "Wonderful. The tech Canvas is set up to highlight your code, stack, and practical projects. Shall we start?",
-        "actionLabel": "Optimize Tech Profile"
+        "botReply": "Got it. Applin will compare your resume with the job, adapt the content without inventing information, and show the result before any payment.",
+        "actionLabel": "Prepare my resume for the role"
       },
       "gupy": {
-        "botReply": "Perfect. The Canvas is adjusted to the ATS-friendly format with key job description terms selected by the AI. Shall we start?",
-        "actionLabel": "Increase Gupy Match"
+        "botReply": "Got it. Applin will compare your resume with the job, adapt the content without inventing information, and show the result before any payment.",
+        "actionLabel": "Compare my resume with the job"
       },
       "geral": {
-        "botReply": "Nice. The general Canvas is ready to structure and evaluate the match of your profile. Shall we start?",
-        "actionLabel": "Analyze Resume for Free"
+        "botReply": "Got it. Applin will compare your resume with the job, adapt the content without inventing information, and show the result before any payment.",
+        "actionLabel": "Analyze my resume for free"
       }
     },
     "canvas": {
@@ -178,9 +186,9 @@
           "junior": "Perfect for highlighting your fundamentals and projects in the ideal format for recruiters and systems."
         },
         "gupy": {
-          "parser": "Specially formatted without complex tables or columns to ensure 100% parsing success.",
+          "parser": "Prepared to avoid complex tables and columns that can make automated reading harder.",
           "keywords": "Ready to optimize your strategic keywords in summary, skills, and experience sections.",
-          "score": "Optimized to maximize match with the job description and increase your ATS score."
+          "score": "Prepared to evaluate alignment with the job description and point out improvements."
         },
         "geral": {
           "specific-job": "Prepared to perform a deep comparison with your specific job description requirements.",
@@ -190,20 +198,20 @@
     }
   },
   "miniChat": {
-    "title": "Applin Assistant",
-    "status": "Online",
-    "botName": "Applin Assistant",
+    "title": "Resume guide",
+    "status": "2 questions · under 1 minute",
+    "botName": "Applin guide",
     "userName": "You",
-    "welcome": "Hi! I am Applin's smart assistant. What is your career goal today?",
+    "welcome": "Hi! I will ask two quick questions to prepare the best analysis for your resume. Which situation fits you right now?",
     "quickOptionsLabel": "Select an option to get started:",
     "followUpsLabel": "Refine goal",
-    "inputPlaceholder": "Type your message here...",
-    "inputLabel": "Message for the assistant",
+    "inputPlaceholder": "Or describe your situation in one sentence",
+    "inputLabel": "Describe your situation in one sentence",
     "sendLabel": "Send message",
-    "closeLabel": "Close chat",
-    "freeTextReply": "Perfect! Our AI resume optimizer can tailor your profile for any job or career area. Shall we send your current resume to the Canvas to get started?",
-    "freeTextAction": "Optimize my resume with AI",
-    "disclaimerPrefix": "AI-generated content. Read our",
+    "closeLabel": "Close assistant",
+    "freeTextReply": "We will compare your resume with a specific job and show the main alignment and improvement points.",
+    "freeTextAction": "Analyze my resume for free",
+    "disclaimerPrefix": "We use your answers only to personalize this experience.",
     "privacyLink": "Privacy Policy",
     "options": {
       "estagio": {
@@ -227,9 +235,9 @@
         "actionLabel": "Optimize Tech Profile"
       },
       "gupy": {
-        "label": "🎯 Pass Gupy / ATS",
-        "botReply": "Got it! The Gupy/ATS Canvas uses a parser-friendly format and adds the right keywords from the job description. Shall we increase your fit?",
-        "actionLabel": "Increase Gupy Match"
+        "label": "🎯 I want to prepare for Gupy",
+        "botReply": "We will compare your resume with the job and identify keywords and structure choices that can improve screening readability.",
+        "actionLabel": "Compare my resume with the job"
       },
       "geral": {
         "label": "🌐 Optimize General Resume",
@@ -249,9 +257,9 @@
         "actionLabel": "Find job keywords"
       },
       "gupy-score": {
-        "label": "I want to increase my ATS score",
-        "botReply": "Good focus. The score improves when your resume covers job requirements, uses ATS-compatible terms, and keeps a clean structure. The free analysis shows where your resume is losing fit before the final download.",
-        "actionLabel": "Get my free ATS Score"
+        "label": "I want to understand my ATS alignment",
+        "botReply": "Good focus. The analysis compares your resume with the job, shows alignment points, and highlights where the structure may make screening harder.",
+        "actionLabel": "View my free ATS analysis"
       },
       "programador-stack": {
         "label": "I need to highlight my stack",
