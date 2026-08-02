@@ -2,7 +2,7 @@
 
 import { ChangeEvent, DragEvent, useRef, useState, useEffect, useMemo } from 'react';
 import { Textarea } from '@/components/ui/textarea';
-import { FileUp, FileText, Maximize2, Minimize2 } from 'lucide-react';
+import { FileUp, FileText, Maximize2, Minimize2, ImagePlus, Loader2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -11,7 +11,6 @@ import {
   MIN_JOB_DESCRIPTION_LENGTH,
 } from '@/lib/jobDescription';
 import { useTranslation } from 'react-i18next';
-import { ExampleJobsModal } from '@/components/canvas/ExampleJobsModal';
 import OcrUploadArea, { OcrUploadAreaRef } from '@/components/canvas/OcrUploadArea';
 import { toast } from '@/store/toastStore';
 import { MOCK_JOBS, type SupportedLang } from '@/lib/mockJobs';
@@ -31,6 +30,7 @@ interface GuidedHeroFormProps {
   emailNode?: React.ReactNode;
   onJobModeChange?: (mode: 'text' | 'ocr' | 'example') => void;
   visibleStep?: 'resume' | 'job';
+  showJobLengthValidation?: boolean;
 }
 
 export default function GuidedHeroForm({
@@ -48,11 +48,10 @@ export default function GuidedHeroForm({
   emailNode,
   onJobModeChange,
   visibleStep,
+  showJobLengthValidation = false,
 }: GuidedHeroFormProps) {
   const [isDragging, setIsDragging] = useState(false);
-  const [isExampleJobsOpen, setIsExampleJobsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [jobTab, setJobTab] = useState<'text' | 'ocr'>('text');
   const [isOcrLoading, setIsOcrLoading] = useState(false);
   const hasTrackedExceededLimitRef = useRef(false);
   const ocrUploadAreaRef = useRef<OcrUploadAreaRef>(null);
@@ -87,7 +86,6 @@ export default function GuidedHeroForm({
     }
 
     onJobDescriptionChange(text);
-    setJobTab('text');
     onJobModeChange?.('ocr');
 
     setTimeout(() => {
@@ -117,8 +115,6 @@ export default function GuidedHeroForm({
               if (!proceed) return;
             }
 
-            setJobTab('ocr');
-
             // Wait a tick for OcrUploadArea to mount, then process
             setTimeout(() => {
               if (ocrUploadAreaRef.current) {
@@ -138,7 +134,9 @@ export default function GuidedHeroForm({
   }, [jobDescription, isOcrLoading, t]);
 
   const jobLength = jobDescription.trim().length;
-  const isJobShort = jobLength > 0 && jobLength < MIN_JOB_DESCRIPTION_LENGTH;
+  const isJobShort = showJobLengthValidation && jobLength < MIN_JOB_DESCRIPTION_LENGTH;
+  const remainingJobChars = Math.max(MIN_JOB_DESCRIPTION_LENGTH - jobLength, 0);
+  const showJobCounter = isExpanded || jobLength >= MAX_JOB_DESCRIPTION_LENGTH - 500;
   const isRawTextShort = false;
   const showResumeStep = !profileMode && (!visibleStep || visibleStep === 'resume');
   const showJobStep = !visibleStep || visibleStep === 'job';
@@ -187,32 +185,11 @@ export default function GuidedHeroForm({
         'mx-auto w-full rounded-3xl border-2 border-brand/80 bg-surface/80 p-6 shadow-[0_0_40px_-10px_rgba(var(--brand),0.2)] backdrop-blur-md md:p-10',
         maxWidthClass
       );
-  const optionButtonClasses = (active: boolean) =>
-    cn(
-      "inline-flex min-h-9 items-center justify-center rounded-lg border px-3.5 text-[11px] font-bold uppercase tracking-wide transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 disabled:cursor-not-allowed disabled:opacity-60",
-      active
-        ? "border-brand/35 bg-brand/10 text-brand shadow-sm"
-        : "border-border bg-background text-muted-foreground hover:border-brand/35 hover:bg-brand/5 hover:text-foreground"
-    );
-
   return (
     <div className={containerClasses}>
       <div className="space-y-5">
         {showResumeStep ? (
           <div className="space-y-3" id="secao-curriculo">
-            <div className="flex flex-wrap gap-2">
-                {(['file', 'rawText'] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => onSourceModeChange?.(mode)}
-                    className={optionButtonClasses(sourceMode === mode || (!sourceMode && mode === 'file'))}
-                  >
-                    {mode === 'file' ? t('form.file') : t('form.text')}
-                  </button>
-                ))}
-            </div>
-
             <AnimatePresence mode="wait">
               {sourceMode === 'rawText' ? (
                 <motion.div key="cv-text" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -279,81 +256,22 @@ export default function GuidedHeroForm({
 
         {showJobStep && (
           <div className="space-y-3" id="secao-vaga">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-3">
-                <label className="text-sm font-bold text-foreground">
-                  {t('canvas.step2Title')}
-                </label>
-                {jobLength > 0 && jobTab === 'text' && (
-                  <button
-                    type="button"
-                    onClick={() => setIsExpanded(!isExpanded)}
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground/60 transition-colors hover:border-brand/35 hover:bg-brand/5 hover:text-foreground"
-                    title={isExpanded ? t('form.collapseField') : t('form.expandField')}
-                    disabled={isOcrLoading}
-                  >
-                    {isExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-                  </button>
-                )}
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {(['text', 'ocr'] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => {
-                      if (isOcrLoading) return;
-                      setJobTab(mode);
-                    }}
-                    className={optionButtonClasses(jobTab === mode)}
-                    disabled={isOcrLoading}
-                  >
-                    {mode === 'text' ? t('form.text') : t('form.jobPrint')}
-                  </button>
-                ))}
-
-                <button
-                  type="button"
-                  onClick={() => setIsExampleJobsOpen(true)}
-                  className={optionButtonClasses(false)}
-                  disabled={isOcrLoading}
-                >
-                  {t('form.useExample')}
-                </button>
-              </div>
-            </div>
-
             <AnimatePresence mode="wait">
-              {jobTab === 'ocr' ? (
-                <motion.div
-                  key="job-ocr"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                >
-                  <OcrUploadArea
-                    ref={ocrUploadAreaRef}
-                    onTextExtracted={handleTextExtracted}
-                    targetLanguage={(i18n.language as 'pt' | 'en' | 'es') || 'pt'}
-                    onLoadingChange={setIsOcrLoading}
-                    onFilePreCheck={handleOcrPreCheck}
-                  />
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="job-text"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="space-y-1"
-                >
-                  {/* Counter row */}
-                  <div className="flex items-center justify-end px-1">
-                    <span className="text-[11px] tabular-nums text-muted-foreground/60">
-                      {jobLength}/{MAX_JOB_DESCRIPTION_LENGTH}
-                    </span>
-                  </div>
+              <motion.div
+                key="job-text"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="space-y-1"
+              >
+                <div className="relative">
+                  {showJobCounter && (
+                    <div className="absolute bottom-2 right-3 z-10 rounded bg-background/85 px-1.5 py-0.5 backdrop-blur-sm">
+                      <span className="text-[11px] tabular-nums text-muted-foreground/60">
+                        {jobLength}/{MAX_JOB_DESCRIPTION_LENGTH}
+                      </span>
+                    </div>
+                  )}
 
                   <Textarea
                     ref={textareaRef}
@@ -367,29 +285,57 @@ export default function GuidedHeroForm({
                     }}
                     placeholder={t('form.jobPlaceholder')}
                     className={cn(
-                      "w-full resize-none rounded-xl border border-border bg-background p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 focus:border-brand focus:ring-1 focus:ring-brand/30",
+                      "w-full resize-none rounded-xl border border-border bg-background p-4 pr-20 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 focus:border-brand focus:ring-1 focus:ring-brand/30",
                       isExpanded ? "h-[320px] sm:h-[500px] min-h-[250px] sm:min-h-[400px] max-h-[800px]" : "h-36 min-h-[9rem] max-h-80",
                       isJobShort && "border-red-500/50"
                     )}
                   />
+                  <div className="absolute right-2 top-2 z-10 flex gap-1">
+                    <button
+                      type="button"
+                      onClick={() => ocrUploadAreaRef.current?.openFileDialog()}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background/90 text-muted-foreground/70 shadow-sm backdrop-blur-sm transition-colors hover:border-brand/35 hover:bg-brand/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35"
+                      title={t('form.addJobPrint')}
+                      aria-label={t('form.addJobPrint')}
+                      disabled={isOcrLoading}
+                    >
+                      {isOcrLoading ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={15} />}
+                    </button>
+                    {jobLength > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setIsExpanded(!isExpanded)}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-background/90 text-muted-foreground/70 shadow-sm backdrop-blur-sm transition-colors hover:border-brand/35 hover:bg-brand/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35"
+                        title={isExpanded ? t('form.collapseField') : t('form.expandField')}
+                        aria-label={isExpanded ? t('form.collapseField') : t('form.expandField')}
+                        disabled={isOcrLoading}
+                      >
+                        {isExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+                      </button>
+                    )}
+                  </div>
+                  <OcrUploadArea
+                    ref={ocrUploadAreaRef}
+                    onTextExtracted={handleTextExtracted}
+                    targetLanguage={(i18n.language as 'pt' | 'en' | 'es') || 'pt'}
+                    onLoadingChange={setIsOcrLoading}
+                    onFilePreCheck={handleOcrPreCheck}
+                    hiddenTriggerOnly
+                  />
+                </div>
 
-                  {/* Mock job indicator — orange highlight, disappears when user edits */}
-                  {activeMockJob && (
-                    <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium px-1 animate-in fade-in duration-200">
-                      {t('form.exampleJobBadge', { title: activeMockJob.title[currentLang], company: activeMockJob.company })}
-                    </p>
-                  )}
+                {activeMockJob && (
+                  <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium px-1 animate-in fade-in duration-200">
+                    {t('form.exampleJobBadge', { title: activeMockJob.title[currentLang], company: activeMockJob.company })}
+                  </p>
+                )}
 
-                  {isJobShort && (
-                    <p className="text-[11px] text-red-400">
-                      {t('canvas.errorJobTooShort', {
-                        min: MIN_JOB_DESCRIPTION_LENGTH,
-                        remaining: MIN_JOB_DESCRIPTION_LENGTH - jobLength,
-                      })}
-                    </p>
-                  )}
-                </motion.div>
-              )}
+                {isJobShort && (
+                  <p className="text-[11px] text-red-400">
+                    {t('canvas.errorJobRemaining', { remaining: remainingJobChars })}
+                  </p>
+                )}
+              </motion.div>
             </AnimatePresence>
           </div>
         )}
@@ -401,15 +347,6 @@ export default function GuidedHeroForm({
         )}
       </div>
 
-      <ExampleJobsModal
-        open={isExampleJobsOpen}
-        onOpenChange={setIsExampleJobsOpen}
-        onSelect={(value) => {
-          handleJobDescriptionChange(value);
-          setJobTab('text');
-          onJobModeChange?.('example');
-        }}
-      />
     </div>
   );
 }

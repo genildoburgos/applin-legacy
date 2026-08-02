@@ -8,7 +8,7 @@ import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, Loader2, ChevronRight, Check } from 'lucide-react';
+import { AlertCircle, Loader2, ChevronRight, Check, Languages } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import { useToastStore } from '@/store/toastStore';
 import { LanguagePickerModal, getLanguageLabel } from '@/components/curriculos/LanguagePickerModal';
@@ -23,21 +23,24 @@ import { getInstitutionalRoutePath } from '@/lib/seo/institutional-routes';
 import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+const JOB_LENGTH_VALIDATION_VISIBLE_MS = 3500;
 
 function CanvasStepHeading({ step }: { step: 'resume' | 'job' }) {
   const { title, subtitle } = useCanvasPersona();
   const { t } = useTranslation();
   const stepTitle = step === 'resume' ? title : t('canvas.step2MainTitle');
-  const stepSubtitle = step === 'resume' ? subtitle : t('canvas.step2Support');
+  const stepSubtitle = step === 'resume' ? subtitle : null;
 
   return (
     <div className="mb-4 space-y-1.5 animate-in fade-in duration-300">
       <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
         {stepTitle}
       </h1>
-      <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-medium" suppressHydrationWarning>
-        {stepSubtitle}
-      </p>
+      {stepSubtitle && (
+        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-medium" suppressHydrationWarning>
+          {stepSubtitle}
+        </p>
+      )}
     </div>
   );
 }
@@ -49,9 +52,11 @@ function CanvasStepHeadingFallback({ step }: { step: 'resume' | 'job' }) {
       <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
         {step === 'resume' ? t('canvas.step1MainTitle') : t('canvas.step2MainTitle')}
       </h1>
-      <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-medium" suppressHydrationWarning>
-        {step === 'resume' ? t('canvas.step1Support') : t('canvas.step2Support')}
-      </p>
+      {step === 'resume' && (
+        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-medium" suppressHydrationWarning>
+          {t('canvas.step1Support')}
+        </p>
+      )}
     </div>
   );
 }
@@ -80,9 +85,11 @@ export default function CanvasFlow() {
   // Encoding/Redirect State
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [jobLengthValidationAttempted, setJobLengthValidationAttempted] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [step, setStep] = useState<'resume' | 'job'>('resume');
   const resumeAutoAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const jobLengthValidationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resumeStepCompletedTrackedRef = useRef(false);
 
   const getAnalyticsParams = useCallback((stepName: 'resume' | 'job' | 'result') => {
@@ -109,6 +116,9 @@ export default function CanvasFlow() {
     return () => {
       if (resumeAutoAdvanceTimerRef.current !== null) {
         clearTimeout(resumeAutoAdvanceTimerRef.current);
+      }
+      if (jobLengthValidationTimerRef.current !== null) {
+        clearTimeout(jobLengthValidationTimerRef.current);
       }
     };
   }, []);
@@ -300,6 +310,15 @@ export default function CanvasFlow() {
     }
   }, [jobCompleted, emailCompleted]);
 
+  useEffect(() => {
+    if (!jobCompleted) return;
+    setJobLengthValidationAttempted(false);
+    if (jobLengthValidationTimerRef.current !== null) {
+      clearTimeout(jobLengthValidationTimerRef.current);
+      jobLengthValidationTimerRef.current = null;
+    }
+  }, [jobCompleted]);
+
 
   // Single-fire analytics events tracking for completion stages.
   // The ref is reset whenever the form mounts fresh (no draft restored)
@@ -371,11 +390,15 @@ export default function CanvasFlow() {
 
     const jobLength = jobDescription.trim().length;
     if (jobLength < MIN_JOB_DESCRIPTION_LENGTH) {
-      const remaining = MIN_JOB_DESCRIPTION_LENGTH - jobLength;
-      setError(t('canvas.errorJobTooShort', {
-        min: MIN_JOB_DESCRIPTION_LENGTH,
-        remaining
-      }));
+      if (jobLengthValidationTimerRef.current !== null) {
+        clearTimeout(jobLengthValidationTimerRef.current);
+      }
+      setJobLengthValidationAttempted(true);
+      setError(null);
+      jobLengthValidationTimerRef.current = setTimeout(() => {
+        setJobLengthValidationAttempted(false);
+        jobLengthValidationTimerRef.current = null;
+      }, JOB_LENGTH_VALIDATION_VISIBLE_MS);
       // Focus the job textarea
       setTimeout(() => {
         document.getElementById('formulario-geracao')?.focus();
@@ -562,12 +585,25 @@ export default function CanvasFlow() {
             onJobModeChange={handleJobModeChange}
             isFlat
             visibleStep={step}
+            showJobLengthValidation={jobLengthValidationAttempted && !jobCompleted}
             emailNode={
-              <div className="space-y-5 pt-2">
+              <div className="space-y-4 pt-1">
                 <div className="space-y-2">
-                  <Label htmlFor="email" className="text-sm font-bold text-foreground" suppressHydrationWarning>
-                    {t('canvas.emailLabel')}
-                  </Label>
+                  <div className="flex items-center justify-between gap-3">
+                    <Label htmlFor="email" className="text-sm font-bold text-foreground" suppressHydrationWarning>
+                      {t('canvas.emailLabel')}
+                    </Label>
+                    <button
+                      type="button"
+                      onClick={() => setLanguagePickerOpen(true)}
+                      className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md border border-border/80 bg-background px-2 text-[10px] font-semibold leading-none text-muted-foreground/80 transition-colors hover:border-brand/35 hover:bg-brand/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35"
+                      aria-label={t('canvas.changeLanguage')}
+                      title={t('canvas.changeLanguage')}
+                    >
+                      <Languages className="h-3 w-3" aria-hidden="true" />
+                      <span suppressHydrationWarning>{getLanguageLabel(targetLanguage)}</span>
+                    </button>
+                  </div>
                   <Input
                     id="email"
                     type="email"
@@ -587,26 +623,6 @@ export default function CanvasFlow() {
                     {t('canvas.emailExplanation')}
                   </p>
                 </div>
-
-                <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/55" suppressHydrationWarning>
-                  {t('canvas.detectedLanguage', {
-                    language: getLanguageLabel(targetLanguage),
-                  })}{' '}
-                  <button
-                    type="button"
-                    onClick={() => setLanguagePickerOpen(true)}
-                    className="font-semibold text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35"
-                  >
-                    {t('canvas.changeLanguage')}
-                  </button>
-                </p>
-
-                <p className="px-1 text-center text-[11px] leading-relaxed text-muted-foreground/60" suppressHydrationWarning>
-                  {t('canvas.privacyConsent')}{' '}
-                  <a href={privacyHref} target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
-                    {t('canvas.privacyLink')}
-                  </a>.
-                </p>
               </div>
             }
           />
@@ -647,7 +663,7 @@ export default function CanvasFlow() {
                   <span suppressHydrationWarning>{t('canvas.generating')}</span>
                 </div>
               ) : (
-                <span suppressHydrationWarning>{t('canvas.step2Cta', { defaultValue: 'Analisar meu currículo para esta vaga' })}</span>
+                <span suppressHydrationWarning>{t('canvas.step2Cta')}</span>
               )}
             </Button>
           ) : (
@@ -668,15 +684,12 @@ export default function CanvasFlow() {
 
           {step === 'job' && (
             <div className="flex flex-col items-center justify-center gap-3 text-[11px] font-medium text-muted-foreground/70 text-center animate-in fade-in duration-200">
-              <span suppressHydrationWarning>{t('canvas.step2CtaAuxiliary')}</span>
-              <button
-                type="button"
-                onClick={handleBackToResume}
-                className="font-semibold text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
-                suppressHydrationWarning
-              >
-                {t('canvas.backToResume')}
-              </button>
+              <span suppressHydrationWarning>
+                {t('canvas.continueConsent')}{' '}
+                <a href={privacyHref} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-muted-foreground transition-colors">
+                  {t('canvas.privacyLink')}
+                </a>.
+              </span>
             </div>
           )}
         </div>
