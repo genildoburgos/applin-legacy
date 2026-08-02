@@ -219,6 +219,7 @@ export interface ResumeAnalysis {
   strengths: string[];
   attentionPoints: string[];
   recommendations: string[];
+  resultSummary?: string;
   language: 'pt' | 'en' | 'es';
   template: string;
   creditsUsed: number;

@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { AlertCircle, Loader2, ChevronRight, Check, Languages, Sparkles } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
+import { api } from '@/lib/api';
 import { useToastStore } from '@/store/toastStore';
 import { LanguagePickerModal, getLanguageLabel } from '@/components/curriculos/LanguagePickerModal';
 import SkeletonPreview from './SkeletonPreview';
@@ -21,9 +22,39 @@ import { persistInputPayload, CANVAS_STATE_KEY, saveCanvasFormDraft, loadCanvasF
 import { MOCK_JOBS } from '@/lib/mockJobs';
 import { getInstitutionalRoutePath } from '@/lib/seo/institutional-routes';
 import type { RouteUiLanguage } from '@/lib/seo/route-locale';
+import { ocrService } from '@/services/ocr.service';
 
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const JOB_LENGTH_VALIDATION_VISIBLE_MS = 3500;
+const MIN_RESUME_OCR_CHARS = 120;
+const RESUME_MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
+const RESUME_ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx', '.png', '.jpg', '.jpeg'];
+const RESUME_ALLOWED_MIME_TYPES = [
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'image/png',
+  'image/jpeg',
+];
+
+type ResumeLoadOrigin = 'fresh' | 'restored' | null;
+type ExtractionStatus = 'idle' | 'processing' | 'completed' | 'failed';
+
+interface PublicExtractionResponse {
+  extractionId?: string;
+  extractionToken?: string;
+  status: 'processing' | 'failed';
+}
+
+interface PublicExtractionStatusResponse {
+  status: 'processing' | 'completed' | 'failed' | 'expired';
+}
+
+interface AssistantCanvasContext {
+  objective: string;
+  refinement: string;
+  expiresAt?: string;
+}
 
 function CanvasStepHeading({ step }: { step: 'resume' | 'job' }) {
   const { title, subtitle } = useCanvasPersona();
@@ -72,15 +103,19 @@ export default function CanvasFlow() {
   const [email, setEmail] = useState('');
 
   // Assistant Context Integration
-  const [assistantContext, setAssistantContext] = useState<any>(null);
+  const [assistantContext, setAssistantContext] = useState<AssistantCanvasContext | null>(null);
 
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem('applin_assistant_context');
       if (raw) {
-        const parsed = JSON.parse(raw);
+        const parsed = JSON.parse(raw) as Partial<AssistantCanvasContext>;
         if (parsed.expiresAt && new Date(parsed.expiresAt) > new Date()) {
-          setAssistantContext(parsed);
+          setAssistantContext({
+            objective: typeof parsed.objective === 'string' ? parsed.objective : 'geral',
+            refinement: typeof parsed.refinement === 'string' ? parsed.refinement : 'geral',
+            expiresAt: parsed.expiresAt,
+          });
         } else {
           sessionStorage.removeItem('applin_assistant_context');
         }
@@ -93,6 +128,7 @@ export default function CanvasFlow() {
   const [rawText, setRawText] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
+  const [resumeLoadOrigin, setResumeLoadOrigin] = useState<ResumeLoadOrigin>(null);
   const [sourceMode, setSourceMode] = useState<'file' | 'rawText' | null>(null);
   const [jobMode, setJobMode] = useState<'text' | 'ocr' | 'example'>('text');
   const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
@@ -103,11 +139,18 @@ export default function CanvasFlow() {
   
   // Encoding/Redirect State
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isResumeOcrProcessing, setIsResumeOcrProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [extractionId, setExtractionId] = useState<string | undefined>();
+  const [extractionToken, setExtractionToken] = useState<string | undefined>();
+  const [extractionStatus, setExtractionStatus] = useState<ExtractionStatus>('idle');
+  const [extractionSourceHash, setExtractionSourceHash] = useState<string | undefined>();
   const [jobLengthValidationAttempted, setJobLengthValidationAttempted] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [step, setStep] = useState<'resume' | 'job'>('resume');
   const resumeAutoAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const extractionAbortRef = useRef<AbortController | null>(null);
+  const activeExtractionHashRef = useRef<string | undefined>(undefined);
   const jobLengthValidationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resumeStepCompletedTrackedRef = useRef(false);
 
@@ -136,6 +179,7 @@ export default function CanvasFlow() {
       if (resumeAutoAdvanceTimerRef.current !== null) {
         clearTimeout(resumeAutoAdvanceTimerRef.current);
       }
+      extractionAbortRef.current?.abort();
       if (jobLengthValidationTimerRef.current !== null) {
         clearTimeout(jobLengthValidationTimerRef.current);
       }
@@ -149,6 +193,96 @@ export default function CanvasFlow() {
     }
     setStep('job');
   }, [getAnalyticsParams]);
+
+  const toHex = (buffer: ArrayBuffer): string =>
+    Array.from(new Uint8Array(buffer))
+      .map((byte) => byte.toString(16).padStart(2, '0'))
+      .join('');
+
+  const hashText = useCallback(async (text: string): Promise<string> => {
+    const encoded = new TextEncoder().encode(text.trim());
+    const digest = await crypto.subtle.digest('SHA-256', encoded);
+    return toHex(digest);
+  }, []);
+
+  const hashFile = useCallback(async (inputFile: File): Promise<string> => {
+    const arrayBuffer = await new Promise<ArrayBuffer>((resolve, reject) => {
+      if (typeof inputFile.arrayBuffer === 'function') {
+        inputFile.arrayBuffer().then(resolve).catch(reject);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as ArrayBuffer);
+      reader.onerror = () => reject(reader.error || new Error('Failed to read file.'));
+      reader.readAsArrayBuffer(inputFile);
+    });
+    const digest = await crypto.subtle.digest('SHA-256', arrayBuffer);
+    return toHex(digest);
+  }, []);
+
+  const isResumeImage = (inputFile: File): boolean =>
+    inputFile.type === 'image/png' || inputFile.type === 'image/jpeg';
+
+  const resetExtractionState = useCallback(() => {
+    extractionAbortRef.current?.abort();
+    extractionAbortRef.current = null;
+    activeExtractionHashRef.current = undefined;
+    setExtractionId(undefined);
+    setExtractionToken(undefined);
+    setExtractionStatus('idle');
+    setExtractionSourceHash(undefined);
+  }, []);
+
+  const startPreExtraction = useCallback(async (input: {
+    file?: File;
+    rawText?: string;
+    sourceType?: 'png' | 'jpg' | 'jpeg';
+    sourceHash: string;
+  }) => {
+    extractionAbortRef.current?.abort();
+    const controller = new AbortController();
+    extractionAbortRef.current = controller;
+    activeExtractionHashRef.current = input.sourceHash;
+    setExtractionId(undefined);
+    setExtractionToken(undefined);
+    setExtractionStatus('processing');
+    setExtractionSourceHash(input.sourceHash);
+
+    try {
+      const formData = new FormData();
+      if (input.file) formData.append('file', input.file);
+      if (input.rawText?.trim()) formData.append('rawText', input.rawText.trim());
+      formData.append('targetLanguage', targetLanguage);
+      formData.append('sourceLanguage', uiLocale);
+      if (input.sourceType) formData.append('sourceType', input.sourceType);
+
+      const { data } = await api.post<PublicExtractionResponse>(
+        '/resumes/public/extractions',
+        formData,
+        { signal: controller.signal },
+      );
+
+      if (activeExtractionHashRef.current !== input.sourceHash) return;
+      if (data.status !== 'processing' || !data.extractionId || !data.extractionToken) {
+        setExtractionStatus('failed');
+        return;
+      }
+      setExtractionId(data.extractionId);
+      setExtractionToken(data.extractionToken);
+      setExtractionStatus(data.status);
+    } catch {
+      if (controller.signal.aborted) return;
+      if (activeExtractionHashRef.current !== input.sourceHash) return;
+      setExtractionStatus('failed');
+    }
+  }, [targetLanguage, uiLocale]);
+
+  const scheduleFreshResumeAdvance = useCallback(() => {
+    resumeAutoAdvanceTimerRef.current = setTimeout(() => {
+      resumeAutoAdvanceTimerRef.current = null;
+      completeResumeStep();
+    }, 800);
+  }, [completeResumeStep]);
 
   const handleBackToResume = useCallback(() => {
     if (resumeAutoAdvanceTimerRef.current !== null) {
@@ -194,6 +328,13 @@ export default function CanvasFlow() {
           if (draft.rawText) {
             setRawText(draft.rawText);
           }
+          if (draft.extractionId) setExtractionId(draft.extractionId);
+          if (draft.extractionToken) setExtractionToken(draft.extractionToken);
+          if (draft.extractionStatus) setExtractionStatus(draft.extractionStatus);
+          if (draft.extractionSourceHash) {
+            setExtractionSourceHash(draft.extractionSourceHash);
+            activeExtractionHashRef.current = draft.extractionSourceHash;
+          }
 
           // Restore file if sourceMode is 'file'
           if (draft.sourceMode === 'file') {
@@ -201,7 +342,10 @@ export default function CanvasFlow() {
             if (savedFile) {
               setFile(savedFile);
               setFileName(savedFile.name);
+              setResumeLoadOrigin('restored');
             }
+          } else if (draft.rawText) {
+            setResumeLoadOrigin('restored');
           }
         }
       } catch {
@@ -212,6 +356,36 @@ export default function CanvasFlow() {
     };
     initDraft();
   }, []);
+
+  useEffect(() => {
+    if (!mounted || resumeLoadOrigin !== 'restored' || !extractionId || !extractionToken) {
+      return;
+    }
+
+    let cancelled = false;
+    const checkStatus = async () => {
+      try {
+        const { data } = await api.get<PublicExtractionStatusResponse>(
+          `/resumes/public/extractions/${extractionId}/status`,
+          {
+            headers: {
+              'x-resume-extraction-token': extractionToken,
+            },
+          },
+        );
+        if (cancelled) return;
+        setExtractionStatus(data.status === 'expired' ? 'failed' : data.status);
+      } catch {
+        if (!cancelled) setExtractionStatus('failed');
+      }
+    };
+
+    void checkStatus();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [mounted, resumeLoadOrigin, extractionId, extractionToken]);
 
   // Dynamic language sync based on Job Description or i18n UI language (unless manually overridden by user)
   useEffect(() => {
@@ -247,8 +421,25 @@ export default function CanvasFlow() {
       selectedLanguageManual: isLangManual,
       sourceMode,
       rawText,
+      extractionId,
+      extractionToken,
+      extractionStatus,
+      extractionSourceHash,
     });
-  }, [jobDescription, email, selectedTemplate, targetLanguage, isLangManual, sourceMode, rawText, mounted]);
+  }, [
+    jobDescription,
+    email,
+    selectedTemplate,
+    targetLanguage,
+    isLangManual,
+    sourceMode,
+    rawText,
+    extractionId,
+    extractionToken,
+    extractionStatus,
+    extractionSourceHash,
+    mounted,
+  ]);
 
   // File Draft Persistence (IndexedDB)
   useEffect(() => {
@@ -471,6 +662,9 @@ export default function CanvasFlow() {
         jobDescription,
         selectedTemplate,
         targetLanguage,
+        extractionId,
+        extractionToken,
+        extractionSourceHash,
         savedAt: Date.now(),
       };
 
@@ -498,33 +692,104 @@ export default function CanvasFlow() {
     }
   };
 
+  const handleRestoredResumeContinue = async () => {
+    if (
+      resumeLoadOrigin === 'restored' &&
+      extractionStatus !== 'processing' &&
+      extractionStatus !== 'completed'
+    ) {
+      try {
+        if (file) {
+          if (isResumeImage(file) && rawText.trim()) {
+            const restoredHash = await hashText(rawText);
+            void startPreExtraction({
+              rawText,
+              sourceType: file.name.toLowerCase().endsWith('.png')
+                ? 'png'
+                : file.name.toLowerCase().endsWith('.jpeg')
+                  ? 'jpeg'
+                  : 'jpg',
+              sourceHash: restoredHash,
+            });
+          } else {
+            const restoredHash = await hashFile(file);
+            void startPreExtraction({ file, sourceHash: restoredHash });
+          }
+        } else if (rawText.trim()) {
+          const restoredHash = await hashText(rawText);
+          void startPreExtraction({ rawText, sourceHash: restoredHash });
+        }
+      } catch {
+        setExtractionStatus('failed');
+      }
+    }
+
+    completeResumeStep();
+  };
+
   const handleFileChange = (newFile: File | null) => {
     if (resumeAutoAdvanceTimerRef.current !== null) {
       clearTimeout(resumeAutoAdvanceTimerRef.current);
       resumeAutoAdvanceTimerRef.current = null;
     }
 
-    if (newFile) {
-      // Size validation: 5MB limit
-      if (newFile.size > 5 * 1024 * 1024) {
-        addToast(t('canvas.errorFileTooLarge'), 'error');
-        setFile(null);
-        setFileName(null);
-        return;
-      }
-      // Format validation: pdf, doc, docx
-      const validExtensions = ['.pdf', '.doc', '.docx'];
-      const fileExtension = newFile.name.substring(newFile.name.lastIndexOf('.')).toLowerCase();
-      if (!validExtensions.includes(fileExtension)) {
-        addToast(t('canvas.errorInvalidFileFormat'), 'error');
-        setFile(null);
-        setFileName(null);
-        return;
-      }
+    resetExtractionState();
+
+    if (!newFile) {
+      setFile(null);
+      setFileName(null);
+      setResumeLoadOrigin(null);
+      return;
     }
-    setFile(newFile);
-    setFileName(newFile?.name || null);
-    if (newFile) {
+
+    if (newFile.size > RESUME_MAX_FILE_SIZE_BYTES) {
+      addToast(t('canvas.errorFileTooLarge'), 'error');
+      setFile(null);
+      setFileName(null);
+      setResumeLoadOrigin(null);
+      return;
+    }
+
+    const fileExtension = newFile.name.substring(newFile.name.lastIndexOf('.')).toLowerCase();
+    if (
+      !RESUME_ALLOWED_EXTENSIONS.includes(fileExtension) ||
+      !RESUME_ALLOWED_MIME_TYPES.includes(newFile.type)
+    ) {
+      addToast(t('canvas.errorInvalidFileFormat'), 'error');
+      setFile(null);
+      setFileName(null);
+      setResumeLoadOrigin(null);
+      return;
+    }
+
+    const processValidFile = async () => {
+      setIsResumeOcrProcessing(true);
+      try {
+        let sourceHash: string;
+        let extractionRawText: string | undefined;
+        let sourceType: 'png' | 'jpg' | 'jpeg' | undefined;
+
+        if (isResumeImage(newFile)) {
+          const extractedText = (await ocrService.extractText(newFile, uiLocale)).trim();
+          if (extractedText.length < MIN_RESUME_OCR_CHARS) {
+            addToast(t('canvas.errorResumeOcrTooShort'), 'error');
+            setFile(null);
+            setFileName(null);
+            setResumeLoadOrigin(null);
+            return;
+          }
+          setRawText(extractedText);
+          extractionRawText = extractedText;
+          sourceHash = await hashText(extractedText);
+          sourceType = fileExtension === '.png' ? 'png' : fileExtension === '.jpeg' ? 'jpeg' : 'jpg';
+        } else {
+          setRawText('');
+          sourceHash = await hashFile(newFile);
+        }
+
+        setFile(newFile);
+        setFileName(newFile.name);
+        setResumeLoadOrigin('fresh');
       setSourceMode('file');
       const ext = newFile.name.split('.').pop() || 'unknown';
       trackEvent('cv_file_uploaded', {
@@ -532,11 +797,24 @@ export default function CanvasFlow() {
         fileSize: newFile.size,
       });
 
-      resumeAutoAdvanceTimerRef.current = setTimeout(() => {
-        resumeAutoAdvanceTimerRef.current = null;
-        completeResumeStep();
-      }, 800);
-    }
+        void startPreExtraction({
+          file: isResumeImage(newFile) ? undefined : newFile,
+          rawText: extractionRawText,
+          sourceType,
+          sourceHash,
+        });
+        scheduleFreshResumeAdvance();
+      } catch {
+        addToast(t('canvas.errorFileRead'), 'error');
+        setFile(null);
+        setFileName(null);
+        setResumeLoadOrigin(null);
+      } finally {
+        setIsResumeOcrProcessing(false);
+      }
+    };
+
+    void processValidFile();
   };
 
   return (
@@ -700,12 +978,15 @@ export default function CanvasFlow() {
               )}
             </Button>
           ) : (
-            resumeCompleted && (
+            step === 'resume' &&
+            resumeCompleted &&
+            resumeLoadOrigin === 'restored' &&
+            mounted && (
               <Button
                 onClick={() => {
-                  completeResumeStep();
+                  void handleRestoredResumeContinue();
                 }}
-                disabled={!mounted}
+                disabled={!mounted || isResumeOcrProcessing}
                 suppressHydrationWarning
                 className="min-h-[3.5rem] h-auto py-3 px-4 w-full rounded-xl text-xs sm:text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-50 disabled:shadow-brand/20 text-zinc-900 dark:text-zinc-950 cursor-pointer whitespace-normal text-center flex items-center justify-center"
                 variant="brand"

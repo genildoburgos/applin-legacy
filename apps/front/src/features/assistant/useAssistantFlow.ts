@@ -5,7 +5,7 @@ import { saveAssistantSession, loadAssistantSession, clearAssistantSession } fro
 import { ASSISTANT_FLOWS } from './assistant.config';
 import { detectObjectiveFromText } from './assistant.intents';
 import { trackEvent } from '@/lib/analytics';
-import type { AssistantObjective, AssistantMessage, AssistantState } from './assistant.types';
+import type { AssistantObjective, AssistantMessage } from './assistant.types';
 
 interface UseAssistantFlowProps {
   sourceMode: 'page' | 'popup';

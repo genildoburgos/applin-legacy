@@ -220,7 +220,7 @@ export default function GuidedHeroForm({
                     onDragLeave={() => setIsDragging(false)}
                     onDrop={handleDrop}
                   >
-                    <input type="file" accept=".pdf,.doc,.docx" onChange={handleFileInput} className="hidden" />
+                    <input type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,image/png,image/jpeg" onChange={handleFileInput} className="hidden" />
                     <div className="flex flex-col items-center gap-2 p-4 text-center">
                       {fileName ? (
                         <>
