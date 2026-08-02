@@ -1,4 +1,4 @@
-import { Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useAssistantTranslation } from '@/features/assistant/useAssistantTranslation';
 import Link from 'next/link';
 import { useUtmParams } from '@/hooks/useUtmParams';
@@ -40,23 +40,27 @@ export function AssistantCanvasCta({ context, status }: AssistantCanvasCtaProps)
   };
 
   return (
-    <div className="p-4 bg-gradient-to-t from-primary/5 to-transparent border-t border-border/40 animate-in fade-in duration-500">
+    <div className="p-4 bg-gradient-to-t from-primary/5 to-transparent border-t border-border/40 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-500">
       <Link
         href={canvasHref}
         onClick={handleClick}
         className="
           flex h-12 w-full items-center justify-center gap-2
-          rounded-xl bg-gradient-to-r from-primary to-amber-500
+          rounded-xl bg-primary
           px-5 text-sm font-bold text-primary-foreground
           shadow-lg shadow-primary/25 transition-all
           hover:brightness-95 hover:shadow-primary/35
           active:scale-[0.99] duration-150
+          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card
         "
         suppressHydrationWarning
       >
-        <Sparkles className="h-4.5 w-4.5 animate-pulse" />
+        <ArrowRight className="h-4.5 w-4.5" aria-hidden="true" />
         <span>{ctaLabel}</span>
       </Link>
+      <p className="mt-2 text-center text-[11px] leading-snug text-muted-foreground" suppressHydrationWarning>
+        {t('assistant.ctaSubtext')}
+      </p>
     </div>
   );
 }

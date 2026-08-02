@@ -73,6 +73,10 @@ export type AssistantStatus =
   | 'preparing'
   | 'ready';
 
+export type AssistantCloseReason =
+  | 'header_close_click'
+  | 'escape_key';
+
 export interface AssistantState {
   status: AssistantStatus;
   context: AssistantContext;

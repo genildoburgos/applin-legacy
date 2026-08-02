@@ -1,6 +1,6 @@
 import { useAssistantTranslation } from '@/features/assistant/useAssistantTranslation';
 import type { AssistantMessage, AssistantContext } from '@/features/assistant/assistant.types';
-import { Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import { useUtmParams } from '@/hooks/useUtmParams';
 import { trackEvent } from '@/lib/analytics';
@@ -57,54 +57,64 @@ export function AssistantMessageBubble({
 
   return (
     <div
-      className={`flex flex-col max-w-[85%] animate-in fade-in slide-in-from-bottom-2 duration-200 ${
+      className={`flex w-full flex-col motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200 ${
         isBot ? 'mr-auto items-start' : 'ml-auto items-end'
       }`}
     >
-      <div
-        className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-          isBot
-            ? 'bg-muted text-foreground rounded-tl-none border border-border/40'
-            : 'bg-primary text-primary-foreground rounded-tr-none'
-        }`}
-      >
-        <p suppressHydrationWarning>{message.text}</p>
+      <div className={`flex max-w-[85%] flex-col ${isBot ? 'items-start' : 'items-end'}`}>
+        <div
+          className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+            isBot
+              ? 'bg-muted text-foreground rounded-tl-none border border-border/40'
+              : 'bg-primary text-primary-foreground rounded-tr-none'
+          }`}
+        >
+          <p suppressHydrationWarning>{message.text}</p>
 
-        {isCtaVisible && canvasHref && (
-          <Link
-            href={canvasHref}
-            onClick={handleCtaClick}
-            className="
-              mt-3 flex h-11 w-full items-center justify-center gap-2
-              rounded-xl bg-gradient-to-r from-primary to-amber-500
-              px-4 text-xs font-bold text-primary-foreground
-              shadow-md transition-all
-              hover:brightness-95 hover:shadow-primary/10
-              active:scale-[0.99] duration-150
-            "
-            suppressHydrationWarning
-          >
-            <Sparkles className="h-4 w-4 animate-pulse" />
-            <span>{ctaLabel}</span>
-          </Link>
-        )}
+          {isCtaVisible && canvasHref && (
+            <Link
+              href={canvasHref}
+              onClick={handleCtaClick}
+              className="
+                mt-3 flex h-11 w-full items-center justify-center gap-2
+                rounded-xl bg-primary
+                px-4 text-xs font-bold text-primary-foreground
+                shadow-md transition-all
+                hover:brightness-95 hover:shadow-primary/10
+                active:scale-[0.99] duration-150
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card
+              "
+              suppressHydrationWarning
+            >
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <span>{ctaLabel}</span>
+            </Link>
+          )}
+          {isCtaVisible && canvasHref && (
+            <p className="mt-2 text-[11px] leading-snug text-muted-foreground" suppressHydrationWarning>
+              {t('assistant.ctaSubtext')}
+            </p>
+          )}
+        </div>
+
+        <span className="text-[10px] text-muted-foreground/60 mt-1 px-1 font-medium select-none">
+          {isBot ? t('assistant.botName') : t('assistant.userName')} • {message.timestamp}
+        </span>
       </div>
 
-      <span className="text-[10px] text-muted-foreground/60 mt-1 px-1 font-medium select-none">
-        {isBot ? t('assistant.botName') : t('assistant.userName')} • {message.timestamp}
-      </span>
-
       {isBot && showOptions && message.optionsPrompt && onAnswerQuestion && (
-        <div className="mt-3 flex flex-col items-end gap-2 w-full animate-in fade-in slide-in-from-bottom-2 duration-300">
+        <div className="mt-3 flex w-full flex-col items-end gap-2 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 motion-safe:duration-200">
           {message.optionsPrompt.options.map((opt) => (
             <button
               key={opt.id}
+              type="button"
               onClick={() => onAnswerQuestion(message.optionsPrompt!.questionId, opt.id, opt.value, opt.labelKey)}
               className="
                 max-w-[90%] rounded-full border-2 border-primary bg-card/90
                 px-4 py-2 text-right text-xs font-bold text-primary
                 hover:bg-primary hover:text-primary-foreground
                 transition-all duration-200 active:scale-[0.97] shadow-sm cursor-pointer
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-card
               "
               suppressHydrationWarning
             >

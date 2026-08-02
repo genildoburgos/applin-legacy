@@ -53,7 +53,18 @@ interface PublicExtractionStatusResponse {
 interface AssistantCanvasContext {
   objective: string;
   refinement: string;
-  expiresAt?: string;
+  expiresAt: string;
+}
+
+function isAssistantCanvasContext(value: unknown): value is AssistantCanvasContext {
+  if (!value || typeof value !== 'object') return false;
+
+  const context = value as Partial<AssistantCanvasContext>;
+  return (
+    typeof context.expiresAt === 'string' &&
+    typeof context.objective === 'string' &&
+    typeof context.refinement === 'string'
+  );
 }
 
 function CanvasStepHeading({ step }: { step: 'resume' | 'job' }) {
@@ -109,11 +120,20 @@ export default function CanvasFlow() {
     try {
       const raw = sessionStorage.getItem('applin_assistant_context');
       if (raw) {
-        const parsed = JSON.parse(raw) as Partial<AssistantCanvasContext>;
-        if (parsed.expiresAt && new Date(parsed.expiresAt) > new Date()) {
+        const parsed = JSON.parse(raw) as unknown;
+        if (isAssistantCanvasContext(parsed) && new Date(parsed.expiresAt) > new Date()) {
+          setAssistantContext(parsed);
+        } else if (
+          parsed &&
+          typeof parsed === 'object' &&
+          'expiresAt' in parsed &&
+          typeof parsed.expiresAt === 'string' &&
+          new Date(parsed.expiresAt) > new Date()
+        ) {
+          const context = parsed as Partial<AssistantCanvasContext>;
           setAssistantContext({
-            objective: typeof parsed.objective === 'string' ? parsed.objective : 'geral',
-            refinement: typeof parsed.refinement === 'string' ? parsed.refinement : 'geral',
+            objective: typeof context.objective === 'string' ? context.objective : 'geral',
+            refinement: typeof context.refinement === 'string' ? context.refinement : 'geral',
             expiresAt: parsed.expiresAt,
           });
         } else {

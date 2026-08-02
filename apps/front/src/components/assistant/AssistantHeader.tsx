@@ -1,39 +1,73 @@
-import { X, Sparkles } from 'lucide-react';
+import { ArrowLeft, MoreHorizontal, X } from 'lucide-react';
 import { useAssistantTranslation } from '@/features/assistant/useAssistantTranslation';
+import type { AssistantCloseReason } from '@/features/assistant/assistant.types';
 
 interface AssistantHeaderProps {
   mode: 'page' | 'popup';
-  onClose?: () => void;
+  isMenuOpen: boolean;
+  onMenuOpen: () => void;
+  onMenuClose: () => void;
+  onClose?: (reason: AssistantCloseReason) => void;
 }
 
-export function AssistantHeader({ mode, onClose }: AssistantHeaderProps) {
+export function AssistantHeader({ mode, isMenuOpen, onMenuOpen, onMenuClose, onClose }: AssistantHeaderProps) {
   const { t } = useAssistantTranslation();
 
   return (
-    <header className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-primary/10 to-amber-500/10 border-b border-border/60">
-      <div className="flex items-center gap-2">
-        <div className="relative flex h-8.5 w-8.5 items-center justify-center rounded-full bg-primary/15 text-primary">
-          <Sparkles className="h-4.5 w-4.5 animate-pulse" />
-          <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-card" />
-        </div>
-        <div>
-          <h3 className="text-sm font-bold text-foreground leading-tight">
-            {t('assistant.title')}
-          </h3>
-          <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold uppercase tracking-wider">
-            {t('assistant.status')}
-          </p>
-        </div>
+    <header className="grid h-14 grid-cols-[3.5rem_1fr_3.5rem] items-center bg-primary text-primary-foreground border-b border-primary/30">
+      <div className="flex items-center justify-start pl-2">
+        {isMenuOpen ? (
+          <button
+            type="button"
+            onClick={onMenuClose}
+            className="
+              flex h-10 w-10 items-center justify-center rounded-lg
+              text-primary-foreground transition hover:bg-primary-foreground/15
+              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2
+              focus-visible:ring-offset-primary
+            "
+            aria-label={t('assistant.actions.menuBackLabel')}
+          >
+            <ArrowLeft className="h-6 w-6" aria-hidden="true" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onMenuOpen}
+            className="
+              flex h-10 w-10 items-center justify-center rounded-lg
+              text-primary-foreground transition hover:bg-primary-foreground/15
+              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2
+              focus-visible:ring-offset-primary
+            "
+            aria-label={t('assistant.actions.openMenuLabel')}
+          >
+            <MoreHorizontal className="h-7 w-7" aria-hidden="true" />
+          </button>
+        )}
       </div>
-      {mode === 'popup' && onClose && (
-        <button
-          onClick={onClose}
-          className="rounded-lg p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted/80 transition cursor-pointer"
-          aria-label={t('assistant.actions.closeLabel')}
-        >
-          <X className="h-5 w-5" />
-        </button>
-      )}
+
+      <h3 id="chat-title" className="truncate text-center text-base font-bold leading-tight text-primary-foreground">
+        Applin
+      </h3>
+
+      <div className="flex items-center justify-end pr-2">
+        {onClose && (
+          <button
+            type="button"
+            onClick={() => onClose('header_close_click')}
+            className="
+              flex h-10 w-10 items-center justify-center rounded-lg
+              text-primary-foreground transition hover:bg-primary-foreground/15
+              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2
+              focus-visible:ring-offset-primary
+            "
+            aria-label={mode === 'page' ? t('assistant.actions.backToSiteLabel') : t('assistant.actions.closeLabel')}
+          >
+            <X className="h-6 w-6" aria-hidden="true" />
+          </button>
+        )}
+      </div>
     </header>
   );
 }

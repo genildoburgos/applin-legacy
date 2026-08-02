@@ -1,4 +1,12 @@
-import type { AssistantState, AssistantStatus, AssistantMessage, AssistantContext, AssistantObjective, AssistantAnswer, AssistantQuestionOption } from './assistant.types';
+import type {
+  AssistantState,
+  AssistantStatus,
+  AssistantMessage,
+  AssistantContext,
+  AssistantObjective,
+  AssistantAnswer,
+  AssistantQuestionOption,
+} from './assistant.types';
 import type { CanvasPersonaKey } from '@/config/canvas-personas';
 
 export type AssistantAction =

@@ -2,6 +2,7 @@ import { useRef, useEffect } from 'react';
 import type { AssistantMessage, AssistantContext, AssistantObjective } from '@/features/assistant/assistant.types';
 import { AssistantMessageBubble } from './AssistantMessageBubble';
 import { AssistantQuickReplies } from './AssistantQuickReplies';
+import { useAssistantTranslation } from '@/features/assistant/useAssistantTranslation';
 
 interface AssistantMessageListProps {
   messages: AssistantMessage[];
@@ -20,10 +21,15 @@ export function AssistantMessageList({
   context,
   onSelectObjective,
 }: AssistantMessageListProps) {
+  const { t } = useAssistantTranslation();
   const containerEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    containerEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const reduceMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    containerEndRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
   }, [messages, isTyping, status]);
 
   return (
@@ -52,11 +58,15 @@ export function AssistantMessageList({
       />
 
       {isTyping && (
-        <div className="flex flex-col max-w-[85%] mr-auto items-start animate-in fade-in duration-200">
+        <div
+          role="status"
+          aria-label={t('assistant.typingLabel')}
+          className="flex flex-col max-w-[85%] mr-auto items-start motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
+        >
           <div className="bg-muted border border-border/40 rounded-2xl rounded-tl-none px-4 py-3 flex gap-1 items-center">
-            <span className="h-2 w-2 rounded-full bg-muted-foreground/45 animate-bounce [animation-delay:-0.3s]" />
-            <span className="h-2 w-2 rounded-full bg-muted-foreground/45 animate-bounce [animation-delay:-0.15s]" />
-            <span className="h-2 w-2 rounded-full bg-muted-foreground/45 animate-bounce" />
+            <span className="h-2 w-2 rounded-full bg-muted-foreground/45 motion-safe:animate-bounce motion-safe:[animation-delay:-0.3s]" />
+            <span className="h-2 w-2 rounded-full bg-muted-foreground/45 motion-safe:animate-bounce motion-safe:[animation-delay:-0.15s]" />
+            <span className="h-2 w-2 rounded-full bg-muted-foreground/45 motion-safe:animate-bounce" />
           </div>
         </div>
       )}
