@@ -15,7 +15,9 @@
     "accountActions": "Main navigation",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "help": "Help"
+    "help": "Help",
+    "terms": "Terms",
+    "privacy": "Privacy"
   },
   "floatingButton": {
     "optimizeResume": "Optimize resume for free",
@@ -290,15 +292,37 @@
     }
   },
   "canvas": {
+    "step1MainTitle": "Start by uploading your current resume",
+    "step1Support": "Even if it is outdated or needs improvement, that is fine. It will be the foundation for the new version.",
+    "step1Auxiliary": "PDF or DOCX, up to 5 MB.",
+    "step2MainTitle": "Now, add the target job",
+    "step2Support": "",
+    "step2Cta": "Analyze my resume",
+    "step2CtaAuxiliary": "Free preview and analysis. Pay only to download.",
+    "emailAuxiliary": "We use your email to recover and send your analysis. No account will be created.",
+    "continueBtn": "Continue",
+    "continueToJob": "Continue to job",
+    "backBtn": "Back",
+    "backToResume": "Back to resume",
+    "resultMainTitle": "Your resume has been adapted for this job",
+    "resultStaticSummary": "Applin reorganized your experience and highlighted relevant skills for this job, without inventing information.",
+    "resultSecondaryCtaTitle": "Your optimized resume is ready",
+    "resultSecondaryCtaText": "Unlock the professional PDF, editable DOCX, and all details of the analysis.",
+    "resultSecondaryCtaBtn": "Unlock everything for",
+    "viewAnalysis": "View analysis",
+    "viewResume": "View resume",
+    "downloadBtnDesc": "Unlock PDF, DOCX, and report",
+    "fullReportAuxiliary": "See strengths, critical flaws, and specific recommendations for this application.",
+    "errorJobTooShort": "Add at least {{min}} characters of the job description. {{remaining}} characters missing.",
     "instructionsTitle": "Have your resume and a job description ready. Takes about 2 minutes.",
     "instructionsBody": "You can use PDF, Word, or text. For the job, paste the description, send a screenshot, or test with an example.",
     "download": "Download",
     "expand": "Expand",
-    "pageTitle": "Almost there! Discover your resume's ATS Score",
-    "pageSubtitle": "Upload your resume and the job description to generate a complete analysis and see your match score.",
-    "emailLabel": "Where should we send your analysis?",
+    "pageTitle": "Discover your resume's ATS Score",
+    "pageSubtitle": "Upload your resume and the target job.",
+    "emailLabel": "Your email",
     "emailPlaceholder": "your@email.com",
-    "emailExplanation": "We use your email to recover and send your analysis. No account will be created.",
+    "emailExplanation": "Used only to send and recover your analysis. No account will be created.",
     "privacyConsent": "By generating, you agree to our",
     "privacyLink": "privacy policy",
     "generateBtn": "Get my free ATS analysis",
@@ -307,13 +331,18 @@
     "ctaMissingEmail": "See my Analysis and ATS Score",
     "ctaReady": "See my Analysis and ATS Score",
     "ctaSubtext": "Free preview and analysis. You only pay if you want to download PDF and DOCX.",
-    "step1Title": "1. Add your resume",
-    "step2Title": "2. Add target job",
+    "step1Title": "Your resume",
+    "step2Title": "Job description",
     "step3Title": "3. Where should we send your analysis?",
     "jobExampleHint": "Can't find a job post? Try an example to test the analysis",
     "stepCv": "1 Resume",
+    "stepCvDone": "1 Resume",
     "stepJob": "2 Job",
-    "stepAnalysis": "3 Analysis",
+    "stepAnalysis": "3 Result",
+    "footerPrivacy": "Privacy",
+    "footerTerms": "Terms",
+    "footerHelp": "Help",
+    "footerCopyright": "© 2026 Applin",
     "mockConfirmTitle": "Example job",
     "mockConfirmText": "You are using an example job description. Do you want to continue or paste a real job?",
     "mockConfirmEdit": "Paste real job",
@@ -337,10 +366,10 @@
     "continueWhereLeft": "Continue where you left off",
     "resumeRecovered": "Resume recovered",
     "dataSavedAuto": "Your data was saved automatically",
-    "compatibility": "Job compatibility",
-    "strongForJob": "Your resume is strong for this job",
-    "goodFit": "Good fit, but there's room for improvement",
-    "needsAdjustments": "Needs adjustments to compete for this job",
+    "compatibility": "ATS compatibility",
+    "strongForJob": "Good alignment with this job",
+    "goodFit": "There is room to improve compatibility",
+    "needsAdjustments": "Your resume still needs adjustments for this job",
     "whatImproved": "What was improved",
     "blockedImprovements": "+{{count}} improvement available",
     "blockedImprovements_plural": "+{{count}} improvements available",
@@ -352,11 +381,15 @@
     "alignedPercent": "Your resume is {{score}}% aligned with the job",
     "downloadDesc": "Download the final version in PDF and Word, with the full report.",
     "downloadBtn": "Download PDF, DOCX & Report",
+    "unlockCompleteResume": "Unlock complete resume",
+    "unlockCompleteResumeItems": "PDF + DOCX + ATS report",
+    "promoFrom": "from",
+    "promoTo": "for",
     "downloadBtnShort": "Download PDF + DOCX",
     "preparingPayment": "Preparing payment...",
     "processingCoupon": "Processing coupon...",
     "generateWithCoupon": "Generate with coupon — Free",
-    "hasCoupon": "Have a coupon?",
+    "hasCoupon": "I have a coupon",
     "couponPlaceholder": "COUPON CODE",
     "couponInvalid": "Invalid coupon or processing error.",
     "securePayment": "Secure payment via",
@@ -381,7 +414,7 @@
     "blockedTerms_plural": "{{count}} required terms that the job demands",
     "blockedTerms_other": "{{count}} required terms that the job demands",
     "discardAndRestart": "Discard and start over",
-    "checkoutFooterHelper": "Immediate email delivery · 7-day guarantee · Secure Payment",
+    "checkoutFooterHelper": "Immediate email delivery · 7-day guarantee · Secure payment",
     "downloadDescLong": "Download the final version in PDF and Word, with the full report of improvements applied.",
     "discardConfirm": "Are you sure? This will discard the generated resume and you'll need to generate a new one.",
     "pendingOrder": "You have a pending order",
@@ -413,6 +446,9 @@
     "jobUsed": "Job used for optimization",
     "customizeSettings": "Customize template and language",
     "language": "Language",
+    "resumeLanguage": "Resume language",
+    "detectedLanguage": "Resume in {{language}} ·",
+    "changeLanguage": "Change language",
     "template": "Template",
     "alreadyHadScore": "You were already at <0>{{score}}%</0> compatibility.",
     "strengthsCount": "{{count}} strength",
@@ -467,97 +503,99 @@
     "personas": {
       "estagio": {
         "title": "Your resume ready for internship",
-        "subtitle": "Paste the job description and upload your resume. The AI adapts your profile to pass ATS filters."
+        "subtitle": "Upload your current resume. Even if it needs work, it will be the base for a version adapted to internship roles."
       },
       "primeiro-emprego": {
         "title": "Your first job starts here",
-        "subtitle": "Even without experience, the AI highlights your best qualities to catch recruiters' attention, generating your analysis and free ATS Score."
+        "subtitle": "Upload the resume you have today. Projects, courses, and informal experience can help shape a version for entry-level roles."
       },
       "programador": {
         "title": "A developer resume that passes the ATS",
-        "subtitle": "The AI maps the technical keywords in the job posting and reorganizes your resume to get you to interviews, generating your analysis and free ATS Score."
+        "subtitle": "Upload your current tech resume. Even if incomplete, it will be the base for adapting stacks, projects, and experience."
       },
       "transicao": {
         "title": "Your career transition on paper",
-        "subtitle": "The AI repositions your previous experiences to make sense for the new field you want to enter, generating your analysis and free ATS Score."
+        "subtitle": "Upload your current resume. Your previous experience will be the base for a version aligned with your new field."
       },
       "design": {
         "title": "Portfolio and resume? The AI handles the text",
-        "subtitle": "Let the AI reorganize your designer resume to pass ATS filters without losing your identity."
+        "subtitle": "Upload your current design resume. Even if the portfolio carries the work, the text will be the base for the new version."
       },
       "motorista": {
         "title": "Professional resume for drivers",
-        "subtitle": "Paste the job, upload your resume, and the AI prepares everything for you to stand out in the selection, generating your analysis and free ATS Score."
+        "subtitle": "Upload your current resume. Routes, deliveries, license categories, and safety experience will guide the adapted version."
       },
       "ingles": {
         "title": "Resume in English for international jobs",
-        "subtitle": "The AI adapts your resume for English-language jobs, with the right vocabulary to pass ATS filters."
+        "subtitle": "Upload your current resume. Even in another language, it will be the base for a version suited to English-language roles."
       },
       "gupy": {
         "title": "Resume optimized for Gupy and ATS",
-        "subtitle": "The AI analyzes the job and adapts your resume to be found by automated selection systems, generating your analysis and free ATS Score."
+        "subtitle": "Upload your current resume. Even if it has failed before, it will be the base for a more ATS-readable version."
       },
       "vendas": {
         "title": "A resume that converts for sales roles",
-        "subtitle": "The AI highlights your sales targets and commercial experience to make you stand out in selections, generating your analysis and free ATS Score."
+        "subtitle": "Upload your current resume. Targets, pipeline, CRM, and commercial experience will guide the adapted version."
       },
       "rh": {
         "title": "An HR resume that speaks recruiters' language",
-        "subtitle": "The AI adapts your Human Resources profile to pass ATS filters and land more interviews."
+        "subtitle": "Upload your current HR resume. Routines, metrics, and recruiting processes will guide the adapted version."
       },
       "marketing": {
         "title": "A marketing resume ready for the market",
-        "subtitle": "The AI positions your projects and marketing results to attract attention from top companies, generating your analysis and free ATS Score."
+        "subtitle": "Upload your current resume. Campaigns, metrics, channels, and projects will be the base for a marketing-focused version."
       },
       "engenharia": {
         "title": "An engineering resume optimized for ATS",
-        "subtitle": "The AI maps the technical skills required and restructures your resume to pass automated filters, generating your analysis and free ATS Score."
+        "subtitle": "Upload your current resume. Projects, tools, worksites, and technical responsibilities will be the base for the new version."
       },
       "saude": {
         "title": "Resume for healthcare professionals",
-        "subtitle": "The AI adapts your nursing, medicine, or healthcare resume to pass selection processes, generating your analysis and free ATS Score."
+        "subtitle": "Upload your current resume. Care experience, specialties, shifts, and training will guide the adapted version."
       },
       "administrativo": {
         "title": "An administrative resume that opens doors",
-        "subtitle": "The AI organizes your experience and skills so you stand out for administrative roles, generating your analysis and free ATS Score."
+        "subtitle": "Upload your current resume. Routines, systems, documents, and organization skills will guide the administrative version."
       },
       "juridico": {
         "title": "A legal resume that impresses",
-        "subtitle": "The AI structures your lawyer or legal analyst profile to pass filters and reach interviews, generating your analysis and free ATS Score."
+        "subtitle": "Upload your current resume. Practice areas, documents, contracts, and legal experience will be the base for the new version."
       },
       "educacao": {
         "title": "Resume for teachers and educators",
-        "subtitle": "The AI adapts your educational background for jobs at schools, courses, and ed-tech platforms, generating your analysis and free ATS Score."
+        "subtitle": "Upload your current resume. Classes, projects, methods, and training will guide the education-focused version."
       },
       "logistica": {
         "title": "A logistics resume ready for selection",
-        "subtitle": "The AI highlights your supply chain, warehousing, and operations skills to advance in hiring stages, generating your analysis and free ATS Score."
+        "subtitle": "Upload your current resume. Inventory, transport, metrics, and operations will be the base for the logistics version."
       },
       "concurso": {
         "title": "Resume for public sector selection processes",
-        "subtitle": "The AI adapts your profile for government and public service roles, highlighting education and certifications, generating your analysis and free ATS Score."
+        "subtitle": "Upload your current resume. Education, certifications, and experience will be the base for public sector selection processes."
       },
       "financeiro": {
         "title": "A finance resume that passes ATS filters",
-        "subtitle": "The AI positions your finance, accounting, or controllership skills for the best selection processes, generating your analysis and free ATS Score."
+        "subtitle": "Upload your current resume. Finance, accounting, controllership, and systems experience will guide the adapted version."
       },
       "ti": {
         "title": "An IT resume that lands interviews",
-        "subtitle": "The AI maps the technologies and skills required and adapts your resume precisely and strategically, generating your analysis and free ATS Score."
+        "subtitle": "Upload your current IT resume. Technologies, support, infrastructure, or projects will be the base for the adapted version."
       },
       "gastronomia": {
         "title": "Resume for gastronomy and hospitality",
-        "subtitle": "The AI organizes your culinary and hospitality experience to make you stand out in top selections, generating your analysis and free ATS Score."
+        "subtitle": "Upload your current resume. Kitchen, service, hospitality, and operations experience will guide the adapted version."
       },
       "autonomo": {
         "title": "A freelancer resume for the traditional job market",
-        "subtitle": "The AI transforms your projects and freelance experience into an attractive resume for full-time roles, generating your analysis and free ATS Score."
+        "subtitle": "Upload your current resume. Freelance projects, clients, and deliveries will be the base for a version aimed at full-time roles."
       },
       "linkedin": {
         "title": "Resume optimized for LinkedIn jobs",
-        "subtitle": "The AI adapts your profile with the right keywords to pass the filters of jobs posted on LinkedIn, generating your analysis and free ATS Score."
+        "subtitle": "Upload your current resume. It will be the base for a version better aligned with jobs found on LinkedIn."
       }
-    }
+    },
+    "continueConsent": "By continuing, you agree to our",
+    "errorJobRemaining": "Add {{remaining}} more characters to continue."
   },
   "generating": {
     "step1": "Extracting resume data",
@@ -566,29 +604,28 @@
     "step4": "Adapting language and metrics",
     "step5": "Finalizing optimized resume",
     "takingLong": "It's taking a little longer than usual, but still processing...",
-    "calibrating": "Our AI is calibrating your resume for the job",
+    "calibrating": "We are analyzing your resume and the job requirements.",
     "stepCounter": "Step {{current}} of {{total}}",
     "loadingTitle": "Processing your analysis",
     "loadingSubtitle": "Mapping requirements, adjusting keywords, and optimizing your resume for the job...",
     "timeWarning": "This may take up to 1 minute. Do not close this page.",
-    "cancelButton": "Cancel Generation",
-    "cancelWarning": "*Cancelling still consumes 1 attempt of your hourly limit.",
-    "cancelledToast": "Generation cancelled."
+    "contextualTip": "You can review and edit the information at the end.",
+    "resumeCompletenessTip": "Tip: the more complete your resume is, the better the analysis and recommendations will be."
   },
   "form": {
     "collapseField": "Collapse field",
     "expandField": "Expand field",
     "currentResume": "What's your current resume?",
     "file": "File",
-    "text": "Text",
+    "text": "Paste text",
     "pasteResume": "Paste your current resume text...",
     "dragOrClick": "Drag or click to upload",
     "fileFormat": "PDF or DOCX (up to 5 MB)",
     "ready": "Ready",
     "targetJob": "What job are you targeting?",
     "useExample": "Use example job",
-    "exampleJobBadge": "🧪 Using example job — {{title}} · {{company}}",
-    "jobPlaceholder": "Paste here the full job description including responsibilities, requirements, technologies and desired skills.",
+    "exampleJobBadge": "Using example job: {{title}} · {{company}}",
+    "jobPlaceholder": "Paste the complete job description here, including responsibilities and requirements.",
     "minChars": "Minimum {{min}} characters for a good optimization.",
     "exampleModalTitle": "Choose example job",
     "exampleModalDescription": "Select one of the jobs below according to your area to test your resume optimization.",
@@ -596,7 +633,7 @@
     "exampleModalUseJob": "Use this job",
     "exampleModalBack": "Back",
     "exampleModalNoJobs": "No jobs found for this search.",
-    "jobPrint": "Job print",
+    "jobPrint": "Upload print",
     "ocrExtracting": "Extracting text from image...",
     "ocrSuccess": "Text identified and filled automatically.",
     "ocrTooShort": "Insufficient text identified in the image. Try a clearer image or enter manually.",
@@ -605,7 +642,8 @@
     "ocrPastePre": "or",
     "ocrPastePost": "to paste the screenshot",
     "ocrSupportedFormats": "Supported formats: PNG, JPG, JPEG, WEBP",
-    "ocrTapToUpload": "Tap to upload the job screenshot"
+    "ocrTapToUpload": "Tap to upload the job screenshot",
+    "addJobPrint": "Add job print"
   },
   "order": {
     "paymentApproved": "Payment Approved!",

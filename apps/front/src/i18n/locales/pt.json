@@ -15,7 +15,9 @@
     "accountActions": "Navegação principal",
     "openMenu": "Abrir menu",
     "closeMenu": "Fechar menu",
-    "help": "Ajuda"
+    "help": "Ajuda",
+    "terms": "Termos",
+    "privacy": "Privacidade"
   },
   "floatingButton": {
     "optimizeResume": "Otimizar currículo gratuitamente",
@@ -290,15 +292,37 @@
     }
   },
   "canvas": {
+    "step1MainTitle": "Comece enviando seu currículo atual",
+    "step1Support": "Mesmo que esteja desatualizado ou precise de melhorias, tudo bem. Ele será a base da nova versão.",
+    "step1Auxiliary": "PDF ou DOCX, até 5 MB.",
+    "step2MainTitle": "Agora, adicione a vaga desejada",
+    "step2Support": "",
+    "step2Cta": "Analisar meu currículo",
+    "step2CtaAuxiliary": "Prévia e análise grátis. Pague apenas para baixar.",
+    "emailAuxiliary": "Usamos seu e-mail para recuperar e enviar sua análise. Nenhuma conta será criada.",
+    "continueBtn": "Continuar",
+    "continueToJob": "Continuar para vaga",
+    "backBtn": "Voltar",
+    "backToResume": "Voltar ao currículo",
+    "resultMainTitle": "Seu currículo foi adaptado para esta vaga",
+    "resultStaticSummary": "A Applin reorganizou suas experiências e destacou competências relevantes para esta vaga, sem inventar informações.",
+    "resultSecondaryCtaTitle": "Seu currículo otimizado está pronto",
+    "resultSecondaryCtaText": "Desbloqueie o PDF profissional, o DOCX editável e todos os detalhes da análise.",
+    "resultSecondaryCtaBtn": "Desbloquear tudo por",
+    "viewAnalysis": "Ver análise",
+    "viewResume": "Ver currículo",
+    "downloadBtnDesc": "Desbloquear PDF, DOCX e relatório",
+    "fullReportAuxiliary": "Veja os pontos fortes, falhas críticas e recomendações específicas para esta candidatura.",
+    "errorJobTooShort": "Adicione pelo menos {{min}} caracteres da descrição da vaga. Faltam {{remaining}} caracteres.",
     "instructionsTitle": "Tenha em mãos seu currículo e uma vaga. Leva cerca de 2 minutos.",
     "instructionsBody": "Você pode usar PDF, Word ou texto. Para a vaga, cole a descrição, envie um print ou teste com um exemplo.",
     "download": "Baixar",
     "expand": "Expandir",
-    "pageTitle": "Quase lá! Descubra o Score ATS do seu currículo",
-    "pageSubtitle": "Envie seu currículo e a descrição da oportunidade para gerar uma análise completa e ver sua nota de compatibilidade.",
-    "emailLabel": "Para onde enviamos sua análise?",
+    "pageTitle": "Descubra o Score ATS do seu currículo",
+    "pageSubtitle": "Envie seu currículo e a vaga desejada.",
+    "emailLabel": "Seu e-mail",
     "emailPlaceholder": "seu@email.com",
-    "emailExplanation": "Usamos seu e-mail para recuperar e enviar sua análise. Nenhuma conta será criada.",
+    "emailExplanation": "Usado apenas para enviar e recuperar sua análise. Nenhuma conta será criada.",
     "privacyConsent": "Ao gerar, você concorda com a nossa",
     "privacyLink": "política de privacidade",
     "generateBtn": "Ver minha análise ATS grátis",
@@ -307,13 +331,18 @@
     "ctaMissingEmail": "Ver minha Análise e Score ATS",
     "ctaReady": "Ver minha Análise e Score ATS",
     "ctaSubtext": "Preview e análise gratuitos. Você só paga se quiser baixar o PDF e o DOCX.",
-    "step1Title": "1. Adicione seu currículo",
-    "step2Title": "2. Adicione a vaga desejada",
+    "step1Title": "Seu currículo",
+    "step2Title": "Descrição da vaga",
     "step3Title": "3. Onde você quer receber sua análise?",
     "jobExampleHint": "Não encontrou uma vaga? Use um exemplo para conhecer a análise",
     "stepCv": "1 Currículo",
+    "stepCvDone": "1 Currículo",
     "stepJob": "2 Vaga",
-    "stepAnalysis": "3 Análise",
+    "stepAnalysis": "3 Resultado",
+    "footerPrivacy": "Privacidade",
+    "footerTerms": "Termos",
+    "footerHelp": "Ajuda",
+    "footerCopyright": "© 2026 Applin",
     "mockConfirmTitle": "Vaga de exemplo",
     "mockConfirmText": "Você está usando uma vaga de exemplo. Deseja continuar ou colar a vaga real?",
     "mockConfirmEdit": "Colar vaga real",
@@ -337,10 +366,10 @@
     "continueWhereLeft": "Continue de onde parou",
     "resumeRecovered": "Currículo recuperado",
     "dataSavedAuto": "Seus dados foram salvos automaticamente",
-    "compatibility": "Compatibilidade com a vaga",
-    "strongForJob": "Seu currículo está forte para essa vaga",
-    "goodFit": "Bom encaixe, mas há espaço para melhorar",
-    "needsAdjustments": "Precisa de ajustes para competir nesta vaga",
+    "compatibility": "Compatibilidade ATS",
+    "strongForJob": "Bom alinhamento com esta vaga",
+    "goodFit": "Há espaço para melhorar a compatibilidade",
+    "needsAdjustments": "Seu currículo ainda precisa de ajustes para esta vaga",
     "whatImproved": "O que foi melhorado",
     "blockedImprovements": "+{{count}} melhoria disponível",
     "blockedImprovements_plural": "+{{count}} melhorias disponíveis",
@@ -352,11 +381,15 @@
     "alignedPercent": "Seu currículo está {{score}}% alinhado com a vaga",
     "downloadDesc": "Baixe a versão final em PDF e Word, com o relatório completo.",
     "downloadBtn": "Baixar PDF, DOCX e Relatório",
+    "unlockCompleteResume": "Desbloquear currículo completo",
+    "unlockCompleteResumeItems": "PDF + DOCX + relatório ATS",
+    "promoFrom": "de",
+    "promoTo": "por",
     "downloadBtnShort": "Baixar PDF + DOCX",
     "preparingPayment": "Preparando pagamento...",
     "processingCoupon": "Processando cupom...",
     "generateWithCoupon": "Gerar com cupom — Grátis",
-    "hasCoupon": "Possui um cupom?",
+    "hasCoupon": "Tenho um cupom",
     "couponPlaceholder": "CÓDIGO DO CUPOM",
     "couponInvalid": "Cupom inválido ou erro ao processar.",
     "securePayment": "Pagamento seguro via",
@@ -381,7 +414,7 @@
     "blockedTerms_plural": "{{count}} termos obrigatórios que a vaga exige",
     "blockedTerms_other": "{{count}} termos obrigatórios que a vaga exige",
     "discardAndRestart": "Descartar e começar do zero",
-    "checkoutFooterHelper": "Entrega imediata por e-mail · Garantia de 7 dias · Pagamento Seguro",
+    "checkoutFooterHelper": "Entrega imediata por e-mail · Garantia de 7 dias · Pagamento seguro",
     "downloadDescLong": "Baixe a versão final em PDF e Word, com o relatório completo de melhorias aplicadas.",
     "discardConfirm": "Tem certeza? Isso descartará o currículo gerado e você precisará gerar um novo.",
     "pendingOrder": "Você tem um pedido em andamento",
@@ -413,6 +446,9 @@
     "jobUsed": "Vaga usada na otimização",
     "customizeSettings": "Personalizar modelo e idioma",
     "language": "Idioma",
+    "resumeLanguage": "Idioma do currículo",
+    "detectedLanguage": "Currículo em {{language}} ·",
+    "changeLanguage": "Alterar idioma",
     "template": "Modelo",
     "alreadyHadScore": "Você já estava a <0>{{score}}%</0> de compatibilidade.",
     "strengthsCount": "{{count}} ponto forte",
@@ -467,97 +503,99 @@
     "personas": {
       "estagio": {
         "title": "Seu currículo pronto para o estágio",
-        "subtitle": "Cole a vaga e envie seu currículo. A IA fará uma análise completa e mostrará seu Score ATS."
+        "subtitle": "Envie seu currículo atual. Mesmo que precise de melhorias, ele será a base da versão adaptada para oportunidades de estágio."
       },
       "primeiro-emprego": {
         "title": "Seu primeiro emprego começa aqui",
-        "subtitle": "Mesmo sem experiência, a IA destaca o que você tem de melhor para chamar atenção dos recrutadores, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie o currículo que você tem hoje. Projetos, cursos e experiências informais também ajudam a criar uma versão para vagas de entrada."
       },
       "programador": {
         "title": "Currículo de dev que passa no ATS",
-        "subtitle": "A IA mapeia as keywords técnicas da vaga e reorganiza seu currículo para você chegar nas entrevistas, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual de tecnologia. Mesmo incompleto, ele será a base para adaptar stacks, projetos e experiências à vaga."
       },
       "transicao": {
         "title": "Sua transição de carreira no currículo",
-        "subtitle": "A IA reposiciona suas experiências anteriores para fazer sentido para a nova área que você quer entrar, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual. Suas experiências anteriores serão a base para construir uma versão alinhada à nova área."
       },
       "design": {
         "title": "Portfólio e currículo? A IA cuida do texto",
-        "subtitle": "Deixa a IA reorganizar seu currículo de designer para passar pelos filtros ATS sem perder sua identidade, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual de design. Mesmo que ele dependa muito do portfólio, o texto será a base da nova versão."
       },
       "motorista": {
         "title": "Currículo profissional para motoristas",
-        "subtitle": "Cole a vaga, envie seu currículo e a IA prepara tudo para você se destacar na seleção, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual. Experiência em rotas, entregas, categorias e segurança será a base da versão adaptada."
       },
       "ingles": {
         "title": "Currículo em inglês para vagas internacionais",
-        "subtitle": "A IA adapta seu currículo para vagas em inglês, com o vocabulário certo para passar nos filtros ATS, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual. Mesmo em português, ele será a base para preparar uma versão adequada a vagas em inglês."
       },
       "gupy": {
         "title": "Currículo otimizado para Gupy e ATS",
-        "subtitle": "A IA analisa a vaga e adapta seu currículo para ser encontrado pelos sistemas de seleção automática, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual. Mesmo que já tenha sido reprovado antes, ele será a base para uma versão mais legível para ATS."
       },
       "vendas": {
         "title": "Currículo que converte para vagas de vendas",
-        "subtitle": "A IA destaca suas metas batidas e experiências comerciais para você se destacar nas seleções, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual. Metas, carteira, CRM e experiências comerciais serão a base da versão adaptada."
       },
       "rh": {
         "title": "Currículo de RH que fala a língua dos recrutadores",
-        "subtitle": "A IA adapta seu perfil de Recursos Humanos para passar nos filtros ATS e chegar nas entrevistas, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual de RH. Rotinas, indicadores e processos seletivos serão a base da versão adaptada."
       },
       "marketing": {
         "title": "Currículo de marketing pronto para o mercado",
-        "subtitle": "A IA posiciona seus projetos e resultados de marketing para atrair atenção das melhores empresas, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual. Campanhas, métricas, canais e projetos serão a base da versão adaptada para marketing."
       },
       "engenharia": {
         "title": "Currículo de engenheiro otimizado para ATS",
-        "subtitle": "A IA mapeia as competências técnicas da vaga e reorganiza seu currículo para passar nos filtros automáticos, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual. Projetos, obras, ferramentas e responsabilidades técnicas serão a base da nova versão."
       },
       "saude": {
         "title": "Currículo para profissionais de saúde",
-        "subtitle": "A IA adapta seu currículo de enfermagem, medicina ou área da saúde para passar nos processos seletivos, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual. Atendimentos, especialidades, plantões e formações serão a base da versão adaptada."
       },
       "administrativo": {
         "title": "Currículo administrativo que abre portas",
-        "subtitle": "A IA organiza suas experiências e competências para você se destacar em vagas administrativas, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual. Rotinas, sistemas, documentos e organização serão a base da versão para vagas administrativas."
       },
       "juridico": {
         "title": "Currículo jurídico que impressiona",
-        "subtitle": "A IA estrutura seu perfil de advogado ou analista jurídico para passar nos filtros e chegar nas entrevistas, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual. Áreas de atuação, peças, contratos e experiências jurídicas serão a base da nova versão."
       },
       "educacao": {
         "title": "Currículo para professores e educadores",
-        "subtitle": "A IA adapta seu perfil educacional para vagas em escolas, cursos e plataformas de ensino, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual. Aulas, projetos, metodologias e formações serão a base da versão adaptada para educação."
       },
       "logistica": {
         "title": "Currículo de logística pronto para a seleção",
-        "subtitle": "A IA destaca suas competências em supply chain, estoque e operações para você avançar nas etapas, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual. Estoque, transporte, indicadores e operações serão a base da versão adaptada para logística."
       },
       "concurso": {
         "title": "Currículo para concursos e processos públicos",
-        "subtitle": "A IA adapta seu perfil para processos seletivos públicos, destacando formação, certificações e experiência, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual. Formação, certificações e experiência serão a base da versão para processos públicos."
       },
       "financeiro": {
         "title": "Currículo financeiro que passa nos filtros",
-        "subtitle": "A IA posiciona suas competências em finanças, contabilidade ou controladoria para os melhores processos, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual. Finanças, contabilidade, controladoria e sistemas serão a base da versão adaptada."
       },
       "ti": {
         "title": "Currículo de TI que chega nas entrevistas",
-        "subtitle": "A IA mapeia as tecnologias e habilidades da vaga para adaptar seu currículo de forma precisa e estratégica, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual de TI. Tecnologias, suporte, infraestrutura ou projetos serão a base da versão adaptada."
       },
       "gastronomia": {
         "title": "Currículo para gastronomia e hotelaria",
-        "subtitle": "A IA organiza sua experiência culinária e de hospitalidade para você se destacar nas melhores seleções, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual. Cozinha, atendimento, hotelaria e operações serão a base da versão adaptada."
       },
       "autonomo": {
         "title": "Currículo de autônomo para o mercado CLT",
-        "subtitle": "A IA transforma seus projetos e experiências freelancer em um currículo atraente para vagas com carteira, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual. Projetos, clientes e entregas como autônomo serão a base da versão para vagas CLT."
       },
       "linkedin": {
         "title": "Currículo otimizado para vagas no LinkedIn",
-        "subtitle": "A IA adapta seu perfil para as palavras-chave certas e passa nos filtros das vagas publicadas no LinkedIn, gerando sua análise e Score ATS gratuito."
+        "subtitle": "Envie seu currículo atual. Ele será a base para uma versão mais alinhada às vagas encontradas no LinkedIn."
       }
-    }
+    },
+    "continueConsent": "Ao continuar, você concorda com a nossa",
+    "errorJobRemaining": "Adicione mais {{remaining}} caracteres para continuar."
   },
   "generating": {
     "step1": "Extraindo dados do currículo",
@@ -566,29 +604,28 @@
     "step4": "Adaptando linguagem e métricas",
     "step5": "Finalizando currículo otimizado",
     "takingLong": "Está demorando um pouco mais que o normal, mas ainda processando...",
-    "calibrating": "Nossa IA está calibrando seu currículo para a vaga",
+    "calibrating": "Estamos analisando seu currículo e os requisitos da vaga.",
     "stepCounter": "Passo {{current}} de {{total}}",
     "loadingTitle": "Processando sua análise",
     "loadingSubtitle": "Mapeando requisitos, ajustando palavras-chave e otimizando seu currículo para a vaga...",
     "timeWarning": "Isso pode levar até 1 minuto. Não feche esta página.",
-    "cancelButton": "Cancelar Geração",
-    "cancelWarning": "*O cancelamento ainda consome 1 tentativa do seu limite por hora.",
-    "cancelledToast": "Geração cancelada."
+    "contextualTip": "Você poderá revisar e editar as informações ao final.",
+    "resumeCompletenessTip": "Dica: quanto mais completo seu currículo, melhor será a análise e as recomendações."
   },
   "form": {
     "collapseField": "Recolher campo",
     "expandField": "Expandir campo",
     "currentResume": "Qual é o seu currículo atual?",
     "file": "Arquivo",
-    "text": "Texto",
+    "text": "Colar texto",
     "pasteResume": "Cole o texto do seu currículo atual...",
     "dragOrClick": "Arraste ou clique para enviar",
     "fileFormat": "PDF ou DOCX (até 5 MB)",
     "ready": "Pronto",
     "targetJob": "Qual vaga você quer conquistar?",
     "useExample": "Usar vaga de exemplo",
-    "exampleJobBadge": "🧪 Usando vaga de exemplo — {{title}} · {{company}}",
-    "jobPlaceholder": "Cole aqui a descrição completa da vaga contendo responsabilidades, requisitos, tecnologias e competências desejadas.",
+    "exampleJobBadge": "Usando vaga de exemplo: {{title}} · {{company}}",
+    "jobPlaceholder": "Cole aqui a descrição completa da vaga, incluindo responsabilidades e requisitos.",
     "minChars": "Mínimo de {{min}} caracteres para uma boa otimização.",
     "exampleModalTitle": "Escolher vaga de exemplo",
     "exampleModalDescription": "Selecione uma das vagas abaixo de acordo com a sua área para testar a otimização do seu currículo.",
@@ -596,7 +633,7 @@
     "exampleModalUseJob": "Usar esta vaga",
     "exampleModalBack": "Voltar",
     "exampleModalNoJobs": "Nenhuma vaga encontrada para esta busca.",
-    "jobPrint": "Print da vaga",
+    "jobPrint": "Enviar print",
     "ocrExtracting": "Extraindo texto da imagem...",
     "ocrSuccess": "Texto identificado e preenchido automaticamente.",
     "ocrTooShort": "Texto insuficiente identificado na imagem. Tente uma imagem mais clara ou digite manualmente.",
@@ -605,7 +642,8 @@
     "ocrPastePre": "ou",
     "ocrPastePost": "para colar o print",
     "ocrSupportedFormats": "Formatos suportados: PNG, JPG, JPEG, WEBP",
-    "ocrTapToUpload": "Toque para enviar a imagem da vaga"
+    "ocrTapToUpload": "Toque para enviar a imagem da vaga",
+    "addJobPrint": "Adicionar print da vaga"
   },
   "order": {
     "paymentApproved": "Pagamento Aprovado!",

@@ -103,7 +103,7 @@ describe('ResultFlow Component', () => {
     expect(screen.getByText('generating.loadingTitle')).toBeInTheDocument();
   });
 
-  it('allows canceling the resume generation', async () => {
+  it('does not show a cancel button while generating results', async () => {
     vi.mocked(readInputPayload).mockReturnValueOnce({
       email: 'user@example.com',
       rawText: 'Resume content',
@@ -118,16 +118,7 @@ describe('ResultFlow Component', () => {
 
     render(<ResultFlow />);
 
-    // Cancel button should be rendered
-    const cancelButton = screen.getByRole('button', { name: 'generating.cancelButton' });
-    expect(cancelButton).toBeInTheDocument();
-
-    // Click cancel button
-    cancelButton.click();
-
-    // Verify router replacement to '/canvas'
-    await waitFor(() => {
-      expect(replaceMock).toHaveBeenCalledWith('/canvas');
-    });
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByText('generating.resumeCompletenessTip')).toBeInTheDocument();
   });
 });

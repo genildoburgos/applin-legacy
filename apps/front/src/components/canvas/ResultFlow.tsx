@@ -6,7 +6,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   AlertCircle, CheckCircle2, Lock, Loader2, FileText, 
-  Ticket, X, ExternalLink, TrendingUp, Eye, ChevronDown
+  Ticket, X, ExternalLink, TrendingUp, ArrowDown
 } from 'lucide-react';
 
 import { api } from '@/lib/api';
@@ -18,6 +18,8 @@ import { useBillingCatalog } from '@/hooks/useBillingCatalog';
 import { formatDynamicCurrency } from '@/lib/billing';
 import { useSupportChannel } from '@/hooks/useSupportChannel';
 import { useBillingRegion } from '@/hooks/useBillingRegion';
+import { isValidPersona } from '@/hooks/useCanvasPersona';
+
 
 import { 
   InputPayload, ResultPageStatus, ResultError, 
@@ -190,6 +192,7 @@ export default function ResultFlow() {
   const [restoredFromCache, setRestoredFromCache] = useState(false);
   const [highlightCTA, setHighlightCTA] = useState(false);
   const [isUnlocking, setIsUnlocking] = useState(false);
+  const [mobileDetailsRevealed, setMobileDetailsRevealed] = useState(false);
   
   const addToast = useToastStore((state) => state.addToast);
   useBillingCatalog();
@@ -200,6 +203,19 @@ export default function ResultFlow() {
   const resultsTopRef = useRef<HTMLDivElement>(null);
   const loadingStartedAt = useRef<number | null>(null);
   const previewClickInProgressRef = useRef(false);
+  const touchStartYRef = useRef<number | null>(null);
+
+  const getResultAnalyticsParams = () => {
+    const queryPersona = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('para') || undefined : undefined;
+    const validPersona = queryPersona && isValidPersona(queryPersona) ? queryPersona : undefined;
+    const deviceType = typeof window !== 'undefined' && window.innerWidth < 768 ? 'mobile' : 'desktop';
+    return {
+      step: 'result' as const,
+      locale: i18n.language.startsWith('en') ? 'en' : i18n.language.startsWith('es') ? 'es' : 'pt',
+      ...(validPersona ? { persona: validPersona } : {}),
+      device_type: deviceType,
+    };
+  };
 
   const hasTrackedPaywallRef = useRef(false);
   useEffect(() => {
@@ -211,6 +227,35 @@ export default function ResultFlow() {
       hasTrackedPaywallRef.current = true;
     }
   }, [status, resumeId, analysisData]);
+
+  useEffect(() => {
+    if (status !== 'complete' || mobileDetailsRevealed) return;
+    if (typeof window === 'undefined' || window.innerWidth >= 1024) return;
+
+    const revealOnWheel = (event: WheelEvent) => {
+      if (event.deltaY > 8) setMobileDetailsRevealed(true);
+    };
+    const handleTouchStart = (event: TouchEvent) => {
+      touchStartYRef.current = event.touches[0]?.clientY ?? null;
+    };
+    const revealOnTouchMove = (event: TouchEvent) => {
+      const startY = touchStartYRef.current;
+      const currentY = event.touches[0]?.clientY;
+      if (startY !== null && currentY !== undefined && startY - currentY > 16) {
+        setMobileDetailsRevealed(true);
+      }
+    };
+
+    window.addEventListener('wheel', revealOnWheel, { passive: true });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchmove', revealOnTouchMove, { passive: true });
+
+    return () => {
+      window.removeEventListener('wheel', revealOnWheel);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', revealOnTouchMove);
+    };
+  }, [status, mobileDetailsRevealed]);
 
   // Track elapsed loading time for UX ("taking longer" message)
   const [loadingElapsedSeconds, setLoadingElapsedSeconds] = useState(0);
@@ -544,19 +589,6 @@ export default function ResultFlow() {
     router.push('/canvas');
   };
 
-  // Cancel generation request and return to form
-  const handleCancelGeneration = () => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort();
-    }
-    if (elapsedTimerRef.current) {
-      clearInterval(elapsedTimerRef.current);
-      elapsedTimerRef.current = null;
-    }
-    addToast(t('generating.cancelledToast'), 'info');
-    router.replace('/canvas');
-  };
-
   // Checkout Initiation
   const handleStartCheckout = async () => {
     if (!email || !resumeId || !publicEditToken) return;
@@ -682,10 +714,14 @@ export default function ResultFlow() {
         : selectedTemplate,
   });
 
-  const handlePreviewClick = () => {
+  const handlePreviewClick = (trackResultEvent = false) => {
     if (previewClickInProgressRef.current) return;
 
     previewClickInProgressRef.current = true;
+    setMobileDetailsRevealed(true);
+    if (trackResultEvent) {
+      trackEvent('result_preview_clicked', getResultAnalyticsParams());
+    }
     trackEvent('cv_preview_clicked', {
       resumeId,
       origin: 'result_mobile',
@@ -710,15 +746,26 @@ export default function ResultFlow() {
     });
   };
 
-  // Render Loading Page — mantém o grid de 2 colunas igual ao resto do fluxo
+  const handleViewAnalysisClick = () => {
+    setMobileDetailsRevealed(true);
+    trackEvent('result_analysis_clicked', getResultAnalyticsParams());
+
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        document.getElementById('improvements-section')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+      });
+    });
+  };
+
   if (status === 'loading' || status === 'recovering') {
     return (
-      <div className="flex flex-col justify-center min-h-[55vh] lg:min-h-0 py-8 lg:py-0 gap-10 lg:grid lg:grid-cols-[48%_1fr] xl:grid-cols-[46%_1fr] lg:gap-8 xl:gap-10">
+      <div className="flex flex-col gap-6 lg:grid lg:min-h-0 lg:grid-cols-[48%_1fr] lg:gap-8 xl:grid-cols-[46%_1fr] xl:gap-10">
 
-        {/* Left Column: Skeleton placeholders (desktop) / hidden on mobile */}
         <div className="hidden lg:flex flex-col gap-6 relative overflow-hidden">
 
-          {/* Shimmer strip — varre a coluna sinalizando processamento ativo */}
           <motion.div
             className="absolute top-0 bottom-0 w-24 pointer-events-none z-10"
             style={{
@@ -729,7 +776,6 @@ export default function ResultFlow() {
             transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut', repeatDelay: 1 }}
           />
 
-          {/* Título real — tamanho e peso idênticos ao CanvasFlow */}
           <div className="mb-5 space-y-1">
             <motion.h1
               className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground"
@@ -749,7 +795,6 @@ export default function ResultFlow() {
             </motion.p>
           </div>
 
-          {/* Skeletons com pulse mais forte */}
           <div className="rounded-2xl border border-border/50 bg-surface/70 p-4 shadow-soft animate-pulse">
             <div className="h-4 w-32 rounded bg-muted/80 mb-3" />
             <div className="flex items-baseline gap-3 mb-3">
@@ -794,7 +839,6 @@ export default function ResultFlow() {
         </div>
 
 
-        {/* Right Column: GeneratingSteps — renderizado direto no fundo da página */}
         <div className="w-full lg:sticky lg:top-4 lg:self-start">
           <motion.div
             initial={{ opacity: 0, y: 8 }}
@@ -803,7 +847,6 @@ export default function ResultFlow() {
           >
             <GeneratingSteps
               elapsedSeconds={loadingElapsedSeconds}
-              onCancel={status === 'loading' ? handleCancelGeneration : undefined}
             />
           </motion.div>
         </div>
@@ -811,7 +854,6 @@ export default function ResultFlow() {
     );
   }
 
-  // Render Errors Page
   if (status === 'error' && error) {
     return (
       <div className="max-w-xl mx-auto py-12 px-6 text-center space-y-6 rounded-3xl border border-border/40 bg-surface/50 p-8 shadow-soft">
@@ -851,16 +893,16 @@ export default function ResultFlow() {
     );
   }
 
-  // Main results layout with staggered reveal (or skeleton overlay)
   const scoreRevealed = revealedSections.includes('score');
   const improvementsRevealed = revealedSections.includes('improvements');
   const keywordsRevealed = revealedSections.includes('keywords');
   const previewRevealed = revealedSections.includes('preview');
+  const mobileDetailsClassName = mobileDetailsRevealed ? '' : 'hidden lg:block';
 
   return (
-    <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[48%_1fr] xl:grid-cols-[46%_1fr] lg:gap-8 xl:gap-10" ref={resultsTopRef}>
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[42%_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[45%_minmax(0,1fr)] xl:gap-10" ref={resultsTopRef}>
       {/* Left Column: ATS Analytics & Actions */}
-      <div className="flex flex-col gap-6 order-1 lg:order-none">
+      <div className="contents lg:order-none lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-6">
         
         {/* Session Recovery Banner */}
         {restoredFromCache && (
@@ -914,85 +956,116 @@ export default function ResultFlow() {
               variants={sectionVariants}
               initial="hidden"
               animate="visible"
-              className="relative rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
+              className="relative rounded-2xl border border-border/40 bg-surface/50 p-6 shadow-soft space-y-4"
             >
               {isMockJob && (
-                <div className="absolute top-4 right-4 inline-flex items-center gap-1 rounded-full bg-blue-500/10 dark:bg-blue-400/10 px-2 py-0.5 text-[9px] font-semibold text-blue-600 dark:text-blue-400 border border-blue-500/20 dark:border-blue-400/20">
-                  <span>🧪</span>
+                <div className="absolute top-4 right-4 inline-flex items-center rounded-full bg-blue-500/10 dark:bg-blue-400/10 px-2 py-0.5 text-[9px] font-semibold text-blue-600 dark:text-blue-400 border border-blue-500/20 dark:border-blue-400/20">
                   <span>{t('canvas.mockAnalysisBadge')}</span>
                 </div>
               )}
-              <h3 className="text-sm font-medium text-muted-foreground mb-1">{t('canvas.compatibility')}</h3>
-              <div className="flex items-baseline gap-3 mb-2">
-                <span className="text-4xl font-extrabold tracking-tighter text-foreground">
-                  {analysisData?.alignmentScore}%
-                </span>
-                <span className="text-xs font-medium text-muted-foreground">
-                  {analysisData && analysisData.alignmentScore >= 75
-                    ? t('canvas.strongForJob')
-                    : analysisData && analysisData.alignmentScore >= 50
-                      ? t('canvas.goodFit')
-                      : t('canvas.needsAdjustments')}
-                </span>
-              </div>
-              <div className="h-2 w-full rounded-full bg-muted/50 overflow-hidden mb-4">
-                <div
-                  className="h-full rounded-full bg-brand"
-                  style={{ width: `${analysisData?.alignmentScore}%` }}
-                />
+
+              <div className="space-y-1.5">
+                <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
+                  {t('canvas.resultMainTitle')}
+                </h2>
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-medium" suppressHydrationWarning>
+                  {t('canvas.resultStaticSummary')}
+                </p>
               </div>
 
-              {/* Checkout CTA shown only after animation complete */}
+              <div className="border-t border-border/40 pt-4 space-y-3">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70" suppressHydrationWarning>{t('canvas.compatibility')}</h3>
+                <div className="space-y-1">
+                  <div className="flex items-baseline gap-0.5">
+                    <span className="text-4xl font-extrabold tracking-tighter text-foreground">
+                      {analysisData?.alignmentScore}
+                    </span>
+                    <span className="text-sm font-bold text-muted-foreground/70">/100</span>
+                  </div>
+                  <p className="text-xs font-semibold text-muted-foreground">
+                    {analysisData && analysisData.alignmentScore >= 75
+                      ? t('canvas.strongForJob')
+                      : analysisData && analysisData.alignmentScore >= 50
+                        ? t('canvas.goodFit')
+                        : t('canvas.needsAdjustments')}
+                  </p>
+                </div>
+                <div className="h-2 w-full rounded-full bg-muted/50 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-brand"
+                    style={{ width: `${analysisData?.alignmentScore}%` }}
+                  />
+                </div>
+              </div>
+
               {status === 'complete' && (
                 <>
                   <Button
                     variant="brand"
                     size="lg"
-                    className={`w-full h-12 text-sm font-bold shadow-lg transition-all duration-300 shadow-brand/25 hover:shadow-brand/40 hover:scale-[1.01] ${highlightCTA ? 'scale-[1.03] shadow-brand/50 ring-2 ring-brand ring-offset-2 ring-offset-background' : ''}`}
+                    className={`w-full min-h-[4rem] h-auto py-2.5 text-sm font-bold shadow-lg transition-all duration-300 shadow-brand/25 hover:shadow-brand/40 hover:scale-[1.01] ${highlightCTA ? 'scale-[1.03] shadow-brand/50 ring-2 ring-brand ring-offset-2 ring-offset-background' : ''}`}
                     onClick={handleStartCheckout}
                     disabled={isCheckoutProcessing}
                     id="checkout-btn"
                   >
                     {isCheckoutProcessing ? (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    ) : (
-                      <FileText size={16} className="mr-2 shrink-0" />
-                    )}
+                    ) : null}
                     {isCheckoutProcessing ? (
                       t('canvas.preparingPayment')
                     ) : (
-                      <span className="flex items-center justify-center gap-1.5 flex-wrap">
-                        <span>{t('canvas.downloadBtn')} —</span>
-                        <span className="line-through opacity-50 font-normal">{formatDynamicCurrency(billingRegion, i18n.language, 2)}</span>
-                        <span className="text-white dark:text-foreground">{formatDynamicCurrency(billingRegion, i18n.language)}</span>
+                      <span className="flex min-w-0 flex-col items-center justify-center gap-0.5 leading-tight">
+                        <span className="inline-flex items-center justify-center gap-1.5">
+                          <FileText size={15} className="shrink-0" />
+                          <span>{t('canvas.unlockCompleteResume')}</span>
+                        </span>
+                        <span className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0 text-center text-[11px] font-medium opacity-95">
+                          <span>{t('canvas.unlockCompleteResumeItems')}</span>
+                          <span className="opacity-70">·</span>
+                          <span className="font-normal opacity-75">{t('canvas.promoFrom')}</span>
+                          <span className="text-[10px] font-normal opacity-55 line-through">{formatDynamicCurrency(billingRegion, i18n.language, 2)}</span>
+                          <span className="font-normal opacity-75">{t('canvas.promoTo')}</span>
+                          <span className="font-extrabold">{formatDynamicCurrency(billingRegion, i18n.language)}</span>
+                        </span>
                       </span>
                     )}
                   </Button>
 
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="mt-3 h-12 w-full gap-2 text-sm font-semibold shadow-sm lg:hidden"
-                    onClick={handlePreviewClick}
-                    aria-controls="preview-section"
-                    aria-label="Ver prévia do currículo"
-                  >
-                    <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{t('canvas.previewResume', { defaultValue: 'Ver prévia do currículo' })}</span>
-                    <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  </Button>
+                  <div className="grid grid-cols-2 gap-3 mt-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-12 w-full gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer"
+                      onClick={() => {
+                        handlePreviewClick(true);
+                      }}
+                    >
+                      <span>{t('canvas.viewResume')}</span>
+                      <ArrowDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    </Button>
 
-                  <div className="mt-2.5 mb-1 text-center text-[10px] font-medium text-muted-foreground/50 leading-normal">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-12 w-full gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer"
+                      onClick={handleViewAnalysisClick}
+                    >
+                      <span>{t('canvas.viewAnalysis')}</span>
+                      <ArrowDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    </Button>
+                  </div>
+
+                  <div className="mt-2 mb-0.5 text-center text-[10px] font-medium text-muted-foreground/70 leading-normal">
                     <span>{t('canvas.checkoutFooterHelper')}</span>
                   </div>
 
                   {/* Coupon inline */}
                   {!showCouponInput ? (
-                    <div className="flex justify-end pt-1.5">
+                    <div className="flex justify-end pt-0.5">
                       <button
                         type="button"
                         onClick={() => setShowCouponInput(true)}
-                        className="text-[10px] text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                        className="text-[10px] font-medium text-muted-foreground/70 hover:text-foreground transition-colors"
                       >
                         {t('canvas.hasCoupon')}
                       </button>
@@ -1046,73 +1119,76 @@ export default function ResultFlow() {
         </AnimatePresence>
 
         {/* Card 2: Improvements */}
-        <AnimatePresence mode="wait">
-          {!improvementsRevealed ? (
-            <motion.div key="skeleton-improvements" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <SkeletonImprovements />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="real-improvements"
-              variants={sectionVariants}
-              initial="hidden"
-              animate="visible"
-              className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
-            >
-              <h3 className="text-base font-medium tracking-tight text-foreground mb-3 flex items-center gap-2">
-                <TrendingUp size={16} className="text-brand shrink-0" />
-                {t('canvas.whatImproved')}
-              </h3>
-              <div className="space-y-4">
-                {analysisData?.improvements.map((improvement, index) => {
-                  const isBlocked = index > 0;
-                  return (
-                    <div
-                      key={index}
-                      className={
-                        (index > 0 ? "border-t border-border/10 pt-3 " : "") +
-                        "flex items-start justify-between gap-3" +
-                        (isBlocked ? " cursor-pointer select-none" : "")
-                      }
-                      onClick={isBlocked ? focusUnlockCTA : undefined}
-                    >
-                      <div className="flex items-start gap-3 flex-1 min-w-0">
-                        {isBlocked ? (
-                          <Lock size={14} className="text-muted-foreground/60 shrink-0 mt-0.5" />
-                        ) : (
-                          <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
-                        )}
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-foreground">
-                            {t(improvement.title, { defaultValue: improvement.title, keySeparator: false, nsSeparator: false })}
-                          </p>
-                          <p className={`mt-0.5 text-xs text-muted-foreground leading-relaxed ${isBlocked ? 'blur-[4px] opacity-40 select-none' : ''}`}>
-                            {t(improvement.description, { defaultValue: improvement.description, keySeparator: false, nsSeparator: false })}
-                          </p>
+        <div id="improvements-section" className={`order-3 lg:order-none ${mobileDetailsClassName}`}>
+          <AnimatePresence mode="wait">
+            {!improvementsRevealed ? (
+              <motion.div key="skeleton-improvements" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <SkeletonImprovements />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="real-improvements"
+                variants={sectionVariants}
+                initial="hidden"
+                animate="visible"
+                className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
+              >
+                <h3 className="text-base font-medium tracking-tight text-foreground mb-3 flex items-center gap-2">
+                  <TrendingUp size={16} className="text-brand shrink-0" />
+                  {t('canvas.whatImproved')}
+                </h3>
+                <div className="space-y-4">
+                  {analysisData?.improvements.map((improvement, index) => {
+                    const isBlocked = index > 0;
+                    return (
+                      <div
+                        key={index}
+                        className={
+                          (index > 0 ? "border-t border-border/10 pt-3 " : "") +
+                          "flex items-start justify-between gap-3" +
+                          (isBlocked ? " cursor-pointer select-none" : "")
+                        }
+                        onClick={isBlocked ? focusUnlockCTA : undefined}
+                      >
+                        <div className="flex items-start gap-3 flex-1 min-w-0">
+                          {isBlocked ? (
+                            <Lock size={14} className="text-muted-foreground/60 shrink-0 mt-0.5" />
+                          ) : (
+                            <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
+                          )}
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-semibold text-foreground">
+                              {t(improvement.title, { defaultValue: improvement.title, keySeparator: false, nsSeparator: false })}
+                            </p>
+                            <p className={`mt-0.5 text-xs text-muted-foreground leading-relaxed ${isBlocked ? 'blur-[4px] opacity-40 select-none' : ''}`}>
+                              {t(improvement.description, { defaultValue: improvement.description, keySeparator: false, nsSeparator: false })}
+                            </p>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
         {/* Card 3: Keywords */}
-        <AnimatePresence mode="wait">
-          {!keywordsRevealed ? (
-            <motion.div key="skeleton-keywords" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <SkeletonKeywords />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="real-keywords"
-              variants={sectionVariants}
-              initial="hidden"
-              animate="visible"
-              className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
-            >
+        <div className={`order-3 lg:order-none ${mobileDetailsClassName}`}>
+          <AnimatePresence mode="wait">
+            {!keywordsRevealed ? (
+              <motion.div key="skeleton-keywords" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <SkeletonKeywords />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="real-keywords"
+                variants={sectionVariants}
+                initial="hidden"
+                animate="visible"
+                className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
+              >
               <h3 className="text-base font-medium tracking-tight text-foreground mb-3">{t('canvas.keywordsIncorporated')}</h3>
               {(() => {
                 const rawSkills = Array.isArray((previewData as Record<string, unknown>)?.skills)
@@ -1165,28 +1241,34 @@ export default function ResultFlow() {
                   </div>
                 );
               })()}
-            </motion.div>
-          )}
-        </AnimatePresence>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
         {/* Card 4: Full Report blocked */}
-        <AnimatePresence mode="wait">
-          {!keywordsRevealed ? (
-            <motion.div key="skeleton-report" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <SkeletonReport />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="real-report"
-              variants={sectionVariants}
-              initial="hidden"
-              animate="visible"
-              className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
-            >
-              <h3 className="text-base font-medium tracking-tight text-foreground mb-3 flex items-center gap-2">
+        <div className={`order-3 lg:order-none ${mobileDetailsClassName}`}>
+          <AnimatePresence mode="wait">
+            {!keywordsRevealed ? (
+              <motion.div key="skeleton-report" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <SkeletonReport />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="real-report"
+                variants={sectionVariants}
+                initial="hidden"
+                animate="visible"
+                className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
+              >
+              <h3 className="text-base font-medium tracking-tight text-foreground mb-1 flex items-center gap-2">
                 <Lock size={15} className="text-muted-foreground/60 shrink-0" />
                 {t('canvas.fullReport')}
               </h3>
+
+              <p className="text-xs text-muted-foreground/80 font-medium mb-3 leading-relaxed" suppressHydrationWarning>
+                {t('canvas.fullReportAuxiliary')}
+              </p>
               
               {analysisData && (() => {
                 const blockedImprovementsCount = Math.max(0, (analysisData.improvements?.length || 0) - 1);
@@ -1291,13 +1373,58 @@ export default function ResultFlow() {
                   </div>
                 );
               })()}
-            </motion.div>
-          )}
-        </AnimatePresence>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Card 5: Repeated Checkout CTA */}
+        {status === 'complete' && (
+          <motion.div
+            key="secondary-checkout-cta"
+            variants={sectionVariants}
+            initial="hidden"
+            animate="visible"
+            className={`order-3 rounded-2xl border border-brand/30 bg-brand/5 p-6 shadow-soft space-y-4 lg:order-none ${mobileDetailsClassName}`}
+          >
+            <div className="space-y-1">
+              <h3 className="text-base font-bold text-foreground" suppressHydrationWarning>
+                {t('canvas.resultSecondaryCtaTitle')}
+              </h3>
+              <p className="text-xs text-muted-foreground leading-relaxed font-medium" suppressHydrationWarning>
+                {t('canvas.resultSecondaryCtaText')}
+              </p>
+            </div>
+
+            <Button
+              variant="brand"
+              size="lg"
+              className="w-full h-12 text-sm font-bold shadow-lg transition-all duration-300 shadow-brand/25 hover:shadow-brand/40"
+              onClick={() => {
+                trackEvent('result_secondary_checkout_clicked', getResultAnalyticsParams());
+                void handleStartCheckout();
+              }}
+              disabled={isCheckoutProcessing}
+            >
+              {isCheckoutProcessing ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <FileText size={16} className="mr-2 shrink-0" />
+              )}
+              {isCheckoutProcessing ? (
+                t('canvas.preparingPayment')
+              ) : (
+                <span suppressHydrationWarning>
+                  {t('canvas.resultSecondaryCtaBtn')} {formatDynamicCurrency(billingRegion, i18n.language)}
+                </span>
+              )}
+            </Button>
+          </motion.div>
+        )}
       </div>
 
       {/* Right Column: PDF Preview / Customizer */}
-      <div id="preview-section" className="order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start">
+      <div id="preview-section" className={`order-2 w-full min-w-0 z-10 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start ${mobileDetailsClassName}`}>
         <AnimatePresence mode="wait">
           {!previewRevealed ? (
             <motion.div key="skeleton-preview" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -1312,8 +1439,7 @@ export default function ResultFlow() {
               className="flex flex-col gap-3"
             >
 
-              {/* PDF Preview rendering */}
-              <div className="lg:max-h-[690px] overflow-y-auto rounded-xl scrollbar-thin scrollbar-thumb-border/50 scrollbar-track-transparent">
+              <div className="overflow-y-auto rounded-xl scrollbar-thin scrollbar-thumb-border/50 scrollbar-track-transparent lg:max-h-[calc(100vh-6rem)]">
                 <ResumePreviewCanvas
                   resumeId={resumeId}
                   resumeData={previewData}
@@ -1399,7 +1525,6 @@ export default function ResultFlow() {
                 />
               </div>
 
-              {/* Value proposition alignment box (Desktop) */}
               <div 
                 className="hidden lg:block mt-3 text-center cursor-pointer group select-none"
                 onClick={focusUnlockCTA}
@@ -1415,7 +1540,6 @@ export default function ResultFlow() {
                 </p>
               </div>
 
-              {/* Secure payment checkout trust badges (Desktop) */}
               <div className="hidden lg:flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60 pt-2.5">
                 <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/50">
                   {billingRegion === 'US' ? (
@@ -1443,7 +1567,7 @@ export default function ResultFlow() {
                 <div className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground/50">
                   {billingRegion === 'US' ? (
                     <>
-                      <span>💳 {t('canvas.creditCard')}</span>
+                      <span>{t('canvas.creditCard')}</span>
                       <span className="opacity-60">·</span>
                       <span className="italic">{t('canvas.singlePayment')}</span>
                     </>
@@ -1452,7 +1576,7 @@ export default function ResultFlow() {
                       <span className="text-[#00B1EA] leading-none text-[8px]">●</span>
                       <span>{t('canvas.pix')}</span>
                       <span className="opacity-60">·</span>
-                      <span>💳 {t('canvas.creditCard')}</span>
+                      <span>{t('canvas.creditCard')}</span>
                       <span className="opacity-60">·</span>
                       <span className="italic">{t('canvas.singlePayment')}</span>
                     </>
@@ -1466,8 +1590,7 @@ export default function ResultFlow() {
 
       {/* Checkout & Value badges (Mobile) */}
       {status === 'complete' && previewData && (
-        <div className="order-3 lg:hidden flex flex-col gap-4">
-          {/* Value proposition alignment box */}
+        <div className={`order-4 flex flex-col gap-4 lg:hidden ${mobileDetailsClassName}`}>
           <div 
             className="text-center cursor-pointer group select-none"
             onClick={focusUnlockCTA}
@@ -1510,7 +1633,7 @@ export default function ResultFlow() {
             <div className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground/50">
               {billingRegion === 'US' ? (
                 <>
-                  <span>💳 {t('canvas.creditCard')}</span>
+                  <span>{t('canvas.creditCard')}</span>
                   <span className="opacity-60">·</span>
                   <span className="italic">{t('canvas.singlePayment')}</span>
                 </>
@@ -1519,7 +1642,7 @@ export default function ResultFlow() {
                   <span className="text-[#00B1EA] leading-none text-[8px]">●</span>
                   <span>{t('canvas.pix')}</span>
                   <span className="opacity-60">·</span>
-                  <span>💳 {t('canvas.creditCard')}</span>
+                  <span>{t('canvas.creditCard')}</span>
                   <span className="opacity-60">·</span>
                   <span className="italic">{t('canvas.singlePayment')}</span>
                 </>
@@ -1537,7 +1660,6 @@ export default function ResultFlow() {
         onSelect={(template) => {
           setSelectedTemplate(template);
           setTemplatePickerOpen(false);
-          // Trigger the ResumePreviewCanvas template change handling
           const previewEl = document.querySelector('[data-template-select-trigger]');
           if (previewEl) {
             (previewEl as HTMLElement).click();
@@ -1552,10 +1674,6 @@ export default function ResultFlow() {
         onSelect={async (lang) => {
           setTargetLanguage(lang);
           setLanguagePickerOpen(false);
-          // If we want to change language, we re-run generation or trigger standard update
-          // For simplicity, we update canvas state and force a refresh of the page with the new lang parameter if needed,
-          // or just update target language state. The user can recover or regenerate with that language.
-          // Let's patch on the backend as well if we have resumeId
           if (resumeId && publicEditToken) {
             try {
               await api.patch(
