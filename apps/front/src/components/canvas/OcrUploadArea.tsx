@@ -13,16 +13,18 @@ interface OcrUploadAreaProps {
   targetLanguage?: 'pt' | 'en' | 'es';
   onLoadingChange?: (loading: boolean) => void;
   onFilePreCheck?: () => boolean | Promise<boolean>;
+  hiddenTriggerOnly?: boolean;
 }
 
 export interface OcrUploadAreaRef {
   processFile: (file: File) => Promise<void>;
+  openFileDialog: () => void;
 }
 
 const SUPPORTED_MIME_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'];
 
 const OcrUploadArea = forwardRef<OcrUploadAreaRef, OcrUploadAreaProps>(
-  ({ onTextExtracted, targetLanguage = 'pt', onLoadingChange, onFilePreCheck }, ref) => {
+  ({ onTextExtracted, targetLanguage = 'pt', onLoadingChange, onFilePreCheck, hiddenTriggerOnly = false }, ref) => {
     const { t } = useTranslation();
     const [isDragging, setIsDragging] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -58,11 +60,6 @@ const OcrUploadArea = forwardRef<OcrUploadAreaRef, OcrUploadAreaProps>(
         setProgress(null);
       }
     };
-
-    // Expose the processFile method to the parent ref
-    useImperativeHandle(ref, () => ({
-      processFile,
-    }));
 
     // Handle drag events
     const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
@@ -102,6 +99,11 @@ const OcrUploadArea = forwardRef<OcrUploadAreaRef, OcrUploadAreaProps>(
       }
     };
 
+    useImperativeHandle(ref, () => ({
+      processFile,
+      openFileDialog: handleClick,
+    }));
+
     // Local clipboard paste event listener for the container
     const handlePaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
       if (loading) return;
@@ -120,6 +122,18 @@ const OcrUploadArea = forwardRef<OcrUploadAreaRef, OcrUploadAreaProps>(
         }
       }
     };
+
+    if (hiddenTriggerOnly) {
+      return (
+        <input
+          type="file"
+          ref={fileInputRef}
+          onChange={handleFileChange}
+          accept=".png,.jpg,.jpeg,.webp"
+          className="hidden"
+        />
+      );
+    }
 
     return (
       <div

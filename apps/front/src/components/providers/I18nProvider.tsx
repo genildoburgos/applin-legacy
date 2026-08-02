@@ -36,10 +36,6 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const routeUiLanguage = getRouteUiLanguage(pathname);
 
-  if (!allowsStoredUiLanguage(pathname) && i18n.language !== routeUiLanguage) {
-    void i18n.changeLanguage(routeUiLanguage);
-  }
-
   useEffect(() => {
     const canUseStoredLanguage = allowsStoredUiLanguage(pathname);
 
@@ -89,7 +85,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
       const targetLang = getTargetLanguage();
 
       if (targetLang !== i18n.language) {
-        i18n.changeLanguage(targetLang);
+        void i18n.changeLanguage(targetLang);
       } else {
         document.documentElement.lang = getDocumentLanguage(targetLang);
       }

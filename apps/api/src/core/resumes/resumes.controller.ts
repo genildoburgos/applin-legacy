@@ -29,6 +29,8 @@ import { PdfRendererService } from '../../infrastructure/renderer/services/pdf-r
 import { AnalysisService } from './analysis.service';
 import { ResumeEntity } from './entities/resume.entity';
 import { PreviewResumeHtmlDto } from './dto/preview-resume-html.dto';
+import { StartResumeExtractionDto } from './dto/start-resume-extraction.dto';
+import { ResumeExtractionsService } from './resume-extractions.service';
 
 @ApiTags('resumes')
 @Controller('resumes')
@@ -37,7 +39,88 @@ export class ResumesController {
     private readonly resumesService: ResumesService,
     private readonly pdfRendererService: PdfRendererService,
     private readonly analysisService: AnalysisService,
+    private readonly resumeExtractionsService: ResumeExtractionsService,
   ) {}
+
+  @Post('public/extractions')
+  @Throttle({
+    default: {
+      limit: 3,
+      ttl: 3600000,
+    },
+  })
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiOperation({
+    summary: 'Iniciar pre-extracao publica de curriculo',
+  })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+          description: 'PDF, DOC ou DOCX (ate 5MB) - opcional se rawText for fornecido',
+        },
+        rawText: {
+          type: 'string',
+          description: 'Texto do curriculo - opcional se file for fornecido',
+        },
+        targetLanguage: {
+          type: 'string',
+          enum: ['pt', 'en', 'es'],
+        },
+        sourceLanguage: {
+          type: 'string',
+          enum: ['pt', 'en', 'es'],
+        },
+        sourceType: {
+          type: 'string',
+          enum: ['png', 'jpg', 'jpeg'],
+          description: 'Tipo original quando rawText veio de OCR de imagem.',
+        },
+      },
+      required: ['targetLanguage'],
+    },
+  })
+  @ApiResponse({ status: 201, description: 'Pre-extracao iniciada' })
+  async startPublicExtraction(
+    @UploadedFile(
+      new ParseFilePipe({
+        validators: [new MaxFileSizeValidator({ maxSize: 1024 * 1024 * 5 })],
+        fileIsRequired: false,
+      }),
+    )
+    file: Express.Multer.File | undefined,
+    @Body(
+      new ValidationPipe({
+        transform: true,
+        whitelist: true,
+        forbidNonWhitelisted: true,
+      }),
+    )
+    body: StartResumeExtractionDto,
+  ) {
+    return this.resumeExtractionsService.start({
+      fileBuffer: file?.buffer,
+      mimeType: file?.mimetype,
+      rawText: body.rawText,
+      targetLanguage: body.targetLanguage,
+      sourceLanguage: body.sourceLanguage,
+      sourceType: body.sourceType,
+    });
+  }
+
+  @Get('public/extractions/:id/status')
+  @ApiOperation({ summary: 'Consultar status da pre-extracao publica' })
+  @ApiResponse({ status: 200, description: 'Status retornado' })
+  async getPublicExtractionStatus(
+    @Param('id') id: string,
+    @Headers('x-resume-extraction-token') extractionToken?: string,
+  ) {
+    return this.resumeExtractionsService.getPublicStatus(id, extractionToken);
+  }
 
   @Post('public/generate')
   @Throttle({
@@ -55,12 +138,14 @@ export class ResumesController {
     schema: {
       type: 'object',
       properties: {
-        file: { type: 'string', format: 'binary', description: 'PDF ou DOCX (até 5MB) - opcional se rawText for fornecido' },
+        file: { type: 'string', format: 'binary', description: 'PDF, DOCX, PNG ou JPG (até 5MB) - opcional se rawText for fornecido' },
         rawText: { type: 'string', description: 'Texto copiado do currículo - opcional se file for fornecido' },
         jobDescription: { type: 'string', maxLength: 8000, description: 'Descrição da vaga' },
         targetLanguage: { type: 'string', enum: ['pt', 'en', 'es'], description: 'Idioma alvo' },
         email: { type: 'string', description: 'Email do usuário' },
         selectedTemplate: { type: 'string', description: 'Template selecionado' },
+        extractionId: { type: 'string', description: 'ID opcional da pre-extracao' },
+        extractionToken: { type: 'string', description: 'Token opcional da pre-extracao' },
       },
       required: ['jobDescription', 'targetLanguage', 'email'],
     },
@@ -83,7 +168,17 @@ export class ResumesController {
     )
     body: GeneratePublicResumeDto,
   ) {
-    const { jobDescription, targetLanguage, rawText, email, selectedTemplate, consentGiven, attribution } = body;
+    const {
+      jobDescription,
+      targetLanguage,
+      rawText,
+      email,
+      selectedTemplate,
+      consentGiven,
+      attribution,
+      extractionId,
+      extractionToken,
+    } = body;
 
     return this.resumesService.generatePublicResumeFromFileOrText(
       email,
@@ -96,6 +191,8 @@ export class ResumesController {
       undefined, // requestId
       consentGiven ?? false,
       attribution,
+      extractionId,
+      extractionToken,
     );
   }
 

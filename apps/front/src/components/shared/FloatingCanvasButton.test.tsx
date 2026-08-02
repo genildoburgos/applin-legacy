@@ -10,18 +10,34 @@ vi.mock("@/hooks/useSafeTranslation", () => ({
   useSafeTranslation: () => ({
     t: (key: string, options?: string | { defaultValue?: string }) => {
       const translations: Record<string, string> = {
-        "miniChat.title": "Assistente Applin",
-        "miniChat.status": "Online",
-        "miniChat.botName": "Assistente Applin",
+        "assistant.title": "Orientador de currículo",
+        "assistant.status": "2 perguntas · menos de 1 minuto",
+        "assistant.botName": "Orientador Applin",
+        "assistant.userName": "Você",
+        "assistant.welcome": "Olá! Vou fazer duas perguntas rápidas para preparar a melhor análise para o seu currículo. Em qual situação você está agora?",
+        "assistant.quickOptionsLabel": "Selecione uma opção para começar:",
+        "assistant.followUpsLabel": "Refinar objetivo",
+        "assistant.inputPlaceholder": "Ou descreva sua situação em uma frase",
+        "assistant.inputLabel": "Descreva sua situação em uma frase",
+        "assistant.actions.sendLabel": "Enviar mensagem",
+        "assistant.actions.closeLabel": "Fechar assistente",
+        "assistant.actions.restartLabel": "Recomeçar orientação",
+        "assistant.actions.restart": "Recomeçar",
+        "assistant.actions.restartConfirm": "Recomeçar a orientação?",
+        "assistant.disclaimerPrefix": "Usamos suas respostas apenas para personalizar esta experiência.",
+        "assistant.privacyLink": "Política de Privacidade",
+        "miniChat.title": "Orientador de currículo",
+        "miniChat.status": "2 perguntas · menos de 1 minuto",
+        "miniChat.botName": "Orientador Applin",
         "miniChat.userName": "Você",
-        "miniChat.welcome": "Olá! Sou o assistente inteligente do Applin. Qual é o seu objetivo profissional hoje?",
+        "miniChat.welcome": "Olá! Vou fazer duas perguntas rápidas para preparar a melhor análise para o seu currículo. Em qual situação você está agora?",
         "miniChat.quickOptionsLabel": "Selecione uma opção para começar:",
         "miniChat.followUpsLabel": "Refinar objetivo",
-        "miniChat.inputPlaceholder": "Digite sua mensagem aqui...",
-        "miniChat.inputLabel": "Mensagem para o assistente",
+        "miniChat.inputPlaceholder": "Ou descreva sua situação em uma frase",
+        "miniChat.inputLabel": "Descreva sua situação em uma frase",
         "miniChat.sendLabel": "Enviar mensagem",
-        "miniChat.closeLabel": "Fechar chat",
-        "miniChat.disclaimerPrefix": "Conteúdo gerado por IA. Leia nossa",
+        "miniChat.closeLabel": "Fechar assistente",
+        "miniChat.disclaimerPrefix": "Usamos suas respostas apenas para personalizar esta experiência.",
         "miniChat.privacyLink": "Política de Privacidade",
       };
       if (typeof options === "string") return options;
@@ -113,9 +129,9 @@ describe("FloatingCanvasButton", () => {
     fireEvent.click(button);
     expect(screen.getByRole("dialog")).toBeInTheDocument();
 
-    expect(screen.getByText(/Qual é o seu objetivo profissional hoje\?/i)).toBeInTheDocument();
+    expect(screen.getByText(/Em qual situação você está agora\?/i)).toBeInTheDocument();
 
-    const closeBtn = screen.getByRole("button", { name: /Fechar chat/i });
+    const closeBtn = screen.getByRole("button", { name: /Fechar assistente/i });
     fireEvent.click(closeBtn);
     expect(screen.queryByRole("dialog")).toBeNull();
   });

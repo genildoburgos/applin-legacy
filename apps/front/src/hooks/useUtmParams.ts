@@ -88,7 +88,7 @@ export function useUtmParams() {
     return pathname ? getRouteUiLanguage(pathname) : 'pt';
   }, [pathname]);
 
-  function buildCanvasUrl(overrides?: Partial<UtmParams> & { lang?: string; para?: string | null }): string {
+  function buildCanvasUrl(overrides?: Partial<UtmParams> & { lang?: string; para?: string | null; flow?: string }): string {
     const merged: UtmParams = { ...utmParams, ...overrides };
     const params = new URLSearchParams();
     for (const key of UTM_KEYS) {
@@ -109,6 +109,10 @@ export function useUtmParams() {
 
     if (persona) {
       params.set('para', persona);
+    }
+
+    if (overrides?.flow) {
+      params.set('flow', overrides.flow);
     }
 
     const query = params.toString();

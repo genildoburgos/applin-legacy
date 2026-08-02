@@ -15,28 +15,205 @@
     "accountActions": "Navegación principal",
     "openMenu": "Abrir menú",
     "closeMenu": "Cerrar menú",
-    "help": "Ayuda"
+    "help": "Ayuda",
+    "terms": "Términos",
+    "privacy": "Privacidad"
   },
   "floatingButton": {
     "optimizeResume": "Optimizar currículum gratis",
     "tooltip": "Optimizar currículum",
     "bubbleText": "¡Hola! ¿Cómo podemos ayudarte hoy?"
   },
-  "miniChat": {
-    "title": "Asistente Applin",
-    "status": "En línea",
-    "botName": "Asistente Applin",
+  "assistant": {
+    "title": "Orientador de currículum",
+    "status": "2 preguntas · menos de 1 minuto",
+    "botName": "Orientador Applin",
     "userName": "Tú",
-    "welcome": "¡Hola! Soy el asistente inteligente de Applin. ¿Cuál es tu objetivo profesional hoy?",
+    "welcome": "¡Hola! Haré dos preguntas rápidas para preparar el mejor análisis para tu currículum. ¿En qué situación estás ahora?",
     "quickOptionsLabel": "Selecciona una opción para empezar:",
     "followUpsLabel": "Refinar objetivo",
-    "inputPlaceholder": "Escribe tu mensaje aquí...",
-    "inputLabel": "Mensaje para el asistente",
+    "typingLabel": "Applin está preparando la respuesta",
+    "inputPlaceholder": "O describe tu situación en una frase",
+    "inputLabel": "Describe tu situación en una frase",
+    "disclaimerPrefix": "Usamos tus respuestas solo para personalizar esta experiencia.",
+    "privacyLink": "Política de Privacidad",
+    "ctaSubtext": "Sin registro. Verás el resultado antes de pagar.",
+    "progress": {
+      "objective": "Tu objetivo",
+      "context": "Tu contexto",
+      "start": "Empezar análisis"
+    },
+    "actions": {
+      "sendLabel": "Enviar mensaje",
+      "closeLabel": "Cerrar asistente",
+      "backToSiteLabel": "Volver al sitio",
+      "openMenuLabel": "Abrir menú",
+      "menuBackLabel": "Volver a la conversación",
+      "startNewConversation": "Iniciar nueva conversación",
+      "restart": "Reiniciar",
+      "restartLabel": "Reiniciar orientación",
+      "restartConfirm": "¿Reiniciar la orientación?"
+    },
+    "errors": {
+      "unrecognizedText": "Aún no he podido identificar tu situación. Puedes elegir una de las siguientes opciones o continuar con una optimización general."
+    },
+    "options": {
+      "estagio": {
+        "label": "🎓 Busco una pasantía",
+        "botReply": "Vamos a considerar proyectos académicos, cursos y competencias, aunque todavía no tengas experiencia formal."
+      },
+      "primeiro-emprego": {
+        "label": "💼 Busco mi primer empleo",
+        "botReply": "Vamos a organizar cursos, habilidades, trabajos informales y otras experiencias que muestren tu potencial."
+      },
+      "transicao": {
+        "label": "🔄 Quiero cambiar de área",
+        "botReply": "Vamos a destacar competencias transferibles y conectar tu experiencia anterior con los requisitos de la nueva área."
+      },
+      "programador": {
+        "label": "💻 Busco una vacante en tecnología",
+        "botReply": "Vamos a organizar tu stack, proyectos y experiencias usando el lenguaje de la vacante, sin inventar tecnologías ni resultados."
+      },
+      "gupy": {
+        "label": "🎯 Quiero preparar mi currículum para Gupy",
+        "botReply": "Vamos a comparar tu currículum con la vacante e identificar palabras clave y estructuras que pueden mejorar la lectura en el filtro."
+      },
+      "geral": {
+        "label": "✨ Quiero un análisis general",
+        "botReply": "Vamos a comparar tu currículum con una vacante específica y mostrar los principales puntos de alineación y mejora."
+      }
+    },
+    "questions": {
+      "estagio": {
+        "experience": "¿Qué situação se parece más a la tuya?"
+      },
+      "primeiro-emprego": {
+        "situation": "¿Cuál es tu enfoque principal en este momento?"
+      },
+      "transicao": {
+        "focus": "¿En qué deseas enfocarte en la adaptación?"
+      },
+      "programador": {
+        "focus": "¿Qué área o stack de tu currículum necesita más atención?"
+      },
+      "gupy": {
+        "focus": "¿Cuál es tu principal preocupación con el filtro de Gupy/ATS?"
+      },
+      "geral": {
+        "focus": "¿Cómo deseas guiar la optimización general?"
+      }
+    },
+    "answers": {
+      "estagio": {
+        "noFormalExperience": "No tengo experiencia formal aún",
+        "academicProjects": "Quiero destacar proyectos universitarios",
+        "someExperience": "Ya tengo alguna experiencia"
+      },
+      "primeiro-emprego": {
+        "noExperience": "Nunca he trabajado antes",
+        "apprentice": "Busco programa de aprendiz"
+      },
+      "transicao": {
+        "transferableSkills": "Quiero destacar habilidades transferibles",
+        "noExperienceNewField": "No tengo experiencia en el área nueva"
+      },
+      "programador": {
+        "stack": "Necesito destacar mi stack tech",
+        "projects": "Tengo proyectos, poca experiencia",
+        "junior": "Soy junior o de nivel inicial"
+      },
+      "gupy": {
+        "parser": "Mi currículum puede fallar en el parser",
+        "keywords": "Quiero acertar las palabras clave",
+        "score": "Quiero entender mi alineación ATS"
+      },
+      "geral": {
+        "specificJob": "Tengo una vacante específica",
+        "format": "Quiero enfocarme en la estructura/formato"
+      }
+    },
+    "recommendations": {
+      "estagio": {
+        "botReply": "Entendido. Applin comparará tu currículum con la vacante, adaptará el contenido sin inventar información y mostrará el resultado antes de cualquier pago.",
+        "actionLabel": "Preparar mi currículum para pasantía"
+      },
+      "primeiro-emprego": {
+        "botReply": "Entendido. Applin comparará tu currículum con la vacante, adaptará el contenido sin inventar información y mostrará el resultado antes de cualquier pago.",
+        "actionLabel": "Preparar mi primer currículum"
+      },
+      "transicao": {
+        "botReply": "Entendido. Applin comparará tu currículum con la vacante, adaptará el contenido sin inventar información y mostrará el resultado antes de cualquier pago.",
+        "actionLabel": "Adaptar mi currículum al área nueva"
+      },
+      "programador": {
+        "botReply": "Entendido. Applin comparará tu currículum con la vacante, adaptará el contenido sin inventar información y mostrará el resultado antes de cualquier pago.",
+        "actionLabel": "Preparar mi currículum para la vacante"
+      },
+      "gupy": {
+        "botReply": "Entendido. Applin comparará tu currículum con la vacante, adaptará el contenido sin inventar información y mostrará el resultado antes de cualquier pago.",
+        "actionLabel": "Comparar mi currículum con la vacante"
+      },
+      "geral": {
+        "botReply": "Entendido. Applin comparará tu currículum con la vacante, adaptará el contenido sin inventar información y mostrará el resultado antes de cualquier pago.",
+        "actionLabel": "Analizar mi currículum gratis"
+      }
+    },
+    "canvas": {
+      "bannerTitle": {
+        "estagio": "Ruta personalizada: Pasantía 🎓",
+        "primeiro-emprego": "Ruta personalizada: Primer Empleo 💼",
+        "transicao": "Ruta personalizada: Transición de Carrera 🔄",
+        "programador": "Ruta personalizada: Programador / TI 💻",
+        "gupy": "Ruta personalizada: Compatibilidad Gupy / ATS 🎯",
+        "geral": "Ruta personalizada: Optimización General 🌐"
+      },
+      "bannerSubtitle": {
+        "estagio": {
+          "no-formal-experience": "Preparado para destacar proyectos académicos, cursos y competencias incluso sin experiencia formal.",
+          "academic-projects": "Enfocado en valorar tus proyectos universitarios, tutorías y actividades extracurriculares.",
+          "some-experience": "Ajustado para destacar tus experiencias iniciales e integrarlas a tus metas académicas."
+        },
+        "primeiro-emprego": {
+          "no-experience": "Enfocado en vender tu potencial con claridad: habilidades, voluntariado y objetivos.",
+          "apprentice": "Adaptado para programas de aprendiz, destacando disponibilidad, cursos y escolaridad."
+        },
+        "transicao": {
+          "transferable-skills": "Configurado para identificar y traducir tus competencias transferibles de forma estratégica.",
+          "no-experience-new-field": "Ideal para conectar tus cursos y resultados anteriores con los requisitos de la vacante nueva."
+        },
+        "programador": {
+          "stack": "Listo para destacar tu stack tecnológico, lenguajes de programación y herramientas esenciales.",
+          "projects": "Ajustado para transformar tus proyectos personales, freelancing o académicos en fuerte evidencia técnica.",
+          "junior": "Perfecto para destacar tus fundamentos y proyectos en el formato ideal para reclutadores y sistemas."
+        },
+        "gupy": {
+          "parser": "Preparado para evitar tablas y columnas complejas que dificultan la lectura automática.",
+          "keywords": "Listo para optimizar tus palabras clave estratégicas en el resumen, competencias y experiencias.",
+          "score": "Preparado para evaluar la alineación con la descripción de la vacante y señalar mejoras."
+        },
+        "geral": {
+          "specific-job": "Preparado para realizar una comparación profunda con los requisitos de tu vacante específica.",
+          "format": "Ajustado para enfocarse en la mejor estructura, diseño y legibilidad para reclutadores."
+        }
+      }
+    }
+  },
+  "miniChat": {
+    "title": "Orientador de currículum",
+    "status": "2 preguntas · menos de 1 minuto",
+    "botName": "Orientador Applin",
+    "userName": "Tú",
+    "welcome": "¡Hola! Haré dos preguntas rápidas para preparar el mejor análisis para tu currículum. ¿En qué situación estás ahora?",
+    "quickOptionsLabel": "Selecciona una opción para empezar:",
+    "followUpsLabel": "Refinar objetivo",
+    "typingLabel": "Applin está preparando la respuesta",
+    "inputPlaceholder": "O describe tu situación en una frase",
+    "inputLabel": "Describe tu situación en una frase",
     "sendLabel": "Enviar mensaje",
-    "closeLabel": "Cerrar chat",
-    "freeTextReply": "¡Perfecto! Nuestro optimizador de currículum con IA puede adaptar tu perfil de forma personalizada para cualquier vacante o área. ¿Enviamos tu currículum actual al Canvas para empezar?",
-    "freeTextAction": "Optimizar mi currículum con IA",
-    "disclaimerPrefix": "Contenido generado por IA. Lee nuestra",
+    "closeLabel": "Cerrar asistente",
+    "freeTextReply": "Vamos a comparar tu currículum con una vacante específica y mostrar los principales puntos de alineación y mejora.",
+    "freeTextAction": "Analizar mi currículum gratis",
+    "disclaimerPrefix": "Usamos tus respuestas solo para personalizar esta experiencia.",
     "privacyLink": "Política de Privacidad",
     "options": {
       "estagio": {
@@ -60,9 +237,9 @@
         "actionLabel": "Optimizar Perfil Tech"
       },
       "gupy": {
-        "label": "🎯 Pasar Gupy / ATS",
-        "botReply": "¡Entendido! El Canvas Gupy/ATS usa un formato amigable para parsers e incluye las keywords correctas de la descripción de la vacante. ¿Aumentamos tu compatibilidad?",
-        "actionLabel": "Aumentar Match en Gupy"
+        "label": "🎯 Quiero preparar mi currículum para Gupy",
+        "botReply": "Vamos a comparar tu currículum con la vacante e identificar palabras clave y estructuras que pueden mejorar la lectura en el filtro.",
+        "actionLabel": "Comparar mi currículum con la vacante"
       },
       "geral": {
         "label": "🌐 Optimizar Currículum General",
@@ -82,9 +259,9 @@
         "actionLabel": "Encontrar keywords de la vacante"
       },
       "gupy-score": {
-        "label": "Quiero aumentar mi score ATS",
-        "botReply": "Buen enfoque. El score mejora cuando el currículum cubre requisitos de la vacante, usa términos compatibles con ATS y mantiene una estructura limpia. El análisis gratuito muestra dónde tu currículum pierde compatibilidad antes de la descarga final.",
-        "actionLabel": "Ver mi Score ATS gratis"
+        "label": "Quiero entender mi alineación ATS",
+        "botReply": "Buen enfoque. El análisis compara tu currículum con la vacante, muestra puntos de alineación y señala dónde la estructura puede dificultar el filtro.",
+        "actionLabel": "Ver mi análisis ATS gratis"
       },
       "programador-stack": {
         "label": "Necesito destacar mi stack",
@@ -296,15 +473,37 @@
     }
   },
   "canvas": {
+    "step1MainTitle": "Comienza enviando tu currículum actual",
+    "step1Support": "Aunque esté desactualizado o necesite mejoras, está bien. Será la base de la nueva versión.",
+    "step1Auxiliary": "PDF o DOCX, hasta 5 MB.",
+    "step2MainTitle": "Ahora, agrega la vacante deseada",
+    "step2Support": "",
+    "step2Cta": "Analizar mi currículum",
+    "step2CtaAuxiliary": "Vista previa y análisis gratis. Paga solo para descargar.",
+    "emailAuxiliary": "Usamos tu correo electrónico para recuperar y enviar tu análisis. No se creará ninguna cuenta.",
+    "continueBtn": "Continuar",
+    "continueToJob": "Continuar a la oferta",
+    "backBtn": "Volver",
+    "backToResume": "Volver al currículum",
+    "resultMainTitle": "Tu currículum ha sido adaptado para esta vacante",
+    "resultStaticSummary": "Applin reorganizó tus experiencias y destacó competencias relevantes para esta vacante, sin inventar información.",
+    "resultSecondaryCtaTitle": "Tu currículum optimizado está listo",
+    "resultSecondaryCtaText": "Desbloquea el PDF profesional, el DOCX editable y todos los detalles del análisis.",
+    "resultSecondaryCtaBtn": "Desbloquear todo por",
+    "viewAnalysis": "Ver análisis",
+    "viewResume": "Ver currículum",
+    "downloadBtnDesc": "Desbloquear PDF, DOCX y reporte",
+    "fullReportAuxiliary": "Mira las fortalezas, fallas críticas y recomendaciones específicas para esta postulación.",
+    "errorJobTooShort": "Agrega al menos {{min}} caracteres de la descripción de la vacante. Faltan {{remaining}} caracteres.",
     "instructionsTitle": "Ten a mano tu currículum y una vacante. Lleva unos 2 minutos.",
     "instructionsBody": "Puedes usar PDF, Word o texto. Para la vacante, pega la descripción, envía una captura o prueba con un ejemplo.",
     "download": "Descargar",
     "expand": "Expandir",
-    "pageTitle": "¡Casi listo! Descubre el Score ATS de tu currículum",
-    "pageSubtitle": "Sube tu currículum y la descripción del trabajo para generar un análisis completo y ver tu puntaje de compatibilidad.",
-    "emailLabel": "¿A dónde enviamos tu análisis?",
+    "pageTitle": "Descubre el Score ATS de tu currículum",
+    "pageSubtitle": "Sube tu currículum y la vacante deseada.",
+    "emailLabel": "Tu email",
     "emailPlaceholder": "tu@email.com",
-    "emailExplanation": "Usamos tu correo electrónico para recuperar y enviar tu análisis. No se creará ninguna cuenta.",
+    "emailExplanation": "Usado solo para enviar y recuperar tu análisis. No se creará ninguna cuenta.",
     "privacyConsent": "Al generar, aceptas nuestra",
     "privacyLink": "política de privacidad",
     "generateBtn": "Ver mi análisis ATS gratis",
@@ -313,13 +512,18 @@
     "ctaMissingEmail": "Ver mi Análisis y Score ATS",
     "ctaReady": "Ver mi Análisis y Score ATS",
     "ctaSubtext": "Vista previa y análisis gratuitos. Solo pagas si deseas descargar PDF y DOCX.",
-    "step1Title": "1. Añade tu currículum",
-    "step2Title": "2. Añade la oferta deseada",
+    "step1Title": "Tu currículum",
+    "step2Title": "Descripción de la vacante",
     "step3Title": "3. ¿Dónde quieres recibir tu análisis?",
     "jobExampleHint": "¿No tienes una oferta? Usa un ejemplo para probar el análisis",
     "stepCv": "1 Currículum",
+    "stepCvDone": "1 Currículum",
     "stepJob": "2 Oferta",
-    "stepAnalysis": "3 Análisis",
+    "stepAnalysis": "3 Resultado",
+    "footerPrivacy": "Privacidad",
+    "footerTerms": "Términos",
+    "footerHelp": "Ayuda",
+    "footerCopyright": "© 2026 Applin",
     "mockConfirmTitle": "Vacante de ejemplo",
     "mockConfirmText": "¿Estás usando una vacante de ejemplo. ¿Deseas continuar o pegar la vacante real?",
     "mockConfirmEdit": "Pegar vacante real",
@@ -343,10 +547,10 @@
     "continueWhereLeft": "Continúa donde lo dejaste",
     "resumeRecovered": "Currículum recuperado",
     "dataSavedAuto": "Tus datos fueron guardados automáticamente",
-    "compatibility": "Compatibilidad con la vacante",
-    "strongForJob": "Tu currículum es fuerte para esta vacante",
-    "goodFit": "Buen ajuste, pero hay espacio para mejorar",
-    "needsAdjustments": "Necesita ajustes para competir en esta vacante",
+    "compatibility": "Compatibilidad ATS",
+    "strongForJob": "Buen alineamiento con esta vacante",
+    "goodFit": "Hay espacio para mejorar la compatibilidad",
+    "needsAdjustments": "Tu currículum aún necesita ajustes para esta vacante",
     "whatImproved": "Qué se mejoró",
     "blockedImprovements": "+{{count}} mejora disponible",
     "blockedImprovements_plural": "+{{count}} mejoras disponibles",
@@ -358,11 +562,15 @@
     "alignedPercent": "Tu currículum está {{score}}% alineado con la vacante",
     "downloadDesc": "Descarga la versión final en PDF y Word, con el reporte completo.",
     "downloadBtn": "Descargar PDF, DOCX y Reporte",
+    "unlockCompleteResume": "Desbloquear currículum completo",
+    "unlockCompleteResumeItems": "PDF + DOCX + reporte ATS",
+    "promoFrom": "de",
+    "promoTo": "por",
     "downloadBtnShort": "Descargar PDF + DOCX",
     "preparingPayment": "Preparando pago...",
     "processingCoupon": "Procesando cupón...",
     "generateWithCoupon": "Generar con cupón — Gratis",
-    "hasCoupon": "¿Tienes un cupón?",
+    "hasCoupon": "Tengo un cupón",
     "couponPlaceholder": "CÓDIGO DEL CUPÓN",
     "couponInvalid": "Cupón inválido o error al procesar.",
     "securePayment": "Pago seguro vía",
@@ -387,7 +595,7 @@
     "blockedTerms_plural": "{{count}} términos obligatorios que exige la vacante",
     "blockedTerms_other": "{{count}} términos obligatorios que exige la vacante",
     "discardAndRestart": "Descartar y empezar de cero",
-    "checkoutFooterHelper": "Entrega inmediata por correo · Garantía de 7 días · Pago Seguro",
+    "checkoutFooterHelper": "Entrega inmediata por correo · Garantía de 7 días · Pago seguro",
     "downloadDescLong": "Descarga la versión final en PDF y Word, con el reporte completo de mejoras aplicadas.",
     "discardConfirm": "¿Estás seguro? Esto descartará el currículo generado y necesitarás generar uno nuevo.",
     "pendingOrder": "Tienes un pedido en curso",
@@ -407,7 +615,8 @@
     "errorFileRead": "No se pudo leer el archivo de currículum restaurado. Por favor, vuelva a subir o seleccionar el archivo.",
     "errorLoadRecovery": "No se pudo cargar el currículum de recuperación. El enlace puede ser inválido o estar vencido.",
     "errorFileTooLarge": "El currículum debe tener un máximo de 5MB.",
-    "errorInvalidFileFormat": "Formato no válido. Envíe un archivo PDF o Word (.doc, .docx).",
+    "errorInvalidFileFormat": "Formato no válido. Sube PDF, DOCX, PNG o JPG.",
+    "errorResumeOcrTooShort": "No pudimos leer suficiente información de esta imagen. Sube una imagen más nítida o usa PDF/DOCX.",
     "errorThrottle": "Alcanzaste el límite de 3 análisis por hora. Intenta más tarde o contáctanos por WhatsApp.",
     "errorTimeout": "La generación tardó demasiado en responder. Puedes intentar nuevamente o pedir ayuda por WhatsApp.",
     "errorTimeoutHighDemand": "La generación está tardando más de lo esperado debido a la alta demanda en nuestros servidores.",
@@ -419,6 +628,9 @@
     "jobUsed": "Vacante usada en la optimización",
     "customizeSettings": "Personalizar plantilla e idioma",
     "language": "Idioma",
+    "resumeLanguage": "Idioma del currículum",
+    "detectedLanguage": "Currículum en {{language}} ·",
+    "changeLanguage": "Cambiar idioma",
     "template": "Plantilla",
     "alreadyHadScore": "Ya tenías un <0>{{score}}%</0> de compatibilidad.",
     "strengthsCount": "{{count}} punto fuerte",
@@ -473,97 +685,99 @@
     "personas": {
       "estagio": {
         "title": "Tu currículum listo para las prácticas",
-        "subtitle": "Pega la descripción de la vacante y sube tu currículum. La IA adapta tu perfil para pasar los filtros ATS."
+        "subtitle": "Sube tu currículum actual. Aunque necesite mejoras, será la base de una versión adaptada para prácticas."
       },
       "primeiro-emprego": {
         "title": "Tu primer empleo empieza aquí",
-        "subtitle": "Aunque no tengas experiencia, la IA destaca lo mejor de ti para llamar la atención de los reclutadores, generando tu análisis y Score ATS gratuito."
+        "subtitle": "Sube el currículum que tienes hoy. Proyectos, cursos y experiencias informales ayudan a crear una versión para puestos iniciales."
       },
       "programador": {
         "title": "Un currículum de dev que pasa el ATS",
-        "subtitle": "La IA mapea las keywords técnicas de la vacante y reorganiza tu currículum para que llegues a las entrevistas, generando tu análisis y Score ATS gratuito."
+        "subtitle": "Sube tu currículum actual de tecnología. Aunque esté incompleto, será la base para adaptar stacks, proyectos y experiencia."
       },
       "transicao": {
         "title": "Tu transición de carrera en el currículum",
-        "subtitle": "La IA reposiciona tus experiencias anteriores para que tengan sentido en la nueva área a la que quieres entrar, generando tu análisis y Score ATS gratuito."
+        "subtitle": "Sube tu currículum actual. Tus experiencias anteriores serán la base para una versión alineada con la nueva área."
       },
       "design": {
         "title": "¿Portafolio y currículum? La IA se encarga del texto",
-        "subtitle": "Deja que la IA reorganice tu currículum de diseñador para pasar los filtros ATS sin perder tu identidad."
+        "subtitle": "Sube tu currículum actual de diseño. Aunque el portafolio pese mucho, el texto será la base de la nueva versión."
       },
       "motorista": {
         "title": "Currículum profesional para conductores",
-        "subtitle": "Pega la vacante, sube tu currículum y la IA prepara todo para que te destaces en la selección, generando tu análisis y Score ATS gratuito."
+        "subtitle": "Sube tu currículum actual. Rutas, entregas, licencias y seguridad serán la base de la versión adaptada."
       },
       "ingles": {
         "title": "Currículum en inglés para vacantes internacionales",
-        "subtitle": "La IA adapta tu currículum para vacantes en inglés, con el vocabulario adecuado para pasar los filtros ATS."
+        "subtitle": "Sube tu currículum actual. Aunque esté en otro idioma, será la base para una versión adecuada a vacantes en inglés."
       },
       "gupy": {
         "title": "Currículum optimizado para Gupy y ATS",
-        "subtitle": "La IA analiza la vacante y adapta tu currículum para ser encontrado por los sistemas de selección automática, generando tu análisis y Score ATS gratuito."
+        "subtitle": "Sube tu currículum actual. Aunque ya haya fallado antes, será la base de una versión más legible para ATS."
       },
       "vendas": {
         "title": "Un currículum que convierte para vacantes de ventas",
-        "subtitle": "La IA destaca tus metas logradas y experiencia comercial para que te destaques en las selecciones, generando tu análisis y Score ATS gratuito."
+        "subtitle": "Sube tu currículum actual. Metas, cartera, CRM y experiencia comercial serán la base de la versión adaptada."
       },
       "rh": {
         "title": "Un currículum de RR.HH. que habla el idioma de los reclutadores",
-        "subtitle": "La IA adapta tu perfil de Recursos Humanos para pasar los filtros ATS y llegar a más entrevistas."
+        "subtitle": "Sube tu currículum actual de RR. HH. Rutinas, métricas y procesos de selección serán la base de la versión adaptada."
       },
       "marketing": {
         "title": "Un currículum de marketing listo para el mercado",
-        "subtitle": "La IA posiciona tus proyectos y resultados de marketing para atraer la atención de las mejores empresas, generando tu análisis y Score ATS gratuito."
+        "subtitle": "Sube tu currículum actual. Campañas, métricas, canales y proyectos serán la base de una versión para marketing."
       },
       "engenharia": {
         "title": "Un currículum de ingeniería optimizado para ATS",
-        "subtitle": "La IA mapea las competencias técnicas requeridas y reorganiza tu currículum para pasar los filtros automáticos, generando tu análisis y Score ATS gratuito."
+        "subtitle": "Sube tu currículum actual. Proyectos, obras, herramientas y responsabilidades técnicas serán la base de la nueva versión."
       },
       "saude": {
         "title": "Currículum para profesionales de la salud",
-        "subtitle": "La IA adapta tu currículum de enfermería, medicina o área de salud para pasar los procesos de selección, generando tu análisis y Score ATS gratuito."
+        "subtitle": "Sube tu currículum actual. Atención, especialidades, turnos y formación serán la base de la versión adaptada."
       },
       "administrativo": {
         "title": "Un currículum administrativo que abre puertas",
-        "subtitle": "La IA organiza tu experiencia y competencias para que te destaques en vacantes administrativas, generando tu análisis y Score ATS gratuito."
+        "subtitle": "Sube tu currículum actual. Rutinas, sistemas, documentos y organización serán la base de la versión administrativa."
       },
       "juridico": {
         "title": "Un currículum jurídico que impresiona",
-        "subtitle": "La IA estructura tu perfil de abogado o analista jurídico para pasar los filtros y llegar a las entrevistas, generando tu análisis y Score ATS gratuito."
+        "subtitle": "Sube tu currículum actual. Áreas de práctica, escritos, contratos y experiencia jurídica serán la base de la nueva versión."
       },
       "educacao": {
         "title": "Currículum para docentes y educadores",
-        "subtitle": "La IA adapta tu perfil educativo para vacantes en escuelas, cursos y plataformas de enseñanza, generando tu análisis y Score ATS gratuito."
+        "subtitle": "Sube tu currículum actual. Clases, proyectos, metodologías y formación serán la base de la versión para educación."
       },
       "logistica": {
         "title": "Un currículum de logística listo para la selección",
-        "subtitle": "La IA destaca tus competencias en supply chain, almacén y operaciones para que avances en las etapas, generando tu análisis y Score ATS gratuito."
+        "subtitle": "Sube tu currículum actual. Inventario, transporte, indicadores y operaciones serán la base de la versión logística."
       },
       "concurso": {
         "title": "Currículum para concursos y procesos públicos",
-        "subtitle": "La IA adapta tu perfil para procesos de selección públicos, destacando formación, certificaciones y experiencia, generando tu análisis y Score ATS gratuito."
+        "subtitle": "Sube tu currículum actual. Formación, certificaciones y experiencia serán la base para procesos públicos."
       },
       "financeiro": {
         "title": "Un currículum financiero que pasa los filtros",
-        "subtitle": "La IA posiciona tus competencias en finanzas, contabilidad o contraloría para los mejores procesos, generando tu análisis y Score ATS gratuito."
+        "subtitle": "Sube tu currículum actual. Finanzas, contabilidad, contraloría y sistemas serán la base de la versión adaptada."
       },
       "ti": {
         "title": "Un currículum de TI que llega a las entrevistas",
-        "subtitle": "La IA mapea las tecnologías y habilidades requeridas y adapta tu currículum de forma precisa y estratégica, generando tu análisis y Score ATS gratuito."
+        "subtitle": "Sube tu currículum actual de TI. Tecnologías, soporte, infraestructura o proyectos serán la base de la versión adaptada."
       },
       "gastronomia": {
         "title": "Currículum para gastronomía y hotelería",
-        "subtitle": "La IA organiza tu experiencia culinaria y de hospitalidad para que te destaques en las mejores selecciones, generando tu análisis y Score ATS gratuito."
+        "subtitle": "Sube tu currículum actual. Cocina, atención, hotelería y operaciones serán la base de la versión adaptada."
       },
       "autonomo": {
         "title": "Currículum de freelancer para el mercado formal",
-        "subtitle": "La IA transforma tus proyectos y experiencia independiente en un currículum atractivo para empleos con contrato, generando tu análisis y Score ATS gratuito."
+        "subtitle": "Sube tu currículum actual. Proyectos, clientes y entregas independientes serán la base para una versión orientada a empleos formales."
       },
       "linkedin": {
         "title": "Currículum optimizado para vacantes en LinkedIn",
-        "subtitle": "La IA adapta tu perfil con las palabras clave correctas para pasar los filtros de las vacantes en LinkedIn, generando tu análisis y Score ATS gratuito."
+        "subtitle": "Sube tu currículum actual. Será la base de una versión más alineada con vacantes encontradas en LinkedIn."
       }
-    }
+    },
+    "continueConsent": "Al continuar, aceptas nuestra",
+    "errorJobRemaining": "Agrega {{remaining}} caracteres más para continuar."
   },
   "generating": {
     "step1": "Extrayendo datos del currículum",
@@ -572,29 +786,28 @@
     "step4": "Adaptando lenguaje y métricas",
     "step5": "Finalizando currículum optimizado",
     "takingLong": "Está tardando un poco más de lo normal, pero aún procesando...",
-    "calibrating": "Nuestra IA está calibrando tu currículum para la vacante",
+    "calibrating": "Estamos analizando tu currículum y los requisitos de la vacante.",
     "stepCounter": "Paso {{current}} de {{total}}",
     "loadingTitle": "Procesando tu análisis",
     "loadingSubtitle": "Mapeando requisitos, ajustando palabras clave y optimizando tu currículum para la vacante...",
     "timeWarning": "Esto puede tardar hasta 1 minuto. No cierres esta página.",
-    "cancelButton": "Cancelar Generación",
-    "cancelWarning": "*La cancelación sigue consumiendo 1 intento de su límite por hora.",
-    "cancelledToast": "Generación cancelada."
+    "contextualTip": "Podrás revisar y editar la información al final.",
+    "resumeCompletenessTip": "Consejo: cuanto más completo esté tu currículum, mejor será el análisis y las recomendaciones."
   },
   "form": {
     "collapseField": "Contraer campo",
     "expandField": "Expandir campo",
     "currentResume": "¿Cuál es tu currículum actual?",
     "file": "Archivo",
-    "text": "Texto",
+    "text": "Pegar texto",
     "pasteResume": "Pega el texto de tu currículum actual...",
     "dragOrClick": "Arrastra o haz clic para subir",
-    "fileFormat": "PDF o DOCX (hasta 5 MB)",
+    "fileFormat": "PDF, DOCX, PNG o JPG, hasta 5 MB",
     "ready": "Listo",
     "targetJob": "¿A qué vacante quieres aplicar?",
     "useExample": "Usar vacante de ejemplo",
-    "exampleJobBadge": "🧪 Usando vacante de ejemplo — {{title}} · {{company}}",
-    "jobPlaceholder": "Pega aquí la descripción completa de la vacante incluyendo responsabilidades, requisitos, tecnologías y competencias deseadas.",
+    "exampleJobBadge": "Usando vacante de ejemplo: {{title}} · {{company}}",
+    "jobPlaceholder": "Pega aquí la descripción completa de la vacante, incluyendo responsabilidades y requisitos.",
     "minChars": "Mínimo de {{min}} caracteres para una buena optimización.",
     "exampleModalTitle": "Elegir vacante de ejemplo",
     "exampleModalDescription": "Seleccione una de las vacantes a continuación de acuerdo con su área para probar la optimización de su currículum.",
@@ -602,7 +815,7 @@
     "exampleModalUseJob": "Usar esta vacante",
     "exampleModalBack": "Voltar",
     "exampleModalNoJobs": "No se encontraron vacantes para esta búsqueda.",
-    "jobPrint": "Captura de vacante",
+    "jobPrint": "Enviar captura",
     "ocrExtracting": "Extrayendo texto de la imagen...",
     "ocrSuccess": "Texto identificado y rellenado automáticamente.",
     "ocrTooShort": "Texto insuficiente identificado en la imagen. Intente con una imagen más clara o ingrese manualmente.",
@@ -611,7 +824,8 @@
     "ocrPastePre": "o",
     "ocrPastePost": "para pegar la captura",
     "ocrSupportedFormats": "Formatos soportados: PNG, JPG, JPEG, WEBP",
-    "ocrTapToUpload": "Toca para enviar la imagen de la vacante"
+    "ocrTapToUpload": "Toca para enviar la imagen de la vacante",
+    "addJobPrint": "Agregar captura de la vacante"
   },
   "order": {
     "paymentApproved": "¡Pago Aprobado!",

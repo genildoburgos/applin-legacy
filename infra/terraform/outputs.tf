@@ -6,6 +6,10 @@ output "transactions_table_name" {
   value = aws_dynamodb_table.transactions.name
 }
 
+output "resume_extractions_table_name" {
+  value = aws_dynamodb_table.resume_extractions.name
+}
+
 output "cv_bucket_name" {
   value = aws_s3_bucket.cv_bucket.id
 }
