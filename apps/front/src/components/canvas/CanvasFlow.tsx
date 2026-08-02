@@ -8,11 +8,9 @@ import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, Loader2, Settings, Layout, Globe, ChevronDown, ChevronUp, ChevronRight, Check } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AlertCircle, Loader2, ChevronRight, Check } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import { useToastStore } from '@/store/toastStore';
-import { TemplatePickerModal } from '@/components/curriculos/TemplatePickerModal';
 import { LanguagePickerModal, getLanguageLabel } from '@/components/curriculos/LanguagePickerModal';
 import SkeletonPreview from './SkeletonPreview';
 import { cn } from '@/lib/utils';
@@ -26,31 +24,33 @@ import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
-/** Inner component that safely reads ?para= via useSearchParams (requires Suspense boundary). */
-function CanvasPersonaHeading() {
+function CanvasStepHeading({ step }: { step: 'resume' | 'job' }) {
   const { title, subtitle } = useCanvasPersona();
+  const { t } = useTranslation();
+  const stepTitle = step === 'resume' ? title : t('canvas.step2MainTitle');
+  const stepSubtitle = step === 'resume' ? subtitle : t('canvas.step2Support');
+
   return (
-    <div className="mb-4 space-y-1">
-      <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
-        {title}
+    <div className="mb-4 space-y-1.5 animate-in fade-in duration-300">
+      <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
+        {stepTitle}
       </h1>
-      <p className="text-xs sm:text-sm md:text-base font-medium text-muted-foreground" suppressHydrationWarning>
-        {subtitle}
+      <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-medium" suppressHydrationWarning>
+        {stepSubtitle}
       </p>
     </div>
   );
 }
 
-/** Static fallback shown during Suspense resolution — uses the generic canvas copy. */
-function CanvasPersonaHeadingFallback() {
+function CanvasStepHeadingFallback({ step }: { step: 'resume' | 'job' }) {
   const { t } = useTranslation();
   return (
-    <div className="mb-4 space-y-1">
-      <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
-        {t('canvas.pageTitle')}
+    <div className="mb-4 space-y-1.5 animate-in fade-in duration-300">
+      <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
+        {step === 'resume' ? t('canvas.step1MainTitle') : t('canvas.step2MainTitle')}
       </h1>
-      <p className="text-xs sm:text-sm md:text-base font-medium text-muted-foreground" suppressHydrationWarning>
-        {t('canvas.pageSubtitle')}
+      <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-medium" suppressHydrationWarning>
+        {step === 'resume' ? t('canvas.step1Support') : t('canvas.step2Support')}
       </p>
     </div>
   );
@@ -75,9 +75,7 @@ export default function CanvasFlow() {
   const [isLangManual, setIsLangManual] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState('harvard');
 
-  const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
   const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
   
   // Encoding/Redirect State
   const [isGenerating, setIsGenerating] = useState(false);
@@ -496,10 +494,6 @@ export default function CanvasFlow() {
       {/* Left Column: Form */}
       <div className="flex flex-col gap-6 order-1 lg:order-none">
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
-          <Suspense fallback={<CanvasPersonaHeadingFallback />}>
-            <CanvasPersonaHeading />
-          </Suspense>
-
           {/* Progress Bar */}
           <div className="mb-4 flex w-full min-w-0 items-center gap-1 rounded-2xl border border-border/60 bg-surface/60 p-2 text-[11px] font-semibold sm:gap-2 sm:p-3 sm:text-xs">
             <button
@@ -545,19 +539,9 @@ export default function CanvasFlow() {
             </span>
           </div>
 
-          {/* Step Heading */}
-          <div className="mb-4 space-y-1.5 animate-in fade-in duration-300">
-            <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
-              {step === 'resume'
-                ? t('canvas.step1MainTitle')
-                : t('canvas.step2MainTitle')}
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-medium" suppressHydrationWarning>
-              {step === 'resume'
-                ? t('canvas.step1Support')
-                : t('canvas.step2Support')}
-            </p>
-          </div>
+          <Suspense fallback={<CanvasStepHeadingFallback step={step} />}>
+            <CanvasStepHeading step={step} />
+          </Suspense>
 
           <GuidedHeroForm
             jobDescription={jobDescription}
@@ -579,33 +563,50 @@ export default function CanvasFlow() {
             isFlat
             visibleStep={step}
             emailNode={
-              <div className="space-y-2 pt-1">
-                <Label htmlFor="email" className="text-sm font-bold text-foreground flex items-center gap-2" suppressHydrationWarning>
-                  {t('canvas.emailLabel')}
-                </Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder={t('canvas.emailPlaceholder')}
-                  suppressHydrationWarning
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    setError(null);
-                  }}
-                  className={`h-12 rounded-xl border border-border bg-background px-4 text-sm transition-all placeholder:text-muted-foreground/60 hover:border-border/80 focus:border-brand focus:ring-2 focus:ring-brand/30 ${!emailValido && email.length > 0 ? 'border-red-500/50' : ''}`}
-                />
-                <p className="text-[11px] text-muted-foreground/80 font-medium" suppressHydrationWarning>
-                  {t('canvas.emailExplanation')}
-                </p>
-                <div className="text-center pt-1">
-                  <p className="text-[11px] text-muted-foreground/60" suppressHydrationWarning>
-                    {t('canvas.privacyConsent')}{' '}
-                    <a href={privacyHref} target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
-                      {t('canvas.privacyLink')}
-                    </a>.
+              <div className="space-y-5 pt-2">
+                <div className="space-y-2">
+                  <Label htmlFor="email" className="text-sm font-bold text-foreground" suppressHydrationWarning>
+                    {t('canvas.emailLabel')}
+                  </Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder={t('canvas.emailPlaceholder')}
+                    suppressHydrationWarning
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setError(null);
+                    }}
+                    className={cn(
+                      "h-12 rounded-xl border border-border bg-background px-4 text-sm transition-all placeholder:text-muted-foreground/60 hover:border-brand/30 focus:border-brand focus:ring-2 focus:ring-brand/30",
+                      !emailValido && email.length > 0 && "border-red-500/50"
+                    )}
+                  />
+                  <p className="px-1 text-[11px] font-medium leading-relaxed text-muted-foreground/80" suppressHydrationWarning>
+                    {t('canvas.emailExplanation')}
                   </p>
                 </div>
+
+                <p className="px-1 text-[11px] leading-relaxed text-muted-foreground/55" suppressHydrationWarning>
+                  {t('canvas.detectedLanguage', {
+                    language: getLanguageLabel(targetLanguage),
+                  })}{' '}
+                  <button
+                    type="button"
+                    onClick={() => setLanguagePickerOpen(true)}
+                    className="font-semibold text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35"
+                  >
+                    {t('canvas.changeLanguage')}
+                  </button>
+                </p>
+
+                <p className="px-1 text-center text-[11px] leading-relaxed text-muted-foreground/60" suppressHydrationWarning>
+                  {t('canvas.privacyConsent')}{' '}
+                  <a href={privacyHref} target="_blank" rel="noopener noreferrer" className="underline hover:text-muted-foreground transition-colors">
+                    {t('canvas.privacyLink')}
+                  </a>.
+                </p>
               </div>
             }
           />
@@ -632,67 +633,6 @@ export default function CanvasFlow() {
         </div>
 
         <div className="space-y-4 order-1 lg:order-2">
-          {/* Customize Settings toggler */}
-          <div>
-            <button
-              type="button"
-              onClick={() => setShowSettings(!showSettings)}
-              className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-foreground transition-colors mx-auto sm:mx-0 cursor-pointer"
-              suppressHydrationWarning
-            >
-              <Settings className="h-3.5 w-3.5" />
-              <span suppressHydrationWarning>{t('canvas.customizeSettings')}</span>
-              {showSettings ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-            </button>
-            
-            <AnimatePresence>
-              {showSettings && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  className="overflow-hidden"
-                >
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 pt-3 opacity-90 transition-opacity">
-                    {/* Language */}
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70" suppressHydrationWarning>
-                        {t('canvas.language')}
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => setLanguagePickerOpen(true)}
-                        className="flex h-9 w-full items-center gap-3 rounded-md border border-border bg-white/[0.02] px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5 cursor-pointer"
-                      >
-                        <Globe className="h-3.5 w-3.5 shrink-0 text-brand/80" />
-                        <span className="flex-1 truncate text-xs font-medium text-foreground">
-                          {getLanguageLabel(targetLanguage)}
-                        </span>
-                        <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
-                      </button>
-                    </div>
-
-                    {/* Template */}
-                    <div className="space-y-2">
-                      <label className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70" suppressHydrationWarning>
-                        {t('canvas.template')}
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => setTemplatePickerOpen(true)}
-                        className="flex h-9 w-full items-center gap-3 rounded-md border border-border bg-white/[0.02] px-3 text-left transition-all hover:border-brand/40 hover:bg-brand/5 cursor-pointer"
-                      >
-                        <Layout className="h-3.5 w-3.5 shrink-0 text-brand/80" />
-                        <span className="flex-1 truncate text-xs font-medium capitalize text-foreground">{selectedTemplate}</span>
-                        <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50" />
-                      </button>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
           {step === 'job' ? (
             <Button
               onClick={handleGenerate}
@@ -741,16 +681,6 @@ export default function CanvasFlow() {
           )}
         </div>
       </div>
-
-      <TemplatePickerModal
-        open={templatePickerOpen}
-        onOpenChange={setTemplatePickerOpen}
-        selectedTemplate={selectedTemplate}
-        onSelect={(template) => {
-          setSelectedTemplate(template);
-          setTemplatePickerOpen(false);
-        }}
-      />
 
       <LanguagePickerModal
         open={languagePickerOpen}

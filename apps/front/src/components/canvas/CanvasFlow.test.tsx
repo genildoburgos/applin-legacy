@@ -30,7 +30,7 @@ vi.mock('react-i18next', () => ({
       if (key === 'canvas.step1MainTitle') return 'Comece enviando seu currículo atual';
       if (key === 'canvas.step1Support') return 'Mesmo que esteja desatualizado ou precise de melhorias, tudo bem. Ele será a base da nova versão.';
       if (key === 'canvas.step1Title') return 'Seu currículo';
-      if (key === 'canvas.step1Auxiliary') return 'PDF ou DOCX, até 5 MB. Você poderá revisar e editar o resultado depois.';
+      if (key === 'canvas.step1Auxiliary') return 'PDF ou DOCX, até 5 MB.';
       if (key === 'canvas.step2MainTitle') return 'Agora, adicione a vaga desejada';
       if (key === 'canvas.step2Support') return 'Cole a descrição completa da oportunidade para comparar os requisitos com seu currículo.';
       if (key === 'canvas.step2Title') return 'Descrição da vaga';
@@ -42,6 +42,16 @@ vi.mock('react-i18next', () => ({
       if (key === 'canvas.emailLabel') return 'Para onde enviamos sua análise?';
       if (key === 'canvas.emailExplanation') return 'Usamos seu e-mail para recuperar e enviar sua análise. Nenhuma conta será criada.';
       if (key === 'canvas.backToResume') return 'Voltar e trocar currículo';
+      if (key === 'canvas.language') return 'Idioma';
+      if (key === 'canvas.resumeLanguage') return 'Idioma do currículo';
+      if (key === 'canvas.template') return 'Modelo';
+      if (key === 'canvas.customizeSettings') return 'Personalizar modelo e idioma';
+      if (key === 'canvas.personas.estagio.title') return 'Seu currículo pronto para o estágio';
+      if (key === 'canvas.personas.estagio.subtitle') {
+        return 'Envie seu currículo atual. Mesmo que precise de melhorias, ele será a base da versão adaptada para oportunidades de estágio.';
+      }
+      if (key === 'canvas.detectedLanguage') return `Idioma detectado: ${params?.language}.`;
+      if (key === 'canvas.changeLanguage') return 'Alterar';
       if (key === 'canvas.errorJobTooShort') {
         return `Adicione pelo menos ${params?.min} caracteres da descrição da vaga. Faltam ${params?.remaining} caracteres.`;
       }
@@ -81,6 +91,40 @@ describe('CanvasFlow Component', () => {
     await waitFor(() => {
       expect(screen.getByText('Comece enviando seu currículo atual')).toBeInTheDocument();
     });
+    expect(screen.queryByText('Descubra o Score ATS do seu currículo')).not.toBeInTheDocument();
+    expect(screen.queryByText('Envie seu currículo e a vaga desejada.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Seu currículo')).not.toBeInTheDocument();
+    expect(screen.queryByText('Personalizar modelo e idioma')).not.toBeInTheDocument();
+    expect(screen.queryByText('Modelo')).not.toBeInTheDocument();
+    expect(screen.queryByText('Idioma do currículo')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Idioma detectado/)).not.toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  it('uses persona title and subtitle when ?para= is valid', async () => {
+    getSearchParamMock.mockImplementation((key: string) => (key === 'para' ? 'estagio' : null));
+
+    render(<CanvasFlow />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Seu currículo pronto para o estágio')).toBeInTheDocument();
+    });
+    expect(screen.getByText('Envie seu currículo atual. Mesmo que precise de melhorias, ele será a base da versão adaptada para oportunidades de estágio.')).toBeInTheDocument();
+    expect(screen.queryByText('Comece enviando seu currículo atual')).not.toBeInTheDocument();
+    expect(trackEvent).toHaveBeenCalledWith('canvas_viewed', expect.objectContaining({ persona: 'estagio' }));
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  it('falls back to generic step 1 copy when ?para= is invalid', async () => {
+    getSearchParamMock.mockImplementation((key: string) => (key === 'para' ? 'invalida' : null));
+
+    render(<CanvasFlow />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Comece enviando seu currículo atual')).toBeInTheDocument();
+    });
+    expect(screen.queryByText('Descubra o Score ATS do seu currículo')).not.toBeInTheDocument();
+    expect(trackEvent).toHaveBeenCalledWith('canvas_viewed', expect.not.objectContaining({ persona: expect.any(String) }));
   });
 
   it('advances to step 2 after a valid file upload', async () => {
@@ -99,6 +143,9 @@ describe('CanvasFlow Component', () => {
 
     expect(trackEvent).toHaveBeenCalledWith('cv_file_uploaded', expect.objectContaining({ fileExtension: 'pdf' }));
     expect(trackEvent).toHaveBeenCalledWith('canvas_step_completed', expect.objectContaining({ step: 'resume' }));
+    expect(screen.queryByText('Idioma do currículo')).not.toBeInTheDocument();
+    expect(screen.getByText('Idioma detectado: Português.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Alterar' })).toBeInTheDocument();
   });
 
   it('shows continue button when text resume is entered and transitions to step 2 on click', async () => {
@@ -296,6 +343,41 @@ describe('CanvasFlow Component', () => {
       (call) => call[0] === 'canvas_step_completed' && call[1]?.step === 'resume'
     );
     expect(stepCompletedCalls).toHaveLength(1);
+  });
+
+  it('auto-detects English from the job description and preserves manual language selection', async () => {
+    render(<CanvasFlow />);
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'form.text' })[0]);
+    const cvInput = await screen.findByPlaceholderText('form.pasteResume');
+    fireEvent.change(cvInput, { target: { value: 'João da Silva - Desenvolvedor Web' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+
+    const jobInput = await screen.findByPlaceholderText('form.jobPlaceholder');
+    fireEvent.change(jobInput, {
+      target: {
+        value: 'Requirements and responsibilities include experience with React, TypeScript, testing, communication skills, and product collaboration.',
+      },
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('Idioma detectado: English.')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Alterar' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Español/ }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Idioma detectado: Español.')).toBeInTheDocument();
+    });
+
+    fireEvent.change(jobInput, {
+      target: {
+        value: 'Requirements and responsibilities include experience with React, TypeScript, testing, communication skills, product collaboration, and analytics.',
+      },
+    });
+
+    expect(screen.getByText('Idioma detectado: Español.')).toBeInTheDocument();
   });
 
   it('does not keep the public preview blur or lock overlay code', () => {

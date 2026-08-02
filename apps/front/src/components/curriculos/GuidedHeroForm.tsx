@@ -187,33 +187,30 @@ export default function GuidedHeroForm({
         'mx-auto w-full rounded-3xl border-2 border-brand/80 bg-surface/80 p-6 shadow-[0_0_40px_-10px_rgba(var(--brand),0.2)] backdrop-blur-md md:p-10',
         maxWidthClass
       );
+  const optionButtonClasses = (active: boolean) =>
+    cn(
+      "inline-flex min-h-9 items-center justify-center rounded-lg border px-3.5 text-[11px] font-bold uppercase tracking-wide transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 disabled:cursor-not-allowed disabled:opacity-60",
+      active
+        ? "border-brand/35 bg-brand/10 text-brand shadow-sm"
+        : "border-border bg-background text-muted-foreground hover:border-brand/35 hover:bg-brand/5 hover:text-foreground"
+    );
 
   return (
     <div className={containerClasses}>
       <div className="space-y-5">
         {showResumeStep ? (
-          <div className="space-y-2" id="secao-curriculo">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <label className="text-sm font-bold text-foreground">
-                {t('canvas.step1Title')}
-              </label>
-              <div className="flex gap-1 rounded-md border border-border p-0.5">
+          <div className="space-y-3" id="secao-curriculo">
+            <div className="flex flex-wrap gap-2">
                 {(['file', 'rawText'] as const).map((mode) => (
                   <button
                     key={mode}
                     type="button"
                     onClick={() => onSourceModeChange?.(mode)}
-                    className={cn(
-                      "rounded px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition-all",
-                      (sourceMode === mode || (!sourceMode && mode === 'file'))
-                        ? "bg-brand/10 text-brand"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
+                    className={optionButtonClasses(sourceMode === mode || (!sourceMode && mode === 'file'))}
                   >
                     {mode === 'file' ? t('form.file') : t('form.text')}
                   </button>
                 ))}
-              </div>
             </div>
 
             <AnimatePresence mode="wait">
@@ -267,11 +264,13 @@ export default function GuidedHeroForm({
                       )}
                     </div>
                   </motion.label>
-                  <div className="text-center">
-                    <p className="text-[11px] text-muted-foreground/80 font-medium" suppressHydrationWarning>
-                      {t('canvas.step1Auxiliary')}
-                    </p>
-                  </div>
+                  {fileName && (
+                    <div className="text-center">
+                      <p className="text-[11px] text-muted-foreground/80 font-medium" suppressHydrationWarning>
+                        {t('form.fileFormat')}
+                      </p>
+                    </div>
+                  )}
                 </div>
               )}
             </AnimatePresence>
@@ -279,57 +278,49 @@ export default function GuidedHeroForm({
         ) : null}
 
         {showJobStep && (
-          <div className="space-y-2" id="secao-vaga">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-              <label className="text-sm font-bold text-foreground">
-                {t('canvas.step2Title')}
-              </label>
-              <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:items-end">
+          <div className="space-y-3" id="secao-vaga">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-3">
+                <label className="text-sm font-bold text-foreground">
+                  {t('canvas.step2Title')}
+                </label>
                 {jobLength > 0 && jobTab === 'text' && (
                   <button
                     type="button"
                     onClick={() => setIsExpanded(!isExpanded)}
-                    className="text-muted-foreground/50 hover:text-foreground transition-colors"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground/60 transition-colors hover:border-brand/35 hover:bg-brand/5 hover:text-foreground"
                     title={isExpanded ? t('form.collapseField') : t('form.expandField')}
                     disabled={isOcrLoading}
                   >
                     {isExpanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
                   </button>
                 )}
+              </div>
 
-                <div className="grid w-full min-w-0 grid-cols-2 gap-1 rounded-md border border-border p-0.5 sm:w-auto sm:grid-cols-[auto_auto]">
-                  {(['text', 'ocr'] as const).map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() => {
-                        if (isOcrLoading) return;
-                        setJobTab(mode);
-                      }}
-                      className={cn(
-                        "min-w-0 rounded px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition-all",
-                        jobTab === mode
-                          ? "bg-brand/10 text-brand"
-                          : "text-muted-foreground hover:text-foreground"
-                      )}
-                      disabled={isOcrLoading}
-                    >
-                      {mode === 'text' ? t('form.text') : t('form.jobPrint')}
-                    </button>
-                  ))}
-
+              <div className="flex flex-wrap gap-2">
+                {(['text', 'ocr'] as const).map((mode) => (
                   <button
+                    key={mode}
                     type="button"
-                    onClick={() => setIsExampleJobsOpen(true)}
-                    className={cn(
-                      "col-span-2 min-w-0 rounded px-3 py-1 text-[11px] font-semibold uppercase tracking-wide transition-all sm:col-span-2",
-                      "text-muted-foreground hover:text-foreground"
-                    )}
+                    onClick={() => {
+                      if (isOcrLoading) return;
+                      setJobTab(mode);
+                    }}
+                    className={optionButtonClasses(jobTab === mode)}
                     disabled={isOcrLoading}
                   >
-                    {t('form.useExample')}
+                    {mode === 'text' ? t('form.text') : t('form.jobPrint')}
                   </button>
-                </div>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() => setIsExampleJobsOpen(true)}
+                  className={optionButtonClasses(false)}
+                  disabled={isOcrLoading}
+                >
+                  {t('form.useExample')}
+                </button>
               </div>
             </div>
 

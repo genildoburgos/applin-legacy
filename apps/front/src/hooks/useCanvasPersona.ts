@@ -70,7 +70,7 @@ interface CanvasPersonaResult {
 
 /**
  * Reads `?para=<persona>` from the URL and returns personalised title/subtitle.
- * Falls back to the generic `canvas.pageTitle` / `canvas.pageSubtitle` keys when
+ * Falls back to the generic resume step copy when
  * the parameter is absent or unrecognised.
  *
  * Fires a single `canvas_viewed` analytics event on mount (with optional `persona` property).
@@ -98,8 +98,8 @@ export function useCanvasPersona(): CanvasPersonaResult {
 
   if (!personaKey) {
     return {
-      title: t('canvas.pageTitle'),
-      subtitle: t('canvas.pageSubtitle'),
+      title: t('canvas.step1MainTitle'),
+      subtitle: t('canvas.step1Support'),
       personaKey: null,
     };
   }
