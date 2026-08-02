@@ -27,10 +27,22 @@ function asStringArray(value: unknown): string[] {
 }
 
 function mapSkillGroup(value: unknown): SkillGroup {
+  if (typeof value === 'string') {
+    return {
+      group: 'Skills',
+      items: [value],
+    };
+  }
   const raw = asRecord(value);
+  let items: string[] = [];
+  if (Array.isArray(raw.items)) {
+    items = raw.items.filter((item): item is string => typeof item === 'string');
+  } else if (typeof raw.items === 'string') {
+    items = raw.items.split(',').map((i) => i.trim()).filter(Boolean);
+  }
   return {
-    group: asText(raw.group),
-    items: asStringArray(raw.items),
+    group: asText(raw.group) || 'Skills',
+    items,
   };
 }
 
