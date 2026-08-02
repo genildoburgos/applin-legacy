@@ -1003,23 +1003,30 @@ export default function ResultFlow() {
                   <Button
                     variant="brand"
                     size="lg"
-                    className={`w-full h-12 text-sm font-bold shadow-lg transition-all duration-300 shadow-brand/25 hover:shadow-brand/40 hover:scale-[1.01] ${highlightCTA ? 'scale-[1.03] shadow-brand/50 ring-2 ring-brand ring-offset-2 ring-offset-background' : ''}`}
+                    className={`w-full min-h-[4rem] h-auto py-2.5 text-sm font-bold shadow-lg transition-all duration-300 shadow-brand/25 hover:shadow-brand/40 hover:scale-[1.01] ${highlightCTA ? 'scale-[1.03] shadow-brand/50 ring-2 ring-brand ring-offset-2 ring-offset-background' : ''}`}
                     onClick={handleStartCheckout}
                     disabled={isCheckoutProcessing}
                     id="checkout-btn"
                   >
                     {isCheckoutProcessing ? (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    ) : (
-                      <FileText size={16} className="mr-2 shrink-0" />
-                    )}
+                    ) : null}
                     {isCheckoutProcessing ? (
                       t('canvas.preparingPayment')
                     ) : (
-                      <span className="flex items-center justify-center gap-1.5 flex-wrap">
-                        <span>{t('canvas.downloadBtn')}</span>
-                        <span className="font-normal opacity-60 line-through">{formatDynamicCurrency(billingRegion, i18n.language, 2)}</span>
-                        <span className="text-white dark:text-foreground">{formatDynamicCurrency(billingRegion, i18n.language)}</span>
+                      <span className="flex min-w-0 flex-col items-center justify-center gap-0.5 leading-tight">
+                        <span className="inline-flex items-center justify-center gap-1.5">
+                          <FileText size={15} className="shrink-0" />
+                          <span>{t('canvas.unlockCompleteResume')}</span>
+                        </span>
+                        <span className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0 text-[11px] font-medium opacity-95">
+                          <span>{t('canvas.unlockCompleteResumeItems')}</span>
+                          <span className="opacity-70">·</span>
+                          <span className="font-normal opacity-75">{t('canvas.promoFrom')}</span>
+                          <span className="text-[10px] font-normal opacity-55 line-through">{formatDynamicCurrency(billingRegion, i18n.language, 2)}</span>
+                          <span className="font-normal opacity-75">{t('canvas.promoTo')}</span>
+                          <span className="font-extrabold">{formatDynamicCurrency(billingRegion, i18n.language)}</span>
+                        </span>
                       </span>
                     )}
                   </Button>
