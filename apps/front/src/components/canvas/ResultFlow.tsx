@@ -1064,21 +1064,36 @@ export default function ResultFlow() {
                 {t('canvas.whatImproved')}
               </h3>
               <div className="space-y-4">
-                {analysisData?.improvements.map((improvement, index) => (
-                  <div key={index} className={index > 0 ? "border-t border-border/10 pt-3 flex items-start justify-between gap-3" : "flex items-start justify-between gap-3"}>
-                    <div className="flex items-start gap-3 flex-1 min-w-0">
-                      <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-foreground">
-                          {t(improvement.title, { defaultValue: improvement.title, keySeparator: false, nsSeparator: false })}
-                        </p>
-                        <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
-                          {t(improvement.description, { defaultValue: improvement.description, keySeparator: false, nsSeparator: false })}
-                        </p>
+                {analysisData?.improvements.map((improvement, index) => {
+                  const isBlocked = index > 0;
+                  return (
+                    <div
+                      key={index}
+                      className={
+                        (index > 0 ? "border-t border-border/10 pt-3 " : "") +
+                        "flex items-start justify-between gap-3" +
+                        (isBlocked ? " cursor-pointer select-none" : "")
+                      }
+                      onClick={isBlocked ? focusUnlockCTA : undefined}
+                    >
+                      <div className="flex items-start gap-3 flex-1 min-w-0">
+                        {isBlocked ? (
+                          <Lock size={14} className="text-muted-foreground/60 shrink-0 mt-0.5" />
+                        ) : (
+                          <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-semibold text-foreground">
+                            {t(improvement.title, { defaultValue: improvement.title, keySeparator: false, nsSeparator: false })}
+                          </p>
+                          <p className={`mt-0.5 text-xs text-muted-foreground leading-relaxed ${isBlocked ? 'blur-[4px] opacity-40 select-none' : ''}`}>
+                            {t(improvement.description, { defaultValue: improvement.description, keySeparator: false, nsSeparator: false })}
+                          </p>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </motion.div>
           )}
@@ -1100,10 +1115,24 @@ export default function ResultFlow() {
             >
               <h3 className="text-base font-medium tracking-tight text-foreground mb-3">{t('canvas.keywordsIncorporated')}</h3>
               {(() => {
-                const skills = Array.isArray((previewData as Record<string, unknown>)?.skills)
-                  ? ((previewData as Record<string, unknown>).skills as { group: string; items: string[] }[])
+                const rawSkills = Array.isArray((previewData as Record<string, unknown>)?.skills)
+                  ? (previewData as Record<string, unknown>).skills
                   : [];
-                const allKeywords = skills.flatMap((g) => g.items ?? []);
+                const allKeywords = (rawSkills as unknown[]).flatMap((g) => {
+                  if (typeof g === 'string') {
+                    return [g];
+                  }
+                  if (typeof g === 'object' && g !== null) {
+                    const record = g as Record<string, unknown>;
+                    if (Array.isArray(record.items)) {
+                      return record.items.filter((item): item is string => typeof item === 'string');
+                    }
+                    if (typeof record.name === 'string') {
+                      return [record.name];
+                    }
+                  }
+                  return [];
+                });
                 const visibleKeywords = allKeywords.slice(0, 3);
                 const remainingCount = Math.max(0, allKeywords.length - 3);
 
@@ -1160,7 +1189,7 @@ export default function ResultFlow() {
               </h3>
               
               {analysisData && (() => {
-                const blockedImprovementsCount = 0;
+                const blockedImprovementsCount = Math.max(0, (analysisData.improvements?.length || 0) - 1);
                 const blockedStrengthsCount = Math.max(0, (analysisData.strengths?.length || 0) - 1);
                 const blockedAttentionCount = analysisData.attentionPoints?.length || 0;
                 const blockedRecsCount = analysisData.recommendations?.length || 0;
@@ -1188,12 +1217,32 @@ export default function ResultFlow() {
               )}
 
               {analysisData && (() => {
-                const skills = Array.isArray((previewData as Record<string, unknown>)?.skills)
-                  ? ((previewData as Record<string, unknown>).skills as { items: string[] }[]).flatMap(g => g.items ?? [])
+                const rawSkills = Array.isArray((previewData as Record<string, unknown>)?.skills)
+                  ? (previewData as Record<string, unknown>).skills
                   : [];
-                const hiddenKeywords = Math.max(0, skills.length - 3);
+                const allKeywords = (rawSkills as unknown[]).flatMap((g) => {
+                  if (typeof g === 'string') {
+                    return [g];
+                  }
+                  if (typeof g === 'object' && g !== null) {
+                    const record = g as Record<string, unknown>;
+                    if (Array.isArray(record.items)) {
+                      return record.items.filter((item): item is string => typeof item === 'string');
+                    }
+                    if (typeof record.name === 'string') {
+                      return [record.name];
+                    }
+                  }
+                  return [];
+                });
+                const hiddenKeywords = Math.max(0, allKeywords.length - 3);
+                const blockedImprovementsCount = Math.max(0, (analysisData.improvements?.length || 0) - 1);
 
                 const rows = [
+                  {
+                    show: blockedImprovementsCount > 0,
+                    text: t('canvas.blockedImprovements', { count: blockedImprovementsCount }),
+                  },
                   {
                     show: analysisData.strengths.length > 1,
                     text: t('canvas.blockedStrengths', { count: analysisData.strengths.length - 1 }),
