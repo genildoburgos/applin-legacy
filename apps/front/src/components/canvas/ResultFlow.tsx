@@ -975,20 +975,20 @@ export default function ResultFlow() {
 
               <div className="border-t border-border/40 pt-4 space-y-3">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70" suppressHydrationWarning>{t('canvas.compatibility')}</h3>
-                <div className="flex items-baseline gap-3">
+                <div className="space-y-1">
                   <div className="flex items-baseline gap-0.5">
                     <span className="text-4xl font-extrabold tracking-tighter text-foreground">
                       {analysisData?.alignmentScore}
                     </span>
                     <span className="text-sm font-bold text-muted-foreground/70">/100</span>
                   </div>
-                  <span className="text-xs font-semibold text-muted-foreground">
+                  <p className="text-xs font-semibold text-muted-foreground">
                     {analysisData && analysisData.alignmentScore >= 75
                       ? t('canvas.strongForJob')
                       : analysisData && analysisData.alignmentScore >= 50
                         ? t('canvas.goodFit')
                         : t('canvas.needsAdjustments')}
-                  </span>
+                  </p>
                 </div>
                 <div className="h-2 w-full rounded-full bg-muted/50 overflow-hidden">
                   <div
@@ -1019,7 +1019,7 @@ export default function ResultFlow() {
                           <FileText size={15} className="shrink-0" />
                           <span>{t('canvas.unlockCompleteResume')}</span>
                         </span>
-                        <span className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0 text-[11px] font-medium opacity-95">
+                        <span className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0 text-center text-[11px] font-medium opacity-95">
                           <span>{t('canvas.unlockCompleteResumeItems')}</span>
                           <span className="opacity-70">·</span>
                           <span className="font-normal opacity-75">{t('canvas.promoFrom')}</span>
@@ -1031,7 +1031,7 @@ export default function ResultFlow() {
                     )}
                   </Button>
 
-                  <div className="grid grid-cols-2 gap-3 mt-3">
+                  <div className="grid grid-cols-2 gap-3 mt-2">
                     <Button
                       type="button"
                       variant="outline"
@@ -1055,17 +1055,17 @@ export default function ResultFlow() {
                     </Button>
                   </div>
 
-                  <div className="mt-2.5 mb-1 text-center text-[10px] font-medium text-muted-foreground/50 leading-normal">
+                  <div className="mt-2 mb-0.5 text-center text-[10px] font-medium text-muted-foreground/70 leading-normal">
                     <span>{t('canvas.checkoutFooterHelper')}</span>
                   </div>
 
                   {/* Coupon inline */}
                   {!showCouponInput ? (
-                    <div className="flex justify-end pt-1.5">
+                    <div className="flex justify-end pt-0.5">
                       <button
                         type="button"
                         onClick={() => setShowCouponInput(true)}
-                        className="text-[10px] text-muted-foreground/50 hover:text-muted-foreground transition-colors"
+                        className="text-[10px] font-medium text-muted-foreground/70 hover:text-foreground transition-colors"
                       >
                         {t('canvas.hasCoupon')}
                       </button>
