@@ -900,9 +900,9 @@ export default function ResultFlow() {
   const mobileDetailsClassName = mobileDetailsRevealed ? '' : 'hidden lg:block';
 
   return (
-    <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[48%_1fr] xl:grid-cols-[46%_1fr] lg:gap-8 xl:gap-10" ref={resultsTopRef}>
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[42%_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[45%_minmax(0,1fr)] xl:gap-10" ref={resultsTopRef}>
       {/* Left Column: ATS Analytics & Actions */}
-      <div className="flex flex-col gap-6 order-1 lg:order-none">
+      <div className="contents lg:order-none lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-6">
         
         {/* Session Recovery Banner */}
         {restoredFromCache && (
@@ -1036,9 +1036,11 @@ export default function ResultFlow() {
                       type="button"
                       variant="outline"
                       className="h-12 w-full gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer"
-                      onClick={handleViewAnalysisClick}
+                      onClick={() => {
+                        handlePreviewClick(true);
+                      }}
                     >
-                      <span>{t('canvas.viewAnalysis')}</span>
+                      <span>{t('canvas.viewResume')}</span>
                       <ArrowDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     </Button>
 
@@ -1046,11 +1048,9 @@ export default function ResultFlow() {
                       type="button"
                       variant="outline"
                       className="h-12 w-full gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer"
-                      onClick={() => {
-                        handlePreviewClick(true);
-                      }}
+                      onClick={handleViewAnalysisClick}
                     >
-                      <span>{t('canvas.viewResume')}</span>
+                      <span>{t('canvas.viewAnalysis')}</span>
                       <ArrowDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     </Button>
                   </div>
@@ -1119,7 +1119,7 @@ export default function ResultFlow() {
         </AnimatePresence>
 
         {/* Card 2: Improvements */}
-        <div id="improvements-section" className={mobileDetailsClassName}>
+        <div id="improvements-section" className={`order-3 lg:order-none ${mobileDetailsClassName}`}>
           <AnimatePresence mode="wait">
             {!improvementsRevealed ? (
               <motion.div key="skeleton-improvements" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -1175,7 +1175,7 @@ export default function ResultFlow() {
         </div>
 
         {/* Card 3: Keywords */}
-        <div className={mobileDetailsClassName}>
+        <div className={`order-3 lg:order-none ${mobileDetailsClassName}`}>
           <AnimatePresence mode="wait">
             {!keywordsRevealed ? (
               <motion.div key="skeleton-keywords" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -1233,7 +1233,7 @@ export default function ResultFlow() {
         </div>
 
         {/* Card 4: Full Report blocked */}
-        <div className={mobileDetailsClassName}>
+        <div className={`order-3 lg:order-none ${mobileDetailsClassName}`}>
           <AnimatePresence mode="wait">
             {!keywordsRevealed ? (
               <motion.div key="skeleton-report" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -1351,7 +1351,7 @@ export default function ResultFlow() {
             variants={sectionVariants}
             initial="hidden"
             animate="visible"
-            className={`rounded-2xl border border-brand/30 bg-brand/5 p-6 shadow-soft space-y-4 ${mobileDetailsClassName}`}
+            className={`order-3 rounded-2xl border border-brand/30 bg-brand/5 p-6 shadow-soft space-y-4 lg:order-none ${mobileDetailsClassName}`}
           >
             <div className="space-y-1">
               <h3 className="text-base font-bold text-foreground" suppressHydrationWarning>
@@ -1390,7 +1390,7 @@ export default function ResultFlow() {
       </div>
 
       {/* Right Column: PDF Preview / Customizer */}
-      <div id="preview-section" className={`order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start ${mobileDetailsClassName}`}>
+      <div id="preview-section" className={`order-2 w-full min-w-0 z-10 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start ${mobileDetailsClassName}`}>
         <AnimatePresence mode="wait">
           {!previewRevealed ? (
             <motion.div key="skeleton-preview" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -1405,7 +1405,7 @@ export default function ResultFlow() {
               className="flex flex-col gap-3"
             >
 
-              <div className="lg:max-h-[690px] overflow-y-auto rounded-xl scrollbar-thin scrollbar-thumb-border/50 scrollbar-track-transparent">
+              <div className="overflow-y-auto rounded-xl scrollbar-thin scrollbar-thumb-border/50 scrollbar-track-transparent lg:max-h-[calc(100vh-6rem)]">
                 <ResumePreviewCanvas
                   resumeId={resumeId}
                   resumeData={previewData}
@@ -1556,7 +1556,7 @@ export default function ResultFlow() {
 
       {/* Checkout & Value badges (Mobile) */}
       {status === 'complete' && previewData && (
-        <div className="order-3 lg:hidden flex flex-col gap-4">
+        <div className={`order-4 flex flex-col gap-4 lg:hidden ${mobileDetailsClassName}`}>
           <div 
             className="text-center cursor-pointer group select-none"
             onClick={focusUnlockCTA}
