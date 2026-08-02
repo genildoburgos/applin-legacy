@@ -22,6 +22,9 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, params?: Record<string, unknown>) => {
       if (params?.defaultValue) return params.defaultValue;
+      if (key === 'canvas.stepCv') return '1 Currículo';
+      if (key === 'canvas.stepJob') return '2 Vaga';
+      if (key === 'canvas.stepAnalysis') return '3 Resultado';
       return key;
     },
     i18n: {
@@ -51,15 +54,15 @@ describe('CanvasFlow Component', () => {
     getSearchParamMock.mockReturnValue(null);
   });
 
-  it('renders initial state with missing resume CTA priority', async () => {
+  it('renders initial state in step 1 (resume)', async () => {
     render(<CanvasFlow />);
 
     await waitFor(() => {
-      expect(screen.getByText('Adicione seu currículo para continuar')).toBeInTheDocument();
+      expect(screen.getByText('Comece enviando seu currículo atual')).toBeInTheDocument();
     });
   });
 
-  it('updates CTA priority to missing job when resume is entered', async () => {
+  it('shows continue button when text resume is entered and transitions to step 2 on click', async () => {
     render(<CanvasFlow />);
 
     const textBtns = screen.getAllByRole('button', { name: 'form.text' });
@@ -68,15 +71,22 @@ describe('CanvasFlow Component', () => {
     const cvInput = await screen.findByPlaceholderText('form.pasteResume');
     fireEvent.change(cvInput, { target: { value: 'João da Silva - Desenvolvedor Web' } });
 
+    // Continue button should be present and enabled
+    const continueBtn = screen.getAllByRole('button', { name: 'Continuar' })[0];
+    expect(continueBtn).not.toBeDisabled();
+
+    fireEvent.click(continueBtn);
+
+    // Should transition to Step 2
     await waitFor(() => {
-      expect(screen.getByText('Adicione a vaga para continuar')).toBeInTheDocument();
+      expect(screen.getByText('Agora, adicione a vaga desejada')).toBeInTheDocument();
     });
   });
 
-  it('updates CTA priority to missing email when job is entered but email is invalid', async () => {
+  it('enables generate CTA in step 2 when all fields are valid and triggers generation', async () => {
     render(<CanvasFlow />);
 
-    // Add resume
+    // Step 1: Add resume and continue
     const textBtns = screen.getAllByRole('button', { name: 'form.text' });
     fireEvent.click(textBtns[0]);
     const cvInput = await screen.findByPlaceholderText('form.pasteResume');
@@ -84,43 +94,24 @@ describe('CanvasFlow Component', () => {
       target: { value: 'João da Silva - Desenvolvedor Web' },
     });
 
-    // Add job
-    const jobInput = screen.getByPlaceholderText('form.jobPlaceholder');
+    const continueBtn = screen.getAllByRole('button', { name: 'Continuar' })[0];
+    fireEvent.click(continueBtn);
+
+    // Step 2: Add job and email
+    const jobInput = await screen.findByPlaceholderText('form.jobPlaceholder');
     fireEvent.change(jobInput, {
-      target: { value: 'Vaga de Desenvolvedor Frontend React TypeScript com experiência em NextJS e Tailwind' },
+      target: { value: 'Vaga de Desenvolvedor Frontend React TypeScript com experiência em NextJS e Tailwind. Vaga de Desenvolvedor Frontend React TypeScript com experiência em NextJS e Tailwind. Vaga de Desenvolvedor Frontend React TypeScript com experiência em NextJS e Tailwind.' },
     });
 
-    await waitFor(() => {
-      expect(screen.getByText('Informe um e-mail válido para continuar')).toBeInTheDocument();
-    });
-  });
-
-  it('enables ready CTA when all fields are valid and triggers generation without double confirmation modal', async () => {
-    render(<CanvasFlow />);
-
-    // Add resume
-    const textBtns = screen.getAllByRole('button', { name: 'form.text' });
-    fireEvent.click(textBtns[0]);
-    const cvInput = await screen.findByPlaceholderText('form.pasteResume');
-    fireEvent.change(cvInput, {
-      target: { value: 'João da Silva - Desenvolvedor Web' },
-    });
-
-    // Add job
-    fireEvent.change(screen.getByPlaceholderText('form.jobPlaceholder'), {
-      target: { value: 'Vaga de Desenvolvedor Frontend React TypeScript com experiência em NextJS e Tailwind' },
-    });
-
-    // Add valid email
     const emailInput = screen.getByPlaceholderText('canvas.emailPlaceholder');
     fireEvent.change(emailInput, { target: { value: 'test@example.com' } });
 
     await waitFor(() => {
-      const ctaBtn = screen.getByRole('button', { name: 'Ver minha análise ATS grátis' });
+      const ctaBtn = screen.getByRole('button', { name: 'Analisar meu currículo para esta vaga' });
       expect(ctaBtn).not.toBeDisabled();
     });
 
-    const ctaBtn = screen.getByRole('button', { name: 'Ver minha análise ATS grátis' });
+    const ctaBtn = screen.getByRole('button', { name: 'Analisar meu currículo para esta vaga' });
     fireEvent.click(ctaBtn);
 
     await waitFor(() => {

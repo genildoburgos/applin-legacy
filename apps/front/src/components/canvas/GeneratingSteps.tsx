@@ -195,6 +195,11 @@ export default function GeneratingSteps({ elapsedSeconds = 0, onCancel }: Genera
           {t('generating.timeWarning')}
         </p>
 
+        {/* Contextual Tip */}
+        <p className="text-center text-[11px] text-brand/85 dark:text-brand/80 font-medium leading-relaxed mt-1" suppressHydrationWarning>
+          {t('generating.contextualTip', { defaultValue: 'Você poderá revisar e editar todas as informações após a geração.' })}
+        </p>
+
         {onCancel && (
           <div className="flex flex-col items-center gap-1 mt-2">
             <button
