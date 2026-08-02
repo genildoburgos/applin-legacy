@@ -1,11 +1,8 @@
 import { useAssistantTranslation } from '@/features/assistant/useAssistantTranslation';
 import { useAssistantFlow } from '@/features/assistant/useAssistantFlow';
 import { AssistantHeader } from './AssistantHeader';
-import { AssistantProgress } from './AssistantProgress';
 import { AssistantMessageList } from './AssistantMessageList';
-import { AssistantQuickReplies } from './AssistantQuickReplies';
 import { AssistantInput } from './AssistantInput';
-import { AssistantCanvasCta } from './AssistantCanvasCta';
 import { getInstitutionalRoutePath } from '@/lib/seo/institutional-routes';
 import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 
@@ -45,24 +42,14 @@ export function AssistantConversation({ mode, onClose, maxContextQuestions = 1 }
         "
       >
         <AssistantHeader mode={mode} onClose={onClose} />
-        
-        <AssistantProgress status={state.status} />
 
         <AssistantMessageList
           messages={state.messages}
           isTyping={state.isTyping}
           onAnswerQuestion={handleAnswerQuestion}
           status={state.status}
-        />
-
-        <AssistantQuickReplies
-          onSelect={handleSelectObjective}
-          status={state.status}
-        />
-
-        <AssistantCanvasCta
           context={state.context}
-          status={state.status}
+          onSelectObjective={handleSelectObjective}
         />
 
         <AssistantInput
@@ -79,23 +66,13 @@ export function AssistantConversation({ mode, onClose, maxContextQuestions = 1 }
     <div className="flex flex-col w-full h-full flex-1 overflow-hidden bg-card">
       <AssistantHeader mode={mode} onClose={onClose} />
 
-      <AssistantProgress status={state.status} />
-
       <AssistantMessageList
         messages={state.messages}
         isTyping={state.isTyping}
         onAnswerQuestion={handleAnswerQuestion}
         status={state.status}
-      />
-
-      <AssistantQuickReplies
-        onSelect={handleSelectObjective}
-        status={state.status}
-      />
-
-      <AssistantCanvasCta
         context={state.context}
-        status={state.status}
+        onSelectObjective={handleSelectObjective}
       />
 
       <AssistantInput

@@ -1,20 +1,30 @@
 import { useRef, useEffect } from 'react';
-import type { AssistantMessage } from '@/features/assistant/assistant.types';
+import type { AssistantMessage, AssistantContext, AssistantObjective } from '@/features/assistant/assistant.types';
 import { AssistantMessageBubble } from './AssistantMessageBubble';
+import { AssistantQuickReplies } from './AssistantQuickReplies';
 
 interface AssistantMessageListProps {
   messages: AssistantMessage[];
   isTyping: boolean;
   onAnswerQuestion: (questionId: string, optionId: string, value: string, labelKey: string) => void;
   status: string;
+  context?: AssistantContext;
+  onSelectObjective: (objective: AssistantObjective) => void;
 }
 
-export function AssistantMessageList({ messages, isTyping, onAnswerQuestion, status }: AssistantMessageListProps) {
+export function AssistantMessageList({
+  messages,
+  isTyping,
+  onAnswerQuestion,
+  status,
+  context,
+  onSelectObjective,
+}: AssistantMessageListProps) {
   const containerEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     containerEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isTyping]);
+  }, [messages, isTyping, status]);
 
   return (
     <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-muted/5 scrollbar-thin">
@@ -29,9 +39,17 @@ export function AssistantMessageList({ messages, isTyping, onAnswerQuestion, sta
             message={msg}
             onAnswerQuestion={onAnswerQuestion}
             showOptions={isLastBotMsg && status === 'asking-context'}
+            status={status}
+            context={context}
+            isLast={idx === messages.length - 1}
           />
         );
       })}
+
+      <AssistantQuickReplies
+        onSelect={onSelectObjective}
+        status={status}
+      />
 
       {isTyping && (
         <div className="flex flex-col max-w-[85%] mr-auto items-start animate-in fade-in duration-200">

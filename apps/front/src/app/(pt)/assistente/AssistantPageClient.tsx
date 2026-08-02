@@ -2,22 +2,10 @@
 
 import { AssistantConversation } from '@/components/assistant/AssistantConversation';
 import { Logo } from '@/components/brand/Logo';
-import { useUtmParams } from '@/hooks/useUtmParams';
 import { trackEvent } from '@/lib/analytics';
-import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 export default function AssistantPageClient() {
-  const { buildCanvasUrl } = useUtmParams();
-
-  const handleDirectExit = () => {
-    trackEvent('assistant_abandoned', {
-      assistant_mode: 'page',
-      flow_version: 'v1',
-      exit_reason: 'direct_canvas_click',
-    });
-  };
-
   const handleClose = () => {
     trackEvent('assistant_abandoned', {
       assistant_mode: 'page',
@@ -60,22 +48,6 @@ export default function AssistantPageClient() {
           maxContextQuestions={2} 
           onClose={handleClose} 
         />
-      </div>
-
-      {/* Direct link to Canvas */}
-      <div className="text-center animate-in fade-in duration-700 delay-300">
-        <Link
-          href={buildCanvasUrl()}
-          onClick={handleDirectExit}
-          className="
-            inline-flex items-center gap-1 text-xs font-semibold
-            text-muted-foreground/80 hover:text-foreground transition
-            underline underline-offset-4
-          "
-        >
-          <span>Ir direto para o Canvas</span>
-          <ArrowRight className="h-3 w-3" />
-        </Link>
       </div>
     </div>
   );
