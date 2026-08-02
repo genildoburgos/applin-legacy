@@ -24,6 +24,171 @@
     "tooltip": "Otimizar currículo",
     "bubbleText": "Olá! Como podemos te ajudar hoje?"
   },
+  "assistant": {
+    "title": "Assistente Applin",
+    "status": "Online",
+    "botName": "Assistente Applin",
+    "userName": "Você",
+    "welcome": "Olá! Sou o assistente inteligente do Applin. Qual é o seu objetivo profissional hoje?",
+    "quickOptionsLabel": "Selecione uma opção para começar:",
+    "followUpsLabel": "Refinar objetivo",
+    "inputPlaceholder": "Digite sua mensagem aqui...",
+    "inputLabel": "Mensagem para o assistente",
+    "disclaimerPrefix": "Conteúdo gerado por IA. Leia nossa",
+    "privacyLink": "Política de Privacidade",
+    "progress": {
+      "objective": "Objetivo",
+      "context": "Contexto",
+      "start": "Começar"
+    },
+    "actions": {
+      "sendLabel": "Enviar mensagem",
+      "closeLabel": "Fechar chat"
+    },
+    "errors": {
+      "unrecognizedText": "Ainda não consegui identificar sua situação. Você pode escolher uma das opções abaixo ou seguir com uma análise geral."
+    },
+    "options": {
+      "estagio": {
+        "label": "🎓 Conseguir um Estágio",
+        "botReply": "Excelente escolha! Preparei uma versão especial do nosso Canvas de Otimização adaptada para currículos de estágio e projetos acadêmicos. Vamos começar a análise?"
+      },
+      "primeiro-emprego": {
+        "label": "💼 Meu Primeiro Emprego",
+        "botReply": "Ótimo! Preparei um Canvas adaptado para quem busca o primeiro emprego profissional ou jovem aprendiz, focando em cursos e potencial técnico. Vamos lá?"
+      },
+      "transicao": {
+        "label": "🔄 Mudar de Área / Carreira",
+        "botReply": "Perfeito! A IA irá identificar suas competências transferíveis e adaptar suas experiências para a nova área desejada. Vamos começar?"
+      },
+      "programador": {
+        "label": "💻 Vaga em Programação / TI",
+        "botReply": "Show! O Canvas para programador e TI destaca suas stacks, ferramentas e projetos práticos na linguagem que os robôs do RH buscam. Pronto para dar match?"
+      },
+      "gupy": {
+        "label": "🎯 Passar na Gupy / ATS",
+        "botReply": "Entendido! O Canvas Gupy/ATS é formatado sem elementos que quebram o parser e injeta as keywords ideais da descrição da vaga. Vamos aumentar sua aderência?"
+      },
+      "geral": {
+        "label": "🌐 Otimizar Currículo Geral",
+        "botReply": "Maravilha! Nosso Canvas principal de IA e score ATS está pronto para otimizar seu perfil para qualquer vaga. Vamos começar?"
+      }
+    },
+    "questions": {
+      "estagio": {
+        "experience": "Qual situação mais se parece com a sua?"
+      },
+      "primeiro-emprego": {
+        "situation": "Qual é o seu foco no momento?"
+      },
+      "transicao": {
+        "focus": "No que você deseja focar na adaptação?"
+      },
+      "programador": {
+        "focus": "Qual área ou stack do seu currículo precisa de mais atenção?"
+      },
+      "gupy": {
+        "focus": "Qual é a sua principal preocupação com a triagem da Gupy/ATS?"
+      },
+      "geral": {
+        "focus": "Como deseja guiar a otimização geral?"
+      }
+    },
+    "answers": {
+      "estagio": {
+        "noFormalExperience": "Ainda não tenho experiência formal",
+        "academicProjects": "Quero destacar projetos da faculdade",
+        "someExperience": "Já tenho alguma experiência"
+      },
+      "primeiro-emprego": {
+        "noExperience": "Nunca trabalhei antes",
+        "apprentice": "Busco jovem aprendiz"
+      },
+      "transicao": {
+        "transferableSkills": "Quero destacar habilidades transferíveis",
+        "noExperienceNewField": "Não tenho experiência na nova área"
+      },
+      "programador": {
+        "stack": "Preciso destacar minha stack",
+        "projects": "Tenho projetos, pouca experiência",
+        "junior": "Sou júnior ou entrada"
+      },
+      "gupy": {
+        "parser": "Meu currículo pode quebrar no parser",
+        "keywords": "Quero acertar as palavras-chave",
+        "score": "Quero aumentar meu score ATS"
+      },
+      "geral": {
+        "specificJob": "Tenho uma vaga específica",
+        "format": "Quero focar na estrutura/formato"
+      }
+    },
+    "recommendations": {
+      "estagio": {
+        "botReply": "Perfeito. Vou preparar seu Canvas para valorizar projetos acadêmicos e competências, mesmo sem experiência formal. Vamos começar?",
+        "actionLabel": "Começar minha análise grátis"
+      },
+      "primeiro-emprego": {
+        "botReply": "Ótimo. O Canvas está pronto para formatar seu perfil de entrada destacando habilidades e potencial. Vamos começar?",
+        "actionLabel": "Otimizar Primeiro Currículo"
+      },
+      "transicao": {
+        "botReply": "Excelente. O Canvas vai traduzir suas experiências antigas e destacar habilidades transferíveis para a nova área. Vamos começar?",
+        "actionLabel": "Adaptar Currículo com IA"
+      },
+      "programador": {
+        "botReply": "Maravilha. O Canvas tech está configurado para destacar seu código, stack e projetos práticos. Vamos começar?",
+        "actionLabel": "Otimizar Perfil Tech"
+      },
+      "gupy": {
+        "botReply": "Perfeito. O Canvas está ajustado para o formato ATS-friendly com as palavras-chave da vaga selecionadas pela IA. Vamos começar?",
+        "actionLabel": "Aumentar Match na Gupy"
+      },
+      "geral": {
+        "botReply": "Show. O Canvas geral está pronto para estruturar e avaliar a aderência do seu perfil. Vamos começar?",
+        "actionLabel": "Analisar Currículo Grátis"
+      }
+    },
+    "canvas": {
+      "bannerTitle": {
+        "estagio": "Jornada personalizada: Estágio 🎓",
+        "primeiro-emprego": "Jornada personalizada: Primeiro Emprego 💼",
+        "transicao": "Jornada personalizada: Transição de Carreira 🔄",
+        "programador": "Jornada personalizada: Programador / TI 💻",
+        "gupy": "Jornada personalizada: Match com a Gupy / ATS 🎯",
+        "geral": "Jornada personalizada: Otimização Geral 🌐"
+      },
+      "bannerSubtitle": {
+        "estagio": {
+          "no-formal-experience": "Preparado para destacar projetos acadêmicos, cursos e competências mesmo sem experiência formal.",
+          "academic-projects": "Focado em valorizar seus projetos da faculdade, monitorias e atividades extracurriculares.",
+          "some-experience": "Ajustado para destacar suas experiências iniciais e integrá-las aos seus objetivos acadêmicos."
+        },
+        "primeiro-emprego": {
+          "no-experience": "Focado em vender seu potencial com clareza: habilidades, voluntariado e objetivos.",
+          "apprentice": "Adaptado para vagas de jovem aprendiz, destacando disponibilidade, cursos e escolaridade."
+        },
+        "transicao": {
+          "transferable-skills": "Configurado para identificar e traduzir suas competências transferíveis de forma estratégica.",
+          "no-experience-new-field": "Ideal para conectar seus cursos e resultados anteriores aos requisitos da nova vaga."
+        },
+        "programador": {
+          "stack": "Pronto para destacar sua stack tecnológica, linguagens de programação e ferramentas essenciais.",
+          "projects": "Ajustado para transformar seus projetos pessoais, freelas ou acadêmicos em forte evidência técnica.",
+          "junior": "Perfeito para destacar seus fundamentos e projetos na linguagem ideal para recrutadores e robôs."
+        },
+        "gupy": {
+          "parser": "Formatado especialmente sem tabelas ou colunas complexas para garantir 100% de leitura no parser.",
+          "keywords": "Pronto para otimizar suas palavras-chave estratégicas no resumo, competências e experiências.",
+          "score": "Otimizado para maximizar a aderência à descrição da vaga e aumentar seu score ATS."
+        },
+        "geral": {
+          "specific-job": "Preparado para fazer uma comparação profunda com os requisitos da sua vaga específica.",
+          "format": "Ajustado para focar na melhor estrutura, layout e legibilidade para recrutadores."
+        }
+      }
+    }
+  },
   "miniChat": {
     "title": "Assistente Applin",
     "status": "Online",

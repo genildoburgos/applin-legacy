@@ -24,6 +24,171 @@
     "tooltip": "Optimize resume",
     "bubbleText": "Hi! How can we help today?"
   },
+  "assistant": {
+    "title": "Applin Assistant",
+    "status": "Online",
+    "botName": "Applin Assistant",
+    "userName": "You",
+    "welcome": "Hi! I am Applin's smart assistant. What is your career goal today?",
+    "quickOptionsLabel": "Select an option to get started:",
+    "followUpsLabel": "Refine goal",
+    "inputPlaceholder": "Type your message here...",
+    "inputLabel": "Message for the assistant",
+    "disclaimerPrefix": "AI-generated content. Read our",
+    "privacyLink": "Privacy Policy",
+    "progress": {
+      "objective": "Objective",
+      "context": "Context",
+      "start": "Start"
+    },
+    "actions": {
+      "sendLabel": "Send message",
+      "closeLabel": "Close chat"
+    },
+    "errors": {
+      "unrecognizedText": "I couldn't identify your situation yet. You can choose one of the options below or proceed with a general optimization."
+    },
+    "options": {
+      "estagio": {
+        "label": "🎓 Land an Internship",
+        "botReply": "Great choice! I prepared a special version of our Optimization Canvas for internship resumes and academic projects. Shall we start the analysis?"
+      },
+      "primeiro-emprego": {
+        "label": "💼 My First Job",
+        "botReply": "Great! I prepared a Canvas for first-job and apprentice candidates, focused on courses, projects, and technical potential. Ready?"
+      },
+      "transicao": {
+        "label": "🔄 Change Area / Career",
+        "botReply": "Perfect! The AI will identify your transferable skills and adapt your experience for the new target area. Shall we begin?"
+      },
+      "programador": {
+        "label": "💻 Programming / IT Role",
+        "botReply": "Nice! The developer and IT Canvas highlights your stack, tools, and practical projects using the language ATS systems look for. Ready to improve your match?"
+      },
+      "gupy": {
+        "label": "🎯 Pass Gupy / ATS",
+        "botReply": "Got it! The Gupy/ATS Canvas uses a parser-friendly format and adds the right keywords from the job description. Shall we increase your fit?"
+      },
+      "geral": {
+        "label": "🌐 Optimize General Resume",
+        "botReply": "Wonderful! Our main AI Canvas and ATS score flow is ready to optimize your profile for any job. Shall we start?"
+      }
+    },
+    "questions": {
+      "estagio": {
+        "experience": "Which situation is closest to yours?"
+      },
+      "primeiro-emprego": {
+        "situation": "What is your main focus right now?"
+      },
+      "transicao": {
+        "focus": "What do you want to focus on during adaptation?"
+      },
+      "programador": {
+        "focus": "Which area or stack in your resume needs the most attention?"
+      },
+      "gupy": {
+        "focus": "What is your main concern with Gupy/ATS screening?"
+      },
+      "geral": {
+        "focus": "How do you want to guide the general optimization?"
+      }
+    },
+    "answers": {
+      "estagio": {
+        "noFormalExperience": "I don't have formal experience yet",
+        "academicProjects": "I want to highlight college projects",
+        "someExperience": "I already have some experience"
+      },
+      "primeiro-emprego": {
+        "noExperience": "I have never worked before",
+        "apprentice": "I am looking for an apprentice role"
+      },
+      "transicao": {
+        "transferableSkills": "I want to highlight transferable skills",
+        "noExperienceNewField": "I don't have experience in the new field"
+      },
+      "programador": {
+        "stack": "I need to highlight my stack",
+        "projects": "I have projects, but little experience",
+        "junior": "I am junior or entry-level"
+      },
+      "gupy": {
+        "parser": "My resume might break in the parser",
+        "keywords": "I want to get keywords right",
+        "score": "I want to increase my ATS score"
+      },
+      "geral": {
+        "specificJob": "I have a specific job description",
+        "format": "I want to focus on structure/format"
+      }
+    },
+    "recommendations": {
+      "estagio": {
+        "botReply": "Perfect. I will prepare your Canvas to value academic projects and competencies, even without formal experience. Shall we start?",
+        "actionLabel": "Start my free analysis"
+      },
+      "primeiro-emprego": {
+        "botReply": "Great. The Canvas is ready to format your entry-level profile highlighting skills and potential. Shall we start?",
+        "actionLabel": "Optimize First Resume"
+      },
+      "transicao": {
+        "botReply": "Excellent. The Canvas will translate your previous experiences and highlight transferable skills for the new area. Shall we start?",
+        "actionLabel": "Adapt Resume with AI"
+      },
+      "programador": {
+        "botReply": "Wonderful. The tech Canvas is set up to highlight your code, stack, and practical projects. Shall we start?",
+        "actionLabel": "Optimize Tech Profile"
+      },
+      "gupy": {
+        "botReply": "Perfect. The Canvas is adjusted to the ATS-friendly format with key job description terms selected by the AI. Shall we start?",
+        "actionLabel": "Increase Gupy Match"
+      },
+      "geral": {
+        "botReply": "Nice. The general Canvas is ready to structure and evaluate the match of your profile. Shall we start?",
+        "actionLabel": "Analyze Resume for Free"
+      }
+    },
+    "canvas": {
+      "bannerTitle": {
+        "estagio": "Personalized Journey: Internship 🎓",
+        "primeiro-emprego": "Personalized Journey: First Job 💼",
+        "transicao": "Personalized Journey: Career Transition 🔄",
+        "programador": "Personalized Journey: Programmer / IT 💻",
+        "gupy": "Personalized Journey: Gupy / ATS Match 🎯",
+        "geral": "Personalized Journey: General Optimization 🌐"
+      },
+      "bannerSubtitle": {
+        "estagio": {
+          "no-formal-experience": "Prepared to highlight academic projects, courses, and skills even without formal experience.",
+          "academic-projects": "Focused on highlighting your college projects, tutoring, and extracurricular activities.",
+          "some-experience": "Adjusted to showcase your early experiences and integrate them with your academic goals."
+        },
+        "primeiro-emprego": {
+          "no-experience": "Focused on clearly selling your potential: skills, volunteering, and goals.",
+          "apprentice": "Tailored for young apprentice roles, highlighting availability, courses, and schooling."
+        },
+        "transicao": {
+          "transferable-skills": "Configured to strategically identify and translate your transferable skills.",
+          "no-experience-new-field": "Ideal for connecting your courses and previous results to the requirements of the new job."
+        },
+        "programador": {
+          "stack": "Ready to highlight your tech stack, programming languages, and essential tools.",
+          "projects": "Adjusted to turn your personal projects, freelancing, or academic work into strong tech evidence.",
+          "junior": "Perfect for highlighting your fundamentals and projects in the ideal format for recruiters and systems."
+        },
+        "gupy": {
+          "parser": "Specially formatted without complex tables or columns to ensure 100% parsing success.",
+          "keywords": "Ready to optimize your strategic keywords in summary, skills, and experience sections.",
+          "score": "Optimized to maximize match with the job description and increase your ATS score."
+        },
+        "geral": {
+          "specific-job": "Prepared to perform a deep comparison with your specific job description requirements.",
+          "format": "Adjusted to focus on the best structure, layout, and readability for recruiters."
+        }
+      }
+    }
+  },
   "miniChat": {
     "title": "Applin Assistant",
     "status": "Online",

@@ -8,7 +8,7 @@ import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, Loader2, ChevronRight, Check, Languages } from 'lucide-react';
+import { AlertCircle, Loader2, ChevronRight, Check, Languages, Sparkles } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import { useToastStore } from '@/store/toastStore';
 import { LanguagePickerModal, getLanguageLabel } from '@/components/curriculos/LanguagePickerModal';
@@ -70,6 +70,25 @@ export default function CanvasFlow() {
 
   // Form State
   const [email, setEmail] = useState('');
+
+  // Assistant Context Integration
+  const [assistantContext, setAssistantContext] = useState<any>(null);
+
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem('applin_assistant_context');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed.expiresAt && new Date(parsed.expiresAt) > new Date()) {
+          setAssistantContext(parsed);
+        } else {
+          sessionStorage.removeItem('applin_assistant_context');
+        }
+      }
+    } catch {
+      sessionStorage.removeItem('applin_assistant_context');
+    }
+  }, []);
   const [jobDescription, setJobDescription] = useState('');
   const [rawText, setRawText] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -282,6 +301,10 @@ export default function CanvasFlow() {
       // Bypass redirect if new=true is explicitly set in query
       if (params.get('new') === 'true') {
         localStorage.removeItem(CANVAS_STATE_KEY);
+        sessionStorage.removeItem('applin_assistant_context');
+        sessionStorage.removeItem('applin_assistant_messages');
+        sessionStorage.removeItem('applin_assistant_status');
+        sessionStorage.removeItem('applin_assistant_index');
         return;
       }
 
@@ -452,6 +475,10 @@ export default function CanvasFlow() {
       };
 
       persistInputPayload(payload);
+      sessionStorage.removeItem('applin_assistant_context');
+      sessionStorage.removeItem('applin_assistant_messages');
+      sessionStorage.removeItem('applin_assistant_status');
+      sessionStorage.removeItem('applin_assistant_index');
       router.push('/canvas/resultado');
     } catch (err) {
       console.error('Failed to prepare redirect payload:', err);
@@ -565,6 +592,20 @@ export default function CanvasFlow() {
           <Suspense fallback={<CanvasStepHeadingFallback step={step} />}>
             <CanvasStepHeading step={step} />
           </Suspense>
+
+          {assistantContext && step === 'resume' && (
+            <div className="mb-6 p-4 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 text-xs sm:text-sm flex gap-3 items-start animate-in fade-in slide-in-from-top-2 duration-300">
+              <Sparkles className="h-5 w-5 shrink-0 text-emerald-500 animate-pulse" />
+              <div>
+                <p className="font-bold" suppressHydrationWarning>
+                  {t(`assistant.canvas.bannerTitle.${assistantContext.objective}`)}
+                </p>
+                <p className="mt-1 text-muted-foreground font-medium leading-relaxed" suppressHydrationWarning>
+                  {t(`assistant.canvas.bannerSubtitle.${assistantContext.objective}.${assistantContext.refinement}`)}
+                </p>
+              </div>
+            </div>
+          )}
 
           <GuidedHeroForm
             jobDescription={jobDescription}
