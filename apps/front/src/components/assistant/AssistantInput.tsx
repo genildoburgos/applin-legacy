@@ -23,7 +23,7 @@ export function AssistantInput({ onSend, isTyping, status, privacyHref }: Assist
   };
 
   return (
-    <div className="p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-border/80 bg-card">
+    <div className="shrink-0 border-t border-border/80 bg-card p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
       <div className="flex gap-2">
         <input
           type="text"

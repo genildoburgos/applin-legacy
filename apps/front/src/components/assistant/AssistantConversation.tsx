@@ -128,7 +128,7 @@ export function AssistantConversation({ mode, onClose, maxContextQuestions = 1 }
           w-full h-full inset-0
           sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[520px] sm:w-[380px]
           xl:bottom-24 xl:right-8 xl:h-[600px] xl:w-[420px]
-          flex flex-col
+          flex min-h-0 flex-col
           bg-card/95 backdrop-blur-md
           border border-border/80
           shadow-2xl sm:rounded-2xl overflow-hidden
@@ -170,7 +170,7 @@ export function AssistantConversation({ mode, onClose, maxContextQuestions = 1 }
   }
 
   return (
-    <div className="flex flex-col w-full h-full flex-1 overflow-hidden bg-card">
+    <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-card">
       <AssistantHeader
         mode={mode}
         isMenuOpen={isMenuOpen}

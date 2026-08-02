@@ -14,7 +14,7 @@ export function AssistantHeader({ mode, isMenuOpen, onMenuOpen, onMenuClose, onC
   const { t } = useAssistantTranslation();
 
   return (
-    <header className="grid h-14 grid-cols-[3.5rem_1fr_3.5rem] items-center bg-primary text-primary-foreground border-b border-primary/30">
+    <header className="grid h-14 shrink-0 grid-cols-[3.5rem_1fr_3.5rem] items-center bg-primary text-primary-foreground border-b border-primary/30">
       <div className="flex items-center justify-start pl-2">
         {isMenuOpen ? (
           <button
