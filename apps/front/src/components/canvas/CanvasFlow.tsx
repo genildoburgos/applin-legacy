@@ -348,10 +348,18 @@ export default function CanvasFlow() {
           if (draft.rawText) {
             setRawText(draft.rawText);
           }
-          if (draft.extractionId) setExtractionId(draft.extractionId);
-          if (draft.extractionToken) setExtractionToken(draft.extractionToken);
-          if (draft.extractionStatus) setExtractionStatus(draft.extractionStatus);
-          if (draft.extractionSourceHash) {
+          const restoredExtractionId = draft.extractionId?.trim();
+          const restoredExtractionToken = draft.extractionToken?.trim();
+          if (restoredExtractionId && restoredExtractionToken) {
+            setExtractionId(restoredExtractionId);
+            setExtractionToken(restoredExtractionToken);
+          } else if (restoredExtractionId || restoredExtractionToken) {
+            resetExtractionState();
+          }
+          if (draft.extractionStatus && restoredExtractionId && restoredExtractionToken) {
+            setExtractionStatus(draft.extractionStatus);
+          }
+          if (draft.extractionSourceHash && restoredExtractionId && restoredExtractionToken) {
             setExtractionSourceHash(draft.extractionSourceHash);
             activeExtractionHashRef.current = draft.extractionSourceHash;
           }
@@ -375,7 +383,7 @@ export default function CanvasFlow() {
       }
     };
     initDraft();
-  }, []);
+  }, [resetExtractionState]);
 
   useEffect(() => {
     if (!mounted || resumeLoadOrigin !== 'restored' || !extractionId || !extractionToken) {
