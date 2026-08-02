@@ -6,7 +6,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   AlertCircle, CheckCircle2, Lock, Loader2, FileText, 
-  Ticket, X, ExternalLink, TrendingUp
+  Ticket, X, ExternalLink, TrendingUp, ArrowDown
 } from 'lucide-react';
 
 import { api } from '@/lib/api';
@@ -192,6 +192,7 @@ export default function ResultFlow() {
   const [restoredFromCache, setRestoredFromCache] = useState(false);
   const [highlightCTA, setHighlightCTA] = useState(false);
   const [isUnlocking, setIsUnlocking] = useState(false);
+  const [mobileDetailsRevealed, setMobileDetailsRevealed] = useState(false);
   
   const addToast = useToastStore((state) => state.addToast);
   useBillingCatalog();
@@ -202,6 +203,7 @@ export default function ResultFlow() {
   const resultsTopRef = useRef<HTMLDivElement>(null);
   const loadingStartedAt = useRef<number | null>(null);
   const previewClickInProgressRef = useRef(false);
+  const touchStartYRef = useRef<number | null>(null);
 
   const getResultAnalyticsParams = () => {
     const queryPersona = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('para') || undefined : undefined;
@@ -225,6 +227,35 @@ export default function ResultFlow() {
       hasTrackedPaywallRef.current = true;
     }
   }, [status, resumeId, analysisData]);
+
+  useEffect(() => {
+    if (status !== 'complete' || mobileDetailsRevealed) return;
+    if (typeof window === 'undefined' || window.innerWidth >= 1024) return;
+
+    const revealOnWheel = (event: WheelEvent) => {
+      if (event.deltaY > 8) setMobileDetailsRevealed(true);
+    };
+    const handleTouchStart = (event: TouchEvent) => {
+      touchStartYRef.current = event.touches[0]?.clientY ?? null;
+    };
+    const revealOnTouchMove = (event: TouchEvent) => {
+      const startY = touchStartYRef.current;
+      const currentY = event.touches[0]?.clientY;
+      if (startY !== null && currentY !== undefined && startY - currentY > 16) {
+        setMobileDetailsRevealed(true);
+      }
+    };
+
+    window.addEventListener('wheel', revealOnWheel, { passive: true });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchmove', revealOnTouchMove, { passive: true });
+
+    return () => {
+      window.removeEventListener('wheel', revealOnWheel);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchmove', revealOnTouchMove);
+    };
+  }, [status, mobileDetailsRevealed]);
 
   // Track elapsed loading time for UX ("taking longer" message)
   const [loadingElapsedSeconds, setLoadingElapsedSeconds] = useState(0);
@@ -687,6 +718,7 @@ export default function ResultFlow() {
     if (previewClickInProgressRef.current) return;
 
     previewClickInProgressRef.current = true;
+    setMobileDetailsRevealed(true);
     if (trackResultEvent) {
       trackEvent('result_preview_clicked', getResultAnalyticsParams());
     }
@@ -710,6 +742,20 @@ export default function ResultFlow() {
         window.setTimeout(() => {
           previewClickInProgressRef.current = false;
         }, 800);
+      });
+    });
+  };
+
+  const handleViewAnalysisClick = () => {
+    setMobileDetailsRevealed(true);
+    trackEvent('result_analysis_clicked', getResultAnalyticsParams());
+
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        document.getElementById('improvements-section')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
       });
     });
   };
@@ -851,6 +897,7 @@ export default function ResultFlow() {
   const improvementsRevealed = revealedSections.includes('improvements');
   const keywordsRevealed = revealedSections.includes('keywords');
   const previewRevealed = revealedSections.includes('preview');
+  const mobileDetailsClassName = mobileDetailsRevealed ? '' : 'hidden lg:block';
 
   return (
     <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[48%_1fr] xl:grid-cols-[46%_1fr] lg:gap-8 xl:gap-10" ref={resultsTopRef}>
@@ -929,9 +976,12 @@ export default function ResultFlow() {
               <div className="border-t border-border/40 pt-4 space-y-3">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70" suppressHydrationWarning>{t('canvas.compatibility')}</h3>
                 <div className="flex items-baseline gap-3">
-                  <span className="text-4xl font-extrabold tracking-tighter text-foreground">
-                    {analysisData?.alignmentScore}%
-                  </span>
+                  <div className="flex items-baseline gap-0.5">
+                    <span className="text-4xl font-extrabold tracking-tighter text-foreground">
+                      {analysisData?.alignmentScore}
+                    </span>
+                    <span className="text-sm font-bold text-muted-foreground/70">/100</span>
+                  </div>
                   <span className="text-xs font-semibold text-muted-foreground">
                     {analysisData && analysisData.alignmentScore >= 75
                       ? t('canvas.strongForJob')
@@ -979,15 +1029,10 @@ export default function ResultFlow() {
                       type="button"
                       variant="outline"
                       className="h-12 w-full gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer"
-                      onClick={() => {
-                        trackEvent('result_analysis_clicked', getResultAnalyticsParams());
-                        document.getElementById('improvements-section')?.scrollIntoView({
-                          behavior: 'smooth',
-                          block: 'start',
-                        });
-                      }}
+                      onClick={handleViewAnalysisClick}
                     >
                       <span>{t('canvas.viewAnalysis')}</span>
+                      <ArrowDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     </Button>
 
                     <Button
@@ -999,6 +1044,7 @@ export default function ResultFlow() {
                       }}
                     >
                       <span>{t('canvas.viewResume')}</span>
+                      <ArrowDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     </Button>
                   </div>
 
@@ -1066,7 +1112,7 @@ export default function ResultFlow() {
         </AnimatePresence>
 
         {/* Card 2: Improvements */}
-        <div id="improvements-section">
+        <div id="improvements-section" className={mobileDetailsClassName}>
           <AnimatePresence mode="wait">
             {!improvementsRevealed ? (
               <motion.div key="skeleton-improvements" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -1122,19 +1168,20 @@ export default function ResultFlow() {
         </div>
 
         {/* Card 3: Keywords */}
-        <AnimatePresence mode="wait">
-          {!keywordsRevealed ? (
-            <motion.div key="skeleton-keywords" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <SkeletonKeywords />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="real-keywords"
-              variants={sectionVariants}
-              initial="hidden"
-              animate="visible"
-              className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
-            >
+        <div className={mobileDetailsClassName}>
+          <AnimatePresence mode="wait">
+            {!keywordsRevealed ? (
+              <motion.div key="skeleton-keywords" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <SkeletonKeywords />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="real-keywords"
+                variants={sectionVariants}
+                initial="hidden"
+                animate="visible"
+                className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
+              >
               <h3 className="text-base font-medium tracking-tight text-foreground mb-3">{t('canvas.keywordsIncorporated')}</h3>
               {(() => {
                 const skills = Array.isArray((previewData as Record<string, unknown>)?.skills)
@@ -1173,24 +1220,26 @@ export default function ResultFlow() {
                   </div>
                 );
               })()}
-            </motion.div>
-          )}
-        </AnimatePresence>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
         {/* Card 4: Full Report blocked */}
-        <AnimatePresence mode="wait">
-          {!keywordsRevealed ? (
-            <motion.div key="skeleton-report" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <SkeletonReport />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="real-report"
-              variants={sectionVariants}
-              initial="hidden"
-              animate="visible"
-              className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
-            >
+        <div className={mobileDetailsClassName}>
+          <AnimatePresence mode="wait">
+            {!keywordsRevealed ? (
+              <motion.div key="skeleton-report" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <SkeletonReport />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="real-report"
+                variants={sectionVariants}
+                initial="hidden"
+                animate="visible"
+                className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
+              >
               <h3 className="text-base font-medium tracking-tight text-foreground mb-1 flex items-center gap-2">
                 <Lock size={15} className="text-muted-foreground/60 shrink-0" />
                 {t('canvas.fullReport')}
@@ -1283,9 +1332,10 @@ export default function ResultFlow() {
                   </div>
                 );
               })()}
-            </motion.div>
-          )}
-        </AnimatePresence>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
         {/* Card 5: Repeated Checkout CTA */}
         {status === 'complete' && (
@@ -1294,7 +1344,7 @@ export default function ResultFlow() {
             variants={sectionVariants}
             initial="hidden"
             animate="visible"
-            className="rounded-2xl border border-brand/30 bg-brand/5 p-6 shadow-soft space-y-4"
+            className={`rounded-2xl border border-brand/30 bg-brand/5 p-6 shadow-soft space-y-4 ${mobileDetailsClassName}`}
           >
             <div className="space-y-1">
               <h3 className="text-base font-bold text-foreground" suppressHydrationWarning>
@@ -1333,7 +1383,7 @@ export default function ResultFlow() {
       </div>
 
       {/* Right Column: PDF Preview / Customizer */}
-      <div id="preview-section" className="order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start">
+      <div id="preview-section" className={`order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start ${mobileDetailsClassName}`}>
         <AnimatePresence mode="wait">
           {!previewRevealed ? (
             <motion.div key="skeleton-preview" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>

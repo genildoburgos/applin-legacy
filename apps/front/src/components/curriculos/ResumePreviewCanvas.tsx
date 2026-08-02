@@ -13,7 +13,6 @@ import {
   FileText,
   Maximize2,
   Minimize2,
-  Download,
 } from 'lucide-react';
 import { resumesService } from '@/services/resumes.service';
 import { ALL_TEMPLATES } from './PaywallGuard';
@@ -507,7 +506,7 @@ export default function ResumePreviewCanvas({
                     <span className="hidden xl:inline">{t('canvas.job')}</span>
                   </Button>
                 )}
-                {onSaveEdit && (
+                {onSaveEdit && !onDownloadClick && (
                   <Button
                     variant="ghost"
                     size="sm"
@@ -518,15 +517,15 @@ export default function ResumePreviewCanvas({
                     <span className="hidden xl:inline">{t('canvas.edit')}</span>
                   </Button>
                 )}
-                {onDownloadClick && (
+                {onDownloadClick && onSaveEdit && (
                   <Button
                     variant="brand"
                     size="sm"
-                    onClick={onDownloadClick}
-                    className="h-7 gap-1.5 rounded-lg px-3 text-xs font-bold shadow-sm shadow-brand/20 hover:shadow-brand/40 transition-all"
+                    onClick={() => setEditModalOpen(true)}
+                    className="h-7 min-w-[86px] gap-1.5 rounded-lg px-3.5 text-xs font-bold shadow-sm shadow-brand/20 hover:shadow-brand/40 transition-all"
                   >
-                    <Download className="h-3 w-3 animate-bounce" />
-                    <span className="hidden xl:inline">{t('canvas.download', 'Baixar')}</span>
+                    <Pencil className="h-3 w-3" />
+                    <span>{t('canvas.edit')}</span>
                   </Button>
                 )}
               </div>
@@ -749,7 +748,7 @@ export default function ResumePreviewCanvas({
                   <span className="hidden sm:inline">{t('canvas.job')}</span>
                 </Button>
               )}
-              {onSaveEdit && (
+              {onSaveEdit && !onDownloadClick && (
                 <Button
                   variant="ghost"
                   size="sm"
@@ -763,18 +762,18 @@ export default function ResumePreviewCanvas({
                   <span className="hidden sm:inline">{t('canvas.edit')}</span>
                 </Button>
               )}
-              {onDownloadClick && (
+              {onDownloadClick && onSaveEdit && (
                 <Button
                   variant="brand"
                   size="sm"
                   onClick={() => {
                     setIsFullscreenOpen(false);
-                    onDownloadClick();
+                    setEditModalOpen(true);
                   }}
-                  className="h-7 gap-1.5 rounded-lg px-3 text-xs font-bold shadow-sm shadow-brand/20 hover:shadow-brand/40 transition-all"
+                  className="h-7 min-w-[86px] gap-1.5 rounded-lg px-3.5 text-xs font-bold shadow-sm shadow-brand/20 hover:shadow-brand/40 transition-all"
                 >
-                  <Download className="h-3 w-3 animate-bounce" />
-                  <span className="hidden xl:inline">{t('canvas.download', 'Baixar')}</span>
+                  <Pencil className="h-3 w-3" />
+                  <span>{t('canvas.edit')}</span>
                 </Button>
               )}
               <Button
