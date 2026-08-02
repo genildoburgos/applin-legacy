@@ -7,6 +7,7 @@ import { OptimizationAgentService } from '../../../infrastructure/ai/optimizatio
 import { ResumeParserService } from '../../../infrastructure/renderer/services/resume-parser.service';
 import { ExtractionAgentService } from '../../../infrastructure/ai/extraction-agent/extraction-agent.service';
 import { AnalysisService } from '../analysis.service';
+import { ResumeExtractionsService } from '../resume-extractions.service';
 
 describe('ResumesService public access', () => {
   let service: ResumesService;
@@ -32,6 +33,7 @@ describe('ResumesService public access', () => {
         { provide: ExtractionAgentService, useValue: {} },
 
         { provide: AnalysisService, useValue: {} },
+        { provide: ResumeExtractionsService, useValue: {} },
       ],
     }).compile();
 
@@ -83,6 +85,7 @@ describe('ResumesService public access', () => {
         { provide: ExtractionAgentService, useValue: {} },
 
         { provide: AnalysisService, useValue: {} },
+        { provide: ResumeExtractionsService, useValue: {} },
       ],
     }).compile();
 

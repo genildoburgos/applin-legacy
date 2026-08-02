@@ -63,6 +63,10 @@ export interface CanvasFormDraft {
   selectedLanguageManual?: boolean;
   sourceMode: string | null;
   rawText: string;
+  extractionId?: string;
+  extractionToken?: string;
+  extractionStatus?: 'idle' | 'processing' | 'completed' | 'failed';
+  extractionSourceHash?: string;
   savedAt: number;
 }
 
@@ -224,9 +228,23 @@ export function clearCanvasFormDraft(): void {
   }
 }
 
+export function clearDraftExtractionState(): void {
+  try {
+    if (typeof window === 'undefined') return;
+    const draft = loadCanvasFormDraft();
+    if (!draft) return;
+    delete draft.extractionId;
+    delete draft.extractionToken;
+    delete draft.extractionStatus;
+    delete draft.extractionSourceHash;
+    const rest = draft;
+    localStorage.setItem(CANVAS_DRAFT_KEY, JSON.stringify(rest));
+  } catch {
+    // Treat LocalStorage errors silently
+  }
+}
+
 // Cleanup (after successful generation)
 export function clearInputPayload(): void {
   localStorage.removeItem(INPUT_PAYLOAD_KEY);
 }
-
-

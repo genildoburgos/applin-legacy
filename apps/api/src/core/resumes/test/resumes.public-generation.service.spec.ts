@@ -6,6 +6,7 @@ import { ResumesService } from "../resumes.service";
 import { ExtractionAgentService } from "../../../infrastructure/ai/extraction-agent/extraction-agent.service";
 import { OptimizationAgentService } from "../../../infrastructure/ai/optimization-agent/optimization-agent.service";
 import { ResumeParserService } from "../../../infrastructure/renderer/services/resume-parser.service";
+import { ResumeExtractionsService } from "../resume-extractions.service";
 
 describe("ResumesService public generation timing and extraction cache", () => {
   let service: ResumesService;
@@ -42,6 +43,12 @@ describe("ResumesService public generation timing and extraction cache", () => {
     upsertByUserId: jest.fn().mockResolvedValue({ id: "candidate-1" }),
   };
   const analysisService = { create: jest.fn().mockResolvedValue({}) };
+  const resumeExtractionsService = {
+    getReusableExtraction: jest.fn().mockResolvedValue(null),
+    createSourceHashFromFile: jest.fn((buffer: Buffer) => `file:${buffer.toString("hex")}`),
+    createSourceHashFromText: jest.fn((text: string) => `text:${text.trim()}`),
+    isImageMimeType: jest.fn((mimeType?: string) => mimeType === "image/png" || mimeType === "image/jpeg"),
+  };
   const dynamoClient = { send: jest.fn().mockResolvedValue({}) };
 
   beforeEach(async () => {
@@ -55,6 +62,7 @@ describe("ResumesService public generation timing and extraction cache", () => {
         { provide: ResumeParserService, useValue: resumeParser },
         { provide: ExtractionAgentService, useValue: extractionAgent },
         { provide: AnalysisService, useValue: analysisService },
+        { provide: ResumeExtractionsService, useValue: resumeExtractionsService },
       ],
     }).compile();
     service = module.get<ResumesService>(ResumesService);
@@ -111,5 +119,40 @@ describe("ResumesService public generation timing and extraction cache", () => {
 
     expect(resumeParser.parseFromBuffer).toHaveBeenCalledTimes(1);
     expect(extractionAgent.extractFromDocumentText).toHaveBeenCalledTimes(1);
+  });
+
+  it("reuses a completed temporary extraction when id, token, source hash and language match", async () => {
+    resumeExtractionsService.getReusableExtraction.mockResolvedValueOnce({
+      name: "Pre Extracted",
+      skills: ["TypeScript"],
+    });
+
+    await service.generatePublicResumeFromFileOrText(
+      "candidate@example.com",
+      Buffer.from("file"),
+      "application/pdf",
+      undefined,
+      sensitiveJobDescription,
+      "pt",
+      "harvard",
+      undefined,
+      true,
+      undefined,
+      "extraction-1",
+      "token-1",
+    );
+
+    expect(resumeExtractionsService.getReusableExtraction).toHaveBeenCalledWith({
+      id: "extraction-1",
+      token: "token-1",
+      sourceHash: "file:66696c65",
+      targetLanguage: "pt",
+    });
+    expect(extractionAgent.extractFromDocumentText).not.toHaveBeenCalled();
+    expect(optimizationAgent.optimize).toHaveBeenCalledWith(
+      expect.objectContaining({
+        resumeData: expect.objectContaining({ name: "Pre Extracted" }),
+      }),
+    );
   });
 });

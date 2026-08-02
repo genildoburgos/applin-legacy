@@ -11,6 +11,7 @@ import {
   CANVAS_DRAFT_KEY,
   saveCanvasFormDraft,
   loadCanvasFormDraft,
+  clearDraftExtractionState,
   clearCanvasFormDraft,
   saveDraftFile,
   loadDraftFile,
@@ -96,6 +97,10 @@ describe('canvasRecovery', () => {
       selectedLanguage: 'en',
       sourceMode: 'rawText',
       rawText: 'Resume raw content text',
+      extractionId: 'ext-1',
+      extractionToken: 'token-1',
+      extractionStatus: 'processing' as const,
+      extractionSourceHash: 'hash-1',
     };
 
     saveCanvasFormDraft(draft);
@@ -108,10 +113,38 @@ describe('canvasRecovery', () => {
     expect(loaded?.selectedLanguage).toBe(draft.selectedLanguage);
     expect(loaded?.sourceMode).toBe(draft.sourceMode);
     expect(loaded?.rawText).toBe(draft.rawText);
+    expect(loaded?.extractionId).toBe(draft.extractionId);
+    expect(loaded?.extractionToken).toBe(draft.extractionToken);
+    expect(loaded?.extractionStatus).toBe(draft.extractionStatus);
+    expect(loaded?.extractionSourceHash).toBe(draft.extractionSourceHash);
     expect(loaded?.savedAt).toBeLessThanOrEqual(Date.now());
 
     clearCanvasFormDraft();
     expect(loadCanvasFormDraft()).toBeNull();
+  });
+
+  it('clears only temporary extraction fields from the form draft', () => {
+    saveCanvasFormDraft({
+      email: 'draft@example.com',
+      jobDescription: 'Frontend Dev Job',
+      selectedTemplate: 'modern',
+      selectedLanguage: 'en',
+      sourceMode: 'file',
+      rawText: '',
+      extractionId: 'ext-1',
+      extractionToken: 'token-1',
+      extractionStatus: 'completed',
+      extractionSourceHash: 'hash-1',
+    });
+
+    clearDraftExtractionState();
+
+    const loaded = loadCanvasFormDraft();
+    expect(loaded?.email).toBe('draft@example.com');
+    expect(loaded?.extractionId).toBeUndefined();
+    expect(loaded?.extractionToken).toBeUndefined();
+    expect(loaded?.extractionStatus).toBeUndefined();
+    expect(loaded?.extractionSourceHash).toBeUndefined();
   });
 
   it('returns null if form draft is expired', () => {

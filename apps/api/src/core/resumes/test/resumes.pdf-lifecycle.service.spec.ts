@@ -11,6 +11,7 @@ import { S3Service } from '../../../infrastructure/aws/s3/s3.service';
 import { CandidateProfilesService } from '../candidate-profiles.service';
 import { ResumesService } from '../resumes.service';
 import { AnalysisService } from '../analysis.service';
+import { ResumeExtractionsService } from '../resume-extractions.service';
 
 interface ResumeRecord {
   id: string;
@@ -87,6 +88,7 @@ describe('ResumesService - PDF lifecycle', () => {
           useValue: { extractFromDocumentText: jest.fn() },
         },
         { provide: AnalysisService, useValue: { create: jest.fn(), getByResumeId: jest.fn() } },
+        { provide: ResumeExtractionsService, useValue: {} },
         { provide: S3Service, useValue: s3ServiceMock },
       ],
     }).compile();
