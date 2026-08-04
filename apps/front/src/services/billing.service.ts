@@ -40,6 +40,7 @@ export const billingService = {
     uiLanguage?: string,
     attribution?: AttributionSnapshot,
     offerId?: string,
+    offerCode?: string,
   ): Promise<CheckoutResponse> => {
     const checkoutAttribution = buildCheckoutAttribution(attribution);
 
@@ -61,6 +62,7 @@ export const billingService = {
       ...(billingRegion ? { billingRegion } : {}),
       ...(uiLanguage ? { uiLanguage } : {}),
       ...(offerId ? { offerId } : {}),
+      ...(offerCode ? { offerCode } : {}),
     });
     return data;
   },
@@ -71,6 +73,11 @@ export const billingService = {
     docxUrl?: string;
     productStatus?: string;
     isMicroSaas?: boolean;
+    offerCode?: string;
+    amount?: number;
+    currency?: string;
+    includedArtifacts?: string[];
+    reportUnlocked?: boolean;
   }> => {
     const { data } = await api.get(`/billing/public-status/${paymentId}`);
     return data;
@@ -84,6 +91,11 @@ export const billingService = {
     isMicroSaas?: boolean;
     paymentUrl?: string;
     analysis?: Pick<ResumeAnalysis, 'alignmentScore' | 'strengths' | 'attentionPoints' | 'improvements' | 'recommendations'>;
+    offerCode?: string;
+    amount?: number;
+    currency?: string;
+    includedArtifacts?: string[];
+    reportUnlocked?: boolean;
   }> => {
     const { data } = await api.get(`/billing/public-order/${orderId}`);
     return data;

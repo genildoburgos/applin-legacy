@@ -242,11 +242,11 @@ function DeliveryLayout({
         </p>
       </div>
 
-      <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[54%_1fr] xl:grid-cols-[56%_1fr] lg:gap-8 xl:gap-10 items-start">
+      <div className={analysis ? "flex flex-col gap-10 lg:grid lg:grid-cols-[54%_1fr] xl:grid-cols-[56%_1fr] lg:gap-8 xl:gap-10 items-start" : "max-w-md mx-auto w-full"}>
 
         {/* ── Coluna esquerda: relatório ATS ── */}
-        <div className="order-2 lg:order-none">
-          {analysis ? (
+        {analysis && (
+          <div className="order-2 lg:order-none">
             <div className="space-y-3">
               <div className="flex items-center gap-2 pb-2 border-b border-border/40">
                 <ShieldCheck className="h-4 w-4 text-brand" />
@@ -256,12 +256,8 @@ function DeliveryLayout({
               </div>
               <AtsReportPanel analysis={analysis} />
             </div>
-          ) : (
-            <div className="flex h-full min-h-[200px] items-center justify-center rounded-2xl border border-dashed border-border/50 bg-muted/20 p-8 text-center">
-              <p className="text-sm text-muted-foreground">{t('order.reportUnavailable')}</p>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* ── Coluna direita: downloads + avisos ── */}
         <div className="space-y-4 order-1 lg:order-none">
@@ -387,10 +383,12 @@ function OrderStatusContent() {
   const [docxUrl, setDocxUrl] = useState<string | null>(null);
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<OrderAnalysis | null>(null);
+  const [offerCode, setOfferCode] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [secondsElapsed, setSecondsElapsed] = useState(0);
 
   const lastTrackedStatusRef = useRef<string | null>(null);
+  const lastTrackedSuccessRef = useRef<boolean>(false);
 
   useEffect(() => {
     if (orderId && status) {
@@ -401,11 +399,22 @@ function OrderStatusContent() {
           status,
           productStatus,
           isMicroSaas,
+          offerCode,
         });
         lastTrackedStatusRef.current = currentTrackKey;
       }
+
+      if (status === 'APPROVED_CREDITED' && !lastTrackedSuccessRef.current) {
+        lastTrackedSuccessRef.current = true;
+        const resolvedOfferCode = offerCode || 'COMPLETE';
+        if (resolvedOfferCode === 'PDF_ONLY') {
+          trackEvent('payment_success_pdf_990', { orderId });
+        } else {
+          trackEvent('payment_success_complete_1900', { orderId });
+        }
+      }
     }
-  }, [orderId, status, productStatus, isMicroSaas]);
+  }, [orderId, status, productStatus, isMicroSaas, offerCode]);
 
   const fetchStatus = useCallback(async (currentAttempts: number) => {
     if (!orderId) return false;
@@ -419,6 +428,7 @@ function OrderStatusContent() {
       setDocxUrl(data.docxUrl || null);
       setPaymentUrl(data.paymentUrl || null);
       if (data.analysis) setAnalysis(data.analysis);
+      if (data.offerCode) setOfferCode(data.offerCode);
 
       const isTerminal =
         isInvalidCheckoutStatus(data.status) ||

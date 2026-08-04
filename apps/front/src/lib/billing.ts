@@ -50,10 +50,10 @@ export function formatDynamicCurrency(region: 'BR' | 'US', lang: string, multipl
 }
 
 export function formatCreditsExpiry(creditsExpiry: string | null): string {
-  if (!creditsExpiry) return 'Validade nao informada';
+  if (!creditsExpiry) return 'Validade não informada';
 
   const expiryDate = new Date(creditsExpiry);
-  if (Number.isNaN(expiryDate.getTime())) return 'Validade nao informada';
+  if (Number.isNaN(expiryDate.getTime())) return 'Validade não informada';
 
   const diffMs = expiryDate.getTime() - Date.now();
   if (diffMs <= 0) return 'Expirado';
@@ -68,3 +68,39 @@ export function formatCreditsExpiry(creditsExpiry: string | null): string {
   if (daysLeft <= 1) return `Expira hoje (${formattedDate})`;
   return `Expira em ${daysLeft} dias (${formattedDate})`;
 }
+
+const COMPLETE_PRICE_BR = parseFloat(process.env.NEXT_PUBLIC_OFFER_COMPLETE_PRICE_BRL ?? '') || MICRO_SAAS_PRICE_BR;
+const COMPLETE_PRICE_USD = parseFloat(process.env.NEXT_PUBLIC_OFFER_COMPLETE_PRICE_USD ?? '') || MICRO_SAAS_PRICE_USD;
+
+const PDF_ONLY_PRICE_BR = parseFloat(process.env.NEXT_PUBLIC_OFFER_PDF_ONLY_PRICE_BRL ?? '') || 9.90;
+const PDF_ONLY_PRICE_USD = parseFloat(process.env.NEXT_PUBLIC_OFFER_PDF_ONLY_PRICE_USD ?? '') || 4.90;
+
+const PRO_INTERVIEW_PRICE_BR = parseFloat(process.env.NEXT_PUBLIC_OFFER_PRO_INTERVIEW_PRICE_BRL ?? '') || 29.00;
+const PRO_INTERVIEW_PRICE_USD = parseFloat(process.env.NEXT_PUBLIC_OFFER_PRO_INTERVIEW_PRICE_USD ?? '') || 14.90;
+
+export const OFFERS_PRICING = {
+  COMPLETE: { BR: COMPLETE_PRICE_BR, US: COMPLETE_PRICE_USD },
+  PDF_ONLY: { BR: PDF_ONLY_PRICE_BR, US: PDF_ONLY_PRICE_USD },
+  PRO_INTERVIEW: { BR: PRO_INTERVIEW_PRICE_BR, US: PRO_INTERVIEW_PRICE_USD },
+};
+
+export function formatOfferPrice(
+  offerCode: 'COMPLETE' | 'PDF_ONLY' | 'PRO_INTERVIEW',
+  region: 'BR' | 'US',
+  lang: string,
+  multiplier: number = 1
+): string {
+  const amount = (OFFERS_PRICING[offerCode]?.[region] ?? (offerCode === 'PDF_ONLY' ? 9.90 : 19.00)) * multiplier;
+  const config = PRICING_CONFIG[region];
+
+  if (config.currency === 'USD') {
+    return lang.startsWith('es')
+      ? `USD ${new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2 }).format(amount)}`
+      : `$${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2 }).format(amount)} USD`;
+  }
+
+  return lang.startsWith('en')
+    ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'BRL' }).format(amount)
+    : new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount);
+}
+

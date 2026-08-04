@@ -771,7 +771,23 @@
       }
     },
     "continueConsent": "Ao continuar, você concorda com a nossa",
-    "errorJobRemaining": "Adicione mais {{remaining}} caracteres para continuar."
+    "errorJobRemaining": "Adicione mais {{remaining}} caracteres para continuar.",
+    "preGenerationNotice": "A análise e a prévia são grátis. Se gostar, desbloqueie a versão final a partir de R$ 9,90. Sem assinatura.",
+    "unlockOptionTitle": "Escolha o formato de desbloqueio",
+    "completeOfferTitle": "Desbloquear pacote completo",
+    "completeOfferDesc": "PDF + DOCX + Relatório ATS",
+    "completeOfferBadge": "Mais escolhido",
+    "pdfOfferTitle": "Baixar PDF simples",
+    "pdfOfferDesc": "Apenas o arquivo PDF final",
+    "pdfOfferBadge": "Mais econômico",
+    "benefitsTitle": "Benefícios inclusos:",
+    "benefitPdf": "PDF final otimizado",
+    "benefitDocx": "DOCX editável (Word)",
+    "benefitAts": "Relatório ATS completo",
+    "benefitPdfOnly": "Currículo final em PDF",
+    "benefitAtsClean": "Formato limpo para ATS",
+    "benefitSinglePay": "Pagamento único, sem assinatura",
+    "pdfOnlyDisclaimer": "Esta opção inclui apenas o PDF final. Não inclui DOCX editável nem relatório completo."
   },
   "generating": {
     "step1": "Extraindo dados do currículo",

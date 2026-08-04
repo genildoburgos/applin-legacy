@@ -25,6 +25,7 @@ export interface PaywallRecoveryTemplateInput {
   personalizedData?: PersonalizedRecoveryData | null;
   /** Idioma do e-mail para tradução do footer ('pt' | 'en' | 'es') */
   lang?: string;
+  offerCode?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -154,7 +155,7 @@ export function buildPaywallRecoveryHtml(
   const pd = input.personalizedData;
   const baseFrontUrl = input.frontendUrl || process.env.FRONTEND_URL || 'https://applin.com.br';
   const campaignId = input.campaignId || '';
-
+  const isPdfOnly = input.offerCode === 'PDF_ONLY';
   let bodyContent = '';
 
   // -------------------------------------------------------------------------
@@ -163,12 +164,16 @@ export function buildPaywallRecoveryHtml(
   // Dados personalizados: SIM (primeira vez que vê)
   // -------------------------------------------------------------------------
   if (type === 'paywall_recovery_1') {
+    const filesText = isPdfOnly
+      ? 'O seu currículo em PDF está pronto para download. (Nota: esta opção de R$ 9,90 inclui apenas o PDF final, não inclui DOCX editável nem relatório completo).'
+      : 'O PDF final, a versão DOCX editável e o relatório completo estão prontos para download.';
+    const btnText = isPdfOnly ? 'Finalizar meu PDF por R$ 9,90 →' : 'Acessar meu currículo completo por R$ 19 →';
     bodyContent = `
       <p>${salutation}</p>
       <p>Vi que você usou a Applin para adaptar seu currículo. A análise identificou ajustes que podem melhorar sua posição na triagem automática.</p>
       ${buildPersonalizedBlock(pd)}
-      <p>O PDF final, a versão DOCX editável e o relatório completo estão prontos para download.</p>
-      ${buildPlainCta(input.checkoutUrl, 'Acessar meu currículo →')}
+      <p>${filesText}</p>
+      ${buildPlainCta(input.checkoutUrl, btnText)}
       <p>Se tiver dúvidas sobre o que foi alterado, responde aqui que explico.</p>
       ${buildPersonalSignature()}
     `;
@@ -196,12 +201,16 @@ export function buildPaywallRecoveryHtml(
   // Dados personalizados: SIM (gancho principal deste email)
   // -------------------------------------------------------------------------
   } else if (type === 'paywall_recovery_3') {
+    const filesText = isPdfOnly
+      ? 'O resultado mapeia exatamente onde você está forte e o que está puxando seu score pra baixo. Você pode baixar a versão final em PDF por apenas R$ 9,90.'
+      : 'O resultado mapeia exatamente onde você está forte e o que está puxando seu score pra baixo. O relatório completo detalha quais termos foram inseridos, quais seções foram reescritas e como ficou o posicionamento final.';
+    const btnText = isPdfOnly ? 'Desbloquear PDF por R$ 9,90 →' : 'Ver meu relatório completo →';
     bodyContent = `
       <p>${salutation}</p>
-      <p>A IA calculou a compatibilidade entre o seu currículo e a vaga que você informou. O resultado mapeia exatamente onde você está forte e o que está puxando seu score pra baixo.</p>
+      <p>A IA calculou a compatibilidade entre o seu currículo e a vaga que você informou.</p>
       ${buildPersonalizedBlock(pd)}
-      <p>O relatório completo detalha quais termos foram inseridos, quais seções foram reescritas e como ficou o posicionamento final.</p>
-      ${buildPlainCta(input.checkoutUrl, 'Ver meu relatório completo →')}
+      <p>${filesText}</p>
+      ${buildPlainCta(input.checkoutUrl, btnText)}
       <p>Boa sorte na candidatura.</p>
       ${buildPersonalSignature()}
     `;
@@ -213,12 +222,13 @@ export function buildPaywallRecoveryHtml(
   // -------------------------------------------------------------------------
   } else if (type === 'paywall_recovery_4') {
     const scoreNote = pd ? ` O score ficou em <strong>${Math.round(pd.alignmentScore)}%</strong>.` : '';
+    const btnText = isPdfOnly ? 'Baixar PDF por R$ 9,90 →' : 'Baixar meus arquivos completos →';
     bodyContent = `
       <p>${salutation}</p>
       <p>Seu currículo adaptado continua salvo.${scoreNote}</p>
       <p>Uma coisa que observamos: candidatos que enviam o currículo otimizado nas primeiras 48h após a publicação da vaga têm mais visibilidade — simplesmente porque a maioria demora mais.</p>
       <p>Se a vaga ainda está aberta, vale acessar:</p>
-      ${buildPlainCta(input.checkoutUrl, 'Baixar meus arquivos →')}
+      ${buildPlainCta(input.checkoutUrl, btnText)}
       ${buildPersonalSignature()}
     `;
 
@@ -228,12 +238,13 @@ export function buildPaywallRecoveryHtml(
   // Dados personalizados: SIM (último resumo para quem não viu antes)
   // -------------------------------------------------------------------------
   } else if (type === 'paywall_recovery_5') {
+    const btnText = isPdfOnly ? 'Baixar PDF por R$ 9,90 antes que expire →' : 'Acessar antes que expire →';
     bodyContent = `
       <p>${salutation}</p>
       <p>Passando só para avisar: sua versão otimizada expira amanhã. Depois disso, o link deixa de funcionar e os arquivos são removidos.</p>
       ${buildPersonalizedBlock(pd)}
       <p>Se decidir acessar, tudo está aqui:</p>
-      ${buildPlainCta(input.checkoutUrl, 'Acessar antes que expire →')}
+      ${buildPlainCta(input.checkoutUrl, btnText)}
       <p>Se não faz sentido agora, sem problema. Desejo sucesso na sua candidatura de qualquer forma.</p>
       ${buildPersonalSignature()}
     `;
@@ -332,6 +343,7 @@ export function buildPaywallRecoveryText(
   const baseFrontUrl = input.frontendUrl || 'https://applin.com.br';
   const campaignId = input.campaignId || '';
   const pd = input.personalizedData;
+  const isPdfOnly = input.offerCode === 'PDF_ONLY';
 
   const isPaidCustomer = type.startsWith('paid_customer');
   const footerExplanation = isPaidCustomer
@@ -356,12 +368,16 @@ export function buildPaywallRecoveryText(
   let body = '';
 
   if (type === 'paywall_recovery_1') {
+    const filesText = isPdfOnly
+      ? 'O seu currículo em PDF está pronto para download. (Nota: esta opção de R$ 9,90 inclui apenas o PDF final, não inclui DOCX editável nem relatório completo).'
+      : 'O PDF final, a versão DOCX editável e o relatório completo estão prontos para download.';
+    const btnText = isPdfOnly ? 'Finalizar meu PDF por R$ 9,90' : 'Acessar meu currículo completo por R$ 19';
     body =
       `${salutation}\n\n` +
       `Vi que você usou a Applin para adaptar seu currículo. A análise identificou ajustes que podem melhorar sua posição na triagem automática.\n` +
       buildPersonalizedText(pd) +
-      `O PDF final, a versão DOCX editável e o relatório completo estão prontos para download.\n\n` +
-      `Acessar: ${input.checkoutUrl}\n\n` +
+      `${filesText}\n\n` +
+      `${btnText}: ${input.checkoutUrl}\n\n` +
       `Se tiver dúvidas sobre o que foi alterado, responde aqui que explico.` +
       signature;
   } else if (type === 'paywall_recovery_2') {
@@ -374,27 +390,34 @@ export function buildPaywallRecoveryText(
       `Ver o que mudou: ${input.checkoutUrl}` +
       signature;
   } else if (type === 'paywall_recovery_3') {
+    const filesText = isPdfOnly
+      ? 'O resultado mapeia exatamente onde você está forte e o que está puxando seu score pra baixo. Você pode baixar a versão final em PDF por apenas R$ 9,90.'
+      : 'O resultado mapeia exatamente onde você está forte e o que está puxando seu score pra baixo. O relatório completo detalha quais termos foram inseridos, quais seções foram reescritas e como ficou o posicionamento final.';
+    const btnText = isPdfOnly ? 'Desbloquear PDF por R$ 9,90' : 'Ver meu relatório completo';
     body =
       `${salutation}\n\n` +
-      `A IA calculou a compatibilidade entre o seu currículo e a vaga. O resultado mapeia onde você está forte e o que está puxando seu score pra baixo.\n` +
+      `A IA calculou a compatibilidade entre o seu currículo e a vaga.\n` +
       buildPersonalizedText(pd) +
-      `O relatório completo detalha quais termos foram inseridos e como ficou o posicionamento final.\n\n` +
-      `Ver relatório: ${input.checkoutUrl}\n\n` +
+      `${filesText}\n\n` +
+      `${btnText}: ${input.checkoutUrl}\n\n` +
       `Boa sorte na candidatura.` +
       signature;
   } else if (type === 'paywall_recovery_4') {
+    const scoreNote = pd ? ` Score: ${Math.round(pd.alignmentScore)}%.` : '';
+    const btnText = isPdfOnly ? 'Baixar PDF por R$ 9,90' : 'Baixar meus arquivos completos';
     body =
       `${salutation}\n\n` +
-      `Seu currículo adaptado continua salvo.${pd ? ` Score: ${Math.round(pd.alignmentScore)}%.` : ''}\n\n` +
+      `Seu currículo adaptado continua salvo.${scoreNote}\n\n` +
       `Uma coisa que observamos: candidatos que enviam nas primeiras 48h após a publicação da vaga têm mais visibilidade — porque a maioria demora mais.\n\n` +
-      `Se a vaga ainda está aberta: ${input.checkoutUrl}` +
+      `${btnText}: ${input.checkoutUrl}` +
       signature;
   } else if (type === 'paywall_recovery_5') {
+    const btnText = isPdfOnly ? 'Baixar PDF por R$ 9,90 antes que expire' : 'Acessar antes que expire';
     body =
       `${salutation}\n\n` +
       `Passando só para avisar: sua versão otimizada expira amanhã. Depois disso, o link deixa de funcionar.\n` +
       buildPersonalizedText(pd) +
-      `Se decidir acessar: ${input.checkoutUrl}\n\n` +
+      `${btnText}: ${input.checkoutUrl}\n\n` +
       `Se não faz sentido agora, sem problema. Sucesso na sua candidatura de qualquer forma.` +
       signature;
   } else if (type === 'paid_customer_usage_check') {

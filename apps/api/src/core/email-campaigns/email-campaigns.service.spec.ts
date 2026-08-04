@@ -296,7 +296,10 @@ describe('EmailCampaignsService', () => {
         }),
       );
 
-      const finalUpdate = dynamoClientMock.send.mock.calls[4][0] as UpdateCommand;
+      const finalUpdate = dynamoClientMock.send.mock.calls
+        .map(([c]) => c)
+        .find(c => c instanceof UpdateCommand && c.input.ExpressionAttributeValues?.[':nextStatus'] === 'SENT') as UpdateCommand;
+      expect(finalUpdate).toBeDefined();
       expect(finalUpdate.input.ExpressionAttributeValues?.[':nextStatus']).toBe('SENT');
       expect(campaignsDb.camp_1.status).toBe('SENT');
     });
@@ -370,7 +373,10 @@ describe('EmailCampaignsService', () => {
 
       expect(result).toEqual({ processed: 1, sent: 0, failed: 1, skipped: 0 });
 
-      const finalUpdate = dynamoClientMock.send.mock.calls[4][0] as UpdateCommand;
+      const finalUpdate = dynamoClientMock.send.mock.calls
+        .map(([c]) => c)
+        .find(c => c instanceof UpdateCommand && c.input.ExpressionAttributeValues?.[':nextStatus'] === 'FAILED') as UpdateCommand;
+      expect(finalUpdate).toBeDefined();
       expect(finalUpdate.input.ExpressionAttributeValues?.[':nextStatus']).toBe('FAILED');
       expect(finalUpdate.input.ExpressionAttributeValues?.[':errorMessage']).toBe('SMTP Error');
       expect(campaignsDb.camp_1.status).toBe('FAILED');

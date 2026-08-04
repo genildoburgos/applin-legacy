@@ -617,6 +617,28 @@ export class EmailCampaignsService {
             campaign.resumeId,
           );
 
+          let offerCode: string | undefined = undefined;
+          try {
+            const txsResult = await this.dynamoClient.send(
+              new ScanCommand({
+                TableName: process.env.TABLE_TRANSACTIONS ?? 'Transactions',
+                FilterExpression: 'resumeId = :resumeId',
+                ExpressionAttributeValues: { ':resumeId': campaign.resumeId },
+              }),
+            );
+            const items = txsResult.Items ?? [];
+            if (items.length > 0) {
+              const sorted = items.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0));
+              let resolvedOfferId = sorted[0].offerId;
+              if (resolvedOfferId === 'resume_complete') resolvedOfferId = 'COMPLETE';
+              if (resolvedOfferId === 'resume_pdf') resolvedOfferId = 'PDF_ONLY';
+              if (resolvedOfferId === 'career_kit') resolvedOfferId = 'PRO_INTERVIEW';
+              offerCode = resolvedOfferId;
+            }
+          } catch (err) {
+            this.logger.error(`Failed to scan transactions for email campaign: ${err instanceof Error ? err.message : err}`);
+          }
+
           await this.mailService.sendPaywallRecoveryEmail({
             id: campaign.id,
             to: campaign.email,
@@ -627,6 +649,7 @@ export class EmailCampaignsService {
             type: campaign.type,
             personalizedData,
             lang: campaign.lang,
+            offerCode,
           });
 
           await this.updateCampaignStatus(

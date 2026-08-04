@@ -771,7 +771,23 @@
       }
     },
     "continueConsent": "By continuing, you agree to our",
-    "errorJobRemaining": "Add {{remaining}} more characters to continue."
+    "errorJobRemaining": "Add {{remaining}} more characters to continue.",
+    "preGenerationNotice": "Analysis and preview are free. If you like it, unlock the final version starting at R$ 9.90 ($ 4.90 USD). No subscription.",
+    "unlockOptionTitle": "Choose your unlock format",
+    "completeOfferTitle": "Unlock complete package",
+    "completeOfferDesc": "PDF + DOCX + ATS Report",
+    "completeOfferBadge": "Most popular",
+    "pdfOfferTitle": "Download simple PDF",
+    "pdfOfferDesc": "Only the final PDF file",
+    "pdfOfferBadge": "Most economical",
+    "benefitsTitle": "Included benefits:",
+    "benefitPdf": "Optimized final PDF",
+    "benefitDocx": "Editable DOCX (Word)",
+    "benefitAts": "Complete ATS report",
+    "benefitPdfOnly": "Final resume in PDF",
+    "benefitAtsClean": "Clean format for ATS",
+    "benefitSinglePay": "One-time payment, no subscription",
+    "pdfOnlyDisclaimer": "This option only includes the final PDF. Does not include editable DOCX or complete report."
   },
   "generating": {
     "step1": "Extracting resume data",

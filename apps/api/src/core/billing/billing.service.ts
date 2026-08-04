@@ -1115,6 +1115,7 @@ export class BillingService {
         jobDescription: resume.jobDescription,
         atsReport,
         lang,
+        offerId,
       });
 
       await this.markTransactionStatus(orderId, 'APPROVED_CREDITED', {
@@ -1315,6 +1316,12 @@ export class BillingService {
     productStatus?: string;
     paymentUrl?: string;
     analysis?: Record<string, unknown>;
+    offerCode?: string;
+    offerLabel?: string;
+    amount?: number;
+    currency?: string;
+    includedArtifacts?: string[];
+    reportUnlocked?: boolean;
   }> {
     const result = await this.dynamoClient.send(
       new GetCommand({
@@ -1329,12 +1336,36 @@ export class BillingService {
       return { status: 'NOT_FOUND' };
     }
 
+    let offerCode = order.offerId ?? 'COMPLETE';
+    if (offerCode === 'resume_complete') offerCode = 'COMPLETE';
+    if (offerCode === 'resume_pdf') offerCode = 'PDF_ONLY';
+    if (offerCode === 'career_kit') offerCode = 'PRO_INTERVIEW';
+
+    const deliverables = legacyDeliverables(order.deliverables);
+
     const response: {
-      status: string; isMicroSaas: boolean; downloadUrl?: string; docxUrl?: string;
-      productStatus?: string; paymentUrl?: string; analysis?: Record<string, unknown>;
+      status: string;
+      isMicroSaas: boolean;
+      downloadUrl?: string;
+      docxUrl?: string;
+      productStatus?: string;
+      paymentUrl?: string;
+      analysis?: Record<string, unknown>;
+      offerCode?: string;
+      offerLabel?: string;
+      amount?: number;
+      currency?: string;
+      includedArtifacts?: string[];
+      reportUnlocked?: boolean;
     } = {
       status: order.status || 'PENDING',
       isMicroSaas: !!order.isMicroSaas,
+      offerCode,
+      offerLabel: order.offerTitle ?? (offerCode === 'PDF_ONLY' ? 'Currículo Otimizado (PDF)' : 'Currículo Otimizado (PDF + DOCX + Relatório ATS)'),
+      amount: order.amount ?? (offerCode === 'PDF_ONLY' ? 9.90 : 19.00),
+      currency: order.currency ?? 'BRL',
+      includedArtifacts: deliverables.map((d) => d.toLowerCase()),
+      reportUnlocked: deliverables.includes('ATS_REPORT'),
     };
 
     // Retorna o link de pagamento se o pedido está pendente ou falhou (para nova tentativa)
