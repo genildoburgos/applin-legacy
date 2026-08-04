@@ -377,3 +377,41 @@
   scrollbar-width: thin !important;
   scrollbar-color: rgba(120, 120, 120, 0.25) transparent !important;
 }
+
+/* Blog prose table mobile responsiveness */
+.blog-layout .prose table {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  white-space: normal;
+}
+
+@media (max-width: 639px) {
+  .blog-layout .prose table {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  .blog-layout .prose table th,
+  .blog-layout .prose table td {
+    padding: 0.5rem 0.625rem;
+    min-width: 7rem;
+  }
+
+  /* Scroll indicator shadow for tables */
+  .blog-layout .prose :has(> table) {
+    position: relative;
+  }
+
+  .blog-layout .prose :has(> table)::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 2rem;
+    pointer-events: none;
+    background: linear-gradient(to left, var(--background), transparent);
+    opacity: 0.8;
+  }
+}
