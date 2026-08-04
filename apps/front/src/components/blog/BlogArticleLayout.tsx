@@ -215,7 +215,7 @@ export default function BlogArticleLayout({ post, Content }: BlogArticleLayoutPr
           <BlogArticleCover media={post.media} title={post.title} />
 
           <div className="block lg:hidden">
-            <BlogTableOfContents />
+            <BlogTableOfContents collapsible />
           </div>
 
           {post.keyTakeaways && post.keyTakeaways.length > 0 && (
