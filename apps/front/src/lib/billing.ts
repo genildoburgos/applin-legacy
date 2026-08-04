@@ -84,13 +84,23 @@ export const OFFERS_PRICING = {
   PRO_INTERVIEW: { BR: PRO_INTERVIEW_PRICE_BR, US: PRO_INTERVIEW_PRICE_USD },
 };
 
+export type BillingOfferCode = 'COMPLETE' | 'PDF_ONLY' | 'PRO_INTERVIEW';
+export type BillingRegion = 'BR' | 'US';
+
+export function getOfferPrice(
+  offerCode: BillingOfferCode,
+  region: BillingRegion,
+): number {
+  return OFFERS_PRICING[offerCode]?.[region] ?? (offerCode === 'PDF_ONLY' ? 9.90 : 19.00);
+}
+
 export function formatOfferPrice(
-  offerCode: 'COMPLETE' | 'PDF_ONLY' | 'PRO_INTERVIEW',
-  region: 'BR' | 'US',
+  offerCode: BillingOfferCode,
+  region: BillingRegion,
   lang: string,
   multiplier: number = 1
 ): string {
-  const amount = (OFFERS_PRICING[offerCode]?.[region] ?? (offerCode === 'PDF_ONLY' ? 9.90 : 19.00)) * multiplier;
+  const amount = getOfferPrice(offerCode, region) * multiplier;
   const config = PRICING_CONFIG[region];
 
   if (config.currency === 'USD') {
@@ -103,4 +113,3 @@ export function formatOfferPrice(
     ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'BRL' }).format(amount)
     : new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount);
 }
-

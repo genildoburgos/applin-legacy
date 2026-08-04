@@ -5,8 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation, Trans } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  AlertCircle, CheckCircle2, Lock, Loader2, FileText, 
-  Ticket, X, ExternalLink, TrendingUp, ArrowDown
+  AlertCircle, CheckCircle2, Loader2, FileText, 
+  X, ExternalLink, TrendingUp, ArrowDown
 } from 'lucide-react';
 
 import { api } from '@/lib/api';
@@ -15,7 +15,7 @@ import { trackEvent, identifyUser } from '@/lib/analytics';
 import { getAttributionSnapshot, getLegacyUtmFields } from '@/lib/attribution';
 import { useToastStore } from '@/store/toastStore';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
-import { formatDynamicCurrency, formatOfferPrice } from '@/lib/billing';
+import type { BillingOfferCode } from '@/lib/billing';
 import { useSupportChannel } from '@/hooks/useSupportChannel';
 import { useBillingRegion } from '@/hooks/useBillingRegion';
 import { isValidPersona } from '@/hooks/useCanvasPersona';
@@ -36,8 +36,8 @@ import { TemplatePickerModal } from '@/components/curriculos/TemplatePickerModal
 import { LanguagePickerModal } from '@/components/curriculos/LanguagePickerModal';
 import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
 import GeneratingSteps from '@/components/canvas/GeneratingSteps';
+import CheckoutCartStep from '@/components/canvas/CheckoutCartStep';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import type { ResumeAnalysis } from '@/types';
 import { MOCK_JOBS } from '@/lib/mockJobs';
 
@@ -58,7 +58,7 @@ interface CanvasPersistedState {
   targetLanguage: 'pt' | 'en' | 'es';
   jobDescription?: string;
   savedAt: number;
-  selectedOfferCode?: 'COMPLETE' | 'PDF_ONLY' | 'PRO_INTERVIEW';
+  selectedOfferCode?: BillingOfferCode;
 }
 
 const PENDING_ORDER_KEY = 'applin_pending_order_id';
@@ -106,22 +106,6 @@ function SkeletonKeywords() {
         <div className="h-7 w-24 rounded-lg bg-muted/60" />
         <div className="h-7 w-16 rounded-lg bg-muted/60" />
         <div className="h-7 w-28 rounded-lg bg-muted/60" />
-      </div>
-    </div>
-  );
-}
-
-function SkeletonReport() {
-  return (
-    <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft space-y-4 animate-pulse">
-      <div className="h-5 w-32 rounded bg-muted/60 mb-2" />
-      <div className="h-7 w-full rounded-xl bg-muted/30 border border-border/20" />
-      <div className="flex items-start gap-3 rounded-xl border border-border/10 bg-muted/10 px-4 py-2">
-        <div className="h-4 w-4 rounded-full bg-muted/60 mt-0.5 shrink-0" />
-        <div className="flex-1 h-4 rounded bg-muted/60" />
-      </div>
-      <div className="flex items-center gap-2">
-        <div className="h-3.5 w-48 rounded bg-muted/60" />
       </div>
     </div>
   );
@@ -191,10 +175,9 @@ export default function ResultFlow() {
   const [couponError, setCouponError] = useState<string | null>(null);
   const [pendingOrderId, setPendingOrderId] = useState<string | null>(null);
   const [restoredFromCache, setRestoredFromCache] = useState(false);
-  const [highlightCTA, setHighlightCTA] = useState(false);
-  const [isUnlocking, setIsUnlocking] = useState(false);
   const [mobileDetailsRevealed, setMobileDetailsRevealed] = useState(false);
-  const [selectedOfferCode, setSelectedOfferCode] = useState<'COMPLETE' | 'PDF_ONLY' | 'PRO_INTERVIEW'>('COMPLETE');
+  const [selectedOfferCode, setSelectedOfferCode] = useState<BillingOfferCode>('COMPLETE');
+  const [resultStep, setResultStep] = useState<'preview' | 'checkout'>('preview');
   
   const addToast = useToastStore((state) => state.addToast);
   useBillingCatalog();
@@ -540,7 +523,7 @@ export default function ResultFlow() {
             setTargetLanguage(parsed.targetLanguage || 'pt');
             setSelectedTemplate(parsed.selectedTemplate || 'harvard');
             if (parsed.selectedOfferCode) {
-              setSelectedOfferCode(parsed.selectedOfferCode);
+              setSelectedOfferCode(parsed.selectedOfferCode === 'PDF_ONLY' ? 'PDF_ONLY' : 'COMPLETE');
             }
             setRestoredFromCache(true);
             setStatus('complete');
@@ -577,24 +560,12 @@ export default function ResultFlow() {
 
   // Unlocking focus hook
   const focusUnlockCTA = () => {
-    if (isUnlocking || isCheckoutProcessing) return;
-    setIsUnlocking(true);
-    
-    setTimeout(() => {
-      const cta = document.getElementById('checkout-btn');
-      if (cta) {
-        cta.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-      
-      setTimeout(() => {
-        setIsUnlocking(false);
-      }, 500);
-      
-      setTimeout(() => {
-        setHighlightCTA(true);
-        setTimeout(() => setHighlightCTA(false), 1000);
-      }, 700);
-    }, 150);
+    if (isCheckoutProcessing) return;
+    setMobileDetailsRevealed(true);
+    setResultStep('checkout');
+    window.requestAnimationFrame(() => {
+      resultsTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   };
 
   // Discard local session and start over
@@ -944,6 +915,34 @@ export default function ResultFlow() {
   const previewRevealed = revealedSections.includes('preview');
   const mobileDetailsClassName = mobileDetailsRevealed ? '' : 'hidden lg:block';
 
+  if (status === 'complete' && resultStep === 'checkout') {
+    return (
+      <div ref={resultsTopRef}>
+        <CheckoutCartStep
+          billingRegion={billingRegion}
+          language={i18n.language}
+          selectedOfferCode={selectedOfferCode}
+          isCheckoutProcessing={isCheckoutProcessing}
+          showCouponInput={showCouponInput}
+          couponCode={couponCode}
+          couponError={couponError}
+          onOfferChange={handleSelectOffer}
+          onCouponCodeChange={setCouponCode}
+          onShowCouponInputChange={(show) => {
+            setShowCouponInput(show);
+            if (!show) {
+              setCouponCode('');
+              setCouponError(null);
+            }
+          }}
+          onCouponErrorClear={() => setCouponError(null)}
+          onBackToPreview={() => setResultStep('preview')}
+          onStartCheckout={() => void handleStartCheckout()}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[42%_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[45%_minmax(0,1fr)] xl:gap-10" ref={resultsTopRef}>
       {/* Left Column: ATS Analytics & Actions */}
@@ -1046,135 +1045,25 @@ export default function ResultFlow() {
               </div>
 
               {status === 'complete' && (
-                <>
-                  {/* Seletor de Opções de Desbloqueio */}
-                  <div className="space-y-2.5 pb-2.5 border-t border-border/40 pt-4">
-                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80" suppressHydrationWarning>
-                      {t('canvas.unlockOptionTitle')}
-                    </h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {/* COMPLETE Option */}
-                      <div 
-                        onClick={() => handleSelectOffer('COMPLETE')}
-                        className={`relative rounded-xl border p-3 flex flex-col justify-between cursor-pointer transition-all duration-200 select-none ${
-                          selectedOfferCode === 'COMPLETE' 
-                            ? 'border-brand bg-brand/5 ring-1 ring-brand' 
-                            : 'border-border/60 bg-surface/30 hover:border-border hover:bg-surface-hover/20'
-                        }`}
-                      >
-                        <div className="absolute -top-2 right-2 rounded-full bg-brand/15 px-2 py-0.5 text-[9px] font-bold text-brand border border-brand/20">
-                          {t('canvas.completeOfferBadge')}
-                        </div>
-                        <div className="pt-0.5">
-                          <p className="text-xs font-bold text-foreground">{t('canvas.completeOfferTitle')}</p>
-                          <p className="text-[10px] text-muted-foreground mt-0.5">{t('canvas.completeOfferDesc')}</p>
-                        </div>
-                        <p className="text-xs font-extrabold text-foreground mt-2">
-                          {formatOfferPrice('COMPLETE', billingRegion, i18n.language)}
-                        </p>
-                      </div>
-
-                      {/* PDF_ONLY Option */}
-                      <div 
-                        onClick={() => handleSelectOffer('PDF_ONLY')}
-                        className={`relative rounded-xl border p-3 flex flex-col justify-between cursor-pointer transition-all duration-200 select-none ${
-                          selectedOfferCode === 'PDF_ONLY' 
-                            ? 'border-brand bg-brand/5 ring-1 ring-brand' 
-                            : 'border-border/60 bg-surface/30 hover:border-border hover:bg-surface-hover/20'
-                        }`}
-                      >
-                        <div className="absolute -top-2 right-2 rounded-full bg-muted-foreground/10 px-2 py-0.5 text-[9px] font-bold text-muted-foreground/80 border border-muted-foreground/20">
-                          {t('canvas.pdfOfferBadge')}
-                        </div>
-                        <div className="pt-0.5">
-                          <p className="text-xs font-bold text-foreground">{t('canvas.pdfOfferTitle')}</p>
-                          <p className="text-[10px] text-muted-foreground mt-0.5">{t('canvas.pdfOfferDesc')}</p>
-                        </div>
-                        <p className="text-xs font-extrabold text-foreground mt-2">
-                          {formatOfferPrice('PDF_ONLY', billingRegion, i18n.language)}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Benefits & Disclaimer based on selected offer */}
-                    <div className="bg-surface/30 rounded-xl p-3 border border-border/40 space-y-1.5 text-xs">
-                      <p className="font-semibold text-foreground text-[10px] uppercase tracking-wider opacity-85">
-                        {t('canvas.benefitsTitle')}
-                      </p>
-                      <ul className="space-y-1 text-[11px] text-muted-foreground">
-                        {selectedOfferCode === 'COMPLETE' ? (
-                          <>
-                            <li className="flex items-center gap-1.5">
-                              <span className="text-brand font-bold">✓</span> {t('canvas.benefitPdf')}
-                            </li>
-                            <li className="flex items-center gap-1.5">
-                              <span className="text-brand font-bold">✓</span> {t('canvas.benefitDocx')}
-                            </li>
-                            <li className="flex items-center gap-1.5">
-                              <span className="text-brand font-bold">✓</span> {t('canvas.benefitAts')}
-                            </li>
-                            <li className="flex items-center gap-1.5">
-                              <span className="text-brand font-bold">✓</span> {t('canvas.benefitSinglePay')}
-                            </li>
-                          </>
-                        ) : (
-                          <>
-                            <li className="flex items-center gap-1.5">
-                              <span className="text-brand font-bold">✓</span> {t('canvas.benefitPdfOnly')}
-                            </li>
-                            <li className="flex items-center gap-1.5">
-                              <span className="text-brand font-bold">✓</span> {t('canvas.benefitAtsClean')}
-                            </li>
-                            <li className="flex items-center gap-1.5">
-                              <span className="text-brand font-bold">✓</span> {t('canvas.benefitSinglePay')}
-                            </li>
-                          </>
-                        )}
-                      </ul>
-                      {selectedOfferCode === 'PDF_ONLY' && (
-                        <p className="text-[10px] text-amber-600/90 dark:text-amber-400/90 font-medium pt-1.5 border-t border-border/20 leading-relaxed">
-                          ⚠ {t('canvas.pdfOnlyDisclaimer')}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
+                <div className="space-y-3 border-t border-border/40 pt-4">
+                  <p className="text-sm font-medium leading-relaxed text-muted-foreground">
+                    Seu currículo foi otimizado. Revise a prévia e desbloqueie a versão final quando estiver pronto.
+                  </p>
                   <Button
                     variant="brand"
                     size="lg"
-                    className={`w-full min-h-[4rem] h-auto py-2.5 text-sm font-bold shadow-lg transition-all duration-300 shadow-brand/25 hover:shadow-brand/40 hover:scale-[1.01] ${highlightCTA ? 'scale-[1.03] shadow-brand/50 ring-2 ring-brand ring-offset-2 ring-offset-background' : ''}`}
-                    onClick={handleStartCheckout}
-                    disabled={isCheckoutProcessing}
+                    className="w-full h-12 text-sm font-bold shadow-lg transition-all duration-300 shadow-brand/25 hover:shadow-brand/40 hover:scale-[1.01]"
+                    onClick={focusUnlockCTA}
                     id="checkout-btn"
                   >
-                    {isCheckoutProcessing ? (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    ) : null}
-                    {isCheckoutProcessing ? (
-                      t('canvas.preparingPayment')
-                    ) : (
-                      <span className="flex min-w-0 flex-col items-center justify-center gap-0.5 leading-tight">
-                        <span className="inline-flex items-center justify-center gap-1.5">
-                          <FileText size={15} className="shrink-0" />
-                          <span>{selectedOfferCode === 'PDF_ONLY' ? 'Desbloquear PDF' : t('canvas.unlockCompleteResume')}</span>
-                        </span>
-                        <span className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0 text-center text-[11px] font-medium opacity-95">
-                          <span>{selectedOfferCode === 'PDF_ONLY' ? 'Apenas PDF final' : t('canvas.unlockCompleteResumeItems')}</span>
-                          <span className="opacity-70">·</span>
-                          <span className="font-normal opacity-75">{t('canvas.promoFrom')}</span>
-                          <span className="text-[10px] font-normal opacity-55 line-through">{formatOfferPrice(selectedOfferCode, billingRegion, i18n.language, 2)}</span>
-                          <span className="font-normal opacity-75">{t('canvas.promoTo')}</span>
-                          <span className="font-extrabold">{formatOfferPrice(selectedOfferCode, billingRegion, i18n.language)}</span>
-                        </span>
-                      </span>
-                    )}
+                    <FileText size={16} className="mr-2 shrink-0" />
+                    Desbloquear versão final
                   </Button>
-
-                  <div className={`grid gap-3 mt-2 ${selectedOfferCode === 'PDF_ONLY' ? 'grid-cols-1' : 'grid-cols-2'}`}>
+                  <div className="grid grid-cols-2 gap-3">
                     <Button
                       type="button"
                       variant="outline"
-                      className="h-12 w-full gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer"
+                      className="h-11 w-full gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer"
                       onClick={() => {
                         handlePreviewClick(true);
                       }}
@@ -1182,85 +1071,23 @@ export default function ResultFlow() {
                       <span>{t('canvas.viewResume')}</span>
                       <ArrowDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     </Button>
-
-                    {selectedOfferCode !== 'PDF_ONLY' && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="h-12 w-full gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer"
-                        onClick={handleViewAnalysisClick}
-                      >
-                        <span>{t('canvas.viewAnalysis')}</span>
-                        <ArrowDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      </Button>
-                    )}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-11 w-full gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer"
+                      onClick={handleViewAnalysisClick}
+                    >
+                      <span>{t('canvas.viewAnalysis')}</span>
+                      <ArrowDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    </Button>
                   </div>
-
-                  <div className="mt-2 mb-0.5 text-center text-[10px] font-medium text-muted-foreground/70 leading-normal">
-                    <span>{t('canvas.checkoutFooterHelper')}</span>
-                  </div>
-
-                  {/* Coupon inline */}
-                  {!showCouponInput ? (
-                    <div className="flex justify-end pt-0.5">
-                      <button
-                        type="button"
-                        onClick={() => setShowCouponInput(true)}
-                        className="text-[10px] font-medium text-muted-foreground/70 hover:text-foreground transition-colors"
-                      >
-                        {t('canvas.hasCoupon')}
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="pt-2 animate-in fade-in zoom-in-95 duration-200">
-                      <div className="relative group">
-                        <div className="absolute inset-y-0 left-3 flex items-center pointer-events-none">
-                          <Ticket size={13} className="text-muted-foreground/40 group-focus-within:text-brand transition-colors" />
-                        </div>
-                        <Input
-                          id="coupon-code-input"
-                          type="text"
-                          placeholder={t('canvas.couponPlaceholder')}
-                          value={couponCode}
-                          className="h-9 pl-8 pr-8 text-[10px] font-medium text-center uppercase tracking-wider bg-surface/50 border-border/40 hover:border-border/80 focus-visible:ring-1 focus-visible:ring-brand/30 focus-visible:border-brand/50 transition-all rounded-lg placeholder:text-muted-foreground/30 shadow-sm"
-                          onChange={(e) => {
-                            setCouponCode(e.target.value.toUpperCase());
-                            setCouponError(null);
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') void handleStartCheckout();
-                          }}
-                          autoFocus
-                        />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setShowCouponInput(false);
-                            setCouponCode('');
-                            setCouponError(null);
-                          }}
-                          className="absolute inset-y-0 right-1 flex items-center justify-center w-7 text-muted-foreground/40 hover:text-foreground transition-colors"
-                          aria-label="Cancelar cupom"
-                        >
-                          <X size={12} />
-                        </button>
-                      </div>
-                      {couponError && (
-                        <p className="mt-1 text-[10px] text-destructive flex items-center justify-center gap-1">
-                          <AlertCircle size={10} className="shrink-0" />
-                          {couponError}
-                        </p>
-                      )}
-                    </div>
-                  )}
-                </>
+                </div>
               )}
             </motion.div>
           )}
         </AnimatePresence>
 
-        {selectedOfferCode !== 'PDF_ONLY' && (
-          <>
+        <>
             {/* Card 2: Improvements */}
             <div id="improvements-section" className={`order-3 lg:order-none ${mobileDetailsClassName}`}>
               <AnimatePresence mode="wait">
@@ -1281,29 +1108,22 @@ export default function ResultFlow() {
                       {t('canvas.whatImproved')}
                     </h3>
                     <div className="space-y-4">
-                      {analysisData?.improvements.map((improvement, index) => {
-                        const isBlocked = index > 0;
+                      {analysisData?.improvements.slice(0, 3).map((improvement, index) => {
                         return (
                           <div
                             key={index}
                             className={
                               (index > 0 ? "border-t border-border/10 pt-3 " : "") +
-                              "flex items-start justify-between gap-3" +
-                              (isBlocked ? " cursor-pointer select-none" : "")
+                              "flex items-start justify-between gap-3"
                             }
-                            onClick={isBlocked ? focusUnlockCTA : undefined}
                           >
                             <div className="flex items-start gap-3 flex-1 min-w-0">
-                              {isBlocked ? (
-                                <Lock size={14} className="text-muted-foreground/60 shrink-0 mt-0.5" />
-                              ) : (
-                                <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
-                              )}
+                              <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
                               <div className="flex-1 min-w-0">
                                 <p className="text-sm font-semibold text-foreground">
                                   {t(improvement.title, { defaultValue: improvement.title, keySeparator: false, nsSeparator: false })}
                                 </p>
-                                <p className={`mt-0.5 text-xs text-muted-foreground leading-relaxed ${isBlocked ? 'blur-[4px] opacity-40 select-none' : ''}`}>
+                                <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
                                   {t(improvement.description, { defaultValue: improvement.description, keySeparator: false, nsSeparator: false })}
                                 </p>
                               </div>
@@ -1370,10 +1190,8 @@ export default function ResultFlow() {
                           ))}
                           {remainingCount > 0 && (
                             <span 
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-surface-hover/50 px-3 py-1 text-[11px] font-medium text-muted-foreground/70 border border-transparent cursor-pointer hover:bg-brand/10 hover:text-brand hover:border-brand/30 transition-colors"
-                              onClick={focusUnlockCTA}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-surface-hover/50 px-3 py-1 text-[11px] font-medium text-muted-foreground/70 border border-transparent"
                             >
-                              <Lock size={10} />
                               {t('canvas.blockedKeywords', { count: remainingCount })}
                             </span>
                           )}
@@ -1389,183 +1207,7 @@ export default function ResultFlow() {
               </AnimatePresence>
             </div>
 
-            {/* Card 4: Full Report blocked */}
-            <div className={`order-3 lg:order-none ${mobileDetailsClassName}`}>
-              <AnimatePresence mode="wait">
-                {!keywordsRevealed ? (
-                  <motion.div key="skeleton-report" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                    <SkeletonReport />
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="real-report"
-                    variants={sectionVariants}
-                    initial="hidden"
-                    animate="visible"
-                    className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
-                  >
-                  <h3 className="text-base font-medium tracking-tight text-foreground mb-1 flex items-center gap-2">
-                    <Lock size={15} className="text-muted-foreground/60 shrink-0" />
-                    {t('canvas.fullReport')}
-                  </h3>
-
-                  <p className="text-xs text-muted-foreground/80 font-medium mb-3 leading-relaxed" suppressHydrationWarning>
-                    {t('canvas.fullReportAuxiliary')}
-                  </p>
-                  
-                  {analysisData && (() => {
-                    const blockedImprovementsCount = Math.max(0, (analysisData.improvements?.length || 0) - 1);
-                    const blockedStrengthsCount = Math.max(0, (analysisData.strengths?.length || 0) - 1);
-                    const blockedAttentionCount = analysisData.attentionPoints?.length || 0;
-                    const blockedRecsCount = analysisData.recommendations?.length || 0;
-                    const totalBlockedCount = blockedImprovementsCount + blockedStrengthsCount + blockedAttentionCount + blockedRecsCount;
-
-                    return (
-                      <div className="mb-3 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs font-semibold text-amber-700 dark:text-amber-400">
-                        {t('canvas.blockedReport', { count: totalBlockedCount })}
-                      </div>
-                    );
-                  })()}
-
-                  {analysisData && analysisData.strengths.length > 0 && (
-                    <div className="mb-3 flex items-start justify-between gap-3 rounded-xl border border-green-500/15 bg-green-500/5 px-4 py-2">
-                      <div className="flex items-start gap-3 flex-1 min-w-0">
-                        <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs font-medium text-foreground leading-relaxed">{analysisData.strengths[0]}</p>
-                        </div>
-                      </div>
-                      <span className="bg-green-500/10 text-green-600 dark:text-green-400 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0 mt-0.5">
-                        {t('canvas.visible', { defaultValue: 'VISÍVEL' })}
-                      </span>
-                    </div>
-                  )}
-
-                  {analysisData && (() => {
-                    const rawSkills = Array.isArray((previewData as Record<string, unknown>)?.skills)
-                      ? (previewData as Record<string, unknown>).skills
-                      : [];
-                    const allKeywords = (rawSkills as unknown[]).flatMap((g) => {
-                      if (typeof g === 'string') {
-                        return [g];
-                      }
-                      if (typeof g === 'object' && g !== null) {
-                        const record = g as Record<string, unknown>;
-                        if (Array.isArray(record.items)) {
-                          return record.items.filter((item): item is string => typeof item === 'string');
-                        }
-                        if (typeof record.name === 'string') {
-                          return [record.name];
-                        }
-                      }
-                      return [];
-                    });
-                    const hiddenKeywords = Math.max(0, allKeywords.length - 3);
-                    const blockedImprovementsCount = Math.max(0, (analysisData.improvements?.length || 0) - 1);
-
-                    const rows = [
-                      {
-                        show: blockedImprovementsCount > 0,
-                        text: t('canvas.blockedImprovements', { count: blockedImprovementsCount }),
-                      },
-                      {
-                        show: analysisData.strengths.length > 1,
-                        text: t('canvas.blockedStrengths', { count: analysisData.strengths.length - 1 }),
-                      },
-                      {
-                        show: analysisData.attentionPoints.length > 0,
-                        text: t('canvas.blockedAttentionPoints', { count: analysisData.attentionPoints.length }),
-                      },
-                      {
-                        show: analysisData.recommendations.length > 0,
-                        text: t('canvas.blockedRecommendations', { count: analysisData.recommendations.length }),
-                      },
-                      {
-                        show: hiddenKeywords > 0,
-                        text: t('canvas.blockedTerms', { count: hiddenKeywords }),
-                      },
-                    ];
-
-                    const activeRows = rows.filter(r => r.show);
-
-                    if (activeRows.length === 0) return null;
-
-                    return (
-                      <div className="space-y-3 mt-4">
-                        {activeRows.map((row, idx) => (
-                          <div key={idx} className="border-t border-border/10 pt-3">
-                            <div 
-                              className="flex items-center gap-2.5 cursor-pointer group"
-                              onClick={focusUnlockCTA}
-                            >
-                              <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
-                              <div className="flex-1 min-w-0">
-                                <p className="text-xs font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
-                                  {row.text}
-                                </p>
-                                <p className="text-[10px] text-muted-foreground/50 mt-0.5">
-                                  {t('canvas.unlockToSeeDetails')}
-                                </p>
-                              </div>
-                              <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0 ml-auto">
-                                <Lock size={10} /> Pro
-                              </span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    );
-                  })()}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Card 5: Repeated Checkout CTA */}
-            {status === 'complete' && (
-              <motion.div
-                key="secondary-checkout-cta"
-                variants={sectionVariants}
-                initial="hidden"
-                animate="visible"
-                className={`order-3 rounded-2xl border border-brand/30 bg-brand/5 p-6 shadow-soft space-y-4 lg:order-none ${mobileDetailsClassName}`}
-              >
-                <div className="space-y-1">
-                  <h3 className="text-base font-bold text-foreground" suppressHydrationWarning>
-                    {t('canvas.resultSecondaryCtaTitle')}
-                  </h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed font-medium" suppressHydrationWarning>
-                    {t('canvas.resultSecondaryCtaText')}
-                  </p>
-                </div>
-
-                <Button
-                  variant="brand"
-                  size="lg"
-                  className="w-full h-12 text-sm font-bold shadow-lg transition-all duration-300 shadow-brand/25 hover:shadow-brand/40"
-                  onClick={() => {
-                    trackEvent('result_secondary_checkout_clicked', getResultAnalyticsParams());
-                    void handleStartCheckout();
-                  }}
-                  disabled={isCheckoutProcessing}
-                >
-                  {isCheckoutProcessing ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <FileText size={16} className="mr-2 shrink-0" />
-                  )}
-                  {isCheckoutProcessing ? (
-                    t('canvas.preparingPayment')
-                  ) : (
-                    <span suppressHydrationWarning>
-                      {t('canvas.resultSecondaryCtaBtn')} {formatOfferPrice(selectedOfferCode, billingRegion, i18n.language)}
-                    </span>
-                  )}
-                </Button>
-              </motion.div>
-            )}
-          </>
-        )}
+        </>
       </div>
 
       {/* Right Column: PDF Preview / Customizer */}
@@ -1670,22 +1312,28 @@ export default function ResultFlow() {
                 />
               </div>
 
-              <div 
-                className="hidden lg:block mt-3 text-center cursor-pointer group select-none"
-                onClick={focusUnlockCTA}
-              >
-                <p className="text-xs font-semibold text-brand flex items-center justify-center gap-1.5 group-hover:opacity-85 transition-opacity">
-                  <Lock size={12} className="shrink-0 group-hover:scale-105 transition-transform" />
-                  <span className="group-hover:underline underline-offset-2">
+              <div className="hidden lg:block mt-3 text-center select-none">
+                <p className="text-xs font-semibold text-brand flex items-center justify-center gap-1.5">
+                  <CheckCircle2 size={12} className="shrink-0" />
+                  <span>
                     {t('canvas.alignedPercent', { score: analysisData?.alignmentScore ?? 90 })}
                   </span>
                 </p>
-                <p className="mt-1 text-[10px] text-muted-foreground leading-relaxed group-hover:text-muted-foreground/80 transition-colors">
-                  {t('canvas.downloadDescLong')}
-                </p>
-              </div>
+	                <p className="mt-1 text-[10px] text-muted-foreground leading-relaxed">
+	                  Preview livre para revisão. A versão final fica no carrinho.
+	                </p>
+	                <Button
+	                  type="button"
+	                  variant="brand"
+	                  size="sm"
+	                  onClick={focusUnlockCTA}
+	                  className="mt-3 h-9 px-4 text-xs font-bold shadow-sm shadow-brand/20"
+	                >
+	                  Desbloquear versão final
+	                </Button>
+	              </div>
 
-              <div className="hidden lg:flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60 pt-2.5">
+	              <div className="hidden lg:flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60 pt-2.5">
                 <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/50">
                   {billingRegion === 'US' ? (
                     <span>
@@ -1736,22 +1384,28 @@ export default function ResultFlow() {
       {/* Checkout & Value badges (Mobile) */}
       {status === 'complete' && previewData && (
         <div className={`order-4 flex flex-col gap-4 lg:hidden ${mobileDetailsClassName}`}>
-          <div 
-            className="text-center cursor-pointer group select-none"
-            onClick={focusUnlockCTA}
-          >
-            <p className="text-xs font-semibold text-brand flex items-center justify-center gap-1.5 group-hover:opacity-85 transition-opacity">
-              <Lock size={12} className="shrink-0 group-hover:scale-105 transition-transform" />
-              <span className="group-hover:underline underline-offset-2">
+          <div className="text-center select-none">
+            <p className="text-xs font-semibold text-brand flex items-center justify-center gap-1.5">
+              <CheckCircle2 size={12} className="shrink-0" />
+              <span>
                 {t('canvas.alignedPercent', { score: analysisData?.alignmentScore ?? 90 })}
               </span>
             </p>
-            <p className="mt-1 text-[10px] text-muted-foreground leading-relaxed group-hover:text-muted-foreground/80 transition-colors">
-              {t('canvas.downloadDescLong')}
-            </p>
-          </div>
+	            <p className="mt-1 text-[10px] text-muted-foreground leading-relaxed">
+	              Preview livre para revisão. A versão final fica no carrinho.
+	            </p>
+	            <Button
+	              type="button"
+	              variant="brand"
+	              size="sm"
+	              onClick={focusUnlockCTA}
+	              className="mt-3 h-9 px-4 text-xs font-bold shadow-sm shadow-brand/20"
+	            >
+	              Desbloquear versão final
+	            </Button>
+	          </div>
 
-          <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60">
+	          <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60">
             <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/50">
               {billingRegion === 'US' ? (
                 <span>
