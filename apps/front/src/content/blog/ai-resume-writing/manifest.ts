@@ -33,9 +33,9 @@ export const articleManifest = defineBlogArticle({
       recommendedOn: ["/curriculo-com-ia", "/canvas"],
       relatedArticleIds: ["ats-resume-basics", "simple-professional-resume"],
       publishedAt: "2026-07-24",
-      updatedAt: "2026-07-24",
-      reviewedAt: "2026-07-24",
-      readingTime: "10 min",
+      updatedAt: "2026-08-04",
+      reviewedAt: "2026-08-04",
+      readingTime: "12 min",
       authorName: "Genildo Burgos",
       heroAnswer:
         "Use a inteligência artificial para ler a descrição da vaga, identificar palavras-chave essenciais e reformular suas realizações com verbos de ação impactantes, sempre garantindo que todas as informações permaneçam 100% verdadeiras.",
@@ -44,12 +44,24 @@ export const articleManifest = defineBlogArticle({
         "A IA atua como assistente de redação e organização semântica das suas experiências reais.",
         "Evite prompts genéricos que resultam em clichês corporativos vazios.",
         "Verifique sempre se a IA não alterou cargos ou datas de forma incorreta.",
+        "Prompts específicos por perfil (operacional, administrativo, tech) geram resultados mais úteis.",
+        "Se não consegue explicar o que está no currículo na entrevista, a IA atrapalhou em vez de ajudar.",
       ],
       faq: [
         {
           question: "Recrutadores descobrem se o currículo foi feito com IA?",
           answer:
             "Se você usar IA para estruturar experiências reais com clareza, o recrutador verá um excelente currículo. O problema ocorre apenas quando IAs genéricas inventam dados ou usam jargões robóticos.",
+        },
+        {
+          question: "Qual o melhor prompt para adaptar currículo a uma vaga?",
+          answer:
+            "Cole a vaga e o currículo, peça para comparar e listar lacunas sem inventar dados. Depois peça reescrita apenas dos trechos que precisam melhorar, preservando fatos reais.",
+        },
+        {
+          question: "Posso usar IA para criar o currículo do zero?",
+          answer:
+            "Não é recomendável. A IA funciona melhor como editora de conteúdo existente. Comece com seus dados reais, depois use IA para melhorar verbos, estrutura e alinhamento com a vaga.",
         },
       ],
       sources: [

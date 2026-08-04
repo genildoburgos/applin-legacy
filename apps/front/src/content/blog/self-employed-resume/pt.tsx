@@ -32,6 +32,47 @@ export default function ComoColocarTrabalhoAutonomoNoCurriculoContent() {
         <p>
           O Gov.br define MEI como pessoa que trabalha como pequeno empresário ou pequena empresária individual ao se formalizar. Isso ajuda quando você tem CNPJ, mas não significa que todo autônomo seja MEI. Não coloque &ldquo;MEI&rdquo; se você nunca se formalizou.
         </p>
+        <BlogComparisonTable
+          rows={[
+            {
+              label: "Vínculo CLT",
+              recommended: "Empresa registrada, cargo fixo, período exato com mês de entrada e saída.",
+              avoid: "Simular registro quando não houve carteira assinada.",
+            },
+            {
+              label: "Autônomo com MEI",
+              recommended: "Prestador MEI em [área], quando a formalização existiu de fato.",
+              avoid: "Escrever MEI sem ter CNPJ ativo ou histórico de nota fiscal.",
+            },
+            {
+              label: "Autônomo sem MEI",
+              recommended: "Prestador de serviço autônomo | [cidade/UF] | [período]. Sem vínculo e sem empresa, mas com clareza de atividade.",
+              avoid: "Inventar nome fantasia ou usar sigla ME/LTDA para dar aparência de empresa.",
+            },
+          ]}
+        />
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Como o ATS lê experiência autônoma</h2>
+        <p>
+          Sistemas ATS (como Gupy, Kenoby e Pandapé) fazem parsing do campo de experiência buscando: título do cargo, nome da empresa, datas e palavras-chave técnicas. Quando o campo de empresa está vazio ou preenchido com termos vagos, o parser pode ignorar a entrada inteira.
+        </p>
+        <p>
+          Para que a experiência autônoma passe no filtro automático, preencha o campo de empresa com algo legível como &ldquo;Prestador Autônomo&rdquo; ou &ldquo;Trabalhador Independente&rdquo;. Isso dá ao parser um token válido sem inventar empresa. No título, use o termo que aparece na descrição da vaga. Se a vaga pede &ldquo;Técnico de Manutenção&rdquo;, escreva exatamente isso, não &ldquo;profissional multitarefas&rdquo;.
+        </p>
+        <p>
+          O ATS também pontua por palavras-chave nos bullets de descrição. Por isso, escreva ferramentas, certificações e atividades com os mesmos termos do anúncio da vaga. Se a vaga cita &ldquo;manutenção preventiva&rdquo;, não troque por &ldquo;consertos regulares&rdquo;. Se cita &ldquo;atendimento ao cliente&rdquo;, use exatamente essa expressão nas suas responsabilidades.
+        </p>
+        <BlogChecklist
+          items={[
+            "Campo empresa preenchido com termo legível (Prestador Autônomo, Trabalhador Independente, [Nome MEI]).",
+            "Título do cargo idêntico ou próximo ao da vaga.",
+            "Datas no formato mês/ano para evitar ambiguidade de parsing.",
+            "Palavras-chave da vaga espelhadas nos bullets de descrição.",
+            "Ferramentas escritas com nome completo (ex: multímetro digital, não apenas ferramentas).",
+          ]}
+        />
       </section>
 
       <section className="space-y-4">
@@ -82,7 +123,7 @@ export default function ComoColocarTrabalhoAutonomoNoCurriculoContent() {
       <section className="space-y-4">
         <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Exemplo de trabalho autônomo no currículo</h2>
         <p>
-          Veja a seguir exemplos práticos para perfis profissionais tradicionais. Copie e adapte com as suas ferramentas e clientes reais:
+          Veja a seguir exemplos práticos para perfis profissionais tradicionais. Copie e adapte com as suas ferramentas e clientes reais. Se o seu perfil é específico, aproveite também os guias dedicados: <BlogInlineLink href="/blog/curriculo-para-eletricista">currículo para eletricista</BlogInlineLink>, <BlogInlineLink href="/blog/curriculo-para-motorista">currículo para motorista</BlogInlineLink> e <BlogInlineLink href="/blog/curriculo-para-servicos-gerais">currículo para serviços gerais</BlogInlineLink>.
         </p>
         <BlogExampleBox title="1. Eletricista autônomo">
           <p className="font-semibold text-foreground">Eletricista autônomo | Recife/PE | 2023 - atual</p>
@@ -185,6 +226,24 @@ export default function ComoColocarTrabalhoAutonomoNoCurriculoContent() {
       </section>
 
       <section className="space-y-4">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Objetivo profissional para quem sai do autônomo</h2>
+        <p>
+          Quando o autônomo quer migrar para vaga CLT, o campo de objetivo precisa explicar a transição sem se desculpar. O recrutador quer saber o que você busca, não por que está saindo do trabalho por conta própria. Foque na contribuição que pode dar, citando a área e o tipo de atuação.
+        </p>
+        <BlogExampleBox title="Modelos de objetivo para transição autônomo → CLT">
+          <p className="font-semibold text-foreground">Técnico de manutenção:</p>
+          <p><em>Atuar em equipe de manutenção predial ou industrial, aplicando experiência prática em reparos elétricos, hidráulicos e de acabamento adquirida em 3 anos de prestação autônoma de serviços.</em></p>
+          <p className="font-semibold text-foreground">Motorista:</p>
+          <p><em>Busco posição como motorista entregador em operação logística, com experiência prévia em rotas urbanas, controle de entregas e atendimento ao cliente final via aplicativo.</em></p>
+          <p className="font-semibold text-foreground">Vendedor:</p>
+          <p><em>Contribuir como vendedor interno ou externo em equipe comercial, com vivência em negociação direta, controle de pedidos e relacionamento com clientes recorrentes.</em></p>
+        </BlogExampleBox>
+        <p>
+          Evite objetivos genéricos como &ldquo;busco novos desafios&rdquo; ou &ldquo;crescer profissionalmente&rdquo;. Cite a área, o tipo de rotina e o diferencial que a experiência autônoma trouxe. Se precisar de orientação para montar o currículo completo, veja nosso guia de <BlogInlineLink href="/blog/como-fazer-curriculo-simples-e-profissional">currículo simples e profissional</BlogInlineLink>.
+        </p>
+      </section>
+
+      <section className="space-y-4">
         <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Erros comuns ao descrever trabalho autônomo</h2>
         <p>
           <strong>Dica do Applin:</strong> Um erro frequente de quem trabalhou por conta própria é criar um nome fantasia fictício no campo de empresa (ex: &ldquo;Marcos Reparos ME&rdquo; quando não havia CNPJ ou empresa registrada). O ideal analisado pelo nosso sistema é usar termos transparentes como &ldquo;Prestador de Serviço Autônomo&rdquo; ou &ldquo;Trabalhador Independente&rdquo; no campo de empresa. Isso transmite profissionalismo e integridade imediata.
@@ -202,9 +261,48 @@ export default function ComoColocarTrabalhoAutonomoNoCurriculoContent() {
       </section>
 
       <section className="space-y-4">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Palavras-chave que conectam autonomia a vagas formais</h2>
+        <p>
+          Muitos autônomos descrevem o trabalho com termos do dia a dia, mas a vaga usa vocabulário corporativo. A tabela abaixo mostra como traduzir atividades reais de quem trabalhou por conta própria para palavras-chave que aparecem em anúncios de emprego. Use as da coluna direita nos bullets do currículo quando forem verdadeiras para a sua experiência.
+        </p>
+        <BlogComparisonTable
+          rows={[
+            {
+              label: "Atendimento",
+              recommended: "Atendimento ao cliente, suporte ao usuário, pós-venda, SAC.",
+              avoid: "Falar com as pessoas, lidar com o público.",
+            },
+            {
+              label: "Organização",
+              recommended: "Controle de agenda, gestão de demandas, planejamento de rotas.",
+              avoid: "Me organizo bem, sou pontual.",
+            },
+            {
+              label: "Vendas",
+              recommended: "Prospecção, negociação, fechamento, follow-up, controle de pedidos.",
+              avoid: "Vendo coisas, faço dinheiro com vendas.",
+            },
+            {
+              label: "Execução técnica",
+              recommended: "Manutenção preventiva, manutenção corretiva, diagnóstico de falhas, inspeção.",
+              avoid: "Conserto, reparo geral, faço de tudo.",
+            },
+            {
+              label: "Logística",
+              recommended: "Roteirização, controle de entregas, conferência de carga, last mile.",
+              avoid: "Entrego encomendas, faço corridas.",
+            },
+          ]}
+        />
+        <p>
+          Essa tradução não é mentira. É contextualização. Se você realmente fazia prospecção por WhatsApp, pode chamar de prospecção. Se organizava rota de entregas, pode chamar de roteirização. O limite é a verdade: não use termos que descrevem atividades que você não executou.
+        </p>
+      </section>
+
+      <section className="space-y-4">
         <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Checklist do currículo autônomo</h2>
         <p>
-          Antes de enviar, veja se a experiência autônoma está clara para alguém que não conhece sua rotina. O recrutador precisa entender o serviço, não adivinhar.
+          Antes de enviar, veja se a experiência autônoma está clara para alguém que não conhece sua rotina. O recrutador precisa entender o serviço, não adivinhar. Se entre um período autônomo e outro houve uma pausa, confira também o guia de <BlogInlineLink href="/blog/como-explicar-lacuna-no-curriculo">como explicar lacuna no currículo</BlogInlineLink>.
         </p>
         <BlogChecklist
           items={[

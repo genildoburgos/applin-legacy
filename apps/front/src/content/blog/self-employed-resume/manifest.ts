@@ -31,6 +31,8 @@ export const articleManifest = defineBlogArticle({
           "autônomo experiência profissional",
           "MEI no currículo",
           "prestador de serviço currículo",
+          "trabalho autônomo ATS",
+          "objetivo profissional autônomo",
         ],
         contentRole: "satellite",
         parentPillarId: "simple-professional-resume",
@@ -48,7 +50,8 @@ export const articleManifest = defineBlogArticle({
       ],
       publishedAt: "2026-07-24",
       updatedAt: "2026-08-04",
-      readingTime: "7 min",
+      reviewedAt: "2026-08-04",
+      readingTime: "12 min",
       authorName: "Genildo Burgos",
       heroAnswer:
         "Para colocar trabalho autônomo no currículo, registre a atuação como uma experiência própria: título profissional, período, cidade ou região, serviços prestados, tipos de clientes, ferramentas usadas e resultados comprováveis. Deixe claro que foi trabalho independente, sem apresentar como vínculo empregatício nem exigir CNPJ quando ele não existiu.",
@@ -57,6 +60,8 @@ export const articleManifest = defineBlogArticle({
         "Trabalho autônomo pode entrar em Experiência Profissional quando foi real, recorrente ou relevante para a vaga.",
         "MEI é uma forma de formalização, mas nem todo autônomo é MEI e CNPJ não é requisito para descrever experiência.",
         "Resultados, volume e clientes só devem aparecer quando forem verdadeiros e possíveis de explicar.",
+        "Preencha o campo empresa do ATS com Prestador Autônomo ou Trabalhador Independente para que o parser não ignore a entrada.",
+        "Traduza atividades autônomas para palavras-chave da vaga: atendimento ao cliente, manutenção preventiva, controle de entregas.",
       ],
       faq: [
         {
@@ -79,6 +84,16 @@ export const articleManifest = defineBlogArticle({
           answer:
             "Use referências autorizadas, portfólio, fotos de serviço quando cabível, notas, contratos, mensagens profissionais ou explicação técnica consistente do trabalho realizado.",
         },
+        {
+          question: "O ATS aceita experiência autônoma?",
+          answer:
+            "Sim, desde que o campo de empresa esteja preenchido com um termo legível como Prestador Autônomo e o título do cargo reflita a vaga. Campos vazios podem ser ignorados pelo parser.",
+        },
+        {
+          question: "Como escrever o objetivo profissional ao sair do autônomo para CLT?",
+          answer:
+            "Foque na contribuição que pode dar à empresa, citando a área de atuação e o diferencial prático que a experiência autônoma trouxe. Não se desculpe pela transição.",
+        },
       ],
       sources: [
         {
@@ -98,6 +113,12 @@ export const articleManifest = defineBlogArticle({
           publisher: "LiveCareer Brasil",
           url: "https://www.livecareer.com.br/curriculo/experiencia-profissional",
           accessedAt: "2026-07-24",
+        },
+        {
+          title: "Como funciona a triagem de currículos na Gupy",
+          publisher: "Gupy - Central de Ajuda",
+          url: "https://support.gupy.io/s/article/como-funciona-a-triagem-de-curriculos",
+          accessedAt: "2026-08-04",
         },
       ],
     },

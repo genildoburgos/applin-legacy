@@ -32,11 +32,11 @@ export const articleManifest = defineBlogArticle({
       commercialTarget: "/curriculo-para-estagio",
       recommendedOn: ["/curriculo-para-estagio"],
       persona: "estagio",
-      relatedArticleIds: ["simple-professional-resume", "first-job-resume"],
+      relatedArticleIds: ["simple-professional-resume", "first-job-resume", "gupy-resume-screening"],
       publishedAt: "2026-07-24",
-      updatedAt: "2026-07-24",
-      reviewedAt: "2026-07-24",
-      readingTime: "10 min",
+      updatedAt: "2026-08-04",
+      reviewedAt: "2026-08-04",
+      readingTime: "12 min",
       authorName: "Genildo Burgos",
       heroAnswer:
         "No currículo para estágio, coloque sua formação acadêmica e ano de conclusão em destaque no topo, inclua um objetivo direto para a área pretendida e valorize projetos acadêmicos, Empresa Júnior e cursos livres.",
@@ -45,12 +45,24 @@ export const articleManifest = defineBlogArticle({
         "Destaque o ano e semestre de previsão de formatura na seção de educação.",
         "Inclua trabalhos relevantes da faculdade e participação em entidades estudantis.",
         "Mantenha o currículo objetivo e compacto em 1 página.",
+        "Descreva projetos acadêmicos com verbo de ação, ferramenta utilizada e resultado observável.",
+        "Preencha todos os campos da plataforma de candidatura, não dependa apenas do PDF.",
       ],
       faq: [
         {
           question: "Recrutadores de estágio exigem experiência profissional?",
           answer:
             "Não. Programas de estágio buscam perfil proativo, capacidade de aprendizado e alinhamento acadêmico com a vaga.",
+        },
+        {
+          question: "Posso colocar projetos da faculdade como experiência?",
+          answer:
+            "Sim, em uma seção de Projetos Acadêmicos. Descreva objetivo, ferramenta usada e resultado. Não misture com Experiência Profissional formal.",
+        },
+        {
+          question: "Qual a diferença entre currículo de estágio e de primeiro emprego?",
+          answer:
+            "O de estágio prioriza formação acadêmica, projetos da faculdade e ferramentas do curso. O de primeiro emprego foca mais em cursos livres, vivências gerais e disponibilidade.",
         },
       ],
       sources: [

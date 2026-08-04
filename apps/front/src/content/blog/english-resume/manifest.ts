@@ -32,11 +32,11 @@ export const articleManifest = defineBlogArticle({
       commercialTarget: "/curriculo-em-ingles",
       recommendedOn: ["/curriculo-em-ingles"],
       persona: "ingles",
-      relatedArticleIds: ["simple-professional-resume", "junior-developer-resume"],
+      relatedArticleIds: ["simple-professional-resume", "junior-developer-resume", "ai-resume-writing"],
       publishedAt: "2026-07-24",
-      updatedAt: "2026-07-24",
-      reviewedAt: "2026-07-24",
-      readingTime: "10 min",
+      updatedAt: "2026-08-04",
+      reviewedAt: "2026-08-04",
+      readingTime: "13 min",
       authorName: "Genildo Burgos",
       heroAnswer:
         "Um currículo em inglês (Resume) deve ter de 1 a 2 páginas, omitir dados pessoais sensíveis (como foto, idade e estado civil) por leis de compliance, e iniciar cada ponto de experiência com um Action Verb no passado.",
@@ -45,12 +45,24 @@ export const articleManifest = defineBlogArticle({
         "Omitir foto, idade, gênero e estado civil por conta de regras de anti-discriminação internacionais (EEO).",
         "Inicie bullet points com Action Verbs fortes (Led, Developed, Optimized, Managed).",
         "Adapte os nomes de cargos e cursos para os equivalentes corporativos em inglês.",
+        "Evite tradução literal do português. Adapte a estrutura para o padrão de resume americano/canadense.",
+        "Professional Summary substitui o Objetivo genérico e deve focar no que você oferece, não no que busca.",
       ],
       faq: [
         {
           question: "Qual a diferença entre Resume e CV em inglês?",
           answer:
             "Nos EUA e Canadá, Resume é o documento curto de 1 a 2 páginas para vagas corporativas, enquanto CV é reservado para carreiras acadêmicas.",
+        },
+        {
+          question: "Devo traduzir meu cargo literalmente para o inglês?",
+          answer:
+            "Não. Adapte para o equivalente mais comum no mercado internacional, preservando o nível de senioridade. Analista Júnior pode virar Junior Analyst, não Assistant Analyzer.",
+        },
+        {
+          question: "Posso usar o mesmo currículo em inglês para EUA e Europa?",
+          answer:
+            "Depende. EUA e Canadá seguem formato resume sem foto. Em partes da Europa (Alemanha, França), foto e dados pessoais podem ser esperados. Adapte ao mercado-alvo.",
         },
       ],
       sources: [

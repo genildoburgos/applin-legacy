@@ -25,18 +25,22 @@ export const articleManifest = defineBlogArticle({
         source: "legacy",
         priority: "A",
         primaryKeyword: "curriculo primeiro emprego",
-        secondaryKeywords: [],
+        secondaryKeywords: [
+          "jovem aprendiz currículo",
+          "currículo sem experiência modelo",
+          "o que colocar no currículo primeiro emprego",
+        ],
         contentRole: "pillar",
         targetMarket: "BR",
       },
       commercialTarget: "/curriculo-primeiro-emprego",
       recommendedOn: ["/curriculo-primeiro-emprego"],
       persona: "primeiro-emprego",
-      relatedArticleIds: ["simple-professional-resume", "internship-resume"],
+      relatedArticleIds: ["simple-professional-resume", "internship-resume", "informal-work-resume"],
       publishedAt: "2026-07-24",
-      updatedAt: "2026-07-24",
-      reviewedAt: "2026-07-24",
-      readingTime: "10 min",
+      updatedAt: "2026-08-04",
+      reviewedAt: "2026-08-04",
+      readingTime: "11 min",
       authorName: "Genildo Burgos",
       heroAnswer:
         "Para o currículo de primeiro emprego ou Jovem Aprendiz, informe seu objetivo profissional direto, destaque sua escolaridade, inclua cursos livres de informática ou atendimento e mencione trabalhos voluntários ou atividades escolares.",
@@ -45,12 +49,29 @@ export const articleManifest = defineBlogArticle({
         "Informe objetivamente a vaga pretendida (ex: Auxiliar de Loja / Jovem Aprendiz).",
         "Valorize cursos profissionalizantes, trabalhos voluntários e idiomas.",
         "Envie sempre em formato PDF limpo e de fácil leitura.",
+        "Vivências escolares e familiares contam quando descritas com ação concreta.",
+        "O programa Jovem Aprendiz existe para formar: o recrutador avalia postura e disponibilidade, não experiência prévia.",
       ],
       faq: [
         {
           question: "O que colocar no objetivo para primeiro emprego?",
           answer:
             "Coloque uma frase simples citando a área desejada, por exemplo: 'Objetivo: Vaga de Jovem Aprendiz Administrativo ou Atendimento ao Cliente'.",
+        },
+        {
+          question: "Posso colocar experiência de negócio familiar no currículo?",
+          answer:
+            "Sim. Descreva a atividade com clareza: o que fazia, por quanto tempo e com que responsabilidade. Não invente cargo CLT.",
+        },
+        {
+          question: "Cursos online gratuitos contam no currículo?",
+          answer:
+            "Sim, principalmente de plataformas reconhecidas como Fundação Bradesco, Sebrae, SENAI, Google e Coursera. Cite nome, instituição, carga horária e ano.",
+        },
+        {
+          question: "Qual o tamanho ideal do currículo para primeiro emprego?",
+          answer:
+            "Uma página. Não estique com espaçamento excessivo nem invente conteúdo. Meia página bem preenchida é melhor que uma página cheia de informação vazia.",
         },
       ],
       sources: [
