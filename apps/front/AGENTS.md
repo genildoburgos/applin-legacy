@@ -56,3 +56,23 @@ O componente `CanvasFlow.tsx` é o orquestrador central. Ele gerencia:
 - Fluxo de checkout (MP ou Stripe, dependendo da região)
 - Banner de pedido pendente (`applin_pending_order_id`)
 - Recuperação de sessão via `?resumeId=X&token=Y` (links dos e-mails de recovery)
+
+## Padrão Visual — Evitar Código com "Cara de IA"
+
+O frontend deve parecer feito por um dev senior, não gerado por modelo de linguagem. Antes de criar ou alterar qualquer componente, verifique:
+
+**Proibido:**
+- Badges decorativos ("✓ Conteúdo revisado", "✨ AI Optimizer", "DESTAQUE EDITORIAL") — informação vazia.
+- Gradientes, sparkles ou animações rainbow em componentes de conteúdo (blog, docs). Reservar para CTAs de landing pages.
+- SVGs inline quando `lucide-react` já tem o ícone. Importar da lib.
+- Componentes órfãos que não são importados em lugar nenhum. Deletar imediatamente.
+- Labels uppercase (`RESPOSTA RÁPIDA`, `NESTE ARTIGO`) que não adicionam informação real.
+- Duplicar social links no header do artigo — eles já existem no footer e no share bar.
+- Criar mais de 1 variante de CTA (banner, guide, template) com "sistema de posição" configurável quando 1 CTA simples resolve.
+
+**Obrigatório:**
+- Componente novo = deve ser importado em algum lugar. Se não for, não crie.
+- CTA de blog = texto direto ("Analisar currículo"), não frase publicitária ("Experimente grátis a ferramenta de otimização com IA").
+- Artigo destaque no hub = comunicado por posição e tamanho, não por label textual.
+- Subtítulo do artigo = parágrafo natural, não box estilizado com borda e label.
+- Referência de qualidade: blogs da Linear, Notion, Stripe, Intercom.
