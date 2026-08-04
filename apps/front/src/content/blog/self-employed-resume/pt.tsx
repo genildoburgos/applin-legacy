@@ -9,11 +9,19 @@ export default function ComoColocarTrabalhoAutonomoNoCurriculoContent() {
           Para saber <strong>como colocar trabalho autônomo no currículo</strong>, trate a atividade como uma experiência profissional independente: informe título, período, serviços, tipos de clientes, escopo, ferramentas e resultados verdadeiros. O ponto principal é mostrar valor profissional sem apresentar a atuação como emprego com vínculo.
         </p>
         <p>
-          Trabalho autônomo é comum em áreas como elétrica, manutenção, vendas, transporte, beleza, tecnologia, construção e serviços gerais. Ele pode fortalecer o currículo quando mostra responsabilidade real, atendimento, entrega e conhecimento prático.
+          Trabalho autônomo é comum em áreas como elétrica, manutenção, vendas, transporte, beleza, tecnologia, construção e serviços gerais. Ele se diferencia do <BlogInlineLink href="/blog/como-colocar-trabalho-informal-no-curriculo">trabalho informal no currículo</BlogInlineLink> principalmente pelo caráter de prestação de serviços independente ou via MEI, e pode fortalecer muito a sua candidatura quando demonstra responsabilidade, atendimento, entrega e conhecimento prático.
         </p>
         <p>
           A dúvida de quem escreve &ldquo;trabalhei por conta própria currículo&rdquo; costuma ser o medo de parecer informal demais. O caminho não é esconder a autonomia, mas traduzi-la para linguagem profissional: serviço, rotina, cliente, ferramenta, prazo, atendimento, orçamento e responsabilidade. Esses elementos mostram maturidade sem depender de um cargo registrado.
         </p>
+        <BlogExampleBox title="Modelo rápido e copiável (Trabalho por conta própria)">
+          <p className="font-semibold text-foreground">[Título Profissional] Autônomo | [Cidade/UF] | [Mês/Ano] - [Mês/Ano ou Atual]</p>
+          <ul className="list-disc space-y-1 pl-6">
+            <li>Prestação de serviços de [Tipo de Serviço] para [Tipos de Clientes], com atendimento sob demanda na região de [Região].</li>
+            <li>Execução de atividades técnicas utilizando [Ferramentas/Equipamentos] e organizando a escala e agenda de trabalho.</li>
+            <li>Responsabilidade direta por orçamentos de materiais, contato com clientes e controle simples de entregas.</li>
+          </ul>
+        </BlogExampleBox>
       </section>
 
       <section className="space-y-4">
@@ -27,9 +35,9 @@ export default function ComoColocarTrabalhoAutonomoNoCurriculoContent() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Como definir o título profissional e o período do autônomo</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Como colocar no currículo que trabalhei por conta própria</h2>
         <p>
-          Se a atividade tem relação com a vaga, coloque em &ldquo;Experiência Profissional&rdquo;. Se foi paralela, curta ou complementar, pode entrar em &ldquo;Projetos&rdquo;, &ldquo;Experiência adicional&rdquo; ou &ldquo;Atuação autônoma&rdquo;. A seção deve ajudar o recrutador a entender rapidamente o que você fazia.
+          Se a atividade tem relação com a vaga, coloque em &ldquo;Experiência Profissional&rdquo;. Se foi paralela, curta ou complementar, pode entrar em &ldquo;Projetos&rdquo;, &ldquo;Experiência adicional&rdquo; ou &ldquo;Atuação autônoma&rdquo;. O importante é que a seção ajude o recrutador a entender rapidamente o que você fazia. Aproveite para conferir nosso guia de <BlogInlineLink href="/blog/como-fazer-curriculo-simples-e-profissional">como fazer currículo simples e profissional</BlogInlineLink> para estruturar os demais campos.
         </p>
         <BlogComparisonTable
           rows={[
@@ -72,8 +80,11 @@ export default function ComoColocarTrabalhoAutonomoNoCurriculoContent() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Exemplos próximos do dia a dia</h2>
-        <BlogExampleBox title="Eletricista autônomo">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Exemplo de trabalho autônomo no currículo</h2>
+        <p>
+          Veja a seguir exemplos práticos para perfis profissionais tradicionais. Copie e adapte com as suas ferramentas e clientes reais:
+        </p>
+        <BlogExampleBox title="1. Eletricista autônomo">
           <p className="font-semibold text-foreground">Eletricista autônomo | Recife/PE | 2023 - atual</p>
           <ul className="list-disc space-y-1 pl-6">
             <li>Atendimento a serviços residenciais e pequenos comércios, incluindo troca de tomadas, iluminação e ajustes em quadros simples.</li>
@@ -81,12 +92,36 @@ export default function ComoColocarTrabalhoAutonomoNoCurriculoContent() {
             <li>Organização de orçamento prévio, orientação sobre materiais e agendamento direto com clientes.</li>
           </ul>
         </BlogExampleBox>
-        <BlogExampleBox title="Vendedor por conta própria">
-          <p className="font-semibold text-foreground">Vendedor autônomo | [cidade/UF] | [ano] - [ano]</p>
+        <BlogExampleBox title="2. Motorista de aplicativo">
+          <p className="font-semibold text-foreground">Motorista autônomo de aplicativo | São Paulo/SP | 2022 - 2024</p>
+          <ul className="list-disc space-y-1 pl-6">
+            <li>Transporte de passageiros por plataformas de aplicativo, com foco em segurança, pontualidade e rota otimizada via GPS.</li>
+            <li>Responsável pelo controle de manutenção preventiva do veículo, limpeza e gestão de custos de combustível.</li>
+            <li>Atendimento cordial ao cliente, mantendo nota média de avaliação de 4.9 nas plataformas.</li>
+          </ul>
+        </BlogExampleBox>
+        <BlogExampleBox title="3. Técnico de manutenção autônomo">
+          <p className="font-semibold text-foreground">Técnico de manutenção e reparos | Belo Horizonte/MG | 2023 - atual</p>
+          <ul className="list-disc space-y-1 pl-6">
+            <li>Realização de reparos hidráulicos e de alvenaria em ambientes comerciais e residenciais.</li>
+            <li>Utilização de ferramentas elétricas (furadeiras, lixadeiras) e manuais seguindo normas básicas de segurança.</li>
+            <li>Planejamento de rotas e prazos de entrega de serviços com reporte direto aos clientes.</li>
+          </ul>
+        </BlogExampleBox>
+        <BlogExampleBox title="4. Vendedor autônomo">
+          <p className="font-semibold text-foreground">Vendedor autônomo | Salvador/BA | 2022 - 2024</p>
           <ul className="list-disc space-y-1 pl-6">
             <li>Venda direta de [produto] para clientes de bairro e contatos recorrentes, com controle de pedidos e entregas.</li>
             <li>Atendimento por WhatsApp, negociação de condições e registro manual de pagamentos recebidos.</li>
             <li>Separação de produtos, conferência de estoque disponível e acompanhamento pós-venda quando solicitado.</li>
+          </ul>
+        </BlogExampleBox>
+        <BlogExampleBox title="5. Auxiliar de serviços gerais autônomo">
+          <p className="font-semibold text-foreground">Auxiliar de serviços gerais autônomo | Curitiba/PR | 2021 - 2023</p>
+          <ul className="list-disc space-y-1 pl-6">
+            <li>Prestação de serviços de limpeza e higienização para escritórios e consultórios de pequeno porte.</li>
+            <li>Responsável pela seleção e aplicação adequada de produtos de limpeza e descarte correto de resíduos.</li>
+            <li>Organização de cronograma de atendimento diário para garantia de cumprimento dos prazos acordados.</li>
           </ul>
         </BlogExampleBox>
       </section>
@@ -151,6 +186,9 @@ export default function ComoColocarTrabalhoAutonomoNoCurriculoContent() {
 
       <section className="space-y-4">
         <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Erros comuns ao descrever trabalho autônomo</h2>
+        <p>
+          <strong>Dica do Applin:</strong> Um erro frequente de quem trabalhou por conta própria é criar um nome fantasia fictício no campo de empresa (ex: &ldquo;Marcos Reparos ME&rdquo; quando não havia CNPJ ou empresa registrada). O ideal analisado pelo nosso sistema é usar termos transparentes como &ldquo;Prestador de Serviço Autônomo&rdquo; ou &ldquo;Trabalhador Independente&rdquo; no campo de empresa. Isso transmite profissionalismo e integridade imediata.
+        </p>
         <BlogChecklist
           items={[
             "Inventar nome de empresa, faturamento, número de clientes ou volume de atendimentos.",

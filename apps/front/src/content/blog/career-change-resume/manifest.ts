@@ -34,8 +34,8 @@ export const articleManifest = defineBlogArticle({
       persona: "transicao",
       relatedArticleIds: ["simple-professional-resume", "ai-resume-writing"],
       publishedAt: "2026-07-24",
-      updatedAt: "2026-07-24",
-      reviewedAt: "2026-07-24",
+      updatedAt: "2026-08-04",
+      reviewedAt: "2026-08-04",
       readingTime: "10 min",
       authorName: "Genildo Burgos",
       heroAnswer:
@@ -65,6 +65,12 @@ export const articleManifest = defineBlogArticle({
           publisher: "Europass",
           url: "https://europass.europa.eu/en/create-europass-cv",
           accessedAt: "2026-07-24",
+        },
+        {
+          title: "Workplace Learning Report - Skills Transformation",
+          publisher: "LinkedIn",
+          url: "https://learning.linkedin.com/resources/workplace-learning-report",
+          accessedAt: "2026-08-04",
         },
       ],
     },
