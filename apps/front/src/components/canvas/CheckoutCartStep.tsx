@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, BarChart3, Check, FileText, LockKeyhole, Mail, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BarChart3, Check, Download, FileText, LockKeyhole, Mail, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -23,15 +23,16 @@ interface CheckoutCartStepProps {
   onStartCheckout: () => void;
 }
 
-interface PackageOptionProps {
-  selected: boolean;
-  recommended?: boolean;
+interface PlanCardProps {
   title: string;
-  description: string;
   price: string;
-  deliverables: string[];
-  icon: 'complete' | 'pdf';
-  onSelect: () => void;
+  previousPrice?: string;
+  badge?: string;
+  selected: boolean;
+  disabled?: boolean;
+  features: string[];
+  icon: 'pdf' | 'complete' | 'future';
+  onSelect?: () => void;
 }
 
 function formatCartAmount(value: number, region: BillingRegion, language: string): string {
@@ -47,83 +48,141 @@ function formatCartAmount(value: number, region: BillingRegion, language: string
   }).format(value);
 }
 
-function PackageOption({
-  selected,
-  recommended,
+function PlanIcon({ icon }: { icon: PlanCardProps['icon'] }) {
+  if (icon === 'complete') return <BarChart3 className="h-3.5 w-3.5" />;
+  if (icon === 'future') return <Mail className="h-3.5 w-3.5" />;
+  return <FileText className="h-3.5 w-3.5" />;
+}
+
+function PlanCard({
   title,
-  description,
   price,
-  deliverables,
+  previousPrice,
+  badge,
+  selected,
+  disabled,
+  features,
   icon,
   onSelect,
-}: PackageOptionProps) {
-  const Icon = icon === 'complete' ? BarChart3 : FileText;
-
+}: PlanCardProps) {
   return (
     <button
       type="button"
       onClick={onSelect}
+      disabled={disabled}
       aria-pressed={selected}
+      aria-label={disabled ? `Pacote ${title} em breve` : `Selecionar pacote ${title}`}
       className={cn(
-        'w-full rounded-lg border bg-surface p-4 text-left transition-colors',
+        'relative flex min-h-[222px] w-full flex-col rounded-lg border bg-surface px-3 py-4 text-center transition-colors',
         selected ? 'border-brand bg-white shadow-soft' : 'border-border/70 hover:border-foreground/25 hover:bg-white',
+        disabled && 'cursor-not-allowed opacity-60 hover:border-border/70 hover:bg-surface',
       )}
     >
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3">
+      {badge && (
         <span
           className={cn(
-            'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md border',
-            selected ? 'border-[#112640] bg-[#112640] text-white' : 'border-border bg-white text-transparent',
+            'absolute -top-3 left-1/2 -translate-x-1/2 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide',
+            selected ? 'bg-brand text-primary-foreground' : 'bg-muted text-muted-foreground',
           )}
-          aria-hidden="true"
         >
-          <Check className="h-4 w-4" />
+          {badge}
         </span>
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="flex size-8 items-center justify-center rounded-md border border-border/70 bg-muted/25 text-muted-foreground">
-              <Icon className="h-4 w-4" />
-            </span>
-            <h2 className="text-base font-extrabold leading-tight text-foreground">{title}</h2>
-            {recommended && (
-              <span className="rounded-full bg-brand/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-brand">
-                recomendado
-              </span>
-            )}
-          </div>
-          <p className="mt-2 text-xs font-medium leading-relaxed text-muted-foreground">{description}</p>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {deliverables.map((deliverable) => (
-              <span
-                key={deliverable}
-                className="rounded-full border border-border/70 bg-white px-2 py-1 text-[11px] font-semibold text-muted-foreground"
-              >
-                {deliverable}
-              </span>
-            ))}
-          </div>
-        </div>
-        <strong className="shrink-0 text-base font-extrabold text-foreground">{price}</strong>
+      )}
+
+      <span
+        className={cn(
+          'mx-auto flex size-8 items-center justify-center rounded-md border',
+          selected ? 'border-[#112640] bg-[#112640] text-white' : 'border-border/70 bg-muted/20 text-muted-foreground',
+        )}
+      >
+        {selected ? <Check className="h-4 w-4" /> : <PlanIcon icon={icon} />}
+      </span>
+
+      <h2 className="mt-3 text-sm font-extrabold leading-tight text-foreground">{title}</h2>
+      <div className="mt-3 flex items-end justify-center gap-1">
+        {previousPrice && (
+          <span className="mb-1 text-xs font-semibold text-muted-foreground/60 line-through">
+            {previousPrice}
+          </span>
+        )}
+        <strong className="text-2xl font-extrabold tracking-tight text-foreground">{price}</strong>
       </div>
+
+      <ul className="mt-4 space-y-2 text-left">
+        {features.map((feature) => (
+          <li key={feature} className="flex items-start gap-1.5 text-[11px] font-medium leading-snug text-muted-foreground">
+            <Check className="mt-0.5 h-3 w-3 shrink-0 text-brand" />
+            <span>{feature}</span>
+          </li>
+        ))}
+      </ul>
     </button>
   );
 }
 
-function FutureExtra({ icon, title }: { icon: 'letter' | 'interview'; title: string }) {
-  const Icon = icon === 'letter' ? Mail : UserRound;
+function ConversionSupport({
+  billingRegion,
+  isCompleteSelected,
+}: {
+  billingRegion: BillingRegion;
+  isCompleteSelected: boolean;
+}) {
+  const deliveryItems = isCompleteSelected
+    ? ['PDF final otimizado', 'DOCX editável', 'Relatório ATS completo']
+    : ['PDF final otimizado'];
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-border/60 bg-surface/60 px-3 py-2.5 opacity-70">
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-md border border-border/70 bg-muted/20 text-muted-foreground">
-          <Icon className="h-4 w-4" />
-        </span>
-        <span className="min-w-0 truncate text-sm font-bold text-muted-foreground">{title}</span>
+    <section className="mt-8 grid gap-3 sm:grid-cols-2" aria-label="Informações de entrega e pagamento">
+      <div className="rounded-lg border border-border/70 bg-surface/80 p-4">
+        <div className="flex items-center gap-2">
+          <Download className="h-4 w-4 text-brand" />
+          <h2 className="text-sm font-extrabold text-foreground">Depois do pagamento</h2>
+        </div>
+        <ul className="mt-3 space-y-2">
+          {deliveryItems.map((item) => (
+            <li key={item} className="flex items-start gap-2 text-xs font-medium leading-relaxed text-muted-foreground">
+              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" />
+              <span>{item}</span>
+            </li>
+          ))}
+          <li className="flex items-start gap-2 text-xs font-medium leading-relaxed text-muted-foreground">
+            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" />
+            <span>Entrega enviada para o seu e-mail</span>
+          </li>
+        </ul>
       </div>
-      <span className="shrink-0 rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-        em breve
-      </span>
-    </div>
+
+      <div className="rounded-lg border border-border/70 bg-surface/80 p-4">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="h-4 w-4 text-success" />
+          <h2 className="text-sm font-extrabold text-foreground">Pagamento e acesso</h2>
+        </div>
+        <div className="mt-3 space-y-2 text-xs font-medium leading-relaxed text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-2">
+            <span>Pagamento seguro via</span>
+            {billingRegion === 'US' ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src="/Powered by Stripe/Powered by Stripe - blurple.svg"
+                alt="Stripe"
+                className="h-5 w-auto object-contain"
+              />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg"
+                alt="Mercado Pago"
+                className="h-7 w-auto object-contain"
+              />
+            )}
+          </div>
+          <p>
+            {billingRegion === 'US' ? 'Cartão internacional aceito.' : 'Pix e cartão de crédito disponíveis.'}
+          </p>
+          <p>Links privados de download válidos por 7 dias.</p>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -145,149 +204,128 @@ export default function CheckoutCartStep({
   const isCompleteSelected = selectedOfferCode === 'COMPLETE';
   const pdfPrice = getOfferPrice('PDF_ONLY', billingRegion);
   const completePrice = getOfferPrice('COMPLETE', billingRegion);
-  const total = isCompleteSelected ? completePrice : pdfPrice;
-  const compactPrice = formatCartAmount(completePrice, billingRegion, language);
+  const upgradeValue = Math.max(0, completePrice - pdfPrice);
+  const selectedLabel = isCompleteSelected ? 'Completo' : 'PDF simples';
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 lg:gap-6">
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-        <main className="space-y-4">
+    <div className="mx-auto flex w-full max-w-3xl flex-col pb-32">
+      <button
+        type="button"
+        onClick={onBackToPreview}
+        className="inline-flex w-fit items-center gap-2 rounded-lg border border-border/70 bg-surface px-3 py-2 text-sm font-semibold text-foreground shadow-soft transition-colors hover:bg-white"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Voltar
+      </button>
+
+      <div className="mt-7 space-y-3 text-center">
+        <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+          Escolha sua versão final
+        </h1>
+        <p className="mx-auto max-w-lg text-sm font-medium leading-relaxed text-muted-foreground sm:text-base">
+          Pague uma vez, sem assinatura. Você pode baixar a versão simples ou levar o pacote completo para revisar esta candidatura.
+        </p>
+        <p className="inline-flex items-center justify-center gap-2 text-sm font-bold text-muted-foreground">
+          <LockKeyhole className="h-4 w-4 text-success" />
+          Pagamento seguro e entrega por e-mail
+        </p>
+      </div>
+
+      <section className="mt-8 grid grid-cols-3 gap-2.5 sm:gap-4" aria-label="Pacotes disponíveis">
+        <PlanCard
+          title="PDF"
+          price={formatOfferPrice('PDF_ONLY', billingRegion, language)}
+          selected={!isCompleteSelected}
+          features={['PDF final', 'Pronto para enviar', 'Sem relatório']}
+          icon="pdf"
+          onSelect={() => onOfferChange('PDF_ONLY')}
+        />
+        <PlanCard
+          title="Completo"
+          price={formatOfferPrice('COMPLETE', billingRegion, language)}
+          previousPrice={formatCartAmount(pdfPrice * 2, billingRegion, language)}
+          badge="recomendado"
+          selected={isCompleteSelected}
+          features={['PDF final', 'DOCX editável', 'Relatório ATS']}
+          icon="complete"
+          onSelect={() => onOfferChange('COMPLETE')}
+        />
+        <PlanCard
+          title="Pro"
+          price="em breve"
+          badge="futuro"
+          selected={false}
+          disabled
+          features={['Carta', 'Roteiro', 'Preparação']}
+          icon="future"
+        />
+      </section>
+
+      <div className="mt-6 space-y-3 text-center">
+        {isCompleteSelected ? (
+          <p className="text-sm font-semibold leading-relaxed text-foreground">
+            Melhor custo-benefício: DOCX editável + relatório ATS por mais {formatCartAmount(upgradeValue, billingRegion, language)}.
+          </p>
+        ) : (
           <button
             type="button"
-            onClick={onBackToPreview}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+            onClick={() => onOfferChange('COMPLETE')}
+            className="text-sm font-bold leading-relaxed text-brand transition-colors hover:text-brand/80"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Voltar para a prévia
+            Adicionar DOCX editável + relatório ATS por {formatCartAmount(upgradeValue, billingRegion, language)}
           </button>
+        )}
 
-          <div className="space-y-1">
-            <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-              Escolha sua versão final
-            </h1>
-            <p className="text-sm font-medium leading-relaxed text-muted-foreground">
-              O pacote completo já vem com os arquivos e a análise para esta candidatura.
-            </p>
-          </div>
-
-          <section className="space-y-3" aria-label="Pacotes disponíveis">
-            <PackageOption
-              selected={isCompleteSelected}
-              recommended
-              title="Completo para candidatura"
-              description="PDF final, DOCX editável e relatório ATS completo para revisar a candidatura com mais segurança."
-              price={formatOfferPrice('COMPLETE', billingRegion, language)}
-              deliverables={['PDF final', 'DOCX editável', 'Relatório ATS']}
-              icon="complete"
-              onSelect={() => onOfferChange('COMPLETE')}
+        {!showCouponInput ? (
+          <button
+            type="button"
+            onClick={() => onShowCouponInputChange(true)}
+            className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Tenho cupom
+          </button>
+        ) : (
+          <div className="mx-auto max-w-xs">
+            <Input
+              value={couponCode}
+              onChange={(event) => {
+                onCouponCodeChange(event.target.value.toUpperCase());
+                onCouponErrorClear();
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') onStartCheckout();
+              }}
+              placeholder="CUPOM"
+              className="h-10 text-center text-xs font-bold uppercase tracking-wider"
             />
-            <PackageOption
-              selected={!isCompleteSelected}
-              title="PDF simples"
-              description="Somente o currículo final otimizado em PDF, pronto para baixar e enviar."
-              price={formatOfferPrice('PDF_ONLY', billingRegion, language)}
-              deliverables={['PDF final']}
-              icon="pdf"
-              onSelect={() => onOfferChange('PDF_ONLY')}
-            />
-          </section>
-
-          <section className="space-y-2" aria-label="Extras futuros">
-            <p className="text-xs font-bold uppercase text-muted-foreground/80">Extras em breve</p>
-            <FutureExtra icon="letter" title="Carta de apresentação" />
-            <FutureExtra icon="interview" title="Roteiro para entrevista" />
-          </section>
-        </main>
-
-        <aside className="lg:sticky lg:top-20">
-          <div className="rounded-lg border border-border/80 bg-surface p-4 shadow-soft">
-            <h2 className="text-base font-extrabold text-foreground">Resumo do pedido</h2>
-            <div className="mt-3 space-y-2.5 border-t border-border/70 pt-3">
-              {isCompleteSelected ? (
-                <>
-                  <div className="flex items-start justify-between gap-3 text-xs">
-                    <span>
-                      <strong className="block text-foreground">Pacote completo</strong>
-                      <span className="text-muted-foreground">PDF + DOCX + relatório ATS</span>
-                    </span>
-                    <strong>{compactPrice}</strong>
-                  </div>
-                  <p className="rounded-md bg-brand/10 px-3 py-2 text-xs font-semibold leading-relaxed text-foreground">
-                    Melhor custo-benefício para revisar e enviar esta candidatura.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <div className="flex items-center justify-between gap-3 text-xs">
-                    <span>PDF simples</span>
-                    <strong>{formatOfferPrice('PDF_ONLY', billingRegion, language)}</strong>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => onOfferChange('COMPLETE')}
-                    className="text-left text-xs font-semibold leading-relaxed text-brand transition-colors hover:text-brand/80"
-                  >
-                    Adicionar DOCX editável + relatório ATS por {formatCartAmount(Math.max(0, completePrice - pdfPrice), billingRegion, language)}
-                  </button>
-                </>
-              )}
-            </div>
-
-            {!showCouponInput ? (
-              <button
-                type="button"
-                onClick={() => onShowCouponInputChange(true)}
-                className="mt-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-              >
-                Tenho cupom
-              </button>
-            ) : (
-              <div className="mt-4">
-                <Input
-                  value={couponCode}
-                  onChange={(event) => {
-                    onCouponCodeChange(event.target.value.toUpperCase());
-                    onCouponErrorClear();
-                  }}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') onStartCheckout();
-                  }}
-                  placeholder="CUPOM"
-                  className="h-10 text-center text-xs font-bold uppercase tracking-wider"
-                />
-                {couponError && (
-                  <p className="mt-2 text-center text-xs font-semibold text-destructive">
-                    {couponError}
-                  </p>
-                )}
-              </div>
+            {couponError && (
+              <p className="mt-2 text-center text-xs font-semibold text-destructive">
+                {couponError}
+              </p>
             )}
-
-            <div className="mt-4 flex items-end justify-between border-t border-border/70 pt-4">
-              <span className="text-base font-extrabold text-foreground">Total</span>
-              <strong className="text-3xl font-extrabold tracking-tight text-foreground">
-                {formatCartAmount(total, billingRegion, language)}
-              </strong>
-            </div>
-
-            <Button
-              id="checkout-btn"
-              variant="brand"
-              size="lg"
-              onClick={onStartCheckout}
-              disabled={isCheckoutProcessing}
-              className="mt-4 h-12 w-full text-base font-extrabold shadow-md shadow-brand/20"
-            >
-              {isCheckoutProcessing ? 'Preparando pagamento...' : 'Ir para pagamento'}
-              {!isCheckoutProcessing && <ArrowRight className="ml-2 h-5 w-5" />}
-            </Button>
-
-            <p className="mt-3 flex items-center justify-center gap-2 text-[11px] font-medium text-muted-foreground">
-              <LockKeyhole className="h-3.5 w-3.5" />
-              Pagamento seguro, único e sem assinatura.
-            </p>
           </div>
-        </aside>
+        )}
+      </div>
+
+      <ConversionSupport billingRegion={billingRegion} isCompleteSelected={isCompleteSelected} />
+
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+        <div className="mx-auto flex w-full max-w-md flex-col gap-2">
+          <Button
+            id="checkout-btn"
+            variant="brand"
+            size="lg"
+            onClick={onStartCheckout}
+            disabled={isCheckoutProcessing}
+            className="h-12 w-full text-base font-extrabold shadow-md shadow-brand/20"
+          >
+            {isCheckoutProcessing ? `Preparando ${selectedLabel}...` : `Continuar com ${selectedLabel}`}
+            {!isCheckoutProcessing && <ArrowRight className="ml-2 h-5 w-5" />}
+          </Button>
+          <p className="text-center text-[11px] font-medium text-muted-foreground">
+            {isCompleteSelected ? 'PDF + DOCX + relatório ATS' : 'PDF final otimizado'} · {isCompleteSelected ? formatOfferPrice('COMPLETE', billingRegion, language) : formatOfferPrice('PDF_ONLY', billingRegion, language)}
+          </p>
+        </div>
       </div>
     </div>
   );

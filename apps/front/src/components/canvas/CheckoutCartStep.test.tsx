@@ -31,7 +31,7 @@ describe('CheckoutCartStep', () => {
     const onOfferChange = vi.fn();
     renderCart({ onOfferChange });
 
-    expect(screen.getByRole('button', { name: /Completo para candidatura/i })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Selecionar pacote Completo' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText(/recomendado/i)).toBeInTheDocument();
     expect(onOfferChange).not.toHaveBeenCalled();
   });
@@ -40,18 +40,17 @@ describe('CheckoutCartStep', () => {
     const onOfferChange = vi.fn();
     renderCart({ onOfferChange });
 
-    fireEvent.click(screen.getByRole('button', { name: /PDF simples/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Selecionar pacote PDF' }));
 
     expect(onOfferChange).toHaveBeenCalledWith('PDF_ONLY');
   });
 
-  it('keeps future extras outside checkout selection', () => {
+  it('keeps the future Pro plan disabled', () => {
     const onOfferChange = vi.fn();
     renderCart({ onOfferChange });
 
-    expect(screen.getByText('Carta de apresentação')).toBeInTheDocument();
-    expect(screen.getByText('Roteiro para entrevista')).toBeInTheDocument();
-    expect(screen.getAllByText('em breve')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Pacote Pro em breve' })).toBeDisabled();
+    expect(screen.getByText('em breve')).toBeInTheDocument();
     expect(onOfferChange).not.toHaveBeenCalled();
   });
 });
