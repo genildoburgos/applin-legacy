@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
 import type { BlogLocale } from "@/lib/seo/blog";
 import { useUtmParams } from "@/hooks/useUtmParams";
 import type { CanvasPersonaKey } from "@/hooks/useCanvasPersona";
@@ -43,15 +42,11 @@ export default function BlogProductBanner({ locale, enabled, persona }: BlogProd
   return (
     <Link
       href={href}
-      className="group block relative my-8 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 via-card to-background p-6 md:p-8 shadow-sm transition hover:shadow-md hover:border-primary/45 hover:scale-[1.01] active:scale-[0.99] duration-200"
+      className="group block relative my-8 overflow-hidden rounded-xl border border-border bg-card p-6 md:p-8 shadow-sm transition hover:shadow-md hover:border-primary/40 duration-200"
     >
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-        <div className="space-y-3 max-w-2xl">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1 text-xs font-semibold text-primary group-hover:bg-primary/25 transition">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>AI Resume Optimizer</span>
-          </div>
-          <h3 className="text-xl font-bold text-foreground leading-snug group-hover:text-primary transition duration-200">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+        <div className="space-y-2 max-w-2xl">
+          <h3 className="text-lg font-bold text-foreground leading-snug group-hover:text-primary transition duration-200">
             {content.title}
           </h3>
           <p className="text-sm text-muted-foreground leading-relaxed">
@@ -60,7 +55,7 @@ export default function BlogProductBanner({ locale, enabled, persona }: BlogProd
         </div>
         <div className="shrink-0">
           <span
-            className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow transition group-hover:bg-primary/95"
+            className="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition group-hover:bg-primary/90"
           >
             {content.button}
           </span>
