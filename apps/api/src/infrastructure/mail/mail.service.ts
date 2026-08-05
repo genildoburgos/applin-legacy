@@ -278,10 +278,15 @@ export class MailService {
 
   async sendMicroSaasDeliveryEmail(input: MicroSaasDeliveryInput): Promise<void> {
     const lang = input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt';
-    const subjects = {
-      pt: 'Seu currículo otimizado chegou! - Applin',
-      en: 'Your optimized resume has arrived! - Applin',
-      es: '¡Tu currículum optimizado ha llegado! - Applin'
+    const isPdfOnly = input.offerId === 'PDF_ONLY' || input.offerId === 'resume_pdf';
+    const subjects = isPdfOnly ? {
+      pt: 'Seu currículo em PDF está pronto! - Applin',
+      en: 'Your PDF resume is ready! - Applin',
+      es: '¡Tu currículum en PDF está listo! - Applin'
+    } : {
+      pt: 'Seu currículo completo está pronto! - Applin',
+      en: 'Your complete resume is ready! - Applin',
+      es: '¡Tu currículum completo está listo! - Applin'
     };
     await this.sendEmail({
       to: input.to,
@@ -343,8 +348,15 @@ export class MailService {
     const checkoutUrl = `${frontendUrl}/canvas?resumeId=${input.resumeId}${
       input.publicEditToken ? `&token=${input.publicEditToken}` : ''
     }`;
-    const rawPrice = this.configService.get<string>('BILLING_MICRO_SAAS_PRICE');
-    const price = rawPrice ? `R$ ${rawPrice.replace('.', ',')}` : 'R$ 19,00';
+
+    let price = 'R$ 19,00';
+    if (input.offerCode === 'PDF_ONLY') {
+      const rawPricePdf = this.configService.get<string>('BILLING_OFFER_PDF_ONLY_PRICE_BRL') || this.configService.get<string>('BILLING_RESUME_PDF_PRICE');
+      price = rawPricePdf ? `R$ ${rawPricePdf.replace('.', ',')}` : 'R$ 9,90';
+    } else {
+      const rawPriceComplete = this.configService.get<string>('BILLING_OFFER_COMPLETE_PRICE_BRL') || this.configService.get<string>('BILLING_MICRO_SAAS_PRICE');
+      price = rawPriceComplete ? `R$ ${rawPriceComplete.replace('.', ',')}` : 'R$ 19,00';
+    }
 
     // Gera URL de unsubscribe HTTP (HMAC-SHA256) — substitui o mailto: que não funciona
     const unsubscribeSecret =
@@ -397,4 +409,5 @@ export interface PaywallRecoveryEmailInput {
   /** Dados personalizados pré-enriquecidos. Se null, template usa conteúdo genérico. */
   personalizedData?: PersonalizedRecoveryData | null;
   lang?: string;
+  offerCode?: string;
 }

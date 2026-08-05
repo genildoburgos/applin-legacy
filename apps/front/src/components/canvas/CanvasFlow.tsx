@@ -989,22 +989,27 @@ export default function CanvasFlow() {
 
         <div className="space-y-4 order-1 lg:order-2">
           {step === 'job' ? (
-            <Button
-              onClick={handleGenerate}
-              disabled={!mounted || isGenerating}
-              suppressHydrationWarning
-              className="min-h-[3.5rem] h-auto py-3 px-4 w-full rounded-xl text-xs sm:text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-100 disabled:shadow-brand/20 text-zinc-900 dark:text-zinc-950 cursor-pointer whitespace-normal text-center flex items-center justify-center"
-              variant="brand"
-            >
-              {isGenerating ? (
-                <div className="flex items-center gap-2 justify-center">
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                  <span suppressHydrationWarning>{t('canvas.generating')}</span>
-                </div>
-              ) : (
-                <span suppressHydrationWarning>{t('canvas.step2Cta')}</span>
-              )}
-            </Button>
+            <div className="space-y-2">
+              <Button
+                onClick={handleGenerate}
+                disabled={!mounted || isGenerating}
+                suppressHydrationWarning
+                className="min-h-[3.5rem] h-auto py-3 px-4 w-full rounded-xl text-xs sm:text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-100 disabled:shadow-brand/20 text-zinc-900 dark:text-zinc-950 cursor-pointer whitespace-normal text-center flex items-center justify-center"
+                variant="brand"
+              >
+                {isGenerating ? (
+                  <div className="flex items-center gap-2 justify-center">
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <span suppressHydrationWarning>{t('canvas.generating')}</span>
+                  </div>
+                ) : (
+                  <span suppressHydrationWarning>{t('canvas.step2Cta')}</span>
+                )}
+              </Button>
+              <p suppressHydrationWarning className="text-center text-[10px] sm:text-[11px] text-muted-foreground leading-relaxed px-1">
+                {t('canvas.preGenerationNotice')}
+              </p>
+            </div>
           ) : (
             step === 'resume' &&
             resumeCompleted &&

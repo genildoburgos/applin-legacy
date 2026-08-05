@@ -1,19 +1,21 @@
 'use client';
 
 import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
-import { ChevronLeft, ChevronRight, type LucideIcon } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Lock, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export type ResumeEditorSection<T extends string = string> = {
   id: T;
   label: string;
   icon?: LucideIcon;
+  locked?: boolean;
 };
 
 interface ResumeEditorTabsProps<T extends string = string> {
   sections: ResumeEditorSection<T>[];
   activeSection: T;
   onSectionChange: (section: T) => void;
+  onLockedSectionClick?: (section: T) => void;
   className?: string;
 }
 
@@ -21,6 +23,7 @@ export default function ResumeEditorTabs<T extends string = string>({
   sections,
   activeSection,
   onSectionChange,
+  onLockedSectionClick,
   className,
 }: ResumeEditorTabsProps<T>) {
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -57,6 +60,13 @@ export default function ResumeEditorTabs<T extends string = string>({
     updateScrollState();
     node.addEventListener('scroll', onScroll, { passive: true });
     node.addEventListener('wheel', onWheel, { passive: false });
+
+    if (typeof ResizeObserver === 'undefined') {
+      return () => {
+        node.removeEventListener('scroll', onScroll);
+        node.removeEventListener('wheel', onWheel);
+      };
+    }
 
     const observer = new ResizeObserver(updateScrollState);
     observer.observe(node);
@@ -155,6 +165,7 @@ export default function ResumeEditorTabs<T extends string = string>({
           {sections.map((section) => {
             const Icon = section.icon;
             const isActive = activeSection === section.id;
+            const isLocked = section.locked === true;
 
             return (
               <button
@@ -163,19 +174,27 @@ export default function ResumeEditorTabs<T extends string = string>({
                 role="tab"
                 data-section-id={section.id}
                 aria-selected={isActive}
+                aria-disabled={isLocked}
                 onClick={() => {
                   if (suppressClickRef.current) return;
+                  if (isLocked) {
+                    onLockedSectionClick?.(section.id);
+                    return;
+                  }
                   onSectionChange(section.id);
                 }}
                 className={cn(
                   'inline-flex items-center gap-2 rounded-md px-3 py-2 text-left transition-all',
-                  isActive
+                  isLocked
+                    ? 'text-muted-foreground/60 ring-1 ring-border/40 hover:bg-muted/30 hover:text-foreground'
+                    : isActive
                     ? 'bg-brand/12 text-brand ring-1 ring-brand/30'
                     : 'text-muted-foreground hover:bg-muted/40 hover:text-foreground'
                 )}
               >
                 {Icon ? <Icon className={cn('h-3.5 w-3.5 shrink-0', isActive ? 'opacity-100' : 'opacity-75')} /> : null}
                 <span className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-wide">{section.label}</span>
+                {isLocked ? <Lock className="h-3 w-3 shrink-0 opacity-70" /> : null}
               </button>
             );
           })}

@@ -11,7 +11,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { Check } from 'lucide-react';
+import { Check, Lock } from 'lucide-react';
 import { TEMPLATE_REGISTRY } from '@/lib/template-registry';
 
 interface TemplatePickerModalProps {
@@ -19,6 +19,7 @@ interface TemplatePickerModalProps {
   onOpenChange: (open: boolean) => void;
   selectedTemplate: string;
   onSelect: (template: string) => void;
+  canChangeTemplate?: boolean;
 }
 
 export function TemplatePickerModal({
@@ -26,6 +27,7 @@ export function TemplatePickerModal({
   onOpenChange,
   selectedTemplate,
   onSelect,
+  canChangeTemplate = true,
 }: TemplatePickerModalProps) {
   const { t } = useTranslation();
   const selectedData = TEMPLATE_REGISTRY.find((t) => t.id === selectedTemplate) ?? TEMPLATE_REGISTRY[0];
@@ -54,16 +56,20 @@ export function TemplatePickerModal({
           <div className="space-y-2">
             {TEMPLATE_REGISTRY.map((template) => {
               const isSelected = selectedTemplate === template.id;
+              const isLocked = !canChangeTemplate && !isSelected;
               const hasThumbError = thumbErrors.has(template.id);
               return (
                 <button
                   key={template.id}
                   type="button"
                   onClick={() => onSelect(template.id)}
+                  aria-disabled={isLocked}
                   className={cn(
                     'flex w-full items-center gap-3 rounded-lg border p-3 text-left transition-all',
                     isSelected
                       ? 'border-brand bg-brand/5 ring-1 ring-brand/20'
+                      : isLocked
+                      ? 'border-border bg-muted/20 text-muted-foreground hover:border-brand/30 hover:bg-brand/5'
                       : 'border-border hover:border-brand/30 hover:bg-white/2'
                   )}
                 >
@@ -96,6 +102,11 @@ export function TemplatePickerModal({
                   {isSelected && (
                     <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand text-white">
                       <Check size={12} strokeWidth={3} />
+                    </div>
+                  )}
+                  {isLocked && (
+                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border bg-background text-muted-foreground">
+                      <Lock size={11} />
                     </div>
                   )}
                 </button>
@@ -141,4 +152,3 @@ export function TemplatePickerModal({
     </Dialog>
   );
 }
-

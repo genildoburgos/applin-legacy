@@ -11,7 +11,7 @@ describe('offers catalog', () => {
 
   it('usa resume_complete quando offerId nao e informado', () => {
     expect(resolveOfferSnapshot(undefined, 'BRL')).toEqual(expect.objectContaining({
-      offerId: 'resume_complete', amount: 19, currency: 'BRL',
+      offerId: 'COMPLETE', amount: 19, currency: 'BRL',
       deliverables: ['PDF', 'DOCX', 'ATS_REPORT'],
     }));
   });
@@ -25,7 +25,7 @@ describe('offers catalog', () => {
 
   it('resolve resume_pdf com precos controlados pelo backend', () => {
     expect(resolveOfferSnapshot('resume_pdf', 'USD')).toEqual(expect.objectContaining({
-      offerId: 'resume_pdf', amount: 6, currency: 'USD', deliverables: ['PDF'],
+      offerId: 'PDF_ONLY', amount: 6, currency: 'USD', deliverables: ['PDF'],
     }));
   });
 });

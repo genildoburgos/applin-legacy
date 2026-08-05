@@ -25,6 +25,7 @@ export interface MicroSaasDeliveryInput {
     recommendations: string[];
   };
   lang?: string;
+  offerId?: string;
 }
 
 export interface OrderCreatedEmailInput {
@@ -50,6 +51,7 @@ export interface LeadCaptureEmailInput {
 
 export function buildMicroSaasDeliveryHtml(input: MicroSaasDeliveryInput): string {
   const lang = input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt';
+  const isPdfOnly = input.offerId === 'PDF_ONLY' || input.offerId === 'resume_pdf';
   const i18n = {
     pt: {
       reportTitle: 'Relatório de Compatibilidade ATS',
@@ -61,11 +63,15 @@ export function buildMicroSaasDeliveryHtml(input: MicroSaasDeliveryInput): strin
       jobDesc: 'Vaga analisada:',
       btnDocx: 'Baixar DOCX',
       greeting: 'Olá!',
-      intro: 'Seu pagamento foi confirmado. Seus arquivos estão prontos:',
+      intro: isPdfOnly
+        ? 'Seu pagamento foi confirmado. Seu currículo em PDF está pronto para download. Observação: esta opção inclui apenas o PDF final (não inclui DOCX editável nem relatório completo).'
+        : 'Seu pagamento foi confirmado. Seus arquivos estão prontos:',
       btnPdf: 'Baixar Currículo PDF',
       expireNote: 'Os links expiram em 7 dias por segurança.',
       helpNote: 'Se precisar de ajuda ou acionar sua garantia de 7 dias, basta responder a este e-mail.',
-      preheader: 'Pagamento confirmado — seus arquivos estão prontos para download.',
+      preheader: isPdfOnly
+        ? 'Pagamento confirmado — seu currículo em PDF está pronto para download.'
+        : 'Pagamento confirmado — seus arquivos estão prontos para download.',
       footerExplanation: 'Você recebeu este e-mail porque efetuou uma compra na Applin.'
     },
     en: {
@@ -78,11 +84,15 @@ export function buildMicroSaasDeliveryHtml(input: MicroSaasDeliveryInput): strin
       jobDesc: 'Analyzed job:',
       btnDocx: 'Download DOCX',
       greeting: 'Hello!',
-      intro: 'Your payment was confirmed. Your files are ready:',
+      intro: isPdfOnly
+        ? 'Your payment was confirmed. Your PDF resume is ready for download. Note: this option only includes the final PDF (does not include editable DOCX or full report).'
+        : 'Your payment was confirmed. Your files are ready:',
       btnPdf: 'Download Resume PDF',
       expireNote: 'Links expire in 7 days for security.',
       helpNote: 'If you need help or want to trigger your 7-day guarantee, just reply to this email.',
-      preheader: 'Payment confirmed — your files are ready for download.',
+      preheader: isPdfOnly
+        ? 'Payment confirmed — your PDF resume is ready for download.'
+        : 'Payment confirmed — your files are ready for download.',
       footerExplanation: 'You received this email because you made a purchase at Applin.'
     },
     es: {
@@ -95,11 +105,15 @@ export function buildMicroSaasDeliveryHtml(input: MicroSaasDeliveryInput): strin
       jobDesc: 'Vacante analizada:',
       btnDocx: 'Descargar DOCX',
       greeting: '¡Hola!',
-      intro: 'Tu pago ha sido confirmado. Tus archivos están listos:',
+      intro: isPdfOnly
+        ? 'Tu pago ha sido confirmado. Tu currículum en PDF está listo para descargar. Nota: esta opción solo incluye el PDF final (no incluye DOCX editable ni reporte completo).'
+        : 'Tu pago ha sido confirmado. Tus archivos están listos:',
       btnPdf: 'Descargar Currículum PDF',
       expireNote: 'Los enlaces expiran en 7 días por seguridad.',
       helpNote: 'Si necesitas ayuda o quieres activar tu garantía de 7 días, solo responde a este correo.',
-      preheader: 'Pago confirmado — tus archivos están listos para descargar.',
+      preheader: isPdfOnly
+        ? 'Pago confirmado — tu currículum en PDF está listo para descargar.'
+        : 'Pago confirmado — tus archivos están listos para descargar.',
       footerExplanation: 'Recibiste este correo porque realizaste una compra en Applin.'
     }
   };
@@ -190,9 +204,12 @@ export function buildMicroSaasDeliveryHtml(input: MicroSaasDeliveryInput): strin
 
 export function buildMicroSaasDeliveryText(input: MicroSaasDeliveryInput): string {
   const lang = input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt';
+  const isPdfOnly = input.offerId === 'PDF_ONLY' || input.offerId === 'resume_pdf';
   const i18n = {
     pt: {
-      greeting: 'Olá!\n\nSeu pagamento foi confirmado. Seus arquivos estão prontos para download.',
+      greeting: isPdfOnly
+        ? 'Olá!\n\nSeu pagamento foi confirmado. Seu currículo em PDF está pronto para download.\nObservação: esta opção inclui apenas o PDF final (não inclui DOCX editável nem relatório completo).'
+        : 'Olá!\n\nSeu pagamento foi confirmado. Seus arquivos estão prontos para download.',
       btnPdf: '\nBaixar Currículo em PDF:',
       btnDocx: 'Baixar Versão DOCX:',
       scoreLabel: '\nScore de Alinhamento ATS:',
@@ -203,7 +220,9 @@ export function buildMicroSaasDeliveryText(input: MicroSaasDeliveryInput): strin
       footer: '\n\nEquipe Applin\nsuporte@applin.com.br | applin.com.br'
     },
     en: {
-      greeting: 'Hello!\n\nYour payment was confirmed. Your files are ready for download.',
+      greeting: isPdfOnly
+        ? 'Hello!\n\nYour payment was confirmed. Your PDF resume is ready for download.\nNote: this option only includes the final PDF (does not include editable DOCX or full report).'
+        : 'Hello!\n\nYour payment was confirmed. Your files are ready for download.',
       btnPdf: '\nDownload Resume PDF:',
       btnDocx: 'Download DOCX Version:',
       scoreLabel: '\nATS Alignment Score:',
@@ -214,7 +233,9 @@ export function buildMicroSaasDeliveryText(input: MicroSaasDeliveryInput): strin
       footer: '\n\nApplin Team\nsuporte@applin.com.br | applin.com.br'
     },
     es: {
-      greeting: '¡Hola!\n\nTu pago ha sido confirmado. Tus archivos están listos para descargar.',
+      greeting: isPdfOnly
+        ? '¡Hola!\n\nTu pago ha sido confirmado. Tu currículum en PDF está listo para descargar.\nNota: esta opción solo incluye el PDF final (no incluye DOCX editable ni reporte completo).'
+        : '¡Hola!\n\nTu pago ha sido confirmado. Tus archivos están listos para descargar.',
       btnPdf: '\nDescargar Currículum en PDF:',
       btnDocx: 'Descargar Versión DOCX:',
       scoreLabel: '\nPuntuación de Alineación ATS:',

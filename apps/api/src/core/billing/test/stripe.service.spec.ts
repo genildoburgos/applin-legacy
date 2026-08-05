@@ -45,14 +45,14 @@ describe('StripeService offers', () => {
     });
 
     expect(billing.tryCreateTransactionRecord).toHaveBeenCalledWith(expect.objectContaining({
-      offerId: 'resume_pdf', amount: 6, currency: 'USD', deliverables: ['PDF'], catalogVersion: 1,
+      offerId: 'PDF_ONLY', amount: 6, currency: 'USD', deliverables: ['PDF'], catalogVersion: 1,
     }));
     expect(stripeSessionCreateMock).toHaveBeenCalledWith(expect.objectContaining({
       line_items: [{ price_data: expect.objectContaining({
         currency: 'usd', unit_amount: 600,
         product_data: { name: 'Currículo Otimizado (PDF)' },
       }), quantity: 1 }],
-      metadata: expect.objectContaining({ offerId: 'resume_pdf', catalogVersion: '1' }),
+      metadata: expect.objectContaining({ offerId: 'PDF_ONLY', catalogVersion: '1' }),
     }));
   });
 });

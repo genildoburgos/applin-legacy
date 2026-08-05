@@ -207,6 +207,16 @@ export class ResumesController {
     return this.resumesService.getPublicResume(id, publicEditToken);
   }
 
+  @Get('public/:id/access')
+  @ApiOperation({ summary: 'Obter permissões públicas do currículo' })
+  @ApiParam({ name: 'id', description: 'ID do currículo público' })
+  async getPublicAccess(
+    @Param('id') id: string,
+    @Headers('x-resume-edit-token') publicEditToken?: string,
+  ) {
+    return this.resumesService.getPublicResumeAccess(id, publicEditToken);
+  }
+
   @Post('public/:id/preview-html')
 
   @ApiOperation({
