@@ -585,17 +585,31 @@ export default function ResumePreviewCanvas({
                 // Todas as páginas têm altura fixa A4 para simular folhas reais
                 const scaledPageHeight = A4_PAGE_HEIGHT * scale;
 
+                const showOverlay = !!(onSaveEdit || onDownloadClick);
+
                 return (
                   <div
                     key={pageIndex}
-                    className="mx-auto bg-white shadow-lg border border-slate-200/50 rounded-sm"
+                    className="group/page relative mx-auto bg-white rounded-sm"
                     style={{
                       width: `${scaledWidth}px`,
                       height: `${scaledPageHeight}px`,
                       overflow: 'hidden',
                       boxSizing: 'content-box',
+                      boxShadow: '0 4px 16px 0 rgba(0,0,0,0.10)',
+                      border: '1px solid rgba(148,163,184,0.30)',
+                      transition: 'box-shadow 0.2s ease, border-color 0.2s ease',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.boxShadow = '0 8px 32px 0 rgba(var(--brand-rgb,180,140,60),0.18), 0 2px 8px 0 rgba(0,0,0,0.08)';
+                      e.currentTarget.style.borderColor = 'rgba(var(--brand-rgb,180,140,60),0.35)';
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.boxShadow = '0 4px 16px 0 rgba(0,0,0,0.10)';
+                      e.currentTarget.style.borderColor = 'rgba(148,163,184,0.30)';
                     }}
                   >
+                    {/* Conteúdo do iframe */}
                     <div
                       style={{
                         width: `${IFRAME_BASE_WIDTH}px`,
@@ -627,6 +641,42 @@ export default function ResumePreviewCanvas({
                         />
                       </div>
                     </div>
+
+                    {/* Overlay de hover — aparece suavemente ao passar o mouse */}
+                    {showOverlay && (
+                      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2.5 opacity-0 transition-opacity duration-200 group-hover/page:opacity-100 group-hover/page:pointer-events-auto">
+                        {/* Fundo desfocado sutil */}
+                        <div className="absolute inset-0 bg-white/50 backdrop-blur-[1px]" />
+
+                        {/* Botões sobre o overlay */}
+                        <div className="relative z-10 flex flex-col items-center gap-2 px-4 w-full max-w-[220px]">
+                          {onDownloadClick && (
+                            <button
+                              type="button"
+                              onClick={onDownloadClick}
+                              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-xs font-bold text-brand-foreground shadow-lg shadow-brand/30 transition-transform hover:scale-[1.03] active:scale-[0.98] text-center leading-tight"
+                            >
+                              <FileText className="h-3.5 w-3.5 shrink-0" />
+                              <span className="truncate">
+                                {completePriceLabel
+                                  ? `Baixar — ${completePriceLabel}`
+                                  : t('canvas.downloadResume', { defaultValue: 'Baixar currículo' })}
+                              </span>
+                            </button>
+                          )}
+                          {onSaveEdit && (
+                            <button
+                              type="button"
+                              onClick={openEditor}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-background/80 border border-border/60 px-3 py-1.5 text-xs font-semibold text-foreground shadow-sm transition-colors hover:bg-muted"
+                            >
+                              <Pencil className="h-3.5 w-3.5 shrink-0" />
+                              {t('canvas.edit')}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })}

@@ -982,32 +982,34 @@ export default function ResultFlow() {
                       ? t('canvas.preparingPayment')
                       : t('canvas.unlockCompleteResumePrice', { price: completePriceLabel })}
                   </Button>
-                  <div className="space-y-2 text-center">
-                    <button
-                      type="button"
-                      onClick={handlePdfOnlyCheckout}
-                      disabled={checkout.isProcessing}
-                      className="text-xs font-semibold text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-60"
-                    >
-                      {t('canvas.pdfOnlyDownsellCta', { price: pdfOnlyPriceLabel })}
-                    </button>
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handlePdfOnlyCheckout}
+                        disabled={checkout.isProcessing}
+                        className="text-xs font-semibold text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-60"
+                      >
+                        {t('canvas.pdfOnlyDownsellCta', { price: pdfOnlyPriceLabel })}
+                      </button>
+                      {!checkout.showCouponInput && (
+                        <button
+                          type="button"
+                          onClick={() => checkout.setShowCouponInput(true)}
+                          disabled={checkout.isProcessing}
+                          className="shrink-0 text-muted-foreground/30 transition-colors hover:text-muted-foreground/60 disabled:pointer-events-none disabled:opacity-30"
+                          title={t('canvas.hasCoupon')}
+                          aria-label={t('canvas.hasCoupon')}
+                        >
+                          <Tag className="h-3 w-3" />
+                        </button>
+                      )}
+                    </div>
                     <p className="text-[11px] leading-relaxed text-muted-foreground/80">
                       {t('canvas.pdfOnlyDownsellDisclaimer')}
                     </p>
-                  </div>
-                  <div className="space-y-2 text-center">
-                    {!checkout.showCouponInput ? (
-                      <button
-                        type="button"
-                        onClick={() => checkout.setShowCouponInput(true)}
-                        disabled={checkout.isProcessing}
-                        className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-60"
-                      >
-                        <Tag className="h-3 w-3" />
-                        {t('canvas.hasCoupon')}
-                      </button>
-                    ) : (
-                      <div className="mx-auto max-w-xs space-y-2">
+                    {checkout.showCouponInput && (
+                      <div className="space-y-2">
                         <Input
                           value={checkout.couponCode}
                           onChange={(event) => {
@@ -1018,11 +1020,11 @@ export default function ResultFlow() {
                             if (event.key === 'Enter') handleCompleteCheckout();
                           }}
                           placeholder={t('canvas.couponPlaceholder')}
-                          className="h-10 text-center text-sm font-bold uppercase tracking-wider"
+                          className="h-10 text-sm font-bold uppercase tracking-wider"
                           aria-label={t('canvas.couponPlaceholder')}
                         />
                         {checkout.couponError && (
-                          <p role="alert" className="text-center text-sm font-semibold text-destructive">
+                          <p role="alert" className="text-sm font-semibold text-destructive">
                             {checkout.couponError}
                           </p>
                         )}
@@ -1036,18 +1038,30 @@ export default function ResultFlow() {
                       </div>
                     )}
                   </div>
-	                  <div className="flex justify-center pt-1 lg:hidden" aria-hidden="true">
-	                    <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground/60">
-	                      <span>{t('canvas.scrollForMore')}</span>
-	                      <ArrowDown className="h-3 w-3 shrink-0" />
-	                    </div>
-	                  </div>
-	                </div>
+                </div>
               )}
             </motion.div>
           )}
         </AnimatePresence>
 
+        {/* "Role ou clique para ver mais" — fora do card, só mobile */}
+        {status === 'complete' && !mobileDetailsRevealed && (
+          <div className="flex justify-center lg:hidden">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileDetailsRevealed(true);
+                setTimeout(() => {
+                  document.getElementById('improvements-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 100);
+              }}
+              className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground/50 transition-colors hover:text-muted-foreground/80"
+            >
+              <span>{t('canvas.scrollForMore')}</span>
+              <ArrowDown className="h-3 w-3 shrink-0" />
+            </button>
+          </div>
+        )}
         <>
             {/* Card 2: Improvements */}
             <div id="improvements-section" className={`order-3 lg:order-none ${mobileDetailsClassName}`}>
@@ -1062,7 +1076,7 @@ export default function ResultFlow() {
                     variants={sectionVariants}
                     initial="hidden"
                     animate="visible"
-                    className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
+                    className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft transition-all duration-200 hover:border-brand/20 hover:bg-brand/[0.03]"
                   >
                     <h3 className="text-base font-medium tracking-tight text-foreground mb-3 flex items-center gap-2">
                       <TrendingUp size={16} className="text-brand shrink-0" />
@@ -1090,11 +1104,11 @@ export default function ResultFlow() {
                                 <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
                               )}
                               <div className="flex-1 min-w-0">
-                                <p className={"text-sm font-semibold text-foreground transition-colors" + (isLocked ? " group-hover:text-brand" : "")}>
+                                <p className={"text-sm font-semibold text-foreground transition-colors" + (isLocked ? " group-hover:text-brand/70" : "")}>
                                   {t(improvement.title, { defaultValue: improvement.title, keySeparator: false, nsSeparator: false })}
                                 </p>
                                 {isLocked ? (
-                                  <div className="mt-1 flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground/70 transition-colors group-hover:text-brand/80">
+                                  <div className="mt-1 flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground/70 transition-colors group-hover:text-brand/70">
                                     <Lock size={10} className="shrink-0" />
                                     <span>{t('canvas.unlockToSeeDetails')}</span>
                                   </div>
@@ -1128,7 +1142,7 @@ export default function ResultFlow() {
                     variants={sectionVariants}
                     initial="hidden"
                     animate="visible"
-                    className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
+                    className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft transition-all duration-200 hover:border-brand/20 hover:bg-brand/[0.03]"
                   >
                   <h3 className="text-base font-medium tracking-tight text-foreground mb-3">{t('canvas.keywordsIncorporated')}</h3>
                   {(() => {
@@ -1152,14 +1166,14 @@ export default function ResultFlow() {
                           ))}
                           {remainingCount > 0 && (
                             <span 
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-surface-hover/50 px-3 py-1 text-[11px] font-medium text-muted-foreground/70 border border-transparent transition-colors group-hover:text-brand/80"
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-surface-hover/50 px-3 py-1 text-[11px] font-medium text-muted-foreground/70 border border-transparent transition-colors group-hover:text-brand/70"
                             >
                               {isKeywordsLocked && <Lock size={10} className="shrink-0" />}
                               {t('canvas.blockedKeywords', { count: remainingCount })}
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-muted-foreground transition-colors group-hover:text-brand/80">
+                        <p className="text-[11px] text-muted-foreground transition-colors group-hover:text-brand/70">
                           {t('canvas.keywordsInReport', { count: allKeywords.length })}
                         </p>
                       </div>
@@ -1196,7 +1210,7 @@ export default function ResultFlow() {
                     variants={sectionVariants}
                     initial="hidden"
                     animate="visible"
-                    className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
+                    className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft transition-all duration-200 hover:border-brand/20 hover:bg-brand/[0.03]"
                   >
                     <h3 className="text-base font-medium tracking-tight text-foreground mb-1 flex items-center gap-2">
                       <Lock size={15} className="text-muted-foreground/60 shrink-0" />
@@ -1264,7 +1278,7 @@ export default function ResultFlow() {
                                 >
                                   <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
                                   <div className="flex-1 min-w-0">
-                                    <p className="text-xs font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
+                                    <p className="text-xs font-semibold text-muted-foreground group-hover:text-brand/70 transition-colors">
                                       {row.text}
                                     </p>
                                     <p className="text-[10px] text-muted-foreground/50 mt-0.5">
