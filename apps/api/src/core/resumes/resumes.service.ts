@@ -715,6 +715,7 @@ export class ResumesService {
   private async createPublicResume(dto: {
     candidateId: string;
     data: Record<string, unknown>;
+    originalData?: Record<string, unknown>;
     jobDescription: string;
     targetLanguage: 'pt' | 'en' | 'es';
     plan: ResumePlan;
@@ -729,11 +730,18 @@ export class ResumesService {
       normalizeAtsResumeData(dto.data),
       targetLanguage,
     );
+    const originalData = dto.originalData
+      ? finalizeResumeDataForPersistence(
+          normalizeAtsResumeData(dto.originalData),
+          targetLanguage,
+        )
+      : undefined;
     const item: ResumeEntity = {
       id: uuidv4(),
       candidateId: dto.candidateId,
       plan: dto.plan ?? 'PREMIUM',
       data,
+      originalData,
       jobDescription: dto.jobDescription,
       targetLanguage,
       contentVersion: 1,
@@ -789,6 +797,7 @@ export class ResumesService {
     };
     publicEditToken: string;
     previewData: Record<string, unknown>;
+    originalData?: Record<string, unknown>;
     access: PublicResumeAccess;
   }> {
     const totalStartedAt = Date.now();
@@ -955,6 +964,7 @@ export class ResumesService {
         this.createPublicResume({
           candidateId: profile.id,
           data: optimized.resumeData as unknown as Record<string, unknown>,
+          originalData: resumeData as Record<string, unknown>,
           jobDescription: jobDescription.trim(),
           targetLanguage: enforcedLanguage,
           plan: 'PREMIUM',
@@ -1057,6 +1067,7 @@ export class ResumesService {
         analysis: optimized.analysis,
         publicEditToken,
         previewData: resume.data,
+        originalData: resume.originalData,
         access: await this.getPublicResumeAccessForResume(resume.id),
       };
     } catch (error) {
@@ -1117,6 +1128,7 @@ export class ResumesService {
     candidateId: string;
     email: string;
     previewData: Record<string, unknown>;
+    originalData?: Record<string, unknown>;
     analysis: Awaited<ReturnType<AnalysisService['getByResumeId']>> | null;
     access: PublicResumeAccess;
     jobDescription?: string;
@@ -1142,6 +1154,7 @@ export class ResumesService {
       candidateId: resume.candidateId,
       email,
       previewData: resume.data,
+      originalData: resume.originalData,
       analysis,
       access: await this.getPublicResumeAccessForResume(resume.id),
       jobDescription: resume.jobDescription,

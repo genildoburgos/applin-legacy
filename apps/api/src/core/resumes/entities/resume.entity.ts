@@ -23,6 +23,7 @@ export interface ResumeEntity {
    * projects.stack como array, certifications, etc.
    */
   data: Record<string, unknown>;
+  originalData?: Record<string, unknown>;
   jobDescription?: string;
   /** Idioma do conteúdo/labels ao gerar otimização e PDF. */
   targetLanguage?: 'pt' | 'en' | 'es';

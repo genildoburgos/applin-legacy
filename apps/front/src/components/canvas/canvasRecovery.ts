@@ -67,6 +67,7 @@ export interface CanvasFormDraft {
   extractionToken?: string;
   extractionStatus?: 'idle' | 'processing' | 'completed' | 'failed';
   extractionSourceHash?: string;
+  canvasStep?: string;
   savedAt: number;
 }
 

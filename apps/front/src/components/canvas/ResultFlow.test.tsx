@@ -103,6 +103,7 @@ function mockCheckoutResponse() {
   vi.mocked(billingService.createPublicCheckout).mockResolvedValue({
     initPoint: '/pedido/ord_123',
     orderId: 'ord_123',
+    preferenceId: 'pref_123',
   });
 }
 

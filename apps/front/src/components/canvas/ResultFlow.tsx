@@ -32,7 +32,7 @@ import {
 import { base64ToFile } from './fileEncoding';
 import { 
   readInputPayload, clearInputPayload, clearDraftExtractionState,
-  CANVAS_STATE_KEY 
+  CANVAS_STATE_KEY, loadDraftFile, loadCanvasFormDraft 
 } from './canvasRecovery';
 
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
@@ -48,6 +48,7 @@ import { MOCK_JOBS } from '@/lib/mockJobs';
 interface PublicGenerateResponse {
   resumeId: string;
   previewData: Record<string, unknown>;
+  originalData?: Record<string, unknown>;
   analysis?: ResumeAnalysis | null;
   publicEditToken?: string | null;
   access?: ResumeAccess;
@@ -58,6 +59,7 @@ interface CanvasPersistedState {
   resumeId: string;
   publicEditToken: string;
   previewData: Record<string, unknown>;
+  originalData?: Record<string, unknown>;
   analysisData: ResumeAnalysis | null;
   selectedTemplate: string;
   targetLanguage: 'pt' | 'en' | 'es';
@@ -175,6 +177,9 @@ export default function ResultFlow() {
     );
   }, [jobDescription]);
   const [previewData, setPreviewData] = useState<Record<string, unknown> | null>(null);
+  const [originalData, setOriginalData] = useState<Record<string, unknown> | null>(null);
+  const [originalFile, setOriginalFile] = useState<File | null>(null);
+  const [originalRawText, setOriginalRawText] = useState<string>('');
   const [analysisData, setAnalysisData] = useState<ResumeAnalysis | null>(null);
   const [publicEditToken, setPublicEditToken] = useState<string | null>(null);
   const [resumeAccess, setResumeAccess] = useState<ResumeAccess>(DEFAULT_PUBLIC_RESUME_ACCESS);
@@ -344,6 +349,7 @@ export default function ResultFlow() {
       setJobDescription(payload.jobDescription);
       setResumeId(data.resumeId);
       setPreviewData(data.previewData);
+      setOriginalData(data.originalData ?? null);
       setAnalysisData(data.analysis ?? null);
       setPublicEditToken(data.publicEditToken ?? null);
       setResumeAccess(data.access ?? DEFAULT_PUBLIC_RESUME_ACCESS);
@@ -365,6 +371,7 @@ export default function ResultFlow() {
           resumeId: data.resumeId,
           publicEditToken: data.publicEditToken ?? '',
           previewData: data.previewData,
+          originalData: data.originalData,
           analysisData: data.analysis ?? null,
           selectedTemplate: payload.selectedTemplate,
           targetLanguage: payload.targetLanguage,
@@ -433,6 +440,7 @@ export default function ResultFlow() {
         candidateId: string;
         email: string;
         previewData: Record<string, unknown>;
+        originalData?: Record<string, unknown>;
         analysis: ResumeAnalysis | null;
         jobDescription?: string;
         targetLanguage?: 'pt' | 'en' | 'es';
@@ -447,6 +455,7 @@ export default function ResultFlow() {
       setResumeId(data.resumeId);
       setPublicEditToken(urlToken);
       setPreviewData(data.previewData);
+      setOriginalData(data.originalData ?? null);
       setAnalysisData(data.analysis ?? null);
       setResumeAccess(data.access ?? DEFAULT_PUBLIC_RESUME_ACCESS);
       if (data.jobDescription) setJobDescription(data.jobDescription);
@@ -462,6 +471,7 @@ export default function ResultFlow() {
           resumeId: data.resumeId,
           publicEditToken: urlToken,
           previewData: data.previewData,
+          originalData: data.originalData,
           analysisData: data.analysis ?? null,
           selectedTemplate: (data.previewData?.template_key as string) || 'harvard',
           targetLanguage: data.targetLanguage || 'pt',
@@ -530,6 +540,7 @@ export default function ResultFlow() {
             setJobDescription(parsed.jobDescription || '');
             setResumeId(parsed.resumeId);
             setPreviewData(parsed.previewData);
+            setOriginalData(parsed.originalData ?? null);
             setAnalysisData(parsed.analysisData);
             setPublicEditToken(parsed.publicEditToken);
             setResumeAccess(DEFAULT_PUBLIC_RESUME_ACCESS);
@@ -555,6 +566,19 @@ export default function ResultFlow() {
       void generateResume(payload);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Load original resume file and raw text draft for the edit preview comparison
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      void loadDraftFile().then((file) => {
+        if (file) setOriginalFile(file);
+      });
+      const draft = loadCanvasFormDraft();
+      if (draft?.rawText) {
+        setOriginalRawText(draft.rawText);
+      }
+    }
   }, []);
 
   // Cleanup effect
@@ -1323,6 +1347,9 @@ export default function ResultFlow() {
                 <ResumePreviewCanvas
                   resumeId={resumeId}
                   resumeData={previewData}
+                  originalData={originalData}
+                  originalFile={originalFile}
+                  originalRawText={originalRawText}
                   selectedTemplate={selectedTemplate}
                   jobDescription={jobDescription}
                   isPublic
@@ -1593,6 +1620,8 @@ export default function ResultFlow() {
           isOpen={isEditModalOpen}
           onClose={() => setIsEditModalOpen(false)}
           initialData={previewData}
+          originalFile={originalFile}
+          originalRawText={originalRawText}
           onSave={saveResumeEdit}
           access={resumeAccess}
           completePriceLabel={completePriceLabel}

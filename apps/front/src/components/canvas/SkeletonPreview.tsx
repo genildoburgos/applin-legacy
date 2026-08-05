@@ -11,6 +11,7 @@ interface SkeletonPreviewProps {
   rawText?: string;
   file?: File | null;
   fileName?: string | null;
+  className?: string;
 }
 
 /** Extrai dados básicos do currículo via regex */
@@ -55,6 +56,7 @@ export default function SkeletonPreview({
   hasResume = false,
   rawText = '',
   file = null,
+  className,
 }: SkeletonPreviewProps) {
   const { t } = useTranslation();
   const [renderError, setRenderError] = useState(false);
@@ -82,7 +84,7 @@ export default function SkeletonPreview({
   const hasLiveData = !!resumeData && (!!resumeData.name || !!resumeData.email);
 
   return (
-    <div className="hidden lg:flex flex-col w-full">
+    <div className={className || "flex flex-col w-full"}>
       <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/60 mb-2 text-center" suppressHydrationWarning>
         {t('skeleton.currentResumePreview')}
       </div>
