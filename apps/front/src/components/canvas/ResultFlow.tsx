@@ -744,95 +744,14 @@ export default function ResultFlow() {
 
   if (status === 'loading' || status === 'recovering') {
     return (
-      <div className="flex flex-col gap-6 lg:grid lg:min-h-0 lg:grid-cols-[48%_1fr] lg:gap-8 xl:grid-cols-[46%_1fr] xl:gap-10">
-
-        <div className="hidden lg:flex flex-col gap-6 relative overflow-hidden">
-
-          <motion.div
-            className="absolute top-0 bottom-0 w-24 pointer-events-none z-10"
-            style={{
-              background: 'linear-gradient(to right, transparent, rgba(var(--brand-rgb, 180,140,60), 0.06), transparent)',
-            }}
-            initial={{ left: '-15%' }}
-            animate={{ left: '115%' }}
-            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut', repeatDelay: 1 }}
-          />
-
-          <div className="mb-5 space-y-1">
-            <motion.h1
-              className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground"
-              animate={{ opacity: [0.6, 1, 0.6] }}
-              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-              suppressHydrationWarning
-            >
-              {t('generating.loadingTitle')}
-            </motion.h1>
-            <motion.p
-              className="text-base font-medium text-muted-foreground"
-              animate={{ opacity: [0.45, 0.85, 0.45] }}
-              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
-              suppressHydrationWarning
-            >
-              {t('generating.loadingSubtitle')}
-            </motion.p>
-          </div>
-
-          <div className="rounded-2xl border border-border/50 bg-surface/70 p-4 shadow-soft animate-pulse">
-            <div className="h-4 w-32 rounded bg-muted/80 mb-3" />
-            <div className="flex items-baseline gap-3 mb-3">
-              <div className="h-10 w-20 rounded bg-muted/80" />
-              <div className="h-4 w-40 rounded bg-muted/70" />
-            </div>
-            <div className="h-2 w-full rounded-full bg-muted/60 mb-4" />
-            <div className="h-12 w-full rounded-xl bg-muted/75" />
-          </div>
-
-          <div className="rounded-2xl border border-border/50 bg-surface/70 p-4 shadow-soft space-y-4 animate-pulse">
-            <div className="h-5 w-40 rounded bg-muted/80 mb-2" />
-            <div className="flex items-start gap-3">
-              <div className="h-4 w-4 rounded-full bg-muted/80 mt-0.5 shrink-0" />
-              <div className="flex-1 space-y-2">
-                <div className="h-4 w-2/3 rounded bg-muted/80" />
-                <div className="h-3 w-5/6 rounded bg-muted/70" />
-              </div>
-            </div>
-            <div className="h-3.5 w-44 rounded bg-muted/60" />
-          </div>
-
-          <div className="rounded-2xl border border-border/50 bg-surface/70 p-4 shadow-soft animate-pulse">
-            <div className="h-5 w-44 rounded bg-muted/80 mb-4" />
-            <div className="flex flex-wrap gap-2">
-              <div className="h-7 w-20 rounded-lg bg-muted/75" />
-              <div className="h-7 w-24 rounded-lg bg-muted/75" />
-              <div className="h-7 w-16 rounded-lg bg-muted/75" />
-              <div className="h-7 w-28 rounded-lg bg-muted/65" />
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-border/50 bg-surface/70 p-4 shadow-soft space-y-4 animate-pulse">
-            <div className="h-5 w-32 rounded bg-muted/80 mb-2" />
-            <div className="h-7 w-full rounded-xl bg-muted/50 border border-border/30" />
-            <div className="flex items-start gap-3 rounded-xl border border-border/20 bg-muted/20 px-4 py-2">
-              <div className="h-4 w-4 rounded-full bg-muted/80 mt-0.5 shrink-0" />
-              <div className="flex-1 h-4 rounded bg-muted/75" />
-            </div>
-            <div className="h-3.5 w-48 rounded bg-muted/60" />
-          </div>
-        </div>
-
-
-        <div className="w-full lg:sticky lg:top-4 lg:self-start">
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: 'easeOut' }}
-          >
-            <GeneratingSteps
-              elapsedSeconds={loadingElapsedSeconds}
-            />
-          </motion.div>
-        </div>
-      </div>
+      <motion.div
+        className="flex justify-center py-4"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: 'easeOut' }}
+      >
+        <GeneratingSteps elapsedSeconds={loadingElapsedSeconds} />
+      </motion.div>
     );
   }
 
@@ -884,7 +803,7 @@ export default function ResultFlow() {
   const completePriceLabel = formatOfferPrice('COMPLETE', billingRegion, i18n.language);
 
   return (
-    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[42%_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[45%_minmax(0,1fr)] xl:gap-10" ref={resultsTopRef}>
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[42%_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[45%_minmax(0,1fr)] xl:gap-10 pb-36" ref={resultsTopRef}>
       {/* Left Column: ATS Analytics & Actions */}
       <div className="contents lg:order-none lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-6">
         
@@ -985,83 +904,10 @@ export default function ResultFlow() {
               </div>
 
               {status === 'complete' && (
-                <div className="space-y-3 border-t border-border/40 pt-4">
-                  <p className="text-sm font-medium leading-relaxed text-muted-foreground">
+                <div className="border-t border-border/40 pt-3">
+                  <p className="text-sm font-medium leading-relaxed text-muted-foreground" suppressHydrationWarning>
                     {t('canvas.directCheckoutIntro')}
                   </p>
-                  <Button
-                    variant="brand"
-                    size="lg"
-                    className="w-full h-12 text-sm font-bold shadow-lg transition-all duration-300 shadow-brand/25 hover:shadow-brand/40 hover:scale-[1.01]"
-                    onClick={handleCompleteCheckout}
-                    disabled={checkout.isProcessing}
-                    id="checkout-btn"
-                  >
-                    {checkout.isProcessing ? (
-                      <Loader2 size={16} className="mr-2 shrink-0 animate-spin" />
-                    ) : (
-                      <FileText size={16} className="mr-2 shrink-0" />
-                    )}
-                    {checkout.isProcessing
-                      ? t('canvas.preparingPayment')
-                      : t('canvas.unlockCompleteResumePrice', { price: completePriceLabel })}
-                  </Button>
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={handlePdfOnlyCheckout}
-                        disabled={checkout.isProcessing}
-                        className="text-xs font-semibold text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-60"
-                      >
-                        {t('canvas.pdfOnlyDownsellCta', { price: pdfOnlyPriceLabel })}
-                      </button>
-                      {!checkout.showCouponInput && (
-                        <button
-                          type="button"
-                          onClick={() => checkout.setShowCouponInput(true)}
-                          disabled={checkout.isProcessing}
-                          className="shrink-0 text-muted-foreground/30 transition-colors hover:text-muted-foreground/60 disabled:pointer-events-none disabled:opacity-30"
-                          title={t('canvas.hasCoupon')}
-                          aria-label={t('canvas.hasCoupon')}
-                        >
-                          <Tag className="h-3 w-3" />
-                        </button>
-                      )}
-                    </div>
-                    <p className="text-[11px] leading-relaxed text-muted-foreground/80">
-                      {t('canvas.pdfOnlyDownsellDisclaimer')}
-                    </p>
-                    {checkout.showCouponInput && (
-                      <div className="space-y-2">
-                        <Input
-                          value={checkout.couponCode}
-                          onChange={(event) => {
-                            checkout.setCouponCode(event.target.value.toUpperCase());
-                            checkout.clearCouponError();
-                          }}
-                          onKeyDown={(event) => {
-                            if (event.key === 'Enter') handleCompleteCheckout();
-                          }}
-                          placeholder={t('canvas.couponPlaceholder')}
-                          className="h-10 text-sm font-bold uppercase tracking-wider"
-                          aria-label={t('canvas.couponPlaceholder')}
-                        />
-                        {checkout.couponError && (
-                          <p role="alert" className="text-sm font-semibold text-destructive">
-                            {checkout.couponError}
-                          </p>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => checkout.setShowCouponInput(false)}
-                          className="text-xs text-muted-foreground/70 transition-colors hover:text-muted-foreground"
-                        >
-                          {t('canvas.removeCoupon')}
-                        </button>
-                      </div>
-                    )}
-                  </div>
                 </div>
               )}
             </motion.div>
@@ -1419,146 +1265,10 @@ export default function ResultFlow() {
                 />
               </div>
 
-              <div className="hidden lg:block mt-3 text-center select-none">
-                <p className="text-xs font-semibold text-brand flex items-center justify-center gap-1.5">
-                  <CheckCircle2 size={12} className="shrink-0" />
-                  <span>
-                    {t('canvas.alignedPercent', { score: analysisData?.alignmentScore ?? 90 })}
-                  </span>
-                </p>
-	                <p className="mt-1 text-[10px] text-muted-foreground leading-relaxed">
-	                  {t('canvas.completeCheckoutHelper')}
-	                </p>
-	                <Button
-	                  type="button"
-	                  variant="brand"
-	                  size="sm"
-	                  onClick={handleCompleteCheckout}
-                    disabled={checkout.isProcessing}
-	                  className="mt-3 h-9 px-4 text-xs font-bold shadow-sm shadow-brand/20"
-	                >
-	                  {t('canvas.unlockCompleteResumePrice', { price: completePriceLabel })}
-	                </Button>
-	              </div>
-
-              <div className="hidden lg:flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60 pt-2.5">
-                <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/50">
-                  {billingRegion === 'US' ? (
-                    <span>
-                      {t('canvas.securePayment')}{' '}
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/Powered by Stripe/Powered by Stripe - blurple.svg"
-                        alt="Stripe"
-                        className="inline h-5 w-auto object-contain align-middle"
-                      />
-                    </span>
-                  ) : (
-                    <>
-                      <span>{t('canvas.securePayment')}</span>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg"
-                        alt="Mercado Pago"
-                        className="h-8 w-auto object-contain opacity-95 shrink-0"
-                      />
-                    </>
-                  )}
-                </div>
-                <div className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground/50">
-                  {billingRegion === 'US' ? (
-                    <>
-                      <span>{t('canvas.creditCard')}</span>
-                      <span className="opacity-60">·</span>
-                      <span className="italic">{t('canvas.singlePayment')}</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>{t('canvas.pix')}</span>
-                      <span className="opacity-60">·</span>
-                      <span>{t('canvas.creditCard')}</span>
-                      <span className="opacity-60">·</span>
-                      <span className="italic">{t('canvas.singlePayment')}</span>
-                    </>
-                  )}
-                </div>
-              </div>
-
             </motion.div>
           )}
         </AnimatePresence>
       </div>
-
-      {/* Checkout & Value badges (Mobile) */}
-      {status === 'complete' && previewData && (
-        <div className={`order-4 flex flex-col gap-4 lg:hidden ${mobileDetailsClassName}`}>
-          <div className="text-center select-none">
-            <p className="text-xs font-semibold text-brand flex items-center justify-center gap-1.5">
-              <CheckCircle2 size={12} className="shrink-0" />
-              <span>
-                {t('canvas.alignedPercent', { score: analysisData?.alignmentScore ?? 90 })}
-              </span>
-            </p>
-	            <p className="mt-1 text-[10px] text-muted-foreground leading-relaxed">
-	              {t('canvas.completeCheckoutHelper')}
-	            </p>
-	            <Button
-	              type="button"
-	              variant="brand"
-	              size="sm"
-	              onClick={handleCompleteCheckout}
-                disabled={checkout.isProcessing}
-	              className="mt-3 h-9 px-4 text-xs font-bold shadow-sm shadow-brand/20"
-	            >
-	              {t('canvas.unlockCompleteResumePrice', { price: completePriceLabel })}
-	            </Button>
-	          </div>
-
-          <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60">
-            <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/50">
-              {billingRegion === 'US' ? (
-                <span>
-                  {t('canvas.securePayment')}{' '}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/Powered by Stripe/Powered by Stripe - blurple.svg"
-                    alt="Stripe"
-                    className="inline h-5 w-auto object-contain align-middle"
-                  />
-                </span>
-              ) : (
-                <>
-                  <span>{t('canvas.securePayment')}</span>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg"
-                    alt="Mercado Pago"
-                    className="h-8 w-auto object-contain opacity-95 shrink-0"
-                  />
-                </>
-              )}
-            </div>
-            <div className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground/50">
-              {billingRegion === 'US' ? (
-                <>
-                  <span>{t('canvas.creditCard')}</span>
-                  <span className="opacity-60">·</span>
-                  <span className="italic">{t('canvas.singlePayment')}</span>
-                </>
-              ) : (
-                <>
-                  <span>{t('canvas.pix')}</span>
-                  <span className="opacity-60">·</span>
-                  <span>{t('canvas.creditCard')}</span>
-                  <span className="opacity-60">·</span>
-                  <span className="italic">{t('canvas.singlePayment')}</span>
-                </>
-              )}
-            </div>
-          </div>
-
-        </div>
-      )}
 
       {/* Settings Modals */}
       <TemplatePickerModal
@@ -1657,6 +1367,95 @@ export default function ResultFlow() {
               >
                 {t('canvas.close')}
               </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Fixed Bottom Checkout Footer — Wizard style */}
+      {status === 'complete' && (
+        <div className="fixed bottom-0 left-0 right-0 z-40 bg-background/90 backdrop-blur-md border-t border-border/40 py-4 px-6 shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.06)] dark:shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.03)]">
+          {/* Brand gradient line */}
+          <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-brand/35 to-transparent" />
+
+          <div className="w-full max-w-sm mx-auto flex flex-col gap-2">
+            {/* Coupon input — shown above button when active */}
+            {checkout.showCouponInput && (
+              <div className="flex flex-col gap-1.5">
+                <div className="flex gap-2">
+                  <Input
+                    value={checkout.couponCode}
+                    onChange={(event) => {
+                      checkout.setCouponCode(event.target.value.toUpperCase());
+                      checkout.clearCouponError();
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') handleCompleteCheckout();
+                    }}
+                    placeholder={t('canvas.couponPlaceholder')}
+                    className="h-9 text-sm font-bold uppercase tracking-wider flex-1"
+                    aria-label={t('canvas.couponPlaceholder')}
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    onClick={() => checkout.setShowCouponInput(false)}
+                    className="text-xs text-muted-foreground/70 transition-colors hover:text-muted-foreground px-2"
+                  >
+                    {t('canvas.removeCoupon')}
+                  </button>
+                </div>
+                {checkout.couponError && (
+                  <p role="alert" className="text-xs font-semibold text-destructive text-center">
+                    {checkout.couponError}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* Primary CTA */}
+            <Button
+              variant="brand"
+              onClick={handleCompleteCheckout}
+              disabled={checkout.isProcessing}
+              id="checkout-btn"
+              className="min-h-[3.2rem] h-auto py-3 px-4 w-full rounded-xl text-sm font-bold shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-50 text-zinc-900 dark:text-zinc-950 cursor-pointer flex items-center justify-center gap-2"
+            >
+              {checkout.isProcessing ? (
+                <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+              ) : (
+                <FileText className="h-4 w-4 shrink-0" />
+              )}
+              <span suppressHydrationWarning>
+                {checkout.isProcessing
+                  ? t('canvas.preparingPayment')
+                  : t('canvas.unlockCompleteResumePrice', { price: completePriceLabel })}
+              </span>
+            </Button>
+
+            {/* Downsell row: PDF only + coupon trigger */}
+            <div className="flex items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={handlePdfOnlyCheckout}
+                disabled={checkout.isProcessing}
+                className="text-xs font-semibold text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-60"
+                suppressHydrationWarning
+              >
+                {t('canvas.pdfOnlyDownsellCta', { price: pdfOnlyPriceLabel })}
+              </button>
+              {!checkout.showCouponInput && (
+                <button
+                  type="button"
+                  onClick={() => checkout.setShowCouponInput(true)}
+                  disabled={checkout.isProcessing}
+                  className="shrink-0 text-muted-foreground/30 transition-colors hover:text-muted-foreground/60 disabled:pointer-events-none disabled:opacity-30"
+                  title={t('canvas.hasCoupon')}
+                  aria-label={t('canvas.hasCoupon')}
+                >
+                  <Tag className="h-3 w-3" />
+                </button>
+              )}
             </div>
           </div>
         </div>

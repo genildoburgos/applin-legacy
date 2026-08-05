@@ -1018,7 +1018,7 @@ export default function CanvasFlow() {
     <>
       {/* Aragon-style Fixed Global Header */}
       <header className="fixed top-0 left-0 right-0 z-50 h-16 border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8 relative">
+        <div className="container mx-auto flex h-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
           {/* Logo */}
           <Link
             href="/"
@@ -1035,9 +1035,9 @@ export default function CanvasFlow() {
             />
           </Link>
 
-          {/* Progress Bar (Aragon-style: thick, pill-shaped, perfectly centered in header) */}
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-            <div className="w-[140px] xs:w-[180px] sm:w-[40%] md:w-[50%] lg:w-[55%] max-w-[500px] bg-zinc-200 dark:bg-zinc-800 h-3 rounded-full overflow-hidden relative border border-zinc-200/10">
+          {/* Progress Bar — flex-1 so it never overlaps logo or close button */}
+          <div className="flex-1 min-w-0 mx-2 sm:mx-4">
+            <div className="w-full bg-zinc-200 dark:bg-zinc-800 h-3 rounded-full overflow-hidden border border-zinc-200/10">
               <div 
                 className="bg-gradient-to-r from-orange-500 via-brand to-yellow-400 h-full transition-all duration-300 rounded-full" 
                 style={{ width: `${((STEPS_ORDER.indexOf(step) + 1) / STEPS_ORDER.length) * 100}%` }} 

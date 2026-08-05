@@ -1,21 +1,63 @@
 # Canvas UX Wizard — Regras e Padrões de Implementação
 
-> **Leia este documento antes de qualquer implementação no fluxo de canvas.** Ele é a fonte da verdade sobre o design system, arquitetura e regras de UI do wizard de geração de currículos do Applin.
+> **Leia este documento antes de qualquer implementação no fluxo de canvas.** Ele é a fonte da verdade sobre design system, arquitetura, objetivo de conversão e regras de UI do wizard de geração de currículos do Applin.
 
 ---
 
-## 1. Visão Geral do Fluxo
+## 0. Objetivo de Negócio e Conversão
 
-O canvas é um **wizard de micro-etapas lineares** inspirado no Aragon.ai. Cada etapa ocupa a tela inteira, sem distrações. O usuário navega para frente com o botão "Continuar" no footer fixo e para trás com o botão "Voltar" no topo do conteúdo.
+O canvas é o **funil de conversão central do produto**. A jornada completa tem duas fases:
 
-### Arquivos principais
-- **Orquestrador:** `apps/front/src/components/canvas/CanvasFlow.tsx`
-- **Conteúdo de cada etapa:** `apps/front/src/components/curriculos/GuidedHeroForm.tsx`
-- **Página que instancia o Canvas:** `apps/front/src/app/(pt)/canvas/page.tsx`
+**Fase 1 — Coleta (wizard de etapas):** O usuário preenche dados em micro-etapas lineares. O objetivo é chegar ao fim do wizard com o mínimo de atrito. Cada etapa remove distrações e exige apenas uma decisão.
+
+**Fase 2 — Geração e Paywall (resultado):** Após submeter o e-mail, a IA processa o currículo (60s) e exibe:
+- Score de compatibilidade ATS (0–100)
+- Resumo personalizado do que foi otimizado
+- Preview do currículo otimizado (visível mas bloqueado para download)
+- Melhorias identificadas (parcialmente bloqueadas)
+- Palavras-chave incorporadas (parcialmente bloqueadas)
+- Relatório completo (bloqueado)
+
+O **paywall** é suave: o usuário vê o resultado, mas só baixa os arquivos após pagamento. Isso cria desejo antes de pedir dinheiro.
+
+### Ofertas disponíveis
+| Código | Conteúdo | Preço (BR) | Preço (US) |
+|--------|----------|-----------|-----------|
+| `COMPLETE` | PDF + DOCX editável + Relatório ATS completo | `BILLING_MICRO_SAAS_PRICE` env | `STRIPE_MICRO_SAAS_PRICE_USD` env |
+| `PDF_ONLY` | Apenas PDF (sem DOCX, sem relatório) | ~50% do COMPLETE | ~50% do COMPLETE |
+
+**Regra:** Nunca hardcode preços. Usar sempre `formatOfferPrice('COMPLETE' | 'PDF_ONLY', billingRegion, i18n.language)` de `@/lib/billing`.
+
+### Detecção de região de cobrança
+- Hook `useBillingRegion()` — retorna `'BR'` ou `'US'`
+- BR → Mercado Pago (PIX + cartão)
+- US → Stripe (cartão)
+- A detecção é feita por timezone/idioma do browser no cliente
 
 ---
 
-## 2. Tipo e Ordem das Etapas
+## 1. Visão Geral do Fluxo Completo
+
+O canvas é um **wizard de micro-etapas lineares** inspirado no Aragon.ai. Cada etapa ocupa a tela inteira, sem distrações. O usuário navega para frente com o botão fixo no footer e para trás com o botão "Voltar" no topo do conteúdo.
+
+### Arquivos principais — Fase 1 (Wizard de coleta)
+| Arquivo | Responsabilidade |
+|---------|-----------------|
+| `apps/front/src/app/(pt)/canvas/page.tsx` | Página que instancia o wizard. Sem `RootHeader` — o header é interno ao `CanvasFlow` |
+| `apps/front/src/components/canvas/CanvasFlow.tsx` | Orquestrador: estado global, navegação, validação, header Aragon, footer fixo, exit view |
+| `apps/front/src/components/curriculos/GuidedHeroForm.tsx` | Renderiza o conteúdo de cada etapa baseado em `visibleStep` |
+
+### Arquivos principais — Fase 2 (Geração e resultado)
+| Arquivo | Responsabilidade |
+|---------|-----------------|
+| `apps/front/src/app/(pt)/canvas/resultado/page.tsx` | Página do resultado. Usa header Aragon-style próprio (barra 100%, sem X, com "Nova análise") |
+| `apps/front/src/components/canvas/ResultFlow.tsx` | Orquestra geração via API, lifecycle de estados, reveal animado, paywall e footer fixo de conversão |
+| `apps/front/src/components/canvas/GeneratingSteps.tsx` | Tela de carregamento animada durante a geração (dentro do shell do wizard) |
+| `apps/front/src/components/canvas/SkeletonPreview.tsx` | Preview do currículo atual exibido na etapa `resume_input` (coluna direita desktop) |
+
+---
+
+## 2. Etapas do Wizard — Tipo e Ordem
 
 ```typescript
 // CanvasFlow.tsx
@@ -23,11 +65,11 @@ export type CanvasStep =
   | 'resume_method'    // Etapa 1: Como enviar o currículo? (arquivo ou texto)
   | 'resume_input'     // Etapa 2: Upload/input do currículo atual
   | 'job_method'       // Etapa 3: Como inserir a vaga? (texto, OCR, exemplo)
-  | 'job_input'        // Etapa 4: Input da descrição da vaga
-  | 'language'         // Etapa 5: Escolha do idioma do currículo
-  | 'template'         // Etapa 6: Escolha do modelo de design
-  | 'generation_mode'  // Etapa 7: Modo de otimização (rápido ou profundo)
-  | 'email_delivery';  // Etapa 8: E-mail para entrega
+  | 'job_input'        // Etapa 4: Input da descrição da vaga (textarea grande, sem botão expandir)
+  | 'language'         // Etapa 5: Escolha do idioma (lista vertical de cards)
+  | 'template'         // Etapa 6: Escolha do modelo de design (grid 2 colunas com preview)
+  | 'generation_mode'  // Etapa 7: Modo de otimização (lista vertical de cards)
+  | 'email_delivery';  // Etapa 8: E-mail para entrega (sem seletor de idioma)
 
 export const STEPS_ORDER: CanvasStep[] = [
   'resume_method',
@@ -74,6 +116,13 @@ const [activeTestimonialIndex, setActiveTestimonialIndex] = useState(0);
 const [email, setEmail] = useState('');
 ```
 
+### Persistência de estado (draft recovery)
+- `saveCanvasFormDraft()` persiste todos os campos no `localStorage` a cada mudança (via `useEffect`)
+- `loadCanvasFormDraft()` restaura no mount — inclusive o `canvasStep` atual
+- Arquivo de currículo é salvo no IndexedDB via `saveDraftFile()` / `loadDraftFile()`
+- TTL de 24h. Se expirado, redireciona para `resume_method`
+- Se há sessão ativa no localStorage ao entrar em `/canvas`, redireciona automaticamente para `/canvas/resultado` (exceto `?new=true`)
+
 ---
 
 ## 4. Validação de Etapas (`isStepValid`)
@@ -95,49 +144,124 @@ case 'language': return ['pt', 'en', 'es'].includes(targetLanguage);
 case 'template': return !!selectedTemplate;
 case 'generation_mode': return true; // Sempre válido — tem default = 'deep'
 case 'email_delivery': return emailValido;
+// IMPORTANTE: todo novo case deve ser explícito. O default retorna false.
 ```
+
+**Armadilha conhecida:** se esquecer o `case 'generation_mode'`, o botão fica permanentemente desabilitado nessa etapa (o `default` retorna `false`). Sempre adicionar o case explicitamente.
 
 ---
 
-## 5. Layout do Header (Aragon-style)
+## 5. Layout do Header (Aragon-style) — Wizard e Resultado
 
-O header é fixo (`fixed top-0 left-0 right-0 z-50 h-16`) e contém **3 elementos** com `justify-between`:
-
-1. **Logo** (esquerda) — Mobile: variante `applin`, Desktop: variante `curriculos`
-2. **Barra de Progresso** (centro, absolutamente posicionada) — Pill espessa `h-3` com gradiente
-3. **Botão X** (direita) — Sem borda, sem fundo, apenas ícone `X`
+O header é **idêntico** em ambas as páginas (`/canvas` e `/canvas/resultado`), com uma diferença: na página de resultado, a barra está travada em 100% e o botão X é substituído por "Nova análise".
 
 ```tsx
-{/* Progress Bar */}
-<div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-  <div className="w-[140px] xs:w-[180px] sm:w-[40%] md:w-[50%] lg:w-[55%] max-w-[500px]
-                  bg-zinc-200 dark:bg-zinc-800 h-3 rounded-full overflow-hidden">
-    <div
-      className="bg-gradient-to-r from-orange-500 via-brand to-yellow-400 h-full transition-all duration-300 rounded-full"
-      style={{ width: `${((STEPS_ORDER.indexOf(step) + 1) / STEPS_ORDER.length) * 100}%` }}
-    />
+<header className="fixed top-0 left-0 right-0 z-50 h-16 border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+  <div className="container mx-auto flex h-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+
+    {/* 1. Logo — esquerda, shrink-0 */}
+    <Logo variant="applin" ... className="md:hidden" />      {/* mobile */}
+    <Logo variant="curriculos" ... className="hidden md:block" /> {/* desktop */}
+
+    {/* 2. Barra de progresso — flex-1 min-w-0, NUNCA absolute */}
+    <div className="flex-1 min-w-0 mx-2 sm:mx-4">
+      <div className="w-full bg-zinc-200 dark:bg-zinc-800 h-3 rounded-full overflow-hidden border border-zinc-200/10">
+        <div
+          className="bg-gradient-to-r from-orange-500 via-brand to-yellow-400 h-full transition-all duration-300 rounded-full"
+          style={{ width: `${((STEPS_ORDER.indexOf(step) + 1) / STEPS_ORDER.length) * 100}%` }}
+        />
+      </div>
+    </div>
+
+    {/* 3. Botão direita — shrink-0 */}
+    {/* Wizard: <X> sem borda, sem fundo */}
+    {/* Resultado: <Link href="/canvas?new=true">Nova análise</Link> */}
+
+  </div>
+</header>
+```
+
+### Regras críticas do header
+- A barra usa `flex-1 min-w-0` — **nunca** usar `absolute left-1/2 -translate-x-1/2`. O posicionamento absoluto sobrepõe a logo em telas < 400px.
+- A logo tem `shrink-0` — nunca encolhe.
+- O botão direito tem `shrink-0` — nunca encolhe.
+- Progresso sempre calculado dinamicamente via `STEPS_ORDER.indexOf(step)`.
+- Na página de resultado, a barra fica hardcoded em `width: '100%'` (todos os passos completos).
+- A página `canvas/page.tsx` **não usa** `RootHeader`. O header é interno ao `CanvasFlow`.
+- A página `canvas/resultado/page.tsx` **não usa** `RootHeader`. Tem seu próprio header inline.
+
+---
+
+## 6. Footer Fixo (Sticky Bottom CTA) — Padrão Unificado
+
+O mesmo padrão visual de footer fixo é usado tanto no wizard (botão "Continuar") quanto na página de resultado (botão de desbloqueio). Ambos são `fixed bottom-0`.
+
+### Wizard (`CanvasFlow.tsx`)
+
+```tsx
+<div className="fixed bottom-0 left-0 right-0 z-40 bg-background/85 backdrop-blur-md border-t border-border/40 py-4 px-4 shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.06)]">
+  {/* Linha brilho brand no topo */}
+  <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-brand/35 to-transparent" />
+
+  <div className="w-full max-w-xs mx-auto flex flex-col gap-2">
+    <Button variant="brand" disabled={!mounted || !isStepValid || isGenerating} ...>
+      {/* Label contextual — ver tabela abaixo */}
+    </Button>
+    {/* Nota legal — só em email_delivery */}
+    {step === 'email_delivery' && (
+      <p className="text-center text-[9px] text-muted-foreground/80 leading-relaxed">
+        {t('canvas.preGenerationNotice')}
+      </p>
+    )}
   </div>
 </div>
 ```
 
-**Regra:** Progressão sempre calculada dinamicamente — nunca hardcode percentuais.
+**Label do CTA do wizard:**
+| Condição | Label |
+|----------|-------|
+| `isGenerating` | "Otimizando..." + spinner `Loader2` |
+| `exitModalOpen` | "Ver meu currículo otimizado" |
+| `step === 'email_delivery'` | "Analisar meu currículo" |
+| demais steps | "Continuar" |
 
----
+### Resultado (`ResultFlow.tsx`)
 
-## 6. Footer Fixo (Sticky Bottom CTA)
+O footer de resultado só aparece quando `status === 'complete'`. Contém:
+1. **CTA primário** — `COMPLETE` offer (PDF + DOCX + Relatório)
+2. **Downsell** — `PDF_ONLY` offer (link underline) + ícone de cupom
+3. **Input de cupom** — expande acima do botão quando ativo
 
 ```tsx
-<div className="fixed bottom-0 left-0 right-0 z-40 bg-background/85 backdrop-blur-md border-t border-border/40 py-4 ...">
-  {/* Linha brilho brand no topo do container */}
-  <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-brand/35 to-transparent" />
-</div>
+{status === 'complete' && (
+  <div className="fixed bottom-0 left-0 right-0 z-40 bg-background/90 backdrop-blur-md border-t border-border/40 py-4 px-6 shadow-...">
+    <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-brand/35 to-transparent" />
+    <div className="w-full max-w-sm mx-auto flex flex-col gap-2">
+
+      {/* Cupom — aparece acima quando showCouponInput */}
+      {checkout.showCouponInput && ( <Input + botão remover /> )}
+
+      {/* Botão principal — texto sem uppercase para caber em telas pequenas */}
+      <Button variant="brand" className="text-sm font-bold ...">
+        <FileText /> {t('canvas.unlockCompleteResumePrice', { price: completePriceLabel })}
+      </Button>
+
+      {/* Linha downsell */}
+      <div className="flex items-center justify-center gap-2">
+        <button onClick={handlePdfOnlyCheckout}>
+          {t('canvas.pdfOnlyDownsellCta', { price: pdfOnlyPriceLabel })}
+        </button>
+        {!showCouponInput && <Tag onClick={() => setShowCouponInput(true)} />}
+      </div>
+    </div>
+  </div>
+)}
 ```
 
-Label do CTA conforme contexto:
-- `isGenerating` → "Otimizando..." + spinner `Loader2`
-- `exitModalOpen` → "Ver meu currículo otimizado"
-- `step === 'email_delivery'` → "Analisar meu currículo"
-- demais → "Continuar"
+### Regras críticas do footer
+- Container interno: `w-full max-w-sm mx-auto` com `px-6` no wrapper externo — **nunca** usar `pl-12` assimétrico para compensar o avatar do browser.
+- Botão de resultado: **sem** `uppercase tracking-[0.1em]` — o texto do preço é longo e vaza em telas de 360px com uppercase.
+- O `pb-36` no container principal da página de resultado compensa a altura do footer fixo.
 
 ---
 
