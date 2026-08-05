@@ -10,12 +10,11 @@ import {
 } from 'lucide-react';
 
 import { api } from '@/lib/api';
-import { billingService } from '@/services/billing.service';
 import { trackEvent, identifyUser } from '@/lib/analytics';
-import { getAttributionSnapshot, getLegacyUtmFields } from '@/lib/attribution';
-import { useToastStore } from '@/store/toastStore';
+import { getAttributionSnapshot } from '@/lib/attribution';
 import { useBillingCatalog } from '@/hooks/useBillingCatalog';
-import type { BillingOfferCode } from '@/lib/billing';
+import { useCheckout } from '@/hooks/useCheckout';
+import { formatOfferPrice } from '@/lib/billing';
 import { useSupportChannel } from '@/hooks/useSupportChannel';
 import { useBillingRegion } from '@/hooks/useBillingRegion';
 import { isValidPersona } from '@/hooks/useCanvasPersona';
@@ -58,10 +57,9 @@ interface CanvasPersistedState {
   targetLanguage: 'pt' | 'en' | 'es';
   jobDescription?: string;
   savedAt: number;
-  selectedOfferCode?: BillingOfferCode;
+  selectedOfferCode?: string;
 }
 
-const PENDING_ORDER_KEY = 'applin_pending_order_id';
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000;
 
 // Skeletons
@@ -168,23 +166,27 @@ export default function ResultFlow() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isJobDescriptionModalOpen, setIsJobDescriptionModalOpen] = useState(false);
 
-  // Billing State
-  const [isCheckoutProcessing, setIsCheckoutProcessing] = useState(false);
-  const [showCouponInput, setShowCouponInput] = useState(false);
-  const [couponCode, setCouponCode] = useState('');
-  const [couponError, setCouponError] = useState<string | null>(null);
-  const [pendingOrderId, setPendingOrderId] = useState<string | null>(null);
+  // UI State
   const [restoredFromCache, setRestoredFromCache] = useState(false);
   const [mobileDetailsRevealed, setMobileDetailsRevealed] = useState(false);
-  const [selectedOfferCode, setSelectedOfferCode] = useState<BillingOfferCode>('COMPLETE');
   const [resultStep, setResultStep] = useState<'preview' | 'checkout'>('preview');
-  
-  const addToast = useToastStore((state) => state.addToast);
+
   useBillingCatalog();
 
+  // ── Checkout hook ────────────────────────────────────────────────────────────
+  const checkout = useCheckout({
+    email,
+    resumeId,
+    publicEditToken,
+    language: i18n.language,
+    analysisScore: analysisData?.alignmentScore ?? null,
+    onSessionExpired: () => {
+      setStatus('error');
+      setError({ type: 'session_expired', message: 'canvas.sessionExpiredDesc' });
+    },
+  });
 
   const abortControllerRef = useRef<AbortController | null>(null);
-  const checkoutFallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resultsTopRef = useRef<HTMLDivElement>(null);
   const loadingStartedAt = useRef<number | null>(null);
   const previewClickInProgressRef = useRef(false);
@@ -501,9 +503,8 @@ export default function ResultFlow() {
     const urlResumeId = searchParams.get('resumeId');
     const urlToken = searchParams.get('token');
 
-    // Restore pending checkout orderId
-    const savedOrderId = localStorage.getItem(PENDING_ORDER_KEY);
-    if (savedOrderId) setPendingOrderId(savedOrderId);
+    // Restore pending checkout orderId via hook
+    checkout.initPendingOrder();
 
     if (urlResumeId && urlToken) {
       void recoverSession(urlResumeId, urlToken);
@@ -522,9 +523,6 @@ export default function ResultFlow() {
             setPublicEditToken(parsed.publicEditToken);
             setTargetLanguage(parsed.targetLanguage || 'pt');
             setSelectedTemplate(parsed.selectedTemplate || 'harvard');
-            if (parsed.selectedOfferCode) {
-              setSelectedOfferCode(parsed.selectedOfferCode === 'PDF_ONLY' ? 'PDF_ONLY' : 'COMPLETE');
-            }
             setRestoredFromCache(true);
             setStatus('complete');
             setRevealedSections([...REVEAL_ORDER]);
@@ -549,20 +547,35 @@ export default function ResultFlow() {
   // Cleanup effect
   useEffect(() => {
     return () => {
-      if (checkoutFallbackRef.current !== null) {
-        clearTimeout(checkoutFallbackRef.current);
-      }
       if (elapsedTimerRef.current !== null) {
         clearInterval(elapsedTimerRef.current);
       }
     };
   }, []);
 
-  // Unlocking focus hook
+  // Transition to checkout step with tracking
   const focusUnlockCTA = () => {
-    if (isCheckoutProcessing) return;
+    if (checkout.isProcessing) return;
     setMobileDetailsRevealed(true);
     setResultStep('checkout');
+    trackEvent('checkout_step_entered', {
+      resumeId,
+      atsScore: analysisData?.alignmentScore ?? null,
+      selectedOfferCode: checkout.selectedOfferCode,
+      origin: 'result_unlock_cta',
+    });
+    trackEvent('checkout_opened', {
+      resumeId,
+      atsScore: analysisData?.alignmentScore ?? null,
+      offerCode: checkout.selectedOfferCode,
+      origin: 'result_unlock_cta',
+    });
+    trackEvent('offer_selected', {
+      resumeId,
+      atsScore: analysisData?.alignmentScore ?? null,
+      offerCode: checkout.selectedOfferCode,
+      origin: 'checkout_default',
+    });
     window.requestAnimationFrame(() => {
       resultsTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -571,155 +584,9 @@ export default function ResultFlow() {
   // Discard local session and start over
   const handleStartOver = () => {
     localStorage.removeItem(CANVAS_STATE_KEY);
-    localStorage.removeItem(PENDING_ORDER_KEY);
+    checkout.dismissPendingOrder();
     clearInputPayload();
     router.push('/canvas');
-  };
-
-  // Checkout Initiation
-  const handleSelectOffer = (code: 'COMPLETE' | 'PDF_ONLY') => {
-    setSelectedOfferCode(code);
-    
-    if (code === 'PDF_ONLY') {
-      trackEvent('click_pdf_990', { resumeId });
-    } else {
-      trackEvent('click_complete_1900', { resumeId });
-    }
-
-    try {
-      const saved = localStorage.getItem(CANVAS_STATE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as CanvasPersistedState;
-        parsed.selectedOfferCode = code;
-        localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
-      }
-    } catch (e) {
-      console.error('Failed to update selectedOfferCode in localStorage cache', e);
-    }
-  };
-
-  const handleStartCheckout = async () => {
-    if (!email || !resumeId || !publicEditToken) return;
-    setIsCheckoutProcessing(true);
-    setCouponError(null);
-
-    const attribution = getAttributionSnapshot();
-    const { utmSource, utmMedium, utmCampaign } = getLegacyUtmFields(attribution);
-    const activeCoupon = couponCode.trim() || undefined;
-
-    if (activeCoupon) {
-      trackEvent('coupon_applied', {
-        coupon: activeCoupon,
-        resumeId,
-      });
-    }
-
-    const uiLanguage = i18n.language;
-
-    try {
-      const data = await billingService.createPublicCheckout(
-        email,
-        resumeId,
-        publicEditToken,
-        '/canvas/resultado',
-        utmSource,
-        utmMedium,
-        utmCampaign,
-        activeCoupon,
-        billingRegion,
-        uiLanguage,
-        attribution,
-        undefined,
-        selectedOfferCode
-      );
-
-      if (data.orderId) {
-        localStorage.setItem(PENDING_ORDER_KEY, data.orderId);
-      }
-
-      const isInternalRedirect =
-        data.initPoint.startsWith('/') ||
-        (typeof window !== 'undefined' && data.initPoint.startsWith(window.location.origin));
-
-      trackEvent('checkout_started', {
-        resumeId,
-        orderId: data.orderId ?? null,
-        utmSource,
-        utmMedium,
-        utmCampaign,
-        firstTouchSource: attribution.firstTouch?.utm_source ?? null,
-        firstTouchMedium: attribution.firstTouch?.utm_medium ?? null,
-        firstTouchCampaign: attribution.firstTouch?.utm_campaign ?? null,
-        firstTouchContent: attribution.firstTouch?.utm_content ?? null,
-        lastTouchSource: attribution.lastTouch?.utm_source ?? null,
-        lastTouchMedium: attribution.lastTouch?.utm_medium ?? null,
-        lastTouchCampaign: attribution.lastTouch?.utm_campaign ?? null,
-        lastTouchContent: attribution.lastTouch?.utm_content ?? null,
-        landingPage: attribution.landingPage ?? null,
-        referrer: attribution.referrer ?? null,
-        coupon: activeCoupon,
-        isFree: isInternalRedirect,
-      });
-
-      if (selectedOfferCode === 'PDF_ONLY') {
-        trackEvent('checkout_started_pdf_990', { resumeId, orderId: data.orderId ?? null });
-      } else {
-        trackEvent('checkout_started_complete_1900', { resumeId, orderId: data.orderId ?? null });
-      }
-
-      if (isInternalRedirect) {
-        if (activeCoupon) {
-          trackEvent('coupon_success', {
-            coupon: activeCoupon,
-            resumeId,
-          });
-        }
-        const path = data.initPoint.startsWith('/')
-          ? data.initPoint
-          : data.initPoint.replace(window.location.origin, '');
-        router.push(path);
-        return;
-      }
-
-      if (checkoutFallbackRef.current !== null) {
-        clearTimeout(checkoutFallbackRef.current);
-      }
-      window.location.href = data.initPoint;
-      checkoutFallbackRef.current = setTimeout(() => {
-        checkoutFallbackRef.current = null;
-        setIsCheckoutProcessing(false);
-      }, 8000);
-    } catch (err) {
-      const errorObj = err as { response?: { status?: number; data?: { message?: string } }; message?: string };
-      const errorMessage = errorObj.response?.data?.message || errorObj.message || 'Erro de conexão. Tente novamente.';
-
-      if (activeCoupon) {
-        trackEvent('coupon_failed', {
-          coupon: activeCoupon,
-          resumeId,
-          errorMessage,
-        });
-      }
-
-      if (errorObj.response?.status === 401 || errorObj.response?.status === 403) {
-        localStorage.removeItem(CANVAS_STATE_KEY);
-        setStatus('error');
-        setError({
-          type: 'session_expired',
-          message: 'canvas.sessionExpiredDesc',
-        });
-      } else if (activeCoupon && errorObj.response?.status !== undefined) {
-        setCouponError(errorMessage);
-      } else {
-        addToast(errorMessage, 'error');
-      }
-      setIsCheckoutProcessing(false);
-    }
-  };
-
-  const handleDismissPendingOrder = () => {
-    localStorage.removeItem(PENDING_ORDER_KEY);
-    setPendingOrderId(null);
   };
 
   const withTemplateKey = (data: Record<string, unknown>) => ({
@@ -914,6 +781,7 @@ export default function ResultFlow() {
   const keywordsRevealed = revealedSections.includes('keywords');
   const previewRevealed = revealedSections.includes('preview');
   const mobileDetailsClassName = mobileDetailsRevealed ? '' : 'hidden lg:block';
+  const pdfOnlyPriceLabel = formatOfferPrice('PDF_ONLY', billingRegion, i18n.language);
 
   if (status === 'complete' && resultStep === 'checkout') {
     return (
@@ -921,23 +789,17 @@ export default function ResultFlow() {
         <CheckoutCartStep
           billingRegion={billingRegion}
           language={i18n.language}
-          selectedOfferCode={selectedOfferCode}
-          isCheckoutProcessing={isCheckoutProcessing}
-          showCouponInput={showCouponInput}
-          couponCode={couponCode}
-          couponError={couponError}
-          onOfferChange={handleSelectOffer}
-          onCouponCodeChange={setCouponCode}
-          onShowCouponInputChange={(show) => {
-            setShowCouponInput(show);
-            if (!show) {
-              setCouponCode('');
-              setCouponError(null);
-            }
-          }}
-          onCouponErrorClear={() => setCouponError(null)}
+          selectedOfferCode={checkout.selectedOfferCode}
+          isCheckoutProcessing={checkout.isProcessing}
+          showCouponInput={checkout.showCouponInput}
+          couponCode={checkout.couponCode}
+          couponError={checkout.couponError}
+          onOfferChange={checkout.selectOffer}
+          onCouponCodeChange={checkout.setCouponCode}
+          onShowCouponInputChange={checkout.setShowCouponInput}
+          onCouponErrorClear={checkout.clearCouponError}
           onBackToPreview={() => setResultStep('preview')}
-          onStartCheckout={() => void handleStartCheckout()}
+          onStartCheckout={() => void checkout.startCheckout()}
         />
       </div>
     );
@@ -1047,7 +909,7 @@ export default function ResultFlow() {
               {status === 'complete' && (
                 <div className="space-y-3 border-t border-border/40 pt-4">
                   <p className="text-sm font-medium leading-relaxed text-muted-foreground">
-                    Seu currículo foi otimizado. Revise a prévia e desbloqueie a versão final quando estiver pronto.
+                    Seu currículo foi otimizado. Revise a prévia e escolha a versão final quando estiver pronto.
                   </p>
                   <Button
                     variant="brand"
@@ -1057,8 +919,11 @@ export default function ResultFlow() {
                     id="checkout-btn"
                   >
                     <FileText size={16} className="mr-2 shrink-0" />
-                    Desbloquear versão final
+                    Escolher versão e baixar
                   </Button>
+                  <p className="text-center text-xs font-semibold text-muted-foreground">
+                    Pagamento único a partir de {pdfOnlyPriceLabel}
+                  </p>
                   <div className="grid grid-cols-2 gap-3">
                     <Button
                       type="button"
@@ -1320,7 +1185,7 @@ export default function ResultFlow() {
                   </span>
                 </p>
 	                <p className="mt-1 text-[10px] text-muted-foreground leading-relaxed">
-	                  Preview livre para revisão. A versão final fica no carrinho.
+	                  Pagamento único a partir de {pdfOnlyPriceLabel}.
 	                </p>
 	                <Button
 	                  type="button"
@@ -1329,53 +1194,10 @@ export default function ResultFlow() {
 	                  onClick={focusUnlockCTA}
 	                  className="mt-3 h-9 px-4 text-xs font-bold shadow-sm shadow-brand/20"
 	                >
-	                  Desbloquear versão final
+	                  Escolher versão e baixar
 	                </Button>
 	              </div>
 
-	              <div className="hidden lg:flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60 pt-2.5">
-                <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/50">
-                  {billingRegion === 'US' ? (
-                    <span>
-                      {t('canvas.securePayment')}{' '}
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/Powered by Stripe/Powered by Stripe - blurple.svg"
-                        alt="Stripe"
-                        className="inline h-5 w-auto object-contain align-middle"
-                      />
-                    </span>
-                  ) : (
-                    <>
-                      <span>{t('canvas.securePayment')}</span>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg"
-                        alt="Mercado Pago"
-                        className="h-8 w-auto object-contain opacity-95 shrink-0"
-                      />
-                    </>
-                  )}
-                </div>
-                <div className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground/50">
-                  {billingRegion === 'US' ? (
-                    <>
-                      <span>{t('canvas.creditCard')}</span>
-                      <span className="opacity-60">·</span>
-                      <span className="italic">{t('canvas.singlePayment')}</span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="text-[#00B1EA] leading-none text-[8px]">●</span>
-                      <span>{t('canvas.pix')}</span>
-                      <span className="opacity-60">·</span>
-                      <span>{t('canvas.creditCard')}</span>
-                      <span className="opacity-60">·</span>
-                      <span className="italic">{t('canvas.singlePayment')}</span>
-                    </>
-                  )}
-                </div>
-              </div>
             </motion.div>
           )}
         </AnimatePresence>
@@ -1392,7 +1214,7 @@ export default function ResultFlow() {
               </span>
             </p>
 	            <p className="mt-1 text-[10px] text-muted-foreground leading-relaxed">
-	              Preview livre para revisão. A versão final fica no carrinho.
+	              Pagamento único a partir de {pdfOnlyPriceLabel}.
 	            </p>
 	            <Button
 	              type="button"
@@ -1401,53 +1223,10 @@ export default function ResultFlow() {
 	              onClick={focusUnlockCTA}
 	              className="mt-3 h-9 px-4 text-xs font-bold shadow-sm shadow-brand/20"
 	            >
-	              Desbloquear versão final
+	              Escolher versão e baixar
 	            </Button>
 	          </div>
 
-	          <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60">
-            <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/50">
-              {billingRegion === 'US' ? (
-                <span>
-                  {t('canvas.securePayment')}{' '}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/Powered by Stripe/Powered by Stripe - blurple.svg"
-                    alt="Stripe"
-                    className="inline h-5 w-auto object-contain align-middle"
-                  />
-                </span>
-              ) : (
-                <>
-                  <span>{t('canvas.securePayment')}</span>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg"
-                    alt="Mercado Pago"
-                    className="h-8 w-auto object-contain opacity-95 shrink-0"
-                  />
-                </>
-              )}
-            </div>
-            <div className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground/50">
-              {billingRegion === 'US' ? (
-                <>
-                  <span>{t('canvas.creditCard')}</span>
-                  <span className="opacity-60">·</span>
-                  <span className="italic">{t('canvas.singlePayment')}</span>
-                </>
-              ) : (
-                <>
-                  <span className="text-[#00B1EA] leading-none text-[8px]">●</span>
-                  <span>{t('canvas.pix')}</span>
-                  <span className="opacity-60">·</span>
-                  <span>{t('canvas.creditCard')}</span>
-                  <span className="opacity-60">·</span>
-                  <span className="italic">{t('canvas.singlePayment')}</span>
-                </>
-              )}
-            </div>
-          </div>
         </div>
       )}
 
@@ -1567,7 +1346,7 @@ export default function ResultFlow() {
       )}
 
       {/* Pending Order Banner */}
-      {pendingOrderId && (
+      {checkout.pendingOrderId && (
         <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 w-[calc(100%-2rem)] max-w-lg">
           <div className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 backdrop-blur-md px-4 py-3 shadow-xl">
             <div className="flex-1 min-w-0">
@@ -1579,7 +1358,7 @@ export default function ResultFlow() {
               </p>
             </div>
             <a
-              href={`/pedido/${pendingOrderId}`}
+              href={`/pedido/${checkout.pendingOrderId}`}
               className="flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 px-3 py-2 text-xs font-bold text-white transition-colors shrink-0"
             >
               {t('canvas.viewOrder')}
@@ -1587,7 +1366,7 @@ export default function ResultFlow() {
             </a>
             <button
               type="button"
-              onClick={handleDismissPendingOrder}
+              onClick={checkout.dismissPendingOrder}
               className="rounded-lg p-1 text-amber-600/60 hover:text-amber-700 transition-colors shrink-0 cursor-pointer"
               aria-label="Dispensar"
             >

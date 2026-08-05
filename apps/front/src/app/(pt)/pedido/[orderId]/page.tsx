@@ -407,10 +407,16 @@ function OrderStatusContent() {
       if (status === 'APPROVED_CREDITED' && !lastTrackedSuccessRef.current) {
         lastTrackedSuccessRef.current = true;
         const resolvedOfferCode = offerCode || 'COMPLETE';
+        trackEvent('payment_approved', {
+          orderId,
+          offerCode: resolvedOfferCode,
+          productStatus,
+          isMicroSaas,
+        });
         if (resolvedOfferCode === 'PDF_ONLY') {
-          trackEvent('payment_success_pdf_990', { orderId });
+          trackEvent('payment_success_pdf_990', { orderId, offerCode: resolvedOfferCode });
         } else {
-          trackEvent('payment_success_complete_1900', { orderId });
+          trackEvent('payment_success_complete_1900', { orderId, offerCode: resolvedOfferCode });
         }
       }
     }
