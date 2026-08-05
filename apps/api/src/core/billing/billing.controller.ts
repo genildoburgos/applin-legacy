@@ -87,6 +87,16 @@ export class BillingController {
     return this.billingService.getTransactionStatus(orderId);
   }
 
+  @Post('public-order/:orderId/regenerate-files')
+  @ApiOperation({ summary: 'Regenerar arquivos de um pedido completo aprovado' })
+  @ApiResponse({ status: 200, description: 'Arquivos regenerados e status retornado' })
+  async regeneratePublicOrderFiles(@Param('orderId') orderId: string) {
+    if (!orderId) {
+      throw new BadRequestException('orderId is required');
+    }
+    return this.billingService.regenerateApprovedOrderFiles(orderId);
+  }
+
   @Post('stripe-webhook')
   @SkipThrottle()
   @HttpCode(200)

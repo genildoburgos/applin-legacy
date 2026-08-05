@@ -15,6 +15,7 @@ import {
   GetCommand,
   PutCommand,
   QueryCommand,
+  ScanCommand,
   UpdateCommand,
   DeleteCommand,
 } from '@aws-sdk/lib-dynamodb';
@@ -73,12 +74,41 @@ interface ExtractionCacheEntry {
   resumeData: Record<string, unknown>;
 }
 
+export interface PublicResumeAccess {
+  offerCode: 'PDF_ONLY' | 'COMPLETE' | null;
+  canDownloadPdf: boolean;
+  canEditBasic: boolean;
+  canEditFull: boolean;
+  canChangeTemplate: boolean;
+  canDownloadDocx: boolean;
+  canViewFullReport: boolean;
+}
+
 const EXTRACTION_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const EXTRACTION_CACHE_MAX_ENTRIES = 100;
+const COMPLETE_OFFER_CODES = new Set(['COMPLETE', 'resume_complete']);
+const PDF_ONLY_OFFER_CODES = new Set(['PDF_ONLY', 'resume_pdf']);
+const BASIC_PUBLIC_EDIT_FIELDS = new Set([
+  'name',
+  'title',
+  'email',
+  'phone_e164',
+  'phone_display',
+  'location',
+  'linkedin_url',
+  'linkedin_label',
+  'github_url',
+  'github_label',
+  'extra_links',
+  'website_url',
+  'website_label',
+  'summary',
+]);
 
 @Injectable()
 export class ResumesService {
   private readonly tableName = process.env.TABLE_RESUMES ?? 'applin-resumes';
+  private readonly transactionsTable = process.env.TABLE_TRANSACTIONS ?? 'Transactions';
   private readonly publicResumeAccessTtlMs = this.parsePublicResumeAccessTtlMs();
   private readonly logger = new Logger(ResumesService.name);
   private readonly extractionCache = new Map<string, ExtractionCacheEntry>();
@@ -468,6 +498,25 @@ export class ResumesService {
     return crypto.createHash('sha256').update(token).digest('hex');
   }
 
+  async issuePublicEditTokenForPaidOrder(resumeId: string): Promise<string> {
+    await this.findOne(resumeId);
+    const publicEditToken = crypto.randomBytes(32).toString('hex');
+    const now = Date.now();
+
+    await this.dynamoClient.send(new UpdateCommand({
+      TableName: this.tableName,
+      Key: { id: resumeId },
+      UpdateExpression: 'SET publicEditTokenHash = :publicEditTokenHash, publicEditTokenIssuedAt = :publicEditTokenIssuedAt, updatedAt = :updatedAt',
+      ExpressionAttributeValues: {
+        ':publicEditTokenHash': this.hashPublicEditToken(publicEditToken),
+        ':publicEditTokenIssuedAt': now,
+        ':updatedAt': now,
+      },
+    }));
+
+    return publicEditToken;
+  }
+
   private normalizePublicEmail(email: string): string | undefined {
     return email?.trim().toLowerCase();
   }
@@ -477,8 +526,116 @@ export class ResumesService {
     dto: UpdateResumeDto,
     publicEditToken?: string,
   ): Promise<ResumeEntity> {
-    await this.assertPublicResumeAccess(id, publicEditToken);
+    const resume = await this.assertPublicResumeAccess(id, publicEditToken);
+    const access = await this.getPublicResumeAccessForResume(resume.id);
+
+    if (!access.canEditFull) {
+      const incomingData = dto.data ?? {};
+      if (dto.targetLanguage !== undefined || dto.jobDescription !== undefined) {
+        throw new ForbiddenException('Complete unlock is required to update this resume field');
+      }
+
+      const existingData = resume.data as Record<string, unknown>;
+      if (
+        Object.prototype.hasOwnProperty.call(incomingData, 'template_key') &&
+        incomingData.template_key !== existingData.template_key
+      ) {
+        throw new ForbiddenException('Complete unlock is required to change resume template');
+      }
+
+      const protectedFields = Object.keys(incomingData).filter(
+        (key) => key !== 'template_key' && !BASIC_PUBLIC_EDIT_FIELDS.has(key),
+      );
+      if (protectedFields.length > 0) {
+        throw new ForbiddenException('Complete unlock is required to edit protected resume sections');
+      }
+
+      const basicData = Object.fromEntries(
+        Object.entries(incomingData).filter(([key]) => BASIC_PUBLIC_EDIT_FIELDS.has(key)),
+      );
+      return this.update(id, {
+        data: {
+          ...existingData,
+          ...basicData,
+          template_key: existingData.template_key,
+        },
+      });
+    }
+
     return this.update(id, dto);
+  }
+
+  async getPublicResumeAccess(
+    resumeId: string,
+    publicEditToken?: string,
+  ): Promise<PublicResumeAccess> {
+    const resume = await this.assertPublicResumeAccess(resumeId, publicEditToken);
+    return this.getPublicResumeAccessForResume(resume.id);
+  }
+
+  private async getPublicResumeAccessForResume(resumeId: string): Promise<PublicResumeAccess> {
+    const baseAccess: PublicResumeAccess = {
+      offerCode: null,
+      canDownloadPdf: false,
+      canEditBasic: true,
+      canEditFull: false,
+      canChangeTemplate: false,
+      canDownloadDocx: false,
+      canViewFullReport: false,
+    };
+
+    const approvedOrders: Record<string, unknown>[] = [];
+    let exclusiveStartKey: Record<string, unknown> | undefined;
+
+    do {
+      const result = await this.dynamoClient.send(new ScanCommand({
+        TableName: this.transactionsTable,
+        ExclusiveStartKey: exclusiveStartKey,
+        FilterExpression: 'resumeId = :resumeId AND #status = :status AND isMicroSaas = :isMicroSaas',
+        ExpressionAttributeNames: {
+          '#status': 'status',
+        },
+        ExpressionAttributeValues: {
+          ':resumeId': resumeId,
+          ':status': 'APPROVED_CREDITED',
+          ':isMicroSaas': true,
+        },
+      }));
+      approvedOrders.push(...((result.Items ?? []) as Record<string, unknown>[]));
+      exclusiveStartKey = result.LastEvaluatedKey as Record<string, unknown> | undefined;
+    } while (exclusiveStartKey);
+
+    const hasComplete = approvedOrders.some((order) => {
+      const offerId = typeof order.offerId === 'string' ? order.offerId : undefined;
+      return offerId ? COMPLETE_OFFER_CODES.has(offerId) : false;
+    });
+
+    if (hasComplete) {
+      return {
+        offerCode: 'COMPLETE',
+        canDownloadPdf: true,
+        canEditBasic: true,
+        canEditFull: true,
+        canChangeTemplate: true,
+        canDownloadDocx: true,
+        canViewFullReport: true,
+      };
+    }
+
+    const hasPdfOnly = approvedOrders.some((order) => {
+      const offerId = typeof order.offerId === 'string' ? order.offerId : undefined;
+      return offerId ? PDF_ONLY_OFFER_CODES.has(offerId) : false;
+    });
+
+    if (hasPdfOnly) {
+      return {
+        ...baseAccess,
+        offerCode: 'PDF_ONLY',
+        canDownloadPdf: true,
+      };
+    }
+
+    return baseAccess;
   }
 
   async assertPublicResumeAccess(
@@ -632,6 +789,7 @@ export class ResumesService {
     };
     publicEditToken: string;
     previewData: Record<string, unknown>;
+    access: PublicResumeAccess;
   }> {
     const totalStartedAt = Date.now();
     const normalizedRawText = rawText?.trim();
@@ -899,6 +1057,7 @@ export class ResumesService {
         analysis: optimized.analysis,
         publicEditToken,
         previewData: resume.data,
+        access: await this.getPublicResumeAccessForResume(resume.id),
       };
     } catch (error) {
       trackResumeGenerationFailed();
@@ -957,8 +1116,9 @@ export class ResumesService {
     resumeId: string;
     candidateId: string;
     email: string;
-    previewData: any;
-    analysis: any;
+    previewData: Record<string, unknown>;
+    analysis: Awaited<ReturnType<AnalysisService['getByResumeId']>> | null;
+    access: PublicResumeAccess;
     jobDescription?: string;
     targetLanguage?: 'pt' | 'en' | 'es';
   }> {
@@ -970,7 +1130,7 @@ export class ResumesService {
     const publicUserId = typeof profile.userId === 'string' ? profile.userId.trim() : '';
     const email = this.normalizePublicEmail(publicUserId.slice('anon_'.length)) ?? '';
 
-    let analysis: any = null;
+    let analysis: Awaited<ReturnType<AnalysisService['getByResumeId']>> | null = null;
     try {
       analysis = await this.analysisService.getByResumeId(id);
     } catch {
@@ -983,6 +1143,7 @@ export class ResumesService {
       email,
       previewData: resume.data,
       analysis,
+      access: await this.getPublicResumeAccessForResume(resume.id),
       jobDescription: resume.jobDescription,
       targetLanguage: resume.targetLanguage,
     };

@@ -81,6 +81,7 @@ export class StripeService {
       attribution: dto.attribution,
       templateId: checkoutContext.templateId,
       uiLanguage: dto.uiLanguage,
+      publicEditToken: dto.publicEditToken,
     });
 
     try {

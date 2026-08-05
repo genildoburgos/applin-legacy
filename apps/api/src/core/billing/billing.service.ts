@@ -139,6 +139,7 @@ export interface TransactionRecord {
   currency?: OfferCurrency;
   checkoutExpiresAt?: number;
   preferenceId?: string;
+  publicEditToken?: string;
 }
 
 @Injectable()
@@ -326,6 +327,7 @@ export class BillingService {
         referrer: attribution?.referrer,
         templateId,
         uiLanguage,
+        publicEditToken,
       });
 
       this.trace('BILLING_ADMIN_COUPON_BYPASS', {
@@ -443,6 +445,7 @@ export class BillingService {
       referrer: attribution?.referrer,
       templateId,
       uiLanguage,
+      publicEditToken,
     });
 
     let created: Awaited<ReturnType<typeof preference.create>>;
@@ -1243,6 +1246,7 @@ export class BillingService {
     currency?: OfferCurrency;
     checkoutExpiresAt?: number;
     preferenceId?: string;
+    publicEditToken?: string;
   }): Promise<boolean> {
     try {
       await this.dynamoClient.send(
@@ -1279,6 +1283,7 @@ export class BillingService {
             currency: input.currency ?? null,
             checkoutExpiresAt: input.checkoutExpiresAt ?? null,
             preferenceId: input.preferenceId ?? null,
+            publicEditToken: input.publicEditToken ?? null,
             createdAt: Date.now(),
             updatedAt: Date.now(),
           },
@@ -1309,6 +1314,60 @@ export class BillingService {
 
   // Atomic credits application removed
 
+  async regenerateApprovedOrderFiles(paymentId: string): Promise<{
+    status: string;
+    downloadUrl?: string;
+    docxUrl?: string;
+    productStatus?: string;
+    isMicroSaas?: boolean;
+    offerCode?: string;
+    amount?: number;
+    currency?: string;
+    includedArtifacts?: string[];
+    reportUnlocked?: boolean;
+    resumeId?: string;
+    previewData?: Record<string, unknown>;
+    publicEditToken?: string;
+    jobDescription?: string;
+    targetLanguage?: 'pt' | 'en' | 'es';
+  }> {
+    const result = await this.dynamoClient.send(new GetCommand({
+      TableName: this.transactionsTable,
+      Key: { paymentId },
+    }));
+    const order = result.Item as TransactionRecord | undefined;
+
+    if (!order) {
+      throw new NotFoundException('Order not found');
+    }
+
+    const deliverables = legacyDeliverables(order.deliverables);
+    if (
+      !order.isMicroSaas ||
+      order.status !== 'APPROVED_CREDITED' ||
+      !order.userId ||
+      !order.resumeId ||
+      !deliverables.includes('PDF') ||
+      !deliverables.includes('DOCX')
+    ) {
+      throw new ForbiddenException('Order does not allow file regeneration');
+    }
+
+    const templateId = await this.resolveDeliveryTemplateId(order.resumeId, undefined);
+    await this.pdfRendererService.generateFromResume(
+      order.resumeId,
+      order.userId,
+      templateId,
+    );
+    await this.docxGeneratorService.generateFromResume(
+      order.resumeId,
+      order.userId,
+      templateId,
+    );
+
+    return this.getTransactionStatus(paymentId);
+  }
+
   async getTransactionStatus(paymentId: string, retryOnConflict = true): Promise<{
     status: string; 
     downloadUrl?: string; 
@@ -1316,6 +1375,11 @@ export class BillingService {
     productStatus?: string;
     paymentUrl?: string;
     analysis?: Record<string, unknown>;
+    resumeId?: string;
+    previewData?: Record<string, unknown>;
+    publicEditToken?: string;
+    jobDescription?: string;
+    targetLanguage?: 'pt' | 'en' | 'es';
     offerCode?: string;
     offerLabel?: string;
     amount?: number;
@@ -1351,6 +1415,11 @@ export class BillingService {
       productStatus?: string;
       paymentUrl?: string;
       analysis?: Record<string, unknown>;
+      resumeId?: string;
+      previewData?: Record<string, unknown>;
+      publicEditToken?: string;
+      jobDescription?: string;
+      targetLanguage?: 'pt' | 'en' | 'es';
       offerCode?: string;
       offerLabel?: string;
       amount?: number;
@@ -1462,6 +1531,34 @@ export class BillingService {
         } catch (analysisErr) {
           this.logger.warn(
             `Falha ao carregar relatório ATS para a página de pedido (resumeId=${order.resumeId}): ${analysisErr instanceof Error ? analysisErr.message : analysisErr}`,
+          );
+        }
+
+        if (deliverables.includes('DOCX') && order.resumeId) try {
+          const publicEditToken = order.publicEditToken
+            ?? await this.resumesService.issuePublicEditTokenForPaidOrder(order.resumeId);
+
+          if (!order.publicEditToken) {
+            await this.dynamoClient.send(new UpdateCommand({
+              TableName: this.transactionsTable,
+              Key: { paymentId },
+              UpdateExpression: 'SET publicEditToken = :publicEditToken, updatedAt = :updatedAt',
+              ExpressionAttributeValues: {
+                ':publicEditToken': publicEditToken,
+                ':updatedAt': Date.now(),
+              },
+            }));
+          }
+
+          const editableResume = await this.resumesService.getPublicResume(order.resumeId, publicEditToken);
+          response.resumeId = editableResume.resumeId;
+          response.previewData = editableResume.previewData;
+          response.publicEditToken = publicEditToken;
+          response.jobDescription = editableResume.jobDescription;
+          response.targetLanguage = editableResume.targetLanguage;
+        } catch (editableResumeErr) {
+          this.logger.warn(
+            `Falha ao carregar editor completo para a página de pedido (resumeId=${order.resumeId}): ${editableResumeErr instanceof Error ? editableResumeErr.message : editableResumeErr}`,
           );
         }
       } catch (error) {

@@ -2,6 +2,26 @@ import { api } from '../lib/api';
 import type { AttributionSnapshot } from '../lib/attribution';
 import { BillingHistoryResponse, CheckoutResponse, ResumeAnalysis } from '../types';
 
+type PublicOrderStatusResponse = {
+  status: string;
+  downloadUrl?: string;
+  docxUrl?: string;
+  productStatus?: string;
+  isMicroSaas?: boolean;
+  paymentUrl?: string;
+  analysis?: Pick<ResumeAnalysis, 'alignmentScore' | 'strengths' | 'attentionPoints' | 'improvements' | 'recommendations'>;
+  offerCode?: string;
+  amount?: number;
+  currency?: string;
+  includedArtifacts?: string[];
+  reportUnlocked?: boolean;
+  resumeId?: string;
+  previewData?: Record<string, unknown>;
+  publicEditToken?: string;
+  jobDescription?: string;
+  targetLanguage?: 'pt' | 'en' | 'es';
+};
+
 function buildCheckoutAttribution(
   attribution?: AttributionSnapshot,
 ): Omit<AttributionSnapshot, 'expiresAt'> | undefined {
@@ -76,28 +96,20 @@ export const billingService = {
     offerCode?: string;
     amount?: number;
     currency?: string;
-    includedArtifacts?: string[];
-    reportUnlocked?: boolean;
-  }> => {
+	    includedArtifacts?: string[];
+	    reportUnlocked?: boolean;
+	  }> => {
     const { data } = await api.get(`/billing/public-status/${paymentId}`);
     return data;
   },
 
-  getOrderStatus: async (orderId: string): Promise<{ 
-    status: string; 
-    downloadUrl?: string; 
-    docxUrl?: string;
-    productStatus?: string;
-    isMicroSaas?: boolean;
-    paymentUrl?: string;
-    analysis?: Pick<ResumeAnalysis, 'alignmentScore' | 'strengths' | 'attentionPoints' | 'improvements' | 'recommendations'>;
-    offerCode?: string;
-    amount?: number;
-    currency?: string;
-    includedArtifacts?: string[];
-    reportUnlocked?: boolean;
-  }> => {
+  getOrderStatus: async (orderId: string): Promise<PublicOrderStatusResponse> => {
     const { data } = await api.get(`/billing/public-order/${orderId}`);
+    return data;
+  },
+
+  regenerateOrderFiles: async (orderId: string): Promise<PublicOrderStatusResponse> => {
+    const { data } = await api.post(`/billing/public-order/${orderId}/regenerate-files`);
     return data;
   },
 

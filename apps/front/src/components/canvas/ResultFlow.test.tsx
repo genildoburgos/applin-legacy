@@ -4,6 +4,7 @@ import ResultFlow from './ResultFlow';
 import { readInputPayload } from './canvasRecovery';
 import { billingService } from '@/services/billing.service';
 import { trackEvent } from '@/lib/analytics';
+import { api } from '@/lib/api';
 
 const pushMock = vi.fn();
 const replaceMock = vi.fn();
@@ -105,11 +106,34 @@ function mockCheckoutResponse() {
   });
 }
 
+function mockPublicAccess(access: {
+  offerCode: 'PDF_ONLY' | 'COMPLETE' | null;
+  canDownloadPdf: boolean;
+  canEditBasic: boolean;
+  canEditFull: boolean;
+  canChangeTemplate: boolean;
+  canDownloadDocx: boolean;
+  canViewFullReport: boolean;
+}) {
+  vi.mocked(api.get).mockResolvedValue({ data: access });
+}
+
+const unpaidAccess = {
+  offerCode: null,
+  canDownloadPdf: false,
+  canEditBasic: true,
+  canEditFull: false,
+  canChangeTemplate: false,
+  canDownloadDocx: false,
+  canViewFullReport: false,
+} as const;
+
 describe('ResultFlow Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
     getSearchParamMock.mockReturnValue(null);
+    mockPublicAccess(unpaidAccess);
   });
 
   it('redirects to /canvas on mount if no InputPayload and no recovery params', async () => {
@@ -223,5 +247,91 @@ describe('ResultFlow Component', () => {
       offerCode: 'PDF_ONLY',
     }));
     expect(trackEvent).not.toHaveBeenCalledWith('offer_selected', expect.anything());
+  });
+
+  it('starts COMPLETE checkout from the locked incorporated keywords card', async () => {
+    seedCachedResult();
+    mockCheckoutResponse();
+    vi.mocked(readInputPayload).mockReturnValueOnce(null);
+
+    render(<ResultFlow />);
+
+    const keywordsCheckout = await screen.findByRole('button', {
+      name: /canvas.keywordsInReport_count_3/,
+    });
+    fireEvent.click(keywordsCheckout);
+
+    await waitFor(() => {
+      expect(billingService.createPublicCheckout).toHaveBeenCalled();
+    });
+
+    const checkoutCall = vi.mocked(billingService.createPublicCheckout).mock.calls[0];
+    expect(checkoutCall[12]).toBe('COMPLETE');
+    expect(trackEvent).toHaveBeenCalledWith('editor_locked_tab_clicked', expect.objectContaining({
+      offerCode: 'COMPLETE',
+      origin: 'keywords_locked',
+    }));
+  });
+
+  it('opens the editor on the basic section and locked tabs start COMPLETE checkout', async () => {
+    seedCachedResult();
+    mockCheckoutResponse();
+    vi.mocked(readInputPayload).mockReturnValueOnce(null);
+
+    render(<ResultFlow />);
+
+    const editButton = await screen.findByRole('button', { name: /canvas.edit/ });
+    fireEvent.click(editButton);
+
+    expect(await screen.findByRole('tab', { name: /canvas.editorTabBasic/ })).toHaveAttribute('aria-selected', 'true');
+
+    const experienceTab = screen.getByRole('tab', { name: /canvas.editorTabExperience/ });
+    expect(experienceTab).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(experienceTab);
+
+    await waitFor(() => {
+      expect(billingService.createPublicCheckout).toHaveBeenCalled();
+    });
+    expect(vi.mocked(billingService.createPublicCheckout).mock.calls[0][12]).toBe('COMPLETE');
+    expect(trackEvent).toHaveBeenCalledWith('editor_locked_tab_clicked', expect.objectContaining({
+      offerCode: 'COMPLETE',
+      origin: 'editor_tab_experience',
+    }));
+  });
+
+  it('starts COMPLETE checkout when a different locked template is clicked without changing preview', async () => {
+    seedCachedResult();
+    mockCheckoutResponse();
+    vi.mocked(readInputPayload).mockReturnValueOnce(null);
+
+    render(<ResultFlow />);
+
+    const templateButton = await screen.findByRole('button', { name: /canvas.template_harvard/ });
+    fireEvent.click(templateButton);
+    fireEvent.click(await screen.findByRole('button', { name: /Minimalist/ }));
+
+    await waitFor(() => {
+      expect(billingService.createPublicCheckout).toHaveBeenCalled();
+    });
+    expect(vi.mocked(billingService.createPublicCheckout).mock.calls[0][12]).toBe('COMPLETE');
+    expect(trackEvent).toHaveBeenCalledWith('template_locked_clicked', expect.objectContaining({
+      offerCode: 'COMPLETE',
+      template: 'minimalist',
+    }));
+    expect(localStorage.getItem('applin_canvas_resume_state')).toContain('"selectedTemplate":"harvard"');
+  });
+
+  it('does not start checkout when the current template is clicked', async () => {
+    seedCachedResult();
+    mockCheckoutResponse();
+    vi.mocked(readInputPayload).mockReturnValueOnce(null);
+
+    render(<ResultFlow />);
+
+    const templateButton = await screen.findByRole('button', { name: /canvas.template_harvard/ });
+    fireEvent.click(templateButton);
+    fireEvent.click(await screen.findByRole('button', { name: /^Harvard/ }));
+
+    expect(billingService.createPublicCheckout).not.toHaveBeenCalled();
   });
 });

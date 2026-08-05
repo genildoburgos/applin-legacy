@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Dialog,
   DialogContent,
@@ -10,16 +11,17 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ResumeFormData } from '@/types/resume';
-import PersonalTab from './edit-tabs/PersonalTab';
-import SummaryTab from './edit-tabs/SummaryTab';
+import BasicInfoTab from './edit-tabs/BasicInfoTab';
 import ExperienceTab from './edit-tabs/ExperienceTab';
 import EducationTab from './edit-tabs/EducationTab';
 import SkillsTab from './edit-tabs/SkillsTab';
 import ProjectsTab from './edit-tabs/ProjectsTab';
 import LanguagesTab from './edit-tabs/LanguagesTab';
 import CertificationsTab from './edit-tabs/CertificationsTab';
-import { User, FileText, Briefcase, GraduationCap, Code, FolderGit2, Languages, Award, type LucideIcon } from 'lucide-react';
+import { User, Briefcase, GraduationCap, Code, FolderGit2, Languages, Award, Lock, type LucideIcon } from 'lucide-react';
 import ResumeEditorTabs from './ResumeEditorTabs';
+import type { ResumeAccess } from '@/lib/resumeAccess';
+import { DEFAULT_PUBLIC_RESUME_ACCESS } from '@/lib/resumeAccess';
 
 interface EditResumeModalProps {
   isOpen: boolean;
@@ -32,19 +34,22 @@ interface EditResumeModalProps {
   cancelLabel?: string;
   saveLabel?: string;
   confirmDiscardMessage?: string;
+  access?: ResumeAccess;
+  completePriceLabel?: string;
+  onLockedFeatureClick?: (origin: string) => void;
+  onBasicSave?: () => void;
 }
 
-type TabType = 'personal' | 'summary' | 'experience' | 'education' | 'skills' | 'projects' | 'languages' | 'certifications';
+type TabType = 'basic' | 'experience' | 'education' | 'skills' | 'projects' | 'languages' | 'certifications';
 
-const TABS: { id: TabType; label: string; icon: LucideIcon }[] = [
-  { id: 'personal', label: 'Pessoal', icon: User },
-  { id: 'summary', label: 'Resumo', icon: FileText },
-  { id: 'experience', label: 'Experiencia', icon: Briefcase },
-  { id: 'education', label: 'Formacao', icon: GraduationCap },
-  { id: 'skills', label: 'Competencias', icon: Code },
-  { id: 'projects', label: 'Projetos', icon: FolderGit2 },
-  { id: 'languages', label: 'Idiomas', icon: Languages },
-  { id: 'certifications', label: 'Certificacoes', icon: Award },
+const TAB_DEFINITIONS: { id: TabType; labelKey: string; icon: LucideIcon }[] = [
+  { id: 'basic', labelKey: 'canvas.editorTabBasic', icon: User },
+  { id: 'experience', labelKey: 'canvas.editorTabExperience', icon: Briefcase },
+  { id: 'education', labelKey: 'canvas.editorTabEducation', icon: GraduationCap },
+  { id: 'skills', labelKey: 'canvas.editorTabSkills', icon: Code },
+  { id: 'projects', labelKey: 'canvas.editorTabProjects', icon: FolderGit2 },
+  { id: 'languages', labelKey: 'canvas.editorTabLanguages', icon: Languages },
+  { id: 'certifications', labelKey: 'canvas.editorTabCertifications', icon: Award },
 ];
 
 export default function EditResumeModal({
@@ -58,9 +63,21 @@ export default function EditResumeModal({
   cancelLabel = 'Cancelar',
   saveLabel = 'Salvar e Fechar',
   confirmDiscardMessage = 'Deseja sair do editor sem salvar as alteracoes?',
+  access = DEFAULT_PUBLIC_RESUME_ACCESS,
+  completePriceLabel,
+  onLockedFeatureClick,
+  onBasicSave,
 }: EditResumeModalProps) {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState<ResumeFormData>(initialData as unknown as ResumeFormData);
-  const [activeTab, setActiveTab] = useState<TabType>('personal');
+  const [activeTab, setActiveTab] = useState<TabType>('basic');
+  const canEditFull = access.canEditFull;
+  const tabs = TAB_DEFINITIONS.map((tab) => ({
+    id: tab.id,
+    label: t(tab.labelKey),
+    icon: tab.icon,
+    locked: tab.id !== 'basic' && !canEditFull,
+  }));
 
   useEffect(() => {
     if (!isOpen) {
@@ -80,6 +97,9 @@ export default function EditResumeModal({
 
   const handleSave = async () => {
     await onSave(formData as unknown as Record<string, unknown>);
+    if (!canEditFull) {
+      onBasicSave?.();
+    }
     onClose();
   };
 
@@ -92,10 +112,8 @@ export default function EditResumeModal({
 
   const renderActiveTab = () => {
     switch (activeTab) {
-      case 'personal':
-        return <PersonalTab data={formData} onChange={handleUpdate} />;
-      case 'summary':
-        return <SummaryTab data={formData} onChange={handleUpdate} />;
+      case 'basic':
+        return <BasicInfoTab data={formData} onChange={handleUpdate} />;
       case 'experience':
         return <ExperienceTab data={formData} onChange={handleUpdate} />;
       case 'education':
@@ -109,7 +127,7 @@ export default function EditResumeModal({
       case 'certifications':
         return <CertificationsTab data={formData} onChange={handleUpdate} />;
       default:
-        return <PersonalTab data={formData} onChange={handleUpdate} />;
+        return <BasicInfoTab data={formData} onChange={handleUpdate} />;
     }
   };
 
@@ -137,14 +155,36 @@ export default function EditResumeModal({
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <div className="border-b border-border/70 bg-background px-4 py-3">
             <ResumeEditorTabs
-              sections={TABS}
+              sections={tabs}
               activeSection={activeTab}
               onSectionChange={setActiveTab}
+              onLockedSectionClick={(section) => onLockedFeatureClick?.(`editor_tab_${section}`)}
             />
           </div>
 
           <div className="min-w-0 flex-1 overflow-y-auto bg-background">
             <div className="mx-auto w-full max-w-4xl px-7 py-8" role="tabpanel">
+              {!canEditFull && (
+                <div className="mb-6 rounded-xl border border-brand/20 bg-brand/5 px-4 py-3">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-start gap-2">
+                      <Lock className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+                      <p className="text-xs font-medium leading-relaxed text-muted-foreground">
+                        {t('canvas.editorLockedMessage')}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="brand"
+                      size="sm"
+                      onClick={() => onLockedFeatureClick?.('editor_unlock_banner')}
+                      className="shrink-0 text-xs font-bold"
+                    >
+                      {t('canvas.unlockFullEditingCta', { price: completePriceLabel ?? '' })}
+                    </Button>
+                  </div>
+                </div>
+              )}
               {renderActiveTab()}
             </div>
           </div>

@@ -17,7 +17,12 @@ import { useCheckout } from '@/hooks/useCheckout';
 import { formatOfferPrice } from '@/lib/billing';
 import { useSupportChannel } from '@/hooks/useSupportChannel';
 import { useBillingRegion } from '@/hooks/useBillingRegion';
-import { isValidPersona } from '@/hooks/useCanvasPersona';
+import { resumesService } from '@/services/resumes.service';
+import {
+  DEFAULT_PUBLIC_RESUME_ACCESS,
+  pickBasicResumeEditData,
+  type ResumeAccess,
+} from '@/lib/resumeAccess';
 
 
 import { 
@@ -45,6 +50,7 @@ interface PublicGenerateResponse {
   previewData: Record<string, unknown>;
   analysis?: ResumeAnalysis | null;
   publicEditToken?: string | null;
+  access?: ResumeAccess;
 }
 
 interface CanvasPersistedState {
@@ -56,6 +62,7 @@ interface CanvasPersistedState {
   selectedTemplate: string;
   targetLanguage: 'pt' | 'en' | 'es';
   jobDescription?: string;
+  access?: ResumeAccess;
   savedAt: number;
 }
 
@@ -170,6 +177,7 @@ export default function ResultFlow() {
   const [previewData, setPreviewData] = useState<Record<string, unknown> | null>(null);
   const [analysisData, setAnalysisData] = useState<ResumeAnalysis | null>(null);
   const [publicEditToken, setPublicEditToken] = useState<string | null>(null);
+  const [resumeAccess, setResumeAccess] = useState<ResumeAccess>(DEFAULT_PUBLIC_RESUME_ACCESS);
   const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
   const [selectedTemplate, setSelectedTemplate] = useState('harvard');
 
@@ -201,20 +209,8 @@ export default function ResultFlow() {
   const abortControllerRef = useRef<AbortController | null>(null);
   const resultsTopRef = useRef<HTMLDivElement>(null);
   const loadingStartedAt = useRef<number | null>(null);
-  const previewClickInProgressRef = useRef(false);
   const touchStartYRef = useRef<number | null>(null);
-
-  const getResultAnalyticsParams = () => {
-    const queryPersona = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('para') || undefined : undefined;
-    const validPersona = queryPersona && isValidPersona(queryPersona) ? queryPersona : undefined;
-    const deviceType = typeof window !== 'undefined' && window.innerWidth < 768 ? 'mobile' : 'desktop';
-    return {
-      step: 'result' as const,
-      locale: i18n.language.startsWith('en') ? 'en' : i18n.language.startsWith('es') ? 'es' : 'pt',
-      ...(validPersona ? { persona: validPersona } : {}),
-      device_type: deviceType,
-    };
-  };
+  const trackedFullEditorUnlockRef = useRef(false);
 
   const hasTrackedPaywallRef = useRef(false);
   useEffect(() => {
@@ -350,6 +346,7 @@ export default function ResultFlow() {
       setPreviewData(data.previewData);
       setAnalysisData(data.analysis ?? null);
       setPublicEditToken(data.publicEditToken ?? null);
+      setResumeAccess(data.access ?? DEFAULT_PUBLIC_RESUME_ACCESS);
       setTargetLanguage(payload.targetLanguage);
       setSelectedTemplate(payload.selectedTemplate);
 
@@ -372,6 +369,7 @@ export default function ResultFlow() {
           selectedTemplate: payload.selectedTemplate,
           targetLanguage: payload.targetLanguage,
           jobDescription: payload.jobDescription,
+          access: data.access ?? DEFAULT_PUBLIC_RESUME_ACCESS,
           savedAt: Date.now(),
         };
         localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(stateToSave));
@@ -438,6 +436,7 @@ export default function ResultFlow() {
         analysis: ResumeAnalysis | null;
         jobDescription?: string;
         targetLanguage?: 'pt' | 'en' | 'es';
+        access?: ResumeAccess;
       }>(`/resumes/public/${urlResumeId}`, {
         headers: {
           'x-resume-edit-token': urlToken,
@@ -449,6 +448,7 @@ export default function ResultFlow() {
       setPublicEditToken(urlToken);
       setPreviewData(data.previewData);
       setAnalysisData(data.analysis ?? null);
+      setResumeAccess(data.access ?? DEFAULT_PUBLIC_RESUME_ACCESS);
       if (data.jobDescription) setJobDescription(data.jobDescription);
       if (data.targetLanguage) setTargetLanguage(data.targetLanguage);
       if (data.previewData?.template_key && typeof data.previewData.template_key === 'string') {
@@ -466,6 +466,7 @@ export default function ResultFlow() {
           selectedTemplate: (data.previewData?.template_key as string) || 'harvard',
           targetLanguage: data.targetLanguage || 'pt',
           jobDescription: data.jobDescription || '',
+          access: data.access ?? DEFAULT_PUBLIC_RESUME_ACCESS,
           savedAt: Date.now(),
         };
         localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(stateToSave));
@@ -531,11 +532,13 @@ export default function ResultFlow() {
             setPreviewData(parsed.previewData);
             setAnalysisData(parsed.analysisData);
             setPublicEditToken(parsed.publicEditToken);
+            setResumeAccess(DEFAULT_PUBLIC_RESUME_ACCESS);
             setTargetLanguage(parsed.targetLanguage || 'pt');
             setSelectedTemplate(parsed.selectedTemplate || 'harvard');
             setRestoredFromCache(true);
             setStatus('complete');
             setRevealedSections([...REVEAL_ORDER]);
+            void refreshResumeAccess(parsed.resumeId, parsed.publicEditToken);
             return;
           }
         }
@@ -573,6 +576,45 @@ export default function ResultFlow() {
     void checkout.startCheckout('PDF_ONLY');
   };
 
+  const refreshResumeAccess = async (targetResumeId = resumeId, targetToken = publicEditToken) => {
+    if (!targetResumeId || !targetToken) return DEFAULT_PUBLIC_RESUME_ACCESS;
+    try {
+      const access = await resumesService.getPublicAccess(targetResumeId, targetToken);
+      setResumeAccess(access);
+      if (access.canEditFull && !trackedFullEditorUnlockRef.current) {
+        trackedFullEditorUnlockRef.current = true;
+        trackEvent('full_editor_unlocked', {
+          resumeId: targetResumeId,
+          offerCode: 'COMPLETE',
+          billingRegion,
+          atsScore: analysisData?.alignmentScore ?? null,
+        });
+      }
+      return access;
+    } catch (err) {
+      console.error('Failed to refresh public resume access', err);
+      setResumeAccess(DEFAULT_PUBLIC_RESUME_ACCESS);
+      return DEFAULT_PUBLIC_RESUME_ACCESS;
+    }
+  };
+
+  const handleLockedCompleteFeature = (origin: string, extra?: Record<string, unknown>) => {
+    if (checkout.isProcessing) return;
+    trackEvent(
+      origin.startsWith('template_') ? 'template_locked_clicked' : 'editor_locked_tab_clicked',
+      {
+        resumeId,
+        offerCode: 'COMPLETE',
+        billingRegion,
+        price: completePriceLabel,
+        origin,
+        atsScore: analysisData?.alignmentScore ?? null,
+        ...extra,
+      },
+    );
+    void checkout.startCheckout('COMPLETE');
+  };
+
   // Discard local session and start over
   const handleStartOver = () => {
     localStorage.removeItem(CANVAS_STATE_KEY);
@@ -588,6 +630,74 @@ export default function ResultFlow() {
         ? data.template_key
         : selectedTemplate,
   });
+
+  const saveResumeEdit = async (updatedData: Record<string, unknown>) => {
+    const normalizedData = withTemplateKey(updatedData);
+    const dataToPersist = resumeAccess.canEditFull
+      ? normalizedData
+      : pickBasicResumeEditData(normalizedData);
+    const nextPreviewData = resumeAccess.canEditFull
+      ? normalizedData
+      : {
+        ...(previewData ?? {}),
+        ...dataToPersist,
+        template_key: selectedTemplate,
+      };
+
+    setPreviewData(nextPreviewData);
+    if (resumeId && publicEditToken) {
+      try {
+        await api.patch(
+          `/resumes/public/${resumeId}`,
+          { data: dataToPersist },
+          { headers: { 'x-resume-edit-token': publicEditToken } },
+        );
+        if (!resumeAccess.canEditFull) {
+          trackEvent('basic_resume_edit_saved', {
+            resumeId,
+            offerCode: resumeAccess.offerCode,
+            billingRegion,
+            atsScore: analysisData?.alignmentScore ?? null,
+          });
+        }
+        const saved = localStorage.getItem(CANVAS_STATE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          parsed.previewData = nextPreviewData;
+          parsed.access = resumeAccess;
+          localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
+        }
+      } catch (err) {
+        console.error('Failed to save edited resume publicly:', err);
+        const errorObj = err as { response?: { status?: number } };
+        if (errorObj.response?.status === 401 || errorObj.response?.status === 403) {
+          localStorage.removeItem(CANVAS_STATE_KEY);
+          setStatus('error');
+          setError({
+            type: 'session_expired',
+            message: 'canvas.sessionExpiredDesc',
+          });
+        } else {
+          alert(t('canvas.errorSaveServer'));
+        }
+      }
+    }
+  };
+
+  const handleTemplateAttempt = async (template: string) => {
+    if (template === selectedTemplate) return true;
+    const access = await refreshResumeAccess();
+    if (access.canChangeTemplate) return true;
+
+    handleLockedCompleteFeature('template_locked', { template });
+    return false;
+  };
+
+  useEffect(() => {
+    if (status !== 'complete' || !resumeId || !publicEditToken) return;
+    void refreshResumeAccess(resumeId, publicEditToken);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, resumeId, publicEditToken]);
 
   const extractKeywords = (data: Record<string, unknown> | null): string[] => {
     const rawSkills = Array.isArray(data?.skills) ? data.skills : [];
@@ -605,52 +715,6 @@ export default function ResultFlow() {
         }
       }
       return [];
-    });
-  };
-
-  const handlePreviewClick = (trackResultEvent = false) => {
-    if (previewClickInProgressRef.current) return;
-
-    previewClickInProgressRef.current = true;
-    setMobileDetailsRevealed(true);
-    if (trackResultEvent) {
-      trackEvent('result_preview_clicked', getResultAnalyticsParams());
-    }
-    trackEvent('cv_preview_clicked', {
-      resumeId,
-      origin: 'result_mobile',
-    });
-
-    if (!revealedSections.includes('preview')) {
-      setRevealedSections((sections) =>
-        sections.includes('preview') ? sections : [...sections, 'preview'],
-      );
-    }
-
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        document.getElementById('preview-section')?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
-        window.setTimeout(() => {
-          previewClickInProgressRef.current = false;
-        }, 800);
-      });
-    });
-  };
-
-  const handleViewAnalysisClick = () => {
-    setMobileDetailsRevealed(true);
-    trackEvent('result_analysis_clicked', getResultAnalyticsParams());
-
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        document.getElementById('improvements-section')?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
-      });
     });
   };
 
@@ -972,29 +1036,13 @@ export default function ResultFlow() {
                       </div>
                     )}
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="h-11 w-full gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer"
-                      onClick={() => {
-                        handlePreviewClick(true);
-                      }}
-                    >
-                      <span>{t('canvas.viewResume')}</span>
-                      <ArrowDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="h-11 w-full gap-1.5 text-xs sm:text-sm font-semibold shadow-sm cursor-pointer"
-                      onClick={handleViewAnalysisClick}
-                    >
-                      <span>{t('canvas.viewAnalysis')}</span>
-                      <ArrowDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    </Button>
-                  </div>
-                </div>
+	                  <div className="flex justify-center pt-1 lg:hidden" aria-hidden="true">
+	                    <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground/60">
+	                      <span>{t('canvas.scrollForMore')}</span>
+	                      <ArrowDown className="h-3 w-3 shrink-0" />
+	                    </div>
+	                  </div>
+	                </div>
               )}
             </motion.div>
           )}
@@ -1022,25 +1070,42 @@ export default function ResultFlow() {
                     </h3>
                     <div className="space-y-4">
                       {analysisData?.improvements.slice(0, 3).map((improvement, index) => {
+                        const isLocked = !resumeAccess.canViewFullReport;
                         return (
-                          <div
-                            key={index}
-                            className={
-                              (index > 0 ? "border-t border-border/10 pt-3 " : "") +
-                              "flex items-start justify-between gap-3"
-                            }
-                          >
-                            <div className="flex items-start gap-3 flex-1 min-w-0">
-                              <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
+                          <div key={index} className={index > 0 ? "border-t border-border/10 pt-3" : ""}>
+                            <button
+                              type="button"
+	                              className={
+	                                "group flex w-full items-start justify-between gap-3 text-left transition-colors" +
+	                                (isLocked ? " cursor-pointer select-none" : "")
+	                              }
+                              onClick={isLocked ? () => handleLockedCompleteFeature('improvement_locked', { section: improvement.title }) : undefined}
+                              disabled={!isLocked || checkout.isProcessing}
+                              aria-disabled={!isLocked || checkout.isProcessing}
+                            >
+                              <div className="flex items-start gap-3 flex-1 min-w-0">
+                              {isLocked ? (
+                                <Lock size={14} className="text-muted-foreground/60 shrink-0 mt-0.5 transition-colors group-hover:text-brand/70" />
+                              ) : (
+                                <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
+                              )}
                               <div className="flex-1 min-w-0">
-                                <p className="text-sm font-semibold text-foreground">
+                                <p className={"text-sm font-semibold text-foreground transition-colors" + (isLocked ? " group-hover:text-brand" : "")}>
                                   {t(improvement.title, { defaultValue: improvement.title, keySeparator: false, nsSeparator: false })}
                                 </p>
-                                <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
-                                  {t(improvement.description, { defaultValue: improvement.description, keySeparator: false, nsSeparator: false })}
-                                </p>
+                                {isLocked ? (
+                                  <div className="mt-1 flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground/70 transition-colors group-hover:text-brand/80">
+                                    <Lock size={10} className="shrink-0" />
+                                    <span>{t('canvas.unlockToSeeDetails')}</span>
+                                  </div>
+                                ) : (
+                                  <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
+                                    {t(improvement.description, { defaultValue: improvement.description, keySeparator: false, nsSeparator: false })}
+                                  </p>
+                                )}
                               </div>
-                            </div>
+                              </div>
+                            </button>
                           </div>
                         );
                       })}
@@ -1073,7 +1138,8 @@ export default function ResultFlow() {
 
                     if (visibleKeywords.length === 0) return <p className="text-xs text-muted-foreground">{t('canvas.noKeywordsFound')}</p>;
 
-                    return (
+                    const isKeywordsLocked = !resumeAccess.canViewFullReport;
+                    const content = (
                       <div className="space-y-3">
                         <div className="flex flex-wrap gap-2">
                           {visibleKeywords.map((kw, idx) => (
@@ -1086,16 +1152,30 @@ export default function ResultFlow() {
                           ))}
                           {remainingCount > 0 && (
                             <span 
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-surface-hover/50 px-3 py-1 text-[11px] font-medium text-muted-foreground/70 border border-transparent"
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-surface-hover/50 px-3 py-1 text-[11px] font-medium text-muted-foreground/70 border border-transparent transition-colors group-hover:text-brand/80"
                             >
+                              {isKeywordsLocked && <Lock size={10} className="shrink-0" />}
                               {t('canvas.blockedKeywords', { count: remainingCount })}
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-[11px] text-muted-foreground transition-colors group-hover:text-brand/80">
                           {t('canvas.keywordsInReport', { count: allKeywords.length })}
                         </p>
                       </div>
+                    );
+
+                    if (!isKeywordsLocked) return content;
+
+                    return (
+	                      <button
+	                        type="button"
+	                        className="group w-full text-left disabled:cursor-wait"
+	                        onClick={() => handleLockedCompleteFeature('keywords_locked', { blockedKeywords: remainingCount })}
+                        disabled={checkout.isProcessing}
+                      >
+                        {content}
+                      </button>
                     );
                   })()}
                   </motion.div>
@@ -1234,7 +1314,25 @@ export default function ResultFlow() {
                   isPublic
                   publicEditToken={publicEditToken}
                   onDownloadClick={handleCompleteCheckout}
+                  access={resumeAccess}
+                  completePriceLabel={completePriceLabel}
+                  onLockedFeatureClick={(origin) => handleLockedCompleteFeature(origin)}
+                  onEditorOpen={() => {
+                    trackEvent('editor_preview_opened', {
+                      resumeId,
+                      offerCode: resumeAccess.offerCode,
+                      billingRegion,
+                      origin: 'resume_preview',
+                      atsScore: analysisData?.alignmentScore ?? null,
+                    });
+                  }}
+                  onTemplateAttempt={handleTemplateAttempt}
                   onTemplateChange={async (template) => {
+                    if (template === selectedTemplate) return;
+                    if (!resumeAccess.canChangeTemplate && template !== selectedTemplate) {
+                      handleLockedCompleteFeature('template_locked', { template });
+                      return;
+                    }
                     setSelectedTemplate(template);
                     try {
                       const saved = localStorage.getItem(CANVAS_STATE_KEY);
@@ -1276,38 +1374,7 @@ export default function ResultFlow() {
                       }
                     }
                   }}
-                  onSaveEdit={async (updatedData) => {
-                    const normalizedData = withTemplateKey(updatedData);
-                    setPreviewData(normalizedData);
-                    if (resumeId && publicEditToken) {
-                      try {
-                        await api.patch(
-                          `/resumes/public/${resumeId}`,
-                          { data: normalizedData },
-                          { headers: { 'x-resume-edit-token': publicEditToken } },
-                        );
-                        const saved = localStorage.getItem(CANVAS_STATE_KEY);
-                        if (saved) {
-                          const parsed = JSON.parse(saved);
-                          parsed.previewData = normalizedData;
-                          localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
-                        }
-                      } catch (err) {
-                        console.error('Failed to save edited resume publicly:', err);
-                        const errorObj = err as { response?: { status?: number } };
-                        if (errorObj.response?.status === 401 || errorObj.response?.status === 403) {
-                          localStorage.removeItem(CANVAS_STATE_KEY);
-                          setStatus('error');
-                          setError({
-                            type: 'session_expired',
-                            message: 'canvas.sessionExpiredDesc',
-                          });
-                        } else {
-                          alert(t('canvas.errorSaveServer'));
-                        }
-                      }
-                    }
-                  }}
+                  onSaveEdit={saveResumeEdit}
                 />
               </div>
 
@@ -1457,7 +1524,16 @@ export default function ResultFlow() {
         open={templatePickerOpen}
         onOpenChange={setTemplatePickerOpen}
         selectedTemplate={selectedTemplate}
+        canChangeTemplate={resumeAccess.canChangeTemplate}
         onSelect={(template) => {
+          if (template === selectedTemplate) {
+            setTemplatePickerOpen(false);
+            return;
+          }
+          if (!resumeAccess.canChangeTemplate && template !== selectedTemplate) {
+            handleLockedCompleteFeature('template_locked', { template });
+            return;
+          }
           setSelectedTemplate(template);
           setTemplatePickerOpen(false);
           const previewEl = document.querySelector('[data-template-select-trigger]');
@@ -1472,6 +1548,10 @@ export default function ResultFlow() {
         onOpenChange={setLanguagePickerOpen}
         selectedLanguage={targetLanguage}
         onSelect={async (lang) => {
+          if (!resumeAccess.canEditFull) {
+            handleLockedCompleteFeature('editor_language');
+            return;
+          }
           setTargetLanguage(lang);
           setLanguagePickerOpen(false);
           if (resumeId && publicEditToken) {
@@ -1499,38 +1579,10 @@ export default function ResultFlow() {
           isOpen={isEditModalOpen}
           onClose={() => setIsEditModalOpen(false)}
           initialData={previewData}
-          onSave={async (updatedData) => {
-            const normalizedData = withTemplateKey(updatedData);
-            setPreviewData(normalizedData);
-            if (resumeId && publicEditToken) {
-              try {
-                await api.patch(
-                  `/resumes/public/${resumeId}`,
-                  { data: normalizedData },
-                  { headers: { 'x-resume-edit-token': publicEditToken } },
-                );
-                const saved = localStorage.getItem(CANVAS_STATE_KEY);
-                if (saved) {
-                  const parsed = JSON.parse(saved);
-                  parsed.previewData = normalizedData;
-                  localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
-                }
-              } catch (err) {
-                console.error('Failed to save edited resume publicly:', err);
-                const errorObj = err as { response?: { status?: number } };
-                if (errorObj.response?.status === 401 || errorObj.response?.status === 403) {
-                  localStorage.removeItem(CANVAS_STATE_KEY);
-                  setStatus('error');
-                  setError({
-                    type: 'session_expired',
-                    message: 'canvas.sessionExpiredDesc',
-                  });
-                } else {
-                  alert(t('canvas.errorSaveServer'));
-                }
-              }
-            }
-          }}
+          onSave={saveResumeEdit}
+          access={resumeAccess}
+          completePriceLabel={completePriceLabel}
+          onLockedFeatureClick={(origin) => handleLockedCompleteFeature(origin)}
           title={t('canvas.reviewResume')}
           saveLabel={t('canvas.applyChanges')}
         />

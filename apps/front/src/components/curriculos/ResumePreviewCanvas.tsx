@@ -19,6 +19,7 @@ import { ALL_TEMPLATES } from './PaywallGuard';
 import { TemplatePickerModal } from './TemplatePickerModal';
 import EditResumeModal from './EditResumeModal';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { DEFAULT_PUBLIC_RESUME_ACCESS, type ResumeAccess } from '@/lib/resumeAccess';
 
 const IFRAME_BASE_WIDTH = 794; // ~A4 em 96dpi
 const A4_PAGE_HEIGHT = 1123; // ~A4 altura em 96dpi
@@ -51,6 +52,11 @@ interface ResumePreviewCanvasProps {
   hideEditOverlay?: boolean;
   isPublic?: boolean;
   publicEditToken?: string | null;
+  access?: ResumeAccess;
+  completePriceLabel?: string;
+  onLockedFeatureClick?: (origin: string) => void;
+  onBasicSave?: () => void;
+  onEditorOpen?: () => void;
 }
 
 export default function ResumePreviewCanvas({
@@ -65,6 +71,11 @@ export default function ResumePreviewCanvas({
   hideHeader = false,
   isPublic = false,
   publicEditToken,
+  access = DEFAULT_PUBLIC_RESUME_ACCESS,
+  completePriceLabel,
+  onLockedFeatureClick,
+  onBasicSave,
+  onEditorOpen,
 }: ResumePreviewCanvasProps) {
   const { t } = useTranslation();
   const [previewHtml, setPreviewHtml] = useState('');
@@ -410,6 +421,11 @@ export default function ResumePreviewCanvas({
     onTemplateChange?.(template);
   };
 
+  const openEditor = () => {
+    onEditorOpen?.();
+    setEditModalOpen(true);
+  };
+
   // Estado de loading inicial (sem dados)
   if (!resumeData) {
     return (
@@ -510,7 +526,7 @@ export default function ResumePreviewCanvas({
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => setEditModalOpen(true)}
+                    onClick={openEditor}
                     className="h-7 gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
                   >
                     <Pencil className="h-3 w-3" />
@@ -521,7 +537,7 @@ export default function ResumePreviewCanvas({
                   <Button
                     variant="brand"
                     size="sm"
-                    onClick={() => setEditModalOpen(true)}
+                    onClick={openEditor}
                     className="h-7 min-w-[86px] gap-1.5 rounded-lg px-3.5 text-xs font-bold shadow-sm shadow-brand/20 hover:shadow-brand/40 transition-all"
                   >
                     <Pencil className="h-3 w-3" />
@@ -639,6 +655,7 @@ export default function ResumePreviewCanvas({
           onOpenChange={setTemplatePickerOpen}
           selectedTemplate={safeTemplate}
           onSelect={(t) => void handleTemplateSelect(t)}
+          canChangeTemplate={access.canChangeTemplate}
         />
       )}
 
@@ -651,6 +668,10 @@ export default function ResumePreviewCanvas({
           onSave={async (data) => {
             await onSaveEdit(data);
           }}
+          access={access}
+          completePriceLabel={completePriceLabel}
+          onLockedFeatureClick={onLockedFeatureClick}
+          onBasicSave={onBasicSave}
           title={t('canvas.editResumeTitle')}
           saveLabel={t('canvas.saveAndClose')}
           footerHint={t('canvas.saveHint')}
@@ -754,7 +775,7 @@ export default function ResumePreviewCanvas({
                   size="sm"
                   onClick={() => {
                     setIsFullscreenOpen(false);
-                    setEditModalOpen(true);
+                    openEditor();
                   }}
                   className="h-7 gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
                 >
@@ -768,7 +789,7 @@ export default function ResumePreviewCanvas({
                   size="sm"
                   onClick={() => {
                     setIsFullscreenOpen(false);
-                    setEditModalOpen(true);
+                    openEditor();
                   }}
                   className="h-7 min-w-[86px] gap-1.5 rounded-lg px-3.5 text-xs font-bold shadow-sm shadow-brand/20 hover:shadow-brand/40 transition-all"
                 >
