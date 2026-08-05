@@ -26,7 +26,7 @@ export default function CurriculoParaEletricistaContent() {
           Muitos resultados para <strong>modelo de currículo eletricista</strong> misturam todos os perfis em uma só frase. Isso enfraquece profissionais experientes. Um eletricista predial pode atuar com edifícios, iluminação, tomadas, quadros, cabeamento, alarmes e reparos em construções. O CNAE de instalações elétricas do IBGE inclui instalação, alteração, manutenção e reparo de sistemas elétricos em construções.
         </p>
         <p>
-          O eletricista industrial costuma lidar com painéis, máquinas, motores, comandos, sensores, paradas de produção e manutenção preventiva ou corretiva em ambiente fabril. Já o profissional de manutenção pode atuar em condomínio, hospital, loja, escola, indústria, terceirizada ou equipe volante, atendendo chamados, fazendo inspeções e registrando serviços.
+          O eletricista industrial costuma lidar com painéis, máquinas, motores, comandos, sensores, paradas de produção e manutenção preventiva ou corretiva em ambiente fabril. Já o profissional de manutenção pode atuar em condomínio, hospital, loja, escola, indústria, terceirizada ou equipe volante, atendendo chamados, fazendo inspeções e registrando serviços, aproximando-se por vezes das rotinas de <BlogInlineLink href="/blog/curriculo-para-servicos-gerais">serviços gerais</BlogInlineLink> e apoio operacional.
         </p>
         <BlogComparisonTable
           rows={[

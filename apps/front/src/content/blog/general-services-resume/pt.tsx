@@ -56,6 +56,17 @@ export default function CurriculoServicosGeraisContent() {
             },
           ]}
         />
+        <BlogExampleBox title="Modelos de Objetivos para copiar e adaptar">
+          <p>
+            <strong>Para Serviços Gerais:</strong> Objetivo: Atuar como Auxiliar de Serviços Gerais, colaborando para a conservação e organização de ambientes comerciais e de suporte operacional.
+          </p>
+          <p>
+            <strong>Para Limpeza:</strong> Objetivo: Auxiliar de Limpeza e Conservação, aplicando boas práticas de higienização de ambientes, controle de materiais e rotinas de organização.
+          </p>
+          <p>
+            <strong>Para Apoio Operacional:</strong> Objetivo: Auxiliar de Apoio Operacional, atuando na preparação de salas, movimentação de materiais e suporte às equipes internas.
+          </p>
+        </BlogExampleBox>
       </section>
 
       <section className="space-y-4">
@@ -128,6 +139,9 @@ export default function CurriculoServicosGeraisContent() {
             },
           ]}
         />
+        <p>
+          <strong>Dica do Applin:</strong> Currículos de serviços gerais que informam a escala ou tipo de ambiente atendido (ex: &ldquo;limpeza diária de escritórios com 12 salas corporativas&rdquo; ou &ldquo;conservação de áreas de lazer em condomínio de 3 blocos&rdquo;) têm um alinhamento muito superior com a vaga do que aqueles que dizem apenas &ldquo;limpeza em geral&rdquo;. Isso ajuda o recrutador a entender o porte e volume de trabalho que você consegue gerenciar.
+        </p>
       </section>
 
       <section className="space-y-4">
@@ -143,12 +157,12 @@ export default function CurriculoServicosGeraisContent() {
         <p>
           Segurança, para esse currículo, pode aparecer em gestos concretos: sinalizar piso molhado, usar luvas quando fornecidas, comunicar vazamentos, retirar objetos de passagem, manter materiais fora do alcance de circulação e avisar a supervisão sobre riscos. Só coloque o que você realmente praticava.
         </p>
-        <BlogExampleBox title="Como escrever com campos editáveis">
-          <ul className="list-disc space-y-2 pl-6">
-            <li>Uso de [equipamento utilizado] para limpeza de [ambiente], conforme orientação da equipe.</li>
-            <li>Organização de materiais como [materiais reais] e reposição de [itens repostos].</li>
-            <li>Cuidado com sinalização de piso molhado, uso de [EPI utilizado] e comunicação de riscos observados.</li>
-            <li>Separação de resíduos em [tipo de ambiente], seguindo rotina interna de coleta.</li>
+        <BlogExampleBox title="Modelos prontos de Experiências para copiar">
+          <ul className="list-disc space-y-3 pl-6">
+            <li><strong>Auxiliar de Serviços Gerais (Limpeza):</strong> Limpeza diária de salas, banheiros e áreas de circulação em escritório corporativo com 15 salas. Organização de materiais de limpeza e controle diário de estoque de descartáveis.</li>
+            <li><strong>Conservação de Ambientes:</strong> Conservação de hall de entrada, elevadores e pátio externo de condomínio residencial de 2 blocos. Sinalização de áreas de risco e sinalização de pisos molhados.</li>
+            <li><strong>Apoio Operacional:</strong> Preparação de salas de reunião antes do expediente, movimentação de móveis leves e apoio na organização de materiais para eventos corporativos.</li>
+            <li><strong>Auxiliar de Limpeza Geral (Sem registro):</strong> Prestação de serviços semanais de higienização residencial e controle de reposição de itens de higiene pessoal e copa.</li>
           </ul>
         </BlogExampleBox>
       </section>
@@ -169,6 +183,23 @@ export default function CurriculoServicosGeraisContent() {
             "Apoio operacional a equipes, portaria, manutenção, copa ou atendimento interno.",
             "Cuidado com sinalização, áreas molhadas, objetos fora do lugar e comunicação de riscos.",
             "Colaboração com colegas em mutirões, fechamento de turno ou preparação de espaços.",
+          ]}
+        />
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Frases prontas para adaptar no currículo</h2>
+        <p>
+          Em vez de usar chavões genéricos, você pode adaptar as frases abaixo para as suas experiências reais:
+        </p>
+        <BlogChecklist
+          items={[
+            "Limpeza geral de escritórios/salas de aula com atenção a detalhes de higienização de superfícies.",
+            "Conservação diária de áreas comuns, halls e banheiros de grande circulação de pessoas.",
+            "Preparo e controle do estoque de materiais de limpeza, informando a supervisão com antecedência sobre necessidades de compra.",
+            "Sinalização adequada de pisos molhados e isolamento de áreas em manutenção, visando a segurança de funcionários e clientes.",
+            "Coleta e destinação correta de resíduos orgânicos e recicláveis, seguindo as diretrizes de descarte do local.",
+            "Apoio a pequenas manutenções (ex: troca de lâmpadas, pequenos ajustes) e suporte operacional à equipe quando solicitado."
           ]}
         />
       </section>
@@ -197,7 +228,7 @@ export default function CurriculoServicosGeraisContent() {
           Como escrever trabalho informal ou temporário
         </h2>
         <p>
-          Experiência sem carteira assinada pode entrar quando é verdadeira e relevante. Use um título claro, como &ldquo;Serviços gerais autônomos&rdquo;, &ldquo;Auxiliar de limpeza temporário&rdquo; ou &ldquo;Apoio operacional em eventos&rdquo;. Informe período aproximado, ambientes atendidos e tarefas principais.
+          Experiência sem carteira assinada pode entrar quando é verdadeira e relevante. Veja dicas e modelos em nosso guia completo sobre <BlogInlineLink href="/blog/como-colocar-trabalho-informal-no-curriculo">trabalho informal no currículo</BlogInlineLink>. Informe período aproximado, ambientes atendidos e tarefas principais.
         </p>
         <p>
           Evite escrever nomes de casas, clientes ou locais particulares sem autorização. Prefira categorias: residência, comércio, condomínio, escritório, evento, escola ou clínica. O recrutador precisa entender a rotina, não detalhes pessoais de quem contratou você.

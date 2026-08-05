@@ -135,6 +135,74 @@ export default function ComoFazerCurriculoEmInglesContent() {
 
       <section className="space-y-4">
         <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+          Erros comuns de brasileiros ao traduzir o currículo
+        </h2>
+        <p>
+          Traduções literais do português para o inglês geram frases que soam estranhas para recrutadores nativos. Os erros mais comuns:
+        </p>
+        <BlogComparisonTable
+          rows={[
+            {
+              label: "Objetivo",
+              recommended: "Omitir ou usar Professional Summary com foco no que você oferece à empresa.",
+              avoid: "Objective: I want to grow professionally and contribute to the company. (genérico e datado)",
+            },
+            {
+              label: "Habilidades",
+              recommended: "Skills: Excel (advanced), SQL, Tableau, Customer Support, Bilingual (PT/EN).",
+              avoid: "I am proactive, dynamic, communicative and a fast learner. (adjetivos sem evidência)",
+            },
+            {
+              label: "Descrição de tarefas",
+              recommended: "Managed a team of 5 support agents handling 200+ tickets/day across 3 time zones.",
+              avoid: "I was responsible for the team and the tasks of the day. (passivo e vago)",
+            },
+            {
+              label: "Formação",
+              recommended: "B.A. in Marketing | University Name | 2024",
+              avoid: "Graduate in Marketing at the University of Example City in 2024. (formato de frase, não de currículo)",
+            },
+            {
+              label: "Localização",
+              recommended: "São Paulo, Brazil (Remote-friendly) ou apenas City, Country.",
+              avoid: "Full address with ZIP code, neighborhood and street name.",
+            },
+          ]}
+        />
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+          Modelo completo de resume em inglês
+        </h2>
+        <BlogExampleBox title="Resume pronto para adaptar">
+          <p className="font-semibold text-foreground">Maria Oliveira</p>
+          <p>São Paulo, Brazil | +55 11 99999-0000 | maria.oliveira@email.com | linkedin.com/in/mariaoliveira</p>
+          <p className="font-semibold text-foreground">Professional Summary</p>
+          <p>Customer support professional with 3 years of experience managing B2B accounts via email and chat. Skilled in CRM tools, ticket prioritization and cross-functional escalation. Bilingual (Portuguese/English).</p>
+          <p className="font-semibold text-foreground">Core Skills</p>
+          <p>Zendesk | Salesforce | Excel (Pivot Tables) | Slack | English (Fluent) | Spanish (Intermediate)</p>
+          <p className="font-semibold text-foreground">Professional Experience</p>
+          <p className="font-semibold text-foreground">Customer Support Analyst | Tech Company | Jan 2023 - Present</p>
+          <ul className="list-disc space-y-1 pl-6">
+            <li>Managed 80+ B2B tickets/day via Zendesk, maintaining SLA compliance above 95%.</li>
+            <li>Identified recurring issues and created 12 internal knowledge base articles, reducing repeat tickets by 18%.</li>
+            <li>Collaborated with Product team to escalate bugs, contributing to 3 critical fixes per quarter.</li>
+          </ul>
+          <p className="font-semibold text-foreground">Support Intern | SaaS Startup | Jun 2022 - Dec 2022</p>
+          <ul className="list-disc space-y-1 pl-6">
+            <li>Assisted customers via live chat during onboarding, resolving 40+ queries/day.</li>
+            <li>Updated FAQ documentation and translated help articles from Portuguese to English.</li>
+          </ul>
+          <p className="font-semibold text-foreground">Education</p>
+          <p>B.A. in Business Administration | Universidade Exemplo | 2023</p>
+          <p className="font-semibold text-foreground">Certifications</p>
+          <p>HubSpot Customer Service Certification | 2024</p>
+        </BlogExampleBox>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
           Checklist final do resume
         </h2>
         <BlogChecklist

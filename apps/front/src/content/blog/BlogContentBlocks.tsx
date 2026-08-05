@@ -55,7 +55,7 @@ export function BlogChecklist({ items }: BlogChecklistProps) {
 export function BlogComparisonTable({ rows }: BlogComparisonTableProps) {
   return (
     <div className="my-8 border-y border-border">
-      {/* Desktop: traditional table layout */}
+      {/* Desktop: traditional table */}
       <div className="hidden sm:block overflow-x-auto">
         <table className="w-full border-collapse text-left text-sm leading-6">
           <thead className="text-foreground">
@@ -77,25 +77,21 @@ export function BlogComparisonTable({ rows }: BlogComparisonTableProps) {
         </table>
       </div>
 
-      {/* Mobile: stacked card layout */}
+      {/* Mobile: stacked definition list */}
       <div className="sm:hidden divide-y divide-border/70">
         {rows.map((row) => (
-          <div key={row.label} className="py-4 space-y-3">
+          <div key={row.label} className="py-4 space-y-2">
             <div className="text-sm font-semibold text-foreground">{row.label}</div>
-            <div className="grid grid-cols-1 gap-2">
-              <div className="rounded-md bg-success-bg/30 border border-success/20 px-3 py-2.5">
-                <span className="block text-[0.65rem] font-bold uppercase tracking-wider text-success mb-1">
-                  Recomendado
-                </span>
-                <span className="text-sm leading-6 text-muted-foreground">{row.recommended}</span>
+            <dl className="space-y-1.5 text-sm leading-6 text-muted-foreground">
+              <div>
+                <dt className="inline font-medium text-foreground">Recomendado: </dt>
+                <dd className="inline">{row.recommended}</dd>
               </div>
-              <div className="rounded-md bg-destructive/5 border border-destructive/20 px-3 py-2.5">
-                <span className="block text-[0.65rem] font-bold uppercase tracking-wider text-destructive mb-1">
-                  Evitar
-                </span>
-                <span className="text-sm leading-6 text-muted-foreground">{row.avoid}</span>
+              <div>
+                <dt className="inline font-medium text-foreground">Evitar: </dt>
+                <dd className="inline">{row.avoid}</dd>
               </div>
-            </div>
+            </dl>
           </div>
         ))}
       </div>

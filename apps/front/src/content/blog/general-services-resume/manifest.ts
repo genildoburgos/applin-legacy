@@ -7,14 +7,14 @@ export const articleManifest = defineBlogArticle({
       contentLoader: () => import("./pt").then((module) => module.default),
       slug: "curriculo-para-servicos-gerais",
       status: "published",
-      title: "Currículo para serviços gerais: limpeza, conservação e rotina",
+      title: "Currículo para serviços gerais com exemplos prontos para copiar",
       media: {
         coverHorizontal: "/images/blog/articles/general-services-resume/cover-horizontal.webp",
         coverSquare: "/images/blog/articles/general-services-resume/cover-square.webp",
-        coverAlt: "Currículo para serviços gerais: limpeza, conservação e rotina",
+        coverAlt: "Currículo para serviços gerais com exemplos prontos para copiar",
       },
       description:
-        "Aprenda como fazer currículo para serviços gerais com objetivo, experiência, limpeza, conservação, materiais, resíduos e exemplos práticos.",
+        "Aprenda a fazer um currículo para serviços gerais com modelos de objetivo, resumo profissional, habilidades e experiências práticas para copiar.",
       excerpt:
         "Um guia respeitoso e prático para profissionais de serviços gerais apresentarem ambientes, rotinas e cuidados reais no currículo.",
       category: "Profissões e ofícios",
@@ -41,7 +41,7 @@ export const articleManifest = defineBlogArticle({
       recommendedOn: ["/canvas"],
       relatedArticleIds: ["simple-professional-resume", "ats-resume-basics", "first-job-resume"],
       publishedAt: "2026-07-24",
-      updatedAt: "2026-07-24",
+      updatedAt: "2026-08-04",
       readingTime: "11 min",
       authorName: "Genildo Burgos",
       heroAnswer:
