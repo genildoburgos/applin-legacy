@@ -39,11 +39,11 @@ export const articleManifest = defineBlogArticle({
       readingTime: "11 min",
       authorName: "Genildo Burgos",
       heroAnswer:
-        "No currículo para programador júnior, liste suas linguagens e frameworks em destaque no topo e descreva seus projetos práticos (pessoais ou acadêmicos) detalhando a stack utilizada e o problema resolvido em texto corrido.",
+        "No currículo para programador júnior, liste linguagens e frameworks em destaque no topo e descreva projetos práticos em bullets curtos com problema resolvido, tecnologias utilizadas e resultado alcançado.",
       tags: ["programador júnior", "currículo dev", "software engineer", "tecnologia"],
       keyTakeaways: [
         "Agrupe suas competências por categorias: Linguagens, Frameworks, Bancos de Dados e Ferramentas.",
-        "Descreva projetos do GitHub no texto do currículo, pois robôs ATS não acessam links externos.",
+        "Descreva projetos do GitHub em bullets curtos no currículo, combinando ação, tecnologia e resultado.",
         "Mantenha o foco na stack exigida no anúncio da vaga.",
       ],
       faq: [
