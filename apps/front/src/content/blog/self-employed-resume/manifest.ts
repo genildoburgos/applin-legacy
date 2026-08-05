@@ -60,7 +60,7 @@ export const articleManifest = defineBlogArticle({
         "Trabalho autônomo pode entrar em Experiência Profissional quando foi real, recorrente ou relevante para a vaga.",
         "MEI é uma forma de formalização, mas nem todo autônomo é MEI e CNPJ não é requisito para descrever experiência.",
         "Resultados, volume e clientes só devem aparecer quando forem verdadeiros e possíveis de explicar.",
-        "Preencha o campo empresa do ATS com Prestador Autônomo ou Trabalhador Independente para que o parser não ignore a entrada.",
+        "Quando a plataforma exigir o campo empresa, use uma identificação clara, como “Profissional autônomo” ou “Prestador independente”.",
         "Traduza atividades autônomas para palavras-chave da vaga: atendimento ao cliente, manutenção preventiva, controle de entregas.",
       ],
       faq: [
@@ -87,7 +87,7 @@ export const articleManifest = defineBlogArticle({
         {
           question: "O ATS aceita experiência autônoma?",
           answer:
-            "Sim, desde que o campo de empresa esteja preenchido com um termo legível como Prestador Autônomo e o título do cargo reflita a vaga. Campos vazios podem ser ignorados pelo parser.",
+            "Sim. Quando a plataforma exigir o campo empresa, use uma identificação clara, como “Profissional autônomo” ou “Prestador independente”. Isso ajuda o recrutador e alguns sistemas a interpretar a experiência corretamente.",
         },
         {
           question: "Como escrever o objetivo profissional ao sair do autônomo para CLT?",

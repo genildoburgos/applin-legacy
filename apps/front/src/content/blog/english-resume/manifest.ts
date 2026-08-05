@@ -14,7 +14,7 @@ export const articleManifest = defineBlogArticle({
         coverAlt: "Como fazer um currículo em inglês (Resume) para vagas internacionais",
       },
       description:
-        "Guia completo para elaborar um Resume em inglês no padrão internacional. Saiba o que omitir por compliance e veja lista de Action Verbs.",
+        "Guia completo para elaborar um Resume em inglês no padrão internacional. Saiba quais dados pessoais geralmente são omitidos em vagas nos EUA e Canadá e veja lista de Action Verbs.",
       excerpt:
         "Regras de formatação, adaptação de termos e lista de verbos de ação para criar um currículo em inglês de alto impacto.",
       category: "Formatação & Modelos",
@@ -39,10 +39,10 @@ export const articleManifest = defineBlogArticle({
       readingTime: "13 min",
       authorName: "Genildo Burgos",
       heroAnswer:
-        "Um currículo em inglês (Resume) deve ter de 1 a 2 páginas, omitir dados pessoais sensíveis (como foto, idade e estado civil) por leis de compliance, e iniciar cada ponto de experiência com um Action Verb no passado.",
+        "Um currículo em inglês (Resume) deve ter de 1 a 2 páginas e, para vagas nos EUA e Canadá, geralmente é recomendado omitir foto, idade, gênero e estado civil para reduzir vieses e seguir as práticas locais de recrutamento. Cada ponto de experiência deve começar com um Action Verb no passado.",
       tags: ["currículo em inglês", "resume", "trabalho remoto", "vagas internacionais"],
       keyTakeaways: [
-        "Omitir foto, idade, gênero e estado civil por conta de regras de anti-discriminação internacionais (EEO).",
+        "Para vagas nos EUA e Canadá, geralmente omitir foto, idade, gênero e estado civil para reduzir vieses e seguir práticas locais de recrutamento.",
         "Inicie bullet points com Action Verbs fortes (Led, Developed, Optimized, Managed).",
         "Adapte os nomes de cargos e cursos para os equivalentes corporativos em inglês.",
         "Evite tradução literal do português. Adapte a estrutura para o padrão de resume americano/canadense.",

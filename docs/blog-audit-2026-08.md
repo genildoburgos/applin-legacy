@@ -251,8 +251,8 @@ Abaixo está o mapeamento das páginas e potenciais conflitos de intenção na S
 ## 7. CTAs e Experiência Comercial
 
 * **Posição dos CTAs:** Totalmente em conformidade com as regras comuns. O primeiro bloco de conversão ou link comercial só é apresentado após a entrega do bloco inicial de utilidade imediata.
-* **Densidade Comercial:** A presença de anúncios próprios e links para o gerador de currículos do Applin é sutil e não prejudica a leitura. Nos artigos maiores, o fluxo de conteúdo é intercalado por caixas de exemplos copiáveis práticos que encaminham o usuário ao `/canvas` com parâmetros UTM específicos.
-* **Impacto Mobile:** As tabelas comparativas (`BlogComparisonTable`) e checklists adaptam-se perfeitamente a telas verticais estreitas, sem quebras de layout ou sobreposição de banners.
+* **Densidade Comercial:** A presença de anúncios próprios e links para o gerador de currículos do Applin é sutil e não prejudica a leitura. Nos artigos maiores, o fluxo de conteúdo é intercalado por caixas de exemplos copiáveis práticos e links editoriais diretos para o `/canvas`. A atribuição do blog depende do contexto capturado no frontend (landing page, referrer e eventos com propriedades de first/last touch), não de UTMs editoriais fixas em cada link interno.
+* **Impacto Mobile:** Estrutura responsiva implementada para tabelas comparativas (`BlogComparisonTable`) e checklists, pendente de validação visual nos principais viewports mobile.
 
 ---
 
@@ -269,7 +269,7 @@ Análise e resposta direta para os 10 pontos críticos da especificação sobre 
 4. **Quantos apresentam experiência própria do Applin?**
    - **6 artigos** (os prioritários e os guias técnicos longos) contêm caixas "Dica Applin" com observações coletadas no sistema do gerador de currículos (ex: o perigo de inventar nomes de empresas MEI ou inflar cargos de bicos).
 5. **Quantos possuem tradução adaptada ao mercado local?**
-   - As traduções dos artigos pilar (`simple-professional-resume`, `ats-resume-basics`, `ai-resume-writing`) foram adaptadas. A versão de currículo simples em inglês (`en-US`), por exemplo, usa conformidades de compliance americanas (evitar dados como idade, gênero e estado civil) que diferem das regras aceitas no Brasil.
+   - As traduções dos artigos pilar (`simple-professional-resume`, `ats-resume-basics`, `ai-resume-writing`) foram adaptadas. A versão de currículo simples em inglês (`en-US`), por exemplo, adapta recomendações de mercado para EUA e Canadá, como geralmente evitar foto, idade, gênero e estado civil para reduzir vieses, sem tratar isso como proibição universal.
 6. **Quantos têm excesso de CTAs em relação ao conteúdo?**
    - **Nenhum.** Todos mantêm o equilíbrio correto, evitando a percepção de serem "páginas disfarçadas de venda".
 7. **Há páginas finas, vazias, incompletas ou muito semelhantes?**
@@ -366,7 +366,7 @@ Para avaliar os resultados do experimento de otimização de 14 dias (início em
   - Top 20 (segunda página)
   - Top 30 (terceira página)
 7. **Segmentação:** Distribuição por dispositivo (mobile vs. desktop) e país.
-8. **Métricas de Conversão (PostHog/BFF):** Cliques nos links de template gratuito, CTAs da barra lateral e cliques no gerador de currículos originados pelas URLs do blog.
+8. **Métricas de Conversão (PostHog/BFF):** Cliques nos links de template gratuito, CTAs da barra lateral e cliques no gerador de currículos originados pelas URLs do blog, correlacionados com landing page, referrer e propriedades de first/last touch capturadas no frontend.
 
 ### 12.3 Critérios de Sucesso Específicos
 
