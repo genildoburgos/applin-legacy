@@ -6,7 +6,7 @@ import { useTranslation, Trans } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   AlertCircle, CheckCircle2, Loader2, FileText, 
-  X, ExternalLink, TrendingUp, ArrowDown
+  X, ExternalLink, TrendingUp, ArrowDown, Tag, Lock
 } from 'lucide-react';
 
 import { api } from '@/lib/api';
@@ -35,8 +35,8 @@ import { TemplatePickerModal } from '@/components/curriculos/TemplatePickerModal
 import { LanguagePickerModal } from '@/components/curriculos/LanguagePickerModal';
 import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
 import GeneratingSteps from '@/components/canvas/GeneratingSteps';
-import CheckoutCartStep from '@/components/canvas/CheckoutCartStep';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import type { ResumeAnalysis } from '@/types';
 import { MOCK_JOBS } from '@/lib/mockJobs';
 
@@ -57,7 +57,6 @@ interface CanvasPersistedState {
   targetLanguage: 'pt' | 'en' | 'es';
   jobDescription?: string;
   savedAt: number;
-  selectedOfferCode?: string;
 }
 
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -105,6 +104,20 @@ function SkeletonKeywords() {
         <div className="h-7 w-16 rounded-lg bg-muted/60" />
         <div className="h-7 w-28 rounded-lg bg-muted/60" />
       </div>
+    </div>
+  );
+}
+
+function SkeletonReport() {
+  return (
+    <div className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft space-y-4 animate-pulse">
+      <div className="h-5 w-32 rounded bg-muted/60 mb-2" />
+      <div className="h-7 w-full rounded-xl bg-muted/50 border border-border/30" />
+      <div className="flex items-start gap-3 rounded-xl border border-border/20 bg-muted/20 px-4 py-2">
+        <div className="h-4 w-4 rounded-full bg-muted/60 mt-0.5 shrink-0" />
+        <div className="flex-1 h-4 rounded bg-muted/60" />
+      </div>
+      <div className="h-3.5 w-48 rounded bg-muted/50" />
     </div>
   );
 }
@@ -169,7 +182,6 @@ export default function ResultFlow() {
   // UI State
   const [restoredFromCache, setRestoredFromCache] = useState(false);
   const [mobileDetailsRevealed, setMobileDetailsRevealed] = useState(false);
-  const [resultStep, setResultStep] = useState<'preview' | 'checkout'>('preview');
 
   useBillingCatalog();
 
@@ -361,7 +373,6 @@ export default function ResultFlow() {
           targetLanguage: payload.targetLanguage,
           jobDescription: payload.jobDescription,
           savedAt: Date.now(),
-          selectedOfferCode: 'COMPLETE',
         };
         localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(stateToSave));
       } catch (e) {
@@ -456,7 +467,6 @@ export default function ResultFlow() {
           targetLanguage: data.targetLanguage || 'pt',
           jobDescription: data.jobDescription || '',
           savedAt: Date.now(),
-          selectedOfferCode: 'COMPLETE',
         };
         localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(stateToSave));
       } catch (e) {
@@ -553,32 +563,14 @@ export default function ResultFlow() {
     };
   }, []);
 
-  // Transition to checkout step with tracking
-  const focusUnlockCTA = () => {
+  const handleCompleteCheckout = () => {
     if (checkout.isProcessing) return;
-    setMobileDetailsRevealed(true);
-    setResultStep('checkout');
-    trackEvent('checkout_step_entered', {
-      resumeId,
-      atsScore: analysisData?.alignmentScore ?? null,
-      selectedOfferCode: checkout.selectedOfferCode,
-      origin: 'result_unlock_cta',
-    });
-    trackEvent('checkout_opened', {
-      resumeId,
-      atsScore: analysisData?.alignmentScore ?? null,
-      offerCode: checkout.selectedOfferCode,
-      origin: 'result_unlock_cta',
-    });
-    trackEvent('offer_selected', {
-      resumeId,
-      atsScore: analysisData?.alignmentScore ?? null,
-      offerCode: checkout.selectedOfferCode,
-      origin: 'checkout_default',
-    });
-    window.requestAnimationFrame(() => {
-      resultsTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
+    void checkout.startCheckout('COMPLETE');
+  };
+
+  const handlePdfOnlyCheckout = () => {
+    if (checkout.isProcessing) return;
+    void checkout.startCheckout('PDF_ONLY');
   };
 
   // Discard local session and start over
@@ -596,6 +588,25 @@ export default function ResultFlow() {
         ? data.template_key
         : selectedTemplate,
   });
+
+  const extractKeywords = (data: Record<string, unknown> | null): string[] => {
+    const rawSkills = Array.isArray(data?.skills) ? data.skills : [];
+    return rawSkills.flatMap((group) => {
+      if (typeof group === 'string') {
+        return [group];
+      }
+      if (typeof group === 'object' && group !== null) {
+        const record = group as Record<string, unknown>;
+        if (Array.isArray(record.items)) {
+          return record.items.filter((item): item is string => typeof item === 'string');
+        }
+        if (typeof record.name === 'string') {
+          return [record.name];
+        }
+      }
+      return [];
+    });
+  };
 
   const handlePreviewClick = (trackResultEvent = false) => {
     if (previewClickInProgressRef.current) return;
@@ -782,28 +793,7 @@ export default function ResultFlow() {
   const previewRevealed = revealedSections.includes('preview');
   const mobileDetailsClassName = mobileDetailsRevealed ? '' : 'hidden lg:block';
   const pdfOnlyPriceLabel = formatOfferPrice('PDF_ONLY', billingRegion, i18n.language);
-
-  if (status === 'complete' && resultStep === 'checkout') {
-    return (
-      <div ref={resultsTopRef}>
-        <CheckoutCartStep
-          billingRegion={billingRegion}
-          language={i18n.language}
-          selectedOfferCode={checkout.selectedOfferCode}
-          isCheckoutProcessing={checkout.isProcessing}
-          showCouponInput={checkout.showCouponInput}
-          couponCode={checkout.couponCode}
-          couponError={checkout.couponError}
-          onOfferChange={checkout.selectOffer}
-          onCouponCodeChange={checkout.setCouponCode}
-          onShowCouponInputChange={checkout.setShowCouponInput}
-          onCouponErrorClear={checkout.clearCouponError}
-          onBackToPreview={() => setResultStep('preview')}
-          onStartCheckout={() => void checkout.startCheckout()}
-        />
-      </div>
-    );
-  }
+  const completePriceLabel = formatOfferPrice('COMPLETE', billingRegion, i18n.language);
 
   return (
     <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[42%_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[45%_minmax(0,1fr)] xl:gap-10" ref={resultsTopRef}>
@@ -827,7 +817,7 @@ export default function ResultFlow() {
                     />{' '}
                     <button
                       type="button"
-                      onClick={focusUnlockCTA}
+                      onClick={handleCompleteCheckout}
                       className="font-bold underline hover:text-green-800 dark:hover:text-green-300 transition-colors ml-1"
                     >
                       {t('canvas.continueWhereLeft')} &rarr;
@@ -909,21 +899,79 @@ export default function ResultFlow() {
               {status === 'complete' && (
                 <div className="space-y-3 border-t border-border/40 pt-4">
                   <p className="text-sm font-medium leading-relaxed text-muted-foreground">
-                    Seu currículo foi otimizado. Revise a prévia e escolha a versão final quando estiver pronto.
+                    {t('canvas.directCheckoutIntro')}
                   </p>
                   <Button
                     variant="brand"
                     size="lg"
                     className="w-full h-12 text-sm font-bold shadow-lg transition-all duration-300 shadow-brand/25 hover:shadow-brand/40 hover:scale-[1.01]"
-                    onClick={focusUnlockCTA}
+                    onClick={handleCompleteCheckout}
+                    disabled={checkout.isProcessing}
                     id="checkout-btn"
                   >
-                    <FileText size={16} className="mr-2 shrink-0" />
-                    Escolher versão e baixar
+                    {checkout.isProcessing ? (
+                      <Loader2 size={16} className="mr-2 shrink-0 animate-spin" />
+                    ) : (
+                      <FileText size={16} className="mr-2 shrink-0" />
+                    )}
+                    {checkout.isProcessing
+                      ? t('canvas.preparingPayment')
+                      : t('canvas.unlockCompleteResumePrice', { price: completePriceLabel })}
                   </Button>
-                  <p className="text-center text-xs font-semibold text-muted-foreground">
-                    Pagamento único a partir de {pdfOnlyPriceLabel}
-                  </p>
+                  <div className="space-y-2 text-center">
+                    <button
+                      type="button"
+                      onClick={handlePdfOnlyCheckout}
+                      disabled={checkout.isProcessing}
+                      className="text-xs font-semibold text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-60"
+                    >
+                      {t('canvas.pdfOnlyDownsellCta', { price: pdfOnlyPriceLabel })}
+                    </button>
+                    <p className="text-[11px] leading-relaxed text-muted-foreground/80">
+                      {t('canvas.pdfOnlyDownsellDisclaimer')}
+                    </p>
+                  </div>
+                  <div className="space-y-2 text-center">
+                    {!checkout.showCouponInput ? (
+                      <button
+                        type="button"
+                        onClick={() => checkout.setShowCouponInput(true)}
+                        disabled={checkout.isProcessing}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground disabled:pointer-events-none disabled:opacity-60"
+                      >
+                        <Tag className="h-3 w-3" />
+                        {t('canvas.hasCoupon')}
+                      </button>
+                    ) : (
+                      <div className="mx-auto max-w-xs space-y-2">
+                        <Input
+                          value={checkout.couponCode}
+                          onChange={(event) => {
+                            checkout.setCouponCode(event.target.value.toUpperCase());
+                            checkout.clearCouponError();
+                          }}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter') handleCompleteCheckout();
+                          }}
+                          placeholder={t('canvas.couponPlaceholder')}
+                          className="h-10 text-center text-sm font-bold uppercase tracking-wider"
+                          aria-label={t('canvas.couponPlaceholder')}
+                        />
+                        {checkout.couponError && (
+                          <p role="alert" className="text-center text-sm font-semibold text-destructive">
+                            {checkout.couponError}
+                          </p>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => checkout.setShowCouponInput(false)}
+                          className="text-xs text-muted-foreground/70 transition-colors hover:text-muted-foreground"
+                        >
+                          {t('canvas.removeCoupon')}
+                        </button>
+                      </div>
+                    )}
+                  </div>
                   <div className="grid grid-cols-2 gap-3">
                     <Button
                       type="button"
@@ -1019,24 +1067,7 @@ export default function ResultFlow() {
                   >
                   <h3 className="text-base font-medium tracking-tight text-foreground mb-3">{t('canvas.keywordsIncorporated')}</h3>
                   {(() => {
-                    const rawSkills = Array.isArray((previewData as Record<string, unknown>)?.skills)
-                      ? (previewData as Record<string, unknown>).skills
-                      : [];
-                    const allKeywords = (rawSkills as unknown[]).flatMap((g) => {
-                      if (typeof g === 'string') {
-                        return [g];
-                      }
-                      if (typeof g === 'object' && g !== null) {
-                        const record = g as Record<string, unknown>;
-                        if (Array.isArray(record.items)) {
-                          return record.items.filter((item): item is string => typeof item === 'string');
-                        }
-                        if (typeof record.name === 'string') {
-                          return [record.name];
-                        }
-                      }
-                      return [];
-                    });
+                    const allKeywords = extractKeywords(previewData);
                     const visibleKeywords = allKeywords.slice(0, 3);
                     const remainingCount = Math.max(0, allKeywords.length - 3);
 
@@ -1072,6 +1103,109 @@ export default function ResultFlow() {
               </AnimatePresence>
             </div>
 
+            {/* Card 4: Full Report blocked */}
+            <div className={`order-3 lg:order-none ${mobileDetailsClassName}`}>
+              <AnimatePresence mode="wait">
+                {!keywordsRevealed ? (
+                  <motion.div key="skeleton-report" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                    <SkeletonReport />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="real-report"
+                    variants={sectionVariants}
+                    initial="hidden"
+                    animate="visible"
+                    className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
+                  >
+                    <h3 className="text-base font-medium tracking-tight text-foreground mb-1 flex items-center gap-2">
+                      <Lock size={15} className="text-muted-foreground/60 shrink-0" />
+                      {t('canvas.fullReport')}
+                    </h3>
+
+                    <p className="text-xs text-muted-foreground/80 font-medium mb-3 leading-relaxed" suppressHydrationWarning>
+                      {t('canvas.fullReportAuxiliary')}
+                    </p>
+
+                    {analysisData && (() => {
+                      const strengths = analysisData.strengths ?? [];
+                      const attentionPoints = analysisData.attentionPoints ?? [];
+                      const recommendations = analysisData.recommendations ?? [];
+                      const hiddenKeywords = Math.max(0, extractKeywords(previewData).length - 3);
+                      const totalBlockedCount = Math.max(0, strengths.length - 1)
+                        + attentionPoints.length
+                        + recommendations.length;
+
+                      return (
+                        <>
+                          <div className="mb-3 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs font-semibold text-amber-700 dark:text-amber-400">
+                            {t('canvas.blockedReport', { count: totalBlockedCount })}
+                          </div>
+
+                          {strengths.length > 0 && (
+                            <div className="mb-3 flex items-start justify-between gap-3 rounded-xl border border-green-500/15 bg-green-500/5 px-4 py-2">
+                              <div className="flex items-start gap-3 flex-1 min-w-0">
+                                <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-xs font-medium text-foreground leading-relaxed">{strengths[0]}</p>
+                                </div>
+                              </div>
+                              <span className="bg-green-500/10 text-green-600 dark:text-green-400 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0 mt-0.5">
+                                {t('canvas.visible', { defaultValue: 'VISIVEL' })}
+                              </span>
+                            </div>
+                          )}
+
+                          <div className="space-y-3 mt-4">
+                            {[
+                              {
+                                show: strengths.length > 1,
+                                text: t('canvas.blockedStrengths', { count: strengths.length - 1 }),
+                              },
+                              {
+                                show: attentionPoints.length > 0,
+                                text: t('canvas.blockedAttentionPoints', { count: attentionPoints.length }),
+                              },
+                              {
+                                show: recommendations.length > 0,
+                                text: t('canvas.blockedRecommendations', { count: recommendations.length }),
+                              },
+                              {
+                                show: hiddenKeywords > 0,
+                                text: t('canvas.blockedTerms', { count: hiddenKeywords }),
+                              },
+                            ].filter((row) => row.show).map((row, idx) => (
+                              <div key={idx} className="border-t border-border/10 pt-3">
+                                <button
+                                  type="button"
+                                  className="flex w-full items-center gap-2.5 text-left group"
+                                  onClick={handleCompleteCheckout}
+                                  disabled={checkout.isProcessing}
+                                >
+                                  <Lock size={12} className="text-muted-foreground/40 shrink-0 group-hover:text-brand/70 transition-colors" />
+                                  <div className="flex-1 min-w-0">
+                                    <p className="text-xs font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
+                                      {row.text}
+                                    </p>
+                                    <p className="text-[10px] text-muted-foreground/50 mt-0.5">
+                                      {t('canvas.unlockToSeeDetails')}
+                                    </p>
+                                  </div>
+                                  <span className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 shrink-0 ml-auto">
+                                    <Lock size={10} /> Pro
+                                  </span>
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        </>
+                      );
+                    })()}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
         </>
       </div>
 
@@ -1099,7 +1233,7 @@ export default function ResultFlow() {
                   jobDescription={jobDescription}
                   isPublic
                   publicEditToken={publicEditToken}
-                  onDownloadClick={focusUnlockCTA}
+                  onDownloadClick={handleCompleteCheckout}
                   onTemplateChange={async (template) => {
                     setSelectedTemplate(template);
                     try {
@@ -1185,18 +1319,62 @@ export default function ResultFlow() {
                   </span>
                 </p>
 	                <p className="mt-1 text-[10px] text-muted-foreground leading-relaxed">
-	                  Pagamento único a partir de {pdfOnlyPriceLabel}.
+	                  {t('canvas.completeCheckoutHelper')}
 	                </p>
 	                <Button
 	                  type="button"
 	                  variant="brand"
 	                  size="sm"
-	                  onClick={focusUnlockCTA}
+	                  onClick={handleCompleteCheckout}
+                    disabled={checkout.isProcessing}
 	                  className="mt-3 h-9 px-4 text-xs font-bold shadow-sm shadow-brand/20"
 	                >
-	                  Escolher versão e baixar
+	                  {t('canvas.unlockCompleteResumePrice', { price: completePriceLabel })}
 	                </Button>
 	              </div>
+
+              <div className="hidden lg:flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60 pt-2.5">
+                <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/50">
+                  {billingRegion === 'US' ? (
+                    <span>
+                      {t('canvas.securePayment')}{' '}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/Powered by Stripe/Powered by Stripe - blurple.svg"
+                        alt="Stripe"
+                        className="inline h-5 w-auto object-contain align-middle"
+                      />
+                    </span>
+                  ) : (
+                    <>
+                      <span>{t('canvas.securePayment')}</span>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg"
+                        alt="Mercado Pago"
+                        className="h-8 w-auto object-contain opacity-95 shrink-0"
+                      />
+                    </>
+                  )}
+                </div>
+                <div className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground/50">
+                  {billingRegion === 'US' ? (
+                    <>
+                      <span>{t('canvas.creditCard')}</span>
+                      <span className="opacity-60">·</span>
+                      <span className="italic">{t('canvas.singlePayment')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{t('canvas.pix')}</span>
+                      <span className="opacity-60">·</span>
+                      <span>{t('canvas.creditCard')}</span>
+                      <span className="opacity-60">·</span>
+                      <span className="italic">{t('canvas.singlePayment')}</span>
+                    </>
+                  )}
+                </div>
+              </div>
 
             </motion.div>
           )}
@@ -1214,18 +1392,62 @@ export default function ResultFlow() {
               </span>
             </p>
 	            <p className="mt-1 text-[10px] text-muted-foreground leading-relaxed">
-	              Pagamento único a partir de {pdfOnlyPriceLabel}.
+	              {t('canvas.completeCheckoutHelper')}
 	            </p>
 	            <Button
 	              type="button"
 	              variant="brand"
 	              size="sm"
-	              onClick={focusUnlockCTA}
+	              onClick={handleCompleteCheckout}
+                disabled={checkout.isProcessing}
 	              className="mt-3 h-9 px-4 text-xs font-bold shadow-sm shadow-brand/20"
 	            >
-	              Escolher versão e baixar
+	              {t('canvas.unlockCompleteResumePrice', { price: completePriceLabel })}
 	            </Button>
 	          </div>
+
+          <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground/60">
+            <div className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground/50">
+              {billingRegion === 'US' ? (
+                <span>
+                  {t('canvas.securePayment')}{' '}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/Powered by Stripe/Powered by Stripe - blurple.svg"
+                    alt="Stripe"
+                    className="inline h-5 w-auto object-contain align-middle"
+                  />
+                </span>
+              ) : (
+                <>
+                  <span>{t('canvas.securePayment')}</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/mercado-pago/SVGs/MP_RGB_HANDSHAKE_color_horizontal.svg"
+                    alt="Mercado Pago"
+                    className="h-8 w-auto object-contain opacity-95 shrink-0"
+                  />
+                </>
+              )}
+            </div>
+            <div className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground/50">
+              {billingRegion === 'US' ? (
+                <>
+                  <span>{t('canvas.creditCard')}</span>
+                  <span className="opacity-60">·</span>
+                  <span className="italic">{t('canvas.singlePayment')}</span>
+                </>
+              ) : (
+                <>
+                  <span>{t('canvas.pix')}</span>
+                  <span className="opacity-60">·</span>
+                  <span>{t('canvas.creditCard')}</span>
+                  <span className="opacity-60">·</span>
+                  <span className="italic">{t('canvas.singlePayment')}</span>
+                </>
+              )}
+            </div>
+          </div>
 
         </div>
       )}

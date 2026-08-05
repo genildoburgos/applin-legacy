@@ -10,11 +10,7 @@ import { useBillingRegion } from '@/hooks/useBillingRegion';
 import type { BillingOfferCode } from '@/lib/billing';
 import { CANVAS_STATE_KEY } from '@/components/canvas/resultTypes';
 
-const PENDING_ORDER_KEY = 'applin_pending_order_id';
-
-interface CanvasPersistedStateSlice {
-  selectedOfferCode?: BillingOfferCode;
-}
+export const PENDING_ORDER_KEY = 'applin_pending_order_id';
 
 interface UseCheckoutOptions {
   email: string | null;
@@ -32,14 +28,12 @@ interface UseCheckoutReturn {
   couponCode: string;
   couponError: string | null;
   pendingOrderId: string | null;
-  selectedOfferCode: BillingOfferCode;
 
   // Actions
-  selectOffer: (code: 'COMPLETE' | 'PDF_ONLY') => void;
   setCouponCode: (code: string) => void;
   setShowCouponInput: (show: boolean) => void;
   clearCouponError: () => void;
-  startCheckout: () => Promise<void>;
+  startCheckout: (offerCode: Extract<BillingOfferCode, 'COMPLETE' | 'PDF_ONLY'>) => Promise<void>;
   dismissPendingOrder: () => void;
   initPendingOrder: () => void;
 }
@@ -65,47 +59,12 @@ export function useCheckout({
   const [couponCode, setCouponCodeState] = useState('');
   const [couponError, setCouponError] = useState<string | null>(null);
   const [pendingOrderId, setPendingOrderId] = useState<string | null>(null);
-  const [selectedOfferCode, setSelectedOfferCode] = useState<BillingOfferCode>('COMPLETE');
 
   // Fallback timer ref to re-enable button if MP/Stripe redirect stalls
   const fallbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const processingRef = useRef(false);
 
   // ─── Public Actions ──────────────────────────────────────────────────────────
-
-  const selectOffer = useCallback((code: 'COMPLETE' | 'PDF_ONLY') => {
-    setSelectedOfferCode(code);
-
-    // Reset coupon when switching to PDF_ONLY — coupon not applicable there
-    if (code === 'PDF_ONLY') {
-      setShowCouponInputState(false);
-      setCouponCodeState('');
-      setCouponError(null);
-    }
-
-    if (code === 'PDF_ONLY') {
-      trackEvent('click_pdf_990', { resumeId });
-    } else {
-      trackEvent('click_complete_1900', { resumeId });
-    }
-
-    trackEvent('offer_selected', {
-      resumeId,
-      offerCode: code,
-      atsScore: analysisScore ?? null,
-    });
-
-    // Persist selection to localStorage so it survives MP redirect round-trip
-    try {
-      const saved = localStorage.getItem(CANVAS_STATE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as CanvasPersistedStateSlice;
-        parsed.selectedOfferCode = code;
-        localStorage.setItem(CANVAS_STATE_KEY, JSON.stringify(parsed));
-      }
-    } catch {
-      // non-critical
-    }
-  }, [resumeId, analysisScore]);
 
   const setCouponCode = useCallback((code: string) => {
     setCouponCodeState(code);
@@ -132,28 +91,30 @@ export function useCheckout({
   const initPendingOrder = useCallback(() => {
     const saved = localStorage.getItem(PENDING_ORDER_KEY);
     if (saved) setPendingOrderId(saved);
-
-    const savedCanvasState = localStorage.getItem(CANVAS_STATE_KEY);
-    if (!savedCanvasState) return;
-
-    try {
-      const parsed = JSON.parse(savedCanvasState) as CanvasPersistedStateSlice;
-      if (parsed.selectedOfferCode === 'PDF_ONLY' || parsed.selectedOfferCode === 'COMPLETE') {
-        setSelectedOfferCode(parsed.selectedOfferCode);
-      }
-    } catch {
-      // non-critical
-    }
   }, []);
 
-  const startCheckout = useCallback(async () => {
+  const startCheckout = useCallback(async (offerCode: Extract<BillingOfferCode, 'COMPLETE' | 'PDF_ONLY'>) => {
     if (!email || !resumeId || !publicEditToken) return;
+    if (processingRef.current) return;
+    processingRef.current = true;
     setIsProcessing(true);
     setCouponError(null);
 
     const attribution = getAttributionSnapshot();
     const { utmSource, utmMedium, utmCampaign } = getLegacyUtmFields(attribution);
-    const activeCoupon = couponCode.trim() || undefined;
+    const activeCoupon = offerCode === 'COMPLETE' ? couponCode.trim() || undefined : undefined;
+
+    if (offerCode === 'PDF_ONLY') {
+      setShowCouponInputState(false);
+      setCouponCodeState('');
+      setCouponError(null);
+    }
+
+    trackEvent(offerCode === 'PDF_ONLY' ? 'click_pdf_990' : 'click_complete_1900', {
+      resumeId,
+      offerCode,
+      atsScore: analysisScore ?? null,
+    });
 
     if (activeCoupon) {
       trackEvent('coupon_applied', { coupon: activeCoupon, resumeId });
@@ -162,7 +123,7 @@ export function useCheckout({
     try {
       trackEvent('payment_started', {
         resumeId,
-        offerCode: selectedOfferCode,
+        offerCode,
         billingRegion,
         coupon: activeCoupon ?? null,
         atsScore: analysisScore ?? null,
@@ -181,7 +142,7 @@ export function useCheckout({
         language,
         attribution,
         undefined,
-        selectedOfferCode,
+        offerCode,
       );
 
       if (data.orderId) {
@@ -213,10 +174,10 @@ export function useCheckout({
         coupon: activeCoupon ?? null,
         isFree: isInternalRedirect,
         atsScore: analysisScore ?? null,
-        offerCode: selectedOfferCode,
+        offerCode,
       });
 
-      if (selectedOfferCode === 'PDF_ONLY') {
+      if (offerCode === 'PDF_ONLY') {
         trackEvent('checkout_started_pdf_990', { resumeId, orderId: data.orderId ?? null });
       } else {
         trackEvent('checkout_started_complete_1900', { resumeId, orderId: data.orderId ?? null });
@@ -240,6 +201,7 @@ export function useCheckout({
       window.location.href = data.initPoint;
       fallbackTimerRef.current = setTimeout(() => {
         fallbackTimerRef.current = null;
+        processingRef.current = false;
         setIsProcessing(false);
       }, 8000);
     } catch (err) {
@@ -264,9 +226,11 @@ export function useCheckout({
         onSessionExpired();
       } else if (activeCoupon && errorObj.response?.status !== undefined) {
         setCouponError(errorMessage);
+        processingRef.current = false;
         setIsProcessing(false);
       } else {
         addToast(errorMessage, 'error');
+        processingRef.current = false;
         setIsProcessing(false);
       }
     }
@@ -277,7 +241,6 @@ export function useCheckout({
     couponCode,
     billingRegion,
     language,
-    selectedOfferCode,
     analysisScore,
     router,
     addToast,
@@ -290,8 +253,6 @@ export function useCheckout({
     couponCode,
     couponError,
     pendingOrderId,
-    selectedOfferCode,
-    selectOffer,
     setCouponCode,
     setShowCouponInput,
     clearCouponError,
