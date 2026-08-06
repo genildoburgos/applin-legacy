@@ -1,6 +1,20 @@
-import { INPUT_PAYLOAD_KEY, InputPayload } from './resultTypes';
+import {
+  CANVAS_DRAFT_DB_NAME,
+  CANVAS_DRAFT_DB_VERSION,
+  CANVAS_DRAFT_FILE_KEY,
+  CANVAS_DRAFT_FILE_STORE_NAME,
+  CANVAS_DRAFT_KEY,
+  CANVAS_STATE_KEY,
+  INPUT_PAYLOAD_KEY,
+  parseJsonObject,
+  validateCanvasFormDraft,
+  validateInputPayload,
+  type CanvasFormDraft,
+  type InputPayload,
+} from '@/features/canvas/domain';
 
-export const CANVAS_STATE_KEY = 'applin_canvas_resume_state';
+export { CANVAS_DRAFT_KEY, CANVAS_STATE_KEY };
+
 export const PUBLIC_RECOVERY_EXPIRED_MESSAGE =
   'Esta versao otimizada expirou e precisa ser gerada novamente para continuar.';
 
@@ -40,30 +54,21 @@ export function persistInputPayload(payload: InputPayload): void {
 
 // Read (on Result_Page mount)
 export function readInputPayload(): InputPayload | null {
-  const raw = localStorage.getItem(INPUT_PAYLOAD_KEY);
-  if (!raw) return null;
-  const parsed: InputPayload = JSON.parse(raw);
-  // TTL check: 10 minutes max (input should be consumed quickly)
-  const TTL_MS = 10 * 60 * 1000;
-  if (Date.now() - parsed.savedAt > TTL_MS) {
-    localStorage.removeItem(INPUT_PAYLOAD_KEY);
+  try {
+    const raw = localStorage.getItem(INPUT_PAYLOAD_KEY);
+    if (!raw) return null;
+
+    const parsed = parseJsonObject(raw);
+    const payload = validateInputPayload(parsed);
+    if (!payload) {
+      localStorage.removeItem(INPUT_PAYLOAD_KEY);
+      return null;
+    }
+
+    return payload;
+  } catch {
     return null;
   }
-  return parsed;
-}
-
-export const CANVAS_DRAFT_KEY = 'applin-form-draft';
-const DRAFT_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
-
-export interface CanvasFormDraft {
-  jobDescription: string;
-  email: string;
-  selectedTemplate: string;
-  selectedLanguage: string;
-  selectedLanguageManual?: boolean;
-  sourceMode: string | null;
-  rawText: string;
-  savedAt: number;
 }
 
 export function saveCanvasFormDraft(draft: Omit<CanvasFormDraft, 'savedAt'>): void {
@@ -84,22 +89,19 @@ export function loadCanvasFormDraft(): CanvasFormDraft | null {
     if (typeof window === 'undefined') return null;
     const raw = localStorage.getItem(CANVAS_DRAFT_KEY);
     if (!raw) return null;
-    const parsed: CanvasFormDraft = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return null;
 
-    if (!parsed.savedAt || Date.now() - parsed.savedAt > DRAFT_TTL_MS) {
+    const parsed = parseJsonObject(raw);
+    const draft = validateCanvasFormDraft(parsed);
+    if (!draft) {
       localStorage.removeItem(CANVAS_DRAFT_KEY);
       return null;
     }
-    return parsed;
+
+    return draft;
   } catch {
     return null;
   }
 }
-
-const DB_NAME = 'applin-draft-db';
-const STORE_NAME = 'files';
-const DB_VERSION = 1;
 
 function getDB(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -107,13 +109,13 @@ function getDB(): Promise<IDBDatabase> {
       reject(new Error('IndexedDB is not available'));
       return;
     }
-    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    const request = indexedDB.open(CANVAS_DRAFT_DB_NAME, CANVAS_DRAFT_DB_VERSION);
     request.onerror = () => reject(request.error);
     request.onsuccess = () => resolve(request.result);
     request.onupgradeneeded = () => {
       const db = request.result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        db.createObjectStore(STORE_NAME);
+      if (!db.objectStoreNames.contains(CANVAS_DRAFT_FILE_STORE_NAME)) {
+        db.createObjectStore(CANVAS_DRAFT_FILE_STORE_NAME);
       }
     };
   });
@@ -130,14 +132,14 @@ export async function saveDraftFile(file: File): Promise<void> {
     });
 
     await new Promise<void>((resolve, reject) => {
-      const transaction = db.transaction(STORE_NAME, 'readwrite');
-      const store = transaction.objectStore(STORE_NAME);
+      const transaction = db.transaction(CANVAS_DRAFT_FILE_STORE_NAME, 'readwrite');
+      const store = transaction.objectStore(CANVAS_DRAFT_FILE_STORE_NAME);
       const request = store.put({
         arrayBuffer,
         name: file.name,
         type: file.type,
         lastModified: file.lastModified,
-      }, 'resume-file');
+      }, CANVAS_DRAFT_FILE_KEY);
       request.onerror = () => reject(request.error);
       request.onsuccess = () => resolve();
     });
@@ -158,9 +160,9 @@ export async function loadDraftFile(): Promise<File | null> {
   try {
     const db = await getDB();
     const result = await new Promise<DraftFileRecord | File | Blob | null>((resolve, reject) => {
-      const transaction = db.transaction(STORE_NAME, 'readonly');
-      const store = transaction.objectStore(STORE_NAME);
-      const request = store.get('resume-file');
+      const transaction = db.transaction(CANVAS_DRAFT_FILE_STORE_NAME, 'readonly');
+      const store = transaction.objectStore(CANVAS_DRAFT_FILE_STORE_NAME);
+      const request = store.get(CANVAS_DRAFT_FILE_KEY);
       request.onerror = () => reject(request.error);
       request.onsuccess = () => resolve((request.result as DraftFileRecord | File | Blob) || null);
     });
@@ -203,9 +205,9 @@ export async function clearDraftFile(): Promise<void> {
   try {
     const db = await getDB();
     await new Promise<void>((resolve, reject) => {
-      const transaction = db.transaction(STORE_NAME, 'readwrite');
-      const store = transaction.objectStore(STORE_NAME);
-      const request = store.delete('resume-file');
+      const transaction = db.transaction(CANVAS_DRAFT_FILE_STORE_NAME, 'readwrite');
+      const store = transaction.objectStore(CANVAS_DRAFT_FILE_STORE_NAME);
+      const request = store.delete(CANVAS_DRAFT_FILE_KEY);
       request.onerror = () => reject(request.error);
       request.onsuccess = () => resolve();
     });
@@ -228,5 +230,4 @@ export function clearCanvasFormDraft(): void {
 export function clearInputPayload(): void {
   localStorage.removeItem(INPUT_PAYLOAD_KEY);
 }
-
 

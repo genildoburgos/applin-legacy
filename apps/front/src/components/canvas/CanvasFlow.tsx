@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, Suspense, useCallback } from 'react';
+import { useState, useEffect, useRef, Suspense, useCallback, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { useCanvasPersona, isValidPersona } from '@/hooks/useCanvasPersona';
@@ -15,17 +15,28 @@ import { LanguagePickerModal, getLanguageLabel } from '@/components/curriculos/L
 import SkeletonPreview from './SkeletonPreview';
 import { cn } from '@/lib/utils';
 import { MIN_JOB_DESCRIPTION_LENGTH } from '@/lib/jobDescription';
-import { InputPayload } from './resultTypes';
+import {
+  CANVAS_STATE_KEY,
+  JOB_LENGTH_VALIDATION_VISIBLE_MS,
+  RESUME_MAX_FILE_SIZE_BYTES,
+  parseJsonObject,
+  validateCanvasPersistedState,
+  type InputPayload,
+} from '@/features/canvas/domain';
+import {
+  useCanvasDraft,
+  useCanvasWizard,
+  type CanvasFlowAnalyticsStep,
+  type CanvasFlowStep,
+  type CanvasJobMode,
+  type CanvasSourceMode,
+} from '@/features/canvas/wizard';
 import { fileToBase64 } from './fileEncoding';
-import { persistInputPayload, CANVAS_STATE_KEY, saveCanvasFormDraft, loadCanvasFormDraft, saveDraftFile, loadDraftFile, clearDraftFile } from './canvasRecovery';
-import { MOCK_JOBS } from '@/lib/mockJobs';
+import { persistInputPayload } from './canvasRecovery';
 import { getInstitutionalRoutePath } from '@/lib/seo/institutional-routes';
 import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 
-const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
-const JOB_LENGTH_VALIDATION_VISIBLE_MS = 3500;
-
-function CanvasStepHeading({ step }: { step: 'resume' | 'job' }) {
+function CanvasStepHeading({ step }: { step: CanvasFlowStep }) {
   const { title, subtitle } = useCanvasPersona();
   const { t } = useTranslation();
   const stepTitle = step === 'resume' ? title : t('canvas.step2MainTitle');
@@ -45,7 +56,7 @@ function CanvasStepHeading({ step }: { step: 'resume' | 'job' }) {
   );
 }
 
-function CanvasStepHeadingFallback({ step }: { step: 'resume' | 'job' }) {
+function CanvasStepHeadingFallback({ step }: { step: CanvasFlowStep }) {
   const { t } = useTranslation();
   return (
     <div className="mb-4 space-y-1.5 animate-in fade-in duration-300">
@@ -74,8 +85,8 @@ export default function CanvasFlow() {
   const [rawText, setRawText] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
-  const [sourceMode, setSourceMode] = useState<'file' | 'rawText' | null>(null);
-  const [jobMode, setJobMode] = useState<'text' | 'ocr' | 'example'>('text');
+  const [sourceMode, setSourceMode] = useState<CanvasSourceMode>(null);
+  const [jobMode, setJobMode] = useState<CanvasJobMode>('text');
   const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
   const [isLangManual, setIsLangManual] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState('harvard');
@@ -86,13 +97,9 @@ export default function CanvasFlow() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [jobLengthValidationAttempted, setJobLengthValidationAttempted] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const [step, setStep] = useState<'resume' | 'job'>('resume');
-  const resumeAutoAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const jobLengthValidationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const resumeStepCompletedTrackedRef = useRef(false);
 
-  const getAnalyticsParams = useCallback((stepName: 'resume' | 'job' | 'result') => {
+  const getAnalyticsParams = useCallback((stepName: CanvasFlowAnalyticsStep) => {
     const queryPersona = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('para') || undefined : undefined;
     const validPersona = queryPersona && isValidPersona(queryPersona) ? queryPersona : undefined;
     const deviceType = typeof window !== 'undefined' && window.innerWidth < 768 ? 'mobile' : 'desktop';
@@ -104,95 +111,68 @@ export default function CanvasFlow() {
     };
   }, [uiLocale]);
 
-  const lastStepViewedRef = useRef<'resume' | 'job' | null>(null);
-  useEffect(() => {
-    if (mounted && lastStepViewedRef.current !== step) {
-      trackEvent('canvas_step_viewed', getAnalyticsParams(step));
-      lastStepViewedRef.current = step;
+  const handleDraftRestore = useCallback((payload: {
+    email?: string;
+    jobDescription?: string;
+    selectedTemplate?: string;
+    targetLanguage?: 'pt' | 'en' | 'es';
+    isLangManual?: boolean;
+    sourceMode?: CanvasSourceMode;
+    rawText?: string;
+    file?: File | null;
+    jobMode?: CanvasJobMode;
+  }) => {
+    if (payload.email) setEmail(payload.email);
+    if (payload.jobDescription) setJobDescription(payload.jobDescription);
+    if (payload.selectedTemplate) setSelectedTemplate(payload.selectedTemplate);
+    if (payload.targetLanguage) setTargetLanguage(payload.targetLanguage);
+    if (payload.isLangManual !== undefined) setIsLangManual(payload.isLangManual);
+    if (payload.sourceMode !== undefined) setSourceMode(payload.sourceMode);
+    if (payload.rawText) setRawText(payload.rawText);
+    if (payload.jobMode) setJobMode(payload.jobMode);
+    if (payload.file) {
+      setFile(payload.file);
+      setFileName(payload.file.name);
     }
-  }, [step, mounted, getAnalyticsParams]);
+  }, []);
+
+  const draftSnapshot = useMemo(() => ({
+    jobDescription,
+    email,
+    selectedTemplate,
+    targetLanguage,
+    isLangManual,
+    sourceMode,
+    rawText,
+    file,
+  }), [email, file, isLangManual, jobDescription, rawText, selectedTemplate, sourceMode, targetLanguage]);
+
+  const mounted = useCanvasDraft({
+    snapshot: draftSnapshot,
+    onRestore: handleDraftRestore,
+  });
+
+  const {
+    step,
+    setStep,
+    completeResumeStep,
+    handleBackToResume,
+    scheduleResumeAutoAdvance,
+    clearResumeAutoAdvance,
+    resetResumeCompletionTracking,
+  } = useCanvasWizard({
+    mounted,
+    getAnalyticsParams,
+  });
 
   useEffect(() => {
     return () => {
-      if (resumeAutoAdvanceTimerRef.current !== null) {
-        clearTimeout(resumeAutoAdvanceTimerRef.current);
-      }
+      clearResumeAutoAdvance();
       if (jobLengthValidationTimerRef.current !== null) {
         clearTimeout(jobLengthValidationTimerRef.current);
       }
     };
-  }, []);
-
-  const completeResumeStep = useCallback(() => {
-    if (!resumeStepCompletedTrackedRef.current) {
-      trackEvent('canvas_step_completed', getAnalyticsParams('resume'));
-      resumeStepCompletedTrackedRef.current = true;
-    }
-    setStep('job');
-  }, [getAnalyticsParams]);
-
-  const handleBackToResume = useCallback(() => {
-    if (resumeAutoAdvanceTimerRef.current !== null) {
-      clearTimeout(resumeAutoAdvanceTimerRef.current);
-      resumeAutoAdvanceTimerRef.current = null;
-    }
-    trackEvent('canvas_step_back_clicked', getAnalyticsParams('job'));
-    setStep('resume');
-  }, [getAnalyticsParams]);
-
-
-  useEffect(() => {
-    const initDraft = async () => {
-      try {
-        const draft = loadCanvasFormDraft();
-        if (draft) {
-          if (draft.email) setEmail(draft.email);
-          if (draft.jobDescription) {
-            setJobDescription(draft.jobDescription);
-            const isExample = MOCK_JOBS.some(
-              (job) =>
-                job.description.pt === draft.jobDescription ||
-                job.description.en === draft.jobDescription ||
-                job.description.es === draft.jobDescription
-            );
-            if (isExample) {
-              setJobMode('example');
-            }
-          }
-          if (draft.selectedTemplate) setSelectedTemplate(draft.selectedTemplate);
-          if (draft.selectedLanguage) {
-            const lang = draft.selectedLanguage as 'pt' | 'en' | 'es';
-            if (['pt', 'en', 'es'].includes(lang)) {
-              setTargetLanguage(lang);
-            }
-          }
-          if (draft.selectedLanguageManual !== undefined) {
-            setIsLangManual(draft.selectedLanguageManual);
-          }
-          if (draft.sourceMode) {
-            setSourceMode(draft.sourceMode as 'file' | 'rawText' | null);
-          }
-          if (draft.rawText) {
-            setRawText(draft.rawText);
-          }
-
-          // Restore file if sourceMode is 'file'
-          if (draft.sourceMode === 'file') {
-            const savedFile = await loadDraftFile();
-            if (savedFile) {
-              setFile(savedFile);
-              setFileName(savedFile.name);
-            }
-          }
-        }
-      } catch {
-        // Silently ignore recovery load failures
-      } finally {
-        setMounted(true);
-      }
-    };
-    initDraft();
-  }, []);
+  }, [clearResumeAutoAdvance]);
 
   // Dynamic language sync based on Job Description or i18n UI language (unless manually overridden by user)
   useEffect(() => {
@@ -204,6 +184,7 @@ export default function CanvasFlow() {
     const isEs = /\b(requisitos|responsabilidades|experiencia|conocimientos)\b/i.test(text);
 
     if (isEn && !isPt && !isEs) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setTargetLanguage('en');
     } else if (isEs && !isPt && !isEn) {
       setTargetLanguage('es');
@@ -217,31 +198,7 @@ export default function CanvasFlow() {
     }
   }, [jobDescription, i18n.language, mounted, isLangManual]);
 
-  // Form Draft Persistence
-  useEffect(() => {
-    if (!mounted) return;
-    saveCanvasFormDraft({
-      jobDescription,
-      email,
-      selectedTemplate,
-      selectedLanguage: targetLanguage,
-      selectedLanguageManual: isLangManual,
-      sourceMode,
-      rawText,
-    });
-  }, [jobDescription, email, selectedTemplate, targetLanguage, isLangManual, sourceMode, rawText, mounted]);
-
-  // File Draft Persistence (IndexedDB)
-  useEffect(() => {
-    if (!mounted) return;
-    if (file) {
-      saveDraftFile(file);
-    } else {
-      clearDraftFile();
-    }
-  }, [file, mounted]);
-
-  const handleJobModeChange = (newMode: 'text' | 'ocr' | 'example') => {
+  const handleJobModeChange = (newMode: CanvasJobMode) => {
     setJobMode((prev) => {
       if (newMode === 'text' && prev === 'ocr') {
         return 'ocr';
@@ -253,6 +210,7 @@ export default function CanvasFlow() {
   // Reset jobMode to 'text' if description is empty
   useEffect(() => {
     if (!jobDescription.trim()) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setJobMode('text');
     }
   }, [jobDescription]);
@@ -272,9 +230,8 @@ export default function CanvasFlow() {
       const raw = localStorage.getItem(CANVAS_STATE_KEY);
       if (!raw) return;
       
-      const parsed = JSON.parse(raw);
-      // Verify TTL
-      if (!parsed.savedAt || Date.now() - parsed.savedAt > CANVAS_STATE_TTL_MS) {
+      const parsed = validateCanvasPersistedState(parseJsonObject(raw));
+      if (!parsed) {
         localStorage.removeItem(CANVAS_STATE_KEY);
         return;
       }
@@ -312,6 +269,7 @@ export default function CanvasFlow() {
 
   useEffect(() => {
     if (!jobCompleted) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setJobLengthValidationAttempted(false);
     if (jobLengthValidationTimerRef.current !== null) {
       clearTimeout(jobLengthValidationTimerRef.current);
@@ -335,9 +293,9 @@ export default function CanvasFlow() {
     if (!mounted) return;
     if (!resumeCompleted && !jobCompleted && !emailCompleted) {
       trackedEventsRef.current = { resume: false, job: false, email: false, ready: false };
-      resumeStepCompletedTrackedRef.current = false;
+      resetResumeCompletionTracking();
     }
-  }, [mounted, resumeCompleted, jobCompleted, emailCompleted]);
+  }, [mounted, resetResumeCompletionTracking, resumeCompleted, jobCompleted, emailCompleted]);
 
   useEffect(() => {
     if (!mounted) return;
@@ -472,14 +430,11 @@ export default function CanvasFlow() {
   };
 
   const handleFileChange = (newFile: File | null) => {
-    if (resumeAutoAdvanceTimerRef.current !== null) {
-      clearTimeout(resumeAutoAdvanceTimerRef.current);
-      resumeAutoAdvanceTimerRef.current = null;
-    }
+    clearResumeAutoAdvance();
 
     if (newFile) {
       // Size validation: 5MB limit
-      if (newFile.size > 5 * 1024 * 1024) {
+      if (newFile.size > RESUME_MAX_FILE_SIZE_BYTES) {
         addToast(t('canvas.errorFileTooLarge'), 'error');
         setFile(null);
         setFileName(null);
@@ -505,10 +460,7 @@ export default function CanvasFlow() {
         fileSize: newFile.size,
       });
 
-      resumeAutoAdvanceTimerRef.current = setTimeout(() => {
-        resumeAutoAdvanceTimerRef.current = null;
-        completeResumeStep();
-      }, 800);
+      scheduleResumeAutoAdvance(800);
     }
   };
 

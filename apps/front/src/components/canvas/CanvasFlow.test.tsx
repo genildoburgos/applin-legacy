@@ -22,6 +22,10 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('react-i18next', () => ({
+  initReactI18next: {
+    type: '3rdParty',
+    init: vi.fn(),
+  },
   useTranslation: () => ({
     t: (key: string, params?: Record<string, unknown>) => {
       if (params?.defaultValue) return params.defaultValue;
@@ -70,6 +74,10 @@ vi.mock('react-i18next', () => ({
     },
     i18n: {
       language: 'pt',
+      getFixedT: () => (key: string, params?: Record<string, unknown>) => {
+        if (params?.defaultValue) return params.defaultValue;
+        return key;
+      },
     },
   }),
   Trans: ({ children }: { children: React.ReactNode }) => children,
@@ -188,8 +196,13 @@ describe('CanvasFlow Component', () => {
 
   it('shows a clear continuation button when a saved resume is restored', async () => {
     vi.mocked(loadCanvasFormDraft).mockReturnValue({
+      email: '',
       sourceMode: 'file',
       jobDescription: 'Vaga de Desenvolvedor Frontend React TypeScript com experiência em NextJS e Tailwind. Vaga de Desenvolvedor Frontend React TypeScript com experiência em NextJS e Tailwind.',
+      selectedTemplate: 'harvard',
+      selectedLanguage: 'pt',
+      rawText: '',
+      savedAt: Date.now(),
     });
     vi.mocked(loadDraftFile).mockResolvedValue(new File(['resume'], 'resume.pdf', { type: 'application/pdf' }));
 

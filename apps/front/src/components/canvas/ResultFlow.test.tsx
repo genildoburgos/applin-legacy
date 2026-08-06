@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ResultFlow from './ResultFlow';
 import { readInputPayload } from './canvasRecovery';
+import { api } from '@/lib/api';
 
 const pushMock = vi.fn();
 const replaceMock = vi.fn();
@@ -71,6 +72,7 @@ describe('ResultFlow Component', () => {
     vi.clearAllMocks();
     localStorage.clear();
     getSearchParamMock.mockReturnValue(null);
+    vi.mocked(api.post).mockImplementation(() => new Promise(() => {}));
   });
 
   it('redirects to /canvas on mount if no InputPayload and no recovery params', async () => {
