@@ -10,7 +10,7 @@ import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, Loader2, ChevronRight, Check, Sparkles, X } from 'lucide-react';
+import { AlertCircle, Loader2, Sparkles, X } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import { api } from '@/lib/api';
 import { useToastStore } from '@/store/toastStore';
@@ -22,7 +22,6 @@ import { InputPayload } from './resultTypes';
 import { fileToBase64 } from './fileEncoding';
 import { persistInputPayload, CANVAS_STATE_KEY, saveCanvasFormDraft, loadCanvasFormDraft, saveDraftFile, loadDraftFile, clearDraftFile } from './canvasRecovery';
 import { MOCK_JOBS } from '@/lib/mockJobs';
-import { getInstitutionalRoutePath } from '@/lib/seo/institutional-routes';
 import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 import { ocrService } from '@/services/ocr.service';
 
@@ -214,7 +213,6 @@ export default function CanvasFlow() {
   const { t, i18n } = useTranslation();
   const addToast = useToastStore((state) => state.addToast);
   const uiLocale: RouteUiLanguage = i18n.language.startsWith('en') ? 'en' : i18n.language.startsWith('es') ? 'es' : 'pt';
-  const privacyHref = getInstitutionalRoutePath('privacidade', uiLocale);
 
   const [activeTestimonialIndex, setActiveTestimonialIndex] = useState(0);
 
@@ -287,7 +285,6 @@ export default function CanvasFlow() {
   const extractionAbortRef = useRef<AbortController | null>(null);
   const activeExtractionHashRef = useRef<string | undefined>(undefined);
   const jobLengthValidationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const resumeStepCompletedTrackedRef = useRef(false);
 
   const getAnalyticsParams = useCallback((stepName: CanvasStep | 'result') => {
     const queryPersona = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('para') || undefined : undefined;
@@ -320,14 +317,6 @@ export default function CanvasFlow() {
       }
     };
   }, []);
-
-  const completeResumeStep = useCallback(() => {
-    if (!resumeStepCompletedTrackedRef.current) {
-      trackEvent('canvas_step_completed', getAnalyticsParams('resume_input'));
-      resumeStepCompletedTrackedRef.current = true;
-    }
-    setStep('job_method');
-  }, [getAnalyticsParams]);
 
   const toHex = (buffer: ArrayBuffer): string =>
     Array.from(new Uint8Array(buffer))
@@ -686,7 +675,6 @@ export default function CanvasFlow() {
     if (!mounted) return;
     if (!resumeCompleted && !jobCompleted && !emailCompleted) {
       trackedEventsRef.current = { resume: false, job: false, email: false, ready: false };
-      resumeStepCompletedTrackedRef.current = false;
     }
   }, [mounted, resumeCompleted, jobCompleted, emailCompleted]);
 
@@ -886,41 +874,6 @@ export default function CanvasFlow() {
       }
       setIsGenerating(false);
     }
-  };
-
-  const handleRestoredResumeContinue = async () => {
-    if (
-      resumeLoadOrigin === 'restored' &&
-      extractionStatus !== 'processing' &&
-      extractionStatus !== 'completed'
-    ) {
-      try {
-        if (file) {
-          if (isResumeImage(file) && rawText.trim()) {
-            const restoredHash = await hashText(rawText);
-            void startPreExtraction({
-              rawText,
-              sourceType: file.name.toLowerCase().endsWith('.png')
-                ? 'png'
-                : file.name.toLowerCase().endsWith('.jpeg')
-                  ? 'jpeg'
-                  : 'jpg',
-              sourceHash: restoredHash,
-            });
-          } else {
-            const restoredHash = await hashFile(file);
-            void startPreExtraction({ file, sourceHash: restoredHash });
-          }
-        } else if (rawText.trim()) {
-          const restoredHash = await hashText(rawText);
-          void startPreExtraction({ rawText, sourceHash: restoredHash });
-        }
-      } catch {
-        setExtractionStatus('failed');
-      }
-    }
-
-    completeResumeStep();
   };
 
   const handleFileChange = (newFile: File | null) => {
