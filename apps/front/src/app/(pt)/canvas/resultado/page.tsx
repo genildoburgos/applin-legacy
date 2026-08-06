@@ -40,13 +40,7 @@ export default function ResultadoPage() {
             </div>
           </div>
 
-          {/* New analysis link */}
-          <Link
-            href="/canvas?new=true"
-            className="text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors shrink-0"
-          >
-            Nova análise
-          </Link>
+          <div className="h-6 w-6 shrink-0" aria-hidden="true" />
         </div>
       </header>
 
