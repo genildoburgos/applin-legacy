@@ -226,8 +226,28 @@ export function clearCanvasFormDraft(): void {
   }
 }
 
+export function clearDraftExtractionState(): void {
+  try {
+    if (typeof window === 'undefined') return;
+    const draft = loadCanvasFormDraft();
+    if (!draft) return;
+
+    saveCanvasFormDraft({
+      email: draft.email,
+      jobDescription: draft.jobDescription,
+      selectedTemplate: draft.selectedTemplate,
+      selectedLanguage: draft.selectedLanguage,
+      selectedLanguageManual: draft.selectedLanguageManual,
+      sourceMode: draft.sourceMode,
+      rawText: draft.rawText,
+      canvasStep: draft.canvasStep,
+    });
+  } catch {
+    // Treat LocalStorage errors silently
+  }
+}
+
 // Cleanup (after successful generation)
 export function clearInputPayload(): void {
   localStorage.removeItem(INPUT_PAYLOAD_KEY);
 }
-

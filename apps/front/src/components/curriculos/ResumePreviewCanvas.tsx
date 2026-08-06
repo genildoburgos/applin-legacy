@@ -14,6 +14,7 @@ import { ResumePreviewToolbar } from './preview/ResumePreviewToolbar';
 import { useResumePreviewHtml } from './preview/useResumePreviewHtml';
 import { useResumePreviewPagination } from './preview/useResumePreviewPagination';
 import { useResumePreviewState } from './preview/useResumePreviewState';
+import type { ResumeAccess } from '@/lib/resumeAccess';
 
 interface ResumePreviewCanvasProps {
   resumeId: string | null;
@@ -34,6 +35,8 @@ interface ResumePreviewCanvasProps {
   hideEditOverlay?: boolean;
   isPublic?: boolean;
   publicEditToken?: string | null;
+  access?: ResumeAccess;
+  onEditorOpen?: () => void;
 }
 
 export default function ResumePreviewCanvas({
@@ -48,6 +51,7 @@ export default function ResumePreviewCanvas({
   hideHeader = false,
   isPublic = false,
   publicEditToken,
+  onEditorOpen,
 }: ResumePreviewCanvasProps) {
   const { t } = useTranslation();
   const previewState = useResumePreviewState();
@@ -133,7 +137,10 @@ export default function ResumePreviewCanvas({
             safeTemplate={safeTemplate}
             t={t}
             zoom={previewState.zoom}
-            onEdit={() => previewState.setEditModalOpen(true)}
+            onEdit={() => {
+              onEditorOpen?.();
+              previewState.setEditModalOpen(true);
+            }}
             onOpenFullscreen={previewState.openFullscreenPreview}
             onOpenJobDescription={() => previewState.setIsJobDescModalOpen(true)}
             onOpenTemplatePicker={() => previewState.setTemplatePickerOpen(true)}
@@ -211,7 +218,10 @@ export default function ResumePreviewCanvas({
         previewHtml={previewHtml}
         safeTemplate={safeTemplate}
         t={t}
-        onEdit={openEditFromFullscreen}
+            onEdit={() => {
+              onEditorOpen?.();
+              openEditFromFullscreen();
+            }}
         onIframeLoad={(pageIndex, event) => handleIframeLoad(pageIndex, event, 'fullscreen')}
         onOpenChange={previewState.setIsFullscreenOpen}
         onOpenJobDescription={openJobDescriptionFromFullscreen}
