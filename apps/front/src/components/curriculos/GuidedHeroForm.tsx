@@ -2,6 +2,7 @@
 
 import { ChangeEvent, DragEvent, useRef, useState, useEffect, useMemo } from 'react';
 import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
 import { FileUp, FileText, ImagePlus, Loader2, Check, Briefcase, Scale, BarChart2, Paintbrush, Code2, Stethoscope, Building2, Brain, Zap } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { trackEvent } from '@/lib/analytics';
@@ -73,7 +74,7 @@ interface GuidedHeroFormProps {
   onLanguageChange?: (lang: 'pt' | 'en' | 'es') => void;
   generationMode?: 'fast' | 'deep';
   onGenerationModeChange?: (mode: 'fast' | 'deep') => void;
-  visibleStep?: CanvasStep;
+  visibleStep?: CanvasStep | 'resume' | 'job';
   showJobLengthValidation?: boolean;
 }
 
@@ -87,7 +88,6 @@ export default function GuidedHeroForm({
   onFileChange,
   isFlat = false,
   widthVariant = 'default',
-  profileMode = false,
   emailNode,
   jobMode = 'text',
   onJobModeChange,
@@ -189,14 +189,15 @@ export default function GuidedHeroForm({
   const showJobCounter = jobLength >= MAX_JOB_DESCRIPTION_LENGTH - 500;
   const isRawTextShort = false;
 
+  const isLegacyCanvasJobStep = visibleStep === 'job';
   const showResumeMethod = visibleStep === 'resume_method';
-  const showResumeInput = visibleStep === 'resume_input';
+  const showResumeInput = visibleStep === 'resume_input' || visibleStep === 'resume';
   const showJobMethod = visibleStep === 'job_method';
-  const showJobInput = visibleStep === 'job_input';
+  const showJobInput = visibleStep === 'job_input' || visibleStep === 'job';
   const showLanguage = visibleStep === 'language';
   const showTemplate = visibleStep === 'template';
   const showGenerationMode = visibleStep === 'generation_mode';
-  const showEmailDelivery = visibleStep === 'email_delivery';
+  const showEmailDelivery = visibleStep === 'email_delivery' || visibleStep === 'job';
 
 
 
@@ -560,6 +561,29 @@ export default function GuidedHeroForm({
                       )}
                     />
                   </div>
+
+                  {isLegacyCanvasJobStep && (
+                    <div className="flex justify-end">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-9 gap-2 text-xs font-semibold"
+                        onClick={() => ocrUploadAreaRef.current?.openFileDialog()}
+                      >
+                        <ImagePlus className="h-3.5 w-3.5" />
+                        {t('form.addJobPrint')}
+                      </Button>
+                      <OcrUploadArea
+                        ref={ocrUploadAreaRef}
+                        onTextExtracted={handleTextExtracted}
+                        targetLanguage={(i18n.language as 'pt' | 'en' | 'es') || 'pt'}
+                        onLoadingChange={setIsOcrLoading}
+                        onFilePreCheck={handleOcrPreCheck}
+                        hiddenTriggerOnly
+                      />
+                    </div>
+                  )}
 
                   {activeMockJob && (
                     <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium px-1 animate-in fade-in duration-200">

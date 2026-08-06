@@ -23,6 +23,10 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('react-i18next', () => ({
+  initReactI18next: {
+    type: '3rdParty',
+    init: vi.fn(),
+  },
   useTranslation: () => ({
     t: (key: string, params?: Record<string, unknown>) => {
       if (params?.defaultValue) return params.defaultValue;
@@ -71,6 +75,10 @@ vi.mock('react-i18next', () => ({
     },
     i18n: {
       language: 'pt',
+      getFixedT: () => (key: string, params?: Record<string, unknown>) => {
+        if (params?.defaultValue) return params.defaultValue;
+        return key;
+      },
     },
   }),
   Trans: ({ children }: { children: React.ReactNode }) => children,
