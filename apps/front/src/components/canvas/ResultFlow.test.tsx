@@ -72,6 +72,8 @@ vi.mock('./canvasRecovery', () => ({
   readInputPayload: vi.fn(),
   clearInputPayload: vi.fn(),
   clearDraftExtractionState: vi.fn(),
+  loadDraftFile: vi.fn().mockResolvedValue(null),
+  loadCanvasFormDraft: vi.fn().mockReturnValue(null),
   CANVAS_STATE_KEY: 'applin_canvas_resume_state',
 }));
 
@@ -164,7 +166,7 @@ describe('ResultFlow Component', () => {
     render(<ResultFlow />);
 
     // Skeletons are visible during loading
-    expect(screen.getByText('generating.loadingTitle')).toBeInTheDocument();
+    expect(screen.getAllByText('generating.step1').length).toBeGreaterThan(0);
   });
 
   it('does not show a cancel button while generating results', async () => {

@@ -1,11 +1,11 @@
 'use client';
 
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useTranslation, Trans } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  AlertCircle, CheckCircle2, Loader2, FileText, 
+import {
+  AlertCircle, CheckCircle2, Loader2, FileText,
   X, ExternalLink, TrendingUp, ArrowDown, Tag, Lock
 } from 'lucide-react';
 
@@ -43,7 +43,6 @@ import GeneratingSteps from '@/components/canvas/GeneratingSteps';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { ResumeAnalysis } from '@/types';
-import { MOCK_JOBS } from '@/lib/mockJobs';
 
 interface PublicGenerateResponse {
   resumeId: string;
@@ -167,15 +166,6 @@ export default function ResultFlow() {
   const [jobDescription, setJobDescription] = useState('');
   const [resumeId, setResumeId] = useState<string | null>(null);
 
-  const isMockJob = useMemo(() => {
-    if (!jobDescription) return false;
-    return MOCK_JOBS.some(
-      (job) =>
-        job.description.pt === jobDescription ||
-        job.description.en === jobDescription ||
-        job.description.es === jobDescription
-    );
-  }, [jobDescription]);
   const [previewData, setPreviewData] = useState<Record<string, unknown> | null>(null);
   const [originalData, setOriginalData] = useState<Record<string, unknown> | null>(null);
   const [originalFile, setOriginalFile] = useState<File | null>(null);
@@ -193,7 +183,6 @@ export default function ResultFlow() {
   const [isJobDescriptionModalOpen, setIsJobDescriptionModalOpen] = useState(false);
 
   // UI State
-  const [restoredFromCache, setRestoredFromCache] = useState(false);
   const [mobileDetailsRevealed, setMobileDetailsRevealed] = useState(false);
 
   useBillingCatalog();
@@ -484,8 +473,6 @@ export default function ResultFlow() {
         console.error('Failed to save recovered state to localStorage', e);
       }
 
-      setRestoredFromCache(true);
-
       // Remove query parameters from address bar to normalize URL
       const cleanQuery = new URLSearchParams(window.location.search);
       cleanQuery.delete('resumeId');
@@ -546,7 +533,6 @@ export default function ResultFlow() {
             setResumeAccess(DEFAULT_PUBLIC_RESUME_ACCESS);
             setTargetLanguage(parsed.targetLanguage || 'pt');
             setSelectedTemplate(parsed.selectedTemplate || 'harvard');
-            setRestoredFromCache(true);
             setStatus('complete');
             setRevealedSections([...REVEAL_ORDER]);
             void refreshResumeAccess(parsed.resumeId, parsed.publicEditToken);
@@ -807,47 +793,7 @@ export default function ResultFlow() {
       {/* Left Column: ATS Analytics & Actions */}
       <div className="contents lg:order-none lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-6">
         
-        {/* Session Recovery Banner */}
-        {restoredFromCache && (
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-green-500/20 bg-green-500/5 p-4 shadow-soft">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 size={14} className="text-green-500 shrink-0" />
-              <span className="text-xs text-green-700 dark:text-green-400">
-                {analysisData?.alignmentScore ? (
-                  <>
-                    <Trans
-                      i18nKey="canvas.alreadyHadScore"
-                      values={{ score: analysisData.alignmentScore }}
-                      components={[
-                        <span className="font-semibold text-green-800 dark:text-green-300" key="0" />
-                      ]}
-                    />{' '}
-                    <button
-                      type="button"
-                      onClick={handleCompleteCheckout}
-                      className="font-bold underline hover:text-green-800 dark:hover:text-green-300 transition-colors ml-1"
-                    >
-                      {t('canvas.continueWhereLeft')} &rarr;
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    {t('canvas.resumeRecovered')} · <span className="font-medium">{t('canvas.dataSavedAuto')}</span>
-                  </>
-                )}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={handleStartOver}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors shrink-0 underline underline-offset-2"
-            >
-              {t('canvas.generateNew')}
-            </button>
-          </div>
-        )}
-
-        {/* Card 1: Score & CTA */}
+        {/* Result context */}
         <AnimatePresence mode="wait">
           {!scoreRevealed ? (
             <motion.div key="skeleton-score" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -859,35 +805,29 @@ export default function ResultFlow() {
               variants={sectionVariants}
               initial="hidden"
               animate="visible"
-              className="relative rounded-2xl border border-border/40 bg-surface/50 p-6 shadow-soft space-y-4"
+              className="space-y-5"
             >
-              {isMockJob && (
-                <div className="absolute top-4 right-4 inline-flex items-center rounded-full bg-blue-500/10 dark:bg-blue-400/10 px-2 py-0.5 text-[9px] font-semibold text-blue-600 dark:text-blue-400 border border-blue-500/20 dark:border-blue-400/20">
-                  <span>{t('canvas.mockAnalysisBadge')}</span>
-                </div>
-              )}
-
               <div className="space-y-1.5">
-                <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
+                <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground" suppressHydrationWarning>
                   {t('canvas.resultMainTitle')}
-                </h2>
-                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-medium" suppressHydrationWarning>
+                </h1>
+                <p className="max-w-2xl text-sm text-muted-foreground leading-relaxed" suppressHydrationWarning>
                   {analysisData?.resultSummary?.trim()
                     ? analysisData.resultSummary
                     : t('canvas.resultStaticSummary')}
                 </p>
               </div>
 
-              <div className="border-t border-border/40 pt-4 space-y-3">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70" suppressHydrationWarning>{t('canvas.compatibility')}</h3>
+              <div className="rounded-2xl border border-brand/25 bg-brand/[0.045] p-5 shadow-soft space-y-3">
+                <h2 className="text-xs font-bold uppercase tracking-[0.12em] text-brand" suppressHydrationWarning>{t('canvas.compatibility')}</h2>
                 <div className="space-y-1">
                   <div className="flex items-baseline gap-0.5">
-                    <span className="text-4xl font-extrabold tracking-tighter text-foreground">
+                    <span className="text-5xl font-black tracking-tighter text-foreground">
                       {analysisData?.alignmentScore}
                     </span>
-                    <span className="text-sm font-bold text-muted-foreground/70">/100</span>
+                    <span className="text-base font-bold text-muted-foreground/70">/100</span>
                   </div>
-                  <p className="text-xs font-semibold text-muted-foreground">
+                  <p className="text-sm font-semibold text-muted-foreground">
                     {analysisData && analysisData.alignmentScore >= 75
                       ? t('canvas.strongForJob')
                       : analysisData && analysisData.alignmentScore >= 50
@@ -895,7 +835,7 @@ export default function ResultFlow() {
                         : t('canvas.needsAdjustments')}
                   </p>
                 </div>
-                <div className="h-2 w-full rounded-full bg-muted/50 overflow-hidden">
+                <div className="h-3 w-full rounded-full bg-background/70 overflow-hidden">
                   <div
                     className="h-full rounded-full bg-brand"
                     style={{ width: `${analysisData?.alignmentScore}%` }}
@@ -932,9 +872,15 @@ export default function ResultFlow() {
             </button>
           </div>
         )}
-        <>
-            {/* Card 2: Improvements */}
-            <div id="improvements-section" className={`order-3 lg:order-none ${mobileDetailsClassName}`}>
+        {/* Report — improvements and keywords belong to the same deliverable */}
+        <div id="improvements-section" className={`order-3 lg:order-none ${mobileDetailsClassName}`}>
+          <div className="rounded-2xl border border-border/40 bg-surface/50 p-5 shadow-soft">
+            <div className="mb-2">
+              <h2 className="text-lg font-bold tracking-tight text-foreground">{t('canvas.reportSectionTitle')}</h2>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t('canvas.reportSectionSubtitle')}</p>
+            </div>
+            <div className="divide-y divide-border/40">
+            {/* Improvements */}
               <AnimatePresence mode="wait">
                 {!improvementsRevealed ? (
                   <motion.div key="skeleton-improvements" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -946,7 +892,7 @@ export default function ResultFlow() {
                     variants={sectionVariants}
                     initial="hidden"
                     animate="visible"
-                    className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft transition-all duration-200 hover:border-brand/20 hover:bg-brand/[0.03]"
+                    className="py-4 transition-all duration-200"
                   >
                     <h3 className="text-base font-medium tracking-tight text-foreground mb-3 flex items-center gap-2">
                       <TrendingUp size={16} className="text-brand shrink-0" />
@@ -997,10 +943,8 @@ export default function ResultFlow() {
                   </motion.div>
                 )}
               </AnimatePresence>
-            </div>
 
-            {/* Card 3: Keywords */}
-            <div className={`order-3 lg:order-none ${mobileDetailsClassName}`}>
+            {/* Keywords */}
               <AnimatePresence mode="wait">
                 {!keywordsRevealed ? (
                   <motion.div key="skeleton-keywords" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -1012,7 +956,7 @@ export default function ResultFlow() {
                     variants={sectionVariants}
                     initial="hidden"
                     animate="visible"
-                    className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft transition-all duration-200 hover:border-brand/20 hover:bg-brand/[0.03]"
+                    className="py-4 transition-all duration-200"
                   >
                   <h3 className="text-base font-medium tracking-tight text-foreground mb-3">{t('canvas.keywordsIncorporated')}</h3>
                   {(() => {
@@ -1065,10 +1009,8 @@ export default function ResultFlow() {
                   </motion.div>
                 )}
               </AnimatePresence>
-            </div>
 
-            {/* Card 4: Full Report blocked */}
-            <div className={`order-3 lg:order-none ${mobileDetailsClassName}`}>
+            {/* Full report */}
               <AnimatePresence mode="wait">
                 {!keywordsRevealed ? (
                   <motion.div key="skeleton-report" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -1080,7 +1022,7 @@ export default function ResultFlow() {
                     variants={sectionVariants}
                     initial="hidden"
                     animate="visible"
-                    className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft transition-all duration-200 hover:border-brand/20 hover:bg-brand/[0.03]"
+                    className="py-4 transition-all duration-200"
                   >
                     <h3 className="text-base font-medium tracking-tight text-foreground mb-1 flex items-center gap-2">
                       <Lock size={15} className="text-muted-foreground/60 shrink-0" />
@@ -1168,9 +1110,9 @@ export default function ResultFlow() {
                   </motion.div>
                 )}
               </AnimatePresence>
-            </div>
-
-        </>
+          </div>
+        </div>
+        </div>
       </div>
 
       {/* Right Column: PDF Preview / Customizer */}
@@ -1186,8 +1128,12 @@ export default function ResultFlow() {
               variants={sectionVariants}
               initial="hidden"
               animate="visible"
-              className="flex flex-col gap-3"
+              className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
             >
+              <div className="mb-3">
+                <h2 className="text-lg font-bold tracking-tight text-foreground">{t('canvas.resumeSectionTitle')}</h2>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t('canvas.resumeSectionSubtitle')}</p>
+              </div>
 
               <div className="overflow-y-auto rounded-xl scrollbar-thin scrollbar-thumb-border/50 scrollbar-track-transparent lg:max-h-[calc(100vh-6rem)]">
                 <ResumePreviewCanvas
