@@ -24,21 +24,196 @@
     "tooltip": "Optimize resume",
     "bubbleText": "Hi! How can we help today?"
   },
-  "miniChat": {
-    "title": "Applin Assistant",
-    "status": "Online",
-    "botName": "Applin Assistant",
+  "assistant": {
+    "title": "Resume guide",
+    "status": "2 questions · under 1 minute",
+    "botName": "Applin guide",
     "userName": "You",
-    "welcome": "Hi! I am Applin's smart assistant. What is your career goal today?",
+    "welcome": "Hi! I will ask two quick questions to prepare the best analysis for your resume. Which situation fits you right now?",
     "quickOptionsLabel": "Select an option to get started:",
     "followUpsLabel": "Refine goal",
-    "inputPlaceholder": "Type your message here...",
-    "inputLabel": "Message for the assistant",
+    "typingLabel": "Applin is preparing the reply",
+    "inputPlaceholder": "Or describe your situation in one sentence",
+    "inputLabel": "Describe your situation in one sentence",
+    "disclaimerPrefix": "We use your answers only to personalize this experience.",
+    "privacyLink": "Privacy Policy",
+    "ctaSubtext": "No account needed. You will see the result before paying.",
+    "progress": {
+      "objective": "Your goal",
+      "context": "Your context",
+      "start": "Start analysis"
+    },
+    "actions": {
+      "sendLabel": "Send message",
+      "closeLabel": "Close assistant",
+      "backToSiteLabel": "Back to site",
+      "openMenuLabel": "Open menu",
+      "menuBackLabel": "Back to conversation",
+      "startNewConversation": "Start new conversation",
+      "restart": "Restart",
+      "restartLabel": "Restart guidance",
+      "restartConfirm": "Restart the guidance?"
+    },
+    "errors": {
+      "unrecognizedText": "I couldn't identify your situation yet. You can choose one of the options below or proceed with a general optimization."
+    },
+    "options": {
+      "estagio": {
+        "label": "🎓 I am looking for an internship",
+        "botReply": "We will consider academic projects, courses, and skills, even if you do not have formal experience yet."
+      },
+      "primeiro-emprego": {
+        "label": "💼 I am looking for my first job",
+        "botReply": "We will organize courses, skills, informal work, and other experiences that show your potential."
+      },
+      "transicao": {
+        "label": "🔄 I want to change fields",
+        "botReply": "We will highlight transferable skills and connect your previous experience to the new field's requirements."
+      },
+      "programador": {
+        "label": "💻 I want a tech role",
+        "botReply": "We will organize your stack, projects, and experience using the job's language, without inventing technologies or results."
+      },
+      "gupy": {
+        "label": "🎯 I want to prepare for Gupy",
+        "botReply": "We will compare your resume with the job and identify keywords and structure choices that can improve screening readability."
+      },
+      "geral": {
+        "label": "✨ I want a general analysis",
+        "botReply": "We will compare your resume with a specific job and show the main alignment and improvement points."
+      }
+    },
+    "questions": {
+      "estagio": {
+        "experience": "Which situation is closest to yours?"
+      },
+      "primeiro-emprego": {
+        "situation": "What is your main focus right now?"
+      },
+      "transicao": {
+        "focus": "What do you want to focus on during adaptation?"
+      },
+      "programador": {
+        "focus": "Which area or stack in your resume needs the most attention?"
+      },
+      "gupy": {
+        "focus": "What is your main concern with Gupy/ATS screening?"
+      },
+      "geral": {
+        "focus": "How do you want to guide the general optimization?"
+      }
+    },
+    "answers": {
+      "estagio": {
+        "noFormalExperience": "I don't have formal experience yet",
+        "academicProjects": "I want to highlight college projects",
+        "someExperience": "I already have some experience"
+      },
+      "primeiro-emprego": {
+        "noExperience": "I have never worked before",
+        "apprentice": "I am looking for an apprentice role"
+      },
+      "transicao": {
+        "transferableSkills": "I want to highlight transferable skills",
+        "noExperienceNewField": "I don't have experience in the new field"
+      },
+      "programador": {
+        "stack": "I need to highlight my stack",
+        "projects": "I have projects, but little experience",
+        "junior": "I am junior or entry-level"
+      },
+      "gupy": {
+        "parser": "My resume might break in the parser",
+        "keywords": "I want to get keywords right",
+        "score": "I want to understand my ATS alignment"
+      },
+      "geral": {
+        "specificJob": "I have a specific job description",
+        "format": "I want to focus on structure/format"
+      }
+    },
+    "recommendations": {
+      "estagio": {
+        "botReply": "Got it. Applin will compare your resume with the job, adapt the content without inventing information, and show the result before any payment.",
+        "actionLabel": "Prepare my internship resume"
+      },
+      "primeiro-emprego": {
+        "botReply": "Got it. Applin will compare your resume with the job, adapt the content without inventing information, and show the result before any payment.",
+        "actionLabel": "Prepare my first resume"
+      },
+      "transicao": {
+        "botReply": "Got it. Applin will compare your resume with the job, adapt the content without inventing information, and show the result before any payment.",
+        "actionLabel": "Adapt my resume for the new field"
+      },
+      "programador": {
+        "botReply": "Got it. Applin will compare your resume with the job, adapt the content without inventing information, and show the result before any payment.",
+        "actionLabel": "Prepare my resume for the role"
+      },
+      "gupy": {
+        "botReply": "Got it. Applin will compare your resume with the job, adapt the content without inventing information, and show the result before any payment.",
+        "actionLabel": "Compare my resume with the job"
+      },
+      "geral": {
+        "botReply": "Got it. Applin will compare your resume with the job, adapt the content without inventing information, and show the result before any payment.",
+        "actionLabel": "Analyze my resume for free"
+      }
+    },
+    "canvas": {
+      "bannerTitle": {
+        "estagio": "Personalized Journey: Internship 🎓",
+        "primeiro-emprego": "Personalized Journey: First Job 💼",
+        "transicao": "Personalized Journey: Career Transition 🔄",
+        "programador": "Personalized Journey: Programmer / IT 💻",
+        "gupy": "Personalized Journey: Gupy / ATS Match 🎯",
+        "geral": "Personalized Journey: General Optimization 🌐"
+      },
+      "bannerSubtitle": {
+        "estagio": {
+          "no-formal-experience": "Prepared to highlight academic projects, courses, and skills even without formal experience.",
+          "academic-projects": "Focused on highlighting your college projects, tutoring, and extracurricular activities.",
+          "some-experience": "Adjusted to showcase your early experiences and integrate them with your academic goals."
+        },
+        "primeiro-emprego": {
+          "no-experience": "Focused on clearly selling your potential: skills, volunteering, and goals.",
+          "apprentice": "Tailored for young apprentice roles, highlighting availability, courses, and schooling."
+        },
+        "transicao": {
+          "transferable-skills": "Configured to strategically identify and translate your transferable skills.",
+          "no-experience-new-field": "Ideal for connecting your courses and previous results to the requirements of the new job."
+        },
+        "programador": {
+          "stack": "Ready to highlight your tech stack, programming languages, and essential tools.",
+          "projects": "Adjusted to turn your personal projects, freelancing, or academic work into strong tech evidence.",
+          "junior": "Perfect for highlighting your fundamentals and projects in the ideal format for recruiters and systems."
+        },
+        "gupy": {
+          "parser": "Prepared to avoid complex tables and columns that can make automated reading harder.",
+          "keywords": "Ready to optimize your strategic keywords in summary, skills, and experience sections.",
+          "score": "Prepared to evaluate alignment with the job description and point out improvements."
+        },
+        "geral": {
+          "specific-job": "Prepared to perform a deep comparison with your specific job description requirements.",
+          "format": "Adjusted to focus on the best structure, layout, and readability for recruiters."
+        }
+      }
+    }
+  },
+  "miniChat": {
+    "title": "Resume guide",
+    "status": "2 questions · under 1 minute",
+    "botName": "Applin guide",
+    "userName": "You",
+    "welcome": "Hi! I will ask two quick questions to prepare the best analysis for your resume. Which situation fits you right now?",
+    "quickOptionsLabel": "Select an option to get started:",
+    "followUpsLabel": "Refine goal",
+    "typingLabel": "Applin is preparing the reply",
+    "inputPlaceholder": "Or describe your situation in one sentence",
+    "inputLabel": "Describe your situation in one sentence",
     "sendLabel": "Send message",
-    "closeLabel": "Close chat",
-    "freeTextReply": "Perfect! Our AI resume optimizer can tailor your profile for any job or career area. Shall we send your current resume to the Canvas to get started?",
-    "freeTextAction": "Optimize my resume with AI",
-    "disclaimerPrefix": "AI-generated content. Read our",
+    "closeLabel": "Close assistant",
+    "freeTextReply": "We will compare your resume with a specific job and show the main alignment and improvement points.",
+    "freeTextAction": "Analyze my resume for free",
+    "disclaimerPrefix": "We use your answers only to personalize this experience.",
     "privacyLink": "Privacy Policy",
     "options": {
       "estagio": {
@@ -62,9 +237,9 @@
         "actionLabel": "Optimize Tech Profile"
       },
       "gupy": {
-        "label": "🎯 Pass Gupy / ATS",
-        "botReply": "Got it! The Gupy/ATS Canvas uses a parser-friendly format and adds the right keywords from the job description. Shall we increase your fit?",
-        "actionLabel": "Increase Gupy Match"
+        "label": "🎯 I want to prepare for Gupy",
+        "botReply": "We will compare your resume with the job and identify keywords and structure choices that can improve screening readability.",
+        "actionLabel": "Compare my resume with the job"
       },
       "geral": {
         "label": "🌐 Optimize General Resume",
@@ -84,9 +259,9 @@
         "actionLabel": "Find job keywords"
       },
       "gupy-score": {
-        "label": "I want to increase my ATS score",
-        "botReply": "Good focus. The score improves when your resume covers job requirements, uses ATS-compatible terms, and keeps a clean structure. The free analysis shows where your resume is losing fit before the final download.",
-        "actionLabel": "Get my free ATS Score"
+        "label": "I want to understand my ATS alignment",
+        "botReply": "Good focus. The analysis compares your resume with the job, shows alignment points, and highlights where the structure may make screening harder.",
+        "actionLabel": "View my free ATS analysis"
       },
       "programador-stack": {
         "label": "I need to highlight my stack",
@@ -309,10 +484,13 @@
     "resultSecondaryCtaTitle": "Your optimized resume is ready",
     "resultSecondaryCtaText": "Unlock the professional PDF, editable DOCX, and all details of the analysis.",
     "resultSecondaryCtaBtn": "Unlock everything for",
-    "viewAnalysis": "View analysis",
-    "viewResume": "View resume",
+    "scrollForMore": "Scroll or click to see more",
     "downloadBtnDesc": "Unlock PDF, DOCX, and report",
     "fullReportAuxiliary": "See strengths, critical flaws, and specific recommendations for this application.",
+    "resumeSectionTitle": "Optimized resume",
+    "resumeSectionSubtitle": "Review the preview of the version adapted to this job.",
+    "reportSectionTitle": "Compatibility report",
+    "reportSectionSubtitle": "See what changed in your resume and the details that explain your alignment with the job.",
     "errorJobTooShort": "Add at least {{min}} characters of the job description. {{remaining}} characters missing.",
     "instructionsTitle": "Have your resume and a job description ready. Takes about 2 minutes.",
     "instructionsBody": "You can use PDF, Word, or text. For the job, paste the description, send a screenshot, or test with an example.",
@@ -434,7 +612,8 @@
     "errorFileRead": "Could not read the restored resume file. Please upload or select the file again.",
     "errorLoadRecovery": "Could not load the recovery resume. The link might be invalid or expired.",
     "errorFileTooLarge": "The resume must be 5MB or less.",
-    "errorInvalidFileFormat": "Invalid format. Please send a PDF or Word file (.doc, .docx).",
+    "errorInvalidFileFormat": "Invalid format. Upload PDF, DOCX, PNG, or JPG.",
+    "errorResumeOcrTooShort": "We could not read enough information from this image. Upload a clearer image or use PDF/DOCX.",
     "errorThrottle": "You've reached the limit of 3 analyses per hour. Try again later or contact us on WhatsApp.",
     "errorTimeout": "Generation took too long to respond. You can try again or ask for help on WhatsApp.",
     "errorTimeoutHighDemand": "Generation is taking longer than expected due to high demand on our servers.",
@@ -595,7 +774,23 @@
       }
     },
     "continueConsent": "By continuing, you agree to our",
-    "errorJobRemaining": "Add {{remaining}} more characters to continue."
+    "errorJobRemaining": "Add {{remaining}} more characters to continue.",
+    "preGenerationNotice": "Analysis and preview are free. If you like it, unlock the final version starting at R$ 9.90 ($ 4.90 USD). No subscription.",
+    "directCheckoutIntro": "Your ATS-ready resume is done. Download the PDF + editable DOCX with the full compatibility report.",
+    "unlockCompleteResumePrice": "Download PDF + DOCX + report — {{price}}",
+    "pdfOnlyDownsellCta": "I just want the PDF for {{price}}",
+    "pdfOnlyDownsellDisclaimer": "No editable DOCX and no detailed ATS report.",
+    "completeCheckoutHelper": "PDF + DOCX + complete ATS report.",
+    "removeCoupon": "Remove coupon",
+    "editorTabBasic": "Initial details",
+    "editorTabExperience": "Experience",
+    "editorTabEducation": "Education",
+    "editorTabSkills": "Skills",
+    "editorTabProjects": "Projects",
+    "editorTabLanguages": "Languages",
+    "editorTabCertifications": "Certifications",
+    "editorLockedMessage": "Unlock full editing to customize experience, skills, and every other resume section.",
+    "unlockFullEditingCta": "Unlock full editing — {{price}}"
   },
   "generating": {
     "step1": "Extracting resume data",
@@ -620,7 +815,7 @@
     "text": "Paste text",
     "pasteResume": "Paste your current resume text...",
     "dragOrClick": "Drag or click to upload",
-    "fileFormat": "PDF or DOCX (up to 5 MB)",
+    "fileFormat": "PDF, DOCX, PNG, or JPG, up to 5 MB",
     "ready": "Ready",
     "targetJob": "What job are you targeting?",
     "useExample": "Use example job",
@@ -658,12 +853,14 @@
     "attentionPoints": "Attention points",
     "recommendations": "Recommendations",
     "atsReport": "ATS Analysis Report",
+    "editableResume": "Editable resume",
     "reportUnavailable": "ATS report not available for this order.",
     "yourFiles": "Your files",
     "resumeReady": "Your optimized resume is ready!",
     "downloadNow": "Download the PDF and editable DOCX to apply now.",
     "downloadPdf": "Download Resume (PDF)",
     "downloadDocx": "Download Resume (DOCX)",
+    "regenerateError": "Your changes were saved, but we could not refresh the download files right now. Try saving again in a moment.",
     "linksExpire": "Links expire in 7 days for security reasons.",
     "emailCopy": "Copy sent by email",
     "emailCopyDesc": "We also sent a copy of the files and ATS Report to your email.",

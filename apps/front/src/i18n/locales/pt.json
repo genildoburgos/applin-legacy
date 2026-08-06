@@ -24,21 +24,196 @@
     "tooltip": "Otimizar currículo",
     "bubbleText": "Olá! Como podemos te ajudar hoje?"
   },
-  "miniChat": {
-    "title": "Assistente Applin",
-    "status": "Online",
-    "botName": "Assistente Applin",
+  "assistant": {
+    "title": "Orientador de currículo",
+    "status": "2 perguntas · menos de 1 minuto",
+    "botName": "Orientador Applin",
     "userName": "Você",
-    "welcome": "Olá! Sou o assistente inteligente do Applin. Qual é o seu objetivo profissional hoje?",
+    "welcome": "Olá! Vou fazer duas perguntas rápidas para preparar a melhor análise para o seu currículo. Em qual situação você está agora?",
     "quickOptionsLabel": "Selecione uma opção para começar:",
     "followUpsLabel": "Refinar objetivo",
-    "inputPlaceholder": "Digite sua mensagem aqui...",
-    "inputLabel": "Mensagem para o assistente",
+    "typingLabel": "Applin está preparando a resposta",
+    "inputPlaceholder": "Ou descreva sua situação em uma frase",
+    "inputLabel": "Descreva sua situação em uma frase",
+    "disclaimerPrefix": "Usamos suas respostas apenas para personalizar esta experiência.",
+    "privacyLink": "Política de Privacidade",
+    "ctaSubtext": "Sem cadastro. Você verá o resultado antes de pagar.",
+    "progress": {
+      "objective": "Seu objetivo",
+      "context": "Seu contexto",
+      "start": "Começar análise"
+    },
+    "actions": {
+      "sendLabel": "Enviar mensagem",
+      "closeLabel": "Fechar assistente",
+      "backToSiteLabel": "Voltar para o site",
+      "openMenuLabel": "Abrir menu",
+      "menuBackLabel": "Voltar para a conversa",
+      "startNewConversation": "Começar nova conversa",
+      "restart": "Recomeçar",
+      "restartLabel": "Recomeçar orientação",
+      "restartConfirm": "Recomeçar a orientação?"
+    },
+    "errors": {
+      "unrecognizedText": "Ainda não consegui identificar sua situação. Você pode escolher uma das opções abaixo ou seguir com uma análise geral."
+    },
+    "options": {
+      "estagio": {
+        "label": "🎓 Busco estágio",
+        "botReply": "Vamos considerar projetos acadêmicos, cursos e competências, mesmo que você ainda não tenha experiência formal."
+      },
+      "primeiro-emprego": {
+        "label": "💼 Busco meu primeiro emprego",
+        "botReply": "Vamos organizar cursos, habilidades, trabalhos informais e outras experiências que mostrem seu potencial."
+      },
+      "transicao": {
+        "label": "🔄 Quero mudar de área",
+        "botReply": "Vamos destacar competências transferíveis e conectar sua experiência anterior aos requisitos da nova área."
+      },
+      "programador": {
+        "label": "💻 Procuro vaga em tecnologia",
+        "botReply": "Vamos organizar sua stack, projetos e experiências usando a linguagem da vaga, sem inventar tecnologias ou resultados."
+      },
+      "gupy": {
+        "label": "🎯 Quero preparar meu currículo para a Gupy",
+        "botReply": "Vamos comparar seu currículo com a vaga e identificar palavras-chave e estruturas que podem melhorar a leitura na triagem."
+      },
+      "geral": {
+        "label": "✨ Quero uma análise geral",
+        "botReply": "Vamos comparar seu currículo com uma vaga específica e mostrar os principais pontos de alinhamento e melhoria."
+      }
+    },
+    "questions": {
+      "estagio": {
+        "experience": "Qual situação mais se parece com a sua?"
+      },
+      "primeiro-emprego": {
+        "situation": "Qual é o seu foco no momento?"
+      },
+      "transicao": {
+        "focus": "No que você deseja focar na adaptação?"
+      },
+      "programador": {
+        "focus": "Qual área ou stack do seu currículo precisa de mais atenção?"
+      },
+      "gupy": {
+        "focus": "Qual é a sua principal preocupação com a triagem da Gupy/ATS?"
+      },
+      "geral": {
+        "focus": "Como deseja guiar a otimização geral?"
+      }
+    },
+    "answers": {
+      "estagio": {
+        "noFormalExperience": "Ainda não tenho experiência formal",
+        "academicProjects": "Quero destacar projetos da faculdade",
+        "someExperience": "Já tenho alguma experiência"
+      },
+      "primeiro-emprego": {
+        "noExperience": "Nunca trabalhei antes",
+        "apprentice": "Busco jovem aprendiz"
+      },
+      "transicao": {
+        "transferableSkills": "Quero destacar habilidades transferíveis",
+        "noExperienceNewField": "Não tenho experiência na nova área"
+      },
+      "programador": {
+        "stack": "Preciso destacar minha stack",
+        "projects": "Tenho projetos, pouca experiência",
+        "junior": "Sou júnior ou entrada"
+      },
+      "gupy": {
+        "parser": "Meu currículo pode quebrar no parser",
+        "keywords": "Quero acertar as palavras-chave",
+        "score": "Quero entender meu alinhamento ATS"
+      },
+      "geral": {
+        "specificJob": "Tenho uma vaga específica",
+        "format": "Quero focar na estrutura/formato"
+      }
+    },
+    "recommendations": {
+      "estagio": {
+        "botReply": "Entendi. O Applin vai comparar seu currículo com a vaga, adaptar o conteúdo sem inventar informações e mostrar o resultado antes de qualquer pagamento.",
+        "actionLabel": "Preparar meu currículo para estágio"
+      },
+      "primeiro-emprego": {
+        "botReply": "Entendi. O Applin vai comparar seu currículo com a vaga, adaptar o conteúdo sem inventar informações e mostrar o resultado antes de qualquer pagamento.",
+        "actionLabel": "Preparar meu primeiro currículo"
+      },
+      "transicao": {
+        "botReply": "Entendi. O Applin vai comparar seu currículo com a vaga, adaptar o conteúdo sem inventar informações e mostrar o resultado antes de qualquer pagamento.",
+        "actionLabel": "Adaptar meu currículo para a nova área"
+      },
+      "programador": {
+        "botReply": "Entendi. O Applin vai comparar seu currículo com a vaga, adaptar o conteúdo sem inventar informações e mostrar o resultado antes de qualquer pagamento.",
+        "actionLabel": "Preparar meu currículo para a vaga"
+      },
+      "gupy": {
+        "botReply": "Entendi. O Applin vai comparar seu currículo com a vaga, adaptar o conteúdo sem inventar informações e mostrar o resultado antes de qualquer pagamento.",
+        "actionLabel": "Comparar meu currículo com a vaga"
+      },
+      "geral": {
+        "botReply": "Entendi. O Applin vai comparar seu currículo com a vaga, adaptar o conteúdo sem inventar informações e mostrar o resultado antes de qualquer pagamento.",
+        "actionLabel": "Analisar meu currículo gratuitamente"
+      }
+    },
+    "canvas": {
+      "bannerTitle": {
+        "estagio": "Jornada personalizada: Estágio 🎓",
+        "primeiro-emprego": "Jornada personalizada: Primeiro Emprego 💼",
+        "transicao": "Jornada personalizada: Transição de Carreira 🔄",
+        "programador": "Jornada personalizada: Programador / TI 💻",
+        "gupy": "Jornada personalizada: Match com a Gupy / ATS 🎯",
+        "geral": "Jornada personalizada: Otimização Geral 🌐"
+      },
+      "bannerSubtitle": {
+        "estagio": {
+          "no-formal-experience": "Preparado para destacar projetos acadêmicos, cursos e competências mesmo sem experiência formal.",
+          "academic-projects": "Focado em valorizar seus projetos da faculdade, monitorias e atividades extracurriculares.",
+          "some-experience": "Ajustado para destacar suas experiências iniciais e integrá-las aos seus objetivos acadêmicos."
+        },
+        "primeiro-emprego": {
+          "no-experience": "Focado em vender seu potencial com clareza: habilidades, voluntariado e objetivos.",
+          "apprentice": "Adaptado para vagas de jovem aprendiz, destacando disponibilidade, cursos e escolaridade."
+        },
+        "transicao": {
+          "transferable-skills": "Configurado para identificar e traduzir suas competências transferíveis de forma estratégica.",
+          "no-experience-new-field": "Ideal para conectar seus cursos e resultados anteriores aos requisitos da nova vaga."
+        },
+        "programador": {
+          "stack": "Pronto para destacar sua stack tecnológica, linguagens de programação e ferramentas essenciais.",
+          "projects": "Ajustado para transformar seus projetos pessoais, freelas ou acadêmicos em forte evidência técnica.",
+          "junior": "Perfeito para destacar seus fundamentos e projetos na linguagem ideal para recrutadores e robôs."
+        },
+        "gupy": {
+          "parser": "Preparado para evitar tabelas e colunas complexas que dificultam a leitura automática.",
+          "keywords": "Pronto para otimizar suas palavras-chave estratégicas no resumo, competências e experiências.",
+          "score": "Preparado para avaliar o alinhamento com a descrição da vaga e apontar melhorias."
+        },
+        "geral": {
+          "specific-job": "Preparado para fazer uma comparação profunda com os requisitos da sua vaga específica.",
+          "format": "Ajustado para focar na melhor estrutura, layout e legibilidade para recrutadores."
+        }
+      }
+    }
+  },
+  "miniChat": {
+    "title": "Orientador de currículo",
+    "status": "2 perguntas · menos de 1 minuto",
+    "botName": "Orientador Applin",
+    "userName": "Você",
+    "welcome": "Olá! Vou fazer duas perguntas rápidas para preparar a melhor análise para o seu currículo. Em qual situação você está agora?",
+    "quickOptionsLabel": "Selecione uma opção para começar:",
+    "followUpsLabel": "Refinar objetivo",
+    "typingLabel": "Applin está preparando a resposta",
+    "inputPlaceholder": "Ou descreva sua situação em uma frase",
+    "inputLabel": "Descreva sua situação em uma frase",
     "sendLabel": "Enviar mensagem",
-    "closeLabel": "Fechar chat",
-    "freeTextReply": "Perfeito! Nosso otimizador de currículo com IA consegue adaptar seu perfil de forma personalizada para qualquer vaga ou área. Vamos enviar seu currículo atual no Canvas para começarmos?",
-    "freeTextAction": "Otimizar meu Currículo com IA",
-    "disclaimerPrefix": "Conteúdo gerado por IA. Leia nossa",
+    "closeLabel": "Fechar assistente",
+    "freeTextReply": "Vamos comparar seu currículo com uma vaga específica e mostrar os principais pontos de alinhamento e melhoria.",
+    "freeTextAction": "Analisar meu currículo gratuitamente",
+    "disclaimerPrefix": "Usamos suas respostas apenas para personalizar esta experiência.",
     "privacyLink": "Política de Privacidade",
     "options": {
       "estagio": {
@@ -62,9 +237,9 @@
         "actionLabel": "Otimizar Perfil Tech"
       },
       "gupy": {
-        "label": "🎯 Passar na Gupy / ATS",
-        "botReply": "Entendido! O Canvas Gupy/ATS é formatado sem elementos que quebram o parser e injeta as keywords ideais da descrição da vaga. Vamos aumentar sua aderência?",
-        "actionLabel": "Aumentar Match na Gupy"
+        "label": "🎯 Quero preparar meu currículo para a Gupy",
+        "botReply": "Vamos comparar seu currículo com a vaga e identificar palavras-chave e estruturas que podem melhorar a leitura na triagem.",
+        "actionLabel": "Comparar meu currículo com a vaga"
       },
       "geral": {
         "label": "🌐 Otimizar Currículo Geral",
@@ -84,9 +259,9 @@
         "actionLabel": "Encontrar keywords da vaga"
       },
       "gupy-score": {
-        "label": "Quero aumentar meu score ATS",
-        "botReply": "Ótimo foco. O score melhora quando o currículo cobre requisitos da vaga, usa termos compatíveis com o ATS e mantém uma estrutura limpa. A análise gratuita mostra onde seu currículo está perdendo aderência antes do download final.",
-        "actionLabel": "Ver meu Score ATS grátis"
+        "label": "Quero entender meu alinhamento ATS",
+        "botReply": "Bom foco. A análise compara seu currículo com a vaga, mostra pontos de alinhamento e aponta onde a estrutura pode dificultar a triagem.",
+        "actionLabel": "Ver minha análise ATS grátis"
       },
       "programador-stack": {
         "label": "Preciso destacar minha stack",
@@ -309,10 +484,13 @@
     "resultSecondaryCtaTitle": "Seu currículo otimizado está pronto",
     "resultSecondaryCtaText": "Desbloqueie o PDF profissional, o DOCX editável e todos os detalhes da análise.",
     "resultSecondaryCtaBtn": "Desbloquear tudo por",
-    "viewAnalysis": "Ver análise",
-    "viewResume": "Ver currículo",
+    "scrollForMore": "Role ou clique para ver mais",
     "downloadBtnDesc": "Desbloquear PDF, DOCX e relatório",
     "fullReportAuxiliary": "Veja os pontos fortes, falhas críticas e recomendações específicas para esta candidatura.",
+    "resumeSectionTitle": "Currículo otimizado",
+    "resumeSectionSubtitle": "Revise a prévia da versão adaptada para esta vaga.",
+    "reportSectionTitle": "Relatório de compatibilidade",
+    "reportSectionSubtitle": "Veja o que mudou no currículo e os detalhes que ajudam a entender seu alinhamento com a vaga.",
     "errorJobTooShort": "Adicione pelo menos {{min}} caracteres da descrição da vaga. Faltam {{remaining}} caracteres.",
     "instructionsTitle": "Tenha em mãos seu currículo e uma vaga. Leva cerca de 2 minutos.",
     "instructionsBody": "Você pode usar PDF, Word ou texto. Para a vaga, cole a descrição, envie um print ou teste com um exemplo.",
@@ -434,7 +612,8 @@
     "errorFileRead": "Não foi possível ler o arquivo do currículo restaurado. Por favor, envie ou selecione o arquivo novamente.",
     "errorLoadRecovery": "Não foi possível carregar o currículo de recuperação. O link pode ser inválido ou expirado.",
     "errorFileTooLarge": "O currículo deve ter no máximo 5MB.",
-    "errorInvalidFileFormat": "Formato inválido. Envie um arquivo PDF ou Word (.doc, .docx).",
+    "errorInvalidFileFormat": "Formato inválido. Envie PDF, DOCX, PNG ou JPG.",
+    "errorResumeOcrTooShort": "Não conseguimos ler informações suficientes desta imagem. Envie uma imagem mais nítida ou use PDF/DOCX.",
     "errorThrottle": "Você atingiu o limite de 3 análises por hora. Tente novamente mais tarde ou fale conosco no WhatsApp.",
     "errorTimeout": "A geração demorou muito para responder. Você pode tentar novamente ou pedir ajuda pelo WhatsApp.",
     "errorTimeoutHighDemand": "A geração está demorando mais do que o esperado devido à alta demanda em nossos servidores.",
@@ -595,7 +774,23 @@
       }
     },
     "continueConsent": "Ao continuar, você concorda com a nossa",
-    "errorJobRemaining": "Adicione mais {{remaining}} caracteres para continuar."
+    "errorJobRemaining": "Adicione mais {{remaining}} caracteres para continuar.",
+    "preGenerationNotice": "A análise e a prévia são grátis. Se gostar, desbloqueie a versão final a partir de R$ 9,90. Sem assinatura.",
+    "directCheckoutIntro": "Seu currículo ATS está pronto. Baixe agora o PDF + DOCX editável com o relatório completo de compatibilidade.",
+    "unlockCompleteResumePrice": "Baixar PDF + DOCX + relatório — {{price}}",
+    "pdfOnlyDownsellCta": "Só quero o PDF por {{price}}",
+    "pdfOnlyDownsellDisclaimer": "Sem DOCX editável e sem relatório ATS detalhado.",
+    "completeCheckoutHelper": "PDF + DOCX + relatório ATS completo.",
+    "removeCoupon": "Remover cupom",
+    "editorTabBasic": "Dados iniciais",
+    "editorTabExperience": "Experiência",
+    "editorTabEducation": "Formação",
+    "editorTabSkills": "Competências",
+    "editorTabProjects": "Projetos",
+    "editorTabLanguages": "Idiomas",
+    "editorTabCertifications": "Certificações",
+    "editorLockedMessage": "Desbloqueie a edição completa para personalizar experiências, competências e todas as outras seções do currículo.",
+    "unlockFullEditingCta": "Desbloquear edição completa — {{price}}"
   },
   "generating": {
     "step1": "Extraindo dados do currículo",
@@ -620,7 +815,7 @@
     "text": "Colar texto",
     "pasteResume": "Cole o texto do seu currículo atual...",
     "dragOrClick": "Arraste ou clique para enviar",
-    "fileFormat": "PDF ou DOCX (até 5 MB)",
+    "fileFormat": "PDF, DOCX, PNG ou JPG, até 5 MB",
     "ready": "Pronto",
     "targetJob": "Qual vaga você quer conquistar?",
     "useExample": "Usar vaga de exemplo",
@@ -658,12 +853,14 @@
     "attentionPoints": "Pontos de atenção",
     "recommendations": "Recomendações",
     "atsReport": "Relatório de Análise ATS",
+    "editableResume": "Currículo editável",
     "reportUnavailable": "Relatório ATS não disponível para este pedido.",
     "yourFiles": "Seus arquivos",
     "resumeReady": "Seu currículo otimizado está pronto!",
     "downloadNow": "Baixe o PDF e o DOCX editável para candidatar agora.",
     "downloadPdf": "Baixar Currículo (PDF)",
     "downloadDocx": "Baixar Currículo (DOCX)",
+    "regenerateError": "Suas alterações foram salvas, mas não conseguimos atualizar os arquivos de download agora. Tente salvar novamente em instantes.",
     "linksExpire": "Os links expiram em 7 dias por motivos de segurança.",
     "emailCopy": "Cópia enviada por e-mail",
     "emailCopyDesc": "Enviamos também uma cópia dos arquivos e o Relatório ATS para o seu e-mail.",

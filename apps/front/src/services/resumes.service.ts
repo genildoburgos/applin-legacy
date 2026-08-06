@@ -14,6 +14,7 @@ import {
   ResumeDownloadUrlResponse,
   UpdateResumeDto,
 } from '../types';
+import type { ResumeAccess } from '@/lib/resumeAccess';
 
 export const resumesService = {
   createResume: async (dto: CreateResumeDto): Promise<Resume> => {
@@ -106,6 +107,18 @@ export const resumesService = {
       headers['x-resume-edit-token'] = publicEditToken;
     }
     const { data } = await api.post<ResumePreviewHtmlResponse>(`/resumes/public/${resumeId}/preview-html`, dto, { headers });
+    return data;
+  },
+
+  async getPublicAccess(
+    resumeId: string,
+    publicEditToken?: string,
+  ): Promise<ResumeAccess> {
+    const headers: Record<string, string> = {};
+    if (publicEditToken) {
+      headers['x-resume-edit-token'] = publicEditToken;
+    }
+    const { data } = await api.get<ResumeAccess>(`/resumes/public/${resumeId}/access`, { headers });
     return data;
   },
 

@@ -39,7 +39,7 @@ export class StripeService {
     );
     const ownerEmail = checkoutContext.email;
     const orderId = this.generateOrderId();
-    const offer = resolveOfferSnapshot(dto.offerId, 'USD');
+    const offer = resolveOfferSnapshot(dto.offerCode ?? dto.offerId, 'USD');
 
     const frontendBaseUrl =
       process.env.FRONTEND_URL ??
@@ -81,6 +81,7 @@ export class StripeService {
       attribution: dto.attribution,
       templateId: checkoutContext.templateId,
       uiLanguage: dto.uiLanguage,
+      publicEditToken: dto.publicEditToken,
     });
 
     try {

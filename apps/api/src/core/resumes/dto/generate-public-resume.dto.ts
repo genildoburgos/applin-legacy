@@ -63,4 +63,18 @@ export class GeneratePublicResumeDto {
   @IsOptional()
   @IsString()
   attribution?: string;
+
+  @ApiPropertyOptional({
+    description: 'ID da pre-extracao temporaria.',
+  })
+  @IsOptional()
+  @IsString()
+  extractionId?: string;
+
+  @ApiPropertyOptional({
+    description: 'Token opaco da pre-extracao temporaria.',
+  })
+  @IsOptional()
+  @IsString()
+  extractionToken?: string;
 }
