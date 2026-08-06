@@ -357,13 +357,6 @@ export default function ResultFlow() {
     }, 150);
   };
 
-  // Discard local session and start over
-  const handleStartOver = () => {
-    clearCanvasResultSession();
-    localStorage.removeItem(PENDING_ORDER_KEY);
-    router.push('/canvas');
-  };
-
   // Checkout Initiation
   const handleStartCheckout = async () => {
     if (!email || !resumeId || !publicEditToken) return;
@@ -618,16 +611,16 @@ export default function ResultFlow() {
   const improvementsRevealed = revealedSections.includes('improvements');
   const keywordsRevealed = revealedSections.includes('keywords');
   const previewRevealed = revealedSections.includes('preview');
-  const mobileDetailsClassName = mobileDetailsRevealed ? '' : 'hidden lg:block';
+  const mobileDetailsClassName = '';
 
   return (
-    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[42%_minmax(0,1fr)] lg:items-start lg:gap-8 xl:grid-cols-[45%_minmax(0,1fr)] xl:gap-10" ref={resultsTopRef}>
+    <div className="flex flex-col gap-6 pb-40 lg:grid lg:grid-cols-[42%_minmax(0,1fr)] lg:items-start lg:gap-8 lg:pb-32 xl:grid-cols-[45%_minmax(0,1fr)] xl:gap-10" ref={resultsTopRef}>
       {/* Left Column: ATS Analytics & Actions */}
       <div className="contents lg:order-none lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-6">
         
         {/* Session Recovery Banner */}
         {restoredFromCache && (
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-green-500/20 bg-green-500/5 p-4 shadow-soft">
+          <div className="flex items-center gap-3 rounded-2xl border border-green-500/20 bg-green-500/5 p-4 shadow-soft">
             <div className="flex items-center gap-2">
               <CheckCircle2 size={14} className="text-green-500 shrink-0" />
               <span className="text-xs text-green-700 dark:text-green-400">
@@ -655,17 +648,10 @@ export default function ResultFlow() {
                 )}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={handleStartOver}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors shrink-0 underline underline-offset-2"
-            >
-              {t('canvas.generateNew')}
-            </button>
           </div>
         )}
 
-        {/* Card 1: Score & CTA */}
+        {/* Card 1: Score */}
         <AnimatePresence mode="wait">
           {!scoreRevealed ? (
             <motion.div key="skeleton-score" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -680,32 +666,6 @@ export default function ResultFlow() {
               className="relative rounded-2xl border border-border/40 bg-surface/50 p-6 shadow-soft space-y-4"
             >
               <ResultScore analysis={analysisData} isMockJob={isMockJob} t={t} />
-
-              {status === 'complete' && (
-                <ResultCheckoutBar
-                  billingRegion={billingRegion}
-                  couponCode={couponCode}
-                  couponError={couponError}
-                  highlightCTA={highlightCTA}
-                  isCheckoutProcessing={isCheckoutProcessing}
-                  language={i18n.language}
-                  showCouponInput={showCouponInput}
-                  t={t}
-                  onChangeCoupon={(nextCoupon) => {
-                    setCouponCode(nextCoupon);
-                    setCouponError(null);
-                  }}
-                  onCloseCoupon={() => {
-                    setShowCouponInput(false);
-                    setCouponCode('');
-                    setCouponError(null);
-                  }}
-                  onPrimaryClick={() => void handleStartCheckout()}
-                  onShowCouponInput={() => setShowCouponInput(true)}
-                  onViewAnalysis={resultActions.viewAnalysis}
-                  onViewResume={() => resultActions.viewPreview(true)}
-                />
-              )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -721,46 +681,6 @@ export default function ResultFlow() {
           onLockedFeatureClick={resultActions.focusUnlockCTA}
         />
 
-        {/* Card 5: Repeated Checkout CTA */}
-        {status === 'complete' && (
-          <motion.div
-            key="secondary-checkout-cta"
-            variants={sectionVariants}
-            initial="hidden"
-            animate="visible"
-            className={`order-3 rounded-2xl border border-brand/30 bg-brand/5 p-6 shadow-soft space-y-4 lg:order-none ${mobileDetailsClassName}`}
-          >
-            <div className="space-y-1">
-              <h3 className="text-base font-bold text-foreground" suppressHydrationWarning>
-                {t('canvas.resultSecondaryCtaTitle')}
-              </h3>
-              <p className="text-xs text-muted-foreground leading-relaxed font-medium" suppressHydrationWarning>
-                {t('canvas.resultSecondaryCtaText')}
-              </p>
-            </div>
-            <ResultCheckoutBar
-              billingRegion={billingRegion}
-              couponCode={couponCode}
-              couponError={couponError}
-              isCheckoutProcessing={isCheckoutProcessing}
-              language={i18n.language}
-              secondary
-              t={t}
-              onChangeCoupon={(nextCoupon) => {
-                setCouponCode(nextCoupon);
-                setCouponError(null);
-              }}
-              onCloseCoupon={() => {
-                setShowCouponInput(false);
-                setCouponCode('');
-                setCouponError(null);
-              }}
-              onPrimaryClick={() => void handleStartCheckout()}
-              onSecondaryAction={() => void resultActions.startSecondaryCheckout()}
-              onShowCouponInput={() => setShowCouponInput(true)}
-            />
-          </motion.div>
-        )}
       </div>
 
       {/* Right Column: PDF Preview / Customizer */}
@@ -991,7 +911,7 @@ export default function ResultFlow() {
 
       {/* Pending Order Banner */}
       {pendingOrderId && (
-        <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 w-[calc(100%-2rem)] max-w-lg">
+        <div className="fixed bottom-36 left-1/2 z-50 -translate-x-1/2 w-[calc(100%-2rem)] max-w-lg lg:bottom-32">
           <div className="flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 backdrop-blur-md px-4 py-3 shadow-xl">
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-amber-700 dark:text-amber-300">
@@ -1016,6 +936,37 @@ export default function ResultFlow() {
             >
               <X size={16} />
             </button>
+          </div>
+        </div>
+      )}
+
+      {status === 'complete' && (
+        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/40 bg-background/90 px-4 py-3 shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.08)] backdrop-blur-md">
+          <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-brand/35 to-transparent" />
+          <div className="mx-auto w-full max-w-md">
+            <ResultCheckoutBar
+              billingRegion={billingRegion}
+              couponCode={couponCode}
+              couponError={couponError}
+              highlightCTA={highlightCTA}
+              isCheckoutProcessing={isCheckoutProcessing}
+              language={i18n.language}
+              showCouponInput={showCouponInput}
+              t={t}
+              onChangeCoupon={(nextCoupon) => {
+                setCouponCode(nextCoupon);
+                setCouponError(null);
+              }}
+              onCloseCoupon={() => {
+                setShowCouponInput(false);
+                setCouponCode('');
+                setCouponError(null);
+              }}
+              onPrimaryClick={() => void handleStartCheckout()}
+              onShowCouponInput={() => setShowCouponInput(true)}
+              onViewAnalysis={resultActions.viewAnalysis}
+              onViewResume={() => resultActions.viewPreview(true)}
+            />
           </div>
         </div>
       )}

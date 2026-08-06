@@ -84,128 +84,125 @@ export function ResultReport({
   const blockedRows = buildBlockedReportRows(report, analysis, t).filter((row) => row.show);
 
   return (
-    <>
-      <div id="improvements-section" className={`order-3 lg:order-none ${mobileDetailsClassName}`}>
-        <AnimatePresence mode="wait">
-          {!improvementsRevealed ? (
-            <motion.div key="skeleton-improvements" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <SkeletonImprovements />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="real-improvements"
-              variants={sectionVariants}
-              initial="hidden"
-              animate="visible"
-              className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
-            >
-              <h3 className="text-base font-medium tracking-tight text-foreground mb-3 flex items-center gap-2">
-                <TrendingUp size={16} className="text-brand shrink-0" />
-                {t('canvas.whatImproved')}
-              </h3>
-              <div className="space-y-4">
-                {analysis?.improvements.map((improvement, index) => {
-                  const isBlocked = index > 0;
-                  return (
-                    <div
-                      key={index}
-                      className={
-                        (index > 0 ? 'border-t border-border/10 pt-3 ' : '') +
-                        'flex items-start justify-between gap-3' +
-                        (isBlocked ? ' cursor-pointer select-none' : '')
-                      }
-                      onClick={isBlocked ? onLockedFeatureClick : undefined}
-                    >
-                      <div className="flex items-start gap-3 flex-1 min-w-0">
-                        {isBlocked ? (
-                          <Lock size={14} className="text-muted-foreground/60 shrink-0 mt-0.5" />
-                        ) : (
-                          <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
-                        )}
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-foreground">
-                            {t(improvement.title, { defaultValue: improvement.title, keySeparator: false, nsSeparator: false })}
-                          </p>
-                          <p className={`mt-0.5 text-xs text-muted-foreground leading-relaxed ${isBlocked ? 'blur-[4px] opacity-40 select-none' : ''}`}>
-                            {t(improvement.description, { defaultValue: improvement.description, keySeparator: false, nsSeparator: false })}
-                          </p>
+    <div id="analysis-section" className={`order-3 lg:order-none ${mobileDetailsClassName}`}>
+      <motion.div
+        variants={sectionVariants}
+        initial="hidden"
+        animate="visible"
+        className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
+      >
+        <div className="mb-4 space-y-1">
+          <h3 className="text-base font-bold tracking-tight text-foreground">
+            {t('canvas.compatibilityReport', { defaultValue: 'Relatório de compatibilidade' })}
+          </h3>
+          <p className="text-xs font-medium leading-relaxed text-muted-foreground/80">
+            {t('canvas.compatibilityReportDesc', { defaultValue: 'Entenda o que foi melhorado e quais pontos seguem bloqueados no relatório completo.' })}
+          </p>
+        </div>
+
+        <div id="improvements-section" className="space-y-5">
+          <AnimatePresence mode="wait">
+            {!improvementsRevealed ? (
+              <motion.div key="skeleton-improvements" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <SkeletonImprovements />
+              </motion.div>
+            ) : (
+              <motion.section key="real-improvements" variants={sectionVariants} initial="hidden" animate="visible">
+                <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold tracking-tight text-foreground">
+                  <TrendingUp size={16} className="text-brand shrink-0" />
+                  {t('canvas.whatImproved')}
+                </h4>
+                <div className="space-y-4">
+                  {analysis?.improvements.map((improvement, index) => {
+                    const isBlocked = index > 0;
+                    return (
+                      <div
+                        key={index}
+                        className={
+                          (index > 0 ? 'border-t border-border/10 pt-3 ' : '') +
+                          'flex items-start justify-between gap-3' +
+                          (isBlocked ? ' cursor-pointer select-none' : '')
+                        }
+                        onClick={isBlocked ? onLockedFeatureClick : undefined}
+                      >
+                        <div className="flex items-start gap-3 flex-1 min-w-0">
+                          {isBlocked ? (
+                            <Lock size={14} className="text-muted-foreground/60 shrink-0 mt-0.5" />
+                          ) : (
+                            <CheckCircle2 size={14} className="text-green-500 shrink-0 mt-0.5" />
+                          )}
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-semibold text-foreground">
+                              {t(improvement.title, { defaultValue: improvement.title, keySeparator: false, nsSeparator: false })}
+                            </p>
+                            <p className={`mt-0.5 text-xs text-muted-foreground leading-relaxed ${isBlocked ? 'blur-[4px] opacity-40 select-none' : ''}`}>
+                              {t(improvement.description, { defaultValue: improvement.description, keySeparator: false, nsSeparator: false })}
+                            </p>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      <div className={`order-3 lg:order-none ${mobileDetailsClassName}`}>
-        <AnimatePresence mode="wait">
-          {!keywordsRevealed ? (
-            <motion.div key="skeleton-keywords" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <SkeletonKeywords />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="real-keywords"
-              variants={sectionVariants}
-              initial="hidden"
-              animate="visible"
-              className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
-            >
-              <h3 className="text-base font-medium tracking-tight text-foreground mb-3">{t('canvas.keywordsIncorporated')}</h3>
-              {report.keywords.visibleKeywords.length === 0 ? (
-                <p className="text-xs text-muted-foreground">{t('canvas.noKeywordsFound')}</p>
-              ) : (
-                <div className="space-y-3">
-                  <div className="flex flex-wrap gap-2">
-                    {report.keywords.visibleKeywords.map((keyword, index) => (
-                      <span
-                        key={`${keyword}-${index}`}
-                        className="inline-flex items-center rounded-lg border border-border bg-muted/50 px-3 py-1 text-xs font-semibold text-foreground"
-                      >
-                        {keyword}
-                      </span>
-                    ))}
-                    {report.keywords.remainingCount > 0 && (
-                      <span
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-surface-hover/50 px-3 py-1 text-[11px] font-medium text-muted-foreground/70 border border-transparent cursor-pointer hover:bg-brand/10 hover:text-brand hover:border-brand/30 transition-colors"
-                        onClick={onLockedFeatureClick}
-                      >
-                        <Lock size={10} />
-                        {t('canvas.blockedKeywords', { count: report.keywords.remainingCount })}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-muted-foreground">
-                    {t('canvas.keywordsInReport', { count: report.keywords.allKeywords.length })}
-                  </p>
+                    );
+                  })}
                 </div>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+              </motion.section>
+            )}
+          </AnimatePresence>
+        </div>
 
-      <div className={`order-3 lg:order-none ${mobileDetailsClassName}`}>
-        <AnimatePresence mode="wait">
-          {!keywordsRevealed ? (
-            <motion.div key="skeleton-report" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <SkeletonReport />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="real-report"
-              variants={sectionVariants}
-              initial="hidden"
-              animate="visible"
-              className="rounded-2xl border border-border/40 bg-surface/50 p-4 shadow-soft"
-            >
-              <h3 className="text-base font-medium tracking-tight text-foreground mb-1 flex items-center gap-2">
-                <Lock size={15} className="text-muted-foreground/60 shrink-0" />
-                {t('canvas.fullReport')}
-              </h3>
+        <div className="mt-5 border-t border-border/10 pt-5">
+          <AnimatePresence mode="wait">
+            {!keywordsRevealed ? (
+              <motion.div key="skeleton-keywords" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <SkeletonKeywords />
+              </motion.div>
+            ) : (
+              <motion.section key="real-keywords" variants={sectionVariants} initial="hidden" animate="visible">
+                <h4 className="mb-3 text-sm font-semibold tracking-tight text-foreground">{t('canvas.keywordsIncorporated')}</h4>
+                {report.keywords.visibleKeywords.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">{t('canvas.noKeywordsFound')}</p>
+                ) : (
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap gap-2">
+                      {report.keywords.visibleKeywords.map((keyword, index) => (
+                        <span
+                          key={`${keyword}-${index}`}
+                          className="inline-flex items-center rounded-lg border border-border bg-muted/50 px-3 py-1 text-xs font-semibold text-foreground"
+                        >
+                          {keyword}
+                        </span>
+                      ))}
+                      {report.keywords.remainingCount > 0 && (
+                        <span
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-surface-hover/50 px-3 py-1 text-[11px] font-medium text-muted-foreground/70 border border-transparent cursor-pointer hover:bg-brand/10 hover:text-brand hover:border-brand/30 transition-colors"
+                          onClick={onLockedFeatureClick}
+                        >
+                          <Lock size={10} />
+                          {t('canvas.blockedKeywords', { count: report.keywords.remainingCount })}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">
+                      {t('canvas.keywordsInReport', { count: report.keywords.allKeywords.length })}
+                    </p>
+                  </div>
+                )}
+              </motion.section>
+            )}
+          </AnimatePresence>
+        </div>
+
+        <div className="mt-5 border-t border-border/10 pt-5">
+          <AnimatePresence mode="wait">
+            {!keywordsRevealed ? (
+              <motion.div key="skeleton-report" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <SkeletonReport />
+              </motion.div>
+            ) : (
+              <motion.section key="real-report" variants={sectionVariants} initial="hidden" animate="visible">
+                <h4 className="text-sm font-semibold tracking-tight text-foreground mb-1 flex items-center gap-2">
+                  <Lock size={15} className="text-muted-foreground/60 shrink-0" />
+                  {t('canvas.fullReport')}
+                </h4>
 
               <p className="text-xs text-muted-foreground/80 font-medium mb-3 leading-relaxed" suppressHydrationWarning>
                 {t('canvas.fullReportAuxiliary')}
@@ -256,10 +253,11 @@ export function ResultReport({
                   ))}
                 </div>
               )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-    </>
+              </motion.section>
+            )}
+          </AnimatePresence>
+        </div>
+      </motion.div>
+    </div>
   );
 }
