@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback, Suspense, useRef } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { billingService } from '@/services/billing.service';
 import { trackEvent } from '@/lib/analytics';
+import { api } from '@/lib/api';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -31,6 +32,8 @@ import { useSupportChannel } from '@/hooks/useSupportChannel';
 import type { ResumeAnalysis } from '@/types';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { invalidCheckoutAction, isInvalidCheckoutStatus } from './order-status';
+import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
+import type { ResumeAccess } from '@/lib/resumeAccess';
 
 const PENDING_ORDER_KEY = 'applin_pending_order_id';
 const CANVAS_STATE_KEY = 'applin_canvas_resume_state';
@@ -39,6 +42,16 @@ type OrderAnalysis = Pick<
   ResumeAnalysis,
   'alignmentScore' | 'strengths' | 'attentionPoints' | 'improvements' | 'recommendations'
 >;
+
+const COMPLETE_ORDER_ACCESS: ResumeAccess = {
+  offerCode: 'COMPLETE',
+  canDownloadPdf: true,
+  canEditBasic: true,
+  canEditFull: true,
+  canChangeTemplate: true,
+  canDownloadDocx: true,
+  canViewFullReport: true,
+};
 
 // ─── Barra de score ATS — padrão canvas ───────────────────────────────────
 function AtsScoreBar({ score }: { score: number }) {
@@ -217,14 +230,29 @@ function DeliveryLayout({
   docxUrl,
   analysis,
   returnUrl,
+  resumeId,
+  previewData,
+  publicEditToken,
+  jobDescription,
+  selectedTemplate,
+  onTemplateChange,
+  onSaveEdit,
 }: {
   orderId: string;
   downloadUrl: string | null;
   docxUrl: string | null;
   analysis: OrderAnalysis | null;
   returnUrl: string | null;
+  resumeId: string | null;
+  previewData: Record<string, unknown> | null;
+  publicEditToken: string | null;
+  jobDescription: string | null;
+  selectedTemplate: string;
+  onTemplateChange: (template: string) => void;
+  onSaveEdit: (data: Record<string, unknown>) => Promise<void>;
 }) {
   const { t } = useSafeTranslation();
+  const canShowEditor = Boolean(resumeId && previewData && publicEditToken);
 
   return (
     <div className="w-full space-y-10">
@@ -242,11 +270,43 @@ function DeliveryLayout({
         </p>
       </div>
 
-      <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[54%_1fr] xl:grid-cols-[56%_1fr] lg:gap-8 xl:gap-10 items-start">
+      {canShowEditor && (
+        <section className="space-y-3">
+          <div className="flex items-center gap-2 pb-2 border-b border-border/40">
+            <FileText className="h-4 w-4 text-brand" />
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              {t('order.editableResume')}
+            </h2>
+          </div>
+          <div className="rounded-2xl border border-border/40 bg-surface/50 p-3 sm:p-4 shadow-soft">
+            <ResumePreviewCanvas
+              resumeId={resumeId}
+              resumeData={previewData}
+              selectedTemplate={selectedTemplate}
+              jobDescription={jobDescription}
+              onTemplateChange={onTemplateChange}
+              onTemplateAttempt={() => true}
+              onSaveEdit={onSaveEdit}
+              isPublic
+              publicEditToken={publicEditToken}
+              access={COMPLETE_ORDER_ACCESS}
+              onEditorOpen={() => {
+                trackEvent('order_editor_opened', {
+                  orderId,
+                  resumeId,
+                  offerCode: 'COMPLETE',
+                });
+              }}
+            />
+          </div>
+        </section>
+      )}
+
+      <div className={analysis ? "flex flex-col gap-10 lg:grid lg:grid-cols-[54%_1fr] xl:grid-cols-[56%_1fr] lg:gap-8 xl:gap-10 items-start" : "max-w-md mx-auto w-full"}>
 
         {/* ── Coluna esquerda: relatório ATS ── */}
-        <div className="order-2 lg:order-none">
-          {analysis ? (
+        {analysis && (
+          <div className="order-2 lg:order-none">
             <div className="space-y-3">
               <div className="flex items-center gap-2 pb-2 border-b border-border/40">
                 <ShieldCheck className="h-4 w-4 text-brand" />
@@ -256,12 +316,8 @@ function DeliveryLayout({
               </div>
               <AtsReportPanel analysis={analysis} />
             </div>
-          ) : (
-            <div className="flex h-full min-h-[200px] items-center justify-center rounded-2xl border border-dashed border-border/50 bg-muted/20 p-8 text-center">
-              <p className="text-sm text-muted-foreground">{t('order.reportUnavailable')}</p>
-            </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* ── Coluna direita: downloads + avisos ── */}
         <div className="space-y-4 order-1 lg:order-none">
@@ -387,10 +443,17 @@ function OrderStatusContent() {
   const [docxUrl, setDocxUrl] = useState<string | null>(null);
   const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
   const [analysis, setAnalysis] = useState<OrderAnalysis | null>(null);
+  const [offerCode, setOfferCode] = useState<string | null>(null);
+  const [orderResumeId, setOrderResumeId] = useState<string | null>(null);
+  const [previewData, setPreviewData] = useState<Record<string, unknown> | null>(null);
+  const [publicEditToken, setPublicEditToken] = useState<string | null>(null);
+  const [jobDescription, setJobDescription] = useState<string | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState('harvard');
   const [loading, setLoading] = useState(true);
   const [secondsElapsed, setSecondsElapsed] = useState(0);
 
   const lastTrackedStatusRef = useRef<string | null>(null);
+  const lastTrackedSuccessRef = useRef<boolean>(false);
 
   useEffect(() => {
     if (orderId && status) {
@@ -401,11 +464,28 @@ function OrderStatusContent() {
           status,
           productStatus,
           isMicroSaas,
+          offerCode,
         });
         lastTrackedStatusRef.current = currentTrackKey;
       }
+
+      if (status === 'APPROVED_CREDITED' && !lastTrackedSuccessRef.current) {
+        lastTrackedSuccessRef.current = true;
+        const resolvedOfferCode = offerCode || 'COMPLETE';
+        trackEvent('payment_approved', {
+          orderId,
+          offerCode: resolvedOfferCode,
+          productStatus,
+          isMicroSaas,
+        });
+        if (resolvedOfferCode === 'PDF_ONLY') {
+          trackEvent('payment_success_pdf_990', { orderId, offerCode: resolvedOfferCode });
+        } else {
+          trackEvent('payment_success_complete_1900', { orderId, offerCode: resolvedOfferCode });
+        }
+      }
     }
-  }, [orderId, status, productStatus, isMicroSaas]);
+  }, [orderId, status, productStatus, isMicroSaas, offerCode]);
 
   const fetchStatus = useCallback(async (currentAttempts: number) => {
     if (!orderId) return false;
@@ -419,6 +499,17 @@ function OrderStatusContent() {
       setDocxUrl(data.docxUrl || null);
       setPaymentUrl(data.paymentUrl || null);
       if (data.analysis) setAnalysis(data.analysis);
+      if (data.offerCode) setOfferCode(data.offerCode);
+      if (data.resumeId) setOrderResumeId(data.resumeId);
+      if (data.publicEditToken) setPublicEditToken(data.publicEditToken);
+      if (data.jobDescription !== undefined) setJobDescription(data.jobDescription ?? null);
+      if (data.previewData) {
+        setPreviewData(data.previewData);
+        const templateKey = data.previewData.template_key;
+        if (typeof templateKey === 'string' && templateKey.trim()) {
+          setSelectedTemplate(templateKey);
+        }
+      }
 
       const isTerminal =
         isInvalidCheckoutStatus(data.status) ||
@@ -448,6 +539,56 @@ function OrderStatusContent() {
     }
     return false;
   }, [orderId]);
+
+  const saveOrderResumeEdit = useCallback(async (updatedData: Record<string, unknown>) => {
+    if (!orderResumeId || !publicEditToken) return;
+
+    const normalizedData = {
+      ...updatedData,
+      template_key: typeof updatedData.template_key === 'string'
+        ? updatedData.template_key
+        : selectedTemplate,
+    };
+
+    setPreviewData(normalizedData);
+    const nextTemplate = normalizedData.template_key;
+    if (typeof nextTemplate === 'string' && nextTemplate.trim()) {
+      setSelectedTemplate(nextTemplate);
+    }
+
+    await api.patch(
+      `/resumes/public/${orderResumeId}`,
+      { data: normalizedData },
+      { headers: { 'x-resume-edit-token': publicEditToken } },
+    );
+
+    try {
+      const refreshedOrder = await billingService.regenerateOrderFiles(orderId);
+      setDownloadUrl(refreshedOrder.downloadUrl || null);
+      setDocxUrl(refreshedOrder.docxUrl || null);
+      setProductStatus(refreshedOrder.productStatus || 'READY');
+    } catch (err) {
+      console.error('Failed to regenerate order files after resume edit', err);
+      setProductStatus('READY');
+      alert(t('order.regenerateError'));
+    }
+
+    trackEvent('order_resume_edit_saved', {
+      orderId,
+      resumeId: orderResumeId,
+      offerCode: 'COMPLETE',
+    });
+  }, [orderId, orderResumeId, publicEditToken, selectedTemplate, t]);
+
+  const handleOrderTemplateChange = useCallback((template: string) => {
+    setSelectedTemplate(template);
+    const nextData = {
+      ...(previewData ?? {}),
+      template_key: template,
+    };
+    setPreviewData(nextData);
+    void saveOrderResumeEdit(nextData);
+  }, [previewData, saveOrderResumeEdit]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -491,10 +632,17 @@ function OrderStatusContent() {
           <DeliveryLayout
             orderId={orderId}
             downloadUrl={downloadUrl}
-            docxUrl={docxUrl}
-            analysis={analysis}
-            returnUrl={returnUrl}
-          />
+	            docxUrl={docxUrl}
+	            analysis={analysis}
+	            returnUrl={returnUrl}
+	            resumeId={orderResumeId}
+	            previewData={previewData}
+	            publicEditToken={publicEditToken}
+	            jobDescription={jobDescription}
+	            selectedTemplate={selectedTemplate}
+	            onTemplateChange={handleOrderTemplateChange}
+	            onSaveEdit={saveOrderResumeEdit}
+	          />
         </main>
         <Footer hideCTA />
       </div>

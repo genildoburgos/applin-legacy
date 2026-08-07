@@ -130,6 +130,75 @@ export default function ComoUsarIaParaFazerCurriculoContent() {
           Para entender a parte técnica da triagem, combine este guia com <BlogInlineLink href="/blog/curriculo-ats-o-que-e">o guia de currículo ATS</BlogInlineLink>.
         </p>
       </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+          Sinais de que a IA escreveu o currículo por você
+        </h2>
+        <p>
+          Recrutadores experientes conseguem identificar currículos excessivamente polidos por IA. Estes são os padrões que levantam desconfiança durante a leitura:
+        </p>
+        <BlogComparisonTable
+          rows={[
+            {
+              label: "Linguagem",
+              recommended: "Frases diretas com vocabulário que o candidato realmente usa no dia a dia.",
+              avoid: "Texto rebuscado demais para o nível do cargo (auxiliar com linguagem de diretor).",
+            },
+            {
+              label: "Resultados",
+              recommended: "Números plausíveis e consistentes com o contexto da empresa e do cargo.",
+              avoid: "Métricas impressionantes mas impossíveis de verificar na entrevista.",
+            },
+            {
+              label: "Estrutura",
+              recommended: "Variação natural entre bullets (alguns com número, outros descritivos).",
+              avoid: "Todos os bullets com exatamente a mesma estrutura verbo + porcentagem + impacto.",
+            },
+            {
+              label: "Soft skills",
+              recommended: "Habilidades demonstradas por contexto de atividade.",
+              avoid: "Lista de buzzwords sem evidência: inovador, resiliente, orientado a resultados.",
+            },
+          ]}
+        />
+        <p>
+          A melhor prova é a entrevista: se você não consegue explicar algo que está no seu currículo com naturalidade, ele vai contra você. Use a IA para melhorar a forma, nunca para inventar o conteúdo.
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+          Prompts por perfil profissional
+        </h2>
+        <p>
+          Cada perfil precisa de um prompt contextualizado. Quanto mais específico o input, mais útil a resposta da IA:
+        </p>
+        <BlogExampleBox title="Para perfil operacional (manutenção, motorista, serviços gerais)">
+          <p>
+            <em>
+              {`"Reescreva as experiências abaixo usando verbos de ação. Foque em: ferramentas/equipamentos usados, tipos de ambiente (residencial, comercial, industrial), frequência da atividade e evidências de qualidade do serviço. Não invente certificações ou resultados numéricos que não foram informados."`}
+            </em>
+          </p>
+        </BlogExampleBox>
+        <BlogExampleBox title="Para perfil administrativo (auxiliar, recepção, financeiro)">
+          <p>
+            <em>
+              {`"Reescreva com foco em: sistemas e ferramentas (Excel, ERP, SAP), volume de documentos ou atendimentos, rotinas de controle e prazos. Mantenha linguagem simples e compatível com vagas CLT de nível operacional/assistente."`}
+            </em>
+          </p>
+        </BlogExampleBox>
+        <BlogExampleBox title="Para perfil de tecnologia (dev, dados, QA)">
+          <p>
+            <em>
+              {`"Reescreva focando em: stack técnica, tipo de projeto (API, frontend, dados), metodologia (Scrum, Kanban), tipo de entrega (feature, correção, refatoração) e impacto mensurável quando houver. Não adicione linguagens ou frameworks que não foram mencionados."`}
+            </em>
+          </p>
+        </BlogExampleBox>
+        <p>
+          Esses prompts funcionam como guardrails para a IA não extrapolar o contexto. Se quiser testar a adaptação com um fluxo completo, use o <BlogInlineLink href="/canvas">Canvas do Applin</BlogInlineLink>, que aplica esse método de comparação automaticamente.
+        </p>
+      </section>
     </div>
   );
 }

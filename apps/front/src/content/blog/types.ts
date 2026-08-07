@@ -75,11 +75,9 @@ export interface BlogArticleMedia {
 export interface BlogArticleBlocks {
   productBanner?: {
     enabled: boolean;
-    position?: "middle" | "before-faq" | "final";
   };
   templateDownload?: {
     enabled: boolean;
-    position?: "middle" | "before-faq" | "final";
   };
   productGuide?: {
     enabled: boolean;

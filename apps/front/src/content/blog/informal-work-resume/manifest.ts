@@ -47,7 +47,7 @@ export const articleManifest = defineBlogArticle({
         "return-to-work-resume",
       ],
       publishedAt: "2026-07-24",
-      updatedAt: "2026-07-24",
+      updatedAt: "2026-08-04",
       readingTime: "7 min",
       authorName: "Genildo Burgos",
       heroAnswer:

@@ -75,6 +75,11 @@ export class CreatePublicCheckoutDto {
   @IsIn(['resume_complete', 'resume_pdf', 'career_kit'])
   offerId?: string;
 
+  @IsOptional()
+  @IsString()
+  @IsIn(['PDF_ONLY', 'COMPLETE', 'PRO_INTERVIEW'])
+  offerCode?: string;
+
   @ApiProperty({
     example: 'user@email.com',
     description: 'E-mail do candidato para o micro-saas',

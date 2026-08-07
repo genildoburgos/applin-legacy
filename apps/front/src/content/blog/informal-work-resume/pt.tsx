@@ -12,21 +12,34 @@ export default function ComoColocarTrabalhoInformalNoCurriculoContent() {
           Trabalho informal pode ter valor profissional. O cuidado está na forma de apresentar. O objetivo é mostrar responsabilidade real sem mascarar a ausência de registro.
         </p>
         <p>
-          Muita gente chama tudo de &ldquo;bico&rdquo;, mas o currículo precisa ser mais preciso. Um bico pode envolver atendimento, entrega, limpeza, cuidado, manutenção, reposição, embalagem ou apoio administrativo simples. Nomear a atividade ajuda o recrutador a enxergar competência, não apenas sobrevivência financeira.
+          Muita gente chama tudo de &ldquo;bico&rdquo;, mas o currículo precisa ser mais preciso. Um bico pode envolver atendimento, entrega, limpeza, cuidado, manutenção, reposição, embalagem ou apoio administrativo simples. Se o seu bico foi em limpeza ou conservação, confira nosso guia de <BlogInlineLink href="/blog/curriculo-para-servicos-gerais">currículo para serviços gerais</BlogInlineLink>. Nomear a atividade ajuda o recrutador a enxergar competência, não apenas sobrevivência financeira.
         </p>
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Diferença entre atividade informal e vínculo formal</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Diferença entre trabalho informal, autônomo e emprego formal</h2>
         <p>
-          O IBGE usa uma proxy de informalidade que inclui, entre outros casos, empregados sem vínculo com a empresa, trabalhadores por conta própria sem CNPJ e trabalhadores familiares auxiliares. Para o currículo, isso significa uma coisa prática: existiu trabalho, mas ele não seguiu o formato formal esperado por uma vaga CLT.
+          Entender a diferença entre essas categorias ajuda a formatar seu currículo de maneira profissional e correta, sem confundir o recrutador:
         </p>
-        <p>
-          Essa diferença precisa aparecer no texto. Você pode valorizar a experiência sem fingir que houve carteira assinada, contrato ou estrutura de empresa quando isso não existiu.
-        </p>
-        <p>
-          Também é importante não confundir informal com irrelevante. A ausência de registro não apaga a responsabilidade assumida, mas muda o modo de comprovar. Por isso, o currículo deve ser cuidadoso com palavras como funcionário, empresa, cargo e comprovado quando esses elementos não existiram formalmente.
-        </p>
+        <BlogComparisonTable
+          rows={[
+            {
+              label: "Emprego Formal (CLT)",
+              recommended: "Vínculo empregatício registrado na carteira de trabalho, com cargo, rotina e salário fixos.",
+              avoid: "Simular ou inventar um vínculo CLT para trabalhos eventuais ou informais.",
+            },
+            {
+              label: "Trabalho Autônomo",
+              recommended: "Atuação independente prestando serviços para diversos clientes ou operando via MEI próprio.",
+              avoid: "Inventar empresas fantasmas ou omitir que prestava serviços por conta própria.",
+            },
+            {
+              label: "Trabalho Informal (Bico)",
+              recommended: "Atividades sem vínculo ou CNPJ, frequentemente pontuais ou temporárias para complementar renda.",
+              avoid: "Chamar bicos pontuais de cargos CLT longos ou omitir a natureza flexível do serviço.",
+            },
+          ]}
+        />
       </section>
 
       <section className="space-y-4">
@@ -72,39 +85,48 @@ export default function ComoColocarTrabalhoInformalNoCurriculoContent() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Exemplos de manutenção, entregas e vendas</h2>
-        <BlogExampleBox title="Manutenção">
-          <p className="font-semibold text-foreground">Serviços informais de manutenção residencial | [cidade/UF] | 2023 - 2024</p>
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Exemplos práticos de bicos e trabalhos sem registro</h2>
+        <p>
+          Veja a seguir modelos de descrição de bicos e experiências informais baseados em casos reais do mercado. Você pode copiar e adaptar:
+        </p>
+        <BlogExampleBox title="1. Bico no currículo (Reparos rápidos/Pintura)">
+          <p className="font-semibold text-foreground">Prestador de Serviços Gerais (Autônomo) | 2023 - 2024</p>
           <ul className="list-disc space-y-1 pl-6">
-            <li>Apoio em pequenos reparos residenciais, troca de peças simples e organização de ferramentas.</li>
-            <li>Atendimento sob demanda para moradores da região, com orientação do responsável pelo serviço quando necessário.</li>
-            <li>Limpeza do local após o reparo e comunicação sobre materiais pendentes.</li>
+            <li>Execução eventual de serviços de repintura de paredes, pequenos reparos hidráulicos e elétricos em residências.</li>
+            <li>Uso de ferramentas manuais e elétricas próprias, garantindo a organização e a limpeza das áreas após a conclusão.</li>
+            <li>Negociação direta de orçamentos e prazos com os proprietários.</li>
           </ul>
         </BlogExampleBox>
-        <BlogExampleBox title="Vendas e entregas">
-          <p className="font-semibold text-foreground">Trabalho informal em vendas e entregas locais | [cidade/UF] | [ano] - [ano]</p>
+        <BlogExampleBox title="2. Experiência sem carteira assinada (Auxiliar de cozinha)">
+          <p className="font-semibold text-foreground">Auxiliar de Cozinha | Restaurante e Lanchonete | 2022 - 2023</p>
           <ul className="list-disc space-y-1 pl-6">
-            <li>Atendimento a clientes por WhatsApp, separação de pedidos e apoio em entregas no bairro.</li>
-            <li>Conferência simples de produtos, recebimentos e horários combinados com clientes.</li>
-            <li>Comunicação direta para confirmar endereço, disponibilidade e eventuais trocas.</li>
+            <li>Apoio no preparo de ingredientes, higienização de utensílios e organização geral da área de cocção.</li>
+            <li>Cumprimento rigoroso de regras de higiene e conservação de alimentos em ritmo acelerado de atendimento.</li>
+            <li>Colaboração direta com a equipe de cozinheiros para montagem ágil de pratos nos horários de pico.</li>
           </ul>
         </BlogExampleBox>
-      </section>
-
-      <section className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Exemplos de limpeza, cuidado e comércio familiar</h2>
-        <BlogExampleBox title="Limpeza e cuidado de pessoas">
-          <ul className="list-disc space-y-3 pl-6">
-            <li><strong className="text-foreground">Limpeza:</strong> Serviços semanais de limpeza residencial em [região], com organização de cômodos, higienização básica e cumprimento de horários combinados com clientes.</li>
-            <li><strong className="text-foreground">Cuidado:</strong> Apoio informal no cuidado de pessoa idosa em ambiente familiar, com acompanhamento de rotina, preparo simples de refeições e comunicação com familiares responsáveis.</li>
+        <BlogExampleBox title="3. Apoio em comércio familiar (Mercearia)">
+          <p className="font-semibold text-foreground">Apoio Operacional em Comércio Familiar | 2023 - atual</p>
+          <ul className="list-disc space-y-1 pl-6">
+            <li>Atendimento a clientes, operação simples de caixa e reposição física de mercadorias nas prateleiras.</li>
+            <li>Responsável pela conferência diária do estoque e registro de pedidos junto a fornecedores locais.</li>
+            <li>Zelo pela limpeza e organização do espaço de atendimento e armazenamento de produtos.</li>
           </ul>
         </BlogExampleBox>
-        <BlogExampleBox title="Apoio em comércio familiar">
-          <p className="font-semibold text-foreground">Apoio em comércio familiar | [cidade/UF] | finais de semana em [ano]</p>
+        <BlogExampleBox title="4. Trabalho não registrado (Entregador local)">
+          <p className="font-semibold text-foreground">Entregador Independente | Entregas sob demanda | 2021 - 2023</p>
           <ul className="list-disc space-y-1 pl-6">
-            <li>Atendimento a clientes no balcão, reposição de produtos e organização de prateleiras.</li>
-            <li>Apoio em controle simples de pedidos, embalagem e limpeza do espaço de atendimento.</li>
-            <li>Contato com fornecedores ou entregadores apenas quando solicitado pelo responsável.</li>
+            <li>Coleta e entrega de produtos para comércios locais e clientes residenciais na região de Salvador/BA.</li>
+            <li>Planejamento de rotas diárias para otimizar o tempo e reduzir o consumo de combustível.</li>
+            <li>Resolução simples de problemas na entrega e reporte de status aos lojistas parceiros.</li>
+          </ul>
+        </BlogExampleBox>
+        <BlogExampleBox title="5. Experiência não comprovada (Cuidador autônomo)">
+          <p className="font-semibold text-foreground">Acompanhante de Idosos (Atuação autônoma) | 2020 - 2022</p>
+          <ul className="list-disc space-y-1 pl-6">
+            <li>Apoio na rotina diária de pessoa idosa, incluindo acompanhamento a consultas médicas, preparo de refeições e controle de horários de medicamentos.</li>
+            <li>Estímulo a atividades físicas leves e acompanhamento em caminhadas diárias.</li>
+            <li>Comunicação constante com a família para reporte de bem-estar e necessidades do idoso.</li>
           </ul>
         </BlogExampleBox>
       </section>
@@ -125,13 +147,10 @@ export default function ComoColocarTrabalhoInformalNoCurriculoContent() {
       <section className="space-y-4">
         <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Período aproximado e frequência</h2>
         <p>
-          Datas aproximadas são aceitáveis quando você não tem registro exato, desde que sejam honestas. Use ano, semestre ou mês aproximado. A frequência evita exagero: &ldquo;finais de semana&rdquo;, &ldquo;duas vezes por semana&rdquo;, &ldquo;sob demanda&rdquo; ou &ldquo;durante férias escolares&rdquo; dizem muito.
+          Datas aproximadas são perfeitamente aceitáveis quando você não tem o registro formal exato da data de admissão e demissão, desde que sejam honestas. No currículo, você pode descrever o período por ano ou semestre (ex: &ldquo;Primeiro semestre de 2024&rdquo; ou &ldquo;2023 - 2024&rdquo;) e complementar com a frequência real do trabalho (ex: &ldquo;finais de semana&rdquo;, &ldquo;sob demanda&rdquo;, &ldquo;duas vezes por semana&rdquo;).
         </p>
         <p>
-          Não aumente a carga para parecer mais forte. Um trabalho semanal pode demonstrar pontualidade, atendimento e confiança. Ele só não deve ser descrito como rotina diária se não foi.
-        </p>
-        <p>
-          Se você não lembra o mês, escreva algo como &ldquo;2024&rdquo;, &ldquo;primeiro semestre de 2025&rdquo; ou &ldquo;finais de semana entre 2023 e 2024&rdquo;. Esse tipo de precisão honesta é melhor do que colocar datas inventadas que podem gerar contradição depois.
+          Não aumente a carga horária ou o período para fazer a experiência parecer maior. A transparência sobre a frequência demonstra que você valoriza a verdade e evita contradições na entrevista caso o recrutador pergunte detalhes da rotina.
         </p>
       </section>
 
@@ -166,6 +185,9 @@ export default function ComoColocarTrabalhoInformalNoCurriculoContent() {
 
       <section className="space-y-4">
         <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Erros que você deve evitar</h2>
+        <p>
+          <strong>Dica do Applin:</strong> O erro mais frequente em experiências sem registro é tentar descrever a atividade como se fosse um cargo corporativo de grande responsabilidade (ex: &ldquo;Diretor Operacional de Logística&rdquo; quando o trabalho era de entregador local sob demanda). A clareza simples e honesta de citar a atividade exata gera muito mais confiança e convites para entrevistas.
+        </p>
         <BlogChecklist
           items={[
             "Falsificar vínculo, registro em carteira, contrato ou cargo.",
@@ -181,7 +203,7 @@ export default function ComoColocarTrabalhoInformalNoCurriculoContent() {
       <section className="space-y-4">
         <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Checklist para experiências sem registro</h2>
         <p>
-          Trabalho informal bem descrito não precisa pedir desculpa. Ele precisa ser legível, verdadeiro e conectado ao cargo. Se a dúvida principal for uma pausa sem trabalho, leia também o guia de <BlogInlineLink href="/blog/como-explicar-lacuna-no-curriculo">como explicar lacuna no currículo</BlogInlineLink>. Se a atuação foi independente e recorrente, o guia de <BlogInlineLink href="/blog/como-colocar-trabalho-autonomo-no-curriculo">trabalho autônomo no currículo</BlogInlineLink> pode ser mais adequado.
+          Trabalho informal bem descrito não precisa pedir desculpa. Ele precisa ser legível, verdadeiro e conectado ao cargo. Se você precisa de uma formatação geral limpa, utilize nosso modelo de <BlogInlineLink href="/blog/como-fazer-curriculo-simples-e-profissional">currículo simples e profissional</BlogInlineLink>. Se a dúvida principal for uma pausa sem trabalho, leia também o guia de <BlogInlineLink href="/blog/como-explicar-lacuna-no-curriculo">como explicar lacuna no currículo</BlogInlineLink>. Se a atuação foi independente e recorrente, o guia de <BlogInlineLink href="/blog/como-colocar-trabalho-autonomo-no-curriculo">trabalho autônomo no currículo</BlogInlineLink> pode ser mais adequado.
         </p>
         <BlogChecklist
           items={[

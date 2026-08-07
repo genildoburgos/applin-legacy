@@ -54,25 +54,47 @@ export function BlogChecklist({ items }: BlogChecklistProps) {
 
 export function BlogComparisonTable({ rows }: BlogComparisonTableProps) {
   return (
-    <div className="my-8 overflow-x-auto border-y border-border">
-      <table className="w-full min-w-[640px] border-collapse text-left text-sm leading-6">
-        <thead className="text-foreground">
-          <tr className="border-b border-border">
-            <th className="py-3 pr-5 font-semibold">Critério</th>
-            <th className="px-5 py-3 font-semibold">Recomendado</th>
-            <th className="py-3 pl-5 font-semibold">Evitar</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border/70 text-muted-foreground">
-          {rows.map((row) => (
-            <tr key={row.label} className="align-top">
-              <td className="py-4 pr-5 font-medium text-foreground">{row.label}</td>
-              <td className="px-5 py-4">{row.recommended}</td>
-              <td className="py-4 pl-5">{row.avoid}</td>
+    <div className="my-8 border-y border-border">
+      {/* Desktop: traditional table */}
+      <div className="hidden sm:block overflow-x-auto">
+        <table className="w-full border-collapse text-left text-sm leading-6">
+          <thead className="text-foreground">
+            <tr className="border-b border-border">
+              <th className="py-3 pr-5 font-semibold">Critério</th>
+              <th className="px-5 py-3 font-semibold">Recomendado</th>
+              <th className="py-3 pl-5 font-semibold">Evitar</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-border/70 text-muted-foreground">
+            {rows.map((row) => (
+              <tr key={row.label} className="align-top">
+                <td className="py-4 pr-5 font-medium text-foreground">{row.label}</td>
+                <td className="px-5 py-4">{row.recommended}</td>
+                <td className="py-4 pl-5">{row.avoid}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Mobile: stacked definition list */}
+      <div className="sm:hidden divide-y divide-border/70">
+        {rows.map((row) => (
+          <div key={row.label} className="py-4 space-y-2">
+            <div className="text-sm font-semibold text-foreground">{row.label}</div>
+            <dl className="space-y-1.5 text-sm leading-6 text-muted-foreground">
+              <div>
+                <dt className="inline font-medium text-foreground">Recomendado: </dt>
+                <dd className="inline">{row.recommended}</dd>
+              </div>
+              <div>
+                <dt className="inline font-medium text-foreground">Evitar: </dt>
+                <dd className="inline">{row.avoid}</dd>
+              </div>
+            </dl>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

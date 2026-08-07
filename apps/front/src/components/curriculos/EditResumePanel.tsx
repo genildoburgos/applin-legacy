@@ -1,10 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { User, FileText, Briefcase, GraduationCap, Code, FolderGit2, Languages, Award, type LucideIcon } from 'lucide-react';
+import { User, Briefcase, GraduationCap, Code, FolderGit2, Languages, Award, type LucideIcon } from 'lucide-react';
 import { ResumeFormData } from '@/types/resume';
-import PersonalTab from './edit-tabs/PersonalTab';
-import SummaryTab from './edit-tabs/SummaryTab';
+import BasicInfoTab from './edit-tabs/BasicInfoTab';
 import ExperienceTab from './edit-tabs/ExperienceTab';
 import EducationTab from './edit-tabs/EducationTab';
 import SkillsTab from './edit-tabs/SkillsTab';
@@ -12,12 +11,13 @@ import ProjectsTab from './edit-tabs/ProjectsTab';
 import LanguagesTab from './edit-tabs/LanguagesTab';
 import CertificationsTab from './edit-tabs/CertificationsTab';
 import ResumeEditorTabs from './ResumeEditorTabs';
+import type { ResumeAccess } from '@/lib/resumeAccess';
+import { DEFAULT_PUBLIC_RESUME_ACCESS } from '@/lib/resumeAccess';
 
-type TabType = 'personal' | 'summary' | 'experience' | 'education' | 'skills' | 'projects' | 'languages' | 'certifications';
+type TabType = 'basic' | 'experience' | 'education' | 'skills' | 'projects' | 'languages' | 'certifications';
 
 const TABS: { id: TabType; label: string; icon: LucideIcon }[] = [
-  { id: 'personal', label: 'Pessoal', icon: User },
-  { id: 'summary', label: 'Resumo', icon: FileText },
+  { id: 'basic', label: 'Dados iniciais', icon: User },
   { id: 'experience', label: 'Experiencia', icon: Briefcase },
   { id: 'education', label: 'Formacao', icon: GraduationCap },
   { id: 'skills', label: 'Competencias', icon: Code },
@@ -30,11 +30,23 @@ interface EditResumePanelProps {
   initialData: Record<string, unknown>;
   baseProfileData?: Record<string, unknown>;
   onSave: (data: Record<string, unknown>) => void;
+  access?: ResumeAccess;
+  onLockedFeatureClick?: (origin: string) => void;
 }
 
-export default function EditResumePanel({ initialData, baseProfileData, onSave }: EditResumePanelProps) {
+export default function EditResumePanel({
+  initialData,
+  baseProfileData,
+  onSave,
+  access = DEFAULT_PUBLIC_RESUME_ACCESS,
+  onLockedFeatureClick,
+}: EditResumePanelProps) {
   const [formData, setFormData] = useState<ResumeFormData>(initialData as unknown as ResumeFormData);
-  const [activeTab, setActiveTab] = useState<TabType>('personal');
+  const [activeTab, setActiveTab] = useState<TabType>('basic');
+  const tabs = TABS.map((tab) => ({
+    ...tab,
+    locked: tab.id !== 'basic' && !access.canEditFull,
+  }));
 
   const handleUpdate = (updates: Partial<ResumeFormData>) => {
     setFormData((prev) => {
@@ -46,10 +58,8 @@ export default function EditResumePanel({ initialData, baseProfileData, onSave }
 
   const renderActiveTab = () => {
     switch (activeTab) {
-      case 'personal':
-        return <PersonalTab data={formData} onChange={handleUpdate} />;
-      case 'summary':
-        return <SummaryTab data={formData} baseData={baseProfileData} onChange={handleUpdate} />;
+      case 'basic':
+        return <BasicInfoTab data={formData} baseData={baseProfileData} onChange={handleUpdate} />;
       case 'experience':
         return <ExperienceTab data={formData} baseData={baseProfileData} onChange={handleUpdate} />;
       case 'education':
@@ -63,7 +73,7 @@ export default function EditResumePanel({ initialData, baseProfileData, onSave }
       case 'certifications':
         return <CertificationsTab data={formData} onChange={handleUpdate} />;
       default:
-        return <PersonalTab data={formData} onChange={handleUpdate} />;
+        return <BasicInfoTab data={formData} baseData={baseProfileData} onChange={handleUpdate} />;
     }
   };
 
@@ -71,9 +81,10 @@ export default function EditResumePanel({ initialData, baseProfileData, onSave }
     <section className="flex min-h-[640px] flex-col overflow-hidden rounded-xl border border-border/70 bg-background dark:border-border/90">
       <div className="border-b border-border/70 bg-background px-2 py-2">
         <ResumeEditorTabs
-          sections={TABS}
+          sections={tabs}
           activeSection={activeTab}
           onSectionChange={setActiveTab}
+          onLockedSectionClick={(section) => onLockedFeatureClick?.(`editor_tab_${section}`)}
           className="px-1"
         />
       </div>

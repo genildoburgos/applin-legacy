@@ -121,6 +121,70 @@ export default function CurriculoParaEstagioComoFazerContent() {
           Se a candidatura for na Gupy, leia também <BlogInlineLink href="/blog/como-passar-na-gupy-dicas-curriculo">como melhorar aderência na Gupy</BlogInlineLink>.
         </p>
       </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+          Modelo completo de currículo para estágio
+        </h2>
+        <BlogExampleBox title="Estrutura pronta para copiar">
+          <p className="font-semibold text-foreground">Ana Clara Oliveira</p>
+          <p>Campinas/SP | (19) 99999-0000 | ana.oliveira.pro@gmail.com | linkedin.com/in/anaclaraoliveira</p>
+          <p className="font-semibold text-foreground">Objetivo</p>
+          <p>Estágio em Marketing Digital / Conteúdo e Mídias Sociais.</p>
+          <p className="font-semibold text-foreground">Formação</p>
+          <p>Publicidade e Propaganda | PUC-Campinas | 4º período | Previsão de conclusão: Dez/2028</p>
+          <p className="font-semibold text-foreground">Projetos acadêmicos</p>
+          <ul className="list-disc space-y-1 pl-6">
+            <li>Plano de marketing digital para cafeteria local: pesquisa de público, calendário editorial e métricas de engajamento (Instagram Insights). Apresentação final avaliada com nota 9.5.</li>
+            <li>Análise de marca para empresa júnior: mapeamento de identidade visual, tom de voz e posicionamento em redes sociais.</li>
+          </ul>
+          <p className="font-semibold text-foreground">Cursos e certificações</p>
+          <ul className="list-disc space-y-1 pl-6">
+            <li>Google Ateliê Digital: Fundamentos de Marketing Digital | 40h | 2026</li>
+            <li>HubSpot Academy: Inbound Marketing | 2026</li>
+            <li>Excel Intermediário | Fundação Bradesco | 20h | 2025</li>
+          </ul>
+          <p className="font-semibold text-foreground">Ferramentas</p>
+          <p>Canva, Google Sheets, Instagram Insights, Meta Business Suite, Google Analytics (básico), Trello.</p>
+          <p className="font-semibold text-foreground">Atividades complementares</p>
+          <p>Voluntária em ONG de apoio escolar | 2025 - Atendimento a crianças em reforço de leitura, organização de materiais e comunicação com pais.</p>
+        </BlogExampleBox>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+          Antes e depois: mesmo conteúdo, apresentação diferente
+        </h2>
+        <p>
+          Mesmo estudante, mesmos fatos. A diferença está em como organizar e descrever as atividades.
+        </p>
+        <BlogExampleBox title="Comparação real">
+          <p className="font-semibold text-foreground">Fraco:</p>
+          <p><em>Sou estudante de publicidade e quero estagiar para aprender mais sobre marketing. Tenho interesse em redes sociais e sei usar o Canva.</em></p>
+          <p className="font-semibold text-foreground">Forte:</p>
+          <p><em>Estudante de Publicidade (4º período, PUC-Campinas). Desenvolvi plano de marketing digital para comércio local com calendário editorial, pesquisa de público e análise de métricas de engajamento. Certificação em Google Ateliê Digital e HubSpot Inbound Marketing. Ferramentas: Canva, Google Sheets, Instagram Insights.</em></p>
+        </BlogExampleBox>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+          Checklist final do currículo de estágio
+        </h2>
+        <BlogChecklist
+          items={[
+            "O objetivo cita a área e o tipo de estágio?",
+            "Curso, instituição, período atual e previsão de formatura estão visíveis?",
+            "Pelo menos um projeto acadêmico descreve ferramenta, ação e resultado?",
+            "Cursos têm nome da instituição, carga horária e ano?",
+            "O currículo está em PDF com texto selecionável e coluna única?",
+            "O e-mail é profissional e o LinkedIn está atualizado?",
+            "Disponibilidade de horário é compatível com a vaga?",
+          ]}
+        />
+        <p>
+          Se é seu primeiro contato com o mercado e não tem nem projetos acadêmicos ainda, veja o guia de <BlogInlineLink href="/blog/curriculo-primeiro-emprego-sem-experiencia">currículo para primeiro emprego</BlogInlineLink>. Para formatação técnica e regras de ATS, leia o <BlogInlineLink href="/blog/como-fazer-curriculo-simples-e-profissional">guia de currículo simples e profissional</BlogInlineLink>.
+        </p>
+      </section>
     </div>
   );
 }

@@ -159,7 +159,7 @@ export default function CurriculoParaMotoristaContent() {
           Adapte sem misturar funções diferentes
         </h2>
         <p>
-          Motorista urbano, rodoviário e de entregas não são o mesmo currículo com palavras trocadas. Para transporte urbano, valorize atendimento, horários, rota fixa, segurança com passageiros e comunicação. Para rodoviário, destaque disponibilidade, viagens, paradas, documentação, veículo maior e regularidade. Para entregas, fale de coleta, conferência, comprovantes, organização de rota e contato com cliente.
+          Motorista urbano, rodoviário e de entregas não são o mesmo currículo com palavras trocadas. Para transporte urbano, valorize atendimento, horários, rota fixa, segurança com passageiros e comunicação. Para rodoviário, destaque disponibilidade, viagens, paradas, documentação, veículo maior e regularidade. Para entregas, fale de coleta, conferência, comprovantes, organização de rota e contato com cliente. Em alguns casos, motoristas de veículos leves também apoiam em rotinas de <BlogInlineLink href="/blog/curriculo-para-servicos-gerais">serviços gerais</BlogInlineLink> ou carregamento de materiais, o que deve ser descrito de forma objetiva.
         </p>
         <p>
           Leia a vaga e marque o que é requisito real. Se ela pede CNH D e você tem B, não tente contornar. Se pede EAR e você não tem, não coloque. Se menciona MOPP e sua experiência foi com entrega comum, não invente transporte de produto perigoso. Um currículo honesto é mais forte quando explica bem o que você de fato fez.

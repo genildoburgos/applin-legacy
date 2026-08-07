@@ -7,7 +7,6 @@ import StructuredData, { buildBlogIndexStructuredData, buildBlogPostingStructure
 import { getBlogContentByArticleId } from "@/content/blog";
 import type { BlogLocale, BlogPostSlug } from "@/lib/seo/blog";
 import {
-  BLOG_LOCALE_HUB_LABELS,
   buildBlogArticleMetadata,
   getBlogHubAlternates,
   getBlogHubLastModified,
@@ -93,16 +92,12 @@ export function buildBlogHubMetadata(locale: BlogLocale): Metadata {
 export function BlogIndexRoute({ locale }: { locale: BlogLocale }) {
   const posts = getPublishedBlogPosts(locale);
   const content = hubMetadata[locale];
-  const labels = BLOG_LOCALE_HUB_LABELS[locale];
 
   return (
     <>
       <StructuredData data={buildBlogIndexStructuredData(posts, locale)} />
       <div className="mx-auto w-full max-w-6xl px-6 py-12 md:py-20">
         <header className="mb-10 max-w-3xl space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
-            <span>{labels.blogName}</span>
-          </div>
           <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-5xl">
             {content.h1}
           </h1>

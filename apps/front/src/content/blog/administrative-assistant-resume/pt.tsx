@@ -23,7 +23,7 @@ export default function CurriculoAuxiliarAdministrativoContent() {
           Auxiliar ou assistente: use a vaga como referência
         </h2>
         <p>
-          Em muitas empresas, auxiliar administrativo aparece em tarefas mais operacionais, enquanto assistente administrativo pode ter mais autonomia ou responsabilidade técnica. Mas isso não é uma regra igual para todas as organizações. Há empresas que usam os nomes de forma parecida.
+          Em muitas empresas, auxiliar administrativo aparece em tarefas mais operacionais — algumas vezes mesclando com rotinas de <BlogInlineLink href="/blog/curriculo-para-servicos-gerais">serviços gerais</BlogInlineLink> e apoio operacional — enquanto assistente administrativo pode ter mais autonomia ou responsabilidade técnica. Mas isso não é uma regra igual para todas as organizações. Há empresas que usam os nomes de forma parecida.
         </p>
         <p>
           O melhor caminho é adaptar o título ao anúncio e descrever a prática com clareza. Se sua experiência foi como auxiliar, mas a vaga é de assistente, mostre as rotinas compatíveis sem se promover para um cargo que você não ocupou. Se você já tinha autonomia, explique essa autonomia em tarefas: conferência, controle, atualização, atendimento, organização e suporte.
