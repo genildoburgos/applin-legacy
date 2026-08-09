@@ -15,8 +15,7 @@ export const metadata: Metadata = {
 export default function CanvasPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background font-sans">
-      <RootHeader />
-      <main className="flex-1 container mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <main className="flex-1 container mx-auto max-w-7xl px-4 pt-24 pb-12 sm:px-6 lg:px-8">
         <CanvasFlow />
       </main>
       <CanvasFooter />

@@ -27,6 +27,7 @@ import {
   getLocalizedBlogCommercialDestination,
   getBlogStaticParams,
   getPublishedBlogPosts,
+  getPublishedBlogPathByArticleId,
   getPublishedTranslations,
   getRecommendedBlogPosts,
   getRelatedBlogPosts,
@@ -120,6 +121,11 @@ function makeManifestTranslation(): BlogArticleTranslation {
 }
 
 describe("blog SEO helpers", () => {
+  it("resolves only published Portuguese article paths by article id", () => {
+    expect(getPublishedBlogPathByArticleId("electrician-resume")).toBe("/blog/curriculo-para-eletricista");
+    expect(getPublishedBlogPathByArticleId("does-not-exist")).toBeNull();
+  });
+
   it("keeps the real multilingual blog registry valid against localized content", () => {
     expect(validateBlogRegistry(blogPosts, blogContentKeys)).toEqual({
       valid: true,

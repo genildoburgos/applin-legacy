@@ -1,28 +1,42 @@
 'use client';
 
-import { useState, useEffect, useRef, Suspense, useCallback } from 'react';
+import { useState, useEffect, useRef, Suspense, useCallback, useMemo, type MouseEvent } from 'react';
 import { useRouter } from 'next/navigation';
+import { Logo } from '@/components/brand/Logo';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { useCanvasPersona, isValidPersona } from '@/hooks/useCanvasPersona';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, Loader2, ChevronRight, Check, Languages, Sparkles } from 'lucide-react';
+import { AlertCircle, Loader2, Sparkles, X } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import { api } from '@/lib/api';
 import { useToastStore } from '@/store/toastStore';
-import { LanguagePickerModal, getLanguageLabel } from '@/components/curriculos/LanguagePickerModal';
-import SkeletonPreview from './SkeletonPreview';
+import { LanguagePickerModal } from '@/components/curriculos/LanguagePickerModal';
 import { cn } from '@/lib/utils';
 import { MIN_JOB_DESCRIPTION_LENGTH } from '@/lib/jobDescription';
 import { InputPayload } from './resultTypes';
 import { fileToBase64 } from './fileEncoding';
 import { persistInputPayload, CANVAS_STATE_KEY, saveCanvasFormDraft, loadCanvasFormDraft, saveDraftFile, loadDraftFile, clearDraftFile } from './canvasRecovery';
 import { MOCK_JOBS } from '@/lib/mockJobs';
-import { getInstitutionalRoutePath } from '@/lib/seo/institutional-routes';
 import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 import { ocrService } from '@/services/ocr.service';
+import { getProfessionFamily, STEPS_ORDER, type CanvasStep } from '@/features/canvas/domain';
+import { useCanvasWizard } from '@/features/canvas/wizard/useCanvasWizard';
+import { TEMPLATE_REGISTRY } from '@/lib/template-registry';
+import { playCanvasClickSound } from '@/features/canvas/interaction/canvas-feedback';
+import CanvasProfileQuestions from './CanvasProfileQuestions';
+import CanvasFromScratchForm from './CanvasFromScratchForm';
+import type { CanvasExperienceType, CanvasFromScratchData, CanvasResumeStatus, CanvasSituation } from '@/features/canvas/domain';
+
+const EMPTY_FROM_SCRATCH_DATA: CanvasFromScratchData = {
+  personalData: { fullName: '', city: '', phone: '', linkedin: '' },
+  experiences: [{ role: '', organization: '', period: '', activities: '' }],
+  education: [],
+  skills: [],
+};
 
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const JOB_LENGTH_VALIDATION_VISIBLE_MS = 3500;
@@ -67,11 +81,57 @@ function isAssistantCanvasContext(value: unknown): value is AssistantCanvasConte
   );
 }
 
-function CanvasStepHeading({ step }: { step: 'resume' | 'job' }) {
+function CanvasStepHeading({ step, isNewResume }: { step: CanvasStep; isNewResume: boolean }) {
   const { title, subtitle } = useCanvasPersona();
   const { t } = useTranslation();
-  const stepTitle = step === 'resume' ? title : t('canvas.step2MainTitle');
-  const stepSubtitle = step === 'resume' ? subtitle : null;
+
+  let stepTitle = '';
+  let stepSubtitle: string | null = null;
+
+  switch (step) {
+    case 'profession':
+      stepTitle = 'Que trabalho você quer conseguir?';
+      stepSubtitle = 'Escolha uma área para direcionar seu currículo.';
+      break;
+    case 'situation':
+      stepTitle = 'Qual é sua situação hoje?';
+      break;
+    case 'experience':
+      stepTitle = 'Como você já trabalhou nessa área?';
+      stepSubtitle = 'Experiências formais e informais também contam.';
+      break;
+    case 'resume_status':
+      stepTitle = 'Você já tem um currículo?';
+      break;
+    case 'job_status':
+      stepTitle = 'Você encontrou alguma vaga?';
+      stepSubtitle = 'Se ainda não encontrou, vamos preparar seu currículo para a área escolhida.';
+      break;
+    case 'resume':
+      stepTitle = isNewResume ? 'Vamos criar seu currículo' : title || t('canvas.step1MainTitle', 'Comece enviando seu currículo atual');
+      stepSubtitle = isNewResume ? 'Preencha algumas informações e transformaremos sua experiência em um currículo profissional.' : subtitle || t('canvas.step1Support', 'Envie o currículo que você usa hoje. Mesmo que esteja desatualizado ou precise de melhorias, tudo bem.');
+      break;
+    case 'job':
+      stepTitle = t('canvas.step2MainTitle', 'Agora, adicione a vaga desejada');
+      stepSubtitle = t('canvas.stepJobInputSubtitle', 'Cole a descrição completa para comparar os requisitos.');
+      break;
+    case 'language':
+      stepTitle = t('canvas.stepLanguageTitle', 'Idioma do Currículo Otimizado');
+      stepSubtitle = t('canvas.stepLanguageSubtitle', 'Defina o idioma de destino para a otimização por inteligência artificial.');
+      break;
+    case 'template':
+      stepTitle = t('canvas.stepTemplateTitle', 'Modelo de Design');
+      stepSubtitle = t('canvas.stepTemplateSubtitle', 'Selecione o layout visual ideal para o seu currículo.');
+      break;
+    case 'email_generation':
+      stepTitle = t('canvas.stepEmailTitle', 'Onde devemos enviar a análise?');
+      stepSubtitle = t('canvas.stepEmailSubtitle', 'Seu currículo otimizado e o relatório ATS serão enviados para cá.');
+      break;
+    case 'review':
+      stepTitle = t('canvas.stepReviewTitle');
+      stepSubtitle = t('canvas.stepReviewSubtitle');
+      break;
+  }
 
   return (
     <div className="mb-4 space-y-1.5 animate-in fade-in duration-300">
@@ -87,16 +147,171 @@ function CanvasStepHeading({ step }: { step: 'resume' | 'job' }) {
   );
 }
 
-function CanvasStepHeadingFallback({ step }: { step: 'resume' | 'job' }) {
+function CanvasStepHeadingFallback({ step, isNewResume }: { step: CanvasStep; isNewResume: boolean }) {
   const { t } = useTranslation();
+  
+  let fallbackTitle = '';
+  switch (step) {
+    case 'profession':
+      fallbackTitle = 'Que trabalho você quer conseguir?';
+      break;
+    case 'situation':
+      fallbackTitle = 'Qual é sua situação hoje?';
+      break;
+    case 'experience':
+      fallbackTitle = 'Como você já trabalhou nessa área?';
+      break;
+    case 'resume_status':
+      fallbackTitle = 'Você já tem um currículo?';
+      break;
+    case 'job_status':
+      fallbackTitle = 'Você encontrou alguma vaga?';
+      break;
+    case 'resume':
+      fallbackTitle = isNewResume ? 'Vamos criar seu currículo' : t('canvas.step1MainTitle', 'Comece enviando seu currículo atual');
+      break;
+    case 'job':
+      fallbackTitle = t('canvas.step2MainTitle', 'Agora, adicione a vaga desejada');
+      break;
+    case 'language':
+      fallbackTitle = t('canvas.stepLanguageTitle', 'Idioma do Currículo Otimizado');
+      break;
+    case 'template':
+      fallbackTitle = t('canvas.stepTemplateTitle', 'Modelo de Design');
+      break;
+    case 'email_generation':
+      fallbackTitle = t('canvas.stepEmailTitle', 'Onde devemos enviar a análise?');
+      break;
+    case 'review':
+      fallbackTitle = t('canvas.stepReviewTitle');
+      break;
+  }
+
   return (
     <div className="mb-4 space-y-1.5 animate-in fade-in duration-300">
       <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
-        {step === 'resume' ? t('canvas.step1MainTitle') : t('canvas.step2MainTitle')}
+        {fallbackTitle}
       </h1>
-      {step === 'resume' && (
-        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-medium" suppressHydrationWarning>
-          {t('canvas.step1Support')}
+    </div>
+  );
+}
+
+const EXIT_TESTIMONIALS = [
+  {
+    name: 'Gabriel Silva',
+    role: 'Desenvolvedor de Software',
+    text: 'Para meu primeiro estágio, eu não sabia o que destacar. A Applin organizou cursos, projetos e atividades acadêmicas em um currículo mais claro e profissional.',
+    image: '/testimonials/prova-applin/gabriel-silva-desenvolvedor-de-software.jpeg'
+  },
+  {
+    name: 'Dimas Casemiro',
+    role: 'Desenvolvedor Backend',
+    text: 'Usei a Applin para adaptar meu currículo. O texto ficou mais alinhado com as responsabilidades da vaga e eu apliquei com mais segurança.',
+    image: '/testimonials/prova-applin/dimas-casemiro-desenvolvedor-backedn.jpeg'
+  },
+  {
+    name: 'Vitor Silvestre',
+    role: 'Estagiário de Engenharia de Dados',
+    text: 'Adaptei para uma vaga de dados júnior e percebi que ignorava termos importantes. A Applin mostrou o que priorizar no resumo e nas experiências.',
+    image: '/testimonials/prova-applin/vitor-silvestre-estagiagio-engenharia-de-dados.jpeg'
+  },
+  {
+    name: 'Paula Andreza',
+    role: 'Engenheira de Alimentos',
+    text: 'Eu estava em transição de carreira e a Applin me ajudou a conectar minha trajetória com a vaga e a enviar versões direcionadas.',
+    image: '/testimonials/prova-applin/Paula-Andreza-Engenheira-de-Alimentos.jpeg'
+  }
+];
+
+interface CanvasReviewProps {
+  profession: string;
+  resumeStatus: CanvasResumeStatus | null;
+  fromScratchData: CanvasFromScratchData;
+  email: string;
+  jobDescription: string;
+  jobMode: 'text' | 'example';
+  rawText: string;
+  fileName: string | null;
+  selectedLanguage: 'pt' | 'en' | 'es';
+  selectedTemplate: string;
+  onEditStep: (step: CanvasStep) => void;
+  t: TFunction;
+}
+
+function CanvasReview({
+  profession,
+  resumeStatus,
+  fromScratchData,
+  email,
+  jobDescription,
+  jobMode,
+  rawText,
+  fileName,
+  selectedLanguage,
+  selectedTemplate,
+  onEditStep,
+  t,
+}: CanvasReviewProps) {
+  const rows: Array<{ label: string; value: string; step: CanvasStep }> = [
+    ...(profession.trim() ? [{ label: 'Área profissional', value: profession, step: 'profession' as CanvasStep }] : []),
+    {
+      label: t('canvas.review.languageLabel'),
+      value: t(`canvas.review.languages.${selectedLanguage}`),
+      step: 'language',
+    },
+    {
+      label: t('canvas.review.templateLabel'),
+      value: TEMPLATE_REGISTRY.find((template) => template.id === selectedTemplate)?.displayName ?? selectedTemplate,
+      step: 'template',
+    },
+    {
+      label: t('canvas.review.resumeLabel'),
+      value: resumeStatus === 'none'
+        ? `${fromScratchData.experiences.length} experiência(s), ${fromScratchData.education.length} formação(ões), ${fromScratchData.skills.length} habilidade(s)`
+        : fileName || (rawText.trim() ? t('canvas.review.pastedText') : t('canvas.review.notProvided')),
+      step: 'resume',
+    },
+    {
+      label: t('canvas.review.jobLabel'),
+      value: jobDescription.trim() ? t(`canvas.review.jobModes.${jobMode}`) : 'Ainda não encontrei uma vaga',
+      step: 'job',
+    },
+    {
+      label: t('canvas.review.emailLabel'),
+      value: email,
+      step: 'email_generation',
+    },
+  ];
+
+  return (
+    <div className="space-y-3 animate-in fade-in duration-300">
+      {profession.trim() && (
+        <div className="rounded-2xl border border-brand/30 bg-brand/5 p-4">
+          <p className="text-sm font-bold text-foreground">Tudo certo. Vamos preparar seu currículo para {profession}.</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Sua experiência será considerada e o conteúdo será direcionado para essa área.</p>
+          {resumeStatus === 'none' && <ul className="mt-3 space-y-1 text-xs text-muted-foreground"><li>✓ Experiências informadas serão organizadas profissionalmente</li><li>✓ Habilidades e formação serão valorizadas</li><li>✓ Conteúdo direcionado para {profession}</li></ul>}
+        </div>
+      )}
+      {rows.map((row) => (
+        <div key={row.label} className="flex items-center justify-between gap-4 rounded-2xl border border-border/60 bg-surface/30 p-4">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold text-muted-foreground">{row.label}</p>
+            <p className="mt-1 truncate text-sm font-medium text-foreground">{row.value}</p>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="shrink-0 text-xs font-semibold text-brand hover:text-brand"
+            onClick={() => onEditStep(row.step)}
+          >
+            {t('canvas.review.edit')}
+          </Button>
+        </div>
+      ))}
+      {jobDescription.trim() && (
+        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground">
+          {t('canvas.review.jobReady')}
         </p>
       )}
     </div>
@@ -108,7 +323,8 @@ export default function CanvasFlow() {
   const { t, i18n } = useTranslation();
   const addToast = useToastStore((state) => state.addToast);
   const uiLocale: RouteUiLanguage = i18n.language.startsWith('en') ? 'en' : i18n.language.startsWith('es') ? 'es' : 'pt';
-  const privacyHref = getInstitutionalRoutePath('privacidade', uiLocale);
+
+  const [activeTestimonialIndex, setActiveTestimonialIndex] = useState(0);
 
   // Form State
   const [email, setEmail] = useState('');
@@ -149,13 +365,30 @@ export default function CanvasFlow() {
   const [file, setFile] = useState<File | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [resumeLoadOrigin, setResumeLoadOrigin] = useState<ResumeLoadOrigin>(null);
-  const [sourceMode, setSourceMode] = useState<'file' | 'rawText' | null>(null);
-  const [jobMode, setJobMode] = useState<'text' | 'ocr' | 'example'>('text');
+  const [sourceMode, setSourceMode] = useState<'file' | 'rawText' | null>('file');
+  const [jobMode, setJobMode] = useState<'text' | 'example'>('text');
   const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
   const [isLangManual, setIsLangManual] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState('harvard');
+  const [profession, setProfession] = useState('Serviços gerais');
+  const [situation, setSituation] = useState<CanvasSituation | null>('working_change');
+  const [experienceType, setExperienceType] = useState<CanvasExperienceType | null>('formal');
+  const [resumeStatus, setResumeStatus] = useState<CanvasResumeStatus | null>('new');
+  const [hasJob, setHasJob] = useState<boolean | null>(true);
+  const [fromScratchData, setFromScratchData] = useState<CanvasFromScratchData>(EMPTY_FROM_SCRATCH_DATA);
 
   const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
+  const [exitModalOpen, setExitModalOpen] = useState(false);
+  
+  const handleOpenExitView = () => {
+    setActiveTestimonialIndex((prev) => (prev + 1) % EXIT_TESTIMONIALS.length);
+    setExitModalOpen(true);
+  };
+
+  const handleGoToFormStart = () => {
+    setExitModalOpen(false);
+    setStep('profession');
+  };
   
   // Encoding/Redirect State
   const [isGenerating, setIsGenerating] = useState(false);
@@ -167,14 +400,11 @@ export default function CanvasFlow() {
   const [extractionSourceHash, setExtractionSourceHash] = useState<string | undefined>();
   const [jobLengthValidationAttempted, setJobLengthValidationAttempted] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [step, setStep] = useState<'resume' | 'job'>('resume');
-  const resumeAutoAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const extractionAbortRef = useRef<AbortController | null>(null);
   const activeExtractionHashRef = useRef<string | undefined>(undefined);
   const jobLengthValidationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const resumeStepCompletedTrackedRef = useRef(false);
 
-  const getAnalyticsParams = useCallback((stepName: 'resume' | 'job' | 'result') => {
+  const getAnalyticsParams = useCallback((stepName: CanvasStep | 'result') => {
     const queryPersona = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('para') || undefined : undefined;
     const validPersona = queryPersona && isValidPersona(queryPersona) ? queryPersona : undefined;
     const deviceType = typeof window !== 'undefined' && window.innerWidth < 768 ? 'mobile' : 'desktop';
@@ -186,33 +416,19 @@ export default function CanvasFlow() {
     };
   }, [uiLocale]);
 
-  const lastStepViewedRef = useRef<'resume' | 'job' | null>(null);
-  useEffect(() => {
-    if (mounted && lastStepViewedRef.current !== step) {
-      trackEvent('canvas_step_viewed', getAnalyticsParams(step));
-      lastStepViewedRef.current = step;
-    }
-  }, [step, mounted, getAnalyticsParams]);
-
+  const { step, setStep, goNext, goBack } = useCanvasWizard({
+    mounted,
+    getAnalyticsParams,
+    initialStep: 'profession',
+  });
   useEffect(() => {
     return () => {
-      if (resumeAutoAdvanceTimerRef.current !== null) {
-        clearTimeout(resumeAutoAdvanceTimerRef.current);
-      }
       extractionAbortRef.current?.abort();
       if (jobLengthValidationTimerRef.current !== null) {
         clearTimeout(jobLengthValidationTimerRef.current);
       }
     };
   }, []);
-
-  const completeResumeStep = useCallback(() => {
-    if (!resumeStepCompletedTrackedRef.current) {
-      trackEvent('canvas_step_completed', getAnalyticsParams('resume'));
-      resumeStepCompletedTrackedRef.current = true;
-    }
-    setStep('job');
-  }, [getAnalyticsParams]);
 
   const toHex = (buffer: ArrayBuffer): string =>
     Array.from(new Uint8Array(buffer))
@@ -297,22 +513,6 @@ export default function CanvasFlow() {
     }
   }, [targetLanguage, uiLocale]);
 
-  const scheduleFreshResumeAdvance = useCallback(() => {
-    resumeAutoAdvanceTimerRef.current = setTimeout(() => {
-      resumeAutoAdvanceTimerRef.current = null;
-      completeResumeStep();
-    }, 800);
-  }, [completeResumeStep]);
-
-  const handleBackToResume = useCallback(() => {
-    if (resumeAutoAdvanceTimerRef.current !== null) {
-      clearTimeout(resumeAutoAdvanceTimerRef.current);
-      resumeAutoAdvanceTimerRef.current = null;
-    }
-    trackEvent('canvas_step_back_clicked', getAnalyticsParams('job'));
-    setStep('resume');
-  }, [getAnalyticsParams]);
-
 
   useEffect(() => {
     const initDraft = async () => {
@@ -320,6 +520,12 @@ export default function CanvasFlow() {
         const draft = loadCanvasFormDraft();
         if (draft) {
           if (draft.email) setEmail(draft.email);
+          if (draft.profession) setProfession(draft.profession);
+          if (draft.situation) setSituation(draft.situation);
+          if (draft.experienceType) setExperienceType(draft.experienceType);
+          if (draft.resumeStatus) setResumeStatus(draft.resumeStatus);
+          if (typeof draft.hasJob === 'boolean') setHasJob(draft.hasJob);
+          if (draft.fromScratchData) setFromScratchData(draft.fromScratchData);
           if (draft.jobDescription) {
             setJobDescription(draft.jobDescription);
             const isExample = MOCK_JOBS.some(
@@ -375,6 +581,9 @@ export default function CanvasFlow() {
           } else if (draft.rawText) {
             setResumeLoadOrigin('restored');
           }
+
+          // Keep the draft values, but always restart the wizard at its first step.
+          setStep('profession');
         }
       } catch {
         // Silently ignore recovery load failures
@@ -442,6 +651,12 @@ export default function CanvasFlow() {
   useEffect(() => {
     if (!mounted) return;
     saveCanvasFormDraft({
+      profession,
+      situation: situation ?? undefined,
+      experienceType: experienceType ?? undefined,
+      resumeStatus: resumeStatus ?? undefined,
+      hasJob: hasJob ?? undefined,
+      fromScratchData,
       jobDescription,
       email,
       selectedTemplate,
@@ -453,9 +668,16 @@ export default function CanvasFlow() {
       extractionToken,
       extractionStatus,
       extractionSourceHash,
+      canvasStep: step,
     });
   }, [
     jobDescription,
+    profession,
+    situation,
+    experienceType,
+    resumeStatus,
+    hasJob,
+    fromScratchData,
     email,
     selectedTemplate,
     targetLanguage,
@@ -466,6 +688,7 @@ export default function CanvasFlow() {
     extractionToken,
     extractionStatus,
     extractionSourceHash,
+    step,
     mounted,
   ]);
 
@@ -479,13 +702,58 @@ export default function CanvasFlow() {
     }
   }, [file, mounted]);
 
-  const handleJobModeChange = (newMode: 'text' | 'ocr' | 'example') => {
-    setJobMode((prev) => {
-      if (newMode === 'text' && prev === 'ocr') {
-        return 'ocr';
-      }
-      return newMode;
+  const handleJobModeChange = (newMode: 'text' | 'example') => {
+    setJobMode(newMode);
+  };
+
+  const handleCanvasLanguageChange = (language: 'pt' | 'en' | 'es') => {
+    setTargetLanguage(language);
+    setIsLangManual(true);
+    if (step === 'language') goNext();
+  };
+
+  const handleCanvasTemplateChange = (templateId: string) => {
+    setSelectedTemplate(templateId);
+    if (step === 'template') goNext();
+  };
+
+  const handleCanvasJobDescriptionChange = (value: string) => {
+    setJobDescription(value);
+    if (step === 'job' && jobMode === 'example' && value.trim()) goNext();
+  };
+
+  const handleProfileSelection = (selectedHasJob?: boolean) => {
+    setError(null);
+    if (step === 'resume_status' && resumeStatus === 'none') {
+      setSourceMode(null);
+      setStep('resume');
+      return;
+    }
+    if (step === 'job_status' && selectedHasJob === false) {
+      setStep('template');
+      return;
+    }
+    goNext();
+  };
+
+  const handleProfessionSelected = (
+    selectedProfession: string,
+    selectionSource: 'shortcut' | 'search',
+  ) => {
+    trackEvent('canvas_profession_selected', {
+      profession: selectedProfession,
+      professionFamily: getProfessionFamily(selectedProfession),
+      selectionSource,
     });
+  };
+
+  const handleResumeStatusSelection = (status: CanvasResumeStatus) => {
+    setResumeStatus(status);
+    if (status === 'none') {
+      setSourceMode(null);
+      setRawText('');
+      setStep('resume');
+    }
   };
 
   // Reset jobMode to 'text' if description is empty
@@ -535,8 +803,12 @@ export default function CanvasFlow() {
   }, [router]);
 
   const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const resumeCompleted = Boolean(file || rawText.trim());
-  const jobCompleted = jobDescription.trim().length >= MIN_JOB_DESCRIPTION_LENGTH;
+  const fromScratchCompleted = resumeStatus === 'none' && Boolean(
+    fromScratchData.personalData.fullName.trim() &&
+    fromScratchData.experiences.some((experience) => experience.role.trim() || experience.activities.trim()),
+  );
+  const resumeCompleted = Boolean(file || rawText.trim()) || fromScratchCompleted;
+  const jobCompleted = hasJob === false || jobDescription.trim().length >= MIN_JOB_DESCRIPTION_LENGTH;
   const emailCompleted = emailValido;
   const formReady = resumeCompleted && jobCompleted && emailCompleted;
 
@@ -577,7 +849,6 @@ export default function CanvasFlow() {
     if (!mounted) return;
     if (!resumeCompleted && !jobCompleted && !emailCompleted) {
       trackedEventsRef.current = { resume: false, job: false, email: false, ready: false };
-      resumeStepCompletedTrackedRef.current = false;
     }
   }, [mounted, resumeCompleted, jobCompleted, emailCompleted]);
 
@@ -624,7 +895,8 @@ export default function CanvasFlow() {
   }, [mounted, resumeCompleted, jobCompleted, emailCompleted, formReady, file, jobMode, uiLocale]);
 
   const handleGenerate = async () => {
-    if (!file && !rawText.trim()) {
+    if (isGenerating) return;
+    if (!resumeCompleted) {
       setError('canvas.errorNoResume');
       setStep('resume');
       return;
@@ -657,8 +929,6 @@ export default function CanvasFlow() {
       return;
     }
 
-    trackEvent('canvas_step_completed', getAnalyticsParams('job'));
-
     const queryPersona = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('para') || undefined : undefined;
     const validPersona = queryPersona && isValidPersona(queryPersona) ? queryPersona : undefined;
     trackEvent('cv_optimization_started_form', {
@@ -671,7 +941,72 @@ export default function CanvasFlow() {
     await handleGenerateActual();
   };
 
+  const isStepValid = useMemo(() => {
+    switch (step) {
+      case 'resume':
+        if (resumeStatus === 'none') {
+          return Boolean(
+            fromScratchData.personalData.fullName.trim() &&
+            fromScratchData.experiences.some(
+              (experience) => experience.role.trim() || experience.activities.trim(),
+            ),
+          );
+        }
+        if (sourceMode === 'file') return !!file && !isResumeOcrProcessing;
+        if (sourceMode === 'rawText') return rawText.trim().length >= 100;
+        return false;
+      case 'job':
+        if (jobMode === 'text') {
+          return jobDescription.trim().length >= MIN_JOB_DESCRIPTION_LENGTH;
+        }
+        if (jobMode === 'example') {
+          return jobDescription.trim().length > 0;
+        }
+        return false;
+      case 'language':
+        return ['pt', 'en', 'es'].includes(targetLanguage);
+      case 'profession':
+        return profession.trim().length > 0;
+      case 'situation':
+        return situation !== null;
+      case 'experience':
+        return experienceType !== null;
+      case 'resume_status':
+        return resumeStatus !== null;
+      case 'job_status':
+        return hasJob !== null;
+      case 'template':
+        return !!selectedTemplate;
+      case 'email_generation':
+        return emailValido;
+      case 'review':
+        return emailValido && resumeCompleted && jobCompleted;
+      default:
+        return false;
+    }
+  }, [step, sourceMode, file, isResumeOcrProcessing, rawText, jobMode, jobDescription, targetLanguage, selectedTemplate, emailValido, profession, situation, experienceType, resumeStatus, fromScratchData]);
+
+  const handleNextStep = useCallback(() => {
+    if (!isStepValid) return;
+    setError(null);
+
+    // Track analytics for completed step
+    trackEvent('canvas_step_completed', getAnalyticsParams(step));
+
+    if (step === 'review') {
+      void handleGenerate();
+      return;
+    }
+
+    goNext();
+  }, [step, isStepValid, getAnalyticsParams, goNext, handleGenerate]);
+
+  const handlePrevStep = useCallback(() => {
+    goBack();
+  }, [goBack]);
+
   const handleGenerateActual = async () => {
+    if (isGenerating) return;
     setIsGenerating(true);
     setError(null);
 
@@ -682,6 +1017,12 @@ export default function CanvasFlow() {
       }
 
       const payload: InputPayload = {
+        profession,
+        situation: situation ?? undefined,
+        experienceType: experienceType ?? undefined,
+        resumeStatus: resumeStatus ?? undefined,
+        hasJob: hasJob ?? undefined,
+        fromScratchData: resumeStatus === 'none' ? fromScratchData : undefined,
         email,
         rawText,
         fileBase64,
@@ -720,47 +1061,7 @@ export default function CanvasFlow() {
     }
   };
 
-  const handleRestoredResumeContinue = async () => {
-    if (
-      resumeLoadOrigin === 'restored' &&
-      extractionStatus !== 'processing' &&
-      extractionStatus !== 'completed'
-    ) {
-      try {
-        if (file) {
-          if (isResumeImage(file) && rawText.trim()) {
-            const restoredHash = await hashText(rawText);
-            void startPreExtraction({
-              rawText,
-              sourceType: file.name.toLowerCase().endsWith('.png')
-                ? 'png'
-                : file.name.toLowerCase().endsWith('.jpeg')
-                  ? 'jpeg'
-                  : 'jpg',
-              sourceHash: restoredHash,
-            });
-          } else {
-            const restoredHash = await hashFile(file);
-            void startPreExtraction({ file, sourceHash: restoredHash });
-          }
-        } else if (rawText.trim()) {
-          const restoredHash = await hashText(rawText);
-          void startPreExtraction({ rawText, sourceHash: restoredHash });
-        }
-      } catch {
-        setExtractionStatus('failed');
-      }
-    }
-
-    completeResumeStep();
-  };
-
   const handleFileChange = (newFile: File | null) => {
-    if (resumeAutoAdvanceTimerRef.current !== null) {
-      clearTimeout(resumeAutoAdvanceTimerRef.current);
-      resumeAutoAdvanceTimerRef.current = null;
-    }
-
     resetExtractionState();
 
     if (!newFile) {
@@ -831,7 +1132,6 @@ export default function CanvasFlow() {
           sourceType,
           sourceHash,
         });
-        scheduleFreshResumeAdvance();
       } catch {
         addToast(t('canvas.errorFileRead'), 'error');
         setFile(null);
@@ -845,104 +1145,232 @@ export default function CanvasFlow() {
     void processValidFile();
   };
 
+  const handleCanvasInteraction = (event: MouseEvent<HTMLDivElement>) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest('button, a, input, textarea, select, label, [role="button"], [data-canvas-interaction]')) {
+      playCanvasClickSound();
+    }
+  };
+
   return (
-    <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[54%_1fr] xl:grid-cols-[56%_1fr] lg:gap-8 xl:gap-10">
-      {/* Left Column: Form */}
-      <div className="flex flex-col gap-6 order-1 lg:order-none">
-        <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
-          {/* Progress Bar */}
-          <div className="mb-4 flex w-full min-w-0 items-center gap-1 rounded-2xl border border-border/60 bg-surface/60 p-2 text-[11px] font-semibold sm:gap-2 sm:p-3 sm:text-xs">
-            <button
-              type="button"
-              onClick={() => {
-                if (step === 'job') handleBackToResume();
-              }}
-              className={cn(
-                "flex min-w-0 flex-1 items-center justify-center gap-1 rounded-xl px-1.5 py-1 text-center text-[10px] font-bold transition-all sm:px-2.5 sm:text-xs sm:font-semibold",
-                step === 'resume'
-                  ? (resumeCompleted ? "bg-emerald-500/20 text-emerald-500 ring-1 ring-emerald-500/30" : "bg-brand/15 text-brand ring-1 ring-brand/30")
-                  : (resumeCompleted ? "bg-emerald-500/10 text-emerald-500" : "text-muted-foreground/60")
-              )}
-            >
-              {resumeCompleted && <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" />}
-              <span className="min-w-0 whitespace-normal leading-tight" suppressHydrationWarning>
-                {resumeCompleted && step === 'job' ? t('canvas.stepCvDone') : t('canvas.stepCv')}
-              </span>
-            </button>
-            <ChevronRight className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-muted-foreground/40 shrink-0" />
-            {resumeCompleted ? (
-              <button
-                type="button"
-                onClick={() => setStep('job')}
-                className={cn(
-                  "flex min-w-0 flex-1 items-center justify-center gap-1 rounded-xl px-1.5 py-1 text-center text-[10px] font-bold transition-all sm:px-2.5 sm:text-xs sm:font-semibold",
-                  step === 'job'
-                    ? (jobCompleted ? "bg-emerald-500/20 text-emerald-500 ring-1 ring-emerald-500/30" : "bg-brand/15 text-brand ring-1 ring-brand/30")
-                    : (jobCompleted ? "bg-emerald-500/10 text-emerald-500" : "text-muted-foreground/70")
-                )}
-              >
-                {jobCompleted && <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" />}
-                <span className="min-w-0 whitespace-normal leading-tight" suppressHydrationWarning>{t('canvas.stepJob')}</span>
-              </button>
-            ) : (
-              <span className="flex min-w-0 flex-1 items-center justify-center rounded-xl px-1.5 py-1 text-center text-[10px] font-bold text-muted-foreground/70 sm:px-2.5 sm:text-xs sm:font-semibold">
-                <span className="min-w-0 whitespace-normal leading-tight" suppressHydrationWarning>{t('canvas.stepJob')}</span>
-              </span>
-            )}
-            <ChevronRight className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-muted-foreground/40 shrink-0" />
-            <span className="flex min-w-0 flex-1 items-center justify-center rounded-xl px-1.5 py-1 text-center text-[10px] font-bold text-muted-foreground/80 sm:px-2.5 sm:text-xs sm:font-semibold">
-              <span className="min-w-0 whitespace-normal leading-tight" suppressHydrationWarning>{t('canvas.stepAnalysis')}</span>
-            </span>
+    <div className="contents" onClickCapture={handleCanvasInteraction}>
+      {/* Aragon-style Fixed Global Header */}
+      <header className="fixed top-0 left-0 right-0 z-50 h-16 border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container mx-auto flex h-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
+          {/* Logo */}
+          <button
+            type="button"
+            onClick={handleGoToFormStart}
+            className="group flex items-center gap-2 cursor-pointer shrink-0"
+            aria-label={t('canvas.startForm', 'Início do formulário')}
+          >
+            {/* Mobile Logo: Compact, only 'applin' */}
+            <Logo variant="applin" locale={targetLanguage} className="h-9 w-auto text-foreground transition-opacity group-hover:opacity-90 md:hidden" />
+            {/* Desktop Logo: Full subtext */}
+            <Logo
+              variant="curriculos"
+              locale={targetLanguage}
+              className="hidden md:block h-10 w-auto text-foreground transition-opacity group-hover:opacity-90"
+            />
+          </button>
+
+          {/* Progress Bar — flex-1 so it never overlaps logo or close button */}
+          <div className="flex-1 min-w-0 mx-2 sm:mx-4">
+            <div className="w-full bg-zinc-200 dark:bg-zinc-800 h-3 rounded-full overflow-hidden border border-zinc-200/10">
+              <div 
+                className="bg-gradient-to-r from-orange-500 via-brand to-yellow-400 h-full transition-all duration-300 rounded-full" 
+                style={{ width: `${((STEPS_ORDER.indexOf(step) + 1) / STEPS_ORDER.length) * 100}%` }} 
+              />
+            </div>
           </div>
 
-          <Suspense fallback={<CanvasStepHeadingFallback step={step} />}>
-            <CanvasStepHeading step={step} />
-          </Suspense>
+          {/* Close Button X (Minimalist, borderless, backgroundless like Aragon) */}
+          <button
+            type="button"
+            onClick={exitModalOpen ? () => setExitModalOpen(false) : handleOpenExitView}
+            className="text-muted-foreground hover:text-foreground transition-colors p-1 shrink-0"
+            title={t('canvas.exit', 'Sair')}
+          >
+            <X className="h-6 w-6" />
+          </button>
+        </div>
+      </header>
 
-          {assistantContext && step === 'resume' && (
-            <div className="mb-6 p-4 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 text-xs sm:text-sm flex gap-3 items-start animate-in fade-in slide-in-from-top-2 duration-300">
-              <Sparkles className="h-5 w-5 shrink-0 text-emerald-500 animate-pulse" />
-              <div>
-                <p className="font-bold" suppressHydrationWarning>
-                  {t(`assistant.canvas.bannerTitle.${assistantContext.objective}`)}
-                </p>
-                <p className="mt-1 text-muted-foreground font-medium leading-relaxed" suppressHydrationWarning>
-                  {t(`assistant.canvas.bannerSubtitle.${assistantContext.objective}.${assistantContext.refinement}`)}
+      <div className="relative mt-4 flex w-full max-w-7xl flex-col gap-6 pb-28 transition-all duration-500">
+        {/* Left Column: Form */}
+        <div className="flex flex-col gap-6 order-1 lg:order-none">
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
+            
+            {/* Back Button (Back navigation inside wizard content) */}
+            {exitModalOpen ? (
+              <button
+                type="button"
+                onClick={() => setExitModalOpen(false)}
+                className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors py-1.5 px-3 border border-border/60 rounded-xl bg-surface/40 backdrop-blur-sm self-start mb-4"
+              >
+                &larr; {t('canvas.back', 'Voltar')}
+              </button>
+            ) : (
+              STEPS_ORDER.indexOf(step) > 0 && (
+                <button
+                  type="button"
+                  onClick={handlePrevStep}
+                  className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground hover:text-foreground transition-colors py-1.5 px-3 border border-border/60 rounded-xl bg-surface/40 backdrop-blur-sm self-start mb-4"
+                >
+                  &larr; {t('canvas.back', 'Voltar')}
+                </button>
+              )
+            )}
+
+            {/* Step Heading */}
+            {exitModalOpen ? (
+              <div className="mb-4 space-y-1.5 animate-in fade-in duration-300">
+                <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
+                  {t('canvas.exitModalTitle', 'Tem certeza que deseja sair?')}
+                </h1>
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed font-medium" suppressHydrationWarning>
+                  {t('canvas.exitModalDesc', 'Não perca a chance de ver a análise de compatibilidade do seu currículo e a prévia gratuita otimizada por IA.')}
                 </p>
               </div>
-            </div>
-          )}
+            ) : (
+              <Suspense fallback={<CanvasStepHeadingFallback step={step} isNewResume={resumeStatus === 'none'} />}>
+                <CanvasStepHeading step={step} isNewResume={resumeStatus === 'none'} />
+              </Suspense>
+            )}
 
-          <GuidedHeroForm
+            {/* Assistant Banner */}
+            {!exitModalOpen && assistantContext && step === 'resume' && (
+              <div className="mb-6 p-4 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 text-xs sm:text-sm flex gap-3 items-start animate-in fade-in slide-in-from-top-2 duration-300">
+                <Sparkles className="h-5 w-5 shrink-0 text-emerald-500 animate-pulse" />
+                <div>
+                  <p className="font-bold" suppressHydrationWarning>
+                    {t(`assistant.canvas.bannerTitle.${assistantContext.objective}`)}
+                  </p>
+                  <p className="mt-1 text-muted-foreground font-medium leading-relaxed" suppressHydrationWarning>
+                    {t(`assistant.canvas.bannerSubtitle.${assistantContext.objective}.${assistantContext.refinement}`)}
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {/* Exit Step Content or Form Content */}
+            {exitModalOpen ? (
+              <div className="space-y-6 animate-in fade-in duration-300">
+                {/* Testimonial card */}
+                <div className="rounded-2xl border border-border/60 bg-surface/30 p-5 space-y-4">
+                  <p className="text-xs sm:text-sm italic text-muted-foreground/90 leading-relaxed">
+                    &ldquo;{EXIT_TESTIMONIALS[activeTestimonialIndex].text}&rdquo;
+                  </p>
+                  
+                  <div className="flex items-center justify-between gap-3 pt-1">
+                    <div className="flex items-center gap-2.5">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img 
+                        src={EXIT_TESTIMONIALS[activeTestimonialIndex].image} 
+                        alt={EXIT_TESTIMONIALS[activeTestimonialIndex].name} 
+                        className="h-9 w-9 rounded-full object-cover ring-1 ring-border/50"
+                      />
+                      <div>
+                        <h4 className="text-xs font-bold text-foreground leading-none">
+                          {EXIT_TESTIMONIALS[activeTestimonialIndex].name}
+                        </h4>
+                        <p className="text-[10px] text-muted-foreground/80 font-medium mt-0.5">
+                          {EXIT_TESTIMONIALS[activeTestimonialIndex].role}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* 5-star rating */}
+                    <div className="flex items-center gap-0.5">
+                      {[...Array(5)].map((_, i) => (
+                        <span 
+                          key={i} 
+                          className="inline-flex h-4.5 w-4.5 items-center justify-center rounded-[3px] bg-emerald-500 text-white animate-in zoom-in duration-200"
+                        >
+                          <svg viewBox="0 0 20 20" fill="currentColor" className="h-2.5 w-2.5">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                          </svg>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Secondary CTA: Sair do formulário */}
+                <div className="pt-2">
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      setExitModalOpen(false);
+                      router.push('/');
+                    }}
+                    variant="outline"
+                    className="w-full min-h-[3.2rem] rounded-xl text-xs sm:text-sm font-bold uppercase tracking-[0.05em] border-border/80 bg-zinc-150 hover:bg-zinc-200/80 text-muted-foreground hover:text-foreground cursor-pointer flex items-center justify-center transition-colors"
+                  >
+                    {t('canvas.exitModalLeave', 'Sair do formulário')}
+                  </Button>
+                </div>
+              </div>
+            ) : step === 'review' ? (
+              <CanvasReview
+                profession={profession}
+                resumeStatus={resumeStatus}
+                fromScratchData={fromScratchData}
+                email={email}
+                jobDescription={jobDescription}
+                jobMode={jobMode}
+                rawText={rawText}
+                fileName={fileName}
+                selectedLanguage={targetLanguage}
+                selectedTemplate={selectedTemplate}
+                onEditStep={setStep}
+                t={t}
+              />
+            ) : step === 'profession' || step === 'situation' || step === 'experience' || step === 'resume_status' || step === 'job_status' ? (
+              <CanvasProfileQuestions
+              step={step}
+                profession={profession}
+                situation={situation}
+                experienceType={experienceType}
+                resumeStatus={resumeStatus}
+                hasJob={hasJob}
+                onProfessionChange={setProfession}
+                onSituationChange={setSituation}
+                onExperienceChange={setExperienceType}
+                onResumeStatusChange={handleResumeStatusSelection}
+                onJobStatusChange={setHasJob}
+                onSelect={handleProfileSelection}
+                onProfessionSelected={handleProfessionSelected}
+              />
+            ) : step === 'resume' && resumeStatus === 'none' ? (
+              <CanvasFromScratchForm value={fromScratchData} profession={profession} experienceType={experienceType} onChange={setFromScratchData} />
+            ) : (
+              <GuidedHeroForm
             jobDescription={jobDescription}
             rawText={rawText}
             sourceMode={sourceMode}
             fileName={fileName}
-            onJobDescriptionChange={setJobDescription}
+            isNewResume={resumeStatus === 'none'}
+            onJobDescriptionChange={handleCanvasJobDescriptionChange}
             onRawTextChange={setRawText}
             onFileChange={handleFileChange}
+            jobMode={jobMode}
             onJobModeChange={handleJobModeChange}
+            onSourceModeChange={setSourceMode}
+            selectedTemplate={selectedTemplate}
+            onTemplateChange={handleCanvasTemplateChange}
+            selectedLanguage={targetLanguage}
+            onLanguageChange={handleCanvasLanguageChange}
             isFlat
             visibleStep={step}
             showJobLengthValidation={jobLengthValidationAttempted && !jobCompleted}
             emailNode={
-              <div className="space-y-4 pt-1">
+              <div className="space-y-4 pt-1 animate-in fade-in duration-300">
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <Label htmlFor="email" className="text-sm font-bold text-foreground" suppressHydrationWarning>
-                      {t('canvas.emailLabel')}
-                    </Label>
-                    <button
-                      type="button"
-                      onClick={() => setLanguagePickerOpen(true)}
-                      className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md border border-border/80 bg-background px-2 text-[10px] font-semibold leading-none text-muted-foreground/80 transition-colors hover:border-brand/35 hover:bg-brand/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35"
-                      aria-label={t('canvas.changeLanguage')}
-                      title={t('canvas.changeLanguage')}
-                    >
-                      <Languages className="h-3 w-3" aria-hidden="true" />
-                      <span suppressHydrationWarning>{getLanguageLabel(targetLanguage)}</span>
-                    </button>
-                  </div>
+                  <Label htmlFor="email" className="text-sm font-bold text-foreground" suppressHydrationWarning>
+                    {t('canvas.emailLabel')}
+                  </Label>
                   <Input
                     id="email"
                     type="email"
@@ -965,6 +1393,7 @@ export default function CanvasFlow() {
               </div>
             }
           />
+        )}
 
           {error && (
             <div className="mt-4 flex items-center gap-3 rounded-2xl border border-destructive/20 bg-destructive/5 p-4">
@@ -975,69 +1404,36 @@ export default function CanvasFlow() {
         </div>
       </div>
 
-      {/* Right Column: Preview & Submit */}
-      <div className="order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start flex flex-col gap-6">
-        <div className="order-2 lg:order-1">
-          <SkeletonPreview
-            jobDescription={jobDescription}
-            hasResume={sourceMode === 'rawText' ? rawText.trim().length > 0 : !!fileName}
-            rawText={rawText}
-            fileName={fileName}
-            file={file}
-          />
-        </div>
-
-        <div className="space-y-4 order-1 lg:order-2">
-          {step === 'job' ? (
-            <div className="space-y-2">
-              <Button
-                onClick={handleGenerate}
-                disabled={!mounted || isGenerating}
-                suppressHydrationWarning
-                className="min-h-[3.5rem] h-auto py-3 px-4 w-full rounded-xl text-xs sm:text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-100 disabled:shadow-brand/20 text-zinc-900 dark:text-zinc-950 cursor-pointer whitespace-normal text-center flex items-center justify-center"
-                variant="brand"
-              >
-                {isGenerating ? (
-                  <div className="flex items-center gap-2 justify-center">
-                    <Loader2 className="h-5 w-5 animate-spin" />
-                    <span suppressHydrationWarning>{t('canvas.generating')}</span>
-                  </div>
-                ) : (
-                  <span suppressHydrationWarning>{t('canvas.step2Cta')}</span>
-                )}
-              </Button>
-              <p suppressHydrationWarning className="text-center text-[10px] sm:text-[11px] text-muted-foreground leading-relaxed px-1">
-                {t('canvas.preGenerationNotice')}
-              </p>
-            </div>
-          ) : (
-            step === 'resume' &&
-            resumeCompleted &&
-            resumeLoadOrigin === 'restored' &&
-            mounted && (
-              <Button
-                onClick={() => {
-                  void handleRestoredResumeContinue();
-                }}
-                disabled={!mounted || isResumeOcrProcessing}
-                suppressHydrationWarning
-                className="min-h-[3.5rem] h-auto py-3 px-4 w-full rounded-xl text-xs sm:text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-50 disabled:shadow-brand/20 text-zinc-900 dark:text-zinc-950 cursor-pointer whitespace-normal text-center flex items-center justify-center"
-                variant="brand"
-              >
-                <span suppressHydrationWarning>{t('canvas.continueToJob')}</span>
-              </Button>
-            )
-          )}
-
-          {step === 'job' && (
-            <div className="flex flex-col items-center justify-center gap-3 text-[11px] font-medium text-muted-foreground/70 text-center animate-in fade-in duration-200">
-              <span suppressHydrationWarning>
-                {t('canvas.continueConsent')}{' '}
-                <a href={privacyHref} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-muted-foreground transition-colors">
-                  {t('canvas.privacyLink')}
-                </a>.
-              </span>
-            </div>
+      {/* Sticky Bottom Footer CTA (Aragon-style with color reflection line) */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 bg-background/85 backdrop-blur-md border-t border-border/40 py-4 flex items-center justify-center px-4 shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.06)] dark:shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.03)]">
+        {/* Soft orange reflection above the CTA, matching the brand accent. */}
+        <div className="pointer-events-none absolute inset-x-0 -top-24 h-24 bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.24),transparent_68%)] blur-xl" />
+        <div className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-brand/70 to-transparent" />
+        <div className="w-full max-w-xs flex flex-col gap-2">
+          <Button
+            onClick={exitModalOpen ? () => setExitModalOpen(false) : handleNextStep}
+            disabled={exitModalOpen ? false : (!mounted || !isStepValid || isGenerating)}
+            suppressHydrationWarning
+            variant="brand"
+            className="min-h-[3.2rem] h-auto py-2.5 px-4 w-full rounded-xl text-[13px] font-bold uppercase tracking-[0.1em] shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 disabled:opacity-50 disabled:shadow-brand/0 text-zinc-900 dark:text-zinc-950 cursor-pointer whitespace-normal text-center flex items-center justify-center"
+          >
+            {isGenerating ? (
+              <div className="flex items-center gap-2 justify-center">
+                <Loader2 className="h-5 w-5 animate-spin" />
+                <span suppressHydrationWarning>{t('canvas.generating', 'Otimizando...')}</span>
+              </div>
+            ) : exitModalOpen ? (
+              <span suppressHydrationWarning>{t('canvas.exitModalStay', 'Ver meu currículo otimizado')}</span>
+            ) : step === 'review' ? (
+              <span suppressHydrationWarning>{t('canvas.step2Cta', 'Analisar meu currículo')}</span>
+            ) : (
+              <span suppressHydrationWarning>{t('canvas.continue', 'Continuar')}</span>
+            )}
+          </Button>
+          {!exitModalOpen && step === 'review' && (
+            <p suppressHydrationWarning className="text-center text-[9px] text-muted-foreground/80 leading-relaxed">
+              {t('canvas.preGenerationNotice', 'Análise e prévia gratuitas. Você só paga se decidir baixar os arquivos.')}
+            </p>
           )}
         </div>
       </div>
@@ -1052,6 +1448,8 @@ export default function CanvasFlow() {
           setLanguagePickerOpen(false);
         }}
       />
+
+    </div>
     </div>
   );
 }

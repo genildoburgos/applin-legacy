@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CheckCircle, Lock, MessageCircle, ShieldCheck, Mail } from "lucide-react";
-import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
+import { formatOfferPrice, type BillingOfferCode } from "@/lib/billing";
 
 import { trackEvent } from "@/lib/analytics";
 import { useUtmParams } from "@/hooks/useUtmParams";
@@ -21,6 +21,7 @@ interface PlanConfig {
   id: string;
   titleKey: string;
   priceKey: string;
+  offerCode?: BillingOfferCode;
   subtitleKey: string;
   ctaKey: string;
   featureKeys: string[];
@@ -65,22 +66,31 @@ export default function PricingSection() {
       href: "canvas",
     },
     {
-      id: "paid",
-      titleKey: "pricing.planTitle",
-      priceKey: "__price__", // resolved inline from MICRO_SAAS_PRICE_LABEL
-      subtitleKey: "pricing.planSubtitle",
-      ctaKey: "pricing.cta",
+      id: "pdf-only",
+      titleKey: "pricing.pdfPlanTitle",
+      priceKey: "",
+      offerCode: "PDF_ONLY",
+      subtitleKey: "pricing.pdfPlanSubtitle",
+      ctaKey: "pricing.pdfCta",
       featureKeys: [
-        "pricing.feature1",
-        "pricing.feature2",
-        "pricing.feature3",
-        "pricing.feature4",
-        "pricing.feature5",
+        "pricing.pdfFeature1",
+        "pricing.pdfFeature2",
       ],
+      featured: false,
+      trackPayload: { click_location: "pricing_pdf_only", plan: "pdf_only" },
+      href: "canvas",
+    },
+    {
+      id: "complete",
+      titleKey: "pricing.completePlanTitle",
+      priceKey: "",
+      offerCode: "COMPLETE",
+      subtitleKey: "pricing.completePlanSubtitle",
+      ctaKey: "pricing.completeCta",
+      featureKeys: ["pricing.completeFeature1", "pricing.completeFeature2", "pricing.completeFeature3"],
       featured: true,
       badgeKey: "pricing.badge",
-      investmentTextKey: "pricing.investmentText",
-      trackPayload: { click_location: "landing-page_pricing", plan: "pago" },
+      trackPayload: { click_location: "pricing_complete", plan: "complete" },
       href: "canvas",
     },
   ];
@@ -102,10 +112,9 @@ export default function PricingSection() {
         </div>
 
         {/* Pricing grid */}
-        <div className="mx-auto grid max-w-4xl grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 md:grid-cols-3 items-stretch">
           {plans.map((plan) => {
-            const priceLabel =
-              plan.priceKey === "__price__" ? MICRO_SAAS_PRICE_LABEL : t(plan.priceKey);
+            const priceLabel = plan.offerCode ? formatOfferPrice(plan.offerCode, "BR", routeLocale) : t(plan.priceKey);
             const href = plan.href === "canvas" ? buildCanvasUrl() : plan.href;
 
             return (
@@ -158,7 +167,13 @@ export default function PricingSection() {
                 <div className="mt-8">
                   <Link
                     href={href}
-                    onClick={() => trackEvent("clicou_comprar", plan.trackPayload)}
+                    onClick={() => {
+                      trackEvent("clicou_comprar", plan.trackPayload);
+                      trackEvent("landing_cta_clicked", {
+                        click_location: plan.offerCode === "PDF_ONLY" ? "pricing_pdf_only" : plan.offerCode === "COMPLETE" ? "pricing_complete" : "pricing_free",
+                        plan: plan.id,
+                      });
+                    }}
                     className={`inline-flex h-12 w-full items-center justify-center rounded-xl text-sm font-bold uppercase tracking-wide transition-all ${
                       plan.featured
                         ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-md hover:shadow-lg"

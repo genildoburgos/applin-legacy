@@ -74,6 +74,37 @@ interface ExtractionCacheEntry {
   resumeData: Record<string, unknown>;
 }
 
+interface StructuredResumeData {
+  personalData?: {
+    fullName?: string;
+    city?: string;
+    phone?: string;
+    linkedin?: string;
+  };
+  experiences?: Array<{
+    role?: string;
+    organization?: string;
+    period?: string;
+    activities?: string;
+  }>;
+  education?: Array<{
+    level?: string;
+    course?: string;
+    institution?: string;
+    status?: 'completed' | 'in_progress';
+  }>;
+  skills?: string[];
+}
+
+interface PublicGenerationContext {
+  sourceType?: 'upload' | 'old_resume' | 'from_scratch';
+  profession?: string;
+  situation?: string;
+  experienceType?: string;
+  resumeStatus?: string;
+  hasJob?: boolean;
+}
+
 export interface PublicResumeAccess {
   offerCode: 'PDF_ONLY' | 'COMPLETE' | null;
   canDownloadPdf: boolean;
@@ -715,6 +746,7 @@ export class ResumesService {
   private async createPublicResume(dto: {
     candidateId: string;
     data: Record<string, unknown>;
+    originalData?: Record<string, unknown>;
     jobDescription: string;
     targetLanguage: 'pt' | 'en' | 'es';
     plan: ResumePlan;
@@ -729,11 +761,18 @@ export class ResumesService {
       normalizeAtsResumeData(dto.data),
       targetLanguage,
     );
+    const originalData = dto.originalData
+      ? finalizeResumeDataForPersistence(
+          normalizeAtsResumeData(dto.originalData),
+          targetLanguage,
+        )
+      : undefined;
     const item: ResumeEntity = {
       id: uuidv4(),
       candidateId: dto.candidateId,
       plan: dto.plan ?? 'PREMIUM',
       data,
+      originalData,
       jobDescription: dto.jobDescription,
       targetLanguage,
       contentVersion: 1,
@@ -762,6 +801,84 @@ export class ResumesService {
     return item;
   }
 
+  private buildStructuredResumeText(
+    serializedData?: string,
+    context?: PublicGenerationContext,
+  ): string | undefined {
+    if (!serializedData || context?.sourceType !== 'from_scratch') return undefined;
+
+    let parsed: StructuredResumeData;
+    try {
+      const value: unknown = JSON.parse(serializedData);
+      if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+      parsed = value as StructuredResumeData;
+    } catch {
+      throw new BadRequestException('structuredResumeData deve ser um JSON válido.');
+    }
+
+    const lines: string[] = [];
+    const personalData = parsed.personalData;
+    if (personalData?.fullName?.trim()) lines.push(`Nome: ${personalData.fullName.trim()}`);
+    if (context.profession?.trim()) lines.push(`Profissão desejada: ${context.profession.trim()}`);
+    if (personalData?.city?.trim()) lines.push(`Localização: ${personalData.city.trim()}`);
+    if (personalData?.phone?.trim()) lines.push(`Telefone: ${personalData.phone.trim()}`);
+    if (personalData?.linkedin?.trim()) lines.push(`LinkedIn: ${personalData.linkedin.trim()}`);
+    const situationLabels: Record<string, string> = {
+      working_change: 'trabalhando e buscando mudança',
+      unemployed: 'sem trabalho atualmente',
+      returning: 'retornando ao mercado',
+      first_job: 'buscando o primeiro emprego',
+    };
+    const experienceLabels: Record<string, string> = {
+      formal: 'carteira assinada',
+      self_employed: 'trabalho por conta própria',
+      odd_jobs: 'bicos e serviços',
+      mixed: 'experiência formal e informal',
+      new_area: 'ainda sem experiência na área',
+    };
+    if (context.situation) lines.push(`Situação profissional: ${situationLabels[context.situation] ?? context.situation}`);
+    if (context.experienceType) lines.push(`Tipo de experiência: ${experienceLabels[context.experienceType] ?? context.experienceType}`);
+
+    const experiences = Array.isArray(parsed.experiences) ? parsed.experiences : [];
+    if (experiences.length > 0) {
+      lines.push('EXPERIÊNCIA PROFISSIONAL');
+      if (context.experienceType === 'self_employed' || context.experienceType === 'odd_jobs' || context.experienceType === 'mixed') {
+        lines.push('Observação: as experiências abaixo podem ser autônomas, informais ou compostas por serviços. Apresente-as profissionalmente sem inventar vínculo empregatício.');
+      }
+      experiences.forEach((experience) => {
+        const heading = [experience.role, experience.organization, experience.period]
+          .map((part) => part?.trim())
+          .filter((part): part is string => Boolean(part))
+          .join(' — ');
+        if (heading) lines.push(heading);
+        if (experience.activities?.trim()) lines.push(experience.activities.trim());
+      });
+    }
+
+    const education = Array.isArray(parsed.education) ? parsed.education : [];
+    if (education.length > 0) {
+      lines.push('FORMAÇÃO E CURSOS');
+      education.forEach((item) => {
+        const entry = [item.level, item.course, item.institution]
+          .map((part) => part?.trim())
+          .filter((part): part is string => Boolean(part))
+          .join(' — ');
+        if (entry) lines.push(`${entry}${item.status === 'in_progress' ? ' (em andamento)' : ''}`);
+      });
+    }
+
+    const skills = Array.isArray(parsed.skills)
+      ? parsed.skills.filter((skill): skill is string => typeof skill === 'string' && skill.trim().length > 0)
+      : [];
+    if (skills.length > 0) lines.push(`HABILIDADES\n${skills.map((skill) => `- ${skill.trim()}`).join('\n')}`);
+
+    if (lines.length === 0) {
+      throw new BadRequestException('Preencha pelo menos seus dados básicos ou uma experiência.');
+    }
+
+    return lines.join('\n');
+  }
+
   async generatePublicResumeFromFileOrText(
     email: string,
     fileBuffer: Buffer | undefined,
@@ -775,6 +892,8 @@ export class ResumesService {
     attributionInput?: string | AttributionSnapshot,
     extractionId?: string,
     extractionToken?: string,
+    structuredResumeData?: string,
+    context?: PublicGenerationContext,
   ): Promise<{
     candidateId: string;
     resumeId: string;
@@ -789,10 +908,17 @@ export class ResumesService {
     };
     publicEditToken: string;
     previewData: Record<string, unknown>;
+    originalData?: Record<string, unknown>;
     access: PublicResumeAccess;
   }> {
     const totalStartedAt = Date.now();
-    const normalizedRawText = rawText?.trim();
+    const structuredRawText = this.buildStructuredResumeText(structuredResumeData, context);
+    const normalizedRawText = rawText?.trim() || structuredRawText;
+    const normalizedJobDescription = jobDescription?.trim() || (
+      context?.sourceType === 'from_scratch' && context.hasJob === false && context.profession?.trim()
+        ? `Atuação profissional desejada: ${context.profession.trim()}`
+        : ''
+    );
     const attribution = sanitizeAttributionSnapshot(attributionInput);
 
     const isImageFile = this.resumeExtractionsService.isImageMimeType(mimeType);
@@ -809,7 +935,7 @@ export class ResumesService {
       );
     }
 
-    if (!jobDescription?.trim()) {
+    if (!normalizedJobDescription) {
       throw new BadRequestException(
         'jobDescription é obrigatório para otimização ATS.',
       );
@@ -928,9 +1054,15 @@ export class ResumesService {
       const optimizeStartedAt = Date.now();
       const optimized = await this.optimizationAgent.optimize({
         candidateId: profile.id,
-        jobDescription: jobDescription.trim(),
+        jobDescription: normalizedJobDescription,
         resumeData: resumeData as Record<string, unknown>,
         targetLanguage: enforcedLanguage,
+        profileContext: {
+          profession: context?.profession,
+          situation: context?.situation,
+          experienceType: context?.experienceType,
+          sourceType: context?.sourceType,
+        },
       });
       const optimizeMs = Date.now() - optimizeStartedAt;
 
@@ -955,7 +1087,8 @@ export class ResumesService {
         this.createPublicResume({
           candidateId: profile.id,
           data: optimized.resumeData as unknown as Record<string, unknown>,
-          jobDescription: jobDescription.trim(),
+          originalData: resumeData as Record<string, unknown>,
+          jobDescription: normalizedJobDescription,
           targetLanguage: enforcedLanguage,
           plan: 'PREMIUM',
           publicEditTokenHash,
@@ -1018,7 +1151,7 @@ export class ResumesService {
           persistMs,
           totalMs: Date.now() - totalStartedAt,
           documentTextChars: normalizedDocumentText.length,
-          jobDescriptionChars: jobDescription.trim().length,
+          jobDescriptionChars: normalizedJobDescription.length,
           candidateId: profile.id,
           targetLanguage: enforcedLanguage,
           extractCacheHit,
@@ -1057,6 +1190,7 @@ export class ResumesService {
         analysis: optimized.analysis,
         publicEditToken,
         previewData: resume.data,
+        originalData: resume.originalData,
         access: await this.getPublicResumeAccessForResume(resume.id),
       };
     } catch (error) {
@@ -1117,6 +1251,7 @@ export class ResumesService {
     candidateId: string;
     email: string;
     previewData: Record<string, unknown>;
+    originalData?: Record<string, unknown>;
     analysis: Awaited<ReturnType<AnalysisService['getByResumeId']>> | null;
     access: PublicResumeAccess;
     jobDescription?: string;
@@ -1142,6 +1277,7 @@ export class ResumesService {
       candidateId: resume.candidateId,
       email,
       previewData: resume.data,
+      originalData: resume.originalData,
       analysis,
       access: await this.getPublicResumeAccessForResume(resume.id),
       jobDescription: resume.jobDescription,

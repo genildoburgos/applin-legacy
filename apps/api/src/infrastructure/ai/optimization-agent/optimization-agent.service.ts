@@ -65,6 +65,12 @@ export interface OptimizeResumeInput {
   jobDescription: string;
   resumeData: Record<string, unknown>;
   targetLanguage: 'pt' | 'en' | 'es';
+  profileContext?: {
+    profession?: string;
+    situation?: string;
+    experienceType?: string;
+    sourceType?: 'upload' | 'old_resume' | 'from_scratch';
+  };
   // TODO: Reativar na fase pós-MVP com política de plano e validação avançada.
   gerar_melhoria?: boolean;
   // TODO: Reativar na fase pós-MVP com calibração e auditoria de score.
@@ -106,7 +112,22 @@ export class OptimizationAgentService {
   async optimize(input: OptimizeResumeInput): Promise<OptimizeAndAnalyzeOutput> {
     const model = process.env.GEMINI_MODEL_OPTIMIZE ?? 'gemini-2.5-flash';
 
-    const userPrompt = `DESCRIÇÃO DA VAGA:
+    const profileDirective = input.profileContext?.profession
+      ? `CONTEXTO DO CANDIDATO:
+- Profissão desejada: ${input.profileContext.profession}
+- Situação: ${input.profileContext.situation ?? 'não informada'}
+- Tipo de experiência: ${input.profileContext.experienceType ?? 'não informado'}
+- Origem: ${input.profileContext.sourceType ?? 'não informada'}
+
+REGRAS PARA ESTE CONTEXTO:
+- Direcione título, resumo, habilidades e exemplos para a profissão desejada.
+- Se a experiência for autônoma, informal ou composta por bicos, trate-a como experiência profissional legítima.
+- Não transforme experiência informal em emprego formal e não invente empresa, datas, clientes ou resultados.
+- Para primeiro emprego ou mudança de área, valorize cursos, projetos, atividades e habilidades transferíveis sem inventar experiência.
+
+` : '';
+
+    const userPrompt = `${profileDirective}DESCRIÇÃO DA VAGA:
 ${input.jobDescription}
 
 CURRÍCULO BASE:

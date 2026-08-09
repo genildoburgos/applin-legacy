@@ -79,14 +79,19 @@ describe("institutional route localization", () => {
   });
 
   it("uses self canonicals for every localized institutional metadata entry", () => {
+    const SITE_URL = "https://applin.com.br";
     Object.entries(INSTITUTIONAL_ROUTE_MAP).forEach(([routeId, mapping]) => {
       (["pt", "en", "es"] as const).forEach((locale: RouteUiLanguage) => {
         const metadata = buildInstitutionalMetadata(routeId as InstitutionalRouteId, locale);
+        const routePath = mapping[locale];
+        // The home canonical is emitted as an absolute URL with trailing slash to avoid
+        // Next.js resolving "/" as "https://applin.com.br" (no trailing slash).
+        const expectedCanonical = routePath === "/" ? `${SITE_URL}/` : routePath;
         expect(metadata.alternates).toMatchObject({
-          canonical: mapping[locale],
+          canonical: expectedCanonical,
         });
         expect(metadata.openGraph).toMatchObject({
-          url: mapping[locale],
+          url: expectedCanonical,
         });
       });
     });

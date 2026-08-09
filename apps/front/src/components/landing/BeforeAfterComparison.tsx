@@ -1,6 +1,5 @@
 "use client";
-import { motion, useMotionValue, useTransform, animate, useInView } from "framer-motion";
-import { useRef, useEffect } from "react";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useUtmParams } from '@/hooks/useUtmParams';
@@ -23,22 +22,6 @@ const itemVariants: import("framer-motion").Variants = {
   hidden: { opacity: 0, x: 15 },
   visible: { opacity: 1, x: 0, transition: { duration: 0.4, ease: "easeOut" } },
 };
-
-function AnimatedNumber({ value }: { value: number }) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true });
-  const count = useMotionValue(0);
-  const rounded = useTransform(count, Math.round);
-
-  useEffect(() => {
-    if (isInView) {
-      const controls = animate(count, value, { duration: 2, ease: "easeOut", delay: 0.3 });
-      return controls.stop;
-    }
-  }, [isInView, value, count]);
-
-  return <motion.span ref={ref}>{rounded}</motion.span>;
-}
 
 export default function BeforeAfterComparison() {
   const { buildCanvasUrl } = useUtmParams();
@@ -68,9 +51,6 @@ export default function BeforeAfterComparison() {
               <div className="text-xs font-bold tracking-[0.05em] text-muted-foreground/70 uppercase">
                 {t('beforeAfter.beforeLabel')}
               </div>
-              <div className="text-4xl font-black tracking-tighter text-red-500/80 dark:text-red-400/80 leading-none shrink-0">
-                <AnimatedNumber value={34} /><span className="text-2xl text-red-500/60 dark:text-red-400/60">%</span>
-              </div>
             </div>
             <ul className="space-y-6">
               <motion.li variants={itemVariants} className="text-sm leading-relaxed text-foreground/80 md:text-base">
@@ -90,9 +70,6 @@ export default function BeforeAfterComparison() {
               <div className="flex items-start justify-between gap-4 mb-6">
                 <div className="text-xs font-bold tracking-[0.05em] text-primary uppercase">
                   {t('beforeAfter.afterLabel')}
-                </div>
-                <div className="text-4xl font-black tracking-tighter text-emerald-500/90 dark:text-emerald-400/90 leading-none shrink-0">
-                  <AnimatedNumber value={89} /><span className="text-2xl text-emerald-500/70 dark:text-emerald-400/70">%</span>
                 </div>
               </div>
               <ul className="space-y-6">

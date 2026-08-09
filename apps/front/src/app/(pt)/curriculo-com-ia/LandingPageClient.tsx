@@ -7,33 +7,49 @@ import RootHeader from '@/components/layout/RootHeader';
 import Footer from '@/components/layout/Footer';
 import HeroSection from '@/components/landing/HeroSection';
 import LpSectionsRenderer from '@/components/landing/LpSectionsRenderer';
-import { LpSection } from '@/config/landingPages';
+import type { LandingSection } from '@/components/landing/LpSectionsRenderer';
 import { trackEvent } from '@/lib/analytics';
 
-const LANDING_VERSION = 'micro_saas_v1';
+export const LANDING_VERSION = 'worker_first_v2';
 
-const MAIN_LANDING_SECTIONS: LpSection[] = [
+export const MAIN_LANDING_SECTIONS: LandingSection[] = [
   'socialProof',
-  'dor',
   'comoFunciona',
+  'dor',
   'improvements',
   'audience',
   'beforeAfter',
-  'metrics',
+  'experienceSeo',
+  'professionGuides',
   'testimonials',
   'pricing',
   'checklist',
   'faq',
 ];
 
+export const HOME_LANDING_SECTIONS: LandingSection[] = [
+  'socialProof',
+  'comoFunciona',
+  'dor',
+  'audience',
+  'beforeAfter',
+  'improvements',
+  'experienceSeo',
+  'professionGuides',
+  'pricing',
+  'testimonials',
+  'faq',
+];
+
 interface LandingPageClientProps {
+  pageIntent?: 'home' | 'organic';
   title?: React.ReactNode;
   subtitle?: React.ReactNode;
   ctaHelper?: string;
   children?: React.ReactNode;
 }
 
-function LandingPageInner({ title, subtitle, ctaHelper, children }: LandingPageClientProps) {
+function LandingPageInner({ pageIntent = 'organic', title, subtitle, ctaHelper, children }: LandingPageClientProps) {
   const hasTrackedVisitRef = useRef(false);
   const [layoutVariant, setLayoutVariant] = useState<'A' | 'B'>('A');
   const { t } = useSafeTranslation();
@@ -52,14 +68,17 @@ function LandingPageInner({ title, subtitle, ctaHelper, children }: LandingPageC
     if (!hasTrackedVisitRef.current) {
       trackEvent('landing_viewed', {
         landingVersion: LANDING_VERSION,
+        pageIntent,
         layoutVariant: activeVariant,
       });
       hasTrackedVisitRef.current = true;
     }
-  }, []);
+  }, [pageIntent]);
+
+  const isHome = pageIntent === 'home';
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
+    <div data-page-intent={pageIntent} className="relative flex min-h-screen flex-col overflow-hidden bg-background">
       <RootHeader />
 
       <main>
@@ -70,15 +89,23 @@ function LandingPageInner({ title, subtitle, ctaHelper, children }: LandingPageC
           title={
             title || (
               <>
-                {t('hero.title').split('<br/>')[0]} <br className="hidden lg:block" />
-                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent drop-shadow-sm">{t('hero.titleHighlight')}</span>
+                {isHome ? (
+                  <>
+                    {t('home.hero.titlePrefix')} <span className="text-brand">{t('home.hero.titleHighlight')}</span> {t('home.hero.titleSuffix')}
+                  </>
+                ) : (
+                  <>
+                    {t('curriculoComIa.titlePrefix')} <span className="text-brand">{t('curriculoComIa.titleHighlight')}</span>{t('curriculoComIa.titleSuffix')}
+                  </>
+                )}
               </>
             )
           }
           subtitle={
             subtitle || (
               <SafeTrans
-                i18nKey="hero.subtitle"
+                i18nKey={isHome ? 'home.hero.subtitle' : 'curriculoComIa.subtitle'}
+                defaults={isHome ? 'Não importa se você trabalhou com carteira assinada, por conta própria ou fazendo serviços. O Applin ajuda a organizar sua experiência, melhorar seu currículo e direcioná-lo para a vaga — sem precisar saber usar Canva ou inteligência artificial.' : undefined}
                 components={[
                   <span key="0" className="text-primary font-semibold" />
                 ]}
@@ -92,7 +119,8 @@ function LandingPageInner({ title, subtitle, ctaHelper, children }: LandingPageC
         />
 
         <LpSectionsRenderer
-          sections={MAIN_LANDING_SECTIONS}
+          sections={isHome ? HOME_LANDING_SECTIONS : MAIN_LANDING_SECTIONS}
+          variant="default"
           layoutVariant={layoutVariant}
         >
           {children}
@@ -104,9 +132,9 @@ function LandingPageInner({ title, subtitle, ctaHelper, children }: LandingPageC
   );
 }
 
-export default function LandingPage({ title, subtitle, ctaHelper, children }: LandingPageClientProps) {
+export default function LandingPage({ pageIntent, title, subtitle, ctaHelper, children }: LandingPageClientProps) {
   return (
-    <LandingPageInner title={title} subtitle={subtitle} ctaHelper={ctaHelper}>
+    <LandingPageInner pageIntent={pageIntent} title={title} subtitle={subtitle} ctaHelper={ctaHelper}>
       {children}
     </LandingPageInner>
   );

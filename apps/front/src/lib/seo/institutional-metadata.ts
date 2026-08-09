@@ -26,10 +26,10 @@ const INSTITUTIONAL_METADATA_MAP: Record<
 > = {
   home: {
     pt: {
-      title: "Applin | Currículo com IA e Score ATS Grátis",
+      title: "Applin | Currículo Profissional para a Vaga que Você Quer",
       description:
-        "Crie e adapte seu currículo para diferentes vagas com Inteligência Artificial. Veja o Score ATS e o preview grátis antes de baixar PDF e DOCX.",
-      keywords: ["currículo com ia", "currículo otimizado", "score ats", "adaptar currículo", "applin"],
+        "Crie ou melhore seu currículo com orientação simples. Organize experiência formal, trabalho autônomo ou informal e adapte o conteúdo para a vaga que você quer.",
+      keywords: ["currículo profissional", "fazer currículo", "melhorar currículo", "currículo para vaga", "trabalho informal no currículo", "trabalho autônomo no currículo", "applin"],
     },
     en: {
       title: "Applin | AI Resume Builder & Free ATS Checker",
@@ -46,10 +46,10 @@ const INSTITUTIONAL_METADATA_MAP: Record<
   },
   "curriculo-com-ia": {
     pt: {
-      title: "Currículo com IA para Cada Vaga | Otimização ATS | Applin",
+      title: "Currículo com IA para Cada Vaga | Applin",
       description:
-        "Entenda como a IA analisa a vaga, identifica palavras-chave e adapta seu currículo para sistemas ATS. Veja o Score e o resultado antes de pagar.",
-      keywords: ["currículo com ia", "currículo otimizado", "score ats", "palavras-chave currículo"],
+        "Use inteligência artificial para organizar sua experiência, melhorar o texto e adaptar seu currículo à vaga. Veja a prévia antes de escolher o download.",
+      keywords: ["currículo com ia", "criar currículo com ia", "melhorar currículo com ia", "adaptar currículo para vaga", "currículo profissional"],
     },
     en: {
       title: "AI Resume Builder for Every Job | ATS Optimization | Applin",
@@ -179,6 +179,10 @@ const INSTITUTIONAL_METADATA_MAP: Record<
 export function buildInstitutionalMetadata(routeId: InstitutionalRouteId, locale: RouteUiLanguage): Metadata {
   const content = INSTITUTIONAL_METADATA_MAP[routeId][locale];
   const canonicalPath = INSTITUTIONAL_ROUTE_MAP[routeId][locale];
+  // Next.js resolves "/" against metadataBase as "https://applin.com.br" (no trailing
+  // slash). Use the absolute URL explicitly so the canonical is consistent with the
+  // sitemap and other absolute URLs across the site.
+  const canonicalUrl = canonicalPath === "/" ? "https://applin.com.br/" : canonicalPath;
   const alternates = getInstitutionalRouteAlternates(routeId);
 
   const ogLocaleMap: Record<RouteUiLanguage, string> = {
@@ -193,7 +197,7 @@ export function buildInstitutionalMetadata(routeId: InstitutionalRouteId, locale
     description: content.description,
     ...(content.keywords ? { keywords: content.keywords } : {}),
     alternates: {
-      canonical: canonicalPath,
+      canonical: canonicalUrl,
       languages: alternates,
     },
     robots: {
@@ -203,7 +207,7 @@ export function buildInstitutionalMetadata(routeId: InstitutionalRouteId, locale
     openGraph: {
       title: content.title,
       description: content.description,
-      url: canonicalPath,
+      url: canonicalUrl,
       type: "website",
       siteName: "Applin",
       locale: ogLocaleMap[locale],

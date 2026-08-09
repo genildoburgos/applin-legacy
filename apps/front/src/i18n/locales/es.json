@@ -320,6 +320,15 @@
       }
     }
   },
+  "home": {
+    "hero": {
+      "titlePrefix": "Convierte tu",
+      "titleHighlight": "experiencia en un currículum profesional",
+      "titleSuffix": "para el trabajo que quieres",
+      "title": "Un currículum claro para el trabajo que quieres empieza aquí",
+      "subtitle": "Crea o mejora tu currículum con orientación simple y mira una vista previa antes de decidir descargarlo."
+    }
+  },
   "hero": {
     "badge": "Impulsado por",
     "title": "Tu currículum está siendo eliminado <br/>antes de cualquier entrevista",
@@ -342,16 +351,22 @@
     "atsScore": "ATS Score",
     "readyInMinutes": "Listo en menos de 2 minutos",
     "priceMicrocopy": "Análisis gratuito + PDF + DOCX por {{price}} — sin suscripción.",
-    "seeBeforeAfter": "Ver currículum antes y después"
+    "seeBeforeAfter": "Ver currículum antes y después",
+    "microproof": "Ya tengo currículum · Mi currículum está antiguo · Mi currículum está incompleto",
+    "aiBehindScenes": "IA trabajando en segundo plano",
+    "socialProof": "Historias reales de personas que ya usaron Applin"
   },
   "curriculoComIa": {
-    "titlePrefix": "Deja de ser rechazado por los robots de RR.HH.",
-    "titleHighlight": "Adapta tu currículum con IA.",
+    "title": "Currículum con IA para convertir tu experiencia en una candidatura más profesional",
+    "titlePrefix": "",
+    "titleHighlight": "Currículum con IA",
+    "titleSuffix": " para convertir tu experiencia en una candidatura más profesional",
     "subtitle": "Pega la descripción de la vacante, sube tu currículum actual y recibe en segundos una versión optimizada <0>priorizando tus experiencias más relevantes</0> para superar la selección ATS.",
-    "ctaHelper": "Primera prueba 100% gratis. Sin registro ni tarjeta."
+    "ctaHelper": "Empieza gratis y mira el resultado antes de decidir descargarlo."
   },
   "socialProof": {
-    "label": "Currículum listo para pasar por los sistemas más utilizados en Brasil:"
+    "label": "Currículum organizado para postularte en las principales plataformas de empleo",
+    "supportingText": "Una estructura simple, profesional y fácil de leer para reclutadores y sistemas de selección."
   },
   "comoFunciona": {
     "sectionTitle": "Cómo funciona",
@@ -384,6 +399,10 @@
     "description": "La IA valora lo que ya construiste, sin inventar nada.",
     "closingPhrase": "Presenta tus logros reales de la mejor manera.",
     "profiles": {
+      "selfEmployed": { "title": "Trabajaste por cuenta propia", "desc": "Convierte los servicios que realmente realizaste en experiencia profesional." },
+      "informal": { "title": "Hiciste trabajos informales", "desc": "Muestra responsabilidades y habilidades que desarrollaste de verdad, aunque no tuvieras contrato formal." },
+      "longCareer": { "title": "Tienes muchos años de experiencia", "desc": "Prioriza lo más importante de tu trayectoria para el puesto actual." },
+      "returnToWork": { "title": "Quieres volver al mercado", "desc": "Organiza tu trayectoria y crea un currículum actualizado para nuevas postulaciones." },
       "students": {
         "title": "Becarios y Juniors",
         "desc": "Transforma proyectos universitarios, cursos y trabajos académicos en experiencias relevantes para el mercado."
@@ -397,6 +416,31 @@
         "desc": "Destaca tus habilidades transferibles y conecta tu pasado con las exigencias del nuevo campo profesional."
       }
     }
+  },
+  "experienceSeo": {
+    "title": "El trabajo informal, autónomo y una larga trayectoria también pueden entrar en tu currículum",
+    "intro": "Mucha gente cree que solo el empleo formal cuenta como experiencia. No es así. Los servicios por cuenta propia, trabajos informales y años de profesión pueden mostrar conocimientos valiosos si se presentan con claridad y verdad.",
+    "informalTitle": "¿Cómo poner trabajo informal en el currículum?",
+    "informalBody": "Describe lo que realmente ocurrió: tipo de servicio, periodo aproximado, responsabilidades, habilidades y contexto. No inventes empresas, cargos ni fechas.",
+    "informalLink": "Ver guía sobre trabajo informal",
+    "selfEmployedTitle": "¿Cómo poner trabajo autónomo en el currículum?",
+    "selfEmployedBody": "El trabajo por cuenta propia puede presentarse como experiencia profesional real. Indica función, servicios, periodo y responsabilidades.",
+    "selfEmployedLink": "Ver guía sobre trabajo autónomo",
+    "longCareerTitle": "¿Y si tengo muchos años de experiencia?",
+    "longCareerBody": "No necesitas contar toda tu vida profesional. Prioriza experiencias y conocimientos que expliquen por qué encajas en el puesto actual.",
+    "longCareerLink": "Cómo resumir mucha experiencia",
+    "oldResumeTitle": "¿Y si mi currículum está antiguo o incompleto?",
+    "oldResumeBody": "Puedes empezar con el currículum que tienes hoy. Applin ayuda a reorganizar la información y adaptarla a una nueva oportunidad.",
+    "oldResumeLink": "Ver guía para volver al mercado"
+  },
+  "professionGuides": {
+    "title": "Guías de currículum para distintas profesiones",
+    "description": "Cada profesión necesita destacar experiencias y habilidades diferentes. Mira ejemplos prácticos y adapta tu trayectoria con Applin.",
+    "electrician": "Currículum para electricista",
+    "generalServices": "Currículum para servicios generales",
+    "driver": "Currículum para conductor",
+    "administrativeAssistant": "Currículum para auxiliar administrativo",
+    "allGuides": "Ver todas las guías →"
   },
   "ctaFinal": {
     "headline": "Prueba gratis.",
@@ -428,6 +472,12 @@
     "q9": "¿Los reclutadores o sistemas ATS pueden detectar que usé IA?",
     "a9": "No. Los sistemas de selección (ATS) analizan únicamente palabras clave y formato, sin herramientas de detección de IA. Para los reclutadores, lo que importa es la calidad del contenido: si tu currículum está alineado con la vacante y refleja tus experiencias reales, será aprobado. Applin no inventa datos, solo organiza la información en el lenguaje que busca el mercado.",
     "q10": "¿Necesito suscribirme a un plan mensual?",
+    "q13": "¿Necesito saber usar inteligencia artificial?",
+    "a13": "No. Respondes preguntas sencillas y proporcionas la información que ya tienes. La inteligencia artificial hace la parte técnica en segundo plano.",
+    "q14": "¿Necesito saber usar Word o Canva?",
+    "a14": "No. Applin organiza el contenido y la presentación. No necesitas montar el currículum manualmente en Canva ni formatearlo todo en Word para empezar.",
+    "q15": "¿Puedo usar el mismo currículum para otra vacante?",
+    "a15": "Puedes hacerlo, pero adaptarlo a cada oportunidad ayuda a destacar la experiencia más relacionada con el puesto actual.",
     "a10": "No. Applin funciona con un modelo de pago por uso: pagas __PRICE_BRL_COMMA__ por currículum desbloqueado, solo cuando quieras. Sin suscripción ni cargos recurrentes. Tienes control total: lo usas cuando lo necesitas y solo gastas lo que decides gastar.",
     "q11": "¿Si no me gusta el resultado, hay reembolso o un nuevo intento?",
     "a11": "Sí. Si el currículum generado no cumple tus expectativas, contacta con soporte dentro de los 7 días y lo evaluamos caso por caso. Nuestra prioridad es que salgas con un currículum mejor del que tenías — no solo con un archivo. Si es necesario, rehacemos el análisis con ajustes.",
@@ -478,6 +528,29 @@
     "step1Auxiliary": "PDF o DOCX, hasta 5 MB.",
     "step2MainTitle": "Ahora, agrega la vacante deseada",
     "step2Support": "",
+    "stepLanguageTitle": "¿En qué idioma debe quedar tu currículum?",
+    "stepLanguageSubtitle": "Elige el idioma de la versión optimizada.",
+    "stepTemplateTitle": "Elige un modelo visual",
+    "stepTemplateSubtitle": "Selecciona el diseño que mejor te representa.",
+    "stepEmailTitle": "Revisa los datos de generación",
+    "stepEmailSubtitle": "Indica dónde enviaremos tu análisis y elige la profundidad de optimización.",
+    "stepReviewTitle": "Revisa tus elecciones",
+    "stepReviewSubtitle": "Comprueba los datos antes de iniciar el análisis.",
+    "review": {
+      "languageLabel": "Idioma",
+      "templateLabel": "Modelo",
+      "resumeLabel": "Currículum",
+      "jobLabel": "Vacante",
+      "emailLabel": "Email",
+      "generationLabel": "Modo de generación",
+      "edit": "Editar",
+      "pastedText": "Texto pegado",
+      "notProvided": "No informado",
+      "jobReady": "La descripción de la vacante se usará para adaptar tu currículum.",
+      "languages": { "pt": "Português", "en": "English", "es": "Español" },
+      "jobModes": { "text": "Texto pegado", "ocr": "Imagen con OCR", "example": "Vacante de ejemplo" },
+      "generationModes": { "fast": "Express", "deep": "Profunda" }
+    },
     "step2Cta": "Analizar mi currículum",
     "step2CtaAuxiliary": "Vista previa y análisis gratis. Paga solo para descargar.",
     "emailAuxiliary": "Usamos tu correo electrónico para recuperar y enviar tu análisis. No se creará ninguna cuenta.",
@@ -490,9 +563,13 @@
     "resultSecondaryCtaTitle": "Tu currículum optimizado está listo",
     "resultSecondaryCtaText": "Desbloquea el PDF profesional, el DOCX editable y todos los detalles del análisis.",
     "resultSecondaryCtaBtn": "Desbloquear todo por",
-    "scrollForMore": "Desplázate para ver más",
+    "scrollForMore": "Desplázate o haz clic para ver más",
     "downloadBtnDesc": "Desbloquear PDF, DOCX y reporte",
     "fullReportAuxiliary": "Mira las fortalezas, fallas críticas y recomendaciones específicas para esta postulación.",
+    "resumeSectionTitle": "Currículum optimizado",
+    "resumeSectionSubtitle": "Revisa la vista previa de la versión adaptada a esta vacante.",
+    "reportSectionTitle": "Reporte de compatibilidad",
+    "reportSectionSubtitle": "Mira qué cambió en tu currículum y los detalles que explican tu alineamiento con la vacante.",
     "errorJobTooShort": "Agrega al menos {{min}} caracteres de la descripción de la vacante. Faltan {{remaining}} caracteres.",
     "instructionsTitle": "Ten a mano tu currículum y una vacante. Lleva unos 2 minutos.",
     "instructionsBody": "Puedes usar PDF, Word o texto. Para la vacante, pega la descripción, envía una captura o prueba con un ejemplo.",
@@ -543,6 +620,7 @@
     "sessionExpiredDesc": "Genera tu currículum nuevamente — toma unos 2 minutos.",
     "regenerate": "Generar nuevamente",
     "generateNew": "Generar nuevo",
+    "newVersion": "Generar una nueva versión",
     "continueWhereLeft": "Continúa donde lo dejaste",
     "resumeRecovered": "Currículum recuperado",
     "dataSavedAuto": "Tus datos fueron guardados automáticamente",
@@ -778,10 +856,10 @@
     "continueConsent": "Al continuar, aceptas nuestra",
     "errorJobRemaining": "Agrega {{remaining}} caracteres más para continuar.",
     "preGenerationNotice": "El análisis y la vista previa son gratis. Si te gusta, desbloquea la versión final desde R$ 9,90 ($ 4,90 USD). Sin suscripción.",
-    "directCheckoutIntro": "Tu currículum fue optimizado. Revisa la vista previa y desbloquea la versión completa cuando esté listo.",
-    "unlockCompleteResumePrice": "Desbloquear currículum completo — {{price}}",
-    "pdfOnlyDownsellCta": "Quiero descargar solo el PDF por {{price}}",
-    "pdfOnlyDownsellDisclaimer": "El PDF simple no incluye DOCX editable ni reporte completo.",
+    "directCheckoutIntro": "Tu currículum ATS está listo. Descarga el PDF + DOCX editable con el reporte completo de compatibilidad.",
+    "unlockCompleteResumePrice": "Descargar PDF + DOCX + reporte — {{price}}",
+    "pdfOnlyDownsellCta": "Solo quiero el PDF por {{price}}",
+    "pdfOnlyDownsellDisclaimer": "Sin DOCX editable y sin reporte ATS detallado.",
     "completeCheckoutHelper": "PDF + DOCX + reporte ATS completo.",
     "removeCoupon": "Quitar cupón",
     "editorTabBasic": "Datos iniciales",
@@ -1000,6 +1078,11 @@
     "subtitle": "Applin estructura tu información real para crear una versión clara, objetiva y dirigida a la vacante elegida.",
     "cta": "Probar gratis ahora →",
     "features": {
+      "organize": { "title": "Organiza tu experiencia", "desc": "Convierte información suelta en una trayectoria profesional fácil de entender." },
+      "write": { "title": "Te ayuda a escribir mejor", "desc": "Mejora cómo presentas actividades, responsabilidades y conocimientos sin inventar información." },
+      "adapt": { "title": "Lo adapta a la vacante", "desc": "Identifica qué partes de tu experiencia merecen más destaque en esa candidatura." },
+      "presentation": { "title": "Crea una presentación profesional", "desc": "No necesitas montar un diseño en Canva ni pelearte con el formato en Word." },
+      "compatibility": { "title": "Analiza la compatibilidad", "desc": "Compara tu currículum con la vacante y muestra puntos que pueden fortalecerse." },
       "templates": {
         "title": "Plantillas profesionales organizadas",
         "desc": "Recibes un diseño estructurado y diagramado profesionalmente, listo para capturar la atención."
@@ -1344,6 +1427,17 @@
     "freePlanSubtitle": "100% gratuito para probar",
     "freePlanPrice": "R$ 0",
     "freeCta": "Probar gratuitamente →",
+    "pdfPlanTitle": "PDF",
+    "pdfPlanSubtitle": "Un currículum profesional en PDF para enviar a las vacantes.",
+    "pdfCta": "Crear y descargar PDF",
+    "pdfFeature1": "Currículum organizado y listo para enviar",
+    "pdfFeature2": "Descarga en PDF",
+    "completePlanTitle": "Completo",
+    "completePlanSubtitle": "PDF + versión editable + los recursos completos del flujo actual.",
+    "completeCta": "Quiero el currículum completo",
+    "completeFeature1": "PDF para postularte",
+    "completeFeature2": "Versión editable en DOCX",
+    "completeFeature3": "Análisis de compatibilidad con la vacante",
     "freeFeature1": "Carga de currículum y descripción de la vacante",
     "freeFeature2": "Optimización completa por inteligencia artificial",
     "freeFeature3": "Vista previa en tiempo real (Template Harvard)",

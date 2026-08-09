@@ -80,7 +80,7 @@ describe('BillingService', () => {
     delete process.env.ADMIN_FREE_COUPON;
     delete process.env.MERCADO_PAGO_TEST_PAYER_EMAIL;
     process.env.BILLING_MICRO_SAAS_PRICE = '19.00';
-    process.env.BILLING_RESUME_PDF_PRICE = '12.00';
+    process.env.BILLING_RESUME_PDF_PRICE = '9.90';
     resumesServiceMock.getPublicResumeCheckoutContext.mockResolvedValue({
       resumeId: 'resume-1',
       candidateId: 'candidate-1',
@@ -182,14 +182,14 @@ describe('BillingService', () => {
     );
 
     expect(preferenceCreateMock).toHaveBeenCalledWith({ body: expect.objectContaining({
-      items: [expect.objectContaining({ unit_price: 12, currency_id: 'BRL',
+      items: [expect.objectContaining({ unit_price: 9.9, currency_id: 'BRL',
         title: 'Currículo Otimizado (PDF)' })],
       metadata: expect.objectContaining({ offerId: 'PDF_ONLY', catalogVersion: 1 }),
     }) });
     const put = dynamoClientMock.send.mock.calls.map(([command]) => command)
       .find((command) => command instanceof PutCommand);
     expect(put?.input.Item).toEqual(expect.objectContaining({
-      offerId: 'PDF_ONLY', offerTitle: 'Currículo Otimizado (PDF)', amount: 12,
+      offerId: 'PDF_ONLY', offerTitle: 'Currículo Otimizado (PDF)', amount: 9.9,
       currency: 'BRL', deliverables: ['PDF'], catalogVersion: 1,
     }));
   });
@@ -198,7 +198,7 @@ describe('BillingService', () => {
     resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({ url: 'https://signed/pdf' });
     await service.dispatchOfferDelivery({
       orderId: 'ord_pdf', mpPaymentId: 'pay_pdf', userId: 'anon_foo',
-      email: 'foo@bar.com', resumeId: 'resume-1', templateId: 'linkedin', amount: 12,
+      email: 'foo@bar.com', resumeId: 'resume-1', templateId: 'linkedin', amount: 9.9,
       offerId: 'resume_pdf', deliverables: ['PDF'],
     });
     expect(pdfRendererServiceMock.generateFromResume).toHaveBeenCalled();
@@ -297,6 +297,9 @@ describe('BillingService', () => {
       paymentId: 'pay-trace-1',
       resumeId: 'resume-trace-1',
       extra: 'value',
+      email: 'sensitive@example.com',
+      publicEditToken: 'sensitive-token',
+      paymentUrl: 'https://provider.example/checkout',
     });
 
     expect(loggerSpy).toHaveBeenCalledTimes(1);
@@ -312,6 +315,9 @@ describe('BillingService', () => {
       resumeId: 'resume-trace-1',
       extra: 'value',
     });
+    expect(parsed).not.toHaveProperty('email');
+    expect(parsed).not.toHaveProperty('publicEditToken');
+    expect(parsed).not.toHaveProperty('paymentUrl');
     expect(typeof parsed.timestamp).toBe('string');
     expect(Number.isNaN(Date.parse(String(parsed.timestamp)))).toBe(false);
 
@@ -412,6 +418,8 @@ describe('BillingService', () => {
         resumeId: 'resume-ms-123',
         email: 'foo@bar.com',
       },
+      transaction_amount: 19,
+      currency_id: 'BRL',
     });
 
     resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({
@@ -454,6 +462,8 @@ describe('BillingService', () => {
         resumeid: 'resume-ms-456',
         email: 'foo@bar.com',
       },
+      transaction_amount: 19,
+      currency_id: 'BRL',
     });
 
     resumesServiceMock.getGeneratedPdfDownloadUrl.mockResolvedValue({
@@ -489,6 +499,8 @@ describe('BillingService', () => {
         resumeid: 'resume-ms-789',
         email: 'foo@bar.com',
       },
+      transaction_amount: 19,
+      currency_id: 'BRL',
       additional_info: {
         items: [{ id: 'micro_saas_resume' }],
       },
@@ -633,6 +645,8 @@ describe('BillingService', () => {
       id: 'pay-ms-err',
       status: 'approved',
       external_reference: 'anon_foo@bar.com',
+      transaction_amount: 19,
+      currency_id: 'BRL',
       metadata: {
         isMicroSaas: true,
       },
@@ -645,6 +659,29 @@ describe('BillingService', () => {
         requestId: 'req-ms-err',
       }),
     ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('webhook legado nao desbloqueia micro-saas com valor ou moeda incompatível', async () => {
+    paymentGetMock.mockResolvedValue({
+      id: 'pay-ms-mismatch',
+      status: 'approved',
+      external_reference: 'anon_foo@bar.com',
+      transaction_amount: 9.9,
+      currency_id: 'USD',
+      metadata: {
+        isMicroSaas: true,
+        resumeId: 'resume-ms-mismatch',
+        email: 'foo@bar.com',
+      },
+    });
+
+    await expect(service.handleWebhookNotification({
+      type: 'payment', data: { id: 'pay-ms-mismatch' }, requestId: 'req-ms-mismatch',
+    })).resolves.toEqual({ received: true, credited: false });
+
+    expect(pdfRendererServiceMock.generateFromResume).not.toHaveBeenCalled();
+    expect(docxGeneratorServiceMock.generateFromResume).not.toHaveBeenCalled();
+    expect(mailServiceMock.sendMicroSaasDeliveryEmail).not.toHaveBeenCalled();
   });
 
   it('dispara o evento payment_approved para o PostHog no backend', async () => {

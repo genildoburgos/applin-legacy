@@ -23,6 +23,8 @@ import ResumeEditorTabs from './ResumeEditorTabs';
 import type { ResumeAccess } from '@/lib/resumeAccess';
 import { DEFAULT_PUBLIC_RESUME_ACCESS } from '@/lib/resumeAccess';
 
+import SkeletonPreview from '@/components/canvas/SkeletonPreview';
+
 interface EditResumeModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -38,6 +40,8 @@ interface EditResumeModalProps {
   completePriceLabel?: string;
   onLockedFeatureClick?: (origin: string) => void;
   onBasicSave?: () => void;
+  originalFile?: File | null;
+  originalRawText?: string;
 }
 
 type TabType = 'basic' | 'experience' | 'education' | 'skills' | 'projects' | 'languages' | 'certifications';
@@ -67,6 +71,8 @@ export default function EditResumeModal({
   completePriceLabel,
   onLockedFeatureClick,
   onBasicSave,
+  originalFile,
+  originalRawText = '',
 }: EditResumeModalProps) {
   const { t } = useTranslation();
   const [formData, setFormData] = useState<ResumeFormData>(initialData as unknown as ResumeFormData);
@@ -152,42 +158,56 @@ export default function EditResumeModal({
           </DialogTitle>
         </DialogHeader>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="border-b border-border/70 bg-background px-4 py-3">
-            <ResumeEditorTabs
-              sections={tabs}
-              activeSection={activeTab}
-              onSectionChange={setActiveTab}
-              onLockedSectionClick={(section) => onLockedFeatureClick?.(`editor_tab_${section}`)}
-            />
-          </div>
+        <div className="flex min-h-0 flex-1 flex-row overflow-hidden bg-background">
+          {/* Coluna Esquerda: Editor */}
+          <div className="flex flex-1 flex-col overflow-hidden">
+            <div className="border-b border-border/70 bg-background px-4 py-3">
+              <ResumeEditorTabs
+                sections={tabs}
+                activeSection={activeTab}
+                onSectionChange={setActiveTab}
+                onLockedSectionClick={(section) => onLockedFeatureClick?.(`editor_tab_${section}`)}
+              />
+            </div>
 
-          <div className="min-w-0 flex-1 overflow-y-auto bg-background">
-            <div className="mx-auto w-full max-w-4xl px-7 py-8" role="tabpanel">
-              {!canEditFull && (
-                <div className="mb-6 rounded-xl border border-brand/20 bg-brand/5 px-4 py-3">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-start gap-2">
-                      <Lock className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-                      <p className="text-xs font-medium leading-relaxed text-muted-foreground">
-                        {t('canvas.editorLockedMessage')}
-                      </p>
+            <div className="min-w-0 flex-1 overflow-y-auto bg-background">
+              <div className="mx-auto w-full max-w-4xl px-7 py-8" role="tabpanel">
+                {!canEditFull && (
+                  <div className="mb-6 rounded-xl border border-brand/20 bg-brand/5 px-4 py-3">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex items-start gap-2">
+                        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+                        <p className="text-xs font-medium leading-relaxed text-muted-foreground">
+                          {t('canvas.editorLockedMessage')}
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="brand"
+                        size="sm"
+                        onClick={() => onLockedFeatureClick?.('editor_unlock_banner')}
+                        className="shrink-0 text-xs font-bold"
+                      >
+                        {t('canvas.unlockFullEditingCta', { price: completePriceLabel ?? '' })}
+                      </Button>
                     </div>
-                    <Button
-                      type="button"
-                      variant="brand"
-                      size="sm"
-                      onClick={() => onLockedFeatureClick?.('editor_unlock_banner')}
-                      className="shrink-0 text-xs font-bold"
-                    >
-                      {t('canvas.unlockFullEditingCta', { price: completePriceLabel ?? '' })}
-                    </Button>
                   </div>
-                </div>
-              )}
-              {renderActiveTab()}
+                )}
+                {renderActiveTab()}
+              </div>
             </div>
           </div>
+
+          {/* Coluna Direita: Preview do Currículo Original */}
+          {(originalFile || originalRawText.trim()) && (
+            <div className="hidden lg:flex w-[380px] xl:w-[420px] flex-col border-l border-border/50 bg-slate-50/50 overflow-y-auto p-5 shrink-0 select-none">
+              <SkeletonPreview
+                file={originalFile}
+                rawText={originalRawText}
+                hasResume={true}
+              />
+            </div>
+          )}
         </div>
 
         <DialogFooter className="mx-0 mb-0 mt-auto flex items-center justify-end gap-3 rounded-none border-t border-border bg-background px-6 py-3 sm:flex-row">
