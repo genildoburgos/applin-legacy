@@ -89,7 +89,15 @@ function LandingPageInner({ pageIntent = 'organic', title, subtitle, ctaHelper, 
           title={
             title || (
               <>
-                {isHome ? <SafeTrans i18nKey="home.hero.title" defaults="Transforme sua experiência em um currículo profissional para a vaga que você quer" /> : <>{t('curriculoComIa.title')}</>}
+                {isHome ? (
+                  <>
+                    {t('home.hero.titlePrefix')} <span className="rounded bg-yellow-200 px-1 text-yellow-950 dark:bg-yellow-300 dark:text-yellow-950">{t('home.hero.titleHighlight')}</span> {t('home.hero.titleSuffix')}
+                  </>
+                ) : (
+                  <>
+                    {t('curriculoComIa.titlePrefix')} <span className="rounded bg-yellow-200 px-1 text-yellow-950 dark:bg-yellow-300 dark:text-yellow-950">{t('curriculoComIa.titleHighlight')}</span>{t('curriculoComIa.titleSuffix')}
+                  </>
+                )}
               </>
             )
           }

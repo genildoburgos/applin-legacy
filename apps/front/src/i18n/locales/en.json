@@ -322,6 +322,9 @@
   },
   "home": {
     "hero": {
+      "titlePrefix": "Turn your",
+      "titleHighlight": "experience into a professional resume",
+      "titleSuffix": "for the job you want",
       "title": "A clear resume for the job you want starts here",
       "subtitle": "Create or improve your resume with simple guidance and preview it before deciding to download."
     }
@@ -350,7 +353,8 @@
     "priceMicrocopy": "Free analysis + PDF + DOCX for {{price}} — no subscription.",
     "seeBeforeAfter": "See resume before and after",
     "microproof": "I have a resume · My resume is old · My resume is incomplete",
-    "aiBehindScenes": "AI working behind the scenes"
+    "aiBehindScenes": "AI working behind the scenes",
+    "socialProof": "Real stories from people who have used Applin"
   },
   "socialProof": {
     "label": "A resume organized for applications on the main job platforms",
@@ -1982,8 +1986,9 @@
   },
   "curriculoComIa": {
     "title": "AI resume builder to turn your experience into a more professional application",
-    "titlePrefix": "Stop getting rejected by HR robots.",
-    "titleHighlight": "Tailor your resume with AI.",
+    "titlePrefix": "",
+    "titleHighlight": "AI resume builder",
+    "titleSuffix": " to turn your experience into a more professional application",
     "subtitle": "Paste the job description, upload your current resume and receive an optimized version in seconds, <0>prioritizing your most relevant experiences</0> to pass the ATS screening.",
     "ctaHelper": "Start free and see the result before deciding to download."
   },

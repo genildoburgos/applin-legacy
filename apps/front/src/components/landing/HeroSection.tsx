@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { motion, useReducedMotion, useMotionValue, useTransform, animate } from "framer-motion";
 import { ArrowRight, CheckCircle2, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -145,7 +146,7 @@ export default function HeroSection({
                 {t('hero.priceMicrocopy', { price: MICRO_SAAS_PRICE_LABEL })}
               </p>
 
-              {/* Compact editorial proof without an unverified counter. */}
+              {/* Prova social editorial baseada nos depoimentos publicados. */}
               <motion.div 
                 initial={false}
                 animate={{ opacity: 1 }}
@@ -153,6 +154,12 @@ export default function HeroSection({
                 className="mt-6 flex flex-col sm:flex-row items-center lg:items-start gap-4 lg:justify-start sm:justify-center"
               >
                 <div className="flex items-center gap-3">
+                  <div className="flex -space-x-2" aria-hidden="true">
+                    <Image src="/testimonials/andre-f.jpg" alt="" width={32} height={32} className="inline-block h-8 w-8 rounded-full object-cover ring-2 ring-background" />
+                    <Image src="/testimonials/prova-applin/Patricia-Paz-Professora-Educação-Fisica.jpg" alt="" width={32} height={32} className="inline-block h-8 w-8 rounded-full object-cover ring-2 ring-background" />
+                    <Image src="/testimonials/camila-r.webp" alt="" width={32} height={32} className="inline-block h-8 w-8 rounded-full object-cover ring-2 ring-background" />
+                    <Image src="/testimonials/lucas-m.jpg" alt="" width={32} height={32} className="inline-block h-8 w-8 rounded-full object-cover ring-2 ring-background" />
+                  </div>
                   <div className="flex flex-col items-center sm:items-start">
                     <div className="flex items-center gap-0.5">
                       {[1, 2, 3, 4, 5].map((star) => (
@@ -162,7 +169,7 @@ export default function HeroSection({
                       ))}
                     </div>
                     <span className="text-xs font-medium text-muted-foreground mt-0.5 whitespace-nowrap">
-                      {t('hero.microproof')}
+                      {t('hero.socialProof')}
                     </span>
                   </div>
                 </div>

@@ -322,6 +322,9 @@
   },
   "home": {
     "hero": {
+      "titlePrefix": "Convierte tu",
+      "titleHighlight": "experiencia en un currículum profesional",
+      "titleSuffix": "para el trabajo que quieres",
       "title": "Un currículum claro para el trabajo que quieres empieza aquí",
       "subtitle": "Crea o mejora tu currículum con orientación simple y mira una vista previa antes de decidir descargarlo."
     }
@@ -350,12 +353,14 @@
     "priceMicrocopy": "Análisis gratuito + PDF + DOCX por {{price}} — sin suscripción.",
     "seeBeforeAfter": "Ver currículum antes y después",
     "microproof": "Ya tengo currículum · Mi currículum está antiguo · Mi currículum está incompleto",
-    "aiBehindScenes": "IA trabajando en segundo plano"
+    "aiBehindScenes": "IA trabajando en segundo plano",
+    "socialProof": "Historias reales de personas que ya usaron Applin"
   },
   "curriculoComIa": {
     "title": "Currículum con IA para convertir tu experiencia en una candidatura más profesional",
-    "titlePrefix": "Deja de ser rechazado por los robots de RR.HH.",
-    "titleHighlight": "Adapta tu currículum con IA.",
+    "titlePrefix": "",
+    "titleHighlight": "Currículum con IA",
+    "titleSuffix": " para convertir tu experiencia en una candidatura más profesional",
     "subtitle": "Pega la descripción de la vacante, sube tu currículum actual y recibe en segundos una versión optimizada <0>priorizando tus experiencias más relevantes</0> para superar la selección ATS.",
     "ctaHelper": "Empieza gratis y mira el resultado antes de decidir descargarlo."
   },
