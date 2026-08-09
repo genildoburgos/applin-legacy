@@ -3,6 +3,16 @@ import type { CanvasStepValidationInput } from './canvas.types';
 
 export function isCanvasStepValid(input: CanvasStepValidationInput): boolean {
   switch (input.step) {
+    case 'profession':
+      return Boolean(input.profession?.trim());
+    case 'situation':
+      return Boolean(input.situation);
+    case 'experience':
+      return Boolean(input.experienceType);
+    case 'resume_status':
+      return Boolean(input.resumeStatus);
+    case 'job_status':
+      return input.hasJob !== undefined;
     case 'resume':
       if (input.sourceMode === 'file') return input.hasFile && !input.isResumeOcrProcessing;
       if (input.sourceMode === 'rawText') return input.rawText.trim().length >= 100;

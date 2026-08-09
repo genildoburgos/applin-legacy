@@ -44,6 +44,11 @@ export function buildPublicGenerateFormData(payload: InputPayload): FormData {
   formData.append('jobDescription', payload.jobDescription);
   formData.append('targetLanguage', payload.targetLanguage);
   formData.append('selectedTemplate', payload.selectedTemplate);
+  if (payload.profession) formData.append('profession', payload.profession);
+  if (payload.situation) formData.append('situation', payload.situation);
+  if (payload.experienceType) formData.append('experienceType', payload.experienceType);
+  if (payload.resumeStatus) formData.append('resumeStatus', payload.resumeStatus);
+  if (payload.hasJob !== undefined) formData.append('hasJob', String(payload.hasJob));
   formData.append('consentGiven', 'true');
 
   const attribution = getAttributionSnapshot();

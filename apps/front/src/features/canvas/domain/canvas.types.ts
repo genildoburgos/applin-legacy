@@ -5,6 +5,17 @@ export type TargetLanguage = 'pt' | 'en' | 'es';
 export type ResumeLoadOrigin = 'fresh' | 'restored' | null;
 export type ExtractionStatus = 'idle' | 'processing' | 'completed' | 'failed';
 export type PublicExtractionStatus = 'processing' | 'completed' | 'failed' | 'expired';
+export type CanvasSituation = 'working_change' | 'unemployed' | 'returning' | 'first_job';
+export type CanvasExperienceType = 'formal' | 'self_employed' | 'odd_jobs' | 'mixed' | 'new_area';
+export type CanvasResumeStatus = 'new' | 'old' | 'none';
+
+export interface CanvasProfileContext {
+  profession: string;
+  situation: CanvasSituation;
+  experienceType: CanvasExperienceType;
+  resumeStatus: CanvasResumeStatus;
+  hasJob: boolean;
+}
 
 export interface PersistedEnvelope<T> {
   version: number;
@@ -23,6 +34,11 @@ export interface ResumeAccess {
 }
 
 export interface InputPayload {
+  profession?: string;
+  situation?: CanvasSituation;
+  experienceType?: CanvasExperienceType;
+  resumeStatus?: CanvasResumeStatus;
+  hasJob?: boolean;
   email: string;
   rawText: string;
   fileBase64: string | null;
@@ -38,6 +54,11 @@ export interface InputPayload {
 }
 
 export interface CanvasFormDraft {
+  profession?: string;
+  situation?: CanvasSituation;
+  experienceType?: CanvasExperienceType;
+  resumeStatus?: CanvasResumeStatus;
+  hasJob?: boolean;
   jobDescription: string;
   email: string;
   selectedTemplate: string;
@@ -124,6 +145,11 @@ export interface ResultError {
 
 export interface CanvasStepValidationInput {
   step: CanvasStep;
+  profession?: string;
+  situation?: string | null;
+  experienceType?: string | null;
+  resumeStatus?: string | null;
+  hasJob?: boolean;
   sourceMode: 'file' | 'rawText' | null;
   hasFile: boolean;
   isResumeOcrProcessing: boolean;

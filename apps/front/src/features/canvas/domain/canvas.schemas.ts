@@ -6,7 +6,10 @@ import {
 import type {
   AssistantCanvasContext,
   CanvasFormDraft,
+  CanvasExperienceType,
+  CanvasResumeStatus,
   CanvasPersistedState,
+  CanvasSituation,
   InputPayload,
   TargetLanguage,
 } from './canvas.types';
@@ -23,6 +26,18 @@ function isStringOrNull(value: unknown): value is string | null {
 
 function isTargetLanguage(value: unknown): value is TargetLanguage {
   return value === 'pt' || value === 'en' || value === 'es';
+}
+
+function isCanvasSituation(value: unknown): value is CanvasSituation {
+  return value === 'working_change' || value === 'unemployed' || value === 'returning' || value === 'first_job';
+}
+
+function isCanvasExperienceType(value: unknown): value is CanvasExperienceType {
+  return value === 'formal' || value === 'self_employed' || value === 'odd_jobs' || value === 'mixed' || value === 'new_area';
+}
+
+function isCanvasResumeStatus(value: unknown): value is CanvasResumeStatus {
+  return value === 'new' || value === 'old' || value === 'none';
 }
 
 function hasFreshSavedAt(value: unknown, ttlMs: number, now = Date.now()): value is number {
@@ -85,6 +100,11 @@ export function validateInputPayload(value: unknown, now = Date.now()): InputPay
   }
 
   return {
+    profession: typeof value.profession === 'string' ? value.profession : undefined,
+    situation: isCanvasSituation(value.situation) ? value.situation : undefined,
+    experienceType: isCanvasExperienceType(value.experienceType) ? value.experienceType : undefined,
+    resumeStatus: isCanvasResumeStatus(value.resumeStatus) ? value.resumeStatus : undefined,
+    hasJob: typeof value.hasJob === 'boolean' ? value.hasJob : undefined,
     email: value.email,
     rawText: value.rawText,
     fileBase64: value.fileBase64,
@@ -116,6 +136,11 @@ export function validateCanvasFormDraft(value: unknown, now = Date.now()): Canva
   }
 
   return {
+    profession: typeof value.profession === 'string' ? value.profession : undefined,
+    situation: isCanvasSituation(value.situation) ? value.situation : undefined,
+    experienceType: isCanvasExperienceType(value.experienceType) ? value.experienceType : undefined,
+    resumeStatus: isCanvasResumeStatus(value.resumeStatus) ? value.resumeStatus : undefined,
+    hasJob: typeof value.hasJob === 'boolean' ? value.hasJob : undefined,
     email: value.email,
     jobDescription: value.jobDescription,
     selectedTemplate: value.selectedTemplate,

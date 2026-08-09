@@ -46,6 +46,7 @@ interface GuidedHeroFormProps {
   rawText: string;
   sourceMode: 'file' | 'rawText' | null;
   fileName: string | null;
+  isNewResume?: boolean;
   onJobDescriptionChange: (value: string) => void;
   onRawTextChange: (value: string) => void;
   onFileChange: (file: File | null) => void;
@@ -69,6 +70,7 @@ export default function GuidedHeroForm({
   rawText,
   sourceMode,
   fileName,
+  isNewResume = false,
   onJobDescriptionChange,
   onRawTextChange,
   onFileChange,
@@ -234,7 +236,7 @@ export default function GuidedHeroForm({
                   <Textarea
                     value={rawText}
                     onChange={(e) => onRawTextChange(e.target.value)}
-                    placeholder={t('form.pasteResume')}
+                    placeholder={isNewResume ? 'Conte suas experiências, atividades e habilidades.' : t('form.pasteResume')}
                     className={cn(
                       "h-32 min-h-[8rem] max-h-80 w-full resize-none rounded-xl border border-border bg-background p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 focus:border-brand focus:ring-1 focus:ring-brand/30",
                       isRawTextShort && "border-red-500/50"

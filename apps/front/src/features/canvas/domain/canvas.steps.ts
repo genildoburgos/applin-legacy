@@ -1,4 +1,9 @@
 export type CanvasStep =
+  | 'profession'
+  | 'situation'
+  | 'experience'
+  | 'resume_status'
+  | 'job_status'
   | 'language'
   | 'template'
   | 'resume'
@@ -15,16 +20,31 @@ export type LegacyCanvasStep =
   | 'email_delivery';
 
 export const STEPS_ORDER: CanvasStep[] = [
-  'language',
-  'template',
+  'profession',
+  'situation',
+  'experience',
+  'resume_status',
   'resume',
+  'job_status',
   'job',
+  'template',
+  'language',
   'email_generation',
   'review',
 ];
 
 export function normalizeCanvasStep(value: string | undefined): CanvasStep | undefined {
   switch (value) {
+    case 'profession':
+      return 'profession';
+    case 'situation':
+      return 'situation';
+    case 'experience':
+      return 'experience';
+    case 'resume_status':
+      return 'resume_status';
+    case 'job_status':
+      return 'job_status';
     case 'language':
       return 'language';
     case 'template':

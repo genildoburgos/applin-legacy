@@ -142,9 +142,10 @@ vi.mock('./canvasRecovery', () => ({
 }));
 
 async function advanceToResumeStep() {
-  fireEvent.click(await screen.findByText('Português'));
-  await screen.findByText('Escolha o modelo visual');
-  fireEvent.click(screen.getByText('Harvard'));
+  fireEvent.click(await screen.findByText('Eletricista'));
+  fireEvent.click(await screen.findByText('Estou sem trabalho'));
+  fireEvent.click(await screen.findByText('Por conta própria'));
+  fireEvent.click(await screen.findByText('Sim, vou enviar'));
   await screen.findByText('Enviar arquivo PDF / Word');
 }
 
@@ -168,10 +169,12 @@ async function uploadResumeFile(name = 'resume.pdf') {
 
   await waitFor(
     () => {
-      expect(screen.getByText('Agora, adicione a vaga desejada')).toBeInTheDocument();
+      expect(screen.getByText('Você encontrou alguma vaga?')).toBeInTheDocument();
     },
     { timeout: 1500 },
   );
+  fireEvent.click(screen.getByText('Sim'));
+  await screen.findByText('Agora, adicione a vaga desejada');
 }
 
 async function moveToJobInput() {
@@ -191,6 +194,10 @@ async function moveToEmailDelivery() {
   });
 
   fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+  await screen.findByText('Escolha o modelo visual');
+  fireEvent.click(screen.getByText('Harvard'));
+  await screen.findByText('Em qual idioma deve ficar seu currículo?');
+  fireEvent.click(screen.getByText('Português'));
   await screen.findByText('Revise seus dados de geração');
 }
 
@@ -219,8 +226,7 @@ describe('CanvasFlow Component', () => {
   it('renders the app-style method selection as the first step', async () => {
     render(<CanvasFlow />);
 
-    expect(await screen.findByText('Em qual idioma deve ficar seu currículo?')).toBeInTheDocument();
-    expect(screen.getByText('Português')).toBeInTheDocument();
+    expect(await screen.findByText('Que trabalho você quer conseguir?')).toBeInTheDocument();
     expect(screen.queryByText('Descubra o Score ATS do seu currículo')).not.toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
@@ -262,13 +268,11 @@ describe('CanvasFlow Component', () => {
 
     render(<CanvasFlow />);
 
-    expect(await screen.findByText('Em qual idioma deve ficar seu currículo?')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('Português'));
-    await screen.findByText('Escolha o modelo visual');
-    fireEvent.click(screen.getByText('Harvard'));
+    await advanceToResumeStep();
     expect(await screen.findByText('resume.pdf')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
-
+    await screen.findByText('Você encontrou alguma vaga?');
+    fireEvent.click(screen.getByText('Sim'));
     await screen.findByText('Agora, adicione a vaga desejada');
   });
 

@@ -29,6 +29,8 @@ import { STEPS_ORDER, type CanvasStep } from '@/features/canvas/domain';
 import { useCanvasWizard } from '@/features/canvas/wizard/useCanvasWizard';
 import { TEMPLATE_REGISTRY } from '@/lib/template-registry';
 import { playCanvasClickSound } from '@/features/canvas/interaction/canvas-feedback';
+import CanvasProfileQuestions from './CanvasProfileQuestions';
+import type { CanvasExperienceType, CanvasResumeStatus, CanvasSituation } from '@/features/canvas/domain';
 
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const JOB_LENGTH_VALIDATION_VISIBLE_MS = 3500;
@@ -81,6 +83,24 @@ function CanvasStepHeading({ step }: { step: CanvasStep }) {
   let stepSubtitle: string | null = null;
 
   switch (step) {
+    case 'profession':
+      stepTitle = 'Que trabalho você quer conseguir?';
+      stepSubtitle = 'Escolha uma área para direcionar seu currículo.';
+      break;
+    case 'situation':
+      stepTitle = 'Qual é sua situação hoje?';
+      break;
+    case 'experience':
+      stepTitle = 'Como você já trabalhou nessa área?';
+      stepSubtitle = 'Experiências formais e informais também contam.';
+      break;
+    case 'resume_status':
+      stepTitle = 'Você já tem um currículo?';
+      break;
+    case 'job_status':
+      stepTitle = 'Você encontrou alguma vaga?';
+      stepSubtitle = 'Se ainda não encontrou, vamos preparar seu currículo para a área escolhida.';
+      break;
     case 'resume':
       stepTitle = title || t('canvas.step1MainTitle', 'Comece enviando seu currículo atual');
       stepSubtitle = subtitle || t('canvas.step1Support', 'Envie o currículo que você usa hoje. Mesmo que esteja desatualizado ou precise de melhorias, tudo bem.');
@@ -126,6 +146,21 @@ function CanvasStepHeadingFallback({ step }: { step: CanvasStep }) {
   
   let fallbackTitle = '';
   switch (step) {
+    case 'profession':
+      fallbackTitle = 'Que trabalho você quer conseguir?';
+      break;
+    case 'situation':
+      fallbackTitle = 'Qual é sua situação hoje?';
+      break;
+    case 'experience':
+      fallbackTitle = 'Como você já trabalhou nessa área?';
+      break;
+    case 'resume_status':
+      fallbackTitle = 'Você já tem um currículo?';
+      break;
+    case 'job_status':
+      fallbackTitle = 'Você encontrou alguma vaga?';
+      break;
     case 'resume':
       fallbackTitle = t('canvas.step1MainTitle', 'Comece enviando seu currículo atual');
       break;
@@ -183,6 +218,7 @@ const EXIT_TESTIMONIALS = [
 ];
 
 interface CanvasReviewProps {
+  profession: string;
   email: string;
   jobDescription: string;
   jobMode: 'text' | 'example';
@@ -195,6 +231,7 @@ interface CanvasReviewProps {
 }
 
 function CanvasReview({
+  profession,
   email,
   jobDescription,
   jobMode,
@@ -206,6 +243,7 @@ function CanvasReview({
   t,
 }: CanvasReviewProps) {
   const rows: Array<{ label: string; value: string; step: CanvasStep }> = [
+    ...(profession.trim() ? [{ label: 'Área profissional', value: profession, step: 'profession' as CanvasStep }] : []),
     {
       label: t('canvas.review.languageLabel'),
       value: t(`canvas.review.languages.${selectedLanguage}`),
@@ -235,6 +273,12 @@ function CanvasReview({
 
   return (
     <div className="space-y-3 animate-in fade-in duration-300">
+      {profession.trim() && (
+        <div className="rounded-2xl border border-brand/30 bg-brand/5 p-4">
+          <p className="text-sm font-bold text-foreground">Tudo certo. Vamos preparar seu currículo para {profession}.</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Sua experiência será considerada e o conteúdo será direcionado para essa área.</p>
+        </div>
+      )}
       {rows.map((row) => (
         <div key={row.label} className="flex items-center justify-between gap-4 rounded-2xl border border-border/60 bg-surface/30 p-4">
           <div className="min-w-0">
@@ -313,6 +357,11 @@ export default function CanvasFlow() {
   const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
   const [isLangManual, setIsLangManual] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState('harvard');
+  const [profession, setProfession] = useState('');
+  const [situation, setSituation] = useState<CanvasSituation | null>(null);
+  const [experienceType, setExperienceType] = useState<CanvasExperienceType | null>(null);
+  const [resumeStatus, setResumeStatus] = useState<CanvasResumeStatus | null>(null);
+  const [hasJob, setHasJob] = useState<boolean | null>(null);
 
   const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
   const [exitModalOpen, setExitModalOpen] = useState(false);
@@ -351,6 +400,7 @@ export default function CanvasFlow() {
   const { step, setStep, goNext, goBack } = useCanvasWizard({
     mounted,
     getAnalyticsParams,
+    initialStep: 'profession',
   });
   useEffect(() => {
     return () => {
@@ -451,6 +501,11 @@ export default function CanvasFlow() {
         const draft = loadCanvasFormDraft();
         if (draft) {
           if (draft.email) setEmail(draft.email);
+          if (draft.profession) setProfession(draft.profession);
+          if (draft.situation) setSituation(draft.situation);
+          if (draft.experienceType) setExperienceType(draft.experienceType);
+          if (draft.resumeStatus) setResumeStatus(draft.resumeStatus);
+          if (typeof draft.hasJob === 'boolean') setHasJob(draft.hasJob);
           if (draft.jobDescription) {
             setJobDescription(draft.jobDescription);
             const isExample = MOCK_JOBS.some(
@@ -508,7 +563,7 @@ export default function CanvasFlow() {
           }
 
           // Keep the draft values, but always restart the wizard at its first step.
-          setStep('language');
+          setStep('profession');
         }
       } catch {
         // Silently ignore recovery load failures
@@ -576,6 +631,11 @@ export default function CanvasFlow() {
   useEffect(() => {
     if (!mounted) return;
     saveCanvasFormDraft({
+      profession,
+      situation: situation ?? undefined,
+      experienceType: experienceType ?? undefined,
+      resumeStatus: resumeStatus ?? undefined,
+      hasJob: hasJob ?? undefined,
       jobDescription,
       email,
       selectedTemplate,
@@ -591,6 +651,11 @@ export default function CanvasFlow() {
     });
   }, [
     jobDescription,
+    profession,
+    situation,
+    experienceType,
+    resumeStatus,
+    hasJob,
     email,
     selectedTemplate,
     targetLanguage,
@@ -633,6 +698,19 @@ export default function CanvasFlow() {
   const handleCanvasJobDescriptionChange = (value: string) => {
     setJobDescription(value);
     if (step === 'job' && jobMode === 'example' && value.trim()) goNext();
+  };
+
+  const handleProfileSelection = () => {
+    setError(null);
+    goNext();
+  };
+
+  const handleResumeStatusSelection = (status: CanvasResumeStatus) => {
+    setResumeStatus(status);
+    if (status === 'none') {
+      setSourceMode('rawText');
+      setRawText('');
+    }
   };
 
   // Reset jobMode to 'text' if description is empty
@@ -832,6 +910,16 @@ export default function CanvasFlow() {
         return false;
       case 'language':
         return ['pt', 'en', 'es'].includes(targetLanguage);
+      case 'profession':
+        return profession.trim().length > 0;
+      case 'situation':
+        return situation !== null;
+      case 'experience':
+        return experienceType !== null;
+      case 'resume_status':
+        return resumeStatus !== null;
+      case 'job_status':
+        return hasJob !== null;
       case 'template':
         return !!selectedTemplate;
       case 'email_generation':
@@ -841,7 +929,7 @@ export default function CanvasFlow() {
       default:
         return false;
     }
-  }, [step, sourceMode, file, isResumeOcrProcessing, rawText, jobMode, jobDescription, targetLanguage, selectedTemplate, emailValido]);
+  }, [step, sourceMode, file, isResumeOcrProcessing, rawText, jobMode, jobDescription, targetLanguage, selectedTemplate, emailValido, profession, situation, experienceType, resumeStatus]);
 
   const handleNextStep = useCallback(() => {
     if (!isStepValid) return;
@@ -874,6 +962,11 @@ export default function CanvasFlow() {
       }
 
       const payload: InputPayload = {
+        profession,
+        situation: situation ?? undefined,
+        experienceType: experienceType ?? undefined,
+        resumeStatus: resumeStatus ?? undefined,
+        hasJob: hasJob ?? undefined,
         email,
         rawText,
         fileBase64,
@@ -1171,6 +1264,7 @@ export default function CanvasFlow() {
               </div>
             ) : step === 'review' ? (
               <CanvasReview
+                profession={profession}
                 email={email}
                 jobDescription={jobDescription}
                 jobMode={jobMode}
@@ -1181,12 +1275,28 @@ export default function CanvasFlow() {
                 onEditStep={setStep}
                 t={t}
               />
+            ) : step === 'profession' || step === 'situation' || step === 'experience' || step === 'resume_status' || step === 'job_status' ? (
+              <CanvasProfileQuestions
+              step={step}
+                profession={profession}
+                situation={situation}
+                experienceType={experienceType}
+                resumeStatus={resumeStatus}
+                hasJob={hasJob}
+                onProfessionChange={setProfession}
+                onSituationChange={setSituation}
+                onExperienceChange={setExperienceType}
+                onResumeStatusChange={handleResumeStatusSelection}
+                onJobStatusChange={setHasJob}
+                onSelect={handleProfileSelection}
+              />
             ) : (
               <GuidedHeroForm
             jobDescription={jobDescription}
             rawText={rawText}
             sourceMode={sourceMode}
             fileName={fileName}
+            isNewResume={resumeStatus === 'none'}
             onJobDescriptionChange={handleCanvasJobDescriptionChange}
             onRawTextChange={setRawText}
             onFileChange={handleFileChange}
