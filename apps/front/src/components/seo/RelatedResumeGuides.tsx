@@ -10,62 +10,11 @@ import {
 } from "@/lib/seo/institutional-routes";
 import type { RouteUiLanguage } from "@/lib/seo/route-locale";
 
-const guideKeys = [
-  "curriculo-com-ia",
-  "curriculo-ats-gupy",
-  "curriculo-programador-junior",
-  "curriculo-para-estagio",
-  "curriculo-primeiro-emprego",
-  "curriculo-transicao-de-carreira",
-  "curriculo-em-ingles",
-] as const satisfies readonly InstitutionalRouteId[];
+// Only the remaining canonical guide page
+const guideKeys = ["curriculo-com-ia"] as const satisfies readonly InstitutionalRouteId[];
 
 type GuideKey = (typeof guideKeys)[number];
 type GuideHref = `/${GuideKey}`;
-
-type RelatedGuidesMap = Partial<Record<GuideHref, GuideHref[]>>;
-
-const relatedGuidesByPath: RelatedGuidesMap = {
-  "/curriculo-com-ia": [
-    "/curriculo-ats-gupy",
-    "/curriculo-programador-junior",
-    "/curriculo-para-estagio",
-    "/curriculo-transicao-de-carreira",
-    "/curriculo-em-ingles",
-  ],
-  "/curriculo-ats-gupy": [
-    "/curriculo-com-ia",
-    "/curriculo-primeiro-emprego",
-    "/curriculo-programador-junior",
-  ],
-  "/curriculo-programador-junior": [
-    "/curriculo-para-estagio",
-    "/curriculo-com-ia",
-    "/curriculo-ats-gupy",
-  ],
-  "/curriculo-para-estagio": [
-    "/curriculo-primeiro-emprego",
-    "/curriculo-com-ia",
-    "/curriculo-em-ingles",
-  ],
-  "/curriculo-primeiro-emprego": [
-    "/curriculo-para-estagio",
-    "/curriculo-com-ia",
-    "/curriculo-ats-gupy",
-  ],
-  "/curriculo-transicao-de-carreira": [
-    "/curriculo-com-ia",
-    "/curriculo-em-ingles",
-    "/curriculo-ats-gupy",
-    "/curriculo-programador-junior",
-  ],
-  "/curriculo-em-ingles": [
-    "/curriculo-com-ia",
-    "/curriculo-transicao-de-carreira",
-    "/curriculo-programador-junior",
-    "/curriculo-para-estagio",
-  ],
-};
 
 interface RelatedResumeGuidesProps {
   currentPath?: string;
@@ -73,52 +22,34 @@ interface RelatedResumeGuidesProps {
   description?: string;
 }
 
-function hrefToKey(href: GuideHref): GuideKey {
-  return href.slice(1) as GuideKey;
-}
-
-function resolveCanonicalPtPath(pathname?: string): { canonicalPtPath: GuideHref | "/"; locale: RouteUiLanguage } {
-  if (!pathname || pathname === "/") return { canonicalPtPath: "/", locale: "pt" };
-
+function resolveLocale(pathname?: string): RouteUiLanguage {
+  if (!pathname) return "pt";
   const found = findInstitutionalRouteByPath(pathname);
-  if (found) {
-    if (found.routeId === "home") return { canonicalPtPath: "/", locale: found.locale };
-    const ptPath = INSTITUTIONAL_ROUTE_MAP[found.routeId].pt as GuideHref;
-    return { canonicalPtPath: ptPath, locale: found.locale };
-  }
-
-  return { canonicalPtPath: pathname as GuideHref, locale: "pt" };
+  if (found) return found.locale;
+  if (pathname.startsWith("/en")) return "en";
+  if (pathname.startsWith("/es")) return "es";
+  return "pt";
 }
 
-function getSelectedHrefs(canonicalPtPath: GuideHref | "/"): GuideHref[] {
-  if (canonicalPtPath === "/") {
-    return guideKeys.map((k) => `/${k}` as GuideHref);
-  }
-  const related = relatedGuidesByPath[canonicalPtPath];
-  const hrefs = related ?? guideKeys.map((k) => `/${k}` as GuideHref);
-  return hrefs.filter((href) => href !== canonicalPtPath);
+function getSelectedHrefs(currentPath?: string): GuideHref[] {
+  const normalizedPath = currentPath?.endsWith("/") && currentPath !== "/" ? currentPath.slice(0, -1) : currentPath;
+  // Don't show the link if we're already on the curriculo-com-ia page (any locale)
+  const found = normalizedPath ? findInstitutionalRouteByPath(normalizedPath) : null;
+  if (found?.routeId === "curriculo-com-ia") return [];
+  return guideKeys.map((k) => `/${k}` as GuideHref);
 }
 
 export default function RelatedResumeGuides({ currentPath, title, description }: RelatedResumeGuidesProps) {
   const { t: safeT, i18n } = useSafeTranslation();
-  const { canonicalPtPath, locale } = resolveCanonicalPtPath(currentPath);
+  const locale = resolveLocale(currentPath);
   const t = (key: string) => i18n.getFixedT(locale)(key, { defaultValue: safeT(key) });
-  const hrefs = getSelectedHrefs(canonicalPtPath);
+  const hrefs = getSelectedHrefs(currentPath);
 
   if (hrefs.length === 0) return null;
 
-  const isHome = canonicalPtPath === "/";
-
-  const titlePrefix = title ?? t(isHome ? "relatedGuides.homeTitlePrefix" : "relatedGuides.titlePrefix");
-  const titleHighlight = title ? null : t(isHome ? "relatedGuides.homeTitleHighlight" : "relatedGuides.titleHighlight");
-  const resolvedDescription = description ?? t(isHome ? "relatedGuides.homeDescription" : "relatedGuides.description");
-
-  const gridClass =
-    hrefs.length === 1
-      ? "mt-8 flex flex-wrap justify-center gap-3 [&>*]:w-full [&>*]:max-w-sm"
-      : hrefs.length === 2
-      ? "mt-8 flex flex-wrap justify-center gap-3 [&>*]:w-full sm:[&>*]:w-[calc(50%-6px)] sm:[&>*]:max-w-none"
-      : "mt-8 flex flex-wrap justify-center gap-3 [&>*]:w-full sm:[&>*]:w-[calc(50%-6px)] lg:[&>*]:w-[calc(33.333%-8px)]";
+  const titlePrefix = title ?? t("relatedGuides.homeTitlePrefix");
+  const titleHighlight = title ? null : t("relatedGuides.homeTitleHighlight");
+  const resolvedDescription = description ?? t("relatedGuides.homeDescription");
 
   return (
     <section
@@ -146,9 +77,9 @@ export default function RelatedResumeGuides({ currentPath, title, description }:
           </p>
         </div>
 
-        <div className={gridClass}>
+        <div className="mt-8 flex flex-wrap justify-center gap-3 [&>*]:w-full [&>*]:max-w-sm">
           {hrefs.map((ptHref) => {
-            const key = hrefToKey(ptHref);
+            const key = ptHref.slice(1) as GuideKey;
             const localizedHref = INSTITUTIONAL_ROUTE_MAP[key][locale];
 
             return (
