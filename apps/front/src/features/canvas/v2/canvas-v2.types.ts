@@ -18,6 +18,10 @@ export interface CanvasV2State {
   source: CanvasV2Source | null;
   profile: CanvasV2Profile;
   decision: CanvasV2Decision;
+  draftIdempotencyKey?: string;
+  finalizeIdempotencyKey?: string;
+  draft?: CanvasV2DraftResponse;
+  status?: CanvasV2StatusResponse;
 }
 
 export interface CreateCanvasV2DraftRequest {
@@ -31,6 +35,20 @@ export interface CanvasV2DraftResponse {
   contractVersion: 'v2';
   resumeId: string;
   publicEditToken: string;
-  generationStatus: 'DRAFT';
-  fulfillmentStatus: 'NOT_PAID';
+  generationStatus: 'DRAFT' | 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
+  fulfillmentStatus: 'NOT_PAID' | 'PAYMENT_PENDING' | 'PAID_AWAITING_GENERATION' | 'FULFILLED' | 'GENERATION_FAILED';
+  contentVersion?: number;
+  extractionSummary?: { available: boolean; name?: string; counts?: Record<string, number> };
+}
+
+export interface CanvasV2StatusResponse {
+  contractVersion: 'v2';
+  resumeId: string;
+  generationStatus: 'DRAFT' | 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
+  fulfillmentStatus: CanvasV2DraftResponse['fulfillmentStatus'];
+  contentVersion?: number;
+  attempt?: number;
+  previewAvailable?: boolean;
+  extractionSummary?: CanvasV2DraftResponse['extractionSummary'];
+  updatedAt?: string;
 }
