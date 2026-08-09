@@ -320,6 +320,12 @@
       }
     }
   },
+  "home": {
+    "hero": {
+      "title": "A clear resume for the job you want starts here",
+      "subtitle": "Create or improve your resume with simple guidance and preview it before deciding to download."
+    }
+  },
   "hero": {
     "badge": "Powered by",
     "title": "Your resume is being rejected <br/>before any interview",

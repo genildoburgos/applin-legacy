@@ -320,6 +320,12 @@
       }
     }
   },
+  "home": {
+    "hero": {
+      "title": "Un currículum claro para el trabajo que quieres empieza aquí",
+      "subtitle": "Crea o mejora tu currículum con orientación simple y mira una vista previa antes de decidir descargarlo."
+    }
+  },
   "hero": {
     "badge": "Impulsado por",
     "title": "Tu currículum está siendo eliminado <br/>antes de cualquier entrevista",

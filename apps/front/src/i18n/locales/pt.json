@@ -320,6 +320,12 @@
       }
     }
   },
+  "home": {
+    "hero": {
+      "title": "Um currículo claro para a vaga que você quer começa aqui",
+      "subtitle": "Crie ou melhore seu currículo com orientação simples e veja uma prévia antes de decidir baixar."
+    }
+  },
   "hero": {
     "badge": "Impulsionado por",
     "title": "Seu currículo está sendo eliminado <br/>antes de qualquer entrevista",
