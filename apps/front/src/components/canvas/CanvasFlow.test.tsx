@@ -89,6 +89,8 @@ vi.mock('react-i18next', () => ({
       if (key === 'form.fileFormat') return 'PDF, DOCX, PNG ou JPG, até 5 MB';
       if (key === 'form.ready') return 'Pronto';
       if (key === 'form.addJobPrint') return 'Adicionar print da vaga';
+      if (key === 'form.viewExamples') return 'Ver exemplos';
+      if (key === 'form.useExampleJob') return 'Ou use uma vaga de exemplo';
       if (key === 'form.jobPlaceholder') return 'Cole aqui a descrição completa da vaga, incluindo responsabilidades e requisitos.';
       if (key === 'form.generationDeepTitle') return 'Otimização Profunda (Completa)';
       if (key === 'form.generationFastTitle') return 'Otimização Expressa (Básica)';
@@ -146,12 +148,11 @@ async function advanceToResumeStep() {
   fireEvent.click(await screen.findByText('Estou sem trabalho'));
   fireEvent.click(await screen.findByText('Por conta própria'));
   fireEvent.click(await screen.findByText('Sim, vou enviar'));
-  await screen.findByText('Enviar arquivo PDF / Word');
+  await screen.findByText('Arraste ou clique para enviar');
 }
 
 async function chooseFileResumeMethod() {
   await advanceToResumeStep();
-  fireEvent.click(await screen.findByText('Enviar arquivo PDF / Word'));
   await screen.findByText('Arraste ou clique para enviar');
 }
 
@@ -231,7 +232,7 @@ describe('CanvasFlow Component', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
-  it('uses persona copy after the resume method is selected when ?para= is valid', async () => {
+  it('uses persona copy on the resume input when ?para= is valid', async () => {
     getSearchParamMock.mockImplementation((key: string) => (key === 'para' ? 'estagio' : null));
 
     render(<CanvasFlow />);
@@ -248,8 +249,8 @@ describe('CanvasFlow Component', () => {
 
     await uploadResumeFile();
 
-    expect(screen.getByText('Colar descrição da vaga')).toBeInTheDocument();
-    expect(screen.getByText('Usar uma vaga de exemplo')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Cole aqui a descrição completa da vaga, incluindo responsabilidades e requisitos.')).toBeInTheDocument();
+    expect(screen.getByText('Ver exemplos')).toBeInTheDocument();
     expect(trackEvent).toHaveBeenCalledWith('cv_file_uploaded', expect.objectContaining({ fileExtension: 'pdf' }));
     expect(trackEvent).toHaveBeenCalledWith('canvas_step_completed', expect.objectContaining({ step: 'resume' }));
   });
@@ -286,7 +287,10 @@ describe('CanvasFlow Component', () => {
 
     render(<CanvasFlow />);
 
-    await advanceToResumeStep();
+    fireEvent.click(await screen.findByText('Eletricista'));
+    fireEvent.click(await screen.findByText('Estou sem trabalho'));
+    fireEvent.click(await screen.findByText('Por conta própria'));
+    fireEvent.click(await screen.findByText('Sim, vou enviar'));
     expect(await screen.findByText('resume.pdf')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     await screen.findByText('Você encontrou alguma vaga?');

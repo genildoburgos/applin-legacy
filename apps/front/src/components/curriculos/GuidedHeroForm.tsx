@@ -2,7 +2,7 @@
 
 import { ChangeEvent, DragEvent, useRef, useState, useMemo } from 'react';
 import { Textarea } from '@/components/ui/textarea';
-import { FileUp, FileText, Loader2, Check, Briefcase, Scale, BarChart2, Paintbrush, Code2, Stethoscope, Building2 } from 'lucide-react';
+import { FileUp, FileText, FileImage, Loader2, Check, Briefcase, Scale, BarChart2, Paintbrush, Code2, Stethoscope, Building2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { MOCK_JOBS, type SupportedLang } from '@/lib/mockJobs';
 import { TEMPLATE_REGISTRY } from '@/lib/template-registry';
 import type { CanvasStep, LegacyCanvasStep } from '@/features/canvas/domain';
+import OcrUploadArea, { type OcrUploadAreaRef } from '@/components/canvas/OcrUploadArea';
 
 function getJobIcon(jobId: string) {
   const id = jobId.toLowerCase();
@@ -88,6 +89,8 @@ export default function GuidedHeroForm({
   showJobLengthValidation = false,
 }: GuidedHeroFormProps) {
   const [isDragging, setIsDragging] = useState(false);
+  const [isOcrLoading, setIsOcrLoading] = useState(false);
+  const ocrUploadRef = useRef<OcrUploadAreaRef>(null);
   const hasTrackedExceededLimitRef = useRef(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { t, i18n } = useTranslation();
@@ -113,9 +116,9 @@ export default function GuidedHeroForm({
 
   const isResumeStep = visibleStep === 'resume' || visibleStep === 'resume_method' || visibleStep === 'resume_input';
   const isJobStep = visibleStep === 'job' || visibleStep === 'job_method' || visibleStep === 'job_input';
-  const showResumeMethod = isResumeStep && visibleStep !== 'resume_input';
+  const showResumeMethod = isResumeStep && sourceMode === null && visibleStep !== 'resume_input';
   const showResumeInput = visibleStep === 'resume_input' || (visibleStep === 'resume' && sourceMode !== null);
-  const showJobMethod = isJobStep && visibleStep !== 'job_input';
+  const showJobMethod = isJobStep && visibleStep === 'job_method';
   const showJobInput = visibleStep === 'job_input' || (visibleStep === 'job' && jobMode !== null);
   const showLanguage = visibleStep === 'language';
   const showTemplate = visibleStep === 'template';
@@ -288,9 +291,27 @@ export default function GuidedHeroForm({
                       </p>
                     </div>
                   )}
+                  <button
+                    type="button"
+                    data-canvas-interaction
+                    onClick={() => onSourceModeChange?.('rawText')}
+                    className="mx-auto block text-[11px] font-semibold text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
+                  >
+                    {t('form.preferPasteResume', 'Prefiro colar o texto do currículo')}
+                  </button>
                 </div>
               )}
             </AnimatePresence>
+            {sourceMode === 'rawText' && (
+              <button
+                type="button"
+                data-canvas-interaction
+                onClick={() => onSourceModeChange?.('file')}
+                className="mx-auto block text-[11px] font-semibold text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
+              >
+                {t('form.preferUploadResume', 'Prefiro enviar um arquivo')}
+              </button>
+            )}
           </div>
         )}
 
@@ -356,6 +377,17 @@ export default function GuidedHeroForm({
         {/* Step 4: Job Input */}
         {showJobInput && (
           <div className="space-y-3" id="secao-vaga">
+            <div className="flex items-center justify-end gap-2 text-[11px] font-semibold text-muted-foreground">
+              <span>{jobMode === 'example' ? t('form.preferPasteJob', 'Prefiro colar a descrição') : t('form.useExampleJob', 'Ou use uma vaga de exemplo')}</span>
+              <button
+                type="button"
+                data-canvas-interaction
+                onClick={() => onJobModeChange?.(jobMode === 'example' ? 'text' : 'example')}
+                className="text-brand underline-offset-2 transition-colors hover:text-foreground hover:underline"
+              >
+                {jobMode === 'example' ? t('form.pasteJobDescription', 'Colar descrição') : t('form.viewExamples', 'Ver exemplos')}
+              </button>
+            </div>
             <AnimatePresence mode="wait">
               {jobMode === 'example' ? (
                 <div className="space-y-3">
@@ -439,10 +471,28 @@ export default function GuidedHeroForm({
                       }}
                       placeholder={t('form.jobPlaceholder')}
                       className={cn(
-                        "w-full resize-none rounded-xl border border-border bg-background p-4 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 focus:border-brand focus:ring-1 focus:ring-brand/30 h-64 min-h-[16rem]",
+                        "w-full resize-none rounded-xl border border-border bg-background p-4 pr-12 text-sm leading-relaxed transition-all placeholder:text-muted-foreground/60 focus:border-brand focus:ring-1 focus:ring-brand/30 h-64 min-h-[16rem]",
                         isJobShort && "border-red-500/50"
                       )}
                     />
+                    <OcrUploadArea
+                      ref={ocrUploadRef}
+                      hiddenTriggerOnly
+                      targetLanguage={selectedLanguage}
+                      onLoadingChange={setIsOcrLoading}
+                      onTextExtracted={(text) => onJobDescriptionChange(text)}
+                    />
+                    <button
+                      type="button"
+                      data-canvas-interaction
+                      onClick={() => ocrUploadRef.current?.openFileDialog()}
+                      disabled={isOcrLoading}
+                      aria-label={t('form.addJobPrint', 'Ler imagem da vaga')}
+                      title={t('form.addJobPrint', 'Ler imagem da vaga')}
+                      className="absolute right-3 top-3 inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-brand/10 hover:text-brand disabled:cursor-wait disabled:opacity-60"
+                    >
+                      {isOcrLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileImage className="h-4 w-4" />}
+                    </button>
                   </div>
 
                   {activeMockJob && (

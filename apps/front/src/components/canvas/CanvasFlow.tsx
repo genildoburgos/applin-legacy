@@ -366,7 +366,7 @@ export default function CanvasFlow() {
   const [file, setFile] = useState<File | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [resumeLoadOrigin, setResumeLoadOrigin] = useState<ResumeLoadOrigin>(null);
-  const [sourceMode, setSourceMode] = useState<'file' | 'rawText' | null>(null);
+  const [sourceMode, setSourceMode] = useState<'file' | 'rawText' | null>('file');
   const [jobMode, setJobMode] = useState<'text' | 'example'>('text');
   const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
   const [isLangManual, setIsLangManual] = useState(false);
