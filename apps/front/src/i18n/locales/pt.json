@@ -322,21 +322,27 @@
   },
   "home": {
     "hero": {
-      "title": "Um currículo claro para a vaga que você quer começa aqui",
-      "subtitle": "Crie ou melhore seu currículo com orientação simples e veja uma prévia antes de decidir baixar."
+      "title": "Transforme sua experiência em um currículo profissional para a vaga que você quer",
+      "titlePrefix": "Transforme sua",
+      "titleHighlight": "experiência em um currículo profissional",
+      "titleSuffix": "para a vaga que você quer",
+      "subtitle": "Não importa se você trabalhou com carteira assinada, por conta própria ou fazendo serviços. O Applin ajuda a organizar sua experiência, melhorar seu currículo e direcioná-lo para a vaga — sem precisar saber usar Canva ou inteligência artificial."
     }
   },
   "hero": {
-    "badge": "Impulsionado por",
+    "badge": "Tecnologia com IA nos bastidores.",
     "title": "Seu currículo está sendo eliminado <br/>antes de qualquer entrevista",
     "titleHighlight": "antes de qualquer entrevista",
     "subtitle": "Cole seu currículo e a descrição da vaga. Em 2 minutos a IA adapta o texto, prioriza suas experiências mais relevantes e entrega o PDF — <0>sem Canva, sem reformatar</0>.",
-    "cta": "Testar grátis agora",
-    "subCta": "Veja sua Nota de Compatibilidade em menos de 2 min. Sem cartão de crédito para testar.",
+    "cta": "Criar meu currículo grátis",
+    "subCta": "Comece grátis e veja seu resultado antes de decidir baixar.",
     "seeExample": "Ver exemplo",
     "seeHowItWorks": "Ver como funciona",
     "analyzedResumes": "currículos analisados",
-    "poweredBy": "Powered by",
+    "poweredBy": "",
+    "microproof": "Já tenho currículo · Meu currículo está antigo · Meu currículo está incompleto",
+    "socialProof": "Histórias reais de quem já usou o Applin",
+    "aiBehindScenes": "Tecnologia com IA nos bastidores.",
     "jobAnalyzed": "Vaga analisada",
     "compatibilityIncreased": "Compatibilidade aumentada para esta oportunidade",
     "keywordsIdentified": "Palavras-chave da vaga identificadas",
@@ -351,19 +357,20 @@
     "seeBeforeAfter": "Ver currículo antes e depois"
   },
   "socialProof": {
-    "label": "Currículo pronto para passar pelos sistemas mais usados no Brasil:"
+    "label": "Currículo organizado para você se candidatar nas principais plataformas de emprego",
+    "supportingText": "Estrutura simples, profissional e fácil de ler por recrutadores e sistemas de seleção."
   },
   "comoFunciona": {
     "sectionTitle": "Como funciona",
     "sectionSubtitle": "Em 4 passos simples",
-    "step1Title": "Envie seu currículo",
-    "step1Desc": "Arraste o PDF ou Word — mesmo desatualizado.",
-    "step2Title": "Cole a vaga desejada",
-    "step2Desc": "A IA do Google Gemini extrai as palavras-chave em segundos.",
-    "step3Title": "Veja sua Nota ATS",
-    "step3Desc": "Análise imediata via Gemini™ AI da compatibilidade do perfil com a vaga.",
-    "step4Title": "Receba o currículo adaptado",
-    "step4Desc": "PDF e DOCX organizados e otimizados para o envio.",
+    "step1Title": "Conte qual trabalho você procura",
+    "step1Desc": "Escolha a profissão ou vaga que você quer conseguir.",
+    "step2Title": "Mostre sua experiência",
+    "step2Desc": "Envie o currículo que você tem hoje — mesmo antigo ou incompleto.",
+    "step3Title": "O Applin organiza tudo",
+    "step3Desc": "A tecnologia organiza suas experiências e adapta o currículo, sem inventar informações.",
+    "step4Title": "Confira antes de decidir",
+    "step4Desc": "Revise o resultado e escolha como quer continuar.",
     "mock1Filename": "curriculo_antigo.pdf",
     "mock1Status": "Concluído",
     "mock2Label": "Vaga de Interesse",
@@ -378,12 +385,16 @@
     "mock4Btn": "Baixar"
   },
   "audience": {
-    "headline": "Pouca experiência? Sem problema.",
+    "headline": "Sua experiência conta — mesmo que seu currículo ainda não mostre isso",
     "headlinePrefix": "Pouca experiência?",
     "headlineHighlight": "Sem problema.",
-    "description": "A IA valoriza o que você já construiu, sem inventar nada.",
+    "description": "O Applin ajuda diferentes histórias profissionais a se transformarem em um currículo claro e profissional.",
     "closingPhrase": "Apresente suas conquistas reais da melhor forma.",
     "profiles": {
+      "selfEmployed": { "title": "Trabalhou por conta própria", "desc": "Eletricista, mecânico, pedreiro, manicure, técnico, vendedor ou outro profissional autônomo pode transformar serviços realizados em experiência profissional." },
+      "informal": { "title": "Fez bicos ou trabalhos informais", "desc": "Mostre responsabilidades, atividades e habilidades que você realmente desenvolveu, mesmo sem emprego com carteira assinada." },
+      "longCareer": { "title": "Tem muitos anos de experiência", "desc": "Um currículo com 15, 20 ou 30 anos de trajetória pode priorizar o que importa para a vaga atual." },
+      "returnToWork": { "title": "Quer voltar ao mercado", "desc": "Organize sua trajetória e crie um currículo atualizado para voltar a se candidatar." },
       "students": {
         "title": "Estagiários e Juniores",
         "desc": "Transforme projetos de faculdade, cursos e trabalhos acadêmicos em experiências relevantes para o mercado."
@@ -397,6 +408,31 @@
         "desc": "Destaque suas habilidades transferíveis e conecte seu passado com as exigências da nova área profissional."
       }
     }
+  },
+  "experienceSeo": {
+    "title": "Trabalho informal, autônomo e muita experiência também podem entrar no currículo",
+    "intro": "Muita gente acredita que só emprego com carteira assinada conta como experiência profissional. Não é assim. Serviços por conta própria, bicos, trabalhos informais e anos de atuação em uma profissão podem mostrar conhecimentos importantes — desde que sejam apresentados com clareza e sem fingir vínculos que não existiram.",
+    "informalTitle": "Como colocar trabalho informal no currículo?",
+    "informalBody": "Descreva o que realmente aconteceu: tipo de serviço, período aproximado, responsabilidades, habilidades utilizadas e contexto. Não invente empresa, cargo formal ou datas.",
+    "informalLink": "Ver guia sobre trabalho informal no currículo",
+    "selfEmployedTitle": "Como colocar trabalho autônomo no currículo?",
+    "selfEmployedBody": "Quem trabalhou por conta própria pode apresentar essa atuação como experiência profissional. Informe a função, os serviços prestados, o período e as responsabilidades reais.",
+    "selfEmployedLink": "Ver guia sobre trabalho autônomo no currículo",
+    "longCareerTitle": "E se eu tiver muitos anos de experiência?",
+    "longCareerBody": "O objetivo não é colocar toda a sua vida profissional no documento. Priorize experiências e conhecimentos que ajudam a explicar por que você combina com a vaga atual.",
+    "longCareerLink": "Como resumir muita experiência no currículo",
+    "oldResumeTitle": "E se meu currículo estiver antigo ou incompleto?",
+    "oldResumeBody": "Você pode começar pelo currículo que já tem hoje. O Applin ajuda a reorganizar as informações e adaptar o conteúdo para uma nova oportunidade.",
+    "oldResumeLink": "Ver guia para voltar ao mercado"
+  },
+  "professionGuides": {
+    "title": "Guias de currículo para diferentes profissões",
+    "description": "Cada profissão precisa destacar experiências e habilidades diferentes. Veja exemplos práticos e use o Applin para adaptar sua própria trajetória.",
+    "electrician": "Currículo para eletricista",
+    "generalServices": "Currículo para serviços gerais",
+    "driver": "Currículo para motorista",
+    "administrativeAssistant": "Currículo para auxiliar administrativo",
+    "allGuides": "Ver todos os guias →"
   },
   "ctaFinal": {
     "headline": "Teste grátis.",
@@ -416,18 +452,24 @@
     "q3": "Posso editar as informações antes de baixar?",
     "a3": "Sim! Você tem total controle sobre os dados. Na tela de visualização (preview) do Score ATS, você pode revisar todas as informações extraídas pela IA e fazer qualquer alteração ou ajuste fino que desejar antes de finalizar o download.",
     "q4": "O currículo gerado é compatível com a Gupy, Kenoby e outros sistemas (ATS)?",
-    "a4": "Sim, com certeza. A Applin foi desenhada sob as regras rígidas dos parsers de ATS: a IA organiza o conteúdo de forma linear, elimina tabelas, colunas complexas, imagens e gráficos que quebram a leitura das plataformas de recrutamento.",
+    "a4": "O resultado usa uma estrutura simples e profissional, adequada para ser lida por recrutadores e sistemas de seleção. A compatibilidade pode variar conforme a plataforma e a vaga.",
     "q5": "Meus dados estão protegidos?",
     "a5": "Sim. Seus dados são confidenciais e utilizados estritamente para analisar e otimizar o seu currículo. Não compartilhamos nem vendemos suas informações com terceiros, mantendo sua privacidade garantida.",
     "q6": "O que é ATS?",
-    "a6": "ATS (Applicant Tracking System) é o sistema de triagem automática que grandes empresas usam para filtrar currículos. Plataformas como Gupy, Kenoby e SuccessFactors escaneiam os arquivos em busca de palavras-chave específicas e de uma formatação limpa. Se o seu currículo contiver tabelas, gráficos ou não tiver os termos corretos da vaga, ele é descartado antes mesmo de ser lido por um recrutador.",
+    "a6": "ATS significa sistema de acompanhamento de candidatos. Algumas empresas usam esse tipo de software para organizar candidaturas e analisar informações do currículo antes ou durante a avaliação humana.",
     "q7": "Quanto custa para desbloquear o meu currículo?",
-    "a7": "__PRICE_BRL_COMMA__ — pagamento único, sem mensalidade e sem surpresas. Você pode testar de graça e analisar o Score ATS na prévia. Só paga se quiser baixar o PDF e o DOCX finalizados no seu e-mail. Uma vaga melhor cobre esse investimento no primeiro dia de trabalho.",
+    "a7": "Há opções de download com pagamento único, sem mensalidade. Você pode começar no Canvas e decidir no fluxo quando quiser baixar o PDF ou a versão editável.",
     "q8": "O conteúdo gerado é genérico ou é feito para a minha vaga específica?",
-    "a8": "É feito especificamente para a sua vaga. A IA analisa a vaga para identificar as palavras-chave críticas e reescrever suas experiências com o vocabulário que o recrutador espera. O resultado é um currículo que fala a língua daquele recrutador — não um template genérico com verbos de ação aleatórios.",
+    "a8": "O Applin compara a descrição da vaga com as informações fornecidas e mostra quais experiências podem receber mais destaque. O texto continua baseado na sua trajetória real.",
     "q9": "Recrutadores ou sistemas de ATS conseguem identificar que usei IA?",
-    "a9": "Não. Os sistemas de triagem (ATS) analisam apenas palavras-chave e formatação, sem ferramentas de detecção de IA. Para os recrutadores, o que importa é a qualidade do conteúdo: se o seu currículo está alinhado com a vaga e reflete suas experiências reais, ele será aprovado. O Applin não inventa dados, apenas organiza as informações na linguagem que o mercado busca.",
+    "a9": "O Applin não promete como cada empresa ou sistema tratará um texto criado com apoio de IA. Ele trabalha com as informações fornecidas e não inventa empregos, cursos, empresas, datas, resultados ou números.",
     "q10": "Preciso assinar algum plano mensal?",
+    "q13": "Preciso saber usar inteligência artificial?",
+    "a13": "Não. Você responde perguntas simples e envia as informações que já possui. A inteligência artificial faz a parte técnica nos bastidores.",
+    "q14": "Preciso saber usar Word ou Canva?",
+    "a14": "Não. O Applin organiza o conteúdo e a apresentação. Você não precisa montar o currículo manualmente no Canva ou formatar tudo no Word para começar.",
+    "q15": "Posso usar o mesmo currículo em outra vaga?",
+    "a15": "Pode, mas adaptar o conteúdo para cada oportunidade ajuda a destacar a experiência mais relacionada à vaga atual.",
     "a10": "Não. A Applin funciona no modelo pay-per-use: você paga __PRICE_BRL_COMMA__ por currículo desbloqueado, apenas quando quiser. Sem assinatura ou cobrança recorrente. Você tem controle total — usa quando precisar e só gasta o que decide gastar.",
     "q11": "Se eu não gostar do resultado, tem reembolso ou nova tentativa?",
     "a11": "Sim. Se o currículo gerado não atender às suas expectativas, entre em contato pelo suporte dentro de 7 dias e avaliamos caso a caso. Nossa prioridade é que você saia com um currículo melhor do que o que tinha — não apenas com um arquivo. Se necessário, refazemos a análise com ajustes.",
@@ -972,14 +1014,14 @@
     "subtitle": "Veja como a mesma experiência muda quando alinhada à vaga.",
     "beforeLabel": "ANTES - Genérico",
     "afterLabel": "DEPOIS - Adaptado para a vaga",
-    "beforeBullet1": "Responsável por organizar documentos e apoiar a equipe.",
-    "beforeBullet2": "Atendimento telefônico e recepção de visitantes.",
-    "beforeBullet3": "Apoio em tarefas administrativas do departamento.",
-    "afterBullet1": "Gerenciou fluxo documental de 200+ processos/mês com rastreabilidade via planilhas Excel.",
-    "afterBullet2": "Conduziu atendimento multicanal (telefone, e-mail, presencial) para 50+ clientes/dia com SLA de 98%.",
-    "afterBullet3": "Estruturou agenda executiva e controle de prazos para diretoria, reduzindo conflitos de horário em 30%.",
+    "beforeBullet1": "Fazia serviços elétricos em casas.",
+    "beforeBullet2": "Trabalhei fazendo bicos de venda.",
+    "beforeBullet3": "Cuidava de uma senhora.",
+    "afterBullet1": "Eletricista autônomo — realização de instalações e manutenções elétricas residenciais, identificação de falhas, troca de componentes e atendimento direto aos clientes.",
+    "afterBullet2": "Atuação em vendas informais com atendimento ao cliente, apresentação de produtos, negociação de valores e apoio no fechamento das vendas.",
+    "afterBullet3": "Experiência em cuidados de pessoa idosa, com apoio na rotina diária, acompanhamento em compromissos e auxílio na organização de atividades conforme orientações da família.",
     "footnotePrefix": "Nota:",
-    "footnoteText": "A Applin não inventa experiências. Ela organiza e destaca o que você já fez.",
+    "footnoteText": "O Applin não inventa empregos, cursos ou resultados. Ele ajuda a escrever profissionalmente aquilo que você realmente fez.",
     "cta": "Testar grátis agora →"
   },
   "testimonials": {
@@ -1028,6 +1070,11 @@
     "subtitle": "O Applin estrutura suas informações reais para criar uma versão clara, objetiva e direcionada para a vaga escolhida.",
     "cta": "Testar grátis agora →",
     "features": {
+      "organize": { "title": "Organiza sua experiência", "desc": "Transforma informações soltas em uma trajetória profissional fácil de entender." },
+      "write": { "title": "Ajuda a escrever melhor", "desc": "Melhora a forma de apresentar atividades, responsabilidades e conhecimentos sem inventar informações." },
+      "adapt": { "title": "Adapta para a vaga", "desc": "Identifica quais partes da sua experiência merecem mais destaque naquela candidatura." },
+      "presentation": { "title": "Cria uma apresentação profissional", "desc": "Você não precisa montar layout no Canva nem quebrar a cabeça formatando tudo no Word." },
+      "compatibility": { "title": "Analisa a compatibilidade", "desc": "Compara currículo e vaga e mostra pontos que podem ser fortalecidos." },
       "templates": {
         "title": "Modelos profissionais organizados",
         "desc": "Você recebe um layout estruturado e diagramado profissionalmente, pronto para capturar a atenção."
@@ -1051,8 +1098,8 @@
     }
   },
   "mockResume": {
-    "name": "Ana Martins",
-    "title": "Assistente Administrativo",
+    "name": "Carlos Oliveira",
+    "title": "Eletricista de Manutenção",
     "contact": "São Paulo, SP | ana@email.com | linkedin.com/in/anamartins",
     "summaryTitle": "Resumo Profissional",
     "summaryText": "Profissional com experiência em <0>atendimento ao cliente</0> e organização de documentos. Perfil orientado a <1>comunicação clara</1> e <2>controle de processos</2> administrativos.",
@@ -1372,6 +1419,17 @@
     "freePlanSubtitle": "100% gratuito para testar",
     "freePlanPrice": "R$ 0",
     "freeCta": "Testar gratuitamente →",
+    "pdfPlanTitle": "PDF",
+    "pdfPlanSubtitle": "Currículo profissional em PDF para enviar às vagas.",
+    "pdfCta": "Criar e baixar PDF",
+    "pdfFeature1": "Currículo organizado e pronto para enviar",
+    "pdfFeature2": "Download em PDF",
+    "completePlanTitle": "Completo",
+    "completePlanSubtitle": "PDF + versão editável + recursos completos do fluxo atual.",
+    "completeCta": "Quero currículo completo",
+    "completeFeature1": "PDF para enviar às vagas",
+    "completeFeature2": "Versão editável em DOCX",
+    "completeFeature3": "Análise de compatibilidade com a vaga",
     "freeFeature1": "Carregamento de currículo e descrição da vaga",
     "freeFeature2": "Otimização completa por inteligência artificial",
     "freeFeature3": "Visualização do preview em tempo real (Template Harvard)",
@@ -1927,10 +1985,12 @@
     }
   },
   "curriculoComIa": {
-    "titlePrefix": "Pare de ser rejeitado pelos robôs do RH.",
-    "titleHighlight": "Adapte seu currículo com IA.",
-    "subtitle": "Cole a descrição da vaga, envie seu currículo atual e receba em segundos uma versão otimizada <0>priorizando suas experiências mais relevantes</0> para passar na triagem (ATS).",
-    "ctaHelper": "Primeiro teste 100% grátis. Sem cadastro ou cartão."
+    "title": "Currículo com IA para transformar sua experiência em uma candidatura mais profissional",
+    "titlePrefix": "",
+    "titleHighlight": "Currículo com IA",
+    "titleSuffix": " para transformar sua experiência em uma candidatura mais profissional",
+    "subtitle": "Envie o currículo que você tem hoje e informe a vaga. O Applin usa inteligência artificial para organizar suas experiências, melhorar o texto e destacar o que mais combina com a oportunidade — sem inventar informações.",
+    "ctaHelper": "Comece grátis e veja o resultado antes de decidir baixar."
   },
   "feedback": {
     "actions": {

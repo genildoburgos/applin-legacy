@@ -4,6 +4,7 @@ import * as Accordion from "@radix-ui/react-accordion";
 import { MinusCircle, PlusCircle } from "lucide-react";
 import { faqVariantExtras } from "./config";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
+import { DEFAULT_FAQ_QUESTION_IDS } from "./faq-config";
 
 interface FaqSectionProps {
   variant?: string;
@@ -17,11 +18,7 @@ export default function FaqSection({ variant }: FaqSectionProps) {
     answer: t(`faq.variant.${variant}.a${idx}`, { defaultValue: item.answer }),
   })) : [];
   
-  // Grouped by reading intent:
-  // [1, 7, 11] Commitment/Free, Price/Single Payment, No-risk Refund
-  // [8, 9, 4] Specific Content, IA Detection/ATS Definition, ATS Compatibility (Gupy, Kenoby)
-  // [3, 2, 12] Controls (Editable before download), Formats (PDF/DOCX), Reusability (1 vaga = 1 currículo)
-  const defaultQuestions = [1, 7, 11, 8, 9, 4, 3, 2, 12].map((num) => ({
+  const defaultQuestions = DEFAULT_FAQ_QUESTION_IDS.map((num) => ({
     question: t(`faq.q${num}`),
     answer: t(`faq.a${num}`),
   }));

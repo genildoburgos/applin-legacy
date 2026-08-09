@@ -23,6 +23,7 @@ export default function SocialProofBar() {
             </span>
           ))}
         </div>
+        <p className="max-w-2xl text-center text-sm text-muted-foreground">{t("socialProof.supportingText")}</p>
       </div>
     </div>
   );

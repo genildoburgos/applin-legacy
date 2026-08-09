@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import RelatedResumeGuides from "@/components/seo/RelatedResumeGuides";
 import StructuredData, { buildHomeStructuredData } from "@/components/seo/StructuredData";
 import LandingPageClient from "./curriculo-com-ia/LandingPageClient";
 import { buildInstitutionalMetadata } from "@/lib/seo/institutional-metadata";
@@ -11,7 +10,7 @@ export default function HomePage() {
     <>
       <StructuredData data={buildHomeStructuredData()} />
       <LandingPageClient pageIntent="home">
-        <RelatedResumeGuides currentPath="/" />
+        {/* Temporariamente oculto: há apenas um guia institucional relacionado publicado. */}
       </LandingPageClient>
     </>
   );

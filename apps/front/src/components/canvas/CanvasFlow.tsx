@@ -370,11 +370,11 @@ export default function CanvasFlow() {
   const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
   const [isLangManual, setIsLangManual] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState('harvard');
-  const [profession, setProfession] = useState('');
-  const [situation, setSituation] = useState<CanvasSituation | null>(null);
-  const [experienceType, setExperienceType] = useState<CanvasExperienceType | null>(null);
-  const [resumeStatus, setResumeStatus] = useState<CanvasResumeStatus | null>(null);
-  const [hasJob, setHasJob] = useState<boolean | null>(null);
+  const [profession, setProfession] = useState('Serviços gerais');
+  const [situation, setSituation] = useState<CanvasSituation | null>('working_change');
+  const [experienceType, setExperienceType] = useState<CanvasExperienceType | null>('formal');
+  const [resumeStatus, setResumeStatus] = useState<CanvasResumeStatus | null>('new');
+  const [hasJob, setHasJob] = useState<boolean | null>(true);
   const [fromScratchData, setFromScratchData] = useState<CanvasFromScratchData>(EMPTY_FROM_SCRATCH_DATA);
 
   const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
@@ -896,7 +896,7 @@ export default function CanvasFlow() {
 
   const handleGenerate = async () => {
     if (isGenerating) return;
-    if (!file && !rawText.trim()) {
+    if (!resumeCompleted) {
       setError('canvas.errorNoResume');
       setStep('resume');
       return;

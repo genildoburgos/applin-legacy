@@ -74,12 +74,9 @@ export interface TestimonialItem {
 // DorSection Content (Seção 3)
 
 export const dorContent = {
-  headline:
-    "Seu currículo pode estar travando entrevistas.",
-  description:
-    "Se ele não fala a linguagem da vaga, palavras-chave e resultados relevantes ficam invisíveis para o recrutador — e para o sistema ATS.",
-  closingPhrase:
-    "Ele foi escrito para esta vaga ou só reaproveitado?",
+  headline: "Você tem experiência. O problema pode ser como ela aparece no currículo.",
+  description: "Um currículo confuso, genérico ou desatualizado pode esconder justamente o que você sabe fazer.",
+  closingPhrase: "Se a empresa usa sistemas automáticos de triagem, o Applin também analisa a compatibilidade do currículo com a vaga.",
 };
 
 export interface DorVariantContent {
@@ -90,22 +87,22 @@ export interface DorVariantContent {
 }
 
 export const dorVariants: Record<string, DorVariantContent> = {
-    default: {
-    headline: "Por que você não é chamado?",
-    description: "O robô de triagem (ATS) descarta seu perfil antes de chegar ao recrutador.",
-    closingPhrase: "Adapte seu currículo para falar a mesma língua da vaga.",
+  default: {
+    headline: "Você tem experiência. O problema pode ser como ela aparece no currículo.",
+    description: "Um currículo confuso, genérico ou desatualizado pode esconder justamente o que você sabe fazer.",
+    closingPhrase: "Se a empresa usa sistemas automáticos de triagem, o Applin também analisa a compatibilidade do currículo com a vaga.",
     pains: [
       {
-        title: "O filtro do robô do RH",
-        description: "Sistemas de triagem descartam automaticamente currículos genéricos que não têm aderência imediata com a descrição da vaga.",
+        title: "Sua experiência pode valer mais do que parece",
+        description: "Trabalhou por conta própria, fez bicos, prestou serviços ou passou muitos anos na mesma profissão? Tudo isso pode virar experiência profissional quando apresentado com clareza e verdade.",
       },
       {
-        title: "Vagas iguais pedem termos diferentes",
-        description: "Duas vagas com o exato mesmo cargo podem exigir ferramentas e palavras-chave completamente distintas. O genérico não serve.",
+        title: "Cada vaga procura coisas diferentes",
+        description: "Um currículo para eletricista não precisa destacar as mesmas informações que um currículo para vendedor, motorista, cuidador ou auxiliar administrativo.",
       },
       {
-        title: "O recrutador decide em 6 segundos",
-        description: "Quando o currículo finalmente chega ao recrutador humano, ele decide em apenas 6 segundos se você serve ou não para a vaga.",
+        title: "O recrutador precisa entender você rapidamente",
+        description: "O Applin organiza suas informações e coloca em destaque o que tem mais relação com o trabalho que você procura.",
       },
     ],
   },

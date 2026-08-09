@@ -32,6 +32,14 @@ vi.mock('@/components/landing/BeforeAfterComparison', () => ({
   default: () => <div data-testid="section-before-after">before after</div>,
 }));
 
+vi.mock('@/components/landing/ExperienceSeoSection', () => ({
+  default: () => <div data-testid="section-experience-seo">experience seo</div>,
+}));
+
+vi.mock('@/components/landing/ProfessionGuidesSection', () => ({
+  default: () => <div data-testid="section-profession-guides">profession guides</div>,
+}));
+
 vi.mock('@/components/landing/InterviewConversionSection', () => ({
   default: () => <div data-testid="section-metrics">metrics</div>,
 }));
@@ -85,5 +93,12 @@ describe('LpSectionsRenderer', () => {
     expect(screen.getByTestId('seo-children')).toBeInTheDocument();
     expect(screen.getByTestId('section-capture')).toBeInTheDocument();
     expect(screen.getByTestId('section-faq')).toBeInTheDocument();
+  });
+
+  it('uses the default institutional variant and renders the new SEO sections', () => {
+    render(<LpSectionsRenderer sections={['experienceSeo', 'professionGuides']} />);
+
+    expect(screen.getByTestId('section-experience-seo')).toBeInTheDocument();
+    expect(screen.getByTestId('section-profession-guides')).toBeInTheDocument();
   });
 });

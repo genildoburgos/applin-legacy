@@ -322,6 +322,9 @@
   },
   "home": {
     "hero": {
+      "titlePrefix": "Turn your",
+      "titleHighlight": "experience into a professional resume",
+      "titleSuffix": "for the job you want",
       "title": "A clear resume for the job you want starts here",
       "subtitle": "Create or improve your resume with simple guidance and preview it before deciding to download."
     }
@@ -348,10 +351,14 @@
     "atsScore": "ATS Score",
     "readyInMinutes": "Ready in less than 2 minutes",
     "priceMicrocopy": "Free analysis + PDF + DOCX for {{price}} — no subscription.",
-    "seeBeforeAfter": "See resume before and after"
+    "seeBeforeAfter": "See resume before and after",
+    "microproof": "I have a resume · My resume is old · My resume is incomplete",
+    "aiBehindScenes": "AI working behind the scenes",
+    "socialProof": "Real stories from people who have used Applin"
   },
   "socialProof": {
-    "label": "Resume ready to pass through the most used systems in Brazil:"
+    "label": "A resume organized for applications on the main job platforms",
+    "supportingText": "A simple, professional structure that is easy for recruiters and screening systems to read."
   },
   "comoFunciona": {
     "sectionTitle": "How it works",
@@ -384,6 +391,10 @@
     "description": "AI highlights what you've already built, without making things up.",
     "closingPhrase": "Present your real achievements in the best way.",
     "profiles": {
+      "selfEmployed": { "title": "Worked independently", "desc": "Turn services you actually provided into professional experience." },
+      "informal": { "title": "Did informal work or side jobs", "desc": "Show responsibilities and skills you genuinely developed, even without a formal contract." },
+      "longCareer": { "title": "Have many years of experience", "desc": "Prioritize the parts of a long career that matter for the current role." },
+      "returnToWork": { "title": "Want to return to work", "desc": "Organize your career and create an updated resume for new applications." },
       "students": {
         "title": "Interns & Juniors",
         "desc": "Turn college projects, courses, and academic work into relevant market experience."
@@ -397,6 +408,31 @@
         "desc": "Highlight your transferable skills and connect your past with the requirements of the new professional area."
       }
     }
+  },
+  "experienceSeo": {
+    "title": "Informal work, self-employment, and long experience belong on a resume too",
+    "intro": "Only formal employment counts as experience for many people. It does not. Independent services, side jobs, informal work, and years in a profession can show valuable knowledge when presented clearly and truthfully.",
+    "informalTitle": "How do I put informal work on a resume?",
+    "informalBody": "Describe what really happened: service type, approximate period, responsibilities, skills, and context. Do not invent a company, formal title, or dates.",
+    "informalLink": "Read the guide to informal work on a resume",
+    "selfEmployedTitle": "How do I put self-employed work on a resume?",
+    "selfEmployedBody": "Independent work can be presented as real professional experience. Include the role, services, period, and responsibilities.",
+    "selfEmployedLink": "Read the guide to self-employed work",
+    "longCareerTitle": "What if I have many years of experience?",
+    "longCareerBody": "You do not need to include your whole working life. Prioritize experience and knowledge that explain your fit for the current role.",
+    "longCareerLink": "How to summarize extensive experience",
+    "oldResumeTitle": "What if my resume is old or incomplete?",
+    "oldResumeBody": "Start with the resume you have today. Applin helps reorganize the information and adapt it for a new opportunity.",
+    "oldResumeLink": "Read the guide to returning to work"
+  },
+  "professionGuides": {
+    "title": "Resume guides for different professions",
+    "description": "Each profession needs different experiences and skills in focus. See practical examples and adapt your own story with Applin.",
+    "electrician": "Electrician resume",
+    "generalServices": "General services resume",
+    "driver": "Driver resume",
+    "administrativeAssistant": "Administrative assistant resume",
+    "allGuides": "See all guides →"
   },
   "ctaFinal": {
     "headline": "Try it free.",
@@ -428,6 +464,12 @@
     "q9": "Can recruiters or ATS systems detect that I used AI?",
     "a9": "No. Screening systems (ATS) only analyze keywords and formatting, with no AI detection tools. For recruiters, what matters is the quality of the content: if your resume is aligned with the job and reflects your real experiences, it will be approved. Applin does not invent data, it just organizes the information in the language the market is looking for.",
     "q10": "Do I need to sign up for a monthly plan?",
+    "q13": "Do I need to know how to use artificial intelligence?",
+    "a13": "No. You answer simple questions and provide the information you already have. Artificial intelligence handles the technical work behind the scenes.",
+    "q14": "Do I need to know Word or Canva?",
+    "a14": "No. Applin organizes the content and presentation. You do not need to build the resume manually in Canva or format everything in Word to begin.",
+    "q15": "Can I use the same resume for another job?",
+    "a15": "You can, but adapting it for each opportunity helps highlight the experience most related to the current job.",
     "a10": "No. Applin operates on a pay-per-use model: you pay __PRICE_BRL_COMMA__ per unlocked resume, only when you want to. No subscription or recurring charges. You have total control — use it when you need to and only spend what you decide to spend.",
     "q11": "If I don’t like the result, is there a refund or a retry?",
     "a11": "Yes. If the generated resume doesn’t meet your expectations, contact support within 7 days and we’ll evaluate it case by case. Our priority is that you walk away with a better resume than the one you had — not just a file. If needed, we’ll redo the analysis with adjustments.",
@@ -1028,6 +1070,11 @@
     "subtitle": "Applin structures your real information to create a clear, objective version tailored to the chosen position.",
     "cta": "Test for free now →",
     "features": {
+      "organize": { "title": "Organizes your experience", "desc": "Turns scattered information into a professional story that is easy to understand." },
+      "write": { "title": "Helps you write better", "desc": "Improves how activities, responsibilities, and knowledge are presented without inventing information." },
+      "adapt": { "title": "Adapts it to the job", "desc": "Identifies which parts of your experience deserve more focus in that application." },
+      "presentation": { "title": "Creates a professional presentation", "desc": "You do not need to design a layout in Canva or struggle with Word formatting." },
+      "compatibility": { "title": "Analyzes compatibility", "desc": "Compares your resume and the job to show areas that can be strengthened." },
       "templates": {
         "title": "Organized professional templates",
         "desc": "You receive a structured and professionally laid out layout, ready to capture attention."
@@ -1372,6 +1419,17 @@
     "freePlanSubtitle": "100% free to try",
     "freePlanPrice": "R$ 0",
     "freeCta": "Try for free →",
+    "pdfPlanTitle": "PDF",
+    "pdfPlanSubtitle": "A professional PDF resume to send with applications.",
+    "pdfCta": "Create and download PDF",
+    "pdfFeature1": "Organized resume ready to send",
+    "pdfFeature2": "PDF download",
+    "completePlanTitle": "Complete",
+    "completePlanSubtitle": "PDF + editable version + the complete resources in the current flow.",
+    "completeCta": "I want the complete resume",
+    "completeFeature1": "PDF for applications",
+    "completeFeature2": "Editable DOCX version",
+    "completeFeature3": "Compatibility analysis for the job",
     "freeFeature1": "Upload your resume and job description",
     "freeFeature2": "Full AI-powered optimization",
     "freeFeature3": "Real-time preview (Harvard Template)",
@@ -1927,10 +1985,12 @@
     }
   },
   "curriculoComIa": {
-    "titlePrefix": "Stop getting rejected by HR robots.",
-    "titleHighlight": "Tailor your resume with AI.",
+    "title": "AI resume builder to turn your experience into a more professional application",
+    "titlePrefix": "",
+    "titleHighlight": "AI resume builder",
+    "titleSuffix": " to turn your experience into a more professional application",
     "subtitle": "Paste the job description, upload your current resume and receive an optimized version in seconds, <0>prioritizing your most relevant experiences</0> to pass the ATS screening.",
-    "ctaHelper": "First test 100% free. No sign-up or credit card."
+    "ctaHelper": "Start free and see the result before deciding to download."
   },
   "feedback": {
     "actions": {
