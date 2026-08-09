@@ -60,6 +60,11 @@ export interface ResumeEntity {
   extractionSummary?: ResumeExtractionSummary;
   idempotencyKeyHash?: string;
   idempotencyPayloadHash?: string;
+  finalizeIdempotencyKeyHash?: string;
+  finalizeIdempotencyPayloadHash?: string;
+  finalizeMode?: 'FREE' | 'PAID';
+  offerId?: string;
+  orderId?: string;
   pdfKey?: string;
   pdfUrl?: string;
   pdfStatus?: ResumePdfStatus;

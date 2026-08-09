@@ -3,6 +3,8 @@ import {
   Controller,
   Get,
   Headers,
+  HttpCode,
+  HttpStatus,
   Param,
   Patch,
   Post,
@@ -32,6 +34,7 @@ import { PreviewResumeHtmlDto } from './dto/preview-resume-html.dto';
 import { StartResumeExtractionDto } from './dto/start-resume-extraction.dto';
 import { ResumeExtractionsService } from './resume-extractions.service';
 import { CreatePublicDraftDto } from './dto/create-public-draft.dto';
+import { FinalizePublicDraftDto } from './dto/finalize-public-draft.dto';
 
 @ApiTags('resumes')
 @Controller('resumes')
@@ -64,6 +67,21 @@ export class ResumesController {
     @Headers('x-resume-edit-token') publicEditToken?: string,
   ) {
     return this.resumesService.getPublicDraftStatus(id, publicEditToken);
+  }
+
+  @Post('public/:id/finalize')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @Throttle({ default: { limit: 5, ttl: 3600000 } })
+  @ApiOperation({ summary: 'Finalizar rascunho público gratuitamente' })
+  @ApiResponse({ status: 202, description: 'Geração enfileirada ou concluída' })
+  async finalizePublicDraft(
+    @Param('id') id: string,
+    @Headers('x-resume-edit-token') publicEditToken: string | undefined,
+    @Headers('idempotency-key') idempotencyKey: string | undefined,
+    @Body(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }))
+    dto: FinalizePublicDraftDto,
+  ) {
+    return this.resumesService.finalizePublicDraft(id, publicEditToken, idempotencyKey, dto);
   }
 
   @Post('public/extractions')

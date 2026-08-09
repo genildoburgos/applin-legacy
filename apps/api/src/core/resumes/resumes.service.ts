@@ -42,6 +42,7 @@ import { CandidateProfilesService } from './candidate-profiles.service';
 import { UpdateResumeDto } from './dto/update-resume.dto';
 import { ResumeEntity, ResumeExtractionSummary, ResumePlan } from './entities/resume.entity';
 import { CreatePublicDraftDto } from './dto/create-public-draft.dto';
+import { FinalizePublicDraftDto } from './dto/finalize-public-draft.dto';
 import { AnalysisService } from './analysis.service';
 import { RESUME_PARSE_USER_ACTIONABLE_MESSAGE } from './resume-validation.constants';
 import { OperationalEventsService } from '../../common/operational-events/operational-events.service';
@@ -245,6 +246,119 @@ export class ResumesService {
     };
   }
 
+  async finalizePublicDraft(
+    resumeId: string,
+    publicEditToken: string | undefined,
+    idempotencyKey: string | undefined,
+    dto: FinalizePublicDraftDto,
+  ) {
+    const resume = await this.assertPublicResumeAccess(resumeId, publicEditToken);
+    const normalizedKey = idempotencyKey?.trim();
+    if (!normalizedKey) throw new BadRequestException('Idempotency-Key é obrigatório.');
+    const payloadHash = crypto.createHash('sha256').update(JSON.stringify(dto)).digest('hex');
+    const keyHash = crypto.createHash('sha256').update(normalizedKey).digest('hex');
+
+    if (resume.finalizeIdempotencyKeyHash === keyHash) {
+      if (resume.finalizeIdempotencyPayloadHash !== payloadHash) {
+        throw new ConflictException('Idempotency-Key já foi usada com outro payload.');
+      }
+      return this.getPublicDraftStatus(resumeId, publicEditToken);
+    }
+    if (resume.generationStatus === 'COMPLETED' || resume.generationStatus === 'QUEUED' || resume.generationStatus === 'PROCESSING') {
+      return this.getPublicDraftStatus(resumeId, publicEditToken);
+    }
+    if (dto.mode === 'PAID') {
+      throw new ConflictException('Pagamento pré-geração não está disponível nesta onda.');
+    }
+
+    try {
+      await this.dynamoClient.send(new UpdateCommand({
+        TableName: this.tableName,
+        Key: { id: resumeId },
+        ConditionExpression: '#generationStatus = :draft OR #generationStatus = :failed',
+        UpdateExpression: 'SET #generationStatus = :queued, generationAttempt = if_not_exists(generationAttempt, :zero) + :one, finalizeIdempotencyKeyHash = :keyHash, finalizeIdempotencyPayloadHash = :payloadHash, finalizeMode = :mode, updatedAt = :updatedAt',
+        ExpressionAttributeNames: { '#generationStatus': 'generationStatus' },
+        ExpressionAttributeValues: {
+          ':draft': 'DRAFT', ':failed': 'FAILED', ':queued': 'QUEUED', ':zero': 0,
+          ':one': 1, ':keyHash': keyHash, ':payloadHash': payloadHash, ':mode': dto.mode, ':updatedAt': Date.now(),
+        },
+      }));
+    } catch (error: unknown) {
+      if (!this.isConditionalWriteConflict(error)) throw error;
+      const current = await this.findOne(resumeId);
+      if (current.finalizeIdempotencyKeyHash === keyHash && current.finalizeIdempotencyPayloadHash !== payloadHash) {
+        throw new ConflictException('Idempotency-Key já foi usada com outro payload.');
+      }
+      return this.getPublicDraftStatus(resumeId, publicEditToken);
+    }
+
+    await this.dispatchPublicDraft(resumeId);
+    return this.getPublicDraftStatus(resumeId, publicEditToken);
+  }
+
+  private async dispatchPublicDraft(resumeId: string): Promise<void> {
+    try {
+      await this.dynamoClient.send(new UpdateCommand({
+        TableName: this.tableName,
+        Key: { id: resumeId },
+        ConditionExpression: '#generationStatus = :queued',
+        UpdateExpression: 'SET #generationStatus = :processing, updatedAt = :updatedAt',
+        ExpressionAttributeNames: { '#generationStatus': 'generationStatus' },
+        ExpressionAttributeValues: { ':queued': 'QUEUED', ':processing': 'PROCESSING', ':updatedAt': Date.now() },
+      }));
+    } catch (error: unknown) {
+      if (this.isConditionalWriteConflict(error)) return;
+      throw error;
+    }
+
+    const resume = await this.findOne(resumeId);
+    try {
+      const optimized = await this.optimizationAgent.optimize({
+        candidateId: resume.candidateId,
+        jobDescription: resume.jobDescription ?? '',
+        resumeData: resume.data,
+        targetLanguage: resume.targetLanguage ?? 'pt',
+      });
+      const optimizedData = optimized.resumeData as unknown as Record<string, unknown>;
+      await this.analysisService.create({
+        id: uuidv4(),
+        resumeId,
+        candidateId: resume.candidateId,
+        alignmentScore: optimized.analysis.alignmentScore,
+        improvements: optimized.analysis.improvements,
+        strengths: optimized.analysis.strengths,
+        attentionPoints: optimized.analysis.attentionPoints,
+        recommendations: optimized.analysis.recommendations,
+        resultSummary: optimized.analysis.resultSummary,
+        language: resume.targetLanguage ?? 'pt',
+        template: this.readResumeTemplateKey(optimizedData),
+        creditsUsed: 0,
+        createdAt: Date.now(),
+      });
+      await this.dynamoClient.send(new UpdateCommand({
+        TableName: this.tableName,
+        Key: { id: resumeId },
+        ConditionExpression: '#generationStatus = :processing',
+        UpdateExpression: 'SET #data = :data, #generationStatus = :completed, alignmentScore = :alignmentScore, updatedAt = :updatedAt',
+        ExpressionAttributeNames: { '#data': 'data', '#generationStatus': 'generationStatus' },
+        ExpressionAttributeValues: {
+          ':data': optimizedData, ':processing': 'PROCESSING', ':completed': 'COMPLETED',
+          ':alignmentScore': optimized.analysis.alignmentScore, ':updatedAt': Date.now(),
+        },
+      }));
+    } catch (error: unknown) {
+      this.logger.warn(`Public draft generation failed for ${resumeId}: ${error instanceof Error ? error.message : 'unknown'}`);
+      await this.dynamoClient.send(new UpdateCommand({
+        TableName: this.tableName,
+        Key: { id: resumeId },
+        ConditionExpression: '#generationStatus = :processing',
+        UpdateExpression: 'SET #generationStatus = :failed, updatedAt = :updatedAt',
+        ExpressionAttributeNames: { '#generationStatus': 'generationStatus' },
+        ExpressionAttributeValues: { ':processing': 'PROCESSING', ':failed': 'FAILED', ':updatedAt': Date.now() },
+      }));
+    }
+  }
+
   private serializePublicDraft(resume: ResumeEntity) {
     const publicEditToken = this.decryptPublicEditToken(resume.publicEditTokenCiphertext);
     return {
@@ -273,14 +387,15 @@ export class ResumesService {
     const cipher = crypto.createCipheriv('aes-256-gcm', this.getPublicDraftTokenKey(), iv);
     const ciphertext = Buffer.concat([cipher.update(token, 'utf8'), cipher.final()]);
     const tag = cipher.getAuthTag();
-    return [iv, tag, ciphertext].map((part) => part.toString('base64url')).join('.');
+    return ['v1', iv, tag, ciphertext].map((part) => typeof part === 'string' ? part : part.toString('base64url')).join('.');
   }
 
   private decryptPublicEditToken(value?: string): string {
     if (!value) {
       throw new InternalServerErrorException('Public resume token recovery is unavailable.');
     }
-    const [ivEncoded, tagEncoded, ciphertextEncoded] = value.split('.');
+    const parts = value.split('.');
+    const [ivEncoded, tagEncoded, ciphertextEncoded] = parts[0] === 'v1' ? parts.slice(1) : parts;
     if (!ivEncoded || !tagEncoded || !ciphertextEncoded) {
       throw new InternalServerErrorException('Public resume token recovery is invalid.');
     }
