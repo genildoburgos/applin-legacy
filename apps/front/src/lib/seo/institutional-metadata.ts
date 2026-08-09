@@ -179,6 +179,10 @@ const INSTITUTIONAL_METADATA_MAP: Record<
 export function buildInstitutionalMetadata(routeId: InstitutionalRouteId, locale: RouteUiLanguage): Metadata {
   const content = INSTITUTIONAL_METADATA_MAP[routeId][locale];
   const canonicalPath = INSTITUTIONAL_ROUTE_MAP[routeId][locale];
+  // Next.js resolves "/" against metadataBase as "https://applin.com.br" (no trailing
+  // slash). Use the absolute URL explicitly so the canonical is consistent with the
+  // sitemap and other absolute URLs across the site.
+  const canonicalUrl = canonicalPath === "/" ? "https://applin.com.br/" : canonicalPath;
   const alternates = getInstitutionalRouteAlternates(routeId);
 
   const ogLocaleMap: Record<RouteUiLanguage, string> = {
@@ -193,7 +197,7 @@ export function buildInstitutionalMetadata(routeId: InstitutionalRouteId, locale
     description: content.description,
     ...(content.keywords ? { keywords: content.keywords } : {}),
     alternates: {
-      canonical: canonicalPath,
+      canonical: canonicalUrl,
       languages: alternates,
     },
     robots: {
@@ -203,7 +207,7 @@ export function buildInstitutionalMetadata(routeId: InstitutionalRouteId, locale
     openGraph: {
       title: content.title,
       description: content.description,
-      url: canonicalPath,
+      url: canonicalUrl,
       type: "website",
       siteName: "Applin",
       locale: ogLocaleMap[locale],
