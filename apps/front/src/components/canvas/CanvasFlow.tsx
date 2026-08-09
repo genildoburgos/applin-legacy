@@ -24,6 +24,7 @@ import { persistInputPayload, CANVAS_STATE_KEY, saveCanvasFormDraft, loadCanvasF
 import { MOCK_JOBS } from '@/lib/mockJobs';
 import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 import { ocrService } from '@/services/ocr.service';
+import CanvasV2Onboarding from '@/features/canvas/v2/CanvasV2Onboarding';
 
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const JOB_LENGTH_VALIDATION_VISIBLE_MS = 3500;
@@ -208,7 +209,7 @@ const EXIT_TESTIMONIALS = [
   }
 ];
 
-export default function CanvasFlow() {
+function LegacyCanvasFlow() {
   const router = useRouter();
   const { t, i18n } = useTranslation();
   const addToast = useToastStore((state) => state.addToast);
@@ -1250,4 +1251,10 @@ export default function CanvasFlow() {
     </div>
     </>
   );
+}
+
+export default function CanvasFlow() {
+  return process.env.NEXT_PUBLIC_CANVAS_V2_ONBOARDING === 'true'
+    ? <CanvasV2Onboarding />
+    : <LegacyCanvasFlow />;
 }
