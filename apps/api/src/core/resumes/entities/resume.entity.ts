@@ -55,6 +55,11 @@ export interface ResumeEntity {
   generationStatus?: ResumeGenerationStatus;
   fulfillmentStatus?: ResumeFulfillmentStatus;
   generationAttempt?: number;
+  generationQueuedAt?: number;
+  generationProcessingStartedAt?: number;
+  generationLockId?: string;
+  generationLockUntil?: number;
+  nextGenerationRetryAt?: number;
   draftSource?: 'existing' | 'scratch';
   draftProfile?: Record<string, unknown>;
   extractionSummary?: ResumeExtractionSummary;

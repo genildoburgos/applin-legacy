@@ -103,7 +103,7 @@ export default function CanvasV2Onboarding() {
   };
 
   return (
-    <main className="mx-auto box-border min-w-0 w-full max-w-[calc(100vw-4rem)] overflow-x-hidden px-4 py-8 pb-28 sm:max-w-2xl" aria-labelledby="canvas-v2-title">
+    <main className="mx-auto box-border min-w-0 w-[calc(100vw_-_2rem)] max-w-full overflow-x-hidden px-4 py-8 pb-28 sm:w-full sm:max-w-2xl" aria-labelledby="canvas-v2-title">
       <div className="mb-8" aria-label={`Etapa ${stepIndex + 1} de ${steps.length}`}>
         <div className="h-1 rounded bg-muted" role="progressbar" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={stepIndex + 1}>
           <div className="h-1 rounded bg-brand transition-all" style={{ width: `${((stepIndex + 1) / steps.length) * 100}%` }} />

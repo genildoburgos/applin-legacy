@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { GetCommand, PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { GetCommand, PutCommand, ScanCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { ResumesService } from '../resumes.service';
 import { CandidateProfilesService } from '../candidate-profiles.service';
 import { OptimizationAgentService } from '../../../infrastructure/ai/optimization-agent/optimization-agent.service';
@@ -28,6 +28,8 @@ describe('ResumesService public drafts', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
     process.env.JWT_SECRET = 'test-jwt-secret-for-draft-token-encryption';
+    process.env.PUBLIC_RESUME_RECOVERY_TIMEOUT_MS = '1000';
+    process.env.PUBLIC_RESUME_MAX_ATTEMPTS = '2';
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ResumesService,
@@ -266,5 +268,68 @@ describe('ResumesService public drafts', () => {
     expect(dispatch).toHaveBeenCalledTimes(1);
     expect(results[0].resumeId).toBe(results[1].resumeId);
     dispatch.mockRestore();
+  });
+
+  it('recovers abandoned queued and processing drafts but skips healthy and completed drafts', async () => {
+    const now = 10_000;
+    const staleQueued = { id: 'queued', generationStatus: 'QUEUED', generationAttempt: 1, generationQueuedAt: 1_000 };
+    const staleProcessing = { id: 'processing', generationStatus: 'PROCESSING', generationAttempt: 1, generationProcessingStartedAt: 1_000 };
+    const healthy = { id: 'healthy', generationStatus: 'PROCESSING', generationAttempt: 1, generationProcessingStartedAt: 9_500 };
+    const completed = { id: 'completed', generationStatus: 'COMPLETED', generationAttempt: 1, generationProcessingStartedAt: 1_000 };
+    dynamoClient.send.mockImplementation(async (command: any) => {
+      if (command instanceof ScanCommand) return { Items: [staleQueued, staleProcessing, healthy, completed] };
+      return {};
+    });
+    const dispatch = jest.spyOn(service as any, 'dispatchPublicDraft').mockResolvedValue(undefined);
+
+    await expect(service.recoverAbandonedPublicDrafts(now)).resolves.toEqual({
+      scanned: 4,
+      claimed: 2,
+      skipped: 2,
+    });
+    expect(dispatch).toHaveBeenCalledTimes(2);
+    expect(dispatch.mock.calls.map(([id]) => id)).toEqual(['queued', 'processing']);
+    expect(dynamoClient.send).toHaveBeenCalledWith(expect.any(ScanCommand));
+    dispatch.mockRestore();
+  });
+
+  it('uses a persistent compare-and-set lock when two recoverers race', async () => {
+    const now = 10_000;
+    const stale = { id: 'race', generationStatus: 'PROCESSING', generationAttempt: 1, generationProcessingStartedAt: 1_000 };
+    let claimed = false;
+    dynamoClient.send.mockImplementation(async (command: any) => {
+      if (command instanceof ScanCommand) return { Items: [stale] };
+      if (command instanceof UpdateCommand) {
+        if (claimed) {
+          const error = new Error('conditional conflict');
+          error.name = 'ConditionalCheckFailedException';
+          throw error;
+        }
+        claimed = true;
+      }
+      return {};
+    });
+    const dispatch = jest.spyOn(service as any, 'dispatchPublicDraft').mockResolvedValue(undefined);
+
+    await Promise.all([
+      service.recoverAbandonedPublicDrafts(now),
+      service.recoverAbandonedPublicDrafts(now),
+    ]);
+
+    expect(dispatch).toHaveBeenCalledTimes(1);
+    dispatch.mockRestore();
+  });
+
+  it('marks an abandoned draft as failed when the persisted attempt limit is reached', async () => {
+    const stale = { id: 'exhausted', generationStatus: 'QUEUED', generationAttempt: 2, generationQueuedAt: 1_000 };
+    dynamoClient.send.mockImplementation(async (command: any) => {
+      if (command instanceof ScanCommand) return { Items: [stale] };
+      return {};
+    });
+
+    await expect(service.recoverAbandonedPublicDrafts(10_000)).resolves.toMatchObject({ claimed: 0, skipped: 1 });
+    const update = dynamoClient.send.mock.calls.find(([command]) => command instanceof UpdateCommand)?.[0] as UpdateCommand;
+    expect(update.input.UpdateExpression).toContain('#generationStatus = :failed');
+    expect(update.input.ExpressionAttributeValues?.[':generationFailed']).toBe('GENERATION_FAILED');
   });
 });

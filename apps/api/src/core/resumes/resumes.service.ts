@@ -89,6 +89,9 @@ export interface PublicResumeAccess {
 
 const EXTRACTION_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const EXTRACTION_CACHE_MAX_ENTRIES = 100;
+const DEFAULT_PUBLIC_RESUME_RECOVERY_TIMEOUT_MS = 15 * 60 * 1000;
+const DEFAULT_PUBLIC_RESUME_MAX_ATTEMPTS = 3;
+const PUBLIC_RESUME_RECOVERY_BACKOFF_MS = 60 * 1000;
 const COMPLETE_OFFER_CODES = new Set(['COMPLETE', 'resume_complete']);
 const PDF_ONLY_OFFER_CODES = new Set(['PDF_ONLY', 'resume_pdf']);
 const BASIC_PUBLIC_EDIT_FIELDS = new Set([
@@ -113,6 +116,14 @@ export class ResumesService {
   private readonly tableName = process.env.TABLE_RESUMES ?? 'applin-resumes';
   private readonly transactionsTable = process.env.TABLE_TRANSACTIONS ?? 'Transactions';
   private readonly publicResumeAccessTtlMs = this.parsePublicResumeAccessTtlMs();
+  private readonly publicResumeRecoveryTimeoutMs = this.parsePositiveEnvNumber(
+    'PUBLIC_RESUME_RECOVERY_TIMEOUT_MS',
+    DEFAULT_PUBLIC_RESUME_RECOVERY_TIMEOUT_MS,
+  );
+  private readonly publicResumeMaxAttempts = this.parsePositiveEnvNumber(
+    'PUBLIC_RESUME_MAX_ATTEMPTS',
+    DEFAULT_PUBLIC_RESUME_MAX_ATTEMPTS,
+  );
   private readonly logger = new Logger(ResumesService.name);
   private readonly extractionCache = new Map<string, ExtractionCacheEntry>();
 
@@ -271,16 +282,20 @@ export class ResumesService {
       throw new ConflictException('Pagamento pré-geração não está disponível nesta onda.');
     }
 
+    const generationLockId = this.createGenerationLockId();
     try {
+      const now = Date.now();
       await this.dynamoClient.send(new UpdateCommand({
         TableName: this.tableName,
         Key: { id: resumeId },
         ConditionExpression: '#generationStatus = :draft OR #generationStatus = :failed',
-        UpdateExpression: 'SET #generationStatus = :queued, generationAttempt = if_not_exists(generationAttempt, :zero) + :one, finalizeIdempotencyKeyHash = :keyHash, finalizeIdempotencyPayloadHash = :payloadHash, finalizeMode = :mode, updatedAt = :updatedAt',
+        UpdateExpression: 'SET #generationStatus = :queued, generationAttempt = if_not_exists(generationAttempt, :zero) + :one, generationQueuedAt = :queuedAt, generationLockId = :lockId, generationLockUntil = :lockUntil, nextGenerationRetryAt = :retryAt, finalizeIdempotencyKeyHash = :keyHash, finalizeIdempotencyPayloadHash = :payloadHash, finalizeMode = :mode, updatedAt = :updatedAt',
         ExpressionAttributeNames: { '#generationStatus': 'generationStatus' },
         ExpressionAttributeValues: {
           ':draft': 'DRAFT', ':failed': 'FAILED', ':queued': 'QUEUED', ':zero': 0,
-          ':one': 1, ':keyHash': keyHash, ':payloadHash': payloadHash, ':mode': dto.mode, ':updatedAt': Date.now(),
+          ':one': 1, ':keyHash': keyHash, ':payloadHash': payloadHash, ':mode': dto.mode, ':queuedAt': now,
+          ':lockId': generationLockId, ':lockUntil': now + this.publicResumeRecoveryTimeoutMs,
+          ':retryAt': now, ':updatedAt': now,
         },
       }));
     } catch (error: unknown) {
@@ -292,19 +307,112 @@ export class ResumesService {
       return this.getPublicDraftStatus(resumeId, publicEditToken);
     }
 
-    await this.dispatchPublicDraft(resumeId);
+    await this.dispatchPublicDraft(resumeId, generationLockId);
     return this.getPublicDraftStatus(resumeId, publicEditToken);
   }
 
-  private async dispatchPublicDraft(resumeId: string): Promise<void> {
+  /**
+   * Claims stale public generation work with a persisted compare-and-set lock.
+   * The scan is intentionally conservative; a completed resume is never a
+   * recovery candidate and a live worker keeps its lock until the timeout.
+   */
+  async recoverAbandonedPublicDrafts(now = Date.now()) {
+    const result = await this.dynamoClient.send(new ScanCommand({
+      TableName: this.tableName,
+      FilterExpression: '#generationStatus = :queued OR #generationStatus = :processing',
+      ExpressionAttributeNames: { '#generationStatus': 'generationStatus' },
+      ExpressionAttributeValues: { ':queued': 'QUEUED', ':processing': 'PROCESSING' },
+    }));
+    const candidates = (result.Items ?? []) as ResumeEntity[];
+    let claimed = 0;
+    let skipped = 0;
+    for (const resume of candidates) {
+      if (!this.isAbandonedGeneration(resume, now)) {
+        skipped += 1;
+        continue;
+      }
+      const lockId = this.createGenerationLockId();
+      const claimedResume = await this.claimAbandonedGeneration(resume, now, lockId);
+      if (!claimedResume) {
+        skipped += 1;
+        continue;
+      }
+      claimed += 1;
+      await this.dispatchPublicDraft(resume.id, lockId);
+    }
+    return { scanned: candidates.length, claimed, skipped };
+  }
+
+  private async claimAbandonedGeneration(resume: ResumeEntity, now: number, lockId: string) {
+    const attempt = resume.generationAttempt ?? 0;
+    if (attempt >= this.publicResumeMaxAttempts) {
+      try {
+        await this.dynamoClient.send(new UpdateCommand({
+          TableName: this.tableName,
+          Key: { id: resume.id },
+          ConditionExpression: '#generationStatus = :status AND generationAttempt >= :max AND (attribute_not_exists(generationLockUntil) OR generationLockUntil <= :now)',
+          UpdateExpression: 'SET #generationStatus = :failed, fulfillmentStatus = :generationFailed, updatedAt = :updatedAt REMOVE generationLockId, generationLockUntil',
+          ExpressionAttributeNames: { '#generationStatus': 'generationStatus' },
+          ExpressionAttributeValues: {
+            ':status': resume.generationStatus,
+            ':max': this.publicResumeMaxAttempts,
+            ':now': now,
+            ':failed': 'FAILED',
+            ':generationFailed': 'GENERATION_FAILED',
+            ':updatedAt': now,
+          },
+        }));
+      } catch (error: unknown) {
+        if (!this.isConditionalWriteConflict(error)) throw error;
+      }
+      return false;
+    }
+
+    const nextRetryAt = now + this.recoveryBackoffMs(attempt);
+    try {
+      await this.dynamoClient.send(new UpdateCommand({
+        TableName: this.tableName,
+        Key: { id: resume.id },
+        ConditionExpression: '#generationStatus = :status AND (attribute_not_exists(generationLockUntil) OR generationLockUntil <= :now) AND (attribute_not_exists(nextGenerationRetryAt) OR nextGenerationRetryAt <= :now) AND generationAttempt < :max',
+        UpdateExpression: 'SET #generationStatus = :queued, generationAttempt = if_not_exists(generationAttempt, :zero) + :one, generationLockId = :lockId, generationLockUntil = :lockUntil, nextGenerationRetryAt = :nextRetryAt, updatedAt = :updatedAt',
+        ExpressionAttributeNames: { '#generationStatus': 'generationStatus' },
+        ExpressionAttributeValues: {
+          ':status': resume.generationStatus,
+          ':queued': 'QUEUED',
+          ':zero': 0,
+          ':one': 1,
+          ':lockId': lockId,
+          ':lockUntil': now + this.publicResumeRecoveryTimeoutMs,
+          ':nextRetryAt': nextRetryAt,
+          ':updatedAt': now,
+          ':now': now,
+          ':max': this.publicResumeMaxAttempts,
+        },
+      }));
+      return true;
+    } catch (error: unknown) {
+      if (this.isConditionalWriteConflict(error)) return false;
+      throw error;
+    }
+  }
+
+  private async dispatchPublicDraft(resumeId: string, expectedLockId?: string): Promise<void> {
+    const processingStartedAt = Date.now();
     try {
       await this.dynamoClient.send(new UpdateCommand({
         TableName: this.tableName,
         Key: { id: resumeId },
-        ConditionExpression: '#generationStatus = :queued',
-        UpdateExpression: 'SET #generationStatus = :processing, updatedAt = :updatedAt',
+        ConditionExpression: expectedLockId
+          ? '#generationStatus = :queued AND generationLockId = :lockId'
+          : '#generationStatus = :queued',
+        UpdateExpression: 'SET #generationStatus = :processing, generationProcessingStartedAt = :processingStartedAt, generationLockUntil = :lockUntil, updatedAt = :updatedAt',
         ExpressionAttributeNames: { '#generationStatus': 'generationStatus' },
-        ExpressionAttributeValues: { ':queued': 'QUEUED', ':processing': 'PROCESSING', ':updatedAt': Date.now() },
+        ExpressionAttributeValues: {
+          ':queued': 'QUEUED', ':processing': 'PROCESSING', ':updatedAt': processingStartedAt,
+          ':processingStartedAt': processingStartedAt,
+          ':lockUntil': processingStartedAt + this.publicResumeRecoveryTimeoutMs,
+          ...(expectedLockId ? { ':lockId': expectedLockId } : {}),
+        },
       }));
     } catch (error: unknown) {
       if (this.isConditionalWriteConflict(error)) return;
@@ -312,6 +420,11 @@ export class ResumesService {
     }
 
     const resume = await this.findOne(resumeId);
+    const heartbeat = expectedLockId
+      ? setInterval(() => {
+          void this.refreshGenerationLock(resumeId, expectedLockId).catch(() => undefined);
+        }, Math.max(1000, Math.floor(this.publicResumeRecoveryTimeoutMs / 3)))
+      : undefined;
     try {
       const optimized = await this.optimizationAgent.optimize({
         candidateId: resume.candidateId,
@@ -338,25 +451,78 @@ export class ResumesService {
       await this.dynamoClient.send(new UpdateCommand({
         TableName: this.tableName,
         Key: { id: resumeId },
-        ConditionExpression: '#generationStatus = :processing',
-        UpdateExpression: 'SET #data = :data, #generationStatus = :completed, alignmentScore = :alignmentScore, updatedAt = :updatedAt',
+        ConditionExpression: expectedLockId
+          ? '#generationStatus = :processing AND generationLockId = :lockId'
+          : '#generationStatus = :processing',
+        UpdateExpression: 'SET #data = :data, #generationStatus = :completed, alignmentScore = :alignmentScore, updatedAt = :updatedAt REMOVE generationLockId, generationLockUntil, nextGenerationRetryAt',
         ExpressionAttributeNames: { '#data': 'data', '#generationStatus': 'generationStatus' },
         ExpressionAttributeValues: {
           ':data': optimizedData, ':processing': 'PROCESSING', ':completed': 'COMPLETED',
           ':alignmentScore': optimized.analysis.alignmentScore, ':updatedAt': Date.now(),
+          ...(expectedLockId ? { ':lockId': expectedLockId } : {}),
         },
       }));
     } catch (error: unknown) {
       this.logger.warn(`Public draft generation failed for ${resumeId}: ${error instanceof Error ? error.message : 'unknown'}`);
-      await this.dynamoClient.send(new UpdateCommand({
-        TableName: this.tableName,
-        Key: { id: resumeId },
-        ConditionExpression: '#generationStatus = :processing',
-        UpdateExpression: 'SET #generationStatus = :failed, updatedAt = :updatedAt',
-        ExpressionAttributeNames: { '#generationStatus': 'generationStatus' },
-        ExpressionAttributeValues: { ':processing': 'PROCESSING', ':failed': 'FAILED', ':updatedAt': Date.now() },
-      }));
+      try {
+        await this.dynamoClient.send(new UpdateCommand({
+          TableName: this.tableName,
+          Key: { id: resumeId },
+          ConditionExpression: expectedLockId
+            ? '#generationStatus = :processing AND generationLockId = :lockId'
+            : '#generationStatus = :processing',
+          UpdateExpression: 'SET #generationStatus = :failed, fulfillmentStatus = :generationFailed, updatedAt = :updatedAt REMOVE generationLockId, generationLockUntil',
+          ExpressionAttributeNames: { '#generationStatus': 'generationStatus' },
+          ExpressionAttributeValues: {
+            ':processing': 'PROCESSING', ':failed': 'FAILED', ':generationFailed': 'GENERATION_FAILED', ':updatedAt': Date.now(),
+            ...(expectedLockId ? { ':lockId': expectedLockId } : {}),
+          },
+        }));
+      } catch (failureUpdateError: unknown) {
+        if (!this.isConditionalWriteConflict(failureUpdateError)) throw failureUpdateError;
+      }
+    } finally {
+      if (heartbeat) clearInterval(heartbeat);
     }
+  }
+
+  private async refreshGenerationLock(resumeId: string, lockId: string): Promise<void> {
+    await this.dynamoClient.send(new UpdateCommand({
+      TableName: this.tableName,
+      Key: { id: resumeId },
+      ConditionExpression: '#generationStatus = :processing AND generationLockId = :lockId',
+      UpdateExpression: 'SET generationLockUntil = :lockUntil, updatedAt = :updatedAt',
+      ExpressionAttributeNames: { '#generationStatus': 'generationStatus' },
+      ExpressionAttributeValues: {
+        ':processing': 'PROCESSING',
+        ':lockId': lockId,
+        ':lockUntil': Date.now() + this.publicResumeRecoveryTimeoutMs,
+        ':updatedAt': Date.now(),
+      },
+    }));
+  }
+
+  private isAbandonedGeneration(resume: ResumeEntity, now: number): boolean {
+    if (resume.generationStatus !== 'QUEUED' && resume.generationStatus !== 'PROCESSING') return false;
+    if (resume.generationAttempt !== undefined && resume.generationAttempt >= this.publicResumeMaxAttempts) return true;
+    if (resume.nextGenerationRetryAt !== undefined && resume.nextGenerationRetryAt > now) return false;
+    const startedAt = resume.generationStatus === 'PROCESSING'
+      ? resume.generationProcessingStartedAt
+      : resume.generationQueuedAt;
+    return typeof startedAt === 'number' && startedAt <= now - this.publicResumeRecoveryTimeoutMs;
+  }
+
+  private recoveryBackoffMs(attempt: number): number {
+    return PUBLIC_RESUME_RECOVERY_BACKOFF_MS * Math.max(1, 2 ** Math.min(attempt, 5));
+  }
+
+  private createGenerationLockId(): string {
+    return crypto.randomBytes(16).toString('hex');
+  }
+
+  private parsePositiveEnvNumber(name: string, fallback: number): number {
+    const parsed = Number(process.env[name]);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
   }
 
   private serializePublicDraft(resume: ResumeEntity) {

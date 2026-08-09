@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
@@ -49,6 +49,11 @@ export const defaultMetadata: Metadata = {
     description: "Currículos adaptados para vagas específicas, com IA, ATS e preview fiel.",
     images: [defaultOgImage],
   },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
 };
 
 const themeInitializationScript = `

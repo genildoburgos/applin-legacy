@@ -11,6 +11,7 @@ import { ResumesService } from './resumes.service';
 import { AnalysisService } from './analysis.service';
 import { CandidateProfilesService } from './candidate-profiles.service';
 import { ResumeExtractionsService } from './resume-extractions.service';
+import { PublicResumeRecoveryService } from './public-resume-recovery.service';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { ResumeExtractionsService } from './resume-extractions.service';
     AnalysisService,
     CandidateProfilesService,
     ResumeExtractionsService,
+    PublicResumeRecoveryService,
   ],
   exports: [
     ResumesService,
