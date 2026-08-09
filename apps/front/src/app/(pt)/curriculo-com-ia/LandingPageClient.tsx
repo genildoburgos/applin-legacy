@@ -82,8 +82,7 @@ function LandingPageInner({ pageIntent = 'organic', title, subtitle, ctaHelper, 
           title={
             title || (
               <>
-                {isHome ? 'Um currículo claro para a vaga que você quer' : t('hero.title').split('<br/>')[0]} <br className="hidden lg:block" />
-                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent drop-shadow-sm">{isHome ? 'começa aqui' : t('hero.titleHighlight')}</span>
+                {isHome ? <SafeTrans i18nKey="home.hero.title" defaults="Um currículo claro para a vaga que você quer começa aqui" /> : <>{t('hero.title').split('<br/>')[0]} <br className="hidden lg:block" /><span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent drop-shadow-sm">{t('hero.titleHighlight')}</span></>}
               </>
             )
           }
