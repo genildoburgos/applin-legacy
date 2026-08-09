@@ -17,7 +17,7 @@ import {
   loadDraftFile,
   clearDraftFile,
 } from './canvasRecovery';
-import { InputPayload } from './resultTypes';
+import { INPUT_PAYLOAD_KEY, type InputPayload } from './resultTypes';
 
 describe('canvasRecovery', () => {
   it('detects expired public recovery errors by HTTP 410', () => {
@@ -87,6 +87,17 @@ describe('canvasRecovery', () => {
 
     persistInputPayload(expiredPayload);
     expect(readInputPayload()).toBeNull();
+  });
+
+  it('rejects invalid input payloads without throwing', () => {
+    localStorage.setItem(CANVAS_DRAFT_KEY, 'not-used');
+    localStorage.setItem(INPUT_PAYLOAD_KEY, JSON.stringify({
+      email: 'test@example.com',
+      savedAt: Date.now(),
+    }));
+
+    expect(readInputPayload()).toBeNull();
+    expect(localStorage.getItem(INPUT_PAYLOAD_KEY)).toBeNull();
   });
 
   it('saves, loads and clears form draft correctly', () => {
@@ -160,6 +171,16 @@ describe('canvasRecovery', () => {
 
     localStorage.setItem(CANVAS_DRAFT_KEY, JSON.stringify(expiredDraft));
     expect(loadCanvasFormDraft()).toBeNull();
+  });
+
+  it('rejects invalid form drafts without throwing', () => {
+    localStorage.setItem(CANVAS_DRAFT_KEY, JSON.stringify({
+      email: 'draft@example.com',
+      savedAt: Date.now(),
+    }));
+
+    expect(loadCanvasFormDraft()).toBeNull();
+    expect(localStorage.getItem(CANVAS_DRAFT_KEY)).toBeNull();
   });
 
   it('silently catches localstorage access errors', () => {
