@@ -49,6 +49,10 @@ export function buildPublicGenerateFormData(payload: InputPayload): FormData {
   if (payload.experienceType) formData.append('experienceType', payload.experienceType);
   if (payload.resumeStatus) formData.append('resumeStatus', payload.resumeStatus);
   if (payload.hasJob !== undefined) formData.append('hasJob', String(payload.hasJob));
+  if (payload.fromScratchData) {
+    formData.append('sourceType', 'from_scratch');
+    formData.append('structuredResumeData', JSON.stringify(payload.fromScratchData));
+  }
   formData.append('consentGiven', 'true');
 
   const attribution = getAttributionSnapshot();

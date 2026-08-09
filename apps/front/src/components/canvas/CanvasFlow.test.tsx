@@ -254,6 +254,24 @@ describe('CanvasFlow Component', () => {
     expect(trackEvent).toHaveBeenCalledWith('canvas_step_completed', expect.objectContaining({ step: 'resume' }));
   });
 
+  it('keeps the from-scratch form visible after choosing that there is no resume', async () => {
+    render(<CanvasFlow />);
+
+    fireEvent.click(await screen.findByText('Eletricista'));
+    fireEvent.click(await screen.findByText('Estou sem trabalho'));
+    fireEvent.click(await screen.findByText('Por conta própria'));
+    fireEvent.click(await screen.findByText('Não tenho currículo'));
+
+    expect(await screen.findByText('Seus dados básicos')).toBeInTheDocument();
+    expect(screen.queryByText('Você encontrou alguma vaga?')).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText('Nome completo'), { target: { value: 'Maria Silva' } });
+    fireEvent.change(screen.getByPlaceholderText(/instalações/i), { target: { value: 'Instalações e manutenção elétrica.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+
+    expect(await screen.findByText('Você encontrou alguma vaga?')).toBeInTheDocument();
+  });
+
   it('keeps restored data but restarts the wizard at the first step', async () => {
     vi.mocked(loadCanvasFormDraft).mockReturnValue({
       email: '',

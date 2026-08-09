@@ -17,6 +17,34 @@ export interface CanvasProfileContext {
   hasJob: boolean;
 }
 
+export interface CanvasPersonalData {
+  fullName: string;
+  city: string;
+  phone: string;
+  linkedin: string;
+}
+
+export interface CanvasExperienceEntry {
+  role: string;
+  organization: string;
+  period: string;
+  activities: string;
+}
+
+export interface CanvasEducationEntry {
+  level: string;
+  course: string;
+  institution: string;
+  status: 'completed' | 'in_progress';
+}
+
+export interface CanvasFromScratchData {
+  personalData: CanvasPersonalData;
+  experiences: CanvasExperienceEntry[];
+  education: CanvasEducationEntry[];
+  skills: string[];
+}
+
 export interface PersistedEnvelope<T> {
   version: number;
   savedAt: number;
@@ -39,6 +67,7 @@ export interface InputPayload {
   experienceType?: CanvasExperienceType;
   resumeStatus?: CanvasResumeStatus;
   hasJob?: boolean;
+  fromScratchData?: CanvasFromScratchData;
   email: string;
   rawText: string;
   fileBase64: string | null;
@@ -59,6 +88,7 @@ export interface CanvasFormDraft {
   experienceType?: CanvasExperienceType;
   resumeStatus?: CanvasResumeStatus;
   hasJob?: boolean;
+  fromScratchData?: CanvasFromScratchData;
   jobDescription: string;
   email: string;
   selectedTemplate: string;

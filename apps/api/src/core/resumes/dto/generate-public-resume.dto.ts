@@ -7,6 +7,12 @@ import {
 } from '../resume-validation.constants';
 
 export class GeneratePublicResumeDto {
+  @ApiPropertyOptional({ description: 'Origem do currículo.', enum: ['upload', 'old_resume', 'from_scratch'] })
+  @IsOptional()
+  @IsString()
+  @IsIn(['upload', 'old_resume', 'from_scratch'])
+  sourceType?: 'upload' | 'old_resume' | 'from_scratch';
+
   @ApiPropertyOptional({
     description: 'Texto colado do currículo. Omitir se usar file.',
     maxLength: 10000,
@@ -15,6 +21,42 @@ export class GeneratePublicResumeDto {
   @IsString()
   @MaxLength(10000, { message: 'rawText deve ter no maximo 10000 caracteres.' })
   rawText?: string;
+
+  @ApiPropertyOptional({ description: 'Dados estruturados do currículo criado do zero, em JSON.' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(30000, { message: 'structuredResumeData deve ter no maximo 30000 caracteres.' })
+  structuredResumeData?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  profession?: string;
+
+  @ApiPropertyOptional({ enum: ['working_change', 'unemployed', 'returning', 'first_job'] })
+  @IsOptional()
+  @IsString()
+  @IsIn(['working_change', 'unemployed', 'returning', 'first_job'])
+  situation?: string;
+
+  @ApiPropertyOptional({ enum: ['formal', 'self_employed', 'odd_jobs', 'mixed', 'new_area'] })
+  @IsOptional()
+  @IsString()
+  @IsIn(['formal', 'self_employed', 'odd_jobs', 'mixed', 'new_area'])
+  experienceType?: string;
+
+  @ApiPropertyOptional({ enum: ['new', 'old', 'none'] })
+  @IsOptional()
+  @IsString()
+  @IsIn(['new', 'old', 'none'])
+  resumeStatus?: string;
+
+  @ApiPropertyOptional({ type: Boolean })
+  @IsOptional()
+  @Transform(({ value }) => value === 'true' || value === true)
+  @IsBoolean()
+  hasJob?: boolean;
 
   @ApiProperty({
     description: 'Descrição da vaga para otimização ATS.',

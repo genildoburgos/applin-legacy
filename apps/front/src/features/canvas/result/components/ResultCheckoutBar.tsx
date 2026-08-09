@@ -1,7 +1,7 @@
 import { AlertCircle, ArrowDown, FileText, Loader2, Ticket, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { formatDynamicCurrency } from '@/lib/billing';
+import { formatDynamicCurrency, formatOfferPrice, type BillingOfferCode } from '@/lib/billing';
 
 interface ResultTranslate {
   (key: string, options?: Record<string, unknown>): string;
@@ -24,6 +24,8 @@ interface ResultCheckoutBarProps {
   onShowCouponInput: () => void;
   onViewAnalysis?: () => void;
   onViewResume?: () => void;
+  offerCode: Extract<BillingOfferCode, 'COMPLETE' | 'PDF_ONLY'>;
+  onOfferChange: (offerCode: Extract<BillingOfferCode, 'COMPLETE' | 'PDF_ONLY'>) => void;
 }
 
 export function ResultCheckoutBar({
@@ -43,6 +45,8 @@ export function ResultCheckoutBar({
   onShowCouponInput,
   onViewAnalysis,
   onViewResume,
+  offerCode,
+  onOfferChange,
 }: ResultCheckoutBarProps) {
   if (secondary) {
     return (
@@ -71,6 +75,24 @@ export function ResultCheckoutBar({
 
   return (
     <>
+      <div className="mb-3 grid grid-cols-2 gap-2">
+        {(['COMPLETE', 'PDF_ONLY'] as const).map((code) => {
+          const complete = code === 'COMPLETE';
+          return (
+            <button
+              key={code}
+              type="button"
+              data-canvas-interaction
+              onClick={() => onOfferChange(code)}
+              className={`rounded-xl border p-3 text-left transition-colors ${offerCode === code ? 'border-brand bg-brand/10' : 'border-border/60 bg-surface/30 hover:border-brand/40'}`}
+            >
+              <span className="block text-xs font-bold text-foreground">{complete ? 'Completo' : 'PDF'}</span>
+              <span className="mt-1 block text-[10px] leading-relaxed text-muted-foreground">{complete ? 'PDF + DOCX + relatório ATS' : 'Currículo pronto para baixar'}</span>
+              <span className="mt-1 block text-xs font-extrabold text-brand">{formatOfferPrice(code, billingRegion, language)}</span>
+            </button>
+          );
+        })}
+      </div>
       <Button
         variant="brand"
         size="lg"
@@ -88,7 +110,7 @@ export function ResultCheckoutBar({
           <span className="flex min-w-0 flex-col items-center justify-center gap-0.5 leading-tight">
             <span className="inline-flex items-center justify-center gap-1.5">
               <FileText size={15} className="shrink-0" />
-              <span>{t('canvas.unlockCompleteResume')}</span>
+              <span>{offerCode === 'PDF_ONLY' ? 'Baixar meu currículo em PDF' : t('canvas.unlockCompleteResume')}</span>
             </span>
             <span className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0 text-center text-[11px] font-medium opacity-95">
               <span>{t('canvas.unlockCompleteResumeItems')}</span>

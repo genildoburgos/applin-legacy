@@ -49,6 +49,7 @@ import GeneratingSteps from '@/components/canvas/GeneratingSteps';
 import { Button } from '@/components/ui/button';
 import type { ResumeAnalysis } from '@/types';
 import { MOCK_JOBS } from '@/lib/mockJobs';
+import type { BillingOfferCode } from '@/lib/billing';
 
 const PENDING_ORDER_KEY = 'applin_pending_order_id';
 
@@ -133,6 +134,7 @@ export default function ResultFlow() {
   const [highlightCTA, setHighlightCTA] = useState(false);
   const [isUnlocking, setIsUnlocking] = useState(false);
   const [mobileDetailsRevealed, setMobileDetailsRevealed] = useState(false);
+  const [selectedOffer, setSelectedOffer] = useState<Extract<BillingOfferCode, 'COMPLETE' | 'PDF_ONLY'>>('COMPLETE');
   
   const addToast = useToastStore((state) => state.addToast);
   useBillingCatalog();
@@ -358,14 +360,14 @@ export default function ResultFlow() {
   };
 
   // Checkout Initiation
-  const handleStartCheckout = async () => {
+  const handleStartCheckout = async (offerCode: Extract<BillingOfferCode, 'COMPLETE' | 'PDF_ONLY'> = selectedOffer) => {
     if (!email || !resumeId || !publicEditToken) return;
     setIsCheckoutProcessing(true);
     setCouponError(null);
 
     const attribution = getAttributionSnapshot();
     const { utmSource, utmMedium, utmCampaign } = getLegacyUtmFields(attribution);
-    const activeCoupon = couponCode.trim() || undefined;
+    const activeCoupon = offerCode === 'COMPLETE' ? couponCode.trim() || undefined : undefined;
 
     if (activeCoupon) {
       trackEvent('coupon_applied', {
@@ -388,7 +390,9 @@ export default function ResultFlow() {
         activeCoupon,
         billingRegion,
         uiLanguage,
-        attribution
+        attribution,
+        undefined,
+        offerCode
       );
 
       if (data.orderId) {
@@ -416,6 +420,7 @@ export default function ResultFlow() {
         landingPage: attribution.landingPage ?? null,
         referrer: attribution.referrer ?? null,
         coupon: activeCoupon,
+        offerCode,
         isFree: isInternalRedirect,
       });
 
@@ -963,6 +968,14 @@ export default function ResultFlow() {
                 setCouponError(null);
               }}
               onPrimaryClick={() => void handleStartCheckout()}
+              offerCode={selectedOffer}
+              onOfferChange={(nextOffer) => {
+                setSelectedOffer(nextOffer);
+                if (nextOffer === 'PDF_ONLY') {
+                  setCouponCode('');
+                  setCouponError(null);
+                }
+              }}
               onShowCouponInput={() => setShowCouponInput(true)}
               onViewAnalysis={resultActions.viewAnalysis}
               onViewResume={() => resultActions.viewPreview(true)}

@@ -146,6 +146,13 @@ export class ResumesController {
         selectedTemplate: { type: 'string', description: 'Template selecionado' },
         extractionId: { type: 'string', description: 'ID opcional da pre-extracao' },
         extractionToken: { type: 'string', description: 'Token opcional da pre-extracao' },
+        sourceType: { type: 'string', enum: ['upload', 'old_resume', 'from_scratch'] },
+        structuredResumeData: { type: 'string', description: 'Dados estruturados do currículo criado do zero em JSON' },
+        profession: { type: 'string' },
+        situation: { type: 'string' },
+        experienceType: { type: 'string' },
+        resumeStatus: { type: 'string' },
+        hasJob: { type: 'boolean' },
       },
       required: ['jobDescription', 'targetLanguage', 'email'],
     },
@@ -178,6 +185,13 @@ export class ResumesController {
       attribution,
       extractionId,
       extractionToken,
+      sourceType,
+      structuredResumeData,
+      profession,
+      situation,
+      experienceType,
+      resumeStatus,
+      hasJob,
     } = body;
 
     return this.resumesService.generatePublicResumeFromFileOrText(
@@ -193,6 +207,8 @@ export class ResumesController {
       attribution,
       extractionId,
       extractionToken,
+      structuredResumeData,
+      { sourceType, profession, situation, experienceType, resumeStatus, hasJob },
     );
   }
 

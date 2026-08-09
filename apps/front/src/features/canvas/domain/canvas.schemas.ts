@@ -9,6 +9,7 @@ import type {
   CanvasExperienceType,
   CanvasResumeStatus,
   CanvasPersistedState,
+  CanvasFromScratchData,
   CanvasSituation,
   InputPayload,
   TargetLanguage,
@@ -50,6 +51,43 @@ function optionalString(value: unknown): string | undefined {
 
 function optionalRecord(value: unknown): Record<string, unknown> | undefined {
   return isRecord(value) ? value : undefined;
+}
+
+function parseFromScratchData(value: unknown): CanvasFromScratchData | undefined {
+  if (!isRecord(value) || !isRecord(value.personalData) || !Array.isArray(value.experiences) || !Array.isArray(value.education) || !Array.isArray(value.skills)) {
+    return undefined;
+  }
+
+  const personalData = value.personalData;
+  if (typeof personalData.fullName !== 'string' || typeof personalData.city !== 'string' || typeof personalData.phone !== 'string' || typeof personalData.linkedin !== 'string') {
+    return undefined;
+  }
+
+  const experiences = value.experiences.filter((entry): entry is Record<string, unknown> => isRecord(entry)).map((entry) => ({
+    role: typeof entry.role === 'string' ? entry.role : '',
+    organization: typeof entry.organization === 'string' ? entry.organization : '',
+    period: typeof entry.period === 'string' ? entry.period : '',
+    activities: typeof entry.activities === 'string' ? entry.activities : '',
+  }));
+  const education = value.education.filter((entry): entry is Record<string, unknown> => isRecord(entry)).map((entry) => ({
+    level: typeof entry.level === 'string' ? entry.level : '',
+    course: typeof entry.course === 'string' ? entry.course : '',
+    institution: typeof entry.institution === 'string' ? entry.institution : '',
+    status: entry.status === 'in_progress' ? 'in_progress' as const : 'completed' as const,
+  }));
+  const skills = value.skills.filter((skill): skill is string => typeof skill === 'string').slice(0, 30);
+
+  return {
+    personalData: {
+      fullName: personalData.fullName,
+      city: personalData.city,
+      phone: personalData.phone,
+      linkedin: personalData.linkedin,
+    },
+    experiences,
+    education,
+    skills,
+  };
 }
 
 export function parseJsonObject(raw: string): UnknownRecord | null {
@@ -105,6 +143,7 @@ export function validateInputPayload(value: unknown, now = Date.now()): InputPay
     experienceType: isCanvasExperienceType(value.experienceType) ? value.experienceType : undefined,
     resumeStatus: isCanvasResumeStatus(value.resumeStatus) ? value.resumeStatus : undefined,
     hasJob: typeof value.hasJob === 'boolean' ? value.hasJob : undefined,
+    fromScratchData: parseFromScratchData(value.fromScratchData),
     email: value.email,
     rawText: value.rawText,
     fileBase64: value.fileBase64,
@@ -141,6 +180,7 @@ export function validateCanvasFormDraft(value: unknown, now = Date.now()): Canva
     experienceType: isCanvasExperienceType(value.experienceType) ? value.experienceType : undefined,
     resumeStatus: isCanvasResumeStatus(value.resumeStatus) ? value.resumeStatus : undefined,
     hasJob: typeof value.hasJob === 'boolean' ? value.hasJob : undefined,
+    fromScratchData: parseFromScratchData(value.fromScratchData),
     email: value.email,
     jobDescription: value.jobDescription,
     selectedTemplate: value.selectedTemplate,

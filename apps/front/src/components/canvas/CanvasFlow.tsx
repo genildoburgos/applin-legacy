@@ -30,7 +30,15 @@ import { useCanvasWizard } from '@/features/canvas/wizard/useCanvasWizard';
 import { TEMPLATE_REGISTRY } from '@/lib/template-registry';
 import { playCanvasClickSound } from '@/features/canvas/interaction/canvas-feedback';
 import CanvasProfileQuestions from './CanvasProfileQuestions';
-import type { CanvasExperienceType, CanvasResumeStatus, CanvasSituation } from '@/features/canvas/domain';
+import CanvasFromScratchForm from './CanvasFromScratchForm';
+import type { CanvasExperienceType, CanvasFromScratchData, CanvasResumeStatus, CanvasSituation } from '@/features/canvas/domain';
+
+const EMPTY_FROM_SCRATCH_DATA: CanvasFromScratchData = {
+  personalData: { fullName: '', city: '', phone: '', linkedin: '' },
+  experiences: [{ role: '', organization: '', period: '', activities: '' }],
+  education: [],
+  skills: [],
+};
 
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const JOB_LENGTH_VALIDATION_VISIBLE_MS = 3500;
@@ -75,7 +83,7 @@ function isAssistantCanvasContext(value: unknown): value is AssistantCanvasConte
   );
 }
 
-function CanvasStepHeading({ step }: { step: CanvasStep }) {
+function CanvasStepHeading({ step, isNewResume }: { step: CanvasStep; isNewResume: boolean }) {
   const { title, subtitle } = useCanvasPersona();
   const { t } = useTranslation();
 
@@ -102,8 +110,8 @@ function CanvasStepHeading({ step }: { step: CanvasStep }) {
       stepSubtitle = 'Se ainda não encontrou, vamos preparar seu currículo para a área escolhida.';
       break;
     case 'resume':
-      stepTitle = title || t('canvas.step1MainTitle', 'Comece enviando seu currículo atual');
-      stepSubtitle = subtitle || t('canvas.step1Support', 'Envie o currículo que você usa hoje. Mesmo que esteja desatualizado ou precise de melhorias, tudo bem.');
+      stepTitle = isNewResume ? 'Vamos criar seu currículo' : title || t('canvas.step1MainTitle', 'Comece enviando seu currículo atual');
+      stepSubtitle = isNewResume ? 'Preencha algumas informações e transformaremos sua experiência em um currículo profissional.' : subtitle || t('canvas.step1Support', 'Envie o currículo que você usa hoje. Mesmo que esteja desatualizado ou precise de melhorias, tudo bem.');
       break;
     case 'job':
       stepTitle = t('canvas.step2MainTitle', 'Agora, adicione a vaga desejada');
@@ -141,7 +149,7 @@ function CanvasStepHeading({ step }: { step: CanvasStep }) {
   );
 }
 
-function CanvasStepHeadingFallback({ step }: { step: CanvasStep }) {
+function CanvasStepHeadingFallback({ step, isNewResume }: { step: CanvasStep; isNewResume: boolean }) {
   const { t } = useTranslation();
   
   let fallbackTitle = '';
@@ -162,7 +170,7 @@ function CanvasStepHeadingFallback({ step }: { step: CanvasStep }) {
       fallbackTitle = 'Você encontrou alguma vaga?';
       break;
     case 'resume':
-      fallbackTitle = t('canvas.step1MainTitle', 'Comece enviando seu currículo atual');
+      fallbackTitle = isNewResume ? 'Vamos criar seu currículo' : t('canvas.step1MainTitle', 'Comece enviando seu currículo atual');
       break;
     case 'job':
       fallbackTitle = t('canvas.step2MainTitle', 'Agora, adicione a vaga desejada');
@@ -219,6 +227,8 @@ const EXIT_TESTIMONIALS = [
 
 interface CanvasReviewProps {
   profession: string;
+  resumeStatus: CanvasResumeStatus | null;
+  fromScratchData: CanvasFromScratchData;
   email: string;
   jobDescription: string;
   jobMode: 'text' | 'example';
@@ -232,6 +242,8 @@ interface CanvasReviewProps {
 
 function CanvasReview({
   profession,
+  resumeStatus,
+  fromScratchData,
   email,
   jobDescription,
   jobMode,
@@ -256,12 +268,14 @@ function CanvasReview({
     },
     {
       label: t('canvas.review.resumeLabel'),
-      value: fileName || (rawText.trim() ? t('canvas.review.pastedText') : t('canvas.review.notProvided')),
+      value: resumeStatus === 'none'
+        ? `${fromScratchData.experiences.length} experiência(s), ${fromScratchData.education.length} formação(ões), ${fromScratchData.skills.length} habilidade(s)`
+        : fileName || (rawText.trim() ? t('canvas.review.pastedText') : t('canvas.review.notProvided')),
       step: 'resume',
     },
     {
       label: t('canvas.review.jobLabel'),
-      value: t(`canvas.review.jobModes.${jobMode}`),
+      value: jobDescription.trim() ? t(`canvas.review.jobModes.${jobMode}`) : 'Ainda não encontrei uma vaga',
       step: 'job',
     },
     {
@@ -277,6 +291,7 @@ function CanvasReview({
         <div className="rounded-2xl border border-brand/30 bg-brand/5 p-4">
           <p className="text-sm font-bold text-foreground">Tudo certo. Vamos preparar seu currículo para {profession}.</p>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Sua experiência será considerada e o conteúdo será direcionado para essa área.</p>
+          {resumeStatus === 'none' && <ul className="mt-3 space-y-1 text-xs text-muted-foreground"><li>✓ Experiências informadas serão organizadas profissionalmente</li><li>✓ Habilidades e formação serão valorizadas</li><li>✓ Conteúdo direcionado para {profession}</li></ul>}
         </div>
       )}
       {rows.map((row) => (
@@ -362,6 +377,7 @@ export default function CanvasFlow() {
   const [experienceType, setExperienceType] = useState<CanvasExperienceType | null>(null);
   const [resumeStatus, setResumeStatus] = useState<CanvasResumeStatus | null>(null);
   const [hasJob, setHasJob] = useState<boolean | null>(null);
+  const [fromScratchData, setFromScratchData] = useState<CanvasFromScratchData>(EMPTY_FROM_SCRATCH_DATA);
 
   const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
   const [exitModalOpen, setExitModalOpen] = useState(false);
@@ -506,6 +522,7 @@ export default function CanvasFlow() {
           if (draft.experienceType) setExperienceType(draft.experienceType);
           if (draft.resumeStatus) setResumeStatus(draft.resumeStatus);
           if (typeof draft.hasJob === 'boolean') setHasJob(draft.hasJob);
+          if (draft.fromScratchData) setFromScratchData(draft.fromScratchData);
           if (draft.jobDescription) {
             setJobDescription(draft.jobDescription);
             const isExample = MOCK_JOBS.some(
@@ -636,6 +653,7 @@ export default function CanvasFlow() {
       experienceType: experienceType ?? undefined,
       resumeStatus: resumeStatus ?? undefined,
       hasJob: hasJob ?? undefined,
+      fromScratchData,
       jobDescription,
       email,
       selectedTemplate,
@@ -656,6 +674,7 @@ export default function CanvasFlow() {
     experienceType,
     resumeStatus,
     hasJob,
+    fromScratchData,
     email,
     selectedTemplate,
     targetLanguage,
@@ -700,16 +719,26 @@ export default function CanvasFlow() {
     if (step === 'job' && jobMode === 'example' && value.trim()) goNext();
   };
 
-  const handleProfileSelection = () => {
+  const handleProfileSelection = (selectedHasJob?: boolean) => {
     setError(null);
+    if (step === 'resume_status' && resumeStatus === 'none') {
+      setSourceMode(null);
+      setStep('resume');
+      return;
+    }
+    if (step === 'job_status' && selectedHasJob === false) {
+      setStep('template');
+      return;
+    }
     goNext();
   };
 
   const handleResumeStatusSelection = (status: CanvasResumeStatus) => {
     setResumeStatus(status);
     if (status === 'none') {
-      setSourceMode('rawText');
+      setSourceMode(null);
       setRawText('');
+      setStep('resume');
     }
   };
 
@@ -760,8 +789,12 @@ export default function CanvasFlow() {
   }, [router]);
 
   const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-  const resumeCompleted = Boolean(file || rawText.trim());
-  const jobCompleted = jobDescription.trim().length >= MIN_JOB_DESCRIPTION_LENGTH;
+  const fromScratchCompleted = resumeStatus === 'none' && Boolean(
+    fromScratchData.personalData.fullName.trim() &&
+    fromScratchData.experiences.some((experience) => experience.role.trim() || experience.activities.trim()),
+  );
+  const resumeCompleted = Boolean(file || rawText.trim()) || fromScratchCompleted;
+  const jobCompleted = hasJob === false || jobDescription.trim().length >= MIN_JOB_DESCRIPTION_LENGTH;
   const emailCompleted = emailValido;
   const formReady = resumeCompleted && jobCompleted && emailCompleted;
 
@@ -897,6 +930,14 @@ export default function CanvasFlow() {
   const isStepValid = useMemo(() => {
     switch (step) {
       case 'resume':
+        if (resumeStatus === 'none') {
+          return Boolean(
+            fromScratchData.personalData.fullName.trim() &&
+            fromScratchData.experiences.some(
+              (experience) => experience.role.trim() || experience.activities.trim(),
+            ),
+          );
+        }
         if (sourceMode === 'file') return !!file && !isResumeOcrProcessing;
         if (sourceMode === 'rawText') return rawText.trim().length >= 100;
         return false;
@@ -929,7 +970,7 @@ export default function CanvasFlow() {
       default:
         return false;
     }
-  }, [step, sourceMode, file, isResumeOcrProcessing, rawText, jobMode, jobDescription, targetLanguage, selectedTemplate, emailValido, profession, situation, experienceType, resumeStatus]);
+  }, [step, sourceMode, file, isResumeOcrProcessing, rawText, jobMode, jobDescription, targetLanguage, selectedTemplate, emailValido, profession, situation, experienceType, resumeStatus, fromScratchData]);
 
   const handleNextStep = useCallback(() => {
     if (!isStepValid) return;
@@ -967,6 +1008,7 @@ export default function CanvasFlow() {
         experienceType: experienceType ?? undefined,
         resumeStatus: resumeStatus ?? undefined,
         hasJob: hasJob ?? undefined,
+        fromScratchData: resumeStatus === 'none' ? fromScratchData : undefined,
         email,
         rawText,
         fileBase64,
@@ -1184,8 +1226,8 @@ export default function CanvasFlow() {
                 </p>
               </div>
             ) : (
-              <Suspense fallback={<CanvasStepHeadingFallback step={step} />}>
-                <CanvasStepHeading step={step} />
+              <Suspense fallback={<CanvasStepHeadingFallback step={step} isNewResume={resumeStatus === 'none'} />}>
+                <CanvasStepHeading step={step} isNewResume={resumeStatus === 'none'} />
               </Suspense>
             )}
 
@@ -1265,6 +1307,8 @@ export default function CanvasFlow() {
             ) : step === 'review' ? (
               <CanvasReview
                 profession={profession}
+                resumeStatus={resumeStatus}
+                fromScratchData={fromScratchData}
                 email={email}
                 jobDescription={jobDescription}
                 jobMode={jobMode}
@@ -1290,6 +1334,8 @@ export default function CanvasFlow() {
                 onJobStatusChange={setHasJob}
                 onSelect={handleProfileSelection}
               />
+            ) : step === 'resume' && resumeStatus === 'none' ? (
+              <CanvasFromScratchForm value={fromScratchData} profession={profession} experienceType={experienceType} onChange={setFromScratchData} />
             ) : (
               <GuidedHeroForm
             jobDescription={jobDescription}

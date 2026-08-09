@@ -50,4 +50,29 @@ describe('resume-generation.service', () => {
       statusCode: 500,
     });
   });
+
+  it('sends structured data when the resume is created from scratch', () => {
+    const fromScratchData = {
+      personalData: { fullName: 'Maria Silva', city: 'Recife - PE', phone: '', linkedin: '' },
+      experiences: [{ role: 'Eletricista autônoma', organization: 'Serviços próprios', period: '2020–2024', activities: 'Instalações e manutenção.' }],
+      education: [],
+      skills: ['Atendimento ao cliente'],
+    };
+    const formData = buildPublicGenerateFormData({
+      email: 'user@example.com',
+      rawText: '',
+      fileBase64: null,
+      fileName: null,
+      fileMimeType: null,
+      jobDescription: 'Descrição da vaga',
+      selectedTemplate: 'harvard',
+      targetLanguage: 'pt',
+      fromScratchData,
+      savedAt: Date.now(),
+    });
+
+    expect(formData.get('sourceType')).toBe('from_scratch');
+    expect(JSON.parse(String(formData.get('structuredResumeData')))).toEqual(fromScratchData);
+    expect(formData.get('rawText')).toBeNull();
+  });
 });

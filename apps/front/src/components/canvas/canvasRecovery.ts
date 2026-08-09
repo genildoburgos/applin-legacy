@@ -234,6 +234,12 @@ export function clearDraftExtractionState(): void {
 
     saveCanvasFormDraft({
       email: draft.email,
+      profession: draft.profession,
+      situation: draft.situation,
+      experienceType: draft.experienceType,
+      resumeStatus: draft.resumeStatus,
+      hasJob: draft.hasJob,
+      fromScratchData: draft.fromScratchData,
       jobDescription: draft.jobDescription,
       selectedTemplate: draft.selectedTemplate,
       selectedLanguage: draft.selectedLanguage,
