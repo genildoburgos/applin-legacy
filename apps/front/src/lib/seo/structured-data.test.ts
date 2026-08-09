@@ -8,12 +8,12 @@ interface GraphNode {
   inLanguage?: string;
   name?: string;
   description?: string;
-  offers?: {
+  offers?: Array<{
     price: string;
     priceCurrency: string;
     url: string;
     description: string;
-  };
+  }>;
   mainEntity?: Array<{
     name: string;
     acceptedAnswer: {
@@ -38,10 +38,10 @@ describe("localized structured data", () => {
       "@id": "https://applin.com.br/curriculo-com-ia#software",
       url: "https://applin.com.br/curriculo-com-ia",
       inLanguage: "pt-BR",
-      offers: {
-        priceCurrency: "BRL",
-        url: "https://applin.com.br/curriculo-com-ia",
-      },
+      offers: [
+        { price: "9.90", priceCurrency: "BRL", url: "https://applin.com.br/curriculo-com-ia" },
+        { price: "19.00", priceCurrency: "BRL", url: "https://applin.com.br/curriculo-com-ia" },
+      ],
     });
     expect(faq).toMatchObject({
       "@id": "https://applin.com.br/curriculo-com-ia#faq",
@@ -58,10 +58,10 @@ describe("localized structured data", () => {
       url: "https://applin.com.br/en/ai-resume-builder",
       inLanguage: "en-US",
       name: "Applin - AI Resume Builder",
-      offers: {
-        priceCurrency: "USD",
-        url: "https://applin.com.br/en/ai-resume-builder",
-      },
+      offers: [
+        { price: "4.90", priceCurrency: "USD", url: "https://applin.com.br/en/ai-resume-builder" },
+        { price: "9.90", priceCurrency: "USD", url: "https://applin.com.br/en/ai-resume-builder" },
+      ],
     });
     expect(JSON.stringify(graph)).not.toContain("/curriculo-com-ia");
     expect(JSON.stringify(graph)).not.toContain("Pagamento unico");
@@ -76,10 +76,10 @@ describe("localized structured data", () => {
       url: "https://applin.com.br/es/creador-curriculum-ia",
       inLanguage: "es-ES",
       name: "Applin - Creador de Curriculum con IA",
-      offers: {
-        priceCurrency: "USD",
-        url: "https://applin.com.br/es/creador-curriculum-ia",
-      },
+      offers: [
+        { price: "4.90", priceCurrency: "USD", url: "https://applin.com.br/es/creador-curriculum-ia" },
+        { price: "9.90", priceCurrency: "USD", url: "https://applin.com.br/es/creador-curriculum-ia" },
+      ],
     });
     expect(JSON.stringify(graph)).not.toContain("R$");
     expect(JSON.stringify(graph)).not.toContain("/curriculo-com-ia");

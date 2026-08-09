@@ -46,7 +46,6 @@ export default function ImprovementsSection() {
       title: t("improvements.features.presentation.title"),
       description: t("improvements.features.presentation.desc"),
       iconBg: "bg-emerald-500/10 dark:bg-emerald-500/20 border-emerald-500/20 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-500/15 group-hover:border-emerald-500/40",
-      isAts: true,
     },
     {
       icon: ShieldCheck,
@@ -91,20 +90,7 @@ export default function ImprovementsSection() {
                   index === 3 ? "lg:col-start-2 xl:col-start-auto" : ""
                 } ${index === 4 ? "sm:col-start-2 lg:col-start-auto" : ""}`}
               >
-                <Card className={`h-full rounded-2xl border transition-all duration-300 group flex flex-col justify-between p-6 relative overflow-hidden ${
-                  feature.highlighted
-                    ? "border-amber-500/30 dark:border-amber-500/20 bg-linear-to-b from-amber-500/[0.04] to-card/60 shadow-[0_0_15px_rgba(245,158,11,0.06)] hover:border-amber-500/50 hover:shadow-[0_0_20px_rgba(245,158,11,0.1)]"
-                    : "border-border/80 bg-card/60 shadow-sm hover:border-brand/30 hover:shadow-md"
-                }`}>
-                  {feature.badge && (
-                    <span className={`absolute top-3 right-3 text-[9px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border ${
-                      feature.highlighted
-                        ? "text-amber-600 dark:text-amber-400 bg-amber-500/10 dark:bg-amber-500/20 border-amber-500/20"
-                        : "text-muted-foreground bg-muted border-border"
-                    }`}>
-                      {feature.badge}
-                    </span>
-                  )}
+                <Card className="h-full rounded-2xl border border-border/80 bg-card/60 shadow-sm transition-all duration-300 group flex flex-col justify-between p-6 relative overflow-hidden hover:border-brand/30 hover:shadow-md">
                   <div className="flex flex-col h-full justify-between">
                     <div>
                       {/* Icon wrapper personalizado com as cores diferenciadas */}

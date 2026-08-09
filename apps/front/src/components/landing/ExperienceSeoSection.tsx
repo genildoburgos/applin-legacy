@@ -9,6 +9,7 @@ const guides = [
   { articleId: "informal-work-resume", icon: BriefcaseBusiness, titleKey: "informalTitle", bodyKey: "informalBody", linkKey: "informalLink" },
   { articleId: "self-employed-resume", icon: BookOpen, titleKey: "selfEmployedTitle", bodyKey: "selfEmployedBody", linkKey: "selfEmployedLink" },
   { articleId: "older-worker-resume", icon: History, titleKey: "longCareerTitle", bodyKey: "longCareerBody", linkKey: "longCareerLink" },
+  { articleId: "long-experience-resume", icon: History, titleKey: "longCareerTitle", bodyKey: "longCareerBody", linkKey: "longCareerLink" },
   { articleId: "return-to-work-resume", icon: RefreshCcw, titleKey: "oldResumeTitle", bodyKey: "oldResumeBody", linkKey: "oldResumeLink" },
 ] as const;
 
