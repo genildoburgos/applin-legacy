@@ -320,6 +320,18 @@
       }
     }
   },
+  "home": {
+    "hero": {
+      "title": "Un currículum claro para el trabajo que quieres empieza aquí",
+      "subtitle": "Crea o mejora tu currículum con orientación simple y mira una vista previa antes de decidir descargarlo."
+    },
+    "audience": {
+      "operational": "Para quienes necesitan un currículum profesional sin dominar herramientas digitales."
+    },
+    "process": {
+      "review": "Sube o crea tu currículum, añade la vacante y revisa el resultado."
+    }
+  },
   "hero": {
     "badge": "Impulsado por",
     "title": "Tu currículum está siendo eliminado <br/>antes de cualquier entrevista",
@@ -473,6 +485,18 @@
     }
   },
   "canvas": {
+    "v2": {
+      "title": "Vamos a preparar tu currículum",
+      "subtitle": "Puedes volver después. Tu progreso queda guardado en este dispositivo.",
+      "goal": {
+        "title": "¿Qué quieres hacer?",
+        "existing": "Mejorar un currículum que ya tengo",
+        "scratch": "Crear mi currículum desde cero"
+      },
+      "source": { "title": "¿Cómo empezamos?" },
+      "review": { "title": "Revisa la información" },
+      "offer": { "free": "Continuar gratis y ver la vista previa" }
+    },
     "step1MainTitle": "Comienza enviando tu currículum actual",
     "step1Support": "Aunque esté desactualizado o necesite mejoras, está bien. Será la base de la nueva versión.",
     "step1Auxiliary": "PDF o DOCX, hasta 5 MB.",
