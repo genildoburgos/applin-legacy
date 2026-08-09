@@ -138,10 +138,6 @@ export class ResumesService {
       normalizeAtsResumeData(dto.data as Record<string, unknown>),
       targetLanguage,
     );
-    const extractionSummary = dto.source.extractionId && dto.source.extractionToken
-      ? await this.resumeExtractionsService.getPublicSummary(dto.source.extractionId, dto.source.extractionToken)
-          .catch(() => this.buildExtractionSummary(profileData))
-      : this.buildExtractionSummary(profileData);
     const item: ResumeEntity = {
       id: uuidv4(),
       candidateId: dto.candidateId,
@@ -173,10 +169,7 @@ export class ResumesService {
     const idempotencyKeyHash = crypto.createHash('sha256').update(normalizedKey).digest('hex');
     const idempotencyPayloadHash = crypto.createHash('sha256').update(payload).digest('hex');
     const resumeId = `draft_${idempotencyKeyHash.slice(0, 32)}`;
-    const publicEditToken = crypto
-      .createHash('sha256')
-      .update(`${resumeId}:${idempotencyKeyHash}`)
-      .digest('hex');
+    const publicEditToken = crypto.randomBytes(32).toString('hex');
     const now = Date.now();
     const profileData = dto.source.profile ?? {};
     const email = dto.contact.email.trim().toLowerCase();
@@ -187,6 +180,10 @@ export class ResumesService {
       location: typeof profileData.city === 'string' ? profileData.city : undefined,
       masterData: profileData,
     });
+    const extractionSummary = dto.source.extractionId && dto.source.extractionToken
+      ? await this.resumeExtractionsService.getPublicSummary(dto.source.extractionId, dto.source.extractionToken)
+          .catch(() => this.buildExtractionSummary(profileData))
+      : this.buildExtractionSummary(profileData);
     const item: ResumeEntity = {
       id: resumeId,
       candidateId: profile.id,
@@ -204,6 +201,7 @@ export class ResumesService {
       idempotencyKeyHash,
       idempotencyPayloadHash,
       publicEditTokenHash: this.hashPublicEditToken(publicEditToken),
+      publicEditTokenCiphertext: this.encryptPublicEditToken(publicEditToken),
       publicEditTokenIssuedAt: now,
       createdAt: now,
       updatedAt: now,
@@ -248,11 +246,7 @@ export class ResumesService {
   }
 
   private serializePublicDraft(resume: ResumeEntity) {
-    const idempotencyKeyHash = resume.idempotencyKeyHash ?? '';
-    const publicEditToken = crypto
-      .createHash('sha256')
-      .update(`${resume.id}:${idempotencyKeyHash}`)
-      .digest('hex');
+    const publicEditToken = this.decryptPublicEditToken(resume.publicEditTokenCiphertext);
     return {
       contractVersion: 'v2' as const,
       resumeId: resume.id,
@@ -264,6 +258,42 @@ export class ResumesService {
       createdAt: new Date(resume.createdAt).toISOString(),
       updatedAt: new Date(resume.updatedAt).toISOString(),
     };
+  }
+
+  private getPublicDraftTokenKey(): Buffer {
+    const secret = process.env.PUBLIC_RESUME_TOKEN_ENCRYPTION_KEY?.trim() || process.env.JWT_SECRET?.trim();
+    if (!secret) {
+      throw new InternalServerErrorException('Public resume token encryption is not configured.');
+    }
+    return crypto.createHash('sha256').update(secret).digest();
+  }
+
+  private encryptPublicEditToken(token: string): string {
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv('aes-256-gcm', this.getPublicDraftTokenKey(), iv);
+    const ciphertext = Buffer.concat([cipher.update(token, 'utf8'), cipher.final()]);
+    const tag = cipher.getAuthTag();
+    return [iv, tag, ciphertext].map((part) => part.toString('base64url')).join('.');
+  }
+
+  private decryptPublicEditToken(value?: string): string {
+    if (!value) {
+      throw new InternalServerErrorException('Public resume token recovery is unavailable.');
+    }
+    const [ivEncoded, tagEncoded, ciphertextEncoded] = value.split('.');
+    if (!ivEncoded || !tagEncoded || !ciphertextEncoded) {
+      throw new InternalServerErrorException('Public resume token recovery is invalid.');
+    }
+    const decipher = crypto.createDecipheriv(
+      'aes-256-gcm',
+      this.getPublicDraftTokenKey(),
+      Buffer.from(ivEncoded, 'base64url'),
+    );
+    decipher.setAuthTag(Buffer.from(tagEncoded, 'base64url'));
+    return Buffer.concat([
+      decipher.update(Buffer.from(ciphertextEncoded, 'base64url')),
+      decipher.final(),
+    ]).toString('utf8');
   }
 
   private buildExtractionSummary(data: Record<string, unknown>): ResumeExtractionSummary {

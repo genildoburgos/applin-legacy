@@ -75,6 +75,8 @@ export interface ResumeEntity {
   docxHash?: string;
   docxGeneratedAt?: number;
   publicEditTokenHash?: string;
+  /** Encrypted recovery of the original idempotent response; never plaintext. */
+  publicEditTokenCiphertext?: string;
   publicEditTokenIssuedAt?: number;
   createdAt: number;
   updatedAt: number;
