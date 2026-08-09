@@ -847,7 +847,6 @@ export class BillingService {
               event: 'MICRO_SAAS_DELIVERY_MISSING_METADATA',
               paymentId: mpPaymentId,
               orderId: externalRef,
-              email: order.email,
               resumeId: order.resumeId,
             }),
           );
@@ -925,6 +924,20 @@ export class BillingService {
 
       if (isMicroSaas) {
         const legacyOffer = resolveOfferSnapshot(DEFAULT_OFFER_ID, 'BRL');
+        const paidCents = this.amountToCents(paymentDataRaw.transaction_amount);
+        const expectedCents = this.amountToCents(legacyOffer.amount);
+        const paidCurrency = paymentDataRaw.currency_id?.toUpperCase();
+        if (paidCents !== expectedCents || paidCurrency !== legacyOffer.currency) {
+          this.logger.warn(JSON.stringify({
+            event: 'MICRO_SAAS_LEGACY_PAYMENT_AMOUNT_MISMATCH',
+            paymentId,
+            expectedCents,
+            paidCents,
+            expectedCurrency: legacyOffer.currency,
+            paidCurrency: paidCurrency ?? null,
+          }));
+          return { received: true, credited: false };
+        }
         const emailRaw = paymentDataRaw.metadata?.email ?? paymentDataRaw.metadata?.owneremail;
         const email = typeof emailRaw === 'string' ? emailRaw : undefined;
         const resumeIdRaw = paymentDataRaw.metadata?.resumeid ?? paymentDataRaw.metadata?.resumeId ?? paymentDataRaw.metadata?.resume_id;
@@ -940,7 +953,6 @@ export class BillingService {
           JSON.stringify({
             event: 'MICRO_SAAS_PAYMENT_APPROVED_LEGACY',
             paymentId,
-            email,
             resumeId,
             templateId,
           }),
@@ -1187,7 +1199,6 @@ export class BillingService {
           event: 'MICRO_SAAS_DELIVERY_SUCCESS',
           paymentId: mpPaymentId,
           orderId,
-          email,
           resumeId,
           templateId,
         }),
@@ -1198,7 +1209,6 @@ export class BillingService {
           event: 'MICRO_SAAS_DELIVERY_ERROR',
           paymentId: mpPaymentId,
           orderId,
-          email,
           resumeId,
           error: this.serializeUnknownError(error),
         }),
@@ -1808,7 +1818,7 @@ export class BillingService {
     }
 
     for (const [key, value] of Object.entries(data)) {
-      if (value === undefined || key in payload) {
+      if (value === undefined || key in payload || this.isSensitiveTraceKey(key)) {
         continue;
       }
       payload[key] = value;
@@ -1830,6 +1840,13 @@ export class BillingService {
         }),
       );
     }
+  }
+
+  private isSensitiveTraceKey(key: string): boolean {
+    return new Set([
+      'email', 'publicEditToken', 'paymentUrl', 'couponCode', 'rawBody',
+      'signature', 'xSignature',
+    ]).has(key);
   }
 
   private pickTraceString(value: unknown): string | undefined {
