@@ -15,9 +15,13 @@ import AudienceSection from '@/components/landing/AudienceSection';
 import InterviewConversionSection from '@/components/landing/InterviewConversionSection';
 import MessageReinforcementSection from '@/components/landing/MessageReinforcementSection';
 import { LpSection } from '@/config/landingPages';
+import ExperienceSeoSection from '@/components/landing/ExperienceSeoSection';
+import ProfessionGuidesSection from '@/components/landing/ProfessionGuidesSection';
+
+export type LandingSection = LpSection | 'experienceSeo' | 'professionGuides';
 
 export interface LpSectionsRendererProps {
-  sections: LpSection[];
+  sections: LandingSection[];
   variant?: string;
   layoutVariant?: 'A' | 'B';
   isLeadCapture?: boolean;
@@ -26,7 +30,7 @@ export interface LpSectionsRendererProps {
 
 export default function LpSectionsRenderer({
   sections,
-  variant = 'google',
+  variant = 'default',
   layoutVariant = 'A',
   isLeadCapture = false,
   children,
@@ -67,6 +71,8 @@ export default function LpSectionsRenderer({
       {sections.includes('improvements') && <ImprovementsSection />}
       {sections.includes('audience') && <AudienceSection />}
       {sections.includes('beforeAfter') && <BeforeAfterComparison />}
+      {sections.includes('experienceSeo') && <ExperienceSeoSection />}
+      {sections.includes('professionGuides') && <ProfessionGuidesSection />}
       {sections.includes('metrics') && <InterviewConversionSection />}
       {sections.includes('testimonials') && <TestimonialsSection variant={variant} />}
       {sections.includes('pricing') && <PricingSection />}

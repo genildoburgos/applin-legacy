@@ -320,6 +320,14 @@ export function getBlogPostByArticleId(articleId: BlogArticleId, locale: BlogLoc
   return posts.find((post) => post.articleId === articleId && post.locale === locale);
 }
 
+export function getPublishedBlogPathByArticleId(articleId: string, locale: BlogLocale = "pt-BR"): string | null {
+  const post = blogPosts.find(
+    (candidate) => candidate.articleId === articleId && candidate.locale === locale && candidate.status === "published",
+  );
+
+  return post ? getBlogPostUrl(post) : null;
+}
+
 export function getPublishedTranslations(articleId: BlogArticleId, posts: readonly BlogPost[] = blogPosts): BlogPost[] {
   return BLOG_LOCALES.map((locale) => getBlogPostByArticleId(articleId, locale, posts)).filter(
     (post): post is BlogPost => post?.status === "published",

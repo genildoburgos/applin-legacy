@@ -7,31 +7,37 @@ import RootHeader from '@/components/layout/RootHeader';
 import Footer from '@/components/layout/Footer';
 import HeroSection from '@/components/landing/HeroSection';
 import LpSectionsRenderer from '@/components/landing/LpSectionsRenderer';
-import { LpSection } from '@/config/landingPages';
+import type { LandingSection } from '@/components/landing/LpSectionsRenderer';
 import { trackEvent } from '@/lib/analytics';
 
-const LANDING_VERSION = 'micro_saas_v1';
+export const LANDING_VERSION = 'worker_first_v2';
 
-const MAIN_LANDING_SECTIONS: LpSection[] = [
+export const MAIN_LANDING_SECTIONS: LandingSection[] = [
   'socialProof',
-  'dor',
   'comoFunciona',
+  'dor',
   'improvements',
   'audience',
   'beforeAfter',
-  'metrics',
+  'experienceSeo',
+  'professionGuides',
   'testimonials',
   'pricing',
   'checklist',
   'faq',
 ];
 
-const HOME_LANDING_SECTIONS: LpSection[] = [
-  'dor',
+export const HOME_LANDING_SECTIONS: LandingSection[] = [
+  'socialProof',
   'comoFunciona',
+  'dor',
   'audience',
   'beforeAfter',
+  'improvements',
+  'experienceSeo',
+  'professionGuides',
   'pricing',
+  'testimonials',
   'faq',
 ];
 
@@ -62,6 +68,7 @@ function LandingPageInner({ pageIntent = 'organic', title, subtitle, ctaHelper, 
     if (!hasTrackedVisitRef.current) {
       trackEvent('landing_viewed', {
         landingVersion: LANDING_VERSION,
+        pageIntent,
         layoutVariant: activeVariant,
       });
       hasTrackedVisitRef.current = true;
@@ -105,6 +112,7 @@ function LandingPageInner({ pageIntent = 'organic', title, subtitle, ctaHelper, 
 
         <LpSectionsRenderer
           sections={isHome ? HOME_LANDING_SECTIONS : MAIN_LANDING_SECTIONS}
+          variant="default"
           layoutVariant={layoutVariant}
         >
           {children}
