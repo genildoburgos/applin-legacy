@@ -3,12 +3,6 @@ import type { RouteUiLanguage } from "./route-locale";
 export type InstitutionalRouteId =
   | "home"
   | "curriculo-com-ia"
-  | "curriculo-ats-gupy"
-  | "curriculo-programador-junior"
-  | "curriculo-para-estagio"
-  | "curriculo-primeiro-emprego"
-  | "curriculo-transicao-de-carreira"
-  | "curriculo-em-ingles"
   | "precos"
   | "modelos"
   | "ajuda"
@@ -44,36 +38,6 @@ export const INSTITUTIONAL_ROUTE_MAP: Record<InstitutionalRouteId, RouteLocaleMa
     pt: "/curriculo-com-ia",
     en: "/en/ai-resume-builder",
     es: "/es/creador-curriculum-ia",
-  },
-  "curriculo-ats-gupy": {
-    pt: "/curriculo-ats-gupy",
-    en: "/en/ats-resume-checker",
-    es: "/es/curriculum-ats-evaluador",
-  },
-  "curriculo-programador-junior": {
-    pt: "/curriculo-programador-junior",
-    en: "/en/junior-developer-resume",
-    es: "/es/curriculum-programador-junior",
-  },
-  "curriculo-para-estagio": {
-    pt: "/curriculo-para-estagio",
-    en: "/en/internship-resume-guide",
-    es: "/es/curriculum-para-pasantia",
-  },
-  "curriculo-primeiro-emprego": {
-    pt: "/curriculo-primeiro-emprego",
-    en: "/en/first-job-resume-guide",
-    es: "/es/curriculum-primer-empleo",
-  },
-  "curriculo-transicao-de-carreira": {
-    pt: "/curriculo-transicao-de-carreira",
-    en: "/en/career-change-resume",
-    es: "/es/cambio-de-carrera-curriculum",
-  },
-  "curriculo-em-ingles": {
-    pt: "/curriculo-em-ingles",
-    en: "/en/english-resume-guide",
-    es: "/es/curriculum-en-ingles",
   },
   precos: {
     pt: "/precos",
