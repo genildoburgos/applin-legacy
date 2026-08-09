@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, Suspense, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, Suspense, useCallback, useMemo, type MouseEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Logo } from '@/components/brand/Logo';
@@ -25,9 +25,10 @@ import { persistInputPayload, CANVAS_STATE_KEY, saveCanvasFormDraft, loadCanvasF
 import { MOCK_JOBS } from '@/lib/mockJobs';
 import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 import { ocrService } from '@/services/ocr.service';
-import { normalizeCanvasStep, STEPS_ORDER, type CanvasStep } from '@/features/canvas/domain';
+import { STEPS_ORDER, type CanvasStep } from '@/features/canvas/domain';
 import { useCanvasWizard } from '@/features/canvas/wizard/useCanvasWizard';
 import { TEMPLATE_REGISTRY } from '@/lib/template-registry';
+import { playCanvasClickSound } from '@/features/canvas/interaction/canvas-feedback';
 
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const JOB_LENGTH_VALIDATION_VISIBLE_MS = 3500;
@@ -514,14 +515,8 @@ export default function CanvasFlow() {
             setResumeLoadOrigin('restored');
           }
 
-          const restoredStep = normalizeCanvasStep(draft.canvasStep);
-          if (restoredStep) {
-            setStep(restoredStep);
-          } else if (draft.sourceMode) {
-            setStep('resume');
-          } else {
-            setStep('language');
-          }
+          // Keep the draft values, but always restart the wizard at its first step.
+          setStep('language');
         }
       } catch {
         // Silently ignore recovery load failures
@@ -635,6 +630,22 @@ export default function CanvasFlow() {
       }
       return newMode;
     });
+  };
+
+  const handleCanvasLanguageChange = (language: 'pt' | 'en' | 'es') => {
+    setTargetLanguage(language);
+    setIsLangManual(true);
+    if (step === 'language') goNext();
+  };
+
+  const handleCanvasTemplateChange = (templateId: string) => {
+    setSelectedTemplate(templateId);
+    if (step === 'template') goNext();
+  };
+
+  const handleCanvasJobDescriptionChange = (value: string) => {
+    setJobDescription(value);
+    if (step === 'job' && jobMode === 'example' && value.trim()) goNext();
   };
 
   // Reset jobMode to 'text' if description is empty
@@ -1000,8 +1011,16 @@ export default function CanvasFlow() {
 
   const showPreview = !exitModalOpen && step === 'resume' && resumeCompleted;
 
+  const handleCanvasInteraction = (event: MouseEvent<HTMLDivElement>) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    if (target.closest('button, a, input, textarea, select, label, [role="button"], [data-canvas-interaction]')) {
+      playCanvasClickSound();
+    }
+  };
+
   return (
-    <>
+    <div className="contents" onClickCapture={handleCanvasInteraction}>
       {/* Aragon-style Fixed Global Header */}
       <header className="fixed top-0 left-0 right-0 z-50 h-16 border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto flex h-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
@@ -1182,16 +1201,16 @@ export default function CanvasFlow() {
             rawText={rawText}
             sourceMode={sourceMode}
             fileName={fileName}
-            onJobDescriptionChange={setJobDescription}
+            onJobDescriptionChange={handleCanvasJobDescriptionChange}
             onRawTextChange={setRawText}
             onFileChange={handleFileChange}
             jobMode={jobMode}
             onJobModeChange={handleJobModeChange}
             onSourceModeChange={setSourceMode}
             selectedTemplate={selectedTemplate}
-            onTemplateChange={setSelectedTemplate}
+            onTemplateChange={handleCanvasTemplateChange}
             selectedLanguage={targetLanguage}
-            onLanguageChange={setTargetLanguage}
+            onLanguageChange={handleCanvasLanguageChange}
             generationMode={generationMode}
             onGenerationModeChange={setGenerationMode}
             isFlat
@@ -1294,6 +1313,6 @@ export default function CanvasFlow() {
       />
 
     </div>
-    </>
+    </div>
   );
 }

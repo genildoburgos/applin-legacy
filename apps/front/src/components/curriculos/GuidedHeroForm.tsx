@@ -244,7 +244,10 @@ export default function GuidedHeroForm({
           <div className="space-y-4 animate-in fade-in duration-300">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div 
-                onClick={() => onSourceModeChange?.('file')}
+                data-canvas-interaction
+                onClick={() => {
+                  onSourceModeChange?.('file');
+                }}
                 className={cn(
                   "flex items-center justify-between p-5 rounded-2xl border cursor-pointer transition-all",
                   sourceMode === 'file' 
@@ -267,7 +270,10 @@ export default function GuidedHeroForm({
               </div>
 
               <div 
-                onClick={() => onSourceModeChange?.('rawText')}
+                data-canvas-interaction
+                onClick={() => {
+                  onSourceModeChange?.('rawText');
+                }}
                 className={cn(
                   "flex items-center justify-between p-5 rounded-2xl border cursor-pointer transition-all",
                   sourceMode === 'rawText' 
@@ -364,7 +370,10 @@ export default function GuidedHeroForm({
           <div className="space-y-4 animate-in fade-in duration-300">
             <div className="grid grid-cols-1 gap-4">
               <div 
-                onClick={() => onJobModeChange?.('text')}
+                data-canvas-interaction
+                onClick={() => {
+                  onJobModeChange?.('text');
+                }}
                 className={cn(
                   "flex items-center justify-between p-5 rounded-2xl border cursor-pointer transition-all",
                   jobMode === 'text' 
@@ -387,7 +396,10 @@ export default function GuidedHeroForm({
               </div>
 
               <div 
-                onClick={() => onJobModeChange?.('ocr')}
+                data-canvas-interaction
+                onClick={() => {
+                  onJobModeChange?.('ocr');
+                }}
                 className={cn(
                   "flex items-center justify-between p-5 rounded-2xl border cursor-pointer transition-all",
                   jobMode === 'ocr' 
@@ -410,7 +422,10 @@ export default function GuidedHeroForm({
               </div>
 
               <div 
-                onClick={() => onJobModeChange?.('example')}
+                data-canvas-interaction
+                onClick={() => {
+                  onJobModeChange?.('example');
+                }}
                 className={cn(
                   "flex items-center justify-between p-5 rounded-2xl border cursor-pointer transition-all",
                   jobMode === 'example' 
@@ -448,7 +463,10 @@ export default function GuidedHeroForm({
                       return (
                         <div
                           key={job.id}
-                          onClick={() => onJobDescriptionChange(job.description[currentLang])}
+                          data-canvas-interaction
+                          onClick={() => {
+                            onJobDescriptionChange(job.description[currentLang]);
+                          }}
                           className={cn(
                             "flex flex-col justify-between p-4 sm:p-5 rounded-3xl border aspect-square w-full cursor-pointer transition-all relative overflow-hidden select-none text-left shadow-sm hover:scale-[1.01] duration-200",
                             isSelected 
@@ -606,7 +624,10 @@ export default function GuidedHeroForm({
               return (
                 <div
                   key={lang}
-                  onClick={() => onLanguageChange?.(lang)}
+                  data-canvas-interaction
+                  onClick={() => {
+                    onLanguageChange?.(lang);
+                  }}
                   className={cn(
                     "flex items-center justify-between p-4 sm:p-5 rounded-2xl border cursor-pointer transition-all",
                     isSelected
@@ -644,7 +665,10 @@ export default function GuidedHeroForm({
                 return (
                   <div
                     key={tpl.id}
-                    onClick={() => onTemplateChange?.(tpl.id)}
+                    data-canvas-interaction
+                    onClick={() => {
+                      onTemplateChange?.(tpl.id);
+                    }}
                     className={cn(
                       "flex flex-col rounded-3xl border overflow-hidden bg-card cursor-pointer transition-all relative group shadow-sm hover:scale-[1.01] duration-200 select-none text-left",
                       isSelected 
@@ -695,7 +719,10 @@ export default function GuidedHeroForm({
           <div className="space-y-3 animate-in fade-in duration-300">
             {/* Option 1: Deep (Recommended) */}
             <div
-              onClick={() => onGenerationModeChange?.('deep')}
+              data-canvas-interaction
+              onClick={() => {
+                onGenerationModeChange?.('deep');
+              }}
               className={cn(
                 "flex items-center justify-between p-4 sm:p-5 rounded-2xl border cursor-pointer transition-all",
                 generationMode === 'deep'
@@ -731,7 +758,10 @@ export default function GuidedHeroForm({
 
             {/* Option 2: Fast */}
             <div
-              onClick={() => onGenerationModeChange?.('fast')}
+              data-canvas-interaction
+              onClick={() => {
+                onGenerationModeChange?.('fast');
+              }}
               className={cn(
                 "flex items-center justify-between p-4 sm:p-5 rounded-2xl border cursor-pointer transition-all",
                 generationMode === 'fast'

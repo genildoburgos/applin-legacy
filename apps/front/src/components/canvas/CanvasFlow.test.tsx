@@ -143,9 +143,8 @@ vi.mock('./canvasRecovery', () => ({
 
 async function advanceToResumeStep() {
   fireEvent.click(await screen.findByText('Português'));
-  fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
   await screen.findByText('Escolha o modelo visual');
-  fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+  fireEvent.click(screen.getByText('Harvard'));
   await screen.findByText('Enviar arquivo PDF / Word');
 }
 
@@ -250,7 +249,7 @@ describe('CanvasFlow Component', () => {
     expect(trackEvent).toHaveBeenCalledWith('canvas_step_completed', expect.objectContaining({ step: 'resume' }));
   });
 
-  it('shows restored resume data and lets the user continue inside the app-style wizard', async () => {
+  it('keeps restored data but restarts the wizard at the first step', async () => {
     vi.mocked(loadCanvasFormDraft).mockReturnValue({
       email: '',
       sourceMode: 'file',
@@ -264,6 +263,10 @@ describe('CanvasFlow Component', () => {
 
     render(<CanvasFlow />);
 
+    expect(await screen.findByText('Em qual idioma deve ficar seu currículo?')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Português'));
+    await screen.findByText('Escolha o modelo visual');
+    fireEvent.click(screen.getByText('Harvard'));
     expect(await screen.findByText('resume.pdf')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 
