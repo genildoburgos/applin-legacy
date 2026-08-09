@@ -1,7 +1,7 @@
 import ptLocale from "@/i18n/locales/pt.json";
 import enLocale from "@/i18n/locales/en.json";
 import esLocale from "@/i18n/locales/es.json";
-import { MICRO_SAAS_PRICE, MICRO_SAAS_PRICE_LABEL, PRICING_CONFIG, formatDynamicCurrency } from "@/lib/billing";
+import { MICRO_SAAS_PRICE, MICRO_SAAS_PRICE_LABEL, formatDynamicCurrency, getOfferPrice } from "@/lib/billing";
 import type { BlogPost } from "@/lib/seo/blog";
 import { BLOG_LOCALE_HUB_LABELS, getAbsoluteBlogPostUrl, getBlogHubPath } from "@/lib/seo/blog";
 import {
@@ -9,6 +9,7 @@ import {
   type InstitutionalRouteId,
 } from "@/lib/seo/institutional-routes";
 import type { RouteHtmlLang, RouteUiLanguage } from "@/lib/seo/route-locale";
+import { DEFAULT_FAQ_QUESTION_IDS } from "@/components/landing/faq-config";
 
 const SITE_URL = "https://applin.com.br";
 const LOGO_URL = `${SITE_URL}/images/logo-full.png`;
@@ -21,7 +22,7 @@ const socialProfiles = [
   "https://www.facebook.com/applin.ia/",
 ] as const;
 
-const faqQuestionNumbers = [1, 7, 11, 8, 9, 4, 3, 2, 12] as const;
+const faqQuestionNumbers = DEFAULT_FAQ_QUESTION_IDS;
 
 type FaqQuestionNumber = (typeof faqQuestionNumbers)[number];
 
@@ -118,7 +119,7 @@ const curriculoComIaStructuredDataContent: Record<
   pt: {
     name: "Applin - Curriculo com IA",
     description:
-      "Aplicacao web para adaptar curriculos a vagas especificas com IA, score ATS, preview gratuito e download em PDF e DOCX.",
+      "Aplicação web que ajuda candidatos a organizar experiências reais e criar uma versão profissional do currículo direcionada a uma vaga, com apoio de inteligência artificial, análise de compatibilidade e opções de download.",
     offerDescription: `Pagamento unico por curriculo. Preview e analise gratuitos. Download por ${MICRO_SAAS_PRICE_LABEL}.`,
   },
   en: {
@@ -137,24 +138,24 @@ const curriculoComIaStructuredDataContent: Record<
 
 function getOfferForLocale(locale: RouteUiLanguage, pageUrl: string) {
   if (locale === "pt") {
-    return {
+    return ["PDF_ONLY", "COMPLETE"].map((offerCode) => ({
       "@type": "Offer",
-      price: MICRO_SAAS_PRICE.toFixed(2),
+      price: getOfferPrice(offerCode as "PDF_ONLY" | "COMPLETE", "BR").toFixed(2),
       priceCurrency: "BRL",
       description: curriculoComIaStructuredDataContent.pt.offerDescription,
       availability: "https://schema.org/InStock",
       url: pageUrl,
-    };
+    }));
   }
 
-  return {
+  return ["PDF_ONLY", "COMPLETE"].map((offerCode) => ({
     "@type": "Offer",
-    price: PRICING_CONFIG.US.amount.toFixed(2),
+    price: getOfferPrice(offerCode as "PDF_ONLY" | "COMPLETE", "US").toFixed(2),
     priceCurrency: "USD",
     description: curriculoComIaStructuredDataContent[locale].offerDescription,
     availability: "https://schema.org/InStock",
     url: pageUrl,
-  };
+  }));
 }
 
 export function buildCurriculoComIaStructuredData({

@@ -1,7 +1,6 @@
 "use client";
 
-import { LayoutGrid, Timer, ScanSearch, ShieldCheck } from "lucide-react";
-import { GeminiIcon } from "@/components/ui/gemini-icon";
+import { LayoutGrid, Timer, ScanSearch, ShieldCheck, BriefcaseBusiness } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -26,46 +25,33 @@ export default function ImprovementsSection() {
   const improvements = [
     {
       icon: LayoutGrid,
-      title: t("improvements.features.templates.title", { defaultValue: "Modelos profissionais organizados" }),
-      description: t("improvements.features.templates.desc", {
-        defaultValue: "Não é um Word solto, é design pronto e diagramado profissionalmente para capturar a atenção.",
-      }),
+      title: t("improvements.features.organize.title"),
+      description: t("improvements.features.organize.desc"),
       iconBg: "bg-blue-500/10 dark:bg-blue-500/20 border-blue-500/20 text-blue-600 dark:text-blue-400 group-hover:bg-blue-500/15 group-hover:border-blue-500/40",
     },
     {
-      icon: GeminiIcon,
-      isGemini: true,
-      title: t("improvements.features.ai.title", { defaultValue: "IA com Google Gemini™" }),
-      description: t("improvements.features.ai.desc", {
-        defaultValue: "IA avançada personalizando seu currículo especificamente para as exigências da vaga escolhida.",
-      }),
+      icon: BriefcaseBusiness,
+      title: t("improvements.features.write.title"),
+      description: t("improvements.features.write.desc"),
       iconBg: "bg-amber-500/15 dark:bg-amber-500/25 border-amber-500/30 text-amber-600 dark:text-amber-500 group-hover:bg-amber-500/20 group-hover:border-amber-500/50",
-      highlighted: true,
-      badge: t("improvements.features.ai.badge", { defaultValue: "Tecnologia Principal" }),
     },
     {
       icon: Timer,
-      title: t("improvements.features.speed.title", { defaultValue: "Pronto em 2 minutos" }),
-      description: t("improvements.features.speed.desc", {
-        defaultValue: "Esqueça as horas que você passaria brigando com a formatação no Canva ou no Word.",
-      }),
+      title: t("improvements.features.adapt.title"),
+      description: t("improvements.features.adapt.desc"),
       iconBg: "bg-indigo-500/10 dark:bg-indigo-500/20 border-indigo-500/20 text-indigo-600 dark:text-indigo-400 group-hover:bg-indigo-500/15 group-hover:border-indigo-500/40",
     },
     {
       icon: ScanSearch,
-      title: t("improvements.features.ats.title", { defaultValue: "Relatório de Compatibilidade ATS" }),
-      description: t("improvements.features.ats.desc", {
-        defaultValue: "Descubra seu score de aderência imediato — algo que ferramentas comuns não oferecem.",
-      }),
+      title: t("improvements.features.presentation.title"),
+      description: t("improvements.features.presentation.desc"),
       iconBg: "bg-emerald-500/10 dark:bg-emerald-500/20 border-emerald-500/20 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-500/15 group-hover:border-emerald-500/40",
       isAts: true,
     },
     {
       icon: ShieldCheck,
-      title: t("improvements.features.noRiskAi.title", { defaultValue: "Sem risco de ser descartado por usar IA" }),
-      description: t("improvements.features.noRiskAi.desc", {
-        defaultValue: "Nenhum ATS sinaliza texto gerado por IA. O motivo real de descarte é falta de aderência à vaga — não o uso da ferramenta.",
-      }),
+      title: t("improvements.features.compatibility.title"),
+      description: t("improvements.features.compatibility.desc"),
       iconBg: "bg-purple-500/10 dark:bg-purple-500/20 border-purple-500/20 text-purple-600 dark:text-purple-400 group-hover:bg-purple-500/15 group-hover:border-purple-500/40",
     },
   ];
@@ -76,16 +62,13 @@ export default function ImprovementsSection() {
         {/* Cabeçalho padronizado com gradiente amarelo */}
         <div className="mx-auto mb-12 max-w-3xl text-center md:mb-16">
           <h2 className="text-3xl font-extrabold tracking-tighter text-foreground md:text-5xl">
-            {t("improvements.titlePrefix", { defaultValue: "O que o Applin " })}{" "}
+            {t("improvements.titlePrefix")}{" "}
             <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent">
-              {t("improvements.titleHighlight", { defaultValue: "melhora no seu currículo" })}
+              {t("improvements.titleHighlight")}
             </span>
           </h2>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">
-            {t("improvements.subtitle", {
-              defaultValue:
-                "O Applin não inventa experiências. Ele usa suas informações reais para criar uma versão mais clara, objetiva e direcionada para a vaga escolhida.",
-            })}
+            {t("improvements.subtitle")}
           </p>
         </div>
 
@@ -136,19 +119,6 @@ export default function ImprovementsSection() {
                       </p>
                     </div>
 
-                    {/* Mini-visual de prova para o card de ATS */}
-                    {feature.isAts && (
-                      <div className="mt-4 flex items-center gap-1.5 bg-muted/30 dark:bg-muted/15 rounded-lg p-2 border border-border/40 w-fit">
-                        <div className="text-center">
-                          <span className="text-[9px] font-bold text-red-500 bg-red-500/10 px-1 py-0.5 rounded border border-red-500/20">32%</span>
-                        </div>
-                        <span className="text-muted-foreground text-[10px] font-semibold">→</span>
-                        <div className="text-center">
-                          <span className="text-[9px] font-bold text-emerald-500 bg-emerald-500/10 px-1 py-0.5 rounded border border-emerald-500/20 shadow-[0_0_6px_rgba(16,185,129,0.15)]">84%</span>
-                        </div>
-                        <span className="text-[10px] text-muted-foreground font-semibold ml-1">Score ATS</span>
-                      </div>
-                    )}
                   </div>
                 </Card>
               </motion.div>

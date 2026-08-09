@@ -202,9 +202,10 @@ function TestimonialCard({ testimonial }: { testimonial: TestimonialItem }) {
 
 interface TestimonialsSectionProps {
   variant?: string;
+  audienceMode?: "default" | "worker-first";
 }
 
-export default function TestimonialsSection({ variant }: TestimonialsSectionProps = {}) {
+export default function TestimonialsSection({ variant, audienceMode = "default" }: TestimonialsSectionProps = {}) {
   const { t } = useSafeTranslation();
 
   const orderedTestimonials = useMemo(() => {
@@ -232,6 +233,11 @@ export default function TestimonialsSection({ variant }: TestimonialsSectionProp
       return [...gupy, ...rest];
     }
 
+    if (audienceMode === "worker-first") {
+      const workerFirstIds = ["mariana-v", "paula-andreza", "camila-rocha", "vitor-silvestre", "gabriel-silva", "dimas-casemiro"];
+      return [...testimonials].sort((a, b) => workerFirstIds.indexOf(a.id) - workerFirstIds.indexOf(b.id));
+    }
+
     // Default (Página principal e LPs genéricas): Distribuição equilibrada / espalhada
     const defaultOrder = [
       'dimas-casemiro',
@@ -245,7 +251,7 @@ export default function TestimonialsSection({ variant }: TestimonialsSectionProp
     return [...testimonials].sort((a, b) => {
       return defaultOrder.indexOf(a.id) - defaultOrder.indexOf(b.id);
     });
-  }, [variant]);
+  }, [audienceMode, variant]);
 
   return (
     <section id="depoimentos" className="py-20 md:py-28 bg-background">

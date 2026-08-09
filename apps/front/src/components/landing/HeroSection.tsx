@@ -1,13 +1,11 @@
 "use client";
 import { useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { motion, useReducedMotion, useMotionValue, useTransform, animate } from "framer-motion";
 import { ArrowRight, CheckCircle2, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trackEvent } from "@/lib/analytics";
 import { useUtmParams } from "@/hooks/useUtmParams";
-import { GeminiIcon } from "@/components/ui/gemini-icon";
 import { SafeTrans } from "@/components/common/SafeTrans";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { MICRO_SAAS_PRICE_LABEL } from "@/lib/billing";
@@ -87,14 +85,9 @@ export default function HeroSection({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
-              {/* Option A: Discrete floating badge above H1 */}
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-border/80 bg-muted/30 px-3 py-1 text-xs font-medium text-muted-foreground transition-all hover:border-brand/30">
-                <GeminiIcon className="size-3.5" />
+              <div className="mb-4 text-xs font-medium text-muted-foreground">
                 <span>
                   {t('hero.badge')}{" "}
-                  <span className="bg-linear-to-r from-[#4285F4] via-[#9B72CB] to-[#D96AAE] bg-clip-text font-bold text-transparent">
-                    Google Gemini™
-                  </span>
                 </span>
               </div>
 
@@ -152,7 +145,7 @@ export default function HeroSection({
                 {t('hero.priceMicrocopy', { price: MICRO_SAAS_PRICE_LABEL })}
               </p>
 
-              {/* Trust Indicator - Avatars */}
+              {/* Compact editorial proof without an unverified counter. */}
               <motion.div 
                 initial={false}
                 animate={{ opacity: 1 }}
@@ -160,15 +153,6 @@ export default function HeroSection({
                 className="mt-6 flex flex-col sm:flex-row items-center lg:items-start gap-4 lg:justify-start sm:justify-center"
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex -space-x-2">
-                    <Image src="/testimonials/andre-f.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
-                    <Image src="/testimonials/prova-applin/Patricia-Paz-Professora-Educação-Fisica.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
-                    <Image src="/testimonials/camila-r.webp" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
-                    <Image src="/testimonials/lucas-m.jpg" alt="Usuário" width={32} height={32} className="inline-block h-8 w-8 rounded-full ring-2 ring-background object-cover" />
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full ring-2 ring-background bg-muted text-[10px] font-medium text-muted-foreground">
-                      +32
-                    </div>
-                  </div>
                   <div className="flex flex-col items-center sm:items-start">
                     <div className="flex items-center gap-0.5">
                       {[1, 2, 3, 4, 5].map((star) => (
@@ -178,24 +162,22 @@ export default function HeroSection({
                       ))}
                     </div>
                     <span className="text-xs font-medium text-muted-foreground mt-0.5 whitespace-nowrap">
-                      <strong className="text-foreground">+167</strong> {t('hero.analyzedResumes')}
+                      {t('hero.microproof')}
                     </span>
                   </div>
                 </div>
 
                 {/* Option B: Desktop Technology Divider & Label */}
                 <div className="hidden sm:flex items-center gap-2 border-l border-border/85 pl-4 h-8 text-xs text-muted-foreground/80">
-                  <GeminiIcon className="size-3.5 shrink-0" />
                   <span>
-                    {t('hero.poweredBy')} <strong className="text-foreground/90 font-semibold">Gemini™ AI</strong>
+                    {t('hero.aiBehindScenes')}
                   </span>
                 </div>
 
                 {/* Option B: Mobile Technology Label */}
                 <div className="flex sm:hidden items-center gap-1.5 mt-1 text-xs text-muted-foreground/75">
-                  <GeminiIcon className="size-3.5 shrink-0" />
                   <span>
-                    {t('hero.poweredBy')} <strong className="text-foreground/90 font-semibold">Gemini™ AI</strong>
+                    {t('hero.aiBehindScenes')}
                   </span>
                 </div>
               </motion.div>

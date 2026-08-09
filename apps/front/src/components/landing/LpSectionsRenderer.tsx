@@ -74,7 +74,7 @@ export default function LpSectionsRenderer({
       {sections.includes('experienceSeo') && <ExperienceSeoSection />}
       {sections.includes('professionGuides') && <ProfessionGuidesSection />}
       {sections.includes('metrics') && <InterviewConversionSection />}
-      {sections.includes('testimonials') && <TestimonialsSection variant={variant} />}
+      {sections.includes('testimonials') && <TestimonialsSection variant={variant} audienceMode={variant === 'default' ? 'worker-first' : 'default'} />}
       {sections.includes('pricing') && <PricingSection />}
       {sections.includes('checklist') && <MessageReinforcementSection />}
 

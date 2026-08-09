@@ -5,30 +5,13 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useUtmParams } from '@/hooks/useUtmParams';
 import { CheckCircle2, ChevronRight, UploadCloud, FileText, ArrowRight } from "lucide-react";
-import { GeminiIcon } from "@/components/ui/gemini-icon";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 
 const defaultSteps = [
-  {
-    number: "01",
-    title: "Envie seu currículo",
-    description: "Faça upload do seu currículo atual, mesmo que esteja desatualizado ou incompleto.",
-  },
-  {
-    number: "02",
-    title: "Cole a vaga de interesse",
-    description: "Insira a descrição da vaga desejada. A IA analisa os requisitos e palavras-chave críticos.",
-  },
-  {
-    number: "03",
-    title: "Receba o currículo adaptado",
-    description: "Suas experiências e conquistas são reordenadas e otimizadas especificamente para aquela vaga.",
-  },
-  {
-    number: "04",
-    title: "Aplique com vantagem",
-    description: "Baixe o PDF diagramado profissionalmente e envie com a certeza de compatibilidade ATS.",
-  },
+  { number: "01", title: "Conte qual trabalho você procura", description: "Escolha a profissão ou vaga que você quer conseguir." },
+  { number: "02", title: "Mostre sua experiência", description: "Envie o currículo que você tem hoje — mesmo antigo ou incompleto." },
+  { number: "03", title: "O Applin organiza tudo", description: "A tecnologia organiza suas experiências e adapta o currículo, sem inventar informações." },
+  { number: "04", title: "Confira antes de decidir", description: "Revise o resultado e escolha como quer continuar." },
 ];
 
 const containerVariants: Variants = {
@@ -167,12 +150,6 @@ export default function ComoFuncionaSection({ steps = defaultSteps }: ComoFuncio
                   <span className="text-3xl font-black tracking-tight text-brand/20 group-hover:text-brand/40 transition-colors">
                     {step.number}
                   </span>
-                  {(step.number === "02" || step.number === "03") && (
-                    <div className="flex items-center gap-1 rounded-full bg-blue-500/5 dark:bg-purple-500/5 border border-border/80 px-2.5 py-0.5 text-[10px] font-semibold text-muted-foreground select-none">
-                      <GeminiIcon className="size-3 shrink-0" />
-                      <span>Gemini™ AI</span>
-                    </div>
-                  )}
                 </div>
 
                 {/* Mockup visual do passo */}

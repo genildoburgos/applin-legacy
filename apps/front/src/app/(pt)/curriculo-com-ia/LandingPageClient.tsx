@@ -73,7 +73,7 @@ function LandingPageInner({ pageIntent = 'organic', title, subtitle, ctaHelper, 
       });
       hasTrackedVisitRef.current = true;
     }
-  }, []);
+  }, [pageIntent]);
 
   const isHome = pageIntent === 'home';
 
@@ -89,15 +89,15 @@ function LandingPageInner({ pageIntent = 'organic', title, subtitle, ctaHelper, 
           title={
             title || (
               <>
-                {isHome ? <SafeTrans i18nKey="home.hero.title" defaults="Um currículo claro para a vaga que você quer começa aqui" /> : <>{t('hero.title').split('<br/>')[0]} <br className="hidden lg:block" /><span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent drop-shadow-sm">{t('hero.titleHighlight')}</span></>}
+                {isHome ? <SafeTrans i18nKey="home.hero.title" defaults="Transforme sua experiência em um currículo profissional para a vaga que você quer" /> : <>{t('curriculoComIa.title')}</>}
               </>
             )
           }
           subtitle={
             subtitle || (
               <SafeTrans
-                i18nKey={isHome ? 'home.hero.subtitle' : 'hero.subtitle'}
-                defaults={isHome ? 'Crie ou melhore seu currículo com orientação simples e veja uma prévia antes de decidir baixar.' : undefined}
+                i18nKey={isHome ? 'home.hero.subtitle' : 'curriculoComIa.subtitle'}
+                defaults={isHome ? 'Não importa se você trabalhou com carteira assinada, por conta própria ou fazendo serviços. O Applin ajuda a organizar sua experiência, melhorar seu currículo e direcioná-lo para a vaga — sem precisar saber usar Canva ou inteligência artificial.' : undefined}
                 components={[
                   <span key="0" className="text-primary font-semibold" />
                 ]}
