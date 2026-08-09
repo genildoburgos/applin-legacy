@@ -320,6 +320,18 @@
       }
     }
   },
+  "home": {
+    "hero": {
+      "title": "A clear resume for the job you want starts here",
+      "subtitle": "Create or improve your resume with simple guidance and preview it before deciding to download."
+    },
+    "audience": {
+      "operational": "For people who need a professional resume without mastering digital tools."
+    },
+    "process": {
+      "review": "Upload or create your resume, add the job and review the result."
+    }
+  },
   "hero": {
     "badge": "Powered by",
     "title": "Your resume is being rejected <br/>before any interview",
@@ -467,6 +479,18 @@
     }
   },
   "canvas": {
+    "v2": {
+      "title": "Let’s prepare your resume",
+      "subtitle": "You can come back later. Your progress is saved on this device.",
+      "goal": {
+        "title": "What do you want to do?",
+        "existing": "Improve a resume I already have",
+        "scratch": "Create my resume from scratch"
+      },
+      "source": { "title": "How should we start?" },
+      "review": { "title": "Review the information" },
+      "offer": { "free": "Continue for free and see the preview" }
+    },
     "step1MainTitle": "Start by uploading your current resume",
     "step1Support": "Even if it is outdated or needs improvement, that is fine. It will be the foundation for the new version.",
     "step1Auxiliary": "PDF or DOCX, up to 5 MB.",

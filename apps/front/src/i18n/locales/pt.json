@@ -320,6 +320,18 @@
       }
     }
   },
+  "home": {
+    "hero": {
+      "title": "Um currículo claro para a vaga que você quer começa aqui",
+      "subtitle": "Crie ou melhore seu currículo com orientação simples e veja uma prévia antes de decidir baixar."
+    },
+    "audience": {
+      "operational": "Para quem precisa de um currículo profissional sem dominar ferramentas digitais."
+    },
+    "process": {
+      "review": "Envie ou crie seu currículo, informe a vaga e confira o resultado."
+    }
+  },
   "hero": {
     "badge": "Impulsionado por",
     "title": "Seu currículo está sendo eliminado <br/>antes de qualquer entrevista",
@@ -467,6 +479,18 @@
     }
   },
   "canvas": {
+    "v2": {
+      "title": "Vamos preparar seu currículo",
+      "subtitle": "Você pode voltar depois. Seu progresso fica salvo neste dispositivo.",
+      "goal": {
+        "title": "O que você quer fazer?",
+        "existing": "Melhorar um currículo que já tenho",
+        "scratch": "Criar meu currículo do zero"
+      },
+      "source": { "title": "Como começamos?" },
+      "review": { "title": "Confira as informações" },
+      "offer": { "free": "Continuar gratuitamente e ver a prévia" }
+    },
     "step1MainTitle": "Comece enviando seu currículo atual",
     "step1Support": "Mesmo que esteja desatualizado ou precise de melhorias, tudo bem. Ele será a base da nova versão.",
     "step1Auxiliary": "PDF ou DOCX, até 5 MB.",
