@@ -25,6 +25,7 @@ describe('ResumesService public drafts', () => {
 
   beforeEach(async () => {
     jest.clearAllMocks();
+    process.env.JWT_SECRET = 'test-jwt-secret-for-draft-token-encryption';
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ResumesService,
@@ -56,6 +57,10 @@ describe('ResumesService public drafts', () => {
       }),
     });
     expect(result.extractionSummary).not.toHaveProperty('email');
+    const storedItem = dynamoClient.send.mock.calls[0][0].input.Item;
+    expect(storedItem.publicEditToken).toBeUndefined();
+    expect(storedItem.publicEditTokenCiphertext).toEqual(expect.any(String));
+    expect(storedItem.publicEditTokenHash).not.toBe(result.publicEditToken);
     expect(dynamoClient.send).toHaveBeenCalledWith(expect.any(PutCommand));
   });
 
@@ -69,6 +74,43 @@ describe('ResumesService public drafts', () => {
       resumeId: first.resumeId,
       generationStatus: 'DRAFT',
     });
+  });
+
+  it('rejects the same key with a different payload', async () => {
+    await service.createPublicDraft(draft, 'draft-key-conflict');
+    const stored = dynamoClient.send.mock.calls[0][0].input.Item;
+    dynamoClient.send.mockRejectedValueOnce({ name: 'ConditionalCheckFailedException' });
+    dynamoClient.send.mockResolvedValueOnce({ Item: stored });
+
+    await expect(service.createPublicDraft({ ...draft, job: { targetRole: 'Outra vaga' } }, 'draft-key-conflict'))
+      .rejects.toThrow('Idempotency-Key já foi usada com outro payload');
+  });
+
+  it('creates different random tokens for different idempotency keys', async () => {
+    dynamoClient.send.mockResolvedValue({});
+    const first = await service.createPublicDraft(draft, 'draft-key-a');
+    const second = await service.createPublicDraft(draft, 'draft-key-b');
+    expect(first.resumeId).not.toBe(second.resumeId);
+    expect(first.publicEditToken).not.toBe(second.publicEditToken);
+  });
+
+  it('deduplicates concurrent calls with the same key', async () => {
+    let persisted: Record<string, unknown> | undefined;
+    dynamoClient.send.mockImplementation(async (command: PutCommand) => {
+      if (command instanceof PutCommand && !persisted) {
+        persisted = command.input.Item as Record<string, unknown>;
+        return {};
+      }
+      if (!(command instanceof PutCommand)) return { Item: persisted };
+      const error = new Error('conditional conflict');
+      error.name = 'ConditionalCheckFailedException';
+      throw error;
+    });
+    const first = service.createPublicDraft(draft, 'draft-key-concurrent');
+    const second = service.createPublicDraft(draft, 'draft-key-concurrent');
+    const results = await Promise.all([first, second]);
+    expect(results[0].resumeId).toBe(results[1].resumeId);
+    expect(results[0].publicEditToken).toBe(results[1].publicEditToken);
   });
 
   it('uses the safe summary from an authorized completed extraction', async () => {
@@ -89,5 +131,22 @@ describe('ResumesService public drafts', () => {
 
     expect(result.extractionSummary).toMatchObject({ name: 'Extraída', available: true });
     expect(resumeExtractions.getPublicSummary).toHaveBeenCalledWith('ext-1', 'token-1');
+  });
+
+  it('authorizes status with the original token and never exposes full resume data', async () => {
+    dynamoClient.send.mockResolvedValueOnce({});
+    const draftResponse = await service.createPublicDraft({
+      ...draft,
+      source: { kind: 'scratch', profile: { name: 'Ana', email: 'ana@example.com', experience: [{ role: 'Vendedora' }] } },
+    }, 'draft-key-status');
+    const stored = dynamoClient.send.mock.calls[0][0].input.Item;
+    dynamoClient.send.mockResolvedValue({ Item: stored });
+
+    await expect(service.getPublicDraftStatus(draftResponse.resumeId, draftResponse.publicEditToken))
+      .resolves.toMatchObject({ generationStatus: 'DRAFT', previewAvailable: true });
+    await expect(service.getPublicDraftStatus(draftResponse.resumeId, 'incorrect-token')).rejects.toThrow();
+    const status = await service.getPublicDraftStatus(draftResponse.resumeId, draftResponse.publicEditToken);
+    expect(status).not.toHaveProperty('data');
+    expect(status).not.toHaveProperty('resumeData');
   });
 });
