@@ -228,8 +228,29 @@ describe('CanvasFlow Component', () => {
     render(<CanvasFlow />);
 
     expect(await screen.findByText('Que trabalho você quer conseguir?')).toBeInTheDocument();
+    for (const shortcut of ['Serviços gerais', 'Vendedor(a)', 'Auxiliar de produção', 'Motorista', 'Eletricista', 'Auxiliar administrativo', 'Atendente', 'Outro']) {
+      expect(screen.getByText(shortcut)).toBeInTheDocument();
+    }
+    expect(screen.queryByText('Frentista')).not.toBeInTheDocument();
+    expect(screen.queryByText('Cuidador(a)')).not.toBeInTheDocument();
     expect(screen.queryByText('Descubra o Score ATS do seu currículo')).not.toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  it('keeps extended professions searchable and tracks the selection source', async () => {
+    render(<CanvasFlow />);
+
+    const search = screen.getByPlaceholderText('Buscar profissão');
+    fireEvent.change(search, { target: { value: 'FRENtista' } });
+
+    expect(await screen.findByText('Frentista')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Frentista'));
+
+    expect(trackEvent).toHaveBeenCalledWith('canvas_profession_selected', {
+      profession: 'Frentista',
+      professionFamily: 'comercio_atendimento',
+      selectionSource: 'search',
+    });
   });
 
   it('uses persona copy on the resume input when ?para= is valid', async () => {

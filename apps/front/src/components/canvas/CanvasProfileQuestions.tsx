@@ -1,9 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Search, BriefcaseBusiness, ArrowUpRight, Clock3, GraduationCap, FileText, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { PROFESSION_GUIDANCE, type CanvasExperienceType, type CanvasResumeStatus, type CanvasSituation } from '@/features/canvas/domain';
+import { PROFESSION_GUIDANCE, type CanvasExperienceType, type CanvasResumeStatus, type CanvasSituation, type ProfessionGuidance } from '@/features/canvas/domain';
 
 interface CanvasProfileQuestionsProps {
   step: 'profession' | 'situation' | 'experience' | 'resume_status' | 'job_status';
@@ -18,21 +18,63 @@ interface CanvasProfileQuestionsProps {
   onResumeStatusChange: (value: CanvasResumeStatus) => void;
   onJobStatusChange: (value: boolean) => void;
   onSelect: (value?: boolean) => void;
+  onProfessionSelected?: (profession: string, selectionSource: 'shortcut' | 'search') => void;
 }
 
 const OPTION_CLASS = 'flex w-full items-center gap-3 rounded-2xl border border-border/70 bg-surface/30 p-4 text-left transition-colors hover:border-brand/50 hover:bg-brand/5';
+const PROFESSION_SHORTCUTS = [
+  'Serviços gerais',
+  'Vendedor(a)',
+  'Auxiliar de produção',
+  'Motorista',
+  'Eletricista',
+  'Auxiliar administrativo',
+  'Atendente',
+] as const;
+const PROFESSION_SHORTCUT_OPTIONS = PROFESSION_SHORTCUTS
+  .map((label) => PROFESSION_GUIDANCE.find((item) => item.label === label))
+  .filter((item): item is ProfessionGuidance => Boolean(item));
 
-export default function CanvasProfileQuestions({ step, profession, situation, experienceType, resumeStatus, hasJob, onProfessionChange, onSituationChange, onExperienceChange, onResumeStatusChange, onJobStatusChange, onSelect }: CanvasProfileQuestionsProps) {
+function normalizeSearchText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLocaleLowerCase();
+}
+
+function matchesProfessionSearch(item: ProfessionGuidance, query: string): boolean {
+  const searchableText = normalizeSearchText([item.label, ...item.keywords].join(' '));
+  return searchableText.includes(query);
+}
+
+export default function CanvasProfileQuestions({ step, profession, situation, experienceType, resumeStatus, hasJob, onProfessionChange, onSituationChange, onExperienceChange, onResumeStatusChange, onJobStatusChange, onSelect, onProfessionSelected }: CanvasProfileQuestionsProps) {
   const [search, setSearch] = useState('');
-  const suggestions = useMemo(() => PROFESSION_GUIDANCE.filter((item) => item.label.toLowerCase().includes(search.toLowerCase())), [search]);
+  const normalizedSearch = normalizeSearchText(search.trim());
+  const searchResults = normalizedSearch
+    ? PROFESSION_GUIDANCE.filter((item) => matchesProfessionSearch(item, normalizedSearch))
+    : [];
+
+  const selectProfession = (value: string, selectionSource: 'shortcut' | 'search') => {
+    onProfessionChange(value);
+    onProfessionSelected?.(value, selectionSource);
+    onSelect();
+  };
 
   if (step === 'profession') {
+    const professionOptions = normalizedSearch ? searchResults : PROFESSION_SHORTCUT_OPTIONS;
+    const showOtherOption = !normalizedSearch || normalizeSearchText('Outro').includes(normalizedSearch);
+
     return <div className="space-y-4 animate-in fade-in duration-300">
-      <div className="relative"><Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><input autoFocus value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar profissão" className="h-12 w-full rounded-xl border border-border bg-background pl-11 pr-4 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20" /></div>
-      <div className="grid grid-cols-2 gap-2.5">
-        {suggestions.map((item) => <button key={item.label} type="button" data-canvas-interaction className={cn(OPTION_CLASS, profession === item.label && 'border-brand bg-brand/5')} onClick={() => { onProfessionChange(item.label); onSelect(); }}><BriefcaseBusiness className="h-5 w-5 shrink-0 text-brand" /><span className="text-sm font-semibold">{item.label}</span></button>)}
-        <button type="button" data-canvas-interaction className={cn(OPTION_CLASS, profession === 'Outro' && 'border-brand bg-brand/5')} onClick={() => { onProfessionChange('Outro'); onSelect(); }}><Plus className="h-5 w-5 shrink-0 text-brand" /><span className="text-sm font-semibold">Outro</span></button>
+      <div className="relative">
+        <label htmlFor="profession-search" className="sr-only">Buscar profissão</label>
+        <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <input id="profession-search" autoFocus value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar profissão" className="h-12 w-full rounded-xl border border-border bg-background pl-11 pr-4 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20" />
       </div>
+      <div className="grid grid-cols-2 gap-2.5">
+        {professionOptions.map((item) => <button key={item.label} type="button" data-canvas-interaction className={cn(OPTION_CLASS, profession === item.label && 'border-brand bg-brand/5')} onClick={() => selectProfession(item.label, normalizedSearch ? 'search' : 'shortcut')}><BriefcaseBusiness className="h-5 w-5 shrink-0 text-brand" /><span className="text-sm font-semibold">{item.label}</span></button>)}
+        {showOtherOption && <button type="button" data-canvas-interaction className={cn(OPTION_CLASS, profession === 'Outro' && 'border-brand bg-brand/5')} onClick={() => selectProfession('Outro', normalizedSearch ? 'search' : 'shortcut')}><Plus className="h-5 w-5 shrink-0 text-brand" /><span className="text-sm font-semibold">Outro</span></button>}
+      </div>
+      {normalizedSearch && professionOptions.length === 0 && !showOtherOption && <p className="col-span-2 px-1 text-sm text-muted-foreground">Nenhuma profissão encontrada.</p>}
     </div>;
   }
 

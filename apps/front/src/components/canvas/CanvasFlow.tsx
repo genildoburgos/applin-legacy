@@ -15,7 +15,6 @@ import { trackEvent } from '@/lib/analytics';
 import { api } from '@/lib/api';
 import { useToastStore } from '@/store/toastStore';
 import { LanguagePickerModal } from '@/components/curriculos/LanguagePickerModal';
-import SkeletonPreview from './SkeletonPreview';
 import { cn } from '@/lib/utils';
 import { MIN_JOB_DESCRIPTION_LENGTH } from '@/lib/jobDescription';
 import { InputPayload } from './resultTypes';
@@ -24,7 +23,7 @@ import { persistInputPayload, CANVAS_STATE_KEY, saveCanvasFormDraft, loadCanvasF
 import { MOCK_JOBS } from '@/lib/mockJobs';
 import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 import { ocrService } from '@/services/ocr.service';
-import { STEPS_ORDER, type CanvasStep } from '@/features/canvas/domain';
+import { getProfessionFamily, STEPS_ORDER, type CanvasStep } from '@/features/canvas/domain';
 import { useCanvasWizard } from '@/features/canvas/wizard/useCanvasWizard';
 import { TEMPLATE_REGISTRY } from '@/lib/template-registry';
 import { playCanvasClickSound } from '@/features/canvas/interaction/canvas-feedback';
@@ -737,6 +736,17 @@ export default function CanvasFlow() {
     goNext();
   };
 
+  const handleProfessionSelected = (
+    selectedProfession: string,
+    selectionSource: 'shortcut' | 'search',
+  ) => {
+    trackEvent('canvas_profession_selected', {
+      profession: selectedProfession,
+      professionFamily: getProfessionFamily(selectedProfession),
+      selectionSource,
+    });
+  };
+
   const handleResumeStatusSelection = (status: CanvasResumeStatus) => {
     setResumeStatus(status);
     if (status === 'none') {
@@ -1135,8 +1145,6 @@ export default function CanvasFlow() {
     void processValidFile();
   };
 
-  const showPreview = !exitModalOpen && step === 'resume' && resumeCompleted;
-
   const handleCanvasInteraction = (event: MouseEvent<HTMLDivElement>) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
@@ -1189,12 +1197,7 @@ export default function CanvasFlow() {
         </div>
       </header>
 
-      <div className={cn(
-        "w-full transition-all duration-500 pb-28 relative mt-4",
-        showPreview 
-          ? "flex flex-col gap-10 lg:grid lg:grid-cols-[54%_1fr] xl:grid-cols-[56%_1fr] lg:gap-8 xl:gap-10" 
-          : "w-full max-w-7xl mx-auto flex flex-col gap-6"
-      )}>
+      <div className="relative mt-4 flex w-full max-w-7xl flex-col gap-6 pb-28 transition-all duration-500">
         {/* Left Column: Form */}
         <div className="flex flex-col gap-6 order-1 lg:order-none">
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
@@ -1338,6 +1341,7 @@ export default function CanvasFlow() {
                 onResumeStatusChange={handleResumeStatusSelection}
                 onJobStatusChange={setHasJob}
                 onSelect={handleProfileSelection}
+                onProfessionSelected={handleProfessionSelected}
               />
             ) : step === 'resume' && resumeStatus === 'none' ? (
               <CanvasFromScratchForm value={fromScratchData} profession={profession} experienceType={experienceType} onChange={setFromScratchData} />
@@ -1399,19 +1403,6 @@ export default function CanvasFlow() {
           )}
         </div>
       </div>
-
-      {/* Right Column: Preview & Submit */}
-      {showPreview && (
-        <div className="order-2 w-full min-w-0 lg:order-none z-10 lg:sticky lg:top-4 lg:self-start flex flex-col gap-6 animate-in fade-in slide-in-from-right-4 duration-500">
-          <SkeletonPreview
-            jobDescription={jobDescription}
-            hasResume={sourceMode === 'rawText' ? rawText.trim().length > 0 : !!fileName}
-            rawText={rawText}
-            fileName={fileName}
-            file={file}
-          />
-        </div>
-      )}
 
       {/* Sticky Bottom Footer CTA (Aragon-style with color reflection line) */}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-background/85 backdrop-blur-md border-t border-border/40 py-4 flex items-center justify-center px-4 shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.06)] dark:shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.03)]">
