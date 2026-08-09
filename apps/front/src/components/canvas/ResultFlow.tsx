@@ -2,11 +2,9 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useTranslation, Trans } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  CheckCircle2, Lock, Loader2, X, ExternalLink,
-} from 'lucide-react';
+import { Lock, Loader2, X, ExternalLink } from 'lucide-react';
 
 import { billingService } from '@/services/billing.service';
 import { trackEvent, identifyUser } from '@/lib/analytics';
@@ -130,7 +128,6 @@ export default function ResultFlow() {
   const [couponCode, setCouponCode] = useState('');
   const [couponError, setCouponError] = useState<string | null>(null);
   const [pendingOrderId, setPendingOrderId] = useState<string | null>(null);
-  const [restoredFromCache, setRestoredFromCache] = useState(false);
   const [highlightCTA, setHighlightCTA] = useState(false);
   const [isUnlocking, setIsUnlocking] = useState(false);
   const [mobileDetailsRevealed, setMobileDetailsRevealed] = useState(false);
@@ -143,7 +140,6 @@ export default function ResultFlow() {
     revealedSections,
     startRevealSequence: startRevealAnimation,
     showAllSections,
-    revealSection,
   } = useResultReveal({
     onComplete: () => setStatus('complete'),
   });
@@ -271,7 +267,6 @@ export default function ResultFlow() {
       const data = await recoverPublicCanvasResult(urlResumeId, urlToken);
       const recoveredState = saveRecoveredCanvasResult(data, urlToken);
       applyResultState(recoveredState);
-      setRestoredFromCache(true);
 
       const cleanQuery = new URLSearchParams(window.location.search);
       cleanQuery.delete('resumeId');
@@ -314,7 +309,6 @@ export default function ResultFlow() {
         return;
       case 'local-result':
         applyResultState(sessionSource.state);
-        setRestoredFromCache(true);
         setStatus('complete');
         showAllSections();
         return;
@@ -489,8 +483,6 @@ export default function ResultFlow() {
     getResultAnalyticsParams,
     startCheckout: handleStartCheckout,
     focusUnlockCTA,
-    setMobileDetailsRevealed,
-    revealPreviewSection: () => revealSection('preview'),
     setSelectedTemplate,
     setPreviewData,
     setTargetLanguage,
@@ -623,39 +615,6 @@ export default function ResultFlow() {
       {/* Left Column: ATS Analytics & Actions */}
       <div className="contents lg:order-none lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:gap-6">
         
-        {/* Session Recovery Banner */}
-        {restoredFromCache && (
-          <div className="flex items-center gap-3 rounded-2xl border border-green-500/20 bg-green-500/5 p-4 shadow-soft">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 size={14} className="text-green-500 shrink-0" />
-              <span className="text-xs text-green-700 dark:text-green-400">
-                {analysisData?.alignmentScore ? (
-                  <>
-                    <Trans
-                      i18nKey="canvas.alreadyHadScore"
-                      values={{ score: analysisData.alignmentScore }}
-                      components={[
-                        <span className="font-semibold text-green-800 dark:text-green-300" key="0" />
-                      ]}
-                    />{' '}
-                    <button
-                      type="button"
-                      onClick={focusUnlockCTA}
-                      className="font-bold underline hover:text-green-800 dark:hover:text-green-300 transition-colors ml-1"
-                    >
-                      {t('canvas.continueWhereLeft')} &rarr;
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    {t('canvas.resumeRecovered')} · <span className="font-medium">{t('canvas.dataSavedAuto')}</span>
-                  </>
-                )}
-              </span>
-            </div>
-          </div>
-        )}
-
         {/* Card 1: Score */}
         <AnimatePresence mode="wait">
           {!scoreRevealed ? (
@@ -675,16 +634,18 @@ export default function ResultFlow() {
           )}
         </AnimatePresence>
 
-        <ResultReport
-          analysis={analysisData}
-          improvementsRevealed={improvementsRevealed}
-          keywordsRevealed={keywordsRevealed}
-          mobileDetailsClassName={mobileDetailsClassName}
-          previewData={previewData}
-          sectionVariants={sectionVariants}
-          t={t}
-          onLockedFeatureClick={resultActions.focusUnlockCTA}
-        />
+        {selectedOffer !== 'PDF_ONLY' && (
+          <ResultReport
+            analysis={analysisData}
+            improvementsRevealed={improvementsRevealed}
+            keywordsRevealed={keywordsRevealed}
+            mobileDetailsClassName={mobileDetailsClassName}
+            previewData={previewData}
+            sectionVariants={sectionVariants}
+            t={t}
+            onLockedFeatureClick={resultActions.focusUnlockCTA}
+          />
+        )}
 
       </div>
 
@@ -946,9 +907,10 @@ export default function ResultFlow() {
       )}
 
       {status === 'complete' && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/40 bg-background/90 px-4 py-3 shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.08)] backdrop-blur-md">
-          <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-brand/35 to-transparent" />
-          <div className="mx-auto w-full max-w-md">
+        <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/40 bg-background/95 px-4 py-2 shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.08)] backdrop-blur-md">
+          <div className="pointer-events-none absolute inset-x-0 -top-20 h-20 bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.18),transparent_68%)] blur-xl" />
+          <div className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-brand/60 to-transparent" />
+          <div className="mx-auto w-full max-w-3xl">
             <ResultCheckoutBar
               billingRegion={billingRegion}
               couponCode={couponCode}
@@ -977,8 +939,6 @@ export default function ResultFlow() {
                 }
               }}
               onShowCouponInput={() => setShowCouponInput(true)}
-              onViewAnalysis={resultActions.viewAnalysis}
-              onViewResume={() => resultActions.viewPreview(true)}
             />
           </div>
         </div>

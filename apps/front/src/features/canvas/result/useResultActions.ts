@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { trackEvent } from '@/lib/analytics';
@@ -25,8 +25,6 @@ interface UseResultActionsOptions {
   getResultAnalyticsParams: () => ResultAnalyticsParams;
   startCheckout: () => Promise<void>;
   focusUnlockCTA: () => void;
-  setMobileDetailsRevealed: (revealed: boolean) => void;
-  revealPreviewSection: () => void;
   setSelectedTemplate: (template: string) => void;
   setPreviewData: (data: Record<string, unknown>) => void;
   setTargetLanguage: (language: 'pt' | 'en' | 'es') => void;
@@ -36,7 +34,6 @@ interface UseResultActionsOptions {
 
 export function useResultActions(options: UseResultActionsOptions) {
   const router = useRouter();
-  const previewClickInProgressRef = useRef(false);
 
   const handleSessionExpired = useCallback(() => {
     clearCanvasResultSession();
@@ -59,48 +56,6 @@ export function useResultActions(options: UseResultActionsOptions) {
     options.onStartOver?.();
     router.push('/canvas');
   }, [options, router]);
-
-  const viewPreview = useCallback((trackResultEvent = false) => {
-    if (previewClickInProgressRef.current) return;
-
-    previewClickInProgressRef.current = true;
-    options.setMobileDetailsRevealed(true);
-    if (trackResultEvent) {
-      trackEvent('result_preview_clicked', options.getResultAnalyticsParams());
-    }
-    trackEvent('cv_preview_clicked', {
-      resumeId: options.resumeId,
-      origin: 'result_mobile',
-    });
-
-    options.revealPreviewSection();
-
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        document.getElementById('preview-section')?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
-        window.setTimeout(() => {
-          previewClickInProgressRef.current = false;
-        }, 800);
-      });
-    });
-  }, [options]);
-
-  const viewAnalysis = useCallback(() => {
-    options.setMobileDetailsRevealed(true);
-    trackEvent('result_analysis_clicked', options.getResultAnalyticsParams());
-
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        document.getElementById('improvements-section')?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'start',
-        });
-      });
-    });
-  }, [options]);
 
   const startSecondaryCheckout = useCallback(async () => {
     trackEvent('result_secondary_checkout_clicked', options.getResultAnalyticsParams());
@@ -186,8 +141,6 @@ export function useResultActions(options: UseResultActionsOptions) {
 
   return {
     startOver,
-    viewPreview,
-    viewAnalysis,
     startSecondaryCheckout,
     focusUnlockCTA: options.focusUnlockCTA,
     changeTemplate,

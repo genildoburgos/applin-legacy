@@ -570,6 +570,7 @@
     "sessionExpiredDesc": "Generate your resume again — it takes about 2 minutes.",
     "regenerate": "Generate again",
     "generateNew": "Generate new",
+    "newVersion": "Generate a new version",
     "continueWhereLeft": "Continue where you left off",
     "resumeRecovered": "Resume recovered",
     "dataSavedAuto": "Your data was saved automatically",

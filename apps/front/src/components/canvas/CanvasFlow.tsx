@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef, Suspense, useCallback, useMemo, type MouseEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { Logo } from '@/components/brand/Logo';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -385,6 +384,11 @@ export default function CanvasFlow() {
   const handleOpenExitView = () => {
     setActiveTestimonialIndex((prev) => (prev + 1) % EXIT_TESTIMONIALS.length);
     setExitModalOpen(true);
+  };
+
+  const handleGoToFormStart = () => {
+    setExitModalOpen(false);
+    setStep('profession');
   };
   
   // Encoding/Redirect State
@@ -1147,10 +1151,11 @@ export default function CanvasFlow() {
       <header className="fixed top-0 left-0 right-0 z-50 h-16 border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto flex h-full max-w-7xl items-center gap-3 px-4 sm:px-6 lg:px-8">
           {/* Logo */}
-          <Link
-            href="/"
+          <button
+            type="button"
+            onClick={handleGoToFormStart}
             className="group flex items-center gap-2 cursor-pointer shrink-0"
-            aria-label={t('header.homeLabel', 'Início')}
+            aria-label={t('canvas.startForm', 'Início do formulário')}
           >
             {/* Mobile Logo: Compact, only 'applin' */}
             <Logo variant="applin" locale={targetLanguage} className="h-9 w-auto text-foreground transition-opacity group-hover:opacity-90 md:hidden" />
@@ -1160,7 +1165,7 @@ export default function CanvasFlow() {
               locale={targetLanguage}
               className="hidden md:block h-10 w-auto text-foreground transition-opacity group-hover:opacity-90"
             />
-          </Link>
+          </button>
 
           {/* Progress Bar — flex-1 so it never overlaps logo or close button */}
           <div className="flex-1 min-w-0 mx-2 sm:mx-4">
@@ -1188,7 +1193,7 @@ export default function CanvasFlow() {
         "w-full transition-all duration-500 pb-28 relative mt-4",
         showPreview 
           ? "flex flex-col gap-10 lg:grid lg:grid-cols-[54%_1fr] xl:grid-cols-[56%_1fr] lg:gap-8 xl:gap-10" 
-          : "max-w-2xl mx-auto flex flex-col gap-6"
+          : "w-full max-w-7xl mx-auto flex flex-col gap-6"
       )}>
         {/* Left Column: Form */}
         <div className="flex flex-col gap-6 order-1 lg:order-none">
@@ -1410,8 +1415,9 @@ export default function CanvasFlow() {
 
       {/* Sticky Bottom Footer CTA (Aragon-style with color reflection line) */}
       <div className="fixed bottom-0 left-0 right-0 z-40 bg-background/85 backdrop-blur-md border-t border-border/40 py-4 flex items-center justify-center px-4 shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.06)] dark:shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.03)]">
-        {/* Glowing gradient brand line right above the border */}
-        <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-brand/35 to-transparent" />
+        {/* Soft orange reflection above the CTA, matching the brand accent. */}
+        <div className="pointer-events-none absolute inset-x-0 -top-24 h-24 bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.24),transparent_68%)] blur-xl" />
+        <div className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-brand/70 to-transparent" />
         <div className="w-full max-w-xs flex flex-col gap-2">
           <Button
             onClick={exitModalOpen ? () => setExitModalOpen(false) : handleNextStep}
