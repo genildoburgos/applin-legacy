@@ -78,7 +78,7 @@ export default function HeroSection({
       {/* Background sutil */}
       <div className="pointer-events-none absolute inset-0 hero-grid opacity-[0.04]" />
 
-      <div className="container relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="container relative mx-auto box-border max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-10">
           {/* Coluna esquerda — Conteúdo em texto */}
           <div className="text-center lg:text-left">
@@ -98,7 +98,7 @@ export default function HeroSection({
                 </span>
               </div>
 
-              <h1 className="mb-4 text-4xl font-extrabold tracking-tighter text-foreground sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]">
+              <h1 className="mb-4 break-words text-4xl font-extrabold tracking-tighter text-foreground sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]">
                 {title}
               </h1>
               <p className="mb-6 max-w-md text-base leading-relaxed text-foreground/70 sm:text-lg lg:max-w-lg mx-auto lg:mx-0 text-center lg:text-left">
