@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Logo } from '@/components/brand/Logo';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { useCanvasPersona, isValidPersona } from '@/hooks/useCanvasPersona';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,9 @@ import { persistInputPayload, CANVAS_STATE_KEY, saveCanvasFormDraft, loadCanvasF
 import { MOCK_JOBS } from '@/lib/mockJobs';
 import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 import { ocrService } from '@/services/ocr.service';
+import { normalizeCanvasStep, STEPS_ORDER, type CanvasStep } from '@/features/canvas/domain';
+import { useCanvasWizard } from '@/features/canvas/wizard/useCanvasWizard';
+import { TEMPLATE_REGISTRY } from '@/lib/template-registry';
 
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 const JOB_LENGTH_VALIDATION_VISIBLE_MS = 3500;
@@ -68,27 +72,6 @@ function isAssistantCanvasContext(value: unknown): value is AssistantCanvasConte
   );
 }
 
-export type CanvasStep =
-  | 'resume_method'
-  | 'resume_input'
-  | 'job_method'
-  | 'job_input'
-  | 'language'
-  | 'template'
-  | 'generation_mode'
-  | 'email_delivery';
-
-export const STEPS_ORDER: CanvasStep[] = [
-  'resume_method',
-  'resume_input',
-  'job_method',
-  'job_input',
-  'language',
-  'template',
-  'generation_mode',
-  'email_delivery',
-];
-
 function CanvasStepHeading({ step }: { step: CanvasStep }) {
   const { title, subtitle } = useCanvasPersona();
   const { t } = useTranslation();
@@ -97,19 +80,11 @@ function CanvasStepHeading({ step }: { step: CanvasStep }) {
   let stepSubtitle: string | null = null;
 
   switch (step) {
-    case 'resume_method':
-      stepTitle = t('canvas.stepResumeMethodTitle', 'Como você quer enviar seu currículo atual?');
-      stepSubtitle = t('canvas.stepResumeMethodSubtitle', 'Escolha a melhor opção para começar.');
-      break;
-    case 'resume_input':
+    case 'resume':
       stepTitle = title || t('canvas.step1MainTitle', 'Comece enviando seu currículo atual');
       stepSubtitle = subtitle || t('canvas.step1Support', 'Envie o currículo que você usa hoje. Mesmo que esteja desatualizado ou precise de melhorias, tudo bem.');
       break;
-    case 'job_method':
-      stepTitle = t('canvas.stepJobMethodTitle', 'Como você deseja adicionar a descrição da vaga?');
-      stepSubtitle = t('canvas.stepJobMethodSubtitle', 'Selecione a forma mais conveniente.');
-      break;
-    case 'job_input':
+    case 'job':
       stepTitle = t('canvas.step2MainTitle', 'Agora, adicione a vaga desejada');
       stepSubtitle = t('canvas.stepJobInputSubtitle', 'Cole a descrição completa para comparar os requisitos.');
       break;
@@ -121,13 +96,13 @@ function CanvasStepHeading({ step }: { step: CanvasStep }) {
       stepTitle = t('canvas.stepTemplateTitle', 'Modelo de Design');
       stepSubtitle = t('canvas.stepTemplateSubtitle', 'Selecione o layout visual ideal para o seu currículo.');
       break;
-    case 'generation_mode':
-      stepTitle = t('canvas.stepGenerationModeTitle', 'Com qual profundidade a IA deve reescrever seu currículo?');
-      stepSubtitle = t('canvas.stepGenerationModeSubtitle', 'A otimização profunda tende a gerar resultados com pontuação ATS bem mais alta.');
-      break;
-    case 'email_delivery':
+    case 'email_generation':
       stepTitle = t('canvas.stepEmailTitle', 'Onde devemos enviar a análise?');
       stepSubtitle = t('canvas.stepEmailSubtitle', 'Seu currículo otimizado e o relatório ATS serão enviados para cá.');
+      break;
+    case 'review':
+      stepTitle = t('canvas.stepReviewTitle');
+      stepSubtitle = t('canvas.stepReviewSubtitle');
       break;
   }
 
@@ -150,12 +125,10 @@ function CanvasStepHeadingFallback({ step }: { step: CanvasStep }) {
   
   let fallbackTitle = '';
   switch (step) {
-    case 'resume_method':
-    case 'resume_input':
+    case 'resume':
       fallbackTitle = t('canvas.step1MainTitle', 'Comece enviando seu currículo atual');
       break;
-    case 'job_method':
-    case 'job_input':
+    case 'job':
       fallbackTitle = t('canvas.step2MainTitle', 'Agora, adicione a vaga desejada');
       break;
     case 'language':
@@ -164,11 +137,11 @@ function CanvasStepHeadingFallback({ step }: { step: CanvasStep }) {
     case 'template':
       fallbackTitle = t('canvas.stepTemplateTitle', 'Modelo de Design');
       break;
-    case 'generation_mode':
-      fallbackTitle = t('canvas.stepGenerationModeTitle', 'Com qual profundidade a IA deve reescrever seu currículo?');
-      break;
-    case 'email_delivery':
+    case 'email_generation':
       fallbackTitle = t('canvas.stepEmailTitle', 'Onde devemos enviar a análise?');
+      break;
+    case 'review':
+      fallbackTitle = t('canvas.stepReviewTitle');
       break;
   }
 
@@ -207,6 +180,92 @@ const EXIT_TESTIMONIALS = [
     image: '/testimonials/prova-applin/Paula-Andreza-Engenheira-de-Alimentos.jpeg'
   }
 ];
+
+interface CanvasReviewProps {
+  email: string;
+  jobDescription: string;
+  jobMode: 'text' | 'ocr' | 'example';
+  rawText: string;
+  fileName: string | null;
+  selectedLanguage: 'pt' | 'en' | 'es';
+  selectedTemplate: string;
+  generationMode: 'fast' | 'deep';
+  onEditStep: (step: CanvasStep) => void;
+  t: TFunction;
+}
+
+function CanvasReview({
+  email,
+  jobDescription,
+  jobMode,
+  rawText,
+  fileName,
+  selectedLanguage,
+  selectedTemplate,
+  generationMode,
+  onEditStep,
+  t,
+}: CanvasReviewProps) {
+  const rows: Array<{ label: string; value: string; step: CanvasStep }> = [
+    {
+      label: t('canvas.review.languageLabel'),
+      value: t(`canvas.review.languages.${selectedLanguage}`),
+      step: 'language',
+    },
+    {
+      label: t('canvas.review.templateLabel'),
+      value: TEMPLATE_REGISTRY.find((template) => template.id === selectedTemplate)?.displayName ?? selectedTemplate,
+      step: 'template',
+    },
+    {
+      label: t('canvas.review.resumeLabel'),
+      value: fileName || (rawText.trim() ? t('canvas.review.pastedText') : t('canvas.review.notProvided')),
+      step: 'resume',
+    },
+    {
+      label: t('canvas.review.jobLabel'),
+      value: t(`canvas.review.jobModes.${jobMode}`),
+      step: 'job',
+    },
+    {
+      label: t('canvas.review.emailLabel'),
+      value: email,
+      step: 'email_generation',
+    },
+    {
+      label: t('canvas.review.generationLabel'),
+      value: t(`canvas.review.generationModes.${generationMode}`),
+      step: 'email_generation',
+    },
+  ];
+
+  return (
+    <div className="space-y-3 animate-in fade-in duration-300">
+      {rows.map((row) => (
+        <div key={row.label} className="flex items-center justify-between gap-4 rounded-2xl border border-border/60 bg-surface/30 p-4">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold text-muted-foreground">{row.label}</p>
+            <p className="mt-1 truncate text-sm font-medium text-foreground">{row.value}</p>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="shrink-0 text-xs font-semibold text-brand hover:text-brand"
+            onClick={() => onEditStep(row.step)}
+          >
+            {t('canvas.review.edit')}
+          </Button>
+        </div>
+      ))}
+      {jobDescription.trim() && (
+        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground">
+          {t('canvas.review.jobReady')}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export default function CanvasFlow() {
   const router = useRouter();
@@ -280,8 +339,6 @@ export default function CanvasFlow() {
   const [extractionSourceHash, setExtractionSourceHash] = useState<string | undefined>();
   const [jobLengthValidationAttempted, setJobLengthValidationAttempted] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const [step, setStep] = useState<CanvasStep>('resume_method');
-  const resumeAutoAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const extractionAbortRef = useRef<AbortController | null>(null);
   const activeExtractionHashRef = useRef<string | undefined>(undefined);
   const jobLengthValidationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -298,19 +355,12 @@ export default function CanvasFlow() {
     };
   }, [uiLocale]);
 
-  const lastStepViewedRef = useRef<CanvasStep | 'result' | null>(null);
-  useEffect(() => {
-    if (mounted && lastStepViewedRef.current !== step) {
-      trackEvent('canvas_step_viewed', getAnalyticsParams(step));
-      lastStepViewedRef.current = step;
-    }
-  }, [step, mounted, getAnalyticsParams]);
-
+  const { step, setStep, goNext, goBack } = useCanvasWizard({
+    mounted,
+    getAnalyticsParams,
+  });
   useEffect(() => {
     return () => {
-      if (resumeAutoAdvanceTimerRef.current !== null) {
-        clearTimeout(resumeAutoAdvanceTimerRef.current);
-      }
       extractionAbortRef.current?.abort();
       if (jobLengthValidationTimerRef.current !== null) {
         clearTimeout(jobLengthValidationTimerRef.current);
@@ -464,12 +514,13 @@ export default function CanvasFlow() {
             setResumeLoadOrigin('restored');
           }
 
-          if (draft.canvasStep && STEPS_ORDER.includes(draft.canvasStep as CanvasStep)) {
-            setStep(draft.canvasStep as CanvasStep);
+          const restoredStep = normalizeCanvasStep(draft.canvasStep);
+          if (restoredStep) {
+            setStep(restoredStep);
           } else if (draft.sourceMode) {
-            setStep('resume_input');
+            setStep('resume');
           } else {
-            setStep('resume_method');
+            setStep('language');
           }
         }
       } catch {
@@ -721,9 +772,10 @@ export default function CanvasFlow() {
   }, [mounted, resumeCompleted, jobCompleted, emailCompleted, formReady, file, jobMode, uiLocale]);
 
   const handleGenerate = async () => {
+    if (isGenerating) return;
     if (!file && !rawText.trim()) {
       setError('canvas.errorNoResume');
-      setStep('resume_input');
+      setStep('resume');
       return;
     }
 
@@ -754,8 +806,6 @@ export default function CanvasFlow() {
       return;
     }
 
-    trackEvent('canvas_step_completed', getAnalyticsParams('job_input'));
-
     const queryPersona = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('para') || undefined : undefined;
     const validPersona = queryPersona && isValidPersona(queryPersona) ? queryPersona : undefined;
     trackEvent('cv_optimization_started_form', {
@@ -770,15 +820,11 @@ export default function CanvasFlow() {
 
   const isStepValid = useMemo(() => {
     switch (step) {
-      case 'resume_method':
-        return sourceMode !== null;
-      case 'resume_input':
+      case 'resume':
         if (sourceMode === 'file') return !!file && !isResumeOcrProcessing;
         if (sourceMode === 'rawText') return rawText.trim().length >= 100;
         return false;
-      case 'job_method':
-        return jobMode !== null;
-      case 'job_input':
+      case 'job':
         if (jobMode === 'text' || jobMode === 'ocr') {
           return jobDescription.trim().length >= MIN_JOB_DESCRIPTION_LENGTH;
         }
@@ -790,10 +836,10 @@ export default function CanvasFlow() {
         return ['pt', 'en', 'es'].includes(targetLanguage);
       case 'template':
         return !!selectedTemplate;
-      case 'generation_mode':
-        return true; // sempre válido — default é 'deep'
-      case 'email_delivery':
+      case 'email_generation':
         return emailValido;
+      case 'review':
+        return emailValido && resumeCompleted && jobCompleted;
       default:
         return false;
     }
@@ -806,28 +852,20 @@ export default function CanvasFlow() {
     // Track analytics for completed step
     trackEvent('canvas_step_completed', getAnalyticsParams(step));
 
-    if (step === 'email_delivery') {
+    if (step === 'review') {
       void handleGenerate();
       return;
     }
 
-    const currentIndex = STEPS_ORDER.indexOf(step);
-    if (currentIndex < STEPS_ORDER.length - 1) {
-      const nextStep = STEPS_ORDER[currentIndex + 1];
-      setStep(nextStep);
-    }
-  }, [step, isStepValid, getAnalyticsParams, handleGenerate]);
+    goNext();
+  }, [step, isStepValid, getAnalyticsParams, goNext, handleGenerate]);
 
   const handlePrevStep = useCallback(() => {
-    const currentIndex = STEPS_ORDER.indexOf(step);
-    if (currentIndex > 0) {
-      const prevStep = STEPS_ORDER[currentIndex - 1];
-      setStep(prevStep);
-      trackEvent('canvas_step_back_clicked', getAnalyticsParams(step));
-    }
-  }, [step, getAnalyticsParams]);
+    goBack();
+  }, [goBack]);
 
   const handleGenerateActual = async () => {
+    if (isGenerating) return;
     setIsGenerating(true);
     setError(null);
 
@@ -877,11 +915,6 @@ export default function CanvasFlow() {
   };
 
   const handleFileChange = (newFile: File | null) => {
-    if (resumeAutoAdvanceTimerRef.current !== null) {
-      clearTimeout(resumeAutoAdvanceTimerRef.current);
-      resumeAutoAdvanceTimerRef.current = null;
-    }
-
     resetExtractionState();
 
     if (!newFile) {
@@ -965,7 +998,7 @@ export default function CanvasFlow() {
     void processValidFile();
   };
 
-  const showPreview = !exitModalOpen && step === 'resume_input' && resumeCompleted;
+  const showPreview = !exitModalOpen && step === 'resume' && resumeCompleted;
 
   return (
     <>
@@ -1058,7 +1091,7 @@ export default function CanvasFlow() {
             )}
 
             {/* Assistant Banner */}
-            {!exitModalOpen && assistantContext && (step === 'resume_method' || step === 'resume_input') && (
+            {!exitModalOpen && assistantContext && step === 'resume' && (
               <div className="mb-6 p-4 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 text-xs sm:text-sm flex gap-3 items-start animate-in fade-in slide-in-from-top-2 duration-300">
                 <Sparkles className="h-5 w-5 shrink-0 text-emerald-500 animate-pulse" />
                 <div>
@@ -1130,6 +1163,19 @@ export default function CanvasFlow() {
                   </Button>
                 </div>
               </div>
+            ) : step === 'review' ? (
+              <CanvasReview
+                email={email}
+                jobDescription={jobDescription}
+                jobMode={jobMode}
+                rawText={rawText}
+                fileName={fileName}
+                selectedLanguage={targetLanguage}
+                selectedTemplate={selectedTemplate}
+                generationMode={generationMode}
+                onEditStep={setStep}
+                t={t}
+              />
             ) : (
               <GuidedHeroForm
             jobDescription={jobDescription}
@@ -1222,13 +1268,13 @@ export default function CanvasFlow() {
               </div>
             ) : exitModalOpen ? (
               <span suppressHydrationWarning>{t('canvas.exitModalStay', 'Ver meu currículo otimizado')}</span>
-            ) : step === 'email_delivery' ? (
+            ) : step === 'review' ? (
               <span suppressHydrationWarning>{t('canvas.step2Cta', 'Analisar meu currículo')}</span>
             ) : (
               <span suppressHydrationWarning>{t('canvas.continue', 'Continuar')}</span>
             )}
           </Button>
-          {!exitModalOpen && step === 'email_delivery' && (
+          {!exitModalOpen && step === 'review' && (
             <p suppressHydrationWarning className="text-center text-[9px] text-muted-foreground/80 leading-relaxed">
               {t('canvas.preGenerationNotice', 'Análise e prévia gratuitas. Você só paga se decidir baixar os arquivos.')}
             </p>

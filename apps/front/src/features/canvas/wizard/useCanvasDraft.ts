@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { MOCK_JOBS } from '@/lib/mockJobs';
-import type { TargetLanguage } from '@/features/canvas/domain';
+import { normalizeCanvasStep, type CanvasStep, type TargetLanguage } from '@/features/canvas/domain';
 import type { CanvasJobMode, CanvasSourceMode } from './canvas-flow.types';
 import {
   clearDraftFile,
@@ -21,6 +21,7 @@ interface CanvasDraftSnapshot {
   sourceMode: CanvasSourceMode;
   rawText: string;
   file: File | null;
+  canvasStep?: CanvasStep;
 }
 
 interface CanvasDraftRestorePayload {
@@ -33,6 +34,7 @@ interface CanvasDraftRestorePayload {
   rawText?: string;
   file?: File | null;
   jobMode?: CanvasJobMode;
+  canvasStep?: CanvasStep;
 }
 
 interface UseCanvasDraftParams {
@@ -85,6 +87,7 @@ export function useCanvasDraft({ snapshot, onRestore }: UseCanvasDraftParams): b
           rawText: draft.rawText || undefined,
           file: restoredFile,
           jobMode: inferJobMode(draft.jobDescription),
+          canvasStep: normalizeCanvasStep(draft.canvasStep),
         });
       } catch {
         // Draft recovery is best-effort; the flow must remain usable.
@@ -107,6 +110,7 @@ export function useCanvasDraft({ snapshot, onRestore }: UseCanvasDraftParams): b
       selectedLanguageManual: snapshot.isLangManual,
       sourceMode: snapshot.sourceMode,
       rawText: snapshot.rawText,
+      canvasStep: snapshot.canvasStep ?? 'language',
     });
   }, [
     snapshot.email,
@@ -116,6 +120,7 @@ export function useCanvasDraft({ snapshot, onRestore }: UseCanvasDraftParams): b
     snapshot.selectedTemplate,
     snapshot.sourceMode,
     snapshot.targetLanguage,
+    snapshot.canvasStep,
     mounted,
   ]);
 

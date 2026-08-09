@@ -39,10 +39,33 @@ vi.mock('react-i18next', () => ({
       if (key === 'canvas.stepJobMethodSubtitle') return 'Selecione a forma mais conveniente.';
       if (key === 'canvas.step2MainTitle') return 'Agora, adicione a vaga desejada';
       if (key === 'canvas.stepJobInputSubtitle') return 'Cole a descrição completa para comparar os requisitos.';
-      if (key === 'canvas.stepLanguageTitle') return 'Idioma do Currículo Otimizado';
-      if (key === 'canvas.stepTemplateTitle') return 'Modelo de Design';
+      if (key === 'canvas.stepLanguageTitle') return 'Em qual idioma deve ficar seu currículo?';
+      if (key === 'canvas.stepTemplateTitle') return 'Escolha o modelo visual';
+      if (key === 'canvas.stepLanguageSubtitle') return 'Escolha o idioma final da versão otimizada.';
+      if (key === 'canvas.stepTemplateSubtitle') return 'Selecione o layout que melhor representa você.';
       if (key === 'canvas.stepGenerationModeTitle') return 'Com qual profundidade a IA deve reescrever seu currículo?';
-      if (key === 'canvas.stepEmailTitle') return 'Onde devemos enviar a análise?';
+      if (key === 'canvas.stepEmailTitle') return 'Revise seus dados de geração';
+      if (key === 'canvas.stepEmailSubtitle') return 'Informe onde enviaremos sua análise e escolha a profundidade da otimização.';
+      if (key === 'canvas.stepReviewTitle') return 'Revise suas escolhas';
+      if (key === 'canvas.stepReviewSubtitle') return 'Confira os dados antes de iniciar a análise.';
+      if (key === 'canvas.review.edit') return 'Editar';
+      if (key === 'canvas.review.languageLabel') return 'Idioma';
+      if (key === 'canvas.review.templateLabel') return 'Modelo';
+      if (key === 'canvas.review.resumeLabel') return 'Currículo';
+      if (key === 'canvas.review.jobLabel') return 'Vaga';
+      if (key === 'canvas.review.emailLabel') return 'E-mail';
+      if (key === 'canvas.review.generationLabel') return 'Modo de geração';
+      if (key === 'canvas.review.pastedText') return 'Texto colado';
+      if (key === 'canvas.review.notProvided') return 'Não informado';
+      if (key === 'canvas.review.jobReady') return 'A descrição da vaga será usada para adaptar seu currículo.';
+      if (key === 'canvas.review.languages.pt') return 'Português';
+      if (key === 'canvas.review.languages.en') return 'English';
+      if (key === 'canvas.review.languages.es') return 'Español';
+      if (key === 'canvas.review.jobModes.text') return 'Texto colado';
+      if (key === 'canvas.review.jobModes.ocr') return 'Imagem com OCR';
+      if (key === 'canvas.review.jobModes.example') return 'Vaga de exemplo';
+      if (key === 'canvas.review.generationModes.fast') return 'Expressa';
+      if (key === 'canvas.review.generationModes.deep') return 'Profunda';
       if (key === 'canvas.step2Cta') return 'Analisar meu currículo';
       if (key === 'canvas.continue') return 'Continuar';
       if (key === 'canvas.emailLabel') return 'Seu e-mail';
@@ -118,10 +141,17 @@ vi.mock('./canvasRecovery', () => ({
   CANVAS_STATE_KEY: 'test_key',
 }));
 
-async function chooseFileResumeMethod() {
-  fireEvent.click(await screen.findByText('Enviar arquivo PDF / Word'));
+async function advanceToResumeStep() {
+  fireEvent.click(await screen.findByText('Português'));
   fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+  await screen.findByText('Escolha o modelo visual');
+  fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+  await screen.findByText('Enviar arquivo PDF / Word');
+}
 
+async function chooseFileResumeMethod() {
+  await advanceToResumeStep();
+  fireEvent.click(await screen.findByText('Enviar arquivo PDF / Word'));
   await screen.findByText('Arraste ou clique para enviar');
 }
 
@@ -139,7 +169,7 @@ async function uploadResumeFile(name = 'resume.pdf') {
 
   await waitFor(
     () => {
-      expect(screen.getByText('Como você deseja adicionar a descrição da vaga?')).toBeInTheDocument();
+      expect(screen.getByText('Agora, adicione a vaga desejada')).toBeInTheDocument();
     },
     { timeout: 1500 },
   );
@@ -147,9 +177,6 @@ async function uploadResumeFile(name = 'resume.pdf') {
 
 async function moveToJobInput() {
   await uploadResumeFile();
-
-  fireEvent.click(screen.getByText('Colar descrição da vaga'));
-  fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 
   await screen.findByPlaceholderText('Cole aqui a descrição completa da vaga, incluindo responsabilidades e requisitos.');
 }
@@ -165,16 +192,7 @@ async function moveToEmailDelivery() {
   });
 
   fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
-  await screen.findByText('Idioma do Currículo Otimizado');
-
-  fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
-  await screen.findByText('Modelo de Design');
-
-  fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
-  await screen.findByText('Com qual profundidade a IA deve reescrever seu currículo?');
-
-  fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
-  await screen.findByText('Onde devemos enviar a análise?');
+  await screen.findByText('Revise seus dados de geração');
 }
 
 describe('CanvasFlow Component', () => {
@@ -202,9 +220,8 @@ describe('CanvasFlow Component', () => {
   it('renders the app-style method selection as the first step', async () => {
     render(<CanvasFlow />);
 
-    expect(await screen.findByText('Como você quer enviar seu currículo atual?')).toBeInTheDocument();
-    expect(screen.getByText('Enviar arquivo PDF / Word')).toBeInTheDocument();
-    expect(screen.getByText('Colar texto do currículo')).toBeInTheDocument();
+    expect(await screen.findByText('Em qual idioma deve ficar seu currículo?')).toBeInTheDocument();
+    expect(screen.getByText('Português')).toBeInTheDocument();
     expect(screen.queryByText('Descubra o Score ATS do seu currículo')).not.toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
@@ -214,7 +231,7 @@ describe('CanvasFlow Component', () => {
 
     render(<CanvasFlow />);
 
-    await chooseFileResumeMethod();
+    await advanceToResumeStep();
 
     expect(screen.getByText('Seu currículo pronto para o estágio')).toBeInTheDocument();
     expect(screen.getByText('Envie seu currículo atual. Mesmo que precise de melhorias, ele será a base da versão adaptada para oportunidades de estágio.')).toBeInTheDocument();
@@ -230,7 +247,7 @@ describe('CanvasFlow Component', () => {
     expect(screen.getByText('Enviar print da vaga (OCR)')).toBeInTheDocument();
     expect(screen.getByText('Usar uma vaga de exemplo')).toBeInTheDocument();
     expect(trackEvent).toHaveBeenCalledWith('cv_file_uploaded', expect.objectContaining({ fileExtension: 'pdf' }));
-    expect(trackEvent).toHaveBeenCalledWith('canvas_step_completed', expect.objectContaining({ step: 'resume_input' }));
+    expect(trackEvent).toHaveBeenCalledWith('canvas_step_completed', expect.objectContaining({ step: 'resume' }));
   });
 
   it('shows restored resume data and lets the user continue inside the app-style wizard', async () => {
@@ -250,7 +267,7 @@ describe('CanvasFlow Component', () => {
     expect(await screen.findByText('resume.pdf')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 
-    await screen.findByText('Como você deseja adicionar a descrição da vaga?');
+    await screen.findByText('Agora, adicione a vaga desejada');
   });
 
   it('shows job description validation before advancing', async () => {
@@ -275,6 +292,8 @@ describe('CanvasFlow Component', () => {
     const emailInput = screen.getByPlaceholderText('seu@email.com');
     fireEvent.change(emailInput, { target: { value: 'test@example.com' } });
 
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    await screen.findByText('Revise suas escolhas');
     fireEvent.click(screen.getByRole('button', { name: 'Analisar meu currículo' }));
 
     await waitFor(() => {

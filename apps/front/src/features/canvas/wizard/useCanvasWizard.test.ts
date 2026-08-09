@@ -8,7 +8,7 @@ vi.mock('@/lib/analytics', () => ({
 }));
 
 describe('useCanvasWizard', () => {
-  const getAnalyticsParams = (step: 'resume' | 'job' | 'result') => ({ step });
+  const getAnalyticsParams = (step: 'language' | 'template' | 'resume' | 'job' | 'email_generation' | 'review' | 'result') => ({ step });
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -21,50 +21,36 @@ describe('useCanvasWizard', () => {
       getAnalyticsParams,
     }));
 
-    expect(trackEvent).toHaveBeenCalledWith('canvas_step_viewed', { step: 'resume' });
+    expect(trackEvent).toHaveBeenCalledWith('canvas_step_viewed', { step: 'language' });
 
     act(() => {
-      result.current.completeResumeStep();
+      result.current.goNext();
     });
 
-    expect(result.current.step).toBe('job');
-    expect(trackEvent).toHaveBeenCalledWith('canvas_step_completed', { step: 'resume' });
-    expect(trackEvent).toHaveBeenCalledWith('canvas_step_viewed', { step: 'job' });
+    expect(result.current.step).toBe('template');
+    expect(trackEvent).toHaveBeenCalledWith('canvas_step_viewed', { step: 'template' });
 
     act(() => {
-      result.current.handleBackToResume();
+      result.current.goBack();
     });
 
-    expect(result.current.step).toBe('resume');
-    expect(trackEvent).toHaveBeenCalledWith('canvas_step_back_clicked', { step: 'job' });
+    expect(result.current.step).toBe('language');
+    expect(trackEvent).toHaveBeenCalledWith('canvas_step_back_clicked', { step: 'template' });
   });
 
-  it('auto-advances and can reset resume completion tracking', () => {
-    vi.useFakeTimers();
-
+  it('moves through the complete ordered flow without duplicating viewed events', () => {
     const { result } = renderHook(() => useCanvasWizard({
       mounted: true,
       getAnalyticsParams,
     }));
 
-    act(() => {
-      result.current.scheduleResumeAutoAdvance(800);
-      vi.advanceTimersByTime(800);
-    });
+    for (let index = 0; index < 5; index += 1) {
+      act(() => {
+        result.current.goNext();
+      });
+    }
 
-    expect(result.current.step).toBe('job');
-
-    act(() => {
-      result.current.handleBackToResume();
-      result.current.completeResumeStep();
-      result.current.resetResumeCompletionTracking();
-      result.current.handleBackToResume();
-      result.current.completeResumeStep();
-    });
-
-    const completedCalls = vi.mocked(trackEvent).mock.calls.filter(
-      (call) => call[0] === 'canvas_step_completed',
-    );
-    expect(completedCalls).toHaveLength(2);
+    expect(result.current.step).toBe('review');
+    expect(vi.mocked(trackEvent).mock.calls.filter((call) => call[0] === 'canvas_step_viewed')).toHaveLength(6);
   });
 });

@@ -2,40 +2,30 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { trackEvent } from '@/lib/analytics';
-import type { CanvasFlowAnalyticsStep, CanvasFlowStep } from './canvas-flow.types';
+import { STEPS_ORDER, type CanvasStep } from '@/features/canvas/domain';
 
 type AnalyticsParams = Record<string, unknown>;
 
 interface UseCanvasWizardParams {
   mounted: boolean;
-  getAnalyticsParams: (step: CanvasFlowAnalyticsStep) => AnalyticsParams;
+  getAnalyticsParams: (step: CanvasStep | 'result') => AnalyticsParams;
+  initialStep?: CanvasStep;
 }
 
 interface UseCanvasWizardResult {
-  step: CanvasFlowStep;
-  setStep: (step: CanvasFlowStep) => void;
-  completeResumeStep: () => void;
-  handleBackToResume: () => void;
-  scheduleResumeAutoAdvance: (delayMs: number) => void;
-  clearResumeAutoAdvance: () => void;
-  resetResumeCompletionTracking: () => void;
+  step: CanvasStep;
+  setStep: (step: CanvasStep) => void;
+  goNext: () => void;
+  goBack: () => void;
 }
 
 export function useCanvasWizard({
   mounted,
   getAnalyticsParams,
+  initialStep = 'language',
 }: UseCanvasWizardParams): UseCanvasWizardResult {
-  const [step, setStep] = useState<CanvasFlowStep>('resume');
-  const resumeAutoAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const resumeStepCompletedTrackedRef = useRef(false);
-  const lastStepViewedRef = useRef<CanvasFlowStep | null>(null);
-
-  const clearResumeAutoAdvance = useCallback(() => {
-    if (resumeAutoAdvanceTimerRef.current !== null) {
-      clearTimeout(resumeAutoAdvanceTimerRef.current);
-      resumeAutoAdvanceTimerRef.current = null;
-    }
-  }, []);
+  const [step, setStep] = useState<CanvasStep>(initialStep);
+  const lastStepViewedRef = useRef<CanvasStep | null>(null);
 
   useEffect(() => {
     if (mounted && lastStepViewedRef.current !== step) {
@@ -44,41 +34,27 @@ export function useCanvasWizard({
     }
   }, [step, mounted, getAnalyticsParams]);
 
-  useEffect(() => clearResumeAutoAdvance, [clearResumeAutoAdvance]);
-
-  const completeResumeStep = useCallback(() => {
-    if (!resumeStepCompletedTrackedRef.current) {
-      trackEvent('canvas_step_completed', getAnalyticsParams('resume'));
-      resumeStepCompletedTrackedRef.current = true;
-    }
-    setStep('job');
-  }, [getAnalyticsParams]);
-
-  const handleBackToResume = useCallback(() => {
-    clearResumeAutoAdvance();
-    trackEvent('canvas_step_back_clicked', getAnalyticsParams('job'));
-    setStep('resume');
-  }, [clearResumeAutoAdvance, getAnalyticsParams]);
-
-  const scheduleResumeAutoAdvance = useCallback((delayMs: number) => {
-    clearResumeAutoAdvance();
-    resumeAutoAdvanceTimerRef.current = setTimeout(() => {
-      resumeAutoAdvanceTimerRef.current = null;
-      completeResumeStep();
-    }, delayMs);
-  }, [clearResumeAutoAdvance, completeResumeStep]);
-
-  const resetResumeCompletionTracking = useCallback(() => {
-    resumeStepCompletedTrackedRef.current = false;
+  const goNext = useCallback(() => {
+    setStep((currentStep) => {
+      const currentIndex = STEPS_ORDER.indexOf(currentStep);
+      return currentIndex < STEPS_ORDER.length - 1
+        ? STEPS_ORDER[currentIndex + 1]
+        : currentStep;
+    });
   }, []);
+
+  const goBack = useCallback(() => {
+    const currentIndex = STEPS_ORDER.indexOf(step);
+    if (currentIndex > 0) {
+      trackEvent('canvas_step_back_clicked', getAnalyticsParams(step));
+      setStep(STEPS_ORDER[currentIndex - 1]);
+    }
+  }, [getAnalyticsParams, step]);
 
   return {
     step,
     setStep,
-    completeResumeStep,
-    handleBackToResume,
-    scheduleResumeAutoAdvance,
-    clearResumeAutoAdvance,
-    resetResumeCompletionTracking,
+    goNext,
+    goBack,
   };
 }

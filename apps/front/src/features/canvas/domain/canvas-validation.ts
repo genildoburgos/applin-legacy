@@ -3,15 +3,11 @@ import type { CanvasStepValidationInput } from './canvas.types';
 
 export function isCanvasStepValid(input: CanvasStepValidationInput): boolean {
   switch (input.step) {
-    case 'resume_method':
-      return input.sourceMode !== null;
-    case 'resume_input':
+    case 'resume':
       if (input.sourceMode === 'file') return input.hasFile && !input.isResumeOcrProcessing;
       if (input.sourceMode === 'rawText') return input.rawText.trim().length >= 100;
       return false;
-    case 'job_method':
-      return input.jobMode !== null;
-    case 'job_input':
+    case 'job':
       if (input.jobMode === 'text' || input.jobMode === 'ocr') {
         return input.jobDescription.trim().length >= MIN_JOB_DESCRIPTION_LENGTH;
       }
@@ -23,9 +19,9 @@ export function isCanvasStepValid(input: CanvasStepValidationInput): boolean {
       return ['pt', 'en', 'es'].includes(input.targetLanguage);
     case 'template':
       return input.selectedTemplate.trim().length > 0;
-    case 'generation_mode':
-      return true;
-    case 'email_delivery':
+    case 'email_generation':
       return input.emailValid;
+    case 'review':
+      return input.emailValid && input.sourceMode !== null && input.jobMode !== null;
   }
 }

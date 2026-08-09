@@ -16,16 +16,7 @@ import OcrUploadArea, { OcrUploadAreaRef } from '@/components/canvas/OcrUploadAr
 import { toast } from '@/store/toastStore';
 import { MOCK_JOBS, type SupportedLang } from '@/lib/mockJobs';
 import { TEMPLATE_REGISTRY } from '@/lib/template-registry';
-
-type CanvasStep =
-  | 'resume_method'
-  | 'resume_input'
-  | 'job_method'
-  | 'job_input'
-  | 'language'
-  | 'template'
-  | 'generation_mode'
-  | 'email_delivery';
+import type { CanvasStep, LegacyCanvasStep } from '@/features/canvas/domain';
 
 function getJobIcon(jobId: string) {
   const id = jobId.toLowerCase();
@@ -74,7 +65,7 @@ interface GuidedHeroFormProps {
   onLanguageChange?: (lang: 'pt' | 'en' | 'es') => void;
   generationMode?: 'fast' | 'deep';
   onGenerationModeChange?: (mode: 'fast' | 'deep') => void;
-  visibleStep?: CanvasStep | 'resume' | 'job';
+  visibleStep?: CanvasStep | LegacyCanvasStep;
   showJobLengthValidation?: boolean;
 }
 
@@ -189,15 +180,17 @@ export default function GuidedHeroForm({
   const showJobCounter = jobLength >= MAX_JOB_DESCRIPTION_LENGTH - 500;
   const isRawTextShort = false;
 
+  const isResumeStep = visibleStep === 'resume' || visibleStep === 'resume_method' || visibleStep === 'resume_input';
+  const isJobStep = visibleStep === 'job' || visibleStep === 'job_method' || visibleStep === 'job_input';
   const isLegacyCanvasJobStep = visibleStep === 'job';
-  const showResumeMethod = visibleStep === 'resume_method';
-  const showResumeInput = visibleStep === 'resume_input' || visibleStep === 'resume';
-  const showJobMethod = visibleStep === 'job_method';
-  const showJobInput = visibleStep === 'job_input' || visibleStep === 'job';
+  const showResumeMethod = isResumeStep && visibleStep !== 'resume_input';
+  const showResumeInput = visibleStep === 'resume_input' || (visibleStep === 'resume' && sourceMode !== null);
+  const showJobMethod = isJobStep && visibleStep !== 'job_input';
+  const showJobInput = visibleStep === 'job_input' || (visibleStep === 'job' && jobMode !== null);
   const showLanguage = visibleStep === 'language';
   const showTemplate = visibleStep === 'template';
-  const showGenerationMode = visibleStep === 'generation_mode';
-  const showEmailDelivery = visibleStep === 'email_delivery' || visibleStep === 'job';
+  const showGenerationMode = visibleStep === 'generation_mode' || visibleStep === 'email_generation';
+  const showEmailDelivery = visibleStep === 'email_generation';
 
 
 
