@@ -26,14 +26,24 @@ const MAIN_LANDING_SECTIONS: LpSection[] = [
   'faq',
 ];
 
+const HOME_LANDING_SECTIONS: LpSection[] = [
+  'dor',
+  'comoFunciona',
+  'audience',
+  'beforeAfter',
+  'pricing',
+  'faq',
+];
+
 interface LandingPageClientProps {
+  pageIntent?: 'home' | 'organic';
   title?: React.ReactNode;
   subtitle?: React.ReactNode;
   ctaHelper?: string;
   children?: React.ReactNode;
 }
 
-function LandingPageInner({ title, subtitle, ctaHelper, children }: LandingPageClientProps) {
+function LandingPageInner({ pageIntent = 'organic', title, subtitle, ctaHelper, children }: LandingPageClientProps) {
   const hasTrackedVisitRef = useRef(false);
   const [layoutVariant, setLayoutVariant] = useState<'A' | 'B'>('A');
   const { t } = useSafeTranslation();
@@ -58,8 +68,10 @@ function LandingPageInner({ title, subtitle, ctaHelper, children }: LandingPageC
     }
   }, []);
 
+  const isHome = pageIntent === 'home';
+
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
+    <div data-page-intent={pageIntent} className="relative flex min-h-screen flex-col overflow-hidden bg-background">
       <RootHeader />
 
       <main>
@@ -70,20 +82,20 @@ function LandingPageInner({ title, subtitle, ctaHelper, children }: LandingPageC
           title={
             title || (
               <>
-                {t('hero.title').split('<br/>')[0]} <br className="hidden lg:block" />
-                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent drop-shadow-sm">{t('hero.titleHighlight')}</span>
+                {isHome ? 'Um currículo claro para a vaga que você quer' : t('hero.title').split('<br/>')[0]} <br className="hidden lg:block" />
+                <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent drop-shadow-sm">{isHome ? 'começa aqui' : t('hero.titleHighlight')}</span>
               </>
             )
           }
           subtitle={
             subtitle || (
               <SafeTrans
-                i18nKey="hero.subtitle"
+                i18nKey={isHome ? 'home.hero.subtitle' : 'hero.subtitle'}
                 components={[
                   <span key="0" className="text-primary font-semibold" />
                 ]}
-              />
-            )
+                />
+              )
           }
           ctaLabel={t('hero.cta')}
           ctaHelper={ctaHelper}
@@ -92,7 +104,7 @@ function LandingPageInner({ title, subtitle, ctaHelper, children }: LandingPageC
         />
 
         <LpSectionsRenderer
-          sections={MAIN_LANDING_SECTIONS}
+          sections={isHome ? HOME_LANDING_SECTIONS : MAIN_LANDING_SECTIONS}
           layoutVariant={layoutVariant}
         >
           {children}
@@ -104,9 +116,9 @@ function LandingPageInner({ title, subtitle, ctaHelper, children }: LandingPageC
   );
 }
 
-export default function LandingPage({ title, subtitle, ctaHelper, children }: LandingPageClientProps) {
+export default function LandingPage({ pageIntent, title, subtitle, ctaHelper, children }: LandingPageClientProps) {
   return (
-    <LandingPageInner title={title} subtitle={subtitle} ctaHelper={ctaHelper}>
+    <LandingPageInner pageIntent={pageIntent} title={title} subtitle={subtitle} ctaHelper={ctaHelper}>
       {children}
     </LandingPageInner>
   );

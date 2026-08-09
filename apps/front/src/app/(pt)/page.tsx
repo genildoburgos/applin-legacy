@@ -10,7 +10,7 @@ export default function HomePage() {
   return (
     <>
       <StructuredData data={buildHomeStructuredData()} />
-      <LandingPageClient>
+      <LandingPageClient pageIntent="home">
         <RelatedResumeGuides currentPath="/" />
       </LandingPageClient>
     </>
