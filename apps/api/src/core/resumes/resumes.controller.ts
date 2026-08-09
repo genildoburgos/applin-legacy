@@ -31,6 +31,7 @@ import { ResumeEntity } from './entities/resume.entity';
 import { PreviewResumeHtmlDto } from './dto/preview-resume-html.dto';
 import { StartResumeExtractionDto } from './dto/start-resume-extraction.dto';
 import { ResumeExtractionsService } from './resume-extractions.service';
+import { CreatePublicDraftDto } from './dto/create-public-draft.dto';
 
 @ApiTags('resumes')
 @Controller('resumes')
@@ -41,6 +42,29 @@ export class ResumesController {
     private readonly analysisService: AnalysisService,
     private readonly resumeExtractionsService: ResumeExtractionsService,
   ) {}
+
+  @Post('public/drafts')
+  @Throttle({ default: { limit: 10, ttl: 3600000 } })
+  @ApiOperation({ summary: 'Criar rascunho público antes do paywall' })
+  @ApiResponse({ status: 201, description: 'Rascunho persistido' })
+  async createPublicDraft(
+    @Body(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }))
+    dto: CreatePublicDraftDto,
+    @Headers('idempotency-key') idempotencyKey?: string,
+  ) {
+    return this.resumesService.createPublicDraft(dto, idempotencyKey);
+  }
+
+  @Get('public/:id/status')
+  @ApiOperation({ summary: 'Consultar status seguro do rascunho público' })
+  @ApiParam({ name: 'id', description: 'ID do currículo público' })
+  @ApiResponse({ status: 200, description: 'Status seguro retornado' })
+  async getPublicDraftStatus(
+    @Param('id') id: string,
+    @Headers('x-resume-edit-token') publicEditToken?: string,
+  ) {
+    return this.resumesService.getPublicDraftStatus(id, publicEditToken);
+  }
 
   @Post('public/extractions')
   @Throttle({

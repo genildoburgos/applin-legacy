@@ -31,6 +31,7 @@ import {
   ResumeExtractionSourceType,
   ResumeExtractionStatus,
 } from './entities/resume-extraction.entity';
+import type { ResumeExtractionSummary } from './entities/resume.entity';
 
 export interface StartResumeExtractionInput {
   fileBuffer?: Buffer;
@@ -136,6 +137,44 @@ export class ResumeExtractionsService {
       return { status: 'expired' };
     }
     return { status: entity.status };
+  }
+
+  async getPublicSummary(id: string, token?: string): Promise<ResumeExtractionSummary> {
+    const entity = await this.getAuthorizedExtraction(id, token);
+    if (entity.expiresAt <= Date.now() || entity.status !== 'completed' || !entity.resumeData) {
+      return {
+        available: false,
+        counts: { experiences: 0, education: 0, courses: 0, projects: 0 },
+        skillGroups: [],
+        missingFields: [],
+        canEdit: false,
+      };
+    }
+
+    const data = entity.resumeData;
+    const list = (key: string): unknown[] => Array.isArray(data[key]) ? data[key] : [];
+    const experiences = list('experience').length > 0 ? list('experience') : list('experiences');
+    const education = list('education');
+    const courses = list('courses').length > 0 ? list('courses') : list('certifications');
+    const projects = list('projects');
+    const skills = list('skills').filter((skill): skill is string => typeof skill === 'string');
+    const latest = experiences[0];
+    const latestExperience = latest && typeof latest === 'object'
+      ? String((latest as Record<string, unknown>).role ?? (latest as Record<string, unknown>).title ?? '')
+      : undefined;
+    const missingFields = ['name', 'email', 'phone'].filter((field) => {
+      const value = data[field] ?? (field === 'phone' ? data.phone_e164 : undefined);
+      return typeof value !== 'string' || value.trim().length === 0;
+    });
+    return {
+      available: true,
+      name: typeof data.name === 'string' ? data.name : undefined,
+      latestExperience: latestExperience || undefined,
+      counts: { experiences: experiences.length, education: education.length, courses: courses.length, projects: projects.length },
+      skillGroups: skills.slice(0, 8),
+      missingFields,
+      canEdit: true,
+    };
   }
 
   async getReusableExtraction(input: {

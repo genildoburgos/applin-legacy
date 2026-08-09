@@ -13,6 +13,19 @@ export type ResumeDocxStatus =
   | 'stale'
   | 'failed';
 
+export type ResumeGenerationStatus = 'DRAFT' | 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
+export type ResumeFulfillmentStatus = 'NOT_PAID' | 'PAYMENT_PENDING' | 'PAID_AWAITING_GENERATION' | 'FULFILLED' | 'GENERATION_FAILED';
+
+export interface ResumeExtractionSummary {
+  available: boolean;
+  name?: string;
+  latestExperience?: string;
+  counts: { experiences: number; education: number; courses: number; projects: number };
+  skillGroups: string[];
+  missingFields: string[];
+  canEdit: boolean;
+}
+
 export interface ResumeEntity {
   id: string;
   candidateId: string;
@@ -39,6 +52,14 @@ export interface ResumeEntity {
    * Incrementa a cada update e invalida o artefato PDF anterior.
    */
   contentVersion?: number;
+  generationStatus?: ResumeGenerationStatus;
+  fulfillmentStatus?: ResumeFulfillmentStatus;
+  generationAttempt?: number;
+  draftSource?: 'existing' | 'scratch';
+  draftProfile?: Record<string, unknown>;
+  extractionSummary?: ResumeExtractionSummary;
+  idempotencyKeyHash?: string;
+  idempotencyPayloadHash?: string;
   pdfKey?: string;
   pdfUrl?: string;
   pdfStatus?: ResumePdfStatus;

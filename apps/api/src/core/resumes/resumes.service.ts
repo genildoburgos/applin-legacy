@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   GoneException,
   Inject,
@@ -39,7 +40,8 @@ import type { ResumeTemplateId } from '../../infrastructure/renderer/types/pdf-r
 import { ExtractionAgentService } from '../../infrastructure/ai/extraction-agent/extraction-agent.service';
 import { CandidateProfilesService } from './candidate-profiles.service';
 import { UpdateResumeDto } from './dto/update-resume.dto';
-import { ResumeEntity, ResumePlan } from './entities/resume.entity';
+import { ResumeEntity, ResumeExtractionSummary, ResumePlan } from './entities/resume.entity';
+import { CreatePublicDraftDto } from './dto/create-public-draft.dto';
 import { AnalysisService } from './analysis.service';
 import { RESUME_PARSE_USER_ACTIONABLE_MESSAGE } from './resume-validation.constants';
 import { OperationalEventsService } from '../../common/operational-events/operational-events.service';
@@ -136,6 +138,10 @@ export class ResumesService {
       normalizeAtsResumeData(dto.data as Record<string, unknown>),
       targetLanguage,
     );
+    const extractionSummary = dto.source.extractionId && dto.source.extractionToken
+      ? await this.resumeExtractionsService.getPublicSummary(dto.source.extractionId, dto.source.extractionToken)
+          .catch(() => this.buildExtractionSummary(profileData))
+      : this.buildExtractionSummary(profileData);
     const item: ResumeEntity = {
       id: uuidv4(),
       candidateId: dto.candidateId,
@@ -155,6 +161,140 @@ export class ResumesService {
     );
 
     return item;
+  }
+
+  async createPublicDraft(dto: CreatePublicDraftDto, idempotencyKey?: string) {
+    const normalizedKey = idempotencyKey?.trim();
+    if (!normalizedKey) {
+      throw new BadRequestException('Idempotency-Key é obrigatório.');
+    }
+
+    const payload = JSON.stringify(dto);
+    const idempotencyKeyHash = crypto.createHash('sha256').update(normalizedKey).digest('hex');
+    const idempotencyPayloadHash = crypto.createHash('sha256').update(payload).digest('hex');
+    const resumeId = `draft_${idempotencyKeyHash.slice(0, 32)}`;
+    const publicEditToken = crypto
+      .createHash('sha256')
+      .update(`${resumeId}:${idempotencyKeyHash}`)
+      .digest('hex');
+    const now = Date.now();
+    const profileData = dto.source.profile ?? {};
+    const email = dto.contact.email.trim().toLowerCase();
+    const profile = await this.candidateProfilesService.upsertByUserId(`anon_${email}`, {
+      email,
+      name: typeof profileData.name === 'string' ? profileData.name : undefined,
+      phoneE164: typeof profileData.phone === 'string' ? profileData.phone : undefined,
+      location: typeof profileData.city === 'string' ? profileData.city : undefined,
+      masterData: profileData,
+    });
+    const item: ResumeEntity = {
+      id: resumeId,
+      candidateId: profile.id,
+      plan: 'FREE',
+      data: profileData,
+      draftProfile: profileData,
+      draftSource: dto.source.kind,
+      jobDescription: dto.job?.description,
+      targetLanguage: dto.preferences.language,
+      contentVersion: 1,
+      generationStatus: 'DRAFT',
+      fulfillmentStatus: 'NOT_PAID',
+      generationAttempt: 0,
+      extractionSummary,
+      idempotencyKeyHash,
+      idempotencyPayloadHash,
+      publicEditTokenHash: this.hashPublicEditToken(publicEditToken),
+      publicEditTokenIssuedAt: now,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    try {
+      await this.dynamoClient.send(new PutCommand({
+        TableName: this.tableName,
+        Item: item,
+        ConditionExpression: 'attribute_not_exists(id)',
+      }));
+    } catch (error: unknown) {
+      if (!this.isConditionalWriteConflict(error)) throw error;
+      const existing = await this.findOne(resumeId);
+      if (existing.idempotencyPayloadHash !== idempotencyPayloadHash) {
+        throw new ConflictException('Idempotency-Key já foi usada com outro payload.');
+      }
+      return this.serializePublicDraft(existing);
+    }
+
+    return this.serializePublicDraft(item);
+  }
+
+  async getPublicDraftStatus(resumeId: string, publicEditToken?: string) {
+    const resume = await this.assertPublicResumeAccess(resumeId, publicEditToken);
+    return {
+      contractVersion: 'v2' as const,
+      resumeId: resume.id,
+      generationStatus: resume.generationStatus ?? 'COMPLETED',
+      fulfillmentStatus: resume.fulfillmentStatus ?? 'NOT_PAID',
+      contentVersion: resume.contentVersion ?? 1,
+      attempt: resume.generationAttempt ?? 0,
+      extractionSummary: resume.extractionSummary,
+      previewAvailable: Boolean(resume.data && Object.keys(resume.data).length > 0),
+      artifacts: {
+        pdf: resume.pdfStatus === 'ready' ? 'available' : 'locked',
+        docx: resume.docxStatus === 'ready' ? 'available' : 'locked',
+        report: 'locked',
+      },
+      updatedAt: new Date(resume.updatedAt).toISOString(),
+    };
+  }
+
+  private serializePublicDraft(resume: ResumeEntity) {
+    const idempotencyKeyHash = resume.idempotencyKeyHash ?? '';
+    const publicEditToken = crypto
+      .createHash('sha256')
+      .update(`${resume.id}:${idempotencyKeyHash}`)
+      .digest('hex');
+    return {
+      contractVersion: 'v2' as const,
+      resumeId: resume.id,
+      publicEditToken,
+      generationStatus: resume.generationStatus ?? 'DRAFT',
+      fulfillmentStatus: resume.fulfillmentStatus ?? 'NOT_PAID',
+      contentVersion: resume.contentVersion ?? 1,
+      extractionSummary: resume.extractionSummary ?? this.buildExtractionSummary(resume.data),
+      createdAt: new Date(resume.createdAt).toISOString(),
+      updatedAt: new Date(resume.updatedAt).toISOString(),
+    };
+  }
+
+  private buildExtractionSummary(data: Record<string, unknown>): ResumeExtractionSummary {
+    const list = (key: string): unknown[] => Array.isArray(data[key]) ? data[key] : [];
+    const experiences = list('experience').length > 0 ? list('experience') : list('experiences');
+    const education = list('education');
+    const courses = list('courses').length > 0 ? list('courses') : list('certifications');
+    const projects = list('projects');
+    const skills = list('skills').filter((skill): skill is string => typeof skill === 'string');
+    const latest = experiences[0];
+    const latestExperience = latest && typeof latest === 'object'
+      ? String((latest as Record<string, unknown>).role ?? (latest as Record<string, unknown>).title ?? '')
+      : undefined;
+    const missingFields = ['name', 'email', 'phone'].filter((field) => {
+      const value = data[field] ?? (field === 'phone' ? data.phone_e164 : undefined);
+      return typeof value !== 'string' || value.trim().length === 0;
+    });
+    return {
+      available: Object.keys(data).length > 0,
+      name: typeof data.name === 'string' ? data.name : undefined,
+      latestExperience: latestExperience || undefined,
+      counts: { experiences: experiences.length, education: education.length, courses: courses.length, projects: projects.length },
+      skillGroups: skills.slice(0, 8),
+      missingFields,
+      canEdit: true,
+    };
+  }
+
+  private isConditionalWriteConflict(error: unknown): boolean {
+    return error instanceof Error && error.name === 'ConditionalCheckFailedException'
+      || typeof error === 'object' && error !== null && (error as { name?: string }).name === 'ConditionalCheckFailedException';
   }
 
   async findOne(id: string): Promise<ResumeEntity> {
