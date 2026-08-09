@@ -91,11 +91,11 @@ function LandingPageInner({ pageIntent = 'organic', title, subtitle, ctaHelper, 
               <>
                 {isHome ? (
                   <>
-                    {t('home.hero.titlePrefix')} <span className="rounded bg-yellow-200 px-1 text-yellow-950 dark:bg-yellow-300 dark:text-yellow-950">{t('home.hero.titleHighlight')}</span> {t('home.hero.titleSuffix')}
+                    {t('home.hero.titlePrefix')} <span className="text-brand">{t('home.hero.titleHighlight')}</span> {t('home.hero.titleSuffix')}
                   </>
                 ) : (
                   <>
-                    {t('curriculoComIa.titlePrefix')} <span className="rounded bg-yellow-200 px-1 text-yellow-950 dark:bg-yellow-300 dark:text-yellow-950">{t('curriculoComIa.titleHighlight')}</span>{t('curriculoComIa.titleSuffix')}
+                    {t('curriculoComIa.titlePrefix')} <span className="text-brand">{t('curriculoComIa.titleHighlight')}</span>{t('curriculoComIa.titleSuffix')}
                   </>
                 )}
               </>

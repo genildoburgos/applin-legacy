@@ -80,7 +80,7 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
   const renderedHeadline = headlineParts.length > 1 ? (
     <>
       {headlineParts[0]} <br className="hidden lg:block" />
-      <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent drop-shadow-sm">
+      <span className="text-brand">
         {headlineParts[1]}
       </span>
     </>

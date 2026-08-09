@@ -294,6 +294,46 @@ describe('CanvasFlow Component', () => {
     expect(await screen.findByText('Você encontrou alguma vaga?')).toBeInTheDocument();
   });
 
+  it('generates from the from-scratch flow without requiring an uploaded resume', async () => {
+    render(<CanvasFlow />);
+
+    fireEvent.click(await screen.findByText('Eletricista'));
+    fireEvent.click(await screen.findByText('Estou sem trabalho'));
+    fireEvent.click(await screen.findByText('Por conta própria'));
+    fireEvent.click(await screen.findByText('Não tenho currículo'));
+
+    fireEvent.change(screen.getByPlaceholderText('Nome completo'), { target: { value: 'Maria Silva' } });
+    fireEvent.change(screen.getByPlaceholderText(/instalações/i), { target: { value: 'Instalações e manutenção elétrica.' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+
+    await screen.findByText('Você encontrou alguma vaga?');
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+
+    const jobInput = await screen.findByPlaceholderText('Cole aqui a descrição completa da vaga, incluindo responsabilidades e requisitos.');
+    fireEvent.change(jobInput, {
+      target: {
+        value: 'Vaga de eletricista com instalação, manutenção preventiva e leitura de esquemas elétricos. '.repeat(3),
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+
+    await screen.findByText('Escolha o modelo visual');
+    fireEvent.click(screen.getByText('Harvard'));
+    await screen.findByText('Em qual idioma deve ficar seu currículo?');
+    fireEvent.click(screen.getByText('Português'));
+    await screen.findByText('Revise seus dados de geração');
+
+    fireEvent.change(screen.getByPlaceholderText('seu@email.com'), { target: { value: 'test@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    await screen.findByText('Revise suas escolhas');
+    fireEvent.click(screen.getByRole('button', { name: 'Analisar meu currículo' }));
+
+    await waitFor(() => {
+      expect(pushMock).toHaveBeenCalledWith('/canvas/resultado');
+    });
+    expect(screen.queryByText('Envie seu currículo (arquivo ou texto) para continuar.')).not.toBeInTheDocument();
+  });
+
   it('keeps restored data but restarts the wizard at the first step', async () => {
     vi.mocked(loadCanvasFormDraft).mockReturnValue({
       email: '',

@@ -896,7 +896,7 @@ export default function CanvasFlow() {
 
   const handleGenerate = async () => {
     if (isGenerating) return;
-    if (!file && !rawText.trim()) {
+    if (!resumeCompleted) {
       setError('canvas.errorNoResume');
       setStep('resume');
       return;

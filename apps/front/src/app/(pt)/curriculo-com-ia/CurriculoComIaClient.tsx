@@ -16,7 +16,7 @@ export default function CurriculoComIaClient({ children }: CurriculoComIaClientP
       title={
         <>
           {t("curriculoComIa.titlePrefix")} <br className="hidden lg:block" />
-          <span className="bg-linear-to-r from-primary to-amber-500 bg-clip-text text-transparent drop-shadow-sm">
+          <span className="text-brand">
             {t("curriculoComIa.titleHighlight")}
           </span>
         </>
