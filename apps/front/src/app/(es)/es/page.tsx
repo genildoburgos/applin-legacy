@@ -10,7 +10,7 @@ export default function SpanishHomePage() {
   return (
     <>
       <StructuredData data={buildHomeStructuredData()} />
-      <LandingPageClient>
+      <LandingPageClient pageIntent="home">
         <RelatedResumeGuides currentPath="/es" />
       </LandingPageClient>
     </>
