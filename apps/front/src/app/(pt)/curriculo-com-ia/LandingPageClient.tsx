@@ -91,6 +91,7 @@ function LandingPageInner({ pageIntent = 'organic', title, subtitle, ctaHelper, 
             subtitle || (
               <SafeTrans
                 i18nKey={isHome ? 'home.hero.subtitle' : 'hero.subtitle'}
+                defaults={isHome ? 'Crie ou melhore seu currículo com orientação simples e veja uma prévia antes de decidir baixar.' : undefined}
                 components={[
                   <span key="0" className="text-primary font-semibold" />
                 ]}
