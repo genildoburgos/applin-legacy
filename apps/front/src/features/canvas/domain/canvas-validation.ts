@@ -8,7 +8,7 @@ export function isCanvasStepValid(input: CanvasStepValidationInput): boolean {
       if (input.sourceMode === 'rawText') return input.rawText.trim().length >= 100;
       return false;
     case 'job':
-      if (input.jobMode === 'text' || input.jobMode === 'ocr') {
+      if (input.jobMode === 'text') {
         return input.jobDescription.trim().length >= MIN_JOB_DESCRIPTION_LENGTH;
       }
       if (input.jobMode === 'example') {

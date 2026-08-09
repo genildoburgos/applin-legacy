@@ -185,12 +185,11 @@ const EXIT_TESTIMONIALS = [
 interface CanvasReviewProps {
   email: string;
   jobDescription: string;
-  jobMode: 'text' | 'ocr' | 'example';
+  jobMode: 'text' | 'example';
   rawText: string;
   fileName: string | null;
   selectedLanguage: 'pt' | 'en' | 'es';
   selectedTemplate: string;
-  generationMode: 'fast' | 'deep';
   onEditStep: (step: CanvasStep) => void;
   t: TFunction;
 }
@@ -203,7 +202,6 @@ function CanvasReview({
   fileName,
   selectedLanguage,
   selectedTemplate,
-  generationMode,
   onEditStep,
   t,
 }: CanvasReviewProps) {
@@ -231,11 +229,6 @@ function CanvasReview({
     {
       label: t('canvas.review.emailLabel'),
       value: email,
-      step: 'email_generation',
-    },
-    {
-      label: t('canvas.review.generationLabel'),
-      value: t(`canvas.review.generationModes.${generationMode}`),
       step: 'email_generation',
     },
   ];
@@ -316,14 +309,13 @@ export default function CanvasFlow() {
   const [fileName, setFileName] = useState<string | null>(null);
   const [resumeLoadOrigin, setResumeLoadOrigin] = useState<ResumeLoadOrigin>(null);
   const [sourceMode, setSourceMode] = useState<'file' | 'rawText' | null>(null);
-  const [jobMode, setJobMode] = useState<'text' | 'ocr' | 'example'>('text');
+  const [jobMode, setJobMode] = useState<'text' | 'example'>('text');
   const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
   const [isLangManual, setIsLangManual] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState('harvard');
 
   const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
   const [exitModalOpen, setExitModalOpen] = useState(false);
-  const [generationMode, setGenerationMode] = useState<'fast' | 'deep'>('deep');
   
   const handleOpenExitView = () => {
     setActiveTestimonialIndex((prev) => (prev + 1) % EXIT_TESTIMONIALS.length);
@@ -623,13 +615,8 @@ export default function CanvasFlow() {
     }
   }, [file, mounted]);
 
-  const handleJobModeChange = (newMode: 'text' | 'ocr' | 'example') => {
-    setJobMode((prev) => {
-      if (newMode === 'text' && prev === 'ocr') {
-        return 'ocr';
-      }
-      return newMode;
-    });
+  const handleJobModeChange = (newMode: 'text' | 'example') => {
+    setJobMode(newMode);
   };
 
   const handleCanvasLanguageChange = (language: 'pt' | 'en' | 'es') => {
@@ -836,7 +823,7 @@ export default function CanvasFlow() {
         if (sourceMode === 'rawText') return rawText.trim().length >= 100;
         return false;
       case 'job':
-        if (jobMode === 'text' || jobMode === 'ocr') {
+        if (jobMode === 'text') {
           return jobDescription.trim().length >= MIN_JOB_DESCRIPTION_LENGTH;
         }
         if (jobMode === 'example') {
@@ -1191,7 +1178,6 @@ export default function CanvasFlow() {
                 fileName={fileName}
                 selectedLanguage={targetLanguage}
                 selectedTemplate={selectedTemplate}
-                generationMode={generationMode}
                 onEditStep={setStep}
                 t={t}
               />
@@ -1211,8 +1197,6 @@ export default function CanvasFlow() {
             onTemplateChange={handleCanvasTemplateChange}
             selectedLanguage={targetLanguage}
             onLanguageChange={handleCanvasLanguageChange}
-            generationMode={generationMode}
-            onGenerationModeChange={setGenerationMode}
             isFlat
             visibleStep={step}
             showJobLengthValidation={jobLengthValidationAttempted && !jobCompleted}

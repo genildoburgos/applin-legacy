@@ -128,7 +128,7 @@ export interface CanvasStepValidationInput {
   hasFile: boolean;
   isResumeOcrProcessing: boolean;
   rawText: string;
-  jobMode: 'text' | 'ocr' | 'example' | null;
+  jobMode: 'text' | 'example' | null;
   jobDescription: string;
   targetLanguage: string;
   selectedTemplate: string;

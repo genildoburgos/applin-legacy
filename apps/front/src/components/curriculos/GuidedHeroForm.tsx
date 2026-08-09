@@ -1,9 +1,8 @@
 'use client';
 
-import { ChangeEvent, DragEvent, useRef, useState, useEffect, useMemo } from 'react';
+import { ChangeEvent, DragEvent, useRef, useState, useMemo } from 'react';
 import { Textarea } from '@/components/ui/textarea';
-import { Button } from '@/components/ui/button';
-import { FileUp, FileText, ImagePlus, Loader2, Check, Briefcase, Scale, BarChart2, Paintbrush, Code2, Stethoscope, Building2, Brain, Zap } from 'lucide-react';
+import { FileUp, FileText, Loader2, Check, Briefcase, Scale, BarChart2, Paintbrush, Code2, Stethoscope, Building2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
@@ -12,8 +11,6 @@ import {
   MIN_JOB_DESCRIPTION_LENGTH,
 } from '@/lib/jobDescription';
 import { useTranslation } from 'react-i18next';
-import OcrUploadArea, { OcrUploadAreaRef } from '@/components/canvas/OcrUploadArea';
-import { toast } from '@/store/toastStore';
 import { MOCK_JOBS, type SupportedLang } from '@/lib/mockJobs';
 import { TEMPLATE_REGISTRY } from '@/lib/template-registry';
 import type { CanvasStep, LegacyCanvasStep } from '@/features/canvas/domain';
@@ -56,15 +53,13 @@ interface GuidedHeroFormProps {
   widthVariant?: 'default' | 'wide';
   profileMode?: boolean;
   emailNode?: React.ReactNode;
-  jobMode?: 'text' | 'ocr' | 'example';
-  onJobModeChange?: (mode: 'text' | 'ocr' | 'example') => void;
+  jobMode?: 'text' | 'example';
+  onJobModeChange?: (mode: 'text' | 'example') => void;
   onSourceModeChange?: (mode: 'file' | 'rawText' | null) => void;
   selectedTemplate?: string;
   onTemplateChange?: (templateId: string) => void;
   selectedLanguage?: 'pt' | 'en' | 'es';
   onLanguageChange?: (lang: 'pt' | 'en' | 'es') => void;
-  generationMode?: 'fast' | 'deep';
-  onGenerationModeChange?: (mode: 'fast' | 'deep') => void;
   visibleStep?: CanvasStep | LegacyCanvasStep;
   showJobLengthValidation?: boolean;
 }
@@ -87,15 +82,11 @@ export default function GuidedHeroForm({
   onTemplateChange,
   selectedLanguage = 'pt',
   onLanguageChange,
-  generationMode = 'deep',
-  onGenerationModeChange,
   visibleStep,
   showJobLengthValidation = false,
 }: GuidedHeroFormProps) {
   const [isDragging, setIsDragging] = useState(false);
-  const [isOcrLoading, setIsOcrLoading] = useState(false);
   const hasTrackedExceededLimitRef = useRef(false);
-  const ocrUploadAreaRef = useRef<OcrUploadAreaRef>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { t, i18n } = useTranslation();
 
@@ -112,68 +103,6 @@ export default function GuidedHeroForm({
     );
   }, [jobDescription]);
 
-  const handleOcrPreCheck = () => {
-    if (jobDescription.trim().length > 0) {
-      return window.confirm(t('form.ocrConfirmOverwrite'));
-    }
-    return true;
-  };
-
-  const handleTextExtracted = (text: string) => {
-    if (text.trim().length < 20) {
-      toast.error(t('form.ocrTooShort'));
-    } else {
-      toast.success(t('form.ocrSuccess'));
-    }
-
-    onJobDescriptionChange(text);
-    onJobModeChange?.('ocr');
-
-    setTimeout(() => {
-      if (textareaRef.current) {
-        textareaRef.current.focus();
-        textareaRef.current.setSelectionRange(0, 0);
-      }
-    }, 50);
-  };
-
-  useEffect(() => {
-    const handleGlobalPaste = (e: ClipboardEvent) => {
-      const items = e.clipboardData?.items;
-      if (!items) return;
-
-      for (let i = 0; i < items.length; i++) {
-        const item = items[i];
-        if (item.type.startsWith('image/')) {
-          const file = item.getAsFile();
-          if (file) {
-            e.preventDefault();
-
-            if (isOcrLoading) return;
-
-            if (jobDescription.trim().length > 0) {
-               const proceed = window.confirm(t('form.ocrConfirmOverwrite'));
-              if (!proceed) return;
-            }
-
-            // Wait a tick for OcrUploadArea to mount, then process
-            setTimeout(() => {
-              if (ocrUploadAreaRef.current) {
-                void ocrUploadAreaRef.current.processFile(file);
-              }
-            }, 50);
-          }
-          break;
-        }
-      }
-    };
-
-    window.addEventListener('paste', handleGlobalPaste);
-    return () => {
-      window.removeEventListener('paste', handleGlobalPaste);
-    };
-  }, [jobDescription, isOcrLoading, t]);
-
   const jobLength = jobDescription.trim().length;
   const isJobShort = showJobLengthValidation && jobLength < MIN_JOB_DESCRIPTION_LENGTH;
   const remainingJobChars = Math.max(MIN_JOB_DESCRIPTION_LENGTH - jobLength, 0);
@@ -182,14 +111,12 @@ export default function GuidedHeroForm({
 
   const isResumeStep = visibleStep === 'resume' || visibleStep === 'resume_method' || visibleStep === 'resume_input';
   const isJobStep = visibleStep === 'job' || visibleStep === 'job_method' || visibleStep === 'job_input';
-  const isLegacyCanvasJobStep = visibleStep === 'job';
   const showResumeMethod = isResumeStep && visibleStep !== 'resume_input';
   const showResumeInput = visibleStep === 'resume_input' || (visibleStep === 'resume' && sourceMode !== null);
   const showJobMethod = isJobStep && visibleStep !== 'job_input';
   const showJobInput = visibleStep === 'job_input' || (visibleStep === 'job' && jobMode !== null);
   const showLanguage = visibleStep === 'language';
   const showTemplate = visibleStep === 'template';
-  const showGenerationMode = visibleStep === 'generation_mode' || visibleStep === 'email_generation';
   const showEmailDelivery = visibleStep === 'email_generation';
 
 
@@ -398,32 +325,6 @@ export default function GuidedHeroForm({
               <div 
                 data-canvas-interaction
                 onClick={() => {
-                  onJobModeChange?.('ocr');
-                }}
-                className={cn(
-                  "flex items-center justify-between p-5 rounded-2xl border cursor-pointer transition-all",
-                  jobMode === 'ocr' 
-                    ? "border-brand bg-brand/5 shadow-md shadow-brand/5" 
-                    : "border-border/60 bg-surface/30 hover:border-brand/30 hover:bg-brand/5"
-                )}
-              >
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center">
-                    <ImagePlus size={20} />
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-sm text-foreground">{t('form.jobMethodOcrTitle', 'Enviar print da vaga (OCR)')}</h3>
-                    <p className="text-[11px] text-muted-foreground/80 mt-0.5">{t('form.jobMethodOcrDesc', 'Ler requisitos a partir de uma captura de tela')}</p>
-                  </div>
-                </div>
-                <div className="h-4 w-4 rounded-full border border-border flex items-center justify-center shrink-0 ml-2">
-                  {jobMode === 'ocr' && <div className="h-2.5 w-2.5 rounded-full bg-brand animate-in zoom-in duration-200" />}
-                </div>
-              </div>
-
-              <div 
-                data-canvas-interaction
-                onClick={() => {
                   onJobModeChange?.('example');
                 }}
                 className={cn(
@@ -456,7 +357,7 @@ export default function GuidedHeroForm({
             <AnimatePresence mode="wait">
               {jobMode === 'example' ? (
                 <div className="space-y-3">
-                  <div className="grid grid-cols-2 gap-3.5 p-1 w-full max-h-[30rem] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-zinc-200 dark:scrollbar-thumb-zinc-800">
+                  <div className="grid grid-cols-2 gap-3.5 p-1 w-full max-h-none overflow-visible pr-0 lg:max-h-[30rem] lg:overflow-y-auto lg:pr-2 scrollbar-thin scrollbar-thumb-zinc-200 dark:scrollbar-thumb-zinc-800">
                     {MOCK_JOBS.map((job) => {
                       const isSelected = job.description[currentLang] === jobDescription;
                       const JobIcon = getJobIcon(job.id);
@@ -508,37 +409,6 @@ export default function GuidedHeroForm({
                     })}
                   </div>
                 </div>
-              ) : jobMode === 'ocr' && jobDescription.trim().length === 0 ? (
-                <div className="space-y-3">
-                  <div 
-                    onClick={() => ocrUploadAreaRef.current?.openFileDialog()}
-                    className={cn(
-                      "flex min-h-[120px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-background transition-all hover:border-brand/50",
-                      isOcrLoading && "border-brand bg-brand/10"
-                    )}
-                  >
-                    {isOcrLoading ? (
-                      <div className="flex flex-col items-center gap-2">
-                        <Loader2 className="animate-spin text-brand" size={24} />
-                        <span className="text-xs font-semibold text-muted-foreground">{t('form.ocrLoading', 'Extraindo texto da imagem...')}</span>
-                      </div>
-                    ) : (
-                      <div className="flex flex-col items-center gap-2 p-4 text-center">
-                        <ImagePlus className="text-muted-foreground/50" size={24} />
-                        <p className="text-sm font-medium text-muted-foreground">{t('form.ocrClickToUpload', 'Clique para selecionar print da vaga')}</p>
-                        <p className="text-[11px] text-muted-foreground/60">{t('form.ocrFileFormat', 'PNG, JPG, JPEG até 5 MB')}</p>
-                      </div>
-                    )}
-                  </div>
-                  <OcrUploadArea
-                    ref={ocrUploadAreaRef}
-                    onTextExtracted={handleTextExtracted}
-                    targetLanguage={(i18n.language as 'pt' | 'en' | 'es') || 'pt'}
-                    onLoadingChange={setIsOcrLoading}
-                    onFilePreCheck={handleOcrPreCheck}
-                    hiddenTriggerOnly
-                  />
-                </div>
               ) : (
                 <motion.div
                   key="job-text"
@@ -572,29 +442,6 @@ export default function GuidedHeroForm({
                       )}
                     />
                   </div>
-
-                  {isLegacyCanvasJobStep && (
-                    <div className="flex justify-end">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="h-9 gap-2 text-xs font-semibold"
-                        onClick={() => ocrUploadAreaRef.current?.openFileDialog()}
-                      >
-                        <ImagePlus className="h-3.5 w-3.5" />
-                        {t('form.addJobPrint')}
-                      </Button>
-                      <OcrUploadArea
-                        ref={ocrUploadAreaRef}
-                        onTextExtracted={handleTextExtracted}
-                        targetLanguage={(i18n.language as 'pt' | 'en' | 'es') || 'pt'}
-                        onLoadingChange={setIsOcrLoading}
-                        onFilePreCheck={handleOcrPreCheck}
-                        hiddenTriggerOnly
-                      />
-                    </div>
-                  )}
 
                   {activeMockJob && (
                     <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium px-1 animate-in fade-in duration-200">
@@ -659,7 +506,7 @@ export default function GuidedHeroForm({
         {/* Step 5.5: Template Selection (Showcase with large images in 2-column cards) */}
         {showTemplate && (
           <div className="space-y-4 animate-in fade-in duration-300">
-            <div className="grid grid-cols-2 gap-4 w-full p-1 max-h-[34rem] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-zinc-200 dark:scrollbar-thumb-zinc-800">
+            <div className="grid grid-cols-2 gap-4 w-full p-1 max-h-none overflow-visible pr-0 lg:max-h-[34rem] lg:overflow-y-auto lg:pr-2 scrollbar-thin scrollbar-thumb-zinc-200 dark:scrollbar-thumb-zinc-800">
               {TEMPLATE_REGISTRY.map((tpl) => {
                 const isSelected = selectedTemplate === tpl.id;
                 return (
@@ -686,12 +533,12 @@ export default function GuidedHeroForm({
                     )}
 
                     {/* Image Preview */}
-                    <div className="relative w-full aspect-[3/4] bg-muted/20 overflow-hidden border-b border-border/40">
+                    <div className="relative w-full aspect-[3/4] overflow-hidden border-b border-border/40 bg-white">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img 
-                        src={tpl.thumbnailPath} 
+                        src={tpl.largePath}
                         alt={tpl.displayName} 
-                        className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                        className="h-full w-full scale-[1.08] object-cover object-top transition-transform duration-300 group-hover:scale-[1.1]"
                       />
                     </div>
 
@@ -710,89 +557,6 @@ export default function GuidedHeroForm({
                   </div>
                 );
               })}
-            </div>
-          </div>
-        )}
-
-        {/* Step 5.7: AI Generation Mode Selection */}
-        {showGenerationMode && (
-          <div className="space-y-3 animate-in fade-in duration-300">
-            {/* Option 1: Deep (Recommended) */}
-            <div
-              data-canvas-interaction
-              onClick={() => {
-                onGenerationModeChange?.('deep');
-              }}
-              className={cn(
-                "flex items-center justify-between p-4 sm:p-5 rounded-2xl border cursor-pointer transition-all",
-                generationMode === 'deep'
-                  ? "border-brand bg-brand/5 shadow-md shadow-brand/5"
-                  : "border-border/60 bg-surface/30 hover:border-brand/30 hover:bg-brand/5"
-              )}
-            >
-              <div className="flex items-center gap-3">
-                <div className={cn(
-                  "h-10 w-10 rounded-xl flex items-center justify-center shrink-0",
-                  generationMode === 'deep' ? "bg-brand/15 text-brand" : "bg-brand/10 text-brand"
-                )}>
-                  <Brain size={20} />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <h3 className="font-bold text-sm text-foreground" suppressHydrationWarning>
-                      {t('form.generationDeepTitle', 'Otimização Profunda (Completa)')}
-                    </h3>
-                    <span className="inline-flex items-center rounded-md bg-brand/10 px-1.5 py-0.5 text-[9px] font-bold text-brand uppercase tracking-wider" suppressHydrationWarning>
-                      {t('form.generationDeepBadge', 'Recomendado')}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-muted-foreground/80 mt-0.5" suppressHydrationWarning>
-                    {t('form.generationDeepDesc', 'Reescreve, reorganiza e alinha cada seção do currículo com os requisitos exatos da vaga. Máximo de compatibilidade ATS. (~60s)')}
-                  </p>
-                </div>
-              </div>
-              <div className="h-4 w-4 rounded-full border border-border flex items-center justify-center shrink-0 ml-2">
-                {generationMode === 'deep' && <div className="h-2.5 w-2.5 rounded-full bg-brand animate-in zoom-in duration-200" />}
-              </div>
-            </div>
-
-            {/* Option 2: Fast */}
-            <div
-              data-canvas-interaction
-              onClick={() => {
-                onGenerationModeChange?.('fast');
-              }}
-              className={cn(
-                "flex items-center justify-between p-4 sm:p-5 rounded-2xl border cursor-pointer transition-all",
-                generationMode === 'fast'
-                  ? "border-brand bg-brand/5 shadow-md shadow-brand/5"
-                  : "border-border/60 bg-surface/30 hover:border-brand/30 hover:bg-brand/5"
-              )}
-            >
-              <div className="flex items-center gap-3">
-                <div className={cn(
-                  "h-10 w-10 rounded-xl flex items-center justify-center shrink-0",
-                  generationMode === 'fast' ? "bg-brand/15 text-brand" : "bg-brand/10 text-brand"
-                )}>
-                  <Zap size={20} />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <h3 className="font-bold text-sm text-foreground" suppressHydrationWarning>
-                      {t('form.generationFastTitle', 'Otimização Expressa (Básica)')}
-                    </h3>
-                    <span className="inline-flex items-center rounded-md bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 text-[9px] font-bold text-muted-foreground uppercase tracking-wider" suppressHydrationWarning>
-                      {t('form.generationFastBadge', 'Super Rápido')}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-muted-foreground/80 mt-0.5" suppressHydrationWarning>
-                    {t('form.generationFastDesc', 'Insere palavras-chave prioritárias e ajusta o formato sem reescrever o conteúdo. Bom para quem já tem um currículo sólido. (~30s)')}
-                  </p>
-                </div>
-              </div>
-              <div className="h-4 w-4 rounded-full border border-border flex items-center justify-center shrink-0 ml-2">
-                {generationMode === 'fast' && <div className="h-2.5 w-2.5 rounded-full bg-brand animate-in zoom-in duration-200" />}
-              </div>
             </div>
           </div>
         )}

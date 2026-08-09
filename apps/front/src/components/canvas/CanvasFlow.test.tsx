@@ -243,7 +243,6 @@ describe('CanvasFlow Component', () => {
     await uploadResumeFile();
 
     expect(screen.getByText('Colar descrição da vaga')).toBeInTheDocument();
-    expect(screen.getByText('Enviar print da vaga (OCR)')).toBeInTheDocument();
     expect(screen.getByText('Usar uma vaga de exemplo')).toBeInTheDocument();
     expect(trackEvent).toHaveBeenCalledWith('cv_file_uploaded', expect.objectContaining({ fileExtension: 'pdf' }));
     expect(trackEvent).toHaveBeenCalledWith('canvas_step_completed', expect.objectContaining({ step: 'resume' }));
