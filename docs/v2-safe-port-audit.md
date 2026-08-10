@@ -40,7 +40,7 @@ drafts. Seu onboarding simplificado não cobre toda a jornada hoje presente na
 | Finalize draft | **C — ADAPTADO** | `POST /resumes/public/:id/finalize` faz a transição condicional para `QUEUED`, reutiliza o mesmo `id` na geração e não aciona billing |
 | Generation status | **A — PORTADO** | `GET /resumes/public/:id/status`, protegido pelo token, expõe `DRAFT`, `QUEUED`, `PROCESSING`, `COMPLETED` ou `FAILED` |
 | Idempotency | **A — PORTADO** | Criação usa identidade determinística protegida por HMAC e `PutCommand` condicional; finalize usa hash separado e `UpdateCommand` condicional |
-| Recovery de drafts V2 | **E — ADIAR** | Só ativar após drafts canônicos. O scan a cada 60 segundos não deve ser portado sem índice, paginação, limite, lock, backoff, métricas e DLQ |
+| Recovery de drafts V2 | **C — ADAPTADO** | `GET /resumes/public/:id/recovery` recupera sob demanda identidade, token apresentado, estado persistido e resultado concluído; o scan periódico do PR #147 continua descartado |
 | AES-GCM/token ou proteção equivalente | **C — ADAPTAR** | Manter o `publicEditToken` atual e definir proteção recuperável apenas se necessária. Exigir segredo/KMS versionado, rotação, autenticação do contexto e migração; nunca persistir token em claro |
 | App-auth | **E — ADIAR** | Reavaliar quando houver produto `/app`; antes disso são necessários SES real, cookie seguro, TTL/tabelas, não enumeração, rate limit, logout/revogação e testes de ownership |
 | Canvas V2 | **D — NÃO PORTAR** | Não portar layout, onboarding nem substituição/flag de fluxo. Apenas ideias de contrato podem ser incorporadas ao Canvas atual |
@@ -110,6 +110,27 @@ O processamento iniciado após `QUEUED` continua no processo da API nesta
 fundação. Recovery durável, fila, retry e DLQ permanecem adiados; portanto esta
 etapa não declara resolvida a tolerância a restart entre `QUEUED` e
 `PROCESSING`.
+
+### Recovery resiliente integrado
+
+O recovery foi implementado sob demanda, sem scheduler e sem polling interno da
+API. `GET /resumes/public/:id/recovery`, autenticado por
+`x-resume-edit-token`, devolve `resumeId`, `publicEditToken`, `status` e
+`generationStatus`. Em `COMPLETED`, também devolve o mesmo resultado persistido
+consumido pelo fluxo atual; em `FAILED`, devolve o erro estável. `DRAFT`,
+`QUEUED` e `PROCESSING` são somente lidos: recuperar a sessão não reinicia nem
+duplica geração.
+
+O TTL atual do token público continua sendo a política de expiração. Depois do
+prazo, recovery responde `410 Gone`. O endpoint não depende do navegador ou de
+polling contínuo: fechar a página e retornar com `resumeId` e token preserva a
+identidade do agregado. A finalização repetida depois do retorno continua
+idempotente pela chave já persistida.
+
+O `PublicResumeRecoveryService` histórico do PR #147 não foi restaurado porque
+seu scheduler periódico e scan de tabela não são necessários para estes casos.
+Uma futura fila durável poderá reclamar itens `QUEUED`/`PROCESSING` com lease,
+retry e DLQ sem mudar este contrato público.
 
 1. Um draft público persistido antes de qualquer trabalho caro, incorporado ao
    agregado e ao endpoint canônicos.

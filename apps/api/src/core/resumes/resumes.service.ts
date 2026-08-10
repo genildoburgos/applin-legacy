@@ -139,6 +139,16 @@ export interface PublicDraftStatusResponse {
   error?: string;
 }
 
+export interface PublicDraftRecoveryResponse {
+  draftId: string;
+  resumeId: string;
+  publicEditToken: string;
+  status: PublicResumeGenerationStatus;
+  generationStatus: PublicResumeGenerationStatus;
+  error?: string;
+  result?: Awaited<ReturnType<ResumesService['getPublicResume']>>;
+}
+
 export interface PublicResumeAccess {
   offerCode: 'PDF_ONLY' | 'COMPLETE' | null;
   canDownloadPdf: boolean;
@@ -426,6 +436,37 @@ export class ResumesService {
       throw new BadRequestException('Resume is not a public draft');
     }
     return this.toPublicDraftStatus(draft);
+  }
+
+  async recoverPublicDraft(
+    draftId: string,
+    publicEditToken?: string,
+  ): Promise<PublicDraftRecoveryResponse> {
+    const draft = await this.assertPublicResumeAccess(draftId, publicEditToken);
+    if (!draft.generationStatus) {
+      throw new BadRequestException('Resume is not a public draft');
+    }
+    const normalizedToken = this.normalizePublicEditToken(publicEditToken);
+    if (!normalizedToken) {
+      throw new ForbiddenException('Public draft token is required');
+    }
+
+    const recovery: PublicDraftRecoveryResponse = {
+      draftId: draft.id,
+      resumeId: draft.id,
+      publicEditToken: normalizedToken,
+      status: draft.generationStatus,
+      generationStatus: draft.generationStatus,
+      ...(draft.generationStatus === 'FAILED'
+        ? { error: draft.generationError ?? 'GENERATION_FAILED' }
+        : {}),
+    };
+
+    if (draft.generationStatus === 'COMPLETED') {
+      recovery.result = await this.getPublicResume(draft.id, normalizedToken);
+    }
+
+    return recovery;
   }
 
   async processPublicDraft(

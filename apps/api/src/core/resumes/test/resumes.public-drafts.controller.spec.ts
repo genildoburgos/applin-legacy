@@ -42,4 +42,28 @@ describe('ResumesController public generation compatibility', () => {
       expect.objectContaining({ sourceType: undefined }),
     );
   });
+
+  it('delegates persisted recovery without starting a new generation', async () => {
+    const recovered = {
+      resumeId: 'draft-1',
+      generationStatus: 'PROCESSING',
+    };
+    const resumesService = {
+      recoverPublicDraft: jest.fn().mockResolvedValue(recovered),
+    };
+    const controller = new ResumesController(
+      resumesService as never,
+      {} as never,
+      {} as never,
+      {} as never,
+    );
+
+    await expect(
+      controller.recoverPublicDraft('draft-1', 'public-token'),
+    ).resolves.toBe(recovered);
+    expect(resumesService.recoverPublicDraft).toHaveBeenCalledWith(
+      'draft-1',
+      'public-token',
+    );
+  });
 });

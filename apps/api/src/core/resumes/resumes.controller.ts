@@ -243,6 +243,16 @@ export class ResumesController {
     return this.resumesService.getPublicDraftStatus(id, publicEditToken);
   }
 
+  @Get('public/:id/recovery')
+  @ApiOperation({ summary: 'Recuperar sessão persistida de draft público' })
+  @ApiParam({ name: 'id', description: 'ID estável do draft público' })
+  async recoverPublicDraft(
+    @Param('id') id: string,
+    @Headers('x-resume-edit-token') publicEditToken?: string,
+  ) {
+    return this.resumesService.recoverPublicDraft(id, publicEditToken);
+  }
+
   @Get('public/:id')
   @ApiOperation({ summary: 'Obter dados de currículo público para retomar checkout' })
   @ApiParam({ name: 'id', description: 'ID do currículo público' })

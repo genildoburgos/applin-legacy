@@ -33,6 +33,10 @@ describe('ResumesService public drafts', () => {
       id: 'candidate-1',
       userId: 'anon_candidate@example.com',
     }),
+    getById: jest.fn().mockResolvedValue({
+      id: 'candidate-1',
+      userId: 'anon_candidate@example.com',
+    }),
   };
 
   const createDto = {
@@ -114,7 +118,10 @@ describe('ResumesService public drafts', () => {
           provide: ExtractionAgentService,
           useValue: { extractFromDocumentText: jest.fn() },
         },
-        { provide: AnalysisService, useValue: { create: jest.fn() } },
+        {
+          provide: AnalysisService,
+          useValue: { create: jest.fn(), getByResumeId: jest.fn().mockResolvedValue(null) },
+        },
         {
           provide: ResumeExtractionsService,
           useValue: {
@@ -179,6 +186,106 @@ describe('ResumesService public drafts', () => {
     expect(first).toEqual({ draftId: draft.draftId, status: 'QUEUED' });
     expect(second).toEqual(first);
     expect(store.get(draft.draftId)?.generationStatus).toBe('QUEUED');
+  });
+
+  it('recovers a finalized draft and keeps finalize idempotent after refresh', async () => {
+    jest.useFakeTimers();
+    const draft = await service.createPublicDraft(createDto);
+    const finalizeDto = {
+      idempotencyKey: 'final-key-00000001',
+      intent: 'FREE' as const,
+    };
+    await service.finalizePublicDraft(
+      draft.draftId,
+      finalizeDto,
+      draft.publicEditToken,
+    );
+
+    const recovered = await service.recoverPublicDraft(
+      draft.draftId,
+      draft.publicEditToken,
+    );
+    const repeated = await service.finalizePublicDraft(
+      draft.draftId,
+      finalizeDto,
+      draft.publicEditToken,
+    );
+
+    expect(recovered).toMatchObject({
+      draftId: draft.draftId,
+      resumeId: draft.draftId,
+      publicEditToken: draft.publicEditToken,
+      status: 'QUEUED',
+      generationStatus: 'QUEUED',
+    });
+    expect(repeated).toEqual({ draftId: draft.draftId, status: 'QUEUED' });
+  });
+
+  it.each<PublicResumeGenerationStatus>(['DRAFT', 'PROCESSING', 'FAILED'])(
+    'recovers persisted %s state without restarting generation',
+    async (status) => {
+      const draft = await service.createPublicDraft(createDto);
+      const persisted = store.get(draft.draftId) as ResumeEntity;
+      persisted.generationStatus = status;
+      if (status === 'FAILED') persisted.generationError = 'GENERATION_FAILED';
+      store.set(draft.draftId, persisted);
+
+      const recovered = await service.recoverPublicDraft(
+        draft.draftId,
+        draft.publicEditToken,
+      );
+
+      expect(recovered).toMatchObject({
+        resumeId: draft.draftId,
+        status,
+        generationStatus: status,
+      });
+      expect(recovered.error).toBe(
+        status === 'FAILED' ? 'GENERATION_FAILED' : undefined,
+      );
+      expect(recovered.result).toBeUndefined();
+    },
+  );
+
+  it('recovers the persisted result after completion', async () => {
+    const draft = await service.createPublicDraft(createDto);
+    const persisted = store.get(draft.draftId) as ResumeEntity;
+    persisted.generationStatus = 'COMPLETED';
+    persisted.data = { name: 'Candidate' };
+    store.set(draft.draftId, persisted);
+
+    const recovered = await service.recoverPublicDraft(
+      draft.draftId,
+      draft.publicEditToken,
+    );
+
+    expect(recovered).toMatchObject({
+      resumeId: draft.draftId,
+      status: 'COMPLETED',
+      result: {
+        resumeId: draft.draftId,
+        previewData: { name: 'Candidate' },
+      },
+    });
+  });
+
+  it('rejects recovery with an invalid public token', async () => {
+    const draft = await service.createPublicDraft(createDto);
+
+    await expect(
+      service.recoverPublicDraft(draft.draftId, 'invalid-token'),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it('rejects recovery after the public token expires', async () => {
+    const draft = await service.createPublicDraft(createDto);
+    const persisted = store.get(draft.draftId) as ResumeEntity;
+    persisted.publicEditTokenIssuedAt = Date.now() - 8 * 24 * 60 * 60 * 1000;
+    store.set(draft.draftId, persisted);
+
+    await expect(
+      service.recoverPublicDraft(draft.draftId, draft.publicEditToken),
+    ).rejects.toMatchObject({ status: 410 });
   });
 
   it.each<PublicResumeGenerationStatus>([
