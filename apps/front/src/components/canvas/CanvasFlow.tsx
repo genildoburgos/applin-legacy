@@ -132,10 +132,6 @@ function CanvasStepHeading({ step, isNewResume }: { step: CanvasStep; isNewResum
       stepTitle = t('canvas.stepEmailTitle', 'Onde devemos enviar a análise?');
       stepSubtitle = t('canvas.stepEmailSubtitle', 'Seu currículo otimizado e o relatório ATS serão enviados para cá.');
       break;
-    case 'review':
-      stepTitle = t('canvas.stepReviewTitle');
-      stepSubtitle = t('canvas.stepReviewSubtitle');
-      break;
   }
 
   return (
@@ -187,9 +183,6 @@ function CanvasStepHeadingFallback({ step, isNewResume }: { step: CanvasStep; is
     case 'email_generation':
       fallbackTitle = t('canvas.stepEmailTitle', 'Onde devemos enviar a análise?');
       break;
-    case 'review':
-      fallbackTitle = t('canvas.stepReviewTitle');
-      break;
   }
 
   return (
@@ -228,100 +221,7 @@ const EXIT_TESTIMONIALS = [
   }
 ];
 
-interface CanvasReviewProps {
-  profession: string;
-  resumeStatus: CanvasResumeStatus | null;
-  fromScratchData: CanvasFromScratchData;
-  email: string;
-  jobDescription: string;
-  jobMode: 'text' | 'example';
-  rawText: string;
-  fileName: string | null;
-  selectedLanguage: 'pt' | 'en' | 'es';
-  selectedTemplate: string;
-  onEditStep: (step: CanvasStep) => void;
-  t: TFunction;
-}
-
-function CanvasReview({
-  profession,
-  resumeStatus,
-  fromScratchData,
-  email,
-  jobDescription,
-  jobMode,
-  rawText,
-  fileName,
-  selectedLanguage,
-  selectedTemplate,
-  onEditStep,
-  t,
-}: CanvasReviewProps) {
-  const rows: Array<{ label: string; value: string; step: CanvasStep }> = [
-    ...(profession.trim() ? [{ label: 'Área profissional', value: profession, step: 'profession' as CanvasStep }] : []),
-    {
-      label: t('canvas.review.languageLabel'),
-      value: t(`canvas.review.languages.${selectedLanguage}`),
-      step: 'language',
-    },
-    {
-      label: t('canvas.review.templateLabel'),
-      value: TEMPLATE_REGISTRY.find((template) => template.id === selectedTemplate)?.displayName ?? selectedTemplate,
-      step: 'template',
-    },
-    {
-      label: t('canvas.review.resumeLabel'),
-      value: resumeStatus === 'none'
-        ? `${fromScratchData.experiences.length} experiência(s), ${fromScratchData.education.length} formação(ões), ${fromScratchData.skills.length} habilidade(s)`
-        : fileName || (rawText.trim() ? t('canvas.review.pastedText') : t('canvas.review.notProvided')),
-      step: 'resume',
-    },
-    {
-      label: t('canvas.review.jobLabel'),
-      value: jobDescription.trim() ? t(`canvas.review.jobModes.${jobMode}`) : 'Ainda não encontrei uma vaga',
-      step: 'job',
-    },
-    {
-      label: t('canvas.review.emailLabel'),
-      value: email,
-      step: 'email_generation',
-    },
-  ];
-
-  return (
-    <div className="space-y-3 animate-in fade-in duration-300">
-      {profession.trim() && (
-        <div className="rounded-2xl border border-brand/30 bg-brand/5 p-4">
-          <p className="text-sm font-bold text-foreground">Tudo certo. Vamos preparar seu currículo para {profession}.</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Sua experiência será considerada e o conteúdo será direcionado para essa área.</p>
-          {resumeStatus === 'none' && <ul className="mt-3 space-y-1 text-xs text-muted-foreground"><li>✓ Experiências informadas serão organizadas profissionalmente</li><li>✓ Habilidades e formação serão valorizadas</li><li>✓ Conteúdo direcionado para {profession}</li></ul>}
-        </div>
-      )}
-      {rows.map((row) => (
-        <div key={row.label} className="flex items-center justify-between gap-4 rounded-2xl border border-border/60 bg-surface/30 p-4">
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold text-muted-foreground">{row.label}</p>
-            <p className="mt-1 truncate text-sm font-medium text-foreground">{row.value}</p>
-          </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="shrink-0 text-xs font-semibold text-brand hover:text-brand"
-            onClick={() => onEditStep(row.step)}
-          >
-            {t('canvas.review.edit')}
-          </Button>
-        </div>
-      ))}
-      {jobDescription.trim() && (
-        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground">
-          {t('canvas.review.jobReady')}
-        </p>
-      )}
-    </div>
-  );
-}
+// CanvasReview component removed to reduce friction
 
 export default function CanvasFlow() {
   const router = useRouter();
@@ -940,8 +840,6 @@ export default function CanvasFlow() {
         return !!selectedTemplate;
       case 'email_generation':
         return emailValido;
-      case 'review':
-        return emailValido && resumeCompleted && jobCompleted;
       default:
         return false;
     }
@@ -1342,22 +1240,6 @@ export default function CanvasFlow() {
                 language={i18n.language}
                 disabled={isGenerating}
                 onSelect={handleOfferSelection}
-                onBack={handlePrevStep}
-              />
-            ) : step === 'review' ? (
-              <CanvasReview
-                profession={profession}
-                resumeStatus={resumeStatus}
-                fromScratchData={fromScratchData}
-                email={email}
-                jobDescription={jobDescription}
-                jobMode={jobMode}
-                rawText={rawText}
-                fileName={fileName}
-                selectedLanguage={targetLanguage}
-                selectedTemplate={selectedTemplate}
-                onEditStep={setStep}
-                t={t}
               />
             ) : step === 'profession' || step === 'situation' || step === 'experience' || step === 'resume_status' || step === 'job_status' ? (
               <CanvasProfileQuestions
@@ -1456,13 +1338,13 @@ export default function CanvasFlow() {
               </div>
             ) : exitModalOpen ? (
               <span suppressHydrationWarning>{t('canvas.exitModalStay', 'Ver meu currículo otimizado')}</span>
-            ) : step === 'review' ? (
+            ) : step === 'email_generation' ? (
               <span suppressHydrationWarning>{t('canvas.step2Cta', 'Analisar meu currículo')}</span>
             ) : (
               <span suppressHydrationWarning>{t('canvas.continue', 'Continuar')}</span>
             )}
           </Button>
-          {!exitModalOpen && step === 'review' && (
+          {!exitModalOpen && step === 'email_generation' && (
             <p suppressHydrationWarning className="text-center text-[9px] text-muted-foreground/80 leading-relaxed">
               {t('canvas.preGenerationNotice', 'Análise e prévia gratuitas. Você só paga se decidir baixar os arquivos.')}
             </p>

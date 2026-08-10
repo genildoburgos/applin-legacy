@@ -31,8 +31,6 @@ export function isCanvasStepValid(input: CanvasStepValidationInput): boolean {
       return input.selectedTemplate.trim().length > 0;
     case 'email_generation':
       return input.emailValid;
-    case 'review':
-      return input.emailValid && input.sourceMode !== null && input.jobMode !== null;
     case 'offer':
       return true;
   }

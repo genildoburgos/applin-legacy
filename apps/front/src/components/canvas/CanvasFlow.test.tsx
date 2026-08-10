@@ -76,6 +76,9 @@ vi.mock('react-i18next', () => ({
       if (key === 'canvas.preOfferFree') return 'Continuar gratuitamente';
       if (key === 'canvas.preOfferFreeItems') return 'Ver preview e score antes de decidir';
       if (key === 'canvas.preOfferBack') return 'Voltar para a revisão';
+      if (key === 'canvas.preOffer.btnComplete') return 'Garantir Currículo Completo';
+      if (key === 'canvas.preOffer.btnPdf') return 'Garantir PDF Otimizado';
+      if (key === 'canvas.preOffer.btnFree') return 'Continuar Gratuitamente';
       if (key === 'canvas.continue') return 'Continuar';
       if (key === 'canvas.emailLabel') return 'Seu e-mail';
       if (key === 'canvas.emailPlaceholder') return 'seu@email.com';
@@ -335,11 +338,10 @@ describe('CanvasFlow Component', () => {
     await screen.findByText('Revise seus dados de geração');
 
     fireEvent.change(screen.getByPlaceholderText('seu@email.com'), { target: { value: 'test@example.com' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
-    await screen.findByText('Revise suas escolhas');
     fireEvent.click(screen.getByRole('button', { name: 'Analisar meu currículo' }));
     await screen.findByText('Escolha como continuar');
-    fireEvent.click(screen.getByRole('button', { name: /Continuar gratuitamente/ }));
+    fireEvent.click(screen.getByTestId('offer-card-free'));
+    fireEvent.click(screen.getByTestId('offer-submit-btn'));
 
     await waitFor(() => {
       expect(pushMock).toHaveBeenCalledWith('/canvas/resultado');
@@ -394,11 +396,10 @@ describe('CanvasFlow Component', () => {
     const emailInput = screen.getByPlaceholderText('seu@email.com');
     fireEvent.change(emailInput, { target: { value: 'test@example.com' } });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
-    await screen.findByText('Revise suas escolhas');
     fireEvent.click(screen.getByRole('button', { name: 'Analisar meu currículo' }));
     await screen.findByText('Escolha como continuar');
-    fireEvent.click(screen.getByRole('button', { name: /Continuar gratuitamente/ }));
+    fireEvent.click(screen.getByTestId('offer-card-free'));
+    fireEvent.click(screen.getByTestId('offer-submit-btn'));
 
     await waitFor(() => {
       expect(trackEvent).toHaveBeenCalledWith(
@@ -435,11 +436,9 @@ describe('CanvasFlow Component', () => {
     render(<CanvasFlow />);
     await moveToEmailDelivery();
     fireEvent.change(screen.getByPlaceholderText('seu@email.com'), { target: { value: 'paid@example.com' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
-    await screen.findByText('Revise suas escolhas');
     fireEvent.click(screen.getByRole('button', { name: 'Analisar meu currículo' }));
     await screen.findByText('Escolha como continuar');
-    fireEvent.click(screen.getByRole('button', { name: /Currículo completo/ }));
+    fireEvent.click(screen.getByTestId('offer-submit-btn'));
 
     await waitFor(() => {
       expect(api.post).toHaveBeenCalledWith(

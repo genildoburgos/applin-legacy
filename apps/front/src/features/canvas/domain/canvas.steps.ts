@@ -31,7 +31,6 @@ export const STEPS_ORDER: CanvasStep[] = [
   'template',
   'language',
   'email_generation',
-  'review',
   'offer',
 ];
 

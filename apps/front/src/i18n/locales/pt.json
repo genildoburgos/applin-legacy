@@ -515,14 +515,14 @@
     }
   },
   "canvas": {
-    "preOfferTitle": "Escolha como continuar",
+    "preOfferTitle": "Tudo pronto. Como você quer receber seu currículo?",
     "preOfferSubtitle": "Você pode ver o resultado gratuitamente antes de decidir.",
     "preOfferComplete": "Currículo completo",
     "preOfferCompleteItems": "PDF, DOCX e relatório completo",
-    "preOfferPdf": "PDF otimizado",
-    "preOfferPdfItems": "Sem DOCX e sem relatório completo",
+    "preOfferPdf": "Somente currículo em PDF",
+    "preOfferPdfItems": "Currículo otimizado e pronto para enviar. Sem Word e sem relatório detalhado.",
     "preOfferFree": "Continuar gratuitamente",
-    "preOfferFreeItems": "Ver preview e score antes de decidir",
+    "preOfferFreeItems": "Veja seu currículo otimizado e sua nota de compatibilidade antes de decidir.",
     "preOfferBack": "Voltar para a revisão",
     "step1MainTitle": "Comece enviando seu currículo atual",
     "step1Support": "Mesmo que esteja desatualizado ou precise de melhorias, tudo bem. Ele será a base da nova versão.",
