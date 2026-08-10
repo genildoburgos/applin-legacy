@@ -23,6 +23,7 @@ import { GlobalExceptionFilter } from './common/filters/global-exception.filter'
 import { FeedbackModule } from './core/feedback/feedback.module';
 import { EmailCampaignsModule } from './core/email-campaigns/email-campaigns.module';
 import { LeadsModule } from './core/leads/leads.module';
+import { AppAuthModule } from './core/app-auth/app-auth.module';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { LeadsModule } from './core/leads/leads.module';
     AiModule,
     DynamoDBModule,
     AuthModule,
+    AppAuthModule,
     AwsModule,
     RendererModule,
     MarketingImagesModule,

@@ -42,7 +42,7 @@ drafts. Seu onboarding simplificado não cobre toda a jornada hoje presente na
 | Idempotency | **A — PORTADO** | Criação usa identidade determinística protegida por HMAC e `PutCommand` condicional; finalize usa hash separado e `UpdateCommand` condicional |
 | Recovery de drafts V2 | **C — ADAPTADO** | `GET /resumes/public/:id/recovery` recupera sob demanda identidade, token apresentado, estado persistido e resultado concluído; o scan periódico do PR #147 continua descartado |
 | AES-GCM/token ou proteção equivalente | **C — ADAPTAR** | Manter o `publicEditToken` atual e definir proteção recuperável apenas se necessária. Exigir segredo/KMS versionado, rotação, autenticação do contexto e migração; nunca persistir token em claro |
-| App-auth | **E — ADIAR** | Reavaliar quando houver produto `/app`; antes disso são necessários SES real, cookie seguro, TTL/tabelas, não enumeração, rate limit, logout/revogação e testes de ownership |
+| App-auth | **C — ADAPTADO** | Fundação passwordless isolada em `/app/auth`, com SES real, challenge e sessão com TTL, guard próprio e revogação; frontend `/app`, cookies e ownership continuam adiados |
 | Canvas V2 | **D — NÃO PORTAR** | Não portar layout, onboarding nem substituição/flag de fluxo. Apenas ideias de contrato podem ser incorporadas ao Canvas atual |
 | Offer step | **C — ADAPTAR** | O conceito comercial deve entrar, se necessário, no wizard/result atuais e usar catálogo/preços atuais; não importar a UI V2 |
 | `FREE` | **B — JÁ EXISTE NA DEVELOPER** | O backend já representa `ResumePlan = FREE | PREMIUM`; harmonizar no futuro com status de geração sem criar uma taxonomia paralela |
@@ -202,7 +202,7 @@ finalize e o draft continua recuperável.
 
 ### Adiar
 
-- app-auth e frontend `/app`;
+- frontend `/app`, cookies seguros e ownership de recursos no AppAuth;
 - recovery server-side de drafts abandonados;
 - migração de resumes legados;
 - recuperação reversível de token, até existir política de chave/rotação e uma
@@ -223,8 +223,9 @@ finalize e o draft continua recuperável.
    torna tokens irrecuperáveis ou amplia impacto de vazamento.
 6. **Recovery caro:** `ScanCommand` frequente cresce com a tabela e pode repetir
    processamento sem paginação, lease e backoff.
-7. **Autenticação aparente:** app-auth sem entrega SES, cookie e revogação pode
-   expor sessão ou criar uma jornada impossível de concluir.
+7. **Sessão AppAuth bearer:** a fundação entrega challenge via SES e possui
+   revogação, mas cookies HttpOnly/Secure e CSRF ainda são necessários antes do
+   frontend `/app` completo.
 8. **Divergência comercial:** mapear `FREE`/`PAID` diretamente para
    `PDF_ONLY`/`COMPLETE` conflita com plano, oferta, pagamento e entitlement.
 9. **Perda de atribuição:** mudanças no redirect ou storage podem eliminar UTM,
