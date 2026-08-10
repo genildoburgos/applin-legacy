@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, MaxLength, MinLength } from 'class-validator';
+import { IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
 import { GeneratePublicResumeDto } from './generate-public-resume.dto';
 
 export class CreatePublicDraftDto extends GeneratePublicResumeDto {
@@ -13,4 +13,9 @@ export class CreatePublicDraftDto extends GeneratePublicResumeDto {
   @MinLength(16)
   @MaxLength(128)
   idempotencyKey: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  extractionSourceHash?: string;
 }

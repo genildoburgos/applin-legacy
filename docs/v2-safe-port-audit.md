@@ -132,6 +132,26 @@ seu scheduler periódico e scan de tabela não são necessários para estes caso
 Uma futura fila durável poderá reclamar itens `QUEUED`/`PROCESSING` com lease,
 retry e DLQ sem mudar este contrato público.
 
+### Canvas profissional integrado ao pipeline
+
+O Canvas atual passou a consumir o pipeline `draft → finalize → recovery` pela
+camada `features/canvas/generation`, sem alteração de layout ou remoção de
+etapas. Profissão, situação, experiência, status do currículo, upload/criação do
+zero, status e descrição da vaga, idioma, template, e-mail e review continuam
+sob responsabilidade de `CanvasFlow.tsx`.
+
+A mesma chave `applin_canvas_input_payload` já usada na transição para o
+resultado agora persiste `draftId`, `publicEditToken`, estados e uma chave de
+idempotência por operação lógica. O serviço grava as chaves antes da primeira
+requisição; refresh e duplo clique reutilizam a identidade em vez de criar uma
+segunda fonte de localStorage. O resultado continua usando o contrato e os
+eventos de funil existentes.
+
+Uploads reutilizam a pré-extração atual por `extractionId`, token e source hash;
+criação do zero envia os mesmos dados estruturados do wizard. Os únicos eventos
+técnicos adicionados são `canvas_draft_created`,
+`canvas_generation_finalized` e `canvas_generation_recovered`.
+
 1. Um draft público persistido antes de qualquer trabalho caro, incorporado ao
    agregado e ao endpoint canônicos.
 2. Idempotência explícita na criação/finalização, incluindo concorrência,

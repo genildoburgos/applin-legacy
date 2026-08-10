@@ -119,6 +119,7 @@ interface PublicDraftPayload {
   attribution?: string;
   extractionId?: string;
   extractionToken?: string;
+  extractionSourceHash?: string;
   structuredResumeData?: string;
   context: PublicGenerationContext;
 }
@@ -283,6 +284,7 @@ export class ResumesService {
       attribution: dto.attribution,
       extractionId: dto.extractionId,
       extractionToken: dto.extractionToken,
+      extractionSourceHash: dto.extractionSourceHash,
       structuredResumeData: dto.structuredResumeData,
       context: {
         sourceType: dto.sourceType,
@@ -301,7 +303,12 @@ export class ResumesService {
     publicEditToken: string;
   }> {
     const payload = this.buildPublicDraftPayload(dto);
-    if (!payload.rawText && !payload.structuredResumeData) {
+    const hasReusableExtraction = Boolean(
+      payload.extractionId &&
+        payload.extractionToken &&
+        payload.extractionSourceHash,
+    );
+    if (!payload.rawText && !payload.structuredResumeData && !hasReusableExtraction) {
       throw new BadRequestException(
         'Forneça rawText ou structuredResumeData para criar o draft.',
       );
@@ -492,6 +499,14 @@ export class ResumesService {
       );
       draft = { ...draft, generationStatus: 'PROCESSING' };
       const payload = this.decryptDraftPayload(draft, publicEditToken);
+      const preExtractedResumeData = payload.extractionSourceHash
+        ? await this.resumeExtractionsService.getReusableExtraction({
+            id: payload.extractionId,
+            token: payload.extractionToken,
+            sourceHash: payload.extractionSourceHash,
+            targetLanguage: payload.targetLanguage,
+          })
+        : null;
       await this.generatePublicResumeFromFileOrText(
         payload.email,
         undefined,
@@ -515,6 +530,7 @@ export class ResumesService {
           createdAt: draft.createdAt,
           finalizeIdempotencyHash: draft.finalizeIdempotencyHash as string,
         },
+        preExtractedResumeData ?? undefined,
       );
     } catch (error) {
       if (this.isConditionalCheckFailure(error)) return;
@@ -1313,6 +1329,7 @@ export class ResumesService {
     structuredResumeData?: string,
     context?: PublicGenerationContext,
     draftContext?: PublicDraftGenerationContext,
+    providedResumeData?: Record<string, unknown>,
   ): Promise<{
     candidateId: string;
     resumeId: string;
@@ -1342,7 +1359,7 @@ export class ResumesService {
 
     const isImageFile = this.resumeExtractionsService.isImageMimeType(mimeType);
 
-    if (!fileBuffer && !normalizedRawText) {
+    if (!fileBuffer && !normalizedRawText && !providedResumeData) {
       throw new BadRequestException(
         'Forneça arquivo (PDF/DOCX/PNG/JPG) ou texto (rawText).',
       );
@@ -1366,7 +1383,9 @@ export class ResumesService {
       this.monitoringService?.trackResumeFailed();
     };
 
-    const sourceHash =
+    const sourceHash = providedResumeData
+      ? 'provided-resume-data'
+      :
       fileBuffer && mimeType && !isImageFile
         ? this.resumeExtractionsService.createSourceHashFromFile(fileBuffer)
         : this.resumeExtractionsService.createSourceHashFromText(
@@ -1379,6 +1398,9 @@ export class ResumesService {
       this.candidateProfilesService.getByUserId(publicUserId),
       (async (): Promise<string> => {
         try {
+          if (providedResumeData) {
+            return JSON.stringify(providedResumeData);
+          }
           if (isImageFile && normalizedRawText) {
             return this.resumeParserService.parseFromText(normalizedRawText);
           }
@@ -1434,12 +1456,13 @@ export class ResumesService {
       );
       const extractStartedAt = Date.now();
       const preExtractedResumeData =
-        await this.resumeExtractionsService.getReusableExtraction({
+        providedResumeData ??
+        (await this.resumeExtractionsService.getReusableExtraction({
           id: extractionId,
           token: extractionToken,
           sourceHash,
           targetLanguage: enforcedLanguage,
-        });
+        }));
       const cachedResumeData =
         preExtractedResumeData ?? this.getCachedExtraction(extractionCacheKey);
       const extractCacheHit = cachedResumeData !== undefined;

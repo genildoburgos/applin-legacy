@@ -164,6 +164,22 @@ describe('ResumesService public drafts', () => {
     expect(store.size).toBe(1);
   });
 
+  it('persists upload drafts by reusable extraction identity without storing the file', async () => {
+    const result = await service.createPublicDraft({
+      ...createDto,
+      idempotencyKey: 'upload-key-00000001',
+      rawText: undefined,
+      extractionId: 'extraction-1',
+      extractionToken: 'extraction-token',
+      extractionSourceHash: 'source-hash',
+    });
+
+    const persisted = store.get(result.draftId);
+    expect(persisted?.generationStatus).toBe('DRAFT');
+    expect(persisted?.draftPayload?.ciphertext).toBeTruthy();
+    expect(JSON.stringify(persisted)).not.toContain('fileBase64');
+  });
+
   it('finalizes once and returns QUEUED for duplicate finalize calls', async () => {
     jest.useFakeTimers();
     const draft = await service.createPublicDraft(createDto);

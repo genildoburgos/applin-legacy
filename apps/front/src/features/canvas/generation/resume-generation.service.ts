@@ -1,9 +1,12 @@
 import { api } from '@/lib/api';
 import { getAttributionSnapshot } from '@/lib/attribution';
-import { base64ToFile } from '@/components/canvas/fileEncoding';
+import { persistInputPayload, readInputPayload } from '@/components/canvas/canvasRecovery';
+import { trackEvent } from '@/lib/analytics';
 import type {
   InputPayload,
   PublicGenerateResponse,
+  PublicRecoveryResponse,
+  PublicDraftGenerationStatus,
   ResultError,
 } from '@/features/canvas/domain';
 
@@ -28,39 +31,77 @@ interface HttpErrorShape {
   message?: string;
 }
 
-export function buildPublicGenerateFormData(payload: InputPayload): FormData {
-  const formData = new FormData();
+interface CreatePublicDraftResponse {
+  draftId: string;
+  status: 'DRAFT';
+  publicEditToken: string;
+}
 
-  if (payload.fileBase64 && payload.fileName && payload.fileMimeType) {
-    const fileObj = base64ToFile(payload.fileBase64, payload.fileName, payload.fileMimeType);
-    formData.append('file', fileObj);
-  }
+interface PublicDraftRecoveryResponse {
+  draftId: string;
+  resumeId: string;
+  publicEditToken: string;
+  status: PublicDraftGenerationStatus;
+  generationStatus: PublicDraftGenerationStatus;
+  error?: string;
+  result?: PublicRecoveryResponse;
+}
 
-  if (payload.rawText.trim()) {
-    formData.append('rawText', payload.rawText);
-  }
+class DraftGenerationFailedError extends Error {}
 
-  formData.append('email', payload.email);
-  formData.append('jobDescription', payload.jobDescription);
-  formData.append('targetLanguage', payload.targetLanguage);
-  formData.append('selectedTemplate', payload.selectedTemplate);
-  if (payload.profession) formData.append('profession', payload.profession);
-  if (payload.situation) formData.append('situation', payload.situation);
-  if (payload.experienceType) formData.append('experienceType', payload.experienceType);
-  if (payload.resumeStatus) formData.append('resumeStatus', payload.resumeStatus);
-  if (payload.hasJob !== undefined) formData.append('hasJob', String(payload.hasJob));
-  if (payload.fromScratchData) {
-    formData.append('sourceType', 'from_scratch');
-    formData.append('structuredResumeData', JSON.stringify(payload.fromScratchData));
-  }
-  formData.append('consentGiven', 'true');
+const DRAFT_POLL_INTERVAL_MS = 1_000;
 
+function createIdempotencyKey(): string {
+  return crypto.randomUUID();
+}
+
+function persistPipelinePayload(payload: InputPayload): InputPayload {
+  const persisted = { ...payload, savedAt: Date.now() };
+  persistInputPayload(persisted);
+  return persisted;
+}
+
+function waitForNextPoll(signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timeoutId = window.setTimeout(resolve, DRAFT_POLL_INTERVAL_MS);
+    signal.addEventListener(
+      'abort',
+      () => {
+        window.clearTimeout(timeoutId);
+        reject(new DOMException('Aborted', 'AbortError'));
+      },
+      { once: true },
+    );
+  });
+}
+
+function buildDraftRequest(payload: InputPayload, idempotencyKey: string) {
   const attribution = getAttributionSnapshot();
-  if (attribution.firstTouch || attribution.lastTouch) {
-    formData.append('attribution', JSON.stringify(attribution));
-  }
-
-  return formData;
+  return {
+    idempotencyKey,
+    email: payload.email,
+    rawText: payload.rawText.trim() || undefined,
+    jobDescription: payload.jobDescription,
+    targetLanguage: payload.targetLanguage,
+    selectedTemplate: payload.selectedTemplate,
+    profession: payload.profession,
+    situation: payload.situation,
+    experienceType: payload.experienceType,
+    resumeStatus: payload.resumeStatus,
+    hasJob: payload.hasJob,
+    sourceType: payload.fromScratchData ? 'from_scratch' : payload.fileBase64 ? 'upload' : undefined,
+    structuredResumeData: payload.fromScratchData
+      ? JSON.stringify(payload.fromScratchData)
+      : undefined,
+    extractionId: payload.extractionId,
+    extractionToken: payload.extractionToken,
+    extractionSourceHash: payload.extractionSourceHash,
+    consentGiven: true,
+    attribution:
+      attribution.firstTouch || attribution.lastTouch
+        ? JSON.stringify(attribution)
+        : undefined,
+  };
 }
 
 export function classifyResumeGenerationError(error: unknown): ResumeGenerationFailure {
@@ -91,13 +132,98 @@ export async function generatePublicResume(
   payload: InputPayload,
   signal: AbortSignal,
 ): Promise<ResumeGenerationSuccess> {
-  const formData = buildPublicGenerateFormData(payload);
-  const { data } = await api.post<PublicGenerateResponse>('/resumes/public/generate', formData, {
-    signal,
+  const persistedPayload = readInputPayload();
+  const resumablePayload =
+    persistedPayload?.email === payload.email &&
+    persistedPayload.jobDescription === payload.jobDescription
+      ? persistedPayload
+      : payload;
+  let pipeline = persistPipelinePayload({
+    ...resumablePayload,
+    createIdempotencyKey:
+      resumablePayload.createIdempotencyKey ?? createIdempotencyKey(),
+    finalizeIdempotencyKey:
+      resumablePayload.finalizeIdempotencyKey ?? createIdempotencyKey(),
   });
 
-  return {
-    payload,
-    response: data,
-  };
+  if (!pipeline.draftId || !pipeline.publicEditToken) {
+    const { data } = await api.post<CreatePublicDraftResponse>(
+      '/resumes/public/drafts',
+      buildDraftRequest(pipeline, pipeline.createIdempotencyKey as string),
+      { signal },
+    );
+    pipeline = persistPipelinePayload({
+      ...pipeline,
+      draftId: data.draftId,
+      publicEditToken: data.publicEditToken,
+      draftStatus: data.status,
+      generationStatus: data.status,
+    });
+    trackEvent('canvas_draft_created', { resumeId: data.draftId });
+  } else {
+    trackEvent('canvas_generation_recovered', {
+      resumeId: pipeline.draftId,
+      generationStatus: pipeline.generationStatus ?? pipeline.draftStatus ?? 'DRAFT',
+    });
+  }
+
+  const headers = { 'x-resume-edit-token': pipeline.publicEditToken as string };
+  if (
+    pipeline.generationStatus === undefined ||
+    pipeline.generationStatus === 'DRAFT'
+  ) {
+    const { data } = await api.post<{ status: PublicDraftGenerationStatus }>(
+      `/resumes/public/${pipeline.draftId}/finalize`,
+      {
+        idempotencyKey: pipeline.finalizeIdempotencyKey,
+        intent: 'FREE',
+      },
+      { headers, signal },
+    );
+    pipeline = persistPipelinePayload({
+      ...pipeline,
+      draftStatus: data.status,
+      generationStatus: data.status,
+    });
+    trackEvent('canvas_generation_finalized', { resumeId: pipeline.draftId });
+  }
+
+  let transientFailures = 0;
+  while (!signal.aborted) {
+    try {
+      const { data } = await api.get<PublicDraftRecoveryResponse>(
+        `/resumes/public/${pipeline.draftId}/recovery`,
+        { headers, signal },
+      );
+      transientFailures = 0;
+      pipeline = persistPipelinePayload({
+        ...pipeline,
+        draftStatus: data.status,
+        generationStatus: data.generationStatus,
+      });
+
+      if (data.generationStatus === 'FAILED') {
+        throw new DraftGenerationFailedError(data.error || 'canvas.errorGeneric');
+      }
+      if (data.generationStatus === 'COMPLETED' && data.result) {
+        const response: PublicGenerateResponse = {
+          resumeId: data.result.resumeId,
+          previewData: data.result.previewData,
+          originalData: data.result.originalData,
+          analysis: data.result.analysis,
+          publicEditToken: pipeline.publicEditToken,
+          access: data.result.access,
+        };
+        return { payload: pipeline, response };
+      }
+    } catch (error) {
+      if (error instanceof DraftGenerationFailedError) throw error;
+      const status = (error as HttpErrorShape).response?.status;
+      if (status || transientFailures >= 2) throw error;
+      transientFailures += 1;
+    }
+    await waitForNextPoll(signal);
+  }
+
+  throw new DOMException('Aborted', 'AbortError');
 }
