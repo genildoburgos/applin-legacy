@@ -148,6 +148,75 @@ docker logs applin-api --tail 50
 | `API_TAG` | `latest` | Tag da imagem da API no Docker Hub |
 | `DOCKER_PROXY_URL` | `http://docker-proxy:2375` | URL do proxy Docker socket |
 
+#### Variáveis introduzidas pelo fluxo V2 seguro
+
+As classificações abaixo são de implantação. Um valor com fallback no código não
+significa que a infraestrutura correspondente possa deixar de existir.
+
+| Variável | Classe | Ausente ou inválida | Requisito operacional |
+|----------|--------|---------------------|-----------------------|
+| `PUBLIC_DRAFT_SECRET` | **A — obrigatória para `/canvas` funcionar** | A API lança erro 500 ao criar a identidade ou cifrar/decifrar um public draft. Como o Canvas usa `draft → offer → finalize`, o fluxo atual não consegue gerar currículos. | Secret estável, exclusivo por ambiente e com pelo menos 32 caracteres; gerar a partir de pelo menos 32 bytes aleatórios. |
+| `APP_AUTH_SECRET` | **B — obrigatória somente para AppAuth** | `/app/auth/request` e `/app/auth/verify` falham com erro 500 quando precisam calcular HMAC. Canvas, shadow profiles e admin auth continuam independentes. | Secret diferente de `PUBLIC_DRAFT_SECRET`, exclusivo por ambiente e com pelo menos 32 caracteres. |
+| `TABLE_APP_ACCOUNTS` | **B — obrigatória somente para AppAuth** | O código usa o fallback `applin-app-accounts`. Se essa tabela não existir ou não estiver autorizada, a verificação do challenge falha ao criar/carregar a conta. | Apontar para a tabela Terraform `app_accounts` do ambiente. |
+| `TABLE_APP_AUTH_CHALLENGES` | **B — obrigatória somente para AppAuth** | O código usa o fallback `applin-app-auth-challenges`. Se a tabela não existir ou não estiver autorizada, a solicitação/verificação do challenge falha. | Apontar para `app_auth_challenges`, com TTL habilitado no atributo `ttl`. |
+| `TABLE_APP_AUTH_SESSIONS` | **B — obrigatória somente para AppAuth** | O código usa o fallback `applin-app-auth-sessions`. Se a tabela não existir ou não estiver autorizada, emissão, autenticação e revogação de sessão falham. | Apontar para `app_auth_sessions`, com TTL habilitado no atributo `ttl`. |
+
+Não houve variável de ambiente nova da classe **C — opcional** nesse conjunto. Os
+inputs Terraform `table_app_accounts`, `table_app_auth_challenges` e
+`table_app_auth_sessions` possuem defaults para desenvolvimento; sobrescrevê-los é
+opcional, mas as três tabelas são obrigatórias antes de habilitar AppAuth.
+
+> **Bloqueio de deploy:** não fazer merge para uma branch com deploy automático e
+> não publicar a API em staging ou produção enquanto `PUBLIC_DRAFT_SECRET` não
+> estiver configurado. O healthcheck geral pode continuar respondendo mesmo sem o
+> secret, pois a validação acontece sob demanda; isso não significa que o Canvas
+> esteja operacional.
+
+#### Geração e armazenamento dos secrets
+
+Gere cada secret separadamente a partir de 32 bytes aleatórios. Por exemplo:
+
+```bash
+openssl rand -base64 32
+```
+
+O resultado possui 32 bytes de entropia e mais de 32 caracteres. Execute o comando
+duas vezes: uma para `PUBLIC_DRAFT_SECRET` e outra para `APP_AUTH_SECRET`. Não use o
+mesmo valor, não inclua o resultado em commits, tickets, logs ou documentação e não
+adicione secrets reais a `apps/api/.env.example` ou a arquivos `*.tfvars` versionados.
+
+Os valores devem existir em:
+
+- **staging:** no secret store/arquivo de ambiente protegido consumido pelo
+  `deploy/api/image/.env` da instalação de staging;
+- **production:** no secret store/arquivo de ambiente protegido consumido pelo
+  `deploy/api/image/.env` da instalação de produção;
+- **CI de integração que exercite o Canvas:** como secrets protegidos do provedor de
+  CI, injetados no processo da API durante o teste;
+- **desenvolvimento local:** somente em `deploy/api/.env` ou no ambiente do processo,
+  ambos fora do Git.
+
+O Docker Compose da API carrega `deploy/api/image/.env` no deploy por imagem e
+`deploy/api/.env` no desenvolvimento local. Restrinja esses arquivos ao usuário do
+serviço e mantenha o mecanismo atual de backup seguro da configuração da VPS.
+
+`PUBLIC_DRAFT_SECRET` precisa permanecer estável: trocá-lo sem uma estratégia de
+rotação versionada impede validar tokens e decifrar drafts já persistidos.
+`APP_AUTH_SECRET` também deve permanecer estável; sua troca invalida challenges e
+sessões AppAuth existentes. Use valores diferentes entre staging e produção.
+
+#### Checklist antes do deploy
+
+1. Provisionar as três tabelas AppAuth via Terraform caso `/app/auth` seja habilitado.
+2. Confirmar que challenges e sessions possuem TTL no atributo `ttl`.
+3. Configurar `PUBLIC_DRAFT_SECRET` em staging/production com valor não vazio gerado
+   a partir de pelo menos 32 bytes aleatórios.
+4. Se AppAuth estiver habilitado, configurar `APP_AUTH_SECRET` e os três nomes de
+   tabela explicitamente.
+5. Confirmar permissões DynamoDB `GetItem`, `PutItem` e `UpdateItem` para a API.
+6. Executar um smoke test do Canvas (`create draft → finalize → recovery`) antes de
+   promover a imagem.
+
 ---
 
 Sistema de Monitoramento e Métricas
