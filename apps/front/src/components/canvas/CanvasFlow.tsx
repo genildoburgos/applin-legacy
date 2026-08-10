@@ -134,8 +134,9 @@ function CanvasStepHeading({ step, isNewResume }: { step: CanvasStep; isNewResum
       break;
   }
 
+  const isQuestionStep = ['profession', 'situation', 'experience', 'resume_status', 'job_status', 'language'].includes(step);
   return (
-    <div className="mb-4 space-y-1.5 animate-in fade-in duration-300">
+    <div className={cn("mb-4 space-y-1.5 animate-in fade-in duration-300", isQuestionStep && "text-center")}>
       <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
         {stepTitle}
       </h1>
@@ -185,8 +186,9 @@ function CanvasStepHeadingFallback({ step, isNewResume }: { step: CanvasStep; is
       break;
   }
 
+  const isQuestionStep = ['profession', 'situation', 'experience', 'resume_status', 'job_status', 'language'].includes(step);
   return (
-    <div className="mb-4 space-y-1.5 animate-in fade-in duration-300">
+    <div className={cn("mb-4 space-y-1.5 animate-in fade-in duration-300", isQuestionStep && "text-center")}>
       <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
         {fallbackTitle}
       </h1>
@@ -1119,7 +1121,7 @@ export default function CanvasFlow() {
         </div>
       </header>
 
-      <div className="relative mt-4 flex w-full max-w-7xl flex-col gap-6 pb-28 transition-all duration-500">
+      <div className="relative mt-4 flex w-full max-w-7xl flex-col gap-6 pb-28 transition-all duration-500 mx-auto px-4 sm:px-6 lg:px-8">
         {/* Left Column: Form */}
         <div className="flex flex-col gap-6 order-1 lg:order-none">
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
@@ -1145,7 +1147,8 @@ export default function CanvasFlow() {
               )
             )}
 
-            {/* Step Heading */}
+            <div className={cn("w-full transition-all duration-300", ['profession', 'situation', 'experience', 'resume_status', 'job_status', 'language'].includes(step) ? "max-w-3xl mx-auto" : "w-full")}>
+              {/* Step Heading */}
             {exitModalOpen ? (
               <div className="mb-4 space-y-1.5 animate-in fade-in duration-300">
                 <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
@@ -1315,6 +1318,7 @@ export default function CanvasFlow() {
               <p className="text-sm font-medium text-destructive">{error.startsWith('canvas.error') ? t(error) : error}</p>
             </div>
           )}
+          </div>
         </div>
       </div>
 

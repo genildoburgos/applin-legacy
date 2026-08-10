@@ -514,7 +514,7 @@ export default function GuidedHeroForm({
 
         {/* Step 5: Language Selection */}
         {showLanguage && (
-          <div className="space-y-3 animate-in fade-in duration-300">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 animate-in fade-in duration-300">
             {(['pt', 'en', 'es'] as const).map((lang) => {
               const isSelected = selectedLanguage === lang;
               const langName = lang === 'pt' ? 'Português' : lang === 'en' ? 'English' : 'Español';
@@ -558,7 +558,7 @@ export default function GuidedHeroForm({
         {/* Step 5.5: Template Selection (Showcase with large images in 2-column cards) */}
         {showTemplate && (
           <div className="space-y-4 animate-in fade-in duration-300">
-            <div className="grid grid-cols-2 gap-4 w-full p-1 max-h-none overflow-visible pr-0 lg:max-h-[34rem] lg:overflow-y-auto lg:pr-2 scrollbar-thin scrollbar-thumb-zinc-200 dark:scrollbar-thumb-zinc-800">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full p-1">
               {TEMPLATE_REGISTRY.map((tpl) => {
                 const isSelected = selectedTemplate === tpl.id;
                 return (
