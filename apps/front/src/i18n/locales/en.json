@@ -515,6 +515,15 @@
     }
   },
   "canvas": {
+    "preOfferTitle": "Choose how to continue",
+    "preOfferSubtitle": "You can see the result for free before deciding.",
+    "preOfferComplete": "Complete resume",
+    "preOfferCompleteItems": "PDF, DOCX and complete report",
+    "preOfferPdf": "Optimized PDF",
+    "preOfferPdfItems": "Without DOCX or complete report",
+    "preOfferFree": "Continue for free",
+    "preOfferFreeItems": "See the preview and score before deciding",
+    "preOfferBack": "Back to review",
     "step1MainTitle": "Start by uploading your current resume",
     "step1Support": "Even if it is outdated or needs improvement, that is fine. It will be the foundation for the new version.",
     "step1Auxiliary": "PDF or DOCX, up to 5 MB.",

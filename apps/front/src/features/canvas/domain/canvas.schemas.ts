@@ -175,6 +175,13 @@ export function validateInputPayload(value: unknown, now = Date.now()): InputPay
         : undefined,
     createIdempotencyKey: optionalString(value.createIdempotencyKey),
     finalizeIdempotencyKey: optionalString(value.finalizeIdempotencyKey),
+    preGenerationOffer:
+      value.preGenerationOffer === 'FREE' ||
+      value.preGenerationOffer === 'PDF_ONLY' ||
+      value.preGenerationOffer === 'COMPLETE'
+        ? value.preGenerationOffer
+        : undefined,
+    pendingOrderId: optionalString(value.pendingOrderId),
     savedAt: value.savedAt,
   };
 }

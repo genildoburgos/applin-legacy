@@ -30,6 +30,12 @@ import { playCanvasClickSound } from '@/features/canvas/interaction/canvas-feedb
 import CanvasProfileQuestions from './CanvasProfileQuestions';
 import CanvasFromScratchForm from './CanvasFromScratchForm';
 import type { CanvasExperienceType, CanvasFromScratchData, CanvasResumeStatus, CanvasSituation } from '@/features/canvas/domain';
+import { CanvasPreGenerationOffer } from '@/features/canvas/wizard/CanvasPreGenerationOffer';
+import { preparePublicDraft } from '@/features/canvas/generation/resume-generation.service';
+import { billingService } from '@/services/billing.service';
+import { useBillingRegion } from '@/hooks/useBillingRegion';
+import { getAttributionSnapshot, getLegacyUtmFields } from '@/lib/attribution';
+import type { BillingOfferCode } from '@/lib/billing';
 
 const EMPTY_FROM_SCRATCH_DATA: CanvasFromScratchData = {
   personalData: { fullName: '', city: '', phone: '', linkedin: '' },
@@ -39,7 +45,6 @@ const EMPTY_FROM_SCRATCH_DATA: CanvasFromScratchData = {
 };
 
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
-const JOB_LENGTH_VALIDATION_VISIBLE_MS = 3500;
 const MIN_RESUME_OCR_CHARS = 120;
 const RESUME_MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 const RESUME_ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx', '.png', '.jpg', '.jpeg'];
@@ -320,6 +325,7 @@ function CanvasReview({
 
 export default function CanvasFlow() {
   const router = useRouter();
+  const billingRegion = useBillingRegion();
   const { t, i18n } = useTranslation();
   const addToast = useToastStore((state) => state.addToast);
   const uiLocale: RouteUiLanguage = i18n.language.startsWith('en') ? 'en' : i18n.language.startsWith('es') ? 'es' : 'pt';
@@ -392,6 +398,7 @@ export default function CanvasFlow() {
   
   // Encoding/Redirect State
   const [isGenerating, setIsGenerating] = useState(false);
+  const offerSelectionRef = useRef(false);
   const [isResumeOcrProcessing, setIsResumeOcrProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [extractionId, setExtractionId] = useState<string | undefined>();
@@ -894,52 +901,6 @@ export default function CanvasFlow() {
     }
   }, [mounted, resumeCompleted, jobCompleted, emailCompleted, formReady, file, jobMode, uiLocale]);
 
-  const handleGenerate = async () => {
-    if (isGenerating) return;
-    if (!resumeCompleted) {
-      setError('canvas.errorNoResume');
-      setStep('resume');
-      return;
-    }
-
-    const jobLength = jobDescription.trim().length;
-    if (jobLength < MIN_JOB_DESCRIPTION_LENGTH) {
-      if (jobLengthValidationTimerRef.current !== null) {
-        clearTimeout(jobLengthValidationTimerRef.current);
-      }
-      setJobLengthValidationAttempted(true);
-      setError(null);
-      jobLengthValidationTimerRef.current = setTimeout(() => {
-        setJobLengthValidationAttempted(false);
-        jobLengthValidationTimerRef.current = null;
-      }, JOB_LENGTH_VALIDATION_VISIBLE_MS);
-      // Focus the job textarea
-      setTimeout(() => {
-        document.getElementById('formulario-geracao')?.focus();
-      }, 50);
-      return;
-    }
-
-    if (!emailValido) {
-      setError('canvas.errorInvalidEmail');
-      // Focus the email field
-      setTimeout(() => {
-        document.getElementById('email')?.focus();
-      }, 50);
-      return;
-    }
-
-    const queryPersona = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('para') || undefined : undefined;
-    const validPersona = queryPersona && isValidPersona(queryPersona) ? queryPersona : undefined;
-    trackEvent('cv_optimization_started_form', {
-      ...(validPersona ? { persona: validPersona } : {}),
-      locale: uiLocale,
-      resume_mode: file ? 'file' : 'text',
-      job_mode: jobMode,
-    });
-
-    await handleGenerateActual();
-  };
 
   const isStepValid = useMemo(() => {
     switch (step) {
@@ -993,19 +954,16 @@ export default function CanvasFlow() {
     // Track analytics for completed step
     trackEvent('canvas_step_completed', getAnalyticsParams(step));
 
-    if (step === 'review') {
-      void handleGenerate();
-      return;
-    }
-
     goNext();
-  }, [step, isStepValid, getAnalyticsParams, goNext, handleGenerate]);
+  }, [step, isStepValid, getAnalyticsParams, goNext]);
 
   const handlePrevStep = useCallback(() => {
     goBack();
   }, [goBack]);
 
-  const handleGenerateActual = async () => {
+  const handleGenerateActual = async (
+    offerCode: 'FREE' | Extract<BillingOfferCode, 'PDF_ONLY' | 'COMPLETE'> = 'FREE',
+  ) => {
     if (isGenerating) return;
     setIsGenerating(true);
     setError(null);
@@ -1038,6 +996,52 @@ export default function CanvasFlow() {
       };
 
       persistInputPayload(payload);
+
+      if (offerCode !== 'FREE') {
+        const controller = new AbortController();
+        const draft = await preparePublicDraft(payload, controller.signal);
+        if (!draft.draftId || !draft.publicEditToken) {
+          throw new Error('Não foi possível preparar o currículo para pagamento.');
+        }
+        const attribution = getAttributionSnapshot();
+        const { utmSource, utmMedium, utmCampaign } = getLegacyUtmFields(attribution);
+        trackEvent('pre_generation_checkout_started', {
+          resumeId: draft.draftId,
+          offerCode,
+          billingRegion,
+        });
+        const checkout = await billingService.createPublicCheckout(
+          email,
+          draft.draftId,
+          draft.publicEditToken,
+          '/canvas/resultado',
+          utmSource,
+          utmMedium,
+          utmCampaign,
+          undefined,
+          billingRegion,
+          i18n.language,
+          attribution,
+          undefined,
+          offerCode,
+        );
+        if (checkout.orderId) {
+          localStorage.setItem('applin_pending_order_id', checkout.orderId);
+          persistInputPayload({
+            ...draft,
+            preGenerationOffer: offerCode,
+            pendingOrderId: checkout.orderId,
+            savedAt: Date.now(),
+          });
+        }
+        if (checkout.initPoint.startsWith('/')) {
+          router.push(checkout.initPoint);
+        } else {
+          window.location.href = checkout.initPoint;
+        }
+        return;
+      }
+
       sessionStorage.removeItem('applin_assistant_context');
       sessionStorage.removeItem('applin_assistant_messages');
       sessionStorage.removeItem('applin_assistant_status');
@@ -1058,8 +1062,28 @@ export default function CanvasFlow() {
         setError('canvas.errorPrepareRedirect');
       }
       setIsGenerating(false);
+      offerSelectionRef.current = false;
     }
   };
+
+  const handleOfferSelection = (offerCode: 'FREE' | 'PDF_ONLY' | 'COMPLETE') => {
+    if (isGenerating || offerSelectionRef.current) return;
+    offerSelectionRef.current = true;
+    trackEvent('cv_optimization_started_form', {
+      locale: uiLocale,
+      resume_mode: file ? 'file' : 'text',
+      job_mode: jobMode,
+    });
+    trackEvent('pre_generation_offer_selected', { offerCode });
+    if (offerCode === 'FREE') {
+      trackEvent('pre_generation_free_selected', { offerCode });
+    }
+    void handleGenerateActual(offerCode);
+  };
+
+  useEffect(() => {
+    if (step === 'offer') trackEvent('pre_generation_offer_viewed');
+  }, [step]);
 
   const handleFileChange = (newFile: File | null) => {
     resetExtractionState();
@@ -1312,6 +1336,14 @@ export default function CanvasFlow() {
                   </Button>
                 </div>
               </div>
+            ) : step === 'offer' ? (
+              <CanvasPreGenerationOffer
+                billingRegion={billingRegion}
+                language={i18n.language}
+                disabled={isGenerating}
+                onSelect={handleOfferSelection}
+                onBack={handlePrevStep}
+              />
             ) : step === 'review' ? (
               <CanvasReview
                 profession={profession}
@@ -1405,7 +1437,7 @@ export default function CanvasFlow() {
       </div>
 
       {/* Sticky Bottom Footer CTA (Aragon-style with color reflection line) */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-background/85 backdrop-blur-md border-t border-border/40 py-4 flex items-center justify-center px-4 shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.06)] dark:shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.03)]">
+      {step !== 'offer' && <div className="fixed bottom-0 left-0 right-0 z-40 bg-background/85 backdrop-blur-md border-t border-border/40 py-4 flex items-center justify-center px-4 shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.06)] dark:shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.03)]">
         {/* Soft orange reflection above the CTA, matching the brand accent. */}
         <div className="pointer-events-none absolute inset-x-0 -top-24 h-24 bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.24),transparent_68%)] blur-xl" />
         <div className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-brand/70 to-transparent" />
@@ -1436,7 +1468,7 @@ export default function CanvasFlow() {
             </p>
           )}
         </div>
-      </div>
+      </div>}
 
       <LanguagePickerModal
         open={languagePickerOpen}

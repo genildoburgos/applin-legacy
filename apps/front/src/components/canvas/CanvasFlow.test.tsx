@@ -67,6 +67,15 @@ vi.mock('react-i18next', () => ({
       if (key === 'canvas.review.generationModes.fast') return 'Expressa';
       if (key === 'canvas.review.generationModes.deep') return 'Profunda';
       if (key === 'canvas.step2Cta') return 'Analisar meu currículo';
+      if (key === 'canvas.preOfferTitle') return 'Escolha como continuar';
+      if (key === 'canvas.preOfferSubtitle') return 'Você pode ver o resultado gratuitamente antes de decidir.';
+      if (key === 'canvas.preOfferComplete') return 'Currículo completo';
+      if (key === 'canvas.preOfferCompleteItems') return 'PDF, DOCX e relatório completo';
+      if (key === 'canvas.preOfferPdf') return 'PDF otimizado';
+      if (key === 'canvas.preOfferPdfItems') return 'Sem DOCX e sem relatório completo';
+      if (key === 'canvas.preOfferFree') return 'Continuar gratuitamente';
+      if (key === 'canvas.preOfferFreeItems') return 'Ver preview e score antes de decidir';
+      if (key === 'canvas.preOfferBack') return 'Voltar para a revisão';
       if (key === 'canvas.continue') return 'Continuar';
       if (key === 'canvas.emailLabel') return 'Seu e-mail';
       if (key === 'canvas.emailPlaceholder') return 'seu@email.com';
@@ -140,6 +149,7 @@ vi.mock('./canvasRecovery', () => ({
   saveDraftFile: vi.fn(),
   clearDraftFile: vi.fn(),
   persistInputPayload: vi.fn(),
+  readInputPayload: vi.fn().mockReturnValue(null),
   CANVAS_STATE_KEY: 'test_key',
 }));
 
@@ -216,6 +226,7 @@ describe('CanvasFlow Component', () => {
     });
     vi.mocked(api.get).mockResolvedValue({ data: { status: 'completed' } });
     vi.stubGlobal('crypto', {
+      randomUUID: vi.fn().mockReturnValue('12345678-1234-4123-8123-123456789012'),
       subtle: {
         digest: vi.fn().mockResolvedValue(new Uint8Array([1, 2, 3, 4]).buffer),
       },
@@ -327,6 +338,8 @@ describe('CanvasFlow Component', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     await screen.findByText('Revise suas escolhas');
     fireEvent.click(screen.getByRole('button', { name: 'Analisar meu currículo' }));
+    await screen.findByText('Escolha como continuar');
+    fireEvent.click(screen.getByRole('button', { name: /Continuar gratuitamente/ }));
 
     await waitFor(() => {
       expect(pushMock).toHaveBeenCalledWith('/canvas/resultado');
@@ -384,6 +397,8 @@ describe('CanvasFlow Component', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     await screen.findByText('Revise suas escolhas');
     fireEvent.click(screen.getByRole('button', { name: 'Analisar meu currículo' }));
+    await screen.findByText('Escolha como continuar');
+    fireEvent.click(screen.getByRole('button', { name: /Continuar gratuitamente/ }));
 
     await waitFor(() => {
       expect(trackEvent).toHaveBeenCalledWith(
@@ -402,6 +417,45 @@ describe('CanvasFlow Component', () => {
       }));
       expect(pushMock).toHaveBeenCalledWith('/canvas/resultado');
     });
+  });
+
+  it('creates checkout for COMPLETE without finalizing in the browser', async () => {
+    vi.mocked(api.post).mockImplementation(async (url: string) => {
+      if (url === '/resumes/public/extractions') {
+        return { data: { extractionId: 'extraction-1', extractionToken: 'extraction-token', status: 'processing' } };
+      }
+      if (url === '/resumes/public/drafts') {
+        return { data: { draftId: 'draft-paid', publicEditToken: 'draft-token', status: 'DRAFT' } };
+      }
+      if (url === '/billing/public-checkout') {
+        return { data: { initPoint: '/pedido/order-paid', orderId: 'order-paid', preferenceId: 'preference-paid' } };
+      }
+      throw new Error(`Unexpected POST ${url}`);
+    });
+    render(<CanvasFlow />);
+    await moveToEmailDelivery();
+    fireEvent.change(screen.getByPlaceholderText('seu@email.com'), { target: { value: 'paid@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    await screen.findByText('Revise suas escolhas');
+    fireEvent.click(screen.getByRole('button', { name: 'Analisar meu currículo' }));
+    await screen.findByText('Escolha como continuar');
+    fireEvent.click(screen.getByRole('button', { name: /Currículo completo/ }));
+
+    await waitFor(() => {
+      expect(api.post).toHaveBeenCalledWith(
+        '/billing/public-checkout',
+        expect.objectContaining({
+          resumeId: 'draft-paid',
+          offerCode: 'COMPLETE',
+          billingRegion: expect.stringMatching(/^(BR|US)$/),
+        }),
+      );
+    });
+    expect(api.post).not.toHaveBeenCalledWith(
+      '/resumes/public/draft-paid/finalize',
+      expect.anything(),
+      expect.anything(),
+    );
   });
 
   it('does not keep the public preview blur or lock overlay code', () => {

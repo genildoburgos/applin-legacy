@@ -52,7 +52,9 @@ class DraftGenerationFailedError extends Error {}
 const DRAFT_POLL_INTERVAL_MS = 1_000;
 
 function createIdempotencyKey(): string {
-  return crypto.randomUUID();
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('');
 }
 
 function persistPipelinePayload(payload: InputPayload): InputPayload {
@@ -104,6 +106,41 @@ function buildDraftRequest(payload: InputPayload, idempotencyKey: string) {
   };
 }
 
+export async function preparePublicDraft(
+  payload: InputPayload,
+  signal: AbortSignal,
+): Promise<InputPayload> {
+  const persistedPayload = readInputPayload();
+  const resumablePayload =
+    persistedPayload?.email === payload.email &&
+    persistedPayload.jobDescription === payload.jobDescription
+      ? persistedPayload
+      : payload;
+  let pipeline = persistPipelinePayload({
+    ...resumablePayload,
+    createIdempotencyKey:
+      resumablePayload.createIdempotencyKey ?? createIdempotencyKey(),
+    finalizeIdempotencyKey:
+      resumablePayload.finalizeIdempotencyKey ?? createIdempotencyKey(),
+  });
+  if (pipeline.draftId && pipeline.publicEditToken) return pipeline;
+
+  const { data } = await api.post<CreatePublicDraftResponse>(
+    '/resumes/public/drafts',
+    buildDraftRequest(pipeline, pipeline.createIdempotencyKey as string),
+    { signal },
+  );
+  pipeline = persistPipelinePayload({
+    ...pipeline,
+    draftId: data.draftId,
+    publicEditToken: data.publicEditToken,
+    draftStatus: data.status,
+    generationStatus: data.status,
+  });
+  trackEvent('canvas_draft_created', { resumeId: data.draftId });
+  return pipeline;
+}
+
 export function classifyResumeGenerationError(error: unknown): ResumeGenerationFailure {
   const errorObj = error as HttpErrorShape;
   const originalMessage = errorObj.response?.data?.message || errorObj.message || '';
@@ -132,35 +169,9 @@ export async function generatePublicResume(
   payload: InputPayload,
   signal: AbortSignal,
 ): Promise<ResumeGenerationSuccess> {
-  const persistedPayload = readInputPayload();
-  const resumablePayload =
-    persistedPayload?.email === payload.email &&
-    persistedPayload.jobDescription === payload.jobDescription
-      ? persistedPayload
-      : payload;
-  let pipeline = persistPipelinePayload({
-    ...resumablePayload,
-    createIdempotencyKey:
-      resumablePayload.createIdempotencyKey ?? createIdempotencyKey(),
-    finalizeIdempotencyKey:
-      resumablePayload.finalizeIdempotencyKey ?? createIdempotencyKey(),
-  });
-
-  if (!pipeline.draftId || !pipeline.publicEditToken) {
-    const { data } = await api.post<CreatePublicDraftResponse>(
-      '/resumes/public/drafts',
-      buildDraftRequest(pipeline, pipeline.createIdempotencyKey as string),
-      { signal },
-    );
-    pipeline = persistPipelinePayload({
-      ...pipeline,
-      draftId: data.draftId,
-      publicEditToken: data.publicEditToken,
-      draftStatus: data.status,
-      generationStatus: data.status,
-    });
-    trackEvent('canvas_draft_created', { resumeId: data.draftId });
-  } else {
+  const hadDraft = Boolean(payload.draftId && payload.publicEditToken);
+  let pipeline = await preparePublicDraft(payload, signal);
+  if (hadDraft) {
     trackEvent('canvas_generation_recovered', {
       resumeId: pipeline.draftId,
       generationStatus: pipeline.generationStatus ?? pipeline.draftStatus ?? 'DRAFT',

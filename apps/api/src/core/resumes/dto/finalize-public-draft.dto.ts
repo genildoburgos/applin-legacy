@@ -16,10 +16,10 @@ export class FinalizePublicDraftDto {
   @ApiProperty({
     description:
       'Esta fundação gera somente a experiência gratuita, sem billing.',
-    enum: ['FREE'],
+    enum: ['FREE', 'PDF_ONLY', 'COMPLETE'],
     default: 'FREE',
   })
   @IsString()
-  @IsIn(['FREE'])
-  intent: 'FREE';
+  @IsIn(['FREE', 'PDF_ONLY', 'COMPLETE'])
+  intent: 'FREE' | 'PDF_ONLY' | 'COMPLETE';
 }

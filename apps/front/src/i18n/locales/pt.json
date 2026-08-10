@@ -515,6 +515,15 @@
     }
   },
   "canvas": {
+    "preOfferTitle": "Escolha como continuar",
+    "preOfferSubtitle": "Você pode ver o resultado gratuitamente antes de decidir.",
+    "preOfferComplete": "Currículo completo",
+    "preOfferCompleteItems": "PDF, DOCX e relatório completo",
+    "preOfferPdf": "PDF otimizado",
+    "preOfferPdfItems": "Sem DOCX e sem relatório completo",
+    "preOfferFree": "Continuar gratuitamente",
+    "preOfferFreeItems": "Ver preview e score antes de decidir",
+    "preOfferBack": "Voltar para a revisão",
     "step1MainTitle": "Comece enviando seu currículo atual",
     "step1Support": "Mesmo que esteja desatualizado ou precise de melhorias, tudo bem. Ele será a base da nova versão.",
     "step1Auxiliary": "PDF ou DOCX, até 5 MB.",

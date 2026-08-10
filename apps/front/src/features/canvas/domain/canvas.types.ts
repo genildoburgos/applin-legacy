@@ -86,6 +86,8 @@ export interface InputPayload {
   generationStatus?: PublicDraftGenerationStatus;
   createIdempotencyKey?: string;
   finalizeIdempotencyKey?: string;
+  preGenerationOffer?: 'FREE' | 'PDF_ONLY' | 'COMPLETE';
+  pendingOrderId?: string;
   savedAt: number;
 }
 

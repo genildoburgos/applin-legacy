@@ -336,7 +336,9 @@ export class ResumesService {
       id: draftId,
       candidateId: profile.id,
       plan: 'FREE',
-      data: {},
+      data: payload.selectedTemplate
+        ? { template_key: payload.selectedTemplate }
+        : {},
       targetLanguage: payload.targetLanguage,
       publicEditTokenHash: this.hashPublicEditToken(publicEditToken),
       publicEditTokenIssuedAt: now,
@@ -549,6 +551,36 @@ export class ResumesService {
       );
       throw error;
     }
+  }
+
+  async ensurePaidPublicDraftCompleted(
+    draftId: string,
+    publicEditToken: string,
+    orderId: string,
+    offerCode: 'PDF_ONLY' | 'COMPLETE',
+  ): Promise<void> {
+    const current = await this.findOne(draftId);
+    if (!current.generationStatus || current.generationStatus === 'COMPLETED') return;
+    if (current.generationStatus === 'FAILED') {
+      throw new BadRequestException('Public draft generation failed');
+    }
+
+    await this.finalizePublicDraft(
+      draftId,
+      { idempotencyKey: `paid_${orderId}`, intent: offerCode },
+      publicEditToken,
+    );
+
+    const deadline = Date.now() + 120_000;
+    while (Date.now() < deadline) {
+      const draft = await this.findOne(draftId);
+      if (draft.generationStatus === 'COMPLETED') return;
+      if (draft.generationStatus === 'FAILED') {
+        throw new BadRequestException('Public draft generation failed');
+      }
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+    throw new InternalServerErrorException('Public draft generation timed out');
   }
 
   private toPublicDraftStatus(draft: ResumeEntity): PublicDraftStatusResponse {

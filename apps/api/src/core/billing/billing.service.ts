@@ -1043,6 +1043,31 @@ export class BillingService {
     const shouldGenerateDocx = resolvedDeliverables.includes('DOCX');
     const shouldGenerateAts = resolvedDeliverables.includes('ATS_REPORT');
 
+    const orderResult = await this.dynamoClient.send(
+      new GetCommand({
+        TableName: this.transactionsTable,
+        Key: { paymentId: orderId },
+      }),
+    );
+    const order = orderResult.Item;
+    const publicEditToken =
+      typeof order?.publicEditToken === 'string' ? order.publicEditToken : undefined;
+    const isPdfOnly = offerId === 'resume_pdf' || offerId === 'PDF_ONLY';
+    const isComplete = offerId === 'resume_complete' || offerId === 'COMPLETE';
+    if (publicEditToken && (isPdfOnly || isComplete)) {
+      await this.capturePostHogEvent('generation_started_after_payment', userId, {
+        orderId,
+        resumeId,
+        offerCode: isPdfOnly ? 'PDF_ONLY' : 'COMPLETE',
+      });
+      await this.resumesService.ensurePaidPublicDraftCompleted(
+        resumeId,
+        publicEditToken,
+        orderId,
+        isPdfOnly ? 'PDF_ONLY' : 'COMPLETE',
+      );
+    }
+
     // Cancela a campanha de recuperação imediatamente ao receber a notificação de pagamento aprovado
     try {
       await this.emailCampaignsService?.cancelByResumeId(resumeId, 'payment_approved');
@@ -1096,13 +1121,6 @@ export class BillingService {
       // Busca dados do currículo
       const resume = await this.resumesService.findOne(resumeId);
 
-      const orderResult = await this.dynamoClient.send(
-        new GetCommand({
-          TableName: this.transactionsTable,
-          Key: { paymentId: orderId },
-        }),
-      );
-      const order = orderResult.Item;
       const lang = order?.uiLanguage;
 
       // Busca o relatório ATS (se houver)

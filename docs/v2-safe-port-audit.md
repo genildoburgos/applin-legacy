@@ -152,6 +152,26 @@ criação do zero envia os mesmos dados estruturados do wizard. Os únicos event
 técnicos adicionados são `canvas_draft_created`,
 `canvas_generation_finalized` e `canvas_generation_recovered`.
 
+### Oferta pré-geração integrada
+
+Depois de `review`, o Canvas atual apresenta `offer` com três decisões explícitas:
+`COMPLETE`, `PDF_ONLY` e `FREE`. `FREE` permanece visível e segue diretamente
+para finalize, preview, score e o paywall pós-geração já existente. A etapa não
+remove nem reorganiza perguntas anteriores e usa copy PT/EN/ES.
+
+Nas ofertas pagas, o frontend cria e persiste o draft antes de reutilizar
+`POST /billing/public-checkout` com `resumeId`, `offerCode`, `billingRegion` e
+token. O draft não é finalizado pelo navegador. O pedido pendente e a escolha
+ficam na mesma sessão já usada pelo Canvas, e retornos de Mercado Pago ou Stripe
+são encaminhados ao `/pedido/:orderId` atual. Sem `orderId`, o fluxo retorna ao
+Canvas sem iniciar geração.
+
+Somente a entrega executada após confirmação do provedor chama a finalização
+idempotente do draft. O billing continua autoridade do snapshot de oferta,
+preço, moeda, status e entitlement; depois de `COMPLETED`, a entrega atual gera
+somente os artefatos de `PDF_ONLY` ou `COMPLETE`. Pedidos `PENDING` não chamam
+finalize e o draft continua recuperável.
+
 1. Um draft público persistido antes de qualquer trabalho caro, incorporado ao
    agregado e ao endpoint canônicos.
 2. Idempotência explícita na criação/finalização, incluindo concorrência,
