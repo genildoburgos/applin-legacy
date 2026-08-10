@@ -36,10 +36,10 @@ drafts. Seu onboarding simplificado não cobre toda a jornada hoje presente na
 
 | Capacidade obrigatória | Classe | Decisão |
 |---|---|---|
-| Public draft | **A — PORTAR** | Portar futuramente a capacidade de persistir cedo, mas adaptar o contrato ao pipeline canônico atual; não expor uma segunda geração concorrente |
-| Finalize draft | **C — ADAPTAR** | Tornar uma transição idempotente do mesmo agregado usado por `POST /resumes/public/generate`, com persistência antes do despacho e vínculo inequívoco ao `resumeId` |
-| Generation status | **A — PORTAR** | Aproveitar a máquina de estados como base de um status consultável, depois de definir worker durável, compatibilidade e estados terminais |
-| Idempotency | **A — PORTAR** | Preservar a ideia de chave/hash por operação; especificar escopo, TTL, replay de resposta e concorrência antes de codificar |
+| Public draft | **A — PORTADO** | `POST /resumes/public/drafts` persiste no agregado atual um draft `FREE`, com payload AES-256-GCM e token público armazenado somente como hash |
+| Finalize draft | **C — ADAPTADO** | `POST /resumes/public/:id/finalize` faz a transição condicional para `QUEUED`, reutiliza o mesmo `id` na geração e não aciona billing |
+| Generation status | **A — PORTADO** | `GET /resumes/public/:id/status`, protegido pelo token, expõe `DRAFT`, `QUEUED`, `PROCESSING`, `COMPLETED` ou `FAILED` |
+| Idempotency | **A — PORTADO** | Criação usa identidade determinística protegida por HMAC e `PutCommand` condicional; finalize usa hash separado e `UpdateCommand` condicional |
 | Recovery de drafts V2 | **E — ADIAR** | Só ativar após drafts canônicos. O scan a cada 60 segundos não deve ser portado sem índice, paginação, limite, lock, backoff, métricas e DLQ |
 | AES-GCM/token ou proteção equivalente | **C — ADAPTAR** | Manter o `publicEditToken` atual e definir proteção recuperável apenas se necessária. Exigir segredo/KMS versionado, rotação, autenticação do contexto e migração; nunca persistir token em claro |
 | App-auth | **E — ADIAR** | Reavaliar quando houver produto `/app`; antes disso são necessários SES real, cookie seguro, TTL/tabelas, não enumeração, rate limit, logout/revogação e testes de ownership |
@@ -95,6 +95,21 @@ drafts. Seu onboarding simplificado não cobre toda a jornada hoje presente na
 atual e **não deve ser restaurado para substituir** `CanvasFlow.tsx`.
 
 ## Capacidades a portar ou adaptar
+
+### Integrado nesta etapa
+
+- criação idempotente de public draft no endpoint plural documentado pelo V2;
+- finalização idempotente sem checkout pré-geração;
+- estados persistidos `DRAFT`, `QUEUED`, `PROCESSING`, `COMPLETED` e `FAILED`;
+- payload sensível cifrado com AES-256-GCM e token público persistido somente
+  como SHA-256;
+- manutenção do mesmo identificador entre draft e resume completo;
+- compatibilidade integral do endpoint legado `POST /resumes/public/generate`.
+
+O processamento iniciado após `QUEUED` continua no processo da API nesta
+fundação. Recovery durável, fila, retry e DLQ permanecem adiados; portanto esta
+etapa não declara resolvida a tolerância a restart entre `QUEUED` e
+`PROCESSING`.
 
 1. Um draft público persistido antes de qualquer trabalho caro, incorporado ao
    agregado e ao endpoint canônicos.

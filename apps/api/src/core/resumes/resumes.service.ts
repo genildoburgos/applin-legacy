@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   GoneException,
   Inject,
@@ -40,6 +41,9 @@ import { ExtractionAgentService } from '../../infrastructure/ai/extraction-agent
 import { CandidateProfilesService } from './candidate-profiles.service';
 import { UpdateResumeDto } from './dto/update-resume.dto';
 import { ResumeEntity, ResumePlan } from './entities/resume.entity';
+import type { PublicResumeGenerationStatus } from './entities/resume.entity';
+import { CreatePublicDraftDto } from './dto/create-public-draft.dto';
+import { FinalizePublicDraftDto } from './dto/finalize-public-draft.dto';
 import { AnalysisService } from './analysis.service';
 import { RESUME_PARSE_USER_ACTIONABLE_MESSAGE } from './resume-validation.constants';
 import { OperationalEventsService } from '../../common/operational-events/operational-events.service';
@@ -105,6 +109,36 @@ interface PublicGenerationContext {
   hasJob?: boolean;
 }
 
+interface PublicDraftPayload {
+  email: string;
+  rawText?: string;
+  jobDescription: string;
+  targetLanguage: 'pt' | 'en' | 'es';
+  selectedTemplate?: string;
+  consentGiven: boolean;
+  attribution?: string;
+  extractionId?: string;
+  extractionToken?: string;
+  structuredResumeData?: string;
+  context: PublicGenerationContext;
+}
+
+interface PublicDraftGenerationContext {
+  draftId: string;
+  publicEditToken: string;
+  publicEditTokenHash: string;
+  publicEditTokenIssuedAt: number;
+  createdAt: number;
+  finalizeIdempotencyHash: string;
+}
+
+export interface PublicDraftStatusResponse {
+  draftId: string;
+  status: PublicResumeGenerationStatus;
+  resumeId?: string;
+  error?: string;
+}
+
 export interface PublicResumeAccess {
   offerCode: 'PDF_ONLY' | 'COMPLETE' | null;
   canDownloadPdf: boolean;
@@ -143,6 +177,343 @@ export class ResumesService {
   private readonly publicResumeAccessTtlMs = this.parsePublicResumeAccessTtlMs();
   private readonly logger = new Logger(ResumesService.name);
   private readonly extractionCache = new Map<string, ExtractionCacheEntry>();
+
+  private getPublicDraftSecret(): string {
+    const secret = process.env.PUBLIC_DRAFT_SECRET?.trim();
+    if (!secret || secret.length < 32) {
+      throw new InternalServerErrorException(
+        'PUBLIC_DRAFT_SECRET must contain at least 32 characters',
+      );
+    }
+    return secret;
+  }
+
+  private hashWithDraftSecret(value: string): string {
+    return crypto
+      .createHmac('sha256', this.getPublicDraftSecret())
+      .update(value)
+      .digest('hex');
+  }
+
+  private createDraftIdentity(idempotencyKey: string): {
+    draftId: string;
+    publicEditToken: string;
+  } {
+    return {
+      draftId: `draft_${this.hashWithDraftSecret(`draft:${idempotencyKey}`).slice(0, 48)}`,
+      publicEditToken: this.hashWithDraftSecret(`token:${idempotencyKey}`),
+    };
+  }
+
+  private encryptDraftPayload(
+    payload: PublicDraftPayload,
+    publicEditToken: string,
+  ): ResumeEntity['draftPayload'] {
+    const key = crypto
+      .createHmac('sha256', this.getPublicDraftSecret())
+      .update(`payload:${publicEditToken}`)
+      .digest();
+    const iv = crypto.randomBytes(12);
+    const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+    const ciphertext = Buffer.concat([
+      cipher.update(JSON.stringify(payload), 'utf8'),
+      cipher.final(),
+    ]);
+
+    return {
+      algorithm: 'aes-256-gcm',
+      ciphertext: ciphertext.toString('base64'),
+      iv: iv.toString('base64'),
+      authTag: cipher.getAuthTag().toString('base64'),
+      version: 1,
+    };
+  }
+
+  private decryptDraftPayload(
+    resume: ResumeEntity,
+    publicEditToken: string,
+  ): PublicDraftPayload {
+    const encrypted = resume.draftPayload;
+    if (
+      !encrypted ||
+      encrypted.algorithm !== 'aes-256-gcm' ||
+      encrypted.version !== 1
+    ) {
+      throw new InternalServerErrorException(
+        'Public draft payload is unavailable',
+      );
+    }
+    const key = crypto
+      .createHmac('sha256', this.getPublicDraftSecret())
+      .update(`payload:${publicEditToken}`)
+      .digest();
+    const decipher = crypto.createDecipheriv(
+      'aes-256-gcm',
+      key,
+      Buffer.from(encrypted.iv, 'base64'),
+    );
+    decipher.setAuthTag(Buffer.from(encrypted.authTag, 'base64'));
+    const plaintext = Buffer.concat([
+      decipher.update(Buffer.from(encrypted.ciphertext, 'base64')),
+      decipher.final(),
+    ]).toString('utf8');
+    return JSON.parse(plaintext) as PublicDraftPayload;
+  }
+
+  private buildPublicDraftPayload(
+    dto: CreatePublicDraftDto,
+  ): PublicDraftPayload {
+    return {
+      email: dto.email.trim().toLowerCase(),
+      rawText: dto.rawText?.trim(),
+      jobDescription: dto.jobDescription.trim(),
+      targetLanguage: dto.targetLanguage,
+      selectedTemplate: dto.selectedTemplate,
+      consentGiven: dto.consentGiven ?? false,
+      attribution: dto.attribution,
+      extractionId: dto.extractionId,
+      extractionToken: dto.extractionToken,
+      structuredResumeData: dto.structuredResumeData,
+      context: {
+        sourceType: dto.sourceType,
+        profession: dto.profession,
+        situation: dto.situation,
+        experienceType: dto.experienceType,
+        resumeStatus: dto.resumeStatus,
+        hasJob: dto.hasJob,
+      },
+    };
+  }
+
+  async createPublicDraft(dto: CreatePublicDraftDto): Promise<{
+    draftId: string;
+    status: 'DRAFT';
+    publicEditToken: string;
+  }> {
+    const payload = this.buildPublicDraftPayload(dto);
+    if (!payload.rawText && !payload.structuredResumeData) {
+      throw new BadRequestException(
+        'Forneça rawText ou structuredResumeData para criar o draft.',
+      );
+    }
+    const { draftId, publicEditToken } = this.createDraftIdentity(
+      dto.idempotencyKey,
+    );
+    const requestHash = crypto
+      .createHash('sha256')
+      .update(JSON.stringify(payload))
+      .digest('hex');
+    const now = Date.now();
+    const publicUserId = `anon_${payload.email}`;
+    const profile = await this.candidateProfilesService.upsertByUserId(
+      publicUserId,
+      {},
+    );
+    if (!profile) {
+      throw new NotFoundException(
+        'Não foi possível criar perfil do candidato.',
+      );
+    }
+
+    const item: ResumeEntity = {
+      id: draftId,
+      candidateId: profile.id,
+      plan: 'FREE',
+      data: {},
+      targetLanguage: payload.targetLanguage,
+      publicEditTokenHash: this.hashPublicEditToken(publicEditToken),
+      publicEditTokenIssuedAt: now,
+      generationStatus: 'DRAFT',
+      draftPayload: this.encryptDraftPayload(payload, publicEditToken),
+      draftRequestHash: requestHash,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    try {
+      await this.dynamoClient.send(
+        new PutCommand({
+          TableName: this.tableName,
+          Item: item,
+          ConditionExpression: 'attribute_not_exists(id)',
+        }),
+      );
+    } catch (error) {
+      if (!this.isConditionalCheckFailure(error)) throw error;
+      const existing = await this.findOne(draftId);
+      if (existing.draftRequestHash !== requestHash) {
+        throw new ConflictException(
+          'Idempotency key already used with different draft data',
+        );
+      }
+    }
+
+    return { draftId, status: 'DRAFT', publicEditToken };
+  }
+
+  async finalizePublicDraft(
+    draftId: string,
+    dto: FinalizePublicDraftDto,
+    publicEditToken?: string,
+  ): Promise<PublicDraftStatusResponse> {
+    const draft = await this.assertPublicResumeAccess(draftId, publicEditToken);
+    if (!draft.generationStatus) {
+      throw new BadRequestException('Resume is not a public draft');
+    }
+    const normalizedToken = this.normalizePublicEditToken(publicEditToken);
+    if (!normalizedToken) {
+      throw new ForbiddenException('Public draft token is required');
+    }
+    const finalizeIdempotencyHash = this.hashWithDraftSecret(
+      `finalize:${dto.idempotencyKey}`,
+    );
+
+    if (draft.generationStatus !== 'DRAFT') {
+      if (draft.finalizeIdempotencyHash !== finalizeIdempotencyHash) {
+        throw new ConflictException(
+          'Draft was finalized with another idempotency key',
+        );
+      }
+      return this.toPublicDraftStatus(draft);
+    }
+
+    try {
+      await this.dynamoClient.send(
+        new UpdateCommand({
+          TableName: this.tableName,
+          Key: { id: draftId },
+          UpdateExpression:
+            'SET generationStatus = :queued, finalizeIdempotencyHash = :hash, updatedAt = :updatedAt REMOVE generationError',
+          ConditionExpression:
+            'generationStatus = :draft AND attribute_not_exists(finalizeIdempotencyHash)',
+          ExpressionAttributeValues: {
+            ':draft': 'DRAFT',
+            ':queued': 'QUEUED',
+            ':hash': finalizeIdempotencyHash,
+            ':updatedAt': Date.now(),
+          },
+        }),
+      );
+    } catch (error) {
+      if (!this.isConditionalCheckFailure(error)) throw error;
+      const existing = await this.findOne(draftId);
+      if (existing.finalizeIdempotencyHash !== finalizeIdempotencyHash) {
+        throw new ConflictException(
+          'Draft was finalized with another idempotency key',
+        );
+      }
+      return this.toPublicDraftStatus(existing);
+    }
+
+    setImmediate(() => {
+      void this.processPublicDraft(draftId, normalizedToken).catch(
+        (error: unknown) => {
+          this.logger.error(
+            `Public draft processing failed for ${draftId}: ${error instanceof Error ? error.message : 'unknown'}`,
+          );
+        },
+      );
+    });
+    return { draftId, status: 'QUEUED' };
+  }
+
+  async getPublicDraftStatus(
+    draftId: string,
+    publicEditToken?: string,
+  ): Promise<PublicDraftStatusResponse> {
+    const draft = await this.assertPublicResumeAccess(draftId, publicEditToken);
+    if (!draft.generationStatus) {
+      throw new BadRequestException('Resume is not a public draft');
+    }
+    return this.toPublicDraftStatus(draft);
+  }
+
+  async processPublicDraft(
+    draftId: string,
+    publicEditToken: string,
+  ): Promise<void> {
+    let draft = await this.assertPublicResumeAccess(draftId, publicEditToken);
+    if (draft.generationStatus !== 'QUEUED') return;
+    try {
+      await this.dynamoClient.send(
+        new UpdateCommand({
+          TableName: this.tableName,
+          Key: { id: draftId },
+          UpdateExpression:
+            'SET generationStatus = :processing, updatedAt = :updatedAt',
+          ConditionExpression: 'generationStatus = :queued',
+          ExpressionAttributeValues: {
+            ':queued': 'QUEUED',
+            ':processing': 'PROCESSING',
+            ':updatedAt': Date.now(),
+          },
+        }),
+      );
+      draft = { ...draft, generationStatus: 'PROCESSING' };
+      const payload = this.decryptDraftPayload(draft, publicEditToken);
+      await this.generatePublicResumeFromFileOrText(
+        payload.email,
+        undefined,
+        undefined,
+        payload.rawText,
+        payload.jobDescription,
+        payload.targetLanguage,
+        payload.selectedTemplate,
+        undefined,
+        payload.consentGiven,
+        payload.attribution,
+        payload.extractionId,
+        payload.extractionToken,
+        payload.structuredResumeData,
+        payload.context,
+        {
+          draftId,
+          publicEditToken,
+          publicEditTokenHash: draft.publicEditTokenHash as string,
+          publicEditTokenIssuedAt: draft.publicEditTokenIssuedAt as number,
+          createdAt: draft.createdAt,
+          finalizeIdempotencyHash: draft.finalizeIdempotencyHash as string,
+        },
+      );
+    } catch (error) {
+      if (this.isConditionalCheckFailure(error)) return;
+      await this.dynamoClient.send(
+        new UpdateCommand({
+          TableName: this.tableName,
+          Key: { id: draftId },
+          UpdateExpression:
+            'SET generationStatus = :failed, generationError = :error, updatedAt = :updatedAt',
+          ExpressionAttributeValues: {
+            ':failed': 'FAILED',
+            ':error': 'GENERATION_FAILED',
+            ':updatedAt': Date.now(),
+          },
+        }),
+      );
+      throw error;
+    }
+  }
+
+  private toPublicDraftStatus(draft: ResumeEntity): PublicDraftStatusResponse {
+    const status = draft.generationStatus as PublicResumeGenerationStatus;
+    return {
+      draftId: draft.id,
+      status,
+      ...(status === 'COMPLETED' ? { resumeId: draft.id } : {}),
+      ...(status === 'FAILED'
+        ? { error: draft.generationError ?? 'GENERATION_FAILED' }
+        : {}),
+    };
+  }
+
+  private isConditionalCheckFailure(error: unknown): boolean {
+    return Boolean(
+      error &&
+        typeof error === 'object' &&
+        'name' in error &&
+        error.name === 'ConditionalCheckFailedException',
+    );
+  }
 
   constructor(
     @Inject('DYNAMO_CLIENT')
@@ -744,6 +1115,7 @@ export class ResumesService {
   }
 
   private async createPublicResume(dto: {
+    id?: string;
     candidateId: string;
     data: Record<string, unknown>;
     originalData?: Record<string, unknown>;
@@ -754,6 +1126,9 @@ export class ResumesService {
     publicEditTokenIssuedAt: number;
     alignmentScore?: number;
     attribution?: AttributionSnapshot;
+    generationStatus?: PublicResumeGenerationStatus;
+    createdAt?: number;
+    finalizeIdempotencyHash?: string;
   }): Promise<ResumeEntity> {
     const now = Date.now();
     const targetLanguage = dto.targetLanguage ?? 'pt';
@@ -768,7 +1143,7 @@ export class ResumesService {
         )
       : undefined;
     const item: ResumeEntity = {
-      id: uuidv4(),
+      id: dto.id ?? uuidv4(),
       candidateId: dto.candidateId,
       plan: dto.plan ?? 'PREMIUM',
       data,
@@ -781,6 +1156,8 @@ export class ResumesService {
       publicEditTokenHash: dto.publicEditTokenHash,
       publicEditTokenIssuedAt: dto.publicEditTokenIssuedAt,
       alignmentScore: dto.alignmentScore,
+      generationStatus: dto.generationStatus,
+      finalizeIdempotencyHash: dto.finalizeIdempotencyHash,
       ...(dto.attribution
         ? {
             attribution: dto.attribution,
@@ -790,7 +1167,7 @@ export class ResumesService {
             referrer: dto.attribution.referrer,
           }
         : {}),
-      createdAt: now,
+      createdAt: dto.createdAt ?? now,
       updatedAt: now,
     };
 
@@ -894,6 +1271,7 @@ export class ResumesService {
     extractionToken?: string,
     structuredResumeData?: string,
     context?: PublicGenerationContext,
+    draftContext?: PublicDraftGenerationContext,
   ): Promise<{
     candidateId: string;
     resumeId: string;
@@ -1076,25 +1454,32 @@ export class ResumesService {
       );
 
       // Generate a secure edit token for this public resume
-      const publicEditToken = crypto.randomBytes(32).toString('hex');
-      const publicEditTokenHash = this.hashPublicEditToken(publicEditToken);
-      const publicEditTokenIssuedAt = Date.now();
+      const publicEditToken =
+        draftContext?.publicEditToken ?? crypto.randomBytes(32).toString('hex');
+      const publicEditTokenHash =
+        draftContext?.publicEditTokenHash ?? this.hashPublicEditToken(publicEditToken);
+      const publicEditTokenIssuedAt =
+        draftContext?.publicEditTokenIssuedAt ?? Date.now();
       const persistStartedAt = Date.now();
 
       // QW-1: persistência e sync de perfil em paralelo — são independentes
       const optData = optimized.resumeData as unknown as Record<string, any>;
       const [resume] = await Promise.all([
         this.createPublicResume({
+          id: draftContext?.draftId,
           candidateId: profile.id,
           data: optimized.resumeData as unknown as Record<string, unknown>,
           originalData: resumeData as Record<string, unknown>,
           jobDescription: normalizedJobDescription,
           targetLanguage: enforcedLanguage,
-          plan: 'PREMIUM',
+          plan: draftContext ? 'FREE' : 'PREMIUM',
           publicEditTokenHash,
           publicEditTokenIssuedAt,
           alignmentScore: optimized.analysis.alignmentScore,
           attribution,
+          generationStatus: draftContext ? 'COMPLETED' : undefined,
+          createdAt: draftContext?.createdAt,
+          finalizeIdempotencyHash: draftContext?.finalizeIdempotencyHash,
         }),
         this.candidateProfilesService.upsertByUserId(publicUserId, {
           name: optData.name || undefined,
