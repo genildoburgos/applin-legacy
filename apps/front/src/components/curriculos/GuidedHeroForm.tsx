@@ -57,6 +57,7 @@ interface GuidedHeroFormProps {
   emailNode?: React.ReactNode;
   jobMode?: 'text' | 'example';
   onJobModeChange?: (mode: 'text' | 'example') => void;
+  onSkipJob?: () => void;
   onSourceModeChange?: (mode: 'file' | 'rawText' | null) => void;
   selectedTemplate?: string;
   onTemplateChange?: (templateId: string) => void;
@@ -80,6 +81,7 @@ export default function GuidedHeroForm({
   emailNode,
   jobMode = 'text',
   onJobModeChange,
+  onSkipJob,
   onSourceModeChange,
   selectedTemplate = 'harvard',
   onTemplateChange,
@@ -509,6 +511,16 @@ export default function GuidedHeroForm({
                 </motion.div>
               )}
             </AnimatePresence>
+            {onSkipJob && (
+              <button
+                type="button"
+                data-canvas-interaction
+                onClick={onSkipJob}
+                className="mx-auto block text-[11px] font-medium text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
+              >
+                {t('form.noJobYet', 'Ainda não tenho uma vaga')}
+              </button>
+            )}
           </div>
         )}
 

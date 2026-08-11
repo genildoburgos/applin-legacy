@@ -533,10 +533,11 @@
     "stepLanguageSubtitle": "Escolha o idioma final da versão otimizada.",
     "stepTemplateTitle": "Escolha o modelo visual",
     "stepTemplateSubtitle": "Selecione o layout que melhor representa você.",
-    "stepEmailTitle": "Revise seus dados de geração",
-    "stepEmailSubtitle": "Informe onde enviaremos sua análise e escolha a profundidade da otimização.",
+    "stepEmailTitle": "Onde podemos enviar seu currículo?",
+    "stepEmailSubtitle": "Use seu melhor e-mail para receber e recuperar seu resultado.",
     "stepReviewTitle": "Revise suas escolhas",
     "stepReviewSubtitle": "Confira os dados antes de iniciar a análise.",
+    "noJobYet": "Ainda não tenho uma vaga",
     "review": {
       "languageLabel": "Idioma",
       "templateLabel": "Modelo",

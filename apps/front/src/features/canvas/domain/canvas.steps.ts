@@ -21,13 +21,12 @@ export type LegacyCanvasStep =
   | 'email_delivery';
 
 export const STEPS_ORDER: CanvasStep[] = [
-  'profession',
-  'situation',
-  'experience',
   'resume_status',
   'resume',
-  'job_status',
+  'profession',
   'job',
+  'situation',
+  'experience',
   'template',
   'language',
   'email_generation',

@@ -96,13 +96,13 @@ function CanvasStepHeading({ step, isNewResume }: { step: CanvasStep; isNewResum
   switch (step) {
     case 'profession':
       stepTitle = 'Que trabalho você quer conseguir?';
-      stepSubtitle = 'Escolha uma área para direcionar seu currículo.';
+      stepSubtitle = 'Escolha uma profissão ou digite o trabalho que procura.';
       break;
     case 'situation':
       stepTitle = 'Qual é sua situação hoje?';
       break;
     case 'experience':
-      stepTitle = 'Como você já trabalhou nessa área?';
+      stepTitle = 'Que tipo de experiência você já teve nesse trabalho?';
       stepSubtitle = 'Experiências formais e informais também contam.';
       break;
     case 'resume_status':
@@ -114,7 +114,7 @@ function CanvasStepHeading({ step, isNewResume }: { step: CanvasStep; isNewResum
       break;
     case 'resume':
       stepTitle = isNewResume ? 'Vamos criar seu currículo' : title || t('canvas.step1MainTitle', 'Comece enviando seu currículo atual');
-      stepSubtitle = isNewResume ? 'Preencha algumas informações e transformaremos sua experiência em um currículo profissional.' : subtitle || t('canvas.step1Support', 'Envie o currículo que você usa hoje. Mesmo que esteja desatualizado ou precise de melhorias, tudo bem.');
+      stepSubtitle = isNewResume ? 'Preencha algumas informações e transformaremos sua experiência em um currículo profissional.' : subtitle || t('canvas.step1Support', 'Mesmo que esteja desatualizado ou precise de melhorias, tudo bem. Ele será a base da nova versão.');
       break;
     case 'job':
       stepTitle = t('canvas.step2MainTitle', 'Agora, adicione a vaga desejada');
@@ -129,8 +129,8 @@ function CanvasStepHeading({ step, isNewResume }: { step: CanvasStep; isNewResum
       stepSubtitle = t('canvas.stepTemplateSubtitle', 'Selecione o layout visual ideal para o seu currículo.');
       break;
     case 'email_generation':
-      stepTitle = t('canvas.stepEmailTitle', 'Onde devemos enviar a análise?');
-      stepSubtitle = t('canvas.stepEmailSubtitle', 'Seu currículo otimizado e o relatório ATS serão enviados para cá.');
+      stepTitle = t('canvas.stepEmailTitle', 'Onde podemos enviar seu currículo?');
+      stepSubtitle = t('canvas.stepEmailSubtitle', 'Use seu melhor e-mail para receber e recuperar seu resultado.');
       break;
   }
 
@@ -161,7 +161,7 @@ function CanvasStepHeadingFallback({ step, isNewResume }: { step: CanvasStep; is
       fallbackTitle = 'Qual é sua situação hoje?';
       break;
     case 'experience':
-      fallbackTitle = 'Como você já trabalhou nessa área?';
+      fallbackTitle = 'Que tipo de experiência você já teve nesse trabalho?';
       break;
     case 'resume_status':
       fallbackTitle = 'Você já tem um currículo?';
@@ -182,7 +182,7 @@ function CanvasStepHeadingFallback({ step, isNewResume }: { step: CanvasStep; is
       fallbackTitle = t('canvas.stepTemplateTitle', 'Modelo de Design');
       break;
     case 'email_generation':
-      fallbackTitle = t('canvas.stepEmailTitle', 'Onde devemos enviar a análise?');
+      fallbackTitle = t('canvas.stepEmailTitle', 'Onde podemos enviar seu currículo?');
       break;
   }
 
@@ -295,7 +295,7 @@ export default function CanvasFlow() {
 
   const handleGoToFormStart = () => {
     setExitModalOpen(false);
-    setStep('profession');
+    setStep('resume_status');
   };
   
   // Encoding/Redirect State
@@ -328,7 +328,7 @@ export default function CanvasFlow() {
   const { step, setStep, goNext, goBack } = useCanvasWizard({
     mounted,
     getAnalyticsParams,
-    initialStep: 'profession',
+    initialStep: 'resume_status',
   });
   useEffect(() => {
     return () => {
@@ -492,7 +492,7 @@ export default function CanvasFlow() {
           }
 
           // Keep the draft values, but always restart the wizard at its first step.
-          setStep('profession');
+          setStep('resume_status');
         }
       } catch {
         // Silently ignore recovery load failures
@@ -628,7 +628,13 @@ export default function CanvasFlow() {
 
   const handleCanvasJobDescriptionChange = (value: string) => {
     setJobDescription(value);
+    setHasJob(true);
     if (step === 'job' && jobMode === 'example' && value.trim()) goNext();
+  };
+
+  const handleSkipJob = () => {
+    setHasJob(false);
+    setStep('situation');
   };
 
   const handleProfileSelection = (selectedHasJob?: boolean) => {
@@ -639,7 +645,7 @@ export default function CanvasFlow() {
       return;
     }
     if (step === 'job_status' && selectedHasJob === false) {
-      setStep('template');
+      setStep('situation');
       return;
     }
     goNext();
@@ -1274,6 +1280,7 @@ export default function CanvasFlow() {
             onFileChange={handleFileChange}
             jobMode={jobMode}
             onJobModeChange={handleJobModeChange}
+            onSkipJob={step === 'job' ? handleSkipJob : undefined}
             onSourceModeChange={setSourceMode}
             selectedTemplate={selectedTemplate}
             onTemplateChange={handleCanvasTemplateChange}

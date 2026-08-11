@@ -46,6 +46,7 @@ vi.mock('react-i18next', () => ({
       if (key === 'canvas.stepGenerationModeTitle') return 'Com qual profundidade a IA deve reescrever seu currículo?';
       if (key === 'canvas.stepEmailTitle') return 'Revise seus dados de geração';
       if (key === 'canvas.stepEmailSubtitle') return 'Informe onde enviaremos sua análise e escolha a profundidade da otimização.';
+      if (key === 'form.noJobYet') return 'Ainda não tenho uma vaga';
       if (key === 'canvas.stepReviewTitle') return 'Revise suas escolhas';
       if (key === 'canvas.stepReviewSubtitle') return 'Confira os dados antes de iniciar a análise.';
       if (key === 'canvas.review.edit') return 'Editar';
@@ -157,9 +158,6 @@ vi.mock('./canvasRecovery', () => ({
 }));
 
 async function advanceToResumeStep() {
-  fireEvent.click(await screen.findByText('Eletricista'));
-  fireEvent.click(await screen.findByText('Estou sem trabalho'));
-  fireEvent.click(await screen.findByText('Por conta própria'));
   fireEvent.click(await screen.findByText('Sim, vou enviar'));
   await screen.findByText('Arraste ou clique para enviar');
 }
@@ -183,11 +181,11 @@ async function uploadResumeFile(name = 'resume.pdf') {
 
   await waitFor(
     () => {
-      expect(screen.getByText('Você encontrou alguma vaga?')).toBeInTheDocument();
+      expect(screen.getByText('Que trabalho você quer conseguir?')).toBeInTheDocument();
     },
     { timeout: 1500 },
   );
-  fireEvent.click(screen.getByText('Sim'));
+  fireEvent.click(screen.getByText('Eletricista'));
   await screen.findByText('Agora, adicione a vaga desejada');
 }
 
@@ -195,6 +193,12 @@ async function moveToJobInput() {
   await uploadResumeFile();
 
   await screen.findByPlaceholderText('Cole aqui a descrição completa da vaga, incluindo responsabilidades e requisitos.');
+}
+
+function getActivitiesInput(): HTMLTextAreaElement {
+  const textarea = screen.getAllByRole('textbox').find((element) => element.tagName === 'TEXTAREA');
+  expect(textarea).toBeDefined();
+  return textarea as HTMLTextAreaElement;
 }
 
 async function moveToEmailDelivery() {
@@ -208,6 +212,10 @@ async function moveToEmailDelivery() {
   });
 
   fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+  await screen.findByText('Qual é sua situação hoje?');
+  fireEvent.click(screen.getByText('Estou sem trabalho'));
+  await screen.findByText('Que tipo de experiência você já teve nesse trabalho?');
+  fireEvent.click(screen.getByText('Por conta própria'));
   await screen.findByText('Escolha o modelo visual');
   fireEvent.click(screen.getByText('Harvard'));
   await screen.findByText('Em qual idioma deve ficar seu currículo?');
@@ -241,10 +249,10 @@ describe('CanvasFlow Component', () => {
   it('renders the app-style method selection as the first step', async () => {
     render(<CanvasFlow />);
 
-    expect(await screen.findByText('Que trabalho você quer conseguir?')).toBeInTheDocument();
-    for (const shortcut of ['Serviços gerais', 'Vendedor(a)', 'Auxiliar de produção', 'Motorista', 'Eletricista', 'Auxiliar administrativo', 'Atendente', 'Outro']) {
-      expect(screen.getByText(shortcut)).toBeInTheDocument();
-    }
+    expect(await screen.findByText('Você já tem um currículo?')).toBeInTheDocument();
+    expect(screen.queryByText('Tenho um currículo antigo')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('Sim, vou enviar'));
+    expect(await screen.findByText('Comece enviando seu currículo atual')).toBeInTheDocument();
     expect(screen.queryByText('Frentista')).not.toBeInTheDocument();
     expect(screen.queryByText('Cuidador(a)')).not.toBeInTheDocument();
     expect(screen.queryByText('Descubra o Score ATS do seu currículo')).not.toBeInTheDocument();
@@ -254,6 +262,13 @@ describe('CanvasFlow Component', () => {
   it('keeps extended professions searchable and tracks the selection source', async () => {
     render(<CanvasFlow />);
 
+    fireEvent.click(await screen.findByText('Sim, vou enviar'));
+    await screen.findByText('Comece enviando seu currículo atual');
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File(['resume'], 'resume.pdf', { type: 'application/pdf' })] } });
+    await screen.findByText('resume.pdf');
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    await screen.findByText('Que trabalho você quer conseguir?');
     const search = screen.getByPlaceholderText('Buscar profissão');
     fireEvent.change(search, { target: { value: 'FRENtista' } });
 
@@ -293,43 +308,38 @@ describe('CanvasFlow Component', () => {
   it('keeps the from-scratch form visible after choosing that there is no resume', async () => {
     render(<CanvasFlow />);
 
-    fireEvent.click(await screen.findByText('Eletricista'));
-    fireEvent.click(await screen.findByText('Estou sem trabalho'));
-    fireEvent.click(await screen.findByText('Por conta própria'));
     fireEvent.click(await screen.findByText('Não tenho currículo'));
 
     expect(await screen.findByText('Seus dados básicos')).toBeInTheDocument();
     expect(screen.queryByText('Você encontrou alguma vaga?')).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByPlaceholderText('Nome completo'), { target: { value: 'Maria Silva' } });
-    fireEvent.change(screen.getByPlaceholderText(/instalações/i), { target: { value: 'Instalações e manutenção elétrica.' } });
+    fireEvent.change(getActivitiesInput(), { target: { value: 'Instalações e manutenção elétrica.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 
-    expect(await screen.findByText('Você encontrou alguma vaga?')).toBeInTheDocument();
+    expect(await screen.findByText('Que trabalho você quer conseguir?')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Eletricista'));
+    expect(await screen.findByText('Agora, adicione a vaga desejada')).toBeInTheDocument();
+    expect(screen.getByText('Ainda não tenho uma vaga')).toBeInTheDocument();
   });
 
   it('generates from the from-scratch flow without requiring an uploaded resume', async () => {
     render(<CanvasFlow />);
 
-    fireEvent.click(await screen.findByText('Eletricista'));
-    fireEvent.click(await screen.findByText('Estou sem trabalho'));
-    fireEvent.click(await screen.findByText('Por conta própria'));
     fireEvent.click(await screen.findByText('Não tenho currículo'));
 
     fireEvent.change(screen.getByPlaceholderText('Nome completo'), { target: { value: 'Maria Silva' } });
-    fireEvent.change(screen.getByPlaceholderText(/instalações/i), { target: { value: 'Instalações e manutenção elétrica.' } });
+    fireEvent.change(getActivitiesInput(), { target: { value: 'Instalações e manutenção elétrica.' } });
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 
-    await screen.findByText('Você encontrou alguma vaga?');
-    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
-
-    const jobInput = await screen.findByPlaceholderText('Cole aqui a descrição completa da vaga, incluindo responsabilidades e requisitos.');
-    fireEvent.change(jobInput, {
-      target: {
-        value: 'Vaga de eletricista com instalação, manutenção preventiva e leitura de esquemas elétricos. '.repeat(3),
-      },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+    await screen.findByText('Que trabalho você quer conseguir?');
+    fireEvent.click(screen.getByText('Eletricista'));
+    await screen.findByText('Ainda não tenho uma vaga');
+    fireEvent.click(screen.getByText('Ainda não tenho uma vaga'));
+    await screen.findByText('Qual é sua situação hoje?');
+    fireEvent.click(screen.getByText('Estou sem trabalho'));
+    await screen.findByText('Que tipo de experiência você já teve nesse trabalho?');
+    fireEvent.click(screen.getByText('Por conta própria'));
 
     await screen.findByText('Escolha o modelo visual');
     fireEvent.click(screen.getByText('Harvard'));
@@ -363,14 +373,11 @@ describe('CanvasFlow Component', () => {
 
     render(<CanvasFlow />);
 
-    fireEvent.click(await screen.findByText('Eletricista'));
-    fireEvent.click(await screen.findByText('Estou sem trabalho'));
-    fireEvent.click(await screen.findByText('Por conta própria'));
     fireEvent.click(await screen.findByText('Sim, vou enviar'));
     expect(await screen.findByText('resume.pdf')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
-    await screen.findByText('Você encontrou alguma vaga?');
-    fireEvent.click(screen.getByText('Sim'));
+    await screen.findByText('Que trabalho você quer conseguir?');
+    fireEvent.click(screen.getByText('Eletricista'));
     await screen.findByText('Agora, adicione a vaga desejada');
   });
 

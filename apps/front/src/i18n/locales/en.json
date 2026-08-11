@@ -533,10 +533,11 @@
     "stepLanguageSubtitle": "Choose the language for the optimized version.",
     "stepTemplateTitle": "Choose a visual template",
     "stepTemplateSubtitle": "Select the layout that best represents you.",
-    "stepEmailTitle": "Review your generation details",
-    "stepEmailSubtitle": "Tell us where to send your analysis and choose the optimization depth.",
+    "stepEmailTitle": "Where can we send your resume?",
+    "stepEmailSubtitle": "Use your best email to receive and recover your result.",
     "stepReviewTitle": "Review your choices",
     "stepReviewSubtitle": "Check the details before starting the analysis.",
+    "noJobYet": "I don't have a job posting yet",
     "review": {
       "languageLabel": "Language",
       "templateLabel": "Template",
