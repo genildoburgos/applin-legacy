@@ -4,7 +4,6 @@ import { useState, useEffect, useRef, Suspense, useCallback, useMemo, type Mouse
 import { useRouter } from 'next/navigation';
 import { Logo } from '@/components/brand/Logo';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { useCanvasPersona, isValidPersona } from '@/hooks/useCanvasPersona';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { Button } from '@/components/ui/button';
@@ -25,7 +24,6 @@ import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 import { ocrService } from '@/services/ocr.service';
 import { getProfessionFamily, STEPS_ORDER, type CanvasStep } from '@/features/canvas/domain';
 import { useCanvasWizard } from '@/features/canvas/wizard/useCanvasWizard';
-import { TEMPLATE_REGISTRY } from '@/lib/template-registry';
 import { playCanvasClickSound } from '@/features/canvas/interaction/canvas-feedback';
 import CanvasProfileQuestions from './CanvasProfileQuestions';
 import CanvasFromScratchForm from './CanvasFromScratchForm';
@@ -501,7 +499,7 @@ export default function CanvasFlow() {
       }
     };
     initDraft();
-  }, [resetExtractionState]);
+  }, [resetExtractionState, setStep]);
 
   useEffect(() => {
     if (!mounted || resumeLoadOrigin !== 'restored' || !extractionId || !extractionToken) {
@@ -851,7 +849,7 @@ export default function CanvasFlow() {
       default:
         return false;
     }
-  }, [step, sourceMode, file, isResumeOcrProcessing, rawText, jobMode, jobDescription, targetLanguage, selectedTemplate, emailValido, profession, situation, experienceType, resumeStatus, fromScratchData]);
+  }, [step, sourceMode, file, isResumeOcrProcessing, rawText, jobMode, jobDescription, targetLanguage, selectedTemplate, emailValido, profession, situation, experienceType, resumeStatus, hasJob, fromScratchData]);
 
   const handleNextStep = useCallback(() => {
     if (!isStepValid) return;

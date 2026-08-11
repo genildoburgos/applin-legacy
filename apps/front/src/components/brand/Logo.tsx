@@ -79,7 +79,7 @@ export function LogoIcon({ className, style, ...props }: React.SVGProps<SVGSVGEl
   );
 }
 
-export function Logo({ variant = 'applin', locale, className, ...props }: LogoProps) {
+export function Logo({ className, ...props }: LogoProps) {
   return (
     <svg
       viewBox="0 0 132 40"

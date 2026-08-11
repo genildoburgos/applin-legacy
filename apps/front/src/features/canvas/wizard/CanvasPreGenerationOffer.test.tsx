@@ -4,7 +4,7 @@ import { CanvasPreGenerationOffer } from './CanvasPreGenerationOffer';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string, options?: any) => {
+    t: (key: string, options?: { defaultValue?: string }) => {
       if (options && typeof options === 'object' && options.defaultValue) {
         return options.defaultValue;
       }
