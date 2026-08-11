@@ -6,6 +6,7 @@ describe('BillingController', () => {
   const billingServiceMock = {
     createMicroSaasPreference: jest.fn(),
     handleWebhookNotification: jest.fn(),
+    processWebhookNotificationInBackground: jest.fn(),
     getTransactionStatus: jest.fn(),
     validateMercadoPagoWebhookSignature: jest.fn(),
     shouldSkipWebhookSignatureValidation: jest.fn(),
@@ -37,11 +38,6 @@ describe('BillingController', () => {
   });
 
   it('processa webhook de payment com assinatura válida', async () => {
-    billingServiceMock.handleWebhookNotification.mockResolvedValue({
-      received: true,
-      credited: true,
-    });
-
     const paymentId = 'pay-1';
     const requestId = 'req-1';
     const result = await controller.webhook(
@@ -65,20 +61,15 @@ describe('BillingController', () => {
       xRequestId: requestId,
       dataId: paymentId,
     });
-    expect(billingServiceMock.handleWebhookNotification).toHaveBeenCalledWith({
+    expect(billingServiceMock.processWebhookNotificationInBackground).toHaveBeenCalledWith({
       type: 'payment',
       data: { id: paymentId },
       requestId,
     });
-    expect(result).toEqual({ received: true, credited: true });
+    expect(result).toEqual({ received: true, credited: false });
   });
 
   it('ignora evento sem payment com assinatura válida', async () => {
-    billingServiceMock.handleWebhookNotification.mockResolvedValue({
-      received: true,
-      credited: false,
-    });
-
     const result = await controller.webhook(
       {
         headers: {},
@@ -94,7 +85,7 @@ describe('BillingController', () => {
     );
 
     expect(billingServiceMock.validateMercadoPagoWebhookSignature).not.toHaveBeenCalled();
-    expect(billingServiceMock.handleWebhookNotification).toHaveBeenCalledWith({
+    expect(billingServiceMock.processWebhookNotificationInBackground).toHaveBeenCalledWith({
       type: 'merchant_order',
       data: { id: 'ord-1' },
       requestId: 'req-merchant',
@@ -125,11 +116,6 @@ describe('BillingController', () => {
 
   it('processa webhook sem validar assinatura quando skip está ativo', async () => {
     billingServiceMock.shouldSkipWebhookSignatureValidation.mockReturnValue(true);
-    billingServiceMock.handleWebhookNotification.mockResolvedValue({
-      received: true,
-      credited: false,
-    });
-
     const result = await controller.webhook(
       { headers: {} } as never,
       { type: 'payment', data: { id: 'pay-skip' } },

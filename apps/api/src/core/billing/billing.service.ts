@@ -648,6 +648,23 @@ export class BillingService {
     return crypto.timingSafeEqual(expectedBuffer, generatedBuffer);
   }
 
+  public processWebhookNotificationInBackground(payload: {
+    type: string;
+    data: { id: string };
+    requestId?: string;
+  }): void {
+    void this.handleWebhookNotification(payload).catch((error: unknown) => {
+      this.logger.error(
+        JSON.stringify({
+          event: 'BILLING_WEBHOOK_BACKGROUND_PROCESSING_FAILED',
+          requestId: payload.requestId,
+          paymentId: payload.data?.id,
+          error: this.serializeUnknownError(error),
+        }),
+      );
+    });
+  }
+
   async handleWebhookNotification(payload: {
     type: string;
     data: { id: string };

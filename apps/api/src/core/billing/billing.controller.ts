@@ -116,6 +116,14 @@ export class BillingController {
     return this.stripeService.handleStripeWebhook(signature, rawBody);
   }
 
+  @Get('webhook')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Verificar disponibilidade do webhook do Mercado Pago' })
+  @ApiResponse({ status: 200, description: 'Webhook disponível' })
+  webhookHealth(): { received: true } {
+    return { received: true };
+  }
+
   @Post('webhook')
   @SkipThrottle()
   @HttpCode(200)
@@ -153,11 +161,12 @@ export class BillingController {
         paymentId: paymentId || null,
         reason: 'non_payment_event',
       });
-      return this.billingService.handleWebhookNotification({
+      this.billingService.processWebhookNotificationInBackground({
         type,
         data: { id: paymentId },
         requestId,
       });
+      return { received: true, credited: false };
     }
 
     const skipSignatureValidation =
@@ -202,11 +211,12 @@ export class BillingController {
       });
     }
 
-    return this.billingService.handleWebhookNotification({
+    this.billingService.processWebhookNotificationInBackground({
       type,
       data: { id: paymentId },
       requestId,
     });
+    return { received: true, credited: false };
   }
 
   private pickString(
