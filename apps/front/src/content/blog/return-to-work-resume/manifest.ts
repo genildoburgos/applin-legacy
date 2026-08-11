@@ -10,8 +10,10 @@ export const articleManifest = defineBlogArticle({
       status: "published",
       title: "Currículo para voltar ao mercado de trabalho",
       media: {
-        coverHorizontal: "/images/blog/articles/return-to-work-resume/cover-horizontal.webp",
-        coverSquare: "/images/blog/articles/return-to-work-resume/cover-square.webp",
+        coverHorizontal:
+          "/images/blog/articles/return-to-work-resume/cover-horizontal.webp",
+        coverSquare:
+          "/images/blog/articles/return-to-work-resume/cover-square.webp",
         coverAlt: "Currículo para voltar ao mercado de trabalho",
       },
       description:
@@ -21,7 +23,8 @@ export const articleManifest = defineBlogArticle({
       category: "Retorno ao mercado",
       cluster: "retorno-mercado",
       searchIntent: "informational",
-      primaryQuestion: "Como fazer um currículo para voltar ao mercado de trabalho?",
+      primaryQuestion:
+        "Como fazer um currículo para voltar ao mercado de trabalho?",
       editorial: {
         source: "notion",
         notionPageId: "3a76ad1f-9d56-8188-b8df-f273e1de2a12",
@@ -89,13 +92,15 @@ export const articleManifest = defineBlogArticle({
       ],
       sources: [
         {
-          title: "5 formas de explicar um período sem trabalho no seu currículo",
+          title:
+            "5 formas de explicar um período sem trabalho no seu currículo",
           publisher: "Robert Half Brasil",
           url: "https://www.roberthalf.com/br/pt/insights/carreira/5-formas-de-explicar-um-periodo-sem-trabalho-no-seu-curriculo",
           accessedAt: "2026-07-24",
         },
         {
-          title: "Lacuna no currículo? Saiba como a transformar em um diferencial",
+          title:
+            "Lacuna no currículo? Saiba como a transformar em um diferencial",
           publisher: "Catho",
           url: "https://www.catho.com.br/carreira-sucesso/lacuna-no-curriculo/",
           accessedAt: "2026-07-24",
@@ -114,6 +119,77 @@ export const articleManifest = defineBlogArticle({
         },
       ],
     },
-    "es-ES": createEsDraftTranslation({ contentLoader: () => import("./es").then((module) => module.default), slug: "curriculum-volver-al-mercado-laboral", title: "Currículum para volver a trabajar después de varios años", description: "Prepara un currículum para volver al mercado laboral con experiencia anterior, actualización reciente y una explicación breve de la pausa.", excerpt: "Una guía respetuosa para regresar al empleo sin inventar actividad ni exponer detalles privados.", category: "Reincorporación laboral", cluster: "retorno-mercado", primaryQuestion: "¿Cómo hacer un currículum para volver al mercado laboral?", relatedArticleIds: ["career-gap-resume", "self-employed-resume", "simple-professional-resume"], primaryKeyword: "currículum para volver al mercado laboral", secondaryKeywords: ["CV después de años sin trabajar", "reincorporación laboral currículum", "volver a trabajar currículum", "pausa profesional CV"], priority: "A", targetMarket: "LATAM", notionPageId: "3a76ad1f9d56815c99cff8a01c7ccd11", heroAnswer: "Un currículum para volver al mercado laboral debe conectar experiencia previa, actualización reciente y disponibilidad actual. Explica la pausa con brevedad y presenta solo actividad real.", tags: ["volver al mercado laboral", "pausa profesional", "reincorporación"], keyTakeaways: ["El objetivo actual debe aparecer arriba.", "La pausa puede explicarse sin detalles íntimos.", "La actividad del periodo debe ser real."], faq: [{ question: "¿Cómo explico años sin trabajar?", answer: "Usa una línea breve con el contexto necesario y centra el documento en experiencia transferible y preparación actual." }, { question: "¿El trabajo informal puede aparecer?", answer: "Sí, si fue real y relevante. Descríbelo como actividad independiente o servicio prestado." }], sources: [{ title: "Volver al mercado laboral", publisher: "Andalucía Formación", url: "https://andaluciaformacion.net/?p=839", accessedAt: "2026-08-11" }, { title: "Explain a gap in employment", publisher: "National Careers Service", url: "https://nationalcareers.service.gov.uk/careers-advice/explain-gaps-in-work-history", accessedAt: "2026-08-11" }, { title: "Cómo encontrar trabajo después de un periodo largo", publisher: "Elena Arnaiz", url: "https://elenaarnaiz.es/como-encontrar-trabajo/", accessedAt: "2026-08-11" }] }),
+    "es-ES": createEsDraftTranslation({
+      contentLoader: () => import("./es").then((module) => module.default),
+      slug: "curriculum-volver-al-mercado-laboral",
+      title: "Currículum para volver a trabajar después de varios años",
+      description:
+        "Prepara un currículum para volver al mercado laboral con experiencia anterior, actualización reciente y una explicación breve de la pausa.",
+      excerpt:
+        "Una guía respetuosa para regresar al empleo sin inventar actividad ni exponer detalles privados.",
+      category: "Reincorporación laboral",
+      cluster: "retorno-mercado",
+      primaryQuestion:
+        "¿Cómo hacer un currículum para volver al mercado laboral?",
+      relatedArticleIds: [
+        "career-gap-resume",
+        "self-employed-resume",
+        "simple-professional-resume",
+      ],
+      primaryKeyword: "currículum para volver al mercado laboral",
+      secondaryKeywords: [
+        "CV después de años sin trabajar",
+        "reincorporación laboral currículum",
+        "volver a trabajar currículum",
+        "pausa profesional CV",
+      ],
+      priority: "A",
+      targetMarket: "LATAM",
+      notionPageId: "3a76ad1f9d56815c99cff8a01c7ccd11",
+      heroAnswer:
+        "Un currículum para volver al mercado laboral debe conectar experiencia previa, actualización reciente y disponibilidad actual. Explica la pausa con brevedad y presenta solo actividad real.",
+      tags: [
+        "volver al mercado laboral",
+        "pausa profesional",
+        "reincorporación",
+      ],
+      keyTakeaways: [
+        "El objetivo actual debe aparecer arriba.",
+        "La pausa puede explicarse sin detalles íntimos.",
+        "La actividad del periodo debe ser real.",
+      ],
+      faq: [
+        {
+          question: "¿Cómo explico años sin trabajar?",
+          answer:
+            "Usa una línea breve con el contexto necesario y centra el documento en experiencia transferible y preparación actual.",
+        },
+        {
+          question: "¿El trabajo informal puede aparecer?",
+          answer:
+            "Sí, si fue real y relevante. Descríbelo como actividad independiente o servicio prestado.",
+        },
+      ],
+      sources: [
+        {
+          title: "Volver al mercado laboral",
+          publisher: "Andalucía Formación",
+          url: "https://andaluciaformacion.net/?p=839",
+          accessedAt: "2026-08-11",
+        },
+        {
+          title: "Explain a gap in employment",
+          publisher: "National Careers Service",
+          url: "https://nationalcareers.service.gov.uk/careers-advice/explain-gaps-in-work-history",
+          accessedAt: "2026-08-11",
+        },
+        {
+          title: "Cómo encontrar trabajo después de un periodo largo",
+          publisher: "Elena Arnaiz",
+          url: "https://elenaarnaiz.es/como-encontrar-trabajo/",
+          accessedAt: "2026-08-11",
+        },
+      ],
+    }),
   },
 });
