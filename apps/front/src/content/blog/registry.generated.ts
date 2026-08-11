@@ -4,6 +4,8 @@
 import { articleManifest as AdministrativeAssistantResumeManifest } from "./administrative-assistant-resume/manifest";
 import { articleManifest as AiResumeWritingManifest } from "./ai-resume-writing/manifest";
 import { articleManifest as AtsResumeBasicsManifest } from "./ats-resume-basics/manifest";
+import { articleManifest as BlueCollarResumeManifest } from "./blue-collar-resume/manifest";
+import { articleManifest as CanadianResumeForNewcomersManifest } from "./canadian-resume-for-newcomers/manifest";
 import { articleManifest as CareerChangeResumeManifest } from "./career-change-resume/manifest";
 import { articleManifest as CareerGapResumeManifest } from "./career-gap-resume/manifest";
 import { articleManifest as CashierResumeManifest } from "./cashier-resume/manifest";
@@ -14,26 +16,33 @@ import { articleManifest as ElderlyCaregiverResumeManifest } from "./elderly-car
 import { articleManifest as ElectricianResumeManifest } from "./electrician-resume/manifest";
 import { articleManifest as EnglishResumeManifest } from "./english-resume/manifest";
 import { articleManifest as FirstJobResumeManifest } from "./first-job-resume/manifest";
+import { articleManifest as FreelanceContractWorkResumeManifest } from "./freelance-contract-work-on-resume/manifest";
 import { articleManifest as GeneralServicesResumeManifest } from "./general-services-resume/manifest";
+import { articleManifest as GreenhouseResumeParsingManifest } from "./greenhouse-resume-parsing/manifest";
 import { articleManifest as GupyResumeScreeningManifest } from "./gupy-resume-screening/manifest";
 import { articleManifest as IndustrialBuildingElectricianResumeManifest } from "./industrial-building-electrician-resume/manifest";
 import { articleManifest as InformalWorkResumeManifest } from "./informal-work-resume/manifest";
 import { articleManifest as InternshipResumeManifest } from "./internship-resume/manifest";
 import { articleManifest as JuniorDeveloperResumeManifest } from "./junior-developer-resume/manifest";
+import { articleManifest as LeverResumeParsingManifest } from "./lever-resume-parsing/manifest";
 import { articleManifest as LongExperienceResumeManifest } from "./long-experience-resume/manifest";
 import { articleManifest as MechanicMaintenanceTechnicianResumeManifest } from "./mechanic-maintenance-technician-resume/manifest";
 import { articleManifest as OlderWorkerResumeManifest } from "./older-worker-resume/manifest";
 import { articleManifest as PdfVsWordResumeManifest } from "./pdf-vs-word-resume/manifest";
 import { articleManifest as ProductionAssistantResumeManifest } from "./production-assistant-resume/manifest";
 import { articleManifest as ReceptionistResumeManifest } from "./receptionist-resume/manifest";
+import { articleManifest as ResumeAfterRetirementManifest } from "./resume-after-retirement/manifest";
 import { articleManifest as ResumeResultsWithoutNumbersManifest } from "./resume-results-without-numbers/manifest";
 import { articleManifest as RetailSalespersonResumeManifest } from "./retail-salesperson-resume/manifest";
 import { articleManifest as ReturnToWorkResumeManifest } from "./return-to-work-resume/manifest";
+import { articleManifest as ReturningToWorkAfterCaregivingResumeManifest } from "./returning-to-work-after-caregiving-resume/manifest";
 import { articleManifest as SelectJobDescriptionKeywordsManifest } from "./select-job-description-keywords/manifest";
 import { articleManifest as SelfEmployedResumeManifest } from "./self-employed-resume/manifest";
 import { articleManifest as SendResumeByWhatsappManifest } from "./send-resume-by-whatsapp/manifest";
 import { articleManifest as SimpleProfessionalResumeManifest } from "./simple-professional-resume/manifest";
 import { articleManifest as TruckDriverResumeManifest } from "./truck-driver-resume/manifest";
+import { articleManifest as UkCvVsUsResumeManifest } from "./uk-cv-vs-us-resume/manifest";
+import { articleManifest as UsajobsFederalResumeManifest } from "./usajobs-federal-resume/manifest";
 import { articleManifest as WriteStrongResumeBulletsManifest } from "./write-strong-resume-bullets/manifest";
 import type { BlogArticleManifest } from "./types";
 
@@ -41,6 +50,8 @@ export const BLOG_ARTICLES = [
   AdministrativeAssistantResumeManifest,
   AiResumeWritingManifest,
   AtsResumeBasicsManifest,
+  BlueCollarResumeManifest,
+  CanadianResumeForNewcomersManifest,
   CareerChangeResumeManifest,
   CareerGapResumeManifest,
   CashierResumeManifest,
@@ -51,25 +62,32 @@ export const BLOG_ARTICLES = [
   ElectricianResumeManifest,
   EnglishResumeManifest,
   FirstJobResumeManifest,
+  FreelanceContractWorkResumeManifest,
   GeneralServicesResumeManifest,
+  GreenhouseResumeParsingManifest,
   GupyResumeScreeningManifest,
   IndustrialBuildingElectricianResumeManifest,
   InformalWorkResumeManifest,
   InternshipResumeManifest,
   JuniorDeveloperResumeManifest,
+  LeverResumeParsingManifest,
   LongExperienceResumeManifest,
   MechanicMaintenanceTechnicianResumeManifest,
   OlderWorkerResumeManifest,
   PdfVsWordResumeManifest,
   ProductionAssistantResumeManifest,
   ReceptionistResumeManifest,
+  ResumeAfterRetirementManifest,
   ResumeResultsWithoutNumbersManifest,
   RetailSalespersonResumeManifest,
   ReturnToWorkResumeManifest,
+  ReturningToWorkAfterCaregivingResumeManifest,
   SelectJobDescriptionKeywordsManifest,
   SelfEmployedResumeManifest,
   SendResumeByWhatsappManifest,
   SimpleProfessionalResumeManifest,
   TruckDriverResumeManifest,
+  UkCvVsUsResumeManifest,
+  UsajobsFederalResumeManifest,
   WriteStrongResumeBulletsManifest,
 ] as const satisfies readonly BlogArticleManifest[];
