@@ -29,7 +29,6 @@ export type {
 } from "./config";
 
 import type {
-  BlogArticleStatus,
   BlogCluster,
   BlogCommercialTarget,
   BlogContentRole,
@@ -84,10 +83,9 @@ export interface BlogArticleBlocks {
   };
 }
 
-export interface BlogArticleTranslation {
+export interface BlogArticleTranslationBase {
   contentLoader?: BlogArticleContentLoader;
   slug: string;
-  status: BlogArticleStatus;
   title: string;
   description: string;
   excerpt: string;
@@ -98,7 +96,6 @@ export interface BlogArticleTranslation {
   commercialTarget: BlogCommercialTarget;
   recommendedOn: readonly BlogCommercialTarget[];
   relatedArticleIds: readonly string[];
-  publishedAt: string;
   updatedAt: string;
   reviewedAt?: string;
   readingTime: string;
@@ -113,6 +110,18 @@ export interface BlogArticleTranslation {
   blocks?: BlogArticleBlocks;
   persona?: CanvasPersonaKey;
 }
+
+export interface BlogArticleDraftTranslation extends BlogArticleTranslationBase {
+  status: "draft";
+  publishedAt?: never;
+}
+
+export interface BlogArticlePublishedTranslation extends BlogArticleTranslationBase {
+  status: "published";
+  publishedAt: string;
+}
+
+export type BlogArticleTranslation = BlogArticleDraftTranslation | BlogArticlePublishedTranslation;
 
 export interface BlogArticleManifest {
   articleId: string;
