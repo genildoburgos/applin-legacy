@@ -4,7 +4,7 @@
 
 - Branch: `feature/blog-25-en-es-drafts`
 - SHA inicial: `0138554` (`feat(blog): add 15 localized English drafts`)
-- SHA final: preenchido no commit desta etapa
+- SHA final: `9581f2c4ad3c36c9b466b89cda9c127726bb2384`
 - Data de recuperação/verificação das fontes: `2026-08-11`
 - Resultado: 10 traduções `es-ES` mantidas como `draft`, sem `publishedAt`
 - Equivalências em manifests existentes: 7
