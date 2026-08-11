@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       status: "draft",
       title: "Transforme tarefas do dia a dia em frases fortes",
       description: "Use ação, processo, ferramenta, contexto e resultado real para reescrever frases vagas de experiência profissional no currículo.",
-      excerpt: "Um esqueleto editorial para transformar tarefas em bullets claros sem inflar a trajetória.",
+      excerpt: "Transforme tarefas vagas em frases claras usando ação, processo e contexto.",
       category: "Formatação e legibilidade",
       cluster: "formatacao-legibilidade",
       searchIntent: "informational",
@@ -22,6 +22,7 @@ export const articleManifest = defineBlogArticle({
       authorName: "Genildo Burgos",
       heroAnswer: "Uma frase forte de experiência começa com uma ação específica e acrescenta o processo ou ferramenta, o contexto e uma evidência real quando existir. Reescreva tarefas vagas sem aumentar responsabilidade, inventar resultados ou repetir palavras-chave que não correspondem à sua trajetória.",
       tags: ["frases para experiência profissional", "verbos para currículo", "antes e depois currículo"],
+      faq: [{ question: "Preciso usar verbos diferentes em todos os bullets?", answer: "Não. Prefira precisão a variedade artificial e use o verbo que descreve a tarefa." }, { question: "Quantos bullets usar?", answer: "Use os suficientes para explicar a experiência relevante, dando mais espaço ao trabalho recente ou próximo da vaga." }],
       editorial: {
         source: "notion",
         notionPageId: "3a76ad1f9d568169b020d356bfac5b87",

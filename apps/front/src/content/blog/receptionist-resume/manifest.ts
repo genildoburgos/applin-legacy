@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       status: "draft",
       title: "Currículo para recepcionista",
       description: "Adapte o currículo de recepcionista para clínica, hotel, condomínio ou escritório usando canais, agenda, cadastro e sistemas reais.",
-      excerpt: "Um esqueleto editorial para localizar experiência de recepção sem generalizações.",
+      excerpt: "Adapte experiência de recepção para clínica, hotel, condomínio ou escritório.",
       category: "Profissões e ofícios",
       cluster: "profissoes-oficios",
       searchIntent: "informational",
@@ -22,6 +22,7 @@ export const articleManifest = defineBlogArticle({
       authorName: "Genildo Burgos",
       heroAnswer: "O currículo de recepcionista fica mais claro quando mostra o contexto da recepção e os canais usados na rotina. Informe atendimento presencial, telefone ou WhatsApp, agenda, cadastro, documentos, sistemas, caixa e idiomas somente quando essas tarefas fizeram parte da sua experiência.",
       tags: ["currículo para recepcionista", "habilidades recepcionista", "atendimento"],
+      faq: [{ question: "Preciso colocar foto?", answer: "Somente se a vaga pedir." }, { question: "Posso incluir WhatsApp como canal?", answer: "Sim, se você realmente atendia ou trocava informações por esse canal." }],
       editorial: {
         source: "notion",
         notionPageId: "3a76ad1f9d5681708ccef54e15010c27",

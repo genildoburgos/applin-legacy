@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       status: "draft",
       title: "Eletricista industrial ou predial: o que muda no currículo",
       description: "Compare como apresentar experiência, equipamentos, rotinas e certificações de eletricistas industriais e prediais sem criar informações.",
-      excerpt: "Um esqueleto editorial para adaptar o currículo elétrico ao ambiente real da vaga.",
+      excerpt: "Compare ambientes prediais e industriais para destacar experiência elétrica verdadeira.",
       category: "Profissões e ofícios",
       cluster: "profissoes-oficios",
       searchIntent: "informational",
@@ -22,6 +22,7 @@ export const articleManifest = defineBlogArticle({
       authorName: "Genildo Burgos",
       heroAnswer: "O currículo deve separar o ambiente de atuação, os equipamentos, as rotinas de manutenção e os cursos que realmente fazem parte da trajetória. A versão industrial pode destacar painéis, máquinas e comandos; a predial pode enfatizar instalações e manutenção de edifícios, sempre conforme a experiência comprovável.",
       tags: ["currículo eletricista industrial", "currículo eletricista predial", "manutenção elétrica"],
+      faq: [{ question: "Preciso colocar NR-10?", answer: "Somente se você fez o curso; informe instituição e ano quando puder comprovar." }, { question: "Como incluir experiência informal?", answer: "Identifique a atuação autônoma e descreva serviços e ambiente sem inventar clientes ou quantidade." }],
       editorial: {
         source: "notion",
         notionPageId: "3a76ad1f9d568163ab30ffa5d3e7b3c6",

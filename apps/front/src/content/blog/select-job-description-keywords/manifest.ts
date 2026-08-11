@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       status: "draft",
       title: "Escolha palavras-chave da vaga sem copiar tudo",
       description: "Aprenda a separar requisitos, atividades, ferramentas e comportamentos da vaga para adaptar o currículo com honestidade.",
-      excerpt: "Um esqueleto editorial para selecionar termos relevantes sem keyword stuffing.",
+      excerpt: "Separe requisitos, atividades e ferramentas para adaptar o currículo sem copiar a vaga.",
       category: "Palavras-chave",
       cluster: "palavras-chave",
       searchIntent: "informational",
@@ -22,6 +22,7 @@ export const articleManifest = defineBlogArticle({
       authorName: "Genildo Burgos",
       heroAnswer: "Comece separando na descrição da vaga os requisitos, as atividades, as ferramentas e os comportamentos pedidos. Depois compare cada termo com sua experiência real e use apenas o que consegue demonstrar. Adaptar o currículo não significa copiar a vaga nem repetir palavras artificialmente.",
       tags: ["palavras-chave para currículo", "adaptar currículo para vaga", "palavras-chave ATS"],
+      faq: [{ question: "Devo copiar exatamente as palavras da vaga?", answer: "Somente quando elas descrevem uma experiência real e cabem naturalmente no currículo." }, { question: "O que fazer com uma ferramenta que nunca usei?", answer: "Deixe fora ou indique apenas uma experiência transferível verdadeira; não declare domínio." }],
       editorial: {
         source: "notion",
         notionPageId: "3a76ad1f9d56812bb70af5a8533b386a",

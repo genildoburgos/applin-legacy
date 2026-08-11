@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       status: "draft",
       title: "Currículo para porteiro ou controlador de acesso",
       description: "Diferencie porteiro, controlador de acesso e vigilante no currículo, destacando cadastro, ocorrências, atendimento e escalas reais.",
-      excerpt: "Um esqueleto editorial para apresentar experiência em portaria com responsabilidade.",
+      excerpt: "Diferencie portaria e controle de acesso com tarefas reais de cadastro, atendimento e ocorrências.",
       category: "Profissões e ofícios",
       cluster: "profissoes-oficios",
       searchIntent: "informational",
@@ -22,6 +22,7 @@ export const articleManifest = defineBlogArticle({
       authorName: "Genildo Burgos",
       heroAnswer: "O currículo deve deixar claro se sua experiência é como porteiro, controlador de acesso ou outra função de segurança. Descreva cadastro de visitantes, controle de entrada e saída, livro de ocorrências, atendimento, rondas, CFTV e escalas somente quando essas atividades fizeram parte da sua rotina.",
       tags: ["currículo para porteiro", "controlador de acesso", "experiência em portaria"],
+      faq: [{ question: "Porteiro e controlador de acesso são o mesmo cargo?", answer: "Use o nome da vaga e explique as tarefas que realmente executou, sem atribuir uma função que não corresponde à experiência." }, { question: "Como escrever experiência informal?", answer: "Identifique o contexto e descreva as tarefas verdadeiras sem expor dados pessoais." }],
       editorial: {
         source: "notion",
         notionPageId: "3a76ad1f9d56814eb49dd54ffbe9321b",

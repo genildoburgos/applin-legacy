@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       status: "draft",
       title: "Currículo para motorista de caminhão",
       description: "Aprenda a organizar cargas, veículos, rotas, documentação e segurança no currículo de motorista de caminhão sem inventar experiência.",
-      excerpt: "Um esqueleto editorial para adaptar experiência ao transporte de cargas.",
+      excerpt: "Organize caminhão, carga, documentação, checklist e segurança no currículo de motorista.",
       category: "Profissões e ofícios",
       cluster: "profissoes-oficios",
       searchIntent: "informational",
@@ -22,6 +22,7 @@ export const articleManifest = defineBlogArticle({
       authorName: "Genildo Burgos",
       heroAnswer: "O currículo de motorista de caminhão deve deixar claros o tipo de veículo, as cargas, as rotas, a documentação e os procedimentos de segurança que você realmente conhece. Categoria de CNH, EAR e MOPP só devem aparecer quando forem verdadeiros e relevantes para a vaga.",
       tags: ["currículo motorista de caminhão", "currículo caminhoneiro", "MOPP no currículo"],
+      faq: [{ question: "Preciso colocar MOPP?", answer: "Somente se você concluiu o curso e ele conversa com a vaga." }, { question: "Posso informar disponibilidade?", answer: "Sim, desde que seja concreta para viagens, turnos ou região." }],
       editorial: {
         source: "notion",
         notionPageId: "3a76ad1f9d56813f83a9df7ab6743504",

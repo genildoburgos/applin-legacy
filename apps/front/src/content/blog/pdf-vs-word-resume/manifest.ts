@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       status: "draft",
       title: "Currículo em PDF ou Word",
       description: "Entenda quando seguir PDF ou DOCX e como conferir texto selecionável, tamanho, nome do arquivo e compatibilidade.",
-      excerpt: "Um esqueleto editorial para escolher e testar o formato pedido pela vaga.",
+      excerpt: "Escolha PDF ou DOCX conforme a vaga e teste legibilidade, texto selecionável e abertura.",
       category: "Formatação e legibilidade",
       cluster: "formatacao-legibilidade",
       searchIntent: "informational",
@@ -22,6 +22,7 @@ export const articleManifest = defineBlogArticle({
       authorName: "Genildo Burgos",
       heroAnswer: "O formato correto é o que a vaga ou a plataforma solicita. PDF costuma preservar a apresentação quando o arquivo tem texto selecionável; DOCX pode ser necessário para edição ou importação. Confira nome, tamanho, abertura no celular e se o conteúdo pode ser selecionado antes de enviar.",
       tags: ["currículo PDF ou Word", "currículo PDF ATS", "currículo DOCX"],
+      faq: [{ question: "PDF é sempre melhor para ATS?", answer: "Não. Depende da plataforma, da instrução e de como o arquivo foi gerado; texto selecionável ajuda, mas não garante o mesmo resultado." }, { question: "Devo manter uma versão em Word?", answer: "Manter uma cópia editável ajuda nas atualizações, mas o formato enviado deve seguir a instrução da vaga." }],
       editorial: {
         source: "notion",
         notionPageId: "3a76ad1f9d5681c79304edd50332395f",

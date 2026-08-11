@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       status: "draft",
       title: "Currículo para mecânico ou técnico de manutenção",
       description: "Organize equipamentos, diagnóstico, manutenção preventiva e corretiva, ferramentas e segurança no currículo técnico.",
-      excerpt: "Um esqueleto editorial para traduzir experiência de manutenção em evidências profissionais.",
+      excerpt: "Mostre equipamentos, diagnóstico e manutenção preventiva ou corretiva com contexto.",
       category: "Profissões e ofícios",
       cluster: "profissoes-oficios",
       searchIntent: "informational",
@@ -22,6 +22,7 @@ export const articleManifest = defineBlogArticle({
       authorName: "Genildo Burgos",
       heroAnswer: "O currículo de mecânico ou técnico de manutenção deve mostrar quais equipamentos, processos e ferramentas você realmente conheceu. Organize diagnóstico, manutenção preventiva ou corretiva, ordens de serviço, leitura técnica e segurança por contexto, sem presumir que experiência elétrica ou industrial seja universal.",
       tags: ["currículo mecânico de manutenção", "manutenção preventiva", "diagnóstico de falhas"],
+      faq: [{ question: "Preciso saber elétrica?", answer: "Somente se a vaga e sua experiência incluírem esse trabalho; não presuma a competência pelo cargo." }, { question: "Como descrever experiência informal?", answer: "Identifique a atividade e explique equipamentos e tarefas reais sem inventar clientes ou volume." }],
       editorial: {
         source: "notion",
         notionPageId: "3a76ad1f9d568145a34fde0557405747",

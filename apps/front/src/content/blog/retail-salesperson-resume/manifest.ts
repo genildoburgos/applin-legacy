@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       status: "draft",
       title: "Currículo para vendedor de loja sem inventar metas",
       description: "Mostre abordagem, atendimento, reposição, pós-venda e resultados reais no currículo de vendedor de loja sem inventar metas.",
-      excerpt: "Um esqueleto editorial para adaptar experiência comercial com fatos verificáveis.",
+      excerpt: "Mostre atendimento, produtos, estoque e resultados reais no currículo de vendedor de loja.",
       category: "Profissões e ofícios",
       cluster: "profissoes-oficios",
       searchIntent: "informational",
@@ -22,6 +22,7 @@ export const articleManifest = defineBlogArticle({
       authorName: "Genildo Burgos",
       heroAnswer: "Um currículo de vendedor de loja deve explicar como você atendia, entendia necessidades, apresentava produtos, cuidava do estoque e acompanhava o pós-venda. Metas, ticket, CRM e resultados numéricos só entram quando você conhece os fatos e consegue explicá-los.",
       tags: ["currículo vendedor de loja", "habilidades vendedor", "atendimento ao cliente"],
+      faq: [{ question: "Posso falar de resultado sem número?", answer: "Sim, descreva escopo, frequência, processo ou mudança observável." }, { question: "Preciso colocar foto?", answer: "Somente quando houver pedido explícito." }],
       editorial: {
         source: "notion",
         notionPageId: "3a76ad1f9d568185b696dfb46420c738",

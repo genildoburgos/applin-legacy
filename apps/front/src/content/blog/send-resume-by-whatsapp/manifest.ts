@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       status: "draft",
       title: "Como enviar currículo pelo WhatsApp",
       description: "Veja como preparar a mensagem, o nome do arquivo, o horário e o anexo ao enviar currículo pelo WhatsApp.",
-      excerpt: "Um esqueleto editorial para concluir candidaturas pelo celular com clareza e privacidade.",
+      excerpt: "Prepare mensagem, anexo, nome do arquivo e horário para enviar currículo pelo celular.",
       category: "Formatação e legibilidade",
       cluster: "formatacao-legibilidade",
       searchIntent: "informational",
@@ -22,6 +22,7 @@ export const articleManifest = defineBlogArticle({
       authorName: "Genildo Burgos",
       heroAnswer: "Para enviar o currículo pelo WhatsApp, confirme a vaga, escreva uma mensagem curta de apresentação, anexe o arquivo correto e use um nome fácil de identificar. Envie em horário adequado, revise o destinatário e evite compartilhar dados pessoais além do necessário.",
       tags: ["como enviar currículo pelo WhatsApp", "mensagem para currículo", "currículo pelo celular"],
+      faq: [{ question: "É melhor mandar PDF ou Word?", answer: "Siga a instrução da vaga; se nada for informado, escolha um arquivo legível que abra bem no celular." }, { question: "Devo mandar mensagem fora do horário comercial?", answer: "Se não houver urgência, prefira um horário comercial para reduzir a chance de a mensagem se perder." }],
       editorial: {
         source: "notion",
         notionPageId: "3a76ad1f9d56818e8f7ee422d5addb75",

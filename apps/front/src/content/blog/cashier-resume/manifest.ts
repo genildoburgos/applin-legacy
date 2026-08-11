@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       status: "draft",
       title: "Currículo para operador de caixa",
       description: "Organize abertura, fechamento, pagamentos, conferência, atendimento e sistemas no currículo de operador de caixa.",
-      excerpt: "Um esqueleto editorial para apresentar experiência de varejo com clareza.",
+      excerpt: "Organize abertura, pagamentos, conferência e atendimento no currículo de operador de caixa.",
       category: "Profissões e ofícios",
       cluster: "profissoes-oficios",
       searchIntent: "informational",
@@ -22,6 +22,7 @@ export const articleManifest = defineBlogArticle({
       authorName: "Genildo Burgos",
       heroAnswer: "O currículo de operador de caixa deve mostrar as tarefas que você realmente executou, como abertura e fechamento, pagamentos, conferência, atendimento e uso de PDV. Inclua sangria, prevenção de perdas ou sistemas apenas quando fizeram parte da sua rotina.",
       tags: ["currículo operador de caixa", "currículo supermercado", "habilidades de caixa"],
+      faq: [{ question: "Posso incluir experiência informal?", answer: "Sim, identificando a atividade e descrevendo tarefas reais." }, { question: "Preciso colocar foto?", answer: "Somente se a empresa pedir explicitamente." }],
       editorial: {
         source: "notion",
         notionPageId: "3a76ad1f9d568132a2a3c8ecaaace05a",

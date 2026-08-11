@@ -9,7 +9,7 @@ export const articleManifest = defineBlogArticle({
       status: "draft",
       title: "Currículo para cuidador de idosos",
       description: "Apresente rotina, mobilidade, acompanhamento, formação, referências e limites de atuação no currículo de cuidador de idosos.",
-      excerpt: "Um esqueleto editorial para tratar experiência formal e informal com responsabilidade.",
+      excerpt: "Mostre rotina, formação e referências de cuidador sem confundir cuidado cotidiano com atribuição clínica.",
       category: "Profissões e ofícios",
       cluster: "profissoes-oficios",
       searchIntent: "informational",
@@ -22,6 +22,7 @@ export const articleManifest = defineBlogArticle({
       authorName: "Genildo Burgos",
       heroAnswer: "O currículo de cuidador de idosos deve apresentar as rotinas e responsabilidades que você realmente exerceu, como companhia, mobilidade, alimentação e acompanhamento. Diferencie cuidado cotidiano de atribuições clínicas, informe cursos verdadeiros e trate referências e experiência informal com clareza.",
       tags: ["currículo cuidador de idosos", "experiência cuidador informal", "habilidades cuidador"],
+      faq: [{ question: "Posso colocar experiência informal?", answer: "Sim, explicando o contexto e as tarefas sem revelar informações privadas." }, { question: "Preciso ter curso?", answer: "Informe a exigência da vaga e seus cursos reais; não crie certificações." }],
       editorial: {
         source: "notion",
         notionPageId: "3a76ad1f9d56819f846cd6e5aa77677b",
