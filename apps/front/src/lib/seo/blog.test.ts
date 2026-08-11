@@ -175,6 +175,25 @@ describe("blog SEO helpers", () => {
     });
   });
 
+  it("accepts drafts without publishedAt and keeps them out of published surfaces", () => {
+    const draft = makePost({ status: "draft", publishedAt: undefined, slug: "draft-sem-data" });
+    const draftManifest = makeManifest({
+      translations: {
+        "pt-BR": {
+          ...makeManifestTranslation(),
+          status: "draft",
+          publishedAt: undefined,
+        },
+      },
+    });
+
+    expect(validateBlogRegistry([draft], ["ats-resume-basics:pt-BR"], [draftManifest])).toEqual({ valid: true, errors: [] });
+    expect(getPublishedBlogPosts("pt-BR", [draft])).toEqual([]);
+    expect(getBlogStaticParams("pt-BR", [draft])).toEqual([]);
+    expect(getRelatedBlogPosts(draft, [draft])).toEqual([]);
+    expect(buildBlogArticleMetadata(draft).robots).toMatchObject({ index: false, follow: true });
+  });
+
   it("returns only published posts for the requested locale", () => {
     const pt = makePost({ slug: "pt", locale: "pt-BR", publishedAt: "2026-07-20" });
     const en = makePost({ slug: "en", locale: "en-US", publishedAt: "2026-07-25" });
@@ -451,6 +470,12 @@ describe("validateBlogRegistry", () => {
         'blog content "orphan:en-US": conteudo localizado orfao',
       ]),
     );
+  });
+
+  it("rejects a published post without publishedAt", () => {
+    const result = validateBlogRegistry([makePost({ publishedAt: undefined })], ["ats-resume-basics:pt-BR"]);
+
+    expect(result.errors).toContain('blog post "pt-BR:curriculo-ats-o-que-e": artigo published sem publishedAt');
   });
 
   it("detects self, duplicate and missing related articleIds", () => {

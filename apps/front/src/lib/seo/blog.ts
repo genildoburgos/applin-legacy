@@ -66,7 +66,7 @@ export interface BlogPost {
   commercialTarget: BlogCommercialTarget;
   recommendedOn: readonly BlogCommercialTarget[];
   relatedArticleIds: readonly BlogArticleId[];
-  publishedAt: string;
+  publishedAt?: string;
   updatedAt: string;
   reviewedAt?: string;
   readingTime: string;
@@ -309,7 +309,7 @@ export function getBlogHubAlternates(): Record<BlogHreflang | "x-default", strin
 export function getPublishedBlogPosts(locale: BlogLocale = "pt-BR", posts: readonly BlogPost[] = blogPosts): BlogPost[] {
   return [...posts]
     .filter((post) => post.locale === locale && post.status === "published")
-    .sort((current, next) => next.publishedAt.localeCompare(current.publishedAt));
+    .sort((current, next) => (next.publishedAt ?? "").localeCompare(current.publishedAt ?? ""));
 }
 
 export function getBlogPostBySlug(locale: BlogLocale, slug: string, posts: readonly BlogPost[] = blogPosts): BlogPost | undefined {
@@ -432,7 +432,7 @@ export function buildBlogArticleMetadata(post: BlogPost): Metadata {
       type: "article",
       siteName: "Applin",
       locale: getBlogOpenGraphLocale(post.locale),
-      publishedTime: post.publishedAt,
+      ...(isPublished && post.publishedAt ? { publishedTime: post.publishedAt } : {}),
       modifiedTime: post.updatedAt,
       authors: [post.authorName],
       tags: [...post.tags],
@@ -537,10 +537,8 @@ export function validateBlogRegistry(
         translation.editorial.parentPillarId &&
         (!articleIdSet.has(translation.editorial.parentPillarId) ||
           !articles.some((candidate) =>
-            Object.values(candidate.translations).some(
-              (candidateTranslation) =>
-                candidate.articleId === translation.editorial.parentPillarId && candidateTranslation?.editorial.contentRole === "pillar",
-            ),
+            candidate.articleId === translation.editorial.parentPillarId &&
+            Object.values(candidate.translations).some((candidateTranslation) => candidateTranslation?.status === "published"),
           ))
       ) {
         errors.push(`${prefix}: parentPillarId inexistente (${translation.editorial.parentPillarId})`);
@@ -591,13 +589,17 @@ export function validateBlogRegistry(
     if (!post.heroAnswer.trim()) errors.push(`${prefix}: heroAnswer vazio`);
     if (!post.cluster) errors.push(`${prefix}: cluster ausente`);
     if (!post.searchIntent) errors.push(`${prefix}: searchIntent ausente`);
-    if (!isValidDate(post.publishedAt)) errors.push(`${prefix}: publishedAt deve estar em YYYY-MM-DD`);
+    if (post.status === "published" && !post.publishedAt) {
+      errors.push(`${prefix}: artigo published sem publishedAt`);
+    } else if (post.publishedAt && !isValidDate(post.publishedAt)) {
+      errors.push(`${prefix}: publishedAt deve estar em YYYY-MM-DD`);
+    }
     if (!isValidDate(post.updatedAt)) errors.push(`${prefix}: updatedAt deve estar em YYYY-MM-DD`);
     if (post.reviewedAt && !isValidDate(post.reviewedAt)) errors.push(`${prefix}: reviewedAt deve estar em YYYY-MM-DD`);
     if (post.persona && !isValidPersona(post.persona)) {
       errors.push(`${prefix}: persona invalida (${post.persona})`);
     }
-    if (isValidDate(post.publishedAt) && isValidDate(post.updatedAt) && post.updatedAt < post.publishedAt) {
+    if (post.publishedAt && isValidDate(post.publishedAt) && isValidDate(post.updatedAt) && post.updatedAt < post.publishedAt) {
       errors.push(`${prefix}: updatedAt anterior a publishedAt`);
     }
     if (post.reviewedAt && isValidDate(post.reviewedAt) && isValidDate(post.updatedAt) && post.reviewedAt < post.updatedAt) {

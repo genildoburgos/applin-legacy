@@ -44,6 +44,7 @@ function formatMetric(metric: SearchConsolePageMetric | undefined, key: keyof Se
 
 function isInsidePeriod(row: AdminBlogPostRow, period: string): boolean {
   if (period === "all") return true;
+  if (!row.publishedAt) return true;
   const days = Number(period);
   const published = new Date(`${row.publishedAt}T00:00:00.000Z`);
   if (!Number.isFinite(days) || Number.isNaN(published.getTime())) return true;

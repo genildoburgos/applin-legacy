@@ -26,7 +26,7 @@ export interface AdminBlogPostRow {
   targetMarket: BlogTargetMarket;
   primaryKeyword: string;
   secondaryKeywords: readonly string[];
-  publishedAt: string;
+  publishedAt?: string;
   updatedAt: string;
   reviewedAt?: string;
   sourceCount: number;

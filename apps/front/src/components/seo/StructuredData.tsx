@@ -286,7 +286,7 @@ export function buildBlogPostingStructuredData(post: BlogPost) {
     "@id": articleId,
     headline: post.title,
     description: post.description,
-    datePublished: post.publishedAt,
+    ...(post.status === "published" && post.publishedAt ? { datePublished: post.publishedAt } : {}),
     dateModified: post.updatedAt,
     inLanguage: post.locale,
     mainEntityOfPage: {
