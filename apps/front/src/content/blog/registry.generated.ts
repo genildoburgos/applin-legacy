@@ -9,12 +9,15 @@ import { articleManifest as CanadianResumeForNewcomersManifest } from "./canadia
 import { articleManifest as CareerChangeResumeManifest } from "./career-change-resume/manifest";
 import { articleManifest as CareerGapResumeManifest } from "./career-gap-resume/manifest";
 import { articleManifest as CashierResumeManifest } from "./cashier-resume/manifest";
+import { articleManifest as CashierSalespersonResumeManifest } from "./cashier-salesperson-resume/manifest";
+import { articleManifest as ColombiaResumeManifest } from "./colombia-resume/manifest";
 import { articleManifest as DescribeActualJobDutiesManifest } from "./describe-actual-job-duties/manifest";
 import { articleManifest as DoormanAccessControllerResumeManifest } from "./doorman-access-controller-resume/manifest";
 import { articleManifest as DriverResumeManifest } from "./driver-resume/manifest";
 import { articleManifest as ElderlyCaregiverResumeManifest } from "./elderly-caregiver-resume/manifest";
 import { articleManifest as ElectricianResumeManifest } from "./electrician-resume/manifest";
 import { articleManifest as EnglishResumeManifest } from "./english-resume/manifest";
+import { articleManifest as EuropassCvVsLocalResumeManifest } from "./europass-cv-vs-local-resume/manifest";
 import { articleManifest as FirstJobResumeManifest } from "./first-job-resume/manifest";
 import { articleManifest as FreelanceContractWorkResumeManifest } from "./freelance-contract-work-on-resume/manifest";
 import { articleManifest as GeneralServicesResumeManifest } from "./general-services-resume/manifest";
@@ -55,12 +58,15 @@ export const BLOG_ARTICLES = [
   CareerChangeResumeManifest,
   CareerGapResumeManifest,
   CashierResumeManifest,
+  CashierSalespersonResumeManifest,
+  ColombiaResumeManifest,
   DescribeActualJobDutiesManifest,
   DoormanAccessControllerResumeManifest,
   DriverResumeManifest,
   ElderlyCaregiverResumeManifest,
   ElectricianResumeManifest,
   EnglishResumeManifest,
+  EuropassCvVsLocalResumeManifest,
   FirstJobResumeManifest,
   FreelanceContractWorkResumeManifest,
   GeneralServicesResumeManifest,
