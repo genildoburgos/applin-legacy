@@ -36,7 +36,7 @@ export const articleManifest = defineBlogArticle({
       sources: [
         { title: "Experiência profissional", url: "https://www.livecareer.com.br/curriculo/experiencia-profissional" },
         { title: "Create a Strong Resume", url: "https://careerservices.fas.harvard.edu/resources/create-a-strong-resume/" },
-        { title: "Experiência profissional", url: "https://www.livecareer.com.br/curriculo/experiencia-profissional" },
+        { title: "Como descrever atividades desenvolvidas no currículo", url: "https://br.indeed.com/conselho-de-carreira/curriculos-cartas-apresentacao/como-descrever-atividades-desenvolvidas-curriculo" },
       ],
     },
   },
