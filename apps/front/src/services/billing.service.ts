@@ -108,6 +108,24 @@ export const billingService = {
     return data;
   },
 
+  getOrderProgress: async (
+    orderId: string,
+    publicEditToken: string,
+  ): Promise<{
+    status: string;
+    productStatus?: string;
+  }> => {
+    const { data } = await api.get<{
+      status: string;
+      productStatus?: string;
+    }>(`/billing/public-order/${orderId}/progress`, {
+      headers: {
+        'x-resume-edit-token': publicEditToken,
+      },
+    });
+    return data;
+  },
+
   regenerateOrderFiles: async (orderId: string): Promise<PublicOrderStatusResponse> => {
     const { data } = await api.post(`/billing/public-order/${orderId}/regenerate-files`);
     return data;

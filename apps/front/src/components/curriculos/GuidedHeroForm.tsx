@@ -65,6 +65,7 @@ interface GuidedHeroFormProps {
   onLanguageChange?: (lang: 'pt' | 'en' | 'es') => void;
   visibleStep?: CanvasStep | LegacyCanvasStep;
   showJobLengthValidation?: boolean;
+  extractionStatus?: 'idle' | 'processing' | 'completed' | 'failed';
 }
 
 export default function GuidedHeroForm({
@@ -89,6 +90,7 @@ export default function GuidedHeroForm({
   onLanguageChange,
   visibleStep,
   showJobLengthValidation = false,
+  extractionStatus,
 }: GuidedHeroFormProps) {
   const [isDragging, setIsDragging] = useState(false);
   const [isOcrLoading, setIsOcrLoading] = useState(false);
@@ -258,7 +260,13 @@ export default function GuidedHeroForm({
                     className={cn(
                       "flex min-h-[80px] py-3 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-background transition-all hover:border-brand/50",
                       isDragging && "border-brand bg-brand/10",
-                      fileName && "border-emerald-500/60 bg-emerald-500/10"
+                      fileName && (
+                        extractionStatus === 'processing'
+                          ? "border-brand/60 bg-brand/5"
+                          : extractionStatus === 'failed'
+                            ? "border-destructive/60 bg-destructive/5"
+                            : "border-emerald-500/60 bg-emerald-500/10"
+                      )
                     )}
                     onDragOver={(e) => {
                       e.preventDefault();
@@ -271,9 +279,26 @@ export default function GuidedHeroForm({
                     <div className="flex flex-col items-center gap-2 p-4 text-center">
                       {fileName ? (
                         <>
-                          <FileText className="text-brand" size={22} />
+                          {extractionStatus === 'processing' ? (
+                            <Loader2 className="h-5.5 w-5.5 animate-spin text-brand" />
+                          ) : extractionStatus === 'failed' ? (
+                            <div className="h-5.5 w-5.5 rounded-full bg-destructive/15 text-destructive flex items-center justify-center font-bold text-xs">⚠️</div>
+                          ) : (
+                            <FileText className="text-brand" size={22} />
+                          )}
                           <span className="max-w-[260px] truncate text-sm font-medium text-foreground">{fileName}</span>
-                          <span className="text-[11px] font-semibold uppercase tracking-wide text-emerald-400">{t('form.ready')}</span>
+                          <span className={cn(
+                            "text-[11px] font-semibold uppercase tracking-wide",
+                            extractionStatus === 'processing' && "text-brand",
+                            extractionStatus === 'failed' && "text-destructive",
+                            (extractionStatus === 'completed' || !extractionStatus) && "text-emerald-400"
+                          )}>
+                            {extractionStatus === 'processing' 
+                              ? t('form.processing', 'Analisando currículo...') 
+                              : extractionStatus === 'failed' 
+                                ? t('form.failed', 'Erro ao ler arquivo') 
+                                : t('form.ready', 'Pronto')}
+                          </span>
                         </>
                       ) : (
                         <>

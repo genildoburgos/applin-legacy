@@ -1614,6 +1614,113 @@ export class BillingService {
     return response;
   }
 
+  async getTransactionProgressWithTokenValidation(
+    paymentId: string,
+    publicEditToken?: string,
+  ): Promise<{
+    status: string;
+    productStatus?: string;
+  }> {
+    if (!publicEditToken) {
+      throw new ForbiddenException('x-resume-edit-token header is required');
+    }
+
+    const result = await this.dynamoClient.send(
+      new GetCommand({
+        TableName: this.transactionsTable,
+        Key: { paymentId },
+      }),
+    );
+
+    const order = result.Item as TransactionRecord | undefined;
+
+    if (!order) {
+      return { status: 'NOT_FOUND' };
+    }
+
+    // Validate possession: if the order has a resumeId, require a valid edit token
+    if (order.resumeId) {
+      await this.resumesService.assertPublicResumeAccess(
+        order.resumeId,
+        publicEditToken,
+      );
+    } else {
+      throw new ForbiddenException('Order not associated with a resume');
+    }
+
+    let status = order.status || 'PENDING';
+    const now = Date.now();
+    
+    // Server expiration check (like in getTransactionStatus)
+    const isMercadoPago = !order.provider || order.provider.toLowerCase().includes('mercado');
+    if (isMercadoPago && status === 'PENDING') {
+      const isExpired = typeof order.checkoutExpiresAt !== 'number' || order.checkoutExpiresAt <= now;
+      let hasCurrentPrice = false;
+      try {
+        const expectedOffer = resolveOfferSnapshot(order.offerId, 'BRL');
+        hasCurrentPrice = this.amountToCents(order.amount) === this.amountToCents(expectedOffer.amount);
+      } catch {
+        hasCurrentPrice = false;
+      }
+      if (isExpired || !hasCurrentPrice) {
+        const invalidStatus = isExpired ? 'EXPIRED' : 'PRICE_STALE';
+        try {
+          await this.dynamoClient.send(new UpdateCommand({
+            TableName: this.transactionsTable, Key: { paymentId },
+            ConditionExpression: '#status = :pending',
+            UpdateExpression: 'SET #status = :invalidStatus, updatedAt = :updatedAt REMOVE paymentUrl',
+            ExpressionAttributeNames: { '#status': 'status' },
+            ExpressionAttributeValues: { ':pending': 'PENDING', ':invalidStatus': invalidStatus, ':updatedAt': now },
+          }));
+        } catch (error: unknown) {
+          if (this.isConditionalCheckFailure(error)) {
+            // Re-fetch and check
+            const refetched = await this.dynamoClient.send(new GetCommand({
+              TableName: this.transactionsTable, Key: { paymentId },
+            }));
+            const refetchedOrder = refetched.Item as TransactionRecord | undefined;
+            status = refetchedOrder?.status || invalidStatus;
+          } else {
+            throw error;
+          }
+        }
+        if (status === 'PENDING') status = invalidStatus;
+      }
+    } else if (
+      !isMercadoPago &&
+      status === 'PENDING' &&
+      order.checkoutExpiresAt &&
+      order.checkoutExpiresAt <= now
+    ) {
+      status = 'EXPIRED';
+    }
+
+    let productStatus: string | undefined = undefined;
+    if (order.isMicroSaas && status === 'APPROVED_CREDITED') {
+      const deliverables = legacyDeliverables(order.deliverables);
+      try {
+        if (!deliverables.includes('PDF')) {
+          productStatus = 'READY'; // If PDF is not even required, it's immediately ready
+        } else {
+          await this.resumesService.getGeneratedPdfDownloadUrl(
+            order.userId!,
+            order.resumeId!,
+            3600,
+            'attachment',
+          );
+          productStatus = 'READY';
+        }
+      } catch (error) {
+        productStatus = 'GENERATING';
+      }
+    }
+
+    return {
+      status,
+      productStatus,
+    };
+  }
+
   async getTransactionStatusWithTokenValidation(
     paymentId: string,
     publicEditToken?: string,

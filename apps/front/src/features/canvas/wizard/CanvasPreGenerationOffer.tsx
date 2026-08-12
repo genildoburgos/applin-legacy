@@ -409,18 +409,18 @@ export function CanvasPreGenerationOffer({
                 {t('canvas.generating', 'Otimizando...')}
               </span>
             ) : selectedOffer === 'COMPLETE' ? (
-              `${t('canvas.preOffer.btnComplete', 'Gerar meu currículo completo')} · ${formatOfferPrice('COMPLETE', billingRegion, language)}`
+              `DESBLOQUEAR CURRÍCULO COMPLETO · ${formatOfferPrice('COMPLETE', billingRegion, language)}`
             ) : selectedOffer === 'PDF_ONLY' ? (
-              `${t('canvas.preOffer.btnPdf', 'Gerar somente PDF')} · ${formatOfferPrice('PDF_ONLY', billingRegion, language)}`
+              `DESBLOQUEAR SOMENTE PDF · ${formatOfferPrice('PDF_ONLY', billingRegion, language)}`
             ) : (
-              t('canvas.preOffer.btnFree', 'Ver meu resultado grátis')
+              t('canvas.preOffer.btnFree', 'CONTINUAR GRATUITAMENTE')
             )}
           </Button>
 
           <p className="text-[9px] text-muted-foreground/80 leading-normal">
             {selectedOffer === 'FREE'
               ? t('canvas.preOffer.noticeFree', 'Veja sua prévia e nota de compatibilidade gratuitamente.')
-              : t('canvas.preOffer.noticePaid', 'Pagamento seguro via Mercado Pago · Pix ou cartão')}
+              : t('canvas.preOffer.noticePaid', billingRegion === 'US' ? 'Cartão de crédito em ambiente seguro Stripe' : 'Pix ou cartão em ambiente seguro Mercado Pago')}
           </p>
         </div>
       </div>

@@ -177,6 +177,10 @@ async function uploadResumeFile(name = 'resume.pdf') {
   fireEvent.change(input as HTMLInputElement, { target: { files: [file] } });
 
   await screen.findByText(name);
+  await waitFor(() => {
+    const btn = screen.getByRole('button', { name: 'Continuar' }) as HTMLButtonElement;
+    expect(btn.disabled).toBe(false);
+  });
   fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
 
   await waitFor(
@@ -242,6 +246,11 @@ describe('CanvasFlow Component', () => {
         digest: vi.fn().mockResolvedValue(new Uint8Array([1, 2, 3, 4]).buffer),
       },
     });
+    vi.stubGlobal('open', vi.fn().mockReturnValue({
+      close: vi.fn(),
+      location: { replace: vi.fn() },
+      opener: {},
+    }));
     localStorage.clear();
     getSearchParamMock.mockReturnValue(null);
   });
@@ -267,6 +276,10 @@ describe('CanvasFlow Component', () => {
     const input = document.querySelector('input[type="file"]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(['resume'], 'resume.pdf', { type: 'application/pdf' })] } });
     await screen.findByText('resume.pdf');
+    await waitFor(() => {
+      const btn = screen.getByRole('button', { name: 'Continuar' }) as HTMLButtonElement;
+      expect(btn.disabled).toBe(false);
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     await screen.findByText('Que trabalho você quer conseguir?');
     const search = screen.getByPlaceholderText('Buscar profissão');
@@ -367,6 +380,9 @@ describe('CanvasFlow Component', () => {
       selectedTemplate: 'harvard',
       selectedLanguage: 'pt',
       rawText: '',
+      extractionStatus: 'completed',
+      extractionId: 'extraction-1',
+      extractionToken: 'token-1',
       savedAt: Date.now(),
     });
     vi.mocked(loadDraftFile).mockResolvedValue(new File(['resume'], 'resume.pdf', { type: 'application/pdf' }));
@@ -375,6 +391,10 @@ describe('CanvasFlow Component', () => {
 
     fireEvent.click(await screen.findByText('Sim, vou enviar'));
     expect(await screen.findByText('resume.pdf')).toBeInTheDocument();
+    await waitFor(() => {
+      const btn = screen.getByRole('button', { name: 'Continuar' }) as HTMLButtonElement;
+      expect(btn.disabled).toBe(false);
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Continuar' }));
     await screen.findByText('Que trabalho você quer conseguir?');
     fireEvent.click(screen.getByText('Eletricista'));

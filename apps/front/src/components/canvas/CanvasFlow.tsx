@@ -9,7 +9,7 @@ import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { AlertCircle, Loader2, Sparkles, X } from 'lucide-react';
+import { AlertCircle, Loader2, Sparkles, X, Clock } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import { api } from '@/lib/api';
 import { useToastStore } from '@/store/toastStore';
@@ -34,6 +34,7 @@ import { billingService } from '@/services/billing.service';
 import { useBillingRegion } from '@/hooks/useBillingRegion';
 import { getAttributionSnapshot, getLegacyUtmFields } from '@/lib/attribution';
 import type { BillingOfferCode } from '@/lib/billing';
+import { useCheckoutTracker } from '@/hooks/useCheckoutTracker';
 
 const EMPTY_FROM_SCRATCH_DATA: CanvasFromScratchData = {
   personalData: { fullName: '', city: '', phone: '', linkedin: '' },
@@ -234,6 +235,15 @@ export default function CanvasFlow() {
 
   // Form State
   const [email, setEmail] = useState('');
+
+  // Hook de faturamento e polling unificado
+  const checkoutTracker = useCheckoutTracker({
+    email: email || null,
+    resumeId: null,
+    publicEditToken: null,
+    language: i18n.language,
+    origin: 'canvas',
+  });
 
   // Assistant Context Integration
   const [assistantContext, setAssistantContext] = useState<AssistantCanvasContext | null>(null);
@@ -501,12 +511,15 @@ export default function CanvasFlow() {
     initDraft();
   }, [resetExtractionState, setStep]);
 
+  // Poll extraction status when it is in 'processing' state
   useEffect(() => {
-    if (!mounted || resumeLoadOrigin !== 'restored' || !extractionId || !extractionToken) {
+    if (!mounted || !extractionId || !extractionToken || extractionStatus !== 'processing') {
       return;
     }
 
     let cancelled = false;
+    let timeoutId: any;
+
     const checkStatus = async () => {
       try {
         const { data } = await api.get<PublicExtractionStatusResponse>(
@@ -518,18 +531,30 @@ export default function CanvasFlow() {
           },
         );
         if (cancelled) return;
-        setExtractionStatus(data.status === 'expired' ? 'failed' : data.status);
+
+        if (data.status === 'completed') {
+          setExtractionStatus('completed');
+        } else if (data.status === 'failed' || data.status === 'expired') {
+          setExtractionStatus('failed');
+        } else {
+          // Still processing, schedule next poll in 2 seconds
+          timeoutId = setTimeout(checkStatus, 2000);
+        }
       } catch {
-        if (!cancelled) setExtractionStatus('failed');
+        if (!cancelled) {
+          setExtractionStatus('failed');
+        }
       }
     };
 
+    // Run first check immediately
     void checkStatus();
 
     return () => {
       cancelled = true;
+      clearTimeout(timeoutId);
     };
-  }, [mounted, resumeLoadOrigin, extractionId, extractionToken]);
+  }, [mounted, extractionId, extractionToken, extractionStatus]);
 
   // Dynamic language sync based on Job Description or i18n UI language (unless manually overridden by user)
   useEffect(() => {
@@ -819,7 +844,7 @@ export default function CanvasFlow() {
             ),
           );
         }
-        if (sourceMode === 'file') return !!file && !isResumeOcrProcessing;
+        if (sourceMode === 'file') return !!file && !isResumeOcrProcessing && extractionStatus === 'completed';
         if (sourceMode === 'rawText') return rawText.trim().length >= 100;
         return false;
       case 'job':
@@ -849,7 +874,7 @@ export default function CanvasFlow() {
       default:
         return false;
     }
-  }, [step, sourceMode, file, isResumeOcrProcessing, rawText, jobMode, jobDescription, targetLanguage, selectedTemplate, emailValido, profession, situation, experienceType, resumeStatus, hasJob, fromScratchData]);
+  }, [step, sourceMode, file, isResumeOcrProcessing, rawText, jobMode, jobDescription, targetLanguage, selectedTemplate, emailValido, profession, situation, experienceType, resumeStatus, hasJob, fromScratchData, extractionStatus]);
 
   const handleNextStep = useCallback(() => {
     if (!isStepValid) return;
@@ -907,42 +932,24 @@ export default function CanvasFlow() {
         if (!draft.draftId || !draft.publicEditToken) {
           throw new Error('Não foi possível preparar o currículo para pagamento.');
         }
-        const attribution = getAttributionSnapshot();
-        const { utmSource, utmMedium, utmCampaign } = getLegacyUtmFields(attribution);
-        trackEvent('pre_generation_checkout_started', {
-          resumeId: draft.draftId,
-          offerCode,
-          billingRegion,
-        });
-        const checkout = await billingService.createPublicCheckout(
+
+        const checkoutData = await checkoutTracker.startCheckoutFlow(offerCode, {
           email,
-          draft.draftId,
-          draft.publicEditToken,
-          '/canvas/resultado',
-          utmSource,
-          utmMedium,
-          utmCampaign,
-          undefined,
-          billingRegion,
-          i18n.language,
-          attribution,
-          undefined,
-          offerCode,
-        );
-        if (checkout.orderId) {
-          localStorage.setItem('applin_pending_order_id', checkout.orderId);
+          resumeId: draft.draftId,
+          publicEditToken: draft.publicEditToken,
+        });
+
+        if (checkoutData && checkoutData.orderId) {
           persistInputPayload({
             ...draft,
             preGenerationOffer: offerCode,
-            pendingOrderId: checkout.orderId,
+            pendingOrderId: checkoutData.orderId,
             savedAt: Date.now(),
           });
         }
-        if (checkout.initPoint.startsWith('/')) {
-          router.push(checkout.initPoint);
-        } else {
-          window.location.href = checkout.initPoint;
-        }
+        
+        setIsGenerating(false);
+        offerSelectionRef.current = false;
         return;
       }
 
@@ -1241,11 +1248,108 @@ export default function CanvasFlow() {
                   </Button>
                 </div>
               </div>
+            ) : step === 'offer' && checkoutTracker.status !== 'idle' ? (
+              <div className="flex flex-col items-center justify-center text-center p-6 sm:p-10 space-y-6 animate-in fade-in zoom-in-95 duration-500 max-w-md mx-auto rounded-2xl border border-border/40 bg-zinc-50 dark:bg-zinc-900/50 shadow-lg mt-8">
+                {checkoutTracker.status === 'creating' && (
+                  <>
+                    <div className="h-14 w-14 rounded-full bg-amber-500/10 flex items-center justify-center animate-pulse">
+                      <Loader2 className="h-7 w-7 text-amber-500 animate-spin" />
+                    </div>
+                    <div className="space-y-2">
+                      <h3 className="text-lg font-bold text-foreground">Otimizando currículo...</h3>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        Estamos preparando a versão otimizada com inteligência artificial e abrindo o ambiente de pagamento.
+                      </p>
+                    </div>
+                  </>
+                )}
+
+                {(checkoutTracker.status === 'waiting' || checkoutTracker.status === 'popup_blocked') && (
+                  <>
+                    <div className="h-14 w-14 rounded-full bg-amber-500/10 flex items-center justify-center">
+                      <Clock className="h-7 w-7 text-amber-500 animate-pulse" />
+                    </div>
+                    <div className="space-y-2">
+                      <h3 className="text-lg font-bold text-foreground">
+                        {checkoutTracker.status === 'popup_blocked'
+                          ? 'Janela de pagamento bloqueada'
+                          : 'Aguardando confirmação do pagamento...'}
+                      </h3>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        {checkoutTracker.status === 'popup_blocked'
+                          ? 'Seu navegador impediu a abertura automática da janela de pagamento. Clique abaixo para abrir de forma segura.'
+                          : 'Finalize o pagamento na janela do Mercado Pago. Esta tela será atualizada automaticamente.'}
+                      </p>
+                    </div>
+
+                    <div className="w-full pt-2">
+                      <Button
+                        type="button"
+                        onClick={checkoutTracker.reopenCheckout}
+                        variant="brand"
+                        className="w-full h-12 font-bold rounded-xl shadow-lg shadow-brand/20 transition-all hover:shadow-brand/40 uppercase tracking-wider text-xs"
+                      >
+                        {checkoutTracker.status === 'popup_blocked'
+                          ? 'Abrir tela de pagamento'
+                          : 'Abrir pagamento novamente'}
+                      </Button>
+                    </div>
+                    
+                    <div className="flex items-center justify-center gap-2 text-[10px] text-muted-foreground/80 pt-1">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground/60" />
+                      <span>Verificando status em tempo real...</span>
+                    </div>
+                  </>
+                )}
+
+                {checkoutTracker.status === 'processing' && (
+                  <>
+                    <div className="h-14 w-14 rounded-full bg-emerald-500/10 flex items-center justify-center shrink-0">
+                      <Loader2 className="h-7 w-7 text-emerald-500 animate-spin" />
+                    </div>
+                    <div className="space-y-2">
+                      <h3 className="text-lg font-bold text-foreground">Pagamento confirmado!</h3>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        Estamos gerando seus arquivos PDF/DOCX e o relatório de compatibilidade ATS. Você será redirecionado em instantes...
+                      </p>
+                    </div>
+                  </>
+                )}
+
+                {(checkoutTracker.status === 'error' || checkoutTracker.status === 'expired') && (
+                  <>
+                    <div className="h-14 w-14 rounded-full bg-red-500/10 flex items-center justify-center">
+                      <AlertCircle className="h-7 w-7 text-red-500" />
+                    </div>
+                    <div className="space-y-2">
+                      <h3 className="text-lg font-bold text-foreground">
+                        {checkoutTracker.status === 'expired' ? 'Sessão Expirada' : 'Ocorreu um erro'}
+                      </h3>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        {checkoutTracker.status === 'expired'
+                          ? 'O tempo limite de 30 minutos da preferência de pagamento expirou. Por favor, tente novamente.'
+                          : 'Não conseguimos processar o pagamento ou verificar seu status. Tente novamente.'}
+                      </p>
+                    </div>
+
+                    <div className="w-full pt-2">
+                      <Button
+                        type="button"
+                        onClick={checkoutTracker.resetTracker}
+                        variant="outline"
+                        className="w-full h-11 font-semibold rounded-xl border-border/80 text-xs"
+                      >
+                        Selecionar outra oferta
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </div>
             ) : step === 'offer' ? (
               <CanvasPreGenerationOffer
                 billingRegion={billingRegion}
                 language={i18n.language}
-                disabled={isGenerating}
+                disabled={isGenerating || checkoutTracker.status !== 'idle'}
                 onSelect={handleOfferSelection}
               />
             ) : step === 'profession' || step === 'situation' || step === 'experience' || step === 'resume_status' || step === 'job_status' ? (
@@ -1287,6 +1391,7 @@ export default function CanvasFlow() {
             isFlat
             visibleStep={step}
             showJobLengthValidation={jobLengthValidationAttempted && !jobCompleted}
+            extractionStatus={extractionStatus}
             emailNode={
               <div className="space-y-4 pt-1 animate-in fade-in duration-300">
                 <div className="space-y-2">

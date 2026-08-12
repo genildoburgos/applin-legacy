@@ -87,6 +87,19 @@ export class BillingController {
     return this.billingService.getTransactionStatus(orderId);
   }
 
+  @Get('public-order/:orderId/progress')
+  @ApiOperation({ summary: 'Obter progresso mínimo do pedido com validação de token' })
+  @ApiResponse({ status: 200, description: 'Progresso do pedido retornado com sucesso' })
+  async publicOrderProgress(
+    @Param('orderId') orderId: string,
+    @Headers('x-resume-edit-token') editToken?: string,
+  ) {
+    if (!orderId) {
+      throw new BadRequestException('orderId is required');
+    }
+    return this.billingService.getTransactionProgressWithTokenValidation(orderId, editToken);
+  }
+
   @Post('public-order/:orderId/regenerate-files')
   @ApiOperation({ summary: 'Regenerar arquivos de um pedido completo aprovado' })
   @ApiResponse({ status: 200, description: 'Arquivos regenerados e status retornado' })
