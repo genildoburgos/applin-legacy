@@ -2,6 +2,7 @@ import { renderHook, act } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useCheckoutTracker, PENDING_ORDER_KEY } from './useCheckoutTracker';
 import { billingService } from '@/services/billing.service';
+import type { CheckoutResponse } from '@/types';
 
 const mockPush = vi.fn();
 vi.mock('next/navigation', () => ({
@@ -31,10 +32,10 @@ vi.mock('@/lib/attribution', () => ({
 }));
 
 describe('useCheckoutTracker', () => {
-  let mockWindowOpen: any;
-  let mockWindowClose: any;
-  let mockLocationReplace: any;
-  let mockWindowRef: any;
+  let mockWindowOpen: ReturnType<typeof vi.spyOn>;
+  let mockWindowClose: ReturnType<typeof vi.fn>;
+  let mockLocationReplace: ReturnType<typeof vi.fn>;
+  let mockWindowRef: { close: ReturnType<typeof vi.fn>; location: { replace: ReturnType<typeof vi.fn> }; opener: Record<string, unknown> | null };
 
   beforeEach(() => {
     vi.restoreAllMocks();
@@ -56,7 +57,7 @@ describe('useCheckoutTracker', () => {
   });
 
   it('starts in idle state', () => {
-    (billingService.getOrderProgress as any).mockResolvedValue({ status: 'PENDING' });
+    vi.mocked(billingService.getOrderProgress).mockResolvedValue({ status: 'PENDING' });
 
     const { result } = renderHook(() =>
       useCheckoutTracker({
@@ -73,12 +74,13 @@ describe('useCheckoutTracker', () => {
   });
 
   it('coordinates a successful external checkout flow', async () => {
-    const mockCheckoutData = {
+    const mockCheckoutData: CheckoutResponse = {
       orderId: 'ord_123',
       initPoint: 'https://mercadopago.com/checkout/123',
+      preferenceId: '',
     };
-    (billingService.createPublicCheckout as any).mockResolvedValue(mockCheckoutData);
-    (billingService.getOrderProgress as any).mockResolvedValue({ status: 'PENDING' });
+    vi.mocked(billingService.createPublicCheckout).mockResolvedValue(mockCheckoutData);
+    vi.mocked(billingService.getOrderProgress).mockResolvedValue({ status: 'PENDING' });
 
     const { result } = renderHook(() =>
       useCheckoutTracker({
@@ -113,11 +115,12 @@ describe('useCheckoutTracker', () => {
 
   it('handles popup blocked correctly', async () => {
     mockWindowOpen.mockImplementation(() => null); // popup blocked
-    (billingService.createPublicCheckout as any).mockResolvedValue({
+    vi.mocked(billingService.createPublicCheckout).mockResolvedValue({
       orderId: 'ord_123',
       initPoint: 'https://mercadopago.com/checkout/123',
+      preferenceId: '',
     });
-    (billingService.getOrderProgress as any).mockResolvedValue({ status: 'PENDING' });
+    vi.mocked(billingService.getOrderProgress).mockResolvedValue({ status: 'PENDING' });
 
     const { result } = renderHook(() =>
       useCheckoutTracker({
@@ -143,9 +146,10 @@ describe('useCheckoutTracker', () => {
   });
 
   it('handles internal coupon redirects without maintaining the pop-up tab', async () => {
-    (billingService.createPublicCheckout as any).mockResolvedValue({
+    vi.mocked(billingService.createPublicCheckout).mockResolvedValue({
       orderId: 'ord_free',
       initPoint: '/pedido/ord_free?status=success',
+      preferenceId: '',
     });
 
     const { result } = renderHook(() =>
@@ -172,13 +176,14 @@ describe('useCheckoutTracker', () => {
   });
 
   it('transitions state and polling on payment approval and file completion', async () => {
-    (billingService.createPublicCheckout as any).mockResolvedValue({
+    vi.mocked(billingService.createPublicCheckout).mockResolvedValue({
       orderId: 'ord_123',
       initPoint: 'https://mercadopago.com/checkout/123',
+      preferenceId: '',
     });
     
     // Initial status check is PENDING
-    (billingService.getOrderProgress as any)
+    vi.mocked(billingService.getOrderProgress)
       .mockResolvedValueOnce({ status: 'PENDING', productStatus: 'PENDING' })
       // Next is APPROVED_CREDITED but files are still GENERATING
       .mockResolvedValueOnce({ status: 'APPROVED_CREDITED', productStatus: 'GENERATING' })
@@ -222,13 +227,14 @@ describe('useCheckoutTracker', () => {
   });
 
   it('handles expired and price_stale statuses by resetting state', async () => {
-    (billingService.createPublicCheckout as any).mockResolvedValue({
+    vi.mocked(billingService.createPublicCheckout).mockResolvedValue({
       orderId: 'ord_123',
       initPoint: 'https://mercadopago.com/checkout/123',
+      preferenceId: '',
     });
     
     // Initial check is PENDING, then becomes EXPIRED
-    (billingService.getOrderProgress as any)
+    vi.mocked(billingService.getOrderProgress)
       .mockResolvedValueOnce({ status: 'PENDING' })
       .mockResolvedValueOnce({ status: 'EXPIRED' });
 

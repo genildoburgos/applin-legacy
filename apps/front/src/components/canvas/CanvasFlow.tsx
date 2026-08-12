@@ -30,9 +30,7 @@ import CanvasFromScratchForm from './CanvasFromScratchForm';
 import type { CanvasExperienceType, CanvasFromScratchData, CanvasResumeStatus, CanvasSituation } from '@/features/canvas/domain';
 import { CanvasPreGenerationOffer } from '@/features/canvas/wizard/CanvasPreGenerationOffer';
 import { preparePublicDraft } from '@/features/canvas/generation/resume-generation.service';
-import { billingService } from '@/services/billing.service';
 import { useBillingRegion } from '@/hooks/useBillingRegion';
-import { getAttributionSnapshot, getLegacyUtmFields } from '@/lib/attribution';
 import type { BillingOfferCode } from '@/lib/billing';
 import { useCheckoutTracker } from '@/hooks/useCheckoutTracker';
 
@@ -280,7 +278,7 @@ export default function CanvasFlow() {
   const [rawText, setRawText] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
-  const [resumeLoadOrigin, setResumeLoadOrigin] = useState<ResumeLoadOrigin>(null);
+  const [_resumeLoadOrigin, setResumeLoadOrigin] = useState<ResumeLoadOrigin>(null);
   const [sourceMode, setSourceMode] = useState<'file' | 'rawText' | null>('file');
   const [jobMode, setJobMode] = useState<'text' | 'example'>('text');
   const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
@@ -518,7 +516,7 @@ export default function CanvasFlow() {
     }
 
     let cancelled = false;
-    let timeoutId: any;
+    let timeoutId: ReturnType<typeof setTimeout>;
 
     const checkStatus = async () => {
       try {

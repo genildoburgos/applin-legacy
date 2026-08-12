@@ -15,6 +15,7 @@ export type CheckoutStatus =
   | 'waiting'
   | 'popup_blocked'
   | 'processing'
+  | 'completed'
   | 'error'
   | 'expired';
 
@@ -114,7 +115,7 @@ export function useCheckoutTracker({
           txStatus === 'EXPIRED'
             ? 'A sessão de pagamento expirou. Selecione a oferta novamente.'
             : 'O preço da oferta foi atualizado. Selecione novamente.',
-          'warning'
+          'info'
         );
         return;
       } else {
@@ -369,7 +370,7 @@ export function useCheckoutTracker({
           startPolling(pendingOrderId, currentToken, false);
         }
       } else {
-        addToast('Pop-up bloqueado. Libere as permissões de pop-up no navegador.', 'warning');
+        addToast('Pop-up bloqueado. Libere as permissões de pop-up no navegador.', 'info');
       }
     }
   }, [paymentUrl, pendingOrderId, startPolling, addToast]);

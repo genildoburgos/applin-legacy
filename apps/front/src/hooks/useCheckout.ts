@@ -2,6 +2,7 @@
 
 import { useCallback } from 'react';
 import type { BillingOfferCode } from '@/lib/billing';
+import type { CheckoutResponse } from '@/types';
 import { useCheckoutTracker } from '@/hooks/useCheckoutTracker';
 
 export const PENDING_ORDER_KEY = 'applin_pending_order_id';
@@ -27,7 +28,7 @@ interface UseCheckoutReturn {
   setCouponCode: (code: string) => void;
   setShowCouponInput: (show: boolean) => void;
   clearCouponError: () => void;
-  startCheckout: (offerCode: Extract<BillingOfferCode, 'COMPLETE' | 'PDF_ONLY'>) => Promise<void>;
+  startCheckout: (offerCode: Extract<BillingOfferCode, 'COMPLETE' | 'PDF_ONLY'>) => Promise<CheckoutResponse | undefined>;
   dismissPendingOrder: () => void;
   initPendingOrder: () => void;
 }
