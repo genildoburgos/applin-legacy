@@ -5,6 +5,7 @@ export type TargetLanguage = 'pt' | 'en' | 'es';
 export type ResumeLoadOrigin = 'fresh' | 'restored' | null;
 export type ExtractionStatus = 'idle' | 'processing' | 'completed' | 'failed';
 export type PublicExtractionStatus = 'processing' | 'completed' | 'failed' | 'expired';
+export type PublicDraftGenerationStatus = 'DRAFT' | 'QUEUED' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
 export type CanvasSituation = 'working_change' | 'unemployed' | 'returning' | 'first_job';
 export type CanvasExperienceType = 'formal' | 'self_employed' | 'odd_jobs' | 'mixed' | 'new_area';
 export type CanvasResumeStatus = 'new' | 'old' | 'none';
@@ -79,6 +80,14 @@ export interface InputPayload {
   extractionId?: string;
   extractionToken?: string;
   extractionSourceHash?: string;
+  draftId?: string;
+  publicEditToken?: string;
+  draftStatus?: PublicDraftGenerationStatus;
+  generationStatus?: PublicDraftGenerationStatus;
+  createIdempotencyKey?: string;
+  finalizeIdempotencyKey?: string;
+  preGenerationOffer?: 'FREE' | 'PDF_ONLY' | 'COMPLETE';
+  pendingOrderId?: string;
   savedAt: number;
 }
 

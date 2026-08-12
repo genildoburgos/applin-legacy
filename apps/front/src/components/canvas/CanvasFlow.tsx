@@ -4,7 +4,6 @@ import { useState, useEffect, useRef, Suspense, useCallback, useMemo, type Mouse
 import { useRouter } from 'next/navigation';
 import { Logo } from '@/components/brand/Logo';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
 import { useCanvasPersona, isValidPersona } from '@/hooks/useCanvasPersona';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { Button } from '@/components/ui/button';
@@ -25,11 +24,16 @@ import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 import { ocrService } from '@/services/ocr.service';
 import { getProfessionFamily, STEPS_ORDER, type CanvasStep } from '@/features/canvas/domain';
 import { useCanvasWizard } from '@/features/canvas/wizard/useCanvasWizard';
-import { TEMPLATE_REGISTRY } from '@/lib/template-registry';
 import { playCanvasClickSound } from '@/features/canvas/interaction/canvas-feedback';
 import CanvasProfileQuestions from './CanvasProfileQuestions';
 import CanvasFromScratchForm from './CanvasFromScratchForm';
 import type { CanvasExperienceType, CanvasFromScratchData, CanvasResumeStatus, CanvasSituation } from '@/features/canvas/domain';
+import { CanvasPreGenerationOffer } from '@/features/canvas/wizard/CanvasPreGenerationOffer';
+import { preparePublicDraft } from '@/features/canvas/generation/resume-generation.service';
+import { billingService } from '@/services/billing.service';
+import { useBillingRegion } from '@/hooks/useBillingRegion';
+import { getAttributionSnapshot, getLegacyUtmFields } from '@/lib/attribution';
+import type { BillingOfferCode } from '@/lib/billing';
 
 const EMPTY_FROM_SCRATCH_DATA: CanvasFromScratchData = {
   personalData: { fullName: '', city: '', phone: '', linkedin: '' },
@@ -39,7 +43,6 @@ const EMPTY_FROM_SCRATCH_DATA: CanvasFromScratchData = {
 };
 
 const CANVAS_STATE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
-const JOB_LENGTH_VALIDATION_VISIBLE_MS = 3500;
 const MIN_RESUME_OCR_CHARS = 120;
 const RESUME_MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 const RESUME_ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx', '.png', '.jpg', '.jpeg'];
@@ -91,13 +94,13 @@ function CanvasStepHeading({ step, isNewResume }: { step: CanvasStep; isNewResum
   switch (step) {
     case 'profession':
       stepTitle = 'Que trabalho você quer conseguir?';
-      stepSubtitle = 'Escolha uma área para direcionar seu currículo.';
+      stepSubtitle = 'Escolha uma profissão ou digite o trabalho que procura.';
       break;
     case 'situation':
       stepTitle = 'Qual é sua situação hoje?';
       break;
     case 'experience':
-      stepTitle = 'Como você já trabalhou nessa área?';
+      stepTitle = 'Que tipo de experiência você já teve nesse trabalho?';
       stepSubtitle = 'Experiências formais e informais também contam.';
       break;
     case 'resume_status':
@@ -109,7 +112,7 @@ function CanvasStepHeading({ step, isNewResume }: { step: CanvasStep; isNewResum
       break;
     case 'resume':
       stepTitle = isNewResume ? 'Vamos criar seu currículo' : title || t('canvas.step1MainTitle', 'Comece enviando seu currículo atual');
-      stepSubtitle = isNewResume ? 'Preencha algumas informações e transformaremos sua experiência em um currículo profissional.' : subtitle || t('canvas.step1Support', 'Envie o currículo que você usa hoje. Mesmo que esteja desatualizado ou precise de melhorias, tudo bem.');
+      stepSubtitle = isNewResume ? 'Preencha algumas informações e transformaremos sua experiência em um currículo profissional.' : subtitle || t('canvas.step1Support', 'Mesmo que esteja desatualizado ou precise de melhorias, tudo bem. Ele será a base da nova versão.');
       break;
     case 'job':
       stepTitle = t('canvas.step2MainTitle', 'Agora, adicione a vaga desejada');
@@ -124,17 +127,14 @@ function CanvasStepHeading({ step, isNewResume }: { step: CanvasStep; isNewResum
       stepSubtitle = t('canvas.stepTemplateSubtitle', 'Selecione o layout visual ideal para o seu currículo.');
       break;
     case 'email_generation':
-      stepTitle = t('canvas.stepEmailTitle', 'Onde devemos enviar a análise?');
-      stepSubtitle = t('canvas.stepEmailSubtitle', 'Seu currículo otimizado e o relatório ATS serão enviados para cá.');
-      break;
-    case 'review':
-      stepTitle = t('canvas.stepReviewTitle');
-      stepSubtitle = t('canvas.stepReviewSubtitle');
+      stepTitle = t('canvas.stepEmailTitle', 'Onde podemos enviar seu currículo?');
+      stepSubtitle = t('canvas.stepEmailSubtitle', 'Use seu melhor e-mail para receber e recuperar seu resultado.');
       break;
   }
 
+  const isQuestionStep = ['profession', 'situation', 'experience', 'resume_status', 'job_status', 'language'].includes(step);
   return (
-    <div className="mb-4 space-y-1.5 animate-in fade-in duration-300">
+    <div className={cn("mb-4 space-y-1.5 animate-in fade-in duration-300", isQuestionStep && "text-center")}>
       <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
         {stepTitle}
       </h1>
@@ -159,7 +159,7 @@ function CanvasStepHeadingFallback({ step, isNewResume }: { step: CanvasStep; is
       fallbackTitle = 'Qual é sua situação hoje?';
       break;
     case 'experience':
-      fallbackTitle = 'Como você já trabalhou nessa área?';
+      fallbackTitle = 'Que tipo de experiência você já teve nesse trabalho?';
       break;
     case 'resume_status':
       fallbackTitle = 'Você já tem um currículo?';
@@ -180,15 +180,13 @@ function CanvasStepHeadingFallback({ step, isNewResume }: { step: CanvasStep; is
       fallbackTitle = t('canvas.stepTemplateTitle', 'Modelo de Design');
       break;
     case 'email_generation':
-      fallbackTitle = t('canvas.stepEmailTitle', 'Onde devemos enviar a análise?');
-      break;
-    case 'review':
-      fallbackTitle = t('canvas.stepReviewTitle');
+      fallbackTitle = t('canvas.stepEmailTitle', 'Onde podemos enviar seu currículo?');
       break;
   }
 
+  const isQuestionStep = ['profession', 'situation', 'experience', 'resume_status', 'job_status', 'language'].includes(step);
   return (
-    <div className="mb-4 space-y-1.5 animate-in fade-in duration-300">
+    <div className={cn("mb-4 space-y-1.5 animate-in fade-in duration-300", isQuestionStep && "text-center")}>
       <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
         {fallbackTitle}
       </h1>
@@ -223,103 +221,11 @@ const EXIT_TESTIMONIALS = [
   }
 ];
 
-interface CanvasReviewProps {
-  profession: string;
-  resumeStatus: CanvasResumeStatus | null;
-  fromScratchData: CanvasFromScratchData;
-  email: string;
-  jobDescription: string;
-  jobMode: 'text' | 'example';
-  rawText: string;
-  fileName: string | null;
-  selectedLanguage: 'pt' | 'en' | 'es';
-  selectedTemplate: string;
-  onEditStep: (step: CanvasStep) => void;
-  t: TFunction;
-}
-
-function CanvasReview({
-  profession,
-  resumeStatus,
-  fromScratchData,
-  email,
-  jobDescription,
-  jobMode,
-  rawText,
-  fileName,
-  selectedLanguage,
-  selectedTemplate,
-  onEditStep,
-  t,
-}: CanvasReviewProps) {
-  const rows: Array<{ label: string; value: string; step: CanvasStep }> = [
-    ...(profession.trim() ? [{ label: 'Área profissional', value: profession, step: 'profession' as CanvasStep }] : []),
-    {
-      label: t('canvas.review.languageLabel'),
-      value: t(`canvas.review.languages.${selectedLanguage}`),
-      step: 'language',
-    },
-    {
-      label: t('canvas.review.templateLabel'),
-      value: TEMPLATE_REGISTRY.find((template) => template.id === selectedTemplate)?.displayName ?? selectedTemplate,
-      step: 'template',
-    },
-    {
-      label: t('canvas.review.resumeLabel'),
-      value: resumeStatus === 'none'
-        ? `${fromScratchData.experiences.length} experiência(s), ${fromScratchData.education.length} formação(ões), ${fromScratchData.skills.length} habilidade(s)`
-        : fileName || (rawText.trim() ? t('canvas.review.pastedText') : t('canvas.review.notProvided')),
-      step: 'resume',
-    },
-    {
-      label: t('canvas.review.jobLabel'),
-      value: jobDescription.trim() ? t(`canvas.review.jobModes.${jobMode}`) : 'Ainda não encontrei uma vaga',
-      step: 'job',
-    },
-    {
-      label: t('canvas.review.emailLabel'),
-      value: email,
-      step: 'email_generation',
-    },
-  ];
-
-  return (
-    <div className="space-y-3 animate-in fade-in duration-300">
-      {profession.trim() && (
-        <div className="rounded-2xl border border-brand/30 bg-brand/5 p-4">
-          <p className="text-sm font-bold text-foreground">Tudo certo. Vamos preparar seu currículo para {profession}.</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Sua experiência será considerada e o conteúdo será direcionado para essa área.</p>
-          {resumeStatus === 'none' && <ul className="mt-3 space-y-1 text-xs text-muted-foreground"><li>✓ Experiências informadas serão organizadas profissionalmente</li><li>✓ Habilidades e formação serão valorizadas</li><li>✓ Conteúdo direcionado para {profession}</li></ul>}
-        </div>
-      )}
-      {rows.map((row) => (
-        <div key={row.label} className="flex items-center justify-between gap-4 rounded-2xl border border-border/60 bg-surface/30 p-4">
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold text-muted-foreground">{row.label}</p>
-            <p className="mt-1 truncate text-sm font-medium text-foreground">{row.value}</p>
-          </div>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            className="shrink-0 text-xs font-semibold text-brand hover:text-brand"
-            onClick={() => onEditStep(row.step)}
-          >
-            {t('canvas.review.edit')}
-          </Button>
-        </div>
-      ))}
-      {jobDescription.trim() && (
-        <p className="px-1 text-[11px] leading-relaxed text-muted-foreground">
-          {t('canvas.review.jobReady')}
-        </p>
-      )}
-    </div>
-  );
-}
+// CanvasReview component removed to reduce friction
 
 export default function CanvasFlow() {
   const router = useRouter();
+  const billingRegion = useBillingRegion();
   const { t, i18n } = useTranslation();
   const addToast = useToastStore((state) => state.addToast);
   const uiLocale: RouteUiLanguage = i18n.language.startsWith('en') ? 'en' : i18n.language.startsWith('es') ? 'es' : 'pt';
@@ -387,11 +293,12 @@ export default function CanvasFlow() {
 
   const handleGoToFormStart = () => {
     setExitModalOpen(false);
-    setStep('profession');
+    setStep('resume_status');
   };
   
   // Encoding/Redirect State
   const [isGenerating, setIsGenerating] = useState(false);
+  const offerSelectionRef = useRef(false);
   const [isResumeOcrProcessing, setIsResumeOcrProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [extractionId, setExtractionId] = useState<string | undefined>();
@@ -419,7 +326,7 @@ export default function CanvasFlow() {
   const { step, setStep, goNext, goBack } = useCanvasWizard({
     mounted,
     getAnalyticsParams,
-    initialStep: 'profession',
+    initialStep: 'resume_status',
   });
   useEffect(() => {
     return () => {
@@ -583,7 +490,7 @@ export default function CanvasFlow() {
           }
 
           // Keep the draft values, but always restart the wizard at its first step.
-          setStep('profession');
+          setStep('resume_status');
         }
       } catch {
         // Silently ignore recovery load failures
@@ -592,7 +499,7 @@ export default function CanvasFlow() {
       }
     };
     initDraft();
-  }, [resetExtractionState]);
+  }, [resetExtractionState, setStep]);
 
   useEffect(() => {
     if (!mounted || resumeLoadOrigin !== 'restored' || !extractionId || !extractionToken) {
@@ -719,7 +626,13 @@ export default function CanvasFlow() {
 
   const handleCanvasJobDescriptionChange = (value: string) => {
     setJobDescription(value);
+    setHasJob(true);
     if (step === 'job' && jobMode === 'example' && value.trim()) goNext();
+  };
+
+  const handleSkipJob = () => {
+    setHasJob(false);
+    setStep('situation');
   };
 
   const handleProfileSelection = (selectedHasJob?: boolean) => {
@@ -730,7 +643,7 @@ export default function CanvasFlow() {
       return;
     }
     if (step === 'job_status' && selectedHasJob === false) {
-      setStep('template');
+      setStep('situation');
       return;
     }
     goNext();
@@ -894,52 +807,6 @@ export default function CanvasFlow() {
     }
   }, [mounted, resumeCompleted, jobCompleted, emailCompleted, formReady, file, jobMode, uiLocale]);
 
-  const handleGenerate = async () => {
-    if (isGenerating) return;
-    if (!resumeCompleted) {
-      setError('canvas.errorNoResume');
-      setStep('resume');
-      return;
-    }
-
-    const jobLength = jobDescription.trim().length;
-    if (jobLength < MIN_JOB_DESCRIPTION_LENGTH) {
-      if (jobLengthValidationTimerRef.current !== null) {
-        clearTimeout(jobLengthValidationTimerRef.current);
-      }
-      setJobLengthValidationAttempted(true);
-      setError(null);
-      jobLengthValidationTimerRef.current = setTimeout(() => {
-        setJobLengthValidationAttempted(false);
-        jobLengthValidationTimerRef.current = null;
-      }, JOB_LENGTH_VALIDATION_VISIBLE_MS);
-      // Focus the job textarea
-      setTimeout(() => {
-        document.getElementById('formulario-geracao')?.focus();
-      }, 50);
-      return;
-    }
-
-    if (!emailValido) {
-      setError('canvas.errorInvalidEmail');
-      // Focus the email field
-      setTimeout(() => {
-        document.getElementById('email')?.focus();
-      }, 50);
-      return;
-    }
-
-    const queryPersona = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('para') || undefined : undefined;
-    const validPersona = queryPersona && isValidPersona(queryPersona) ? queryPersona : undefined;
-    trackEvent('cv_optimization_started_form', {
-      ...(validPersona ? { persona: validPersona } : {}),
-      locale: uiLocale,
-      resume_mode: file ? 'file' : 'text',
-      job_mode: jobMode,
-    });
-
-    await handleGenerateActual();
-  };
 
   const isStepValid = useMemo(() => {
     switch (step) {
@@ -979,12 +846,10 @@ export default function CanvasFlow() {
         return !!selectedTemplate;
       case 'email_generation':
         return emailValido;
-      case 'review':
-        return emailValido && resumeCompleted && jobCompleted;
       default:
         return false;
     }
-  }, [step, sourceMode, file, isResumeOcrProcessing, rawText, jobMode, jobDescription, targetLanguage, selectedTemplate, emailValido, profession, situation, experienceType, resumeStatus, fromScratchData]);
+  }, [step, sourceMode, file, isResumeOcrProcessing, rawText, jobMode, jobDescription, targetLanguage, selectedTemplate, emailValido, profession, situation, experienceType, resumeStatus, hasJob, fromScratchData]);
 
   const handleNextStep = useCallback(() => {
     if (!isStepValid) return;
@@ -993,19 +858,16 @@ export default function CanvasFlow() {
     // Track analytics for completed step
     trackEvent('canvas_step_completed', getAnalyticsParams(step));
 
-    if (step === 'review') {
-      void handleGenerate();
-      return;
-    }
-
     goNext();
-  }, [step, isStepValid, getAnalyticsParams, goNext, handleGenerate]);
+  }, [step, isStepValid, getAnalyticsParams, goNext]);
 
   const handlePrevStep = useCallback(() => {
     goBack();
   }, [goBack]);
 
-  const handleGenerateActual = async () => {
+  const handleGenerateActual = async (
+    offerCode: 'FREE' | Extract<BillingOfferCode, 'PDF_ONLY' | 'COMPLETE'> = 'FREE',
+  ) => {
     if (isGenerating) return;
     setIsGenerating(true);
     setError(null);
@@ -1038,6 +900,52 @@ export default function CanvasFlow() {
       };
 
       persistInputPayload(payload);
+
+      if (offerCode !== 'FREE') {
+        const controller = new AbortController();
+        const draft = await preparePublicDraft(payload, controller.signal);
+        if (!draft.draftId || !draft.publicEditToken) {
+          throw new Error('Não foi possível preparar o currículo para pagamento.');
+        }
+        const attribution = getAttributionSnapshot();
+        const { utmSource, utmMedium, utmCampaign } = getLegacyUtmFields(attribution);
+        trackEvent('pre_generation_checkout_started', {
+          resumeId: draft.draftId,
+          offerCode,
+          billingRegion,
+        });
+        const checkout = await billingService.createPublicCheckout(
+          email,
+          draft.draftId,
+          draft.publicEditToken,
+          '/canvas/resultado',
+          utmSource,
+          utmMedium,
+          utmCampaign,
+          undefined,
+          billingRegion,
+          i18n.language,
+          attribution,
+          undefined,
+          offerCode,
+        );
+        if (checkout.orderId) {
+          localStorage.setItem('applin_pending_order_id', checkout.orderId);
+          persistInputPayload({
+            ...draft,
+            preGenerationOffer: offerCode,
+            pendingOrderId: checkout.orderId,
+            savedAt: Date.now(),
+          });
+        }
+        if (checkout.initPoint.startsWith('/')) {
+          router.push(checkout.initPoint);
+        } else {
+          window.location.href = checkout.initPoint;
+        }
+        return;
+      }
+
       sessionStorage.removeItem('applin_assistant_context');
       sessionStorage.removeItem('applin_assistant_messages');
       sessionStorage.removeItem('applin_assistant_status');
@@ -1058,8 +966,28 @@ export default function CanvasFlow() {
         setError('canvas.errorPrepareRedirect');
       }
       setIsGenerating(false);
+      offerSelectionRef.current = false;
     }
   };
+
+  const handleOfferSelection = (offerCode: 'FREE' | 'PDF_ONLY' | 'COMPLETE') => {
+    if (isGenerating || offerSelectionRef.current) return;
+    offerSelectionRef.current = true;
+    trackEvent('cv_optimization_started_form', {
+      locale: uiLocale,
+      resume_mode: file ? 'file' : 'text',
+      job_mode: jobMode,
+    });
+    trackEvent('pre_generation_offer_selected', { offerCode });
+    if (offerCode === 'FREE') {
+      trackEvent('pre_generation_free_selected', { offerCode });
+    }
+    void handleGenerateActual(offerCode);
+  };
+
+  useEffect(() => {
+    if (step === 'offer') trackEvent('pre_generation_offer_viewed');
+  }, [step]);
 
   const handleFileChange = (newFile: File | null) => {
     resetExtractionState();
@@ -1197,7 +1125,7 @@ export default function CanvasFlow() {
         </div>
       </header>
 
-      <div className="relative mt-4 flex w-full max-w-7xl flex-col gap-6 pb-28 transition-all duration-500">
+      <div className="relative mt-4 flex w-full max-w-7xl flex-col gap-6 pb-28 transition-all duration-500 mx-auto px-4 sm:px-6 lg:px-8">
         {/* Left Column: Form */}
         <div className="flex flex-col gap-6 order-1 lg:order-none">
           <div className="animate-in fade-in slide-in-from-bottom-4 duration-700 w-full">
@@ -1223,7 +1151,8 @@ export default function CanvasFlow() {
               )
             )}
 
-            {/* Step Heading */}
+            <div className={cn("w-full transition-all duration-300", ['profession', 'situation', 'experience', 'resume_status', 'job_status', 'language'].includes(step) ? "max-w-3xl mx-auto" : "w-full")}>
+              {/* Step Heading */}
             {exitModalOpen ? (
               <div className="mb-4 space-y-1.5 animate-in fade-in duration-300">
                 <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
@@ -1312,20 +1241,12 @@ export default function CanvasFlow() {
                   </Button>
                 </div>
               </div>
-            ) : step === 'review' ? (
-              <CanvasReview
-                profession={profession}
-                resumeStatus={resumeStatus}
-                fromScratchData={fromScratchData}
-                email={email}
-                jobDescription={jobDescription}
-                jobMode={jobMode}
-                rawText={rawText}
-                fileName={fileName}
-                selectedLanguage={targetLanguage}
-                selectedTemplate={selectedTemplate}
-                onEditStep={setStep}
-                t={t}
+            ) : step === 'offer' ? (
+              <CanvasPreGenerationOffer
+                billingRegion={billingRegion}
+                language={i18n.language}
+                disabled={isGenerating}
+                onSelect={handleOfferSelection}
               />
             ) : step === 'profession' || step === 'situation' || step === 'experience' || step === 'resume_status' || step === 'job_status' ? (
               <CanvasProfileQuestions
@@ -1357,6 +1278,7 @@ export default function CanvasFlow() {
             onFileChange={handleFileChange}
             jobMode={jobMode}
             onJobModeChange={handleJobModeChange}
+            onSkipJob={step === 'job' ? handleSkipJob : undefined}
             onSourceModeChange={setSourceMode}
             selectedTemplate={selectedTemplate}
             onTemplateChange={handleCanvasTemplateChange}
@@ -1401,11 +1323,12 @@ export default function CanvasFlow() {
               <p className="text-sm font-medium text-destructive">{error.startsWith('canvas.error') ? t(error) : error}</p>
             </div>
           )}
+          </div>
         </div>
       </div>
 
       {/* Sticky Bottom Footer CTA (Aragon-style with color reflection line) */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-background/85 backdrop-blur-md border-t border-border/40 py-4 flex items-center justify-center px-4 shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.06)] dark:shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.03)]">
+      {step !== 'offer' && <div className="fixed bottom-0 left-0 right-0 z-40 bg-background/85 backdrop-blur-md border-t border-border/40 py-4 flex items-center justify-center px-4 shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.06)] dark:shadow-[0_-12px_30px_-5px_rgba(217,154,0,0.03)]">
         {/* Soft orange reflection above the CTA, matching the brand accent. */}
         <div className="pointer-events-none absolute inset-x-0 -top-24 h-24 bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.24),transparent_68%)] blur-xl" />
         <div className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-brand/70 to-transparent" />
@@ -1424,19 +1347,19 @@ export default function CanvasFlow() {
               </div>
             ) : exitModalOpen ? (
               <span suppressHydrationWarning>{t('canvas.exitModalStay', 'Ver meu currículo otimizado')}</span>
-            ) : step === 'review' ? (
+            ) : step === 'email_generation' ? (
               <span suppressHydrationWarning>{t('canvas.step2Cta', 'Analisar meu currículo')}</span>
             ) : (
               <span suppressHydrationWarning>{t('canvas.continue', 'Continuar')}</span>
             )}
           </Button>
-          {!exitModalOpen && step === 'review' && (
+          {!exitModalOpen && step === 'email_generation' && (
             <p suppressHydrationWarning className="text-center text-[9px] text-muted-foreground/80 leading-relaxed">
               {t('canvas.preGenerationNotice', 'Análise e prévia gratuitas. Você só paga se decidir baixar os arquivos.')}
             </p>
           )}
         </div>
-      </div>
+      </div>}
 
       <LanguagePickerModal
         open={languagePickerOpen}

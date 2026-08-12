@@ -31,6 +31,8 @@ import { ResumeEntity } from './entities/resume.entity';
 import { PreviewResumeHtmlDto } from './dto/preview-resume-html.dto';
 import { StartResumeExtractionDto } from './dto/start-resume-extraction.dto';
 import { ResumeExtractionsService } from './resume-extractions.service';
+import { CreatePublicDraftDto } from './dto/create-public-draft.dto';
+import { FinalizePublicDraftDto } from './dto/finalize-public-draft.dto';
 
 @ApiTags('resumes')
 @Controller('resumes')
@@ -210,6 +212,45 @@ export class ResumesController {
       structuredResumeData,
       { sourceType, profession, situation, experienceType, resumeStatus, hasJob },
     );
+  }
+
+  @Post('public/drafts')
+  @Throttle({ default: { limit: 3, ttl: 3600000 } })
+  @ApiOperation({ summary: 'Criar draft público idempotente de currículo' })
+  @ApiResponse({ status: 201, description: 'Draft persistido' })
+  async createPublicDraft(@Body() dto: CreatePublicDraftDto) {
+    return this.resumesService.createPublicDraft(dto);
+  }
+
+  @Post('public/:id/finalize')
+  @ApiOperation({ summary: 'Enfileirar geração idempotente de draft público' })
+  @ApiParam({ name: 'id', description: 'ID do draft público' })
+  async finalizePublicDraft(
+    @Param('id') id: string,
+    @Body() dto: FinalizePublicDraftDto,
+    @Headers('x-resume-edit-token') publicEditToken?: string,
+  ) {
+    return this.resumesService.finalizePublicDraft(id, dto, publicEditToken);
+  }
+
+  @Get('public/:id/status')
+  @ApiOperation({ summary: 'Consultar status de geração de draft público' })
+  @ApiParam({ name: 'id', description: 'ID do draft público' })
+  async getPublicDraftStatus(
+    @Param('id') id: string,
+    @Headers('x-resume-edit-token') publicEditToken?: string,
+  ) {
+    return this.resumesService.getPublicDraftStatus(id, publicEditToken);
+  }
+
+  @Get('public/:id/recovery')
+  @ApiOperation({ summary: 'Recuperar sessão persistida de draft público' })
+  @ApiParam({ name: 'id', description: 'ID estável do draft público' })
+  async recoverPublicDraft(
+    @Param('id') id: string,
+    @Headers('x-resume-edit-token') publicEditToken?: string,
+  ) {
+    return this.resumesService.recoverPublicDraft(id, publicEditToken);
   }
 
   @Get('public/:id')

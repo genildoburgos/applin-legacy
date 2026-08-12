@@ -155,6 +155,33 @@ export function validateInputPayload(value: unknown, now = Date.now()): InputPay
     extractionId: optionalString(value.extractionId),
     extractionToken: optionalString(value.extractionToken),
     extractionSourceHash: optionalString(value.extractionSourceHash),
+    draftId: optionalString(value.draftId),
+    publicEditToken: optionalString(value.publicEditToken),
+    draftStatus:
+      value.draftStatus === 'DRAFT' ||
+      value.draftStatus === 'QUEUED' ||
+      value.draftStatus === 'PROCESSING' ||
+      value.draftStatus === 'COMPLETED' ||
+      value.draftStatus === 'FAILED'
+        ? value.draftStatus
+        : undefined,
+    generationStatus:
+      value.generationStatus === 'DRAFT' ||
+      value.generationStatus === 'QUEUED' ||
+      value.generationStatus === 'PROCESSING' ||
+      value.generationStatus === 'COMPLETED' ||
+      value.generationStatus === 'FAILED'
+        ? value.generationStatus
+        : undefined,
+    createIdempotencyKey: optionalString(value.createIdempotencyKey),
+    finalizeIdempotencyKey: optionalString(value.finalizeIdempotencyKey),
+    preGenerationOffer:
+      value.preGenerationOffer === 'FREE' ||
+      value.preGenerationOffer === 'PDF_ONLY' ||
+      value.preGenerationOffer === 'COMPLETE'
+        ? value.preGenerationOffer
+        : undefined,
+    pendingOrderId: optionalString(value.pendingOrderId),
     savedAt: value.savedAt,
   };
 }

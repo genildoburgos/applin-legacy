@@ -9,7 +9,8 @@ export type CanvasStep =
   | 'resume'
   | 'job'
   | 'email_generation'
-  | 'review';
+  | 'review'
+  | 'offer';
 
 export type LegacyCanvasStep =
   | 'resume_method'
@@ -20,17 +21,16 @@ export type LegacyCanvasStep =
   | 'email_delivery';
 
 export const STEPS_ORDER: CanvasStep[] = [
-  'profession',
-  'situation',
-  'experience',
   'resume_status',
   'resume',
-  'job_status',
+  'profession',
   'job',
+  'situation',
+  'experience',
   'template',
   'language',
   'email_generation',
-  'review',
+  'offer',
 ];
 
 export function normalizeCanvasStep(value: string | undefined): CanvasStep | undefined {
@@ -63,6 +63,8 @@ export function normalizeCanvasStep(value: string | undefined): CanvasStep | und
       return 'email_generation';
     case 'review':
       return 'review';
+    case 'offer':
+      return 'offer';
     default:
       return undefined;
   }

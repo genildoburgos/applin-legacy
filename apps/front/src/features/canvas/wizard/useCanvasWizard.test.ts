@@ -53,7 +53,7 @@ describe('useCanvasWizard', () => {
       });
     }
 
-    expect(result.current.step).toBe('job_status');
+    expect(result.current.step).toBe('language');
     expect(vi.mocked(trackEvent).mock.calls.filter((call) => call[0] === 'canvas_step_viewed')).toHaveLength(6);
   });
 });

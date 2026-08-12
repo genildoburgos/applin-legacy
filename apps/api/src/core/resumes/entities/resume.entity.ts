@@ -13,6 +13,21 @@ export type ResumeDocxStatus =
   | 'stale'
   | 'failed';
 
+export type PublicResumeGenerationStatus =
+  | 'DRAFT'
+  | 'QUEUED'
+  | 'PROCESSING'
+  | 'COMPLETED'
+  | 'FAILED';
+
+export interface EncryptedPublicDraftPayload {
+  algorithm: 'aes-256-gcm';
+  ciphertext: string;
+  iv: string;
+  authTag: string;
+  version: 1;
+}
+
 export interface ResumeEntity {
   id: string;
   candidateId: string;
@@ -55,6 +70,11 @@ export interface ResumeEntity {
   docxGeneratedAt?: number;
   publicEditTokenHash?: string;
   publicEditTokenIssuedAt?: number;
+  generationStatus?: PublicResumeGenerationStatus;
+  generationError?: string;
+  draftPayload?: EncryptedPublicDraftPayload;
+  draftRequestHash?: string;
+  finalizeIdempotencyHash?: string;
   createdAt: number;
   updatedAt: number;
 }

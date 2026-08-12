@@ -313,6 +313,16 @@ export default function ResultFlow() {
         showAllSections();
         return;
       case 'input-payload':
+        if (
+          sessionSource.payload.preGenerationOffer &&
+          sessionSource.payload.preGenerationOffer !== 'FREE'
+        ) {
+          const orderId =
+            sessionSource.payload.pendingOrderId ||
+            localStorage.getItem(PENDING_ORDER_KEY);
+          router.replace(orderId ? `/pedido/${orderId}` : '/canvas');
+          return;
+        }
         void generateResume(sessionSource.payload);
         return;
       case 'redirect':

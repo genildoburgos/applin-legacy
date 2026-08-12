@@ -57,6 +57,24 @@ variable "table_candidate_profiles" {
   default     = "applin-candidate-profiles-dev"
 }
 
+variable "table_app_accounts" {
+  description = "Nome da tabela de contas da aplicacao"
+  type        = string
+  default     = "applin-app-accounts-dev"
+}
+
+variable "table_app_auth_challenges" {
+  description = "Nome da tabela de desafios temporarios da autenticacao da aplicacao"
+  type        = string
+  default     = "applin-app-auth-challenges-dev"
+}
+
+variable "table_app_auth_sessions" {
+  description = "Nome da tabela de sessoes da autenticacao da aplicacao"
+  type        = string
+  default     = "applin-app-auth-sessions-dev"
+}
+
 variable "enable_dynamodb_pitr" {
   description = "Habilita Point-in-Time Recovery nas tabelas DynamoDB (aumenta custo)"
   type        = bool
