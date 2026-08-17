@@ -43,49 +43,49 @@ FASE 6 — Crescimento (sem dependência técnica das fases anteriores — pode 
 *Pré-requisito de tudo. Despoluir o projeto, eliminar telas desnecessárias, remover métricas duplicadas, limpar o `.env` e simplificar o monolito para garantir escalabilidade e manutenção sem estresse.*
 
 ### Front-End & UX (Remoção de Fricções Legadas)
-- [ ] **[ST-1.0-01]** `[Front]` Remover fluxo de vaga "exemplo" do Canvas.
+- [x] **[ST-1.0-01]** `[Front]` Remover fluxo de vaga "exemplo" do Canvas.
 - [~] **[ST-1.0-02]** `[Front]` Remover opção de "começar do zero" do Canvas (focar no envio de currículo existente em PDF/DOCX ou texto).
-- [ ] **[ST-1.0-03]** `[Front]` Remover página/etapa de escolha de idioma do Canvas (deixar a IA identificar o idioma automaticamente, ou padronizar PT-BR).
-- [ ] **[ST-1.0-04]** `[Front]` Remover página/etapa de escolha de modelo visual do Canvas antes da geração.
-- [ ] **[ST-1.0-05]** `[Front]` Remover isca de template DOCX grátis (o próprio Canvas gera a captura do lead)(incluindo api e front, modal e cta em blog).
-- [ ] **[ST-1.0-06]** `[Front]` Remover páginas e fluxo do Painel de Admin no Front-End (manter endpoints de API para futuro relatório semanal cron que sera implementado posteriormente).
-- [ ] **[ST-1.0-10]** `[Front]` Remover scripts obsoletos da pasta `apps/front/scripts`.
-- [ ] **[ST-1.0-11]** `[Front]` Remover pasta e arquivos de relatórios obsoletos em `apps/front/reports`.
-- [ ] **[ST-1.0-12]** `[Front]` Limpeza profunda: remover types, componentes, providers e hooks não utilizados pelas páginas ativas (Canvas, Landing e Blog).
+- [x] **[ST-1.0-03]** `[Front]` Remover página/etapa de escolha de idioma do Canvas (deixar a IA identificar o idioma automaticamente, ou padronizar PT-BR).
+- [x] **[ST-1.0-04]** `[Front]` Remover página/etapa de escolha de modelo visual do Canvas antes da geração.
+- [x] **[ST-1.0-05]** `[Front]` Remover isca de template DOCX grátis (o próprio Canvas gera a captura do lead)(incluindo api e front, modal e cta em blog).
+- [x] **[ST-1.0-06]** `[Front]` Remover páginas e fluxo do Painel de Admin no Front-End (manter endpoints de API para futuro relatório semanal cron que sera implementado posteriormente).
+- [x] **[ST-1.0-10]** `[Front]` Remover scripts obsoletos da pasta `apps/front/scripts`.
+- [x] **[ST-1.0-11]** `[Front]` Remover pasta e arquivos de relatórios obsoletos em `apps/front/reports`.
+- [x] **[ST-1.0-12]** `[Front]` Limpeza profunda: remover types, componentes, providers e hooks não utilizados pelas páginas ativas (Canvas, Landing e Blog).
 
 ### Backend API & Banco de Dados
-- [ ] **[ST-1.0-07]** `[API]` Remover módulo e rotas de `AdminNotifications`.
-- [ ] **[ST-1.0-08]** `[API]` Remover módulo e rotas de `MarketingImages`.
-- [ ] **[ST-1.0-13]** `[Infra/DB]` Remover da infraestrutura (Terraform e DynamoDB) a tabela `TABLE_GLOBAL_METRICS` e refatorar pontos de persistência na API.
-- [ ] **[ST-1.0-14]** `[API]` Remover do `.env` e hardcodear na API as variáveis de IA (`AI_MAX_LATENCY_MS`, `AI_KEY_FORBIDDEN_COOLDOWN_MS`, `AI_RATE_LIMIT_COOLDOWN_MS`, `AI_MAX_ATTEMPTS_TOTAL`, `AI_MAX_KEYS_PER_REQUEST`, `AI_DIAGNOSTIC_ON_STARTUP`, `AI_503_COOLDOWN_MS`).
-- [ ] **[ST-1.0-15]** `[API]` Remover do `.env` variáveis secundárias de Telegram.
-- [ ] **[ST-1.0-16]** `[API]` Remover do `.env` e hardcodear tempos de delays de Paywall Recovery.
-- [ ] **[ST-1.0-17]** `[API]` Remover do `.env` e hardcodear tempos de delays de Paid Customer Nurturing.
-- [ ] **[ST-1.0-18]** `[API]` Remover por completo fluxo de envio de notificações telegram.
+- [x] **[ST-1.0-07]** `[API]` Remover módulo e rotas de `AdminNotifications`.
+- [x] **[ST-1.0-08]** `[API]` Remover módulo e rotas de `MarketingImages`.
+- [x] **[ST-1.0-13]** `[Infra/DB]` Remover da infraestrutura (Terraform e DynamoDB) a tabela `TABLE_GLOBAL_METRICS` e refatorar pontos de persistência na API.
+- [x] **[ST-1.0-14]** `[API]` Remover do `.env` e hardcodear na API as variáveis de IA (`AI_MAX_LATENCY_MS`, `AI_KEY_FORBIDDEN_COOLDOWN_MS`, `AI_RATE_LIMIT_COOLDOWN_MS`, `AI_MAX_ATTEMPTS_TOTAL`, `AI_MAX_KEYS_PER_REQUEST`, `AI_DIAGNOSTIC_ON_STARTUP`, `AI_503_COOLDOWN_MS`).
+- [x] **[ST-1.0-15]** `[API]` Remover do `.env` variáveis secundárias de Telegram.
+- [x] **[ST-1.0-16]** `[API]` Remover do `.env` e hardcodear tempos de delays de Paywall Recovery.
+- [x] **[ST-1.0-17]** `[API]` Remover do `.env` e hardcodear tempos de delays de Paid Customer Nurturing.
+- [x] **[ST-1.0-18]** `[API]` Remover por completo fluxo de envio de notificações telegram.
 
 ### Arquitetura, Infraestrutura & Limpeza de Repositório
-- [ ] **[ST-1.0-09]** `[Docs]` Limpar e remover arquivos genéricos ou obsoletos da pasta `docs/`.
-- [ ] **[ST-1.0-33]** `[Refactor]` Reorganizar estrutura de pastas do monolito para um padrão limpo e escalável.
-- [ ] **[ST-1.0-19]** `[Agents]` Agrupar arquivos de agentes no local correto dentro da pasta `.agents`.
-- [ ] **[ST-1.0-20]** `[Infra]` Reorganizar `docker-compose.yml` para eliminar a pasta `deploy/` do repositório.
-- [ ] **[ST-1.0-21]** `[Infra]` Avaliar outro local para a pasta `terraform/` (dentro de `infra/` ou na raiz organizada).
-- [ ] **[ST-1.0-22]** `[Infra]` Mover arquivos de `docker-compose` de imagem da pasta `deploy/` para uma pasta de infra.
-- [ ] **[ST-1.0-23]** `[Docs]` Reorganizar a pasta `docs/spec` e manter especificações atualizadas.
-- [ ] **[ST-1.0-24]** `[Scripts]` Remover scripts antigos que não fazem mais sentido.
+- [x] **[ST-1.0-09]** `[Docs]` Limpar e remover arquivos genéricos ou obsoletos da pasta `docs/`.
+- [x] **[ST-1.0-33]** `[Refactor]` Reorganizar estrutura de pastas do monolito para um padrão limpo e escalável.
+- [x] **[ST-1.0-19]** `[Agents]` Agrupar arquivos de agentes no local correto dentro da pasta `.agents`.
+- [x] **[ST-1.0-20]** `[Infra]` Reorganizar `docker-compose.yml` para eliminar a pasta `deploy/` do repositório.
+- [x] **[ST-1.0-21]** `[Infra]` Avaliar outro local para a pasta `terraform/` (dentro de `infra/` ou na raiz organizada).
+- [x] **[ST-1.0-22]** `[Infra]` Mover arquivos de `docker-compose` de imagem da pasta `deploy/` para uma pasta de infra.
+- [x] **[ST-1.0-23]** `[Docs]` Reorganizar a pasta `docs/spec` e manter especificações atualizadas.
+- [x] **[ST-1.0-24]** `[Scripts]` Remover scripts antigos que não fazem mais sentido.
 - [~] **[ST-1.0-25]** `[Docs]` Excluir arquivos de contexto antigo (`.codex`, `.kiro`, etc.).
-- [ ] **[ST-1.0-26]** `[CI/CD]` Auditar as pipelines do GitHub Actions (`.github/workflows`).
-- [ ] **[ST-1.0-27]** `[DB/S3]` Auditar dados antigos e realizar a limpeza completa de registros de teste corrompidos do S3 e DynamoDB.
+- [x] **[ST-1.0-26]** `[CI/CD]` Auditar as pipelines do GitHub Actions (`.github/workflows`).
+- [x] **[ST-1.0-27]** `[DB/S3]` Auditar dados antigos e realizar a limpeza completa de registros de teste corrompidos do S3 e DynamoDB.
 
 ### Remoção de Traduções — Focar em Português
 - [~] **[ST-1.0-28]** `[SEO/Redirects]` Criar redirecionamentos permanentes das URLs públicas /en e /es para suas páginas equivalentes em português, incluindo páginas institucionais, blog e artigos publicados.
-- [ ] **[ST-1.0-29]** `[Front/Rotas]` Remover os grupos de rotas internacionais (en) e (es), seus layouts, páginas institucionais, hubs de blog e conteúdos traduzidos, preservando integralmente as rotas brasileiras.
-- [ ] **[ST-1.0-30]** `[SEO]` Refatorar sitemap, canonicals, metadados, hreflang, registros de rotas e configurações do blog para publicar e indexar exclusivamente páginas pt-BR.
-- [ ] **[ST-1.0-31]** `[Front/i18n]` Consolidar o runtime de tradução em português, removendo en.json, es.json, seletor de idioma, idioma salvo no localStorage, parâmetro ?lang e suporte a EN/ES no Canvas, sem quebrar os componentes que ainda utilizam t(...).
-- [ ] **[ST-1.0-32]** `[Testes/SEO]` Atualizar testes de sitemap, rotas, metadados, blog e idioma; validar redirects, canonicals, links internos, build e ausência de URLs /en e /es no sitemap final.
-- [ ] **[ST-1.0-34]** `[Front/i18n]` Remover por completo a biblioteca i18n e qualquer tipo de tradução do applin a fim de consolidar português, incluindo blog.
+- [x] **[ST-1.0-29]** `[Front/Rotas]` Remover os grupos de rotas internacionais (en) e (es), seus layouts, páginas institucionais, hubs de blog e conteúdos traduzidos, preservando integralmente as rotas brasileiras.
+- [x] **[ST-1.0-30]** `[SEO]` Refatorar sitemap, canonicals, metadados, hreflang, registros de rotas e configurações do blog para publicar e indexar exclusivamente páginas pt-BR.
+- [x] **[ST-1.0-31]** `[Front/i18n]` Consolidar o runtime de tradução em português, removendo en.json, es.json, seletor de idioma, idioma salvo no localStorage, parâmetro ?lang e suporte a EN/ES no Canvas, sem quebrar os componentes que ainda utilizam t(...).
+- [x] **[ST-1.0-32]** `[Testes/SEO]` Atualizar testes de sitemap, rotas, metadados, blog e idioma; validar redirects, canonicals, links internos, build e ausência de URLs /en e /es no sitemap final.
+- [x] **[ST-1.0-34]** `[Front/i18n]` Remover por completo a biblioteca i18n e qualquer tipo de tradução do applin a fim de consolidar português, incluindo blog.
 
 ### CSS
-- [ ] **[ST-1.0-35]** `[Front/css]` Remover amarelo genérico de cor de fundo de background e manter branco padrão de mercado.
+- [x] **[ST-1.0-35]** `[Front/css]` Remover amarelo genérico de cor de fundo de background e manter branco padrão de mercado.
 
 ---
 
@@ -131,8 +131,8 @@ FASE 6 — Crescimento (sem dependência técnica das fases anteriores — pode 
 *Desbloqueada pelas Sprints 1.0 e 1.3. Define o contrato de dados e a estrutura comercial do Kit antes de qualquer tela nova do Canvas. O Canvas da Fase 4 será construído consumindo exatamente esse contrato.*
 
 ### Definição Comercial
-- [ ] **[ST-3.0-01]** `[Pricing]` Definir comercialmente nomes, preços e entregas do Kit.
-- [ ] **[ST-3.0-02]** `[Product]` Estruturar entregáveis do Kit de Candidatura:
+- [x] **[ST-3.0-01]** `[Pricing]` Definir comercialmente nomes, preços e entregas do Kit.
+- [x] **[ST-3.0-02]** `[Product]` Estruturar entregáveis do Kit de Candidatura:
   - **Currículo:** Modelos Harvard, Profissional e Moderno em PDF e DOCX editável.
   - **Candidatura:** Adaptação à vaga, relatório de compatibilidade, palavras-chave e pontos de atenção.
   - **Textos:** Mensagem pronta para WhatsApp, e-mail para recrutador, carta de apresentação personalizada e apresentação pessoal de 30 segundos.
@@ -141,27 +141,27 @@ FASE 6 — Crescimento (sem dependência técnica das fases anteriores — pode 
   - **Orientação:** Checklist final com documentos, revisão e próximos passos da candidatura.
 
 ### Schema & Máquina de Estados (executar antes de qualquer agente ou UI)
-- [ ] **[ST-3.0-03]** `[API/Schema]` Definir contrato de dados versionado para representar Kits, Materiais, Gerações e Entitlements.
-- [ ] **[ST-3.0-04]** `[API/State]` Criar máquina de estados para o Kit e individualmente para cada material (PENDING, PROCESSING, COMPLETED, FAILED), permitindo conclusão parcial.
+- [x] **[ST-3.0-03]** `[API/Schema]` Definir contrato de dados versionado para representar Kits, Materiais, Gerações e Entitlements.
+- [x] **[ST-3.0-04]** `[API/State]` Criar máquina de estados para o Kit e individualmente para cada material (PENDING, PROCESSING, COMPLETED, FAILED), permitindo conclusão parcial.
 
 ### Billing & Entitlements
-- [ ] **[ST-3.0-15]** `[API/Billing]` Implementar tecnicamente o catálogo e os identificadores dos planos.
-- [ ] **[ST-3.0-16]** `[API/Billing]` Definir matriz central de Entitlements (o que cada plano permite visualizar, gerar, editar e baixar).
-- [ ] **[ST-3.0-17]** `[API/Billing]` Implementar regra de Upgrade entre planos cobrando somente a diferença de valor.
-- [ ] **[ST-3.0-18]** `[API/Billing]` Garantir fluxo de Upsell do Kit de Candidatura com novos checkouts.
-- [ ] **[ST-3.0-19]** `[API/Billing]` Impedir pagamentos duplicados por um recurso já desbloqueado pelo cliente.
-- [ ] **[ST-3.0-20]** `[API/Webhooks]` Garantir processamento idempotente dos webhooks utilizando identificadores de evento, pagamento e pedido, com tratamento seguro de reenvios.
-- [ ] **[ST-3.0-21]** `[API/Billing]` Disparar a geração e a entrega somente após confirmação segura do pagamento.
+- [x] **[ST-3.0-15]** `[API/Billing]` Implementar tecnicamente o catálogo e os identificadores dos planos.
+- [x] **[ST-3.0-16]** `[API/Billing]` Definir matriz central de Entitlements (o que cada plano permite visualizar, gerar, editar e baixar).
+- [x] **[ST-3.0-17]** `[API/Billing]` Implementar regra de Upgrade entre planos cobrando somente a diferença de valor.
+- [x] **[ST-3.0-18]** `[API/Billing]` Garantir fluxo de Upsell do Kit de Candidatura com novos checkouts.
+- [x] **[ST-3.0-19]** `[API/Billing]` Impedir pagamentos duplicados por um recurso já desbloqueado pelo cliente.
+- [x] **[ST-3.0-20]** `[API/Webhooks]` Garantir processamento idempotente dos webhooks utilizando identificadores de evento, pagamento e pedido, com tratamento seguro de reenvios.
+- [x] **[ST-3.0-21]** `[API/Billing]` Disparar a geração e a entrega somente após confirmação segura do pagamento.
 
 ### Agentes de IA & Validação
 - [ ] **[ST-3.0-05]** `[API/Agents]` Evoluir o agente responsável pela geração e otimização do currículo (`ExtractionAgentService`).
-- [ ] **[ST-3.0-06]** `[API/Agents]` Evoluir a análise ATS para produzir relatório completo de compatibilidade e palavras-chave.
-- [ ] **[ST-3.0-07]** `[API/Agents]` Criar agente de IA dedicado para geração da Carta de Apresentação personalizada.
-- [ ] **[ST-3.0-08]** `[API/Agents]` Criar agente de IA dedicado para o Roteiro de Preparação para Entrevista.
-- [ ] **[ST-3.0-09]** `[API/Validation]` Validar estrutura, completude e aderência aos dados reais do candidato, impedindo a inclusão de experiências, competências, resultados ou qualificações não informadas.
-- [ ] **[ST-3.0-10]** `[API/Engine]` Permitir geração parcial do Kit conforme os recursos desbloqueados pelo plano adquirido.
-- [ ] **[ST-3.0-11]** `[API/Storage]` Persistir separadamente cada material para evitar a perda do Kit inteiro em caso de falha parcial.
-- [ ] **[ST-3.0-12]** `[API/Engine]` Permitir a re-execução individual de um material que tenha apresentado erro.
+- [x] **[ST-3.0-06]** `[API/Agents]` Evoluir a análise ATS para produzir relatório completo de compatibilidade e palavras-chave.
+- [x] **[ST-3.0-07]** `[API/Agents]` Criar agente de IA dedicado para geração da Carta de Apresentação personalizada.
+- [x] **[ST-3.0-08]** `[API/Agents]` Criar agente de IA dedicado para o Roteiro de Preparação para Entrevista.
+- [x] **[ST-3.0-09]** `[API/Validation]` Validar estrutura, completude e aderência aos dados reais do candidato, impedindo a inclusão de experiências, competências, resultados ou qualificações não informadas.
+- [x] **[ST-3.0-10]** `[API/Engine]` Permitir geração parcial do Kit conforme os recursos desbloqueados pelo plano adquirido.
+- [x] **[ST-3.0-11]** `[API/Storage]` Persistir separadamente cada material para evitar a perda do Kit inteiro em caso de falha parcial.
+- [x] **[ST-3.0-12]** `[API/Engine]` Permitir a re-execução individual de um material que tenha apresentado erro.
 - [ ] **[ST-3.0-13]** `[API/Telemetry]` Registrar versão, modelo de IA, duração e status de cada geração do Kit.
 
 ---
@@ -211,10 +211,10 @@ FASE 6 — Crescimento (sem dependência técnica das fases anteriores — pode 
 *Desbloqueada pelo Sprint 1.2-B. Completa o ciclo de entrega do Kit e consolida a experiência do usuário autenticado.*
 
 ### Entrega & Resiliência
-- [ ] **[ST-3.0-14]** `[Storage/S3]` Remover expiração de 7 dias e garantir acesso permanente aos materiais com regeneração de Presigned URLs on-demand no S3.
-- [ ] **[ST-3.0-22]** `[API/Recovery]` Implementar recuperação automática para pagamentos aprovados cuja entrega não tenha sido concluída.
-- [ ] **[ST-3.0-23]** `[API/Queue]` Criar fila de falhas (Dead Letter Queue) para entregas que esgotarem as tentativas automáticas. Mecanismo: tabela DynamoDB `delivery_failures` com status, tentativas e timestamp — sem dependência de Redis. SQS pode ser avaliado se o volume justificar.
-- [ ] **[ST-3.0-24]** `[Mail/SES]` Criar template de e-mail único apresentando claramente todos os materiais desbloqueados do Kit.
+- [x] **[ST-3.0-14]** `[Storage/S3]` Remover expiração de 7 dias e garantir acesso permanente aos materiais com regeneração de Presigned URLs on-demand no S3.
+- [x] **[ST-3.0-22]** `[API/Recovery]` Implementar recuperação automática para pagamentos aprovados cuja entrega não tenha sido concluída.
+- [x] **[ST-3.0-23]** `[API/Queue]` Criar fila de falhas (Dead Letter Queue) para entregas que esgotarem as tentativas automáticas. Mecanismo: tabela DynamoDB `delivery_failures` com status, tentativas e timestamp — sem dependência de Redis. SQS pode ser avaliado se o volume justificar.
+- [x] **[ST-3.0-24]** `[Mail/SES]` Criar template de e-mail único apresentando claramente todos os materiais desbloqueados do Kit.
 - [ ] **[ST-3.0-25]** `[Mail]` Desativar e-mail marketing e manter apenas mensagens transacionais de geração, pagamento e segurança.
 - [ ] **[ST-3.0-26]** `[Metrics]` Criar logs e métricas operacionais para acompanhar geração, pagamento, desbloqueio e download.
 - [ ] **[ST-3.0-27]** `[Docs]` Documentar endpoints, modelos de dados, estados e fluxos principais da API.
