@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { useEffect, useRef } from 'react';
 import { trackEvent } from '@/lib/analytics';
 
@@ -31,14 +31,14 @@ interface CanvasPersonaResult {
  * Fires a single `canvas_viewed` analytics event on mount (with optional `persona` property).
  */
 export function useCanvasPersona(): CanvasPersonaResult {
-  const { t, i18n } = useTranslation();
+  const { t } = useSafeTranslation();
   const searchParams = useSearchParams();
 
   const raw = searchParams?.get('para') ?? null;
   const personaKey: CanvasPersonaKey | null =
     raw && isValidPersona(raw) ? raw : null;
 
-  const uiLocale = i18n.language.startsWith('en') ? 'en' : i18n.language.startsWith('es') ? 'es' : 'pt';
+  const uiLocale = 'pt';
   const hasFiredViewedRef = useRef(false);
 
   useEffect(() => {

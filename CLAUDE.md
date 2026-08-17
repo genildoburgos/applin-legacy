@@ -24,7 +24,7 @@ You are a Senior Full-Stack Software Architect building the Applin ATS-optimized
 
 ## 3. Tech Stack
 
-- **Frontend:** Next.js (App Router), TypeScript, Tailwind CSS, Zustand, Axios, i18next (PT/EN/ES).
+- **Frontend:** Next.js (App Router), TypeScript, Tailwind CSS, Zustand, Axios (PT-BR).
 - **Backend:** NestJS, TypeScript, AWS SDK v3, Gotenberg (PDF Renderer), Amazon SES (Mail), Google Gemini API (AI engine — `gemini-2.5-flash`), Mercado Pago SDK, Stripe SDK.
 - **Database:** AWS DynamoDB (On-Demand).
 - **Infra:** Docker (Local & Production compose), GitHub Actions CI/CD, Cloudflare Tunnel (no Nginx/SSL on VPS).
@@ -74,8 +74,8 @@ You are a Senior Full-Stack Software Architect building the Applin ATS-optimized
 
 ## 6. Deployment & Docker Workflow
 
-- **Local Build:** `docker compose -f deploy/api/docker-compose.yml up -d --build`
-- **Registry Deploy (VPS):** `docker compose -f deploy/api/image/docker-compose.yml pull && docker compose -f deploy/api/image/docker-compose.yml up -d`
+- **Local Build:** `docker compose -f docker-compose.yml up -d --build`
+- **Registry Deploy (VPS):** `docker compose -f infra/docker/docker-compose.yml pull && docker compose -f infra/docker/docker-compose.yml up -d`
 - **CI/CD Triggers:**
   - Branch `main` → Docker Hub tag `latest` (production).
   - Branch `developer` → Docker Hub tag `dev` (staging).
@@ -134,7 +134,7 @@ npm run lint       # lint
 npm run test       # vitest
 
 # Backend (local via Docker)
-docker compose -f deploy/api/docker-compose.yml up -d --build
+docker compose -f docker-compose.yml up -d --build
 
 # Backend tests (inside container or with local node_modules)
 cd apps/api

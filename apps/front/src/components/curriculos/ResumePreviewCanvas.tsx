@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ALL_TEMPLATES } from './PaywallGuard';
@@ -53,7 +53,7 @@ export default function ResumePreviewCanvas({
   publicEditToken,
   onEditorOpen,
 }: ResumePreviewCanvasProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const previewState = useResumePreviewState();
 
   const safeTemplate = ALL_TEMPLATES.includes(

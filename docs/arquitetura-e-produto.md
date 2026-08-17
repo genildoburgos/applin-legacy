@@ -689,7 +689,7 @@ Para a operação `extract`:
 Modelos duplicados são automaticamente filtrados (deduplicação).
 
 #### Diagnóstico de Inicialização
-Quando a flag `AI_DIAGNOSTIC_ON_STARTUP=true` está ativada no `.env`, o serviço executa `runAccessDiagnostics('optimize')` no boot:
+O diagnóstico de acesso permanece disponível para execução explícita por operadores:
 1.  **`checkModelsList`:** Chama `listModels` em cada chave para validar acesso.
 2.  **`checkGenerateProbe`:** Simula uma geração básica para verificar se a chave consegue operar.
 3.  **Resultado:** Reporta status `ok` | `degraded` | `down` nos logs de boot com sumário de chaves operacionais.
@@ -787,7 +787,6 @@ Para otimizar o tempo de resposta geral e simplificar o fluxo de dados, o `Analy
 | `AI_MODEL_LIGHT` | `gemini-2.5-flash-lite` | Modelo leve (último recurso) |
 | `GEMINI_MODEL_EXTRACT` | `gemini-2.5-flash` | Modelo para extração |
 | `GEMINI_MODEL_OPTIMIZE` | `gemini-2.5-flash` | Modelo para otimização e análise |
-| `AI_DIAGNOSTIC_ON_STARTUP` | `false` | Executa diagnóstico no boot |
 | `RESUME_GENERATION_DEBUG` | `false` | Habilita logs detalhados de geração |
 | `RESUME_MAX_TEXT_LENGTH` | `20000` | Tamanho máximo do texto de entrada |
 

@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
       { source: '/curriculos/cadastro', destination: '/cadastro', permanent: true },
       { source: '/curriculos/esqueci-senha', destination: '/esqueci-senha', permanent: true },
       { source: '/curriculos/resetar-senha', destination: '/resetar-senha', permanent: true },
+      { source: '/lp/template-gratis', destination: '/curriculo-com-ia', permanent: true },
+      { source: '/lp/template-gratis-obrigado', destination: '/curriculo-com-ia', permanent: true },
       // Removed niche guide pages — consolidated into home
       { source: '/curriculo-ats-gupy', destination: '/', permanent: true },
       { source: '/curriculo-programador-junior', destination: '/', permanent: true },

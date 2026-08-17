@@ -34,7 +34,6 @@ export interface LandingPageConfig {
   category?: LpCategory;
   status?: LpStatus;
   canonicalPath?: string;
-  isLeadCapture?: boolean;
   hero: LpHeroContent;
   sections: LpSection[];
   persona?: CanvasPersonaKey;
@@ -240,47 +239,6 @@ export const landingPagesRegistry = {
     sections: ['comoFunciona', 'analysisPreview', 'value', 'pricing', 'faq'],
   },
 
-  // Isca Digital (Lead Capture)
-  'template-gratis': {
-    slug: 'template-gratis',
-    category: 'lead-gen',
-    status: 'core',
-    canonicalPath: '/lp/template-gratis',
-    isLeadCapture: true,
-    hero: {
-      badge: '🎁 Download Gratuito',
-      headline: 'O Modelo de Currículo que a Inteligência Artificial da Gupy <br/>consegue ler.',
-      subheadline: 'Esqueça os modelos bonitinhos do Canva. 70% dos currículos são descartados porque os robôs de RH não conseguem extrair o texto. Baixe o template em Word otimizado para sistemas ATS.',
-      ctaLabel: 'Baixar Template Grátis',
-      trustLine: '100% Gratuito. Sem spam.',
-      bullets: [
-        'Estrutura em colunas simples',
-        'Fontes otimizadas para leitura de máquina',
-        'Formato DOCX editável',
-      ],
-    },
-    sections: ['socialProof', 'dor', 'comoFunciona', 'faq'],
-  },
-
-  'template-gratis-obrigado': {
-    slug: 'template-gratis-obrigado',
-    category: 'lead-gen',
-    status: 'core',
-    canonicalPath: '/lp/template-gratis-obrigado',
-    hero: {
-      badge: '✅ Sucesso!',
-      headline: 'O template já está <br/>no seu e-mail.',
-      subheadline: 'Agora você tem a estrutura certa. Mas o verdadeiro segredo para passar na triagem é usar as palavras-chave exatas da vaga que você quer. Nossa IA pode fazer isso por você em 3 minutos.',
-      ctaLabel: 'Otimizar meu currículo com IA agora',
-      trustLine: `Preview e Score ATS gratuitos. Pague apenas ${MICRO_SAAS_PRICE_LABEL} se gostar.`,
-      bullets: [
-        'Análise da Job Description vs Seu CV',
-        'Injeção inteligente de palavras-chave',
-        'Preview instantâneo sem cadastro',
-      ],
-    },
-    sections: ['analysisPreview', 'value', 'testimonials', 'pricing', 'faq'],
-  },
   transicao: {
     slug: 'transicao',
     category: 'niche',

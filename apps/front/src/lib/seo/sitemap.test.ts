@@ -62,7 +62,7 @@ describe("sitemap", () => {
   it("derives blog article routes from published registry entries", () => {
     const urls = sitemap().map((entry) => entry.url);
     const publishedBlogUrls = blogPosts
-      .filter((post) => post.status === "published")
+      .filter((post) => post.status === "published" && post.locale === "pt-BR")
       .map((post) => `${SITE_URL}${getBlogPostUrl(post)}`);
     const draftBlogUrls = blogPosts
       .filter((post) => post.status !== "published")
@@ -73,24 +73,6 @@ describe("sitemap", () => {
     });
     draftBlogUrls.forEach((url) => {
       expect(urls).not.toContain(url);
-    });
-  });
-
-  it("includes localized institutional legal and template routes with alternates", () => {
-    const entries = sitemap();
-    const urls = entries.map((entry) => entry.url);
-
-    expect(urls).toContain(`${SITE_URL}/en/terms`);
-    expect(urls).toContain(`${SITE_URL}/es/privacidad`);
-    expect(urls).toContain(`${SITE_URL}/en/free-resume-template`);
-    expect(urls).toContain(`${SITE_URL}/es/plantilla-curriculum-gratis`);
-
-    const privacyEntry = entries.find((entry) => entry.url === `${SITE_URL}/en/privacy`);
-    expect(privacyEntry?.alternates?.languages).toMatchObject({
-      "pt-BR": `${SITE_URL}/privacidade`,
-      "en-US": `${SITE_URL}/en/privacy`,
-      es: `${SITE_URL}/es/privacidad`,
-      "x-default": `${SITE_URL}/en/privacy`,
     });
   });
 

@@ -1,141 +1,54 @@
-import type { RouteUiLanguage } from "./route-locale";
+import type { RouteUiLanguage } from './route-locale';
 
-export type InstitutionalRouteId =
-  | "home"
-  | "curriculo-com-ia"
-  | "precos"
-  | "modelos"
-  | "ajuda"
-  | "template-gratis"
-  | "termos"
-  | "privacidade"
-  | "reembolso";
-
-export interface RouteLocaleMapping {
-  pt: string;
-  en: string;
-  es: string;
-}
-
-const LANGUAGE_SWITCH_PRESERVED_PARAMS = [
-  "utm_source",
-  "utm_medium",
-  "utm_campaign",
-  "utm_content",
-  "utm_term",
-  "gclid",
-  "fbclid",
-  "msclkid",
-] as const;
+export type InstitutionalRouteId = 'home' | 'curriculo-com-ia' | 'precos' | 'modelos' | 'ajuda' | 'termos' | 'privacidade' | 'reembolso';
+export interface RouteLocaleMapping { pt: string }
 
 export const INSTITUTIONAL_ROUTE_MAP: Record<InstitutionalRouteId, RouteLocaleMapping> = {
-  home: {
-    pt: "/",
-    en: "/en",
-    es: "/es",
-  },
-  "curriculo-com-ia": {
-    pt: "/curriculo-com-ia",
-    en: "/en/ai-resume-builder",
-    es: "/es/creador-curriculum-ia",
-  },
-  precos: {
-    pt: "/precos",
-    en: "/en/pricing",
-    es: "/es/precios",
-  },
-  modelos: {
-    pt: "/modelos",
-    en: "/en/templates",
-    es: "/es/plantillas",
-  },
-  ajuda: {
-    pt: "/ajuda",
-    en: "/en/help",
-    es: "/es/ayuda",
-  },
-  "template-gratis": {
-    pt: "/lp/template-gratis",
-    en: "/en/free-resume-template",
-    es: "/es/plantilla-curriculum-gratis",
-  },
-  termos: {
-    pt: "/termos",
-    en: "/en/terms",
-    es: "/es/terminos",
-  },
-  privacidade: {
-    pt: "/privacidade",
-    en: "/en/privacy",
-    es: "/es/privacidad",
-  },
-  reembolso: {
-    pt: "/reembolso",
-    en: "/en/refund",
-    es: "/es/reembolso",
-  },
+  home: { pt: '/' },
+  'curriculo-com-ia': { pt: '/curriculo-com-ia' },
+  precos: { pt: '/precos' },
+  modelos: { pt: '/modelos' },
+  ajuda: { pt: '/ajuda' },
+  termos: { pt: '/termos' },
+  privacidade: { pt: '/privacidade' },
+  reembolso: { pt: '/reembolso' },
 };
 
 export function getInstitutionalRouteAlternates(routeId: InstitutionalRouteId): Record<string, string> {
-  const map = INSTITUTIONAL_ROUTE_MAP[routeId];
-  return {
-    "pt-BR": map.pt,
-    "en-US": map.en,
-    es: map.es,
-    "x-default": map.en,
-  };
+  const path = INSTITUTIONAL_ROUTE_MAP[routeId].pt;
+  return { 'pt-BR': path, 'x-default': path };
 }
 
 export function findInstitutionalRouteByPath(pathname: string): { routeId: InstitutionalRouteId; locale: RouteUiLanguage } | null {
-  const normalizedPath = pathname.endsWith("/") && pathname !== "/" ? pathname.slice(0, -1) : pathname;
-
-  for (const [id, mapping] of Object.entries(INSTITUTIONAL_ROUTE_MAP)) {
-    const routeId = id as InstitutionalRouteId;
-    if (mapping.pt === normalizedPath) return { routeId, locale: "pt" };
-    if (mapping.en === normalizedPath) return { routeId, locale: "en" };
-    if (mapping.es === normalizedPath) return { routeId, locale: "es" };
+  const normalized = pathname.endsWith('/') && pathname !== '/' ? pathname.slice(0, -1) : pathname;
+  for (const [routeId, mapping] of Object.entries(INSTITUTIONAL_ROUTE_MAP)) {
+    if (mapping.pt === normalized) return { routeId: routeId as InstitutionalRouteId, locale: 'pt' };
   }
-
   return null;
 }
 
-export function getEquivalentInstitutionalRoute(pathname: string, targetLocale: RouteUiLanguage): string | null {
+export function getEquivalentInstitutionalRoute(pathname: string, _targetLocale: RouteUiLanguage): string | null {
   const found = findInstitutionalRouteByPath(pathname);
-  if (!found) return null;
-  return INSTITUTIONAL_ROUTE_MAP[found.routeId][targetLocale];
+  return found ? INSTITUTIONAL_ROUTE_MAP[found.routeId].pt : null;
 }
 
-export function buildLocalizedInstitutionalUrl(
-  currentPathname: string,
-  currentSearch: string,
-  targetLocale: RouteUiLanguage,
-): string | null {
-  const pathname = getEquivalentInstitutionalRoute(currentPathname, targetLocale);
+export function buildLocalizedInstitutionalUrl(currentPathname: string, currentSearch: string, _targetLocale: RouteUiLanguage): string | null {
+  const pathname = getEquivalentInstitutionalRoute(currentPathname, 'pt');
   if (!pathname) return null;
-
-  const searchParams = new URLSearchParams(currentSearch.startsWith("?") ? currentSearch.slice(1) : currentSearch);
-  const nextParams = new URLSearchParams();
-
-  LANGUAGE_SWITCH_PRESERVED_PARAMS.forEach((param) => {
-    const value = searchParams.get(param);
-    if (value) {
-      nextParams.set(param, value);
-    }
-  });
-
-  const query = nextParams.toString();
+  const params = new URLSearchParams(currentSearch.startsWith('?') ? currentSearch.slice(1) : currentSearch);
+  const preserved = new URLSearchParams();
+  for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'msclkid']) {
+    const value = params.get(key);
+    if (value) preserved.set(key, value);
+  }
+  const query = preserved.toString();
   return query ? `${pathname}?${query}` : pathname;
 }
 
-export function getInstitutionalRoutePath(routeId: InstitutionalRouteId, locale: RouteUiLanguage): string {
-  return INSTITUTIONAL_ROUTE_MAP[routeId][locale];
+export function getInstitutionalRoutePath(routeId: InstitutionalRouteId, _locale: RouteUiLanguage): string {
+  return INSTITUTIONAL_ROUTE_MAP[routeId].pt;
 }
 
-export function getLocalizedInstitutionalHref(
-  currentPathname: string,
-  routeId: InstitutionalRouteId,
-): string {
-  const currentRoute = findInstitutionalRouteByPath(currentPathname);
-  const locale = currentRoute?.locale ?? (currentPathname.startsWith("/en") ? "en" : currentPathname.startsWith("/es") ? "es" : "pt");
-  return getInstitutionalRoutePath(routeId, locale);
+export function getLocalizedInstitutionalHref(currentPathname: string, routeId: InstitutionalRouteId): string {
+  return getInstitutionalRoutePath(routeId, findInstitutionalRouteByPath(currentPathname)?.locale ?? 'pt');
 }

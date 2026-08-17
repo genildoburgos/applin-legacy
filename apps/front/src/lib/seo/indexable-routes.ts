@@ -3,7 +3,6 @@ import type { MetadataRoute } from "next";
 export type IndexableRoutePath =
   | "/"
   | "/curriculo-com-ia"
-  | "/lp/template-gratis"
   | "/ajuda"
   | "/privacidade"
   | "/termos"
@@ -64,7 +63,6 @@ export function isNonIndexableRoute(pathname: string): boolean {
 export const indexableStaticRoutes = [
   { path: "/", priority: 1, changeFrequency: "weekly", indexable: true },
   { path: "/curriculo-com-ia", priority: 0.95, changeFrequency: "weekly", indexable: true },
-  { path: "/lp/template-gratis", priority: 0.65, changeFrequency: "monthly", indexable: true },
   { path: "/ajuda", priority: 0.45, changeFrequency: "monthly", indexable: true },
   { path: "/privacidade", priority: 0.25, changeFrequency: "monthly", indexable: true },
   { path: "/termos", priority: 0.25, changeFrequency: "monthly", indexable: true },

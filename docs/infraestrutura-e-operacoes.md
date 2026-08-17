@@ -104,8 +104,8 @@ CMD ["node", "dist/main"]
 
 | Arquivo | Ambiente | Descrição |
 |---------|----------|-----------|
-| `deploy/api/docker-compose.yml` | Local (Dev) | Builda a API localmente + levanta Gotenberg, Tunnel e Proxy |
-| `deploy/api/image/docker-compose.yml` | Produção (VPS) | Puxa imagem do Docker Hub (`genildodocker/applin-api:${API_TAG:-latest}`) |
+| `docker-compose.yml` | Local (Dev) | Builda a API localmente + levanta Gotenberg, Tunnel e Proxy |
+| `infra/docker/docker-compose.yml` | Produção (VPS) | Puxa imagem do Docker Hub (`genildodocker/applin-api:${API_TAG:-latest}`) |
 | `apps/api/Dockerfile` | Build | Multi-stage build da API NestJS |
 | `.github/workflows/api-ci.yml` | CI/CD | Pipeline GitHub Actions |
 | Vercel Project | Frontend | Valida PRs/pushes relevantes e gera preview deployments do Next.js |
@@ -117,20 +117,20 @@ CMD ["node", "dist/main"]
 #### A. Para Desenvolver Localmente
 Para simular a arquitetura backend em sua própria máquina, execute (na raiz do projeto):
 ```bash
-docker compose -f deploy/api/docker-compose.yml up -d --build
+docker compose -f docker-compose.yml up -d --build
 ```
 Isto builda a API com as dependências Node locais e levanta os 4 serviços. O frontend se conecta em `localhost:3000`.
 
 #### B. Para Atualizar o Servidor de Produção (VPS)
 Sempre que uma nova build finalizar no Docker Hub (merge em `main`), entre no terminal da VPS e rode:
 ```bash
-docker compose -f deploy/api/image/docker-compose.yml pull && docker compose -f deploy/api/image/docker-compose.yml up -d
+docker compose -f infra/docker/docker-compose.yml pull && docker compose -f infra/docker/docker-compose.yml up -d
 ```
 O `pull` garante o download forçado da nova tag `latest`, enquanto o `up -d` reinicia os microserviços em background com downtime quase invisível.
 
 #### C. Para Verificar Saúde dos Containers
 ```bash
-docker compose -f deploy/api/image/docker-compose.yml ps
+docker compose -f infra/docker/docker-compose.yml ps
 docker logs applin-api --tail 50
 ```
 
@@ -188,16 +188,16 @@ adicione secrets reais a `apps/api/.env.example` ou a arquivos `*.tfvars` versio
 Os valores devem existir em:
 
 - **staging:** no secret store/arquivo de ambiente protegido consumido pelo
-  `deploy/api/image/.env` da instalação de staging;
+  `infra/docker/.env` da instalação de staging;
 - **production:** no secret store/arquivo de ambiente protegido consumido pelo
-  `deploy/api/image/.env` da instalação de produção;
+  `infra/docker/.env` da instalação de produção;
 - **CI de integração que exercite o Canvas:** como secrets protegidos do provedor de
   CI, injetados no processo da API durante o teste;
-- **desenvolvimento local:** somente em `deploy/api/.env` ou no ambiente do processo,
+- **desenvolvimento local:** somente em `.env` ou no ambiente do processo,
   ambos fora do Git.
 
-O Docker Compose da API carrega `deploy/api/image/.env` no deploy por imagem e
-`deploy/api/.env` no desenvolvimento local. Restrinja esses arquivos ao usuário do
+O Docker Compose da API carrega `infra/docker/.env` no deploy por imagem e
+`.env` no desenvolvimento local. Restrinja esses arquivos ao usuário do
 serviço e mantenha o mecanismo atual de backup seguro da configuração da VPS.
 
 `PUBLIC_DRAFT_SECRET` precisa permanecer estável: trocá-lo sem uma estratégia de

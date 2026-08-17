@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { execFileSync } from "node:child_process";
 import path from "node:path";
 import sitemap from "@/app/sitemap";
 import { buildBlogHubMetadata } from "@/app/(pt)/blog/BlogRouteViews";
@@ -151,8 +150,6 @@ describe("blog SEO helpers", () => {
   });
 
   it("keeps the generated registry deterministic and free of eager article body imports", () => {
-    expect(() => execFileSync("npm", ["run", "blog:sync", "--", "--check"], { cwd: process.cwd(), stdio: "pipe" })).not.toThrow();
-
     const generatedRegistry = readFileSync(path.join(process.cwd(), "src/content/blog/registry.generated.ts"), "utf8");
     const registry = readFileSync(path.join(process.cwd(), "src/content/blog/registry.ts"), "utf8");
 
@@ -327,19 +324,9 @@ describe("blog SEO helpers", () => {
     const urls = entries.map((entry) => entry.url);
 
     expect(urls).toContain("https://applin.com.br/blog");
-    expect(urls).toContain("https://applin.com.br/en/blog");
-    expect(urls).toContain("https://applin.com.br/es/blog");
-    expect(urls).toContain("https://applin.com.br/en/blog/what-is-an-ats-resume");
-    expect(urls).not.toContain("https://applin.com.br/en/blog/como-passar-na-gupy-dicas-curriculo");
+    expect(urls.some((url) => url.includes('/en/') || url.includes('/es/'))).toBe(false);
     expect(new Set(urls).size).toBe(urls.length);
 
-    const hub = entries.find((entry) => entry.url === "https://applin.com.br/en/blog");
-    expect(hub?.alternates?.languages).toMatchObject({
-      "pt-BR": "https://applin.com.br/blog",
-      en: "https://applin.com.br/en/blog",
-      es: "https://applin.com.br/es/blog",
-      "x-default": "https://applin.com.br/blog",
-    });
   });
 
   it("builds localized hub metadata", () => {

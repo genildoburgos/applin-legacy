@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Loader2, X, ExternalLink } from 'lucide-react';
 
@@ -41,12 +41,10 @@ import {
 
 import EditResumeModal from '@/components/curriculos/EditResumeModal';
 import { TemplatePickerModal } from '@/components/curriculos/TemplatePickerModal';
-import { LanguagePickerModal } from '@/components/curriculos/LanguagePickerModal';
 import ResumePreviewCanvas from '@/components/curriculos/ResumePreviewCanvas';
 import GeneratingSteps from '@/components/canvas/GeneratingSteps';
 import { Button } from '@/components/ui/button';
 import type { ResumeAnalysis } from '@/types';
-import { MOCK_JOBS } from '@/lib/mockJobs';
 import type { BillingOfferCode } from '@/lib/billing';
 
 const PENDING_ORDER_KEY = 'applin_pending_order_id';
@@ -88,7 +86,7 @@ const sectionVariants = {
 export default function ResultFlow() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useSafeTranslation();
   const support = useSupportChannel();
   const billingRegion = useBillingRegion();
   
@@ -101,24 +99,14 @@ export default function ResultFlow() {
   const [jobDescription, setJobDescription] = useState('');
   const [resumeId, setResumeId] = useState<string | null>(null);
 
-  const isMockJob = useMemo(() => {
-    if (!jobDescription) return false;
-    return MOCK_JOBS.some(
-      (job) =>
-        job.description.pt === jobDescription ||
-        job.description.en === jobDescription ||
-        job.description.es === jobDescription
-    );
-  }, [jobDescription]);
   const [previewData, setPreviewData] = useState<Record<string, unknown> | null>(null);
   const [analysisData, setAnalysisData] = useState<ResumeAnalysis | null>(null);
   const [publicEditToken, setPublicEditToken] = useState<string | null>(null);
-  const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
+  const [targetLanguage] = useState<'pt'>('pt');
   const [selectedTemplate, setSelectedTemplate] = useState('harvard');
 
   // Modals & Settings State
   const [templatePickerOpen, setTemplatePickerOpen] = useState(false);
-  const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isJobDescriptionModalOpen, setIsJobDescriptionModalOpen] = useState(false);
 
@@ -156,7 +144,7 @@ export default function ResultFlow() {
     const deviceType = typeof window !== 'undefined' && window.innerWidth < 768 ? 'mobile' : 'desktop';
     return {
       step: 'result' as const,
-      locale: i18n.language.startsWith('en') ? 'en' : i18n.language.startsWith('es') ? 'es' : 'pt',
+      locale: 'pt',
       ...(validPersona ? { persona: validPersona } : {}),
       device_type: deviceType,
     };
@@ -209,7 +197,6 @@ export default function ResultFlow() {
     setPreviewData(state.previewData);
     setAnalysisData(state.analysisData);
     setPublicEditToken(state.publicEditToken);
-    setTargetLanguage(state.targetLanguage || 'pt');
     setSelectedTemplate(state.selectedTemplate || 'harvard');
   };
 
@@ -380,7 +367,7 @@ export default function ResultFlow() {
       });
     }
 
-    const uiLanguage = i18n.language;
+    const uiLanguage = 'pt';
 
     try {
       const data = await billingService.createPublicCheckout(
@@ -495,7 +482,6 @@ export default function ResultFlow() {
     focusUnlockCTA,
     setSelectedTemplate,
     setPreviewData,
-    setTargetLanguage,
     setStatusError: (nextError) => {
       setStatus('error');
       setError(nextError);
@@ -639,7 +625,7 @@ export default function ResultFlow() {
               animate="visible"
               className="relative rounded-2xl border border-border/40 bg-surface/50 p-6 shadow-soft space-y-4"
             >
-              <ResultScore analysis={analysisData} isMockJob={isMockJob} t={t} />
+              <ResultScore analysis={analysisData} t={t} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -824,16 +810,6 @@ export default function ResultFlow() {
           if (previewEl) {
             (previewEl as HTMLElement).click();
           }
-        }}
-      />
-
-      <LanguagePickerModal
-        open={languagePickerOpen}
-        onOpenChange={setLanguagePickerOpen}
-        selectedLanguage={targetLanguage}
-        onSelect={async (lang) => {
-          setLanguagePickerOpen(false);
-          await resultActions.changeLanguage(lang);
         }}
       />
 

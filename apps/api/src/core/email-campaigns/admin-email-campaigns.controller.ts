@@ -180,20 +180,6 @@ export class AdminEmailCampaignsController {
       results.push({ type: 'order_created', success: false, error: err instanceof Error ? err.message : 'unknown' });
     }
 
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-
-    // 3. E-mail de Marketing: Captura de Lead (Modelo Grátis)
-    try {
-      await this.mailService.sendLeadCaptureEmail({
-        to: email,
-        downloadUrl: 'https://example.com/template-ats-friendly.docx',
-        canvasUrl: 'https://applin.com.br/canvas',
-      });
-      results.push({ type: 'marketing_lead_capture', success: true });
-    } catch (err) {
-      results.push({ type: 'marketing_lead_capture', success: false, error: err instanceof Error ? err.message : 'unknown' });
-    }
-
     return { results };
   }
 }

@@ -98,7 +98,6 @@ export const BLOG_COMMERCIAL_TARGETS = [
   "/curriculo-primeiro-emprego",
   "/curriculo-transicao-de-carreira",
   "/curriculo-em-ingles",
-  "/lp/template-gratis",
 ] as const;
 
 export type BlogCommercialTarget = (typeof BLOG_COMMERCIAL_TARGETS)[number];
@@ -121,4 +120,3 @@ export const BLOG_LOCALE_BASE_PATHS = {
   "en-US": BLOG_LOCALE_CONFIG["en-US"].hubPath,
   "es-ES": BLOG_LOCALE_CONFIG["es-ES"].hubPath,
 } as const satisfies Record<BlogLocale, (typeof BLOG_LOCALE_CONFIG)[BlogLocale]["hubPath"]>;
-

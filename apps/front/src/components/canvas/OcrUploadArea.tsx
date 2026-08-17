@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, DragEvent, ChangeEvent, useRef, forwardRef, useImperativeHandle } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { Loader2, FileImage, Clipboard } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
@@ -10,7 +10,7 @@ import { ocrService, OcrProgress } from '@/services/ocr.service';
 
 interface OcrUploadAreaProps {
   onTextExtracted: (text: string) => void;
-  targetLanguage?: 'pt' | 'en' | 'es';
+  targetLanguage?: 'pt';
   onLoadingChange?: (loading: boolean) => void;
   onFilePreCheck?: () => boolean | Promise<boolean>;
   hiddenTriggerOnly?: boolean;
@@ -25,7 +25,7 @@ const SUPPORTED_MIME_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/web
 
 const OcrUploadArea = forwardRef<OcrUploadAreaRef, OcrUploadAreaProps>(
   ({ onTextExtracted, targetLanguage = 'pt', onLoadingChange, onFilePreCheck, hiddenTriggerOnly = false }, ref) => {
-    const { t } = useTranslation();
+    const { t } = useSafeTranslation();
     const [isDragging, setIsDragging] = useState(false);
     const [loading, setLoading] = useState(false);
     const [progress, setProgress] = useState<OcrProgress | null>(null);

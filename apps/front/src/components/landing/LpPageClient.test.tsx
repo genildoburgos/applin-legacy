@@ -24,11 +24,9 @@ vi.mock('@/config/landingPages', () => {
   const registry: Record<string, unknown> = {
     google: {
       sections: [],
-      isLeadCapture: false,
     },
     instagram: {
       sections: [],
-      isLeadCapture: false,
     },
   };
 

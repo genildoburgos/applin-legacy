@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnModuleInit, OnModuleDestroy, ServiceUnavailableException, Optional } from '@nestjs/common';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 import { MonitoringService } from '../../core/monitoring/monitoring.service';
+import { AI_CONFIG } from './ai.constants';
 
 const DEFAULT_EXTRACT_MODEL = 'gemini-2.5-flash';
 const DEFAULT_OPTIMIZE_MODEL = 'gemini-2.5-flash';
@@ -99,7 +100,7 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
     // Periodic cleanup of expired cooldown entries to prevent memory leaks
     this.cleanupTimer = setInterval(() => this.cleanupExpiredCooldowns(), COOLDOWN_CLEANUP_INTERVAL_MS);
 
-    if (process.env.AI_DIAGNOSTIC_ON_STARTUP !== 'true') {
+    if (!AI_CONFIG.AI_DIAGNOSTIC_ON_STARTUP) {
       return;
     }
 
@@ -460,51 +461,27 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
   }
 
   private resolveForbiddenKeyCooldownMs(): number {
-    const parsed = Number(process.env.AI_KEY_FORBIDDEN_COOLDOWN_MS ?? '');
-    if (!Number.isFinite(parsed) || parsed < 0) {
-      return DEFAULT_API_KEY_FORBIDDEN_COOLDOWN_MS;
-    }
-    return Math.floor(parsed);
+    return AI_CONFIG.AI_KEY_FORBIDDEN_COOLDOWN_MS;
   }
 
   private resolveRateLimitCooldownMs(): number {
-    const parsed = Number(process.env.AI_RATE_LIMIT_COOLDOWN_MS ?? '');
-    if (!Number.isFinite(parsed) || parsed <= 0) {
-      return DEFAULT_RATE_LIMIT_COOLDOWN_MS;
-    }
-    return Math.floor(parsed);
+    return AI_CONFIG.AI_RATE_LIMIT_COOLDOWN_MS;
   }
 
   private resolve503CooldownMs(): number {
-    const parsed = Number(process.env.AI_503_COOLDOWN_MS ?? '');
-    if (!Number.isFinite(parsed) || parsed <= 0) {
-      return DEFAULT_503_COOLDOWN_MS;
-    }
-    return Math.floor(parsed);
+    return AI_CONFIG.AI_503_COOLDOWN_MS;
   }
 
   private resolveMaxAttemptsTotal(): number {
-    const parsed = Number(process.env.AI_MAX_ATTEMPTS_TOTAL ?? '');
-    if (!Number.isFinite(parsed) || parsed <= 0) {
-      return DEFAULT_MAX_ATTEMPTS_TOTAL;
-    }
-    return Math.floor(parsed);
+    return AI_CONFIG.AI_MAX_ATTEMPTS_TOTAL;
   }
 
   private resolveMaxKeysPerRequest(): number {
-    const parsed = Number(process.env.AI_MAX_KEYS_PER_REQUEST ?? '');
-    if (!Number.isFinite(parsed) || parsed <= 0) {
-      return DEFAULT_MAX_KEYS_PER_REQUEST;
-    }
-    return Math.floor(parsed);
+    return AI_CONFIG.AI_MAX_KEYS_PER_REQUEST;
   }
 
   private resolveMaxLatencyMs(): number {
-    const parsed = Number(process.env.AI_MAX_LATENCY_MS ?? '');
-    if (!Number.isFinite(parsed) || parsed <= 0) {
-      return DEFAULT_MAX_LATENCY_MS;
-    }
-    return Math.floor(parsed);
+    return AI_CONFIG.AI_MAX_LATENCY_MS;
   }
 
   private getAvailableKeyOrder(

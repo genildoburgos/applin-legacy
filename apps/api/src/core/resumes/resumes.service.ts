@@ -1520,9 +1520,7 @@ export class ResumesService {
       }
       const extractMs = Date.now() - extractStartedAt;
 
-      const currentTemplate =
-        selectedTemplate ??
-        this.readResumeTemplateKey(resumeData as Record<string, unknown>);
+      const currentTemplate = selectedTemplate?.trim() || 'harvard';
       (resumeData as Record<string, unknown>).template_key = currentTemplate;
 
       const optimizeStartedAt = Date.now();

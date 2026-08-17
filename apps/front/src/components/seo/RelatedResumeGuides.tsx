@@ -80,7 +80,7 @@ export default function RelatedResumeGuides({ currentPath, title, description }:
         <div className="mt-8 flex flex-wrap justify-center gap-3 [&>*]:w-full [&>*]:max-w-sm">
           {hrefs.map((ptHref) => {
             const key = ptHref.slice(1) as GuideKey;
-            const localizedHref = INSTITUTIONAL_ROUTE_MAP[key][locale];
+            const localizedHref = INSTITUTIONAL_ROUTE_MAP[key].pt;
 
             return (
               <Link

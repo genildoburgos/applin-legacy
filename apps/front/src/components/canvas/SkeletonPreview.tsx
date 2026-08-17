@@ -2,7 +2,7 @@
 
 import { Target, Mail, Phone, Briefcase, FileText, CheckCircle2 } from 'lucide-react';
 import { useMemo, useState, useCallback, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import PdfPagePreview from './PdfPagePreview';
 
 interface SkeletonPreviewProps {
@@ -58,7 +58,7 @@ export default function SkeletonPreview({
   file = null,
   className,
 }: SkeletonPreviewProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const [renderError, setRenderError] = useState(false);
 
   useEffect(() => {

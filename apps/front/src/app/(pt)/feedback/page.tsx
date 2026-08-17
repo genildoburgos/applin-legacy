@@ -2,7 +2,7 @@
 
 import { Suspense, useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { api } from '@/lib/api';
 import RootHeader from '@/components/layout/RootHeader';
 import Footer from '@/components/layout/Footer';
@@ -24,7 +24,7 @@ const followUpReasonKeys: FeedbackReasonKey[] = [
 ];
 
 function FeedbackContent() {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -400,7 +400,7 @@ function FeedbackContent() {
 }
 
 export default function FeedbackPage() {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   return (
     <div className="min-h-screen bg-background font-sans flex flex-col justify-between">

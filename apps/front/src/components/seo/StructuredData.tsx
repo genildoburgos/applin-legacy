@@ -1,6 +1,4 @@
 import ptLocale from "@/i18n/locales/pt.json";
-import enLocale from "@/i18n/locales/en.json";
-import esLocale from "@/i18n/locales/es.json";
 import { MICRO_SAAS_PRICE, MICRO_SAAS_PRICE_LABEL, formatDynamicCurrency, getOfferPrice } from "@/lib/billing";
 import type { BlogPost } from "@/lib/seo/blog";
 import { BLOG_LOCALE_HUB_LABELS, getAbsoluteBlogPostUrl, getBlogHubPath } from "@/lib/seo/blog";
@@ -57,12 +55,7 @@ function replacePricePlaceholders(value: string, locale: RouteUiLanguage): strin
 }
 
 function getLocalizedFaqEntry(num: FaqQuestionNumber, locale: RouteUiLanguage) {
-  const localeMap: Record<RouteUiLanguage, FaqLocale> = {
-    pt: ptLocale as FaqLocale,
-    en: enLocale as FaqLocale,
-    es: esLocale as FaqLocale,
-  };
-  const faq = localeMap[locale].faq;
+  const faq = (ptLocale as FaqLocale).faq;
 
   return {
     "@type": "Question",

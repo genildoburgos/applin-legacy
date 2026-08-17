@@ -6,7 +6,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ToastContainer } from "@/components/shared/ToastContainer";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
-import { I18nProvider } from "@/components/providers/I18nProvider";
 import { FloatingCanvasButton } from "@/components/shared/FloatingCanvasButton";
 import { GoogleAnalyticsTracker } from "@/components/providers/GoogleAnalyticsTracker";
 import { AttributionProvider } from "@/components/providers/AttributionProvider";
@@ -126,8 +125,7 @@ export default function AppRootLayout({ children, htmlLang }: AppRootLayoutProps
           </>
         )}
         <ThemeProvider>
-          <I18nProvider>
-            <PostHogProvider>
+          <PostHogProvider>
               <TooltipProvider>
                 <Suspense fallback={null}>
                   <AttributionProvider />
@@ -139,8 +137,7 @@ export default function AppRootLayout({ children, htmlLang }: AppRootLayoutProps
                 </Suspense>
                 <ToastContainer />
               </TooltipProvider>
-            </PostHogProvider>
-          </I18nProvider>
+          </PostHogProvider>
         </ThemeProvider>
       </body>
     </html>

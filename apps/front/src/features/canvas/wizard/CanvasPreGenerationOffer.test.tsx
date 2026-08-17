@@ -2,17 +2,6 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { CanvasPreGenerationOffer } from './CanvasPreGenerationOffer';
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string, options?: { defaultValue?: string }) => {
-      if (options && typeof options === 'object' && options.defaultValue) {
-        return options.defaultValue;
-      }
-      return key;
-    }
-  }),
-}));
-
 // Mock config module to avoid importing large production configs in component tests
 vi.mock('@/components/landing/config', () => ({
   testimonials: [

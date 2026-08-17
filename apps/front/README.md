@@ -73,7 +73,7 @@ Referência completa: [`docs/seo-tecnico.md`](../../docs/seo-tecnico.md).
 
 ## Internacionalização (i18n)
 
-- Interface disponível em PT, EN e ES via **i18next**.
+- Interface disponível exclusivamente em PT-BR.
 - Idioma do currículo gerado (campo `targetLanguage`) é independente do idioma da interface.
 - Templates de e-mail também são renderizados no idioma da sessão do usuário.
 

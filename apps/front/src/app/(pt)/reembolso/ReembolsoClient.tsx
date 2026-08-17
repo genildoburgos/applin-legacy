@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTranslation } from "react-i18next";
+import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
 import { getLocalizedInstitutionalHref } from "@/lib/seo/institutional-routes";
 import type { RouteUiLanguage } from "@/lib/seo/route-locale";
 
 export default function ReembolsoClient() {
-  const { t: i18nT, i18n } = useTranslation();
+  const { t: i18nT, i18n } = useSafeTranslation();
   const pathname = usePathname();
   const routeLocale: RouteUiLanguage = pathname.startsWith("/en") ? "en" : pathname.startsWith("/es") ? "es" : "pt";
   const t = (key: string) => i18n.getFixedT(routeLocale)(key, { defaultValue: i18nT(key) });

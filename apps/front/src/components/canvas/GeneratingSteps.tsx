@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { motion } from 'framer-motion';
 import { Clock3, Lightbulb, PencilLine, Sparkles } from 'lucide-react';
 
@@ -10,7 +10,7 @@ interface GeneratingStepsProps {
 }
 
 export default function GeneratingSteps({ elapsedSeconds = 0 }: GeneratingStepsProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const [mounted, setMounted] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [progress, setProgress] = useState(0);

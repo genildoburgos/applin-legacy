@@ -20,24 +20,27 @@ describe('useCanvasWizard', () => {
     const { result } = renderHook(() => useCanvasWizard({
       mounted: true,
       getAnalyticsParams,
-      initialStep: 'language',
+      initialStep: 'job',
     }));
 
-    expect(trackEvent).toHaveBeenCalledWith('canvas_step_viewed', { step: 'language' });
+    expect(trackEvent).toHaveBeenCalledWith('canvas_step_viewed', { step: 'job' });
 
     act(() => {
       result.current.goNext();
     });
 
-    expect(result.current.step).toBe('email_generation');
-    expect(trackEvent).toHaveBeenCalledWith('canvas_step_viewed', { step: 'email_generation' });
+    expect(result.current.step).toBe('situation');
+    expect(trackEvent).toHaveBeenCalledWith('canvas_step_viewed', { step: 'situation' });
 
     act(() => {
       result.current.goBack();
     });
 
-    expect(result.current.step).toBe('language');
-    expect(trackEvent).toHaveBeenCalledWith('canvas_step_back_clicked', { step: 'email_generation' });
+    expect(result.current.step).toBe('job');
+    expect(vi.mocked(trackEvent).mock.calls).toContainEqual([
+      'canvas_step_back_clicked',
+      { step: 'situation' },
+    ]);
   });
 
   it('moves through the complete ordered flow without duplicating viewed events', () => {
@@ -53,7 +56,7 @@ describe('useCanvasWizard', () => {
       });
     }
 
-    expect(result.current.step).toBe('language');
+    expect(result.current.step).toBe('offer');
     expect(vi.mocked(trackEvent).mock.calls.filter((call) => call[0] === 'canvas_step_viewed')).toHaveLength(6);
   });
 });

@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { trackEvent } from '@/lib/analytics';
 import { getLandingPageConfig } from '@/config/landingPages';
 import { useState, useEffect } from 'react';
-import LeadCaptureModal from '@/components/landing/LeadCaptureModal';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { SafeTrans } from '@/components/common/SafeTrans';
 
@@ -41,7 +40,6 @@ interface LpHeroSectionProps {
 }
 
 export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps) {
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const { t } = useSafeTranslation();
   const shouldReduceMotion = useReducedMotion();
@@ -149,25 +147,6 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
               </p>
 
               {/* CTA / Lead Capture */}
-              {config.isLeadCapture ? (
-                <div className="flex flex-col items-center gap-3 sm:flex-row lg:justify-start sm:justify-center">
-                  <Button
-                    type="button"
-                    onClick={() => {
-                      setIsModalOpen(true);
-                      trackEvent('landing_cta_clicked', {
-                        click_location: `lp_${variant}_hero`,
-                        position: 'hero',
-                      });
-                    }}
-                    size="lg"
-                    className="h-10 px-4 text-xs sm:h-12 sm:px-6 sm:text-sm font-semibold hover:brightness-90 transition-all cursor-pointer"
-                  >
-                    {ctaLabel}
-                    <ArrowRight className="ml-2 h-5 w-5" />
-                  </Button>
-                </div>
-              ) : (
                 <div className="flex flex-col items-center gap-3 sm:flex-row lg:justify-start sm:justify-center">
                   <Button
                     asChild
@@ -187,8 +166,6 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
-              )}
-
               {/* Trust line */}
               <p className="mt-2 text-xs text-muted-foreground/75" suppressHydrationWarning>{trustLine}</p>
 
@@ -436,13 +413,6 @@ export default function LpHeroSection({ variant, canvasUrl }: LpHeroSectionProps
         </div>
       </div>
 
-      {config.isLeadCapture && (
-        <LeadCaptureModal
-          open={isModalOpen}
-          onOpenChange={setIsModalOpen}
-          variant={variant}
-        />
-      )}
     </section>
   );
 }

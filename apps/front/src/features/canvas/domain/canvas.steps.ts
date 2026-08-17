@@ -4,8 +4,6 @@ export type CanvasStep =
   | 'experience'
   | 'resume_status'
   | 'job_status'
-  | 'language'
-  | 'template'
   | 'resume'
   | 'job'
   | 'email_generation'
@@ -27,8 +25,6 @@ export const STEPS_ORDER: CanvasStep[] = [
   'job',
   'situation',
   'experience',
-  'template',
-  'language',
   'email_generation',
   'offer',
 ];
@@ -45,10 +41,6 @@ export function normalizeCanvasStep(value: string | undefined): CanvasStep | und
       return 'resume_status';
     case 'job_status':
       return 'job_status';
-    case 'language':
-      return 'language';
-    case 'template':
-      return 'template';
     case 'resume_method':
     case 'resume_input':
     case 'resume':

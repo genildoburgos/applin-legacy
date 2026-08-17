@@ -1,75 +1,25 @@
-import { useSyncExternalStore } from 'react';
-import { usePathname } from 'next/navigation';
-import { useTranslation as useI18nTranslation, type UseTranslationResponse } from 'react-i18next';
-import i18n from '@/i18n';
-import { getRouteUiLanguage } from '@/lib/seo/route-locale';
+import pt from '@/i18n/locales/pt.json';
 
-const subscribe = () => () => {};
-const getSnapshot = () => true;
-const getServerSnapshot = () => false;
+type TranslationOptions = Record<string, unknown> & { defaultValue?: unknown; returnObjects?: boolean };
 
-/**
- * Drop-in replacement for `useTranslation` that prevents hydration mismatches.
- *
- * Problem: i18n is a module singleton. After a client-side language change (e.g.
- * user picks "en"), `i18n.language` stays "en" for the entire JS bundle lifetime.
- * On a hard refresh (F5), the server renders HTML with "pt" translations, but
- * React's reconciler runs the client component tree with "en" → mismatch.
- *
- * Solution: On the very first render (before mount), this hook forces `t()` to
- * resolve against the "pt" locale AND reports `i18n.language` as "pt" — matching
- * SSR output exactly — then after mount it returns the real values, triggering a
- * normal (non-hydration) re-render with the correct language.
- *
- * Usage: just replace `useTranslation` with `useSafeTranslation`.
- */
-export function useSafeTranslation(): UseTranslationResponse<'translation', undefined> {
-  const result = useI18nTranslation();
-  const mounted = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const pathname = usePathname();
-  const routeLanguage = getRouteUiLanguage(pathname);
+function lookup(key: string): unknown {
+  return key.split('.').reduce<unknown>((value, part) => {
+    if (value && typeof value === 'object' && part in value) return (value as Record<string, unknown>)[part];
+    return undefined;
+  }, pt);
+}
 
-  if (routeLanguage !== 'pt') {
-    const routeT = (key: string, options?: Record<string, unknown>) =>
-      i18n.getFixedT(routeLanguage)(key, options);
+function translate(key: string, options: TranslationOptions & { returnObjects: true }): unknown;
+function translate(key: string, defaultValue: string): string;
+function translate(key: string, options?: TranslationOptions): string;
+function translate(key: string, options?: TranslationOptions | string): string | unknown {
+  if (typeof options === 'string') options = { defaultValue: options };
+  const value = lookup(key);
+  if (options?.returnObjects) return value ?? options?.defaultValue ?? key;
+  if (typeof value !== 'string') return String(options?.defaultValue ?? key);
+  return value.replace(/{{\s*([^}]+)\s*}}/g, (_, name: string) => String(options?.[name.trim()] ?? ''));
+}
 
-    const routeI18n = new Proxy(result.i18n, {
-      get(target, prop) {
-        if (prop === 'language') return routeLanguage;
-        const val = target[prop as keyof typeof target];
-        return typeof val === 'function' ? (val as (...args: unknown[]) => unknown).bind(target) : val;
-      },
-    });
-
-    return {
-      ...result,
-      t: routeT as typeof result.t,
-      i18n: routeI18n,
-    };
-  }
-
-  if (!mounted && i18n.language !== 'pt') {
-    // Return a proxy that:
-    // 1. resolves `t()` against the "pt" bundle (matches SSR HTML)
-    // 2. exposes `i18n.language` as "pt" so any hook that branches on language
-    //    (e.g. useSupportChannel) produces the same output as the server
-    const ptT = (key: string, options?: Record<string, unknown>) =>
-      i18n.getFixedT('pt')(key, options);
-
-    const safeI18n = new Proxy(result.i18n, {
-      get(target, prop) {
-        if (prop === 'language') return 'pt';
-        const val = target[prop as keyof typeof target];
-        return typeof val === 'function' ? (val as (...args: unknown[]) => unknown).bind(target) : val;
-      },
-    });
-
-    return {
-      ...result,
-      t: ptT as typeof result.t,
-      i18n: safeI18n,
-    };
-  }
-
-  return result;
+export function useSafeTranslation() {
+  return { t: translate, i18n: { language: 'pt', getFixedT: (_locale?: string) => translate } };
 }

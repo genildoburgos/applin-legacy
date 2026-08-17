@@ -34,7 +34,7 @@ Monorepo do Applin: plataforma de otimização de currículos para sistemas ATS 
 
 | Camada | Tecnologia |
 |--------|-----------|
-| Frontend | Next.js (App Router), TypeScript, Tailwind CSS, Zustand, Framer Motion, i18next (PT/EN/ES) |
+| Frontend | Next.js (App Router), TypeScript, Tailwind CSS, Zustand, Framer Motion (PT-BR) |
 | Backend | NestJS, TypeScript, AWS SDK v3 |
 | IA | Google Gemini (`gemini-2.5-flash`) |
 | Renderização | Gotenberg (Chromium headless — PDF + HTML preview) |
@@ -56,7 +56,7 @@ applin/
 ├── apps/
 │   ├── api/          # Backend NestJS
 │   └── front/        # Frontend Next.js
-├── deploy/
+├── infra/
 │   └── api/
 │       ├── docker-compose.yml        # Build local
 │       └── image/docker-compose.yml  # Deploy VPS (imagem Docker Hub)
@@ -92,7 +92,7 @@ applin/
 cp apps/api/.env.example apps/api/.env
 
 # Sobe a API compilando o código local (+ Gotenberg + Docker proxy + Cloudflared)
-docker compose -f deploy/api/docker-compose.yml up -d --build
+docker compose -f docker-compose.yml up -d --build
 ```
 
 API disponível em `http://localhost:3000` | Swagger em `http://localhost:3000/api`
@@ -114,8 +114,8 @@ Frontend disponível em `http://localhost:3001`
 
 ```bash
 # Força download da imagem mais recente e recria os containers
-docker compose -f deploy/api/image/docker-compose.yml pull
-docker compose -f deploy/api/image/docker-compose.yml up -d
+docker compose -f infra/docker/docker-compose.yml pull
+docker compose -f infra/docker/docker-compose.yml up -d
 ```
 
 Validação e deploy:

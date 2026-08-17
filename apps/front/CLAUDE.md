@@ -20,7 +20,7 @@ npm run test     # Vitest
 - **Estado global:** Zustand (`src/store/`)
 - **Estilo:** Tailwind CSS, Framer Motion (animações), Shadcn/UI (componentes base)
 - **HTTP:** Axios (`src/lib/api.ts`)
-- **i18n:** i18next (PT/EN/ES)
+- **Idioma:** PT-BR
 - **Analytics:** `src/lib/analytics.ts` — centraliza GA4 + PostHog via `trackEvent()`
 
 ## Princípios de Código

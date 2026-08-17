@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { clearCanvasResultSession } from '@/features/canvas/session';
 import { Logo } from '@/components/brand/Logo';
 
 export default function ResultadoHeader() {
   const router = useRouter();
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   const handleNewVersion = () => {
     clearCanvasResultSession();

@@ -27,7 +27,6 @@ interface UseResultActionsOptions {
   focusUnlockCTA: () => void;
   setSelectedTemplate: (template: string) => void;
   setPreviewData: (data: Record<string, unknown>) => void;
-  setTargetLanguage: (language: 'pt' | 'en' | 'es') => void;
   setStatusError: (error: ResultError) => void;
   onStartOver?: () => void;
 }
@@ -120,32 +119,12 @@ export function useResultActions(options: UseResultActionsOptions) {
     }
   }, [handleSessionExpired, options, withTemplateKey]);
 
-  const changeLanguage = useCallback(async (language: 'pt' | 'en' | 'es') => {
-    options.setTargetLanguage(language);
-    if (!options.resumeId || !options.publicEditToken) return;
-
-    try {
-      await api.patch(
-        `/resumes/public/${options.resumeId}`,
-        { targetLanguage: language },
-        { headers: { 'x-resume-edit-token': options.publicEditToken } },
-      );
-      updateCanvasResultState((currentState) => ({
-        ...currentState,
-        targetLanguage: language,
-      }));
-    } catch (err) {
-      console.error('Failed to update target language publicly:', err);
-    }
-  }, [options]);
-
   return {
     startOver,
     startSecondaryCheckout,
     focusUnlockCTA: options.focusUnlockCTA,
     changeTemplate,
     saveResumeData,
-    changeLanguage,
     withTemplateKey,
   };
 }

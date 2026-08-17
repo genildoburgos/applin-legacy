@@ -10,7 +10,6 @@ import BeforeAfterComparison from '@/components/landing/BeforeAfterComparison';
 import TestimonialsSection from '@/components/landing/Testimonials';
 import PricingSection from '@/components/landing/PricingSection';
 import FaqSection from '@/components/landing/FaqSection';
-import CaptureSection from '@/components/landing/CaptureSection';
 import AudienceSection from '@/components/landing/AudienceSection';
 import InterviewConversionSection from '@/components/landing/InterviewConversionSection';
 import MessageReinforcementSection from '@/components/landing/MessageReinforcementSection';
@@ -24,7 +23,6 @@ export interface LpSectionsRendererProps {
   sections: LandingSection[];
   variant?: string;
   layoutVariant?: 'A' | 'B';
-  isLeadCapture?: boolean;
   children?: React.ReactNode;
 }
 
@@ -32,7 +30,6 @@ export default function LpSectionsRenderer({
   sections,
   variant = 'default',
   layoutVariant = 'A',
-  isLeadCapture = false,
   children,
 }: LpSectionsRendererProps) {
   const { t } = useSafeTranslation();
@@ -80,7 +77,6 @@ export default function LpSectionsRenderer({
 
       {children}
 
-      {isLeadCapture && <CaptureSection variant={variant} />}
       {sections.includes('faq') && <FaqSection variant={variant} />}
     </>
   );

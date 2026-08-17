@@ -37,7 +37,7 @@ interface CurriculosFlowStore {
   sourceMode: 'file' | 'rawText' | null;
   rawText: string;
   jobDescription: string;
-  targetLanguage: 'pt' | 'en' | 'es';
+  targetLanguage: 'pt';
   selectedTemplate: string;
   previewData: Record<string, unknown> | null;
   inlineEdits: Record<string, unknown>;
@@ -84,7 +84,7 @@ const initialState = {
   sourceMode: null as 'file' | 'rawText' | null,
   rawText: '',
   jobDescription: '',
-  targetLanguage: 'pt' as 'pt' | 'en' | 'es',
+  targetLanguage: 'pt' as const,
   selectedTemplate:
     'harvard' as
       | 'harvard'
@@ -147,7 +147,7 @@ export const useCurriculosFlowStore = create<CurriculosFlowStore>((set, get) => 
       candidateId: persisted.candidateId,
       resumeId: persisted.resumeId,
       jobDescription: persisted.jobDescription,
-      targetLanguage: persisted.targetLanguage,
+      targetLanguage: 'pt',
       selectedTemplate: persisted.selectedTemplate as CurriculosFlowStore['selectedTemplate'],
       rawText: persisted.rawText,
       sourceMode: persisted.sourceMode,
