@@ -21,6 +21,7 @@ import { FeedbackModule } from './core/feedback/feedback.module';
 import { EmailCampaignsModule } from './core/email-campaigns/email-campaigns.module';
 import { LeadsModule } from './core/leads/leads.module';
 import { AppAuthModule } from './core/app-auth/app-auth.module';
+import { KitsModule } from './core/kits/kits.module';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { AppAuthModule } from './core/app-auth/app-auth.module';
     DynamoDBModule,
     AuthModule,
     AppAuthModule,
+    KitsModule,
     AwsModule,
     RendererModule,
     ResumesModule,

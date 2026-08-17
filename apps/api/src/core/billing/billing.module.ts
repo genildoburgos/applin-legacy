@@ -11,9 +11,10 @@ import { AdminAcquisitionController } from './admin-acquisition.controller';
 import { AcquisitionService } from './acquisition.service';
 import { BillingService } from './billing.service';
 import { StripeService } from './stripe.service';
+import { KitsModule } from '../kits/kits.module';
 
 @Module({
-  imports: [DynamoDBModule, MailModule, RendererModule, ResumesModule, AuthModule, EmailCampaignsModule],
+  imports: [DynamoDBModule, MailModule, RendererModule, ResumesModule, AuthModule, EmailCampaignsModule, KitsModule],
   controllers: [BillingController, AdminTransactionsController, AdminAcquisitionController],
   providers: [BillingService, StripeService, AcquisitionService],
   exports: [BillingService, StripeService],

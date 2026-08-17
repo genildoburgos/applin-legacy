@@ -47,6 +47,25 @@ export class BillingController {
       return this.stripeService.createStripeCheckoutSession(dto);
     }
 
+    const checkoutArgs = [
+      dto.email,
+      dto.resumeId,
+      dto.publicEditToken ?? '',
+      dto.returnUrl,
+      dto.utmSource,
+      dto.utmMedium,
+      dto.utmCampaign,
+      dto.couponCode,
+      dto.uiLanguage,
+      dto.attribution ?? {
+        firstTouch: dto.firstTouch,
+        lastTouch: dto.lastTouch,
+        landingPage: dto.landingPage,
+        referrer: dto.referrer,
+      },
+      dto.offerCode ?? dto.offerId,
+    ] as const;
+    if (!dto.planId) return this.billingService.createMicroSaasPreference(...checkoutArgs);
     return this.billingService.createMicroSaasPreference(
       dto.email,
       dto.resumeId,
@@ -64,6 +83,7 @@ export class BillingController {
         referrer: dto.referrer,
       },
       dto.offerCode ?? dto.offerId,
+      dto.planId,
     );
   }
 

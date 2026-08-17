@@ -1,4 +1,4 @@
-import { Injectable, InternalServerErrorException, Logger, BadRequestException, Inject } from '@nestjs/common';
+import { Injectable, InternalServerErrorException, Logger, BadRequestException, Inject, Optional } from '@nestjs/common';
 import Stripe from 'stripe';
 import * as crypto from 'crypto';
 import { DynamoDBDocumentClient, UpdateCommand, GetCommand } from '@aws-sdk/lib-dynamodb';
@@ -7,6 +7,8 @@ import { ResumesService } from '../resumes/resumes.service';
 import { CreatePublicCheckoutDto } from './dto/create-public-checkout.dto';
 import { MailService } from '../../infrastructure/mail/mail.service';
 import { DEFAULT_OFFER_ID, resolveOfferSnapshot } from './catalog/offers.catalog';
+import { resolvePlanById } from '../kits/catalog/plan.catalog';
+import { DeliveryService } from '../kits/delivery.service';
 
 @Injectable()
 export class StripeService {
@@ -20,6 +22,7 @@ export class StripeService {
     private readonly billingService: BillingService,
     private readonly resumesService: ResumesService,
     private readonly mailService: MailService,
+    @Optional() private readonly deliveryService?: DeliveryService,
   ) {
     const secretKey = process.env.STRIPE_SECRET_KEY;
     if (!secretKey) {
@@ -39,7 +42,8 @@ export class StripeService {
     );
     const ownerEmail = checkoutContext.email;
     const orderId = this.generateOrderId();
-    const offer = resolveOfferSnapshot(dto.offerCode ?? dto.offerId, 'USD');
+    const plan = dto.planId ? resolvePlanById(dto.planId) : undefined;
+    const offer = plan ? { amount: plan.priceInCents / 100, currency: 'USD' as const, offerTitle: plan.name, offerId: DEFAULT_OFFER_ID, deliverables: [], catalogVersion: plan.catalogVersion } : resolveOfferSnapshot(dto.offerCode ?? dto.offerId, 'USD');
 
     const frontendBaseUrl =
       process.env.FRONTEND_URL ??
@@ -82,6 +86,7 @@ export class StripeService {
       templateId: checkoutContext.templateId,
       uiLanguage: dto.uiLanguage,
       publicEditToken: dto.publicEditToken,
+      planId: dto.planId,
     });
 
     try {
@@ -111,6 +116,7 @@ export class StripeService {
           templateId: checkoutContext.templateId ?? '',
           offerId: offer.offerId,
           catalogVersion: String(offer.catalogVersion),
+          ...(dto.planId ? { planId: dto.planId } : {}),
         },
         expires_at: checkoutExpiresAt,
       });
@@ -189,6 +195,10 @@ export class StripeService {
           }
           if (!Item.userId || !Item.email || !Item.resumeId) {
             throw new BadRequestException('Stripe order missing delivery metadata');
+          }
+          if (Item.planId && this.deliveryService) {
+            await this.deliveryService.dispatchKitDelivery({ orderId, userId: Item.userId, email: Item.email, resumeId: Item.resumeId, planId: Item.planId });
+            return { received: true };
           }
 
           const matches = this.billingService.paymentMatchesOrder(

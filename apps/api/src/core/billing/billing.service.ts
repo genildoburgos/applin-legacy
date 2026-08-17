@@ -46,6 +46,9 @@ import {
   type AttributionSnapshot,
   type AttributionTouch,
 } from '../../common/shared/attribution';
+import { resolvePlanById, type PlanId } from '../kits/catalog/plan.catalog';
+import { DeliveryService } from '../kits/delivery.service';
+import { KitRepository } from '../kits/kit.repository';
 interface AtsReport {
   alignmentScore: number;
   strengths: string[];
@@ -130,6 +133,9 @@ export interface TransactionRecord {
   checkoutExpiresAt?: number;
   preferenceId?: string;
   publicEditToken?: string;
+  planId?: PlanId;
+  kitId?: string;
+  upgradeFromPlanId?: PlanId;
 }
 
 @Injectable()
@@ -153,6 +159,8 @@ export class BillingService {
     private readonly monitoringService?: MonitoringService,
     @Optional()
     private readonly emailCampaignsService?: EmailCampaignsService,
+    @Optional() private readonly deliveryService?: DeliveryService,
+    @Optional() private readonly kitRepository?: KitRepository,
   ) {
     const accessToken = process.env.MERCADO_PAGO_ACCESS_TOKEN;
     if (!accessToken) {
@@ -165,6 +173,12 @@ export class BillingService {
 
   public getMicroSaasPrice(): number {
     return resolveOfferSnapshot(DEFAULT_OFFER_ID, 'BRL').amount;
+  }
+
+  public calculateUpgradePrice(currentPlanId: PlanId, targetPlanId: PlanId): number {
+    const difference = resolvePlanById(targetPlanId).priceInCents - resolvePlanById(currentPlanId).priceInCents;
+    if (difference <= 0) throw new BadRequestException('Target plan must be higher than current plan');
+    return difference;
   }
 
   private amountToCents(amount: number | null | undefined): number {
@@ -255,6 +269,7 @@ export class BillingService {
     uiLanguage?: string,
     attributionInput?: AttributionSnapshot,
     offerId?: string,
+    planId?: PlanId,
   ): Promise<{
     initPoint: string;
     preferenceId: string;
@@ -279,7 +294,16 @@ export class BillingService {
       throw new BadRequestException('Email does not match resume owner');
     }
     const templateId = checkoutContext.templateId;
-    const offer = resolveOfferSnapshot(offerId, 'BRL');
+    const plan = planId ? resolvePlanById(planId) : undefined;
+    let upgradeFromPlanId: PlanId | undefined;
+    let offer = plan ? { amount: plan.priceInCents / 100, currency: 'BRL' as const, offerTitle: plan.name, offerId: DEFAULT_OFFER_ID as OfferId, deliverables: legacyDeliverables(undefined), catalogVersion: plan.catalogVersion } : resolveOfferSnapshot(offerId, 'BRL');
+    if (plan && this.kitRepository) {
+      const completed = (await this.kitRepository.getKitsByResume(resumeId)).filter((kit) => kit.status === 'COMPLETED');
+      if (completed.some((kit) => kit.planId === plan.id)) throw new BadRequestException('Plano já adquirido para este currículo');
+      const rank: Record<PlanId, number> = { CURRICULUM_PRO: 1, APPLICATION_KIT: 2, INTERVIEW_KIT: 3 };
+      const lower = completed.filter((kit) => rank[kit.planId] < rank[plan.id]).sort((a, b) => rank[b.planId] - rank[a.planId])[0];
+      if (lower) { upgradeFromPlanId = lower.planId; offer = { ...offer, amount: this.calculateUpgradePrice(lower.planId, plan.id) / 100 }; }
+    }
 
     // ── BYPASS GRATUITO POR CUPOM ADMINISTRATIVO ──────────────────────────────
     const adminCoupon = process.env.ADMIN_FREE_COUPON?.trim();
@@ -318,6 +342,8 @@ export class BillingService {
         templateId,
         uiLanguage,
         publicEditToken,
+        planId,
+        upgradeFromPlanId,
       });
 
       this.trace('BILLING_ADMIN_COUPON_BYPASS', {
@@ -393,6 +419,7 @@ export class BillingService {
         templateId,
         offerId: offer.offerId,
         catalogVersion: offer.catalogVersion,
+        ...(planId ? { planId } : {}),
       },
       items: [
         {
@@ -436,6 +463,8 @@ export class BillingService {
       templateId,
       uiLanguage,
       publicEditToken,
+      planId,
+      upgradeFromPlanId,
     });
 
     let created: Awaited<ReturnType<typeof preference.create>>;
@@ -895,6 +924,10 @@ export class BillingService {
       }
 
       if (order.isMicroSaas) {
+        if (order.planId && this.deliveryService) {
+          await this.deliveryService.dispatchKitDelivery({ orderId: externalRef, userId, email: order.email!, resumeId: order.resumeId!, planId: order.planId });
+          return { received: true, credited: true };
+        }
         return this.dispatchOfferDelivery({
           orderId: externalRef,
           mpPaymentId,
@@ -1282,6 +1315,8 @@ export class BillingService {
     checkoutExpiresAt?: number;
     preferenceId?: string;
     publicEditToken?: string;
+    planId?: PlanId;
+    upgradeFromPlanId?: PlanId;
   }): Promise<boolean> {
     try {
       await this.dynamoClient.send(
@@ -1319,6 +1354,8 @@ export class BillingService {
             checkoutExpiresAt: input.checkoutExpiresAt ?? null,
             preferenceId: input.preferenceId ?? null,
             publicEditToken: input.publicEditToken ?? null,
+            ...(input.planId ? { planId: input.planId } : {}),
+            ...(input.upgradeFromPlanId ? { upgradeFromPlanId: input.upgradeFromPlanId } : {}),
             createdAt: Date.now(),
             updatedAt: Date.now(),
           },
