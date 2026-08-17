@@ -248,18 +248,18 @@ TABLE_GLOBAL_METRICS
 ### Estrutura de Pastas (antes → depois)
 
 ```
-ANTES:                          DEPOIS:
-├── deploy/                     ├── infra/
-│   └── api/                    │   ├── docker/
-│       ├── docker-compose.yml  │   │   ├── docker-compose.yml (build local)
-│       └── image/              │   │   └── docker-compose.image.yml (deploy)
-│           └── docker-compose  │   └── terraform/
-├── infra/                      │       └── *.tf
-│   └── terraform/              ├── docs/ (apenas 7 docs preservados)
-├── docs/ (17+ arquivos)        ├── apps/
-├── add_i18n.js                 │   ├── api/
-├── apps/                       │   └── front/
-│   ├── api/                    └── .github/
+ANTES:                              DEPOIS:
+├── deploy/                         ├── docker-compose.yml       ← dev/build local (era deploy/api/docker-compose.yml)
+│   └── api/                        ├── infra/
+│       ├── docker-compose.yml      │   ├── docker/
+│       └── image/                  │   │   └── docker-compose.yml  ← deploy por imagem (era deploy/api/image/docker-compose.yml)
+│           └── docker-compose.yml  │   └── terraform/
+├── infra/                          │       └── *.tf
+│   └── terraform/                  ├── docs/ (apenas 7 docs preservados)
+├── docs/ (17+ arquivos)            ├── apps/
+├── add_i18n.js                     │   ├── api/
+├── apps/                           │   └── front/
+│   ├── api/                        └── .github/
 │   └── front/
 │       ├── scripts/
 │       └── reports/

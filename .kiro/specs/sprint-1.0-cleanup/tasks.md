@@ -173,6 +173,7 @@ Sprint subtrativo de limpeza do monolito Applin. Remove código morto, módulos 
     - _Requirements: 24.1, 24.2, 24.3, 24.4, 24.5, 24.6_
 
   - [ ] 7.5 Remove i18n library completely
+    - **⚠️ ATENÇÃO ANTES DE EXECUTAR:** Antes de substituir qualquer `t('key')`, leia o arquivo `pt.json` completo e verifique: (1) todas as chaves possuem valor em português preenchido — chaves com string vazia `""` ou ausentes vão gerar UI quebrada silenciosamente; (2) o número de chaves no `pt.json` bate com o número de chamadas `t(...)` no código (use grep para contar). Se encontrar chaves vazias ou ausentes, preencha os valores antes de prosseguir com a remoção da biblioteca.
     - Replace all `t('key')` calls with the corresponding Portuguese text from `pt.json`
     - Replace `t('key', { defaultValue: '...' })` calls with the `defaultValue` text
     - Replace `i18n.language` references with fixed `'pt'` value
@@ -200,12 +201,15 @@ Sprint subtrativo de limpeza do monolito Applin. Remove código morto, módulos 
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5_
 
   - [ ] 9.2 Reorganize monolith folder structure
+    - **Mapeamento exato de docker-compose (fonte → destino):**
+      - `deploy/api/docker-compose.yml` (build local / dev) → **raiz do repositório** `docker-compose.yml`
+      - `deploy/api/image/docker-compose.yml` (deploy por imagem) → `infra/docker/docker-compose.yml`
+    - Após mover, atualizar todos os comandos e referências internas nos arquivos movidos para refletir os novos caminhos relativos de contexto de build (ex: `context: ./apps/api` a partir da raiz, ou `context: ../../apps/api` a partir de `infra/docker/`)
     - Create `infra/docker/` directory
-    - Move docker-compose files: local build compose → `infra/docker/docker-compose.yml`, deploy image compose → `infra/docker/docker-compose.image.yml`
     - Move Terraform files to `infra/terraform/` (if not already there)
-    - Delete `deploy/` folder entirely
+    - Delete `deploy/` folder entirely after ambos os arquivos forem movidos e validados
     - Ensure `.agents/` folder remains at root with no duplicates
-    - Update all documentation references from `deploy/` to `infra/docker/`
+    - Update all documentation references from `deploy/api/` and `deploy/api/image/` to reflect the new locations
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5, 17.6_
 
   - [ ] 9.3 Remove obsolete root scripts
