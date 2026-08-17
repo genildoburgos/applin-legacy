@@ -1,7 +1,7 @@
 services:
   api:
     build:
-      context: ./apps/api
+      context: ./api
       dockerfile: Dockerfile
     container_name: applin-api-local
     init: true

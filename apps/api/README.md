@@ -85,7 +85,7 @@ Serviço de backend que orquestra o motor de otimização de currículos com IA,
 
 ```bash
 # Build local com código-fonte (recomendado para desenvolvimento)
-docker compose -f ../../docker-compose.yml up -d --build
+docker compose -f ../docker-compose.yml up -d --build
 
 # Verificar logs
 docker logs applin-api --tail 50 -f

@@ -28,7 +28,7 @@ O ecossistema do Applin é 100% conteinerizado usando Docker. Isso garante que o
 
 ### 1. Topologia do Ambiente
 
-A infraestrutura é definida pelas configurações orquestradas via `docker-compose.yml`. Ambos os ambientes (local e produção) possuem **quatro serviços** isolados interagindo numa rede de ponte fechada (`internal-net`):
+A infraestrutura é definida pelas configurações orquestradas via `apps/docker-compose.yml` no desenvolvimento local e `infra/docker/docker-compose.yml` na produção. Ambos os ambientes possuem **quatro serviços** isolados interagindo numa rede de ponte fechada (`internal-net`):
 
 | # | Serviço | Container (Produção) | Imagem | Função |
 |---|---------|---------------------|--------|--------|
@@ -104,7 +104,7 @@ CMD ["node", "dist/main"]
 
 | Arquivo | Ambiente | Descrição |
 |---------|----------|-----------|
-| `docker-compose.yml` | Local (Dev) | Builda a API localmente + levanta Gotenberg, Tunnel e Proxy |
+| `apps/docker-compose.yml` | Local (Dev) | Builda a API localmente + levanta Gotenberg, Tunnel e Proxy |
 | `infra/docker/docker-compose.yml` | Produção (VPS) | Puxa imagem do Docker Hub (`genildodocker/applin-api:${API_TAG:-latest}`) |
 | `apps/api/Dockerfile` | Build | Multi-stage build da API NestJS |
 | `.github/workflows/api-ci.yml` | CI/CD | Pipeline GitHub Actions |
@@ -117,7 +117,7 @@ CMD ["node", "dist/main"]
 #### A. Para Desenvolver Localmente
 Para simular a arquitetura backend em sua própria máquina, execute (na raiz do projeto):
 ```bash
-docker compose -f docker-compose.yml up -d --build
+docker compose -f apps/docker-compose.yml up -d --build
 ```
 Isto builda a API com as dependências Node locais e levanta os 4 serviços. O frontend se conecta em `localhost:3000`.
 

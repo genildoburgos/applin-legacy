@@ -54,12 +54,12 @@ Monorepo do Applin: plataforma de otimização de currículos para sistemas ATS 
 ```
 applin/
 ├── apps/
-│   ├── api/          # Backend NestJS
-│   └── front/        # Frontend Next.js
+│   ├── api/                # Backend NestJS
+│   ├── front/              # Frontend Next.js
+│   └── docker-compose.yml  # Build local
 ├── infra/
-│   └── api/
-│       ├── docker-compose.yml        # Build local
-│       └── image/docker-compose.yml  # Deploy VPS (imagem Docker Hub)
+│   └── docker/
+│       └── docker-compose.yml  # Deploy VPS (imagem Docker Hub)
 ├── docs/                             # Documentação técnica completa
 │   ├── arquitetura-e-produto.md      # Fluxos, endpoints, canvas, segurança, IA
 │   ├── infraestrutura-e-operacoes.md # Docker, CI/CD, monitoramento, painel admin
@@ -92,7 +92,7 @@ applin/
 cp apps/api/.env.example apps/api/.env
 
 # Sobe a API compilando o código local (+ Gotenberg + Docker proxy + Cloudflared)
-docker compose -f docker-compose.yml up -d --build
+docker compose -f apps/docker-compose.yml up -d --build
 ```
 
 API disponível em `http://localhost:3000` | Swagger em `http://localhost:3000/api`
