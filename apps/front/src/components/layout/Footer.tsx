@@ -7,13 +7,7 @@ import { Check, ArrowRight } from "lucide-react";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
 import { shouldHideEditorialLinksForPath } from "@/lib/seo/editorialRoutes";
-import { getBlogHubPathForUiLocale, getBlogLanguageNavigation } from "@/lib/seo/blog-navigation";
-import { allowsStoredUiLanguage } from "@/lib/seo/route-locale";
-import {
-  findInstitutionalRouteByPath,
-  getInstitutionalRoutePath,
-} from "@/lib/seo/institutional-routes";
-import type { RouteUiLanguage } from "@/lib/seo/route-locale";
+import { getInstitutionalRoutePath } from "@/lib/seo/institutional-routes";
 
 const FacebookIcon = ({ className }: { className?: string }) => (
   <svg

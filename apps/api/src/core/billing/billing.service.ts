@@ -54,16 +54,6 @@ interface AtsReport {
   recommendations: string[];
 }
 
-interface BillingPackageConfig {
-  title: string;
-  credits: number;
-  price: number;
-}
-
-interface BillingPackagesMap {
-  [packageId: string]: BillingPackageConfig;
-}
-
 interface PaymentMetadata {
   credits?: unknown;
   packageId?: unknown;
@@ -573,7 +563,7 @@ export class BillingService {
     );
   }
 
-  private resolveCheckoutReturnUrls(orderId: string, returnUrl?: string): CheckoutReturnUrls {
+  private resolveCheckoutReturnUrls(orderId: string, _returnUrl?: string): CheckoutReturnUrls {
     const frontendBaseUrl =
       process.env.FRONTEND_URL ??
       process.env.GOOGLE_AUTH_SUCCESS_REDIRECT_URL ??
@@ -895,7 +885,7 @@ export class BillingService {
             },
           }),
         );
-      } catch (error) {
+      } catch (_error) {
         this.trace('BILLING_WEBHOOK_CONCURRENT_UPDATE', {
           requestId: payload.requestId,
           paymentId: mpPaymentId,
@@ -1557,7 +1547,7 @@ export class BillingService {
             604800,
           );
           response.docxUrl = docx.url;
-        } catch (docxError) {
+        } catch (_docxError) {
           // Ignore DOCX error if PDF is ready
         }
 
@@ -1606,7 +1596,7 @@ export class BillingService {
             `Falha ao carregar editor completo para a página de pedido (resumeId=${order.resumeId}): ${editableResumeErr instanceof Error ? editableResumeErr.message : editableResumeErr}`,
           );
         }
-      } catch (error) {
+      } catch (_error) {
         response.productStatus = 'GENERATING';
       }
     }
@@ -1710,7 +1700,7 @@ export class BillingService {
           );
           productStatus = 'READY';
         }
-      } catch (error) {
+      } catch (_error) {
         productStatus = 'GENERATING';
       }
     }
@@ -1788,10 +1778,10 @@ export class BillingService {
             3600,
           );
           response.docxUrl = docx.url;
-        } catch (docxError) {
+        } catch (_docxError) {
           // Ignore DOCX error if PDF is ready
         }
-      } catch (error) {
+      } catch (_error) {
         response.productStatus = 'GENERATING';
       }
     }
@@ -1879,7 +1869,7 @@ export class BillingService {
     return String(error);
   }
 
-  private resolvePackageTitleSafe(packageId: string | undefined): string | undefined {
+  private resolvePackageTitleSafe(_packageId: string | undefined): string | undefined {
     return undefined;
   }
 

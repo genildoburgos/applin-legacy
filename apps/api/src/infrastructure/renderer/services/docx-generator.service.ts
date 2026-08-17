@@ -940,8 +940,8 @@ export class DocxGeneratorService {
   }
 
   private resolveTemplateId(
-    requestedTemplate: ResumeTemplateId | undefined,
-    snapshot: ResumeSnapshot,
+    _requestedTemplate: ResumeTemplateId | undefined,
+    _snapshot: ResumeSnapshot,
   ): ResumeTemplateId {
     // Força o modelo 'harvard' (simples, single-column) para todos os DOCX
     // para evitar problemas de layout de colunas em leitores de texto (como quebras em modelos como 'linkedin')

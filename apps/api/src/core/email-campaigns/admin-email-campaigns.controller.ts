@@ -130,7 +130,7 @@ export class AdminEmailCampaignsController {
   async testAllEmails(
     @Body() body: TestAllEmailsBody,
   ): Promise<{ results: TestRecoveryResult[] }> {
-    const { email, resumeId } = body;
+    const { email } = body;
     const results: TestRecoveryResult[] = [];
 
     // 1. E-mail de Entrega (Micro SaaS Delivery)

@@ -75,7 +75,7 @@ export class GeneratePublicResumeDto {
   @IsOptional()
   @IsString()
   @IsIn(['pt'])
-  targetLanguage: 'pt' = 'pt';
+  targetLanguage = 'pt' as const;
 
   @ApiProperty({
     example: 'user@email.com',

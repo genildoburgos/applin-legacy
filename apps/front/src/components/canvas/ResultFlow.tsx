@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -102,7 +102,6 @@ export default function ResultFlow() {
   const [previewData, setPreviewData] = useState<Record<string, unknown> | null>(null);
   const [analysisData, setAnalysisData] = useState<ResumeAnalysis | null>(null);
   const [publicEditToken, setPublicEditToken] = useState<string | null>(null);
-  const [targetLanguage] = useState<'pt'>('pt');
   const [selectedTemplate, setSelectedTemplate] = useState('harvard');
 
   // Modals & Settings State

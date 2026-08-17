@@ -29,7 +29,7 @@ describe('MonitoringController', () => {
     })
       .overrideGuard(AdminAuthGuard)
       .useValue({
-        canActivate: (context: ExecutionContext) => true,
+        canActivate: (_context: ExecutionContext) => true,
       })
       .compile();
 
