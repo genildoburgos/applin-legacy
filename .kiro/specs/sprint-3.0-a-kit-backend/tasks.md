@@ -204,10 +204,10 @@ Evolui o backend Applin de um modelo de produto único (currículo otimizado R$1
   - [ ] 9.1 Implementar `src/core/kits/delivery.service.ts`
     - Implementar `dispatchKitDelivery(order)`: criar Kit com status PENDING, invocar KitEngine
     - Após Kit COMPLETED: enviar e-mail via SES com links para endpoint de download (não presigned URLs diretas)
-    - Upload de materiais ao S3 com chave `kits/{kitId}/{materialType}.{ext}`
+    - **Não fazer upload de materiais ao S3 aqui** — o upload é responsabilidade do KitEngine (task 6.1); o DeliveryService apenas lê os s3Keys já persistidos no Kit para compor o e-mail
     - Atualizar transação para `APPROVED_CREDITED` após e-mail bem-sucedido
     - Se Kit FAILED completamente: registrar na DLQ_Table e manter transação como `DELIVERY_FAILED`
-    - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6_
+    - _Requirements: 15.1, 15.2, 15.3, 15.5, 15.6_
 
   - [ ] 9.2 Integrar DeliveryService no fluxo de webhook
     - Quando pagamento confirmado com `planId` presente: usar DeliveryService (sistema de Kit)
@@ -281,7 +281,8 @@ Evolui o backend Applin de um modelo de produto único (currículo otimizado R$1
     - _Requirements: 1.1, 3.1, 17.1_
 
   - [ ] 12.2 Retrocompatibilidade: garantir que fluxo legado sem planId funciona inalterado
-    - Checkout sem planId assume `CURRICULUM_PRO` como default
+    - **⚠️ ATENÇÃO ANTES DE EXECUTAR:** Verifique como o preço do plano legado está sendo lido atualmente no `BillingService` — pode existir um `offers.catalog.ts` ou leitura direta de variável de ambiente (`BILLING_MICRO_SAAS_PRICE`). Identifique o mecanismo antes de alterar qualquer leitura de preço para garantir que o fluxo legado continue usando o valor correto.
+    - Checkout sem planId assume `CURRICULUM_PRO` como default (1900 centavos)
     - Transação legada (sem planId) continua usando fluxo existente de entrega (PDF + DOCX + ATS)
     - Não criar Kit para transações legadas
     - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5_

@@ -170,4 +170,9 @@ export class CreatePublicCheckoutDto {
   @IsString()
   @IsIn(['pt', 'en', 'es'])
   uiLanguage?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsIn(['CURRICULUM_PRO', 'APPLICATION_KIT', 'INTERVIEW_KIT'])
+  planId?: 'CURRICULUM_PRO' | 'APPLICATION_KIT' | 'INTERVIEW_KIT';
 }
