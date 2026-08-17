@@ -77,7 +77,7 @@ A lógica de detecção está no hook `useBillingRegion` no frontend. A seleçã
 
 ## Internacionalização (i18n)
 
-O Applin possui suporte completo a três idiomas, gerenciado pela biblioteca **i18next** com Next.js App Router.
+O Applin possui interface consolidada em português brasileiro com Next.js App Router.
 
 | Idioma | Código | Mercado principal |
 |--------|--------|-------------------|

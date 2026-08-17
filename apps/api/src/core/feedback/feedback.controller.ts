@@ -1,28 +1,20 @@
-import { Controller, Post, Body, HttpCode } from '@nestjs/common';
+import { Controller, Post, Body, HttpCode, Logger } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { TelegramService } from '../../infrastructure/telegram/telegram.service';
 import { SubmitFeedbackDto } from './dto/submit-feedback.dto';
 
 @ApiTags('feedback')
 @Controller('feedback')
 export class FeedbackController {
-  constructor(private readonly telegramService: TelegramService) {}
+  private readonly logger = new Logger(FeedbackController.name);
 
   @Post()
-  @HttpCode(200)
+  @HttpCode(201)
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   @ApiOperation({ summary: 'Submit user feedback' })
-  @ApiResponse({ status: 200, description: 'Feedback received' })
-  async submitFeedback(
-    @Body() dto: SubmitFeedbackDto,
-  ) {
-    await this.telegramService.sendUserFeedback({
-      type: dto.type,
-      message: dto.message,
-      userId: dto.userId,
-      userEmail: dto.userEmail,
-    });
+  @ApiResponse({ status: 201, description: 'Feedback received' })
+  submitFeedback(@Body() dto: SubmitFeedbackDto) {
+    this.logger.log(JSON.stringify({ event: 'USER_FEEDBACK_RECEIVED', value: 1, type: dto.type }));
 
     return { success: true };
   }

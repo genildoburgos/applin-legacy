@@ -48,7 +48,6 @@ function LpPageClientInner({ variant, children }: LpPageClientProps) {
         <LpSectionsRenderer
           sections={sections}
           variant={variant}
-          isLeadCapture={config.isLeadCapture}
         >
           {children}
         </LpSectionsRenderer>

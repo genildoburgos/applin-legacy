@@ -6,19 +6,12 @@ interface ResultTranslate {
 
 interface ResultScoreProps {
   analysis: ResumeAnalysis | null;
-  isMockJob: boolean;
   t: ResultTranslate;
 }
 
-export function ResultScore({ analysis, isMockJob, t }: ResultScoreProps) {
+export function ResultScore({ analysis, t }: ResultScoreProps) {
   return (
     <>
-      {isMockJob && (
-        <div className="absolute top-4 right-4 inline-flex items-center rounded-full bg-blue-500/10 dark:bg-blue-400/10 px-2 py-0.5 text-[9px] font-semibold text-blue-600 dark:text-blue-400 border border-blue-500/20 dark:border-blue-400/20">
-          <span>{t('canvas.mockAnalysisBadge')}</span>
-        </div>
-      )}
-
       <div className="space-y-1.5">
         <h2 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
           {t('canvas.resultMainTitle')}

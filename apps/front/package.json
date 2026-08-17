@@ -8,9 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "audit:indexing": "node scripts/audit-production-indexing.mjs",
-    "blog:sync": "node scripts/blog-sync.mjs",
-    "blog:new": "node scripts/blog-new.mjs"
+    "blog:sync": "node ./scripts/blog-sync.mjs"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.12",
@@ -19,14 +17,12 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "framer-motion": "^12.38.0",
-    "i18next": "^23.16.8",
     "lucide-react": "^1.8.0",
     "next": "16.2.3",
     "posthog-js": "^1.378.1",
     "radix-ui": "^1.4.3",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "react-i18next": "^15.4.1",
     "shadcn": "^4.2.0",
     "tailwind-merge": "^3.5.0",
     "tesseract.js": "^7.0.0",

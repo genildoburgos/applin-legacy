@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * SafeTrans — a hydration-safe wrapper around react-i18next's <Trans>.
+ * SafeTrans renders the fixed Portuguese translation bundle.
  *
  * Problem: <Trans> reads `i18n.language` from the singleton directly. If the
  * user has a non-'pt' language saved in localStorage, the singleton may already
@@ -13,44 +13,12 @@
  * After mount, the real language takes effect through a normal re-render.
  */
 
-import { useSyncExternalStore } from 'react';
-import { usePathname } from 'next/navigation';
-import { Trans, type TransProps } from 'react-i18next';
-import i18n from '@/i18n';
-import { getRouteUiLanguage } from '@/lib/seo/route-locale';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 
-const subscribe = () => () => {};
-const getSnapshot = () => true;
-const getServerSnapshot = () => false;
+interface SafeTransProps { i18nKey: string; values?: Record<string, unknown>; defaults?: string; defaultValue?: string; components?: React.ReactNode[]; children?: React.ReactNode }
 
-type SafeTransProps = TransProps<string>;
-
-export function SafeTrans(props: SafeTransProps) {
-  const mounted = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const pathname = usePathname();
-  const routeLanguage = getRouteUiLanguage(pathname);
-
-  if (routeLanguage !== 'pt') {
-    return (
-      <Trans
-        {...props}
-        i18n={i18n}
-        tOptions={{ ...(props.tOptions ?? {}), lng: routeLanguage }}
-      />
-    );
-  }
-
-  // Before mount: force 'pt' so the client output matches the SSR HTML.
-  if (!mounted && i18n.language !== 'pt') {
-    return (
-      <Trans
-        {...props}
-        i18n={i18n}
-        // Override the i18n instance language by providing a fixed-language instance
-        tOptions={{ ...(props.tOptions ?? {}), lng: 'pt' }}
-      />
-    );
-  }
-
-  return <Trans {...props} />;
+export function SafeTrans({ i18nKey, values, children }: SafeTransProps) {
+  const { t } = useSafeTranslation();
+  const text = t(i18nKey, values);
+  return <>{text === i18nKey ? children ?? text : text}</>;
 }

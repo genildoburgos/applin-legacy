@@ -20,6 +20,7 @@ import {
 } from './entities/email-campaign-record.entity';
 import { generateUnsubscribeToken, verifyUnsubscribeToken } from './unsubscribe-token.util';
 import { RecoveryEmailEnricher } from './recovery-email-enricher/recovery-email-enricher.service';
+import { PAID_NURTURING_DELAYS, RECOVERY_DELAYS } from './email-campaigns.constants';
 
 @Injectable()
 export class EmailCampaignsService {
@@ -330,33 +331,12 @@ export class EmailCampaignsService {
       );
     }
 
-    const delay1 = parseInt(
-      this.configService.get<string>('EMAIL_RECOVERY_1_DELAY_MS') ?? '7200000',
-      10,
-    );
-    const delay2 = parseInt(
-      this.configService.get<string>('EMAIL_RECOVERY_2_DELAY_MS') ?? '86400000',
-      10,
-    );
-    const delay3 = parseInt(
-      this.configService.get<string>('EMAIL_RECOVERY_3_DELAY_MS') ?? '172800000',
-      10,
-    );
-    const delay4 = parseInt(
-      this.configService.get<string>('EMAIL_RECOVERY_4_DELAY_MS') ?? '259200000',
-      10,
-    );
-    const delay5 = parseInt(
-      this.configService.get<string>('EMAIL_RECOVERY_5_DELAY_MS') ?? '518400000',
-      10,
-    );
-
     const steps: { type: EmailCampaignType; delay: number }[] = [
-      { type: 'paywall_recovery_1', delay: delay1 },
-      { type: 'paywall_recovery_2', delay: delay2 },
-      { type: 'paywall_recovery_3', delay: delay3 },
-      { type: 'paywall_recovery_4', delay: delay4 },
-      { type: 'paywall_recovery_5', delay: delay5 },
+      { type: 'paywall_recovery_1', delay: RECOVERY_DELAYS.recovery_1 },
+      { type: 'paywall_recovery_2', delay: RECOVERY_DELAYS.recovery_2 },
+      { type: 'paywall_recovery_3', delay: RECOVERY_DELAYS.recovery_3 },
+      { type: 'paywall_recovery_4', delay: RECOVERY_DELAYS.recovery_4 },
+      { type: 'paywall_recovery_5', delay: RECOVERY_DELAYS.recovery_5 },
     ];
 
     for (const step of steps) {
@@ -419,33 +399,12 @@ export class EmailCampaignsService {
       );
     }
 
-    const delayUsage = parseInt(
-      this.configService.get<string>('EMAIL_PAID_USAGE_DELAY_MS') ?? '7200000',
-      10,
-    );
-    const delayFeedback = parseInt(
-      this.configService.get<string>('EMAIL_PAID_FEEDBACK_DELAY_MS') ?? '432000000',
-      10,
-    );
-    const delayTestimonial = parseInt(
-      this.configService.get<string>('EMAIL_PAID_TESTIMONIAL_DELAY_MS') ?? '1209600000',
-      10,
-    );
-    const delayRepurchase = parseInt(
-      this.configService.get<string>('EMAIL_PAID_REPURCHASE_DELAY_MS') ?? '864000000',
-      10,
-    );
-    const delayReactivation = parseInt(
-      this.configService.get<string>('EMAIL_PAID_REACTIVATION_DELAY_MS') ?? '2592000000',
-      10,
-    );
-
     const steps: { type: EmailCampaignType; delay: number }[] = [
-      { type: 'paid_customer_usage_check', delay: delayUsage },
-      { type: 'paid_customer_feedback', delay: delayFeedback },
-      { type: 'paid_customer_repurchase_soft', delay: delayRepurchase },
-      { type: 'paid_customer_testimonial_request', delay: delayTestimonial },
-      { type: 'paid_customer_reactivation', delay: delayReactivation },
+      { type: 'paid_customer_usage_check', delay: PAID_NURTURING_DELAYS.paid_customer_usage_check },
+      { type: 'paid_customer_feedback', delay: PAID_NURTURING_DELAYS.paid_customer_feedback },
+      { type: 'paid_customer_repurchase_soft', delay: PAID_NURTURING_DELAYS.paid_customer_repurchase_soft },
+      { type: 'paid_customer_testimonial_request', delay: PAID_NURTURING_DELAYS.paid_customer_testimonial_request },
+      { type: 'paid_customer_reactivation', delay: PAID_NURTURING_DELAYS.paid_customer_reactivation },
     ];
 
     for (const step of steps) {

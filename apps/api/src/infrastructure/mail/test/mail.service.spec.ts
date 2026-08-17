@@ -244,16 +244,19 @@ describe('MailService', () => {
     );
   });
 
-  it('correctly classifies email types into categories and resolves correct marketing sender with headers', async () => {
+  it('classifies recovery email types into the marketing category', async () => {
     configValues.MAIL_FROM_MARKETING = 'marketing-sender@applin.com.br';
     configValues.MAIL_FROM = 'transactional-sender@applin.com.br';
 
     sendMock.mockResolvedValue({ MessageId: 'msg-marketing' });
 
-    await service.sendLeadCaptureEmail({
+    await service.sendPaywallRecoveryEmail({
       to: 'lead@example.com',
-      downloadUrl: 'https://example.com/template.docx',
-      canvasUrl: 'https://applin.com.br/canvas',
+      candidateName: 'Lead',
+      type: 'paywall_recovery_1',
+      resumeId: 'resume-1',
+      publicEditToken: 'token',
+      generatedAt: new Date(),
     });
 
     expect(sendMock).toHaveBeenLastCalledWith(

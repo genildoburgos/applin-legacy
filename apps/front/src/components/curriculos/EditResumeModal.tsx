@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import {
   Dialog,
   DialogContent,
@@ -74,7 +74,7 @@ export default function EditResumeModal({
   originalFile,
   originalRawText = '',
 }: EditResumeModalProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const [formData, setFormData] = useState<ResumeFormData>(initialData as unknown as ResumeFormData);
   const [activeTab, setActiveTab] = useState<TabType>('basic');
   const canEditFull = access.canEditFull;

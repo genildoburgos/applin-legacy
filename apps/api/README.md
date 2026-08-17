@@ -29,15 +29,12 @@ Serviço de backend que orquestra o motor de otimização de currículos com IA,
 | `LeadsModule` | `core/leads` | PLG lead capture + listagem admin |
 | `FeedbackModule` | `core/feedback` | Coleta de feedback pós-venda |
 | `MonitoringModule` | `core/monitoring` | Métricas sistema + HTTP + AI + Docker |
-| `AdminNotificationsModule` | `core/admin-notifications` | Telegram bots + log de eventos operacionais |
 | `AppConfigModule` | `core/app-config` | Configurações dinâmicas para o frontend |
-| `MarketingImagesModule` | `core/marketing-images` | Geração de imagens para redes sociais |
 | `HealthModule` | `core/health` | Health check (`GET /health`) |
 | `AiModule` | `infrastructure/ai` | Gateway Gemini (rotação de chaves, fallback) |
 | `RendererModule` | `infrastructure/renderer` | PDF (Gotenberg) e DOCX |
 | `AwsModule` | `infrastructure/aws` | S3 upload + presigned URLs |
 | `MailModule` | `infrastructure/mail` | SES + templates HTML/texto |
-| `TelegramModule` | `infrastructure/telegram` | Bots Telegram |
 | `DynamoDBModule` | `infrastructure/database` | Client DynamoDB injetável |
 
 ---
@@ -88,7 +85,7 @@ Serviço de backend que orquestra o motor de otimização de currículos com IA,
 
 ```bash
 # Build local com código-fonte (recomendado para desenvolvimento)
-docker compose -f deploy/api/docker-compose.yml up -d --build
+docker compose -f ../docker-compose.yml up -d --build
 
 # Verificar logs
 docker logs applin-api --tail 50 -f
@@ -108,8 +105,8 @@ Swagger disponível em `http://localhost:3000/api`
 
 ```bash
 # Atualiza imagem do Docker Hub e recria containers
-docker compose -f deploy/api/image/docker-compose.yml pull
-docker compose -f deploy/api/image/docker-compose.yml up -d
+docker compose -f ../../infra/docker/docker-compose.yml pull
+docker compose -f ../../infra/docker/docker-compose.yml up -d
 ```
 
 CI/CD automático via GitHub Actions (`.github/workflows/api-ci.yml`):

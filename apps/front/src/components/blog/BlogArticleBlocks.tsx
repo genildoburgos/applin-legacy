@@ -2,7 +2,6 @@
 
 import type { BlogPost } from "@/lib/seo/blog";
 import BlogProductBanner from "./BlogProductBanner";
-import BlogTemplateDownloadCta from "./BlogTemplateDownloadCta";
 import BlogProductGuide from "./BlogProductGuide";
 
 interface BlogArticleBlocksProps {
@@ -32,9 +31,6 @@ export default function BlogArticleBlocks({ post, position }: BlogArticleBlocksP
   if (position === "middle") {
     // Explicit manifest takes priority
     if (blocks) {
-      if (blocks.templateDownload?.enabled) {
-        return <BlogTemplateDownloadCta locale={post.locale} enabled={true} />;
-      }
       if (blocks.productGuide?.enabled) {
         return <BlogProductGuide post={post} enabled={true} />;
       }
@@ -45,13 +41,6 @@ export default function BlogArticleBlocks({ post, position }: BlogArticleBlocksP
     }
 
     // Cluster-based defaults
-    if (
-      post.cluster === "profissoes-oficios" ||
-      post.cluster === "carreira"
-    ) {
-      return <BlogTemplateDownloadCta locale={post.locale} enabled={true} />;
-    }
-
     if (
       post.cluster === "ats-fundamentos" ||
       post.cluster === "plataformas-recrutamento" ||

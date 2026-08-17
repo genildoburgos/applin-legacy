@@ -201,25 +201,6 @@ export const dorVariants: Record<string, DorVariantContent> = {
       },
     ],
   },
-  "template-gratis": {
-    headline: "Modelos bonitos podem atrapalhar sua candidatura.",
-    description: "Layouts com colunas, ícones e excesso de design podem dificultar a leitura dos robôs de RH. O primeiro passo é usar uma estrutura simples e legível.",
-    closingPhrase: "Comece com um modelo limpo antes de otimizar o conteúdo.",
-    pains: [
-      {
-        title: "Design demais quebra a leitura",
-        description: "Alguns sistemas ATS não extraem bem informações de tabelas, colunas, imagens e elementos visuais.",
-      },
-      {
-        title: "Campos importantes ficam invisíveis",
-        description: "Experiência, formação e competências precisam estar em uma ordem previsível para o parser entender.",
-      },
-      {
-        title: "Template é só o começo",
-        description: "Um formato limpo ajuda, mas adaptar o conteúdo para cada vaga continua sendo o que aumenta a aderência.",
-      },
-    ],
-  },
   reddit: {
     headline: "O principal vilão das candidaturas é a formatação.",
     description: "Seu CV pode ser excelente e ainda ser filtrado se o parser do ATS não conseguir extrair os campos corretamente.",

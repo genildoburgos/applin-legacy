@@ -112,23 +112,6 @@ const INSTITUTIONAL_METADATA_MAP: Record<
         "Resuelve tus dudas sobre adaptación de currículum con IA, pagos, descargas PDF/DOCX y seguridad.",
     },
   },
-  "template-gratis": {
-    pt: {
-      title: "Modelo de Currículo ATS Grátis em DOCX | Applin",
-      description:
-        "Baixe um modelo de currículo editável em DOCX, limpo para sistemas ATS, e use como base para candidaturas mais claras.",
-    },
-    en: {
-      title: "Free ATS Resume Template in DOCX | Applin",
-      description:
-        "Download an editable DOCX resume template built with clean ATS-friendly structure for clearer job applications.",
-    },
-    es: {
-      title: "Plantilla de Currículum ATS Gratis en DOCX | Applin",
-      description:
-        "Descarga una plantilla editable en DOCX con estructura limpia para ATS y úsala como base para postulaciones más claras.",
-    },
-  },
   termos: {
     pt: {
       title: "Termos de Uso | Applin",
@@ -178,7 +161,7 @@ const INSTITUTIONAL_METADATA_MAP: Record<
 
 export function buildInstitutionalMetadata(routeId: InstitutionalRouteId, locale: RouteUiLanguage): Metadata {
   const content = INSTITUTIONAL_METADATA_MAP[routeId][locale];
-  const canonicalPath = INSTITUTIONAL_ROUTE_MAP[routeId][locale];
+  const canonicalPath = INSTITUTIONAL_ROUTE_MAP[routeId].pt;
   // Next.js resolves "/" against metadataBase as "https://applin.com.br" (no trailing
   // slash). Use the absolute URL explicitly so the canonical is consistent with the
   // sitemap and other absolute URLs across the site.

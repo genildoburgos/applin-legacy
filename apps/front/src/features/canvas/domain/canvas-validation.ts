@@ -18,17 +18,7 @@ export function isCanvasStepValid(input: CanvasStepValidationInput): boolean {
       if (input.sourceMode === 'rawText') return input.rawText.trim().length >= 100;
       return false;
     case 'job':
-      if (input.jobMode === 'text') {
-        return input.jobDescription.trim().length >= MIN_JOB_DESCRIPTION_LENGTH;
-      }
-      if (input.jobMode === 'example') {
-        return input.jobDescription.trim().length > 0;
-      }
-      return false;
-    case 'language':
-      return ['pt', 'en', 'es'].includes(input.targetLanguage);
-    case 'template':
-      return input.selectedTemplate.trim().length > 0;
+      return input.jobDescription.trim().length >= MIN_JOB_DESCRIPTION_LENGTH;
     case 'email_generation':
       return input.emailValid;
     case 'review':

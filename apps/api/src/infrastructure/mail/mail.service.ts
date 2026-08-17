@@ -29,9 +29,6 @@ export interface SendMailInput {
 export type EmailCategory = 'TRANSACTIONAL' | 'MARKETING_LEAD' | 'MARKETING_RECOVERY';
 
 export function getEmailCategory(type: string): EmailCategory {
-  if (type === 'marketing_lead_capture') {
-    return 'MARKETING_LEAD';
-  }
   const recoveryTypes = [
     'paywall_recovery_1',
     'paywall_recovery_2',
@@ -55,11 +52,8 @@ import {
   buildMicroSaasDeliveryText,
   buildOrderCreatedHtml,
   buildOrderCreatedText,
-  buildLeadCaptureHtml,
-  buildLeadCaptureText,
   MicroSaasDeliveryInput,
   OrderCreatedEmailInput,
-  LeadCaptureEmailInput,
 } from './templates/transactional.templates';
 
 @Injectable()
@@ -310,33 +304,6 @@ export class MailService {
       subject: subjects[lang],
       html: buildOrderCreatedHtml(input),
       text: buildOrderCreatedText(input),
-    });
-  }
-
-  async sendLeadCaptureEmail(input: LeadCaptureEmailInput): Promise<void> {
-    const apiUrl = this.configService.get<string>('NEXT_PUBLIC_API_URL') ?? 'https://api.applin.com.br';
-    const unsubscribeSecret =
-      this.configService.get<string>('UNSUBSCRIBE_SECRET') ?? 'applin-unsub-secret';
-    const unsubscribeToken = generateUnsubscribeToken(input.to, unsubscribeSecret);
-    const unsubscribeUrl = `${apiUrl}/email-campaigns/unsubscribe?token=${encodeURIComponent(unsubscribeToken)}`;
-
-    const lang = input.lang === 'en' ? 'en' : input.lang === 'es' ? 'es' : 'pt';
-    const subjects = {
-      pt: 'Aqui está o modelo que você pediu',
-      en: 'Here is the template you requested',
-      es: 'Aquí está la plantilla que solicitaste'
-    };
-
-    await this.sendEmail({
-      to: input.to,
-      type: 'marketing_lead_capture',
-      subject: subjects[lang],
-      html: buildLeadCaptureHtml({ ...input, unsubscribeUrl }),
-      text: buildLeadCaptureText({ ...input, unsubscribeUrl }),
-      headers: {
-        'List-Unsubscribe': `<${unsubscribeUrl}>`,
-        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-      },
     });
   }
 

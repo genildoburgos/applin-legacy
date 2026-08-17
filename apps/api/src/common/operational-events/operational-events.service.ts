@@ -1,5 +1,4 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { TelegramService } from '../../infrastructure/telegram/telegram.service';
 import {
   OperationalEventInput,
   OperationalEventLevel,
@@ -23,15 +22,10 @@ export class OperationalEventsService {
   private nextIndex = 0;
   private currentSize = 0;
 
-  constructor(private readonly telegramService: TelegramService) {}
-
   emit(input: OperationalEventInput): RecentOperationalEvent {
     const normalized = this.normalize(input);
     this.push(normalized);
-
-    if (this.shouldSendToTelegram(normalized, input.critical)) {
-      void this.sendToTelegram(normalized);
-    }
+    this.logger.log(JSON.stringify({ event: normalized.event, level: normalized.level, message: normalized.message, value: 1 }));
 
     return normalized;
   }
@@ -206,55 +200,6 @@ export class OperationalEventsService {
     return `${localMasked}@${firstDomainMasked}.${domainLabels
       .slice(1)
       .join('.')}`;
-  }
-
-  private shouldSendToTelegram(
-    event: RecentOperationalEvent,
-    critical?: boolean,
-  ): boolean {
-    // 404s are expected noise (favicon, crawlers, user typos).
-    // They stay in the in-memory buffer but should not flood Telegram.
-    if (event.statusCode === 404) {
-      return false;
-    }
-
-    if (event.event?.startsWith('BILLING_')) {
-      return true;
-    }
-
-    return critical === true || event.level === 'warn' || event.level === 'error';
-  }
-
-  private async sendToTelegram(event: RecentOperationalEvent): Promise<void> {
-    try {
-      await this.telegramService.sendOperationalEvent(event);
-    } catch (error: unknown) {
-      this.logger.warn(
-        JSON.stringify({
-          event: 'OPERATIONAL_EVENT_TELEGRAM_FAILED',
-          operationalEvent: event.event,
-          level: event.level,
-          reason: this.serializeError(error),
-        }),
-      );
-    }
-  }
-
-  private serializeError(error: unknown): string {
-    if (error instanceof Error) {
-      return error.message;
-    }
-    if (typeof error === 'string') {
-      return error;
-    }
-    if (typeof error === 'object' && error !== null) {
-      try {
-        return JSON.stringify(error);
-      } catch {
-        return '[unserializable_error]';
-      }
-    }
-    return String(error);
   }
 
   private resolveCapacity(): number {

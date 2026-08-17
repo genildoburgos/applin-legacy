@@ -19,25 +19,6 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/canvas/resultado',
 }));
 
-vi.mock('react-i18next', () => ({
-  initReactI18next: {
-    type: '3rdParty',
-    init: vi.fn(),
-  },
-  useTranslation: () => ({
-    t: (key: string, options?: { count?: number }) => {
-      if (options && options.count !== undefined) {
-        return `${key}_count_${options.count}`;
-      }
-      return key;
-    },
-    i18n: {
-      language: 'pt',
-    },
-  }),
-  Trans: ({ children }: { children: React.ReactNode }) => children,
-}));
-
 vi.mock('@/lib/api', () => ({
   api: {
     post: vi.fn(),
@@ -102,7 +83,7 @@ describe('ResultFlow Component', () => {
     render(<ResultFlow />);
 
     // Skeletons are visible during loading
-    expect(screen.getByText('generating.loadingTitle')).toBeInTheDocument();
+    expect(screen.getByText('Processando sua análise')).toBeInTheDocument();
   });
 
   it('does not show a cancel button while generating results', async () => {
@@ -121,6 +102,6 @@ describe('ResultFlow Component', () => {
     render(<ResultFlow />);
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.getByText('generating.resumeCompletenessTip')).toBeInTheDocument();
+    expect(screen.getByText('Dica: quanto mais completo seu currículo, melhor será a análise e as recomendações.')).toBeInTheDocument();
   });
 });

@@ -1,7 +1,7 @@
 import type { ResumeAnalysis } from '@/types';
 import type { CanvasStep, RevealSection } from './canvas.steps';
 
-export type TargetLanguage = 'pt' | 'en' | 'es';
+export type TargetLanguage = 'pt';
 export type ResumeLoadOrigin = 'fresh' | 'restored' | null;
 export type ExtractionStatus = 'idle' | 'processing' | 'completed' | 'failed';
 export type PublicExtractionStatus = 'processing' | 'completed' | 'failed' | 'expired';
@@ -193,9 +193,8 @@ export interface CanvasStepValidationInput {
   hasFile: boolean;
   isResumeOcrProcessing: boolean;
   rawText: string;
-  jobMode: 'text' | 'example' | null;
   jobDescription: string;
-  targetLanguage: string;
+  targetLanguage: 'pt';
   selectedTemplate: string;
   emailValid: boolean;
 }

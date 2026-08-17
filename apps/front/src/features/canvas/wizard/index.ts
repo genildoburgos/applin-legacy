@@ -5,5 +5,4 @@ export type {
   CanvasSourceMode,
 } from './canvas-flow.types';
 export { isCanvasFlowStepValid } from './canvas-validation';
-export { useCanvasDraft } from './useCanvasDraft';
 export { useCanvasWizard } from './useCanvasWizard';

@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, Suspense, useCallback, useMemo, type MouseEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Logo } from '@/components/brand/Logo';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { useCanvasPersona, isValidPersona } from '@/hooks/useCanvasPersona';
 import GuidedHeroForm from '@/components/curriculos/GuidedHeroForm';
 import { Button } from '@/components/ui/button';
@@ -13,13 +13,11 @@ import { AlertCircle, Loader2, Sparkles, X, Clock } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 import { api } from '@/lib/api';
 import { useToastStore } from '@/store/toastStore';
-import { LanguagePickerModal } from '@/components/curriculos/LanguagePickerModal';
 import { cn } from '@/lib/utils';
 import { MIN_JOB_DESCRIPTION_LENGTH } from '@/lib/jobDescription';
 import { InputPayload } from './resultTypes';
 import { fileToBase64 } from './fileEncoding';
 import { persistInputPayload, CANVAS_STATE_KEY, saveCanvasFormDraft, loadCanvasFormDraft, saveDraftFile, loadDraftFile, clearDraftFile } from './canvasRecovery';
-import { MOCK_JOBS } from '@/lib/mockJobs';
 import type { RouteUiLanguage } from '@/lib/seo/route-locale';
 import { ocrService } from '@/services/ocr.service';
 import { getProfessionFamily, STEPS_ORDER, type CanvasStep } from '@/features/canvas/domain';
@@ -85,7 +83,7 @@ function isAssistantCanvasContext(value: unknown): value is AssistantCanvasConte
 
 function CanvasStepHeading({ step, isNewResume }: { step: CanvasStep; isNewResume: boolean }) {
   const { title, subtitle } = useCanvasPersona();
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
 
   let stepTitle = '';
   let stepSubtitle: string | null = null;
@@ -117,21 +115,13 @@ function CanvasStepHeading({ step, isNewResume }: { step: CanvasStep; isNewResum
       stepTitle = t('canvas.step2MainTitle', 'Agora, adicione a vaga desejada');
       stepSubtitle = t('canvas.stepJobInputSubtitle', 'Cole a descrição completa para comparar os requisitos.');
       break;
-    case 'language':
-      stepTitle = t('canvas.stepLanguageTitle', 'Idioma do Currículo Otimizado');
-      stepSubtitle = t('canvas.stepLanguageSubtitle', 'Defina o idioma de destino para a otimização por inteligência artificial.');
-      break;
-    case 'template':
-      stepTitle = t('canvas.stepTemplateTitle', 'Modelo de Design');
-      stepSubtitle = t('canvas.stepTemplateSubtitle', 'Selecione o layout visual ideal para o seu currículo.');
-      break;
     case 'email_generation':
       stepTitle = t('canvas.stepEmailTitle', 'Onde podemos enviar seu currículo?');
       stepSubtitle = t('canvas.stepEmailSubtitle', 'Use seu melhor e-mail para receber e recuperar seu resultado.');
       break;
   }
 
-  const isQuestionStep = ['profession', 'situation', 'experience', 'resume_status', 'job_status', 'language'].includes(step);
+  const isQuestionStep = ['profession', 'situation', 'experience', 'resume_status', 'job_status'].includes(step);
   return (
     <div className={cn("mb-4 space-y-1.5 animate-in fade-in duration-300", isQuestionStep && "text-center")}>
       <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
@@ -147,7 +137,7 @@ function CanvasStepHeading({ step, isNewResume }: { step: CanvasStep; isNewResum
 }
 
 function CanvasStepHeadingFallback({ step, isNewResume }: { step: CanvasStep; isNewResume: boolean }) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   
   let fallbackTitle = '';
   switch (step) {
@@ -172,18 +162,12 @@ function CanvasStepHeadingFallback({ step, isNewResume }: { step: CanvasStep; is
     case 'job':
       fallbackTitle = t('canvas.step2MainTitle', 'Agora, adicione a vaga desejada');
       break;
-    case 'language':
-      fallbackTitle = t('canvas.stepLanguageTitle', 'Idioma do Currículo Otimizado');
-      break;
-    case 'template':
-      fallbackTitle = t('canvas.stepTemplateTitle', 'Modelo de Design');
-      break;
     case 'email_generation':
       fallbackTitle = t('canvas.stepEmailTitle', 'Onde podemos enviar seu currículo?');
       break;
   }
 
-  const isQuestionStep = ['profession', 'situation', 'experience', 'resume_status', 'job_status', 'language'].includes(step);
+  const isQuestionStep = ['profession', 'situation', 'experience', 'resume_status', 'job_status'].includes(step);
   return (
     <div className={cn("mb-4 space-y-1.5 animate-in fade-in duration-300", isQuestionStep && "text-center")}>
       <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground" suppressHydrationWarning>
@@ -225,9 +209,9 @@ const EXIT_TESTIMONIALS = [
 export default function CanvasFlow() {
   const router = useRouter();
   const billingRegion = useBillingRegion();
-  const { t, i18n } = useTranslation();
+  const { t, i18n } = useSafeTranslation();
   const addToast = useToastStore((state) => state.addToast);
-  const uiLocale: RouteUiLanguage = i18n.language.startsWith('en') ? 'en' : i18n.language.startsWith('es') ? 'es' : 'pt';
+  const uiLocale: RouteUiLanguage = 'pt';
 
   const [activeTestimonialIndex, setActiveTestimonialIndex] = useState(0);
 
@@ -239,7 +223,7 @@ export default function CanvasFlow() {
     email: email || null,
     resumeId: null,
     publicEditToken: null,
-    language: i18n.language,
+    language: 'pt',
     origin: 'canvas',
   });
 
@@ -280,10 +264,8 @@ export default function CanvasFlow() {
   const [fileName, setFileName] = useState<string | null>(null);
   const [_resumeLoadOrigin, setResumeLoadOrigin] = useState<ResumeLoadOrigin>(null);
   const [sourceMode, setSourceMode] = useState<'file' | 'rawText' | null>('file');
-  const [jobMode, setJobMode] = useState<'text' | 'example'>('text');
-  const [targetLanguage, setTargetLanguage] = useState<'pt' | 'en' | 'es'>('pt');
-  const [isLangManual, setIsLangManual] = useState(false);
-  const [selectedTemplate, setSelectedTemplate] = useState('harvard');
+  const targetLanguage = 'pt' as const;
+  const selectedTemplate = 'harvard';
   const [profession, setProfession] = useState('Serviços gerais');
   const [situation, setSituation] = useState<CanvasSituation | null>('working_change');
   const [experienceType, setExperienceType] = useState<CanvasExperienceType | null>('formal');
@@ -291,7 +273,6 @@ export default function CanvasFlow() {
   const [hasJob, setHasJob] = useState<boolean | null>(true);
   const [fromScratchData, setFromScratchData] = useState<CanvasFromScratchData>(EMPTY_FROM_SCRATCH_DATA);
 
-  const [languagePickerOpen, setLanguagePickerOpen] = useState(false);
   const [exitModalOpen, setExitModalOpen] = useState(false);
   
   const handleOpenExitView = () => {
@@ -443,25 +424,6 @@ export default function CanvasFlow() {
           if (draft.fromScratchData) setFromScratchData(draft.fromScratchData);
           if (draft.jobDescription) {
             setJobDescription(draft.jobDescription);
-            const isExample = MOCK_JOBS.some(
-              (job) =>
-                job.description.pt === draft.jobDescription ||
-                job.description.en === draft.jobDescription ||
-                job.description.es === draft.jobDescription
-            );
-            if (isExample) {
-              setJobMode('example');
-            }
-          }
-          if (draft.selectedTemplate) setSelectedTemplate(draft.selectedTemplate);
-          if (draft.selectedLanguage) {
-            const lang = draft.selectedLanguage as 'pt' | 'en' | 'es';
-            if (['pt', 'en', 'es'].includes(lang)) {
-              setTargetLanguage(lang);
-            }
-          }
-          if (draft.selectedLanguageManual !== undefined) {
-            setIsLangManual(draft.selectedLanguageManual);
           }
           if (draft.sourceMode) {
             setSourceMode(draft.sourceMode as 'file' | 'rawText' | null);
@@ -554,28 +516,6 @@ export default function CanvasFlow() {
     };
   }, [mounted, extractionId, extractionToken, extractionStatus]);
 
-  // Dynamic language sync based on Job Description or i18n UI language (unless manually overridden by user)
-  useEffect(() => {
-    if (!mounted || isLangManual) return;
-
-    const text = jobDescription.toLowerCase();
-    const isEn = /\b(requirements|responsibilities|experience|skills)\b/i.test(text);
-    const isPt = /\b(requisitos|responsabilidades|experiência|conhecimentos)\b/i.test(text);
-    const isEs = /\b(requisitos|responsabilidades|experiencia|conocimientos)\b/i.test(text);
-
-    if (isEn && !isPt && !isEs) {
-      setTargetLanguage('en');
-    } else if (isEs && !isPt && !isEn) {
-      setTargetLanguage('es');
-    } else if (isPt) {
-      setTargetLanguage('pt');
-    } else {
-      const currentUiLang = i18n.language;
-      if (['pt', 'en', 'es'].includes(currentUiLang)) {
-        setTargetLanguage(currentUiLang as 'pt' | 'en' | 'es');
-      }
-    }
-  }, [jobDescription, i18n.language, mounted, isLangManual]);
 
   // Form Draft Persistence
   useEffect(() => {
@@ -591,7 +531,6 @@ export default function CanvasFlow() {
       email,
       selectedTemplate,
       selectedLanguage: targetLanguage,
-      selectedLanguageManual: isLangManual,
       sourceMode,
       rawText,
       extractionId,
@@ -609,9 +548,7 @@ export default function CanvasFlow() {
     hasJob,
     fromScratchData,
     email,
-    selectedTemplate,
     targetLanguage,
-    isLangManual,
     sourceMode,
     rawText,
     extractionId,
@@ -632,25 +569,9 @@ export default function CanvasFlow() {
     }
   }, [file, mounted]);
 
-  const handleJobModeChange = (newMode: 'text' | 'example') => {
-    setJobMode(newMode);
-  };
-
-  const handleCanvasLanguageChange = (language: 'pt' | 'en' | 'es') => {
-    setTargetLanguage(language);
-    setIsLangManual(true);
-    if (step === 'language') goNext();
-  };
-
-  const handleCanvasTemplateChange = (templateId: string) => {
-    setSelectedTemplate(templateId);
-    if (step === 'template') goNext();
-  };
-
   const handleCanvasJobDescriptionChange = (value: string) => {
     setJobDescription(value);
     setHasJob(true);
-    if (step === 'job' && jobMode === 'example' && value.trim()) goNext();
   };
 
   const handleSkipJob = () => {
@@ -691,13 +612,6 @@ export default function CanvasFlow() {
       setStep('resume');
     }
   };
-
-  // Reset jobMode to 'text' if description is empty
-  useEffect(() => {
-    if (!jobDescription.trim()) {
-      setJobMode('text');
-    }
-  }, [jobDescription]);
 
   // Active Session Auto-Redirect
   useEffect(() => {
@@ -807,7 +721,7 @@ export default function CanvasFlow() {
       trackEvent('canvas_job_completed', {
         ...(validPersona ? { persona: validPersona } : {}),
         locale: uiLocale,
-        job_mode: jobMode,
+        job_mode: 'text',
       });
     }
 
@@ -825,10 +739,10 @@ export default function CanvasFlow() {
         ...(validPersona ? { persona: validPersona } : {}),
         locale: uiLocale,
         resume_mode: file ? 'file' : 'text',
-        job_mode: jobMode,
+        job_mode: 'text',
       });
     }
-  }, [mounted, resumeCompleted, jobCompleted, emailCompleted, formReady, file, jobMode, uiLocale]);
+  }, [mounted, resumeCompleted, jobCompleted, emailCompleted, formReady, file, uiLocale]);
 
 
   const isStepValid = useMemo(() => {
@@ -846,15 +760,7 @@ export default function CanvasFlow() {
         if (sourceMode === 'rawText') return rawText.trim().length >= 100;
         return false;
       case 'job':
-        if (jobMode === 'text') {
-          return jobDescription.trim().length >= MIN_JOB_DESCRIPTION_LENGTH;
-        }
-        if (jobMode === 'example') {
-          return jobDescription.trim().length > 0;
-        }
-        return false;
-      case 'language':
-        return ['pt', 'en', 'es'].includes(targetLanguage);
+        return jobDescription.trim().length >= MIN_JOB_DESCRIPTION_LENGTH;
       case 'profession':
         return profession.trim().length > 0;
       case 'situation':
@@ -865,14 +771,12 @@ export default function CanvasFlow() {
         return resumeStatus !== null;
       case 'job_status':
         return hasJob !== null;
-      case 'template':
-        return !!selectedTemplate;
       case 'email_generation':
         return emailValido;
       default:
         return false;
     }
-  }, [step, sourceMode, file, isResumeOcrProcessing, rawText, jobMode, jobDescription, targetLanguage, selectedTemplate, emailValido, profession, situation, experienceType, resumeStatus, hasJob, fromScratchData, extractionStatus]);
+  }, [step, sourceMode, file, isResumeOcrProcessing, rawText, jobDescription, emailValido, profession, situation, experienceType, resumeStatus, hasJob, fromScratchData, extractionStatus]);
 
   const handleNextStep = useCallback(() => {
     if (!isStepValid) return;
@@ -981,7 +885,7 @@ export default function CanvasFlow() {
     trackEvent('cv_optimization_started_form', {
       locale: uiLocale,
       resume_mode: file ? 'file' : 'text',
-      job_mode: jobMode,
+      job_mode: 'text',
     });
     trackEvent('pre_generation_offer_selected', { offerCode });
     if (offerCode === 'FREE') {
@@ -1378,15 +1282,8 @@ export default function CanvasFlow() {
             onJobDescriptionChange={handleCanvasJobDescriptionChange}
             onRawTextChange={setRawText}
             onFileChange={handleFileChange}
-            jobMode={jobMode}
-            onJobModeChange={handleJobModeChange}
             onSkipJob={step === 'job' ? handleSkipJob : undefined}
             onSourceModeChange={setSourceMode}
-            selectedTemplate={selectedTemplate}
-            onTemplateChange={handleCanvasTemplateChange}
-            selectedLanguage={targetLanguage}
-            onLanguageChange={handleCanvasLanguageChange}
-            isFlat
             visibleStep={step}
             showJobLengthValidation={jobLengthValidationAttempted && !jobCompleted}
             extractionStatus={extractionStatus}
@@ -1463,17 +1360,6 @@ export default function CanvasFlow() {
           )}
         </div>
       </div>}
-
-      <LanguagePickerModal
-        open={languagePickerOpen}
-        onOpenChange={setLanguagePickerOpen}
-        selectedLanguage={targetLanguage}
-        onSelect={(lang) => {
-          setTargetLanguage(lang);
-          setIsLangManual(true);
-          setLanguagePickerOpen(false);
-        }}
-      />
 
     </div>
     </div>

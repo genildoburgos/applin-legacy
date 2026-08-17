@@ -40,7 +40,6 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
     const routeLocale: RouteUiLanguage =
         institutionalRoute?.locale ?? (pathname.startsWith('/en') ? 'en' : pathname.startsWith('/es') ? 'es' : 'pt');
     const homeHref = getInstitutionalRoutePath('home', routeLocale);
-    const freeTemplateHref = getInstitutionalRoutePath('template-gratis', routeLocale);
     const localizedHomeAnchor = (anchor: string) => `${homeHref === '/' ? '' : homeHref}${anchor}`;
     const isMainLanding = institutionalRoute?.routeId === 'home' || institutionalRoute?.routeId === 'curriculo-com-ia';
     const isCampaignPage = pathname.startsWith('/lp/');
@@ -163,16 +162,6 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
                             {t(link.labelKey)}
                         </Link>
                     ))}
-                    {!isCampaignPage && !isOrganicResumePage && !isCanvasPage && (
-                        <Link
-                            href={freeTemplateHref}
-                            className="py-1.5 text-base font-semibold text-muted-foreground transition-colors hover:text-foreground tracking-tight"
-                            onClick={() => setMobileMenuOpen(false)}
-                            suppressHydrationWarning
-                        >
-                            {t('header.freeTemplate')}
-                        </Link>
-                    )}
 
                     {!hideCTA && (
                         <Suspense fallback={

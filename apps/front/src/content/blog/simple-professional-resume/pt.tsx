@@ -14,7 +14,7 @@ export default function ComoFazerCurriculoSimplesEProfissionalContent() {
           O guia de currículos de Harvard recomenda que a linguagem seja específica, ativa, orientada a fatos e quantificável. Esse é o centro de um bom currículo: menos frases decorativas, mais evidência concreta. Em vez de tentar impressionar com design, você organiza informação útil em uma sequência previsível.
         </p>
         <p>
-          Se você quer partir de um modelo editável, veja também a página de <BlogInlineLink href="/lp/template-gratis">template de currículo grátis</BlogInlineLink>. Se quer adaptar para uma vaga específica, use o fluxo de <BlogInlineLink href="/canvas">análise de currículo</BlogInlineLink>.
+          Se quer adaptar para uma vaga específica, use o fluxo de <BlogInlineLink href="/canvas">análise de currículo</BlogInlineLink>.
         </p>
       </section>
 

@@ -22,7 +22,7 @@ interface UseCanvasWizardResult {
 export function useCanvasWizard({
   mounted,
   getAnalyticsParams,
-  initialStep = 'language',
+  initialStep = 'resume_status',
 }: UseCanvasWizardParams): UseCanvasWizardResult {
   const [step, setStep] = useState<CanvasStep>(initialStep);
   const lastStepViewedRef = useRef<CanvasStep | null>(null);

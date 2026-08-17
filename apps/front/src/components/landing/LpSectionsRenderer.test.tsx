@@ -60,9 +60,6 @@ vi.mock('@/components/landing/FaqSection', () => ({
   default: () => <div data-testid="section-faq">faq</div>,
 }));
 
-vi.mock('@/components/landing/CaptureSection', () => ({
-  default: () => <div data-testid="section-capture">capture</div>,
-}));
 
 describe('LpSectionsRenderer', () => {
   it('renders only specified sections', () => {
@@ -79,19 +76,17 @@ describe('LpSectionsRenderer', () => {
     expect(screen.queryByTestId('section-pricing')).not.toBeInTheDocument();
   });
 
-  it('renders children and lead capture section when enabled', () => {
+  it('renders children without a lead capture section', () => {
     render(
       <LpSectionsRenderer
         sections={['faq']}
-        isLeadCapture={true}
-        variant="template-gratis"
+        variant="google"
       >
         <div data-testid="seo-children">SEO Guides</div>
       </LpSectionsRenderer>
     );
 
     expect(screen.getByTestId('seo-children')).toBeInTheDocument();
-    expect(screen.getByTestId('section-capture')).toBeInTheDocument();
     expect(screen.getByTestId('section-faq')).toBeInTheDocument();
   });
 

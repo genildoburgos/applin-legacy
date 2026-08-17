@@ -43,11 +43,6 @@ describe('AiGatewayService', () => {
     delete process.env.AI_MODEL_PRIMARY;
     delete process.env.AI_MODEL_MEDIUM;
     delete process.env.AI_MODEL_LIGHT;
-    delete process.env.AI_KEY_FORBIDDEN_COOLDOWN_MS;
-    delete process.env.AI_RATE_LIMIT_COOLDOWN_MS;
-    delete process.env.AI_MAX_ATTEMPTS_TOTAL;
-    delete process.env.AI_MAX_KEYS_PER_REQUEST;
-    delete process.env.AI_MAX_LATENCY_MS;
     delete process.env.AI_GENERATION_TEMPERATURE;
   });
 
@@ -229,7 +224,6 @@ describe('AiGatewayService', () => {
   it('should put forbidden key in cooldown and rotate to next key', async () => {
     process.env.GEMINI_API_KEYS = 'key1,key2';
     process.env.AI_MODEL_PRIMARY = 'primary';
-    process.env.AI_KEY_FORBIDDEN_COOLDOWN_MS = '600000';
 
     const mockModel = {
       generateContent: jest
@@ -270,7 +264,6 @@ describe('AiGatewayService', () => {
     process.env.GEMINI_API_KEYS = 'key1';
     process.env.AI_MODEL_PRIMARY = 'primary';
     process.env.AI_MODEL_MEDIUM = 'medium';
-    process.env.AI_RATE_LIMIT_COOLDOWN_MS = '600000';
 
     const primaryModel = {
       generateContent: jest.fn().mockRejectedValue(new Error('429 Too Many Requests retry in 55s')),
@@ -296,7 +289,6 @@ describe('AiGatewayService', () => {
     process.env.GEMINI_API_KEYS = 'key1,key2,key3';
     process.env.AI_MODEL_PRIMARY = 'primary';
     process.env.AI_MODEL_MEDIUM = 'medium';
-    process.env.AI_MAX_ATTEMPTS_TOTAL = '1';
 
     mockGoogleAI.getGenerativeModel.mockReturnValue({
       generateContent: jest.fn().mockRejectedValue(new Error('429 Too Many Requests')),
@@ -343,7 +335,6 @@ describe('AiGatewayService', () => {
   it('should put key:model in cooldown after 503 Service Unavailable and skip it on next request', async () => {
     process.env.GEMINI_API_KEYS = 'key1,key2';
     process.env.AI_MODEL_PRIMARY = 'primary';
-    process.env.AI_RATE_LIMIT_COOLDOWN_MS = '600000';
 
     const primaryModel = {
       generateContent: jest.fn()

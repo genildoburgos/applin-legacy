@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import {
   Dialog,
   DialogContent,
@@ -29,7 +29,7 @@ export function TemplatePickerModal({
   onSelect,
   canChangeTemplate = true,
 }: TemplatePickerModalProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const selectedData = TEMPLATE_REGISTRY.find((t) => t.id === selectedTemplate) ?? TEMPLATE_REGISTRY[0];
   const [thumbErrors, setThumbErrors] = useState<Set<string>>(new Set());
   const [largeError, setLargeError] = useState(false);

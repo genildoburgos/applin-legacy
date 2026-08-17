@@ -93,12 +93,6 @@ variable "s3_noncurrent_version_expiration_days" {
   default     = 90
 }
 
-variable "table_global_metrics" {
-  description = "Nome da tabela de métricas globais"
-  type        = string
-  default     = "applin-global-metrics-dev"
-}
-
 variable "table_email_campaigns" {
   description = "Nome da tabela de campanhas de e-mail de recuperacao"
   type        = string

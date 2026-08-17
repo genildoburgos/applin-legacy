@@ -7,14 +7,7 @@ import { Check, ArrowRight } from "lucide-react";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
 import { shouldHideEditorialLinksForPath } from "@/lib/seo/editorialRoutes";
-import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
-import { getBlogHubPathForUiLocale, getBlogLanguageNavigation } from "@/lib/seo/blog-navigation";
-import { allowsStoredUiLanguage } from "@/lib/seo/route-locale";
-import {
-  findInstitutionalRouteByPath,
-  getInstitutionalRoutePath,
-} from "@/lib/seo/institutional-routes";
-import type { RouteUiLanguage } from "@/lib/seo/route-locale";
+import { getInstitutionalRoutePath } from "@/lib/seo/institutional-routes";
 
 const FacebookIcon = ({ className }: { className?: string }) => (
   <svg
@@ -104,20 +97,12 @@ export interface FooterProps {
 }
 
 export default function Footer({ hideCTA = false, hideEditorialLinks = false }: FooterProps) {
-  const { t: safeT, i18n } = useSafeTranslation();
+  const { t } = useSafeTranslation();
   const pathname = usePathname();
   const shouldHideEditorialLinks = hideEditorialLinks || shouldHideEditorialLinksForPath(pathname);
-  const institutionalRoute = findInstitutionalRouteByPath(pathname);
-  const routeLocale: RouteUiLanguage =
-    institutionalRoute?.locale ?? (pathname.startsWith("/en") ? "en" : pathname.startsWith("/es") ? "es" : "pt");
+  const routeLocale = 'pt' as const;
   const support = useSupportChannel(routeLocale);
-  const t = (key: string) => i18n.getFixedT(routeLocale)(key, { defaultValue: safeT(key) });
-  const blogLanguageNavigation = getBlogLanguageNavigation(pathname);
-  const showLanguageSwitcher = Boolean(blogLanguageNavigation) || Boolean(institutionalRoute) || allowsStoredUiLanguage(pathname);
-  const blogHref = blogLanguageNavigation
-    ? blogLanguageNavigation.targets[blogLanguageNavigation.currentLocale].href
-    : getBlogHubPathForUiLocale(routeLocale);
-  const freeTemplateHref = getInstitutionalRoutePath("template-gratis", routeLocale);
+  const blogHref = '/blog';
   const helpHref = getInstitutionalRoutePath("ajuda", routeLocale);
   const termsHref = getInstitutionalRoutePath("termos", routeLocale);
   const privacyHref = getInstitutionalRoutePath("privacidade", routeLocale);
@@ -177,15 +162,6 @@ export default function Footer({ hideCTA = false, hideEditorialLinks = false }: 
             <p className="max-w-[200px] text-sm leading-relaxed text-muted-foreground/80">
               {t('footer.tagline')}
             </p>
-            {showLanguageSwitcher && (
-              <div className="relative mt-2 flex justify-center sm:justify-start">
-                <LanguageSwitcher
-                  variant="footer"
-                  currentLocale={blogLanguageNavigation?.currentLocale ?? (institutionalRoute ? routeLocale : undefined)}
-                  navigationTargets={blogLanguageNavigation?.targets}
-                />
-              </div>
-            )}
 
             <div className="flex flex-col space-y-1 pt-2 items-center sm:items-start">
               <p className="text-xs text-muted-foreground/50 font-medium">
@@ -207,11 +183,6 @@ export default function Footer({ hideCTA = false, hideEditorialLinks = false }: 
                   className="inline-block text-primary transition-colors duration-200 hover:text-primary/80 font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"
                 >
                   {t('footer.createResume')}
-                </Link>
-              </li>
-              <li>
-                <Link href={freeTemplateHref} className="inline-block transition-colors duration-200 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm text-foreground/80 hover:text-primary">
-                  {t('footer.freeTemplate')}
                 </Link>
               </li>
               {!shouldHideEditorialLinks && (

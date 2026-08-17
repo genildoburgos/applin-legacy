@@ -103,7 +103,6 @@ const localizedCommercialDestinations = {
     "/curriculo-primeiro-emprego": "/curriculo-primeiro-emprego",
     "/curriculo-transicao-de-carreira": "/curriculo-transicao-de-carreira",
     "/curriculo-em-ingles": "/curriculo-em-ingles",
-    "/lp/template-gratis": "/lp/template-gratis",
   },
   "en-US": {
     "/canvas": "/canvas",
@@ -114,7 +113,6 @@ const localizedCommercialDestinations = {
     "/curriculo-primeiro-emprego": "/canvas",
     "/curriculo-transicao-de-carreira": "/canvas",
     "/curriculo-em-ingles": "/curriculo-em-ingles",
-    "/lp/template-gratis": "/lp/template-gratis",
   },
   "es-ES": {
     "/canvas": "/canvas",
@@ -125,7 +123,6 @@ const localizedCommercialDestinations = {
     "/curriculo-primeiro-emprego": "/canvas",
     "/curriculo-transicao-de-carreira": "/canvas",
     "/curriculo-em-ingles": "/curriculo-em-ingles",
-    "/lp/template-gratis": "/lp/template-gratis",
   },
 } as const satisfies Record<BlogLocale, Record<BlogCommercialTarget, BlogCommercialDestination>>;
 

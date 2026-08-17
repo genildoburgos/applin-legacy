@@ -339,7 +339,7 @@
     "seeExample": "Ver exemplo",
     "seeHowItWorks": "Ver como funciona",
     "analyzedResumes": "currículos analisados",
-    "poweredBy": "",
+    "poweredBy": "Otimização orientada por IA",
     "microproof": "Já tenho currículo · Meu currículo está antigo · Meu currículo está incompleto",
     "socialProof": "Histórias reais de quem já usou o Applin",
     "aiBehindScenes": "Tecnologia com IA nos bastidores.",
@@ -528,7 +528,7 @@
     "step1Support": "Mesmo que esteja desatualizado ou precise de melhorias, tudo bem. Ele será a base da nova versão.",
     "step1Auxiliary": "PDF ou DOCX, até 5 MB.",
     "step2MainTitle": "Agora, adicione a vaga desejada",
-    "step2Support": "",
+    "step2Support": "Cole a descrição completa da vaga para comparar os requisitos.",
     "stepLanguageTitle": "Em qual idioma deve ficar seu currículo?",
     "stepLanguageSubtitle": "Escolha o idioma final da versão otimizada.",
     "stepTemplateTitle": "Escolha o modelo visual",
@@ -1039,37 +1039,37 @@
     "titleHighlight": "aplicou melhor.",
     "subtitle": "Histórias de quem usou a Applin para a próxima candidatura.",
     "dimas": {
-      "role": "",
+      "role": "Desenvolvedor backend",
       "context": "Desenvolvedor Backend",
       "text": "Em vagas de engenharia, cada descrição pede um stack diferente. Com a Applin, **consegui ajustar o currículo por vaga sem reescrever tudo do zero.**"
     },
     "gabriel": {
-      "role": "",
+      "role": "Desenvolvedor de software",
       "context": "Desenvolvedor de Software",
       "text": "Para meu primeiro estágio, eu não sabia o que destacar. **A Applin organizou cursos, projetos e atividades acadêmicas em um currículo mais claro e profissional.**"
     },
     "genildo": {
-      "role": "",
+      "role": "Criador do Applin",
       "context": "Criador do Applin",
       "text": "Eu criei o Applin porque estava cansado de reescrever meu próprio currículo pra cada vaga diferente. Hoje uso a mesma ferramenta que construí em toda candidatura minha."
     },
     "mariana": {
-      "role": "",
+      "role": "Profissional em transição",
       "context": "Transição de Carreira",
       "text": "Tentando mudar de área, meu currículo não chamava atenção. Com o Applin, consegui **mostrar o que já sabia do jeito que a nova área pedia**. Logo fui chamada pra entrevista!"
     },
     "paula": {
-      "role": "",
+      "role": "Engenheira de alimentos",
       "context": "Engenheira de Alimentos",
       "text": "Na transição de carreira, meu currículo era muito genérico. **A Applin me ajudou a conectar minha trajetória com a vaga** e a enviar versões mais direcionadas."
     },
     "vitor": {
-      "role": "",
+      "role": "Estagiário de engenharia de dados",
       "context": "Estagiário de Engenharia de Dados",
       "text": "Apliquei para uma vaga de dados. Fiquei surpreso que eu tinha os termos importantes da descrição. **A Applin mostrou o que priorizar no resumo e nas experiências.**"
     },
     "camila": {
-      "role": "",
+      "role": "Assistente administrativo",
       "context": "Assistente Administrativo",
       "text": "Cansada de reprovações automáticas na Gupy, usei o Applin para **ajustar as palavras-chave que o sistema procurava**. Passei na triagem e me ligaram pra entrevista!"
     }
@@ -1996,7 +1996,7 @@
   },
   "curriculoComIa": {
     "title": "Currículo com IA para transformar sua experiência em uma candidatura mais profissional",
-    "titlePrefix": "",
+    "titlePrefix": "Currículo com IA para",
     "titleHighlight": "Currículo com IA",
     "titleSuffix": " para transformar sua experiência em uma candidatura mais profissional",
     "subtitle": "Envie o currículo que você tem hoje e informe a vaga. O Applin usa inteligência artificial para organizar suas experiências, melhorar o texto e destacar o que mais combina com a oportunidade — sem inventar informações.",

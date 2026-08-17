@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { Files, FileText, Eye, Check, X, Star, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { formatOfferPrice, type BillingOfferCode, type BillingRegion } from '@/lib/billing';
-import { useTranslation } from 'react-i18next';
+import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { cn } from '@/lib/utils';
 import { testimonials } from '@/components/landing/config';
 
@@ -21,7 +21,7 @@ export function CanvasPreGenerationOffer({
   disabled,
   onSelect,
 }: CanvasPreGenerationOfferProps) {
-  const { t } = useTranslation();
+  const { t } = useSafeTranslation();
   const [selectedOffer, setSelectedOffer] = useState<'COMPLETE' | 'PDF_ONLY' | 'FREE'>('COMPLETE');
   const [activeTestimonial, setActiveTestimonial] = useState(0);
 
