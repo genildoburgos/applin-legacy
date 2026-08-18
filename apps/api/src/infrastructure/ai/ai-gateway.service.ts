@@ -19,6 +19,7 @@ export interface GenerateJsonOptions {
 export interface GenerateJsonResult {
   parsed: unknown;
   rawText: string;
+  modelUsed: string;
 }
 
 export type AiFailureCategory =
@@ -69,6 +70,10 @@ export interface AiAccessDiagnosticsReport {
 @Injectable()
 export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(AiGatewayService.name);
+  private readonly modelUsedByCandidate = new Map<string, string>();
+
+  clearModelUsed(candidateId: string): void { this.modelUsedByCandidate.delete(candidateId); }
+  getModelUsed(candidateId: string): string | undefined { return this.modelUsedByCandidate.get(candidateId); }
 
   constructor(
     @Optional()
@@ -319,7 +324,8 @@ export class AiGatewayService implements OnModuleInit, OnModuleDestroy {
           );
           this.monitoringService?.trackAiGeneration(durationMs);
           this.monitoringService?.trackAiGenerationByModel(modelName, durationMs);
-          return { parsed, rawText };
+          if (options.candidateId) this.modelUsedByCandidate.set(options.candidateId, modelName);
+          return { parsed, rawText, modelUsed: modelName };
         } catch (err) {
           lastError = err;
           this.monitoringService?.trackAiError();
