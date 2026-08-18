@@ -107,18 +107,18 @@ FASE 6 — Crescimento (sem dependência técnica das fases anteriores — pode 
 
 *Desbloqueada pela Sprint 1.0. Separa App Operacional de Site Institucional e configura pipeline de deploy independente para o app. Pré-requisito para o novo Canvas rodar em `app.applin.com.br`.*
 
-- [ ] **[ST-1.2-01]** `[Front]` Estruturar separação limpa de responsabilidade entre App Operacional (Canvas) e Site Institucional (Landing Pages/Blog) para dentro do monolito sem novo projeto github.
-- [ ] **[ST-1.2-02]** `[SEO]` Garantir zero regressão de componentes, visuais e metadados SEO durante a reorganização.
-- [ ] **[ST-1.2-03]** `[Front]` Duplicar pontualmente componentes compartilhados essenciais (ex: Logo) para evitar pacotes desnecessários `common`, pois o fluxo de app ganhará uma imagem docker para ser utilizado na VPS.
-- [ ] **[ST-1.2-04]** `[Analytics]` Configurar Google Analytics no site SEO/Blog e manter PostHog + Google Analytics no Canvas operacional.
-- [ ] **[ST-1.2-05]** `[Infra]` Configurar CORS e rotas para suportar `applin.com.br` e `app.applin.com.br` com segurança, preservando as origens locais necessárias.
-- [ ] **[ST-1.2-06]** `[CI/CD]` Configurar e testar build, lint e deploys automáticos na Vercel para front blog/institucional.
-- [~] **[ST-1.2-07]** `[Front]` Organizar estrutura de front-end para garantir escalabilidade e manutenção simples.
-- [ ] **[ST-1.2-08]** `[Front]` Criar imagem Docker para front app e configurar build/push no GitHub Actions de forma parecida com o fluxo da API.
-- [ ] **[ST-1.2-09]** `[Front]` Organizar imagem Docker do front app incluindo Dockerfile e o que mais for necessário.
-- [ ] **[ST-1.2-10]** `[Front]` Criar container com o docker-compose de produção (imagem) da pasta infra e docker-compose da pasta de testes com o arquivo do projeto.
-- [ ] **[ST-1.2-11]** `[Front]` Configurar Cloudflare para rota do app (ex: porta 3002).
-- [ ] **[ST-1.2-12]** `[Front]` Garantir conexão via tunnel Cloudflare no docker-compose do app para endereço `app.applin.com.br`.
+- [x] **[ST-1.2-01]** `[Front]` Estruturar separação limpa de responsabilidade entre App Operacional (Canvas) e Site Institucional (Landing Pages/Blog) para dentro do monolito sem novo projeto github.
+- [x] **[ST-1.2-02]** `[SEO]` Garantir zero regressão de componentes, visuais e metadados SEO durante a reorganização.
+- [x] **[ST-1.2-03]** `[Front]` Duplicar pontualmente componentes compartilhados essenciais (ex: Logo) para evitar pacotes desnecessários `common`, pois o fluxo de app ganhará uma imagem docker para ser utilizado na VPS.
+- [x] **[ST-1.2-04]** `[Analytics]` Configurar Google Analytics no site SEO/Blog e manter PostHog + Google Analytics no Canvas operacional.
+- [x] **[ST-1.2-05]** `[Infra]` Configurar CORS e rotas para suportar `applin.com.br` e `app.applin.com.br` com segurança, preservando as origens locais necessárias.
+- [~] **[ST-1.2-06]** `[CI/CD]` Configurar e testar build, lint e deploys automáticos na Vercel para front blog/institucional. Motivo: workflows, build, lint e testes foram configurados/validados; o deploy real na Vercel depende dos secrets e do ambiente externo.
+- [x] **[ST-1.2-07]** `[Front]` Organizar estrutura de front-end para garantir escalabilidade e manutenção simples.
+- [x] **[ST-1.2-08]** `[Front]` Criar imagem Docker para front app e configurar build/push no GitHub Actions de forma parecida com o fluxo da API.
+- [x] **[ST-1.2-09]** `[Front]` Organizar imagem Docker do front app incluindo Dockerfile e o que mais for necessário.
+- [x] **[ST-1.2-10]** `[Front]` Criar container com o docker-compose de produção (imagem) da pasta infra e docker-compose da pasta de testes com o arquivo do projeto.
+- [~] **[ST-1.2-11]** `[Front]` Configurar Cloudflare para rota do app (ex: porta 3002). Motivo: a configuração do Dashboard/tunnel já havia sido concluída externamente; o compose foi alinhado e validado sem recriar a configuração.
+- [~] **[ST-1.2-12]** `[Front]` Garantir conexão via tunnel Cloudflare no docker-compose do app para endereço `app.applin.com.br`. Motivo: o destino `app.applin.com.br → applin-app:3002` foi configurado/documentado e validado no compose; a conectividade externa depende do tunnel já existente.
 
 ---
 
