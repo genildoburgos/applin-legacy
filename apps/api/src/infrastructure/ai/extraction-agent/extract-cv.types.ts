@@ -3,14 +3,14 @@
  * Suporta todos os templates de PDF disponíveis no renderer.
  */
 
-export type AtsResumeLang = 'pt' | 'en' | 'es';
+export type AtsResumeLang = "pt" | "en" | "es";
 
 export type AtsTemplateKey =
-  | 'harvard'
-  | 'linkedin'
-  | 'professional'
-  | 'minimalist'
-  | 'modern';
+  | "harvard"
+  | "linkedin"
+  | "professional"
+  | "minimalist"
+  | "modern";
 
 export interface AtsProjectLink {
   label: string;
@@ -107,6 +107,65 @@ export interface ExtractCvInput {
 export interface ExtractCvOutput {
   /** Objeto ATS normalizado (schema Harvard / Gemini). */
   resumeData: AtsResumeData;
+  /** Dados literais enriquecidos e insights gerados na mesma extração. */
+  extractedData: ExtractedCvData;
   warnings: string[];
   model: string;
+}
+
+export interface PersonalInfo {
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+  city: string | null;
+  linkedIn: string | null;
+}
+
+export interface ExperienceEntry {
+  company: string;
+  role: string;
+  startDate: string | null;
+  endDate: string | null;
+  description: string | null;
+  achievements: string[];
+}
+
+export interface EducationEntry {
+  institution: string;
+  degree: string | null;
+  field: string | null;
+  startDate: string | null;
+  endDate: string | null;
+}
+
+export interface CertificationEntry {
+  name: string;
+  issuer: string | null;
+  date: string | null;
+}
+export interface LanguageEntry {
+  language: string;
+  level: string | null;
+}
+export type AlertType = "MISSING_DATA" | "OUTDATED_INFO" | "IMPROVEMENT_TIP";
+export interface ExtractionAlert {
+  type: AlertType;
+  message: string;
+}
+export interface ExtractionInsights {
+  profileSummary: string;
+  alerts: ExtractionAlert[];
+  personalizedMessage: string;
+}
+
+export interface ExtractedCvData {
+  personalInfo: PersonalInfo;
+  summary: string | null;
+  experience: ExperienceEntry[];
+  education: EducationEntry[];
+  skills: string[];
+  certifications: CertificationEntry[];
+  languages: LanguageEntry[];
+  extractionConfidence: number;
+  insights: ExtractionInsights;
 }
