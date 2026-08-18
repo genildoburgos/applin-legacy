@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { formatOfferPrice, type BillingOfferCode, type BillingRegion } from '@/lib/billing';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
 import { cn } from '@/lib/utils';
-import { testimonials } from '@/components/landing/config';
+import { testimonials } from '@/config/landing-config';
 
 interface CanvasPreGenerationOfferProps {
   billingRegion: BillingRegion;
