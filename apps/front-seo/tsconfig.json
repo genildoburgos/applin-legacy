@@ -1,0 +1,56 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts"
+  ],
+  "exclude": [
+    "node_modules",
+    "vitest.config.ts",
+    "src/components/assistant/**",
+    "src/components/billing/**",
+    "src/components/canvas/**",
+    "src/components/curriculos/**",
+    "src/components/shared/**",
+    "src/hooks/useCheckout*.ts",
+    "src/hooks/useIntegratedCheckout.ts",
+    "src/hooks/useResumeExport*.ts",
+    "src/hooks/useBilling*.ts",
+    "src/hooks/usePolling.ts",
+    "src/lib/api*.ts",
+    "src/lib/candidateProfile.ts",
+    "src/lib/diff.ts",
+    "src/lib/draftStorage.ts",
+    "src/lib/jobDescription.ts",
+    "src/lib/resume*.ts",
+    "src/lib/server/**",
+    "src/services/**",
+    "src/store/**"
+  ]
+}

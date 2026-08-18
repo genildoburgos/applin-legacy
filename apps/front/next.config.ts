@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 const configDir = path.dirname(fileURLToPath(import.meta.url));
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   turbopack: {
     root: path.resolve(configDir),
   },
@@ -13,6 +14,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      { source: "/", destination: "/canvas", permanent: true },
       // Legacy auth routes
       { source: '/curriculos', destination: '/', permanent: true },
       { source: '/curriculos/login', destination: '/', permanent: true },

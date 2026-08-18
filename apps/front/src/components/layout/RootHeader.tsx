@@ -10,7 +10,6 @@ import { useTheme } from '@/components/providers/ThemeProvider';
 import { THEME_PRESET } from '@/lib/theme';
 import { usePathname } from 'next/navigation';
 import { useSafeTranslation } from '@/hooks/useSafeTranslation';
-import { getBlogHubPathForUiLocale, getBlogLanguageNavigation } from '@/lib/seo/blog-navigation';
 import {
     findInstitutionalRouteByPath,
     getInstitutionalRoutePath,
@@ -52,10 +51,7 @@ export default function RootHeader({ activeSections }: RootHeaderProps = {}) {
     const isFeedbackPage = pathname === '/feedback' || pathname.startsWith('/feedback/');
     const isUnsubscribePage = pathname === '/unsubscribe' || pathname.startsWith('/unsubscribe/');
     const hideCTA = isCampaignPage || isCanvasPage || isPedidoPage || isAdminPage || isFeedbackPage || isUnsubscribePage;
-    const blogLanguageNavigation = getBlogLanguageNavigation(pathname);
-    const blogHref = blogLanguageNavigation
-        ? blogLanguageNavigation.targets[blogLanguageNavigation.currentLocale].href
-        : getBlogHubPathForUiLocale(routeLocale);
+    const blogHref = '/blog';
 
     const navLinks = isCanvasPage
         ? [

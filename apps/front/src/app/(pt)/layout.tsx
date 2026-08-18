@@ -5,6 +5,7 @@ import "../globals.css";
 export const metadata: Metadata = {
   ...defaultMetadata,
   metadataBase: new URL("https://applin.com.br"),
+  robots: { index: false, follow: true },
 };
 
 export default function PortugueseRootLayout({
