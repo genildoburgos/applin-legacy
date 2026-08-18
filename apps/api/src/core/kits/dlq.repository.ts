@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { DynamoDBDocumentClient, GetCommand, PutCommand, QueryCommand, ScanCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, GetCommand, PutCommand, ScanCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { randomBytes } from 'crypto';
 import type { DeliveryFailureRecord } from './interfaces/kit.interfaces';
 

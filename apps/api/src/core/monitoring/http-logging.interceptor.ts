@@ -8,8 +8,8 @@ import {
 import { Request, Response } from 'express';
 import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
-import { OperationalEventsService } from '../operational-events/operational-events.service';
-import { MonitoringService } from '../../core/monitoring/monitoring.service';
+import { OperationalEventsService } from '../../common/operational-events/operational-events.service';
+import { MonitoringService } from './monitoring.service';
 
 type HttpLogEvent = {
   level: 'info' | 'warn' | 'error';

@@ -1,21 +1,9 @@
-/** Idioma alvo do currículo (conteúdo + labels do PDF). */
-export type ResumeTargetLanguage = 'pt' | 'en' | 'es';
-
-/** Templates de PDF atualmente suportados pelo renderer. */
-export type ResumeTemplateId =
-  | 'harvard'
-  | 'linkedin'
-  | 'professional'
-  | 'minimalist'
-  | 'modern';
-
-export const SUPPORTED_RESUME_TEMPLATE_IDS = [
-  'harvard',
-  'linkedin',
-  'professional',
-  'minimalist',
-  'modern',
-] as const;
+export {
+  SUPPORTED_RESUME_TEMPLATE_IDS,
+  type ResumeTargetLanguage,
+  type ResumeTemplateId,
+} from '../../../common/shared/resume-types';
+import type { ResumeTargetLanguage, ResumeTemplateId } from '../../../common/shared/resume-types';
 
 export interface PdfSectionLabels {
   summary: string;

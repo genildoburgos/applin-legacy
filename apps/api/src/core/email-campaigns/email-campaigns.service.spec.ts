@@ -12,24 +12,13 @@ import { EmailCampaignsService } from './email-campaigns.service';
 import { MailService } from '../../infrastructure/mail/mail.service';
 import { RecoveryEmailEnricher } from './recovery-email-enricher/recovery-email-enricher.service';
 
-const sesV2SendMock = jest.fn();
-
-jest.mock('@aws-sdk/client-sesv2', () => {
-  return {
-    SESv2Client: jest.fn().mockImplementation(() => ({
-      send: sesV2SendMock,
-    })),
-    GetSuppressedDestinationCommand: jest.fn().mockImplementation((args) => ({
-      type: 'GetSuppressedDestinationCommand',
-      ...args,
-    })),
-  };
-});
-
 describe('EmailCampaignsService', () => {
   let service: EmailCampaignsService;
   let dynamoClientMock: { send: jest.Mock };
-  let mailServiceMock: { sendPaywallRecoveryEmail: jest.Mock };
+  let mailServiceMock: {
+    sendPaywallRecoveryEmail: jest.Mock;
+    isEmailSuppressed: jest.Mock;
+  };
   let configServiceMock: { get: jest.Mock };
   let recoveryEmailEnricherMock: { enrichRecoveryEmailData: jest.Mock };
 
@@ -40,6 +29,7 @@ describe('EmailCampaignsService', () => {
 
     mailServiceMock = {
       sendPaywallRecoveryEmail: jest.fn(),
+      isEmailSuppressed: jest.fn().mockResolvedValue(false),
     };
 
     configServiceMock = {
@@ -277,7 +267,7 @@ describe('EmailCampaignsService', () => {
         createdAt: Date.now(),
       };
 
-      sesV2SendMock.mockRejectedValueOnce({ name: 'NotFoundException' });
+      mailServiceMock.isEmailSuppressed.mockResolvedValueOnce(false);
       mailServiceMock.sendPaywallRecoveryEmail.mockResolvedValueOnce(undefined);
 
       const result = await service.processDueEmails();
@@ -313,7 +303,7 @@ describe('EmailCampaignsService', () => {
         createdAt: Date.now(),
       };
 
-      sesV2SendMock.mockResolvedValueOnce({ SuppressedDestination: { EmailAddress: 'suppressed@example.com' } });
+      mailServiceMock.isEmailSuppressed.mockResolvedValueOnce(true);
 
       const result = await service.processDueEmails();
 
@@ -366,7 +356,7 @@ describe('EmailCampaignsService', () => {
         createdAt: Date.now(),
       };
 
-      sesV2SendMock.mockRejectedValueOnce({ name: 'NotFoundException' });
+      mailServiceMock.isEmailSuppressed.mockResolvedValueOnce(false);
       mailServiceMock.sendPaywallRecoveryEmail.mockRejectedValueOnce(new Error('SMTP Error'));
 
       const result = await service.processDueEmails();
@@ -391,7 +381,7 @@ describe('EmailCampaignsService', () => {
         createdAt: Date.now(),
       };
 
-      sesV2SendMock.mockRejectedValueOnce({ name: 'NotFoundException' });
+      mailServiceMock.isEmailSuppressed.mockResolvedValueOnce(false);
 
       // Override GetCommand to return CANCELLED status
       dynamoClientMock.send.mockImplementation(async (command) => {

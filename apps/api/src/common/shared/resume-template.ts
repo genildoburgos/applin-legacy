@@ -1,7 +1,4 @@
-import {
-  SUPPORTED_RESUME_TEMPLATE_IDS,
-  type ResumeTemplateId,
-} from '../../infrastructure/renderer/types/pdf-renderer.types';
+import { SUPPORTED_RESUME_TEMPLATE_IDS, type ResumeTemplateId } from './resume-types';
 
 const LEGACY_TEMPLATE_ALIASES: Record<string, ResumeTemplateId> = {
   'minimalist-free': 'minimalist',
