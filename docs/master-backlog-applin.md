@@ -97,7 +97,7 @@ FASE 6 — Crescimento (sem dependência técnica das fases anteriores — pode 
 
 *Desbloqueada pela Sprint 1.0. Garante que a estrutura interna da API NestJS esteja organizada antes da expansão de funcionalidades da Sprint 3. Redis/BullMQ foram descartados — o mecanismo de resiliência será implementado com SQS ou DynamoDB na Sprint 3.*
 
-- [ ] **[ST-1.3-01]** `[API/Arch]` Revisar e organizar a estrutura da API NestJS separando claramente Módulos de Domínio, Infraestrutura, Agentes de IA e Integrações externas.
+- [x] **[ST-1.3-01]** `[API/Arch]` Revisar e organizar a estrutura da API NestJS separando claramente Módulos de Domínio, Infraestrutura, Agentes de IA e Integrações externas.
 - [~] **[ST-1.3-02]** `[API/Queue]` Garantir a entrega por e-mail de recursos desbloqueados utilizando uma fila Redis (BullMQ/NestJS). Motivo: Redis descartado — resiliência será tratada com SQS ou DynamoDB na Sprint 3.
 - [~] **[ST-1.3-03]** `[API/Queue]` Utilizar Redis para controlar filas, locks de geração, idempotência de webhooks, retentativas e recuperação automática de falhas. Motivo: mesmo que ST-1.3-02.
 
@@ -154,7 +154,7 @@ FASE 6 — Crescimento (sem dependência técnica das fases anteriores — pode 
 - [x] **[ST-3.0-21]** `[API/Billing]` Disparar a geração e a entrega somente após confirmação segura do pagamento.
 
 ### Agentes de IA & Validação
-- [ ] **[ST-3.0-05]** `[API/Agents]` Evoluir o agente responsável pela geração e otimização do currículo (`ExtractionAgentService`).
+- [x] **[ST-3.0-05]** `[API/Agents]` Evoluir o agente responsável pela geração e otimização do currículo (`ExtractionAgentService`).
 - [x] **[ST-3.0-06]** `[API/Agents]` Evoluir a análise ATS para produzir relatório completo de compatibilidade e palavras-chave.
 - [x] **[ST-3.0-07]** `[API/Agents]` Criar agente de IA dedicado para geração da Carta de Apresentação personalizada.
 - [x] **[ST-3.0-08]** `[API/Agents]` Criar agente de IA dedicado para o Roteiro de Preparação para Entrevista.
@@ -162,7 +162,7 @@ FASE 6 — Crescimento (sem dependência técnica das fases anteriores — pode 
 - [x] **[ST-3.0-10]** `[API/Engine]` Permitir geração parcial do Kit conforme os recursos desbloqueados pelo plano adquirido.
 - [x] **[ST-3.0-11]** `[API/Storage]` Persistir separadamente cada material para evitar a perda do Kit inteiro em caso de falha parcial.
 - [x] **[ST-3.0-12]** `[API/Engine]` Permitir a re-execução individual de um material que tenha apresentado erro.
-- [ ] **[ST-3.0-13]** `[API/Telemetry]` Registrar versão, modelo de IA, duração e status de cada geração do Kit.
+- [x] **[ST-3.0-13]** `[API/Telemetry]` Registrar versão, modelo de IA, duração e status de cada geração do Kit.
 
 ---
 
