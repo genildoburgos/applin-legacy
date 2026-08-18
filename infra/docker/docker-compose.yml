@@ -1,4 +1,35 @@
 services:
+  front:
+    image: genildodocker/applin-front-seo:${FRONT_TAG:-latest}
+    container_name: applin-front-seo
+    init: true
+    restart: unless-stopped
+    expose:
+      - "3000"
+    ports:
+      - "127.0.0.1:3001:3000"
+    environment:
+      - API_BASE_URL=http://api:3000
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >
+          node -e "const http=require('http');const req=http.request({host:'127.0.0.1',port:3000,path:'/api/health',timeout:2000},res=>{if(res.statusCode===200){process.exit(0);}process.exit(1);});req.on('error',()=>process.exit(1));req.end();"
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    mem_limit: 768m
+    cpus: "0.75"
+    stop_grace_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - internal-net
+
   applin-app:
     image: genildodocker/applin-app:${APP_TAG:-latest}
     container_name: applin-app
