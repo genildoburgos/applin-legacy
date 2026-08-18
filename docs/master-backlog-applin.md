@@ -111,7 +111,7 @@ FASE 6 — Crescimento (sem dependência técnica das fases anteriores — pode 
 - [ ] **[ST-1.2-02]** `[SEO]` Garantir zero regressão de componentes, visuais e metadados SEO durante a reorganização.
 - [ ] **[ST-1.2-03]** `[Front]` Duplicar pontualmente componentes compartilhados essenciais (ex: Logo) para evitar pacotes desnecessários `common`, pois o fluxo de app ganhará uma imagem docker para ser utilizado na VPS.
 - [ ] **[ST-1.2-04]** `[Analytics]` Configurar Google Analytics no site SEO/Blog e manter PostHog + Google Analytics no Canvas operacional.
-- [~] **[ST-1.2-05]** `[Infra]` Configurar CORS e rotas para suportar `applin.com.br` e `app.applin.com.br` com segurança.
+- [ ] **[ST-1.2-05]** `[Infra]` Configurar CORS e rotas para suportar `applin.com.br` e `app.applin.com.br` com segurança, preservando as origens locais necessárias.
 - [ ] **[ST-1.2-06]** `[CI/CD]` Configurar e testar build, lint e deploys automáticos na Vercel para front blog/institucional.
 - [~] **[ST-1.2-07]** `[Front]` Organizar estrutura de front-end para garantir escalabilidade e manutenção simples.
 - [ ] **[ST-1.2-08]** `[Front]` Criar imagem Docker para front app e configurar build/push no GitHub Actions de forma parecida com o fluxo da API.
