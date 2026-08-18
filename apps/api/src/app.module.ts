@@ -15,7 +15,7 @@ import { MonitoringModule } from './core/monitoring/monitoring.module';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AppThrottlerGuard } from './common/guards/app-throttler.guard';
 import { OperationalEventsModule } from './common/operational-events/operational-events.module';
-import { HttpLoggingInterceptor } from './common/interceptors/http-logging.interceptor';
+import { HttpLoggingInterceptor } from './core/monitoring/http-logging.interceptor';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 import { FeedbackModule } from './core/feedback/feedback.module';
 import { EmailCampaignsModule } from './core/email-campaigns/email-campaigns.module';

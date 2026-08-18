@@ -1,6 +1,11 @@
 import { Injectable, InternalServerErrorException, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SESClient, SendEmailCommand, SendRawEmailCommand, SESClientConfig } from '@aws-sdk/client-ses';
+import {
+  GetSuppressedDestinationCommand,
+  SESv2Client,
+  SESv2ClientConfig,
+} from '@aws-sdk/client-sesv2';
 import { MonitoringService } from '../../core/monitoring/monitoring.service';
 import { EmailCampaignType } from '../../core/email-campaigns/entities/email-campaign-record.entity';
 import { PersonalizedRecoveryData } from '../../core/email-campaigns/recovery-email-enricher/personalized-recovery-data.interface';
@@ -52,6 +57,10 @@ import {
   buildMicroSaasDeliveryText,
   buildOrderCreatedHtml,
   buildOrderCreatedText,
+  buildAppAuthChallengeHtml,
+  buildAppAuthChallengeText,
+  buildKitDeliveryHtml,
+  buildKitDeliveryText,
   MicroSaasDeliveryInput,
   OrderCreatedEmailInput,
 } from './templates/transactional.templates';
@@ -60,6 +69,7 @@ import {
 export class MailService {
   private readonly logger = new Logger(MailService.name);
   private readonly sesClient: SESClient;
+  private readonly sesv2Client: SESv2Client;
   private readonly from: string;
 
   constructor(
@@ -80,6 +90,7 @@ export class MailService {
     }
 
     this.sesClient = new SESClient(config);
+    this.sesv2Client = new SESv2Client(config as SESv2ClientConfig);
     const configuredFrom = this.configService.get<string>('MAIL_FROM')?.trim();
     const nodeEnv = this.configService.get<string>('NODE_ENV')?.trim();
 
@@ -90,6 +101,23 @@ export class MailService {
     }
 
     this.from = configuredFrom || 'mail@applin.com.br';
+  }
+
+  async isEmailSuppressed(email: string): Promise<boolean> {
+    try {
+      const response = await this.sesv2Client.send(
+        new GetSuppressedDestinationCommand({ EmailAddress: email }),
+      );
+      return Boolean(response.SuppressedDestination);
+    } catch (error: unknown) {
+      if (error instanceof Error && error.name === 'NotFoundException') {
+        return false;
+      }
+      this.logger.warn(
+        `Error checking SES suppression for ${email}: ${error instanceof Error ? error.message : 'unknown'}`,
+      );
+      return false;
+    }
   }
 
   /** Retorna o FROM adequado: personalizado para campanhas, padrão para transacionais */
@@ -288,6 +316,30 @@ export class MailService {
       type: 'micro_saas_delivery',
       html: buildMicroSaasDeliveryHtml(input),
       text: buildMicroSaasDeliveryText(input),
+    });
+  }
+
+  async sendAppAuthChallengeEmail(input: {
+    email: string;
+    code: string;
+    expiresInMinutes: number;
+  }): Promise<void> {
+    await this.sendEmail({
+      to: input.email,
+      subject: 'Seu código de acesso ao Applin',
+      text: buildAppAuthChallengeText(input),
+      html: buildAppAuthChallengeHtml(input),
+      type: 'app_auth_challenge',
+    });
+  }
+
+  async sendKitDeliveryEmail(input: { to: string; links: string[] }): Promise<void> {
+    await this.sendEmail({
+      to: input.to,
+      subject: 'Seu Kit de Carreira está pronto',
+      type: 'kit_delivery',
+      html: buildKitDeliveryHtml(input.links),
+      text: buildKitDeliveryText(input.links),
     });
   }
 

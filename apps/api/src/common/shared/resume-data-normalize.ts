@@ -3,7 +3,7 @@
  * Faz upgrade do schema legado (date única, title/subtitle, stack string) para o contrato atual.
  */
 
-import type { AtsResumeLang } from '../../infrastructure/ai/extraction-agent/extract-cv.types';
+import type { ResumeTargetLanguage as AtsResumeLang } from './resume-types';
 import { resolveResumeTemplateId } from './resume-template';
 
 function readString(source: Record<string, unknown>, key: string): string {

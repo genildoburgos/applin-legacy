@@ -36,6 +36,29 @@ export interface OrderCreatedEmailInput {
   lang?: string;
 }
 
+export interface AppAuthChallengeEmailInput {
+  code: string;
+  expiresInMinutes: number;
+}
+
+export function buildAppAuthChallengeHtml(input: AppAuthChallengeEmailInput): string {
+  return `<p>Seu código de acesso é <strong>${input.code}</strong>.</p><p>Ele expira em ${input.expiresInMinutes} minutos.</p>`;
+}
+
+export function buildAppAuthChallengeText(input: AppAuthChallengeEmailInput): string {
+  return `Seu código de acesso é ${input.code}. Ele expira em ${input.expiresInMinutes} minutos.`;
+}
+
+export function buildKitDeliveryHtml(links: string[]): string {
+  return `<p>Seu material está pronto.</p>${links
+    .map((link) => `<p><a href="${link}">Baixar material</a></p>`)
+    .join('')}`;
+}
+
+export function buildKitDeliveryText(links: string[]): string {
+  return `Seu material está pronto:\n${links.join('\n')}`;
+}
+
 export interface LeadCaptureEmailInput {
   to: string;
   downloadUrl: string;

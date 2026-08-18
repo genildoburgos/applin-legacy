@@ -12,7 +12,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { BadRequestException, Logger, ValidationError, ValidationPipe } from '@nestjs/common';
 import helmet from 'helmet';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware';
-import { HttpLoggingInterceptor } from './common/interceptors/http-logging.interceptor';
+import { HttpLoggingInterceptor } from './core/monitoring/http-logging.interceptor';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 
 async function bootstrap() {

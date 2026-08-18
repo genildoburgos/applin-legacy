@@ -37,6 +37,40 @@ Serviço de backend que orquestra o motor de otimização de currículos com IA,
 | `MailModule` | `infrastructure/mail` | SES + templates HTML/texto |
 | `DynamoDBModule` | `infrastructure/database` | Client DynamoDB injetável |
 
+## Arquitetura de Pastas
+
+O código em `src/` segue três camadas. Além delas, existem somente as declarações
+globais em `types/` e os pontos de composição `app.module.ts` e `main.ts`.
+
+```text
+src/
+├── core/                    # Domínio, casos de uso, controllers e repositórios
+│   └── kits/agents/         # Agentes que orquestram materiais do Kit
+├── infrastructure/          # Adaptadores de serviços externos
+│   ├── ai/                  # Gateway Gemini, extração e otimização
+│   ├── aws/s3/              # Upload, download e presign do S3
+│   ├── database/            # Configuração e client injetável do DynamoDB
+│   ├── mail/templates/      # SES e renderização dos e-mails
+│   └── renderer/            # PDF, DOCX e parsing de currículos
+├── common/                  # Concerns transversais sem dependência das demais camadas
+├── types/                   # Augmentations TypeScript globais
+├── app.module.ts            # Composition root do NestJS
+└── main.ts                  # Bootstrap HTTP
+```
+
+### Regras de dependência
+
+- `core/` contém decisões de negócio. Integrações são consumidas por serviços e
+  módulos de `infrastructure/`; agentes de Kit usam exclusivamente o gateway de IA.
+- `infrastructure/` configura SDKs e traduz operações externas, sem decidir preços,
+  estados ou fluxos de domínio. O módulo de banco exporta apenas `DYNAMO_CLIENT`;
+  queries e repositórios específicos permanecem junto ao domínio.
+- `common/` contém DTOs compartilhados, filtros, guards, middleware, contexto de
+  request, eventos operacionais e utilitários puros. Ele não importa `core/` nem
+  `infrastructure/`.
+- Templates HTML/texto e detalhes do SES ficam em `infrastructure/mail/`. Módulos
+  de domínio chamam métodos semânticos de `MailService` e não constroem HTML.
+
 ---
 
 ## Endpoints Públicos
