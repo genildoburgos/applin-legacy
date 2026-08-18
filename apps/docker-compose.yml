@@ -1,4 +1,95 @@
 services:
+  # ---------------------------------------------------------------------------
+  # applin-app  →  apps/front/  (Next.js operacional: /canvas, /pedido, /app)
+  #   Porta local: http://localhost:3002
+  #   Build arg: NEXT_PUBLIC_API_URL aponta para a api local
+  # ---------------------------------------------------------------------------
+  applin-app:
+    build:
+      context: ./front
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3000}
+    container_name: applin-app-local
+    init: true
+    restart: unless-stopped
+    expose:
+      - "3002"
+    ports:
+      - "127.0.0.1:3002:3002"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >
+          node -e "const http=require('http');const req=http.request({host:'127.0.0.1',port:3002,path:'/',timeout:2000},res=>{if(res.statusCode===200||res.statusCode===308){process.exit(0);}process.exit(1);});req.on('error',()=>process.exit(1));req.end();"
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    mem_limit: 512m
+    cpus: "0.5"
+    stop_grace_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - internal-net
+
+  # ---------------------------------------------------------------------------
+  # front-seo  →  apps/front-seo/  (Next.js SEO público: landing, blog, modelos, precos)
+  #   Porta local: http://localhost:3001
+  #   Build args: variáveis NEXT_PUBLIC_* necessárias em build-time
+  # ---------------------------------------------------------------------------
+  front-seo:
+    build:
+      context: ./front-seo
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3000}
+        NEXT_PUBLIC_GA_MEASUREMENT_ID: ${NEXT_PUBLIC_GA_MEASUREMENT_ID:-}
+        NEXT_PUBLIC_MICRO_SAAS_PRICE: ${NEXT_PUBLIC_MICRO_SAAS_PRICE:-}
+        NEXT_PUBLIC_MICRO_SAAS_PRICE_USD: ${NEXT_PUBLIC_MICRO_SAAS_PRICE_USD:-}
+        NEXT_PUBLIC_DEBUG_MODE: ${NEXT_PUBLIC_DEBUG_MODE:-false}
+        NEXT_PUBLIC_OFFER_COMPLETE_PRICE_BRL: ${NEXT_PUBLIC_OFFER_COMPLETE_PRICE_BRL:-}
+        NEXT_PUBLIC_OFFER_COMPLETE_PRICE_USD: ${NEXT_PUBLIC_OFFER_COMPLETE_PRICE_USD:-}
+        NEXT_PUBLIC_OFFER_PDF_ONLY_PRICE_BRL: ${NEXT_PUBLIC_OFFER_PDF_ONLY_PRICE_BRL:-}
+        NEXT_PUBLIC_OFFER_PDF_ONLY_PRICE_USD: ${NEXT_PUBLIC_OFFER_PDF_ONLY_PRICE_USD:-}
+        NEXT_PUBLIC_OFFER_PRO_INTERVIEW_PRICE_BRL: ${NEXT_PUBLIC_OFFER_PRO_INTERVIEW_PRICE_BRL:-}
+        NEXT_PUBLIC_OFFER_PRO_INTERVIEW_PRICE_USD: ${NEXT_PUBLIC_OFFER_PRO_INTERVIEW_PRICE_USD:-}
+    container_name: applin-front-seo-local
+    init: true
+    restart: unless-stopped
+    expose:
+      - "3000"
+    ports:
+      - "127.0.0.1:3001:3000"
+    environment:
+      - API_BASE_URL=http://api:3000
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >
+          node -e "const http=require('http');const req=http.request({host:'127.0.0.1',port:3000,path:'/api/health',timeout:2000},res=>{if(res.statusCode===200){process.exit(0);}process.exit(1);});req.on('error',()=>process.exit(1));req.end();"
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    mem_limit: 768m
+    cpus: "0.75"
+    stop_grace_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - internal-net
+
   api:
     build:
       context: ./api
