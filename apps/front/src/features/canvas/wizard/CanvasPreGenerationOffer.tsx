@@ -14,6 +14,7 @@ interface CanvasPreGenerationOfferProps {
   language: string;
   disabled: boolean;
   onSelect: (planId: PlanId) => void;
+  onBack?: () => void;
 }
 
 export function CanvasPreGenerationOffer({
@@ -21,6 +22,7 @@ export function CanvasPreGenerationOffer({
   language,
   disabled,
   onSelect,
+  onBack,
 }: CanvasPreGenerationOfferProps) {
   const { t } = useSafeTranslation();
   const [selectedOffer, setSelectedOffer] = useState<PlanId>('APPLICATION_KIT');
@@ -36,6 +38,19 @@ export function CanvasPreGenerationOffer({
 
   return (
     <section className="space-y-6 pb-32 animate-in fade-in slide-in-from-bottom-4 duration-500" aria-labelledby="pre-generation-offer-title">
+      {/* Top Modal Back Button */}
+      {onBack && (
+        <div className="flex items-center justify-start mb-4">
+          <button
+            type="button"
+            onClick={onBack}
+            className="h-8 inline-flex items-center justify-center gap-1.5 rounded-lg border border-border/70 bg-surface/50 px-3 text-xs font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 cursor-pointer"
+          >
+            ← Voltar
+          </button>
+        </div>
+      )}
+
       {/* Header */}
       <div className="text-center space-y-2">
         <h2 id="pre-generation-offer-title" className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">

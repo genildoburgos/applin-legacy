@@ -46,7 +46,7 @@ export function ResumeUploadStep({ file, error, onFileChange }: ResumeUploadStep
       </div>}
     </section>}
 
-    {error && <p role="alert" className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-sm font-semibold text-destructive">{error}</p>}
-    <p className="text-xs leading-relaxed text-muted-foreground">Seu currículo é usado para preparar sua análise e seus materiais.</p>
+    {error && <p role="alert" className="rounded-xl border border-destructive/20 bg-destructive/5 p-3 text-center text-sm font-semibold text-destructive">{error}</p>}
+    <p className="text-xs leading-relaxed text-muted-foreground text-center">Seu currículo é usado para preparar sua análise e seus materiais.</p>
   </div>;
 }

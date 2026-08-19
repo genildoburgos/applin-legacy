@@ -66,9 +66,9 @@ export default function GuidedHeroForm({
       )}
 
       {isJobStep && (
-        <div className="space-y-3">
-          <Textarea value={jobDescription} onChange={(event) => onJobDescriptionChange(event.target.value)} placeholder="Cole aqui a descrição completa da vaga, incluindo responsabilidades e requisitos." className="min-h-64" />
-          {onSkipJob && <button type="button" onClick={onSkipJob} className="min-h-[44px] text-xs font-semibold text-muted-foreground underline">pular esta etapa</button>}
+        <div className="space-y-3 text-center">
+          <Textarea value={jobDescription} onChange={(event) => onJobDescriptionChange(event.target.value)} placeholder="Cole aqui a descrição completa da vaga, incluindo responsabilidades e requisitos." className="min-h-36 sm:min-h-40 rounded-2xl p-4 text-sm leading-relaxed" />
+          {onSkipJob && <button type="button" onClick={onSkipJob} className="min-h-[44px] text-xs font-semibold text-muted-foreground underline hover:text-foreground transition-colors">pular esta etapa</button>}
         </div>
       )}
 

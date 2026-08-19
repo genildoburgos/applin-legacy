@@ -14,9 +14,10 @@ interface CanvasProfileQuestionsProps {
   onSituationChange: (value: CanvasSituation) => void;
   onExperienceChange: (value: CanvasExperienceType) => void;
   onProfessionSelected?: (profession: string, selectionSource: 'shortcut' | 'search') => void;
+  onAutoAdvance?: () => void;
 }
 
-const OPTION_CLASS = 'flex min-h-[68px] w-full items-center gap-3 rounded-2xl border border-border/70 bg-surface/30 p-3 text-left transition-all hover:border-brand/50 hover:bg-brand/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60';
+const OPTION_CLASS = 'flex min-h-[68px] w-full items-center gap-3 rounded-2xl border border-border/70 bg-surface/30 p-3 text-left transition-all hover:border-brand/50 hover:bg-brand/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 cursor-pointer';
 const PROFESSION_SHORTCUTS = ['Serviços gerais', 'Vendedor(a)', 'Auxiliar de produção', 'Motorista', 'Eletricista', 'Auxiliar administrativo', 'Atendente'] as const;
 const SITUATION_OPTIONS: Array<[CanvasSituation, string, string]> = [
   ['working_change', 'Estou trabalhando e quero mudar', '/images/canva/status_working_change.png'],
@@ -37,7 +38,7 @@ function normalize(value: string): string {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
 }
 
-export default function CanvasProfileQuestions({ step, profession, situation, experienceType, onProfessionChange, onSituationChange, onExperienceChange, onProfessionSelected }: CanvasProfileQuestionsProps) {
+export default function CanvasProfileQuestions({ step, profession, situation, experienceType, onProfessionChange, onSituationChange, onExperienceChange, onProfessionSelected, onAutoAdvance }: CanvasProfileQuestionsProps) {
   const [search, setSearch] = useState(profession === 'Outro' ? '' : profession);
   const normalizedSearch = normalize(search.trim());
   const professionOptions = useMemo(() => {
@@ -47,21 +48,43 @@ export default function CanvasProfileQuestions({ step, profession, situation, ex
 
   if (step === 'profession') {
     return <div className="space-y-4 animate-in fade-in duration-300">
-      <div className="relative">
+      <div className="relative max-w-xl mx-auto">
         <label htmlFor="profession-search" className="sr-only">Buscar profissão</label>
         <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
         <input id="profession-search" autoFocus value={search} onChange={(event) => { setSearch(event.target.value); onProfessionChange(event.target.value); }} placeholder="Buscar profissão" className="h-12 w-full rounded-xl border border-border bg-background pl-11 pr-4 text-sm outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20" />
       </div>
-      <p className="text-xs font-semibold text-muted-foreground">Sugestões</p>
-      <div className="grid grid-cols-2 gap-2.5">
-        {professionOptions.map((label) => <button key={label} type="button" data-canvas-interaction className={cn(OPTION_CLASS, profession === label && 'border-brand bg-brand/5 ring-1 ring-brand/30')} onClick={() => { setSearch(label); onProfessionChange(label); onProfessionSelected?.(label, normalizedSearch ? 'search' : 'shortcut'); }}><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand"><BriefcaseBusiness className="h-4 w-4" aria-hidden="true" /></span><span className="text-sm font-semibold">{label}</span></button>)}
-        {(!normalizedSearch || 'outro'.includes(normalizedSearch)) && <button type="button" data-canvas-interaction className={cn(OPTION_CLASS, profession === 'Outro' && 'border-brand bg-brand/5 ring-1 ring-brand/30')} onClick={() => { setSearch(''); onProfessionChange('Outro'); onProfessionSelected?.('Outro', 'shortcut'); }}><Plus className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" /><span className="text-sm font-semibold">Outro</span></button>}
+      <p className="text-xs font-semibold text-muted-foreground text-center">Sugestões</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+        {professionOptions.map((label) => <button key={label} type="button" data-canvas-interaction className={cn(OPTION_CLASS, profession === label && 'border-brand bg-brand/5 ring-1 ring-brand/30')} onClick={() => { setSearch(label); onProfessionChange(label); onProfessionSelected?.(label, normalizedSearch ? 'search' : 'shortcut'); onAutoAdvance?.(); }}><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand"><BriefcaseBusiness className="h-4 w-4" aria-hidden="true" /></span><span className="text-sm font-semibold">{label}</span></button>)}
+        {(!normalizedSearch || 'outro'.includes(normalizedSearch)) && <button type="button" data-canvas-interaction className={cn(OPTION_CLASS, profession === 'Outro' && 'border-brand bg-brand/5 ring-1 ring-brand/30')} onClick={() => { setSearch(''); onProfessionChange('Outro'); onProfessionSelected?.('Outro', 'shortcut'); onAutoAdvance?.(); }}><Plus className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" /><span className="text-sm font-semibold">Outro</span></button>}
       </div>
-      {normalizedSearch && professionOptions.length === 0 && <p className="text-sm text-muted-foreground">Você pode continuar com o trabalho digitado.</p>}
+      {normalizedSearch && professionOptions.length === 0 && <p className="text-sm text-muted-foreground text-center">Você pode continuar com o trabalho digitado.</p>}
     </div>;
   }
 
   const options = step === 'situation' ? SITUATION_OPTIONS : EXPERIENCE_OPTIONS;
   const selected = step === 'situation' ? situation : experienceType;
-  return <div className="space-y-3 animate-in fade-in duration-300">{options.map(([value, label, image]) => <button key={value} type="button" data-canvas-interaction aria-pressed={selected === value} className={cn(OPTION_CLASS, selected === value && 'border-brand bg-brand/5 ring-1 ring-brand/30')} onClick={() => step === 'situation' ? onSituationChange(value as CanvasSituation) : onExperienceChange(value as CanvasExperienceType)}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={image} alt="" className="h-11 w-11 shrink-0 object-contain" aria-hidden="true" /><span className="text-sm font-semibold leading-snug">{label}</span></button>)}</div>;
+  return <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 animate-in fade-in duration-300">
+    {options.map(([value, label, image]) => (
+      <button
+        key={value}
+        type="button"
+        data-canvas-interaction
+        aria-pressed={selected === value}
+        className={cn(OPTION_CLASS, selected === value && 'border-brand bg-brand/5 ring-1 ring-brand/30')}
+        onClick={() => {
+          if (step === 'situation') {
+            onSituationChange(value as CanvasSituation);
+          } else {
+            onExperienceChange(value as CanvasExperienceType);
+          }
+          onAutoAdvance?.();
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={image} alt="" className="h-11 w-11 shrink-0 object-contain" aria-hidden="true" />
+        <span className="text-sm font-semibold leading-snug">{label}</span>
+      </button>
+    ))}
+  </div>;
 }
