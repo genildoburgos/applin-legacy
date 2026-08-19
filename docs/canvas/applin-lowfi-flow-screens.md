@@ -2,6 +2,8 @@
 
 > **Fonte e escopo:** este low-fi acompanha a especificação mobile como representação visual textual do mesmo contrato. `Cabeçalho-1.pdf` é somente referência visual e ilustrativa, não contratual. O texto das opções e ações deve ser compreensível sem depender dos ícones.
 
+> **Uso obrigatório:** preservar o shell existente do Canvas (logo, barra, botão de fechar, voltar, CTA inferior e espaçamento mobile) e aplicar as telas dentro dele. Não criar shell ou checkout paralelo.
+
 Formato de referência: 554px × 846px. Representação textual mobile-first. A barra usa “Etapa X de 6” para etapas internas; boas-vindas fica fora da contagem. Não usar percentuais em ramificações.
 
 ## 1. Boas-vindas — carrossel
@@ -184,6 +186,8 @@ O CTA é fixo; o carrossel não avança automaticamente e aceita gesto, indicado
 ```
 
 ## 8. Currículo submetido (Ações pós-upload)
+
+Esta não é uma nova etapa visual. É o estado pós-envio da Tela 7: mantém o mesmo header, barra, heading, posição do CTA e shell; apenas troca a área de upload pelo preview e exibe as duas ações.
 
 ```text
 +-------------------------------------------------------------+

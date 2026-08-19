@@ -9,6 +9,7 @@ export type PublicDraftGenerationStatus = 'DRAFT' | 'QUEUED' | 'PROCESSING' | 'C
 export type CanvasSituation = 'working_change' | 'unemployed' | 'returning' | 'first_job';
 export type CanvasExperienceType = 'formal' | 'self_employed' | 'odd_jobs' | 'mixed' | 'new_area';
 export type CanvasResumeStatus = 'new' | 'old' | 'none';
+export type PlanId = 'CURRICULUM_PRO' | 'APPLICATION_KIT' | 'INTERVIEW_KIT';
 
 export interface CanvasProfileContext {
   profession: string;

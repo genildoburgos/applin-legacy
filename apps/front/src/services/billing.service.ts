@@ -61,6 +61,7 @@ export const billingService = {
     attribution?: AttributionSnapshot,
     offerId?: string,
     offerCode?: string,
+    planId?: 'CURRICULUM_PRO' | 'APPLICATION_KIT' | 'INTERVIEW_KIT',
   ): Promise<CheckoutResponse> => {
     const checkoutAttribution = buildCheckoutAttribution(attribution);
 
@@ -83,6 +84,7 @@ export const billingService = {
       ...(uiLanguage ? { uiLanguage } : {}),
       ...(offerId ? { offerId } : {}),
       ...(offerCode ? { offerCode } : {}),
+      ...(planId ? { planId } : {}),
     });
     return data;
   },
