@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, Clock, Loader2, Sparkles, X } from 'lucide-react';
 import { Logo } from '@/components/brand/Logo';
@@ -169,15 +169,6 @@ export default function CanvasFlow() {
     setFile(nextFile);
     setRawText('');
   }, []);
-
-  const isValidStep = useMemo(() => {
-    if (step === 'email') return emailValid;
-    if (step === 'situation') return Boolean(situation);
-    if (step === 'experience') return Boolean(experienceType);
-    if (step === 'job') return Boolean(jobDescription.trim());
-    if (step === 'resume') return Boolean(file);
-    return true;
-  }, [step, emailValid, situation, experienceType, jobDescription, file]);
 
   const handleContinue = useCallback(async () => {
     setValidationError(null);

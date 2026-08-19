@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import CanvasFlow from '@/components/canvas/CanvasFlow';
-import CanvasFooter from '@/components/canvas/CanvasFooter';
 
 export const metadata: Metadata = {
   title: 'Otimize seu Currículo com IA | Applin',
