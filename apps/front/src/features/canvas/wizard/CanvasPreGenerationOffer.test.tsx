@@ -10,7 +10,7 @@ vi.mock('@/components/landing/config', () => ({
 }));
 
 describe('CanvasPreGenerationOffer', () => {
-  it('allows selecting COMPLETE, PDF_ONLY or FREE and submitting', () => {
+  it('allows selecting each catalog plan and submitting', () => {
     const onSelect = vi.fn();
     render(
       <CanvasPreGenerationOffer
@@ -23,24 +23,22 @@ describe('CanvasPreGenerationOffer', () => {
 
     const submitBtn = screen.getByTestId('offer-submit-btn');
 
-    // 1. By default COMPLETE is selected. Click the submit button.
+    // 1. The application plan is selected by default.
     fireEvent.click(submitBtn);
-    expect(onSelect).toHaveBeenNthCalledWith(1, 'COMPLETE');
+    expect(onSelect).toHaveBeenNthCalledWith(1, 'APPLICATION_KIT');
 
-    // 2. Select PDF_ONLY card
-    const pdfCard = screen.getByTestId('offer-card-pdf');
-    fireEvent.click(pdfCard);
+    // 2. Select the curriculum plan.
+    fireEvent.click(screen.getByTestId('offer-card-CURRICULUM_PRO'));
 
     // Click submit button (should now submit PDF_ONLY)
     fireEvent.click(submitBtn);
-    expect(onSelect).toHaveBeenNthCalledWith(2, 'PDF_ONLY');
+    expect(onSelect).toHaveBeenNthCalledWith(2, 'CURRICULUM_PRO');
 
-    // 3. Select FREE card
-    const freeCard = screen.getByTestId('offer-card-free');
-    fireEvent.click(freeCard);
+    // 3. Select the interview plan.
+    fireEvent.click(screen.getByTestId('offer-card-INTERVIEW_KIT'));
 
     // Click submit button (should now submit FREE)
     fireEvent.click(submitBtn);
-    expect(onSelect).toHaveBeenNthCalledWith(3, 'FREE');
+    expect(onSelect).toHaveBeenNthCalledWith(3, 'INTERVIEW_KIT');
   });
 });

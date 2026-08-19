@@ -83,6 +83,8 @@ function buildDraftRequest(payload: InputPayload, idempotencyKey: string) {
     idempotencyKey,
     email: payload.email,
     rawText: payload.rawText.trim() || undefined,
+    fileBase64: payload.fileBase64,
+    fileMimeType: payload.fileMimeType,
     jobDescription: payload.jobDescription,
     targetLanguage: payload.targetLanguage,
     selectedTemplate: payload.selectedTemplate,

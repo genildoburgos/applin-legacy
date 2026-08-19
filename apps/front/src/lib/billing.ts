@@ -75,7 +75,7 @@ const COMPLETE_PRICE_USD = parseFloat(process.env.NEXT_PUBLIC_OFFER_COMPLETE_PRI
 const PDF_ONLY_PRICE_BR = parseFloat(process.env.NEXT_PUBLIC_OFFER_PDF_ONLY_PRICE_BRL ?? '') || 9.90;
 const PDF_ONLY_PRICE_USD = parseFloat(process.env.NEXT_PUBLIC_OFFER_PDF_ONLY_PRICE_USD ?? '') || 4.90;
 
-const PRO_INTERVIEW_PRICE_BR = parseFloat(process.env.NEXT_PUBLIC_OFFER_PRO_INTERVIEW_PRICE_BRL ?? '') || 29.00;
+const PRO_INTERVIEW_PRICE_BR = parseFloat(process.env.NEXT_PUBLIC_OFFER_PRO_INTERVIEW_PRICE_BRL ?? '') || 67.00;
 const PRO_INTERVIEW_PRICE_USD = parseFloat(process.env.NEXT_PUBLIC_OFFER_PRO_INTERVIEW_PRICE_USD ?? '') || 14.90;
 
 export const OFFERS_PRICING = {
@@ -86,6 +86,28 @@ export const OFFERS_PRICING = {
 
 export type BillingOfferCode = 'COMPLETE' | 'PDF_ONLY' | 'PRO_INTERVIEW';
 export type BillingRegion = 'BR' | 'US';
+export type PlanId = 'CURRICULUM_PRO' | 'APPLICATION_KIT' | 'INTERVIEW_KIT';
+
+const PLAN_PRICING: Record<PlanId, { BR: number; US: number }> = {
+  CURRICULUM_PRO: { BR: 19, US: 9.90 },
+  APPLICATION_KIT: { BR: 37, US: 19.90 },
+  INTERVIEW_KIT: { BR: 67, US: 34.90 },
+};
+
+export function formatPlanPrice(planId: PlanId, region: BillingRegion, lang: string): string {
+  const amount = PLAN_PRICING[planId][region];
+  const config = PRICING_CONFIG[region];
+
+  if (config.currency === 'USD') {
+    return lang.startsWith('es')
+      ? `USD ${new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2 }).format(amount)}`
+      : `$${new Intl.NumberFormat('en-US', { minimumFractionDigits: 2 }).format(amount)} USD`;
+  }
+
+  return lang.startsWith('en')
+    ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'BRL' }).format(amount)
+    : new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount);
+}
 
 export function getOfferPrice(
   offerCode: BillingOfferCode,
