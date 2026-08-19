@@ -246,6 +246,9 @@ export function clearDraftExtractionState(): void {
       selectedLanguageManual: draft.selectedLanguageManual,
       sourceMode: draft.sourceMode,
       rawText: draft.rawText,
+      draftId: draft.draftId,
+      publicEditToken: draft.publicEditToken,
+      pendingOrderId: draft.pendingOrderId,
       canvasStep: draft.canvasStep,
     });
   } catch {

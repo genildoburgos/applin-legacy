@@ -138,6 +138,37 @@ export class ResumeExtractionsService {
     return { status: entity.status };
   }
 
+  async getPublicResult(
+    id: string,
+    token?: string,
+  ): Promise<Record<string, unknown>> {
+    const entity = await this.getAuthorizedExtraction(id, token);
+    return {
+      status: entity.status,
+      atsResumeData: entity.resumeData ?? null,
+      extractedCvData: entity.extractedData ?? null,
+      extractionConfidence:
+        typeof entity.extractedData?.extractionConfidence === 'number'
+          ? entity.extractedData.extractionConfidence
+          : 0,
+      insights:
+        typeof entity.extractedData?.insights === 'object' && entity.extractedData.insights
+          ? (entity.extractedData.insights as { profileSummary?: string }).profileSummary
+            ? [(entity.extractedData.insights as { profileSummary: string }).profileSummary]
+            : []
+          : [],
+      alerts:
+        typeof entity.extractedData?.insights === 'object' && entity.extractedData.insights
+          ? ((entity.extractedData.insights as { alerts?: Array<{ message?: string }> }).alerts ?? []).map((alert) => alert.message).filter((message): message is string => Boolean(message))
+          : [],
+      personalizedMessage:
+        typeof entity.extractedData?.insights === 'object' && entity.extractedData.insights
+          ? (entity.extractedData.insights as { personalizedMessage?: string }).personalizedMessage
+          : undefined,
+      warnings: entity.warnings ?? [],
+    };
+  }
+
   async getReusableExtraction(input: {
     id?: string;
     token?: string;
@@ -269,11 +300,13 @@ export class ResumeExtractionsService {
           TableName: this.tableName,
           Key: { id },
           UpdateExpression:
-            'SET #status = :status, resumeData = :resumeData, parseMs = :parseMs, extractMs = :extractMs, updatedAt = :updatedAt',
+            'SET #status = :status, resumeData = :resumeData, extractedData = :extractedData, warnings = :warnings, parseMs = :parseMs, extractMs = :extractMs, updatedAt = :updatedAt',
           ExpressionAttributeNames: { '#status': 'status' },
           ExpressionAttributeValues: {
             ':status': 'completed',
             ':resumeData': resumeData,
+            ':extractedData': extracted.extractedData as unknown as Record<string, unknown>,
+            ':warnings': extracted.warnings,
             ':parseMs': parseMs,
             ':extractMs': extractMs,
             ':updatedAt': Date.now(),

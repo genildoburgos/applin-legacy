@@ -11,6 +11,7 @@ import type {
   CanvasPersistedState,
   CanvasFromScratchData,
   CanvasSituation,
+  CanvasExtractionResult,
   InputPayload,
   TargetLanguage,
 } from './canvas.types';
@@ -30,7 +31,7 @@ function isTargetLanguage(value: unknown): value is TargetLanguage {
 }
 
 function isCanvasSituation(value: unknown): value is CanvasSituation {
-  return value === 'working_change' || value === 'unemployed' || value === 'returning' || value === 'first_job';
+  return value === 'working_change' || value === 'unemployed' || value === 'returning' || value === 'first_job' || value === 'career_change';
 }
 
 function isCanvasExperienceType(value: unknown): value is CanvasExperienceType {
@@ -228,6 +229,10 @@ export function validateCanvasFormDraft(value: unknown, now = Date.now()): Canva
         ? value.extractionStatus
         : undefined,
     extractionSourceHash: optionalString(value.extractionSourceHash),
+    draftId: optionalString(value.draftId),
+    publicEditToken: optionalString(value.publicEditToken),
+    pendingOrderId: optionalString(value.pendingOrderId),
+    extractionResult: isRecord(value.extractionResult) ? value.extractionResult as unknown as CanvasExtractionResult : undefined,
     canvasStep: optionalString(value.canvasStep),
     savedAt: value.savedAt,
   };

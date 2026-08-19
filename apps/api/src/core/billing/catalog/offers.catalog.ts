@@ -62,7 +62,7 @@ export const OFFERS_CATALOG: readonly OfferCatalogEntry[] = [
   {
     id: 'PRO_INTERVIEW',
     title: 'Kit de Carreira',
-    enabled: false,
+    enabled: true,
     prices: { BRL: 'BILLING_OFFER_PRO_INTERVIEW_PRICE_BRL', USD: 'STRIPE_OFFER_PRO_INTERVIEW_PRICE_USD' },
     deliverables: ['PDF', 'DOCX', 'ATS_REPORT', 'COVER_LETTER', 'INTERVIEW_SCRIPT'],
     catalogVersion: 1,
@@ -122,4 +122,3 @@ export function legacyDeliverables(
 ): OfferDeliverable[] {
   return deliverables ?? ['PDF', 'DOCX', 'ATS_REPORT'];
 }
-
