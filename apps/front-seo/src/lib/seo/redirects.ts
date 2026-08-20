@@ -1,4 +1,5 @@
 import { BLOG_ARTICLES } from "../../content/blog/registry.generated";
+import type { BlogArticleTranslation } from "../../content/blog/types";
 
 export interface SeoRedirect {
   source: string;
@@ -20,7 +21,9 @@ export const STATIC_SEO_REDIRECTS: readonly SeoRedirect[] = [
 
 export function generateInternationalRedirects(): SeoRedirect[] {
   return BLOG_ARTICLES.flatMap((article) => {
-    const translations = article.translations;
+    const translations = article.translations as Partial<
+      Record<"pt-BR" | "en-US" | "es-ES", BlogArticleTranslation>
+    >;
     const pt = translations["pt-BR"];
     if (!pt || pt.status !== "published") return [];
 

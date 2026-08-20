@@ -1,14 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useSafeTranslation } from "@/hooks/useSafeTranslation";
 import { useSupportChannel } from "@/hooks/useSupportChannel";
 import type { RouteUiLanguage } from "@/lib/seo/route-locale";
 
 export default function AjudaClient() {
   const { t: i18nT, i18n } = useSafeTranslation();
-  const pathname = usePathname();
   const routeLocale: RouteUiLanguage = "pt";
   const t = i18n.getFixedT(routeLocale);
   const support = useSupportChannel(routeLocale);

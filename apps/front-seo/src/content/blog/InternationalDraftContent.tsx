@@ -43,10 +43,6 @@ export function EnDraftContent({ answer, sections, relatedHref, relatedLabel }: 
     </div>
   );
 }
-  BlogChecklist,
-  BlogExampleBox,
-  BlogInlineLink,
-} from "./BlogContentBlocks";
 
 export interface EsDraftSection {
   heading: string;

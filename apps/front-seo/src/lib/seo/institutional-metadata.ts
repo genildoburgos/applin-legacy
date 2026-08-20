@@ -19,7 +19,7 @@ interface InstitutionalContent {
   keywords?: string[];
 }
 
-const INSTITUTIONAL_METADATA_MAP = {
+const INSTITUTIONAL_METADATA_MAP: Record<string, Record<string, InstitutionalContent>> = {
   home: {
     pt: {
       title: "Applin | Currículo Profissional para a Vaga que Você Quer",

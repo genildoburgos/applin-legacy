@@ -14,7 +14,7 @@ export default function ComoUsarIaParaFazerCurriculoContent() {
           A IA deve funcionar como assistente: ela lê a vaga, identifica palavras-chave, sugere estrutura, melhora verbos e aponta lacunas. Você continua responsável por validar cargos, datas, empresas, ferramentas, números e resultados.
         </p>
         <p>
-          Se preferir fazer isso em um fluxo guiado, acesse o <BlogInlineLink href="https://app.applin.com.br">aplicativo Applin</BlogInlineLink>. Abaixo está o método editorial para usar qualquer IA com mais controle.
+          Se preferir fazer isso em um fluxo guiado, acesse o <BlogInlineLink href="/canvas">aplicativo Applin</BlogInlineLink>. Abaixo está o método editorial para usar qualquer IA com mais controle.
         </p>
       </section>
 

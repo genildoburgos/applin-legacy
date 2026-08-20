@@ -16,7 +16,7 @@ interface StructuredDataProps {
   data: unknown;
 }
 
-export function buildEditorialHomeStructuredData(posts: readonly BlogPost[] = []) {
+export function buildEditorialHomeStructuredData(posts: readonly Pick<BlogPost, "slug" | "title" | "locale">[] = []) {
   return {
     "@context": "https://schema.org",
     "@graph": [

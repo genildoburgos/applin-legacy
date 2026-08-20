@@ -12,14 +12,6 @@ const fallbackText = {
     title: "Applin",
     subtitle: "Currículo com IA e Score ATS",
   },
-  "en-US": {
-    title: "Applin",
-    subtitle: "AI resume optimization and ATS score",
-  },
-  "es-ES": {
-    title: "Applin",
-    subtitle: "Currículum con IA y puntuación ATS",
-  },
 } as const satisfies Record<BlogLocale, { title: string; subtitle: string }>;
 
 export function getBlogArticleOpenGraphFallback(locale: BlogLocale): { title: string; subtitle: string } {
