@@ -29,3 +29,11 @@ output "cv_bucket_name" {
 output "cv_bucket_arn" {
   value = aws_s3_bucket.cv_bucket.arn
 }
+
+output "kits_table_name" {
+  value = aws_dynamodb_table.kits.name
+}
+
+output "delivery_failures_table_name" {
+  value = aws_dynamodb_table.delivery_failures.name
+}

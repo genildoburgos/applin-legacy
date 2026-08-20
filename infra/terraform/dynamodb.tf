@@ -293,3 +293,73 @@ resource "aws_dynamodb_table" "leads" {
     enabled = true
   }
 }
+
+resource "aws_dynamodb_table" "kits" {
+  name         = var.table_kits
+  hash_key     = "kitId"
+  billing_mode = "PAY_PER_REQUEST"
+
+  attribute {
+    name = "kitId"
+    type = "S"
+  }
+
+  attribute {
+    name = "resumeId"
+    type = "S"
+  }
+
+  global_secondary_index {
+    name            = "ResumeIdIndex"
+    hash_key        = "resumeId"
+    projection_type = "ALL"
+  }
+
+  ttl {
+    attribute_name = "ttl"
+    enabled        = true
+  }
+
+  point_in_time_recovery {
+    enabled = var.enable_dynamodb_pitr
+  }
+
+  server_side_encryption {
+    enabled = true
+  }
+}
+
+resource "aws_dynamodb_table" "delivery_failures" {
+  name         = var.table_delivery_failures
+  hash_key     = "id"
+  billing_mode = "PAY_PER_REQUEST"
+
+  attribute {
+    name = "id"
+    type = "S"
+  }
+
+  attribute {
+    name = "kitId"
+    type = "S"
+  }
+
+  global_secondary_index {
+    name            = "KitIdIndex"
+    hash_key        = "kitId"
+    projection_type = "ALL"
+  }
+
+  ttl {
+    attribute_name = "ttl"
+    enabled        = true
+  }
+
+  point_in_time_recovery {
+    enabled = var.enable_dynamodb_pitr
+  }
+
+  server_side_encryption {
+    enabled = true
+  }
+}

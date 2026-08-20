@@ -104,3 +104,15 @@ variable "table_leads" {
   type        = string
   default     = "applin-leads-dev"
 }
+
+variable "table_kits" {
+  description = "Nome da tabela de kits de candidatura gerados"
+  type        = string
+  default     = "applin-kits-dev"
+}
+
+variable "table_delivery_failures" {
+  description = "Nome da tabela de falhas de entrega (DLQ) dos kits"
+  type        = string
+  default     = "applin-delivery-failures-dev"
+}
