@@ -8,7 +8,6 @@ import { getBlogContentByArticleId } from "@/content/blog";
 import type { BlogLocale, BlogPostSlug } from "@/lib/seo/blog";
 import {
   buildBlogArticleMetadata,
-  getBlogHubAlternates,
   getBlogHubLastModified,
   getBlogHubPath,
   getBlogOpenGraphLocale,
@@ -68,7 +67,6 @@ export function buildBlogHubMetadata(locale: BlogLocale): Metadata {
     description: content.description,
     alternates: {
       canonical: path,
-      languages: getBlogHubAlternates(),
     },
     robots: { index: true, follow: true },
     openGraph: {

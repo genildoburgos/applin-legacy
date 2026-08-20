@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import type { RouteUiLanguage } from "./route-locale";
 import {
-  getInstitutionalRouteAlternates,
   INSTITUTIONAL_ROUTE_MAP,
   type InstitutionalRouteId,
 } from "./institutional-routes";
@@ -20,10 +19,7 @@ interface InstitutionalContent {
   keywords?: string[];
 }
 
-const INSTITUTIONAL_METADATA_MAP: Record<
-  InstitutionalRouteId,
-  Record<RouteUiLanguage, InstitutionalContent>
-> = {
+const INSTITUTIONAL_METADATA_MAP = {
   home: {
     pt: {
       title: "Applin | Currículo Profissional para a Vaga que Você Quer",
@@ -166,13 +162,6 @@ export function buildInstitutionalMetadata(routeId: InstitutionalRouteId, locale
   // slash). Use the absolute URL explicitly so the canonical is consistent with the
   // sitemap and other absolute URLs across the site.
   const canonicalUrl = canonicalPath === "/" ? "https://applin.com.br/" : canonicalPath;
-  const alternates = getInstitutionalRouteAlternates(routeId);
-
-  const ogLocaleMap: Record<RouteUiLanguage, string> = {
-    pt: "pt_BR",
-    en: "en_US",
-    es: "es_ES",
-  };
 
   return {
     metadataBase: new URL("https://applin.com.br"),
@@ -181,7 +170,6 @@ export function buildInstitutionalMetadata(routeId: InstitutionalRouteId, locale
     ...(content.keywords ? { keywords: content.keywords } : {}),
     alternates: {
       canonical: canonicalUrl,
-      languages: alternates,
     },
     robots: {
       index: true,
@@ -193,7 +181,7 @@ export function buildInstitutionalMetadata(routeId: InstitutionalRouteId, locale
       url: canonicalUrl,
       type: "website",
       siteName: "Applin",
-      locale: ogLocaleMap[locale],
+      locale: "pt_BR",
       images: [ogImage],
     },
     twitter: {

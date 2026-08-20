@@ -1,6 +1,6 @@
 import { defineBlogArticle } from "../types";
-import { createEnDraftTranslation } from "../enDraft";
-import { createEsDraftTranslation } from "../esDraft";
+import { createEnDraftTranslation } from "../internationalDraftRegistry";
+import { createEsDraftTranslation } from "../internationalDraftRegistry";
 
 export const articleManifest = defineBlogArticle({
   articleId: "career-gap-resume",

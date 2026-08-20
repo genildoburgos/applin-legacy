@@ -7,28 +7,11 @@ export const BLOG_LOCALE_CONFIG = {
     uiLocale: "pt",
     isDefault: true,
   },
-  "en-US": {
-    routePrefix: "/en",
-    hubPath: "/en/blog",
-    hreflang: "en",
-    openGraphLocale: "en_US",
-    uiLocale: "en",
-    isDefault: false,
-  },
-  "es-ES": {
-    routePrefix: "/es",
-    hubPath: "/es/blog",
-    hreflang: "es",
-    openGraphLocale: "es_ES",
-    uiLocale: "es",
-    isDefault: false,
-  },
 } as const;
 
 export const DEFAULT_BLOG_LOCALE = "pt-BR" as const satisfies BlogLocale;
 
-export type BlogLocale = keyof typeof BLOG_LOCALE_CONFIG;
-export type BlogHreflang = (typeof BLOG_LOCALE_CONFIG)[BlogLocale]["hreflang"];
+export type BlogLocale = "pt-BR";
 export type BlogUiLocale = (typeof BLOG_LOCALE_CONFIG)[BlogLocale]["uiLocale"];
 
 export const BLOG_LOCALES = Object.keys(BLOG_LOCALE_CONFIG) as BlogLocale[];
@@ -42,48 +25,30 @@ export type BlogSearchIntent = (typeof BLOG_SEARCH_INTENTS)[number];
 export const BLOG_CLUSTERS = {
   "ats-fundamentos": {
     "pt-BR": "ATS e fundamentos",
-    "en-US": "ATS and fundamentals",
-    "es-ES": "ATS y fundamentos",
   },
   "formatacao-legibilidade": {
     "pt-BR": "Formatação e legibilidade",
-    "en-US": "Formatting and readability",
-    "es-ES": "Formato y legibilidad",
   },
   "palavras-chave": {
     "pt-BR": "Palavras-chave",
-    "en-US": "Keywords",
-    "es-ES": "Palabras clave",
   },
   "plataformas-recrutamento": {
     "pt-BR": "Plataformas de recrutamento",
-    "en-US": "Recruiting platforms",
-    "es-ES": "Plataformas de reclutamiento",
   },
   carreira: {
     "pt-BR": "Carreira",
-    "en-US": "Career",
-    "es-ES": "Carrera",
   },
   "profissoes-oficios": {
     "pt-BR": "Profissões e ofícios",
-    "en-US": "Professions and trades",
-    "es-ES": "Profesiones y oficios",
   },
   "profissionais-50-plus": {
     "pt-BR": "Profissionais 50+",
-    "en-US": "Professionals 50+",
-    "es-ES": "Profesionales 50+",
   },
   "experiencia-informal-autonomo": {
     "pt-BR": "Experiência informal e trabalho autônomo",
-    "en-US": "Informal experience and self-employment",
-    "es-ES": "Experiencia informal y trabajo autónomo",
   },
   "retorno-mercado": {
     "pt-BR": "Retorno ao mercado",
-    "en-US": "Returning to work",
-    "es-ES": "Retorno al mercado",
   },
 } as const satisfies Record<string, Record<BlogLocale, string>>;
 
@@ -117,6 +82,4 @@ export type BlogContentRole = (typeof BLOG_CONTENT_ROLES)[number];
 
 export const BLOG_LOCALE_BASE_PATHS = {
   "pt-BR": BLOG_LOCALE_CONFIG["pt-BR"].hubPath,
-  "en-US": BLOG_LOCALE_CONFIG["en-US"].hubPath,
-  "es-ES": BLOG_LOCALE_CONFIG["es-ES"].hubPath,
 } as const satisfies Record<BlogLocale, (typeof BLOG_LOCALE_CONFIG)[BlogLocale]["hubPath"]>;

@@ -21,7 +21,6 @@ export type {
   BlogContentRole,
   BlogEditorialPriority,
   BlogEditorialSource,
-  BlogHreflang,
   BlogLocale as BlogArticleLocale,
   BlogSearchIntent as BlogArticleSearchIntent,
   BlogTargetMarket,
@@ -125,7 +124,8 @@ export type BlogArticleTranslation = BlogArticleDraftTranslation | BlogArticlePu
 
 export interface BlogArticleManifest {
   articleId: string;
-  translations: Partial<Record<BlogLocale, BlogArticleTranslation>>;
+  /** Historical translations remain in manifests only to build the removal matrix. */
+  translations: Partial<Record<BlogLocale | "en-US" | "es-ES", BlogArticleTranslation>>;
 }
 
 export type BlogContentKey = `${string}:${BlogLocale}`;

@@ -1,4 +1,4 @@
-import { EsDraftContent } from "../EsDraftContent";
+import { EsDraftContent } from "../InternationalDraftContent";
 export default function ReturnToWorkResumeEs() {
   return (
     <EsDraftContent

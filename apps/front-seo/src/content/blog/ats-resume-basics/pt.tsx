@@ -119,7 +119,7 @@ export default function CurriculoAtsOQueEContent() {
           ]}
         />
         <p>
-          Se a vaga for especificamente na Gupy, leia o guia complementar sobre <BlogInlineLink href="/blog/como-passar-na-gupy-dicas-curriculo">como melhorar a aderência do currículo na Gupy</BlogInlineLink>. Para uma versão comercial e automática, a página principal é <BlogInlineLink href="/curriculo-com-ia">currículo com IA</BlogInlineLink>.
+          Se a vaga for especificamente na Gupy, leia o guia complementar sobre <BlogInlineLink href="/blog/como-passar-na-gupy-dicas-curriculo">como melhorar a aderência do currículo na Gupy</BlogInlineLink>. Para uma versão automática, acesse o <BlogInlineLink href="https://app.applin.com.br">aplicativo Applin</BlogInlineLink>.
         </p>
       </section>
     </div>

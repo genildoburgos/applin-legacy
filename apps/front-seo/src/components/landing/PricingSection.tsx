@@ -37,7 +37,7 @@ export default function PricingSection() {
   const { buildCanvasUrl } = useUtmParams();
   const { t } = useSafeTranslation();
   const pathname = usePathname();
-  const routeLocale: RouteUiLanguage = pathname?.startsWith("/en") ? "en" : pathname?.startsWith("/es") ? "es" : "pt";
+  const routeLocale: RouteUiLanguage = "pt";
   const support = useSupportChannel(routeLocale);
   const refundHref = getLocalizedInstitutionalHref(pathname, "reembolso");
 

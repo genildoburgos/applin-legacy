@@ -8,7 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "blog:sync": "node ./scripts/blog-sync.mjs"
+    "blog:sync": "node ./scripts/blog-sync.mjs",
+    "prebuild": "node --experimental-strip-types scripts/validate-redirect-targets.ts",
+    "seo:matrix": "node --experimental-strip-types scripts/generate-url-matrix.ts",
+    "validate:redirects": "node --experimental-strip-types scripts/validate-redirects.ts",
+    "validate:links": "node --experimental-strip-types scripts/validate-internal-links.ts"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.12",

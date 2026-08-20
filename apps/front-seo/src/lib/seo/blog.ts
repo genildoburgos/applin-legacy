@@ -22,7 +22,6 @@ import type {
   BlogCluster,
   BlogCommercialDestination,
   BlogCommercialTarget,
-  BlogHreflang,
   BlogLocale,
   BlogSearchIntent,
 } from "@/content/blog/config";
@@ -33,7 +32,6 @@ export type {
   BlogCluster,
   BlogCommercialDestination,
   BlogCommercialTarget,
-  BlogHreflang,
   BlogLocale,
   BlogPostStatus,
   BlogSearchIntent,
@@ -124,7 +122,7 @@ const localizedCommercialDestinations = {
     "/curriculo-transicao-de-carreira": "/canvas",
     "/curriculo-em-ingles": "/curriculo-em-ingles",
   },
-} as const satisfies Record<BlogLocale, Record<BlogCommercialTarget, BlogCommercialDestination>>;
+} as const;
 
 export const blogPosts = blogPostsFromRegistry as readonly BlogPost[];
 
@@ -263,7 +261,7 @@ export const BLOG_LOCALE_HUB_LABELS = {
     factChecked: "Contenido revisado",
     factualReview: "Revisado y actualizado",
   },
-} as const satisfies Record<BlogLocale, Record<string, string>>;
+} as const;
 
 export function isBlogLocale(value: string): value is BlogLocale {
   return BLOG_LOCALES.includes(value as BlogLocale);
@@ -277,10 +275,6 @@ export function getBlogRoutePrefix(locale: BlogLocale): string {
   return BLOG_LOCALE_CONFIG[locale].routePrefix;
 }
 
-export function getBlogHreflang(locale: BlogLocale): BlogHreflang {
-  return BLOG_LOCALE_CONFIG[locale].hreflang;
-}
-
 export function getBlogOpenGraphLocale(locale: BlogLocale): string {
   return BLOG_LOCALE_CONFIG[locale].openGraphLocale;
 }
@@ -289,18 +283,6 @@ export function getLocalizedBlogCommercialDestination(target: BlogCommercialTarg
   // English and Spanish acquisition pages are not published yet; route international CTAs
   // to existing flows instead of linking to Portuguese-only marketing pages by default.
   return localizedCommercialDestinations[locale][target];
-}
-
-export function getBlogHubAlternates(): Record<BlogHreflang | "x-default", string> {
-  const languages = Object.fromEntries(BLOG_LOCALES.map((locale) => [getBlogHreflang(locale), getBlogHubPath(locale)])) as Record<
-    BlogHreflang,
-    string
-  >;
-
-  return {
-    ...languages,
-    "x-default": getBlogHubPath(DEFAULT_BLOG_LOCALE),
-  };
 }
 
 export function getPublishedBlogPosts(locale: BlogLocale = "pt-BR", posts: readonly BlogPost[] = blogPosts): BlogPost[] {
@@ -325,33 +307,12 @@ export function getPublishedBlogPathByArticleId(articleId: string, locale: BlogL
   return post ? getBlogPostUrl(post) : null;
 }
 
-export function getPublishedTranslations(articleId: BlogArticleId, posts: readonly BlogPost[] = blogPosts): BlogPost[] {
-  return BLOG_LOCALES.map((locale) => getBlogPostByArticleId(articleId, locale, posts)).filter(
-    (post): post is BlogPost => post?.status === "published",
-  );
-}
-
 export function getBlogPostUrl(post: Pick<BlogPost, "locale" | "slug">): string {
   return `${getBlogHubPath(post.locale)}/${post.slug}`;
 }
 
 export function getAbsoluteBlogPostUrl(post: Pick<BlogPost, "locale" | "slug">): string {
   return `${SITE_URL}${getBlogPostUrl(post)}`;
-}
-
-export function getBlogAlternates(article: BlogArticleId | Pick<BlogPost, "articleId">, posts: readonly BlogPost[] = blogPosts): Partial<Record<BlogHreflang | "x-default", string>> {
-  const articleId = typeof article === "string" ? article : article.articleId;
-  const translations = getPublishedTranslations(articleId, posts);
-  const languages = Object.fromEntries(translations.map((post) => [getBlogHreflang(post.locale), getBlogPostUrl(post)])) as Partial<
-    Record<BlogHreflang, string>
-  >;
-  const defaultPost = getBlogPostByArticleId(articleId, DEFAULT_BLOG_LOCALE, posts);
-
-  if (defaultPost?.status === "published") {
-    return { ...languages, "x-default": getBlogPostUrl(defaultPost) };
-  }
-
-  return languages;
 }
 
 export function getRelatedBlogPosts(post: BlogPost, posts: readonly BlogPost[] = blogPosts): BlogPost[] {
@@ -409,7 +370,6 @@ export function buildBlogArticleMetadata(post: BlogPost): Metadata {
     description: post.description,
     alternates: {
       canonical: getBlogPostUrl(post),
-      languages: getBlogAlternates(post.articleId),
     },
     robots: {
       index: isPublished,
@@ -630,13 +590,7 @@ export function validateBlogRegistry(
       }
     }
 
-    Object.entries(getBlogAlternates(post.articleId, posts)).forEach(([alternateLocale, href]) => {
-      if (alternateLocale === "x-default") return;
-      const alternatePost = posts.find((candidate) => getBlogHreflang(candidate.locale) === alternateLocale && getBlogPostUrl(candidate) === href);
-      if (!alternatePost || alternatePost.status !== "published") {
-        errors.push(`${prefix}: alternate aponta para draft ou traducao inexistente (${alternateLocale})`);
-      }
-    });
+
   });
 
   contentKeys.forEach((contentKey) => {
